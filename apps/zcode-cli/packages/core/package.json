@@ -38,7 +38,6 @@
   },
   "dependencies": {
     "@zcode/contracts": "workspace:*",
-    "@zcode/dynamic-workflow": "workspace:*",
     "@zcode/session-control": "workspace:*",
     "@zcode/shared": "workspace:*",
     "@zcode/shared-types": "workspace:*",

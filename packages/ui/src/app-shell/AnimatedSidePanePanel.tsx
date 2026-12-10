@@ -53,7 +53,6 @@ import {
   WORKSPACE_VERTICAL_RESIZE_HANDLE_CLASS_NAME,
 } from "@/components/ui/resizable.js";
 import { Tabs, TabsContent, TabsList } from "@/components/ui/tabs.js";
-import { SidePaneTabOverview } from "@/app-shell/SidePaneTabOverview.js";
 import { SubagentSessionSidePane } from "@/app-shell/SubagentSessionSidePane.js";
 import { SubagentDirectorySidePane } from "@/app-shell/SubagentDirectorySidePane.js";
 import { SelectionSideChatPane } from "@/app-shell/SelectionSideChatPane.js";
@@ -84,12 +83,18 @@ import {
   shouldRenderPreviewPaneHeavyContent,
   type OpenTabLauncherItemId,
 } from "@/app-shell/animatedSidePanePanelModel.js";
-import type { BrowserNavigationRequest, RecentClosedSidePaneTab } from "@/hooks/useAppPanels.js";
+import type { BrowserNavigationRequest } from "@/hooks/useAppPanels.js";
+import type { KubaiIconComponent } from "kubai-icons-react";
+import BrowserIcon from "kubai-icons-react/line/icons/globe";
+import DeveloperToolsIcon from "kubai-icons-react/line/icons/bug";
+import FilesIcon from "kubai-icons-react/line/icons/folder-open";
+import ReviewIcon from "kubai-icons-react/line/icons/file-diff";
+import SelectionChatIcon from "kubai-icons-react/line/icons/message-square";
+import TerminalIcon from "kubai-icons-react/line/icons/terminal";
 import { useDeveloperToolsVisibility } from "@/hooks/useDeveloperToolsVisibility.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useIsMobileTextInputViewport } from "@/lib/mobileTextInput.js";
 import { logger } from "@/logger.js";
-import { formatTaskRelativeTime } from "@/lib/taskListItemPresentation.js";
 import {
   shouldMountSidePaneContent,
   shouldMountBrowserTabGuest,
@@ -108,17 +113,7 @@ import { inferMediaPreview, type CodeViewerSource } from "@/lib/codeViewer.js";
 import type { MessageFileLinkTarget } from "@/components/ai-elements/message.js";
 import { getVisibleSidePaneTabs } from "@/lib/workspaceSidePane.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-import {
-  BugIcon,
-  ChevronRightIcon,
-  FileDiffIcon,
-  FolderOpenIcon,
-  GlobeIcon,
-  MessageSquareTextIcon,
-  PlusIcon,
-  SquareTerminalIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronRightIcon, PlusIcon } from "lucide-react";
 
 const PREVIEW_PANE_RESIZE_SETTLE_DELAY_MS = 220;
 type TabsScrollMaskEdges = {
@@ -129,7 +124,7 @@ type OpenTabLauncherItem = {
   id: OpenTabLauncherItemId;
   label: string;
   description: string;
-  icon: LucideIcon;
+  icon: KubaiIconComponent;
   onOpen: () => void;
 };
 const EMPTY_SIDE_PANE_TABS: WorkspaceSidePaneState["tabs"] = [];
@@ -304,7 +299,6 @@ export function AnimatedSidePanePanel({
   isMacDesktop,
   isVisible,
   sidePaneState,
-  recentClosedSidePaneTabs,
   isBrowserOpen,
   supportsEmbeddedBrowser = true,
   workspaceAbsPath,
@@ -332,7 +326,6 @@ export function AnimatedSidePanePanel({
   onCloseTab,
   onCloseOtherTabs,
   onCloseAllTabs,
-  onReopenClosedTab,
   onOpenBrowserTab,
   onOpenBrowserPermissionSettings,
   onOpenWhiteboard: _onOpenWhiteboard,
@@ -361,6 +354,7 @@ export function AnimatedSidePanePanel({
   onBrowserPageMetadataChange,
   onSelectGitSource,
   frameClassName = "rounded-xl border border-border",
+  sharedFrame = false,
   captionControlsStyle,
   showWindowControls,
   onCloseSidePane,
@@ -373,6 +367,7 @@ export function AnimatedSidePanePanel({
 }: {
   services: IServiceAccessor;
   frameClassName?: string;
+  sharedFrame?: boolean;
   captionControlsStyle?: CSSProperties;
   showWindowControls?: boolean;
   onCloseSidePane?: () => void;
@@ -394,7 +389,6 @@ export function AnimatedSidePanePanel({
   isMacDesktop?: boolean;
   isVisible: boolean;
   sidePaneState: WorkspaceSidePaneState | null;
-  recentClosedSidePaneTabs: RecentClosedSidePaneTab[];
   isBrowserOpen: boolean;
   supportsEmbeddedBrowser?: boolean;
   workspaceAbsPath: string;
@@ -425,7 +419,6 @@ export function AnimatedSidePanePanel({
   onCloseTab: (tabId: string) => void;
   onCloseOtherTabs: (tabId: string) => void;
   onCloseAllTabs: () => void;
-  onReopenClosedTab: (tabId: string) => void;
   onOpenBrowserTab: () => void;
   onOpenBrowserPermissionSettings?: (origin: string) => void;
   onOpenWhiteboard: () => void;
@@ -735,42 +728,42 @@ export function AnimatedSidePanePanel({
       id: "selection-side-conversation",
       label: intl.formatMessage({ id: "sidePane.selectionChat" }),
       description: intl.formatMessage({ id: "sidePane.launcher.selection-side-conversation" }),
-      icon: MessageSquareTextIcon,
+      icon: SelectionChatIcon,
       onOpen: onOpenSelectionSideConversation,
     },
     files: {
       id: "files",
       label: intl.formatMessage({ id: "fileManager.title" }),
       description: intl.formatMessage({ id: "fileManager.empty" }),
-      icon: FolderOpenIcon,
+      icon: FilesIcon,
       onOpen: () => onOpenFileManager(),
     },
     review: {
       id: "review",
       label: intl.formatMessage({ id: "sidePane.review" }),
       description: intl.formatMessage({ id: "sidePane.launcher.review" }),
-      icon: FileDiffIcon,
+      icon: ReviewIcon,
       onOpen: onOpenReviewTab,
     },
     terminal: {
       id: "terminal",
       label: intl.formatMessage({ id: "terminal.title" }),
       description: intl.formatMessage({ id: "sidePane.launcher.terminal" }),
-      icon: SquareTerminalIcon,
+      icon: TerminalIcon,
       onOpen: onOpenTerminalTab,
     },
     browser: {
       id: "browser",
       label: intl.formatMessage({ id: "browser.title" }),
       description: intl.formatMessage({ id: "sidePane.launcher.browser" }),
-      icon: GlobeIcon,
+      icon: BrowserIcon,
       onOpen: onOpenBrowserTab,
     },
     "developer-tools": {
       id: "developer-tools",
       label: intl.formatMessage({ id: "developerTools.title" }),
       description: intl.formatMessage({ id: "sidePane.launcher.developer-tools" }),
-      icon: BugIcon,
+      icon: DeveloperToolsIcon,
       onOpen: onOpenDeveloperTools,
     },
   };
@@ -809,14 +802,14 @@ export function AnimatedSidePanePanel({
             {intl.formatMessage({ id: "sidePane.openTab" })}
           </h2>
           <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-1 @min-[36rem]/launcher:grid-cols-2">
-            {openTabLauncherItems.map((item) => (
+            {openTabLauncherItems.map(({ id, icon: Icon, label, description, onOpen }) => (
               <SidePaneLauncherRow
-                key={item.id}
-                itemId={item.id}
-                icon={item.icon}
-                label={item.label}
-                description={item.description}
-                onOpen={item.onOpen}
+                key={id}
+                itemId={id}
+                icon={<Icon size={24} trigger="auto" className="text-foreground-subtle" />}
+                label={label}
+                description={description}
+                onOpen={onOpen}
               />
             ))}
           </div>
@@ -873,62 +866,6 @@ export function AnimatedSidePanePanel({
       </div>
     </div>
   );
-  const sidePaneTabOverview = (
-    <SidePaneTabOverview
-      tabs={visibleTabs}
-      activeTabId={visibleActiveTabId}
-      recentClosedTabs={recentClosedSidePaneTabs}
-      labels={{
-        title: intl.formatMessage({ id: "sidePane.tabOverview" }),
-        searchPlaceholder: intl.formatMessage({
-          id: "sidePane.searchTabs",
-        }),
-        openTabs: intl.formatMessage({ id: "sidePane.openTabs" }),
-        recentlyClosedTabs: intl.formatMessage({
-          id: "sidePane.recentlyClosedTabs",
-        }),
-        noResults: intl.formatMessage({ id: "sidePane.noTabsFound" }),
-        closeTab: (title) => intl.formatMessage({ id: "sidePane.closeTab" }, { title }),
-        relativeTime: (timestamp) => formatTaskRelativeTime(timestamp, intl),
-        browserTitle: intl.formatMessage({ id: "browser.title" }),
-        reviewTitle: intl.formatMessage({ id: "sidePane.review" }),
-        fileManagerTitle: intl.formatMessage({ id: "fileManager.title" }),
-        codeViewerTitle: intl.formatMessage({ id: "codeViewer.title" }),
-        treemappingTitle: intl.formatMessage({ id: "treemapping.title" }),
-        whiteboardTitle: intl.formatMessage({ id: "whiteboard.title" }),
-        modelTrajectoryTitle: intl.formatMessage({
-          id: "modelTrajectory.title",
-        }),
-        newTabTitle: intl.formatMessage({ id: "sidePane.newTab" }),
-        pluginMarketTitle: intl.formatMessage({ id: "workspace.openPluginsSettings" }),
-        developerToolsTitle: intl.formatMessage({
-          id: "developerTools.title",
-        }),
-        extensionLogsTitle: intl.formatMessage({ id: "extensions.logs.title" }),
-        browserPermissionsTitle: intl.formatMessage({
-          id: "browser.permission.settings",
-        }),
-        terminalTitle: intl.formatMessage({ id: "terminal.title" }),
-        subagentTypeLabel: intl.formatMessage({ id: "sidePane.subagent" }),
-        subagentDirectoryTitle: intl.formatMessage({
-          id: "sidePane.subagentDirectory",
-        }),
-        selectionChatTitle: intl.formatMessage({
-          id: "sidePane.selectionChat",
-        }),
-        planTitle: intl.formatMessage({ id: "planTool.panel.planTab" }),
-        workflowRunTitle: intl.formatMessage({ id: "sidePane.workflowRun" }),
-        workflowDirectoryTitle: intl.formatMessage({ id: "sidePane.workflowDirectory" }),
-        workflowActorTitle: intl.formatMessage({ id: "sidePane.workflowActor" }),
-        workflowScriptTitle: intl.formatMessage({ id: "sidePane.workflowScript" }),
-        workflowArtifactTitle: intl.formatMessage({ id: "sidePane.workflowArtifact" }),
-        locale,
-      }}
-      onActivateTab={activateSidePaneTab}
-      onCloseTab={onCloseTab}
-      onReopenClosedTab={onReopenClosedTab}
-    />
-  );
   const draggingTab = draggingTabId
     ? (visibleTabs.find((tab) => tab.id === draggingTabId) ?? null)
     : null;
@@ -938,7 +875,6 @@ export function AnimatedSidePanePanel({
       aria-hidden={!isVisible}
       data-workspace-side-frame={mobileOverlay ? undefined : "true"}
       className={cn(
-        // 独立外框放在内容层：关闭仍保留 Browser Guest 和 tab 实例，不改变面板持久化边界。
         "h-full overflow-hidden bg-background",
         // 开关动画期间保持内容展开宽度；截图、完整视图和手机布局仍由各自宿主定尺寸。
         !mobileOverlay &&
@@ -946,8 +882,7 @@ export function AnimatedSidePanePanel({
           !fullView &&
           !isScreenshotSurfaceActive &&
           "w-[var(--side-pane-content-width,100%)]",
-        !mobileOverlay && frameClassName,
-        !mobileOverlay && "border-[0.5px] shadow-xs",
+        !mobileOverlay && !sharedFrame && cn(frameClassName, "border-[0.5px] shadow-xs"),
         mobileStacked && "max-md:rounded-none max-md:border-0",
         mobileOverlay && "min-w-0",
         mobileStacked && "max-md:!w-full",
@@ -1000,11 +935,7 @@ export function AnimatedSidePanePanel({
                       "[app-region:drag] [&_button]:[app-region:no-drag] [&_[data-side-pane-tab-id]]:[app-region:no-drag]",
                   )}
                 >
-                  <div className="flex items-center justify-start flex-1 min-w-0">
-                    {/* 与 WorkspaceHeader 的 p-2 对齐，避免切换面板后左右操作区跳动。 */}
-                    <div className="flex h-full shrink-0 items-center p-2">
-                      {sidePaneTabOverview}
-                    </div>
+                  <div className="flex items-center justify-start flex-1 min-w-0 pl-2">
                     {fullView ? (
                       <div className="flex h-full shrink-0 items-center pr-1">
                         <SidePaneFullViewConversationTab
@@ -1465,8 +1396,10 @@ export function AnimatedSidePanePanel({
           data-workspace-side-pane-resize-handle="true"
           className={cn(
             WORKSPACE_VERTICAL_RESIZE_HANDLE_CLASS_NAME,
-            // 3px 间隙配 2px 指示线，固定 left:1px 会右偏 0.5px；沿用手柄 flex 居中。
+            // 常驻分隔线和拖动指示线都用 flex 居中，避免在 3px 热区里偏半像素。
             "aria-[orientation=vertical]:w-[3px]",
+            sharedFrame &&
+              "before:pointer-events-none before:absolute before:inset-y-0 before:w-px before:bg-border before:content-['']",
             mobileStacked && "max-md:hidden",
           )}
         />

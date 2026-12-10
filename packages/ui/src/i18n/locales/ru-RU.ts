@@ -2031,11 +2031,6 @@ const ruRU: Record<string, string> = {
   "diff.error.description": "Повторите попытку позже. Текущая ошибка: {message}",
   "diff.preview.truncatedLines":
     "Предпросмотр diff обрезан: пропущено строк: {count}, чтобы интерфейс не тормозил.",
-  "sidePane.tabOverview": "Поиск вкладок",
-  "sidePane.searchTabs": "Поиск вкладок...",
-  "sidePane.openTabs": "Открытые вкладки",
-  "sidePane.recentlyClosedTabs": "Недавно закрытые вкладки",
-  "sidePane.noTabsFound": "Вкладки не найдены.",
   "sidePane.closeTab": "Закрыть {title}",
   "sidePane.closeCurrentTab": "Закрыть вкладку",
   "sidePane.closeOtherTabs": "Закрыть другие вкладки",

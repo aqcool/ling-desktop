@@ -78,11 +78,11 @@ import type {
   TurnId,
 } from "./deps.js";
 import { installAgentRuntimeMethods } from "./methods/index.js";
-import type { StartSavedWorkflowRunResult } from "./methods/dynamic-workflow-run-start.js";
 import type {
+  StartSavedWorkflowRunResult,
   AmendWorkflowRunSettingsInput,
   AmendWorkflowRunSettingsResult,
-} from "./methods/dynamic-workflow-run-settings.js";
+} from "./methods/dynamic-workflow-run-start.js";
 import { createRuntimeCommandQueue } from "./command-queue.js";
 import type { RuntimeCommandQueue } from "./command-queue.js";
 import type {

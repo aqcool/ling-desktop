@@ -25,7 +25,6 @@ import { resolveCliCwd } from "./cwd.js";
 import { runLoginCommand, runLogoutCommand } from "./login-command.js";
 import { CLI_COMMAND_NAME, CLI_PROCESS_NAME } from "./process-name.js";
 import { isPluginHostInvocation, runPluginHostCommand } from "./plugin-host-command.js";
-import { isDwfChildInvocation, runDwfChildCommand } from "./dwf-child-command.js";
 import { runPrompt } from "./prompt-command.js";
 import { runPluginsCommand, type PluginsCommandFlags } from "./plugins-command.js";
 import { runSkillsCommand } from "./skills-command.js";
@@ -356,12 +355,6 @@ export const run = async (ctx: RunContext, deps: RunDependencies = {}): Promise<
 
   if (isPluginHostInvocation(ctx.argv)) {
     return await runPluginHostCommand(ctx, ctx.argv.slice(1));
-  }
-
-  // 与 plugin host 同理，且必须同样在 parseArgs 之前：SEA 下 dwf 的沙箱子进程是本二进制的
-  // 自 re-exec，argv 末位是入口文件路径——交给严格 parseArgs 只会报未知参数。
-  if (isDwfChildInvocation(ctx.argv)) {
-    return await runDwfChildCommand(ctx, ctx.argv.slice(1));
   }
 
   if (ctx.argv[0] === "hooks") {

@@ -1,5 +1,5 @@
-import { Blocks } from "lucide-react";
 import { memo } from "react";
+import PluginMarketIcon from "kubai-icons-react/line/icons/blocks";
 import type { ProjectSidebarProps } from "@/project-sidebar/contract.js";
 import { Button } from "@/components/ui/button.js";
 import { NewTaskButtonGroup } from "@/NewTaskButtonGroup.js";
@@ -48,7 +48,7 @@ export const ProjectSidebarNavigation = memo(function ProjectSidebarNavigation({
           data-testid="plugin-store-sidebar-open"
           onClick={() => props.onOpenPluginStore?.()}
         >
-          <Blocks className="size-4" />
+          <PluginMarketIcon size={16} trigger="auto" className="shrink-0" />
           {intl.formatMessage({ id: "workspace.openPluginsSettings" })}
         </Button>
       ) : null}

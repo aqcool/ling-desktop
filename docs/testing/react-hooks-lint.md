@@ -96,8 +96,8 @@ Hooks 检查不覆盖 CLI React 源码与基础组件目录，但包含辅助脚
 - `v4/WorkflowNotificationToolRow.tsx` 在 `onOpenRun` 存在时，每次 render 重建 JSX 值
   `openRunLink`，导致依赖它的 `renderContent` 回调每次更新。
 - `v4/SessionPane.tsx` 的 `composerDraftGeneration` 是重读外部草稿的失效信号；虽被标为多余，
-  不能直接删除。`app-shell/SidePaneTabOverview.tsx` 的 `currentTime` 同样需要保留相对时间刷新语义。
-- `SidePaneTabOverview`、`useGitAutoRefresh` 中对象与成员的成对诊断先检查 helper 边界，
+  不能直接删除。
+- `useGitAutoRefresh` 中对象与成员的成对诊断先检查 helper 边界，
   不机械改成整个对象依赖。
 - `resume-workflow-run.tsx` 和 `project-sidebar/grouped/task-row.tsx` 在部分 Hook 之前提前返回，
   分别有 3 条和 8 条调用规则诊断；运行时风险取决于分支在同一组件实例内是否切换。

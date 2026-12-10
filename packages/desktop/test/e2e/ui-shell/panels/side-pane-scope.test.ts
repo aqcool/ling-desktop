@@ -13,7 +13,7 @@ type ScopeStoreWindow = Window & {
   };
 };
 
-// 本组只验证 UI scope：通过现有 store bridge 准备 A/B 对话，关闭/恢复使用真实菜单，
+// 本组只验证 UI scope：通过现有 store bridge 准备 A/B 对话，关闭使用真实菜单，
 // Browser 关闭走 main authority；不伪造权限结果、不发模型请求。
 describe("Side pane scope（manual review）", () => {
   let fixture: Awaited<ReturnType<typeof startSidePaneFixture>>;
@@ -40,9 +40,19 @@ describe("Side pane scope（manual review）", () => {
     await clearAppData();
   });
 
-  it("SPT-E2E-008：B 批量关闭不影响 A，最近关闭及重新打开按对话隔离", async () => {
+  it("SPT-E2E-008：B 批量关闭不影响 A", async () => {
     await switchConversation("scope-a");
     const a = await openSettings(fixture.url);
+    const leadingInset = await browser.execute(() => {
+      const viewport = document.querySelector("[data-side-pane-tabs-viewport]")!;
+      const frame = viewport.closest("[data-workspace-side-frame]")!;
+      return (
+        viewport.getBoundingClientRect().left -
+        frame.getBoundingClientRect().left -
+        Number.parseFloat(getComputedStyle(frame).borderLeftWidth)
+      );
+    });
+    expect(leadingInset).toBeCloseTo(8, 0);
     await switchConversation("scope-b");
     const b = await openSettings(fixture.crossOrigin);
     await closeMenu(b, "Close other tabs");
@@ -55,41 +65,9 @@ describe("Side pane scope（manual review）", () => {
     await waitTabs([]);
     await switchConversation("scope-a");
     await waitTab(a);
+    const remainingTabs = (await tabIds()).filter((id) => id !== a);
     await clickCloseButton(a);
-    await browser.waitUntil(async () => !(await tabIds()).includes(a));
-    await openOverview();
-    expect(await recentCount(fixture.url)).toBe(1);
-    expect(await recentCount(fixture.crossOrigin)).toBe(0);
-    await closeOverview();
-    await switchConversation("scope-b");
-    // 最近关闭入口需要一个可见 tab；新网页本身不恢复任何 A 的记录。
-    const bNew = await openSettings(fixture.crossOrigin);
-    await openOverview();
-    expect(await recentCount(fixture.url)).toBe(0);
-    await closeOverview();
-    await switchConversation("scope-a");
-    await openOverview();
-    expect(await recentCount(fixture.url)).toBe(1);
-    // cmdk 分组 data-value 跟随本地化标题；不能用英文标签定位中文界面的最近关闭列表。
-    let recentGroup: WebdriverIO.Element | undefined;
-    for (const candidate of await $$("[cmdk-group]")) {
-      const heading = await candidate.$("[cmdk-group-heading]").getText();
-      if (["Recently closed tabs", "最近关闭的标签页"].includes(heading)) {
-        recentGroup = candidate;
-        break;
-      }
-    }
-    if (!recentGroup) throw new Error("缺少最近关闭标签分组");
-    const recent = recentGroup.$("[cmdk-item]");
-    await recent.waitForDisplayed();
-    await recent.click();
-    await waitTab(a);
-    await visible('[data-testid="browser-site-permissions"]');
-    expect(await (await visible('[data-testid="browser-site-permissions"]')).getText()).toContain(
-      fixture.url,
-    );
-    await switchConversation("scope-b");
-    await waitTab(bNew);
+    await waitTabs(remainingTabs);
   });
 });
 
@@ -161,27 +139,6 @@ async function closeMenu(id: string, label: string) {
     async () => !(await $('[data-slot="context-menu-content"]').isExisting()),
   );
 }
-async function openOverview() {
-  await $("[data-workspace-side-frame] button:has(svg.lucide-chevrons-down)").click();
-  await $("[cmdk-root]").waitForDisplayed();
-}
-async function recentCount(origin: string) {
-  await $("[cmdk-input]").setValue(origin);
-  return await browser.execute(() => {
-    const groups = [...document.querySelectorAll("[cmdk-group]")];
-    const recent = groups.find((group) =>
-      ["Recently closed tabs", "最近关闭的标签页"].includes(
-        group.querySelector("[cmdk-group-heading]")?.textContent ?? "",
-      ),
-    );
-    return recent?.querySelectorAll("[cmdk-item]").length ?? 0;
-  });
-}
-async function closeOverview() {
-  await browser.keys("Escape");
-  await browser.waitUntil(async () => !(await $("[cmdk-root]").isExisting()));
-}
-
 async function visible(selector: string): Promise<WebdriverIO.Element> {
   let found: WebdriverIO.Element | undefined;
   await browser.waitUntil(

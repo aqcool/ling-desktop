@@ -1,4 +1,5 @@
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
+import SettingsIcon from "kubai-icons-react/line/icons/settings";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
 import {
@@ -27,7 +28,6 @@ import {
   Ellipsis,
   Info,
   RefreshCw,
-  Settings,
 } from "lucide-react";
 import { memo, type ReactNode } from "react";
 
@@ -53,7 +53,6 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooter({
   const platform = usePlatform();
   const update = useDesktopUpdateMenu(Boolean(isDesktop));
   const back = settingsButtonMode === "back";
-  const SettingsIcon = back ? ArrowLeft : Settings;
   const settingsLabel = intl.formatMessage({
     id: back ? "workspace.backToWorkspace" : "settings.title",
   });
@@ -72,7 +71,11 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooter({
             data-testid={TID_TASK_SETTINGS_BUTTON}
             onClick={onSettingsButtonClick}
           >
-            <SettingsIcon className="size-4 shrink-0" aria-hidden="true" />
+            {back ? (
+              <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <SettingsIcon size={16} trigger="auto" className="shrink-0" />
+            )}
             <span className="truncate">{settingsLabel}</span>
           </Button>
         ) : null}

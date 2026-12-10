@@ -1326,16 +1326,6 @@ export function resolveSidePaneScopeState(
   };
 }
 
-export function restoreSidePaneTab(
-  current: WorkspaceSidePaneState | null,
-  tab: WorkspaceSidePaneTab,
-): WorkspaceSidePaneState {
-  return activateSidePaneTab(current, {
-    ...tab,
-    openedAt: tab.openedAt ?? Date.now(),
-  });
-}
-
 export function activateBrowserSidePane(
   current: WorkspaceSidePaneState | null,
   options?: {

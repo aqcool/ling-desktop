@@ -31,4 +31,4 @@ Workspace 现在有底部 Terminal 面板，也有右侧 side pane tabs。用户
 - `packages/ui/src/hooks/useAppPanels.ts`：新增打开 Terminal side pane tab 的 handler，并按 workspace 名生成唯一标题。
 - `packages/ui/src/app-shell/AnimatedSidePanePanel.tsx`：在 `+` 菜单和 tab 内容区接入单实例 Terminal。
 - `packages/ui/src/SidePaneTerminalPane.tsx`：承载无内嵌 tabs 的单个 `TerminalSession`。
-- `packages/ui/src/app-shell/SidePaneTabTrigger.tsx` / `SidePaneTabOverview.tsx`：补标题、图标和搜索标签。
+- `packages/ui/src/app-shell/SidePaneTabTrigger.tsx`：提供标题和图标。

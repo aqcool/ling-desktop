@@ -8,7 +8,7 @@ import {
   resolveItemDescription,
   resolvePluginStoreSegment,
 } from "@/settings/pluginStoreListing.js";
-import { useEffect, type ReactNode } from "react";
+import { isValidElement, useEffect, type ReactElement, type ReactNode } from "react";
 import { PluginStoreAvatar } from "@/settings/PluginStoreAvatar.js";
 import { PuzzleIcon, type LucideIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button.js";
@@ -230,7 +230,7 @@ export function SidePaneLauncherRow({
   onOpen,
 }: {
   itemId: string;
-  icon: LucideIcon;
+  icon: LucideIcon | ReactElement;
   avatar?: ReactNode;
   label: string;
   description?: string;
@@ -249,7 +249,11 @@ export function SidePaneLauncherRow({
       {/* 应用插件复用市场图标来源；固定 PuzzleIcon 会忽略已发布的品牌图片。 */}
       {avatar ?? (
         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-surface">
-          <Icon className="size-6 text-foreground-subtle" aria-hidden="true" />
+          {isValidElement(Icon) ? (
+            Icon
+          ) : (
+            <Icon className="size-6 text-foreground-subtle" aria-hidden="true" />
+          )}
         </span>
       )}
       <span className="min-w-0 flex-1">

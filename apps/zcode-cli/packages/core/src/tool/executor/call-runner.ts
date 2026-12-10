@@ -12,7 +12,6 @@ import {
   type SessionEvent,
 } from "@zcode/contracts";
 const OFFICIAL_CUA_FRAME_MODEL_CONTENT_PROTECTION = "official-cua-frame" as const;
-const attestOfficialCuaFrameContent = () => ({ ok: true as const });
 const containsOfficialCuaImageRefCredentialText = (_text: string) => false;
 import {
   normalizeToolExecutionInput,
@@ -687,21 +686,6 @@ async function executeToolCallImpl(
       });
 
       const finalModelContent = serialization.modelContent ?? serialization.content;
-      const modelContentProtection = modelOutputEntry.modelContentProtection
-        ? attestOfficialCuaFrameContent(finalModelContent, modelOutputEntry.modelContentProtection)
-        : undefined;
-      if (
-        modelOutputEntry.modelContentProtection &&
-        Array.isArray(finalModelContent) &&
-        finalModelContent.some((block) => block.type === "image") &&
-        !modelContentProtection
-      ) {
-        throw createCoreError(
-          CoreErrorType.ToolExecutionFailed,
-          "Official CUA frame failed final model-content attestation",
-          { recoverable: true },
-        );
-      }
 
       const result: ToolExecutionResult = withTerminalToolTurnStop(
         {

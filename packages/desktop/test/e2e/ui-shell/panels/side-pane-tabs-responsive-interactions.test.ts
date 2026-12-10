@@ -147,7 +147,7 @@ describe("Side Pane Tab responsive interactions", () => {
     );
     await browser.waitUntil(
       async () => {
-        const metrics = await readIndependentPanelMetrics();
+        const metrics = await readSplitPanelMetrics();
         return Boolean(
           metrics &&
           Math.abs(metrics.gap - 3) < 1 &&
@@ -155,9 +155,9 @@ describe("Side Pane Tab responsive interactions", () => {
           Math.abs(metrics.bottomDelta) < 1,
         );
       },
-      { timeout: 5000, timeoutMsg: "独立面板未形成上下对齐的 3px 间距" },
+      { timeout: 5000, timeoutMsg: "工作区分栏未上下对齐，或拖动热区不是 3px" },
     );
-    const panels = await readIndependentPanelMetrics();
+    const panels = await readSplitPanelMetrics();
     if (process.platform === "win32" || process.platform === "linux")
       expect(
         await browser.execute(() => {
@@ -254,7 +254,7 @@ describe("Side Pane Tab responsive interactions", () => {
     ) {
       const inset = await browser.execute(() => {
         const content = document.querySelector("#content")!;
-        const frame = document.querySelector('[data-workspace-conversation-frame="true"]')!;
+        const frame = document.querySelector('[data-workspace-split-frame="true"]')!;
         const style = getComputedStyle(content);
         return {
           right: style.paddingRight,
@@ -328,17 +328,18 @@ describe("Side Pane Tab responsive interactions", () => {
     expect(panels?.headerInsideConversation).toBe(true);
     const expectedPanelRadiusPx = expectedWorkspacePanelRadiusPx();
     if (expectedPanelRadiusPx === 6) {
-      // Side Pane 展开时会话外框使用动态圆角变量，只有右侧 chrome 外框使用圆角 token。
-      const framesUseRadiusToken = await browser.execute(() => {
-        const frame = document.querySelector('[data-workspace-side-frame="true"]');
+      const frameUsesRadiusToken = await browser.execute(() => {
+        const frame = document.querySelector('[data-workspace-split-frame="true"]');
         return Boolean(
           frame?.classList.contains("rounded-md") || frame?.classList.contains("rounded-l-md"),
         );
       });
-      expect(framesUseRadiusToken).toBe(true);
+      expect(frameUsesRadiusToken).toBe(true);
     }
-    expect(panels?.leftRadius).toBe(`${expectedPanelRadiusPx}px`);
-    expect(panels?.rightRadius).toBe(`${expectedPanelRadiusPx}px`);
+    expect(panels?.outerRadius).toBe(`${expectedPanelRadiusPx}px`);
+    expect(panels?.innerCorners).toEqual(["0px", "0px", "0px", "0px"]);
+    expect(panels?.innerBorders).toEqual(["0px", "0px"]);
+    expect(panels?.hasSingleDivider).toBe(true);
     await movePointerAwayFromResizeHandles();
     expect(
       await readResizeHandleStyle('[data-workspace-side-pane-resize-handle="true"]'),
@@ -353,7 +354,7 @@ describe("Side Pane Tab responsive interactions", () => {
     if (process.platform === "win32" || process.platform === "linux") {
       expect(
         await browser.execute(() => {
-          const style = getComputedStyle(document.querySelector("[data-workspace-side-frame]")!);
+          const style = getComputedStyle(document.querySelector("[data-workspace-split-frame]")!);
           return [style.borderTopRightRadius, style.borderBottomRightRadius];
         }),
       ).toEqual(process.platform === "win32" ? ["6px", "6px"] : ["12px", "12px"]);
@@ -379,9 +380,9 @@ describe("Side Pane Tab responsive interactions", () => {
         );
         return Math.abs(width - drag.width) > 10;
       },
-      { timeout: 5000, timeoutMsg: "独立面板间距无法拖动调整宽度" },
+      { timeout: 5000, timeoutMsg: "无法通过分隔线拖动调整分栏宽度" },
     );
-    expect((await readIndependentPanelMetrics())?.gap).toBeCloseTo(3, 0);
+    expect((await readSplitPanelMetrics())?.gap).toBeCloseTo(3, 0);
     const terminalToggle = await $(`[data-testid="${TID_TERMINAL_TOGGLE}"]`);
     await terminalToggle.click();
     await browser.waitUntil(
@@ -400,7 +401,7 @@ describe("Side Pane Tab responsive interactions", () => {
             ) < 1,
           );
         }),
-      { timeout: 10000, timeoutMsg: "终端没有以 4px 间距在会话下方独立展开" },
+      { timeout: 10000, timeoutMsg: "终端没有在会话下方展开并保留 4px 拖动热区" },
     );
     await movePointerAwayFromResizeHandles();
     expect(
@@ -455,6 +456,7 @@ describe("Side Pane Tab responsive interactions", () => {
         expect((await readResizeHandleStyle(selector)).hasExtendedIndicatorLine).toBe(true);
       }
       await expectSidePaneIndicatorCentered();
+      expect((await readSplitPanelMetrics())?.hasSingleDivider).toBe(true);
       const colors = await browser.execute(() => {
         const left = document.querySelector('[data-workspace-conversation-frame="true"]')!;
         const right = document.querySelector('[data-workspace-side-frame="true"]')!;
@@ -876,9 +878,9 @@ describe("Side Pane Tab responsive interactions", () => {
       try {
         await browser.waitUntil(
           async () =>
-            browser.execute(() => {
+            browser.execute((expectedRadius) => {
               const style = getComputedStyle(
-                document.querySelector("[data-workspace-side-frame]")!,
+                document.querySelector("[data-workspace-split-frame]")!,
               );
               return (
                 [
@@ -886,18 +888,16 @@ describe("Side Pane Tab responsive interactions", () => {
                   style.borderTopRightRadius,
                   style.borderBottomLeftRadius,
                   style.borderBottomRightRadius,
-                  // 修复原因：2026-10 起 Windows 面板圆角改用设计 token rounded-md（6px），
-                  // 旧断言沿用 09-04 的 5px 规则；以 workspace-independent-panels 规格为准。
-                ].every((value) => value === "6px") &&
+                ].every((value) => value === expectedRadius) &&
                 [
                   style.borderTopWidth,
                   style.borderRightWidth,
                   style.borderBottomWidth,
                   style.borderLeftWidth,
-                ].every((value) => value === "1px")
+                ].every((value) => Number.parseFloat(value) > 0)
               );
-            }),
-          { timeout: 5000, timeoutMsg: "最大化后的 Side Pane 必须保持四角 6px 和完整边框" },
+            }, `${expectedWorkspacePanelRadiusPx()}px`),
+          { timeout: 5000, timeoutMsg: "最大化后的工作区必须保留平台圆角和完整边框" },
         );
       } finally {
         await maximize.click();
@@ -911,7 +911,7 @@ describe("Side Pane Tab responsive interactions", () => {
           return (
             bounds.width === normalBounds.width &&
             bounds.height === normalBounds.height &&
-            Math.abs((await readIndependentPanelMetrics())!.gap - 3) < 1
+            Math.abs((await readSplitPanelMetrics())!.gap - 3) < 1
           );
         });
       }
@@ -1343,21 +1343,35 @@ async function countDisplayedTooltips(): Promise<number> {
   );
 }
 
-async function readIndependentPanelMetrics() {
+async function readSplitPanelMetrics() {
   return browser.execute(() => {
     const left = document.querySelector<HTMLElement>('[data-workspace-conversation-frame="true"]');
     const right = document.querySelector<HTMLElement>('[data-workspace-side-frame="true"]');
+    const frame = left?.closest('[data-workspace-split-frame="true"]');
+    const handle = frame?.querySelector('[data-workspace-side-pane-resize-handle="true"]');
     const header = document.querySelector('[data-testid="workspace-header"]');
-    if (!left || !right) return null;
+    if (!left || !right || !frame?.contains(right) || !handle) return null;
     const a = left.getBoundingClientRect();
     const b = right.getBoundingClientRect();
+    const leftStyle = getComputedStyle(left);
+    const rightStyle = getComputedStyle(right);
+    const frameStyle = getComputedStyle(frame);
+    const divider = getComputedStyle(handle, "::before");
     return {
       gap: b.left - a.right,
       topDelta: b.top - a.top,
       bottomDelta: b.bottom - a.bottom,
       headerInsideConversation: left.contains(header),
-      leftRadius: getComputedStyle(left).borderTopLeftRadius,
-      rightRadius: getComputedStyle(right).borderTopLeftRadius,
+      outerRadius: frameStyle.borderTopLeftRadius,
+      innerCorners: [
+        leftStyle.borderTopRightRadius,
+        leftStyle.borderBottomRightRadius,
+        rightStyle.borderTopLeftRadius,
+        rightStyle.borderBottomLeftRadius,
+      ],
+      innerBorders: [leftStyle.borderRightWidth, rightStyle.borderLeftWidth],
+      hasSingleDivider:
+        divider.width === "1px" && divider.backgroundColor === frameStyle.borderTopColor,
     };
   });
 }

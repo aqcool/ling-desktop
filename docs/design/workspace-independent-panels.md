@@ -1,8 +1,16 @@
-# 工作区独立面板布局
+# 工作区面板布局
 
-## 目标
+## 左右分栏共用外框
 
-桌面和宽屏 Web 保持侧栏，将原本共用外框的会话与 Side Pane 拆成独立面板；窗口根背景、侧栏保持原语义。
+桌面和宽屏 Web 展开 Side Pane 时，工作区横向布局组负责绘制背景、外边框和平台圆角。会话列和 Side Pane 填满同一个外框，两栏各自的内容区域使用直角，无独立边框或阴影。中间保留 3px 的拖动热区，居中绘制一条 1px 的 `border-border` 分隔线。拖动、hover 和键盘聚焦继续使用现有 2px 指示线。
+
+在分栏内打开底部终端时，终端仍在会话列下方，顶部用横线分隔，保留 4px 拖动热区。关闭 Side Pane 后恢复会话列的外框。Side Pane 完整视图继续使用自己的外框，手机继续使用单列和覆盖抽屉。面板状态、尺寸和持久化仍归已有布局控制器管理。
+
+SPT-E2E-000 验证两栏处于同一外框、接缝只有一条分隔线、分栏宽度可拖动及收起后会话恢复全宽。平台外沿尺寸、窗控位置和已有交互继续适用。下方独立外框与透明间距的记录描述此前的实现。
+
+## 原布局记录
+
+此前桌面和宽屏 Web 使用两个独立面板。下文记录原布局和沿用的平台及交互规则。
 
 Workspace layout 的平台圆角：Windows 为 `rounded-md`（默认 6px），macOS Sequoia 及更早版本为 6px，Tahoe 26+ 为 12px，未知 macOS 版本暂用 6px；Linux 和 Web 为 `xl`（12px）。Windows 设置页同步使用 6px。
 
@@ -41,7 +49,7 @@ Window / Sidebar / transparent body layout
 - Windows/Linux 窗控属于最右侧 Header 的内联操作组：Side Pane 关闭时由 WorkspaceHeader 承载，打开时由 Side Header/空态顶部承载；不保留独立悬浮层和原生窗控占位。
 - 桌面 Side Pane 标签栏的空白区域支持拖动窗口；标签与按钮排除窗口拖拽，保留标签排序、切换、关闭和菜单操作。Web 与手机覆盖面板不启用窗口拖拽区域。
 - 收起时，WorkspaceHeader 显示展开按钮；展开时该按钮移至 Side Header 右侧，空态也保留同一收起入口。复用现有开关与快捷键，手机覆盖面板继续使用抽屉关闭入口。
-- Side Header 标签总览、新增标签按钮和 tab item 统一使用 ghost 风格。Tab 默认与头部背景一致，hover 使用 `bg-hover`、选中使用 `bg-selected`，均不显示 outline 边框；关闭按钮绝对定位，不占标题空间、不叠加背景遮罩，拖动预览也不显示边框，保留键盘焦点提示。
+- Side Header 新增标签按钮和 tab item 统一使用 ghost 风格。Tab 默认与头部背景一致，hover 使用 `bg-hover`、选中使用 `bg-selected`，均不显示 outline 边框；关闭按钮绝对定位，不占标题空间、不叠加背景遮罩，拖动预览也不显示边框，保留键盘焦点提示。
 - Tab 关闭按钮仅在选中、hover 或键盘焦点位于 tab 内时显示；隐藏时不接收鼠标点击；icon 和文字归入独立 item-content，溢出仅用 mask 淡出，不显示省略号；关闭按钮显示时仅将渐隐区域左移，内容宽度、位置不变。触屏用户先选中 tab，再操作关闭按钮。
 - 选中 tab 在 hover 时继续保持 `bg-selected`，不切换为 `bg-hover`。
 - WorkspaceHeader 与 Side Header 的分隔线使用 `border-border/50`；新任务草稿的 WorkspaceHeader 始终使用透明分隔线，包括展开 Side Pane 时。
@@ -82,7 +90,7 @@ Windows/Linux 复用同一内联窗控组件，28px 按钮、16px 图标、2px �
 
 - 设置页主内容框在 macOS、Windows、Linux 桌面统一使用 4px 外层 padding：保留左侧导航相邻边的既有 0px 间距，并以 4px 顶部拖拽留白承接内容面板；Web 不增加桌面外框留白。此项只统一大结构边距，不改变设置内容区自身 padding。
 
-- Side Header 与 WorkspaceHeader 统一使用 8px 左右内边距：标签总览左侧、窗控操作组右侧及 launcher 空态一致，按钮尺寸与标签内部间距不变。
+- Side Header 与 WorkspaceHeader 统一使用 8px 左右内边距：首个标签左侧、窗控操作组右侧及 launcher 空态一致，按钮尺寸与标签内部间距不变。
 - 职业引导页的 Windows/Linux 窗控与 Workspace、Settings 对齐：48px 标题区域计入 4px 外层留白和 1px 边框，控件距窗口顶部 15px、右侧 13px。深浅主题及窗口尺寸变化时保持同一 CSS 几何；macOS 和手机 Web 不显示该组自绘窗控。
 
 - Windows 自绘窗控采用普通 flex 布局，紧跟 Side Pane 开关，复用其 `icon-md` 尺寸、默认圆角和 2px 间距，关闭 hover 保持红色。Side Pane 收起时属于 WorkspaceHeader，展开时属于 Side Header（含 launcher 空态）；不使用绝对定位覆盖层，也不为它额外预留 native caption 空白。设置页窗控跟随其现有菜单操作组。

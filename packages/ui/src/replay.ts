@@ -17,19 +17,6 @@ export {
 } from "./v4/V4ConversationContext.js";
 export { SessionDataLayer, type SessionLease } from "./v4/sessionDataLayer.js";
 export type { ConversationTransport, ConversationAttachmentReadParams } from "./v4/transport.js";
-export { WorkflowRunPhaseList } from "./app-shell/WorkflowRunPhaseList.js";
-export { WorkflowRunSectionToggle } from "./app-shell/WorkflowRunSectionToggle.js";
-export {
-  workflowRunEventLines,
-  workflowRunResultView,
-  type WorkflowActorInstance,
-  type WorkflowRunEventItem,
-  type WorkflowRunEventLine,
-} from "./app-shell/workflowRunPanel.js";
-export { WorkflowTimeline } from "./components/workflow-timeline/WorkflowTimeline.js";
-export { buildWorkflowTimeline } from "./components/workflow-timeline/timeline-model.js";
-export type { WorkflowCausalityGraphData } from "./components/workflow-graph/types.js";
-export { workflowRunOverlay } from "./components/workflow-graph/run-status.js";
 export { TooltipProvider } from "./components/ui/tooltip.js";
 export { ServiceProvider } from "./hooks/useServices.js";
 export { PlatformProvider } from "./hooks/usePlatform.js";

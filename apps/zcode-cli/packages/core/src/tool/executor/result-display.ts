@@ -377,7 +377,6 @@ function createCuaToolResultDisplay(
   const targetApp = officialCua
     ? cuaTargetAppDisplaySchema.safeParse(meta?.[CUA_TARGET_APP_DISPLAY_META_KEY])
     : undefined;
-  const permissionStatus = undefined;
 
   // MCP modelContent 会把 structuredContent 展平成文本；在展平前生成独立、有限长的
   // display，才能让实时事件和历史会话稳定区分 CUA 错误与结构化结果。
@@ -393,7 +392,6 @@ function createCuaToolResultDisplay(
       ? { suggestedAction: errorRecord.suggested_action }
       : {}),
     ...(targetApp?.success ? { targetApp: targetApp.data } : {}),
-    ...(permissionStatus?.success ? { permissionStatus: permissionStatus.data } : {}),
     ...(media.length > 0 ? { media } : {}),
     ...(truncated ? { truncated: true } : {}),
   };

@@ -56,21 +56,10 @@ import { sendMessageToolEntry } from "./send-message.js";
 import { respondToCoordinatorToolEntry } from "./respond-to-coordinator.js";
 import { createSubmitResultToolEntry, submitResultToolEntry } from "./submit-result.js";
 import { escalateToolEntry } from "./escalate.js";
-import { resolveWorkflowQuestionToolEntry } from "./resolve-workflow-question.js";
-import { fillWorkflowHoleToolEntry } from "./fill-workflow-hole.js";
 import { taskOutputToolEntry } from "./task-output.js";
 import { taskStopToolEntry } from "./task-stop.js";
-import { amendWorkflowToolEntry } from "./amend-workflow.js";
-import { createWorkflowToolEntry } from "./create-workflow.js";
-import { saveWorkflowToolEntry } from "./save-workflow.js";
-import { listSavedWorkflowsToolEntry } from "./list-saved-workflows.js";
 import { listModelsToolEntry } from "./list-models.js";
 import { waitForMcpServersToolEntry } from "./wait-for-mcp-servers.js";
-import { evalWorkflowSnippetToolEntry } from "./eval-workflow-snippet.js";
-import { listWorkflowRunsToolEntry } from "./list-workflow-runs.js";
-import { getWorkflowRunToolEntry } from "./get-workflow-run.js";
-import { resumeWorkflowRunToolEntry } from "./resume-workflow-run.js";
-// import { workflowToolEntry } from "./workflow.js";
 import { createToolRuleNameSet } from "../tool-visibility.js";
 
 // direct 分支保留 Glob/Grep 工具实现；embedded search 分支由 registerBuiltInTools
@@ -111,39 +100,9 @@ export const builtInTools: ToolEntry[] = [
   taskToolEntry,
   skillToolEntry,
   jsToolEntry,
-  createWorkflowToolEntry,
-  amendWorkflowToolEntry,
-  // 保存的定义：写侧 gate 与 CreateWorkflow 同档（alwaysAsk），读侧无 gate。
-  saveWorkflowToolEntry,
-  // workflow 创作的实验通道：同步、只读（v1）、完全瞬态。
-  evalWorkflowSnippetToolEntry,
-  // run 内省的两个只读工具：主会话 always-on、无 gate。它们不进 WORKFLOW_CHILD_DISALLOWED_TOOLS——
-  // 那条禁令的理由是 CreateWorkflow 的 alwaysAsk 在子 runtime 里无窗可弹，只读查询不适用；但子
-  // runtime 不持有 run 端口，它们在那里必然失败，所以按另一条规则从子 runtime 移除
-  // （runtime/helpers/tool-allowlist.ts 的 RUN_INTROSPECTION_TOOLS）。
-  listWorkflowRunsToolEntry,
-  getWorkflowRunToolEntry,
-  // run 的恢复入口：与上面两个只读内省工具同族（run_id 键、端口探测失败同款），但它是
-  // 执行语义——alwaysAsk 非 yolo 不可（cancelled 是用户的显式停止决定，复活必须先问），
-  // 因此须进 WORKFLOW_CHILD_DISALLOWED_TOOLS（child yolo 无窗可弹）。插在 GetWorkflowRun 之后：run 工具簇 list/get/resume 相邻。
-  resumeWorkflowRunToolEntry,
-  // 升级问答的主代理侧：与上面三个 run 工具同族——
-  // 同一个 dwf run 端口、同款 typeof 探测失败。与它们的不同点在下游：它进 actor 会话的
-  // 禁用名单（bootstrap 的 workflowActorToolPolicy），子代理不许替主代理作答。
-  resolveWorkflowQuestionToolEntry,
-  // 留白补全的主代理侧（docs/dynamic-workflow/launch.md「The `FillWorkflowHole` tool」）：与
-  // ResolveWorkflowQuestion 同族（run 端口、typeof 探测失败同款），但它在写脚本——与 AmendWorkflow
-  // 同一道 alwaysAsk 门、同一条 owner 免确认规则，也同它一起进 workflow child 的禁用名单。
-  fillWorkflowHoleToolEntry,
-  // 定义清单（与上面两个 run 工具是两件事：那是历史，这是可跑的东西）。同为只读、无 gate。
-  listSavedWorkflowsToolEntry,
-  // 模型目录：同为只读、无 gate 的发现面，服务于 CreateWorkflow / AmendWorkflow 的
-  // `subagent_model`。不进 WORKFLOW_CHILD_DISALLOWED_TOOLS
-  // ——那条禁令的理由是 alwaysAsk 在 child 里无窗可弹，只读查询不适用。
   listModelsToolEntry,
   // MCP 连接中的等待入口；只在 runtime 持有 MCP 会话时注册，本轮是否可见由 getTools(model) 决定。
   waitForMcpServersToolEntry,
-  // workflowToolEntry,
 ];
 
 /**

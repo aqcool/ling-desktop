@@ -14,7 +14,7 @@
 | Tooltip hover | 未满 1500ms / 满 1500ms / 跨 Tab                             | 三类均覆盖                                                                            |
 | 客户端        | Desktop / mobile Web touch                                   | Desktop 覆盖；触屏不依赖 hover，剪枝 Tooltip；移动布局由组件级响应式测试覆盖          |
 | 鼠标中键      | active / inactive tab                                        | Desktop 覆盖；中键关闭不激活目标 tab，并阻止浏览器默认中键滚动                        |
-| 其他交互      | 拖拽、右键、标签总览                                         | 不属于本次改动，使用既有组件测试，不在本组重复覆盖                                    |
+| 其他交互      | 拖拽、右键                                                   | 使用既有交互用例                                                                      |
 
 ## 接受的 Case
 
@@ -26,12 +26,12 @@
 
 接受 [问候语规格](../ui/chat-empty-time-greeting.md#回归验收) 中的 DGJ01–03。真实桌面回归检查右侧面板开关、拖动时的中间布局；共享组件浏览器验收补充连续宽度、快速反向、语言切换和手机紧凑模式。只改变布局，不请求模型。候选保留 manual-review/pending。
 
-### SPT-E2E-000 独立面板平台圆角与拖动指示线
+### SPT-E2E-000 工作区分栏外框与拖动指示线
 
 - Setup：桌面新任务草稿，展开 Side Pane 和底部 Terminal，分别使用亮暗主题。
 - Action：等待平台状态和布局就绪，hover 并拖动 Sidebar、Side Pane、Terminal 手柄。
-- Assertions：Windows 5px，Sequoia 及更早 macOS 6px，Tahoe 26+ 12px，Linux 12px；三处热区保持 4px，指示线为沿边 2px foreground-subtlest/50、无 mask，默认隐藏且 hover/拖动可见，尺寸真实变化。
-- 居中回归：Side Pane 为 3px 热区、2px 指示线；亮暗主题及拖动后，指示线中心与左右面板间隙中心误差小于 0.1px。
+- Assertions：左右两栏共享平台圆角外框，内侧无独立边框；接缝常驻一条 1px 分隔线。Sidebar 和 Terminal 的热区为 4px，Side Pane 为 3px。2px 拖动指示线默认隐藏，hover、聚焦或拖动时可见，拖动实际改变面板尺寸。
+- 居中回归：亮暗主题及拖动后，Side Pane 指示线中心与分隔线中心误差小于 0.1px。
 - 数据链路补充：useAppChromeStateAutoUpdate.test.ts 运行真实 hook，以平台异步查询返回 macOS 15/26，验证半径与订阅清理；用于在非 macOS CI 中捕获 macOS 查询被守卫跳过的问题。不能替代 macOS 原生视觉验收。
 
 ### SPT-E2E-001 默认宽度与跟随加号
@@ -81,11 +81,11 @@
 - 边界：服务由浏览器 fixture 注入，在 plugin tab owner 边界检查请求，不启动沙箱、Agent 或真实手机远控。
 - 当前验证：2026-10-19 自动浏览器 E2E 16/16 通过，含 4 组并发安装与操作互不阻塞、8 组操作进度，以及同插件多 surface / 减少动画偏好回归。夹具按当前面板 owner 初始化默认 new-tab；仍为 manual-review/pending，不代表真实 Agent 安装、插件沙箱或手机远控验证。
 
-### SPT-E2E-008 对话隔离的关闭与恢复（manual-review/pending）
+### SPT-E2E-008 按对话隔离标签关闭（manual-review/pending）
 
 - Setup：同一工作区的 A/B 两个对话各有 Browser 和站点权限设置 tab。
-- Action：B 关闭其他、关闭全部；切回 A 检查保留，再关闭 A 的设置 tab；切 B 检查最近关闭，再切回 A 重新打开。
-- Assertions：B 的关闭不删除 A 的隐藏 tab；最近关闭仅显示当前 owner 的记录；A 重新打开恢复原设置 tab；Browser main 关闭与 UI 一致。
+- Action：在 B 关闭其他标签并关闭全部，切回 A 检查原有标签，直接从标签栏关闭 A 的设置页。
+- Assertions：首次打开标签栏时，首个标签左侧只有头部内边距。B 的批量关闭保留 A 的隐藏标签；从 A 的标签栏关闭设置页后，仅移除选中的设置标签。Browser main 关闭与 UI 一致。
 - 证据：真实 Electron 菜单/标签/设置页面与 renderer 日志。不请求模型，不改网页权限决策，不需要 provider fixture。自动通过仍保持人工 review pending。
 - 单测补充：同路径不同 workspaceIdentity、公共/对话/草稿 tab、各 intrinsic owner 类型、无可见标签、异步关闭等待中切换工作区/对话或打开新 tab、main 拒绝关闭。
 

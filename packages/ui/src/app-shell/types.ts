@@ -18,7 +18,7 @@ import type {
 import type { IServiceAccessor } from "@zcode/services";
 import type { WebRemoteControlWorkspaceSwitcherApi } from "@/root/types.js";
 import type { WebRemoteControlTerminalTransportState } from "@/root/types.js";
-import type { BrowserNavigationRequest, RecentClosedSidePaneTab } from "@/hooks/useAppPanels.js";
+import type { BrowserNavigationRequest } from "@/hooks/useAppPanels.js";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";
 import type { AssistantPreviewCardsAutoOpenRequest } from "@/lib/assistantPreviewCards.js";
 import type {
@@ -248,7 +248,6 @@ export interface WorkspaceShellLayoutProps extends AppProps {
   /** Side Pane 完整视图控制器（仅桌面；spec：docs/ui/side-pane-full-view.md）。 */
   sidePaneFullView?: SidePaneFullViewController;
   sidePaneState: WorkspaceSidePaneState | null;
-  recentClosedSidePaneTabs: RecentClosedSidePaneTab[];
   shellPanelIds: string[];
   projectName: string;
   workspaceTabs: Array<{
@@ -367,7 +366,6 @@ export interface WorkspaceShellLayoutProps extends AppProps {
   handleCloseSidePaneTab: (tabId: string) => void;
   handleCloseOtherSidePaneTabs: (tabId: string) => void;
   handleCloseAllSidePaneTabs: () => void;
-  handleReopenClosedSidePaneTab: (tabId: string) => void;
   handleBrowserNavigationRequestHandled: (requestId: string) => void;
   setIsTerminalOpen: (open: boolean) => void;
   setGitSelectedSourceId: (value: GitChangeSourceId) => void;

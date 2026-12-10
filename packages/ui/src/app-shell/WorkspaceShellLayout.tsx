@@ -358,7 +358,6 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   isBrowserOpen,
   supportsEmbeddedBrowser,
   sidePaneState,
-  recentClosedSidePaneTabs,
   projectName,
   workspaceTabs,
   activeTaskId,
@@ -439,7 +438,6 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   handleCloseSidePaneTab,
   handleCloseOtherSidePaneTabs,
   handleCloseAllSidePaneTabs,
-  handleReopenClosedSidePaneTab,
   handleBrowserNavigationRequestHandled,
   setIsTerminalOpen,
   setGitSelectedSourceId,
@@ -851,6 +849,16 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   const workspaceSessionActionDisabled =
     Boolean(workspaceReadOnlyReason) || reloadSessionDisabled || reloadSessionPending;
   const simplifyHeaderForNarrowRemote = isWebRemoteControlShell && isWebRemoteControlMobileViewport;
+  const hasSharedWorkspaceFrame =
+    isSidePaneVisible && !isFullView && !simplifyHeaderForNarrowRemote;
+  const workspaceWindowChromeClassName = resolveWorkspaceShellWindowChromeClass({
+    isMacDesktop,
+    isWindowsDesktop,
+    isLinuxDesktop,
+    macOSMajorVersion: desktopWindowChromeState?.macOSMajorVersion,
+    isWindowsMaximized: desktopWindowChromeState?.isMaximized ?? false,
+    supportsNativeRoundedCorners: desktopWindowChromeState?.supportsNativeRoundedCorners ?? null,
+  });
   const showTopOverlayNewTaskButton = !isSidebarVisible;
   const workspaceSidebarResizeLabel = intl.formatMessage({
     id: "workspaceSidebar.resizeSidebar",
@@ -2072,15 +2080,8 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
       services={services}
       isDesktop={isDesktop}
       isWindowsDesktop={isWindowsDesktop}
-      frameClassName={resolveWorkspaceShellWindowChromeClass({
-        isMacDesktop,
-        isWindowsDesktop,
-        isLinuxDesktop,
-        macOSMajorVersion: desktopWindowChromeState?.macOSMajorVersion,
-        isWindowsMaximized: desktopWindowChromeState?.isMaximized ?? false,
-        supportsNativeRoundedCorners:
-          desktopWindowChromeState?.supportsNativeRoundedCorners ?? null,
-      })}
+      frameClassName={workspaceWindowChromeClassName}
+      sharedFrame={!options.mobileOverlay && hasSharedWorkspaceFrame}
       showWindowControls={!options.mobileOverlay && usesInlineWindowControls}
       // 工作区保活与侧栏动画会保留 DOM；独立 guest 浮层必须同步服从当前页面的展示状态。
       isVisible={
@@ -2117,7 +2118,6 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
       }
       fullViewSlotRef={options.mobileOverlay ? undefined : setFullViewSlotElement}
       sidePaneState={sidePaneState}
-      recentClosedSidePaneTabs={recentClosedSidePaneTabs}
       isBrowserOpen={isBrowserOpen}
       supportsEmbeddedBrowser={supportsEmbeddedBrowser}
       workspaceAbsPath={workspaceAbsPath}
@@ -2150,7 +2150,6 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
       onCloseTab={handleCloseSidePaneTab}
       onCloseOtherTabs={handleCloseOtherSidePaneTabs}
       onCloseAllTabs={handleCloseAllSidePaneTabs}
-      onReopenClosedTab={handleReopenClosedSidePaneTab}
       onOpenBrowserTab={handleOpenBrowserTab}
       onOpenBrowserPermissionSettings={handleOpenBrowserPermissionSettings}
       onOpenWhiteboard={handleOpenWhiteboard}
@@ -2397,8 +2396,14 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
           <ResizablePanelGroup
             layoutId="workspace-body-layout"
             panelIds={WORKSPACE_BODY_PANEL_IDS}
+            data-workspace-split-frame={hasSharedWorkspaceFrame ? "true" : undefined}
             className={cn(
               "min-h-0 flex-1",
+              hasSharedWorkspaceFrame &&
+                cn(
+                  workspaceWindowChromeClassName,
+                  "overflow-hidden border-[0.5px] bg-background shadow-xs",
+                ),
               isWebRemoteControlShell && "max-md:!flex-col",
               // 完整视图：面板外框以 Group 为定位容器铺满整行，对话内容由宿主 fixed 定位。
               // 修复原因：曾用 CSS 把对话列 flex 压成 0，react-resizable-panels 以各 panel offsetWidth
@@ -2442,20 +2447,15 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
                       data-workspace-conversation-frame="true"
                       className={cn(
                         "relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background",
+                        !hasSharedWorkspaceFrame &&
+                          cn(
                         isSidePaneVisible
                           ? "rounded-[var(--workspace-panel-radius)] border border-border"
-                          : resolveWorkspaceShellWindowChromeClass({
-                              isMacDesktop,
-                              isWindowsDesktop,
-                              isLinuxDesktop,
-                              macOSMajorVersion: desktopWindowChromeState?.macOSMajorVersion,
-                              isWindowsMaximized: desktopWindowChromeState?.isMaximized ?? false,
-                              supportsNativeRoundedCorners:
-                                desktopWindowChromeState?.supportsNativeRoundedCorners ?? null,
-                            }),
+                              : workspaceWindowChromeClassName,
                         isTerminalVisible && "rounded-b-[var(--workspace-panel-radius)] border-b",
                         "border-[0.5px]",
                         !isFullView && "shadow-xs",
+                          ),
                         isWebRemoteControlShell &&
                           "max-md:rounded-none max-md:border-x-0 max-md:border-b-0",
                         // 完整视图由面板外框或浮窗外框承担边框与圆角，对话 frame 不再叠一层。
@@ -2686,20 +2686,16 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
                   {isWebRemoteControlShell ||
                   (workspaceMainView !== "automations" && workspaceMainView !== "plugin-store") ? (
                     <AnimatedTerminalPanel
-                      frameClassName={cn(
+                      frameClassName={
+                        hasSharedWorkspaceFrame
+                          ? "border-t border-border"
+                          : cn(
                         isSidePaneVisible
                           ? "rounded-[var(--workspace-panel-radius)] border border-border"
-                          : resolveWorkspaceShellWindowChromeClass({
-                              isMacDesktop,
-                              isWindowsDesktop,
-                              isLinuxDesktop,
-                              macOSMajorVersion: desktopWindowChromeState?.macOSMajorVersion,
-                              isWindowsMaximized: desktopWindowChromeState?.isMaximized ?? false,
-                              supportsNativeRoundedCorners:
-                                desktopWindowChromeState?.supportsNativeRoundedCorners ?? null,
-                            }),
+                                : workspaceWindowChromeClassName,
                         "rounded-t-[var(--workspace-panel-radius)] border-t",
-                      )}
+                            )
+                      }
                       services={services}
                       workspaceAbsPath={workspaceAbsPath}
                       workspaceIdentity={workspaceIdentity}

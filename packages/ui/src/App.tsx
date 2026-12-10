@@ -216,7 +216,6 @@ export function App({
     isTerminalOpen,
     setIsTerminalOpen,
     sidePaneState,
-    recentClosedSidePaneTabs,
     isSidePaneCollapsed,
     setIsSidePaneCollapsed,
     isSidebarVisible,
@@ -262,7 +261,6 @@ export function App({
     handleCloseSidePaneTab,
     handleCloseOtherSidePaneTabs,
     handleCloseAllSidePaneTabs,
-    handleReopenClosedSidePaneTab,
     handleBrowserNavigationRequestHandled,
     handleBrowserPageMetadataChange,
     markSidePaneDraftPromotion,
@@ -1288,7 +1286,6 @@ export function App({
             isSidePaneOpen={isSidePaneOpen}
             sidePaneFullView={supportsSidePaneFullView ? sidePaneFullView : undefined}
             sidePaneState={sidePaneState}
-            recentClosedSidePaneTabs={recentClosedSidePaneTabs}
             shellPanelIds={shellPanelIds}
             projectName={projectName}
             workspaceTabs={workspaceTabs}
@@ -1370,7 +1367,6 @@ export function App({
             handleCloseSidePaneTab={handleCloseSidePaneTab}
             handleCloseOtherSidePaneTabs={handleCloseOtherSidePaneTabs}
             handleCloseAllSidePaneTabs={handleCloseAllSidePaneTabs}
-            handleReopenClosedSidePaneTab={handleReopenClosedSidePaneTab}
             handleBrowserNavigationRequestHandled={handleBrowserNavigationRequestHandled}
             setIsTerminalOpen={setIsTerminalOpen}
             setGitSelectedSourceId={setGitSelectedSourceId}

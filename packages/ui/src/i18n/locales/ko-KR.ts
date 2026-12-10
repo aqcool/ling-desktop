@@ -1995,11 +1995,6 @@ const koKR: Record<string, string> = {
   "diff.error.description": "잠시 후 다시 시도하세요. 현재 오류: {message}",
   "diff.preview.truncatedLines":
     "Diff 미리 보기가 잘렸습니다. UI 응답성을 유지하기 위해 {count}줄이 생략되었습니다.",
-  "sidePane.tabOverview": "탭 검색",
-  "sidePane.searchTabs": "탭 검색...",
-  "sidePane.openTabs": "열린 탭",
-  "sidePane.recentlyClosedTabs": "최근 닫은 탭",
-  "sidePane.noTabsFound": "탭을 찾을 수 없습니다.",
   "sidePane.closeTab": "{title} 닫기",
   "sidePane.closeCurrentTab": "탭 닫기",
   "sidePane.closeOtherTabs": "다른 탭 닫기",

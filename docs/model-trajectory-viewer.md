@@ -57,7 +57,7 @@ UI 层：
   匹配后打开侧边栏 tab，避免把回调贯穿整棵任务列表树，也避免多 workspace 实例串开。
 - 侧边栏 tab：`lib/workspaceSidePane.ts` 新增 `model-trajectory` tab 类型与 `openModelTrajectorySidePane`；
   `app-shell/AnimatedSidePanePanel.tsx` 渲染 `ModelTrajectoryPane`；
-  `app-shell/SidePaneTabTrigger.tsx` / `SidePaneTabOverview.tsx` 补图标与标题。
+  `app-shell/SidePaneTabTrigger.tsx` 提供图标与标题。
 - 视图：`ModelTrajectoryPane.tsx` + `ModelTrajectoryPaneParts.tsx`，数据走 `hooks/useModelTrajectory.ts`。
   轨迹内容区使用原生纵向滚动容器，不使用 Radix `ScrollArea`；避免其内部自动插入
   `min-width: 100%; display: table` 的内容包装层，导致长轨迹内容参与异常宽度计算。

@@ -14,7 +14,7 @@
 
 ## 归属与操作契约
 
-显示、关闭当前/其他/全部、最近关闭和重新打开，共用 `workspaceKey + ownerTaskId` scope：
+显示和关闭当前、其他或全部标签页，共用 `workspaceKey + ownerTaskId` scope：
 
 - 先匹配工作区（`workspaceIdentity?.trim() || workspacePath`）；旧的未标记工作区 tab 沿用所在 registry。
 - 新 tab 提交时独立补齐缺失的工作区和 owner；已有 owner 不得覆盖，但不能因已有 owner 而漏掉工作区。
@@ -22,9 +22,8 @@
 - browser-use 使用 `sessionId`；Subagent/Bash 使用 `rootSessionId`；侧边聊天、Plan、Workflow、插件面板使用 `parentSessionId`；其余使用冻结的 `ownerTaskId`。未标记 owner 与 null 保持草稿语义。
 - 关闭菜单只选择当前可见 tab。关闭后只激活当前 scope 的剩余 tab；展开时没有可见 tab 则创建当前 scope 的新标签页，保持展开；主动收起不变。隐藏 tab 保留。
 - 「进入草稿默认收起」只在进入 scope 时生效：首次同步，或 `workspaceKey` / `ownerTaskId` 变化。草稿 scope 内只有插件面板 scope（`pluginUiSessionId` / 插件工作区）变化时，只重新选择活动 tab，展开/收起保持当前值；没有可见 tab 时仍收起，活动 tab 为插件面板及已有任务的规则不变。草稿 runtime 的插件 session id 在草稿创建后才异步到达；这条变化不是重新进入草稿，不能收起用户刚在草稿里打开的文件树、浏览器等 tab（MPS01 回归）。
-- 最近关闭只显示当前 scope 可恢复的 tab；重新打开也校验同一 scope，保持原归属。工作区公共 tab 可在该工作区的不同对话恢复。
 - Browser 仍先由 main 确认关闭，再删除 UI 壳。异步关闭仅处理点击时选中的 tab id；等待期间新开的 tab 不在关闭范围。完成时更新原工作区，当前对话的激活/折叠态按完成时的 scope 解析，不能被旧操作覆盖。
-- 任务归档或永久删除后，它名下的全部 tab 都关闭（任务专属 tab：在该任务 scope 可见、在草稿 scope 不可见；工作区公共 tab 与草稿 tab 不动）。桌面由 Window Host Controller 在其 source 发出带 taskId 的 `task_archived` / `task_deleted` 事件时转发实时信号 `onDynamicTasksRemovedSignal`（含被移除的 taskIds，覆盖窗口内所有工作区；手动、手机、自动归档与 CLI 删除都走这条事实流）。该信号发给每个 Controller attachment（桌面窗口与手机远控各自清理自己的 registry，处理幂等），不沿用未读信号「只发给桌面 base attachment」的限制；Web 没有 Controller，退回当前工作区带 taskId 的 `task_archived` / `task_deleted` 事件（批量永久删除只作用于已归档任务，归档时已处理）。两者由 `subscribeTasksRemoved` 按环境注入，每个环境只有一个来源。renderer 按信号里的工作区更新对应 registry，非当前工作区写入其持久化 memory。Browser / browser-use 由 host 经 main 关闭 guest，再经 `BrowserViewCloseTab` 移除壳，renderer 不重复关闭；其余 tab 由 renderer 关闭，并照常释放终端会话与侧边聊天 runtime。这些 tab 不进入最近关闭。取消归档不恢复已关闭的 tab。
+- 任务归档或永久删除后，它名下的全部 tab 都关闭（任务专属 tab：在该任务 scope 可见、在草稿 scope 不可见；工作区公共 tab 与草稿 tab 不动）。桌面由 Window Host Controller 在其 source 发出带 taskId 的 `task_archived` / `task_deleted` 事件时转发实时信号 `onDynamicTasksRemovedSignal`（含被移除的 taskIds，覆盖窗口内所有工作区；手动、手机、自动归档与 CLI 删除都走这条事实流）。该信号发给每个 Controller attachment（桌面窗口与手机远控各自清理自己的 registry，处理幂等），不沿用未读信号「只发给桌面 base attachment」的限制；Web 没有 Controller，退回当前工作区带 taskId 的 `task_archived` / `task_deleted` 事件（批量永久删除只作用于已归档任务，归档时已处理）。两者由 `subscribeTasksRemoved` 按环境注入，每个环境只有一个来源。renderer 按信号里的工作区更新对应 registry，非当前工作区写入其持久化 memory。Browser / browser-use 由 host 经 main 关闭 guest，再经 `BrowserViewCloseTab` 移除壳，renderer 不重复关闭；其余 tab 由 renderer 关闭，并照常释放终端会话与侧边聊天 runtime。取消归档保留归档后的标签状态。
 - 除上面的归档/删除信号与下面「草稿首发迁移」的 owner 升级外，不增加 tab 状态源、权限队列、超时、持久化格式或跨进程协议；桌面/手机共用 UI 归属逻辑，Browser main authority 和 continuous/replayable 消息边界不变。
 
 ### 草稿首发迁移
@@ -59,8 +58,8 @@ sequenceDiagram
 flowchart LR
   S[工作区与对话 scope] --> V[统一归属判断]
   R[现有 tab registry] --> V
-  V --> D[显示与最近关闭]
-  V --> C[选择关闭 id / 校验重新打开]
+  V --> D[显示标签]
+  V --> C[选择关闭 id]
   C --> A[原有资源关闭 authority]
   A --> M[更新原 registry]
   M --> F[按当前 scope 选择活动标签]
@@ -69,7 +68,7 @@ flowchart LR
 ## UI 行为
 
 - tab strip 的「+」直接创建并激活一个「新标签页」（New tab），不再弹出应用菜单。每次点击生成独立 id，允许同时保留多个新标签页。
-- 新标签页是统一 registry 中的 `new-tab` 类型，归属创建时的工作区与对话；聚焦、拖拽排序、关闭、关闭其他/全部沿用现有 tab 操作（新标签页不进入最近关闭），不维护第二套局部 tab 状态。
+- 新标签页是统一 registry 中的 `new-tab` 类型，归属创建时的工作区与对话；聚焦、拖拽排序、关闭、关闭其他/全部沿用现有 tab 操作。
 - 新标签页复用标准 tab trigger，使用空白文件图标与关闭按钮，宽度沿用其他标签（最小 60px、最大 156px）；标题不拉伸填满剩余区域。
 - 内容复用空态的新标签页入口与推荐应用插件；选择工具或应用沿用既有打开动作，并在原位置替换当前新标签页；已打开的单例只激活既有标签并移除当前新标签页。查看所有插件仍保留来源新标签页供返回。插件宿主支持边界与去重规则保持不变。
 - 推荐插件安装、恢复或启用期间，仅当前插件的入口在加载文案旁显示旋转图标，并标记 `aria-busy`；其他插件保留自己的安装、启用或打开文案。同一插件的多个 surface 共享进度。推荐列表继续禁用至当前操作结束，成功或失败后清除图标与忙碌状态并恢复可操作；成功后仍需用户另点打开。空态与新标签页、桌面与手机布局遵循同一规则；系统要求减少动画时保留静态加载图标和文案。
@@ -88,7 +87,7 @@ flowchart LR
 - 工具栏完整布局已放得下时，尺寸通知只读取现有几何，不克隆测量节点。发生溢出或已有压缩状态时，继续使用不可见副本测量，保持原折叠顺序、恢复顺序、焦点与打开中的选择器。测量结果仍只是 DOM 布局投影，不新增业务状态或延时同步。
 - New Task 草稿态与已有 Task 复用同一个 `WorkspaceHeader` 骨架，通过 `variant="draft"` 隐藏 task 专属上下文和菜单，并保留 Help / Terminal / Side Pane 与平台 caption 操作区。进入新草稿时 side pane 继续默认收起，用户点击按钮后按草稿 owner 恢复已有 tab；没有可见 tab 时创建真实的 `New tab`（新标签页）标签，并显示统一标签栏。手机 Web 远控继续复用现有 side pane overlay，不新增独立 runtime 或恢复链路。完整约束见 `docs/ui/workspace-header-variants.md`。
 - 用户主动展开 side pane 且当前任务没有可见 tab 时创建 `New tab` 标签；判定使用按 active task 过滤后的可见 tab 集，而不是 workspace registry 的全部 tab。即使 registry 仍保留其他 task 的 session-scoped 隐藏 tab，也必须创建当前 scope 的新标签页并显示 tab strip 和 `+`。不再渲染独立空态。空态页顶部对齐、可滚动，左对齐标题「新标签页」，不显示副标题。内置应用在上、UI 插件在下，两区之间用居中的短分割线隔开。两区条目都是横向行：48px `surface` 图标块 + 名称与单行说明 + 尾部 `secondary` 胶囊「打开」；整行可点击，`hover:bg-hover`，不显示边框。容器宽度达到 36rem 时改为双列，窄面板单列。UI 插件区标题右侧为「查看所有插件」入口，打开完整插件市场。尚未创建会话（activeTaskId 为空）时隐藏整个应用插件区、分隔线及查看所有插件入口。已有会话从新标签页通过该入口进入时，市场浏览页标题左侧显示返回箭头；返回关闭市场 tab 并激活来源新标签页，来源 tab 已关闭时创建新的新标签页。其他入口不显示此返回箭头。返回入口仅对来源任务可见，切换到其他任务不显示返回箭头。该入口上下文仅在当前面板生命周期内保留，不跨重载恢复。内置应用说明沿用原型文案：辅助对话「在侧边面板中继续对话。」、审查「查看代码变更与差异。」、终端「运行命令和查看输出。」、浏览器「浏览网页和预览应用。」、开发者工具「检查和调试应用。」
-- 关闭最后一个可见 tab（含新标签页）或执行关闭全部后收起面板，不补建标签；仅在用户再次展开空面板时创建新标签页。新标签页不进入最近关闭列表；Cmd/Ctrl+W 关闭末标签后，下一次按键沿用关窗 fallback。已收起面板的后台关闭不能展开面板
+- 关闭最后一个可见 tab（含新标签页）或执行关闭全部后收起面板，不补建标签；仅在用户再次展开空面板时创建新标签页。Cmd/Ctrl+W 关闭末标签后，下一次按键沿用关窗 fallback。已收起面板的后台关闭不能展开面板
 - 当 Browser / Diff / Code Viewer 被重新激活时，会自动清掉收起态，避免右侧已有内容却继续隐藏
 - 对话级 tab 按归属 scope 隐藏而不销毁；切到无 tab 的对话时收起，但普通 Browser 与 browser-use
   `<webview>` 都仍在后台挂载保活。切回有 tab 的对话时重新选择该对话的 preferred/current/latest tab，
@@ -98,15 +97,12 @@ flowchart LR
 - Code Viewer 右上角改为 `更多 + 打开` 两个按钮；关闭仍统一走 tab 自身的关闭入口，`更多` 菜单只承载文件类型相关视图切换，当前已支持 markdown 预览/源码、SVG 预览/代码，以及普通代码文件的自动换行开关
 - tab strip 支持横向拖拽排序，排序只改变 `tabs` 数组顺序，不改变当前 `activeTabId`
 - 每一个 tab 默认宽度为 156px（`w-39`）；当 tab strip 的可用宽度不足以维持默认宽度时，所有 tab 等宽收缩，最小宽度为 60px（`min-w-15`）。只有在所有 tab 都缩到 60px 后仍无法容纳时，tab strip 才允许横向滚动。标题使用 tab 内图标、徽标之外的剩余空间，关闭按钮绝对定位不占位；icon 与文字组成 item-content，超长内容使用 mask 淡出而非省略号；关闭按钮显示时渐隐区域左移，内容不位移或重新排版
-- tab 总览不参与 tab 宽度等分。新增按钮在未溢出时紧跟最后一个 tab；所有 tab 已缩到 60px 后仍无法容纳、tab strip 开始横向滚动时，新增按钮移到滚动区域外并固定在右侧
+- 新增按钮在未溢出时紧跟最后一个 tab；所有 tab 已缩到 60px 后仍无法容纳、tab strip 开始横向滚动时，新增按钮移到滚动区域外并固定在右侧
 - 每个 tab 的关闭按钮绝对定位、不占标题空间，仅在选中、hover 或 focus-within 时显示；隐藏时不响应鼠标点击，键盘聚焦可使其显示。触屏先选中再关闭；关闭操作继续阻止 tab 激活或拖拽
 - 标签页支持鼠标中键关闭：中键按在 tab 的任意非交互区域时直接关闭该 tab，不先激活它；浏览器默认的中键自动滚动行为也必须被阻止。该交互复用所有 Side Pane tab 类型（包括侧边聊天、Browser、Terminal 等）；移动 Web 触屏没有中键，不依赖此交互
 - 每个 tab 复用项目封装的 Tooltip 展示未截断完整标题。指针进入后等待 1500ms 才显示；离开或移到另一个 tab 时立即取消当前提示，新 tab 必须重新等待完整 1500ms，不沿用 Tooltip group 的快速切换窗口。拖拽 tab 时强制关闭提示，触屏端不依赖该 hover 交互
 - 拖拽使用小距离阈值，普通点击仍然只负责切换 tab；关闭图标区域不触发拖拽
 - tab strip 支持右键菜单，当前提供关闭当前 tab 和关闭其他 tab；关闭其他 tab 会保留并激活被右键操作的 tab
-- tab strip 的加号旁提供标签总览入口，可按标题、路径/URL 和类型多词搜索已打开标签、查看打开时间、切换到目标标签，并支持关闭其他标签或关闭全部标签
-- 标签总览底部展示最近关闭的标签页；点击最近关闭项会重新打开并激活对应 tab
-- 标签总览搜索会同时过滤已打开标签和最近关闭标签；搜索结果按标题命中优先，再按路径/URL 和类型命中排序
 - side pane 的 tabs、折叠态、Git source 选择和 Browser 当前 URL 按 `workspaceIdentity?.trim() || workspacePath` 缓存在内存中，跨 workspace 切换后恢复；刷新或重启应用后不保留
 - 多 Browser tab 的 URL 按 `browser tab id -> URL` 记录，避免多个 webview 共用同一份恢复地址
 - 桌面端 `Cmd/Ctrl+W` 走“关闭当前上下文”语义：右侧 side pane 展开且存在 active tab 时优先关闭该 tab；否则回退到关闭当前窗口。该快捷键由 main 进程转发给 renderer 判断，避免 Electron 原生 `close` role 绕过 side pane 状态直接关闭窗口。

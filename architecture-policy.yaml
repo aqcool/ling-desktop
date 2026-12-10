@@ -653,22 +653,6 @@ modules:
       - apps/zcode-cli/packages/cli/src/argument-parsing/contract.ts
     layers: { adapters: . }
     owner: agent
-  - id: workflow-tool-entrypoints
-    roots:
-      - apps/zcode-cli/packages/core/src/tool/workflow-entrypoints
-      - apps/zcode-cli/packages/core/src/tool/handlers/amend-workflow.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/list-models.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/fill-workflow-hole.ts
-      - apps/zcode-cli/packages/core/tests/workflow-entrypoints
-    managed: true
-    requires: [zcode-cli]
-    publicEntrypoints:
-      - apps/zcode-cli/packages/core/src/tool/handlers/amend-workflow.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/list-models.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/fill-workflow-hole.ts
-      - apps/zcode-cli/packages/core/src/tool/workflow-entrypoints/contract.ts
-    layers: { app: . }
-    owner: agent
   # bash-cmd-readonly-policy：shell 为 cmd / legacy-shell 时按 CMD 语法做保守只读判定（替代 Bash AST，见 tool/04-bash.md）。
   - id: bash-cmd-readonly-policy
     roots:

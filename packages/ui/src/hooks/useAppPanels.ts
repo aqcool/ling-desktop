@@ -76,7 +76,6 @@ import {
   reorderSidePaneTab,
   resolveSidePaneScopeState,
   adoptDraftSidePaneTabs,
-  restoreSidePaneTab,
   setActiveSidePaneTab,
   syncSubagentSessionSidePaneTabs,
   toggleBrowserSidePane,
@@ -177,13 +176,6 @@ function isAgentOpenedBrowserPopup(payload: EmbeddedBrowserOpenUrlRequest): bool
   // 控制上下文。sourceTabId 还可避免把普通外链/终端链接误判为模型 popup。
   return Boolean(payload.sourceTabId && payload.browserId && payload.browserId !== "unclaimed-iab");
 }
-
-export interface RecentClosedSidePaneTab {
-  tab: WorkspaceSidePaneTab;
-  closedAt: number;
-}
-
-const RECENT_CLOSED_SIDE_PANE_TAB_LIMIT = 8;
 
 function createTerminalSidePaneTitle(
   current: WorkspaceSidePaneState | null,
@@ -308,9 +300,6 @@ export function useAppPanels(options: {
   const [isSidebarVisible, setIsSidebarVisible] = useState(true);
   const [browserNavigationRequest, setBrowserNavigationRequest] =
     useState<BrowserNavigationRequest | null>(null);
-  const [allRecentClosedSidePaneTabs, setAllRecentClosedSidePaneTabs] = useState<
-    RecentClosedSidePaneTab[]
-  >([]);
   const lastActiveSubagentTabByRootRef = useRef<Map<string, string>>(new Map());
   const sidePaneOwnerIdRef = useRef(sidePaneOwnerId);
   sidePaneOwnerIdRef.current = sidePaneOwnerId;
@@ -1905,25 +1894,6 @@ export function useAppPanels(options: {
     [commitSidePaneState],
   );
 
-  const rememberClosedSidePaneTabs = useCallback((tabs: WorkspaceSidePaneTab[]) => {
-    const restorableTabs = tabs.filter(
-      (tab) =>
-        tab.type !== "selection-side-chat" && tab.type !== "browser-use" && tab.type !== "new-tab",
-    );
-    if (restorableTabs.length === 0) {
-      return;
-    }
-
-    const closedAt = Date.now();
-    setAllRecentClosedSidePaneTabs((current) => {
-      const closingIds = new Set(restorableTabs.map((tab) => tab.id));
-      return [
-        ...restorableTabs.map((tab) => ({ tab, closedAt })),
-        ...current.filter((item) => !closingIds.has(item.tab.id)),
-      ].slice(0, RECENT_CLOSED_SIDE_PANE_TAB_LIMIT);
-    });
-  }, []);
-
   const closeBrowserTabsWithAuthority = useCallback(
     async (tabs: readonly WorkspaceSidePaneTab[]): Promise<boolean> => {
       const browserTabs = tabs.filter(
@@ -1978,7 +1948,6 @@ export function useAppPanels(options: {
         if (tab.type === "selection-side-chat") closeSelectionSideChatRuntime(tab);
         if (tab.type === "terminal") sidePaneTerminalSessionRegistry.release(tab.id);
       }
-      rememberClosedSidePaneTabs(closingTabs);
       const closingIds = closingTabs.map((tab) => tab.id);
       // Bug 原因：main 确认关闭期间可能切换对话/工作区或新建 tab。归属与关闭目标在点击时
       // 冻结，完成后写回原 registry；当前可见范围与活动标签则按完成时的 scope 解析。
@@ -2013,7 +1982,6 @@ export function useAppPanels(options: {
       closeSelectionSideChatRuntime,
       commitSidePaneState,
       currentSidePaneScope,
-      rememberClosedSidePaneTabs,
     ],
   );
 
@@ -2049,50 +2017,6 @@ export function useAppPanels(options: {
     void closeSelectedSidePaneTabs(visibleSidePaneTabs());
   }, [closeSelectedSidePaneTabs, visibleSidePaneTabs]);
 
-  const handleReopenClosedSidePaneTab = useCallback(
-    (tabId: string) => {
-      const item = allRecentClosedSidePaneTabs.find((entry) => entry.tab.id === tabId);
-      if (
-        !item ||
-        !isSidePaneTabVisibleInScope(item.tab, currentSidePaneScope()) ||
-        (isOfficeMode && (item.tab.type === "terminal" || item.tab.type === "git"))
-      )
-        return;
-
-      // 交互说明：最近关闭列表里的 tab 被点回打开时，需要同步展开右侧面板。
-      // 否则 tab 状态已经恢复，但用户看到的还是折叠态，会误以为点击没有生效。
-      revealSidePaneForCurrentOwner();
-      commitSidePaneState((sidePaneCurrent) => {
-        let restoredTab = item.tab;
-        if (item.tab.type === "browser") {
-          const {
-            residency: _residency,
-            residencyGeneration: _residencyGeneration,
-            ...browserTab
-          } = item.tab;
-          restoredTab = { ...browserTab, id: `browser:${createUuid()}` };
-        }
-        const next = restoreSidePaneTab(sidePaneCurrent, restoredTab);
-        if (restoredTab.type === "subagent-session" || restoredTab.type === "subagent-directory") {
-          lastActiveSubagentTabByRootRef.current.set(restoredTab.rootSessionId, restoredTab.id);
-        }
-        return next;
-      });
-      setAllRecentClosedSidePaneTabs((current) =>
-        current.filter((entry) => entry.tab.id !== tabId),
-      );
-      logger.info(`[App] 重新打开最近关闭右侧面板 tab=${tabId} workspace=${workspaceAbsPath}`);
-    },
-    [
-      isOfficeMode,
-      allRecentClosedSidePaneTabs,
-      currentSidePaneScope,
-      commitSidePaneState,
-      revealSidePaneForCurrentOwner,
-      workspaceAbsPath,
-    ],
-  );
-
   const handleBrowserNavigationRequestHandled = useCallback((requestId: string) => {
     setBrowserNavigationRequest((current) => (current?.id === requestId ? null : current));
   }, []);
@@ -2106,26 +2030,12 @@ export function useAppPanels(options: {
     [commitSidePaneState],
   );
 
-  const recentClosedSidePaneTabs = useMemo(
-    () =>
-      allRecentClosedSidePaneTabs.filter(
-        (item) =>
-          isSidePaneTabVisibleInScope(item.tab, {
-            workspaceKey: activeWorkspaceKey,
-            ownerTaskId: sidePaneOwnerId,
-          }) &&
-          (!isOfficeMode || (item.tab.type !== "terminal" && item.tab.type !== "git")),
-      ),
-    [activeWorkspaceKey, sidePaneOwnerId, allRecentClosedSidePaneTabs, isOfficeMode],
-  );
-
   return {
     // 办公模式只隐藏新建入口；过滤面板状态会让已打开的终端和审查在切换时消失。
     isTerminalOpen,
     markSidePaneDraftPromotion,
     setIsTerminalOpen,
     sidePaneState,
-    recentClosedSidePaneTabs,
     isSidePaneCollapsed,
     setIsSidePaneCollapsed,
     isSidebarVisible,
@@ -2174,7 +2084,6 @@ export function useAppPanels(options: {
     handleCloseSidePaneTab,
     handleCloseOtherSidePaneTabs,
     handleCloseAllSidePaneTabs,
-    handleReopenClosedSidePaneTab,
     handleBrowserNavigationRequestHandled,
     handleBrowserPageMetadataChange,
   };

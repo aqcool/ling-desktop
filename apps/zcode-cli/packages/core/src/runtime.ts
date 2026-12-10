@@ -3,11 +3,11 @@ export type {
   WorkspaceGenerateTextInput,
   WorkspaceGenerateTextResult,
 } from "./runtime/methods/workspace-generate-text.js";
-export type { StartSavedWorkflowRunResult } from "./runtime/methods/dynamic-workflow-run-start.js";
 export type {
+  StartSavedWorkflowRunResult,
   AmendWorkflowRunSettingsInput,
   AmendWorkflowRunSettingsResult,
-} from "./runtime/methods/dynamic-workflow-run-settings.js";
+} from "./runtime/methods/dynamic-workflow-run-start.js";
 export type {
   ActiveTurnInfo,
   AgentRuntimeConfig,

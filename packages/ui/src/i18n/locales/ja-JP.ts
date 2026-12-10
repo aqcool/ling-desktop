@@ -2055,11 +2055,6 @@ const jaJP: Record<string, string> = {
   "diff.error.description": "しばらくしてからもう一度お試しください。現在のエラー: {message}",
   "diff.preview.truncatedLines":
     "差分プレビューを切り詰めました: UI の応答性を保つため {count} 行を省略しています。",
-  "sidePane.tabOverview": "タブを検索",
-  "sidePane.searchTabs": "タブを検索...",
-  "sidePane.openTabs": "開いているタブ",
-  "sidePane.recentlyClosedTabs": "最近閉じたタブ",
-  "sidePane.noTabsFound": "タブが見つかりません。",
   "sidePane.closeTab": "{title}を閉じる",
   "sidePane.closeCurrentTab": "タブを閉じる",
   "sidePane.closeOtherTabs": "他のタブを閉じる",

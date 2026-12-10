@@ -258,6 +258,12 @@ currently mapped to `--color-tag`.
 - 颜色 utility 的 hover、group-hover、focus、disabled 和 data 状态应同步图标层级；子元素显式使用其他颜色时清除继承的弱化层级。已有 `opacity-*` 继续独立叠加，`opacity-0` 仍隐藏图标。
 - 本次适配范围为 Tailwind 颜色 utility；自定义 CSS / inline 的颜色与滤镜不作为层级入口，不全局改写非 Lucide SVG。标准 Lucide 的 `stroke="currentColor"` 是适配入口。
 - 支持普通百分比颜色修饰符（如 `/50`）以及 `fill-current` 的实心图标。不支持相对颜色语法的浏览器保留原始绘制方式。
+
+### 工作区功能图标
+
+- 新建任务、插件市场、设置和右侧新标签页的工具入口使用 Kubai 单色线性图标。沿用 24 网格、默认 2 单位线宽及当前前景色，侧栏和标签以 16px 显示，新标签页入口以 24px 显示。
+- 图标由所在操作行或标签的悬停触发原生动效，系统启用减少动态效果时显示静态姿态。标签栏复用入口图形，已加载的网站图标优先于浏览器通用图标。文字标签承担可访问名称。
+- 在开发版打开新标签页，检查深浅主题的描边颜色、按钮悬停动效及减少动态效果时的静态姿态。通过原入口打开工具，确认同一图标出现在标签栏。
 - 验收：390px / 1200px、Zai Light / Zai Dark，分别检查页面、面板和彩色背景上的直接/继承颜色、交点与非交点像素一致、文字颜色不变、交互颜色覆盖和额外透明度。
 
 ## Typography
@@ -598,7 +604,7 @@ Depth rules:
 
 ## Workspace layout
 
-Desktop and wide Web workspace content uses independent conversation, bottom terminal, and Side Pane frames. The conversation frame contains WorkspaceHeader and conversation; the optional terminal has its own frame below it, and Side Pane owns its tab bar. Frames use their own background and border, with 4px resizable gaps matching the macOS outer inset. Resize handles keep a transparent 4px hit area and show a 2px tertiary foreground (`foreground-subtlest/50`) line on hover, focus or drag. The indicator extends along the panel edge, inset by the panel radius at both ends, with rounded ends and no mask. Layout frames do not count toward content radius levels. Mobile remote control retains its single-column and drawer presentation. See [workspace independent panels](docs/design/workspace-independent-panels.md) for platform chrome and persistence boundaries.
+In the desktop and wide Web split view, the conversation column and Side Pane share a workspace background, outer border, and platform corners. A single 1px border-colored divider sits in the 3px resize area between the columns. WorkspaceHeader and the Side Pane tab bar remain in their respective columns. The optional bottom terminal uses a horizontal separator within the conversation column in split view. Resize handles keep their existing hover, focus, and drag indicators. Mobile remote control retains its single-column and drawer presentation. See [workspace panel layout](docs/design/workspace-independent-panels.md) for platform chrome and persistence boundaries.
 
 ## Responsive Behavior
 

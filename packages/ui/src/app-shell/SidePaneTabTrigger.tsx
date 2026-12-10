@@ -10,27 +10,28 @@ import { useRef, type CSSProperties } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
-  FolderOpenIcon,
-  PuzzleIcon,
   BotMessageSquareIcon,
-  BugIcon,
-  FileIcon,
   FileCode2Icon,
   FileDiffIcon,
   MapIcon,
-  MessageSquareTextIcon,
   PlugIcon,
   NotepadTextIcon,
   PackageIcon,
   PaletteIcon,
   ScrollTextIcon,
   ShieldCheckIcon,
-  SquareTerminalIcon,
   TerminalIcon,
   WaypointsIcon,
   Workflow as WorkflowIcon,
   XIcon,
 } from "lucide-react";
+import developerToolsIcon from "@/assets/workspace-icons/bug.svg";
+import filesIcon from "@/assets/workspace-icons/folder-open.svg";
+import newTabIcon from "@/assets/workspace-icons/file.svg";
+import pluginMarketIcon from "@/assets/workspace-icons/blocks.svg";
+import reviewIcon from "@/assets/workspace-icons/file-diff.svg";
+import selectionChatIcon from "@/assets/workspace-icons/message-square.svg";
+import terminalIcon from "@/assets/workspace-icons/terminal.svg";
 import { cn } from "@/components/lib/utils.js";
 import {
   ContextMenu,
@@ -276,7 +277,9 @@ function isDiffPreviewTab(tab: WorkspaceSidePaneTab): boolean {
 }
 
 export function SidePaneTabIcon({ tab }: { tab: WorkspaceSidePaneTab }) {
-  if (tab.type === "file-manager") return <FolderOpenIcon className="size-3.5" />;
+  if (tab.type === "file-manager") {
+    return <img src={filesIcon} alt="" className="size-4" draggable={false} />;
+  }
   // plan-detail tab 由 switch-mode（ExitPlanMode）工具调用卡片打开，来源卡片
   // 用 NotepadTextIcon；tab 必须与来源一致，避免点击后图标跳变。不用 ListChecksIcon：
   // 那会与状态面板 Todo section 撞图标，语义上也偏向 todo 而非计划方案文档。
@@ -315,7 +318,7 @@ export function SidePaneTabIcon({ tab }: { tab: WorkspaceSidePaneTab }) {
     return <PackageIcon className="size-3.5" />;
   }
   if (tab.type === "selection-side-chat") {
-    return <MessageSquareTextIcon className="size-3.5" />;
+    return <img src={selectionChatIcon} alt="" className="size-4" draggable={false} />;
   }
   if (tab.type === "subagent-session") {
     return <SubagentTabAvatar tab={tab} />;
@@ -335,7 +338,7 @@ export function SidePaneTabIcon({ tab }: { tab: WorkspaceSidePaneTab }) {
   }
 
   if (tab.type === "git") {
-    return <FileDiffIcon className="size-3.5" />;
+    return <img src={reviewIcon} alt="" className="size-4" draggable={false} />;
   }
 
   if (tab.type === "treemapping") {
@@ -350,15 +353,19 @@ export function SidePaneTabIcon({ tab }: { tab: WorkspaceSidePaneTab }) {
     return <WaypointsIcon className="size-3.5" />;
   }
 
-  if (tab.type === "new-tab") return <FileIcon className="size-3.5" />;
-  if (tab.type === "plugin-market") return <PuzzleIcon className="size-3.5" />;
+  if (tab.type === "new-tab") {
+    return <img src={newTabIcon} alt="" className="size-4" draggable={false} />;
+  }
+  if (tab.type === "plugin-market") {
+    return <img src={pluginMarketIcon} alt="" className="size-4" draggable={false} />;
+  }
 
   if (tab.type === "developer-tools") {
-    return <BugIcon className="size-3.5" />;
+    return <img src={developerToolsIcon} alt="" className="size-4" draggable={false} />;
   }
 
   if (tab.type === "terminal" || tab.type === "bash-output") {
-    return <SquareTerminalIcon className="size-3.5" />;
+    return <img src={terminalIcon} alt="" className="size-4" draggable={false} />;
   }
 
   // 同 getSidePaneTabTitle——browser-use tab 无 source，若不在此拦截会 fallthrough

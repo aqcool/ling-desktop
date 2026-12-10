@@ -3,7 +3,6 @@ import {
   type ModelMessageContent,
   type ModelMessageContentBlock,
 } from "@zcode/contracts";
-const findOfficialCuaFrameContentPair = (_content: unknown) => undefined as { imageIndex: number; refIndex: number } | undefined;
 import type { ToolEntry, ToolResultSerialization } from "../types.js";
 
 const TOOL_REFERENCE_TEXT_TRUNCATION_MARKER = "[Tool result text truncated by resultBudget]";
@@ -51,80 +50,6 @@ export function projectToolReferenceContent(
     content,
     returnedBytes: Buffer.byteLength(content, "utf8"),
     truncated,
-  };
-}
-
-export const OFFICIAL_CUA_TEXT_TRUNCATION_MARKER =
-  "[Official CUA text truncated by resultBudget. Re-observe with detail=compact or a narrower window before relying on omitted state.]";
-
-export const OFFICIAL_CUA_FRAME_CONTRACT_ERROR_CODE = "official_cua_frame_pair_not_leading";
-
-export class OfficialCuaFrameContractError extends Error {
-  readonly code = OFFICIAL_CUA_FRAME_CONTRACT_ERROR_CODE;
-
-  constructor() {
-    super("Official CUA frame pair must be the first two result blocks");
-    this.name = "OfficialCuaFrameContractError";
-  }
-}
-
-export function projectOfficialCuaStructuredContent(
-  content: ModelMessageContentBlock[],
-  maxModelBytes: number,
-  direction: "head" | "tail",
-): { content: ModelMessageContentBlock[]; truncated: boolean } | undefined {
-  const pair = findOfficialCuaFrameContentPair(content);
-  if (!pair) return undefined;
-  // 官方 producer 的 canonical pair 必须已经位于结果首部。consumer 只校验、
-  // 预算并保序，不再猜测或提升非 canonical 布局。这里直接失败，避免后续通用
-  // 小结果直通路径重新把带前缀的 frame authority 交给模型。
-  if (pair.imageIndex !== 0 || pair.imageRefIndex !== 1) {
-    throw new OfficialCuaFrameContractError();
-  }
-
-  const pairContent: ModelMessageContentBlock[] = [pair.image, pair.imageRef];
-  const suffixBlocks = content
-    .slice(2)
-    .filter(
-      (block): block is Extract<ModelMessageContentBlock, { type: "text" }> =>
-        block.type === "text" && block.text.length > 0,
-    );
-  const hasOtherStructuredBlocks = content.some(
-    (block, index) =>
-      index !== pair.imageRefIndex && index !== pair.imageIndex && block.type !== "text",
-  );
-  const completeContent: ModelMessageContentBlock[] = [...pairContent, ...suffixBlocks];
-  if (
-    !hasOtherStructuredBlocks &&
-    Buffer.byteLength(stringifyModelContentForSerialization(completeContent), "utf8") <=
-      maxModelBytes
-  ) {
-    return { content: completeContent, truncated: false };
-  }
-
-  const suffixText = joinTextBlocks(suffixBlocks);
-  const pairBytes = Buffer.byteLength(stringifyModelContentForSerialization(pairContent), "utf8");
-  const remainingAfterPair = Math.max(0, maxModelBytes - pairBytes);
-  const projectedMarker = fitStringToBytes(
-    OFFICIAL_CUA_TEXT_TRUNCATION_MARKER,
-    Math.max(0, remainingAfterPair - 2),
-    "head",
-  );
-  const markerCost =
-    projectedMarker.length > 0 ? Buffer.byteLength(projectedMarker, "utf8") + 2 : 0;
-  const suffixBudget =
-    projectedMarker.length > 0 ? Math.max(0, remainingAfterPair - markerCost - 2) : 0;
-  const projectedSuffix = fitStringToBytes(suffixText, suffixBudget, direction);
-
-  const projected: ModelMessageContentBlock[] = [
-    pair.image,
-    pair.imageRef,
-    ...(projectedSuffix ? [{ type: "text" as const, text: projectedSuffix }] : []),
-    ...(projectedMarker ? [{ type: "text" as const, text: projectedMarker }] : []),
-  ];
-  return {
-    content: projected,
-    truncated: true,
   };
 }
 

@@ -32,8 +32,7 @@ import { recordUserInputAutoResolutionUpdate } from "./interaction-auto-resoluti
 import { recordDynamicWorkflowRunProgress } from "./dynamic-workflow-run-progress.js";
 import { trackResumedDynamicWorkflowRun } from "./dynamic-workflow-run-track.js";
 import { activateDynamicWorkflowTools } from "./dynamic-workflow-activation.js";
-import { startSavedWorkflowRun } from "./dynamic-workflow-run-start.js";
-import { amendWorkflowRunSettings } from "./dynamic-workflow-run-settings.js";
+import { startSavedWorkflowRun, amendWorkflowRunSettings } from "./dynamic-workflow-run-start.js";
 import { getProjection } from "./config.js";
 import { getSessionId } from "./config.js";
 import { enqueueDeferredInput } from "./steering.js";

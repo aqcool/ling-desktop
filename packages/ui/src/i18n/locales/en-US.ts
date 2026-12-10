@@ -2373,11 +2373,6 @@ const enUS: Record<string, string> = {
   "diff.error.description": "Please try again later. Current error: {message}",
   "diff.preview.truncatedLines":
     "Diff preview truncated: {count} lines omitted to keep UI responsive.",
-  "sidePane.tabOverview": "Search tabs",
-  "sidePane.searchTabs": "Search tabs...",
-  "sidePane.openTabs": "Open tabs",
-  "sidePane.recentlyClosedTabs": "Recently closed tabs",
-  "sidePane.noTabsFound": "No tabs found.",
   "sidePane.closeTab": "Close {title}",
   "sidePane.closeCurrentTab": "Close tab",
   "sidePane.closeOtherTabs": "Close other tabs",

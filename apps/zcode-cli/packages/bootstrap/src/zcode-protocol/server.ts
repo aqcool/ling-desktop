@@ -100,15 +100,6 @@ import {
 import { getSkillReferenceCatalog } from "./skill-reference-catalog.js";
 import { readPluginUserOptions } from "./plugin-user-options.js";
 import { getPluginMentionItems } from "./plugin-mention-items.js";
-import {
-  deleteSavedWorkflowOp,
-  getSavedWorkflowOp,
-  listSavedWorkflowRunsOp,
-  listSavedWorkflowsOp,
-  moveSavedWorkflowOp,
-  updateSavedWorkflowMetaOp,
-} from "./saved-workflows.js";
-import { findSavedWorkflowForRunOp, saveSavedWorkflowFromRunOp } from "./saved-workflows-run.js";
 import { listMcpServers, setWorkspaceMcpTrust } from "./mcp.js";
 import {
   callMcpUiTool,
@@ -927,21 +918,15 @@ export class ZCodeProtocolAgentServer {
       case zcodeProtocolMethods.skillsReferenceCatalog:
         return await getSkillReferenceCatalog(this.context, request.params);
       case zcodeProtocolMethods.workflowsList:
-        return await listSavedWorkflowsOp(this.context, request.params);
+        return { workflows: [], invalid: [] };
       case zcodeProtocolMethods.workflowsGet:
-        return await getSavedWorkflowOp(this.context, request.params);
       case zcodeProtocolMethods.workflowsUpdateMeta:
-        return await updateSavedWorkflowMetaOp(this.context, request.params);
       case zcodeProtocolMethods.workflowsDelete:
-        return await deleteSavedWorkflowOp(this.context, request.params);
       case zcodeProtocolMethods.workflowsRuns:
-        return await listSavedWorkflowRunsOp(this.context, request.params);
       case zcodeProtocolMethods.workflowsMove:
-        return await moveSavedWorkflowOp(this.context, request.params);
       case zcodeProtocolMethods.workflowsSave:
-        return await saveSavedWorkflowFromRunOp(this.context, request.params);
       case zcodeProtocolMethods.workflowsForRun:
-        return await findSavedWorkflowForRunOp(this.context, request.params);
+        throw new Error("Dynamic workflows have been retired.");
       case zcodeProtocolMethods.pluginsResolveSuggestedReference:
         return await this.withPluginOperationSignal(request, (signal) =>
           resolveSuggestedPluginReference(this.context, request.params, signal),

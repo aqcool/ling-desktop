@@ -1,10 +1,14 @@
 import { useState } from "react";
-import { GlobeIcon } from "lucide-react";
+import browserIcon from "@/assets/workspace-icons/globe.svg";
+
+const browserFallbackIcon = (
+  <img src={browserIcon} alt="" className="size-4" draggable={false} />
+);
 
 function BrowserTabFaviconImage({ faviconUrl }: { faviconUrl: string }) {
   const [hasFailed, setHasFailed] = useState(false);
 
-  if (hasFailed) return <GlobeIcon className="size-3.5" />;
+  if (hasFailed) return browserFallbackIcon;
 
   return (
     <img
@@ -22,7 +26,7 @@ function BrowserTabFaviconImage({ faviconUrl }: { faviconUrl: string }) {
 
 /** Browser 与 Browser Use 共用的 favicon；请求失败时保持稳定的地球占位。 */
 export function BrowserTabFavicon({ faviconUrl }: { faviconUrl?: string | null }) {
-  if (!faviconUrl) return <GlobeIcon className="size-3.5" />;
+  if (!faviconUrl) return browserFallbackIcon;
 
   return <BrowserTabFaviconImage key={faviconUrl} faviconUrl={faviconUrl} />;
 }
