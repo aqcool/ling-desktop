@@ -29,7 +29,6 @@ import {
   TID_WORKFLOWS_EMPTY,
 } from "@zcode/shared";
 import {
-  TID_AUTOMATIONS_OPEN,
   TID_CONFIRM_DIALOG_CONFIRM,
   TID_TASK_ITEM,
   TID_V4_TIMELINE,
@@ -163,12 +162,12 @@ describe("已保存工作流中枢 E2E", () => {
     expect(configStatus.mode).toBe("alwaysOn");
     expect(configStatus.configRequests).toBeGreaterThan(0);
 
-    // 1) 打开自动化页，页标题切到「工作流」。
-    await clickTestIdByDom(TID_AUTOMATIONS_OPEN, {
-      timeoutMsg: "侧栏没有出现自动化入口",
+    // 1) 从侧栏打开工作流列表。
+    await clickTestIdByDom("workspace-activities-open", {
+      timeoutMsg: "侧栏没有出现工作流入口",
     });
-    await clickTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
-      timeoutMsg: "自动化页标题没有「工作流」切换",
+    await waitForTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
+      timeoutMsg: "工作流标题没有渲染",
     });
 
     // 2) 全局视图按项目分组：默认工作区（folder 名 ZCodeProject）自成一组，组头带名字，
@@ -332,9 +331,9 @@ describe("全局工作流中枢 E2E", () => {
     await prepareHubCase();
 
     // 1) 自动化页 →「工作流」标签。
-    await clickTestIdByDom(TID_AUTOMATIONS_OPEN, { timeoutMsg: "侧栏没有出现自动化入口" });
-    await clickTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
-      timeoutMsg: "自动化页标题没有「工作流」切换",
+    await clickTestIdByDom("workspace-activities-open", { timeoutMsg: "侧栏没有出现工作流入口" });
+    await waitForTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
+      timeoutMsg: "工作流标题没有渲染",
     });
 
     // 2) 顶部「全局」组出现，且含预置的 global-note 卡片。
@@ -697,9 +696,9 @@ describe("直接启动 E2E", () => {
     await prepareHubCase();
 
     // 1) 自动化页 →「工作流」标签 → 常量工作流的卡片。
-    await clickTestIdByDom(TID_AUTOMATIONS_OPEN, { timeoutMsg: "侧栏没有出现自动化入口" });
-    await clickTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
-      timeoutMsg: "自动化页标题没有「工作流」切换",
+    await clickTestIdByDom("workspace-activities-open", { timeoutMsg: "侧栏没有出现工作流入口" });
+    await waitForTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
+      timeoutMsg: "工作流标题没有渲染",
     });
     const okCardTestId = testId(TID_WORKFLOW_CARD, LAUNCH_OK_NAME);
     await waitForTestIdByDom(okCardTestId, {
@@ -793,9 +792,9 @@ describe("直接启动 E2E", () => {
     await prepareHubCase();
 
     // 1) 自动化页 →「工作流」标签 → 编译失败工作流的卡片（frontmatter 合法，卡片照常出现）。
-    await clickTestIdByDom(TID_AUTOMATIONS_OPEN, { timeoutMsg: "侧栏没有出现自动化入口" });
-    await clickTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
-      timeoutMsg: "自动化页标题没有「工作流」切换",
+    await clickTestIdByDom("workspace-activities-open", { timeoutMsg: "侧栏没有出现工作流入口" });
+    await waitForTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
+      timeoutMsg: "工作流标题没有渲染",
     });
     const failCardTestId = testId(TID_WORKFLOW_CARD, LAUNCH_FAIL_NAME);
     await waitForTestIdByDom(failCardTestId, {
@@ -844,9 +843,9 @@ describe("直接启动 E2E", () => {
 
     await prepareHubCase();
 
-    await clickTestIdByDom(TID_AUTOMATIONS_OPEN, { timeoutMsg: "侧栏没有出现自动化入口" });
-    await clickTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
-      timeoutMsg: "自动化页标题没有「工作流」切换",
+    await clickTestIdByDom("workspace-activities-open", { timeoutMsg: "侧栏没有出现工作流入口" });
+    await waitForTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
+      timeoutMsg: "工作流标题没有渲染",
     });
     await waitForTestIdByDom(testId(TID_WORKFLOW_CARD, LAUNCH_MANY_NAME), {
       timeout: 20000,
@@ -909,9 +908,9 @@ describe("直接启动 E2E", () => {
 
     await prepareHubCase();
 
-    await clickTestIdByDom(TID_AUTOMATIONS_OPEN, { timeoutMsg: "侧栏没有出现自动化入口" });
-    await clickTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
-      timeoutMsg: "自动化页标题没有「工作流」切换",
+    await clickTestIdByDom("workspace-activities-open", { timeoutMsg: "侧栏没有出现工作流入口" });
+    await waitForTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
+      timeoutMsg: "工作流标题没有渲染",
     });
     await waitForTestIdByDom(testId(TID_WORKFLOW_CARD, LAUNCH_MODEL_NAME), {
       timeout: 20000,
@@ -962,9 +961,9 @@ describe("直接启动 E2E", () => {
     await prepareHubCase();
 
     // 1) 自动化页 →「工作流」标签 → 无实参的项目档点「运行」即跑（不弹实参窗、不弹确认窗）。
-    await clickTestIdByDom(TID_AUTOMATIONS_OPEN, { timeoutMsg: "侧栏没有出现自动化入口" });
-    await clickTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
-      timeoutMsg: "自动化页标题没有「工作流」切换",
+    await clickTestIdByDom("workspace-activities-open", { timeoutMsg: "侧栏没有出现工作流入口" });
+    await waitForTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
+      timeoutMsg: "工作流标题没有渲染",
     });
     await waitForTestIdByDom(testId(TID_WORKFLOW_CARD, LAUNCH_SLEEP_NAME), {
       timeout: 20000,
@@ -1088,9 +1087,9 @@ describe("直接启动 E2E", () => {
     await prepareHubCase();
 
     // 1) 跑那条停留 running 的常量工作流（world.run sleep 40s），打开它的 run 侧板。
-    await clickTestIdByDom(TID_AUTOMATIONS_OPEN, { timeoutMsg: "侧栏没有出现自动化入口" });
-    await clickTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
-      timeoutMsg: "自动化页标题没有「工作流」切换",
+    await clickTestIdByDom("workspace-activities-open", { timeoutMsg: "侧栏没有出现工作流入口" });
+    await waitForTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
+      timeoutMsg: "工作流标题没有渲染",
     });
     await waitForTestIdByDom(testId(TID_WORKFLOW_CARD, LAUNCH_SLEEP_NAME), {
       timeout: 20000,
@@ -1167,9 +1166,9 @@ describe("直接启动 E2E", () => {
     await prepareHubCase();
 
     // 1) 中枢「运行」无实参的项目档：点即跑，新会话顶部的 run 卡跑到 completed。
-    await clickTestIdByDom(TID_AUTOMATIONS_OPEN, { timeoutMsg: "侧栏没有出现自动化入口" });
-    await clickTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
-      timeoutMsg: "自动化页标题没有「工作流」切换",
+    await clickTestIdByDom("workspace-activities-open", { timeoutMsg: "侧栏没有出现工作流入口" });
+    await waitForTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
+      timeoutMsg: "工作流标题没有渲染",
     });
     await waitForTestIdByDom(testId(TID_WORKFLOW_CARD, LAUNCH_SAVE_NAME), {
       timeout: 20000,
@@ -1271,9 +1270,9 @@ describe("直接启动 E2E", () => {
     await prepareHubCase();
 
     // 1) 中枢「运行」无实参的项目档：点即跑，run 发布一份 markdown 产物后 completed。
-    await clickTestIdByDom(TID_AUTOMATIONS_OPEN, { timeoutMsg: "侧栏没有出现自动化入口" });
-    await clickTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
-      timeoutMsg: "自动化页标题没有「工作流」切换",
+    await clickTestIdByDom("workspace-activities-open", { timeoutMsg: "侧栏没有出现工作流入口" });
+    await waitForTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
+      timeoutMsg: "工作流标题没有渲染",
     });
     await waitForTestIdByDom(testId(TID_WORKFLOW_CARD, LAUNCH_ARTIFACT_NAME), {
       timeout: 20000,

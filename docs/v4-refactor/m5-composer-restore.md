@@ -12,7 +12,7 @@ Lexical 编辑器、模式选择、模型选择器、思考深度、context usag
 | `LexicalChatInput`（packages/ui/src/LexicalChatInput.tsx） | 从 `b44d4a87a^` 原样恢复 | provider 读存活的 `v4/activeTaskProvider`；`ChatComposerPasteEvent` 收口本文件；保留 `enableMentionPanel` 开关；slash command 固定读取 CLI workspace catalog |
 | `ChatPromptEditor` / `ChatPromptActionMenu` / `usePromptEditorDragState`（packages/ui/src/prompt-editor/） | 原样恢复 | 纯 props 展示壳；`onSubmit` 返回值透传（false=保留草稿）是唯一行为适配 |
 | `CatalogSlashCommandPlugin`（packages/ui/src/prompt-editor/） | 初期迁移组件，现已删除 | 宿主静态 command 目录通道已退役，当前只保留读取 CLI workspace slash catalog 的 `SlashCommandPlugin` |
-| `V4ComposerToolbar`（packages/ui/src/v4/composer/） | 新写 wiring | 复用 ModelConfigSelect / ChatModeSwitchControl / ThoughtLevelCycleControl / ChatContextUsage 展示件；当前值读 v4 `snapshot.config` / `snapshot.usage`；写路径 v4 命令 |
+| `V4ComposerToolbar`（packages/ui/src/v4/composer/） | 新写 wiring | 模式切换由 V4ComposerModeSwitch 处理，模型和思考档位读取 Composer 草稿，用量读取 snapshot.usage。旧版模式选择、时间线拼装和会话恢复辅助代码已移除 |
 | `ConversationComposer`（packages/ui/src/v4/） | 全新重写 | 发送键状态机 + held choice + Stop + dock 布局 |
 
 ## 数据面接线

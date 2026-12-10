@@ -34,6 +34,7 @@ export async function runSessionStartHooks(
   signal?: AbortSignal,
   model?: Pick<Model, "providerId" | "modelId">,
 ): Promise<HookRunResult> {
+  if (this.runDesktopSession) return EMPTY_HOOK_RESULT;
   // compact 每次 compaction 后都运行；其他来源每个 runtime 只运行一次。
   const oncePerRuntime = source !== "compact";
   if (oncePerRuntime && this.sessionStartHookRan) return EMPTY_HOOK_RESULT;

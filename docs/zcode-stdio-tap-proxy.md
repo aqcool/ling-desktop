@@ -12,10 +12,6 @@
 
 ## 查看
 
-`apps/dev-docs` 的 `stdio 抓包` 页会通过本地 Vite API 读取
-`~/.zcode/v2/dev/stdio-traffic` 下最近更新的 `.ndjson` 文件，并按 record 时间倒序显示。
-状态显示为 `real tail` 时，数据来自真实 tap 文件；`mock replay` 只用于手动演示，不代表真实 agent 通信。
-
 ```sh
 cat ~/.zcode/v2/dev/stdio-traffic/<workspaceHash>/latest.txt
 ```

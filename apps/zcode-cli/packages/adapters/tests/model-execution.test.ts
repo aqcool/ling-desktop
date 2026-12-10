@@ -1,6 +1,8 @@
+import { piReply } from "./pi-wire.js";
+import { endpoint } from "../src/model/pi-messages.js";
+import { wireResult } from "./pi-capture.js";
 import http, { type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { generateText, jsonSchema, Output } from "ai";
 import { describe, expect, it, vi } from "vitest";
 import { createAnthropicCompatFetch } from "../src/model/anthropic-stream-compat.js";
 import {
@@ -14,19 +16,10 @@ describe("AI SDK Provider execution", () => {
     const requests: string[] = [];
     const server = http.createServer((request, response) => {
       request.resume();
-      response.writeHead(200, { "content-type": "application/json" });
-      response.end(
-        JSON.stringify({
-          id: "m",
-          type: "message",
-          role: "assistant",
-          model: "test",
-          content: [{ type: "text", text: "observed" }],
-          stop_reason: "end_turn",
-          stop_sequence: null,
-          usage: { input_tokens: 1, output_tokens: 1 },
-        }),
-      );
+      response.writeHead(200, { "content-type": "text/event-stream" });
+      void piReply("anthropic-messages", "fixture", "observed")
+        .text()
+        .then((body) => response.end(body));
     });
     try {
       const baseURL = await listenServer(server);
@@ -41,8 +34,8 @@ describe("AI SDK Provider execution", () => {
           },
         },
       );
-      const result = await generateText({
-        model: fixture.resolve("example/test").model,
+      const result = await wireResult({
+        model: fixture.resolve("example/test"),
         prompt: "hello",
       });
       expect(result.text).toBe("observed");
@@ -61,19 +54,10 @@ describe("AI SDK Provider execution", () => {
     const server = http.createServer((request, response) => {
       receivedHeaders.push(request.headers);
       request.resume();
-      response.writeHead(200, { "content-type": "application/json" });
-      response.end(
-        JSON.stringify({
-          id: "msg-test",
-          type: "message",
-          role: "assistant",
-          model: "claude-test",
-          content: [{ type: "text", text: "ok" }],
-          stop_reason: "end_turn",
-          stop_sequence: null,
-          usage: { input_tokens: 1, output_tokens: 1 },
-        }),
-      );
+      response.writeHead(200, { "content-type": "text/event-stream" });
+      void piReply("anthropic-messages", "fixture", "ok")
+        .text()
+        .then((body) => response.end(body));
     });
 
     try {
@@ -92,9 +76,9 @@ describe("AI SDK Provider execution", () => {
 
       const resolved = registry.resolve("anthropic/claude-test");
 
-      await expect(generateText({ model: resolved.model, prompt: "hello" })).resolves.toMatchObject(
-        { text: "ok" },
-      );
+      await expect(wireResult({ model: resolved, prompt: "hello" })).resolves.toMatchObject({
+        text: "ok",
+      });
 
       expect(receivedHeaders[0]).toMatchObject({
         authorization: "Bearer anthropic-key",
@@ -151,20 +135,20 @@ describe("AI SDK Provider execution", () => {
       } as const;
 
       await expect(
-        generateText({
-          model: resolved.model,
+        wireResult({
+          model: resolved,
           messages: [
             { role: "user", content: "Available memories:\n- project.md" },
             { role: "user", content: "Select memories relevant to:\nproject policy" },
           ],
           maxOutputTokens: 256,
           maxRetries: 0,
-          output: Output.object({ schema: jsonSchema(responseSchema) }),
+          responseJsonSchema: responseSchema,
           providerOptions: {
             anthropic: { structuredOutputMode: "outputFormat" },
           },
         }),
-      ).rejects.toThrow("request captured");
+      ).rejects.toThrow("Model HTTP 400");
 
       expect(requestBodies[0]?.messages).toEqual([
         {
@@ -314,15 +298,12 @@ describe("AI SDK Provider execution", () => {
       },
     });
 
-    const normalized = registry.resolve("anthropic/claude-test").model as unknown as {
-      config: { baseURL: string };
-    };
-    const alreadyVersioned = registry.resolve("anthropicV1/claude-test").model as unknown as {
-      config: { baseURL: string };
-    };
-
-    expect(normalized.config.baseURL).toBe("https://example.test/anthropic/v1");
-    expect(alreadyVersioned.config.baseURL).toBe("https://example.test/anthropic/v1");
+    for (const id of ["anthropic", "anthropicV1"]) {
+      const connection = registry.resolve(id + "/claude-test").nativeConnection!();
+      expect(endpoint("anthropic-messages", connection.baseUrl)).toBe(
+        "https://example.test/anthropic",
+      );
+    }
   });
 
   it("turns HTTP 200 success=false provider bodies into business errors", async () => {

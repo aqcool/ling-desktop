@@ -64,14 +64,12 @@ import { SearchToolCallBlock } from "@/ToolCallBlocks/renderers/search.js";
 import { SkillToolCallBlock } from "@/ToolCallBlocks/renderers/skill.js";
 import { resolveToolCallIdentity } from "@/lib/toolIdentity.js";
 import { InteractionRequestOriginBadge } from "@/InteractionRequestOriginBadge.js";
-import { WorkflowPermissionBlock } from "@/WorkflowPermissionBlock.js";
 import {
   focusLastWorkflowSettingsControl,
   isWorkflowSettingsCarrier,
   usePermissionWorkflowSettings,
   workflowAdjustedOptionDescriptionId,
 } from "@/permissionWorkflowSettings.js";
-import { SaveWorkflowPermissionBlock } from "@/SaveWorkflowPermissionBlock.js";
 import { isSaveWorkflowToolCall } from "@/lib/workflowToolNames.js";
 import { useZCodeStoreWithDefault } from "@/store/StoreProvider.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
@@ -481,7 +479,7 @@ export function PermissionDialog({
   workspacePath,
   workspaceIdentity,
   remoteSessionId,
-  workflowSessionModel,
+  workflowSessionModel: _workflowSessionModel,
   provider,
   isWebRemoteControl = false,
   responding = false,
@@ -935,24 +933,6 @@ export function PermissionDialog({
                   })}
                 </span>
               </div>
-            ) : shouldUseWorkflowBlock ? (
-              // CLI 侧的 reason 是给协议诊断用的（"createWorkflow.runConfirmation: ..."），
-              // 这里刻意不渲染 displayReason：块内的本地化标题才是给用户看的那句问句。
-              <WorkflowPermissionBlock
-                onSettingsBlockedChange={workflowSettings.onBlockedChange}
-                onSettingsChange={workflowSettings.onContentChange}
-                request={request}
-                settingsDisabled={responding}
-                workspacePath={workspacePath}
-                {...(workspaceIdentity === undefined ? {} : { workspaceIdentity })}
-                {...(remoteSessionId === undefined ? {} : { remoteSessionId })}
-                {...(workflowSessionModel === undefined
-                  ? {}
-                  : { sessionModel: workflowSessionModel })}
-              />
-            ) : shouldUseSaveWorkflowBlock ? (
-              // 同上：保存 gate 的问句（保存 / 覆盖两句）由块自己给出，不复用协议 reason。
-              <SaveWorkflowPermissionBlock request={request} />
             ) : (
               // 审批直接使用 renderer，绕过 ToolCallBlock 时也必须提供宿主展示能力。
               <ToolPresentationCapabilitiesProvider value={presentationCapabilities}>

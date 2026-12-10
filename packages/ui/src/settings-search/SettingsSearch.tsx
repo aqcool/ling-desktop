@@ -25,8 +25,6 @@ import {
   matchesSettingsNavigation,
   settingsNavigationSearchKeys,
 } from "@/settings-search/settingsNavigationSearch.js";
-import { useDynamicWorkflowAvailability } from "@/hooks/useDynamicWorkflowAvailability.js";
-import { resolveDynamicWorkflowModeSettingView } from "@/settings/DynamicWorkflowModeSetting.js";
 
 export function SettingsSearch({
   sections,
@@ -34,14 +32,11 @@ export function SettingsSearch({
   onSelect,
 }: {
   sections: ReturnType<typeof createSettingsPageConfig>["settingsSections"];
-  availability: Omit<SettingsSearchAvailability, "workflow">;
+  availability: SettingsSearchAvailability;
   onSelect: (result: SettingsSearchResult) => void;
 }) {
   const { intl } = useZCodeIntl();
-  const visible: SettingsSearchAvailability = {
-    ...availability,
-    workflow: resolveDynamicWorkflowModeSettingView(useDynamicWorkflowAvailability()) !== null,
-  };
+  const visible: SettingsSearchAvailability = availability;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const selectedRef = useRef<SettingsSearchResult | null>(null);

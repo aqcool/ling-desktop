@@ -122,8 +122,6 @@ Case-local artifacts：
 - `e2e:fixture:check`：必跑。
 - isolated case-local replay：必跑，证明不依赖 legacy shared provider fixture。
 - default replay：必跑。
-- Docker：先做单 spec replay-isolated 证明；只有通过后才可用 `e2e:docker:admit` 加入
-  conversation preset。
 - 收尾门禁：`pnpm --filter @zcode/desktop typecheck:e2e`、`pnpm typecheck`、`pnpm lint`。
 
 ## Verification Record

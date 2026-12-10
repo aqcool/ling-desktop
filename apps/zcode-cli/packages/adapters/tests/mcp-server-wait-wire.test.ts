@@ -1,7 +1,6 @@
+import { wireProvider, wireResult } from "./pi-capture.js";
 // ToolSearch 动态 MCP 端到端发包：runtime 实际产出的请求经 Anthropic SDK 序列化后的工具定义与引用。
 // 规格见 docs/mcp-async-tool-catalog-cache.md §5；server 就绪由等待端口手动触发，不用 sleep。
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { generateText } from "ai";
 import { expect, it } from "vitest";
 import {
   createSessionId,
@@ -12,8 +11,6 @@ import {
   type ModelRequest,
   toolSearchNameForMode,
 } from "@zcode/contracts";
-import { toAiSdkMessages } from "../src/model/transform.js";
-import { toAiSdkTools } from "../src/model/tool-transform.js";
 import { toolSearchHeaders } from "../src/model/tool-search.js";
 import { createTestAgentRuntime } from "../../core/tests/test-agent-runtime.js";
 import { createTestSessionEventStore } from "../../core/tests/test-event-store.js";
@@ -31,7 +28,7 @@ function mcpStatus(status: McpServerStatus["status"]): McpServerStatus {
 
 async function toWire(request: ModelRequest): Promise<Wire> {
   let wire: Wire | undefined;
-  const provider = createAnthropic({
+  const provider = wireProvider("anthropic", {
     apiKey: "test",
     fetch: async (_url, init) => {
       wire = JSON.parse(String(init?.body));
@@ -46,12 +43,13 @@ async function toWire(request: ModelRequest): Promise<Wire> {
     toolSearchEnabled: request.toolSearchEnabled ?? false,
   };
   await expect(
-    generateText({
+    wireResult({
       model: provider("test"),
       maxRetries: 0,
+      toolSearchEnabled: true,
       headers: toolSearchHeaders(undefined, options.toolSearchEnabled),
-      tools: toAiSdkTools(request.tools ?? [], options),
-      messages: toAiSdkMessages(request.messages, options),
+      tools: request.tools ?? [],
+      messages: request.messages,
     }),
   ).rejects.toBeDefined();
   return wire!;

@@ -17,7 +17,7 @@ if (!base?.includes("oauth-provisioning-e2e-"))
 const configDir = join(base, ".zcode", "v2");
 const personalConfigFilePath = join(configDir, "provider_config.json");
 const configRuntime = createProviderConfigRuntime({
-  zcodeBuiltinFilePath: resolve("../../config/provider/zcode-builtin.json"),
+  zcodeBuiltinFilePath: resolve("../../packages/provider-node/resources/zcode-builtin.json"),
   personalFilePath: personalConfigFilePath,
   watch: false,
   personalPollingIntervalMs: false,

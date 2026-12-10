@@ -1221,6 +1221,14 @@ export interface SessionDeletionInspectOptions {
 }
 
 export interface SessionStorePort {
+  /** 仅本地桌面输入启用。返回当前输入之前的 Pi 原生分支，避免 prompt 重复追加。 */
+  preparePiHistory?(
+    sessionID: SessionId,
+    userMessageID: MessageId | undefined,
+    api: string,
+  ): Promise<string | undefined>;
+  /** 等待已接纳的投影写入 Pi 文件，再交付完成事件。 */
+  flushPiHistory?(sessionID: SessionId, nativeEntries?: string): Promise<void>;
   inspectSessionDeletion?(
     sessionID: SessionId,
     options?: SessionDeletionInspectOptions,

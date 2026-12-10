@@ -156,6 +156,13 @@ export const resolveBuildAliases = ({
   "@zcode/core": resolve(cliDirectory, "../core/dist/index.js"),
 });
 
+// Pi 的 ESM 模块初始化时按 import.meta.url 创建 require，CJS 缺省会把它编译成 undefined。
+export const cjsModuleUrl = {
+  banner: { js: 'const __zcodeModuleUrl = require("node:url").pathToFileURL(__filename).href;' },
+  // 打包后没有独立的 Pi node_modules。使用 SDK 的内嵌 jiti 和虚拟模块解析扩展导入。
+  define: { "import.meta.url": "__zcodeModuleUrl", PI_BUNDLED_NODE: "true" },
+};
+
 export const buildCli = async ({
   cliDirectory = cliRoot,
   rootDirectory = projectRoot,
@@ -178,10 +185,11 @@ export const buildCli = async ({
 
   await build({
     banner: {
-      js: "#!/usr/bin/env node",
+      js: `#!/usr/bin/env node\n${cjsModuleUrl.banner.js}`,
     },
     bundle: true,
     define: {
+      ...cjsModuleUrl.define,
       __CLI_VERSION__: JSON.stringify(cliVersion),
     },
     entryPoints: [resolve(cliDirectory, "src/main.ts")],

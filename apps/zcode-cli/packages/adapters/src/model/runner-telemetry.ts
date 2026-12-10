@@ -3,7 +3,7 @@ import {
   type ModelApiErrorPhase,
   type ModelFailureExceptionKind,
 } from "@zcode/contracts";
-import { APICallError } from "ai";
+
 import {
   findProviderBusinessError,
   inspectProviderFailure,
@@ -64,7 +64,7 @@ function classifyModelFailureExceptionKind(
     failure.reason === ModelFailureReason.TlsError;
   if (transportFailure) return "transport";
   if (findProviderBusinessError(error)) return "provider_business";
-  if (APICallError.isInstance(error)) return "api_call";
+  if (error instanceof Error && "responseStatus" in error) return "api_call";
 
   const name = errorName(error);
   if (name === "AiSdkModelAdapterError" || name === "ModelProtocolError") return "protocol";

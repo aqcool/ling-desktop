@@ -268,28 +268,6 @@ for (const width of [390, 1200])
           await choose(page, "build");
           await page.evaluate(() => window.syncYoloMode("yolo"));
           assert.equal(await dialog(page).count(), 0);
-          for (const surface of ["automation", "offpeak"]) {
-            await page.goto(`${url}&surface=${surface}`);
-            const trigger = page.getByTestId("chat-mode-select-trigger");
-            await trigger.waitFor();
-            const before = await trigger.textContent();
-            await choose(page, "yolo");
-            await dialog(page).waitFor();
-            assert.equal(await trigger.textContent(), before);
-            await acknowledgeRisk(page);
-            assert.equal(await trigger.textContent(), before);
-            await page.getByTestId("yolo-confirmation-cancel").click();
-            assert.equal(await trigger.textContent(), before);
-            await choose(page, "yolo");
-            await acknowledgeRisk(page);
-            await page.getByTestId("yolo-confirmation-confirm").click();
-            assert.notEqual(await trigger.textContent(), before);
-            await choose(page, "build");
-            await choose(page, "yolo");
-            await page.evaluate(() => window.changeYoloTarget());
-            await dialog(page).waitFor({ state: "hidden" });
-            assert.equal(await trigger.textContent(), before);
-          }
           await page.goto(`${url}&surface=approval`);
           await page.getByRole("option").nth(1).click();
           await dialog(page).waitFor();

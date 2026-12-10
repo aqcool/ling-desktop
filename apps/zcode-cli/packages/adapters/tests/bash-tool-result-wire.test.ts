@@ -1,8 +1,6 @@
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { generateText } from "ai";
+import { piReply } from "./pi-wire.js";
+import { wireProvider, wireResult } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
-import { toAiSdkMessages } from "../src/model/index.js";
 
 const FOREGROUND_CONTENT = "stdout-1\nstderr-1\nstdout-2";
 const BACKGROUND_CONTENT =
@@ -31,7 +29,7 @@ const TOOL_CALLS = [
 ];
 
 function bashMessages() {
-  return toAiSdkMessages([
+  return [
     {
       role: "assistant",
       content: "",
@@ -53,13 +51,13 @@ function bashMessages() {
       role: "user",
       content: NOTIFICATION_CONTENT,
     },
-  ]);
+  ];
 }
 
 describe("Bash provider-visible tool result wire", () => {
   it("preserves Bash content in Anthropic tool_result blocks", async () => {
     let requestBody: any;
-    const provider = createAnthropic({
+    const provider = wireProvider("anthropic", {
       apiKey: "fake-key",
       baseURL: "https://api.example.test",
       fetch: async (_input, init) => {
@@ -75,7 +73,7 @@ describe("Bash provider-visible tool result wire", () => {
     });
 
     await expect(
-      generateText({
+      wireResult({
         messages: bashMessages(),
         model: provider("anthropic-model"),
       }),
@@ -104,24 +102,17 @@ describe("Bash provider-visible tool result wire", () => {
 
   it("preserves Bash content in OpenAI-compatible tool messages", async () => {
     let requestBody: any;
-    const provider = createOpenAICompatible({
+    const provider = wireProvider("openai-compatible", {
       apiKey: "fake-key",
       baseURL: "https://api.example.test/v1",
       name: "Bash wire capture",
       fetch: async (_input, init) => {
         requestBody = JSON.parse(String(init?.body));
-        return new Response(
-          JSON.stringify({
-            choices: [{ finish_reason: "stop", message: { content: "ok", role: "assistant" } }],
-            id: "chatcmpl-bash-wire",
-            model: "compatible-model",
-          }),
-          { headers: { "content-type": "application/json" } },
-        );
+        return piReply("openai-chat-completions", "fixture");
       },
     });
 
-    await generateText({
+    await wireResult({
       messages: bashMessages(),
       model: provider("compatible-model"),
     });

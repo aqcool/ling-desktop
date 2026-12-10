@@ -148,7 +148,7 @@ async function resolveBundledZCodeBuiltinProviderConfig(input: {
   const entryDirectory = dirname(realpathSync(resolve(entrypoint)));
   const candidates = [
     join(entryDirectory, "provider", "zcode-builtin.json"),
-    resolve(entryDirectory, "../../../../../config/provider/zcode-builtin.json"),
+    resolve(entryDirectory, "../../../../../packages/provider-node/resources/zcode-builtin.json"),
   ];
   const candidate = candidates.find((filePath) => existsSync(filePath));
   if (candidate) return candidate;

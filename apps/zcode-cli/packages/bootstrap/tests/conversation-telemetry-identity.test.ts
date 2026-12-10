@@ -10,7 +10,7 @@ import { uuidv7 } from "@zcode/shared";
 import { ConversationTelemetryFactNormalizer } from "../src/zcode-protocol-v4/conversation-telemetry-facts.js";
 
 import {
-  TestAiSdkModelAdapter,
+  TestPiModelAdapter,
   TestProviderConfigFixture,
 } from "../../adapters/tests/test-provider-config.js";
 import {
@@ -134,7 +134,7 @@ describe.each(["stream", "generate"] as const)("%s empty context recovery identi
         };
         const providerId = `provider-${id}`;
         const modelId = `model-${id}`;
-        const adapter = new TestAiSdkModelAdapter({
+        const adapter = new TestPiModelAdapter({
           registry: new TestProviderConfigFixture({
             providers: {
               [providerId]: { kind: "custom", createLanguageModel: () => ({ modelId }) as never },

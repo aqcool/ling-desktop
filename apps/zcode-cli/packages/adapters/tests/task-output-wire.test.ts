@@ -1,5 +1,5 @@
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { piReply } from "./pi-wire.js";
+import { wireProvider, wireInput, wireResult } from "./pi-capture.js";
 import {
   TASK_OUTPUT_PROVIDER_DESCRIPTION,
   TASK_OUTPUT_TOOL_NAME,
@@ -7,10 +7,8 @@ import {
   TaskOutputResultJsonSchema,
   type ModelToolContract,
 } from "@zcode/contracts";
-import { generateText } from "ai";
 import { describe, expect, it } from "vitest";
-import { createGenerateTextOptions } from "../src/model/runner-options.js";
-import type { ResolvedAiSdkModel } from "../src/model/runner-runtime.js";
+import type { ResolvedPiModel } from "../src/model/runner-runtime.js";
 import { createTestModelProperties } from "./test-model-format.js";
 
 const taskOutputContent = [
@@ -25,29 +23,17 @@ const unknownTaskContent = "<tool_use_error>No task found with ID: missing</tool
 describe("TaskOutput provider wire projection", () => {
   it("sends the exact Anthropic tool definition and tool_result text", async () => {
     let capturedBody: Record<string, unknown> | undefined;
-    const provider = createAnthropic({
+    const provider = wireProvider("anthropic", {
       apiKey: "fake-ak",
       baseURL: "https://api.example.test",
       fetch: async (_input, init) => {
         capturedBody = parseRequestBody(init);
-        return new Response(
-          JSON.stringify({
-            content: [{ text: "ok", type: "text" }],
-            id: "msg_task_output",
-            model: "test-model",
-            role: "assistant",
-            stop_reason: "end_turn",
-            stop_sequence: null,
-            type: "message",
-            usage: { input_tokens: 1, output_tokens: 1 },
-          }),
-          { headers: { "content-type": "application/json" } },
-        );
+        return piReply("anthropic-messages", "fixture");
       },
     });
 
-    await generateText(
-      createGenerateTextOptions({
+    await wireResult(
+      wireInput({
         includeModelIO: false,
         request: taskOutputRequest(),
         resolved: {
@@ -57,7 +43,7 @@ describe("TaskOutput provider wire projection", () => {
           providerKind: "anthropic",
           providerId: "test-anthropic",
           modelId: "test-model",
-        } as ResolvedAiSdkModel,
+        } as ResolvedPiModel,
         statusContext: {
           providerId: "test-anthropic",
           modelId: "test-model",
@@ -129,30 +115,18 @@ describe("TaskOutput provider wire projection", () => {
 
   it("sends the exact OpenAI-compatible tool definition and tool result text", async () => {
     let capturedBody: Record<string, unknown> | undefined;
-    const provider = createOpenAICompatible({
+    const provider = wireProvider("openai-compatible", {
       apiKey: "fake-ak",
       baseURL: "https://api.example.test/v1",
       name: "TaskOutput Compatible",
       fetch: async (_input, init) => {
         capturedBody = parseRequestBody(init);
-        return new Response(
-          JSON.stringify({
-            choices: [
-              {
-                finish_reason: "stop",
-                message: { content: "ok", role: "assistant" },
-              },
-            ],
-            id: "chatcmpl-task-output",
-            model: "test-model",
-          }),
-          { headers: { "content-type": "application/json" } },
-        );
+        return piReply("openai-chat-completions", "fixture");
       },
     });
 
-    await generateText(
-      createGenerateTextOptions({
+    await wireResult(
+      wireInput({
         includeModelIO: false,
         request: taskOutputRequest(),
         resolved: {
@@ -162,7 +136,7 @@ describe("TaskOutput provider wire projection", () => {
           providerKind: "openai-compatible",
           providerId: "test-compatible",
           modelId: "test-model",
-        } as ResolvedAiSdkModel,
+        } as ResolvedPiModel,
         statusContext: {
           providerId: "test-compatible",
           modelId: "test-model",

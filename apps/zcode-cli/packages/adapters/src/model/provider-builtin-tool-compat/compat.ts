@@ -19,7 +19,7 @@
  */
 export const PROVIDER_BUILTIN_TOOL_SERVER_NAME = "zcode-provider-builtin";
 
-// @ai-sdk/anthropic 3.0.81 自己能解析的 server_tool_use 名称，保持原样。
+// 已知的原生 server_tool_use 名称在转发时保持原样。
 const SDK_KNOWN_SERVER_TOOL_NAMES = new Set([
   "web_fetch",
   "web_search",

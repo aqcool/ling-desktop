@@ -86,12 +86,6 @@ describe("desktop e2e process cleanup", () => {
     expect(mainSource).toMatch(
       /async function prepareAppQuit[\s\S]*?remoteSessionManager\.disposeAllAndWaitForAppShutdown\(reason\)/u,
     );
-    expect(mainSource).toMatch(
-      /async function prepareAppQuit[\s\S]*?stopRemoteUsageArmsPeriodicSampling\(\)[\s\S]*?remoteSessionManager\.disposeAllAndWaitForAppShutdown\(reason\)/u,
-    );
-    expect(mainSource).toMatch(
-      /async function prepareAppQuit[\s\S]*?stopDesktopResourceTelemetry\(\{ flushPendingWindows: true \}\)/u,
-    );
     // 修复原因：更新安装现在复用唯一的 prepareAppQuit 屏障并显式选择严格预算；旧断言要求
     // Windows 专项资源扫描再次等待 Remote Host，已经与“只执行一次 Host 屏障”的事实冲突。
     expect(mainSource).toMatch(
@@ -104,20 +98,13 @@ describe("desktop e2e process cleanup", () => {
       /createRemoteWorkspaceSessionManager\(\{[\s\S]*?windowHostProcessMap[\s\S]*?const hostProcesses = \[[\s\S]*?windowHostProcessMap\.values\(\)[\s\S]*?disposeHostProcessAndWait\([\s\S]*?activeAppShutdownPolicy\.forceKillDelayMs[\s\S]*?activeAppShutdownPolicy\.waitTimeoutMs/u,
     );
     expect(mainSource).not.toMatch(/resolveRemoteHostShutdownPolicy/u);
-    expect(mainSource).toMatch(
-      /const cronSchedulerToDispose = cronScheduler[\s\S]*?appQuitPreparationInFlight = Promise\.all\(\[[\s\S]*?cronSchedulerToDispose\?\.dispose\(\)[\s\S]*?remoteSessionManager\.disposeAllAndWaitForAppShutdown/u,
-    );
     // Bug 原因：退出屏障结束后窗口 close 还会启动异步设置写入，app.exit 可能留下锁。
     // 窗口尺寸只在 resize/maximize/unmaximize 阶段保存，退出屏障不得新建该写入。
     expect(mainSource).not.toMatch(
       /appQuitPreparationInFlight = Promise\.all\(\[[\s\S]*?desktopWindowSizePersistence\?\.flush\(\)/u,
     );
-    // /event/report 的内存内投递必须与 Host/Cron 清理并行进入同一个退出屏障，且等待有界。
-    expect(mainSource).toMatch(
-      /appQuitPreparationInFlight = Promise\.all\(\[[\s\S]*?appTelemetryCore\.flushPendingReports\(\{ timeoutMs: 2_000 \}\)/u,
-    );
     // Bug 根因：Browser tab 已改为进程内 stateless residency，完整退出不再恢复 tab。
-    // 退出屏障只等待真实的 Host/Cron owner；继续要求 recovery idle 会让测试绑定已删除的恢复链路。
+    // 退出屏障只等待真实的 Host；继续要求 recovery idle 会让测试绑定已删除的恢复链路。
     expect(mainSource).not.toMatch(/browserGuestManager\.whenRecoveryIdle\(\)/u);
     expect(mainSource).toMatch(
       /async function prepareAppQuit[\s\S]*?browserScreenshotSurfaceCoordinator\.dispose\(\)/u,

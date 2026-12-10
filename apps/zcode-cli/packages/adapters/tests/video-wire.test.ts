@@ -1,15 +1,13 @@
+import { piReply } from "./pi-wire.js";
+import { wireProvider, wireInput, wireResult } from "./pi-capture.js";
 // video 输入的 wire 形状测试：
 // - openai-compatible: video block → {type:"video_url", video_url:{url:"data:..."}}
 // - anthropic:         video block → {type:"video", source:{type:"base64",...}}
 // - tool result（Read 视频）媒体拆后置 user part（全 provider kind）
 // - inputFormat.supportsVideo=false 时 strip 为占位文本（wire 不出现视频内容）
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { generateText } from "ai";
 import { describe, expect, it } from "vitest";
 import type { ModelMessageContent } from "@zcode/contracts";
-import { createGenerateTextOptions } from "../src/model/runner-options.js";
-import type { ResolvedAiSdkModel } from "../src/model/runner-runtime.js";
+import type { ResolvedPiModel } from "../src/model/runner-runtime.js";
 import { createTestModelProperties } from "./test-model-format.js";
 
 const VIDEO_BASE64 = Buffer.from("fake-mp4-bytes").toString("base64");
@@ -147,38 +145,23 @@ async function captureProviderBody(
       throw new Error("Expected a JSON request body");
     }
     capturedBody = JSON.parse(init.body) as Record<string, unknown>;
-    return new Response(
-      JSON.stringify(
-        providerKind === "anthropic"
-          ? {
-              content: [{ text: "ok", type: "text" }],
-              id: "msg_video_wire",
-              model: "glm-5v-turbo",
-              role: "assistant",
-              stop_reason: "end_turn",
-              stop_sequence: null,
-              type: "message",
-              usage: { input_tokens: 1, output_tokens: 1 },
-            }
-          : {
-              choices: [{ finish_reason: "stop", message: { content: "ok", role: "assistant" } }],
-              id: "chatcmpl-video-wire",
-              model: "glm-5v-turbo",
-            },
-      ),
-      { headers: { "content-type": "application/json" } },
+    return piReply(
+      providerKind === "anthropic" ? "anthropic-messages" : "openai-chat-completions",
+      "fixture",
     );
   };
   const model =
     providerKind === "anthropic"
-      ? createAnthropic({ apiKey: "fake-ak", baseURL, fetch: captureFetch })("glm-5v-turbo")
-      : createOpenAICompatible({
+      ? wireProvider("anthropic", { apiKey: "fake-ak", baseURL, fetch: captureFetch })(
+          "glm-5v-turbo",
+        )
+      : wireProvider("openai-compatible", {
           apiKey: "fake-ak",
           baseURL,
           name: "video wire",
           fetch: captureFetch,
         })("glm-5v-turbo");
-  const options = createGenerateTextOptions({
+  const options = wireInput({
     includeModelIO: false,
     request: {
       messages: input.messages as never,
@@ -190,7 +173,7 @@ async function captureProviderBody(
       providerKind,
       providerId,
       modelId: "glm-5v-turbo",
-    } as ResolvedAiSdkModel,
+    } as ResolvedPiModel,
     statusContext: {
       providerId,
       modelId: "glm-5v-turbo",
@@ -201,6 +184,6 @@ async function captureProviderBody(
     } as never,
   });
 
-  await generateText(options);
+  await wireResult(options);
   return capturedBody;
 }

@@ -299,7 +299,7 @@ M5 ③-4 是删波次 2/3 的最终收口波：把前序测绘（③-2/③-3）�
 | `packages/desktop/test/e2e/conversation-session/`（41 个 spec）+ `manual-review/pending/`（11 个） | 旧 UI 删除后 DOM/testid 断言全部失效。**不删文件，先整体迁入 manual-review 语义**（复用既有"自动操作 + 人工 review"降级机制）：波次 1 删除时把主目录 spec 也标记为 pending，新 UI 竖切可用后按 catalog 逐条重写放回 |
 | `docs/conversation-session-ui-testid-contract.md` | 为 SessionPane 新 UI **重发行**：pane 化后定位协议要加 paneId 维度（同 session 双 pane 时 testid 不再全局唯一），这是新 UI 骨架期就要定的契约，不能等测试期补 |
 | `docs/conversation-session-validation-matrix.md`、`docs/testing/conversation-session-e2e-coverage-matrix.md` 及各专项 coverage matrix | case 列保留，**覆盖证据列清零重建**（旧 spec 的 covered 标记不再算数）。重建时按黄金测试/WDIO 双轨记录证据类型 |
-| `docs/testing/conversation-session-docker-automation-plan.md`、`manual-e2e-ci.md`、`e2e-development-workflow.md` | 方法论保留（replay 固定、Docker 隔离、manual-review 晋升流程对新 UI 同样适用），路径与门禁定义随新 spec 目录更新 |
+| `manual-e2e-ci.md`、`e2e-development-workflow.md` | 方法论保留（replay 固定、manual-review 晋升流程对新 UI 同样适用），路径与门禁定义随新 spec 目录更新 |
 
 ### 工作流约束（不变）
 

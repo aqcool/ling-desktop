@@ -1,6 +1,5 @@
-import { Blocks, CalendarClock } from "lucide-react";
+import { Blocks } from "lucide-react";
 import { memo } from "react";
-import { TID_AUTOMATIONS_OPEN } from "@zcode/shared/test-ids";
 import type { ProjectSidebarProps } from "@/project-sidebar/contract.js";
 import { Button } from "@/components/ui/button.js";
 import { NewTaskButtonGroup } from "@/NewTaskButtonGroup.js";
@@ -40,20 +39,6 @@ export const ProjectSidebarNavigation = memo(function ProjectSidebarNavigation({
       {deviceNavigation ? <WebRemoteControlDeviceHeader navigation={deviceNavigation} /> : null}
       <NewTaskButtonGroup onCreateTask={onCreate} />
       {/* 远控主视图会把自动化和插件市场重置为聊天；入口必须一同隐藏，避免点击无效。 */}
-      {!props.isWebRemoteControl && props.onOpenAutomations ? (
-        <Button
-          variant="ghost"
-          size="lg"
-          className={`w-full justify-start gap-2 ${props.automationsActive ? "bg-selected text-foreground" : ""}`}
-          aria-pressed={props.automationsActive ?? false}
-          data-testid={TID_AUTOMATIONS_OPEN}
-          // 点击事件不能进入业务导航的可选 automationId 参数。
-          onClick={() => props.onOpenAutomations?.()}
-        >
-          <CalendarClock className="size-4" />
-          {intl.formatMessage({ id: "workspace.openScheduledSettings" })}
-        </Button>
-      ) : null}
       {!props.isWebRemoteControl ? (
         <Button
           variant="ghost"

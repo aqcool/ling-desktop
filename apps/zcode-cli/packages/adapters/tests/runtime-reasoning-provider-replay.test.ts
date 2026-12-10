@@ -24,8 +24,8 @@ import {
   parseProviderConfig,
 } from "@zcode/provider";
 import { createSqliteSessionStore } from "../src/storage/session-store/sqlite-session-store.js";
-import { AiSdkModelAdapter } from "../src/model/runner.js";
-import { orderGeneratedContent } from "../src/model/runner-normalization.js";
+import { PiModelAdapter } from "../src/model/runner.js";
+
 import { createTestModelProperties } from "./test-model-format.js";
 import { AgentRuntime } from "../../core/src/runtime.js";
 
@@ -110,9 +110,9 @@ describe.each(["off", "on"] as const)(
           const bodies: Array<{ messages: Array<{ role: string; content: unknown[] }> }> = [];
           vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
             const request = new Request(input, init);
-            expect(request.url).toBe("https://reasoning.invalid/v1/messages");
+            expect(request.url).toBe("https://reasoning.invalid/v1/messages?beta=true");
             bodies.push(await request.json());
-            return modelResponse(modelStreaming === "on");
+            return modelResponse();
           });
           const provider = createRegistryProviderConfig(
             parseProviderConfig({
@@ -132,7 +132,7 @@ describe.each(["off", "on"] as const)(
             }),
           );
           if (!provider.ok || !model.ok) throw new Error("Invalid model fixture config");
-          const adapter = new AiSdkModelAdapter({
+          const adapter = new PiModelAdapter({
             env: {},
             retry: { maxAttempts: 1 },
           });
@@ -247,7 +247,7 @@ describe.each(["off", "on"] as const)(
           // 模拟服务端的前缀校验：恢复后的历史签名块一律被拒，去掉之后才放行。
           return body.includes("fixture-signature") || body.includes(REDACTED_DATA)
             ? signatureRejection()
-            : modelResponse(modelStreaming === "on");
+            : modelResponse();
         });
         const selection = parseModelSelectionValue(
           (await store.sessionEntries({ sessionID, type: SESSION_ENTRY_MODEL_SELECTION })).at(-1)
@@ -333,7 +333,7 @@ function createReplayRuntime(input: {
     }),
   );
   if (!provider.ok || !model.ok) throw new Error("Invalid model fixture config");
-  const adapter = new AiSdkModelAdapter({ env: {}, retry: { maxAttempts: 1 } });
+  const adapter = new PiModelAdapter({ env: {}, retry: { maxAttempts: 1 } });
   return new AgentRuntime(
     input.sessionID,
     {
@@ -503,7 +503,7 @@ async function seedHistory(input: {
   });
 }
 
-function modelResponse(streaming: boolean): Response {
+function modelResponse(): Response {
   const message = {
     id: "msg_replay",
     model: MODEL_ID,
@@ -514,10 +514,6 @@ function modelResponse(streaming: boolean): Response {
     usage: { input_tokens: 20, output_tokens: 1 },
     content: [{ type: "text", text: "done" }],
   };
-  if (!streaming)
-    return new Response(JSON.stringify(message), {
-      headers: { "content-type": "application/json" },
-    });
   const events = [
     {
       type: "message_start",
@@ -575,10 +571,9 @@ describe.each(["off", "on"] as const)(
         vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
           const request = new Request(input, init);
           bodies.push(await request.json());
-          const streaming = modelStreaming === "on";
           return bodies.length === 1
-            ? anthropicResponse(INTERLEAVED_CONTENT, "tool_use", streaming)
-            : anthropicResponse([{ type: "text", text: "done" }], "end_turn", streaming);
+            ? anthropicResponse(INTERLEAVED_CONTENT, "tool_use")
+            : anthropicResponse([{ type: "text", text: "done" }], "end_turn");
         });
         const createRuntime = () => {
           const runtime = createAnthropicRuntime({ root, sessionID, store, modelStreaming });
@@ -642,14 +637,12 @@ describe.each(["off", "on"] as const)(
         vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
           const request = new Request(input, init);
           bodies.push(await request.json());
-          const streaming = modelStreaming === "on";
           return bodies.length === 1
             ? anthropicResponse(
                 [{ type: "thinking", thinking: "Still thinking", signature: "sig-only" }],
                 "end_turn",
-                streaming,
               )
-            : anthropicResponse([{ type: "text", text: "done" }], "end_turn", streaming);
+            : anthropicResponse([{ type: "text", text: "done" }], "end_turn");
         });
         const createRuntime = () => {
           const runtime = createAnthropicRuntime({ root, sessionID, store, modelStreaming });
@@ -693,34 +686,25 @@ describe.each(["off", "on"] as const)(
 
 // 非流式结果和规范化后的 text / reasoning / toolCalls 对不上时整条不编号，按旧消息处理；
 // 只给一部分块编号会让 live 与冷恢复的文字拼法不同（docs/design/v2/model/assistant-block-order.md「写入」）。
-describe("non-stream block numbering fallback", () => {
-  const call = (id: string) => ({ id, name: "Read", input: { file_path: "a.txt" } });
-
-  it("numbers no block when the result has no content list", () => {
-    const reasoning = [{ type: "reasoning" as const, text: "think" }];
-    const toolCalls = [call("call-1")];
-    expect(orderGeneratedContent({} as never, { text: "P", reasoning, toolCalls })).toBeUndefined();
-    expect(reasoning[0]).not.toHaveProperty("blockIndex");
-    expect(toolCalls[0]).not.toHaveProperty("blockIndex");
-  });
-
-  // provider 没给 id 时规范化补随机 id，content 里的 tool-call 没有对应 id。
-  it.each([
-    ["missing", {}],
-    ["empty", { toolCallId: "" }],
-  ])("numbers no block when a tool call id is %s in content", (_label, idField) => {
-    const reasoning = [{ type: "reasoning" as const, text: "think" }];
-    const toolCalls = [call("generated-id")];
-    const content = [
-      { type: "reasoning", text: "think" },
-      { type: "text", text: "P" },
-      { type: "tool-call", toolName: "Read", input: { file_path: "a.txt" }, ...idField },
-    ];
-    expect(
-      orderGeneratedContent({ content } as never, { text: "P", reasoning, toolCalls }),
-    ).toBeUndefined();
-    expect(reasoning[0]).not.toHaveProperty("blockIndex");
-    expect(toolCalls[0]).not.toHaveProperty("blockIndex");
+it("keeps Pi content indices when direct generation aggregates a stream", async () => {
+  const { collectPiResult } = await import("../src/model/pi-request.js");
+  const result = await collectPiResult(
+    (async function* () {
+      yield { type: "reasoning_start", id: "0" } as const;
+      yield { type: "reasoning_delta", id: "0", text: "think" } as const;
+      yield { type: "text_start", id: "1" } as const;
+      yield { type: "text_delta", id: "1", text: "P" } as const;
+      yield {
+        type: "tool_call",
+        toolCall: { name: "Read", id: "id", input: {}, blockIndex: 2 },
+      } as const;
+      yield { type: "finish", finishReason: "tool-calls", usage: {} } as const;
+    })(),
+  );
+  expect(result).toMatchObject({
+    reasoning: [{ blockIndex: 0 }],
+    textBlocks: [{ blockIndex: 1 }],
+    toolCalls: [{ blockIndex: 2 }],
   });
 });
 
@@ -748,7 +732,7 @@ function createAnthropicRuntime(input: {
     }),
   );
   if (!provider.ok || !model.ok) throw new Error("Invalid model fixture config");
-  const adapter = new AiSdkModelAdapter({ env: {}, retry: { maxAttempts: 1 } });
+  const adapter = new PiModelAdapter({ env: {}, retry: { maxAttempts: 1 } });
   return new AgentRuntime(
     input.sessionID,
     {
@@ -784,11 +768,7 @@ function stripCacheControl(value: unknown): unknown {
   );
 }
 
-function anthropicResponse(
-  content: Array<Record<string, unknown>>,
-  stopReason: string,
-  streaming: boolean,
-): Response {
+function anthropicResponse(content: Array<Record<string, unknown>>, stopReason: string): Response {
   const message = {
     id: "msg_block_order",
     model: MODEL_ID,
@@ -799,11 +779,6 @@ function anthropicResponse(
     usage: { input_tokens: 20, output_tokens: 5 },
     content,
   };
-  if (!streaming) {
-    return new Response(JSON.stringify(message), {
-      headers: { "content-type": "application/json" },
-    });
-  }
   const events: Array<Record<string, unknown>> = [
     {
       type: "message_start",

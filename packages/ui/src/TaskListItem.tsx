@@ -59,7 +59,6 @@ import { createTaskWorkbenchDragPreview } from "@/lib/taskWorkbenchDragPreview.j
 import { resolveTaskSourceLabel } from "@/lib/taskSourceAttribution.js";
 import { logger } from "@/logger.js";
 import { TaskRowActionButton } from "@/workspace-grouped-tasks/task-row-action-button.js";
-import { TaskWorkflowRunLines } from "@/components/workflow-run-line/TaskWorkflowRunLines.js";
 
 type TaskListItemIntl = {
   formatMessage: (desc: { id: string }, values?: Record<string, string>) => string;
@@ -451,21 +450,8 @@ export const MemoTaskItem = memo(function TaskListItem({
   const taskTitleWithChanges = formatTaskTitleWithChanges(taskTitle, taskChangeSummary, intl);
   const workspaceLabel = getPathLeaf(task.workspacePath);
   const taskItemKey = `${buildTaskWorkspaceKey(task.workspacePath, task.workspaceIdentity)}:${task.taskId}`;
-  // 工作流运行行：标题下的第二条通道，
-  // 与前置 16px 槽（error > unread > spinner）互不占位。只在会话带 run 摘要时挂组件。
-  const hasWorkflowRunLines = taskActivity?.workflowActivity !== undefined;
-  const workflowRunLinesNode = hasWorkflowRunLines ? (
-    <TaskWorkflowRunLines
-      activity={taskActivity.workflowActivity}
-      isActive={isActive}
-      intl={intl}
-      session={{
-        workspacePath: task.workspacePath,
-        ...(task.workspaceIdentity ? { workspaceIdentity: task.workspaceIdentity } : {}),
-        sessionId: task.taskId,
-      }}
-    />
-  ) : null;
+  const hasWorkflowRunLines = false;
+  const workflowRunLinesNode = null;
   const changeSummaryNode =
     !hasPendingInteraction && taskChangeSummary ? (
       <span className="shrink-0 text-ui-base">

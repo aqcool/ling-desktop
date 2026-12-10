@@ -12,7 +12,6 @@ import {
 } from "#e2e/helpers/desktop-app";
 import { prepareV4ConversationE2E, startNewV4Draft } from "#e2e/helpers/v4-conversation";
 import {
-  AUTOMATIONS_CONTENT_SELECTOR,
   PLUS_GOAL_OPTION_ID,
   PLUS_WORKFLOW_OPTION_ID,
   SLASH_WORKFLOW_OPTION_ID,
@@ -64,7 +63,7 @@ describe("动态工作流用户选择（服务端 alwaysOn）", () => {
 
     // 1) 设置 › Agent 能力 › 行为与工具：未选择时显示服务端下发的「始终开启」，「默认」标签只在它上面。
     await openAutomationsPage();
-    await $(sel(automationsPageTabTestId("workflow"))).click();
+    await $(sel(automationsPageTabTestId("workflow"))).waitForDisplayed();
     const workflowSettings = $(sel(TID_WORKFLOWS_OPEN_SETTINGS));
     await workflowSettings.waitForDisplayed({ timeout: 30000 });
     await workflowSettings.click();
@@ -96,14 +95,12 @@ describe("动态工作流用户选择（服务端 alwaysOn）", () => {
     // Bug 根因：renderer 快照要等 Host 重同步完成后才重读（launch.md「How a change travels」），
     // 实测同步耗时可达 1s+；旧写法打开页面后立即做缺席观察，会撞上旧快照。
     // 修复：先等标签消失作为「快照已重读」的屏障，再在观察窗内确认不会回来。
-    await openAutomationsPage();
-    expect(await $(AUTOMATIONS_CONTENT_SELECTOR).isDisplayed()).toBe(true);
-    await $(sel(automationsPageTabTestId("workflow"))).waitForExist({
+    await $(sel("workspace-activities-open")).waitForExist({
       reverse: true,
       timeout: 15000,
-      timeoutMsg: "选择「关闭」后自动化页的「工作流」切换没有消失",
+      timeoutMsg: "选择「关闭」后侧栏的「工作流」入口没有消失",
     });
-    await expectTestIdAbsentThroughout(automationsPageTabTestId("workflow"));
+    await expectTestIdAbsentThroughout("workspace-activities-open");
 
     // 4) 新草稿的 + 菜单：目标仍在（正向对照），工作流不在——CLI 策略已按用户选择重发。
     // Bug 根因：旧写法在 waitUntil 里反复开关 + 菜单，每次打开都新发一次 Plugin catalog 请求，

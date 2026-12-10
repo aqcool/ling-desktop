@@ -27,7 +27,6 @@ import type { Event, IDisposable } from "@zcode/rpc";
 import { ServiceChannels } from "@zcode/shared";
 import type { AppUsageRange, AppUsageSnapshot, ZCodeTaskTokenUsageResult } from "@zcode/shared";
 import type { DynamicWorkflowMode } from "@zcode/shared";
-import type { ZCodeAutomation, ZCodeAutomationRun } from "@zcode/shared";
 import type {
   ZCodeStorageStartupState,
   ZCodeDeliveryKind,
@@ -158,12 +157,9 @@ export type {
 } from "#src/zcode-agent/pluginHostQueriesClient.js";
 import type {
   ZCodeAgentAddPluginMarketplaceParams,
-  ZCodeAgentAutomationIdParams,
   ZCodeAgentCancelPluginOperationParams,
   ZCodeAgentConfigurePluginParams,
   ZCodeAgentResetPluginConfigParams,
-  ZCodeAgentCreateAutomationParams,
-  ZCodeAgentDeleteAutomationRunParams,
   ZCodeAgentDescribePluginParams,
   ZCodeAgentInstallPluginParams,
   ZCodeAgentListMcpServerStatusesParams,
@@ -185,11 +181,9 @@ import type {
   ZCodeAgentRestoreBuiltinPluginParams,
   ZCodeAgentSetPluginEnabledParams,
   ZCodeAgentSetWorkspacePluginTrustParams,
-  ZCodeAgentSetAutomationEnabledParams,
   ZCodeAgentUninstallPluginParams,
   ZCodeAgentUpdatePluginMarketplaceParams,
   ZCodeAgentUpdatePluginParams,
-  ZCodeAgentUpdateAutomationParams,
   ZCodeAgentValidatePluginParams,
   ZCodeAgentWorkspaceTarget,
 } from "./zcodeAgentPluginParams.js";
@@ -908,16 +902,6 @@ export interface IZCodeAgentService {
     params: ZCodeAgentSetWorkspacePluginTrustParams,
   ): Promise<ZCodePluginsWorkspaceTrustResult>;
   // ---- 定时任务(automation)管理 ----
-  listAutomations(params: ZCodeAgentWorkspaceTarget): Promise<ZCodeAutomation[]>;
-  listAllAutomations(): Promise<ZCodeAutomation[]>;
-  createAutomation(params: ZCodeAgentCreateAutomationParams): Promise<ZCodeAutomation>;
-  updateAutomation(params: ZCodeAgentUpdateAutomationParams): Promise<ZCodeAutomation | null>;
-  deleteAutomation(params: ZCodeAgentAutomationIdParams): Promise<void>;
-  setAutomationEnabled(params: ZCodeAgentSetAutomationEnabledParams): Promise<void>;
-  restartAutomation(params: ZCodeAgentAutomationIdParams): Promise<void>;
-  runAutomationNow(params: ZCodeAgentAutomationIdParams): Promise<ZCodeAgentRunAutomationNowResult>;
-  listAutomationRuns(params: ZCodeAgentAutomationIdParams): Promise<ZCodeAutomationRun[]>;
-  deleteAutomationRun(params: ZCodeAgentDeleteAutomationRunParams): Promise<void>;
   generateWorkspaceText(
     params: ZCodeAgentGenerateWorkspaceTextParams,
   ): Promise<ZCodeWorkspaceGenerateTextResult>;
@@ -1119,12 +1103,6 @@ export interface IZCodeAgentService {
    */
   onDynamicModelRequestMetrics?(target: ZCodeAgentWorkspaceTarget): Event<ModelRequestMetricsFact>;
   /** Host 消费驻留 CLI 的闲时生命周期；不参与聊天快照恢复。 */
-  onDynamicOffPeakLifecycle(
-    params: ZCodeAgentWorkspaceTarget,
-  ): Event<import("@zcode/shared").OffPeakLifecycleNotification>;
-  controlOffPeakExecutionV4(
-    params: ZCodeAgentWorkspaceTarget & { control: import("@zcode/shared").OffPeakControlParams },
-  ): Promise<import("@zcode/shared").OffPeakControlResult>;
   /** 当前窗口全部本地 live task 的 CUA 权限观察；历史、远程与 replayable 不在此事件面。 */
   onDynamicCuaPermissionObservation(): Event<ZCodeAgentCuaPermissionObservation>;
   /** 本地桌面窗口创建插件页面，不依赖 conversation 订阅。 */
@@ -1174,8 +1152,6 @@ export interface IZCodeAgentService {
   ) => IDisposable;
   /** 当前 runtime 进程意外退出；界面据此提示原因并提供重新连接。 */
   onAgentRuntimeExited?: (listener: (event: ZCodeAgentRuntimeExitedEvent) => void) => IDisposable;
-  /** 当前 desktop-local CUA turn 是否仍在执行，用于 Helper recovery 避免中途回收 Agent。 */
-  hasActiveCuaOperationTurn(): boolean;
   disposeWorkspace(
     params: ZCodeAgentWorkspaceTarget & { releasePreparation?: boolean },
   ): Promise<void>;

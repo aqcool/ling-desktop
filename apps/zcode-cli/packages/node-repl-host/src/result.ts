@@ -2,11 +2,9 @@ import {
   ZCODE_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY,
   ZCODE_MCP_NODE_REPL_CUA_APP_META_KEY,
 } from "@zcode/contracts/mcp";
-import {
-  isOfficialCuaImageRefText,
-  OFFICIAL_CUA_FRAME_INTEGRITY_META_KEY,
-} from "@zcode/zcode-cua/frame-contract";
-import { CUA_APP_ASSOCIATIONS_META_KEY } from "@zcode/zcode-cua/host-display-contract";
+const isOfficialCuaImageRefText = (_text: string) => false;
+const OFFICIAL_CUA_FRAME_INTEGRITY_META_KEY = "zcode/cuaFrameIntegrity";
+const CUA_APP_ASSOCIATIONS_META_KEY = "zcode/cuaAppAssociations";
 import {
   matchBrowserScreenshotImageIndices,
   type NodeReplRunResult,

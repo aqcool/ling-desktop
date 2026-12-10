@@ -43,7 +43,7 @@ const SETTINGS_HOOK_WORKSPACE_PATH_INTENT_KEY = "zcode-settings-hook-workspace-p
 const SETTINGS_SECTION_INTENT_EVENT = "zcode:settings-section-intent",
   SETTINGS_LAST_SECTION_STORAGE_KEY = "zcode-settings-last-section";
 const HIDDEN_SETTINGS_SECTIONS = new Set<SettingsSectionId>([
-  // 产品语义：定时任务是 workspace 主视图，不能再作为设置页分区出现。
+  // 旧自动化设置 id 仅用于读取历史导航偏好。
   // 注意：hooks 已是正式设置页分区，不在此列。
   "automations",
   // 旧插件市场已迁出设置页；保留 id 只用于迁移历史偏好和旧调用。
@@ -51,6 +51,8 @@ const HIDDEN_SETTINGS_SECTIONS = new Set<SettingsSectionId>([
   // 工作区搜索（.zcodeignore）设置入口先隐藏：规则文件仍生效并可手动编辑，
   // 编辑页代码保留，放开时从这里移除即可。
   "workspaceFileSearch",
+  // CUA 已退役；保留 id 仅用于把历史导航偏好安全回退到 general。
+  "computerUse",
 ]);
 
 export interface SettingsSectionIntentEventDetail {

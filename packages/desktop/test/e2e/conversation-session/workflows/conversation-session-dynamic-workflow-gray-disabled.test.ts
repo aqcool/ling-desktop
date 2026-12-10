@@ -9,7 +9,6 @@ import {
 } from "#e2e/helpers/desktop-app";
 import { prepareV4ConversationE2E, startNewV4Draft } from "#e2e/helpers/v4-conversation";
 import {
-  AUTOMATIONS_CONTENT_SELECTOR,
   PLUS_GOAL_OPTION_ID,
   PLUS_WORKFLOW_OPTION_ID,
   SLASH_GOAL_OPTION_ID,
@@ -82,10 +81,8 @@ describe("动态工作流灰度未命中（disabled）", () => {
     expect(addIds).not.toContain(PLUS_WORKFLOW_OPTION_ID);
     await closePlusMenu();
 
-    // 3) 自动化页：页面渲染了，但标题退回平铺 h1——两个标签按钮都不在场，
-    //    并且在观察窗内不会迟到出现。
-    await openAutomationsPage();
-    expect(await $(AUTOMATIONS_CONTENT_SELECTOR).isDisplayed()).toBe(true);
+    // 3) 关闭工作流后，侧栏入口保持隐藏。
+    await expectTestIdAbsentThroughout("workspace-activities-open");
     expect(await hasTestIdInDom(automationsPageTabTestId("workflow"))).toBe(false);
     expect(await hasTestIdInDom(automationsPageTabTestId("automation"))).toBe(false);
     await expectTestIdAbsentThroughout(automationsPageTabTestId("workflow"));

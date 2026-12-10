@@ -35,8 +35,6 @@
 - Modify `packages/services/src/zcode-agent/zcodeAgentService.ts`: 新增 sideband notification 分支，移除旧 `session/event` 对 tracker 的驱动。
 - Modify `packages/services/test/zcodeAgentService.test.ts`: fake agent 只发 sideband，验证 reporter 跃迁且普通 session 流不受影响。
 - Modify `docs/product-capability-map-office-computer-use.md`: 更新真实状态链。
-- Modify `apps/dev-docs/src/data/productCapabilityMap.ts`: 更新能力图 producer/consumer 描述。
-- Modify `apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts`: 固化 sideband 状态链。
 
 ---
 
@@ -333,25 +331,13 @@ Expected: PASS with zero failures.
 **Files:**
 
 - Modify: `docs/product-capability-map-office-computer-use.md`
-- Modify: `apps/dev-docs/src/data/productCapabilityMap.ts`
-- Modify: `apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts`
 - Review: all files above plus `docs/superpowers/specs/2026-08-04-windows-cua-operation-indicator-design.md`
 
 **Interfaces:**
 
 - Documents the chain `CLI runtime lifecycle -> computer-use/operation-event -> desktop-local Host tracker -> cua-operation-state -> Desktop Main overlay`.
 
-- [ ] **Step 1: Write the failing capability graph assertion**
-
-Require the current Computer Use experience node/edge text to include `computer-use/operation-event` and the CLI lifecycle source rather than `validated live session event`.
-
-- [ ] **Step 2: Run RED**
-
-Run: `pnpm exec vitest run apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts`
-
-Expected: FAIL because capability truth still names the old source.
-
-- [ ] **Step 3: Update capability truth**
+- [ ] **Step 1: Update capability truth**
 
 Change only the current source/edge wording; preserve that live video, pause and takeover remain planned. Update the document ASCII chain to:
 
@@ -363,18 +349,18 @@ CLI runtime lifecycle
         -> capture-excluded Windows BrowserWindow
 ```
 
-- [ ] **Step 4: Run the focused suite**
+- [ ] **Step 2: Run the focused suite**
 
 Run:
 
 ```powershell
-pnpm exec vitest run packages/shared/test/zcodeProtocol.test.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/zcodeAgentService.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts packages/desktop/test/desktopHostProcess.test.ts packages/desktop/test/windowsCuaOperationIndicator.test.ts apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts
+pnpm exec vitest run packages/shared/test/zcodeProtocol.test.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/zcodeAgentService.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts packages/desktop/test/desktopHostProcess.test.ts packages/desktop/test/windowsCuaOperationIndicator.test.ts
 pnpm --dir apps/zcode-cli exec vitest run packages/bootstrap/tests/zcode-protocol.test.ts
 ```
 
 Expected: both commands pass with zero failed tests.
 
-- [ ] **Step 5: Run repository gates**
+- [ ] **Step 3: Run repository gates**
 
 Run:
 
@@ -386,7 +372,7 @@ pnpm lint
 
 Expected: every command exits 0. Any failure introduced by this change blocks commit; pre-existing unrelated failures must be reported with exact evidence.
 
-- [ ] **Step 6: Review invariants and commit**
+- [ ] **Step 4: Review invariants and commit**
 
 Verify:
 
@@ -399,7 +385,7 @@ rg -n -- "computer_use" packages/shared/src/zcode-protocol apps/zcode-cli/packag
 Confirm no new `computer_use` tool/method identity was introduced, `.tmp/` and unrelated user files are not staged, and the final diff matches the approved spec. Then commit only scoped files:
 
 ```powershell
-git add -- packages/shared/src/zcode-protocol/index.ts packages/shared/test/zcodeProtocol.test.ts apps/zcode-cli/packages/bootstrap/src/zcode-protocol/computer-use-operation-event.ts apps/zcode-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts apps/zcode-cli/packages/bootstrap/tests/zcode-protocol.test.ts packages/services/src/zcode-agent/cuaOperationTurnTracker.ts packages/services/src/zcode-agent/zcodeAgentService.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/zcodeAgentService.test.ts apps/dev-docs/src/data/productCapabilityMap.ts apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts docs/product-capability-map-office-computer-use.md docs/superpowers/plans/2026-08-04-windows-cua-lifecycle-sideband.md
+git add -- packages/shared/src/zcode-protocol/index.ts packages/shared/test/zcodeProtocol.test.ts apps/zcode-cli/packages/bootstrap/src/zcode-protocol/computer-use-operation-event.ts apps/zcode-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts apps/zcode-cli/packages/bootstrap/tests/zcode-protocol.test.ts packages/services/src/zcode-agent/cuaOperationTurnTracker.ts packages/services/src/zcode-agent/zcodeAgentService.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/zcodeAgentService.test.ts docs/product-capability-map-office-computer-use.md docs/superpowers/plans/2026-08-04-windows-cua-lifecycle-sideband.md
 git diff --cached --check
 git commit -m "fix(cua): drive Windows indicator from runtime lifecycle"
 ```

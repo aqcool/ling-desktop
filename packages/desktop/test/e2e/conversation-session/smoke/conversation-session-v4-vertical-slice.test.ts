@@ -2,15 +2,38 @@
 // 单 pane「订阅 → 渲染 → 发送 → agent 输出中刷新恢复 → stop」全链路。
 // 证据层：L3（13-golden-test-mapping —— A 组 composer 冒烟 + B 组 stop 按钮态 + 刷新恢复跨进程链路）。
 // 状态语义的完整覆盖在 L1 reducer 黄金测试，这里只断言真实 UI 交互与跨进程恢复。
+import { waitForUpstreamNetworkRequestStarted } from "#e2e/helpers/upstream-capture";
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import {
   clickV4Stop,
   getV4PaneSnapshot,
   prepareV4ConversationE2E,
   sendV4Prompt,
+  switchV4Mode,
   waitForV4Pane,
   waitForV4TimelineContaining,
 } from "#e2e/helpers/v4-conversation";
+
+async function expectPiMode(mode: "agent" | "plan") {
+  await browser.waitUntil(
+    async () =>
+      (await $('[data-testid="chat-mode-select-trigger"]').getAttribute("data-pi-mode")) === mode,
+    { timeout: 15000, timeoutMsg: "Pi 模式未回显 " + mode },
+  );
+}
+
+async function expectPiTools(marker: string, plan: boolean) {
+  // PI01：检查真正抵达 provider 的工具集，避免旧引擎也能生成相同的回放正文。
+  const request = await waitForUpstreamNetworkRequestStarted(marker);
+  const tools = (request.requestJson as { tools: { name: string }[] }).tools.map((t) => t.name);
+  if (plan) expect(tools.sort()).toEqual(["find", "grep", "ls", "read"]);
+  else expect(tools).toEqual(expect.arrayContaining(["write", "edit", "bash"]));
+  expect(request.requestJson).toEqual(
+    expect.objectContaining({
+      tools: expect.arrayContaining([expect.objectContaining({ name: "read" })]),
+    }),
+  );
+}
 
 describe("v4 竖切 M3 门禁：订阅→渲染→发送→刷新恢复→stop", () => {
   after(async () => {
@@ -20,6 +43,9 @@ describe("v4 竖切 M3 门禁：订阅→渲染→发送→刷新恢复→stop",
 
   it("单 pane 全链路（含 agent 输出中刷新恢复）", async () => {
     await prepareV4ConversationE2E();
+    await expectPiMode("agent");
+    await switchV4Mode("plan");
+    await expectPiMode("plan");
 
     // ── 发送（draft 首发 createSession + sendText）──
     await sendV4Prompt("E2E_V4_SLICE_TURN1 请慢慢回答");
@@ -37,6 +63,7 @@ describe("v4 竖切 M3 门禁：订阅→渲染→发送→刷新恢复→stop",
     await waitForV4Pane((snapshot) => snapshot.canStop, "streaming 中没有出现 stop 按钮");
 
     // ── agent 输出中刷新（M3 门禁核心：renderer 重载，CLI/host 继续跑）──
+    await expectPiTools("E2E_V4_SLICE_TURN1", true);
     await browser.refresh();
 
     await waitForV4Pane(
@@ -50,9 +77,13 @@ describe("v4 竖切 M3 门禁：订阅→渲染→发送→刷新恢复→stop",
     await waitForV4Pane((snapshot) => !snapshot.canStop, "turn1 完流后 stop 按钮没有回收");
 
     // ── stop：turn2 长尾慢流窗口内点 stop ──
+    await expectPiMode("plan");
+    await switchV4Mode("agent");
+    await expectPiMode("agent");
     await sendV4Prompt("E2E_V4_SLICE_TURN2 保持输出");
     await waitForV4TimelineContaining("V4_TURN2_STREAMING", 45000);
     await waitForV4Pane((snapshot) => snapshot.canStop, "turn2 streaming 中没有出现 stop 按钮");
+    await expectPiTools("E2E_V4_SLICE_TURN2", false);
     await clickV4Stop();
     await waitForV4Pane((snapshot) => !snapshot.canStop, "stop 后 canStop 没有回收", 30000);
 

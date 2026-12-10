@@ -6,7 +6,7 @@ import {
   type ModelInputMessage,
   type ModelRequest,
 } from "@zcode/contracts";
-import type { AiSdkModelAdapter } from "@zcode/adapters/model";
+import type { PiModelAdapter } from "@zcode/adapters/model";
 import type { ProviderRegistry } from "@zcode/provider";
 import { executeSessionCase } from "#regression/session";
 import type { RegressionRow } from "#contract";
@@ -21,7 +21,7 @@ const requireValue = (ok: boolean, message: string) => {
 
 export async function executeCase(input: {
   model: Model;
-  adapter: AiSdkModelAdapter;
+  adapter: PiModelAdapter;
   registry: ProviderRegistry;
   test: RegressionCase;
   row: RegressionRow;

@@ -6450,6 +6450,8 @@ const jaJP: Record<string, string> = {
     "この会話で使用しているコンテキストは、最大出力を確保した後の切り替え先モデルの利用可能なコンテキストを超えています。モデルを切り替える前に会話を圧縮する必要がありますが、現在のタスクがまだ実行中のため、今はコンテキストを圧縮できません。タスクの終了を待ってから、もう一度モデルを切り替えてください。",
   "chat.modelSwitch.contextWindowGuard.stillTooLarge":
     "圧縮後も、この会話で使用しているコンテキストは、最大出力を確保した後の切り替え先モデルの利用可能なコンテキストより大きいままです。モデルの切り替えはキャンセルされました。",
+  "chat.pi.agentDescription": "ファイルの編集とコマンドの実行を直接行います。",
+  "chat.pi.planDescription": "変更せずに調査し、計画を提案します。",
   "chat.toolbar.mode.label": "モードを切り替え",
   // CUA composer entry button
   "chat.toolbar.computerUse.label": "Computer Use",

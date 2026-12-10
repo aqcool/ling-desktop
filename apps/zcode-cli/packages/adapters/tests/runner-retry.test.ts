@@ -1,8 +1,8 @@
-import { APICallError, RetryError } from "ai";
+import { HttpFailure, RetryFailure } from "./provider-errors.js";
 import { describe, expect, it, vi } from "vitest";
 import { ModelErrorCode, ModelFailureReason, ModelRetryReason } from "@zcode/contracts";
 import { classifyModelFailure } from "../src/model/failure-classifier.js";
-import type { ResolvedAiSdkModelRetryOptions } from "../src/model/retry-policy.js";
+import type { ResolvedPiModelRetryOptions } from "../src/model/retry-policy.js";
 import { AiSdkModelAdapterError } from "../src/model/errors.js";
 import {
   calculateRetryDelay,
@@ -28,7 +28,7 @@ describe("TerminalStreamChunkError", () => {
 });
 
 describe("calculateRetryDelay", () => {
-  const retry: ResolvedAiSdkModelRetryOptions = {
+  const retry: ResolvedPiModelRetryOptions = {
     backoffFactor: 2,
     baseDelayMs: 2_000,
     jitter: false,
@@ -234,9 +234,9 @@ describe("toAdapterError attribution context", () => {
       wrap: (error: Error) => new Error("AI SDK request failed", { cause: error }),
     },
     {
-      name: "RetryError.lastError",
+      name: "RetryFailure.lastError",
       wrap: (error: Error) =>
-        new RetryError({
+        new RetryFailure({
           errors: [error],
           message: "AI SDK retry failed",
           reason: "errorNotRetryable",
@@ -272,7 +272,7 @@ describe("toAdapterError attribution context", () => {
   });
 
   it("normalizes AI SDK API call errors without exposing their raw exception name", () => {
-    const apiCallError = new APICallError({
+    const apiCallError = new HttpFailure({
       isRetryable: false,
       message: "opaque provider API failure",
     });

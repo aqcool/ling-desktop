@@ -10,7 +10,7 @@
         "kind": "common",
         "timingPolicy": "fast-text",
         "source": "synthetic",
-        "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Write 权限行为。"
+        "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Pi write 工具执行行为。"
       },
       "match": {
         "method": "POST",
@@ -44,7 +44,7 @@
         "statusCode": 200,
         "text": {
           "id": "recent-mode-compact",
-          "text": "<summary>The user requested E2E_COMPOSER_RECENT_MODE_WRITE. The Write tool completed successfully and the assistant replied RECENT_MODE_DONE.</summary>",
+          "text": "<summary>The user requested E2E_COMPOSER_RECENT_MODE_WRITE. The write tool completed successfully and the assistant replied RECENT_MODE_DONE.</summary>",
           "inputTokens": 80,
           "outputTokens": 40
         }
@@ -57,7 +57,7 @@
         "kind": "main",
         "timingPolicy": "controlled-stream",
         "source": "synthetic",
-        "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Write 权限行为。"
+        "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Pi write 工具执行行为。"
       },
       "match": {
         "method": "POST",
@@ -138,7 +138,7 @@
         "kind": "main",
         "timingPolicy": "fast-text",
         "source": "synthetic",
-        "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Write 权限行为。"
+        "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Pi write 工具执行行为。"
       },
       "match": {
         "method": "POST",
@@ -154,9 +154,9 @@
         "statusCode": 200,
         "toolUse": {
           "id": "toolu_recent_mode_write",
-          "name": "Write",
+          "name": "write",
           "input": {
-            "file_path": "{{e2eRuntimeRoot}}/conversation-session-composer-recent-mode/result.txt",
+            "path": "{{e2eRuntimeRoot}}/conversation-session-composer-recent-mode/result.txt",
             "content": "RECENT_MODE_WRITE_OK\n"
           }
         }
@@ -164,12 +164,12 @@
     },
     {
       "id": "recent-mode-final",
-      "description": "I74: Write 工具结果后回复；最后一条 user 已是工具结果，按完整历史中的提示词和工具 ID 匹配。",
+      "description": "I74: Pi write 工具结果后回复；最后一条 user 已是工具结果，按完整历史中的提示词和工具 ID 匹配。",
       "metadata": {
         "kind": "main",
         "timingPolicy": "fast-text",
         "source": "synthetic",
-        "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Write 权限行为。"
+        "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Pi write 工具执行行为。"
       },
       "match": {
         "method": "POST",

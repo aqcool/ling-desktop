@@ -50,7 +50,9 @@ export function resolveDynamicWorkflowConfigMockScenario(
       spec.endsWith("conversation-session-dynamic-workflow-holes.test.ts") ||
       // PLUS05 明确以 catalog 含 workflow 为前置，不能依赖线上灰度值。
       spec.endsWith("conversation-session-plus-menu.test.ts") ||
-      spec.replaceAll("\\", "/").split("/").at(-1) === "automations-workflows-hub.test.ts",
+      spec.endsWith("automations-workflows-hub.test.ts") ||
+      // SNAV01 验证启用工作流后的主导航，需显式设置同一服务端档位。
+      spec.endsWith("sidebar-primary-navigation.test.ts"),
   );
   const onDemand = specs.some((spec) => spec.includes(ON_DEMAND_SPEC_FRAGMENT));
   const fetchFailed = specs.some((spec) => spec.includes(FETCH_FAILED_SPEC_FRAGMENT));

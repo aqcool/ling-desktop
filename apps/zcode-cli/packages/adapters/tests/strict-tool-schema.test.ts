@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { ModelToolContract } from "@zcode/contracts";
-import { toAiSdkTools } from "../src/model/index.js";
+import { projectTools } from "./pi-capture.js";
 import {
   isAnthropicFirstPartyModelId,
   toStrictToolSchema,
@@ -57,8 +57,7 @@ function submitContract(inputSchema: Record<string, unknown>, strict = true): Mo
 }
 
 function schemaOf(toolValue: unknown): Record<string, unknown> {
-  return (toolValue as { inputSchema: { jsonSchema: Record<string, unknown> } }).inputSchema
-    .jsonSchema;
+  return (toolValue as { parameters: Record<string, unknown> }).parameters;
 }
 
 function at(schema: Record<string, unknown>, path: string[]): Record<string, unknown> {
@@ -157,9 +156,9 @@ describe("isAnthropicFirstPartyModelId", () => {
   });
 });
 
-describe("toAiSdkTools — strict forwarding", () => {
+describe("projectTools — strict forwarding", () => {
   it("forwards strict with the folded schema for an eligible contract on a first-party Claude model", () => {
-    const tools = toAiSdkTools([submitContract(REVIEW_SCHEMA)], {
+    const tools = projectTools([submitContract(REVIEW_SCHEMA)], {
       providerKind: "anthropic",
       modelId: "claude-opus-5",
     });
@@ -178,7 +177,7 @@ describe("toAiSdkTools — strict forwarding", () => {
   });
 
   it("sends the original schema without strict when the model is not first-party Claude", () => {
-    const tools = toAiSdkTools([submitContract(REVIEW_SCHEMA)], {
+    const tools = projectTools([submitContract(REVIEW_SCHEMA)], {
       providerKind: "anthropic",
       modelId: "glm-5.3",
     });
@@ -188,7 +187,7 @@ describe("toAiSdkTools — strict forwarding", () => {
   });
 
   it("sends the original schema without strict on non-Anthropic providers", () => {
-    const tools = toAiSdkTools([submitContract(REVIEW_SCHEMA)], {
+    const tools = projectTools([submitContract(REVIEW_SCHEMA)], {
       providerKind: "openai-compatible",
       modelId: "claude-opus-5",
     });
@@ -198,7 +197,7 @@ describe("toAiSdkTools — strict forwarding", () => {
   });
 
   it("ignores strict for a contract that never declared eligibility", () => {
-    const tools = toAiSdkTools([submitContract(REVIEW_SCHEMA, false)], {
+    const tools = projectTools([submitContract(REVIEW_SCHEMA, false)], {
       providerKind: "anthropic",
       modelId: "claude-opus-5",
     });
@@ -212,7 +211,7 @@ describe("toAiSdkTools — strict forwarding", () => {
       required: ["result"],
       additionalProperties: false,
     };
-    const tools = toAiSdkTools([submitContract(recordSchema)], {
+    const tools = projectTools([submitContract(recordSchema)], {
       providerKind: "anthropic",
       modelId: "claude-opus-5",
     });

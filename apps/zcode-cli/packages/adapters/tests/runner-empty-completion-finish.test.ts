@@ -7,7 +7,7 @@ import {
 } from "@zcode/contracts";
 import type { AiSdkModelRuntime } from "../src/model/runner.js";
 import { executeAdapterGenerateText, executeAdapterStreamText } from "./test-adapter-model.js";
-import { TestAiSdkModelAdapter, TestProviderConfigFixture } from "./test-provider-config.js";
+import { TestPiModelAdapter, TestProviderConfigFixture } from "./test-provider-config.js";
 
 const ZERO_USAGE = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
 const MAX_ATTEMPTS = 3;
@@ -73,7 +73,7 @@ function harness(
       } as never;
     },
   };
-  const adapter = new TestAiSdkModelAdapter({
+  const adapter = new TestPiModelAdapter({
     registry: new TestProviderConfigFixture({
       providers: {
         test: { kind: "custom", createLanguageModel: (modelId) => ({ modelId }) as never },

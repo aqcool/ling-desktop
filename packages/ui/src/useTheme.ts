@@ -79,12 +79,13 @@ function isTheme(value: string | null): value is Theme {
   );
 }
 
+export function readThemePreference(defaultTheme: Theme = "zai-dark"): Theme {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  return normalizeThemePreference(isTheme(saved) ? saved : defaultTheme);
+}
+
 export function useTheme() {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    // 默认主题统一收敛到 Zai dark，避免旧 hook 兜底值和 Zustand store 默认值分叉。
-    return isTheme(saved) ? normalizeThemePreference(saved) : "zai-dark";
-  });
+  const [theme, setThemeState] = useState<Theme>(() => readThemePreference());
 
   const setTheme = useCallback((t: Theme) => {
     const normalizedTheme = normalizeThemePreference(t);

@@ -2,7 +2,6 @@ import { z } from "zod";
 import { createHash, randomUUID } from "node:crypto";
 import { basename, isAbsolute, relative } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { pauseAutomationsForArchivedTask } from "#src/session/automationRepo.js";
 import {
   generateTraceId,
   isRemoteWorkspaceIdentity,
@@ -234,7 +233,6 @@ export class ProjectRepository implements ProjectRepositoryContract, ProjectData
         this.db
           .prepare("UPDATE tasks SET archived=1 WHERE workspace_key=? AND task_id=?")
           .run(row.workspace_key!, row.task_id!);
-        pauseAutomationsForArchivedTask(this.db, String(row.workspace_key), String(row.task_id));
         result.push({
           workspacePath: String(row.workspace_path),
           taskId: String(row.task_id),

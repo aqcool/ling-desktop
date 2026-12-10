@@ -84,6 +84,6 @@ describe("real ESM Server bundle", () => {
     const source = await readFile(join(runtimeDir, "server-core.js"), "utf8");
     expect(source).not.toContain("@larksuiteoapi/node-sdk/es/index.js");
     expect(source).not.toContain("@larksuiteoapi/node-sdk/lib/index.js");
-    expect(collectBareModuleSpecifiers(source)).toContain("@larksuiteoapi/node-sdk");
+    expect(collectBareModuleSpecifiers(source)).not.toContain("@larksuiteoapi/node-sdk");
   });
 });

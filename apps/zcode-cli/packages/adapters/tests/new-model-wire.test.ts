@@ -1,3 +1,4 @@
+import { piReply } from "./pi-wire.js";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -12,7 +13,7 @@ import {
   parseProviderConfig,
   parseZCodeBuiltinModelConfigRules,
 } from "@zcode/provider";
-import { AiSdkModelAdapter } from "../src/model/runner.js";
+import { PiModelAdapter } from "../src/model/runner.js";
 
 describe("ChatGPT 订阅函数工具 schema", () => {
   it.each([
@@ -27,7 +28,7 @@ describe("ChatGPT 订阅函数工具 schema", () => {
     const providerId = createModelProviderId("wire-fixture");
     const release = JSON.parse(
       await readFile(
-        new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+        new URL("../../../../../packages/provider-node/resources/zcode-builtin.json", import.meta.url),
         "utf8",
       ),
     );
@@ -52,7 +53,7 @@ describe("ChatGPT 订阅函数工具 schema", () => {
 
     const requests: Array<{ model: string; stream?: boolean; tools: Record<string, unknown>[] }> =
       [];
-    const model = new AiSdkModelAdapter({
+    const model = new PiModelAdapter({
       env: {},
       retry: { maxAttempts: 1 },
       transport: async (_url, init) => {
@@ -155,7 +156,7 @@ describe("新目录通过真实 SDK 发出的请求", () => {
       it(`${modelId} / ${apiType} / ${level}`, async () => {
         const release = JSON.parse(
           await readFile(
-            new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+            new URL("../../../../../packages/provider-node/resources/zcode-builtin.json", import.meta.url),
             "utf8",
           ),
         );
@@ -178,50 +179,10 @@ describe("新目录通过真实 SDK 发出的请求", () => {
         vi.stubGlobal("fetch", async (url: RequestInfo | URL, init?: RequestInit) => {
           const request = new Request(url, init);
           body = await request.json();
-          if (apiType === "anthropic-messages")
-            return Response.json({
-              id: "fixture",
-              type: "message",
-              role: "assistant",
-              model: modelId,
-              content: [
-                { type: "text", text: modelId.startsWith("claude") ? '{"ok":true}' : "ok" },
-              ],
-              stop_reason: "end_turn",
-              stop_sequence: null,
-              usage: { input_tokens: 1, output_tokens: 1 },
-            });
-          if (apiType === "openai-chat-completions")
-            return Response.json({
-              id: "fixture",
-              object: "chat.completion",
-              created: 1,
-              model: modelId,
-              choices: [
-                { index: 0, message: { role: "assistant", content: "ok" }, finish_reason: "stop" },
-              ],
-              usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
-            });
-          return Response.json({
-            id: "resp_fixture",
-            object: "response",
-            created_at: 1,
-            status: "completed",
-            model: modelId,
-            output: [
-              {
-                id: "msg_fixture",
-                type: "message",
-                role: "assistant",
-                status: "completed",
-                content: [{ type: "output_text", text: "ok", annotations: [] }],
-              },
-            ],
-            usage: { input_tokens: 1, output_tokens: 1, total_tokens: 2 },
-          });
+          return piReply(apiType, modelId);
         });
         try {
-          const model = new AiSdkModelAdapter({ env: {}, retry: { maxAttempts: 1 } }).createModel({
+          const model = new PiModelAdapter({ env: {}, retry: { maxAttempts: 1 } }).createModel({
             providerId: createModelProviderId("fixture"),
             modelId: createModelId(modelId),
             providerConfig: providerConfig.config,

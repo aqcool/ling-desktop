@@ -38,7 +38,7 @@ async function createRemote() {
   temporaryDirectories.push(root);
   const builtin = JSON.parse(
     await readFile(
-      new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+      new URL("../../../../../packages/provider-node/resources/zcode-builtin.json", import.meta.url),
       "utf8",
     ),
   ) as { revision: number };

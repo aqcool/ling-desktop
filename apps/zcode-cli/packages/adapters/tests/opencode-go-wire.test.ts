@@ -1,5 +1,6 @@
+import { piReply } from "./pi-wire.js";
+import { wireInput, wireResult } from "./pi-capture.js";
 import { readFile } from "node:fs/promises";
-import { generateText } from "ai";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   createRegistryProviderConfig,
@@ -8,16 +9,15 @@ import {
   parseZCodeBuiltinModelConfigRules,
   type ModelConfigRules,
 } from "@zcode/provider";
-import { AiSdkModelExecution } from "../src/model/model-execution.js";
-import { createGenerateTextOptions } from "../src/model/runner-options.js";
+import { PiModelExecution } from "../src/model/model-execution.js";
 import { createStatusContext } from "../src/model/runner-status.js";
-import type { AiSdkModelTextRequest } from "../src/model/runner-runtime.js";
+import type { PiModelTextRequest } from "../src/model/runner-runtime.js";
 
 let rules: ModelConfigRules;
 beforeAll(async () => {
   const release = JSON.parse(
     await readFile(
-      new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+      new URL("../../../../../packages/provider-node/resources/zcode-builtin.json", import.meta.url),
       "utf8",
     ),
   );
@@ -56,7 +56,7 @@ describe("Todo149 OpenCode Go 正式 SDK 请求", () => {
     );
     if (!provider.ok || !modelConfig.ok) throw new Error("Invalid Go fixture");
     const requests: Request[] = [];
-    const execution = new AiSdkModelExecution(
+    const execution = new PiModelExecution(
       {
         env: {},
         defaultHeaders: { "User-Agent": "ZCode/3.12.1", "X-ZCode-App-Version": "3.12.1" },
@@ -86,13 +86,13 @@ describe("Todo149 OpenCode Go 正式 SDK 请求", () => {
     )) {
       const resolved = bound.resolveRequest({ options: { reasoningLevel, maxOutputTokens } });
       const ready = { ...resolved, properties: modelConfig.config.properties };
-      const requestInput: AiSdkModelTextRequest = {
+      const requestInput: PiModelTextRequest = {
         messages: [{ role: "user", content: "E2E_GO_CAPTURE" }],
         metadata: { sessionId: "go-wire-session", requestId: "go-wire-request" },
       };
       await expect(
-        generateText(
-          createGenerateTextOptions({
+        wireResult(
+          wireInput({
             includeModelIO: false,
             resolved: ready,
             request: requestInput,
@@ -104,10 +104,10 @@ describe("Todo149 OpenCode Go 正式 SDK 请求", () => {
             }),
           }),
         ),
-      ).rejects.toThrow("E2E_GO_CAPTURED");
+      ).rejects.toThrow("Model HTTP 400");
       const request = requests.at(-1)!;
       const body = await request.json();
-      expect(request.url).toBe(
+      expect(request.url.split("?")[0]).toBe(
         `${baseUrl}/${apiType === "anthropic-messages" ? "messages" : apiType === "openai-responses" ? "responses" : "chat/completions"}`,
       );
       expect(request.headers.get("authorization")).toBe("Bearer E2E_GO_FAKE_KEY");
@@ -166,76 +166,13 @@ describe("Todo149 OpenCode Go 正式 SDK 请求", () => {
       );
       if (!modelConfig.ok || !provider.ok) throw new Error("Invalid Go fixture");
       let body: Record<string, unknown> = {};
-      const execution = new AiSdkModelExecution(
+      const execution = new PiModelExecution(
         { env: {} },
         {
           transport: async (input, init) => {
             body = await new Request(input, init).json();
             // synthetic：各协议按官方结构返回相同的正文、工具意图与非零用量，不调用真实工具。
-            if (apiType === "anthropic-messages")
-              return Response.json({
-                id: "msg_go",
-                type: "message",
-                role: "assistant",
-                model: modelId,
-                content: [
-                  { type: "text", text: "ok" },
-                  { type: "tool_use", id: "call_go", name: "Read", input: { path: "README.md" } },
-                ],
-                stop_reason: "tool_use",
-                stop_sequence: null,
-                usage: { input_tokens: 7, output_tokens: 3 },
-              });
-            if (apiType === "openai-chat-completions")
-              return Response.json({
-                id: "chat_go",
-                object: "chat.completion",
-                created: 1,
-                model: modelId,
-                choices: [
-                  {
-                    index: 0,
-                    message: {
-                      role: "assistant",
-                      content: "ok",
-                      tool_calls: [
-                        {
-                          id: "call_go",
-                          type: "function",
-                          function: { name: "Read", arguments: '{"path":"README.md"}' },
-                        },
-                      ],
-                    },
-                    finish_reason: "tool_calls",
-                  },
-                ],
-                usage: { prompt_tokens: 7, completion_tokens: 3, total_tokens: 10 },
-              });
-            return Response.json({
-              id: "resp_go",
-              object: "response",
-              created_at: 1,
-              status: "completed",
-              model: modelId,
-              output: [
-                {
-                  id: "msg_go",
-                  type: "message",
-                  role: "assistant",
-                  status: "completed",
-                  content: [{ type: "output_text", text: "ok", annotations: [] }],
-                },
-                {
-                  id: "fc_go",
-                  type: "function_call",
-                  call_id: "call_go",
-                  name: "Read",
-                  arguments: '{"path":"README.md"}',
-                  status: "completed",
-                },
-              ],
-              usage: { input_tokens: 7, output_tokens: 3, total_tokens: 10 },
-            });
+            return piReply(apiType, modelId, "ok", true);
           },
         },
       );
@@ -250,7 +187,7 @@ describe("Todo149 OpenCode Go 正式 SDK 请求", () => {
         ...model.resolveRequest({ options: { reasoningLevel, maxOutputTokens: 4096 } }),
         properties: modelConfig.config.properties,
       };
-      const request: AiSdkModelTextRequest = {
+      const request: PiModelTextRequest = {
         messages: [{ role: "user", content: "E2E_GO_TOOL" }],
         tools: [
           {
@@ -264,8 +201,8 @@ describe("Todo149 OpenCode Go 正式 SDK 请求", () => {
           },
         ],
       };
-      const result = await generateText(
-        createGenerateTextOptions({
+      const result = await wireResult(
+        wireInput({
           includeModelIO: false,
           request,
           resolved,
@@ -281,7 +218,11 @@ describe("Todo149 OpenCode Go 正式 SDK 请求", () => {
       expect(body.tools).toHaveLength(1);
       expect(result.text).toBe("ok");
       expect(result.toolCalls).toMatchObject([
-        { toolCallId: "call_go", toolName: "Read", input: { path: "README.md" } },
+        {
+          id: expect.stringMatching(/^call_go(?:\||$)/),
+          name: "Read",
+          input: { path: "README.md" },
+        },
       ]);
       expect(result.usage).toMatchObject({ inputTokens: 7, outputTokens: 3 });
     },

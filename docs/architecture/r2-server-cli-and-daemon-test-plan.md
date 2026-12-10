@@ -42,41 +42,9 @@ CLI 命令解析 ── JSONL control contract ──> Supervisor
 
 需人工补充的仅剩 OS 特有权限：Windows named pipe ACL、真实 launchd/systemd/schtasks 登录会话行为；其余下载、安装、组件复用、回滚和 Linux x64 SSH 流程均已自动化或实机验证。
 
-## SSH 远端部署验证（第 2 层，R3 SSH Transport 预演）
+## SSH 远端部署验证
 
-`packages/zcode-server-cli/scripts/verify-remote-ssh.mjs` 把 staged 发行包部署到带 sshd 的
-Ubuntu 22.04 容器，从本机经 `ssh -L` 隧道验证完整链路。R3 收尾后该脚本与真实
-`proxy-stdio` 容器验证保留为发布前人工 Transport 门禁，不进入默认 GitLab CI。默认路径使用 systemd
-user service 验证注册、自启动与状态；本地环境无法运行 privileged systemd 容器时可显式传
-`--skip-systemd`，但该降级结果不作为发布证据：
-
-此外，已使用 `linux-amd64-dev`（SSH 用户 `dev`）完成 Linux x64 实机验证：解压约 74 MB
-发行包后，`serve --daemon`、status/stop、在线全量更新及 Supervisor/Core/Agent release 收敛、带 archive SHA 与内容 hash 校验的
-组件增量更新、坏 release 回滚、`node-pty`、`@zcode/tui`/`playwright-core`/`koffi` 动态加载，
-以及 bfs/rg/ugrep 和七个随包官方插件均已通过。
-
-```bash
-pnpm --filter @zcode/server-cli stage --target linux-arm64
-node packages/zcode-server-cli/scripts/verify-remote-ssh.mjs --target linux-arm64   # --keep 保留现场
-```
-
-```text
-本机                                     容器 (ubuntu 22.04 + sshd)
-────                                     ─────────────────────────
-stage 产物 tar.gz ──scp──────────────>   解压 /root/zcode-server
-ssh "bin/zcode serve --daemon --json" >  Supervisor+Core ready（仅回环+动态端口）
-ssh -L <local>:127.0.0.1:<port> ─────>   隧道（Core 只监听回环，隧道是唯一到达路径）
-fetch /api/server-info               ✓
-WS /ws replayable 升级               ✓
-GET /ws/host 无 ticket → 401         ✓
-ticket 签发 → /ws/host 升级 → 重放 401 ✓
-runtime/node 加载 node-pty spawn pty ✓   （linux node-pty 整包来自同版本 @lydell 平台包）
-ssh status → stop → stopped          ✓
-```
-
-该脚本同时是 R2-CLI-12（跨网络边界的 ingress 合同）与 R2-CLI-14（linux 目标 Node runtime
-可启动）的真实环境补充；`ssh -L` 即未来 SSH Transport Adapter 的最小形态，R3 spec 应以
-此脚本暴露的事实为设计输入。
+使用 Desktop 的 SSH 远端 E2E 验证真实设备上的安装、连接和守护进程状态。测试环境通过 SSH 目标配置提供，步骤见 [会话 E2E 流程](../testing/conversation-session-e2e-development-workflow.md)。
 
 ## 失败语义
 

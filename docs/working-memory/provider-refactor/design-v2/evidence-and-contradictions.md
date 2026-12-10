@@ -31,7 +31,7 @@
 - 当前 HEAD 与 `origin/staging` 的 merge-base 为 `65fb4532d347194095cca8848e768f0fdbb28939`；
 - 该实现基线相对 staging 有 238 个独有提交，staging 有 236 个独有提交；
 - `origin/staging...HEAD` 全仓差异约 1,271 个文件，包含大量并行产品演进，不能把全量 diff 等同于 Provider Refactor；
-- Provider 核心是本分支新增的 `packages/provider`、`packages/provider-node` 和 `config/provider/zcode-builtin.json`，
+- Provider 核心是本分支新增的 `packages/provider`、`packages/provider-node` 和 `packages/provider-node/resources/zcode-builtin.json`，
   staging 仍主要使用已经被本分支退役的旧 Model Provider Service；
 - 当前 Built-in 内容外壳为 `schemaVersion + revision + config`，内容层有 21 个 Provider、120 条 Model Rule；
 - Todo 32 已由提交 `e01862000f` 完成，相关 UI、i18n、测试和 Design 结果已纳入本次审计。
@@ -65,7 +65,7 @@
 | ModelFactory 固定完整执行事实              | `apps/zcode-cli/packages/bootstrap/src/app/provider-registry-model-runtime.ts`    | Bootstrap、Core、Adapter Provider 定向测试                       |
 | Active Model 使用同结构 properties         | CLI Contracts Model 与 Adapter/Core 消费链                                        | Model input/output、媒体、Compact/Subagent 定向测试              |
 | 设置页经 Facade 读写                       | `packages/provider/src/facades.ts`、UI `useProviderSettingsView.ts`               | Provider settings / coding plan UI tests                         |
-| Built-in 正式内容                          | `config/provider/zcode-builtin.json`                                              | `packages/provider-node/test/zcode-builtin-integrity.test.ts`    |
+| Built-in 正式内容                          | `packages/provider-node/resources/zcode-builtin.json`                                              | `packages/provider-node/test/zcode-builtin-integrity.test.ts`    |
 
 ## 4. 矛盾表述与裁定
 

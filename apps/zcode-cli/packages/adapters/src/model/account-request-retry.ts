@@ -8,7 +8,7 @@ import {
   getHttpResponseStatus,
   unwrapRetryError,
 } from "./failure-inspection.js";
-import type { AiSdkModelTextRequest, ResolvedAiSdkModel } from "./runner-runtime.js";
+import type { PiModelTextRequest, ResolvedPiModel } from "./runner-runtime.js";
 
 export class AccountRequestRetry {
   readonly #verification: RequestVerificationRetry;
@@ -17,8 +17,8 @@ export class AccountRequestRetry {
   #auth?: ModelRequestAuth;
 
   constructor(
-    private readonly request: AiSdkModelTextRequest,
-    private readonly model: ResolvedAiSdkModel,
+    private readonly request: PiModelTextRequest,
+    private readonly model: ResolvedPiModel,
     private readonly logger?: Logger,
   ) {
     this.#verification = new RequestVerificationRetry(request, model);
@@ -32,7 +32,7 @@ export class AccountRequestRetry {
     return this.#verification.takeReason();
   }
 
-  prepareRequest(request: AiSdkModelTextRequest): AiSdkModelTextRequest {
+  prepareRequest(request: PiModelTextRequest): PiModelTextRequest {
     const refresh = request.refreshRuntimeHeadersBeforeAttempt;
     if (!refresh) return request;
     return {

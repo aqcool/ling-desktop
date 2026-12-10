@@ -1879,27 +1879,7 @@ test("filters the known insecure Node TLS environment warning from stderr", () =
   interceptor.restore();
 });
 
-test("filters the known AI SDK Anthropic thinking budget warnings from stderr", () => {
-  const stderr = createWriteStream();
-  const interceptor = interceptKnownRuntimeWarnings(stderr);
 
-  stderr.write(
-    "AI SDK Warning System: To turn off warning logging, set the AI_SDK_LOG_WARNINGS global to false.\n",
-  );
-  stderr.write(
-    'AI SDK Warning (anthropic.messages / glm-5.1): The feature "extended thinking" is used in a compatibility mode. thinking budget is required when thinking is enabled. using default budget of 1024 tokens.\n',
-  );
-  stderr.write("AI SDK Warning (openai.responses / gpt-test): unrelated warning\n");
-  stderr.write("runtime error remains visible\n");
-
-  assert.equal(
-    stderr.output(),
-    "AI SDK Warning (openai.responses / gpt-test): unrelated warning\nruntime error remains visible\n",
-  );
-  assert.equal(interceptor.suppressedCount, 2);
-
-  interceptor.restore();
-});
 
 test("keeps unrelated stderr while filtering runtime warnings", () => {
   const stderr = createWriteStream();
@@ -6017,6 +5997,7 @@ test("dispatches app-server stdio command to the ZCode Protocol runner without p
       assert.equal(options?.output, ctx.stdout);
       assert.equal(options?.version, "0.0.0");
       assert.equal(options?.presentationSurface, "terminal");
+      assert.equal(options?.desktopPi, undefined);
       assert.equal(options?.env?.[ZCODE_RUNTIME_ENV_KEY], "production");
     },
   });
@@ -6069,6 +6050,18 @@ test("passes the Desktop presentation surface to the protocol app server", async
 
   assert.equal(exitCode, 0);
   assert.equal(called, true);
+  assert.equal(ctx.stderr.output(), "");
+});
+
+test("binds the desktop Pi engine for the app-server without a presentation flag", async () => {
+  const ctx = createContext(["app-server", "--stdio", "--desktop-pi"]);
+  const exitCode = await run(ctx, {
+    runZCodeProtocolAgent: async (options) => {
+      assert.equal(options?.desktopPi, true);
+      assert.equal(options?.presentationSurface, "terminal");
+    },
+  });
+  assert.equal(exitCode, 0);
   assert.equal(ctx.stderr.output(), "");
 });
 

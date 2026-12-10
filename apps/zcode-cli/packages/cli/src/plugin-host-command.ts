@@ -8,7 +8,6 @@ import {
 import {
   getCapturedImagegenBridge,
   getCapturedZCodeCuaBrokerCredentials,
-  getCapturedServerOpsBridge,
   ZCODE_CUA_BROKER_SOCKET_ENV_KEY,
   ZCODE_CUA_NODE_REPL_HOST_ENV_KEY,
 } from "@zcode/shared/runtime-env";
@@ -66,10 +65,6 @@ export async function runPluginHostCommand(ctx: RunContext, argv: string[]): Pro
     }
     try {
       if (
-        process.env[ZCODE_PLUGIN_ID_ENV_KEY] === `server-ops@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`
-      ) {
-        await module.main(getCapturedServerOpsBridge());
-      } else if (
         process.env[ZCODE_PLUGIN_ID_ENV_KEY] === `imagegen@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`
       ) {
         await module.main(getCapturedImagegenBridge());

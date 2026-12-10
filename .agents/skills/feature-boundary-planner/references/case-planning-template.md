@@ -91,5 +91,4 @@ Use this shape when creating a feature-specific decision or coverage-planning do
 - Provider fixture:
 - File-system fixture:
 - Timing strategy:
-- Docker preset:
 - Review risks:

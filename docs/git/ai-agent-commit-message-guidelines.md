@@ -119,5 +119,4 @@ BREAKING CHANGE: legacy agent providers before v2 can no longer connect.
 ## 参考
 
 - [Conventional Commits](https://www.conventionalcommits.org/)
-- [Electron Commit Message Guidelines](../electron/docs/development/pull-requests.md#commit-message-guidelines)
 - 项目规则：[AGENTS.md](../../AGENTS.md)

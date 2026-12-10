@@ -161,7 +161,7 @@ Provider Site 规则应保持简单、具体、可读；代理地址不会因为
 
 ## 实施记录（2026-09-04）
 
-- Built-in Model Config 的序列化输出和实际 `config/provider/zcode-builtin.json` 已拆为 `modelRules`、`modelApiRules`、`providerSiteRules`、`templateModelRules` 和 `providerModelRules`，Resolver 仍按约定顺序逐组追加，未引入动态优先级。
+- Built-in Model Config 的序列化输出和实际 `packages/provider-node/resources/zcode-builtin.json` 已拆为 `modelRules`、`modelApiRules`、`providerSiteRules`、`templateModelRules` 和 `providerModelRules`，Resolver 仍按约定顺序逐组追加，未引入动态优先级。
 - Builtin 的三类匹配规则仍在内部复用同一个 `match` Rule 与 `ModelConfigOverlay`；Personal 不再进入这条通用 match 管线。
 - `parseZCodeBuiltinModelConfigRules` 读取新分组并按固定顺序合并；旧 `matchRules` 读取分支仅保留给尚未同步的开发期测试 Fixture，编码输出不会再生成旧字段。正式内置文件已不再使用旧字段。
 - `toZCodeBuiltinJSON` 按字段存在情况把无 API/URL 条件的规则归入 `modelRules`，带 `apiMatch` 的归入 `modelApiRules`，带 `baseURLMatch` 的归入 `providerSiteRules`。

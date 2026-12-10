@@ -1,8 +1,4 @@
-import type {
-  AiSdkModelExecutionConfig,
-  AiSdkNetworkConfig,
-  EnvRecord,
-} from "@zcode/adapters/model";
+import type { PiModelExecutionConfig, PiNetworkConfig, EnvRecord } from "@zcode/adapters/model";
 import type { ProviderEndpointRoutingPort } from "@zcode/contracts";
 import {
   resolveRuntimeZCodeEnv,
@@ -20,15 +16,15 @@ export type ModelProviderSourceTitle = "cli" | "electron";
 interface RuntimeExecutionConfigOptions {
   appVersion?: string;
   endpointRoutingPort?: ProviderEndpointRoutingPort;
-  network?: AiSdkNetworkConfig;
+  network?: PiNetworkConfig;
   sourceTitle?: ModelProviderSourceTitle;
 }
 
-export function createRuntimeAiSdkModelExecutionConfig(
+export function createRuntimePiModelExecutionConfig(
   env: EnvRecord = process.env,
   options: RuntimeExecutionConfigOptions = {},
-): AiSdkModelExecutionConfig {
-  const network = normalizeAiSdkNetworkConfig(options.network);
+): PiModelExecutionConfig {
+  const network = normalizePiNetworkConfig(options.network);
   return {
     defaultHeaders: buildCliZCodeSourceHeaders(env, options),
     env,
@@ -37,9 +33,9 @@ export function createRuntimeAiSdkModelExecutionConfig(
   };
 }
 
-function normalizeAiSdkNetworkConfig(
-  network: AiSdkNetworkConfig | undefined,
-): AiSdkNetworkConfig | undefined {
+function normalizePiNetworkConfig(
+  network: PiNetworkConfig | undefined,
+): PiNetworkConfig | undefined {
   if (!network?.caCertFile && !network?.httpProxy && !network?.noProxy) return undefined;
   return {
     ...(network.caCertFile ? { caCertFile: network.caCertFile } : {}),

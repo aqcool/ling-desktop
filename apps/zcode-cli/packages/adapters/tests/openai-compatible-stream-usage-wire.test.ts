@@ -1,4 +1,4 @@
-import { jsonSchema, streamText, tool } from "ai";
+import { wireResult, wireStream } from "./pi-capture.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TestProviderConfigFixture } from "./test-provider-config.js";
 
@@ -33,14 +33,14 @@ describe("OpenAI-compatible stream usage requests", () => {
         },
       },
     });
-    const result = streamText({
-      model: registry.resolve("compatible/test-model").model,
+    const result = await wireResult({
+      model: registry.resolve("compatible/test-model"),
       prompt: "hello",
     });
 
-    await expect(result.text).resolves.toBe("ok");
+    expect(result.text).toBe("ok");
     expect(capturedBody?.stream_options).toEqual({ include_usage: true });
-    await expect(result.usage).resolves.toMatchObject({
+    expect(result.usage).toMatchObject({
       inputTokens: 3,
       outputTokens: 2,
       totalTokens: 5,
@@ -71,22 +71,21 @@ describe("OpenAI-compatible stream usage requests", () => {
         },
       },
     });
-    const result = streamText({
-      model: registry.resolve("compatible/test-model").model,
+    const result = await wireResult({
+      model: registry.resolve("compatible/test-model"),
       prompt: "continue",
     });
 
-    await expect(result.text).resolves.toBe("partial");
-    await expect(result.finishReason).resolves.toBe("other");
-    await expect(result.rawFinishReason).resolves.toBe("max_tokens");
+    expect(result.text).toBe("partial");
+    expect(result.finishReason).toBe("length");
   });
 
   it("keeps parsable partial tool input open until the response stream flushes", async () => {
     vi.stubGlobal("fetch", async () => {
       return new Response(
         [
-          'data: {"id":"chatcmpl-tool","object":"chat.completion.chunk","created":1,"model":"test-model","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"Count","arguments":"1"}}]},"finish_reason":null}]}',
-          'data: {"id":"chatcmpl-tool","object":"chat.completion.chunk","created":1,"model":"test-model","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"0"}}]},"finish_reason":null}]}',
+          'data: {"id":"chatcmpl-tool","object":"chat.completion.chunk","created":1,"model":"test-model","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"Count","arguments":"{\\"count\\":1"}}]},"finish_reason":null}]}',
+          'data: {"id":"chatcmpl-tool","object":"chat.completion.chunk","created":1,"model":"test-model","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"0}"}}]},"finish_reason":null}]}',
           'data: {"id":"chatcmpl-tool","object":"chat.completion.chunk","created":1,"model":"test-model","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}',
           "data: [DONE]",
           "",
@@ -105,45 +104,28 @@ describe("OpenAI-compatible stream usage requests", () => {
         },
       },
     });
-    const result = streamText({
-      model: registry.resolve("compatible/test-model").model,
+    const result = wireStream({
+      model: registry.resolve("compatible/test-model"),
       prompt: "count",
-      tools: {
-        Count: tool({
+      tools: [
+        {
+          name: "Count",
           description: "Return a count",
-          inputSchema: jsonSchema<number>({ type: "number" }),
-        }),
-      },
+          inputSchema: { type: "object", properties: { count: { type: "number" } } },
+        },
+      ],
     });
-
-    const toolParts = [];
-    for await (const part of result.fullStream) {
-      if (
-        part.type === "tool-input-start" ||
-        part.type === "tool-input-delta" ||
-        part.type === "tool-input-end" ||
-        part.type === "tool-call"
-      ) {
-        toolParts.push(part);
-      }
-    }
-
-    expect(toolParts.map((part) => part.type)).toEqual([
-      "tool-input-start",
-      "tool-input-delta",
-      "tool-input-delta",
-      "tool-input-end",
-      "tool-call",
+    const parts = [];
+    for await (const event of result) if (event.type.startsWith("tool_")) parts.push(event);
+    expect(parts.map((p) => p.type)).toEqual([
+      "tool_input_start",
+      "tool_input_delta",
+      "tool_input_delta",
+      "tool_input_end",
+      "tool_call",
     ]);
-    expect(toolParts.filter((part) => part.type === "tool-input-delta")).toMatchObject([
-      { delta: "1" },
-      { delta: "0" },
-    ]);
-    expect(toolParts.at(-1)).toMatchObject({
-      input: 10,
-      toolCallId: "call_1",
-      toolName: "Count",
-      type: "tool-call",
+    expect(parts.at(-1)).toMatchObject({
+      toolCall: { id: "call_1", name: "Count", input: { count: 10 } },
     });
   });
 });

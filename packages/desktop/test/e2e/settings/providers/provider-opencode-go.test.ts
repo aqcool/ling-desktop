@@ -28,7 +28,7 @@ describe("Todo149 OpenCode Go 模板创建", () => {
     this.timeout(150_000);
     const builtinPath =
       process.env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE?.trim() ||
-      resolve(process.cwd(), "../../config/provider/zcode-builtin.json");
+      resolve(process.cwd(), "../../packages/provider-node/resources/zcode-builtin.json");
     const release = decodeZCodeBuiltinRelease(JSON.parse(await readFile(builtinPath, "utf8")));
     const repository = new NodePersonalProviderConfigRepository({
       filePath: getE2EAppDataPaths().configFile,

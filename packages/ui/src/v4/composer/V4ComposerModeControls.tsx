@@ -1,6 +1,6 @@
 import { modeTriggerColor } from "@/chat-input-toolbar/display-help.js";
 import { memo, useCallback, useMemo } from "react";
-import { LightbulbIcon, XIcon, ChevronDownIcon } from "lucide-react";
+import { BotIcon, LightbulbIcon, XIcon, ChevronDownIcon } from "lucide-react";
 import {
   ZCODE_AGENT_PROVIDER,
   getZCodeAgentAvailableModes,
@@ -43,9 +43,10 @@ import type { V4ComposerToolbarProps } from "@/v4/composer/V4ComposerToolbar.js"
 
 function noop(): void {}
 
-/** Plan 是独立勾选项，三种权限仍为单选；只编辑草稿，不向 Runtime 发切换命令。 */
+/** Pi 模式只编辑草稿的 planEnabled，权限档位独立保留。 */
 function V4ComposerModeSwitchImpl({
   provider,
+  localPiModes,
   draftConfig,
   disabled,
   activeConfigPicker,
@@ -61,7 +62,7 @@ function V4ComposerModeSwitchImpl({
   | "activeConfigPicker"
   | "onConfigPickerOpenChange"
   | "onSwitchMode"
->) {
+> & { localPiModes: boolean }) {
   const { intl } = useZCodeIntl();
   // 原草稿回调随 scope 换代，旧确认不能把权限写入后来选中的任务。
   const confirmMode = useYoloModeConfirmation(disabled ? null : onSwitchMode, draftConfig?.mode);
@@ -98,12 +99,20 @@ function V4ComposerModeSwitchImpl({
     }),
     [draftConfig?.mode],
   );
+  const piMode = draftConfig?.planEnabled ? "plan" : "agent";
+  const selectPiMode = useCallback(
+    (next: string) => {
+      if (next !== piMode) onSwitchMode(next === "plan" ? "plan" : "plan-off");
+    },
+    [onSwitchMode, piMode],
+  );
   const cycle = useCallback(() => {
+    if (localPiModes) return selectPiMode(piMode === "plan" ? "agent" : "plan");
     const next = getNextConfigSelectValue(modeOption);
     if (next) requestSwitchMode(next);
-  }, [modeOption, requestSwitchMode]);
+  }, [localPiModes, modeOption, piMode, requestSwitchMode, selectPiMode]);
   useToolbarShortcutBindings({
-    hasAnyOption: Boolean(selected),
+    hasAnyOption: localPiModes || Boolean(selected),
     toolbarDisabled: disabled,
     modelMenuDisabled: true,
     modeOption,
@@ -111,8 +120,14 @@ function V4ComposerModeSwitchImpl({
     onOpenModelMenu: noop,
     onCycleThoughtLevel: noop,
   });
-  if (!selected) return null;
-  const Icon = resolveModeOptionIcon(selected.id);
+  if (!selected && !localPiModes) return null;
+  const Icon = localPiModes
+    ? piMode === "plan"
+      ? LightbulbIcon
+      : BotIcon
+    : resolveModeOptionIcon(selected?.id);
+  const triggerLabel = localPiModes ? (piMode === "plan" ? "Plan" : "Agent") : label(selected!);
+  const switchLabel = intl.formatMessage({ id: "chat.toolbar.mode.label" });
   return (
     <div className="flex min-w-0 items-center gap-1">
       <DropdownMenu
@@ -120,7 +135,7 @@ function V4ComposerModeSwitchImpl({
         onOpenChange={(open) => onConfigPickerOpenChange("mode", open)}
       >
         <ControlHintTooltip
-          title={intl.formatMessage({ id: "chat.toolbar.mode.label" })}
+          title={switchLabel}
           shortcut={modeShortcutLabel}
           open={activeConfigPicker === "mode" ? false : undefined}
         >
@@ -131,16 +146,17 @@ function V4ComposerModeSwitchImpl({
               disabled={disabled}
               data-testid={TID_CHAT_MODE_SELECT_TRIGGER}
               data-composer-collapse-priority="1"
-              aria-label={intl.formatMessage({ id: "chat.toolbar.mode.label" })}
+              aria-label={localPiModes ? `${switchLabel} · ${triggerLabel}` : switchLabel}
+              data-pi-mode={localPiModes ? piMode : undefined}
               className={cn(
                 "group/mode h-7 gap-1 rounded-lg px-2 text-ui-base data-[composer-compact=true]:w-7 data-[composer-compact=true]:px-0",
-                modeTriggerColor(selected.id),
+                !localPiModes && modeTriggerColor(selected!.id),
               )}
             >
               <Icon className="size-4" />
               <span className="inline group-data-[composer-compact=true]/mode:hidden">
                 {/* Plan 菜单重写时普通 span 丢失了旧 ConfigSelect 的翻滚；复用同一动画组件恢复。 */}
-                <RollingToolbarLabel label={label(selected)} />
+                <RollingToolbarLabel label={triggerLabel} />
               </span>
               <ChevronDownIcon className="size-3.5 group-data-[composer-compact=true]/mode:hidden" />
             </Button>
@@ -158,49 +174,79 @@ function V4ComposerModeSwitchImpl({
                 ?.focus();
           }}
         >
-          <DropdownMenuCheckboxItem
-            checked={draftConfig?.planEnabled ?? false}
-            onCheckedChange={(checked) => onSwitchMode(checked ? "plan" : "plan-off")}
-            data-testid={testId(TID_CHAT_MODE_SELECT_ITEM, "plan")}
-            className="min-h-13 items-start gap-3 py-2"
-          >
-            <LightbulbIcon className="mt-0.5 size-4.5 shrink-0" />
-            <span className="flex min-w-0 flex-col gap-0.5">
-              <span>{planLabel}</span>
-              {planDescriptionId && (
-                <span className="text-ui-sm text-foreground-subtle">
-                  {intl.formatMessage({ id: planDescriptionId })}
-                </span>
-              )}
-            </span>
-          </DropdownMenuCheckboxItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuRadioGroup value={selected.id} onValueChange={requestSwitchMode}>
-            {permissions.map((mode) => {
-              const ModeIcon = resolveModeOptionIcon(mode.id);
-              const descriptionId = getModeOptionDescriptionMessageId(displayProvider, {
-                value: mode.id,
-              });
-              return (
-                <DropdownMenuRadioItem
-                  key={mode.id}
-                  value={mode.id}
-                  data-testid={testId(TID_CHAT_MODE_SELECT_ITEM, mode.id)}
-                  className="min-h-13 items-start gap-3 py-2"
-                >
-                  <ModeIcon className="mt-0.5 size-4.5 shrink-0" />
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span>{label(mode)}</span>
-                    {descriptionId && (
+          {/* 旧权限档位不参与 Pi 工具审批，混在同一菜单会让用户误以为设置生效。 */}
+          {localPiModes ? (
+            <DropdownMenuRadioGroup value={piMode} onValueChange={selectPiMode}>
+              {(["agent", "plan"] as const).map((id) => {
+                const ModeIcon = id === "agent" ? BotIcon : LightbulbIcon;
+                return (
+                  <DropdownMenuRadioItem
+                    key={id}
+                    value={id}
+                    data-testid={testId(TID_CHAT_MODE_SELECT_ITEM, id)}
+                    className="min-h-13 items-start gap-3 py-2"
+                  >
+                    <ModeIcon className="mt-0.5 size-4.5 shrink-0" />
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span>{id === "agent" ? "Agent" : "Plan"}</span>
                       <span className="text-ui-sm text-foreground-subtle">
-                        {intl.formatMessage({ id: descriptionId })}
+                        {intl.formatMessage({
+                          id:
+                            id === "agent" ? "chat.pi.agentDescription" : "chat.pi.planDescription",
+                        })}
                       </span>
-                    )}
-                  </span>
-                </DropdownMenuRadioItem>
-              );
-            })}
-          </DropdownMenuRadioGroup>
+                    </span>
+                  </DropdownMenuRadioItem>
+                );
+              })}
+            </DropdownMenuRadioGroup>
+          ) : (
+            <>
+              <DropdownMenuCheckboxItem
+                checked={draftConfig?.planEnabled ?? false}
+                onCheckedChange={(checked) => onSwitchMode(checked ? "plan" : "plan-off")}
+                data-testid={testId(TID_CHAT_MODE_SELECT_ITEM, "plan")}
+                className="min-h-13 items-start gap-3 py-2"
+              >
+                <LightbulbIcon className="mt-0.5 size-4.5 shrink-0" />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span>{planLabel}</span>
+                  {planDescriptionId && (
+                    <span className="text-ui-sm text-foreground-subtle">
+                      {intl.formatMessage({ id: planDescriptionId })}
+                    </span>
+                  )}
+                </span>
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuRadioGroup value={selected?.id} onValueChange={requestSwitchMode}>
+                {permissions.map((mode) => {
+                  const ModeIcon = resolveModeOptionIcon(mode.id);
+                  const descriptionId = getModeOptionDescriptionMessageId(displayProvider, {
+                    value: mode.id,
+                  });
+                  return (
+                    <DropdownMenuRadioItem
+                      key={mode.id}
+                      value={mode.id}
+                      data-testid={testId(TID_CHAT_MODE_SELECT_ITEM, mode.id)}
+                      className="min-h-13 items-start gap-3 py-2"
+                    >
+                      <ModeIcon className="mt-0.5 size-4.5 shrink-0" />
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span>{label(mode)}</span>
+                        {descriptionId && (
+                          <span className="text-ui-sm text-foreground-subtle">
+                            {intl.formatMessage({ id: descriptionId })}
+                          </span>
+                        )}
+                      </span>
+                    </DropdownMenuRadioItem>
+                  );
+                })}
+              </DropdownMenuRadioGroup>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       {draftConfig?.planEnabled && (
@@ -219,13 +265,23 @@ function V4ComposerModeSwitchImpl({
               data-composer-collapse-priority="2"
               onClick={() => onSwitchMode("plan-off")}
               aria-label={intl.formatMessage({ id: "chat.plan.removeMarker" })}
-              className="group/plan h-7 gap-1 rounded-lg px-2 text-ui-base text-foreground-subtle hover:text-foreground-subtle data-[composer-compact=true]:w-7 data-[composer-compact=true]:px-0"
+              className={
+                localPiModes
+                  ? "size-7 rounded-lg p-0 text-foreground-subtle"
+                  : "group/plan h-7 gap-1 rounded-lg px-2 text-ui-base text-foreground-subtle hover:text-foreground-subtle data-[composer-compact=true]:w-7 data-[composer-compact=true]:px-0"
+              }
             >
-              <LightbulbIcon className="size-4 group-hover/plan:hidden group-focus-visible/plan:hidden" />
-              <XIcon className="hidden size-4 group-hover/plan:block group-focus-visible/plan:block" />
-              <span className="inline group-data-[composer-compact=true]/plan:hidden">
-                {intl.formatMessage({ id: "mode.plan" })}
-              </span>
+              {localPiModes ? (
+                <XIcon className="size-4" />
+              ) : (
+                <>
+                  <LightbulbIcon className="size-4 group-hover/plan:hidden group-focus-visible/plan:hidden" />
+                  <XIcon className="hidden size-4 group-hover/plan:block group-focus-visible/plan:block" />
+                  <span className="inline group-data-[composer-compact=true]/plan:hidden">
+                    {intl.formatMessage({ id: "mode.plan" })}
+                  </span>
+                </>
+              )}
             </Button>
           </ControlHintTooltip>
         </span>

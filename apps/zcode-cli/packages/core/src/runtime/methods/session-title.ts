@@ -150,6 +150,8 @@ function shouldAttemptSessionTitleGeneration(
   input: string,
   options: { bypassShortInputGuard?: boolean } = {},
 ): boolean {
+  // Pi 的桌面标题使用会话首条输入。旧标题 sidecar 会另走一个模型请求。
+  if (runtime.runDesktopSession) return false;
   if (runtime.shuttingDown) return false;
   if (runtime.sessionTitleGenerationAttempted) return false;
   if (runtime.config.titleGeneration?.enabled === false) return false;

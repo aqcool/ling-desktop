@@ -22,10 +22,6 @@ import {
   parseOAuthStateRegistration,
   registerOAuthState,
 } from "./desktopOAuthDeepLink.js";
-import {
-  registerWebRemoteControlIpcHandlers,
-  type WebRemoteControlIpcManager,
-} from "./desktopWebRemoteControlIpc.js";
 import { openFileUrlInDefaultApp, openPathInDefaultApp } from "./desktopMainIpcHelpers.js";
 import type { ConfirmExecutableFileOpen } from "@desktop/main/file-open-apps/index.js";
 
@@ -184,7 +180,6 @@ export function registerRemoteIpcHandlers(options: {
   };
   /** 系统默认打开可执行类文件前的用户确认（见 file-open-apps/executableOpenGuard）。 */
   confirmExecutableFileOpen: ConfirmExecutableFileOpen;
-  webRemoteControlManager: WebRemoteControlIpcManager;
   createRemoteWorkspaceSession: (
     win: BrowserWindow,
     target: RemoteTarget,
@@ -241,10 +236,6 @@ export function registerRemoteIpcHandlers(options: {
       sessionId,
       attachmentId,
     });
-  });
-
-  registerWebRemoteControlIpcHandlers({
-    webRemoteControlManager: options.webRemoteControlManager,
   });
 
   ipcMain.on(PlatformChannels.OAuthRegisterState, (event, payload: unknown) => {

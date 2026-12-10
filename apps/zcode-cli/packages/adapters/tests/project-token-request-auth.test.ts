@@ -1,7 +1,7 @@
-import { generateText } from "ai";
+import { wireResult } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
 import { createRegistryProviderConfig, parseProviderConfig } from "@zcode/provider";
-import { AiSdkModelExecution } from "../src/model/model-execution.js";
+import { PiModelExecution } from "../src/model/model-execution.js";
 
 const TOKEN = [
   Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT", sign_type: "SIGN" })).toString(
@@ -26,7 +26,7 @@ function fixture(
   headers: Record<string, string>,
 ) {
   const requests: Request[] = [];
-  const execution = new AiSdkModelExecution(
+  const execution = new PiModelExecution(
     {
       env: {},
       defaultHeaders: { AUTHORIZATION: "Bearer default-old-key", "X-API-KEY": "default-old-key" },
@@ -67,8 +67,8 @@ function fixture(
   return { requests, bound };
 }
 
-async function capture(model: Parameters<typeof generateText>[0]["model"]) {
-  await expect(generateText({ model, prompt: "test", maxRetries: 0 })).rejects.toThrow();
+async function capture(model: Parameters<typeof wireResult>[0]["model"]) {
+  await expect(wireResult({ model, prompt: "test", maxRetries: 0 })).rejects.toThrow();
 }
 
 describe.each(API_TYPES)("%s 请求期账号鉴权", (apiType) => {
@@ -85,7 +85,7 @@ describe.each(API_TYPES)("%s 请求期账号鉴权", (apiType) => {
         );
         const tokens = [TOKEN, TOKEN.replace("test", "next")];
         for (const apiKey of tokens) {
-          await capture(bound.resolveRequest({ options: OPTIONS, requestAuth: { apiKey } }).model);
+          await capture(bound.resolveRequest({ options: OPTIONS, requestAuth: { apiKey } }));
         }
         expect(requests).toHaveLength(2);
         requests.forEach((request, index) => {
@@ -106,9 +106,7 @@ describe.each(API_TYPES)("%s 请求期账号鉴权", (apiType) => {
     async (type) => {
       // access 类型决定认证头优先级；手工 Key 必须保留调用方自定义头。
       const { requests, bound } = fixture(apiType, { type, apiKey: TOKEN }, STATIC_HEADERS[0]!);
-      await capture(
-        bound.resolveRequest({ options: OPTIONS, requestAuth: { apiKey: TOKEN } }).model,
-      );
+      await capture(bound.resolveRequest({ options: OPTIONS, requestAuth: { apiKey: TOKEN } }));
       expect(requests).toHaveLength(1);
       expect(requests[0]!.headers.get("authorization")).toBe("Bearer old-key");
       expect(requests[0]!.headers.get("x-api-key")).toBe("old-key");
@@ -136,7 +134,7 @@ describe("账号 owner 的动态身份头", () => {
               "X-Off-Peak-Ticket-ID": "ticket",
             },
           },
-        }).model,
+        }),
       );
       expect(requests).toHaveLength(1);
       expect(requests[0]!.headers.get("authorization")).toBe("Bearer owner-jwt");

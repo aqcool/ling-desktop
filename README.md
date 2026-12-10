@@ -140,7 +140,7 @@ node apps/zcode-cli/packages/cli/dist/zcode.cjs --help
 
 ## 配置
 
-根目录 [.env.example](.env.example) 提供服务地址与构建配置示例，可按需复制到 `.env`，本地覆盖放入 `.env.local`。Desktop 的开发环境通过 `dev:desktop:test` / `dev:desktop:prod` 选择。
+服务地址使用内置默认值，需要覆盖时设置环境变量或使用本机的 `.env.local`。Desktop 的开发环境通过 `dev:desktop:test` / `dev:desktop:prod` 选择。
 
 | 配置                                 | 用途                                             |
 | ------------------------------------ | ------------------------------------------------ |
@@ -149,7 +149,7 @@ node apps/zcode-cli/packages/cli/dist/zcode.cjs --help
 | `ZCODE_BUILTIN_PROVIDER_CONFIG_FILE` | 本地 Provider 配置文件路径；未设置时使用内置配置 |
 | `ZCODE_DIST_BASE_URL`                | 命令行安装脚本使用的下载根地址                   |
 
-运行时变量可在启动命令的环境中显式设置。随客户端发布的默认配置见 [config/README.md](config/README.md)。
+运行时变量可在启动命令的环境中显式设置。随客户端发布的默认配置见 [客户端默认配置](docs/ui/settings-community-link-config.md)。
 
 ## 打包
 

@@ -4,10 +4,12 @@
  */
 export const cliSessionExecutionModule = {
   id: "cli-session-execution",
-  requires: ["shared", "zcode-cli"],
+  requires: ["shared", "zcode-cli", "pi-provider-auth"],
   provides: ["cli-session-execution"],
   publicEntrypoints: [
     "index.ts",
+    "../app/desktop-pi.ts",
+    "../../../core/src/runtime/methods/desktop-turn.ts",
     "contract.ts",
     "../../../core/src/runtime/permission-full-access.ts",
   ],

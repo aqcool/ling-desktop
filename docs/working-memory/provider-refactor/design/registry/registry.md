@@ -45,7 +45,7 @@ Registry 管理静态、可重建的 Provider/Model View。Token、Ticket、一�
 ### ZCode Built-in Provider Config
 
 ZCode 随产品提供的 Provider Template 与账号 Provider 声明。领域、代码和物理命名统一使用
-`zcodeBuiltin*` / `zcode-builtin`；发布文件为 `config/provider/zcode-builtin.json`。`official` 不作为这条
+`zcodeBuiltin*` / `zcode-builtin`；发布文件为 `packages/provider-node/resources/zcode-builtin.json`。`official` 不作为这条
 Provider Config 链的别名，也不保留兼容入口。实施切换见
 [`../../steps/todo-10-zcode-builtin-provider-config-naming-cutover.md`](../../steps/todo-10-zcode-builtin-provider-config-naming-cutover.md)。
 

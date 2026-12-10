@@ -2,6 +2,7 @@ export {
   createSqliteSessionStore,
   getDefaultSessionDbPath,
   openStartupSqliteSessionStore,
+  readSqliteSessionForMigration,
   SqliteSessionStore,
 } from "./session-store/sqlite-session-store.js";
 export { createDwfJournalStore } from "./session-store/repositories/dwf-journal.js";
@@ -35,4 +36,7 @@ export type {
   SqliteSessionStoreOptions,
 } from "./session-store/options.js";
 
-export type { AsyncSqliteMigrationOptions, SqliteMigrationProgress } from "./session-store/migration-runner.js";
+export type {
+  AsyncSqliteMigrationOptions,
+  SqliteMigrationProgress,
+} from "./session-store/migration-runner.js";

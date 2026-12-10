@@ -1,4 +1,3 @@
-// import { replyToChannelToolEntry } from "./reply-to-channel.js";
 import {
   SESSION_CONTROL_TOOL_NAMES,
   sessionControlTools,
@@ -46,14 +45,6 @@ import {
 import { isSubagentDispatchToolName } from "../compat.js";
 import { skillToolEntry } from "./skill.js";
 import { todoReadToolEntry, todoWriteToolEntry } from "./todo.js";
-import {
-  cronCreateToolEntry,
-  cronDeleteToolEntry,
-  cronListToolEntry,
-  cronPauseSelfToolEntry,
-  cronUpdateToolEntry,
-} from "./cron.js";
-import { offPeakCreateToolEntry, offPeakListToolEntry } from "./off-peak.js";
 import { searchPluginsToolEntry, suggestPluginInstallToolEntry } from "./plugin-discovery.js";
 import {
   createEnterPlanModeToolEntry,
@@ -69,7 +60,6 @@ import { resolveWorkflowQuestionToolEntry } from "./resolve-workflow-question.js
 import { fillWorkflowHoleToolEntry } from "./fill-workflow-hole.js";
 import { taskOutputToolEntry } from "./task-output.js";
 import { taskStopToolEntry } from "./task-stop.js";
-import { readTopicResourceToolEntry } from "./read-topic-resource.js";
 import { amendWorkflowToolEntry } from "./amend-workflow.js";
 import { createWorkflowToolEntry } from "./create-workflow.js";
 import { saveWorkflowToolEntry } from "./save-workflow.js";
@@ -103,13 +93,6 @@ export const builtInTools: ToolEntry[] = [
   webSearchToolEntry,
   todoReadToolEntry,
   todoWriteToolEntry,
-  cronCreateToolEntry,
-  cronListToolEntry,
-  cronUpdateToolEntry,
-  cronDeleteToolEntry,
-  cronPauseSelfToolEntry,
-  offPeakCreateToolEntry,
-  offPeakListToolEntry,
   enterPlanModeToolEntry,
   exitPlanModeToolEntry,
   askUserQuestionToolEntry,
@@ -123,9 +106,7 @@ export const builtInTools: ToolEntry[] = [
   escalateToolEntry,
   taskOutputToolEntry,
   taskStopToolEntry,
-  readTopicResourceToolEntry,
   // 渠道回复等待插件入口接入；仅注释默认注册，保留完整实现。
-  // replyToChannelToolEntry,
   agentToolEntry,
   taskToolEntry,
   skillToolEntry,
@@ -211,11 +192,6 @@ interface RegisterBuiltInToolsOptions {
   includeWorkflow?: boolean;
   /** 只由可信启动绑定指定：选择同名会话工具的变体；未指定时这些工具都不注册。 */
   sessionControlKind?: "cli" | "app";
-  includeAutomation?: boolean;
-  /** Off-Peak 会话内创建工具面；由 host 的 offPeakToolEnabled flag（灰度/远程门）驱动。 */
-  includeOffPeak?: boolean;
-  /** 注入了 topicResourcePort（App 托管会话）才注册 ReadTopicResource；机器人授权在调用时校验。 */
-  includeTopicResource?: boolean;
   /**
    * 动态工作流灰度门。**只有显式 false
    * 才下架** DYNAMIC_WORKFLOW_TOOL_NAMES：缺席代表调用方不参与灰度（TUI、headless、
@@ -304,28 +280,6 @@ export function registerBuiltInTools(
     )
       continue;
     if (entry.metadata.name === "Workflow" && options.includeWorkflow !== true) {
-      continue;
-    }
-    if (
-      (entry.metadata.name === "CronCreate" ||
-        entry.metadata.name === "CronList" ||
-        entry.metadata.name === "CronUpdate" ||
-        entry.metadata.name === "CronDelete" ||
-        entry.metadata.name === "CronPauseSelf") &&
-      options.includeAutomation !== true
-    ) {
-      continue;
-    }
-    if (
-      (entry.metadata.name === "OffPeakCreate" || entry.metadata.name === "OffPeakList") &&
-      options.includeOffPeak !== true
-    ) {
-      continue;
-    }
-    if (
-      entry.metadata.name === readTopicResourceToolEntry.metadata.name &&
-      options.includeTopicResource !== true
-    ) {
       continue;
     }
     if (

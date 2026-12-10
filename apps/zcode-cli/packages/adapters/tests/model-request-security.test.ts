@@ -1,6 +1,7 @@
+import { piReply } from "./pi-wire.js";
+import { wireResult } from "./pi-capture.js";
 import { describe, expect, it, vi } from "vitest";
-import { generateText } from "ai";
-import { AiSdkModelExecution } from "../src/model/model-execution.js";
+import { PiModelExecution } from "../src/model/model-execution.js";
 import type { ModelRequestSecurityState } from "../src/model/request-security.js";
 
 describe("model request security boundary", () => {
@@ -9,22 +10,13 @@ describe("model request security boundary", () => {
       const request = new Request(input, init);
       expect(new URL(request.url).pathname).toBe("/v1/chat/completions");
       expect((await request.json()).model).toBe("example-model");
-      return Response.json({
-        id: "example",
-        object: "chat.completion",
-        created: 1,
-        model: "example-model",
-        choices: [
-          { index: 0, message: { role: "assistant", content: "ok" }, finish_reason: "stop" },
-        ],
-        usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
-      });
+      return piReply("openai-chat-completions", "fixture");
     });
     const protectTransport = vi.fn(() => wrapped);
     const take = vi.fn(() => []);
     const createExecution = vi.fn(() => ({ protectTransport, take }));
     const state: ModelRequestSecurityState = { createExecution };
-    const execution = new AiSdkModelExecution({}, { requestSecurityState: state });
+    const execution = new PiModelExecution({}, { requestSecurityState: state });
     const bound = execution.bindModel({
       providerId: "example",
       modelId: "example-model",
@@ -38,7 +30,7 @@ describe("model request security boundary", () => {
     const resolved = bound.resolveRequest({
       options: { reasoningLevel: "disabled", maxOutputTokens: 32 },
     });
-    expect((await generateText({ model: resolved.model, prompt: "hello" })).text).toBe("ok");
+    expect((await wireResult({ model: resolved, prompt: "hello" })).text).toBe("ok");
     expect(createExecution).toHaveBeenCalledOnce();
     expect(protectTransport).toHaveBeenCalledWith(
       expect.objectContaining({

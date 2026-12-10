@@ -12,7 +12,6 @@ import {
   getAppConfigDir,
   getCredentialsFilePath,
   ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
-  createTopicResourcePeers,
 } from "@zcode/services/node";
 import { IZCodeAgentService } from "@zcode/services";
 import { ZCODE_APP_VERSION_ENV, ZCODE_VERSION } from "@zcode/shared";
@@ -101,7 +100,6 @@ export async function runServerCore(generation: number): Promise<void> {
   } else {
     delete process.env[ZCODE_CREDENTIALS_FILE_ENV];
   }
-  const topicResourcePeers = createTopicResourcePeers();
   const explicitZCodeBuiltinProviderConfigFilePath =
     process.env[ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV]?.trim();
   // Built-in Config 物化到所属 Environment 配置根（~/.zcode/v2）而不是 release 自带的 runtime 目录：
@@ -135,7 +133,6 @@ export async function runServerCore(generation: number): Promise<void> {
       providerProvisioningTargetEnabled: true,
       credentialCipherProvider,
       hostApiLookup: androidDnsSocket ? createAndroidDnsLookup(androidDnsSocket) : undefined,
-      topicResourceRelayChannel: (request) => topicResourcePeers.getChannel(request),
     });
   const taskActivityTracker = createTaskActivityTracker(services.getOptional(IZCodeAgentService));
   const ingressToken = await createIngressToken(layout);
@@ -144,7 +141,6 @@ export async function runServerCore(generation: number): Promise<void> {
     ingressToken,
     migrationFailedPathCount,
     workspaceIdentityMapper,
-    topicResourcePeers,
   });
   const send = (message: unknown): Promise<void> => {
     if (typeof process.send !== "function" || process.connected === false) return Promise.resolve();

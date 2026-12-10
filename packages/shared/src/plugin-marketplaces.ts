@@ -10,6 +10,8 @@ export interface DefaultPluginMarketplace {
 export const ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID = "zcode-plugins-official";
 
 const RETIRED_OFFICIAL_PLUGIN_IDS = new Set([
+  // 旧缓存可能仍标为启用，必须在发现阶段拦截，避免恢复输入框入口与 MCP 审批。
+  `server-ops@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID}`,
   `zcode-site@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID}`,
   `restore-legacy-sessions@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID}`,
 ]);
@@ -39,8 +41,6 @@ export const DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS: ReadonlySet<string> = new Set(
   "skill-creator@zcode-plugins-official",
   "plugin-creator@zcode-plugins-official",
   "zcode-guide@zcode-plugins-official",
-  // 修复原因：official-plugin-definitions.ts 将 server-ops 声明为 defaultEnabled: true，同步纳入以保持 Settings 与 CLI 一致。
-  "server-ops@zcode-plugins-official",
   // 电脑控制和交互视图默认关闭，故 computer-use、visualize 不在此名单内。
   // 该集合必须与 official-plugin-definitions.ts 里标了 defaultEnabled 的插件逐一对应，
   // bootstrap 的「Settings 默认启用集合与 CLI 的官方插件声明一致」单测机械对照两者。

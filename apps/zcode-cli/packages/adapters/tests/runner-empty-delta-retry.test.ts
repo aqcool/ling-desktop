@@ -11,7 +11,7 @@ import {
   parseProviderConfig,
 } from "@zcode/provider";
 import { ProviderBusinessError } from "../src/model/model-execution.js";
-import { AiSdkModelAdapter, type AiSdkModelRuntime } from "../src/model/runner.js";
+import { PiModelAdapter, type AiSdkModelRuntime } from "../src/model/runner.js";
 import { createTestModelProperties } from "./test-model-format.js";
 
 const SIGNATURE = "opaque-signature\nbytes ";
@@ -125,7 +125,7 @@ function harness(options: {
       } as never;
     },
   };
-  const adapter = new AiSdkModelAdapter({
+  const adapter = new PiModelAdapter({
     env: { ZCODE_RUNTIME_ENV: "test" },
     runtime,
     retry: { maxAttempts: MAX_ATTEMPTS, baseDelayMs: 0, maxDelayMs: 0, jitter: false },

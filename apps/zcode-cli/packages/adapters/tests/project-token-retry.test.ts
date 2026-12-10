@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { APICallError } from "@ai-sdk/provider";
+import { HttpFailure } from "./provider-errors.js";
 import { AccountRequestRetry } from "../src/model/account-request-retry.js";
-import type { AiSdkModelTextRequest, ResolvedAiSdkModel } from "../src/model/runner-runtime.js";
+import type { PiModelTextRequest, ResolvedPiModel } from "../src/model/runner-runtime.js";
 
 const scope = "a".repeat(64);
-const rejected = new APICallError({
+const rejected = new HttpFailure({
   message: "Unauthorized",
   statusCode: 401,
   url: "https://model.test",
@@ -19,8 +19,8 @@ function fixture(
 ) {
   const request = {
     refreshRuntimeHeadersBeforeAttempt: refresh,
-  } as unknown as AiSdkModelTextRequest;
-  const retry = new AccountRequestRetry(request, { accountAccess: { mode } } as ResolvedAiSdkModel);
+  } as unknown as PiModelTextRequest;
+  const retry = new AccountRequestRetry(request, { accountAccess: { mode } } as ResolvedPiModel);
   const run = () =>
     retry.prepareRequest(request).refreshRuntimeHeadersBeforeAttempt!({
       attempt: 1,
@@ -53,7 +53,7 @@ describe("PAT 请求一次恢复", () => {
     expect(retry.claim(rejected, true)).toBe(false);
     expect(
       retry.claim(
-        new APICallError({
+        new HttpFailure({
           message: "Forbidden",
           statusCode: 403,
           url: "https://model.test",

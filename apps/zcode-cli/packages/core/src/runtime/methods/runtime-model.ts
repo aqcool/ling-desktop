@@ -98,10 +98,7 @@ const RUNTIME_LAYER_APPLIED: unique symbol = Symbol("runtimeLayerApplied");
 
 type MarkedInvocationContext = ModelInvocationContext & { [RUNTIME_LAYER_APPLIED]?: true };
 
-function withOutermostRuntimeLayer(
-  model: Model,
-  layer: ModelInvocationContext,
-): Model {
+function withOutermostRuntimeLayer(model: Model, layer: ModelInvocationContext): Model {
   const call = <T>(run: () => T): T => {
     const current = getCurrentModelInvocationContext() as MarkedInvocationContext | undefined;
     if (current?.[RUNTIME_LAYER_APPLIED] === true) return run();
@@ -113,6 +110,7 @@ function withOutermostRuntimeLayer(
     return runWithModelInvocationContext(marked, run);
   };
   const wrapped: Model = {
+    prepareNative: model.prepareNative && ((request) => call(() => model.prepareNative!(request))),
     providerId: model.providerId,
     modelId: model.modelId,
     displayName: model.displayName,
@@ -139,6 +137,13 @@ export function withModelInvocationContext(
 ): Model {
   const wrapped: Model = {
     ...modelDescriptorOf(model),
+    prepareNative:
+      model.prepareNative &&
+      ((request) =>
+        runWithModelInvocationContext(
+          { ...getCurrentModelInvocationContext(), ...createContext(request) },
+          () => model.prepareNative!(request),
+        )),
     bind(options) {
       return withModelInvocationContext(model.bind(options), createContext);
     },

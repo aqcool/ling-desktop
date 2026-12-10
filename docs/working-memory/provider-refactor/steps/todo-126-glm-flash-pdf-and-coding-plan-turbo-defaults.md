@@ -25,7 +25,7 @@
 
 ## 2. GLM-5.3-Flash：所有接入默认开启 PDF
 
-修改 `config/provider/zcode-builtin.json`：
+修改 `packages/provider-node/resources/zcode-builtin.json`：
 
 1. 在现有 GLM-5.3-Flash 通用 `modelRules` 成员的 `config.properties.inputFormat` 中增加 `supportsPdf: true`，与已有图片、视频能力并列。
 2. 删除现有 `modelApiRules` 中仅负责为 GLM-5.3-Flash 的 `anthropic-messages` 开启 PDF 的专用规则，不保留重复声明。

@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, readdir, rm, stat, truncate, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { APICallError, RetryError } from "ai";
+import { HttpFailure, RetryFailure } from "./provider-errors.js";
 import { describe, expect, it, vi } from "vitest";
 import type {
   AiSdkGenerateTextOptions,
@@ -11,7 +11,7 @@ import type {
 import { normalizeUsage, toModelStreamEvent } from "../src/model/runner.js";
 import { ProviderBusinessError } from "../src/model/model-execution.js";
 import {
-  TestAiSdkModelAdapter as AiSdkModelAdapter,
+  TestPiModelAdapter as PiModelAdapter,
   TestProviderConfigFixture,
 } from "./test-provider-config.js";
 import { createTestModelProperties } from "./test-model-format.js";
@@ -32,7 +32,7 @@ import {
 } from "@zcode/contracts";
 import { executeAdapterGenerateText, executeAdapterStreamText } from "./test-adapter-model.js";
 
-describe("AiSdkModelAdapter", () => {
+describe("PiModelAdapter", () => {
   it("本地首有效内容日志排除空 start，正文增量只记录一次", async () => {
     const logs: CapturedLog[] = [];
     const runtime = createStreamRuntime(
@@ -46,7 +46,7 @@ describe("AiSdkModelAdapter", () => {
         { type: "finish", finishReason: "stop", totalUsage: usage(2, 2) },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       logger: capturingLogger(logs),
       registry: registry(),
       runtime,
@@ -123,7 +123,7 @@ describe("AiSdkModelAdapter", () => {
   it("refreshes runtime headers before each streamed retry attempt with native WebSearch", async () => {
     const calls: Array<{ runtimeHeader: string | undefined; hasNativeWebSearch: boolean }> = [];
     const refreshes: number[] = [];
-    let adapter: AiSdkModelAdapter;
+    let adapter: PiModelAdapter;
     const runtime: AiSdkModelRuntime = {
       generateText() {
         throw new Error("not used");
@@ -161,7 +161,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    adapter = new AiSdkModelAdapter({
+    adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture(startPlanRegistryConfig("initial-token")),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2 },
       runtime,
@@ -201,7 +201,7 @@ describe("AiSdkModelAdapter", () => {
   it("refreshes runtime headers before each generate retry attempt", async () => {
     const runtimeHeaders: Array<string | undefined> = [];
     const refreshes: number[] = [];
-    let adapter: AiSdkModelAdapter;
+    let adapter: PiModelAdapter;
     const runtime: AiSdkModelRuntime = {
       async generateText(options) {
         runtimeHeaders.push(readHeader(options.headers, "X-Runtime-Token"));
@@ -219,7 +219,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    adapter = new AiSdkModelAdapter({
+    adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture(startPlanRegistryConfig("initial-token")),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2 },
       runtime,
@@ -270,7 +270,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 3, maxDelayMs: 0 },
       runtime,
@@ -307,7 +307,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 3, maxDelayMs: 0 },
       runtime,
@@ -351,7 +351,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 3, maxDelayMs: 0 },
       runtime,
@@ -398,7 +398,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 3, maxDelayMs: 0 },
       runtime,
@@ -433,7 +433,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 3, maxDelayMs: 0 },
       runtime,
@@ -496,7 +496,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       runtime,
       registry: registry(),
     });
@@ -573,7 +573,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       runtime,
       registry: new TestProviderConfigFixture({
         providers: {
@@ -618,7 +618,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: providerRegistry("openai-compatible"),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 1, maxDelayMs: 0 },
       runtime,
@@ -656,7 +656,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       runtime,
       registry: new TestProviderConfigFixture({
         providers: {
@@ -696,7 +696,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       runtime,
       registry: new TestProviderConfigFixture({
         providers: {
@@ -740,7 +740,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       runtime,
       registry: providerRegistry("anthropic"),
     });
@@ -791,7 +791,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       runtime,
       registry: registry(),
     });
@@ -841,7 +841,7 @@ describe("AiSdkModelAdapter", () => {
           throw new Error("not used");
         },
       };
-      const adapter = new AiSdkModelAdapter({
+      const adapter = new PiModelAdapter({
         retry: { maxAttempts: 1 },
         runtime,
         registry: registry(),
@@ -891,7 +891,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       runtime,
       registry: registry(),
     });
@@ -960,7 +960,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "development" },
       registry: modelIODebugRegistry(),
@@ -1042,7 +1042,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "development" },
       registry: registry(),
@@ -1101,7 +1101,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "development" },
       logger: capturingLogger(logs),
@@ -1191,7 +1191,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "development" },
       registry: modelIODebugRegistry(),
@@ -1282,7 +1282,7 @@ describe("AiSdkModelAdapter", () => {
         });
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "development" },
       registry: registry(),
@@ -1361,7 +1361,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "development" },
       registry: registry(),
@@ -1429,7 +1429,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "development" },
       registry: registry(),
@@ -1486,7 +1486,7 @@ describe("AiSdkModelAdapter", () => {
         });
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "production" },
       registry: registry(),
@@ -1565,7 +1565,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "development" },
       registry: registry(),
@@ -1659,7 +1659,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "production" },
       registry: registry(),
@@ -1736,7 +1736,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "production" },
       registry: registry(),
@@ -1802,7 +1802,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "production" },
       registry: registry(),
@@ -1870,7 +1870,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "production" },
       modelIoFullRetentionEnabled: true,
@@ -1943,7 +1943,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "test" },
       registry: registry(),
@@ -1993,7 +1993,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -2098,7 +2098,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           "custom-provider": {
@@ -2150,7 +2150,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "production" },
       registry: providerRegistry("anthropic"),
@@ -2281,7 +2281,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: providerRegistry("anthropic"),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -2332,7 +2332,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: providerRegistry("anthropic"),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -2364,7 +2364,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: providerRegistry("anthropic"),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 1, maxDelayMs: 0 },
       runtime,
@@ -2403,7 +2403,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: providerRegistry("anthropic"),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -2445,7 +2445,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       logger: capturingLogger(logs),
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxDelayMs: 0 },
@@ -2550,7 +2550,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxDelayMs: 0 },
       runtime,
@@ -2628,7 +2628,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxDelayMs: 0 },
       runtime,
@@ -2692,7 +2692,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       env: {
         ZCODE_MODEL_RETRY_BACKOFF_FACTOR: "3",
         ZCODE_MODEL_RETRY_BASE_DELAY_MS: "7",
@@ -2754,7 +2754,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       env: {
         ZCODE_MODEL_RETRY_BASE_DELAY_MS: "100",
         ZCODE_MODEL_RETRY_MAX_RETRIES: "9",
@@ -2805,7 +2805,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       env: {
         ZCODE_MODEL_RETRY_BACKOFF_FACTOR: "0",
         ZCODE_MODEL_RETRY_BASE_DELAY_MS: "-1",
@@ -2860,7 +2860,7 @@ describe("AiSdkModelAdapter", () => {
           throw new Error("not used");
         },
       };
-      const adapter = new AiSdkModelAdapter({
+      const adapter = new PiModelAdapter({
         registry: registry(),
         runtime,
       });
@@ -2929,7 +2929,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -2971,7 +2971,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 3, maxDelayMs: 0 },
       runtime,
@@ -3035,7 +3035,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 3, maxDelayMs: 0 },
       runtime,
@@ -3084,7 +3084,7 @@ describe("AiSdkModelAdapter", () => {
         attempts += 1;
         return {
           fullStream: failingStream(
-            new APICallError({
+            new HttpFailure({
               data: {
                 error: {
                   code: "insufficient_quota",
@@ -3103,7 +3103,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 11, maxDelayMs: 0 },
       runtime,
@@ -3191,7 +3191,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 3, maxDelayMs: 0 },
       runtime,
@@ -3286,7 +3286,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 3, maxDelayMs: 0 },
       runtime,
@@ -3371,7 +3371,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 3, maxDelayMs: 0 },
       runtime,
@@ -3443,7 +3443,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       runtime,
       registry: registry(),
     });
@@ -3515,7 +3515,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       runtime,
       registry: registry(),
     });
@@ -3581,7 +3581,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -3709,7 +3709,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "production" },
       registry: providerRegistry("anthropic"),
@@ -3839,7 +3839,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: providerRegistry("anthropic"),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -3901,7 +3901,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       logger: capturingLogger(logs),
       registry: providerRegistry("anthropic"),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 1, maxDelayMs: 0 },
@@ -3960,7 +3960,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       logger: capturingLogger(logs),
       registry: providerRegistry("anthropic"),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 1, maxDelayMs: 0 },
@@ -4011,7 +4011,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: providerRegistry("anthropic"),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 1, maxDelayMs: 0 },
       runtime,
@@ -4067,7 +4067,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: providerRegistry("anthropic"),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -4122,7 +4122,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -4189,7 +4189,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -4290,7 +4290,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -4367,7 +4367,7 @@ describe("AiSdkModelAdapter", () => {
         return { fullStream: failingStream(resetError) } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 60_000, jitter: false, maxAttempts: 2, maxDelayMs: 60_000 },
       runtime,
@@ -4424,7 +4424,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 60_000, jitter: false, maxAttempts: 2, maxDelayMs: 60_000 },
       runtime,
@@ -4478,7 +4478,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -4544,7 +4544,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 1, maxDelayMs: 0 },
       runtime,
@@ -4609,7 +4609,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       logger: capturingLogger(logs),
       registry: registry(),
       runtime,
@@ -4670,7 +4670,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       runtime,
       registry: registry(),
     });
@@ -4746,7 +4746,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       runtime,
       registry: registry(),
     });
@@ -4801,7 +4801,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({ runtime, registry: registry() });
+    const adapter = new PiModelAdapter({ runtime, registry: registry() });
 
     const events: ModelStreamEvent[] = [];
     for await (const event of executeAdapterStreamText(adapter, {
@@ -4864,7 +4864,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({ registry: registry(), runtime });
+    const adapter = new PiModelAdapter({ registry: registry(), runtime });
 
     const events: ModelStreamEvent[] = [];
     for await (const event of executeAdapterStreamText(adapter, {
@@ -4910,7 +4910,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({ registry: registry(), runtime });
+    const adapter = new PiModelAdapter({ registry: registry(), runtime });
 
     const events: ModelStreamEvent[] = [];
     for await (const event of executeAdapterStreamText(adapter, {
@@ -4957,7 +4957,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({ registry: registry(), runtime });
+    const adapter = new PiModelAdapter({ registry: registry(), runtime });
 
     await expect(async () => {
       for await (const _event of executeAdapterStreamText(adapter, {
@@ -4998,7 +4998,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({ registry: registry(), runtime });
+    const adapter = new PiModelAdapter({ registry: registry(), runtime });
 
     const events: ModelStreamEvent[] = [];
     for await (const event of executeAdapterStreamText(adapter, {
@@ -5053,7 +5053,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       logger: capturingLogger(logs),
       registry: registry(),
       runtime,
@@ -5126,7 +5126,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       logger: capturingLogger(logs),
       registry: registry(),
       runtime,
@@ -5253,7 +5253,7 @@ describe("AiSdkModelAdapter", () => {
           } as never;
         },
       };
-      const adapter = new AiSdkModelAdapter({
+      const adapter = new PiModelAdapter({
         debugDir,
         env: { ZCODE_RUNTIME_ENV: "development" },
         logger: capturingLogger(logs),
@@ -5340,7 +5340,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({ runtime, registry: registry() });
+    const adapter = new PiModelAdapter({ runtime, registry: registry() });
 
     const events: ModelStreamEvent[] = [];
     for await (const event of executeAdapterStreamText(adapter, {
@@ -5394,7 +5394,7 @@ describe("AiSdkModelAdapter", () => {
           return { fullStream: streamThenFail(chunks, resetError) } as never;
         },
       };
-      const adapter = new AiSdkModelAdapter({
+      const adapter = new PiModelAdapter({
         registry: registry(),
         retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
         runtime,
@@ -5449,7 +5449,7 @@ describe("AiSdkModelAdapter", () => {
           } as never;
         },
       };
-      const adapter = new AiSdkModelAdapter({
+      const adapter = new PiModelAdapter({
         registry: registry(),
         retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
         runtime,
@@ -5492,7 +5492,7 @@ describe("AiSdkModelAdapter", () => {
         throw Object.assign(new Error("broken pipe"), { code: "EPIPE" });
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -5537,7 +5537,7 @@ describe("AiSdkModelAdapter", () => {
         );
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -5574,7 +5574,7 @@ describe("AiSdkModelAdapter", () => {
         throw setupError;
       },
     };
-    const adapter = new AiSdkModelAdapter({ registry: registry(), runtime });
+    const adapter = new PiModelAdapter({ registry: registry(), runtime });
 
     const terminalError = await (async () => {
       for await (const _event of executeAdapterStreamText(adapter, {
@@ -5608,7 +5608,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({ registry: registry(), runtime });
+    const adapter = new PiModelAdapter({ registry: registry(), runtime });
 
     const terminalError = await (async () => {
       for await (const _event of executeAdapterStreamText(adapter, {
@@ -5640,7 +5640,7 @@ describe("AiSdkModelAdapter", () => {
         attempts += 1;
         return {
           fullStream: failingStream(
-            new APICallError({
+            new HttpFailure({
               message: "HTTP 500",
               responseHeaders: { "content-type": "text/event-stream" },
               statusCode: 500,
@@ -5649,7 +5649,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -5687,7 +5687,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 1, maxDelayMs: 0 },
       runtime,
@@ -5722,20 +5722,20 @@ describe("AiSdkModelAdapter", () => {
       responseStatus: 200,
       statusCode: 500,
     });
-    const apiCallError = new APICallError({
+    const apiCallError = new HttpFailure({
       cause: providerError,
       message: "SSE business error",
       requestBodyValues: {},
       statusCode: 500,
       url: "https://example.invalid/v1/messages",
     });
-    const retryError = new RetryError({
+    const retryError = new RetryFailure({
       errors: [apiCallError],
       message: "retry exhausted",
       reason: "maxRetriesExceeded",
     });
     const runtime = createStreamRuntime(failingStream(retryError));
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 1, maxDelayMs: 0 },
       runtime,
@@ -5775,7 +5775,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 1, maxDelayMs: 0 },
       runtime,
@@ -5828,7 +5828,7 @@ describe("AiSdkModelAdapter", () => {
           } as never;
         },
       };
-      const adapter = new AiSdkModelAdapter({
+      const adapter = new PiModelAdapter({
         registry: registry(),
         retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
         runtime,
@@ -5877,7 +5877,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -5938,7 +5938,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -5987,7 +5987,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -6031,7 +6031,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({ registry: registry(), runtime });
+    const adapter = new PiModelAdapter({ registry: registry(), runtime });
 
     for await (const event of executeAdapterStreamText(adapter, {
       providerId: "test" as never,
@@ -6088,7 +6088,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({ registry: registry(), runtime });
+    const adapter = new PiModelAdapter({ registry: registry(), runtime });
 
     for await (const _event of executeAdapterStreamText(adapter, {
       providerId: "test" as never,
@@ -6147,7 +6147,7 @@ describe("AiSdkModelAdapter", () => {
         returnIterator,
       ),
     );
-    const adapter = new AiSdkModelAdapter({ runtime, registry: registry() });
+    const adapter = new PiModelAdapter({ runtime, registry: registry() });
 
     const events: ModelStreamEvent[] = [];
     for await (const event of executeAdapterStreamText(adapter, {
@@ -6232,7 +6232,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -6292,7 +6292,7 @@ describe("AiSdkModelAdapter", () => {
           return { fullStream: streamThenFail(chunks, resetError) } as never;
         },
       };
-      const adapter = new AiSdkModelAdapter({
+      const adapter = new PiModelAdapter({
         registry: registry(),
         retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
         runtime,
@@ -6354,7 +6354,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -6396,7 +6396,7 @@ describe("AiSdkModelAdapter", () => {
         resetError,
       ),
     );
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 1, maxDelayMs: 0 },
       runtime,
@@ -6429,7 +6429,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({ runtime, registry: registry() });
+    const adapter = new PiModelAdapter({ runtime, registry: registry() });
 
     const events: ModelStreamEvent[] = [];
     for await (const event of executeAdapterStreamText(adapter, {
@@ -6466,7 +6466,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({ runtime, registry: registry() });
+    const adapter = new PiModelAdapter({ runtime, registry: registry() });
 
     const events: ModelStreamEvent[] = [];
     for await (const event of executeAdapterStreamText(adapter, {
@@ -6510,7 +6510,7 @@ describe("AiSdkModelAdapter", () => {
         resetError,
       ),
     );
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -6564,7 +6564,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -6621,7 +6621,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -6659,7 +6659,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -6715,7 +6715,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       runtime,
       registry: registry(),
     });
@@ -6751,7 +6751,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({ runtime, registry: registry() });
+    const adapter = new PiModelAdapter({ runtime, registry: registry() });
 
     const events: ModelStreamEvent[] = [];
     for await (const event of executeAdapterStreamText(adapter, {
@@ -6794,7 +6794,7 @@ describe("AiSdkModelAdapter", () => {
         },
       ]),
     );
-    const adapter = new AiSdkModelAdapter({ runtime, registry: registry() });
+    const adapter = new PiModelAdapter({ runtime, registry: registry() });
 
     const events: ModelStreamEvent[] = [];
     for await (const event of executeAdapterStreamText(adapter, {
@@ -6847,7 +6847,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -6916,7 +6916,7 @@ describe("AiSdkModelAdapter", () => {
           } as never;
         },
       };
-      const adapter = new AiSdkModelAdapter({
+      const adapter = new PiModelAdapter({
         registry: registry(),
         retry: { baseDelayMs: 0, jitter: false, maxAttempts: 1, maxDelayMs: 0 },
         runtime,
@@ -6976,7 +6976,7 @@ describe("AiSdkModelAdapter", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       runtime,
     });
@@ -7028,7 +7028,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       runtime,
       streamIdleTimeoutMs: 60_000,
@@ -7088,7 +7088,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       debugDir,
       env: { ZCODE_RUNTIME_ENV: "development" },
       registry: registry(),
@@ -7161,7 +7161,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       runtime,
       streamIdleTimeoutMs: 200,
@@ -7223,7 +7223,7 @@ describe("AiSdkModelAdapter", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       logger: capturingLogger(logs),
       runtime,
       registry: registry(),

@@ -15,7 +15,6 @@
 
 | User scenario | UI entry | Shared implementation | Display/draft owner | Default/inherit source | Validation/gating | Commit action | Authority/persistence | Mode boundary | Must remain isolated from |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 浏览能力归属和维护复杂度 | Developer Docs 能力地图 | React Flow、ELK、能力图权威数据 | 页面本地筛选和选择状态 | `productCapabilityMap.ts` | 数据引用与布局回归测试 | 只读选择节点/群 | 仓库内静态审计数据 | Desktop/Web/Mobile 同一只读图 | 产品运行时、CI 和发布系统的真实状态 |
 
 ## Shared And Divergent Behavior
 
@@ -91,21 +90,3 @@
 | 更新边界 | CI release 与 Host updater 分离 | 制品生产/发布；客户端消费/安装 | 一个节点同时拥有两类状态 | 用户 + code |
 | LOC | 统计主责工程源码 | CI 配置、脚本、共享 harness/reporter | 产品功能 case、fixtures、docs | 当前能力图口径 |
 | 关系 | 只画语义关系 | 调度、验证、质量数据、制品交付、隔离 | 普通 test import 和静态可达 | 功能影响规范 |
-
-## Accepted Cases
-
-| Case ID | Setup | Action | Assertions | Evidence layers | E2E status |
-| --- | --- | --- | --- | --- | --- |
-| INFRA-MAP-01 | 加载完整能力图 | 适应全局视图 | 前三层横向，工程基础设施位于下方 | DOM + layout | automated |
-| INFRA-MAP-02 | 选择基础设施群 | 查看详情 | 显示工程 LOC、跨群入度/出度和节点 | DOM | automated |
-| INFRA-MAP-03 | 桌面和手机宽度、亮/暗主题 | 浏览与缩放 | 无横向页面溢出，节点和详情可读 | screenshot | manual |
-
-## Planning Handoff
-
-| Item | Destination | Status |
-| --- | --- | --- |
-| Spec update | `docs/product-capability-map.md` | complete |
-| Case catalog | 本文 Accepted Cases | complete |
-| Coverage matrix | 本文 Accepted Cases | complete |
-| Decision backlog | 无 | complete |
-| E2E handoff | dev-docs layout/data unit tests + browser smoke | ready |

@@ -55,7 +55,8 @@ renderer、host/service 和 agent 里的 ZCode API、远控链接、zcode-plan O
 3. 环境 scoped 覆盖再次，例如 `ZCODE_TEST_BASE_URL`、`ZAI_PRODUCTION_OAUTH_ORIGIN`、`BIGMODEL_TEST_API_BASE_URL`。
 4. 最后使用 shared resolver 内置默认域名。
 
-`.env.development` 只保存本地开发常用的测试环境链接常量；它本身不选择产品环境。
+仓库不提供根目录环境文件。默认链接和公开 OAuth client id 由 shared resolver 提供。
+需要覆盖时可通过进程环境或本地忽略的 `.env.local` 配置。
 桌面启动脚本按所选命令显式注入 `ZCODE_ENV`；默认 `pnpm dev:desktop` 当前指向正式环境，
 测试环境必须显式使用 `pnpm dev:desktop:test`。
 

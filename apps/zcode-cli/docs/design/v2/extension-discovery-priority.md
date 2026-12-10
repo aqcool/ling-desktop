@@ -60,3 +60,11 @@ Coverage must include small fixture trees with the same skill, command, and MCP 
 - skill discovery lists both paths, but `loadSkill(name)` loads the user copy
 - command discovery keeps the user command and reports the project duplicate
 - MCP config resolves the user server, does not mark it untrusted, and still keeps project-only servers untrusted
+
+## Retired official plugins
+
+The desktop no longer ships the Server Ops plugin or starts its Host bridge. The official ID stays retired even when an older cache and an explicit enable flag are present. Discovery must exclude its MCP tools, composer surface and skills. Existing SSH workspace connections and saved profiles remain available.
+
+```text
+official catalog or cached manifest → retired ID filter → active plugins → tool and UI registration
+```

@@ -14,7 +14,7 @@ import {
   parseProviderConfig,
   type RegistryProviderConfig,
 } from "@zcode/provider";
-import { createRuntimeAiSdkModelExecutionConfig } from "../src/model-config.js";
+import { createRuntimePiModelExecutionConfig } from "../src/model-config.js";
 import { createModelAdapter } from "../src/model-factory.js";
 
 type ApiType = RegistryProviderConfig["api"]["type"];
@@ -80,7 +80,7 @@ function createFixture(
     }),
   );
   if (!provider.ok || !model.ok) throw new Error("invalid header fixture");
-  const executionConfig = createRuntimeAiSdkModelExecutionConfig(
+  const executionConfig = createRuntimePiModelExecutionConfig(
     options.env ?? { ZCODE_APP_VERSION: CLIENT_VERSION, ZCODE_ENV: "production" },
     { sourceTitle: options.sourceTitle ?? "electron", appVersion: options.appVersion },
   );

@@ -53,7 +53,7 @@ describe("帮助配置 client/configs", () => {
     const appPath = await browser.electron.execute((electron) => electron.app.getAppPath());
     // E2E 必须只改 worker 的隔离默认配置，绝不写开发者的真实安装目录。
     if (!appPath.includes(".e2e-cache")) throw new Error(`Unexpected E2E app path: ${appPath}`);
-    localPath = join(appPath, "../../config/default.json");
+    localPath = join(appPath, "../../packages/shared/resources/default.json");
     originalLocal = await readFile(localPath, "utf8").catch(() => undefined);
     // Main 的 setApplicationLocale 只更新原生菜单，不修改 Renderer 的持久语言。
     // 先为隔离副本设置界面语言再加载，避免中文系统下用英文选择器误报帮助入口缺失。

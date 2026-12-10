@@ -18,7 +18,6 @@ import type {
   Logger,
   Model,
   ModelCatalogPort,
-  OffPeakPort,
   TopicResourcePort,
   PdfDocumentPort,
   PermissionBrokerPort,
@@ -114,7 +113,6 @@ export interface ToolExecutorOptions {
   artifactStore?: ToolArtifactStorePort;
   sessionControl?: SessionControlBinding;
   automationPort?: AutomationPort;
-  offPeakPort?: OffPeakPort;
   topicResourcePort?: TopicResourcePort;
   pluginDiscoveryPort?: PluginDiscoveryPort;
   sessionStore?: SessionStorePort;
@@ -266,7 +264,6 @@ export interface ToolExecutorDeps {
   artifactStore?: ToolArtifactStorePort;
   sessionControl?: SessionControlBinding;
   automationPort?: AutomationPort;
-  offPeakPort?: OffPeakPort;
   topicResourcePort?: TopicResourcePort;
   pluginDiscoveryPort?: PluginDiscoveryPort;
   sessionStore?: SessionStorePort;

@@ -66,18 +66,6 @@
     "source": "https://raw.githubusercontent.com/facebook/yoga/v3.2.1/LICENSE"
   },
   {
-    "package": "@ai-sdk/provider-utils@4.0.27",
-    "file": "third-party/upstream/b4f9adb7c568904834d0dd6cc98d16c390d21ca32fc17ae7a267715269bd5529.txt",
-    "sha256": "b4f9adb7c568904834d0dd6cc98d16c390d21ca32fc17ae7a267715269bd5529",
-    "source": "https://raw.githubusercontent.com/vercel/ai/@ai-sdk/provider-utils@4.0.27/LICENSE"
-  },
-  {
-    "package": "@ai-sdk/provider-utils@4.0.39",
-    "file": "third-party/upstream/b4f9adb7c568904834d0dd6cc98d16c390d21ca32fc17ae7a267715269bd5529.txt",
-    "sha256": "b4f9adb7c568904834d0dd6cc98d16c390d21ca32fc17ae7a267715269bd5529",
-    "source": "https://raw.githubusercontent.com/vercel/ai/@ai-sdk/provider-utils@4.0.39/LICENSE"
-  },
-  {
     "package": "data-uri-to-buffer@4.0.1",
     "file": "third-party/upstream/9b7a157a0079ef346f3215b964071fa460d0dd251ca93cbf581bcc91595066ca.txt",
     "sha256": "9b7a157a0079ef346f3215b964071fa460d0dd251ca93cbf581bcc91595066ca",
@@ -264,21 +252,6 @@
     "source": "https://raw.githubusercontent.com/facebook/react/3cde211b0cb1c707114c27d7fd23683d02086e31/LICENSE"
   },
   {
-    "package": "boolbase@1.0.0",
-    "repo": "fb55/boolbase",
-    "refs": ["v1.0.0", "boolbase@1.0.0", "1.0.0"],
-    "file": "third-party/upstream/2d2349188616c4b64ceeae33e1386bb546b0658864b4f7f8c9785757cb065b5d.txt",
-    "sha256": "2d2349188616c4b64ceeae33e1386bb546b0658864b4f7f8c9785757cb065b5d",
-    "source": "https://registry.npmjs.org/boolbase/1.0.0",
-    "evidenceKind": "publisher-license-identifier-and-standard-terms",
-    "license": "ISC",
-    "reviewEvidence": {
-      "checkedOn": "2026-09-21",
-      "result": "The versioned npm archive contains no standalone complete LICENSE; existing publisher declaration and original README license sections remain preserved. Upstream authorization/copyright material is still required to close this review.",
-      "npmArchiveSha256": "69628ff8092c5ff940ea4a0f29da98d520615bae138755c9e059033606c6caa8"
-    }
-  },
-  {
     "package": "@open-draft/deferred-promise@2.2.0",
     "repo": "open-draft/deferred-promise",
     "refs": ["b30f1b683311030e92fcdd08d2bd6574d652b77f"],
@@ -431,12 +404,6 @@
     }
   },
   {
-    "package": "@ai-sdk/provider-utils@4.0.23",
-    "file": "third-party/upstream/b4f9adb7c568904834d0dd6cc98d16c390d21ca32fc17ae7a267715269bd5529.txt",
-    "sha256": "b4f9adb7c568904834d0dd6cc98d16c390d21ca32fc17ae7a267715269bd5529",
-    "source": "https://raw.githubusercontent.com/vercel/ai/@ai-sdk/provider-utils@4.0.23/LICENSE"
-  },
-  {
     "package": "exif-parser@0.1.12",
     "license": "MIT",
     "evidence": "The package does not declare a license field; its LICENSE.md contains the MIT grant and copyright notice."
@@ -447,51 +414,79 @@
     "evidence": "The package does not declare a license field; its license contains the MIT grant and copyright notice."
   },
   {
-    "package": "@number0/iroh@1.2.0",
-    "file": "third-party/upstream/f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050.txt",
-    "sha256": "f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050",
-    "source": "https://raw.githubusercontent.com/n0-computer/iroh-ffi/66a8d619a4d791d458d582f312df6e0ab42bc541/LICENSE-MIT"
+    "package": "@aws-sdk/credential-provider-http@3.972.91",
+    "file": "third-party/upstream/edea91454b811f127fbdea3d86f378f6719bd372ed440abf82b232f6fca06c3d.txt",
+    "sha256": "edea91454b811f127fbdea3d86f378f6719bd372ed440abf82b232f6fca06c3d",
+    "source": "https://raw.githubusercontent.com/aws/aws-sdk-js-v3/1142402824e09af52408273fe3c9bd1d90f5ab24/LICENSE"
   },
   {
-    "package": "@number0/iroh-darwin-arm64@1.2.0",
-    "file": "third-party/upstream/f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050.txt",
-    "sha256": "f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050",
-    "source": "https://raw.githubusercontent.com/n0-computer/iroh-ffi/66a8d619a4d791d458d582f312df6e0ab42bc541/LICENSE-MIT"
+    "package": "@aws-sdk/credential-provider-login@3.972.96",
+    "file": "third-party/upstream/edea91454b811f127fbdea3d86f378f6719bd372ed440abf82b232f6fca06c3d.txt",
+    "sha256": "edea91454b811f127fbdea3d86f378f6719bd372ed440abf82b232f6fca06c3d",
+    "source": "https://raw.githubusercontent.com/aws/aws-sdk-js-v3/1142402824e09af52408273fe3c9bd1d90f5ab24/LICENSE"
   },
   {
-    "package": "@number0/iroh-linux-arm64-gnu@1.2.0",
-    "file": "third-party/upstream/f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050.txt",
-    "sha256": "f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050",
-    "source": "https://raw.githubusercontent.com/n0-computer/iroh-ffi/66a8d619a4d791d458d582f312df6e0ab42bc541/LICENSE-MIT"
+    "package": "@aws-sdk/nested-clients@3.998.7",
+    "file": "third-party/upstream/edea91454b811f127fbdea3d86f378f6719bd372ed440abf82b232f6fca06c3d.txt",
+    "sha256": "edea91454b811f127fbdea3d86f378f6719bd372ed440abf82b232f6fca06c3d",
+    "source": "https://raw.githubusercontent.com/aws/aws-sdk-js-v3/1142402824e09af52408273fe3c9bd1d90f5ab24/LICENSE"
   },
   {
-    "package": "@number0/iroh-linux-arm64-musl@1.2.0",
-    "file": "third-party/upstream/f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050.txt",
-    "sha256": "f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050",
-    "source": "https://raw.githubusercontent.com/n0-computer/iroh-ffi/66a8d619a4d791d458d582f312df6e0ab42bc541/LICENSE-MIT"
+    "package": "@earendil-works/pi-agent-core@1.9.0",
+    "file": "third-party/upstream/4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7.txt",
+    "sha256": "4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/1a6ac0bd5f435e21e35f1f9314ac24765664820d/LICENSE"
   },
   {
-    "package": "@number0/iroh-linux-x64-gnu@1.2.0",
-    "file": "third-party/upstream/f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050.txt",
-    "sha256": "f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050",
-    "source": "https://raw.githubusercontent.com/n0-computer/iroh-ffi/66a8d619a4d791d458d582f312df6e0ab42bc541/LICENSE-MIT"
+    "package": "@earendil-works/pi-ai@1.9.0",
+    "file": "third-party/upstream/4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7.txt",
+    "sha256": "4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/1a6ac0bd5f435e21e35f1f9314ac24765664820d/LICENSE"
   },
   {
-    "package": "@number0/iroh-linux-x64-musl@1.2.0",
-    "file": "third-party/upstream/f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050.txt",
-    "sha256": "f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050",
-    "source": "https://raw.githubusercontent.com/n0-computer/iroh-ffi/66a8d619a4d791d458d582f312df6e0ab42bc541/LICENSE-MIT"
+    "package": "@earendil-works/pi-codemode@1.9.0",
+    "file": "third-party/upstream/4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7.txt",
+    "sha256": "4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/1a6ac0bd5f435e21e35f1f9314ac24765664820d/LICENSE"
   },
   {
-    "package": "@number0/iroh-win32-arm64-msvc@1.2.0",
-    "file": "third-party/upstream/f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050.txt",
-    "sha256": "f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050",
-    "source": "https://raw.githubusercontent.com/n0-computer/iroh-ffi/66a8d619a4d791d458d582f312df6e0ab42bc541/LICENSE-MIT"
+    "package": "@earendil-works/pi-coding-agent@1.9.0",
+    "file": "third-party/upstream/4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7.txt",
+    "sha256": "4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/1a6ac0bd5f435e21e35f1f9314ac24765664820d/LICENSE"
   },
   {
-    "package": "@number0/iroh-win32-x64-msvc@1.2.0",
-    "file": "third-party/upstream/f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050.txt",
-    "sha256": "f169adb8124d3b005416d8485d00777c9a7bdd9099982c52a4493f9732e6d050",
-    "source": "https://raw.githubusercontent.com/n0-computer/iroh-ffi/66a8d619a4d791d458d582f312df6e0ab42bc541/LICENSE-MIT"
+    "package": "@earendil-works/pi-mcp@1.9.0",
+    "file": "third-party/upstream/4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7.txt",
+    "sha256": "4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/1a6ac0bd5f435e21e35f1f9314ac24765664820d/LICENSE"
+  },
+  {
+    "package": "@earendil-works/pi-telemetry@1.9.0",
+    "file": "third-party/upstream/4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7.txt",
+    "sha256": "4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/1a6ac0bd5f435e21e35f1f9314ac24765664820d/LICENSE"
+  },
+  {
+    "package": "@earendil-works/pi-tui@1.9.0",
+    "file": "third-party/upstream/4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7.txt",
+    "sha256": "4780a6e9d4b2213784027092b8f305d49059728495fab1ddb93f3c6fb8b283c7",
+    "source": "https://raw.githubusercontent.com/earendil-works/pi/1a6ac0bd5f435e21e35f1f9314ac24765664820d/LICENSE"
+  },
+  {
+    "package": "proxy-agent-negotiate@1.1.0",
+    "file": "third-party/upstream/66222a31a08e47324252400241fac589ae708c2332386f5688623bc3d3b71dbe.txt",
+    "sha256": "66222a31a08e47324252400241fac589ae708c2332386f5688623bc3d3b71dbe",
+    "source": "https://registry.npmjs.org/proxy-agent-negotiate/1.1.0",
+    "evidenceKind": "publisher-license-identifier-and-standard-terms",
+    "license": "MIT",
+    "reviewEvidence": {
+      "checkedOn": "2026-12-10",
+      "result": "No standalone license or copyright notice in the published archive, repository root or packages/negotiate. Publisher-specific material still requires review.",
+      "npmArchiveSha256": "6eec23d5d381a8b0ffafe91c19876d3a052e463618695981a7529f3a8bca1997",
+      "sourceRevision": "b7e5f7ccce1a3ac5b339cc4c587974e8989cbc16",
+      "sourceTreeUrl": "https://api.github.com/repos/TooTallNate/proxy-agents/git/trees/b7e5f7ccce1a3ac5b339cc4c587974e8989cbc16?recursive=1",
+      "upstreamLicenseFiles": []
+    }
   }
 ]

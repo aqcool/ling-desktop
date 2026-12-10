@@ -1,10 +1,7 @@
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { createOpenAI } from "@ai-sdk/openai";
-import { generateText } from "ai";
+import { wireProvider, wireInput, wireResult } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
-import { createGenerateTextOptions } from "../src/model/runner-options.js";
-import type { AiSdkProviderKind } from "../src/model/model-execution.js";
-import type { ResolvedAiSdkModel } from "../src/model/runner-runtime.js";
+import type { PiProviderKind } from "../src/model/model-execution.js";
+import type { ResolvedPiModel } from "../src/model/runner-runtime.js";
 import { createTestModelProperties } from "./test-model-format.js";
 
 const SYSTEM_CONTENTS = ["cli prefix", "\nstable context", "\n\ndynamic context"] as const;
@@ -12,7 +9,7 @@ const SYSTEM_CONTENTS = ["cli prefix", "\nstable context", "\n\ndynamic context"
 describe("native provider system message boundaries", () => {
   it("preserves each Anthropic system block exactly", async () => {
     const capture = createRequestCapture();
-    const provider = createAnthropic({
+    const provider = wireProvider("anthropic", {
       apiKey: "fake-key",
       baseURL: "https://api.example.test",
       fetch: capture.fetch,
@@ -32,14 +29,14 @@ describe("native provider system message boundaries", () => {
 
   it("preserves each OpenAI Responses developer message exactly", async () => {
     const capture = createRequestCapture();
-    const provider = createOpenAI({
+    const provider = wireProvider("openai", {
       apiKey: "fake-key",
       baseURL: "https://api.example.test/v1",
       fetch: capture.fetch,
     });
 
     await captureRejectedRequest({
-      model: provider.responses("gpt-5.2"),
+      model: provider("gpt-5.2"),
       modelId: "gpt-5.2",
       providerKind: "openai",
       systemContents: SYSTEM_CONTENTS,
@@ -52,12 +49,12 @@ describe("native provider system message boundaries", () => {
 });
 
 async function captureRejectedRequest(input: {
-  model: ResolvedAiSdkModel["model"];
+  model: ResolvedPiModel["model"];
   modelId: string;
-  providerKind: AiSdkProviderKind;
+  providerKind: PiProviderKind;
   systemContents: readonly string[];
 }): Promise<void> {
-  const options = createGenerateTextOptions({
+  const options = wireInput({
     includeModelIO: false,
     request: {
       messages: [
@@ -72,7 +69,7 @@ async function captureRejectedRequest(input: {
       providerKind: input.providerKind,
       providerId: "wire-provider",
       modelId: input.modelId,
-    } as ResolvedAiSdkModel,
+    } as ResolvedPiModel,
     statusContext: {
       providerId: "wire-provider",
       modelId: input.modelId,
@@ -83,7 +80,7 @@ async function captureRejectedRequest(input: {
     } as never,
   });
 
-  await expect(generateText(options)).rejects.toBeDefined();
+  await expect(wireResult(options)).rejects.toBeDefined();
 }
 
 function createRequestCapture(): {

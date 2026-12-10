@@ -59,7 +59,7 @@ App 业务单测已退役，Provider 配置和下载器也在此范围内；不�
 以下命令从仓库根目录执行，按变更选择验证范围：
 
 ```bash
-pnpm provider:config:check-test
+pnpm test:engineering packages/server/test/tsupConfig.test.ts
 pnpm typecheck
 pnpm lint
 pnpm architecture:check --changed

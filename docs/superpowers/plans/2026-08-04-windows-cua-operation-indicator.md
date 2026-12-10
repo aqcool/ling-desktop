@@ -39,8 +39,6 @@
 - Create `packages/desktop/test/windowsCuaOperationIndicator.test.ts`: 窗口属性、聚合、DPI/display、locale、hide/recreate 测试。
 - Modify `packages/desktop/test/desktopHostProcess.test.ts`: Host message routing/exit cleanup 测试。
 - Modify `packages/desktop/src/main/index.ts`: 实例化 indicator、两个 Host spawn 入口接线、locale/app quit 同步。
-- Modify `apps/dev-docs/src/data/productCapabilityMap.ts`: 把 Windows turn-level indicator 标为当前能力并增加 local Host 状态边。
-- Modify `apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts`: 能力图防漂移测试。
 - Modify `docs/product-capability-map-office-computer-use.md`: 更新 Windows current fact、状态 owner 与链路图。
 
 ---
@@ -412,8 +410,6 @@ Expected: PASS.
 **Files:**
 
 - Modify: `packages/desktop/src/main/index.ts`
-- Modify: `apps/dev-docs/src/data/productCapabilityMap.ts`
-- Modify: `apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts`
 - Modify: `docs/product-capability-map-office-computer-use.md`
 
 **Interfaces:**
@@ -421,17 +417,7 @@ Expected: PASS.
 - Consumes: `createWindowsCuaOperationIndicator`
 - Connects both `spawnHostProcess` dependency sites to the same singleton.
 
-- [ ] **Step 1: Write failing capability graph assertions**
-
-Assert the `computer-use-task-ux` node scope contains `Windows 顶部 turn 级操作提示`, owner is `Desktop Main native projection + Renderer tool projection`, and a state edge exists from `local-host` to `computer-use-task-ux` labelled `Windows CUA turn 状态`.
-
-- [ ] **Step 2: Run capability RED**
-
-Run: `pnpm exec vitest run apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts`
-
-Expected: FAIL because node/edge still describe only generic tool projection.
-
-- [ ] **Step 3: Compose Main and update docs**
+- [ ] **Step 1: Compose Main and update docs**
 
 Instantiate once beside the Host maps:
 
@@ -454,12 +440,12 @@ validated live session event
         -> capture-excluded Windows BrowserWindow
 ```
 
-- [ ] **Step 4: Run composed focused suite**
+- [ ] **Step 2: Run composed focused suite**
 
 Run:
 
 ```powershell
-pnpm exec vitest run packages/shared/test/validation.test.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts packages/services/test/zcodeAgentService.test.ts packages/desktop/test/desktopHostProcess.test.ts packages/desktop/test/windowsCuaOperationIndicator.test.ts apps/dev-docs/test/capabilityMapOfficeComputerUse.test.ts
+pnpm exec vitest run packages/shared/test/validation.test.ts packages/services/test/cuaOperationTurnTracker.test.ts packages/services/test/cuaPermissionBrokerProductAgentEnv.test.ts packages/services/test/zcodeAgentService.test.ts packages/desktop/test/desktopHostProcess.test.ts packages/desktop/test/windowsCuaOperationIndicator.test.ts
 ```
 
 Expected: PASS with zero failed tests and no unhandled errors.
@@ -482,7 +468,7 @@ Expected: exit 0.
 
 Run: `pnpm test:unit:affected`
 
-Expected: exit 0. If a pre-existing unrelated Windows baseline fails, record exact file/test names; any new CUA/shared/desktop/dev-docs failure blocks completion.
+Expected: exit 0. If a pre-existing unrelated Windows baseline fails, record exact file/test names; any new CUA/shared/desktop failure blocks completion.
 
 - [ ] **Step 3: Run required typecheck**
 
@@ -503,7 +489,7 @@ Run:
 ```powershell
 git status --short
 git diff --stat
-git diff -- packages/shared packages/services packages/desktop apps/dev-docs docs/product-capability-map-office-computer-use.md
+git diff -- packages/shared packages/services packages/desktop docs/product-capability-map-office-computer-use.md
 ```
 
 Confirm every acceptance criterion in `docs/superpowers/specs/2026-08-04-windows-cua-operation-indicator-design.md` has code or test evidence, and confirm no `computer_use` producer/detector was added.
@@ -513,7 +499,7 @@ Confirm every acceptance criterion in `docs/superpowers/specs/2026-08-04-windows
 Run:
 
 ```powershell
-git add -- packages/shared packages/services packages/desktop apps/dev-docs docs/product-capability-map-office-computer-use.md docs/superpowers/plans/2026-08-04-windows-cua-operation-indicator.md
+git add -- packages/shared packages/services packages/desktop docs/product-capability-map-office-computer-use.md docs/superpowers/plans/2026-08-04-windows-cua-operation-indicator.md
 git diff --cached --check
 git commit -m "feat(cua): show Windows operation indicator"
 ```

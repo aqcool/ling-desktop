@@ -1,3 +1,4 @@
+import { runDesktopTurn } from "./desktop-turn.js";
 import { PLUGIN_DISCOVERY_INPUT } from "@zcode/contracts";
 import { runtimeInputMetadata } from "../../agent/runtime-input-presentation.js";
 import {
@@ -61,7 +62,6 @@ import { createRuntimeCommandId } from "../command-queue.js";
 import type { PromptRuntimeCommand } from "../command-queue.js";
 import { enqueueCancellableRuntimeCommand } from "./runtime-command-submit.js";
 import { buildReferencedSessionContextReminderBody } from "../../session-context/references.js";
-import { runRegularTurnLoop } from "./turn-loop.js";
 import { appendInterruptMarker } from "./interrupt-marker.js";
 import {
   maybeStartDeferredSessionTitleGeneration,
@@ -151,8 +151,9 @@ export async function executeTurnCommand(
   // 普通 Turn 过去在异步初始化完成后才读取 Session Selection/输出样式，
   // 初始化期间发生的切模会越过 admission 边界，错误影响已经开始的 Turn。
   // 这里在任何 await 之前冻结本轮事实；后续配置变化只作用于下一轮。
-  const offPeakTurn = prepareOffPeakTurn(this, options);
-  options = offPeakTurn.options;
+  const desktopTurn = this.runDesktopSession !== undefined;
+  const offPeakTurn = desktopTurn ? undefined : prepareOffPeakTurn(this, options);
+  if (offPeakTurn) options = offPeakTurn.options;
   const admittedModelSelection =
     options?.intent?.modelSelection ??
     (options && "executionSelection" in options
@@ -629,6 +630,7 @@ export async function executeTurnCommand(
           HookEventName.UserPromptSubmit,
           userPromptHookResult.additionalContexts,
         );
+        const inputStart = this.messageHistory.borrowReadOnlyRuntimeEntries().length;
         injectReferencedSessionContextReminderIntoMessageHistory.call(this, input, options);
         // 话题原文由标准文本附件按需读取，可信来源归档不能再次生成隐藏上下文。
         const resolvedAttachments = await resolveTurnAttachments(attachments, {
@@ -787,12 +789,18 @@ export async function executeTurnCommand(
         }
         // 配置读取曾早于输入展示/持久化，失败会让已发送消息从界面消失。
         // 在原有输入记录后固定本轮定义，错误/取消复用本层收尾，且不启动标题或模型请求。
-        await this.prepareAgentDefinitions({
-          signal: turnAbortSignal,
-          traceContext: turnTraceContext,
-        });
+        if (!desktopTurn) {
+          await this.prepareAgentDefinitions({
+            signal: turnAbortSignal,
+            traceContext: turnTraceContext,
+          });
+        }
         throwIfTurnAborted(turnAbortSignal);
-        if (options?.skipInputRecord !== true && options?.inputVisibility !== "model-only") {
+        if (
+          !desktopTurn &&
+          options?.skipInputRecord !== true &&
+          options?.inputVisibility !== "model-only"
+        ) {
           // 修复原因：标题生成以前等主 turn 成功后才启动，用户 stop/cancel 首轮请求时
           // generated title 永远没有机会发起。首条 query 持久化后即可异步生成，避免被主链路取消拖死。
           const titleGenerationStarted = maybeStartSessionTitleGeneration.call(
@@ -824,6 +832,7 @@ export async function executeTurnCommand(
         );
         loopState = {
           activeTurn,
+          ...(desktopTurn ? { desktopInputStart: inputStart } : {}),
           ...(options?.automationId ? { automationId: options.automationId } : {}),
           // 闲时派发轮的身份进入 loop state，供工具执行边界 deny OffPeakCreate。
           ...(options?.offPeakTaskId ? { offPeakTaskId: options.offPeakTaskId } : {}),
@@ -891,10 +900,16 @@ export async function executeTurnCommand(
         };
 
         openGoalStateChangeReminderDeferral(activeTurn);
-        phaseStartedAt = startTurnPhase("regular_turn_loop");
+        const loopPhase = desktopTurn ? "pi_session" : "regular_turn_loop";
+        phaseStartedAt = startTurnPhase(loopPhase);
         try {
-          await runRegularTurnLoop.call(this, loopState);
-          completeTurnPhase("regular_turn_loop", phaseStartedAt);
+          if (desktopTurn) {
+            await runDesktopTurn(this, loopState);
+          } else {
+            const { runRegularTurnLoop } = await import("./turn-loop.js");
+            await runRegularTurnLoop.call(this, loopState);
+          }
+          completeTurnPhase(loopPhase, phaseStartedAt);
         } finally {
           finishOutputTokenRecovery(loopState.turnRequestState);
           await closeGoalStateChangeReminderDeferral.call(this, activeTurn, turnTraceContext);
@@ -926,6 +941,7 @@ export async function executeTurnCommand(
             loopState.stableBoundaryAssistantMessageId,
           );
         }
+        await this.sessionStore?.flushPiHistory?.(this.sessionId, loopState.desktopEntries);
         const completeEvent = this.createEvent(
           SessionEventType.TurnComplete,
           {
@@ -979,7 +995,7 @@ export async function executeTurnCommand(
           toolCallCount: loopState.toolCallCount,
         });
         // 单轮执行策略只抑制本次成功 Turn 的后台提取，不修改 Session Memory 配置。
-        if (options?.modelExecution?.memoryExtraction !== "skip") {
+        if (!desktopTurn && options?.modelExecution?.memoryExtraction !== "skip") {
           scheduleProjectMemoryExtraction(this, {
             model: loopState.model,
             traceContext: turnTraceContext,
@@ -1042,6 +1058,13 @@ export async function executeTurnCommand(
           isExternalTurnFault(turnAbortSignal?.reason);
         if (loopState && abortedTurn && !preserveQueueAutoDrainOnCancel) {
           await appendInterruptMarker(this, loopState, turnTraceContext);
+        }
+        if (abortedTurn && loopState && desktopTurn) {
+          await this.sessionStore?.flushPiHistory?.(this.sessionId).catch((error) => {
+            this.logger?.warn("Pi interrupted history remains staged", {
+              errorMessage: error instanceof Error ? error.message : String(error),
+            });
+          });
         }
         if (coreError.type === CoreErrorType.TurnCancelled) {
           await this.pauseActiveTargetForCancellation(turnTraceContext);
@@ -1112,23 +1135,20 @@ export async function executeTurnCommand(
         });
         throw coreError;
       }
-    }).then(
-      undefined,
-      (error: unknown) => {
-        if (!turnFailureHandled) {
-          this.logger?.warn("Turn execution escaped lifecycle handler", {
-            ...traceContextToLogContext(turnTraceContext),
-            durationMs: Date.now() - turnStartedAtMs,
-            errorMessage: error instanceof Error ? error.message : String(error),
-            event: "turn.lifecycle.unhandled_rejection",
-            module: "core.runtime",
-            phase: turnPhase,
-            status: "failed",
-          });
-        }
-        throw error;
-      },
-    );
+    }).then(undefined, (error: unknown) => {
+      if (!turnFailureHandled) {
+        this.logger?.warn("Turn execution escaped lifecycle handler", {
+          ...traceContextToLogContext(turnTraceContext),
+          durationMs: Date.now() - turnStartedAtMs,
+          errorMessage: error instanceof Error ? error.message : String(error),
+          event: "turn.lifecycle.unhandled_rejection",
+          module: "core.runtime",
+          phase: turnPhase,
+          status: "failed",
+        });
+      }
+      throw error;
+    });
 
   return execute().finally(async () => {
     disposeProjectMemoryRecallPrefetch(this);
@@ -1138,7 +1158,7 @@ export async function executeTurnCommand(
     this.releaseTurnStart(turnId);
     clearBrowserTurnState(this.sessionId, turnId);
     this.finishActiveTurn(activeTurn);
-    offPeakTurn.release(
+    offPeakTurn?.release(
       turnAbortSignal.aborted
         ? "stopped"
         : events.some((event) => event.type === SessionEventType.TurnError)

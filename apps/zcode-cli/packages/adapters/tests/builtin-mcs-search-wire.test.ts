@@ -1,3 +1,4 @@
+import { piReply } from "./pi-wire.js";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -14,7 +15,7 @@ import {
   parseZCodeBuiltinModelConfigRules,
 } from "@zcode/provider";
 import { buildProviderRequestMessages } from "../../core/src/runtime/helpers/provider-request-messages.js";
-import { AiSdkModelAdapter } from "../src/model/runner.js";
+import { PiModelAdapter } from "../src/model/runner.js";
 
 describe("Published MCS and search final Anthropic wire", () => {
   it.each([
@@ -52,7 +53,7 @@ describe("Published MCS and search final Anthropic wire", () => {
   ] as const)("%s / %s / %s", async (providerId, baseUrl, modelId, mcs, search) => {
     const release = JSON.parse(
       await readFile(
-        new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+        new URL("../../../../../packages/provider-node/resources/zcode-builtin.json", import.meta.url),
         "utf8",
       ),
     );
@@ -77,21 +78,14 @@ describe("Published MCS and search final Anthropic wire", () => {
     }> = [];
     vi.stubGlobal("fetch", async (url: RequestInfo | URL, init?: RequestInit) => {
       const request = new Request(url, init);
-      expect(request.url).toBe(`${baseUrl}${baseUrl.endsWith("/v1") ? "" : "/v1"}/messages`);
+      expect(request.url).toBe(
+        `${baseUrl}${baseUrl.endsWith("/v1") ? "" : "/v1"}/messages?beta=true`,
+      );
       bodies.push(await request.json());
-      return Response.json({
-        id: "fixture",
-        type: "message",
-        role: "assistant",
-        model: modelId,
-        content: [{ type: "text", text: "ok" }],
-        stop_reason: "end_turn",
-        stop_sequence: null,
-        usage: { input_tokens: 1, output_tokens: 1 },
-      });
+      return piReply("anthropic-messages", modelId);
     });
     try {
-      const adapter = new AiSdkModelAdapter({
+      const adapter = new PiModelAdapter({
         env: {},
         retry: { maxAttempts: 1 },
         // 本用例验证模型配置与 wire；安全端口注入离线透传，独立安全契约用例覆盖官方版本校验。

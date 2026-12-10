@@ -504,26 +504,6 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
     ],
     version: "0.1.0",
   },
-  {
-    componentTypes: ["ui", "mcp", "skill"],
-    name: "server-ops",
-    defaultEnabled: true,
-    listing: {
-      author: { name: "LING" },
-      category: "productivity",
-      displayName: "Server Ops",
-      displayName_i18n: { "zh-CN": "服务器运维" },
-      description_i18n: { "zh-CN": "关联 SSH 服务器、执行命令与上传文件。" },
-    },
-    rootCandidates: [
-      "packages/server-ops-plugin",
-      "../server-ops-plugin",
-      // 桌面开发版从 cli/dist 启动，内置插件包与 cli 同级。
-      "../../server-ops-plugin",
-    ],
-    requiredSeedPaths: ["dist/server.mjs", "dist/picker.html", "skills/server-ops/SKILL.md"],
-    version: "0.1.5",
-  },
 ];
 
 // 在 official plugin 定义里标了 defaultEnabled: true 的, 拼成 `<name>@<marketplace>` 形式,

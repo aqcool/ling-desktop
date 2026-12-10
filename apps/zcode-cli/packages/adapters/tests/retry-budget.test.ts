@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { ModelFailureReason, ModelRetryBudget, type ModelNetworkStatusEvent } from "@zcode/contracts";
+import {
+  ModelFailureReason,
+  ModelRetryBudget,
+  type ModelNetworkStatusEvent,
+} from "@zcode/contracts";
 import type { AiSdkModelRuntime } from "../src/model/runner-runtime.js";
 import { executeAdapterGenerateText, executeAdapterStreamText } from "./test-adapter-model.js";
 import {
-  TestAiSdkModelAdapter as AiSdkModelAdapter,
+  TestPiModelAdapter as PiModelAdapter,
   TestProviderConfigFixture,
 } from "./test-provider-config.js";
 import { AiSdkModelAdapterError } from "../src/model/errors.js";
@@ -40,7 +44,9 @@ describe("retry budget predicates", () => {
     expect(isUnboundedRetryBudget(ModelRetryBudget.Unbounded)).toBe(true);
     expect(retryBudgetAllows(ModelRetryBudget.Unbounded, 1_000, 3)).toBe(true);
     expect(retryAttemptLoopContinues(ModelRetryBudget.Unbounded, 1_000, 3)).toBe(true);
-    expect(retryBudgetMaxAttempts(ModelRetryBudget.Unbounded, 11)).toBe(UNBOUNDED_RETRY_MAX_ATTEMPTS);
+    expect(retryBudgetMaxAttempts(ModelRetryBudget.Unbounded, 11)).toBe(
+      UNBOUNDED_RETRY_MAX_ATTEMPTS,
+    );
     expect(UNBOUNDED_RETRY_MAX_ATTEMPTS).toBe(0);
   });
 
@@ -63,17 +69,17 @@ describe("retry budget predicates", () => {
     expect(
       retryAttemptLoopContinues(ModelRetryBudget.SingleAttempt, 2, SINGLE_ATTEMPT_MAX_ATTEMPTS),
     ).toBe(false);
-    expect(retryBudgetMaxAttempts(ModelRetryBudget.SingleAttempt, SINGLE_ATTEMPT_MAX_ATTEMPTS)).toBe(
-      1,
-    );
+    expect(
+      retryBudgetMaxAttempts(ModelRetryBudget.SingleAttempt, SINGLE_ATTEMPT_MAX_ATTEMPTS),
+    ).toBe(1);
   });
 });
 
-describe("AiSdkModelAdapter with modelRetryBudget = single-attempt", () => {
+describe("PiModelAdapter with modelRetryBudget = single-attempt", () => {
   it("generateText throws the first transient failure without scheduling a retry", async () => {
     let attempts = 0;
     const statusEvents: ModelNetworkStatusEvent[] = [];
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: RETRY,
       runtime: generateRuntime(async () => {
@@ -107,7 +113,7 @@ describe("AiSdkModelAdapter with modelRetryBudget = single-attempt", () => {
   it("streamText does not retry a pre-output transient error", async () => {
     let attempts = 0;
     const statusEvents: ModelNetworkStatusEvent[] = [];
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: RETRY,
       runtime: {
@@ -117,7 +123,9 @@ describe("AiSdkModelAdapter with modelRetryBudget = single-attempt", () => {
         streamText() {
           attempts += 1;
           return {
-            fullStream: failingStream(apiError("overloaded", { isRetryable: true, statusCode: 529 })),
+            fullStream: failingStream(
+              apiError("overloaded", { isRetryable: true, statusCode: 529 }),
+            ),
           } as never;
         },
       },
@@ -142,11 +150,11 @@ describe("AiSdkModelAdapter with modelRetryBudget = single-attempt", () => {
   });
 });
 
-describe("AiSdkModelAdapter with modelRetryBudget = unbounded", () => {
+describe("PiModelAdapter with modelRetryBudget = unbounded", () => {
   it("generateText keeps retrying transient failures far past maxAttempts and then succeeds", async () => {
     let attempts = 0;
     const statusEvents: ModelNetworkStatusEvent[] = [];
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: RETRY,
       runtime: generateRuntime(async () => {
@@ -176,7 +184,7 @@ describe("AiSdkModelAdapter with modelRetryBudget = unbounded", () => {
 
   it("generateText with the default budget still gives up after maxAttempts", async () => {
     let attempts = 0;
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: RETRY,
       runtime: generateRuntime(async () => {
@@ -185,15 +193,18 @@ describe("AiSdkModelAdapter with modelRetryBudget = unbounded", () => {
       }),
     });
     await expect(
-      executeAdapterGenerateText(adapter, { providerId: "test" as never,
-      modelId: "model-a" as never, messages: [{ role: "user", content: "Ping" }] }),
+      executeAdapterGenerateText(adapter, {
+        providerId: "test" as never,
+        modelId: "model-a" as never,
+        messages: [{ role: "user", content: "Ping" }],
+      }),
     ).rejects.toBeInstanceOf(AiSdkModelAdapterError);
     expect(attempts).toBe(RETRY.maxAttempts);
   });
 
   it("generateText throws a permanent failure immediately even when unbounded", async () => {
     let attempts = 0;
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: RETRY,
       runtime: generateRuntime(async () => {
@@ -202,15 +213,14 @@ describe("AiSdkModelAdapter with modelRetryBudget = unbounded", () => {
       }),
     });
     const rejection = await executeAdapterGenerateText(adapter, {
-        providerId: "test" as never,
-        modelId: "model-a" as never,
-        messages: [{ role: "user", content: "Ping" }],
-        modelRetryBudget: ModelRetryBudget.Unbounded,
-      })
-      .then(
-        () => undefined,
-        (error: unknown) => error,
-      );
+      providerId: "test" as never,
+      modelId: "model-a" as never,
+      messages: [{ role: "user", content: "Ping" }],
+      modelRetryBudget: ModelRetryBudget.Unbounded,
+    }).then(
+      () => undefined,
+      (error: unknown) => error,
+    );
     expect(rejection).toBeInstanceOf(AiSdkModelAdapterError);
     expect((rejection as AiSdkModelAdapterError).context).toMatchObject({
       reason: ModelFailureReason.AuthFailed,
@@ -224,7 +234,7 @@ describe("AiSdkModelAdapter with modelRetryBudget = unbounded", () => {
   it("generateText retries a Start Plan 3008 concurrency limit when unbounded, and stops on 1006", async () => {
     let attempts = 0;
     const statusEvents: ModelNetworkStatusEvent[] = [];
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: RETRY,
       runtime: generateRuntime(async () => {
@@ -255,7 +265,7 @@ describe("AiSdkModelAdapter with modelRetryBudget = unbounded", () => {
 
     // 有界预算逐字不变：同一个 3008 仍然一次就放弃。
     let boundedAttempts = 0;
-    const bounded = new AiSdkModelAdapter({
+    const bounded = new PiModelAdapter({
       registry: registry(),
       retry: RETRY,
       runtime: generateRuntime(async () => {
@@ -274,7 +284,7 @@ describe("AiSdkModelAdapter with modelRetryBudget = unbounded", () => {
 
     // Stop 集（1006 认证失效）在无上限预算下也立即抛，且 retryable:false 原样带出给 driver。
     let authAttempts = 0;
-    const auth = new AiSdkModelAdapter({
+    const auth = new PiModelAdapter({
       registry: registry(),
       retry: RETRY,
       runtime: generateRuntime(async () => {
@@ -303,7 +313,7 @@ describe("AiSdkModelAdapter with modelRetryBudget = unbounded", () => {
   it("streamText retries a Start Plan 3008 before any visible output when unbounded", async () => {
     let attempts = 0;
     const statusEvents: ModelNetworkStatusEvent[] = [];
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: RETRY,
       runtime: {
@@ -346,7 +356,7 @@ describe("AiSdkModelAdapter with modelRetryBudget = unbounded", () => {
   it("generateText backoff sleep is interrupted by the abort signal", async () => {
     let attempts = 0;
     const controller = new AbortController();
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       // 退避 1s：只有 cancel 才能在测试超时之前结束这次调用。
       retry: { baseDelayMs: 1_000, jitter: false, maxAttempts: 3, maxDelayMs: 1_000 },
@@ -357,16 +367,15 @@ describe("AiSdkModelAdapter with modelRetryBudget = unbounded", () => {
       }),
     });
     const rejection = await executeAdapterGenerateText(adapter, {
-        providerId: "test" as never,
-        modelId: "model-a" as never,
-        messages: [{ role: "user", content: "Ping" }],
-        modelRetryBudget: ModelRetryBudget.Unbounded,
-        abortSignal: controller.signal,
-      })
-      .then(
-        () => undefined,
-        (error: unknown) => error,
-      );
+      providerId: "test" as never,
+      modelId: "model-a" as never,
+      messages: [{ role: "user", content: "Ping" }],
+      modelRetryBudget: ModelRetryBudget.Unbounded,
+      abortSignal: controller.signal,
+    }).then(
+      () => undefined,
+      (error: unknown) => error,
+    );
     expect(rejection).toBeInstanceOf(AiSdkModelAdapterError);
     expect((rejection as AiSdkModelAdapterError).context).toMatchObject({
       reason: ModelFailureReason.Cancelled,
@@ -377,7 +386,7 @@ describe("AiSdkModelAdapter with modelRetryBudget = unbounded", () => {
   it("streamText keeps retrying transient failures before any visible output", async () => {
     let attempts = 0;
     const statusEvents: ModelNetworkStatusEvent[] = [];
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: RETRY,
       runtime: {
@@ -388,7 +397,9 @@ describe("AiSdkModelAdapter with modelRetryBudget = unbounded", () => {
           attempts += 1;
           if (attempts <= TRANSIENT_FAILURES_BEYOND_BUDGET) {
             return {
-              fullStream: failingStream(apiError("overloaded", { isRetryable: true, statusCode: 503 })),
+              fullStream: failingStream(
+                apiError("overloaded", { isRetryable: true, statusCode: 503 }),
+              ),
             } as never;
           }
           return {
@@ -419,7 +430,7 @@ describe("AiSdkModelAdapter with modelRetryBudget = unbounded", () => {
 
   it("streamText still does not retry once visible output has been emitted (决策 25)", async () => {
     let attempts = 0;
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: RETRY,
       runtime: {

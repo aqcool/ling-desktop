@@ -77,7 +77,6 @@ const IOS_SIMULATOR_MCP_ID = "plugin:ios-simulator:ios-simulator";
 const ANDROID_EMULATOR_MCP_ID = "plugin:android-emulator:android-emulator";
 const BROWSER_USE_PLUGIN_ID = "browser-use@zcode-plugins-official";
 const DOCUMENTS_PLUGIN_ID = "documents@zcode-plugins-official";
-const RESTORE_LEGACY_SESSIONS_PLUGIN_ID = "restore-legacy-sessions@zcode-plugins-official";
 const SKILL_CREATOR_PLUGIN_ID = "skill-creator@zcode-plugins-official";
 
 function createNoopStartupTimer(): StartupTimer {
@@ -102,12 +101,6 @@ const OFFICIAL_ANDROID_PLUGIN_CACHE_PATH = join(
   "zcode-plugins-official",
   "android-emulator",
   "0.1.3",
-);
-const OFFICIAL_RESTORE_LEGACY_SESSIONS_PLUGIN_CACHE_PATH = join(
-  "cache",
-  "zcode-plugins-official",
-  "restore-legacy-sessions",
-  "0.1.0",
 );
 const OFFICIAL_SKILL_CREATOR_PLUGIN_CACHE_PATH = join(
   "cache",
@@ -765,7 +758,7 @@ describe("ZCode plugins", () => {
             id: "zcode-plugins-official",
             isOfficial: true,
             name: "zcode-plugins-official",
-            pluginCount: 16,
+            pluginCount: 15,
             source: {
               source: "url",
               url: "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json",
@@ -1931,43 +1924,46 @@ describe("ZCode plugins", () => {
     }
   });
 
-  it("ignores cached restore legacy sessions even when previously enabled", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-restore-plugin-enabled-"));
-    const configPath = join(root, "config.json");
-    const pluginStorageRoot = join(root, "plugins");
-    const cachedRoot = join(pluginStorageRoot, OFFICIAL_RESTORE_LEGACY_SESSIONS_PLUGIN_CACHE_PATH);
+  it.each(["restore-legacy-sessions", "server-ops"])(
+    "ignores retired %s even when cached and explicitly enabled",
+    async (name) => {
+      const pluginId = name + "@zcode-plugins-official";
+      expect(OFFICIAL_PLUGIN_DEFINITIONS.some((plugin) => plugin.name === name)).toBe(false);
+      const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-restore-plugin-enabled-"));
+      const configPath = join(root, "config.json");
+      const pluginStorageRoot = join(root, "plugins");
+      const cachedRoot = join(pluginStorageRoot, "cache", "zcode-plugins-official", name, "0.1.0");
 
-    try {
-      await mkdir(join(cachedRoot, ".zcode-plugin"), { recursive: true });
-      await writeFile(
-        join(cachedRoot, ".zcode-plugin", "plugin.json"),
-        JSON.stringify({ name: "restore-legacy-sessions", skills: "skills", commands: "commands" }),
-      );
-      await writeFile(
-        configPath,
-        JSON.stringify({
-          plugins: {
-            enabledPlugins: {
-              [RESTORE_LEGACY_SESSIONS_PLUGIN_ID]: true,
+      try {
+        await mkdir(join(cachedRoot, ".zcode-plugin"), { recursive: true });
+        await writeFile(
+          join(cachedRoot, ".zcode-plugin", "plugin.json"),
+          JSON.stringify({ name, skills: "skills", commands: "commands" }),
+        );
+        await writeFile(
+          configPath,
+          JSON.stringify({
+            plugins: {
+              enabledPlugins: {
+                [pluginId]: true,
+              },
             },
-          },
-        }),
-      );
+          }),
+        );
 
-      const outcome = await resolveZCodePlugins({
-        env: {},
-        officialPluginRoots: [cachedRoot],
-        pluginStorageRoot,
-        userConfigPath: configPath,
-        workingDirectory: root,
-      });
-      expect(outcome.plugins.map((plugin) => plugin.id)).not.toContain(
-        RESTORE_LEGACY_SESSIONS_PLUGIN_ID,
-      );
-    } finally {
-      await rm(root, { force: true, recursive: true });
-    }
-  });
+        const outcome = await resolveZCodePlugins({
+          env: {},
+          officialPluginRoots: [cachedRoot],
+          pluginStorageRoot,
+          userConfigPath: configPath,
+          workingDirectory: root,
+        });
+        expect(outcome.plugins.map((plugin) => plugin.id)).not.toContain(pluginId);
+      } finally {
+        await rm(root, { force: true, recursive: true });
+      }
+    },
+  );
 
   it("projects bundled iOS simulator skills, commands, and MCP when enabled", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugins-enabled-"));
@@ -2686,7 +2682,7 @@ describe("ZCode plugins", () => {
       expect(
         overview.marketplaces.find((marketplace) => marketplace.id === "zcode-plugins-official"),
       ).toMatchObject({
-        pluginCount: 16,
+        pluginCount: 15,
         source: {
           source: "url",
           url: "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json",

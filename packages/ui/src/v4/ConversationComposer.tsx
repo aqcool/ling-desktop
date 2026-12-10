@@ -209,7 +209,6 @@ import {
   recordSentConversationSelections,
 } from "@/lib/conversationSelectionReference.js";
 import { deleteConversationAnnotationWithUndo } from "@/selection-comment/index.js";
-import { V4ComposerCuaEntry } from "@/v4/composer/V4ComposerCuaEntry.js";
 import type { ModelConfigSelectGuide } from "@/ModelConfigSelect.js";
 import {
   V4ComposerModeSwitch,
@@ -449,6 +448,7 @@ export interface ConversationComposerProps {
   ownsKeyboardShortcut?: (event: KeyboardEvent) => boolean;
   /** 当前 composer 是否运行在手机 Web 远控壳中。 */
   isWebRemoteControl?: boolean;
+  localPiModes?: boolean;
   workspacePath: string;
   workspaceIdentity?: string;
   /** 受管 worktree 任务的会话 cwd；Hook 待审核入口据此让设置页按 worktree 发现（D23）。 */
@@ -588,6 +588,7 @@ function ConversationComposerImpl({
   autoFocusEnabled = true,
   ownsKeyboardShortcut,
   isWebRemoteControl = false,
+  localPiModes = false,
   workspacePath,
   workspaceIdentity,
   worktreeCwd,
@@ -2637,7 +2638,6 @@ function ConversationComposerImpl({
       highspeedPresented,
       highspeedSweepActive,
       isWebRemoteControl,
-      mode,
       handleSelectModelTrace,
       modelSelectionReload,
       modelSelectionRefresh,
@@ -2655,8 +2655,6 @@ function ConversationComposerImpl({
       resolvedSendTooltipTitle,
       sendTooltipOpen,
       remoteAvailable,
-      sendShortcut,
-      sendTooltipTitle,
       sessionId,
       pluginUiSessionId,
       showStopControl,
@@ -2671,13 +2669,13 @@ function ConversationComposerImpl({
   // memo 捕获整个 snapshot 会让共享词法环境中的稳定发送回调也持有旧历史；只捕获展示字段。
   const workspaceHookAdmission = snapshot?.workspaceHookAdmission;
   const workspaceMcpAdmission = snapshot?.workspaceMcpAdmission;
-  const backgroundWorks = snapshot?.backgroundWorks;
   const composerPluginSessionId =
     snapshot?.sessionId === pluginUiSessionId && !runtimeBlocked ? pluginUiSessionId : null;
   const leadingActionsNode = useMemo(
     () => (
       <>
         <V4ComposerModeSwitch
+          localPiModes={localPiModes}
           workspacePath={workspacePath}
           workspaceIdentity={workspaceIdentity}
           provider={provider}
@@ -2719,26 +2717,17 @@ function ConversationComposerImpl({
             admission={workspaceMcpAdmission}
           />
         ) : null}
-        {/* Bug 原因：附件画廊 rebase 曾整段覆盖 leadingActions，误删 staging 的 CUA 常驻入口。
-            入口自身继续负责平台、远程与设置可见性，不在 composer 重复判定。 */}
-        <V4ComposerCuaEntry
-          workspacePath={workspacePath}
-          workspaceIdentity={workspaceIdentity}
-          remoteSessionId={remoteSessionId}
-          isWebRemoteControl={isWebRemoteControl}
-          currentSessionBusy={canStop}
-        />
       </>
     ),
     [
       composerPluginSessionId,
       activeConfigPicker,
-      canStop,
       disabled,
       runtimeBlocked,
       draftConfig,
       handleConfigPickerOpenChange,
       isWebRemoteControl,
+      localPiModes,
       onSwitchMode,
       provider,
       remoteSessionId,

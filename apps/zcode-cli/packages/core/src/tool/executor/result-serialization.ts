@@ -7,7 +7,7 @@ import {
   type ToolResultBudget,
   type TraceContext,
 } from "@zcode/contracts";
-import { OFFICIAL_CUA_FRAME_MODEL_CONTENT_PROTECTION } from "@zcode/zcode-cua/frame-contract";
+const OFFICIAL_CUA_FRAME_MODEL_CONTENT_PROTECTION = "official-cua-frame" as const;
 import type { ToolEntry, ToolResultSerialization } from "../types.js";
 import { formatGenericPersistedOutputContent } from "../result-persistence-format.js";
 import {

@@ -1,8 +1,8 @@
 import type { RequestVerificationReason } from "@zcode/shared";
-import type { AiSdkModelTextRequest, ResolvedAiSdkModel } from "../runner-runtime.js";
-import type { ProviderBusinessError, AiSdkProviderKind } from "../model-execution.js";
+import type { PiModelTextRequest, ResolvedPiModel } from "../runner-runtime.js";
+import type { ProviderBusinessError, PiProviderKind } from "../model-execution.js";
 export class RequestVerificationRetry {
-  constructor(_request: AiSdkModelTextRequest, _model: ResolvedAiSdkModel) {}
+  constructor(_request: PiModelTextRequest, _model: ResolvedPiModel) {}
   get extraAttempts(): number {
     return 0;
   }
@@ -20,7 +20,7 @@ export function createRequestVerificationEmptyStreamError(_input: {
   accountMode?: string;
   headers: Record<string, string> | undefined;
   providerId: string;
-  providerKind: AiSdkProviderKind;
+  providerKind: PiProviderKind;
 }): ProviderBusinessError | undefined {
   return undefined;
 }

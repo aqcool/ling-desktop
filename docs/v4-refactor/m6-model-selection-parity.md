@@ -141,7 +141,7 @@ snapshot model identity 不变 -> setThoughtLevel(用户显式值) -> 成功发�
 - [x] **Phase 3 — 全局 last-model 持久化**：`seedDraftOptionsFromGlobalPreference`（草稿目录种子，对目录再校验）+ `useDraftConfigControl` 写全局/首发一致性种子 + `SessionPane` 会话中途切也写全局 + 4 单测。
 - [~] **Phase 2 — 兜底/自动定位（slice1+2 完成）**：slice1 触发器显示（`<synthetic>`/不可用模型回落占位「选择模型」，`resolveModelSelectTriggerDisplay`）；slice2 会话态失效模型自愈切首个可用（`resolveV4ModelAutoFallback` 纯函数 8 单测 + 工具条 effect，entitlement 水合排除 + guard 防抖）。**slice3 登录后自动选首模 deferred**（v4 缺 login 事件信号，`resolveLoginProviderFirstModel` 现成，待 login 面 v4 化时接）。
 - [ ] Phase 4c — usage breakdown/cache-hit + 用量面板
-- [~] **Phase 1 — CLI provider/凭据解析（核心已完成，`c9c67b061`）**：1c 混合，CLI overlay host capability（setModelCatalogOverlay→setModel，无桥）使能跨 provider 切换；4 新 L2 + 无桥门禁绿。**收尾项**：1a app 侧 re-push/resend 边缘回落 + e2e（见 `m6-p1-runtime-model-resolution.md §7`）。
+- Phase 1 的模型解析方案已退役。现行模型维护规则见 [Built-in Provider 维护](../builtin-provider-maintenance/README.md)。
 - [ ] Phase 4b — 连接方式切换（依赖 P1）
 - [~] **Phase 5 — polish**：manage-models、运行中锁已完成；模型触发器 identity/显示同源修复已完成，其他 polish 待收尾。
 

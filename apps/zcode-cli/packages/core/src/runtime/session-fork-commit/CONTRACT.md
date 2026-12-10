@@ -20,3 +20,5 @@
 - `builders.ts` 集中原 child metadata、身份映射、notice、结构化错误与 JSON record 解析，供 atomic 与 legacy 两条原有入口复用，不建立另一套业务规则。
 
 验证保留原 Core session-fork 31 项与 bootstrap gateway fork/edit/retry 36 项，另运行本模块契约测试和真实 App + SQLite 安全 guard 证据。所有源文件正常执行行数与依赖门禁，不增加 lint 豁免。
+
+父会话已启用 Pi 时，子会话的待发布标记和命令事实同事务写入。提交后再发布独立 Pi 分支，失败不回滚已提交的命令，重开或幂等重试完成发布。

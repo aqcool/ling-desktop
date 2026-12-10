@@ -356,6 +356,7 @@ export type TurnInputSourceMetadata =
 // 仅当前 CLI 实例内传递本次输入的能力。Symbol 键不进入 JSON 历史，冷恢复不能继承旧端的授权。
 export const PLUGIN_DISCOVERY_INPUT = Symbol("pluginDiscoveryInput");
 export interface TurnInputIntentMetadata {
+  /** Host 选择的执行引擎，随队列项提升，不能由正文指定。 */
   [PLUGIN_DISCOVERY_INPUT]?: true;
   planEnabled?: boolean;
   conversationQuotes?: Array<{

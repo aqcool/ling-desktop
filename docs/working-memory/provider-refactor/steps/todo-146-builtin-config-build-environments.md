@@ -7,7 +7,7 @@
 
 ## 已裁决范围
 
-- 正式配置保留 `config/provider/zcode-builtin.json`，新增 `zcode-builtin.test.json`。
+- 正式配置保留 `packages/provider-node/resources/zcode-builtin.json`，新增 `zcode-builtin.test.json`。
   初始内容与 revision 完全一致，后续允许独立维护。
 - 由构建期 `ZCODE_ENV` 选择，不由分支或 `NODE_ENV=production` 推断产品环境。
 - Desktop、CLI、SEA、HTTP Server、远程 Server、Server CLI 共用构建选择与校验入口。

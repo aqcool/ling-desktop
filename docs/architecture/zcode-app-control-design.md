@@ -960,7 +960,6 @@ pnpm --filter @zcode/session-control typecheck
 
 - [Runtime 边界](../agents/runtime-boundaries.md)
 - [会话协议声明](../conversation-protocol-declaration.md)
-- [实时同步与队列](../web-remote-control/task-realtime-sync.md)
 - [远端稳定身份](r3-source-server-remote-architecture.md)
 - [项目服务契约](../../packages/services/src/project/CONTRACT.md)
 - [实际查看与未读](../task-list-refresh-semantics.md)

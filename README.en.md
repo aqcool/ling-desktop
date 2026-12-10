@@ -136,7 +136,7 @@ See the [UI Plugin guide](UI_PLUGIN.en.md) for the Excalidraw workflow, supporte
 
 ## Configuration
 
-The root [.env.example](.env.example) provides sample service URLs and build configuration. Copy it to `.env` as needed and place local overrides in `.env.local`. Select the Desktop development environment with `dev:desktop:test` or `dev:desktop:prod`.
+Service URLs have built-in defaults. Set environment variables or use a local `.env.local` to override them. Select the Desktop development environment with `dev:desktop:test` or `dev:desktop:prod`.
 
 | Setting                              | Purpose                                                                                 |
 | ------------------------------------ | --------------------------------------------------------------------------------------- |
@@ -145,7 +145,7 @@ The root [.env.example](.env.example) provides sample service URLs and build con
 | `ZCODE_BUILTIN_PROVIDER_CONFIG_FILE` | Path to a local provider configuration file; uses the built-in configuration when unset |
 | `ZCODE_DIST_BASE_URL`                | Download base URL used by the CLI distribution installer                                |
 
-Runtime variables can be set explicitly in the environment of the startup command. See [config/README.md](config/README.md) for the default configuration shipped with the client.
+Runtime variables can be set explicitly in the environment of the startup command. See [client defaults](docs/ui/settings-community-link-config.md) for the default configuration shipped with the client.
 
 ## Packaging
 

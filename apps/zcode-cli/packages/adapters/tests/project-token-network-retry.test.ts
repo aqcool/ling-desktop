@@ -1,15 +1,15 @@
 // project-token-network-retry：冷缓存换证遇到断网/超时时，Host 原先以 headersApplied:false 应答，
 // Agent 把 RuntimeHeadersRefreshError 一律视为不可重试，整轮在首次模型尝试前失败
 // （反馈 ZCT-2122890271808978944 等，`reason=unknown retryable=false`）。
-// 真实链路：AiSdkModelAdapter → runner-stream / runner-generate → resolveModelForAttempt；
+// 真实链路：PiModelAdapter → runner-stream / runner-generate → resolveModelForAttempt；
 // 只替换外部边界：Host 的 refreshRuntimeHeadersBeforeAttempt 端口与模型 runtime。
-import { APICallError } from "@ai-sdk/provider";
+import { HttpFailure } from "./provider-errors.js";
 import { ModelErrorCode, type ModelStatusEvent } from "@zcode/contracts";
 import { ZCODE_PROVIDER_PROJECT_TOKEN_NETWORK_ERROR } from "@zcode/shared";
 import { describe, expect, it } from "vitest";
 import type { AiSdkModelRuntime } from "../src/model/runner.js";
 import {
-  TestAiSdkModelAdapter as AiSdkModelAdapter,
+  TestPiModelAdapter as PiModelAdapter,
   TestProviderConfigFixture,
 } from "./test-provider-config.js";
 import { executeAdapterGenerateText, executeAdapterStreamText } from "./test-adapter-model.js";
@@ -55,7 +55,7 @@ function runtime(upstream: { calls: number }): AiSdkModelRuntime {
 }
 
 function adapterFor(upstream: { calls: number }, maxAttempts: number) {
-  return new AiSdkModelAdapter({
+  return new PiModelAdapter({
     registry: new TestProviderConfigFixture({
       providers: {
         [PROVIDER_ID]: {
@@ -184,7 +184,7 @@ describe("项目 Token 网络/超时失败复用模型重试预算", () => {
     const scope = "a".repeat(64);
     let modelCalls = 0;
     const statusEvents: ModelStatusEvent[] = [];
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           [PROVIDER_ID]: {
@@ -199,13 +199,18 @@ describe("项目 Token 网络/超时失败复用模型重试预算", () => {
         async generateText() {
           modelCalls += 1;
           if (modelCalls === 1)
-            throw new APICallError({
+            throw new HttpFailure({
               message: "Unauthorized",
               statusCode: 401,
               url: "https://open.bigmodel.cn/api/anthropic",
               requestBodyValues: {},
             });
-          return { text: "done", finishReason: "stop", usage: usage(), totalUsage: usage() } as never;
+          return {
+            text: "done",
+            finishReason: "stop",
+            usage: usage(),
+            totalUsage: usage(),
+          } as never;
         },
         streamText() {
           throw new Error("not used");
@@ -243,7 +248,9 @@ describe("项目 Token 网络/超时失败复用模型重试预算", () => {
     ]);
     expect(modelCalls).toBe(2);
     expect(
-      statusEvents.flatMap((event) => (event.type === "model_retry_scheduled" ? [event.reason] : [])),
+      statusEvents.flatMap((event) =>
+        event.type === "model_retry_scheduled" ? [event.reason] : [],
+      ),
     ).toContain("network_error");
   });
 
@@ -251,7 +258,7 @@ describe("项目 Token 网络/超时失败复用模型重试预算", () => {
     const upstream = { calls: 0 };
     const controller = new AbortController();
     const attempts: number[] = [];
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           [PROVIDER_ID]: {

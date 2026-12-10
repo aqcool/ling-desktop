@@ -1,8 +1,6 @@
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { generateText, streamText } from "ai";
+import { wireProvider, wireInput, wireStream, wireResult } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
-import { createGenerateTextOptions, createStreamTextOptions } from "../src/model/runner-options.js";
-import type { ResolvedAiSdkModel } from "../src/model/runner-runtime.js";
+import type { ResolvedPiModel } from "../src/model/runner-runtime.js";
 import { createTestModelProperties } from "./test-model-format.js";
 
 const metadataUserId = JSON.stringify({
@@ -16,7 +14,7 @@ describe("Anthropic request metadata wire shape", () => {
     const capture = createRequestCapture();
     const options = createOptions(capture.fetch, "generate");
 
-    await expect(generateText(options)).rejects.toBeDefined();
+    await expect(wireResult(options)).rejects.toBeDefined();
 
     expect(capture.body()).toMatchObject({
       metadata: {
@@ -27,9 +25,9 @@ describe("Anthropic request metadata wire shape", () => {
 
   it("sends metadata.user_id in stream requests", async () => {
     const capture = createRequestCapture();
-    const result = streamText(createOptions(capture.fetch, "stream"));
+    const result = wireStream(createOptions(capture.fetch, "stream"));
 
-    await drain(result.fullStream);
+    await expect(drain(result)).rejects.toThrow("Model HTTP 400");
 
     expect(capture.body()).toMatchObject({
       metadata: {
@@ -42,8 +40,8 @@ describe("Anthropic request metadata wire shape", () => {
 function createOptions(
   fetch: typeof globalThis.fetch,
   kind: "generate" | "stream",
-): ReturnType<typeof createGenerateTextOptions> | ReturnType<typeof createStreamTextOptions> {
-  const provider = createAnthropic({
+): ReturnType<typeof wireInput> {
+  const provider = wireProvider("anthropic", {
     apiKey: "fake-key",
     baseURL: "https://api.example.test",
     fetch,
@@ -66,7 +64,7 @@ function createOptions(
       providerKind: "anthropic" as const,
       providerId: "anthropic",
       modelId: "claude-test",
-    } as ResolvedAiSdkModel,
+    } as ResolvedPiModel,
     statusContext: {
       providerId: "anthropic",
       modelId: "claude-test",
@@ -77,7 +75,7 @@ function createOptions(
     } as never,
   };
 
-  return kind === "generate" ? createGenerateTextOptions(input) : createStreamTextOptions(input);
+  return wireInput(input);
 }
 
 function createRequestCapture(): {

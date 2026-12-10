@@ -84,6 +84,7 @@ import {
   persistCompactTimelineEvent,
   warnCompactSummaryOutputLimit,
 } from "./compact-active-helpers.js";
+import { compactDesktopSession } from "./desktop-turn.js";
 import { runCompactSummaryModelRequest } from "./compact-summary-model-request.js";
 import { resolveAutoCompactPolicyConfig } from "./model-token-limits.js";
 import { createRefreshRuntimeHeadersBeforeModelAttempt } from "./model-runtime-headers.js";
@@ -133,39 +134,6 @@ export async function compactActiveConversation(
   outcome: Extract<CompactAttemptOutcome, "compacted" | "skipped">;
   tokenCount: number;
 }> {
-  return compactActiveConversationImpl.call(this, customInstructions, turnTraceContext, events, options);
-}
-
-async function compactActiveConversationImpl(
-  this: AgentRuntimeInternal,
-  customInstructions: string | undefined,
-  turnTraceContext: TraceContext,
-  events: SessionEvent[],
-  options: {
-    abortSignal?: AbortSignal;
-    compactContextTelemetry?: {
-      inputTokens: number;
-      policyContextWindowTokens: number;
-      thresholdTokens?: number;
-      tokenSource: "estimate" | "provider_usage";
-    };
-    autoCompactThreshold?: number;
-    compactReason?: CompactReason;
-    initialPromptTooLongCause?: unknown;
-    phase?: CompactPhase;
-    sourceCommandId?: string;
-    trigger?: CompactTrigger;
-    model?: Model;
-    agentListingTools?: readonly { name: string }[];
-    activeEntries?: readonly RuntimeMessageEntry[];
-    getContinuationTools?: () => readonly ModelToolContract[];
-  } = {},
-): Promise<{
-  displayText: string;
-  entries: readonly RuntimeMessageEntry[];
-  outcome: Extract<CompactAttemptOutcome, "compacted" | "skipped">;
-  tokenCount: number;
-}> {
   throwIfTurnAborted(options.abortSignal);
   const trigger = options.trigger ?? CompactTrigger.Manual;
   const phase = options.phase ?? defaultCompactPhaseForTrigger(trigger);
@@ -174,6 +142,12 @@ async function compactActiveConversationImpl(
     options.model ??
     createRuntimeModel(this, {
       selection: this.getSessionModelSelection(),
+    });
+  if (this.runDesktopSession)
+    return compactDesktopSession(this, compactModel, turnTraceContext, events, {
+      signal: options.abortSignal,
+      instructions: customInstructions,
+      sourceCommandId: options.sourceCommandId,
     });
   // Active compact 会跨多个 await 保留这份成员浅快照；它依赖 RuntimeMessageEntry
   // 不可变约定。selection、provider render 和最终 replace 会创建各自拥有的副本，
@@ -347,20 +321,6 @@ async function compactActiveConversationImpl(
           logCompactMediaRetryProjection(this.logger, modelTraceContext, mediaProjection);
         }
 
-        const modelRequestEvent = this.createEvent(
-          SessionEventType.ModelRequest,
-          {
-            messages: projectedRequestMessages,
-            providerId: String(compactModel.providerId),
-            modelId: String(compactModel.modelId),
-            querySource: "compact",
-            toolCount: prepared.request.tools.length,
-            compactPromptTooLongRetry: compactPromptTooLongAttempts,
-          },
-          modelTraceContext,
-        );
-        await this.appendEvent(modelRequestEvent, modelTraceContext);
-        events.push(modelRequestEvent);
         const modelStartedAt = Date.now();
         const networkEventStartIndex = events.length;
         const compactSummaryMaxOutputTokens = capCompactSummaryMaxOutputTokens(this, compactModel);
@@ -393,6 +353,20 @@ async function compactActiveConversationImpl(
         };
 
         try {
+          const modelRequestEvent = this.createEvent(
+            SessionEventType.ModelRequest,
+            {
+              messages: projectedRequestMessages,
+              providerId: String(compactModel.providerId),
+              modelId: String(compactModel.modelId),
+              querySource: "compact",
+              toolCount: prepared.request.tools.length,
+              compactPromptTooLongRetry: compactPromptTooLongAttempts,
+            },
+            modelTraceContext,
+          );
+          await this.appendEvent(modelRequestEvent, modelTraceContext);
+          events.push(modelRequestEvent);
           result = await runCompactSummaryModelRequest({
             logger: this.logger,
             model: compactModel,
@@ -695,14 +669,6 @@ async function compactActiveConversationImpl(
         },
       );
 
-      const compactBoundaryEvent = this.createEvent(
-        SessionEventType.CompactBoundary,
-        compactBoundary,
-        turnTraceContext,
-      );
-      await this.appendEvent(compactBoundaryEvent, turnTraceContext);
-      events.push(compactBoundaryEvent);
-
       const compactCompletedPayload = this.buildCompactTimelinePayload(compactTimeline, {
         ...(maxAttempts > 1 ? { attempt, maxAttempts } : {}),
         boundaryId: compactBoundary.boundaryId,
@@ -714,13 +680,22 @@ async function compactActiveConversationImpl(
         tailStartMessageId: lastSummarizedMessageId,
         truePostCompactTokenCount,
       });
-      await persistCompactTimelineEvent(
-        this,
+      const compactBoundaryEvent = this.createEvent(
+        SessionEventType.CompactBoundary,
+        compactBoundary,
+        turnTraceContext,
+      );
+      await this.appendEvent(compactBoundaryEvent, turnTraceContext);
+      events.push(compactBoundaryEvent);
+
+      await this.persistCompactTimeline(compactCompletedPayload, turnTraceContext);
+      const completed = this.createEvent(
         SessionEventType.CompactCompleted,
         compactCompletedPayload,
         turnTraceContext,
-        events,
       );
+      await this.appendEvent(completed, turnTraceContext);
+      events.push(completed);
 
       // compaction 已提交：compact 有结果时替换还没提交的 startup / resume 结果；没有结果时保留，下一轮照常提交。
       if (compactSessionStart.hasContext) discardPendingSessionStartContext(this);

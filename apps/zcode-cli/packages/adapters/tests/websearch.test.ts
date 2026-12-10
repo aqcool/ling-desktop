@@ -8,7 +8,7 @@ import {
   type ModelToolContract,
 } from "@zcode/contracts";
 import { describe, expect, it } from "vitest";
-import { toAiSdkTools } from "../src/model/index.js";
+import { projectTools } from "./pi-capture.js";
 
 function createInternalProviderNativeWebSearchContract(
   args?: Record<string, unknown>,
@@ -29,7 +29,7 @@ function createInternalProviderNativeWebSearchContract(
 
 describe("internal provider-native WebSearch model tools", () => {
   it("keeps the public WebSearch model-facing tool as WebSearch", () => {
-    const tools = toAiSdkTools(
+    const tools = projectTools(
       [
         {
           name: "WebSearch",
@@ -52,7 +52,7 @@ describe("internal provider-native WebSearch model tools", () => {
   });
 
   it("maps internal web_search to Anthropic provider tools", () => {
-    const tools = toAiSdkTools(
+    const tools = projectTools(
       [
         createInternalProviderNativeWebSearchContract({
           allowedDomains: ["example.com"],
@@ -67,13 +67,11 @@ describe("internal provider-native WebSearch model tools", () => {
     );
 
     expect(tools?.web_search).toMatchObject({
-      args: {
-        allowedDomains: ["example.com"],
-        blockedDomains: ["blocked.example"],
-        maxUses: 3,
-      },
-      id: "anthropic.web_search_20260209",
-      type: "provider",
+      allowed_domains: ["example.com"],
+      blocked_domains: ["blocked.example"],
+      max_uses: 3,
+      type: "web_search_20260209",
+      name: "web_search",
     });
   });
 
@@ -81,7 +79,7 @@ describe("internal provider-native WebSearch model tools", () => {
     "fails closed for a configured native WebSearch capability unsupported by API kind %s",
     (providerKind) => {
       expect(() =>
-        toAiSdkTools([createInternalProviderNativeWebSearchContract()], {
+        projectTools([createInternalProviderNativeWebSearchContract()], {
           providerKind,
           supportsNativeWebSearch: true,
         }),
@@ -91,7 +89,7 @@ describe("internal provider-native WebSearch model tools", () => {
 
   it("fails closed when the effective model capability is disabled", () => {
     expect(() =>
-      toAiSdkTools([createInternalProviderNativeWebSearchContract()], {
+      projectTools([createInternalProviderNativeWebSearchContract()], {
         providerKind: "anthropic",
         supportsNativeWebSearch: false,
       }),

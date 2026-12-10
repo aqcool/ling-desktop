@@ -14,7 +14,7 @@ import {
   ModelErrorSource,
   type ModelErrorSource as ModelErrorSourceType,
 } from "./errors.js";
-import { retryWaitJitterSpreadMs, type ResolvedAiSdkModelRetryOptions } from "./retry-policy.js";
+import { retryWaitJitterSpreadMs, type ResolvedPiModelRetryOptions } from "./retry-policy.js";
 import { modelStatusContextToLogContext, type ModelStatusContext } from "./runner-status.js";
 import { modelFailureAttributionFields } from "./runner-telemetry.js";
 
@@ -42,7 +42,7 @@ export class TerminalStreamChunkError extends Error {
 }
 
 export function calculateRetryDelay(
-  retry: ResolvedAiSdkModelRetryOptions,
+  retry: ResolvedPiModelRetryOptions,
   attempt: number,
   retryAfterMs?: number,
 ): number {

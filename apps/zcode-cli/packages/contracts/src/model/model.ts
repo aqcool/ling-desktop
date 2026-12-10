@@ -1,6 +1,7 @@
 import type {
   JsonSchema,
   ModelInputMessage,
+  ModelRequestAuth,
   ModelId,
   ModelProviderId,
   ModelStreamEvent,
@@ -43,6 +44,36 @@ export interface ModelRequest {
 export type ModelResult = ModelTextResult;
 export type ModelEvent = ModelStreamEvent;
 
+export interface NativeModelConnection {
+  chatGptSubscription?: boolean;
+  includeEncryptedReasoning?: boolean;
+  apiKey?: string;
+  headers?: Record<string, string>;
+  fetch: typeof globalThis.fetch;
+  baseUrl: string;
+  modelId: string;
+  kind: "openai" | "anthropic" | "openai-compatible";
+}
+
+export type AuthorizeAccount = (read: () => Promise<ModelRequestAuth>) => Promise<ModelRequestAuth>;
+
+export interface NativeModelAttempt {
+  open(authorizeAccount?: AuthorizeAccount): Promise<NativeModelConnection>;
+  readonly signal: AbortSignal;
+  next<T>(iterator: AsyncIterator<T>): Promise<IteratorResult<T>>;
+  complete(event: Extract<ModelEvent, { type: "finish" }>): Promise<void>;
+  /** 返回可取消的退避时间，或抛出本次终态错误。 */
+  failed(error: unknown, committed: boolean): Promise<number>;
+  dispose(): void;
+}
+
+export interface NativeModelRequest {
+  maxTokens: number;
+  attempt(signal: AbortSignal): NativeModelAttempt;
+}
+
+export type DesktopPiStream = (request: NativeModelRequest) => AsyncIterable<ModelEvent>;
+
 export interface Model {
   readonly requestCapabilities?: {
     readonly toolSearch?: ToolSearchCapability;
@@ -58,13 +89,14 @@ export interface Model {
   readonly optionSpecs: ModelOptionSpecs;
   readonly options: ModelOptions;
 
+  prepareNative?(request: ModelRequest): NativeModelRequest;
   bind(options?: ModelOptions): Model;
   generateText(request: ModelRequest): Promise<ModelResult>;
   streamText(request: ModelRequest): AsyncIterable<ModelEvent>;
 }
 
 /** Model 的数据字段（不含调用方法）。 */
-export type ModelDescriptor = Omit<Model, "bind" | "generateText" | "streamText">;
+export type ModelDescriptor = Omit<Model, "prepareNative" | "bind" | "generateText" | "streamText">;
 
 // 键表由类型强制写全：Model 新增数据字段而这里没有登记时，类型检查失败。
 const MODEL_DESCRIPTOR_KEYS = {

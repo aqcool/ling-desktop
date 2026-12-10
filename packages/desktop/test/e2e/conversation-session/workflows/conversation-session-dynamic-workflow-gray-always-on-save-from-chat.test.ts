@@ -7,7 +7,7 @@ import {
   TID_WORKFLOW_LAUNCH_ARG,
   TID_WORKFLOW_LAUNCH_DIALOG,
 } from "@zcode/shared";
-import { TID_AUTOMATIONS_OPEN, testId } from "@zcode/shared/test-ids";
+import { testId } from "@zcode/shared/test-ids";
 import {
   clearAppData,
   clickTestIdByDom,
@@ -201,9 +201,9 @@ describe("动态工作流 · 从对话保存", () => {
     expect(await textOf(tool)).toContain("项目");
 
     // 中枢：目录扫描就是事实，列出这份定义。
-    await clickTestIdByDom(TID_AUTOMATIONS_OPEN, { timeoutMsg: "侧栏没有出现自动化入口" });
-    await clickTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
-      timeoutMsg: "自动化页标题没有「工作流」切换",
+    await clickTestIdByDom("workspace-activities-open", { timeoutMsg: "侧栏没有出现工作流入口" });
+    await waitForTestIdByDom(testId(TID_AUTOMATIONS_PAGE_TAB, "workflow"), {
+      timeoutMsg: "工作流标题没有渲染",
     });
     const card = `[data-testid="${testId(TID_WORKFLOW_CARD, NAME)}"]`;
     await waitForTestIdByDom(testId(TID_WORKFLOW_CARD, NAME), {

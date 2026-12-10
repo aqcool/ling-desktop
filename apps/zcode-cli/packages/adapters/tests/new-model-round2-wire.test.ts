@@ -1,3 +1,4 @@
+import { piReply } from "./pi-wire.js";
 import { readFile } from "node:fs/promises";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ModelMessageContentBlock } from "@zcode/contracts";
@@ -7,15 +8,15 @@ import {
   parseProviderConfig,
   parseZCodeBuiltinModelConfigRules,
 } from "@zcode/provider";
-import { AiSdkModelAdapter } from "../src/model/runner.js";
-import { AiSdkModelExecution } from "../src/model/model-execution.js";
+import { PiModelAdapter } from "../src/model/runner.js";
+import { PiModelExecution } from "../src/model/model-execution.js";
 
 type Api = "anthropic-messages" | "openai-chat-completions" | "openai-responses";
 let rules: ReturnType<typeof parseZCodeBuiltinModelConfigRules>;
 beforeAll(async () => {
   const release = JSON.parse(
     await readFile(
-      new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+      new URL("../../../../../packages/provider-node/resources/zcode-builtin.json", import.meta.url),
       "utf8",
     ),
   );
@@ -56,47 +57,9 @@ async function capture(
   vi.stubGlobal("fetch", async (url: RequestInfo | URL, init?: RequestInit) => {
     body = await new Request(url, init).json();
     const text = schema ? '{"ok":true}' : "ok";
-    if (apiType === "anthropic-messages")
-      return Response.json({
-        id: "fixture",
-        type: "message",
-        role: "assistant",
-        model: modelId,
-        content: [{ type: "text", text }],
-        stop_reason: "end_turn",
-        stop_sequence: null,
-        usage: { input_tokens: 1, output_tokens: 1 },
-      });
-    if (apiType === "openai-chat-completions")
-      return Response.json({
-        id: "fixture",
-        object: "chat.completion",
-        created: 1,
-        model: modelId,
-        choices: [
-          { index: 0, message: { role: "assistant", content: text }, finish_reason: "stop" },
-        ],
-        usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
-      });
-    return Response.json({
-      id: "resp_fixture",
-      object: "response",
-      created_at: 1,
-      status: "completed",
-      model: modelId,
-      output: [
-        {
-          id: "msg_fixture",
-          type: "message",
-          role: "assistant",
-          status: "completed",
-          content: [{ type: "output_text", text, annotations: [] }],
-        },
-      ],
-      usage: { input_tokens: 1, output_tokens: 1, total_tokens: 2 },
-    });
+    return piReply(apiType, modelId, text);
   });
-  const adapter = new AiSdkModelAdapter({ env: {}, retry: { maxAttempts: 1 } });
+  const adapter = new PiModelAdapter({ env: {}, retry: { maxAttempts: 1 } });
   const model = adapter.createModel({
     providerId: "fixture",
     modelId,
@@ -160,7 +123,7 @@ describe("Todo113 第二轮真实 SDK 序列化，不请求付费模型", () => 
       }),
     );
     if (!p.ok) throw new Error("invalid fixture");
-    const execution = new AiSdkModelExecution({});
+    const execution = new PiModelExecution({});
     const input = {
       providerId: "fixture",
       modelId: "gpt-5.4",
@@ -171,11 +134,11 @@ describe("Todo113 第二轮真实 SDK 序列化，不请求付费模型", () => 
     const old = execution.bindModel(input);
     input.supportsJsonSchemaOutput = false;
     const fresh = execution.bindModel(input);
-    expect(old.resolved.model).toHaveProperty("supportsStructuredOutputs", true);
+    expect(old.resolved).toHaveProperty("supportsJsonSchemaOutput", true);
     expect(
-      old.resolveRequest({ options: { reasoningLevel: "none", maxOutputTokens: 100 } }).model,
-    ).toHaveProperty("supportsStructuredOutputs", true);
-    expect(fresh.resolved.model).toHaveProperty("supportsStructuredOutputs", false);
+      old.resolveRequest({ options: { reasoningLevel: "none", maxOutputTokens: 100 } }),
+    ).toHaveProperty("supportsJsonSchemaOutput", true);
+    expect(fresh.resolved).toHaveProperty("supportsJsonSchemaOutput", false);
   });
   for (const id of ["gpt-5.4", "gpt-5.4-pro", "gpt-5.4-mini", "gpt-5.4-nano"]) {
     for (const level of id.endsWith("-pro") ? ["medium", "xhigh"] : ["none", "xhigh"]) {

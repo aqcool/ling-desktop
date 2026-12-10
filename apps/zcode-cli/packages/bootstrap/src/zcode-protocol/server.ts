@@ -8,7 +8,6 @@ import {
   type ZCodeWorkspaceRef,
 } from "@zcode/shared";
 import { querySessionDebug } from "./session-debug.js";
-import { offPeakControlParamsSchema, offPeakControlResultSchema } from "@zcode/shared";
 import { getConversationContextComposition } from "./context-composition/index.js";
 import { createNodeNetworkCapture } from "@zcode/shared/node";
 import { networkCaptureControlSchema, zcodeProtocolNotifications } from "@zcode/shared";
@@ -132,7 +131,6 @@ import { listPluginUiSurfaces } from "./plugin-ui-surfaces.js";
 import { updateInteractionPreferences } from "./interaction-preferences.js";
 import { refreshProviderRegistry, updateAccountProviderConfig } from "./account-provider-config.js";
 import { updateModelIoPreferences } from "./model-io-preferences.js";
-import { updateOffPeakToolPolicy } from "./off-peak-tool-policy.js";
 import { updateDynamicWorkflowPolicy } from "./dynamic-workflow-policy.js";
 import { grantWorkspaceHookTrustForProtocol } from "./workspace-hook-trust.js";
 import {
@@ -716,14 +714,6 @@ export class ZCodeProtocolAgentServer {
         return await this.requireV4Gateway().plans(request.params);
       case V4_METHODS.backgroundBashOutput:
         return await this.requireV4Gateway().backgroundBashOutput(request.params);
-      case V4_METHODS.offPeakControl: {
-        const params = offPeakControlParamsSchema.parse(request.params);
-        const record = this.context.sessions.get(params.sessionId);
-        // 生命周期只存在于驻留 runtime；换票不能恢复冷会话或重放原始输入。
-        return offPeakControlResultSchema.parse(
-          record ? await record.app.runtime.controlOffPeakExecution(params) : { accepted: false },
-        );
-      }
       case V4_METHODS.conversationFileChanges:
         return await this.requireV4Gateway().fileChanges(request.params);
       case V4_METHODS.conversationFileRewindPreview:
@@ -878,8 +868,6 @@ export class ZCodeProtocolAgentServer {
         return await updateInteractionPreferences(this.context, request.params);
       case zcodeProtocolMethods.workspaceUpdateModelIoPreferences:
         return await updateModelIoPreferences(this.context, request.params);
-      case zcodeProtocolMethods.workspaceUpdateOffPeakToolPolicy:
-        return await updateOffPeakToolPolicy(this.context, request.params);
       case zcodeProtocolMethods.workspaceUpdateDynamicWorkflowPolicy:
         return await updateDynamicWorkflowPolicy(this.context, request.params);
       case zcodeProtocolMethods.workspaceGenerateText:

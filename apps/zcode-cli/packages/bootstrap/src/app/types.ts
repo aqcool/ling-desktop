@@ -1,7 +1,7 @@
 import type { McpConfigSourceRegistry } from "@zcode/adapters/mcp";
 import type { SkillCatalogSourceRegistry } from "@zcode/adapters/skills/catalog";
 import type { OfficialPluginPreparation } from "./bundled-plugins.js";
-import type { AiSdkModelAdapter } from "@zcode/adapters/model";
+import type { PiModelAdapter } from "@zcode/adapters/model";
 import type { SessionControlBinding } from "@zcode/core/session-control";
 import type {
   AutomationPort,
@@ -41,7 +41,6 @@ import type {
   ModelSelection,
   ModelToolCall,
   ModelUsage,
-  OffPeakPort,
   TopicResourcePort,
   PdfDocumentPort,
   PermissionBrokerPort,
@@ -146,6 +145,8 @@ export type RevokeWorkspaceHookTrustInput =
 export type ZCodeAppRuntimeConfigInput = AgentRuntimeConfig;
 
 export interface ZCodeAppOptions {
+  /** 仅由本地桌面协议进程装配，输入及项目配置无法更改。 */
+  desktopPi?: true;
   /** 独立 CLI 的配置菜单编辑输入默认值；其他装配保留显式 Session 配置语义。 */
   modelSelectionMode?: "cli-default";
   /** 仅独立 TUI/headless 入口开启；不得由模型或项目配置指定。 */
@@ -177,7 +178,7 @@ export interface ZCodeAppOptions {
   sessionStore?: SessionStorePort;
   sessionMailboxPort?: SessionMailboxPort;
   inputHistoryStore?: InputHistoryStorePort;
-  modelAdapter?: AiSdkModelAdapter;
+  modelAdapter?: PiModelAdapter;
   /** Worker 进程拥有的 Registry；App 只借用，不负责释放。 */
   providerRegistry: ProviderRegistryModelSource;
   resolveEffectiveModelSelection?: (selection: ModelSelection) => EffectiveModelSelectionResult;
@@ -190,6 +191,7 @@ export interface ZCodeAppOptions {
    * provider runtime headers 端口：主 runtime 每次调用报自己的会话；child runtime 一律向父
    * runtime 取派生实例。
    */
+  piCredentialStore?: import("@zcode/provider-node/pi-auth").PiSubscriptionOptions["storage"];
   providerRuntimeHeadersPort?: ProviderRuntimeHeadersPort;
   /** 回复语言来源：向 Host 读回复语言设置。只给主 runtime；没有 Host（TUI/headless）时缺省。 */
   readReplyLanguage?: AgentRuntimeDeps["readReplyLanguage"];
@@ -239,7 +241,6 @@ export interface ZCodeAppOptions {
   /** 可信启动装配，不能从项目配置或模型输入填充。 */
   sessionControl?: SessionControlBinding;
   automationPort?: AutomationPort;
-  offPeakPort?: OffPeakPort;
   topicResourcePort?: TopicResourcePort;
   pluginDiscoveryPort?: PluginDiscoveryPort;
   /** 首次真实用户执行或 cold-resume fallback 时解析一次，之后由 app 生命周期缓存。 */
@@ -885,6 +886,7 @@ export interface ResolveLatestSessionOptions {
 }
 
 export interface RunZCodeProtocolAgentOptions {
+  desktopPi?: true;
   /** 入口拥有退出时限；bootstrap 只编排取消和资源清理，不直接退出进程。 */
   lifecycle?: {
     readonly signal: AbortSignal;

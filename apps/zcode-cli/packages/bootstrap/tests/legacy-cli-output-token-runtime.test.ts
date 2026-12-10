@@ -5,14 +5,14 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { createSharedZCodeCredentialStore } from "@zcode/adapters/auth";
-import { AiSdkModelAdapter } from "@zcode/adapters/model";
+import { PiModelAdapter } from "@zcode/adapters/model";
 import { createSqliteSessionStore } from "@zcode/adapters/storage";
 import { createZCodeApp } from "../src/app/create-app.js";
 import { startProcessProviderRegistryRuntime } from "../src/app/process-provider-registry-runtime.js";
 
 const OUTPUT_BUDGET = 24_000;
 const builtinPath = fileURLToPath(
-  new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+  new URL("../../../../../packages/provider-node/resources/zcode-builtin.json", import.meta.url),
 );
 
 describe("CLI 旧输出上限从首次导入到请求", () => {
@@ -89,7 +89,7 @@ describe("CLI 旧输出上限从首次导入到请求", () => {
             env,
             providerRegistry: processRuntime.runtime.registryService,
             configuredDefaultModelSelection: processRuntime.configuredDefaultModelSelection,
-            modelAdapter: new AiSdkModelAdapter({ env: {}, network: { noProxy: "*" } }),
+            modelAdapter: new PiModelAdapter({ env: {}, network: { noProxy: "*" } }),
             sessionStore: store,
             skipUserConfig: true,
             runtimeConfig: { mcp: { enabled: false }, workingDirectory: directory },

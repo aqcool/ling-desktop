@@ -282,3 +282,186 @@ test("request security subpath bundles through its edition entry", async () => {
 test("CLI leaves system keyring native loading to the runtime", () => {
   assert.ok(resolveBuildExternal().includes("@napi-rs/keyring"));
 });
+
+test("desktop CJS loads the Pi SDK and runs a model request without installed Pi assets", async () => {
+  const { cjsModuleUrl } = await import("../scripts/build.mjs");
+  const directory = await mkdtemp(join(tmpdir(), "desktop-pi-bundle-"));
+  try {
+    const agentDir = join(directory, "agent");
+    await mkdir(join(agentDir, "extensions"), { recursive: true });
+    await writeFile(
+      join(agentDir, "extensions", "bundle.ts"),
+      `
+      import { Type } from "typebox";
+      import { defineTool } from "@earendil-works/pi-coding-agent";
+      export default function (pi: any) {
+        pi.registerTool(defineTool({name:"bundle_tool",label:"Bundle",description:"Bundle tool", parameters:Type.Object({}), async execute(){return {content:[],details:{}}}}));
+      }`,
+    );
+    const outfile = join(directory, "pi.cjs");
+    await build({
+      entryPoints: [resolve(import.meta.dirname, "../../bootstrap/src/app/desktop-pi.ts")],
+      outfile,
+      bundle: true,
+      platform: "node",
+      format: "cjs",
+      target: "node22",
+      ...cjsModuleUrl,
+    });
+    const { runDesktopSession } = await import(outfile);
+    for (const [type, path] of [
+      ["openai-chat-completions", "/v1/chat/completions"],
+      ["openai-responses", "/v1/responses"],
+    ]) {
+      let calls = 0;
+      const baseUrl = "https://fixture.test/v1";
+      await runDesktopSession(
+        {
+          cwd: directory,
+          sessionId: "bundle",
+          history: [],
+          prompt: "hello",
+          readOnly: type === "openai-responses",
+          signal: new AbortController().signal,
+          model: {
+            providerId: "fixture",
+            modelId: "fixture",
+            properties: { contextWindow: 64000, inputFormat: { supportsImage: true } },
+            optionSpecs: { maxOutputTokens: { max: 4096 } },
+          },
+          async prepare(prompt, tools) {
+            assert.ok(prompt.length > 0);
+            assert.ok(tools.some((t) => t.name === "read"));
+            assert.equal(
+              tools.some((t) => t.name === "bash"),
+              type !== "openai-responses",
+            );
+            assert.equal(
+              tools.some((t) => t.name === "bundle_tool"),
+              type !== "openai-responses",
+            );
+            const messages = [
+              { role: "system", content: "fixture instructions" },
+              { role: "user", content: "hello" },
+              {
+                role: "assistant",
+                content: [
+                  {
+                    type: "reasoning",
+                    text: "summary",
+                    providerOptions: {
+                      openai: { itemId: "rs_1", reasoningEncryptedContent: "opaque" },
+                    },
+                  },
+                  { type: "text", text: "previous" },
+                ],
+              },
+              { role: "user", content: "next" },
+            ];
+            return {
+              messages,
+              async submit(stream) {
+                let answer = "";
+                for await (const part of stream({
+                  maxTokens: 4096,
+                  attempt: () => ({
+                    signal: new AbortController().signal,
+                    next: (iterator) => iterator.next(),
+                    complete() {},
+                    failed(error) {
+                      throw error;
+                    },
+                    dispose() {},
+                    open: async () => ({
+                      baseUrl,
+                      kind: type === "openai-responses" ? "openai" : "openai-compatible",
+                      modelId: "fixture",
+                      apiKey: "!literal-fixture",
+                      chatGptSubscription: type === "openai-responses",
+                      fetch: async (url, init) => {
+                        calls++;
+                        const req = new Request(url, init);
+                        assert.equal(new URL(req.url).pathname, path);
+                        assert.equal(req.headers.get("authorization"), "Bearer !literal-fixture");
+                        const body = await req.json();
+                        if (type === "openai-responses") {
+                          assert.equal(body.instructions, "fixture instructions");
+                          assert.deepEqual(body.include, ["reasoning.encrypted_content"]);
+                          assert.equal(
+                            body.input.find((part) => part.type === "reasoning")?.encrypted_content,
+                            "opaque",
+                          );
+                        } else assert.ok(!JSON.stringify(body).includes("opaque"));
+                        assert.equal(body.model, "fixture");
+                        assert.equal(body.stream, true);
+                        const item = {
+                          type: "message",
+                          id: "msg_1",
+                          role: "assistant",
+                          content: [{ type: "output_text", text: "ok", annotations: [] }],
+                        };
+                        const events =
+                          type === "openai-responses"
+                            ? [
+                                {
+                                  type: "response.output_item.added",
+                                  output_index: 0,
+                                  item: { ...item, content: [] },
+                                },
+                                {
+                                  type: "response.output_text.delta",
+                                  output_index: 0,
+                                  delta: "ok",
+                                },
+                                { type: "response.output_item.done", output_index: 0, item },
+                                {
+                                  type: "response.completed",
+                                  response: {
+                                    id: "resp_1",
+                                    status: "completed",
+                                    output: [item],
+                                    usage: { input_tokens: 1, output_tokens: 1, total_tokens: 2 },
+                                  },
+                                },
+                              ]
+                            : [
+                                {
+                                  id: "chat_1",
+                                  model: "fixture",
+                                  object: "chat.completion.chunk",
+                                  choices: [
+                                    {
+                                      index: 0,
+                                      delta: { role: "assistant", content: "ok" },
+                                      finish_reason: "stop",
+                                    },
+                                  ],
+                                },
+                              ];
+                        return new Response(
+                          events.map((e) => "data: " + JSON.stringify(e) + "\n\n").join("") +
+                            "data: [DONE]\n\n",
+                          { headers: { "content-type": "text/event-stream" } },
+                        );
+                      },
+                    }),
+                  }),
+                }))
+                  if (part.type === "text_delta") answer += part.text;
+                assert.equal(answer, "ok");
+                return "accepted";
+              },
+            };
+          },
+        },
+        { type, baseUrl },
+        undefined,
+        undefined,
+        agentDir,
+      );
+      assert.equal(calls, 1);
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

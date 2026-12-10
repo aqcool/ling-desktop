@@ -37,7 +37,7 @@ export async function createWorkerSelectionIntegration(
   const deliverySource = new MutableAccountProviderConfigSource();
   let deliveryPaused = false;
   const runtimePaths = {
-    zcodeBuiltinFilePath: resolve("../../config/provider/zcode-builtin.json"),
+    zcodeBuiltinFilePath: resolve("../../packages/provider-node/resources/zcode-builtin.json"),
     personalFilePath: join(home, ".zcode/v2/provider_config.json"),
   };
   // 独立 Host 不继承 Electron 设置。保持内建 HTTPS endpoint，

@@ -175,8 +175,6 @@ Provider-visible payload：
 | `packages/shared/src/zcode-session-visible-content.ts`                         | 增加 `subagent_message` source-only visibility fallback                           |
 | `packages/shared/test/zcodeSessionVisibleContent.test.ts`                      | model-only 消息不可见测试                                                         |
 | `docs/design/v2/tool/00-tool-change-chain.md`                                  | 记录 `allowedInPlanMode` 的窄语义和禁止伪装 read-only 约束                        |
-| `scripts/test-desktop-e2e-container.sh`                                        | Docker admission 后把正式 BG25 spec 纳入 verified preset                          |
-| `docs/testing/conversation-session-docker-automation-plan.md`                  | Docker admission 工具同步准入记录                                                 |
 
 ## Phase Checklist
 
@@ -200,7 +198,6 @@ Provider-visible payload：
 | same-step response + continued child work            | Phase 4 child wiring and concurrent-safe metadata   | child integration + scheduler regression                       |
 | FIFO across coalesced/separate requests              | Phase 3/5 `priority: "next"` command order          | `(requestIndex, contentIndex)` ordering tests                  |
 | persistence / hydrate / visibility                   | Phase 1 protocol source + Phase 5 mappings          | shared visibility/title、hydrate、ReadSessionContext tests     |
-| real provider/UI path                                | Phase 6 BG25                                        | capture、isolated/default replay、Docker admission             |
 
 ---
 
@@ -1623,8 +1620,6 @@ git commit -m "feat(cli): preserve subagent response history"
 - Create: `packages/desktop/test/e2e/fixtures/cases/conversation-session/conversation-session-subagent-respond-to-coordinator.json`
 - Modify: `docs/testing/conversation-session-background-e2e-coverage-matrix.md`
 - Modify: `docs/testing/conversation-session-e2e-coverage-matrix.md`
-- Modify after Docker admission: `scripts/test-desktop-e2e-container.sh`
-- Modify after Docker admission: `docs/testing/conversation-session-docker-automation-plan.md`
 
 **Interfaces:**
 
@@ -1729,34 +1724,15 @@ pnpm --filter @zcode/desktop typecheck:e2e
 
 Expected: 两条命令 exit code `0`。
 
-- [ ] **Step 8：运行单 spec 断网 Docker proof**
-
-```bash
-E2E_SPEC=./test/e2e/conversation-session/subagents/conversation-session-subagent-respond-to-coordinator.test.ts pnpm run test:e2e:container
-```
-
-Expected: PASS，并记录实际 artifact 目录 `packages/desktop/.e2e-artifacts/<run-id>`。只有这一步通过后才能做 admission。
-
-- [ ] **Step 9：执行 Docker admission 并复跑 verified suite**
-
-```bash
-pnpm --filter @zcode/desktop e2e:docker:admit -- --spec ./test/e2e/conversation-session/subagents/conversation-session-subagent-respond-to-coordinator.test.ts --verified --artifact packages/desktop/.e2e-artifacts/<run-id> --apply
-pnpm run test:e2e:container:conversation
-```
-
-Expected: admission 只修改 `scripts/test-desktop-e2e-container.sh` 和 `docs/testing/conversation-session-docker-automation-plan.md`，随后 verified suite PASS。若单 spec Docker proof 因当前环境无法运行，不执行 admission，也不把 BG25 标记成 Docker verified；在交付说明中明确列为待验证项。
-
-- [ ] **Step 10：提交 Phase 6**
+- [ ] **Step 8：提交 Phase 6**
 
 ```bash
 git add packages/desktop/test/e2e/conversation-session/subagents/conversation-session-subagent-respond-to-coordinator.test.ts packages/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-subagent-respond-to-coordinator.json packages/desktop/test/e2e/fixtures/cases/conversation-session/conversation-session-subagent-respond-to-coordinator.json docs/testing/conversation-session-background-e2e-coverage-matrix.md docs/testing/conversation-session-e2e-coverage-matrix.md
 # 仅当 Step 12 admission 已完成且这两个文件的 diff 只属于 BG25 时执行：
-git add scripts/test-desktop-e2e-container.sh docs/testing/conversation-session-docker-automation-plan.md
 git diff --cached --name-only
 git commit -m "test(e2e): cover subagent coordinator responses"
 ```
 
-若 Docker proof 未执行或未通过，跳过第二条 `git add`；admission 两个文件不应有改动。Expected staged paths 必须与实际完成的 lifecycle 状态一致。
 
 ---
 

@@ -1,8 +1,7 @@
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { generateText } from "ai";
+import { piReply } from "./pi-wire.js";
+import { wireProvider, wireInput, wireResult } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
-import { createGenerateTextOptions } from "../src/model/runner-options.js";
-import type { ResolvedAiSdkModel } from "../src/model/runner-runtime.js";
+import type { ResolvedPiModel } from "../src/model/runner-runtime.js";
 import { createTestModelProperties } from "./test-model-format.js";
 
 describe("Anthropic effort wire shape", () => {
@@ -61,7 +60,7 @@ async function captureAnthropicEffortRequest(input: {
   providerOptions?: Record<string, unknown>;
 }): Promise<Record<string, unknown> | undefined> {
   let capturedBody: Record<string, unknown> | undefined;
-  const provider = createAnthropic({
+  const provider = wireProvider("anthropic", {
     apiKey: "fake-ak",
     baseURL: "https://example.com/v1",
     fetch: async (_request, init) => {
@@ -69,22 +68,10 @@ async function captureAnthropicEffortRequest(input: {
         throw new Error("Expected a JSON request body");
       }
       capturedBody = JSON.parse(init.body) as Record<string, unknown>;
-      return new Response(
-        JSON.stringify({
-          content: [{ text: "ok", type: "text" }],
-          id: "msg_anthropic_effort",
-          model: input.modelId,
-          role: "assistant",
-          stop_reason: "end_turn",
-          stop_sequence: null,
-          type: "message",
-          usage: { input_tokens: 1, output_tokens: 1 },
-        }),
-        { headers: { "content-type": "application/json" } },
-      );
+      return piReply("anthropic-messages", "fixture");
     },
   });
-  const options = createGenerateTextOptions({
+  const options = wireInput({
     includeModelIO: false,
     request: {
       messages: [{ content: "hi", role: "user" }],
@@ -97,7 +84,7 @@ async function captureAnthropicEffortRequest(input: {
       providerKind: "anthropic",
       providerId: input.providerId,
       modelId: input.modelId,
-    } as ResolvedAiSdkModel,
+    } as ResolvedPiModel,
     statusContext: {
       providerId: input.providerId,
       modelId: input.modelId,
@@ -108,6 +95,6 @@ async function captureAnthropicEffortRequest(input: {
     } as never,
   });
 
-  await generateText(options);
+  await wireResult(options);
   return capturedBody;
 }

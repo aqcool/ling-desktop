@@ -1,9 +1,6 @@
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { generateText } from "ai";
+import { wireProvider, wireResult } from "./pi-capture.js";
 import { expect, it } from "vitest";
 import type { McpConfigurationSnapshot, McpServerToolSnapshot } from "@zcode/contracts";
-import { toAiSdkMessages } from "../src/model/transform.js";
-import { toAiSdkTools } from "../src/model/tool-transform.js";
 import { toolSearchHeaders } from "../src/model/tool-search.js";
 import {
   createRuntime,
@@ -18,7 +15,7 @@ it("preserves the complete native wire trajectory through ready, delivery, remov
     tools: Record<string, unknown>[];
     messages: Array<{ role: string; content: Array<Record<string, unknown>> }>;
   }> = [];
-  const provider = createAnthropic({
+  const provider = wireProvider("anthropic", {
     apiKey: "test",
     fetch: async (_url, init) => {
       bodies.push(JSON.parse(String(init?.body)));
@@ -53,12 +50,13 @@ it("preserves the complete native wire trajectory through ready, delivery, remov
         toolSearchEnabled: request.toolSearchEnabled,
       };
       await expect(
-        generateText({
+        wireResult({
           model: provider("claude-opus-5-5"),
           maxRetries: 0,
+          toolSearchEnabled: true,
           headers: toolSearchHeaders(undefined, request.toolSearchEnabled),
-          tools: toAiSdkTools(request.tools, options),
-          messages: toAiSdkMessages(request.messages, options),
+          tools: request.tools,
+          messages: request.messages,
         }),
       ).rejects.toBeDefined();
       if (index === 0) {

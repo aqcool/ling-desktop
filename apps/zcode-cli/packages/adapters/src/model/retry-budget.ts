@@ -1,5 +1,5 @@
 import { ModelRetryBudget } from "@zcode/contracts";
-import type { ResolvedAiSdkModelRetryOptions } from "./retry-policy.js";
+import type { ResolvedPiModelRetryOptions } from "./retry-policy.js";
 
 /**
  * 重试预算档位的判定。
@@ -30,9 +30,9 @@ export function isSingleAttemptRetryBudget(budget: ModelRetryBudget | undefined)
  * 失败闸门、empty completion 与状态事件四处分别特判档位。
  */
 export function resolveRetryOptionsForBudget(
-  retry: ResolvedAiSdkModelRetryOptions,
+  retry: ResolvedPiModelRetryOptions,
   budget: ModelRetryBudget | undefined,
-): ResolvedAiSdkModelRetryOptions {
+): ResolvedPiModelRetryOptions {
   return isSingleAttemptRetryBudget(budget)
     ? { ...retry, maxAttempts: SINGLE_ATTEMPT_MAX_ATTEMPTS }
     : retry;

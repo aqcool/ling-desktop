@@ -19,7 +19,7 @@ import { UNBOUNDED_RETRY_MAX_ATTEMPTS } from "./retry-budget.js";
 // 请求归因 header 一族住在 runner-attribution.ts（max-lines 拆分）；公开面仍从本文件导出，
 // 既有 importer 不必改路径。
 import { resolveModelRequestSessionType } from "./runner-attribution.js";
-import type { AiSdkModelTextRequest, ResolvedAiSdkModel } from "./runner-runtime.js";
+import type { PiModelTextRequest, ResolvedPiModel } from "./runner-runtime.js";
 import type { ModelRequestObservationSource } from "./request-security.js";
 import { stringMetadata } from "./runner-record.js";
 
@@ -40,8 +40,8 @@ export interface ModelStatusContext {
   parentSpanId?: string;
   querySource?: string;
   requestId: string;
-  providerId: ResolvedAiSdkModel["providerId"];
-  modelId: ResolvedAiSdkModel["modelId"];
+  providerId: ResolvedPiModel["providerId"];
+  modelId: ResolvedPiModel["modelId"];
   requestModelId?: string;
   modelRequestSessionType: ModelRequestSessionTypeValue;
   /** 本会话已用能力标签；重试沿用同一份（与 session type 一样不随 attempt 变化）。 */
@@ -55,8 +55,8 @@ export interface ModelStatusContext {
 
 export function createStatusContext(input: {
   maxAttempts: number;
-  request: AiSdkModelTextRequest;
-  resolved: ResolvedAiSdkModel;
+  request: PiModelTextRequest;
+  resolved: ResolvedPiModel;
   transport: ModelTransportKind;
 }): ModelStatusContext {
   const metadata = input.request.metadata ?? {};
@@ -132,12 +132,12 @@ export function createAttemptStatusContext(
 // 路由在尝试开始前绑定，Fast 请求的地址和模型 ID 可能与会话选择不同。
 export function withResolvedRequestTarget(
   statusContext: ModelStatusContext,
-  resolved: ResolvedAiSdkModel,
+  resolved: ResolvedPiModel,
 ): ModelStatusContext {
   return {
     ...statusContext,
     baseURL: resolved.baseURL,
-    requestModelId: typeof resolved.model === "string" ? resolved.model : resolved.model?.modelId,
+    requestModelId: resolved.requestModelId,
   };
 }
 

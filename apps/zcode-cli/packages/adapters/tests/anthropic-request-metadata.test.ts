@@ -14,7 +14,7 @@ import {
   type AiSdkStreamTextOptions,
 } from "../src/model/runner.js";
 import {
-  TestAiSdkModelAdapter as AiSdkModelAdapter,
+  TestPiModelAdapter as PiModelAdapter,
   TestProviderConfigFixture,
 } from "./test-provider-config.js";
 import { executeAdapterGenerateText, executeAdapterStreamText } from "./test-adapter-model.js";
@@ -213,7 +213,7 @@ describe("Anthropic request metadata", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       env: { ZCODE_DATA_BASE_DIR: root },
       registry: anthropicRegistry(),
       runtime,

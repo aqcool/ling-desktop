@@ -8,7 +8,7 @@ import type {
 import { BUILTIN_MODEL_PROVIDER_IDS } from "@zcode/shared";
 import { inspectProviderFailure } from "./failure-classifier.js";
 import { getHttpResponseStatus, getStatusCode, unwrapRetryError } from "./failure-inspection.js";
-import type { AiSdkProviderKind } from "./model-execution.js";
+import type { PiProviderKind } from "./model-execution.js";
 import {
   hasOpenAiEncryptedReasoning,
   orderedAssistantItems,
@@ -118,10 +118,17 @@ export function removeRejectedReasoning(messages: ModelInputMessage[]): ModelInp
   return result;
 }
 
+export class ReasoningRepairRequest extends Error {
+  readonly statusCode = 400;
+  constructor() {
+    super("Provider rejected signed reasoning history.");
+  }
+}
+
 export function repairReasoningHistoryAfterRejection(
   projectedMessages: ModelInputMessage[],
   error: unknown,
-  providerKind: AiSdkProviderKind,
+  providerKind: PiProviderKind,
 ): ModelInputMessage[] | undefined {
   // 调用方传入的已经是逻辑请求入口完成结构归一化后的副本。这里仅执行拒绝清理，
   // 不再次运行结构 passes（规格：结构归一化每个逻辑请求只做一次）。

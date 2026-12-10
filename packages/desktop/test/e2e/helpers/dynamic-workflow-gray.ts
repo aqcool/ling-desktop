@@ -5,7 +5,6 @@ import {
   type DynamicWorkflowMode,
 } from "@zcode/shared";
 import {
-  TID_AUTOMATIONS_OPEN,
   TID_CHAT_ATTACHMENT_BUTTON,
   TID_SETTINGS_BACK_BUTTON,
   TID_SETTINGS_PAGE,
@@ -122,7 +121,7 @@ export async function openAutomationsPage(): Promise<void> {
     await clickTestIdByWebDriver(TID_SETTINGS_BACK_BUTTON);
     await settings.waitForDisplayed({ reverse: true });
   }
-  await clickTestIdByWebDriver(TID_AUTOMATIONS_OPEN, {
+  await clickTestIdByWebDriver("workspace-activities-open", {
     timeoutMsg: "侧栏没有出现自动化入口",
   });
   await $(AUTOMATIONS_CONTENT_SELECTOR).waitForDisplayed({

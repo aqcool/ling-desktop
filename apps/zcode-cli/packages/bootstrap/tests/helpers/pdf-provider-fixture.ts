@@ -1,4 +1,4 @@
-import { AiSdkModelAdapter } from "@zcode/adapters/model";
+import { PiModelAdapter } from "@zcode/adapters/model";
 import {
   ModelConfig,
   ModelOptionSpecsConfig,
@@ -54,7 +54,7 @@ export function createPdfProviderFixture(
   ]);
   const modelRuntime = new ApiProviderModelRuntime({
     registry,
-    modelAdapter: new AiSdkModelAdapter({ env: {}, retry: { maxAttempts: 1 } }),
+    modelAdapter: new PiModelAdapter({ env: {}, retry: { maxAttempts: 1 } }),
   });
   modelRuntime.start();
   return { registry, modelFactory: modelRuntime.modelFactory };

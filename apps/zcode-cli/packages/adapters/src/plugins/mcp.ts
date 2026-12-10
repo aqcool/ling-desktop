@@ -13,9 +13,7 @@ import { ZCODE_OFFICIAL_PLUGIN_MARKETPLACE } from "@zcode/contracts";
 import { ZCODE_PLUGIN_ID_ENV_KEY } from "@zcode/shared";
 import {
   getCapturedImagegenBridge,
-  getCapturedServerOpsBridge,
   ZCODE_IMAGEGEN_BRIDGE_ENV_KEY,
-  ZCODE_SERVER_OPS_BRIDGE_ENV_KEY,
 } from "@zcode/shared/runtime-env";
 import type { LoadedPlugin } from "./types.js";
 import {
@@ -267,16 +265,7 @@ function resolveMcpServerConfig(
     // registry，不是可序列化配置），不能让第三方伪造 official zcode-cua 身份后获得只应定向注入给
     // 内置插件的 broker 凭据。manifest env spread 之后覆写，确保 user/manifest 无法覆盖。
     env[ZCODE_PLUGIN_ID_ENV_KEY] = context.loaded.id;
-    delete env[ZCODE_SERVER_OPS_BRIDGE_ENV_KEY];
     delete env[ZCODE_IMAGEGEN_BRIDGE_ENV_KEY];
-    if (
-      context.loaded.source === "official" &&
-      context.loaded.id === `server-ops@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}` &&
-      identity.mcpKey === "server-ops"
-    ) {
-      const bridge = getCapturedServerOpsBridge();
-      if (bridge) env[ZCODE_SERVER_OPS_BRIDGE_ENV_KEY] = bridge;
-    }
     if (
       context.loaded.source === "official" &&
       context.loaded.id === `imagegen@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}` &&

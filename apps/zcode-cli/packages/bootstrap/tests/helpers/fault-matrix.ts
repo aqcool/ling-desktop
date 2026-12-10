@@ -3,7 +3,7 @@
 // ============================================================
 // 一格 = 一台假 provider 服务器 + 一份脚本形状 + 一次完整的 dwf run：
 //   真编译 → 沙箱子进程 → 引擎 → 真 driver（真 governor + 缩放时钟）→ 真 AgentRuntime ×
-//   每子代理 → 真 AiSdkModelAdapter（极小退避）→ 真 fetch → 假服务器。
+//   每子代理 → 真 PiModelAdapter（极小退避）→ 真 fetch → 假服务器。
 // 两级装配：
 //   - `runFaultCell`：driver 级（`runDriverScript`），事件直接到手，重试行与 Stop 集行用它；
 //   - `createFaultServiceHarness`：run service 级，走真实 submit / resume / cancel 路径，

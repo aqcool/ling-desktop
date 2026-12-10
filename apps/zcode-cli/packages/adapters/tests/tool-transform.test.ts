@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { ModelToolContract } from "@zcode/contracts";
-import { toAiSdkTools } from "../src/model/index.js";
+import { projectTools } from "./pi-capture.js";
 
 function createClientToolContract(): ModelToolContract {
   return {
@@ -24,8 +24,7 @@ function createClientToolContract(): ModelToolContract {
 }
 
 function readToolJsonSchema(toolValue: unknown): Record<string, unknown> {
-  return (toolValue as { inputSchema: { jsonSchema: Record<string, unknown> } }).inputSchema
-    .jsonSchema;
+  return (toolValue as { parameters: Record<string, unknown> }).parameters;
 }
 
 describe("model tool transforms", () => {
@@ -34,27 +33,21 @@ describe("model tool transforms", () => {
     contract.outputSchema = {
       anyOf: [{ type: "string" }, { type: "object", properties: { error: { type: "string" } } }],
     };
-    const tools = toAiSdkTools([contract]);
+    const tools = projectTools([contract]);
     expect(readToolJsonSchema(tools?.Read)).toEqual(contract.inputSchema);
     expect(tools?.Read).not.toHaveProperty("outputSchema");
   });
 
   it("opts Anthropic client-side tools out of eager input streaming", () => {
-    const tools = toAiSdkTools([createClientToolContract()], {
+    const tools = projectTools([createClientToolContract()], {
       providerKind: "anthropic",
     });
 
-    expect(tools?.Read).toMatchObject({
-      providerOptions: {
-        anthropic: {
-          eagerInputStreaming: false,
-        },
-      },
-    });
+    expect(tools?.Read).not.toHaveProperty("eager_input_streaming");
   });
 
   it("does not add Anthropic tool provider options for non-Anthropic providers", () => {
-    const tools = toAiSdkTools([createClientToolContract()], {
+    const tools = projectTools([createClientToolContract()], {
       providerKind: "openai",
     });
 
@@ -94,7 +87,7 @@ describe("model tool transforms", () => {
       },
     };
 
-    const tools = toAiSdkTools([contract], {
+    const tools = projectTools([contract], {
       providerKind: "openai-compatible",
       requiresMfjsToolSchema: true,
     });
@@ -141,7 +134,7 @@ describe("model tool transforms", () => {
       },
     };
 
-    const tools = toAiSdkTools([contract], {
+    const tools = projectTools([contract], {
       providerKind: "openai-compatible",
       requiresMfjsToolSchema: false,
     });
@@ -157,7 +150,7 @@ describe("model tool transforms", () => {
     };
 
     expect(() =>
-      toAiSdkTools([contract], {
+      projectTools([contract], {
         providerKind: "openai-compatible",
         requiresMfjsToolSchema: true,
       }),

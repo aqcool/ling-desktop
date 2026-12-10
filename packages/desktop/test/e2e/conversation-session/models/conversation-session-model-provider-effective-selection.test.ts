@@ -10,16 +10,6 @@ import {
   TID_SETTINGS_BACK_BUTTON,
   TID_SETTINGS_SECTION_NAV,
   TID_TASK_SETTINGS_BUTTON,
-  TID_AUTOMATIONS_OPEN,
-  TID_AUTOMATION_CREATE_MANUALLY,
-  TID_AUTOMATION_CREATE_MENU,
-  TID_AUTOMATION_FORM_TITLE,
-  TID_AUTOMATION_FORM_PROMPT,
-  TID_AUTOMATION_FORM_SUBMIT,
-  TID_AUTOMATION_SCHEDULE_ADD,
-  TID_AUTOMATION_FREQUENCY_OPTION,
-  TID_AUTOMATION_CARD,
-  TID_AUTOMATION_CARD_MENU,
   testId,
 } from "@zcode/shared/test-ids";
 import {
@@ -27,10 +17,6 @@ import {
   clickTestIdByDom,
   DEFAULT_WORKSPACE,
   waitForWorkspaceApp,
-  clickTestIdByWebDriver,
-  hoverTestIdByWebDriver,
-  setInputValueByTestIdDom,
-  waitForTestIdByDom,
   getE2EAppDataPaths,
 } from "#e2e/helpers/desktop-app";
 import {
@@ -54,10 +40,6 @@ import {
   E2E_REPLY_TOKEN,
 } from "#e2e/helpers/v4-conversation";
 import { startDraftFromProject } from "#e2e/helpers/project-sidebar";
-import {
-  selectRegistryProviderModelById,
-  selectUpstreamThoughtLevelValue,
-} from "#e2e/helpers/upstream-provider";
 import { sel } from "#e2e/helpers/selectors";
 
 const individual = BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan;
@@ -252,116 +234,6 @@ describe("SR87 当前有效选择与原意图", () => {
     // 等模型实际返回的固定回复，而不是正文中用户自己写入的 reply token。
     await waitForV4TimelineContaining("coding-plan-e2e-ok");
     await expectAcceptedSelection({ ...original, providerId: team });
-  });
-
-  it("SR87-06 / SM96-02/05: 旧任务离线迁为个人意图，列表运行对应当前 Team", async function () {
-    this.timeout(180000);
-    await prepareV4ConversationE2E({ skipProvider: true });
-    // 每条 case 自己准备账号，不依赖 SR87-01 先运行。
-    await restartIntoWorkspace({
-      afterElectronProcessExit: async () => {
-        await seedBigModelConnectionSelection({ kind: "individual-coding-plan" });
-        await seedBigModelOAuthCredential();
-      },
-    });
-    await waitForWorkspaceApp(DEFAULT_WORKSPACE, 30000);
-    await selectConnection(`coding-plan:${individual}`);
-    await clickTestIdByDom(TID_AUTOMATIONS_OPEN);
-    await clickTestIdByWebDriver(TID_AUTOMATION_CREATE_MENU);
-    await clickTestIdByDom(TID_AUTOMATION_CREATE_MANUALLY);
-    // 自动化有独立项目 Select；旧 Composer 的菜单入口已移除。
-    await $('[data-testid="automation-project-select"]').click();
-    await $('[role="option"][data-project-name="ZCodeProject"]').click();
-    await selectRegistryProviderModelById(E2E_PLAN_NON_DEFAULT_MODEL, {
-      providerId: individual,
-      includePlainModelFallback: false,
-      afterModelItemClick: () => true,
-    });
-    await selectUpstreamThoughtLevelValue("high");
-    await clickTestIdByWebDriver(TID_AUTOMATION_SCHEDULE_ADD);
-    await clickTestIdByDom(testId(TID_AUTOMATION_FREQUENCY_OPTION, "daily"));
-    const title = `E2E_SR87_AUTOMATION_${Date.now()}`;
-    const prompt = `E2E_SR87_AUTOMATION_SEND: Reply with exactly "${E2E_REPLY_TOKEN}".`;
-    await setInputValueByTestIdDom(TID_AUTOMATION_FORM_TITLE, title);
-    await setInputValueByTestIdDom(TID_AUTOMATION_FORM_PROMPT, prompt);
-    await clickTestIdByDom(TID_AUTOMATION_FORM_SUBMIT);
-    await waitForTestIdByDom(TID_AUTOMATION_CARD);
-    const original = readAutomationSelections(title).original;
-    expect(original?.providerId).toBe(individual);
-
-    await startDraftFromProject(DEFAULT_WORKSPACE);
-    await selectConnection("team:bigmodel:product-team-a:org-team-a:proj-team-a");
-    await restartIntoWorkspace({
-      afterElectronProcessExit: async () => {
-        // 只改本 case 的旧存储前置，不能通过设置页保存提前执行迁移或对应账号。
-        const db = new DatabaseSync(join(getE2EAppDataPaths().appDataDir, "tasks-index.sqlite"));
-        try {
-          const changed = db
-            .prepare(
-              "UPDATE automations SET model_selection = NULL, model = ?, provider = 'glm', thought_level = 'high' WHERE title = ?",
-            )
-            .run(`builtin:bigmodel-coding-plan/${E2E_PLAN_NON_DEFAULT_MODEL}`, title);
-          expect(Number(changed.changes)).toBe(1);
-          // 旧列 fixture 必须同时回到迁移前版本；保留已完成的 journal 会按设计跳过迁移。
-          db.prepare("DELETE FROM tasks_schema_migration WHERE id = ?").run(
-            "0002_provider_selection",
-          );
-        } finally {
-          db.close();
-        }
-      },
-    });
-    await waitForWorkspaceApp(DEFAULT_WORKSPACE, 30000);
-    expect((await readBigModelConnectionSelection())?.kind).toBe("team-coding-plan");
-    await clickTestIdByDom(TID_AUTOMATIONS_OPEN);
-    await waitForTestIdByDom(TID_AUTOMATION_CARD);
-    await browser.waitUntil(
-      () => readAutomationSelections(title).original?.providerId === individual,
-      {
-        timeout: 15000,
-        timeoutMsg: "旧选择未离线迁为个人身份，或错误依赖了当前 Team",
-      },
-    );
-    expect(readAutomationSelections(title).original).toEqual(original);
-    // 不能打开编辑页再保存，否则测试只证明 UI 提前改写，没有经过后台原意图解析。
-    await hoverTestIdByWebDriver(TID_AUTOMATION_CARD);
-    await clickTestIdByWebDriver(TID_AUTOMATION_CARD_MENU);
-    await browser.execute(() => {
-      const item = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
-        (node) => /^(立即运行|Run now)$/u.test(node.innerText.trim()),
-      );
-      if (!item) throw new Error("卡片菜单没有立即运行");
-      item.click();
-    });
-    await browser.waitUntil(() => readAutomationSelections(title).run?.providerId === team, {
-      timeout: 45000,
-      timeoutMsg: "后台未以当前 Team 身份固定 run",
-    });
-    expect(readAutomationSelections(title)).toEqual({
-      original,
-      run: { ...original, providerId: team },
-    });
-    const request = await waitForPlanModelIoRequest("E2E_SR87_AUTOMATION_SEND");
-    expect(request).toMatchObject({
-      model: E2E_PLAN_NON_DEFAULT_MODEL,
-      output_config: { effort: "high" },
-    });
-    const db = new DatabaseSync(join(getE2EAppDataPaths().appDataDir, "tasks-index.sqlite"), {
-      readOnly: true,
-    });
-    try {
-      expect(
-        db
-          .prepare("SELECT model, provider, thought_level FROM automations WHERE title = ?")
-          .get(title),
-      ).toEqual({
-        model: `builtin:bigmodel-coding-plan/${E2E_PLAN_NON_DEFAULT_MODEL}`,
-        provider: "glm",
-        thought_level: "high",
-      });
-    } finally {
-      db.close();
-    }
   });
 });
 

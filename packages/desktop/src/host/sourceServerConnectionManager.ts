@@ -613,23 +613,6 @@ export class SourceServerConnectionManager {
     return this.onlineBySourceServerId.get(sourceServerId);
   }
 
-  public getSshFileTransfer(profile: ConnectionProfile): SourceServerFileTransfer | undefined {
-    const sourceId = profile.sourceServerId;
-    if (!sourceId || profile.target.kind !== "ssh") return;
-    const online = this.onlineBySourceServerId.get(sourceId);
-    const target = this.reconnectInputs.get(sourceId)?.target;
-    if (
-      online?.profileId !== profile.profileId ||
-      target?.kind !== "ssh" ||
-      target.host !== profile.target.host ||
-      target.port !== profile.target.port ||
-      target.username !== profile.target.username ||
-      target.sshConfigAlias !== profile.target.sshConfigAlias
-    )
-      return;
-    return this.getFileTransfer(sourceId);
-  }
-
   public getFileTransfer(sourceServerId: string): SourceServerFileTransfer {
     const online = this.onlineBySourceServerId.get(sourceServerId);
     const input = this.reconnectInputs.get(sourceServerId);

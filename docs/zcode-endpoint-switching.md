@@ -1,8 +1,6 @@
 # ZCode Endpoint Switching
 
-ZCode runtime endpoints are derived from a single origin. Production uses
-`https://zcode.z.ai`; local development uses `https://zcode.z.ai`
-through `.env.development`.
+ZCode runtime endpoints are derived from a single origin. Production and local development default to `https://zcode.z.ai`.
 
 The shared resolver exposes these derived URLs:
 
@@ -15,7 +13,7 @@ The shared resolver exposes these derived URLs:
 `ZCODE_BASE_URL` is the canonical env variable for the origin. Production builds still ignore
 settings overrides; the resolver uses `ZCODE_BASE_URL` when present, otherwise falls back to
 `https://zcode.z.ai`. This prevents a stale local setting from moving release builds to a test or
-custom endpoint, while keeping release/test deploy targets explicit in env files.
+custom endpoint, while keeping release/test deploy targets explicit in the process environment.
 
 In non-production desktop builds, the Help menu contains `ZCode Endpoint` with these actions:
 

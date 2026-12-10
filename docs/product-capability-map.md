@@ -10,11 +10,6 @@
 4. 不同节点通过什么语义产生依赖；
 5. 跨团队修改时，需要邀请哪些能力 owner 共同评审。
 
-交互式关系图由 `apps/dev-docs` 承载。运行 `pnpm dev:docs` 后访问
-`http://localhost:5186/?view=capabilities`。
-
-![ZCode 产品能力关系图预览](./product-capability-map-preview.png)
-
 ## 图模型
 
 ```text
@@ -37,83 +32,6 @@ Capability Node ── semantic relationship ──> Capability Node
 - 能力群、节点和 owner 统一使用“中文（English）”，中文是主要识别文本，现有英文名称保留在全角括号中。
 - MCP、OAuth、CLI、UI、CDP、CUA、ARMS 等产品缩写不强制翻译，但仍应补足中文语义。
 - 图中的名称描述产品能力，不直接复制目录名、类名或历史兼容层名称。
-
-## 布局算法
-
-关系图使用 React Flow 渲染，并采用“能力群优先”的两阶段确定性布局。节点级跨群引用只影响群的相邻顺序，不再直接把整个能力群拉到不同 Layer：
-
-```text
-群内节点 + 群内关系 ──> 每个能力群独立 ELK Layered
-                              |
-                              +──> 紧凑节点位置 + 群内正交路由
-
-同层跨群节点关系 ──> 聚合为带权群关系图 ──> 关系度优先遍历
-                                           |
-                                           v
-                                 ELK Rectangle Packing
-                                           |
-                                           v
-Renderer -> Host -> ZCode CLI 固定层顺序
-                  +
-Engineering Infrastructure 位于三层下方
-                  +
-React Flow 跨群连线
-```
-
-- 顶层区域和能力群都使用 React Flow parent node；能力群位于唯一顶层区域内，能力节点位于唯一主要能力群内。
-- 每个能力群独立使用 ELK Layered 计算节点位置与群内正交 bend points，群内关系仍参与排序和避让。
-- 同一顶层区域内的跨群节点关系按 source/target 能力群聚合为带权无向邻接关系；以关系度和边权作为稳定遍历顺序，让强关联群优先相邻，但不允许单条跨群长边拉大群间层级。
-- 能力群使用 ELK Rectangle Packing 紧凑装箱；Renderer、Host、ZCode CLI 保持固定从左到右的运行层顺序，工程基础设施作为独立区域居中放在三层下方。
-- 布局使用稳定随机种子、定义顺序作为 tie-breaker 和确定性输入，保证相同数据得到相同布局，方便评审和截图比较。
-- 布局采用紧凑间距 profile：压缩顶层区域外边距、能力群间距、群内节点间距和节点卡片宽度；文字仍使用原有 `text-ui-*` 层级，不通过缩小字体换取密度。
-- 顶层区域标题、能力群标题与其子元素起始位置使用同一组几何常量；子元素必须位于标题分隔线下方，并至少保留 12px 的画布间距，双语标题、owner 和规模徽标不得侵入子元素区域。
-- 跨群关系由 React Flow 按节点实际位置绘制；默认保持弱化，选择节点或群后再突出相关关系和标签，避免全量跨群线路压过群组层级。
-- React Flow 负责 viewport、选择、键盘可达性和只渲染可视元素；ELK 只负责布局，不拥有交互状态。
-
-## 实现边界
-
-- 能力群、节点和关系的权威数据位于
-  `apps/dev-docs/src/data/productCapabilityMap.ts`，不能再嵌入静态 HTML。
-- 交互页面位于 `apps/dev-docs/src/capability-map/`，通过动态 import 按需加载
-  React Flow 与 ELK，避免影响 stdio 和协议文档首屏。
-- `docs/product-capability-map-preview.png` 是文档预览，不是权威数据或可交互实现。
-
-## 视觉编码
-
-- 顶层区域、能力群与节点统一使用中性色，归属关系只通过空间包含和标题表达。
-- 彩色只用于连线，不用于能力群或节点分类，避免同一种颜色同时表达两种语义。
-- 连线同时使用颜色、虚实线型和文字标签，不能只依赖颜色识别关系。
-- 图层顺序固定为“能力群背景 → 语义连线 → 群标题与节点 → 连线标签”；连线标签是最高语义层，必须完整覆盖在节点和线路之上，不能被节点裁切或遮挡。
-- 总览中同组连线比跨组连线更醒目；选择群后突出一阶关系但隐藏密集标签，选择节点后只显示该节点一阶关系的标签。
-- 选择能力群或节点只更新高亮与详情，不改变当前 viewport 的缩放和位置。
-- 能力图不记录具体人员分工，也不提供人员选择或人员职责高亮；能力群中的 owner 只描述建议维护角色。
-- 画布滚轮用于以指针位置为中心放大或缩小；平移画布使用指针拖拽，不使用滚轮移动。
-- 点击画布空白区域与点击“重置”等价：清空搜索和选择、恢复全部关系筛选，并适应全局总览。
-
-## 代码量估算
-
-能力群可以携带“主责生产代码量（Estimated Production LOC）”和估算置信度，用于辅助判断维护负担，但不能替代依赖影响分析：
-
-- 产品运行时能力群按 tracked TypeScript/JavaScript 文件的非空物理行估算，包含注释，排除 docs、dist、node_modules、generated、fixtures 和 locale 数据。
-- 工程基础设施能力群统计其主责工程源码：除 TypeScript/JavaScript 外可包含 CI YAML、Shell、PowerShell 和构建配置；共享 E2E harness、runner、reporter 计入基础设施，具体产品功能的 E2E case 不重复归属给测试平台。
-- 孵化能力群的 LOC 只统计已经落地的产品代码；规划节点可以没有实现，不能用预估未来代码量抬高群规模。
-- 每个文件只归属一个主要能力群；跨群共享基础设施、Workflow、通用协议、开发工具和无法稳定判断 owner 的代码不强行摊派。
-- 群标题使用中性紧凑徽标显示 `≈23.6k LOC`；选择群后，详情面板显示完整估算行数和置信度。
-- LOC 只作为元数据，不参与 ELK 排序、群面积、节点面积或连线路由计算，避免大群在线性缩放下吞没小群。
-- 代码量是人工审计快照，不是构建时实时指标。能力边界、目录归属或大规模重构变化后，应重新审计并更新权威数据。
-- 测试代码可在专项审计中单独统计；由于端到端测试经常覆盖多个群，本图默认不把测试行数写入群标题。
-
-## 能力群复杂度指标
-
-能力群标题同时展示 `LOC · 入 · 出` 三个维度，用于区分代码规模、被依赖程度和对外依赖程度：
-
-- `LOC` 沿用主责生产代码量估算。
-- `入度（In-degree）` 是目标节点属于当前群、源节点属于其他群的有向能力边数量。
-- `出度（Out-degree）` 是源节点属于当前群、目标节点属于其他群的有向能力边数量。
-- 同一对能力群之间的多条节点级关系分别计数；群内关系不计入群级入度或出度。
-- 入度和出度始终基于完整权威关系图计算，不随关系类型开关或“仅跨群关系”筛选变化，避免指标因浏览状态漂移。
-- 三项指标保持独立展示，不合成为单一分数。LOC 表示维护规模，入度更接近被依赖和变更影响面，出度更接近集成负担；三者量纲不同，直接加权会制造缺乏依据的精确感。
-- 选择能力群后，详情面板应分别解释完整 LOC、入度和出度；标题徽标只提供紧凑概览。
 
 ## 连线类型
 
@@ -333,7 +251,7 @@ ZCode CLI
 - 未来 Office 原生 UI 的解析、转换、保存和版本冲突处理先保留在 Host Workbench Services 边界，Renderer 不直接引用 Node、LibreOffice 或本地路径实现。
 - 当前 Computer Use 是 macOS/Windows desktop-local、显式 opt-in/kill switch 的内部 beta。签名 Helper、peer/token 校验、权限和输入执行失败时必须 fail closed。
 - 手机 Web 只能经 shared-host attachment 复用桌面已存在的 Local Host；SSH/WSL/Docker 或 mobile remote Host 不得另起本地 Computer Use Helper。
-- 能力图用节点 scope 区分“当前（Current）”“孵化（Incubating）”“规划（Planned）”；群级 LOC 和复杂度只反映当前代码与已确认语义边。
+- 能力图用节点 scope 区分“当前（Current）”“孵化（Incubating）”“规划（Planned）”。
 
 ## 2026-08 当前能力事实补充
 
@@ -381,5 +299,4 @@ Agent runtime + ProductProjection
 2. 先判断能力属于 Renderer / Host / ZCode CLI 运行时，还是只构建、验证、度量、发布产品的工程基础设施，再放入唯一主要能力群；
 3. 只添加有明确语义的跨节点关系；
 4. 如果只是测试依赖或静态可达关系，不进入产品图；
-5. 涉及 desktop/mobile、local/remote 时，明确 `clientMode`、`deliveryKind` 和 workspace identity 边界；
-6. 同步更新 `apps/dev-docs/src/data/productCapabilityMap.ts` 中的群、节点和关系数据。
+5. 涉及 desktop/mobile、local/remote 时，明确 `clientMode`、`deliveryKind` 和 workspace identity 边界。

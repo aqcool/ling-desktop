@@ -23,6 +23,12 @@ import {
   projectMessagesForMediaBudget,
   readRawFinishReason,
 } from "../helpers/index.js";
+import type {
+  DesktopPiStream,
+  Model,
+  ModelRequest,
+  ModelInvocationContext,
+} from "@zcode/contracts";
 import type { RunModelTextRequestOptions, RuntimeModelTextResult } from "../types.js";
 import type { AgentRuntimeInternal } from "../internal.js";
 import { modelRequestTokenLimitLogContext } from "./model-token-limits.js";
@@ -59,11 +65,32 @@ export async function runModelTextRequest(
   this: AgentRuntimeInternal,
   options: RunModelTextRequestOptions,
 ): Promise<RuntimeModelTextResult> {
-  const model = options.model;
-  const executionModelSelection = {
-    providerId: model.providerId,
-    modelId: model.modelId,
-  };
+  if (this.runDesktopSession) throw new Error("Desktop model execution must be driven by Pi");
+  return projectModelResponse.call(this, options);
+}
+
+export function projectedStream(
+  model: Model,
+  request: ModelRequest,
+  context: ModelInvocationContext,
+  piStream?: DesktopPiStream,
+) {
+  if (!piStream) return runWithModelInvocationContext(context, () => model.streamText(request));
+  // 只在绑定连接时读取本轮准入与账号上下文，Pi 的异步流不携带旧执行器的调用作用域。
+  const prepare = model.prepareNative;
+  if (!prepare) throw new Error("Desktop model transport unavailable");
+  const plan = runWithModelInvocationContext(context, () => prepare.call(model, request));
+  return piStream(plan);
+}
+
+export async function projectModelMedia(
+  this: AgentRuntimeInternal,
+  options: Pick<
+    RunModelTextRequestOptions,
+    "messages" | "model" | "traceContext" | "latestRealUserMessageIndex"
+  >,
+) {
+  const { model } = options;
   // 闲时 turn 只覆盖了父 runtime 的默认模型，foreground child 重新建
   // request 时仍读取 session 配置，导致 provider options/capability 与本轮模型分叉。
   // turn 快照存在时必须整体采用快照，不能用 `??` 回退到用户模型的字段。
@@ -87,15 +114,27 @@ export async function runModelTextRequest(
     event: "model.request.media_projection",
     message: "Model request media budget projection",
   });
-  const projectedOptions =
-    mediaProjection.messages === options.messages
-      ? options
-      : { ...options, messages: mediaProjection.messages };
-  logModelRequestMediaSummary(this.logger, projectedOptions.traceContext, {
+  logModelRequestMediaSummary(this.logger, options.traceContext, {
     incomingMessages: options.messages,
     mediaProjection,
-    providerMessages: projectedOptions.messages,
+    providerMessages: mediaProjection.messages,
   });
+  return mediaProjection.messages;
+}
+
+export async function projectModelResponse(
+  this: AgentRuntimeInternal,
+  options: RunModelTextRequestOptions,
+  piStream?: DesktopPiStream,
+): Promise<RuntimeModelTextResult> {
+  const model = options.model;
+  const executionModelSelection = {
+    providerId: model.providerId,
+    modelId: model.modelId,
+  };
+  const projectedOptions = piStream
+    ? options
+    : { ...options, messages: await projectModelMedia.call(this, options) };
   // 正常请求传递模型级 effective 预算，Compact 传递 min(effective, 20K) 的 summary
   // 任务预算；adapter 只做 provider 兼容映射，不再施加独立 global cap。
   using statusSink = this.createModelStatusSink(
@@ -118,11 +157,13 @@ export async function runModelTextRequest(
       // 普通 Agent Step 以前只靠 metadata.querySource 在 Adapter 中反推
       // operation/actor；元数据一旦改名或缺失，就会误记为 tool_internal_model_call。
       // Runtime 已经拥有原始执行语义，应在请求边界直接声明，旧映射只作兼容兜底。
-      actorKind: this.config.taskType === "subagent_child"
-        ? "subagent" as const
-        : this.config.taskType === "workflow_child" || this.config.taskType === "nested_workflow_child"
-          ? "workflow_child" as const
-          : "main" as const,
+      actorKind:
+        this.config.taskType === "subagent_child"
+          ? ("subagent" as const)
+          : this.config.taskType === "workflow_child" ||
+              this.config.taskType === "nested_workflow_child"
+            ? ("workflow_child" as const)
+            : ("main" as const),
       operation: "agent_step" as const,
       operationId: projectedOptions.traceContext.spanId,
       ...(projectedOptions.streamRecovery
@@ -174,7 +215,7 @@ export async function runModelTextRequest(
     breakdown: contextUsageSnapshot.composition,
   });
 
-  if (!this.shouldStreamModelText()) {
+  if (!piStream && !this.shouldStreamModelText()) {
     const result = await runWithModelInvocationContext(modelInvocationContext, () =>
       model.generateText(modelRequest),
     );
@@ -288,9 +329,7 @@ export async function runModelTextRequest(
     }
   };
 
-  const modelStream = runWithModelInvocationContext(modelInvocationContext, () =>
-    model.streamText(modelRequest),
-  );
+  const modelStream = projectedStream(model, modelRequest, modelInvocationContext, piStream);
   try {
     for await (const event of modelStream) {
       switch (event.type) {

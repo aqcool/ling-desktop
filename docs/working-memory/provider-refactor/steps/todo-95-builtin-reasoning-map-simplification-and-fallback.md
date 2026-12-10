@@ -21,7 +21,7 @@
 
 ## 2. 当前事实与表达式原则
 
-主要配置位于 `config/provider/zcode-builtin.json`。当前通用模型规则只声明 `disabled`，Reasoning Map 为 `{}`；API Schema 兜底规则已有输出上限映射，但缺少本次讨论的推理映射。专用规则中存在逐档位返回同名字符串、重复构造相同对象的分支。
+主要配置位于 `packages/provider-node/resources/zcode-builtin.json`。当前通用模型规则只声明 `disabled`，Reasoning Map 为 `{}`；API Schema 兜底规则已有输出上限映射，但缺少本次讨论的推理映射。专用规则中存在逐档位返回同名字符串、重复构造相同对象的分支。
 
 1. `values` 声明合法档位，统一校验层拒绝非法档位；Map 只负责把合法输入转换成请求字段。
 2. 相同名称直接透传，不写 `low → low / high → high / max → max` 的枚举三目。

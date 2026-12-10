@@ -46,6 +46,7 @@ export function saveMessage(
   db: DatabaseSync,
   input: MessageInfo,
   copyFrom?: Parameters<SessionStorePort["saveMessage"]>[1],
+  touch = true,
 ): void {
   const { id, sessionID, ...data } = input;
   // 冻结旧版协议 mapper 无条件读取 user.model；缺少整个对象会让正文也无法打开。
@@ -102,7 +103,7 @@ export function saveMessage(
     encodeJson(copyLegacyMembers(db, "message", storedData, copyFrom)),
     sessionID,
   );
-  touchSession(db, sessionID, timeUpdated);
+  if (touch) touchSession(db, sessionID, timeUpdated);
 }
 
 export async function removeMessage(
@@ -119,6 +120,7 @@ export function savePart(
   db: DatabaseSync,
   input: MessagePart,
   copyFrom?: Parameters<SessionStorePort["savePart"]>[1],
+  touch = true,
 ): void {
   const { id, sessionID, messageID, ...data } = input;
   let storedData: Record<string, unknown> = data;
@@ -183,7 +185,7 @@ export function savePart(
     encodeJson(copyLegacyMembers(db, "part", storedData, copyFrom)),
     messageID,
   );
-  touchSession(db, sessionID, now);
+  if (touch) touchSession(db, sessionID, now);
 }
 
 function copyLegacyMembers(

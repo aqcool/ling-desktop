@@ -10,7 +10,7 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
-  TestAiSdkModelAdapter as AiSdkModelAdapter,
+  TestPiModelAdapter as PiModelAdapter,
   TestProviderConfigFixture,
 } from "./test-provider-config.js";
 import { executeAdapterGenerateText, executeAdapterStreamText } from "./test-adapter-model.js";
@@ -280,8 +280,8 @@ describe("Memory provider-visible request body", () => {
   );
 });
 
-function createAdapter(baseURL: string): AiSdkModelAdapter {
-  return new AiSdkModelAdapter({
+function createAdapter(baseURL: string): PiModelAdapter {
+  return new PiModelAdapter({
     registry: new TestProviderConfigFixture({
       env: {},
       providers: {
@@ -298,7 +298,7 @@ function createAdapter(baseURL: string): AiSdkModelAdapter {
 }
 
 async function sendGenerateRequest(
-  adapter: AiSdkModelAdapter,
+  adapter: PiModelAdapter,
   messages: ModelInputMessage[],
   tools?: ModelToolContract[],
 ): Promise<void> {
@@ -315,7 +315,7 @@ async function sendGenerateRequest(
 }
 
 async function sendStreamingRequest(
-  adapter: AiSdkModelAdapter,
+  adapter: PiModelAdapter,
   messages: ModelInputMessage[],
 ): Promise<void> {
   try {

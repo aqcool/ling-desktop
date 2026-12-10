@@ -217,12 +217,9 @@ describe("PAT-KEY-E2E: 账号就绪时创建 Coding Plan Key", () => {
         ];
         while (fiber) {
           const value = fiber.memoizedProps?.value;
-          const services = value?.offPeakTaskService ? value : fiber.memoizedProps?.services;
-          if (services?.offPeakTaskService) {
+          const services = value?.highspeedCardService ? value : fiber.memoizedProps?.services;
+          if (services?.highspeedCardService) {
             (window as any).__linkedAccelerationServices = services;
-            const support = await services.offPeakTaskService.getCodingPlanSupport();
-            if (!support.supported) return { support };
-            const availability = await services.offPeakTaskService.getTakeNumberAvailability();
             const view = await services.modelSelectionService.getView();
             const provider = view.providers.find(
               (item: { providerId: string }) => item.providerId === providerId,
@@ -234,8 +231,6 @@ describe("PAT-KEY-E2E: 账号就绪时创建 Coding Plan Key", () => {
               waitBudgetMs: 10_000,
             });
             return {
-              support,
-              availability,
               kind: result.kind,
               ownerKey: result.card?.ownerKey,
               correctBusinessAuth:
@@ -253,8 +248,6 @@ describe("PAT-KEY-E2E: 账号就绪时创建 Coding Plan Key", () => {
       BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
     );
     expect(accelerated).toMatchObject({
-      support: { supported: true, providerFamily: "bigmodel" },
-      availability: { canTakeNumber: true },
       kind: "accelerated",
       correctBusinessAuth: true,
       correctPrimaryAuth: true,
@@ -354,12 +347,6 @@ describe("PAT-KEY-E2E: 账号就绪时创建 Coding Plan Key", () => {
     ).toBeNull();
 
     const accelerationRequests = (await readCodingPlanUpgradeMockRequests()).requests;
-    const offPeakRequest = accelerationRequests.find(
-      (request) => request.path === "/api/v1/off-peak/ticket/availability",
-    );
-    expect(offPeakRequest?.headers.authorization).toBe("Bearer e2e-cn-zcode-jwt");
-    expect(offPeakRequest?.headers["x-coding-plan-api-key"]).toBeTruthy();
-    expect(offPeakRequest?.headers["x-coding-plan-api-key"]).not.toBe("e2e-linked-bigmodel-jwt");
     const drawRequest = accelerationRequests.find(
       (request) => request.path === "/api/v1/highspeed/draw",
     );

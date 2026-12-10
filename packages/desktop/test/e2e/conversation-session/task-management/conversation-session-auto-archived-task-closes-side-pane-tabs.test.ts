@@ -4,7 +4,6 @@ import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import { TID_BROWSER_ADDRESS_INPUT, TID_TASK_ITEM, testId } from "@zcode/shared/test-ids";
 import { DEFAULT_WORKSPACE, clearAppData } from "#e2e/helpers/desktop-app";
-import { seedArchiveAutomations } from "#e2e/helpers/archive-automations";
 import { ensureProjectExpanded } from "#e2e/helpers/project-sidebar";
 import { openFirstBrowserTab } from "#e2e/helpers/browser-side-pane";
 import {
@@ -49,7 +48,6 @@ describe("自动归档任务关闭其全部 tab", () => {
       60_000,
     );
     const taskId = requireTaskId(completed.sessionId);
-    const automations = await seedArchiveAutomations({ workspacePath: DEFAULT_WORKSPACE, taskId });
 
     await openFirstBrowserTab();
     const addressInput = await $(`[data-testid="${TID_BROWSER_ADDRESS_INPUT}"]`);
@@ -75,14 +73,12 @@ describe("自动归档任务关闭其全部 tab", () => {
       timeoutMsg: "开启自动归档后任务没有被归档",
     });
     await waitForFixtureGuest(false, "自动归档任务后它的 Browser guest 仍然存活");
-    await automations.assertPaused();
     await toggle.click();
     await expandArchivedGroups();
     await $(
       `[data-testid="archive-task"][data-task-id="${taskId}"] [data-testid="archive-unarchive"]`,
     ).click();
     await waitForArchivedRow(taskId, false, "取消归档后 Archived 仍显示任务");
-    await automations.assertPaused();
     await $('[data-testid="settings-back-button"]').click();
     await ensureProjectExpanded(DEFAULT_WORKSPACE);
     await waitForProjectRow(taskId, true, "取消归档后任务没有回到 Project");

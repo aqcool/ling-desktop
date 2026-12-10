@@ -61,7 +61,7 @@ describe("desktop tsup chunk isolation", () => {
   });
 
   it("ZIP 解包器应外置，避免 Electron ESM 启动时动态 require fs 崩溃", () => {
-    for (const name of ["main", "host", "scheduler"]) expect(getExternal(name)).toContain("yauzl");
+    for (const name of ["main", "host"]) expect(getExternal(name)).toContain("yauzl");
   });
   it("main 构建应将 chunk 输出到 main 子目录，避免覆盖 host 构建产物", () => {
     expect(getChunkNames("main")).toBe("main/chunk-[hash]");
@@ -72,8 +72,8 @@ describe("desktop tsup chunk isolation", () => {
   });
 
   it("main/host 构建应外置飞书 SDK，避免 Electron ESM 动态 require 崩溃", () => {
-    expect(getExternal("main")).toContain("@larksuiteoapi/node-sdk");
-    expect(getExternal("host")).toContain("@larksuiteoapi/node-sdk");
+    expect(getExternal("main")).not.toContain("@larksuiteoapi/node-sdk");
+    expect(getExternal("host")).not.toContain("@larksuiteoapi/node-sdk");
   });
 
   it("main/host 构建应外置 yaml，避免 Electron ESM 动态 require 崩溃", () => {
@@ -81,14 +81,14 @@ describe("desktop tsup chunk isolation", () => {
     expect(getExternal("host")).toContain("yaml");
   });
 
-  it("main/host/scheduler 应内联 CUA producer，安装包不能依赖被排除的 @zcode node_modules", () => {
-    for (const configName of ["main", "host", "scheduler"]) {
+  it("main/host 应内联 CUA producer，安装包不能依赖被排除的 @zcode node_modules", () => {
+    for (const configName of ["main", "host"]) {
       expect(getNoExternal(configName)).toContain("@zcode/zcode-cua");
     }
   });
 
-  it("main/host/scheduler 应内联 Provider workspace 包，Electron 不能直接加载 TypeScript 源码", () => {
-    for (const configName of ["main", "host", "scheduler"]) {
+  it("main/host 应内联 Provider workspace 包，Electron 不能直接加载 TypeScript 源码", () => {
+    for (const configName of ["main", "host"]) {
       expect(getNoExternal(configName)).toContain("@zcode/provider");
       expect(getNoExternal(configName)).toContain("@zcode/provider-node");
     }

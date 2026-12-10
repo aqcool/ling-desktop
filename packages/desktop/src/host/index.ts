@@ -20,11 +20,9 @@ import { join } from "node:path";
  * 3. 后续远端 connect / scoped attachment 都由同一 Host 处理
  */
 import { createHostDatabaseStartup } from "./database-startup/hostDatabaseStartup.js";
-import { isOffPeakTerminalStatus } from "@zcode/shared";
 import { createHostNetworkCapture } from "./hostNetworkCapture.js";
 import { randomUUID } from "node:crypto";
 import { createPluginSandboxRegistrationBridge } from "./pluginSandbox/index.js";
-import { createWindowTopicResourceRelay } from "./windowTopicResourceRelay.js";
 import {
   MessagePortProtocol,
   ChannelServer,
@@ -42,12 +40,10 @@ import { materializeBrowserRecordingArtifact } from "./browserRecordingArtifactM
 import { mainToExtensionWindowMessageSchema } from "@zcode/shared/extension-host";
 import {
   ServiceCollection,
-  IBotsService,
   ICredentialService,
   IFileService,
   IClientConfigService,
   IMediaPreviewService,
-  IOffPeakTaskService,
   IRemoteProjectService,
   type RemoteProjectHost,
   IProjectService,
@@ -69,7 +65,6 @@ import {
   IZCodeAgentService,
   IZCodeTaskService,
   IZCodeSessionService,
-  ICuaPipSessionService,
   createZCodeAgentConnectionScope,
   type ZCodeAgentV4ClientMode,
   collectServiceMemoryDiagnostics,
@@ -86,14 +81,9 @@ import {
   prepareRemoteServerConnection,
   bindRemoteProjectIdentities,
   createRemoteIdentityRegistrationCache,
-  getOffPeakRequestAuthBuilder,
   disposeServiceResources,
   disposeServiceResourcesAndWait,
-  AutomationRepo,
-  OffPeakTaskRepo,
-  OffPeakTaskService,
   createServiceLogger,
-  buildTaskChangeSummary,
   createHostApiNetworkTransport,
   createSettingServiceWithMigrations,
   createDeviceSyncStateService,
@@ -104,17 +94,9 @@ import {
   type WindowHostExtensions,
   getAppConfigDir,
   getZCodeDataRootDir,
-  OffPeakModelUnavailableError,
-  OffPeakPermanentDispatchError,
-  type BotProjectConnection,
   type HostApiNetworkTransport,
-  type OffPeakRequestAuthBuilder,
 } from "@zcode/services/node";
 import { createHostResourceUsageResponder } from "./hostResourceUsage.js";
-import {
-  assertBoundSessionDispatchable,
-  resolveOffPeakDispatchKind,
-} from "./offPeakDispatchPlan.js";
 import {
   CREDENTIAL_KEY_SHARE_UNAVAILABLE_ERROR_CODE,
   HostMessageTypes,
@@ -132,19 +114,13 @@ import {
   resolveWorkspaceKey,
   REMOTE_BIND_CANCELED_ERROR_CODE,
   REMOTE_WORKSPACE_BIND_SESSION_MISSING_ERROR_CODE,
-  formatModelPickerValue,
   type ZCodePromptAttachment,
   type ZCodeStreamEvent,
   type ZCodeTaskMeta,
   type TaskStreamMirrorableEvent,
   type TraceId,
-  type ZCodeTaskMode,
   type WindowHostAttachmentScope,
   type SourceServerArtifactPolicy,
-  type ZCodeAutomation,
-  type ZCodeAutomationRun,
-  type ZCodeAutomationRunOutcome,
-  type ModelSelection,
 } from "@zcode/shared";
 import {
   parseHostIncomingMessageEvent,
@@ -163,7 +139,6 @@ import {
   createRemoteMediaPreviewProxy,
   type RemoteMediaPreviewProxy,
 } from "./remoteMediaPreviewProxy.js";
-import { watchCronRunBotDelivery } from "./cronBotDelivery.js";
 import { createHostRemoteWorkspaceProxyState } from "./hostRemoteWorkspaceProxyState.js";
 import {
   createServerRemoteWorkspaceServiceCollection,
@@ -179,14 +154,7 @@ import { flushHostE2ECoverage } from "./e2eCoverage.js";
 import { runHostShutdownPhases, type HostShutdownResult } from "./hostShutdownPhases.js";
 import { initializeHostApiNetworkTransportOwner } from "./hostInitialization.js";
 import { createHostUncaughtExceptionHandler } from "./hostUncaughtExceptionGuard.js";
-import {
-  recordCronRunOutcomeBestEffort,
-  startManualClaimHeartbeat,
-  settleCronRunTerminalOutcome,
-  settleManualDispatchFailureBestEffort,
-} from "./cronRunLifecycle.js";
 import { connectServerRemote, type ServerRemoteConnection } from "./serverRemoteConnection.js";
-import { bindBotGroupTaskScope } from "./botGroupTaskScope.js";
 import { createWindowHostAttachmentRegistry } from "./windowHostAttachmentRegistry.js";
 import {
   exposeWindowHostAttachmentServices,
@@ -203,7 +171,6 @@ import { pushDynamicWorkflowUserModeToRemoteHosts } from "./remoteDynamicWorkflo
 import { connectDesktopSourceServer } from "./connectDesktopSourceServer.js";
 import { prepareRemoteWorkspaceIdentity } from "./remoteWorkspacePreparation.js";
 import { createWindowHostControllerRuntime } from "./windowHostControllerService.js";
-import { resolveBotRemoteWorkspace } from "./botRemoteWorkspaceResolver.js";
 import { SourceServerDirectory } from "./sourceServerDirectory.js";
 import { connectSourceServerTarget } from "./connectSourceServerTarget.js";
 import {
@@ -217,9 +184,7 @@ import {
   createSourceServerManagementService,
   type SourceServerManagementService,
 } from "./sourceServerManagementService.js";
-import { createServerOpsBridge } from "./server-ops/index.js";
 import { resolveSourceServerReleaseAsset } from "./sourceServerReleaseResolver.js";
-import { resolveAutomationSubmissionModelSelection } from "./automationModelSelection.js";
 import { createRemoteConnectionProgressContext } from "@zcode/server/remote/remoteConnectionProgressContext.js";
 import {
   createRemotePromptAttachmentTransferService,
@@ -461,763 +426,6 @@ const logger = {
   error: (...args: unknown[]) => writeHostLog("error", ...args),
 };
 
-const cronAutomationRepo = new AutomationRepo();
-const cronRunSubscriptions = new Map<string, { dispose(): void }>();
-
-// ---- 闲时任务（off-peak）派发：与 cron 并行的独立链路（表/消息/常量互不复用）----
-const offPeakTaskRepo = new OffPeakTaskRepo();
-const offPeakRunSubscriptions = new Map<string, { dispose(): void }>();
-/**
- * 续跑提示词（"实现时定"的落地）：3h 时间盒到期 / app 重启恢复后 resume 同一
- * session 续发。不重发原始 prompt（会让模型从头再做一遍），而是指示接续未完成的工作。
- */
-const OFF_PEAK_RESUME_PROMPT =
-  "Continue the previous task from where it left off. The run was interrupted " +
-  "(app restart or execution window expired). Do not start over; review what has " +
-  "already been done and complete the remaining work.";
-
-// ---- off-peak 运行时装配（server client + 进程内 mock 网关 + 编排服务，host 域属主）----
-// ⚠ 多窗口=多 host 会各自跑一份 sync 轮询（批量接口幂等、写入同库同数据，重复仅多耗请求）；
-// mock 网关用固定端口单实例共享票据状态。若多窗口轮询放大成本，再加跨 host 选主。
-interface OffPeakRuntime {
-  service: OffPeakTaskService;
-  /** 派发时按本段票据构造逐请求鉴权；静态模型事实由 CLI Built-in Config 提供。 */
-  buildRequestAuth: OffPeakRequestAuthBuilder;
-  validateSelection: (selection: {
-    providerId: string;
-    modelId: string;
-    options?: { reasoningLevel?: string };
-  }) => Promise<boolean>;
-}
-let offPeakRuntime: OffPeakRuntime | null = null;
-
-async function ensureOffPeakRuntime(): Promise<OffPeakRuntime | null> {
-  if (offPeakRuntime) return offPeakRuntime;
-  const services = activeServices;
-  if (!services) return null;
-  const service = services.getOptional(IOffPeakTaskService);
-  const buildRequestAuth = getOffPeakRequestAuthBuilder(services);
-  if (!service || !buildRequestAuth) {
-    logger.warn("off-peak runtime unavailable: missing host services");
-    return null;
-  }
-  offPeakRuntime = {
-    service: service as OffPeakTaskService,
-    buildRequestAuth,
-    validateSelection: (selection) =>
-      (service as OffPeakTaskService).validateDispatchModelSelection(selection),
-  };
-  logger.info("off-peak runtime ready (service from local collection)");
-  return offPeakRuntime;
-}
-
-function disposeOffPeakRuntime(): void {
-  if (!offPeakRuntime) return;
-  offPeakRuntime = null;
-}
-
-interface OffPeakRunDispatchRequest {
-  offPeakTaskId: string;
-  prompt: string;
-  permissionMode: string;
-  modelSelection: ModelSelection;
-  conversationId?: string;
-  sessionId?: string;
-  serverTicketId?: string;
-  workspacePath: string;
-  workspaceIdentity?: string;
-  projectId?: string | null;
-  hostId?: string;
-  additionalDirectories?: string[];
-}
-
-function offPeakRunSubscriptionKey(taskId: string, traceId: TraceId): string {
-  return `${taskId}\u0000${traceId}`;
-}
-
-function disposeOffPeakRunSubscription(key: string): void {
-  const disposable = offPeakRunSubscriptions.get(key);
-  if (!disposable) return;
-  offPeakRunSubscriptions.delete(key);
-  disposable.dispose();
-}
-
-/** 终态回填 files_changed：复用现有 task diff 汇总（工具写盘型统计，Bash 改动不计入，接受）。 */
-async function resolveOffPeakFilesChanged(params: {
-  zcodeTaskService: IZCodeTaskService;
-  taskId: string;
-  workspacePath: string;
-  workspaceIdentity?: string;
-}): Promise<number | undefined> {
-  try {
-    const snapshot = await params.zcodeTaskService.getTaskSnapshot({
-      taskId: params.taskId,
-      workspacePath: params.workspacePath,
-      ...(params.workspaceIdentity ? { workspaceIdentity: params.workspaceIdentity } : {}),
-    });
-    const fileChanges = snapshot?.fileChanges;
-    if (!fileChanges) return undefined;
-    // 汇总为空（无文件改动）按 0 计——"改了 0 个文件"对完成通知是真实信息。
-    return buildTaskChangeSummary(fileChanges)?.fileCount ?? 0;
-  } catch (error) {
-    logger.warn("off-peak files_changed 汇总失败（不阻塞终态落库）:", error);
-    return undefined;
-  }
-}
-
-/** loop 终态 → off_peak_tasks 终态：succeeded→completed、stopped→cancelled（用户手动停止）、其余→failed。 */
-async function finalizeOffPeakRun(params: {
-  zcodeTaskService: IZCodeTaskService;
-  offPeakTaskId: string;
-  taskId: string;
-  workspacePath: string;
-  workspaceIdentity?: string;
-  outcome: ZCodeAutomationRunOutcome;
-  error?: string;
-}): Promise<void> {
-  const status =
-    params.outcome === "succeeded"
-      ? ("completed" as const)
-      : params.outcome === "stopped"
-        ? ("cancelled" as const)
-        : ("failed" as const);
-  const filesChanged = await resolveOffPeakFilesChanged(params);
-  const updated = await offPeakTaskRepo.markTerminal(params.offPeakTaskId, {
-    status,
-    endedAt: Date.now(),
-    ...(params.error ? { failureReason: params.error } : {}),
-    ...(filesChanged !== undefined ? { filesChanged } : {}),
-  });
-  if (!updated) {
-    // 终态不可逆出：任务已被用户先一步取消/删除等，丢弃迟到回写（幂等兜底）。
-    logger.info(
-      `off-peak terminal writeback dropped (already terminal) task=${params.offPeakTaskId}`,
-    );
-    return;
-  }
-  logger.info(
-    `off-peak run finished task=${params.offPeakTaskId} status=${status} filesChanged=${filesChanged ?? "n/a"}`,
-  );
-  // 后台完成统一置未读，打开 task 时由导航链路清除（与 cron 同款）。
-  void params.zcodeTaskService.setTaskUnread({
-    taskId: params.taskId,
-    workspacePath: params.workspacePath,
-    ...(params.workspaceIdentity ? { workspaceIdentity: params.workspaceIdentity } : {}),
-    unread: true,
-  });
-}
-
-function trackOffPeakRunOutcome(params: {
-  zcodeTaskService: IZCodeTaskService;
-  zcodeAgentService: IZCodeAgentService;
-  service: OffPeakTaskService;
-  ticketId: string;
-  offPeakTaskId: string;
-  taskId: string;
-  traceId: TraceId;
-  workspacePath: string;
-  workspaceIdentity?: string;
-}): { admitted(): void } {
-  const key = offPeakRunSubscriptionKey(params.taskId, params.traceId);
-  disposeOffPeakRunSubscription(key);
-  const target = {
-    workspacePath: params.workspacePath,
-    workspaceIdentity: params.workspaceIdentity,
-  };
-  const registration = params.service.residentExecutions.register({
-    offPeakTaskId: params.offPeakTaskId,
-    executionId: params.traceId,
-    sessionId: params.taskId,
-    ticketId: params.ticketId,
-    control: (control) =>
-      params.zcodeAgentService.controlOffPeakExecutionV4({ ...target, control }),
-    complete: (outcome) => finalizeOffPeakRun({ ...params, outcome }),
-    disposed: () => disposeOffPeakRunSubscription(key),
-  });
-  const disposable = params.zcodeAgentService.onDynamicOffPeakLifecycle(target)((event) => {
-    if (event.executionId !== params.traceId || event.sessionId !== params.taskId) return;
-    void params.service.residentExecutions
-      .handle(event)
-      .catch((error) => logger.warn("off-peak 生命周期处理失败:", error));
-  });
-  offPeakRunSubscriptions.set(key, {
-    dispose() {
-      disposable.dispose();
-      registration.dispose();
-    },
-  });
-  return registration;
-}
-
-/**
- * 把一次闲时任务派发提交给当前 host 的 V4 task service。
- * 首跑 createTask；进程内换票只交付现存执行，绝不重发初始 prompt。
- * 已有任务行的中断恢复仍复用会话；它不恢复旧进程的后台工作或通知。
- */
-async function dispatchOffPeakRun(request: OffPeakRunDispatchRequest): Promise<{
-  conversationId?: string;
-  sessionId?: string;
-  lifecycleManaged: true;
-}> {
-  const zcodeTaskService = activeServices?.getOptional(IZCodeTaskService);
-  const zcodeAgentService = activeServices?.getOptional(IZCodeAgentService);
-  if (!zcodeTaskService || !zcodeAgentService) {
-    throw new Error("ZCode task service is not initialized.");
-  }
-  const runtime = await ensureOffPeakRuntime();
-  if (!runtime) {
-    throw new Error("off-peak runtime is not available");
-  }
-  if (!request.serverTicketId) {
-    // schedulable 必然已取号；无票派发说明快照失序，按 transient 回执等下轮（轮询会补票）。
-    throw new Error("off-peak dispatch without server ticket");
-  }
-  const currentTask = await offPeakTaskRepo.get(request.offPeakTaskId);
-  if (!currentTask || isOffPeakTerminalStatus(currentTask.status)) {
-    // 调度认领与 CLI 收口可以交错；迟到的派发不能重放已经完成的任务。
-    await runtime.service.residentExecutions.discardTicket(request.serverTicketId);
-    const sessionId = currentTask?.conversationId ?? request.conversationId ?? request.sessionId;
-    return { conversationId: sessionId, sessionId, lifecycleManaged: true };
-  }
-  if (runtime.service.residentExecutions.has(request.offPeakTaskId)) {
-    const stillNeedsTicket = runtime.service.residentExecutions.retakeGuard(request.offPeakTaskId);
-    const auth = runtime.service.residentExecutions.isUserOwned(request.offPeakTaskId)
-      ? {}
-      : await runtime.buildRequestAuth(request.serverTicketId);
-    // 先写 running 再唤醒 CLI；否则新请求立即过期产生的 requeue 会被迟到确认覆盖。
-    await offPeakTaskRepo.markRunning(request.offPeakTaskId, { startedAt: Date.now() });
-    try {
-      const resident = await runtime.service.residentExecutions.deliverTicket(
-        request.offPeakTaskId,
-        request.serverTicketId,
-        auth,
-      );
-      if (resident)
-        return {
-          conversationId: resident.sessionId,
-          sessionId: resident.sessionId,
-          lifecycleManaged: true,
-        };
-      // 等凭据期间驻留执行可能完成并注销；此派发已属于续票，禁止降级成初始 prompt。
-      await runtime.service.residentExecutions.discardTicket(request.serverTicketId);
-      const sessionId = currentTask.conversationId ?? request.conversationId ?? request.sessionId;
-      return { conversationId: sessionId, sessionId, lifecycleManaged: true };
-    } catch (error) {
-      // RPC 在途可能发生用户接管或整项完成，失败回执不能重新夺回调度归属。
-      if (stillNeedsTicket()) await offPeakTaskRepo.requeueForContinuation(request.offPeakTaskId);
-      throw error;
-    }
-  }
-  // 闲时 Selection 只承载驻内存续跑；普通 Session entry 与 CLI 默认不持久化它。
-  const idleSelection = request.modelSelection;
-  if (!(await runtime.validateSelection(idleSelection))) {
-    throw new OffPeakModelUnavailableError("idlePlan");
-  }
-  const requestAuth = await runtime.buildRequestAuth(request.serverTicketId);
-  // 首次派发与复用会话的恢复派发需要在轮次事实中可区分；该字段只描述
-  // 当前自动 turn 的调度阶段，不改变稳定 task ID、独立 message ID 或手动消息语义。
-  const dispatchKind = resolveOffPeakDispatchKind(request);
-  const offPeakRunType = dispatchKind === "resume" ? "resume" : "init";
-  let trackedKey: string | null = null;
-  try {
-    let taskId: string;
-    let traceId: TraceId;
-    let promptContent = request.prompt;
-    if (dispatchKind === "bound-first-run") {
-      // 绑定首跑：会话内创建的任务在创建它的会话里执行（对齐 dispatchCronRun 的 targetTaskId 路径）。
-      // 先探测再写配置：绑定的是用户的工作会话，忙碌时直接 transient 交给调度器退避，
-      // 不能先 setMode 再被 session/send 以 -32010 拒绝（那会悄悄改掉用户会话的权限模式）。
-      taskId = request.sessionId!;
-      traceId = `${request.offPeakTaskId}:bound:${randomUUID()}` as TraceId;
-      const workspaceScope = {
-        workspacePath: request.workspacePath,
-        workspaceIdentity: request.workspaceIdentity,
-        additionalDirectories: request.additionalDirectories,
-      };
-      // Bug 原因：归属收口后 tasks-index 行的 status 只镜像 CLI 的 last_outcome，
-      // 永远不会是 running，原来按 listTasks(...).status === "running" 的忙碌判断已失效，
-      // 闲时任务会被派发到仍在运行的绑定会话上。运行中事实只能取 syncer 的活动集合。
-      const [deletedIds, activeIds] = await Promise.all([
-        zcodeTaskService.listDeletedTaskIds(workspaceScope),
-        zcodeTaskService.listActiveTaskIds(workspaceScope),
-      ]);
-      assertBoundSessionDispatchable({
-        sessionId: taskId,
-        deleted: deletedIds.includes(taskId),
-        running: activeIds.includes(taskId),
-      });
-      await zcodeTaskService.resumeTask({
-        ...workspaceScope,
-        taskId,
-        // 绑定会话首次盖章归属标记，侧栏归入闲时分组（机制同 cron targetTaskId）。
-        offPeakTaskId: request.offPeakTaskId,
-      });
-      await zcodeTaskService.setConfigOption({
-        taskId,
-        traceId,
-        configId: "mode",
-        value: request.permissionMode,
-      });
-    } else if (dispatchKind === "resume") {
-      // 续跑段：resume 同一 session（冷恢复水合历史；send 前必须先 resume）。
-      taskId = request.conversationId!;
-      // 原因：offPeakTaskId 只用于跨 talk 关联；每次自动轮必须生成独立消息身份，
-      // 不能复用 task ID，也不能依赖同毫秒时间戳避免碰撞。
-      traceId = `${request.offPeakTaskId}:resume:${randomUUID()}` as TraceId;
-      promptContent = OFF_PEAK_RESUME_PROMPT;
-      await zcodeTaskService.resumeTask({
-        taskId,
-        workspacePath: request.workspacePath,
-        workspaceIdentity: request.workspaceIdentity,
-        additionalDirectories: request.additionalDirectories,
-        // D48：pre-打点会话续跑时补写归属标记（bootstrap 回填之外的双保险）。
-        offPeakTaskId: request.offPeakTaskId,
-      });
-      // 权限模式随派发下发（resume 后显式设置，幂等）。
-      await zcodeTaskService.setConfigOption({
-        taskId,
-        traceId,
-        configId: "mode",
-        value: request.permissionMode,
-      });
-      // 档位是 idle Selection 的一部分，只在 sendPrompt 注入；单独写档位会污染用户会话。
-    } else {
-      const task = await zcodeTaskService.createTask({
-        projectId: request.projectId,
-        workspacePath: request.workspacePath,
-        workspaceIdentity: request.workspaceIdentity,
-        additionalDirectories: request.additionalDirectories,
-        // 空 Session 沿用普通初始化；idle Selection 只在下方执行中注入。
-        // 在此写入会让闲时轮结束后的普通消息继续使用无票的隐藏 Provider。
-        mode: request.permissionMode as ZCodeTaskMode,
-        // 闲时任务是无界面的 createTask + sendPrompt 连续派发；空 session 必须在首条
-        // V4 admission 内先持久化，否则 session_input 外键会先于 session 主记录写入。
-        deferPersistenceUntilFirstPrompt: true,
-        // 创建时即盖章持久归属标记（月亮图标/后续系统分组只看该标记，不再反查 store）。
-        offPeakTaskId: request.offPeakTaskId,
-      });
-      taskId = task.taskId;
-      traceId = task.traceId;
-    }
-    // 准备会话含异步 I/O；任务可能在此期间取消，首条 prompt 接纳前必须重新核对。
-    const beforeAdmission = await offPeakTaskRepo.get(request.offPeakTaskId);
-    if (!beforeAdmission || isOffPeakTerminalStatus(beforeAdmission.status)) {
-      await runtime.service.residentExecutions.discardTicket(request.serverTicketId);
-      return { conversationId: taskId, sessionId: taskId, lifecycleManaged: true };
-    }
-    trackedKey = offPeakRunSubscriptionKey(taskId, traceId);
-    const lifecycle = trackOffPeakRunOutcome({
-      zcodeTaskService,
-      zcodeAgentService,
-      service: runtime.service,
-      ticketId: request.serverTicketId,
-      offPeakTaskId: request.offPeakTaskId,
-      taskId,
-      traceId,
-      workspacePath: request.workspacePath,
-      ...(request.workspaceIdentity ? { workspaceIdentity: request.workspaceIdentity } : {}),
-    });
-    await zcodeTaskService.sendPrompt({
-      taskId,
-      traceId,
-      content: promptContent,
-      clientMode: "desktop-continuous",
-      // Bug 原因：闲时自动 turn 以前只注入 idle plan，没有限制工具面，模型可在后台创建
-      // 持久化定时任务。首跑与续跑在此收敛，显式隐藏 CronCreate 且不伪造 cron automation 归属。
-      // 闲时轮同时隐藏 OffPeakCreate，OffPeakList 只读保留。
-      toolDenylist: ["CronCreate", "OffPeakCreate"],
-      modelSelection: idleSelection,
-      modelExecution: {
-        // 闲时执行凭据只服务主 Turn；完成后不再派生自动 Memory 请求。
-        memoryExtraction: "skip",
-        selectionScope: "execution",
-        offPeak: {
-          executionId: traceId,
-          ticketId: request.serverTicketId,
-          providerErrorCode: "3102",
-        },
-        requestAuth,
-        subagents: {
-          foregroundModel: "submission",
-          background: "allow",
-        },
-      },
-      offPeakTaskId: request.offPeakTaskId,
-      offPeakRunType,
-    });
-    await offPeakTaskRepo.markRunning(request.offPeakTaskId, {
-      startedAt: Date.now(),
-      conversationId: taskId,
-      sessionId: taskId,
-    });
-    lifecycle.admitted();
-    // 只有 init 实际新建；绑定首跑和跨票续跑只是原 Session 的后续输入。
-    return { conversationId: taskId, sessionId: taskId, lifecycleManaged: true };
-  } catch (error) {
-    if (trackedKey) disposeOffPeakRunSubscription(trackedKey);
-    throw error;
-  }
-}
-
-interface CronRunDispatchRequest {
-  automationId: string;
-  runId: string;
-  prompt: string;
-  targetTaskId?: string;
-  modelSelection?: ModelSelection;
-  mode?: ZCodeTaskMode;
-  workspacePath: string;
-  workspaceIdentity?: string;
-  projectId?: string | null;
-  hostId?: string;
-  additionalDirectories?: string[];
-}
-
-function resolveAutomationTargetServices(request: {
-  workspacePath: string;
-  workspaceIdentity?: string;
-}): ServiceCollection {
-  const remoteSession = windowRemoteConnectionRegistry.findSessionForWorkspace(request);
-  if (remoteSession) {
-    if (!remoteSession.workspaceIdentity) {
-      throw new Error("Automation 目标 Remote Host 缺少 workspaceIdentity");
-    }
-    return windowRemoteConnectionRegistry.resolveScopedServices({
-      kind: "remote",
-      remoteSessionId: remoteSession.remoteSessionId,
-      workspacePath: request.workspacePath,
-      workspaceIdentity: remoteSession.workspaceIdentity,
-    });
-  }
-  // 远程 Automation 找不到目标 logical session 时，旧派发会静默落到 Local Host，
-  // 从而使用本地模型首选与 Registry。远程身份只能失败，不能跨 Environment fallback。
-  if (request.workspaceIdentity && isRemoteWorkspaceIdentity(request.workspaceIdentity)) {
-    throw new Error("Automation 目标 Remote Host 当前不可用");
-  }
-  if (!activeServices) {
-    throw new Error("Local Host services are not initialized.");
-  }
-  return activeServices;
-}
-
-function cronRunSubscriptionKey(taskId: string, traceId: TraceId): string {
-  return `${taskId}\u0000${traceId}`;
-}
-
-function parseCronRunScheduledAt(runId: string, automationId: string): number | null {
-  const prefix = `${automationId}:`;
-  if (!runId.startsWith(prefix)) return null;
-  const value = Number(runId.slice(prefix.length).split(":")[0]);
-  return Number.isSafeInteger(value) && value > 0 ? value : null;
-}
-
-function markCronRunOutcome(params: {
-  runId: string;
-  automationId: string;
-  workspaceKey: string;
-  scheduledAt: number | null;
-  trigger: "schedule" | "manual";
-  outcome: ZCodeAutomationRunOutcome;
-  error?: string;
-}): void {
-  void recordCronRunOutcomeBestEffort({
-    ...params,
-    repo: cronAutomationRepo,
-    logWarn: (message, error) => logger.warn(message, error),
-  });
-}
-
-function disposeCronRunSubscription(key: string): void {
-  const disposable = cronRunSubscriptions.get(key);
-  if (!disposable) return;
-  cronRunSubscriptions.delete(key);
-  disposable.dispose();
-}
-
-async function applyCronRunConfigToExistingTask(params: {
-  zcodeTaskService: IZCodeTaskService;
-  taskId: string;
-  traceId: TraceId;
-  modelSelection?: ModelSelection;
-  mode?: string;
-}): Promise<void> {
-  let thoughtAppliedWithModel = false;
-  let modeAppliedWithModel = false;
-  if (params.modelSelection) {
-    await params.zcodeTaskService.setAutomationSessionConfig({
-      taskId: params.taskId,
-      traceId: params.traceId,
-      modelSelection: params.modelSelection,
-      thoughtLevel: params.modelSelection.options?.reasoningLevel,
-      mode: params.mode?.trim() as ZCodeTaskMode | undefined,
-    });
-    thoughtAppliedWithModel = true;
-    modeAppliedWithModel = true;
-  }
-  if (!modeAppliedWithModel && params.mode?.trim()) {
-    await params.zcodeTaskService.setConfigOption({
-      taskId: params.taskId,
-      traceId: params.traceId,
-      configId: "mode",
-      value: params.mode.trim(),
-    });
-  }
-  if (!thoughtAppliedWithModel && params.modelSelection?.options?.reasoningLevel) {
-    await params.zcodeTaskService.setConfigOption({
-      taskId: params.taskId,
-      traceId: params.traceId,
-      configId: "thought_level",
-      value: params.modelSelection.options.reasoningLevel,
-    });
-  }
-}
-
-function trackCronRunOutcome(params: {
-  zcodeTaskService: IZCodeTaskService;
-  taskId: string;
-  traceId: TraceId;
-  workspacePath: string;
-  workspaceIdentity?: string;
-  runId: string;
-  automationId: string;
-  workspaceKey: string;
-  scheduledAt: number | null;
-  trigger: "schedule" | "manual";
-}): void {
-  const key = cronRunSubscriptionKey(params.taskId, params.traceId);
-  disposeCronRunSubscription(key);
-  markCronRunOutcome({ ...params, outcome: "running" });
-  const disposable = params.zcodeTaskService.onDynamicTaskTerminalOutcome(params.taskId)(
-    (result) => {
-      if (result.inputId !== params.traceId) return;
-      void settleCronRunTerminalOutcome({
-        ...params,
-        outcome: result.outcome,
-        error: result.error,
-        repo: cronAutomationRepo,
-        logWarn: (message, error) => logger.warn(message, error),
-      });
-      // 定时任务在后台完成后统一置为未读，真正打开 task 时再由导航链路清除。
-      void params.zcodeTaskService.setTaskUnread({
-        taskId: params.taskId,
-        workspacePath: params.workspacePath,
-        ...(params.workspaceIdentity ? { workspaceIdentity: params.workspaceIdentity } : {}),
-        unread: true,
-      });
-      disposeCronRunSubscription(key);
-    },
-  );
-  const claimHeartbeat =
-    params.trigger === "manual"
-      ? startManualClaimHeartbeat({
-          ...params,
-          repo: cronAutomationRepo,
-          logWarn: (message, error) => logger.warn(message, error),
-        })
-      : null;
-  cronRunSubscriptions.set(key, {
-    dispose() {
-      claimHeartbeat?.dispose();
-      disposable.dispose();
-    },
-  });
-}
-
-/**
- * 把一次 cron/manual run 直接提交给当前 host 的 V4 task service。
- * 会话内 automation 可能绑定到未激活 session，必须先恢复再应用保存的运行参数。
- */
-async function dispatchCronRun(request: CronRunDispatchRequest): Promise<{
-  taskId: string;
-  sessionId: string;
-}> {
-  const targetServices = resolveAutomationTargetServices(request);
-  const zcodeTaskService = targetServices.getOptional(IZCodeTaskService);
-  if (!zcodeTaskService) {
-    throw new Error("ZCode task service is not initialized.");
-  }
-  const modelSelectionService = targetServices.getOptional(IModelSelectionService);
-  if (!modelSelectionService) {
-    throw new Error("目标 Host Model Selection service is not initialized.");
-  }
-  // 长期配置是原意图；首次派发在目标 Host 解析后固定。已有 run 必须直接复用，
-  // 不能因账号变化或本次 Registry 读取失败重新解释历史执行选择。
-  const existingRun = await cronAutomationRepo.getRun(request.runId);
-  const resolvedSubmissionModelSelection = await resolveAutomationSubmissionModelSelection({
-    selection: request.modelSelection,
-    fixedSelection: existingRun?.modelSelection,
-    modelSelectionService,
-    // Repo 已在读取前完成离线导入；不再为迁移绕行 Agent/账号服务。
-    // 未迁入或损坏的新值仍由此入口明确拒绝，不能当成跟随 Workspace。
-    readSelection: () =>
-      cronAutomationRepo.getModelSelectionForDispatch(
-        request.automationId,
-        resolveWorkspaceKey(request),
-      ),
-  });
-  const submissionModelSelection = await cronAutomationRepo.fixRunModelSelection(
-    request.runId,
-    resolvedSubmissionModelSelection,
-  );
-  let trackedKey: string | null = null;
-  const workspaceKey = resolveWorkspaceKey(request);
-  const trigger = request.runId.includes(":manual:") ? "manual" : "schedule";
-  const scheduledAt = parseCronRunScheduledAt(request.runId, request.automationId);
-  try {
-    const task = request.targetTaskId
-      ? { taskId: request.targetTaskId }
-      : await zcodeTaskService.createTask({
-          projectId: request.projectId,
-          workspacePath: request.workspacePath,
-          workspaceIdentity: request.workspaceIdentity,
-          additionalDirectories: request.additionalDirectories,
-          model: formatModelPickerValue(submissionModelSelection),
-          mode: request.mode,
-          thoughtLevel: submissionModelSelection.options?.reasoningLevel,
-          automationId: request.automationId,
-        });
-    // 未绑定会话时不能沿用 createTask 的 session trace 作为首条 prompt trace：
-    // CLI 无法从 inputId 还原 manual/schedule admission。
-    // 建会话 trace 与执行 runId 是两种身份；两条派发路径的 prompt 都必须统一使用 runId。
-    const promptTraceId = request.runId as TraceId;
-    if (request.targetTaskId) {
-      // 绑定会话在 app 重启或切换 workspace 后通常不处于 active；旧实现直接
-      // setConfig/sendPrompt 会立即报 Session is not active，看起来像「立即运行」没有触发。
-      await zcodeTaskService.resumeTask({
-        taskId: task.taskId,
-        workspacePath: request.workspacePath,
-        workspaceIdentity: request.workspaceIdentity,
-        additionalDirectories: request.additionalDirectories,
-        model: formatModelPickerValue(submissionModelSelection),
-        thoughtLevel: submissionModelSelection.options?.reasoningLevel,
-        automationId: request.automationId,
-      });
-      await applyCronRunConfigToExistingTask({
-        zcodeTaskService,
-        taskId: task.taskId,
-        traceId: promptTraceId,
-        modelSelection: submissionModelSelection,
-        mode: request.mode,
-      });
-    }
-    const botsService = targetServices.getOptional(IBotsService);
-    if (botsService) {
-      try {
-        await watchCronRunBotDelivery({
-          automationId: request.automationId,
-          runId: promptTraceId,
-          workspaceKey,
-          workspacePath: request.workspacePath,
-          ...(request.workspaceIdentity ? { workspaceIdentity: request.workspaceIdentity } : {}),
-          taskId: task.taskId,
-          repo: cronAutomationRepo,
-          botsService,
-        });
-      } catch (error) {
-        // Bot 回推是 best-effort 辅助通道；配置/凭据/订阅失败不能阻断 automation 派发与结算。
-        logger.warn(
-          `automation Bot delivery subscription failed automation=${request.automationId} provider=unknown`,
-          error,
-        );
-      }
-    }
-    trackedKey = cronRunSubscriptionKey(task.taskId, promptTraceId);
-    trackCronRunOutcome({
-      zcodeTaskService,
-      taskId: task.taskId,
-      traceId: promptTraceId,
-      workspacePath: request.workspacePath,
-      workspaceIdentity: request.workspaceIdentity,
-      runId: request.runId,
-      automationId: request.automationId,
-      workspaceKey,
-      scheduledAt,
-      trigger,
-    });
-    await zcodeTaskService.sendPrompt({
-      taskId: task.taskId,
-      traceId: promptTraceId,
-      content: request.prompt,
-      clientMode: "desktop-continuous",
-      automationId: request.automationId,
-    });
-    // prompt 创建的定时任务带 targetTaskId，追加原会话不能计成 session_create。
-    return { taskId: task.taskId, sessionId: task.taskId };
-  } catch (error) {
-    if (trackedKey) disposeCronRunSubscription(trackedKey);
-    markCronRunOutcome({
-      runId: request.runId,
-      automationId: request.automationId,
-      workspaceKey,
-      scheduledAt,
-      trigger,
-      outcome: "failed",
-      error: error instanceof Error ? error.message : String(error),
-    });
-    throw error;
-  }
-}
-
-async function dispatchManualAutomationRun(params: {
-  automation: ZCodeAutomation;
-  run: ZCodeAutomationRun;
-}): Promise<void> {
-  logger.info(
-    `direct manual automation dispatch started automation=${params.automation.automationId} runId=${params.run.runId}`,
-  );
-  let result: Awaited<ReturnType<typeof dispatchCronRun>>;
-  try {
-    result = await dispatchCronRun({
-      automationId: params.automation.automationId,
-      runId: params.run.runId,
-      prompt: params.automation.prompt,
-      targetTaskId: params.automation.targetTaskId,
-      modelSelection: params.run.modelSelection ?? params.automation.modelSelection,
-      mode: params.automation.mode,
-      workspacePath: params.automation.workspacePath,
-      workspaceIdentity: params.automation.workspaceIdentity,
-      projectId: params.automation.projectId,
-      hostId: params.automation.hostId,
-      additionalDirectories: params.automation.additionalDirectories,
-    });
-  } catch (error) {
-    logger.warn(
-      `direct manual automation dispatch failed automation=${params.automation.automationId} runId=${params.run.runId}:`,
-      error,
-    );
-    await settleManualDispatchFailureBestEffort({
-      repo: cronAutomationRepo,
-      automationId: params.automation.automationId,
-      runId: params.run.runId,
-      workspaceKey: params.automation.workspaceKey,
-      scheduledAt: params.run.scheduledAt ?? null,
-      trigger: "manual",
-      dispatchError: error,
-      logWarn: (message, releaseError) => logger.warn(message, releaseError),
-    });
-    throw error;
-  }
-
-  try {
-    await cronAutomationRepo.markManualRunDispatched({
-      runId: params.run.runId,
-      sessionId: result.sessionId,
-      dispatchedAt: Date.now(),
-    });
-  } catch (error) {
-    // prompt 已经 accepted/queued，台账和累计次数回写失败不能伪装成派发失败并提前释放锁；
-    // 真实终态仍由 trackCronRunOutcome 收口，避免同一 automation 重复排队。
-    logger.warn(
-      `回写 manual automation dispatched 状态与运行次数失败 automation=${params.automation.automationId} runId=${params.run.runId}`,
-      error,
-    );
-  }
-  // sendPrompt ACK 可能只表示进入 busy queue；manual claim 必须保留到对应 turn 终态。
-  logger.info(
-    `direct manual automation dispatch accepted automation=${params.automation.automationId} runId=${params.run.runId} taskId=${result.taskId}`,
-  );
-}
-
 // Node warning 不是远端连接失败，改成结构化 warn，避免默认 stderr 被误染成 error。
 process.on("warning", (warning) => logger.warn(`${warning.name}: ${warning.message}`));
 
@@ -1291,18 +499,6 @@ const quitBlockerReporter = {
     parentPort?.postMessage({ type: HostResponseTypes.QuitBlockersChanged, blockers });
   },
 } satisfies NonNullable<Parameters<typeof createLocalServices>[0]>["quitBlockerReporter"];
-
-const cuaOperationStateReporter = {
-  onStateChanged(event) {
-    if (!parentPort) {
-      return;
-    }
-    parentPort.postMessage({
-      type: HostResponseTypes.CuaOperationState,
-      ...event,
-    });
-  },
-} satisfies NonNullable<Parameters<typeof createLocalServices>[0]>["cuaOperationStateReporter"];
 
 let untrackedPromptRpcCount = 0;
 function reportHostRunningTaskCount(): void {
@@ -1794,7 +990,6 @@ function resolveHostClientLanguage(): Locale | undefined {
 let replyLanguage: string | null = null;
 let activeHostApiNetworkTransport: HostApiNetworkTransport | null = null;
 let sourceServerDirectory: SourceServerDirectory | null = null;
-let serverOpsBridge: ReturnType<typeof createServerOpsBridge> | undefined;
 let sourceServerConnectionManager: SourceServerConnectionManager | null = null;
 let sourceServerManagementService: SourceServerManagementService | null = null;
 let sourceServerArtifactPolicy: SourceServerArtifactPolicy = "release-versioned";
@@ -1813,47 +1008,14 @@ function notifyProjectChange(): void {
     .catch((error) => logger.warn("failed to notify project change", error));
 }
 
-/** Bot 只取得当前 Source 代际，不拥有连接，也不创建 logical tab。 */
-function resolveBotProjectConnection(hostId: string): BotProjectConnection | undefined {
+function readSourceConnectionOwner(hostId: string): object | undefined {
   const serverId = parseRemoteWorkspaceIdentity(
     buildRemoteHostWorkspaceIdentity(hostId, "/"),
   )?.sourceServerId;
   if (!serverId) return undefined;
   const registered = windowRemoteConnectionRegistry.getOnlineSource(serverId);
-  if (registered) {
-    const services = registered.services;
-    return {
-      owner: registered.capabilities?.physicalOwner?.() ?? services,
-      taskService: createControllerRoutedTaskService(services.get(IZCodeTaskService), {
-        kind: "local",
-      }),
-      modelSelectionService: services.get(IModelSelectionService),
-      agentService: services.get(IZCodeAgentService),
-      bindWorkspace: async (target) => {
-        await registered.capabilities?.bindWorkspaceIdentity?.({
-          workspacePath: target.workspacePath,
-          stableWorkspaceIdentity: target.workspaceIdentity,
-          legacyRouteHint: target.workspaceIdentity,
-        });
-      },
-    };
-  }
-  const connection = sourceServerConnectionManager?.getOnlineConnection(serverId);
-  if (!connection) return undefined;
-  return {
-    owner: connection.services,
-    taskService: createControllerRoutedTaskService(connection.services.zcodeTaskService, {
-      kind: "local",
-    }),
-    modelSelectionService: connection.services.modelSelectionService,
-    agentService: connection.services.zcodeAgentService,
-    bindWorkspace: async (target) => {
-      await connection.services.sourceServerWorkspaceService.resolveWorkspace({
-        workspacePath: target.workspacePath,
-        legacyRouteHint: target.workspaceIdentity,
-      });
-    },
-  };
+  if (registered) return registered.capabilities?.physicalOwner?.() ?? registered.services;
+  return sourceServerConnectionManager?.getOnlineConnection(serverId)?.services;
 }
 
 function requireActiveHostApiNetworkTransport(): HostApiNetworkTransport {
@@ -1883,8 +1045,6 @@ async function ensureSourceServerConnectionManager(): Promise<SourceServerConnec
       sourceServerArtifactPolicy,
       connectServer: (options) =>
         connectDesktopSourceServer(options, {
-          resolveServices: (scope) => windowRemoteConnectionRegistry.resolveScopedServices(scope),
-          getBots: () => activeServices?.getOptional(IBotsService),
           readDynamicWorkflowMode: async () =>
             (await activeServices?.get(ISettingService).get())?.dynamicWorkflowMode,
           onModeSyncError: (error) =>
@@ -1927,9 +1087,7 @@ async function createWindowRemoteConnectionHandle(params: {
   }
   const closeListeners = new Set<(event: WindowRemoteConnectionCloseEvent) => void>();
   const reconnectListeners = new Set<() => void>();
-  let topicResourceRelay: ReturnType<typeof createWindowTopicResourceRelay> | undefined;
   const notifyClose = (event: WindowRemoteConnectionCloseEvent) => {
-    topicResourceRelay?.dispose();
     for (const listener of closeListeners) {
       listener(event);
     }
@@ -1962,27 +1120,16 @@ async function createWindowRemoteConnectionHandle(params: {
       intent: params.membershipIntent ?? "add",
     });
     params.signal.throwIfAborted();
-    topicResourceRelay = createWindowTopicResourceRelay({
-      getPeerAgentService: () => connection?.services.zcodeAgentService,
-      resolveServices: (scope) => windowRemoteConnectionRegistry.resolveScopedServices(scope),
-      getBots: () => activeServices?.getOptional(IBotsService),
+    connection = await connectServerRemote(admission.target, {
+      signal: params.signal,
+      fetchImpl: requireActiveHostApiNetworkTransport().fetch,
+      commitMembership: admission.commit,
+      onClose: ({ code, reason }) => {
+        sourceClosed = true;
+        detachOwnSourceSettings();
+        notifyClose({ exitCode: code, signal: null, ...(reason ? { error: reason } : {}) });
+      },
     });
-    try {
-      connection = await connectServerRemote(admission.target, {
-        signal: params.signal,
-        fetchImpl: requireActiveHostApiNetworkTransport().fetch,
-        commitMembership: admission.commit,
-        topicResourceChannel: topicResourceRelay.channel,
-        onClose: ({ code, reason }) => {
-          sourceClosed = true;
-          detachOwnSourceSettings();
-          notifyClose({ exitCode: code, signal: null, ...(reason ? { error: reason } : {}) });
-        },
-      });
-    } catch (error) {
-      topicResourceRelay.dispose();
-      throw error;
-    }
   } else {
     if (!sourceServerDirectory) {
       throw new Error("Source Server manager 尚未初始化");
@@ -2097,7 +1244,6 @@ async function createWindowRemoteConnectionHandle(params: {
   }
 
   if (params.signal.aborted) {
-    topicResourceRelay?.dispose();
     await disposeHostRemoteConnection(connection);
     throw new Error("远程连接已取消");
   }
@@ -2216,7 +1362,6 @@ async function createWindowRemoteConnectionHandle(params: {
       }
       disposed = true;
       detachOwnSourceSettings();
-      topicResourceRelay?.dispose();
       closeListeners.clear();
       reconnectListeners.clear();
       managerStateSubscription?.dispose();
@@ -2387,16 +1532,6 @@ const windowRemoteConnectionRegistry = createWindowRemoteConnectionRegistry<
 });
 
 const windowHostControllerRuntime = createWindowHostControllerRuntime({
-  onRunStarted: (run) =>
-    parentPort?.postMessage({
-      type: HostResponseTypes.Broadcast,
-      message: { channel: "mobile-push:run", payload: run },
-    }),
-  onNotification: (event) =>
-    parentPort?.postMessage({
-      type: HostResponseTypes.Broadcast,
-      message: { channel: "mobile-push:event", payload: event },
-    }),
   createId: randomUUID,
   readHostTaskList: (query) => {
     if (!activeServices) throw new Error("Window Host services unavailable");
@@ -2631,18 +1766,6 @@ function createControllerRoutedTaskService(
         };
       }
       const value = Reflect.get(target, property, receiver) as unknown;
-      if (
-        typeof value === "function" &&
-        [
-          "getBotGroupTaskBlockReason",
-          "cancelBotGroupInput",
-          "submitBotGroupInput",
-          "readBotTopicSummaries",
-        ].includes(String(property))
-      ) {
-        return (params: Record<string, unknown>) =>
-          value.call(target, bindBotGroupTaskScope(params, attachmentScope));
-      }
       return typeof value === "function" ? value.bind(target) : value;
     },
   });
@@ -2922,15 +2045,6 @@ async function disposeHostResources(reason: string): Promise<HostShutdownResult>
     hostMemoryDiagnostics.stop();
     disposeAttachedServicePorts();
     windowHostControllerRuntime.dispose();
-    for (const key of Array.from(cronRunSubscriptions.keys())) {
-      disposeCronRunSubscription(key);
-    }
-    cronAutomationRepo.close();
-    for (const key of Array.from(offPeakRunSubscriptions.keys())) {
-      disposeOffPeakRunSubscription(key);
-    }
-    disposeOffPeakRuntime();
-    offPeakTaskRepo.close();
 
     if (activeSessionRealtimePort) {
       activeSessionRealtimePort.dispose();
@@ -2950,8 +2064,6 @@ async function disposeHostResources(reason: string): Promise<HostShutdownResult>
         {
           name: "source-server-manager-dispose",
           run: async () => {
-            serverOpsBridge?.dispose();
-            serverOpsBridge = undefined;
             sourceServerConnectionManager?.dispose();
             sourceServerManagementService?.dispose();
             sourceSettingsStateSubscription?.dispose();
@@ -3018,15 +2130,6 @@ function disposeHostResourcesBestEffort(reason: string): void {
   hostNetworkCapture.setCaptureId(null);
   disposeAttachedServicePorts();
   windowHostControllerRuntime.dispose();
-  for (const key of Array.from(cronRunSubscriptions.keys())) {
-    disposeCronRunSubscription(key);
-  }
-  cronAutomationRepo.close();
-  for (const key of Array.from(offPeakRunSubscriptions.keys())) {
-    disposeOffPeakRunSubscription(key);
-  }
-  disposeOffPeakRuntime();
-  offPeakTaskRepo.close();
   void windowRemoteConnectionRegistry.dispose();
 
   if (activeServices) {
@@ -3182,7 +2285,7 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
       const navigation = createProjectWorkspaceNavigation({
         projectService: services.get(IProjectService),
         remoteProjectService: services.get(IRemoteProjectService),
-        readConnectionOwner: (hostId) => resolveBotProjectConnection(hostId)?.owner,
+        readConnectionOwner: readSourceConnectionOwner,
         openRemoteWorkspace: async ({ host, directories, owner, assertCurrent }) => {
           assertHost();
           const serverId = parseRemoteWorkspaceIdentity(
@@ -3243,15 +2346,6 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
   }
 
   if (msg.type === HostMessageTypes.CuaPipFocusChanged) {
-    const service = activeServices?.getOptional(ICuaPipSessionService);
-    if (service) {
-      void service.publishFocus(msg.event);
-    } else {
-      // 取不到服务时过去静默丢弃，focus-changed 于是从链路上凭空消失
-      // （dev 实测 0 条，正式包同期 92 条）。补这条才能把「main 没发」与
-      // 「host 收到了但服务没注册」分开。
-      logger.warn("[cua-pip-session] focus event dropped: service unavailable");
-    }
     return;
   }
 
@@ -3302,77 +2396,6 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
 
   if (msg.type === HostMessageTypes.PluginSandboxRegisterResult) {
     pluginSandboxRegistrationBridge.accept(msg);
-    return;
-  }
-
-  if (msg.type === HostMessageTypes.CronRun) {
-    if (databaseStartup?.coordinator.snapshot.phase !== "ready") {
-      parentPort.postMessage({
-        type: HostResponseTypes.CronRunResult,
-        runId: msg.runId,
-        ok: false,
-        error: "Local database startup is not ready",
-        failureKind: "transient",
-      });
-      return;
-    }
-    void (async () => {
-      try {
-        const dispatchResult = await dispatchCronRun({
-          ...msg,
-          mode: msg.mode as ZCodeTaskMode | undefined,
-        });
-        parentPort.postMessage({
-          type: HostResponseTypes.CronRunResult,
-          runId: msg.runId,
-          ok: true,
-          ...dispatchResult,
-        });
-      } catch (error) {
-        parentPort.postMessage({
-          type: HostResponseTypes.CronRunResult,
-          runId: msg.runId,
-          ok: false,
-          error: error instanceof Error ? error.message : String(error),
-          failureKind: "transient",
-        });
-      }
-    })();
-    return;
-  }
-
-  if (msg.type === HostMessageTypes.OffPeakRun) {
-    if (databaseStartup?.coordinator.snapshot.phase !== "ready") {
-      parentPort.postMessage({
-        type: HostResponseTypes.OffPeakRunResult,
-        offPeakTaskId: msg.offPeakTaskId,
-        ok: false,
-        error: "Local database startup is not ready",
-        failureKind: "transient",
-      });
-      return;
-    }
-    void (async () => {
-      try {
-        const dispatchResult = await dispatchOffPeakRun(msg);
-        parentPort.postMessage({
-          type: HostResponseTypes.OffPeakRunResult,
-          offPeakTaskId: msg.offPeakTaskId,
-          ok: true,
-          ...dispatchResult,
-        });
-      } catch (error) {
-        parentPort.postMessage({
-          type: HostResponseTypes.OffPeakRunResult,
-          offPeakTaskId: msg.offPeakTaskId,
-          ok: false,
-          error: error instanceof Error ? error.message : String(error),
-          // 确定性模型/凭证配置错误重试不会自愈；交给 scheduler 转 failed，
-          // 未知及生命周期错误仍按 transient 保持原退避语义。
-          failureKind: error instanceof OffPeakPermanentDispatchError ? "permanent" : "transient",
-        });
-      }
-    })();
     return;
   }
 
@@ -3964,13 +2987,7 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
           transport: hostApiNetworkTransport,
           log: (message, details) => logger.warn(message, details),
           establishOwner: () => {
-            serverOpsBridge = createServerOpsBridge(
-              join(getAppConfigDir(), "server-ops.json"),
-              () => sourceServerDirectory,
-              (profile) => sourceServerConnectionManager?.getSshFileTransfer(profile),
-            );
             const initializedServices = createLocalServices({
-              resolveServerOpsBridge: serverOpsBridge.environment,
               enableImagegen: true,
               // 固定目录与发布目标无关；准备完成后，既有会话下一条命令即可找到入口。
               preinstalledToolsBinDir: resolvePreinstalledToolsBinDir({
@@ -3986,14 +3003,6 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
               // 插件管理变更在 Window Host 成功返回后重推扩展进程的插件清单（§3.4），
               // 配置与重置另通知该插件的扩展设置订阅者（§16.7）。
               onPluginManagementMutated: (change) => windowHostExtensions?.refreshInventory(change),
-              resolveBotProjectConnection,
-              resolveBotRemoteWorkspace: (workspace) =>
-                sourceServerDirectory
-                  ? resolveBotRemoteWorkspace(workspace, "lookup", {
-                      directory: sourceServerDirectory,
-                      listSessions: () => windowRemoteConnectionRegistry.listSessions(),
-                    })
-                  : Promise.resolve(null),
               setWorkspaceProjection,
               remoteProjectConnection: {
                 connectHost: async (host) => {
@@ -4201,10 +3210,6 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
                   request,
                 });
               },
-              onAutomationManualRunRequested: dispatchManualAutomationRun,
-              onOffPeakSchedulerWakeRequested: () => {
-                parentPort?.postMessage({ type: HostResponseTypes.OffPeakSchedulerWakeRequest });
-              },
               onProviderProvisioningSourceChanged: (trigger) => {
                 parentPort?.postMessage({
                   type: HostResponseTypes.ProviderProvisioningSourceChanged,
@@ -4215,9 +3220,6 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
               // 再经 parentPort 到 main 的 WebContentsView+CDP 执行。
               browserControlExecutor: browserControlMainBridge,
               appControlNavigation,
-              // CUA 顶部提示属于物理 Windows 桌面投影；非 Windows 和远端 authority 都不得上报。
-              cuaOperationStateReporter:
-                process.platform === "win32" ? cuaOperationStateReporter : undefined,
             });
             activeServices = initializedServices;
             activeHostApiNetworkTransport = hostApiNetworkTransport;

@@ -20,7 +20,7 @@ import {
 
 import { executeAdapterGenerateText } from "../../adapters/tests/test-adapter-model.js";
 import {
-  TestAiSdkModelAdapter,
+  TestPiModelAdapter,
   TestProviderConfigFixture,
 } from "../../adapters/tests/test-provider-config.js";
 
@@ -86,7 +86,7 @@ function createContextRecovery(input: {
           }
           // 用真实 Adapter 验证成功 finish 在边界归一为失败，并把网络事实交给同一 Core sink。
           const invocation = getCurrentModelInvocationContext();
-          const adapter = new TestAiSdkModelAdapter({
+          const adapter = new TestPiModelAdapter({
             registry: new TestProviderConfigFixture({
               providers: {
                 test: { kind: "custom", createLanguageModel: (modelId) => ({ modelId }) as never },

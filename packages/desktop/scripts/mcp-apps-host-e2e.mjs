@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { DatabaseSync } from "node:sqlite";
-import { parseMcpAppsHostOptions, resolveMcpAppsHostLaunch } from "./mcp-apps-host-options.mjs";
+import { parseMcpAppsHostOptions } from "./mcp-apps-host-options.mjs";
 import {
   quoteArgsForWindowsShell,
   resolveSpawnRuntimeOptions,
@@ -196,16 +196,15 @@ for (const mode of modes) {
       env.ZCODE_PHOTOCRAFT_ONLY = "1";
     }
     delete env.ELECTRON_RUN_AS_NODE;
-    const launch = resolveMcpAppsHostLaunch(
-      electron,
+    const args =
       mode === "session-ready" ||
-        mode === "background" ||
-        mode === "chain" ||
-        mode === "interaction" ||
-        mode === "managed" ||
-        mode === "rows" ||
-        mode === "sampling" ||
-        mode === "showcase"
+      mode === "background" ||
+      mode === "chain" ||
+      mode === "interaction" ||
+      mode === "managed" ||
+      mode === "rows" ||
+      mode === "sampling" ||
+      mode === "showcase"
         ? [
             join(output, `${mode}-main.cjs`),
             output,
@@ -218,10 +217,8 @@ for (const mode of modes) {
           ? [join(output, "managed-empty-main.cjs"), output, join(output, "managed-profile")]
           : mode === "retention"
             ? [join(output, "retention-main.cjs"), output, join(output, "retention-profile")]
-            : [join(output, "main.cjs"), output, join(output, "profile"), mode],
-      env,
-    );
-    const child = spawn(launch.command, launch.args, { env, stdio: "inherit" });
+            : [join(output, "main.cjs"), output, join(output, "profile"), mode];
+    const child = spawn(electron, args, { env, stdio: "inherit" });
     // managed 组新增真实冷恢复；这里只限制整组总耗时，ready 顺序仍由事件闸门断言。
     const watchdog = setTimeout(
       () => {

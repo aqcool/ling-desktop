@@ -1,5 +1,5 @@
 import { sortByCompleteIndex, type ToolSearchExecutionContext } from "@zcode/contracts";
-import { createPartId, TurnMachineImpl } from "../deps.js";
+import { createPartId, SessionEventType, TurnMachineImpl } from "../deps.js";
 import type {
   MessageId,
   ToolCallId,
@@ -9,6 +9,7 @@ import type {
 } from "../deps.js";
 import {
   emitStreamingToolLedgerUpdate,
+  stringifyToolResultOutput,
   throwIfTurnAborted,
   toRecordInput,
 } from "../helpers/index.js";
@@ -42,6 +43,7 @@ export async function executeToolCallsForModelStep(
     assistantMessageId: MessageId;
     modelTraceContext: TraceContext;
     result: RuntimeModelTextResult;
+    desktopResults?: ToolExecutionResult[];
     streamedToolResults?: StreamedToolExecutionResult[];
     toolCalls: ToolCallInput[];
   },
@@ -132,7 +134,18 @@ export async function executeToolCallsForModelStep(
   // assistant tool_use 已经进入 history 后，Stop 不能在 tool result
   // 创建前直接抛出。继续把 aborted signal 交给 executor，由现有取消路径为
   // 每个 tool call 生成 ToolCancelled result，再由 turn loop 感知 abort。
-  const schedule = await this.scheduleTools(coreToolCalls);
+  // Pi 已经执行完本批工具。这里只投影收到的结果顺序，不能再次按旧注册表规划执行。
+  const schedule = options.desktopResults
+    ? {
+        executionOrder: options.desktopResults.map((r) => r.toolCallId as ToolCallId),
+        parallelGroups: [],
+        items: options.desktopResults.map((r) => ({
+          toolCallId: r.toolCallId as ToolCallId,
+          dependencies: [],
+          canRunParallel: false,
+        })),
+      }
+    : await this.scheduleTools(coreToolCalls);
   state.turnMachine = new TurnMachineImpl(
     state.turnMachine.scheduleTools(coreToolCalls, this.toScheduleState(schedule)),
   );
@@ -141,11 +154,13 @@ export async function executeToolCallsForModelStep(
   );
   let pendingExecutionResults: ToolExecutionResult[] = [];
   state.turnMachine = new TurnMachineImpl(state.turnMachine.startToolExecution());
+  const pendingSchedule =
+    pendingToolCalls.length &&
+    pendingToolCalls.length !== coreToolCalls.length &&
+    !options.desktopResults
+      ? await this.scheduleTools(pendingToolCalls)
+      : schedule;
   if (pendingToolCalls.length > 0) {
-    const pendingSchedule =
-      pendingToolCalls.length === coreToolCalls.length
-        ? schedule
-        : await this.scheduleTools(pendingToolCalls);
     const scheduledEvents = await this.emitToolScheduledEvents(
       pendingToolCalls,
       pendingSchedule,
@@ -153,6 +168,31 @@ export async function executeToolCallsForModelStep(
       options.modelTraceContext,
     );
     state.events.push(...scheduledEvents);
+  }
+  if (options.desktopResults) {
+    // Pi 已执行工具，不会经过旧 executor 的终态回调。按原 ID 收口，否则 V4 在回合结束时会误报失败。
+    pendingExecutionResults = options.desktopResults;
+    for (const result of pendingExecutionResults) {
+      const toolCallId = result.toolCallId as ToolCallId;
+      const event = result.error
+        ? this.createEvent(
+            SessionEventType.ToolCallError,
+            { toolCallId, error: result.error },
+            options.modelTraceContext,
+          )
+        : this.createEvent(
+            SessionEventType.ToolCallResult,
+            {
+              toolCallId,
+              result: { success: result.success, content: stringifyToolResultOutput(result) },
+              duration: result.durationMs,
+            },
+            options.modelTraceContext,
+          );
+      await this.appendEvent(event, options.modelTraceContext);
+      state.events.push(event);
+    }
+  } else if (pendingToolCalls.length > 0) {
     for (const toolCall of pendingToolCalls) {
       await emitStreamingToolLedgerUpdate(this, state.events, options.modelTraceContext, {
         assistantMessageId: options.assistantMessageId,

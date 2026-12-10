@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { createSessionId, type Model, type ModelRequest } from "@zcode/contracts";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
-import { toAiSdkMessages } from "../../adapters/src/model/transform.js";
+import { piHistory } from "../../adapters/tests/pi-capture.js";
 import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
 import { collectDiscoveredTools } from "../src/tool/search/history.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
@@ -20,10 +20,7 @@ it("keeps a SQLite goal active when the no-tool verifier rejects completion afte
     async generateText(request) {
       requests.push(request);
       // 使用真实 Adapter 投影；协议不配套时会抛错并触发 verifier 的既有 fail-open。
-      toAiSdkMessages(request.messages, {
-        providerKind: "anthropic",
-        toolSearchEnabled: request.toolSearchEnabled,
-      });
+      piHistory(request.messages);
       if (requests.length === 1)
         return {
           text: "",

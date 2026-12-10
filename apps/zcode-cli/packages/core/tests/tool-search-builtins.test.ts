@@ -39,8 +39,6 @@ function fixture(embeddedSearchEnabled = false) {
     submitResultSchema: { type: "object", properties: { answer: { type: "string" } } },
     includeEscalate: true,
     includeWorkflow: true,
-    includeAutomation: true,
-    includeOffPeak: true,
     includeDynamicWorkflow: true,
     includeNodeRepl: true,
     includeBrowserUse: true,

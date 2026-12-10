@@ -5,6 +5,17 @@ import { SERVER_HTTP_DEFINES, SERVER_HTTP_EXTERNAL_DEPENDENCIES } from "../tsup.
 import { loadBuiltinProviderConfig } from "../../../scripts/builtin-provider-config.mjs";
 
 describe("server tsup config", () => {
+  it.each([
+    ["production", "zcode-builtin.json"],
+    ["test", "zcode-builtin.test.json"],
+  ])("reads the %s release from the provider package resources", async (environment, filename) => {
+    const result = await loadBuiltinProviderConfig({ env: { ZCODE_ENV: environment } });
+    expect(result.environment).toBe(environment);
+    expect(result.sourcePath).toBe(
+      resolve(import.meta.dirname, "../../provider-node/resources", filename),
+    );
+  });
+
   it("embeds the selected environment's Built-in config used by the HTTP entry", async () => {
     const expected = await loadBuiltinProviderConfig();
     expect(JSON.parse(SERVER_HTTP_DEFINES.__ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__)).toBe(

@@ -20,7 +20,7 @@
 ## 0. 任务定位
 
 ZCode Built-in Provider Config 与 ZCode Built-in Model Config Rules 当前只从随仓库和安装包发布的
-`config/provider/zcode-builtin.json` 读取。本 Todo 将 `/api/v1/client/configs` 增加为这同一份 Built-in
+`packages/provider-node/resources/zcode-builtin.json` 读取。本 Todo 将 `/api/v1/client/configs` 增加为这同一份 Built-in
 事实的远端优先发布通道，并为每个 Environment 保存最近一次确认可用的远端配置（Last Known Good，LKG）。
 
 本 Todo 只做完成该目标所需的最小改动，不统一重构现有 Client Config 基础设施：
@@ -143,7 +143,7 @@ Built-in Release 的业务完整性发布门禁不属于客户端同步首版；
 | Environment Active Cache | 当前 Environment 已接受并正在使用的 Built-in；同时承担 LKG | 跨进程重启   | 是，原子替换         |
 | Remote Config            | `/client/configs.data.configs.zcodeBuiltin` 当前响应       | 单次远端刷新 | 不直接作为持久化文件 |
 
-运行时不得改写仓库中的 `config/provider/zcode-builtin.json` 或安装包只读资产。远端成功结果只原子替换所属
+运行时不得改写仓库中的 `packages/provider-node/resources/zcode-builtin.json` 或安装包只读资产。远端成功结果只原子替换所属
 Environment 的可写 `active.json`。该文件既是 Host/Worker 共同读取的活动 Source，也是重启时的 LKG；不再维护
 第二份 LKG 文件。
 
@@ -486,7 +486,7 @@ publish Source changed
 
 - `@zcode/provider-node` 增加严格两层 Release Schema、Bundled/Active 候选选择、原子 Active Source、
   跨进程刷新控制文件与 Remote Synchronizer；
-- 正式 `config/provider/zcode-builtin.json` 已迁为 `revision=1` 的两层 Release；
+- 正式 `packages/provider-node/resources/zcode-builtin.json` 已迁为 `revision=1` 的两层 Release；
 - Services Environment 组合根使用当前 Endpoint、App Version、平台参数和既有 `ApiClient` 后台读取
   `/api/v1/client/configs`；Local/Remote Host 向 Worker 注入 Active 路径；
 - Standalone Server 复用 Services owner；独立 Prompt CLI/TUI 负责自己的 Active/LKG 与后台刷新，Host

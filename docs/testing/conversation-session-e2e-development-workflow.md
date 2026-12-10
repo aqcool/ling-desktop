@@ -88,10 +88,7 @@ E2E 落地回答“怎么稳定测”：
 4. 整理 provider replay fixture 和文件 fixture，形成正式测试合同。
 5. 从场景目录移除 `manual-review/pending`，保留 `packages/desktop/test/e2e/conversation-session/<scenario>/`。
 6. 跑本地 default replay。
-7. 需要进入 Docker suite 时，先单 spec 跑 `replay-isolated`，通过后再登记进 Docker preset。
-8. 常规 Docker 回归按 suite 批量运行，复用同一个镜像、容器和 WDIO 构建入口。
-9. MR 与 GitLab Web pipeline 通过手动 optional job 跑正式目录下的 default replay。入口复用 `ZCODE_E2E_SPEC=./test/e2e/conversation-session/**/*.test.ts` 等递归 glob，配合 `ZCODE_E2E_EXCLUDE_SPEC=./test/e2e/**/manual-review/**/*.test.ts` 排除候选。分片与 MR 增量选择在展开后同样排除候选，场景目录不改变准入状态。
-10. Docker CI 只收已经自动化稳定的 suite。
+7. MR 与 GitLab Web pipeline 通过手动 optional job 跑正式目录下的 default replay。入口复用 `ZCODE_E2E_SPEC=./test/e2e/conversation-session/**/*.test.ts` 等递归 glob，配合 `ZCODE_E2E_EXCLUDE_SPEC=./test/e2e/**/manual-review/**/*.test.ts` 排除候选。分片与 MR 增量选择在展开后同样排除候选，场景目录不改变准入状态。
 
 默认 Desktop 全量入口按任意层级的 `manual-review` 目录统一排除候选，不能只枚举已知领域，
 否则新增 bots/settings/feedback 目录会被单进程全量误收。显式 spec 或 manual-review 模式仍可
@@ -503,19 +500,12 @@ E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/com
 如果 case 的产品语义就是不触发 provider 请求，manifest 必须使用
 `providerRequestPolicy: "none"` 明确这一点；真实供应商专项按上述 `external-live` 合同验证，其余空的 case-local fixture 不能转正。
 
-进入 Docker preset 前还需要：
-
-1. Docker `replay-isolated` 通过。
-2. artifact 路径写入运行记录或 PR 描述。
-3. `manual-review/pending` 下的 spec 不直接加入 Docker preset。
-4. 使用 `e2e:docker:admit` 同步 Docker preset 和准入文档。
-
 ## Skill 入口
 
 这份文档是 conversation session 领域的落地实例；通用流程由两个 skill 承接：
 
 - `.agents/skills/feature-boundary-planner`：从功能变动、matrix、formal-proof 和剪枝对话产出需要覆盖的 case 文档。
-- `.agents/skills/e2e-case-lifecycle`：从 manual-review spec、capture/replay fixture、promotion、Docker admission 到 CI 的稳定化流程。
+- `.agents/skills/e2e-case-lifecycle`：从 manual-review spec、capture/replay fixture、promotion 到 CI 的稳定化流程。
 
 ## 工具化流程
 
@@ -535,7 +525,7 @@ promotion 工具只做确定性脚手架：
 5. 在同一文件事务内运行 `pnpm audit:conversation-session-coverage`；只有 audit 通过才保留转正结果。
 6. audit 失败或执行异常时恢复 spec、fixture、manifest 与 coverage matrix 的转正前快照，退出码为 1，
    禁止留下 formal admission 半状态。
-7. 输出后续运行 fixture check、case-local replay、default replay 与 Docker admission 的命令。
+7. 输出后续运行 fixture check、case-local replay与 default replay 的命令。
 
 promotion 工具不自动决定产品语义，也不把 capture artifact 直接当合同。由于 `--apply` 会在转正事务内执行
 formal audit，开发者必须在 pending 阶段根据人工 review 和请求分类先填好 `fixtures` / `requests`，并让
@@ -552,36 +542,6 @@ pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conve
 
 第一条 replay 命令显式只加载 common + case-local fixture，用来证明正式 case 不依赖 legacy `provider-basic.json` 的专用兜底。
 
-进入 Docker suite 前，先跑单 spec 的断网容器证明：
-
-```bash
-E2E_SPEC=./test/e2e/conversation-session/<scenario>/<case>.test.ts \
-  pnpm run test:e2e:container
-```
-
-通过后再登记进 `conversation-session-verified`：
-
-```bash
-pnpm --filter @zcode/desktop e2e:docker:admit -- \
-  --spec ./test/e2e/conversation-session/<scenario>/<case>.test.ts \
-  --verified \
-  --artifact packages/desktop/.e2e-artifacts/<run-id> \
-  --apply
-
-pnpm run test:e2e:container:conversation
-```
-
-`e2e:docker:admit` 只做机械登记：更新 `scripts/test-desktop-e2e-container.sh` 里的
-`conversation-session-verified` preset，并同步
-`docs/testing/conversation-session-docker-automation-plan.md`。它不会替代单 spec 的
-Docker 证明，也不会允许 `manual-review/pending` spec 直接进 suite。
-
-进入 suite 后，常规回归不再按 case 单独 build/run Docker。`conversation-session-verified`
-会把多条 spec 传入同一次 WDIO 运行，复用 Docker 镜像、容器启动、desktop app 构建和
-agent server 构建成本。单 spec Docker 运行保留给准入证明和失败定位；真实 capture、
-fault-stream、性能/时序敏感、会污染全局配置或依赖特殊网络/文件系统状态的 case，再拆到
-独立 preset 或独立容器运行。
-
 ## 当前 MVP
 
 第一阶段只做 E2E 落地流水线的基础设施：
@@ -591,7 +551,6 @@ fault-stream、性能/时序敏感、会污染全局配置或依赖特殊网络/
 3. `conversation-session-running-actions` 作为第二个样板，覆盖通用只读 tool call、case-local final response 和 controlled slow stream 的组合。
 4. 提供 `e2e:fixture:check` 秒级检查命令，检查 JSON shape、manifest、fixture id 和 spec marker 覆盖。
 5. 提供 `e2e:promote` 转正脚手架，减少移动 spec、修 import、建 manifest 的重复操作。
-6. 提供 `e2e:docker:admit` Docker 准入脚手架，减少维护 preset 和准入文档的重复操作。
 
 后续再补 capture-to-fixture，把 capture artifact 自动转换成待 review 的 main/common/ignore/synthetic 草稿。
 
@@ -615,7 +574,7 @@ child 分配 mock 端口 → 获得构建锁 → 编译对应 origin → 复制�
 case-local fixture 也按 spec 文件名加载，根目录 UI 用例使用 ui-shell fixture；不能因移走
 pending 或取消显式 fixture 环境变量而丢失本例响应。没有模型请求的领域继续使用其现有
 平台/文件/HTTP fixture。生产 renderer 堆保留检查使用独立 node:test 入口，不能混入 WDIO。
-人工复核、正式本地回放和 Linux Docker admission 分别记录；本地通过不自动代表 Docker 准入。
+人工复核和正式本地回放分别记录。
 
 旧版升级/回退用例需要 `R3_STAGING_SERVER_BASE` 指向已验真的
 `7a6e2eb3f1946aba9155155178e86cd947cee655` Desktop、Server、Agent 构建，

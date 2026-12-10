@@ -25,7 +25,7 @@ const { services, workspaceIdentityMapper, migrationFailedPathCount } =
   await createServerHostServices({
     sourceServerId: serverId,
     providerProvisioningTargetEnabled: true,
-    zcodeBuiltinProviderConfigFilePath: resolve("../../config/provider/zcode-builtin.json"),
+    zcodeBuiltinProviderConfigFilePath: resolve("../../packages/provider-node/resources/zcode-builtin.json"),
   });
 // 仅观测真实服务入参，继续调用原实现，避免将模型回复成功误当作项目绑定成功。
 const provisioning = services.get(IProviderProvisioningTargetService);

@@ -3,7 +3,7 @@ import type { Logger, ModelNetworkStatusEvent, ModelStreamEvent } from "@zcode/c
 import type { AiSdkModelRuntime } from "../src/model/runner.js";
 import { ProviderBusinessError } from "../src/model/model-execution.js";
 import {
-  TestAiSdkModelAdapter as AiSdkModelAdapter,
+  TestPiModelAdapter as PiModelAdapter,
   TestProviderConfigFixture,
 } from "./test-provider-config.js";
 import { executeAdapterGenerateText, executeAdapterStreamText } from "./test-adapter-model.js";
@@ -19,7 +19,7 @@ const PROVIDER_BRACKET_RATE_LIMIT_MESSAGE = `[1302][Rate limit reached for reque
 const PROVIDER_SOCKET_RESET_REQUEST_ID = "call_00_socket_reset";
 const PROVIDER_SOCKET_RESET_MESSAGE = "Cannot connect to API: socket hang up";
 
-describe("AiSdkModelAdapter provider business network retries", () => {
+describe("PiModelAdapter provider business network retries", () => {
   it("retries HTTP 200 provider network business errors before succeeding", async () => {
     const events: ModelNetworkStatusEvent[] = [];
     let attempts = 0;
@@ -256,7 +256,7 @@ describe("AiSdkModelAdapter provider business network retries", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 3, maxDelayMs: 0 },
       runtime,
@@ -342,7 +342,7 @@ describe("AiSdkModelAdapter provider business network retries", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
       runtime,
@@ -422,7 +422,7 @@ describe("AiSdkModelAdapter provider business network retries", () => {
           } as never;
         },
       };
-      const adapter = new AiSdkModelAdapter({
+      const adapter = new PiModelAdapter({
         logger,
         registry: registry(),
         retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
@@ -774,8 +774,8 @@ describe("AiSdkModelAdapter provider business network retries", () => {
   });
 });
 
-function adapterWithRuntime(runtime: AiSdkModelRuntime): AiSdkModelAdapter {
-  return new AiSdkModelAdapter({
+function adapterWithRuntime(runtime: AiSdkModelRuntime): PiModelAdapter {
+  return new PiModelAdapter({
     registry: registry(),
     retry: { baseDelayMs: 0, jitter: false, maxAttempts: 2, maxDelayMs: 0 },
     runtime,
@@ -928,7 +928,7 @@ function deferred(): { promise: Promise<void>; resolve(): void } {
   return { promise, resolve };
 }
 
-async function collectStreamEvents(adapter: AiSdkModelAdapter): Promise<ModelStreamEvent[]> {
+async function collectStreamEvents(adapter: PiModelAdapter): Promise<ModelStreamEvent[]> {
   const streamed: ModelStreamEvent[] = [];
   for await (const event of executeAdapterStreamText(adapter, {
     providerId: "test" as never,

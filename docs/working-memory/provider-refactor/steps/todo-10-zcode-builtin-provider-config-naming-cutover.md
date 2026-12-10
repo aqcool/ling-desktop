@@ -37,7 +37,7 @@ ProviderConfigService / Resolver / Facade
 
 目标命名链
 
-config/provider/zcode-builtin.json
+packages/provider-node/resources/zcode-builtin.json
         |
         v
 ZCodeBuiltinProviderConfigSource
@@ -99,7 +99,7 @@ Effective Model Config Rules
 | `isOfficial`                               | `isZCodeBuiltin`                                |
 | `official-provider-config-source.ts`       | `zcode-builtin-provider-config-source.ts`       |
 | `official-provider-config-materializer.ts` | `zcode-builtin-provider-config-materializer.ts` |
-| `config/provider/official.json`            | `config/provider/zcode-builtin.json`            |
+| `config/provider/official.json`            | `packages/provider-node/resources/zcode-builtin.json`            |
 | `ZCODE_OFFICIAL_PROVIDER_CONFIG_FILE`      | `ZCODE_BUILTIN_PROVIDER_CONFIG_FILE`            |
 | SEA `zcode-provider/official.json`         | SEA `zcode-provider/zcode-builtin.json`         |
 | 生成文件 `official-<hash>.json`            | 生成文件 `zcode-builtin-<hash>.json`            |
@@ -168,7 +168,7 @@ rg -n \
 
 ```text
 Repository 发布文件
-config/provider/zcode-builtin.json
+packages/provider-node/resources/zcode-builtin.json
         |
         +--> Desktop dev/package resolver
         |          |
@@ -188,7 +188,7 @@ Personal Repository、Account Source、Registry Overlay 和 Active Model 不改�
 
 | 状态/事实                     | 权威 owner                           | 本 Todo 结果                        |
 | ----------------------------- | ------------------------------------ | ----------------------------------- |
-| ZCode Built-in 发布内容       | `config/provider/zcode-builtin.json` | 内容不变，只改物理名称              |
+| ZCode Built-in 发布内容       | `packages/provider-node/resources/zcode-builtin.json` | 内容不变，只改物理名称              |
 | Node Source snapshot/revision | `ZCodeBuiltinProviderConfigSource`   | watch/reload 行为不变               |
 | Desktop Host 启动参数         | Shared strict schema                 | 原子改为新字段，不双读              |
 | CLI 显式路径                  | `ZCODE_BUILTIN_PROVIDER_CONFIG_FILE` | 只认新变量                          |
@@ -238,7 +238,7 @@ Personal Repository、Account Source、Registry Overlay 和 Active Model 不改�
 1. 将显式环境变量改为 `ZCODE_BUILTIN_PROVIDER_CONFIG_FILE`；
 2. 将 SEA asset key 改为 `zcode-provider/zcode-builtin.json`；
 3. 将运行时解包和 content-addressed materializer 文件名改为 `zcode-builtin-<hash>.json`；
-4. 原子重命名 `config/provider/official.json` 为 `config/provider/zcode-builtin.json`；
+4. 原子重命名 `config/provider/official.json` 为 `packages/provider-node/resources/zcode-builtin.json`；
 5. 更新 build/package scripts、manifest、测试和文档引用；旧文件和旧 asset 不保留副本。
 
 ### E. Settings 投影与文档归零

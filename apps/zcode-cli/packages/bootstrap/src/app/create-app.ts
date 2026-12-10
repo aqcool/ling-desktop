@@ -8,7 +8,7 @@ import {
   type CliSessionControlRuntime,
 } from "../cli-session-control/index.js";
 import type { SessionControlBinding } from "@zcode/core/session-control";
-import { isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import {
   createInMemorySessionEventStore,
@@ -57,6 +57,8 @@ import {
   ZCodeAttachmentFaultError,
 } from "@zcode/shared/zcode-protocol-v4";
 
+import { resolveSharedZCodeCredentialsPath } from "@zcode/adapters/auth";
+import { createNetworkProxyFetch } from "@zcode/adapters/model";
 import { createModelAdapter } from "../model-factory.js";
 import { StartupTimer, startupNow } from "../startup-logging.js";
 import { scheduleStartupLogRetentionCleanup } from "../log-retention.js";
@@ -126,7 +128,7 @@ import {
   resolvePluginAgentProfiles,
   loadZCodeAgentProfiles,
 } from "../subagents.js";
-import { createRuntimeAiSdkModelExecutionConfig } from "../model-config.js";
+import { createRuntimePiModelExecutionConfig } from "../model-config.js";
 import { ApiProviderModelRuntime } from "./provider-registry-model-runtime.js";
 import {
   completeAppStartup,
@@ -744,7 +746,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       await prepareResume(boundaryOptions?.traceContext, boundaryOptions?.abortSignal);
     };
 
-    const modelExecutionConfig = createRuntimeAiSdkModelExecutionConfig(options.env, {
+    const modelExecutionConfig = createRuntimePiModelExecutionConfig(options.env, {
       appVersion,
       endpointRoutingPort: providerEndpointRoutingPort,
       network: configResult.config.network,
@@ -1023,9 +1025,9 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       artifactStore,
       contextSourcePort:
         options.contextSourcePort ?? createNodeContextSourceAdapter({ env: options.env }),
-      // 会话的 skill 端口读进程级实时目录：插件启停、新建删除 skill 在下一次普通请求生效。
+      // Pi 自行发现 Skills。旧运行时通过进程级目录读取 ZCode Skills。
       skillPort:
-        configResult.config.features.skill && configResult.config.skills.enabled
+        !options.desktopPi && configResult.config.features.skill && configResult.config.skills.enabled
           ? (options.skillPort ?? catalogSkillPort)
           : undefined,
       mcpPort,
@@ -1040,6 +1042,39 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       providerRuntimeHeadersPort: options.providerRuntimeHeadersPort,
       readReplyLanguage: options.readReplyLanguage,
       resolveEffectiveModelSelection: options.resolveEffectiveModelSelection,
+      runDesktopSession: options.desktopPi
+        ? async (input) => {
+            const { runDesktopSession } = await import("./desktop-pi.js");
+            const provider = options.providerRegistry.getProvider(input.model.providerId);
+            if (!provider) throw new Error("Desktop model provider unavailable");
+            const { access, api } = provider.config;
+            const persisted = await sessionStore.preparePiHistory?.(
+              sessionId,
+              input.compact ? undefined : input.userMessageId,
+              api.type === "openai-chat-completions" ? "openai-completions" : api.type,
+            );
+            const configuredDir = options.env?.PI_CODING_AGENT_DIR;
+            const agentDir =
+              configuredDir && configuredDir !== process.env.PI_CODING_AGENT_DIR
+                ? configuredDir
+                : undefined;
+            if (access.type !== "subscription-oauth")
+              return runDesktopSession(input, api, persisted, undefined, agentDir);
+            if (!options.piCredentialStore) throw new Error("Desktop credential bridge unavailable");
+            const { createPiSubscription } = await import("@zcode/provider-node/pi-auth");
+            const pi = createPiSubscription({
+              providerId: input.model.providerId,
+              vendor: access.vendor,
+              storage: options.piCredentialStore,
+              lockDirectory: join(
+                dirname(resolveSharedZCodeCredentialsPath({ env: options.env })),
+                "locks",
+              ),
+              fetch: createNetworkProxyFetch({ env: options.env, ...configResult.config.network }),
+            });
+            return runDesktopSession(input, api, persisted, pi, agentDir);
+          }
+        : undefined,
       isRemoteWorkspace: () =>
         isRemoteWorkspaceIdentity(runtimeConfig.memory?.workspaceIdentity ?? ""),
       permissionBroker: options.permissionBroker,
@@ -1050,7 +1085,6 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       modelCatalogPort,
       sessionControl,
       automationPort: options.automationPort,
-      offPeakPort: options.offPeakPort,
       topicResourcePort: options.topicResourcePort,
       pluginDiscoveryPort: options.pluginDiscoveryPort,
       appVersion,
@@ -1071,6 +1105,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       cliDefaultSelection,
       artifactStore,
       customCommandPromptResolver: async (text, resolverOptions) => {
+        if (options.desktopPi) return undefined;
         const builtin = resolveZCodeBuiltinPromptCommandInvocation(text, {
           // 动态工作流灰度关闭时内置 `/workflow` 不得展开（DWG-03）。目录侧已经把它从 `/` 面板
           // 剔除，但用户仍可手打命令名，两条路径必须给出同一个结论。独立 CLI 的 TUI 与 headless

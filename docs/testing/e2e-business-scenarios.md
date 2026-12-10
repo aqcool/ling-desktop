@@ -21,8 +21,8 @@ packages/web/test/e2e/
 
 - 按主要断言和用户目标分类，不按作者、版本号、修复批次或运行平台分类。跨场景用例只保留一份，放在主要验收目标下；文件名保持稳定。
 - `conversation-session` 检查真实会话中的完整业务链路。独立的设置、插件商店、浏览器和定时任务管理放在对应业务域；不因用例途中打开设置就将会话链路归入设置。
-- 正式与候选状态由 `manual-review/pending` 路径表达。转正只去掉该两级目录，保留业务域和场景。目录整理不等于人工 review、转正或 Docker 准入。
-- 默认运行与正式覆盖审计递归发现场景目录，排除任意深度的 `manual-review`；显式指定候选仍可运行。SSH 环境门禁、远程队列和已准入 Docker 集合保持原有成员。
+- 正式与候选状态由 `manual-review/pending` 路径表达。转正只去掉该两级目录，保留业务域和场景。目录整理不等于人工 review或转正。
+- 默认运行与正式覆盖审计递归发现场景目录，排除任意深度的 `manual-review`；显式指定候选仍可运行。SSH 环境门禁和远程队列保持原有成员。
 - fixture 继续使用稳定的 `<fixture-domain>/<caseName>.json` 索引，场景目录不复制 fixture。manifest/provider fixture 的 `spec` 指向保留场景的正式目标；候选不写当前 pending 路径。文件 fixture、marker、请求分类与 timing policy 不变。
 - 移动文件时同步更新 import、基于 `import.meta` 的资源路径、fixture 元数据、覆盖矩阵、运行命令、CI 清单和耗时权重。历史运行产物与覆盖结论不重新生成。
 - 新增用例先选择已有场景，确有独立业务目标才新增场景目录。共享 helper 不随用例复制。
@@ -245,9 +245,9 @@ pnpm --filter @zcode/desktop e2e:promote -- --spec './test/e2e/conversation-sess
 
 ## 迁移验收
 
-1. 对照迁移前后的文件名集合、正式/候选集合、Docker preset、远程队列和 CI 权重，确保没有新增、遗漏或重复。
+1. 对照迁移前后的文件名集合、正式/候选集合、远程队列和 CI 权重，确保没有新增、遗漏或重复。
 2. 运行工程回归，验证嵌套发现、候选排除、环境门禁、fixture 正式目标、转正与准入路径。
 3. 运行 E2E 类型检查、根类型检查、lint、架构检查、fixture 检查和会话覆盖审计；检查旧路径残留与文件资源解析。
 4. 用真实桌面 runner 验证移动后的 smoke 与代表性 case-local replay；浏览器脚本检查资源与模块路径。目录迁移验证不扩大已有平台或业务覆盖声明。
 
-相关流程：[会话开发流程](conversation-session-e2e-development-workflow.md)、[容器运行](desktop-e2e-container.md)、[正式覆盖矩阵](conversation-session-e2e-coverage-matrix.md)。
+相关流程：[会话开发流程](conversation-session-e2e-development-workflow.md)、[正式覆盖矩阵](conversation-session-e2e-coverage-matrix.md)。

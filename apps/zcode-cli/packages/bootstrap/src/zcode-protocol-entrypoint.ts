@@ -42,7 +42,6 @@ import { startProcessProviderRegistryRuntime } from "./app/process-provider-regi
 import { scheduleStartupLogRetentionCleanup } from "./log-retention.js";
 import { resolveProcessProviderEndpointRoutingPort } from "./provider-endpoint-routing.js";
 import { StartupTimer, startupNow } from "./startup-logging.js";
-import { installZCodeProtocolAiSdkWarningLogger } from "./zcode-protocol/ai-sdk-warning-logger.js";
 import {
   createOfficialMcpAuthHeadersPort,
   type OfficialMcpAuthRequestContext,
@@ -115,7 +114,6 @@ export async function runZCodeProtocolAgent(
     ...traceContextToLogContext(traceContext),
     module: "bootstrap.zcode_protocol",
   });
-  installZCodeProtocolAiSdkWarningLogger(logger);
   const startupTimer = new StartupTimer(
     logger,
     {
@@ -208,9 +206,7 @@ export async function runZCodeProtocolAgent(
       providerCount: providerRegistryRuntime.snapshot.registry.providers.length,
     });
     mcpProcessRegistry =
-      configResult.config.features.mcp === false
-        ? undefined
-        : createMcpProcessRegistry();
+      configResult.config.features.mcp === false ? undefined : createMcpProcessRegistry();
     // 官方 MCP 身份头端口（spec §7.1/§7.2）：连接池构造早于 server，故用惰性 holder 回填。
     // server 就绪前该端口返回 official_auth_unavailable；HTTP tools/call 会匿名交给服务端
     // 返回结构化权限错误，stdio 则把 reason 下发给插件。连接与工具发现都不受影响。
@@ -324,6 +320,7 @@ export async function runZCodeProtocolAgent(
             activeProviderRegistryRuntime.runtime.registryService,
             activeProviderRegistryRuntime.configuredDefaultModelSelection,
           ),
+          desktopPi: options.desktopPi,
           // 只读同进程已应用快照；不为子任务另发 Host RPC，也不在 ModelFactory 偷换模型。
           resolveEffectiveModelSelection: (selection) => {
             const view = modelSelectionFacade.getView(undefined, undefined, { selection });
@@ -351,6 +348,7 @@ export async function runZCodeProtocolAgent(
           skillCatalogSourceRegistry,
           // 桌面交互入口：首个请求不等全部 MCP server，自动任务轮次仍由 runtime 改为等待。
           mcpStartupPolicy: "background",
+          piCredentialStore: mcpCredentialStore,
           providerEndpointRoutingPort,
           sourceTitle: "electron",
         }),

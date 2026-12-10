@@ -9,7 +9,6 @@ import { join, basename } from "node:path";
 import { isE2EHomeDirName } from "#e2e/helpers/e2e-runtime-paths";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart-runtime";
 import { waitForWorkspaceApp, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
-import { seedArchiveAutomations } from "#e2e/helpers/archive-automations";
 
 const row = (id: string) => $(`[data-testid="archive-task"][data-task-id="${id}"]`);
 const home = process.env.ZCODE_E2E_HOME_DIR!;
@@ -698,10 +697,6 @@ describe("归档管理", () => {
       await page.getByTestId("task-settings-button").tap();
       await page.getByTestId("settings-section-nav-archives").tap();
       await page.getByTestId("archive-management").waitFor();
-      const automations = await seedArchiveAutomations({
-        workspacePath: DEFAULT_WORKSPACE,
-        taskId: "arm-removed",
-      });
       // AAP04：通过真实手机 attachment 取消归档再归档，验证暂停落在同一个 Host。
       for (const toggle of await page.getByTestId("archive-group-toggle").all()) {
         if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.tap();
@@ -718,7 +713,6 @@ describe("归档管理", () => {
       await restored.click({ button: "right" });
       await page.getByRole("menuitem", { name: /^(归档任务|Archive task)$/ }).click();
       await restored.waitFor({ state: "detached" });
-      await automations.assertPaused();
       await page.getByTestId("task-settings-button").tap();
       await page.getByTestId("settings-section-nav-archives").tap();
       await page.getByTestId("archive-management").waitFor();

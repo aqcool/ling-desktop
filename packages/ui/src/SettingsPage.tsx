@@ -83,7 +83,6 @@ import {
 } from "@/settings/usage-stats/CodingPlanUsagePanel.js";
 import { buildPersonalCodingPlanUsageSource } from "@/lib/codingPlanUsageSources.js";
 import { SubagentsSection } from "@/settings/SubagentsSection.js";
-import { AutomationsSection } from "@/settings/AutomationsSection.js";
 import { SegmentPill } from "@/settings/PluginStoreListView.js";
 import { PluginsSection } from "@/settings/PluginsSection.js";
 import { HooksSection } from "@/settings/HooksSection.js";
@@ -91,14 +90,12 @@ import { WorkspaceFileSearchSection } from "@/settings/WorkspaceFileSearchSectio
 import { MemorySettingsPage } from "@/settings/MemorySettingsSection.js";
 import { PersonalizationSection } from "@/settings/PersonalizationSection.js";
 import { BrowserSettingsSection } from "@/settings/BrowserSettingsSection.js";
-import { ComputerUseSection } from "@/settings/ComputerUseSection.js";
 import { ShortcutSettingsSection } from "@/settings/ShortcutSettingsSection.js";
 import {
   SettingsSearch,
   SettingsSearchTargetContext,
   type SettingsSearchId,
 } from "@/settings-search/index.js";
-import { resolveComputerUseAvailability } from "@/settings/computerUseAvailability.js";
 import { MigrationSection } from "@/settings/MigrationSection.js";
 import { SETTINGS_FRAME_CONTENT_CLASSNAME } from "@/settings/SettingsPageParts.js";
 import {
@@ -1077,12 +1074,6 @@ export function SettingsPage({
     [updateSharedSettings],
   );
   // 本机 offline push 开关：设置文件是唯一数据源，Main 每次上报前读取，不需要额外通知 Main。
-  const handleMobilePushEnabledChange = useCallback(
-    async (enabled: boolean) => {
-      await updateSharedSettings({ mobilePushEnabled: enabled });
-    },
-    [updateSharedSettings],
-  );
   const handleDesktopChromiumHardwareAccelerationChange = useCallback(
     async (enabled: boolean) => {
       await localHostServices.settingService.update({
@@ -1295,14 +1286,6 @@ export function SettingsPage({
                     tray: Boolean(isWindowsDesktop || isLinuxDesktop),
                     notWindows: !isWindowsDesktop,
                     macDesktop: Boolean(isDesktop && isMacDesktop),
-                    computerUse: resolveComputerUseAvailability({
-                      isDesktop: Boolean(isDesktop),
-                      isMacDesktop: Boolean(isMacDesktop),
-                      isWindowsDesktop: Boolean(isWindowsDesktop),
-                      remoteSessionId: activeWorkspaceTab?.remoteSessionId,
-                      remoteTarget: activeWorkspaceTab?.remoteTarget,
-                      workspaceIdentity: activeWorkspaceIdentity,
-                    }).supported,
                   }}
                   onSelect={({ section, setting }) => navigateToSettingsSection(section, setting)}
                 />
@@ -1491,8 +1474,6 @@ export function SettingsPage({
                               notificationSoundEnabled={notificationSoundEnabled}
                               closeToTrayOnWindows={closeToTrayOnWindows}
                               keepAwakeWhileRunning={sharedSettings?.keepAwakeWhileRunning ?? false}
-                              mobilePushEnabled={sharedSettings?.mobilePushEnabled ?? true}
-                              onMobilePushEnabledChange={handleMobilePushEnabledChange}
                               desktopChromiumHardwareAccelerationEnabled={
                                 desktopChromiumHardwareAccelerationEnabled
                               }
@@ -1810,11 +1791,6 @@ export function SettingsPage({
                               workspacePath={activeWorkspacePath}
                               workspaceIdentity={activeWorkspaceIdentity}
                             />
-                          ) : activeSection === "automations" ? (
-                            <AutomationsSection
-                              workspacePath={activeWorkspacePath}
-                              workspaceIdentity={activeWorkspaceIdentity}
-                            />
                           ) : activeSection === "commands" ? (
                             <PluginsSection
                               mode="command"
@@ -1854,17 +1830,6 @@ export function SettingsPage({
                               onEmbeddedBrowserAllowInsecureCertificatesChange={
                                 handleEmbeddedBrowserAllowInsecureCertificatesChange
                               }
-                            />
-                          ) : activeSection === "computerUse" ? (
-                            <ComputerUseSection
-                              isDesktop={Boolean(isDesktop)}
-                              isMacDesktop={Boolean(isMacDesktop)}
-                              isWindowsDesktop={Boolean(isWindowsDesktop)}
-                              workspacePath={activeWorkspacePath}
-                              workspaceIdentity={activeWorkspaceIdentity}
-                              remoteSessionId={activeWorkspaceTab?.remoteSessionId}
-                              remoteTarget={activeWorkspaceTab?.remoteTarget}
-                              localWorkspacePath={activeWorkspaceTab?.localWorkspacePath}
                             />
                           ) : null}
                         </div>

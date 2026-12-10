@@ -1,8 +1,7 @@
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { generateText } from "ai";
+import { piReply } from "./pi-wire.js";
+import { wireProvider, wireResult } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
 import type { ModelInputMessage } from "@zcode/contracts";
-import { toAiSdkMessages } from "../src/model/index.js";
 
 const cases = [
   { count: 1, cachedIndex: 0, failed: false },
@@ -18,21 +17,12 @@ describe("tool result cache breakpoint on final provider wire", () => {
     async ({ count, cachedIndex, failed }) => {
       const cache = { type: "ephemeral" as const, ttl: "1h" as const };
       let captured: { messages: Array<{ role: string; content: unknown }> } | undefined;
-      const provider = createAnthropic({
+      const provider = wireProvider("anthropic", {
         apiKey: "fixture-key",
         baseURL: "https://provider.test/v1",
         fetch: async (_input, init) => {
           captured = JSON.parse(String(init?.body));
-          return Response.json({
-            id: "cache-fixture",
-            type: "message",
-            role: "assistant",
-            model: "fixture",
-            content: [{ type: "text", text: "done" }],
-            stop_reason: "end_turn",
-            stop_sequence: null,
-            usage: { input_tokens: 1, output_tokens: 1 },
-          });
+          return piReply("anthropic-messages", "fixture");
         },
       });
       const calls = Array.from({ length: count }, (_, index) => ({
@@ -54,9 +44,9 @@ describe("tool result cache breakpoint on final provider wire", () => {
           }),
         ),
       ];
-      await generateText({
+      await wireResult({
         model: provider("fixture"),
-        messages: toAiSdkMessages(messages),
+        messages: messages,
         maxRetries: 0,
       });
       expect(captured?.messages.at(-1)).toEqual({

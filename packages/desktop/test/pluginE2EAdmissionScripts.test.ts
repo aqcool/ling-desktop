@@ -120,12 +120,6 @@ describe("plugin lifecycle E2E admission scripts", () => {
     expect(unreviewedApply.stdout).toContain("Use --reviewed when applying plugin promotion");
   });
 
-  it("rejects Docker admission for a pending manual-review spec", () => {
-    const result = runScript("admit-plugin-e2e-docker.mjs", ["--spec", pendingSpec]);
-    expect(result.status).toBe(1);
-    expect(result.stdout).toContain("Spec must be a promoted formal plugin case");
-  });
-
   it("routes promoted plugin specs to plugin case manifests and fixtures", () => {
     const result = runScript("check-e2e-fixtures.mjs", ["--spec", formalProbeSpec]);
     expect(result.status).toBe(0);

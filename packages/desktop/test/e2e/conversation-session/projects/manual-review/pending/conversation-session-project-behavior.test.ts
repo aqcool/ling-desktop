@@ -6,7 +6,6 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { waitForWorkspaceApp, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart-runtime";
 import { loginWithApiKey } from "#e2e/helpers/v4-conversation";
-import { TID_AUTOMATIONS_OPEN } from "@zcode/shared/test-ids";
 import { ServiceChannels } from "@zcode/shared";
 import {
   installHandoffRpcProbe,
@@ -877,10 +876,10 @@ describe("虚拟项目旧产品体验", () => {
     await $(rowSelector).$('[data-task-list-show-more="true"]').click();
     await $(rowSelector).$('[data-testid="task-item-e2e-behavior-7"]').waitForDisplayed();
     expect(await pinned.getText()).not.toContain("E2E_BEHAVIOR_07");
-    await $(`[data-testid="${TID_AUTOMATIONS_OPEN}"]`).click();
+    await $(`[data-testid="workspace-activities-open"]`).click();
     await browser.waitUntil(
       async () =>
-        (await $(`[data-testid="${TID_AUTOMATIONS_OPEN}"]`).getAttribute("aria-pressed")) ===
+        (await $(`[data-testid="workspace-activities-open"]`).getAttribute("aria-pressed")) ===
         "true",
     );
     await $('[data-testid="plugin-store-sidebar-open"]').click();
@@ -889,7 +888,7 @@ describe("虚拟项目旧产品体验", () => {
         (await $('[data-testid="plugin-store-sidebar-open"]').getAttribute("aria-pressed")) ===
         "true",
     );
-    expect(await $(`[data-testid="${TID_AUTOMATIONS_OPEN}"]`).getAttribute("aria-pressed")).toBe(
+    expect(await $(`[data-testid="workspace-activities-open"]`).getAttribute("aria-pressed")).toBe(
       "false",
     );
     await $(rowSelector).$('[data-testid="virtual-project-toggle"]').click();

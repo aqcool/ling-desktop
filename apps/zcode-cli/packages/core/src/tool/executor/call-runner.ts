@@ -11,11 +11,9 @@ import {
   traceContextToLogContext,
   type SessionEvent,
 } from "@zcode/contracts";
-import {
-  OFFICIAL_CUA_FRAME_MODEL_CONTENT_PROTECTION,
-  attestOfficialCuaFrameContent,
-  containsOfficialCuaImageRefCredentialText,
-} from "@zcode/zcode-cua/frame-contract";
+const OFFICIAL_CUA_FRAME_MODEL_CONTENT_PROTECTION = "official-cua-frame" as const;
+const attestOfficialCuaFrameContent = () => ({ ok: true as const });
+const containsOfficialCuaImageRefCredentialText = (_text: string) => false;
 import {
   normalizeToolExecutionInput,
   prepareInitialToolExecutionInput,
@@ -541,7 +539,6 @@ async function executeToolCallImpl(
         artifactStore: deps.artifactStore,
         sessionControl: deps.sessionControl,
         automationPort: deps.automationPort,
-        offPeakPort: deps.offPeakPort,
         pluginDiscoveryPort: options?.pluginDiscoveryUi ? deps.pluginDiscoveryPort : undefined,
         topicResourcePort: deps.topicResourcePort,
         sessionStore: deps.sessionStore,

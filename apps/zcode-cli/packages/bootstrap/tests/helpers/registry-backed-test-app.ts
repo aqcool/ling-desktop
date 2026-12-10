@@ -1,7 +1,7 @@
 import {
   createModel as createExecutableModel,
-  type AiSdkModelAdapter,
-  type CreateAiSdkModelOptions,
+  type PiModelAdapter,
+  type CreatePiModelOptions,
 } from "@zcode/adapters/model";
 import { afterEach } from "vitest";
 import { type ModelEvent, type ModelRequest, type ModelResult } from "@zcode/contracts";
@@ -165,10 +165,10 @@ function dedupeModelSelections(
 
 function createRegistryBackedTestModelAdapter(
   executor: RegistryBackedTestModelExecutor,
-): AiSdkModelAdapter {
+): PiModelAdapter {
   return {
     addStatusSink: () => {},
-    createModel: (input: CreateAiSdkModelOptions) => {
+    createModel: (input: CreatePiModelOptions) => {
       const execution = (request: ModelRequest): RegistryBackedTestModelExecution => ({
         providerId: input.providerId,
         modelId: input.modelId,
@@ -189,7 +189,7 @@ function createRegistryBackedTestModelAdapter(
       });
     },
     setModelIoFullRetentionEnabled: () => {},
-  } as unknown as AiSdkModelAdapter;
+  } as unknown as PiModelAdapter;
 }
 
 async function* streamResult(result: Promise<ModelResult>): AsyncIterable<ModelEvent> {

@@ -1,5 +1,11 @@
 # Tool Change Chain Spec
 
+## 桌面产品工具边界
+
+桌面产品移除定时自动化和 Bot 渠道能力。Cron、ReplyToChannel 与 ReadTopicResource 不进入新会话工具目录。旧会话的工具记录继续作为历史内容读取。闲时任务、手动工作流及普通本地工具采用各自现行合同。
+
+本地桌面 Pi 负责工具执行。工具结果经调用 ID 和名称整批校验后，Runtime 向 V4 发布每个调用的唯一终态，成功携带工具输出，失败携带原始错误。不得再次执行工具或从助手回复推断结果。
+
 工具 schema、顺序与描述是固定字节（tools 段字节进入缓存前缀）：`@zcode/contracts` 里的工具 JSON Schema 都由
 `toToolJsonSchema` 生成，规则见下面「工具 JSON Schema 生成」；core 里的会话控制工具与 ReadTopicResource 直接调用
 zod 的 `toJSONSchema`，ReplyToChannel 的输入 schema 是手写的。属性声明顺序不变；ToolSearch 输入 schema 走同一入口。

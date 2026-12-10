@@ -1,4 +1,3 @@
-import { useBotTopicPreparations } from "@/v4/BotTopicPreparation.js";
 /* oxlint-disable eslint(max-lines) -- ConversationTimeline 集中承载虚拟滚动、滚动锚定、loadOlder 与 find 高亮协调；拆散会让同一滚动状态跨文件传递。 */
 import {
   Component,
@@ -48,7 +47,6 @@ import {
   isSameConversationLatestTurnSummary,
   resolveConversationLatestTurnSummary,
   splitConversationTimelineLiveTail,
-  withTopicPreparationUnits,
   type ConversationLatestTurnSummary,
 } from "@/v4/conversationTimelineLiveTail.js";
 import { armHighspeedFooterExpiryClock } from "@/highspeed/highspeedFooterExpiryClock.js";
@@ -462,27 +460,9 @@ function ConversationTimelineImpl({
     [pluginUiDerivation, pluginUiPins],
   );
   const selectRenderUnits = useMemo(() => createConversationTurnRenderUnitsSelector(), []);
-  const topicPreparations = useBotTopicPreparations();
   const renderUnits = useMemo(
-    () =>
-      withTopicPreparationUnits(
-        selectRenderUnits(rowsPartition, {
-          nowMs: liveNowMs,
-          sessionPhase,
-          pluginUiPinResolver,
-        }),
-        rows,
-        topicPreparations,
-      ),
-    [
-      liveNowMs,
-      pluginUiPinResolver,
-      rows,
-      rowsPartition,
-      sessionPhase,
-      topicPreparations,
-      selectRenderUnits,
-    ],
+    () => selectRenderUnits(rowsPartition, { nowMs: liveNowMs, sessionPhase, pluginUiPinResolver }),
+    [liveNowMs, pluginUiPinResolver, rowsPartition, sessionPhase, selectRenderUnits],
   );
   const renderUnitCount = renderUnits.history.length + renderUnits.tail.length;
   const { virtualizedUnits, liveUnit, liveUnitIndex } = useMemo(

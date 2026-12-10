@@ -309,7 +309,7 @@ runtime preferences 响应闸门控制 ready，断言等待期间无 error/guest
 `packages/desktop/.e2e-artifacts/desktop-e2e-20261030-110044-381/`。
 Linux Docker 断网单例 1/1 通过，证据
 `packages/desktop/.e2e-artifacts/plugin-session-ready-linux-admission-v3-20261030/`，
-已通过准入工具加入 `plugins-verified`，`pnpm test:e2e:container:plugins` 同样 1/1 通过，
+历史容器回放中该用例同样 1/1 通过，
 证据 `packages/desktop/.e2e-artifacts/plugin-session-ready-linux-preset-20261030/`。
 共享 managed 31 项、interaction 和 managed-empty 同样通过，
 证据 `packages/desktop/.e2e-artifacts/plugin-ready-promotion-managed-regression/`。

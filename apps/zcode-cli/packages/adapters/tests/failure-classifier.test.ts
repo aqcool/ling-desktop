@@ -1,4 +1,4 @@
-import { APICallError } from "ai";
+import { HttpFailure } from "./provider-errors.js";
 import { describe, expect, it } from "vitest";
 import { classifyModelFailure, inspectProviderFailure } from "../src/model/failure-classifier.js";
 import { detectProviderBusinessFinishError } from "../src/model/provider-finish-business-error.js";
@@ -29,7 +29,7 @@ describe("classifyModelFailure context length errors", () => {
   });
 
   it("maps a standard 400 response body to context exceeded", () => {
-    const error = new APICallError({
+    const error = new HttpFailure({
       message: "Bad Request",
       responseBody: JSON.stringify({
         error: {
@@ -51,7 +51,7 @@ describe("classifyModelFailure context length errors", () => {
 
   it("reads a standard context length response body from an Error cause", () => {
     const error = new Error("Turn execution failed", {
-      cause: new APICallError({
+      cause: new HttpFailure({
         message: "Bad Request",
         responseBody: JSON.stringify({
           error: {
@@ -77,7 +77,7 @@ describe("classifyModelFailure context length errors", () => {
     "model_context_exceeded",
     "model_context_window_exceeded",
   ])("reads the context code %s from a standard response body", (code) => {
-    const error = new APICallError({
+    const error = new HttpFailure({
       message: "Bad Request",
       responseBody: JSON.stringify({
         error: {
@@ -98,7 +98,7 @@ describe("classifyModelFailure context length errors", () => {
   });
 
   it("recognizes Anthropic's official prompt-too-long response", () => {
-    const error = new APICallError({
+    const error = new HttpFailure({
       message: "Bad Request",
       responseBody: JSON.stringify({
         error: {
@@ -119,7 +119,7 @@ describe("classifyModelFailure context length errors", () => {
   });
 
   it("recognizes the Gemini API error captured in Google's official CLI repository", () => {
-    const error = new APICallError({
+    const error = new HttpFailure({
       message: "Bad Request",
       responseBody: JSON.stringify({
         error: {
@@ -149,7 +149,7 @@ describe("classifyModelFailure context length errors", () => {
     "Range of input length should be [1, 131072]",
     "Total message token length exceed model limit (10000000 tokens).",
   ])("recognizes Alibaba Cloud's official context error: %s", (message) => {
-    const error = new APICallError({
+    const error = new HttpFailure({
       message: "Bad Request",
       responseBody: JSON.stringify({
         code: "InvalidParameter",
@@ -213,7 +213,7 @@ describe("classifyModelFailure context length errors", () => {
       statusCode: 400,
     },
   ])("does not over-classify $name as context exceeded", ({ responseBody, statusCode }) => {
-    const error = new APICallError({
+    const error = new HttpFailure({
       message: statusCode === 422 ? "Unprocessable Entity" : "Bad Request",
       responseBody: JSON.stringify(responseBody),
       statusCode,
@@ -407,9 +407,9 @@ describe("classifyModelFailure provider business codes", () => {
     });
   });
 
-  it("uses retry-after headers from ProviderBusinessError wrapped in APICallError cause", () => {
+  it("uses retry-after headers from ProviderBusinessError wrapped in HttpFailure cause", () => {
     const failure = classifyModelFailure(
-      new APICallError({
+      new HttpFailure({
         message: "Cannot connect to API: 平台流量限制，请稍后重试",
         cause: new ProviderBusinessError({
           providerCode: "1305",
@@ -763,7 +763,7 @@ describe("classifyModelFailure provider business codes", () => {
   it("classifies Kimi error.type from AI SDK parsed error data", () => {
     const message = "Your account balance is insufficient.";
     const failure = classifyModelFailure(
-      new APICallError({
+      new HttpFailure({
         data: {
           error: {
             message,
@@ -788,7 +788,7 @@ describe("classifyModelFailure provider business codes", () => {
 
   it("prefers AI SDK parsed error.code over the broader OpenAI error.type", () => {
     const message = "Your organization has no prepaid credits remaining.";
-    const error = new APICallError({
+    const error = new HttpFailure({
       data: {
         error: {
           code: "credit_balance_exhausted",
@@ -821,7 +821,7 @@ describe("classifyModelFailure provider business codes", () => {
   it("leaves unmapped AI SDK error data to the existing generic retry classifier", () => {
     const message = "Provider reported a custom transient failure.";
     const failure = classifyModelFailure(
-      new APICallError({
+      new HttpFailure({
         data: {
           error: {
             message,
@@ -960,7 +960,7 @@ describe("classifyModelFailure provider business codes", () => {
           error: {
             cause: { code: "ECONNRESET" },
             message: "Cannot connect to API: socket hang up",
-            name: "AI_APICallError",
+            name: "AI_HttpFailure",
           },
           type: "error",
         },
@@ -1003,7 +1003,7 @@ describe("classifyModelFailure provider business codes", () => {
             error: {
               cause: { code: item.providerCode },
               message: item.providerMessage,
-              name: "AI_APICallError",
+              name: "AI_HttpFailure",
             },
             type: "error",
           },
@@ -1073,8 +1073,8 @@ describe("provider code shape", () => {
     "await agent.computerUse.listApps();",
   ].join("\n");
 
-  function createApiCallError(statusCode: number, body: Record<string, unknown>): APICallError {
-    return new APICallError({
+  function createApiCallError(statusCode: number, body: Record<string, unknown>): HttpFailure {
+    return new HttpFailure({
       message: `status code ${statusCode}`,
       url: "https://api.example.com/v1/chat/completions",
       requestBodyValues: {},

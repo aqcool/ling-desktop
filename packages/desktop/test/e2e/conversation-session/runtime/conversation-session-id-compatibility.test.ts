@@ -7,13 +7,7 @@ import { verifySessionCreationRetries } from "#e2e/helpers/session-creation-retr
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import {
-  TID_TASK_ITEM,
-  TID_PROMPT_SUGGESTION_OPTION,
-  TID_V4_COMPOSER_INPUT,
-  TID_V4_COMPOSER_SEND,
-  testId,
-} from "@zcode/shared/test-ids";
+import { TID_V4_COMPOSER_INPUT } from "@zcode/shared/test-ids";
 import { chromium } from "playwright-core";
 import { openMobilePairingPage, seedMobileFixtureLogin } from "#e2e/helpers/mobile-pairing";
 import { obtainUnreadPairingUrl, showMobileTaskHome } from "#e2e/helpers/web-remote-unread";
@@ -173,80 +167,6 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
     facts.final = readIdentityFacts(newId);
   });
 
-  it("手机 shared-host 恢复两种旧 ID，引用发送后刷新仍保留原身份", async function () {
-    this.timeout(180000);
-    const endpoint = process.env.ZCODE_WEB_REMOTE_CONTROL_URL;
-    if (!endpoint) throw new Error("SID 手机验收需要隔离 Web/relay fixture");
-    const pairingUrl = await obtainUnreadPairingUrl(new URL(endpoint).origin);
-    const executablePath = process.env.ZCODE_E2E_MOBILE_BROWSER_EXECUTABLE;
-    const chrome = await chromium.launch({
-      ...(executablePath ? { executablePath } : { channel: "chrome" }),
-      headless: true,
-    });
-    try {
-      const context = await chrome.newContext({
-        viewport: { width: 390, height: 844 },
-        isMobile: true,
-        hasTouch: true,
-        locale: "zh-CN",
-      });
-      await seedMobileFixtureLogin(context);
-      const page = await context.newPage();
-      await openMobilePairingPage(page, pairingUrl, {
-        artifactDir,
-        caseMarker: "SID04",
-        phase: "pairing",
-        readySelector: '[data-testid="sidebar"], [data-mobile-page="chat"]',
-      });
-      for (const [index, id] of LEGACY_IDS.entries()) {
-        await showMobileTaskHome(page);
-        const toggles = page.getByTestId("virtual-project-toggle");
-        for (let i = 0; i < (await toggles.count()); i++) {
-          const toggle = toggles.nth(i);
-          if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
-        }
-        await page.getByTestId(testId(TID_TASK_ITEM, id)).first().click();
-        const pane = page.locator(`[data-session-id="${id}"]`);
-        await pane.getByText(`E2E_SID_FOLLOW_OK_${index}`, { exact: false }).first().waitFor();
-        const composer = page.getByTestId(TID_V4_COMPOSER_INPUT);
-        await composer.fill("#");
-        await page.getByTestId(testId(TID_PROMPT_SUGGESTION_OPTION, `session:${id}`)).click();
-        await composer.press("End");
-        await composer.pressSequentially(` E2E_SID_MOBILE_${index}: acknowledge this reference.`);
-        await page.getByTestId(TID_V4_COMPOSER_SEND).click();
-        await pane
-          .getByText(`E2E_SID_MOBILE_OK_${index}`, { exact: false })
-          .first()
-          .waitFor({ timeout: 60000 });
-        await waitForUpstreamRequest(
-          {
-            includes: [`E2E_SID_MOBILE_${index}`, "The user referenced prior ZCode session(s)", id],
-            excludes: ["Generate a concise title"],
-          },
-          "手机未透传原 ID 的引用提醒",
-          30000,
-        );
-        await page.reload();
-        await page
-          .locator(`[data-session-id="${id}"]`)
-          .getByText(`E2E_SID_MOBILE_OK_${index}`, { exact: false })
-          .first()
-          .waitFor({ timeout: 30000 });
-        const chip = page
-          .locator("span")
-          .filter({ has: page.locator("svg.lucide-messages-square") })
-          .filter({ hasText: `E2E SID legacy ${index}` });
-        expect(await chip.count()).toBeGreaterThan(0);
-        await page.screenshot({
-          path: join(artifactDir, `mobile-legacy-${index}.png`),
-          fullPage: true,
-        });
-        facts[`mobile${index}`] = { id, restoredAfterReload: true, sessionChip: true };
-      }
-    } finally {
-      await chrome.close();
-    }
-  });
   it("SID05: 旧客户端重复、并发和 Host/CLI 重启重放", async function () {
     this.timeout(240000);
     await withRetryProxy(async () => {

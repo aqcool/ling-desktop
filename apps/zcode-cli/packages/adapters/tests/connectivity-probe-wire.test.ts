@@ -1,6 +1,5 @@
-import { streamText } from "ai";
+import { wireInput, wireStream } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
-import { createStreamTextOptions } from "../src/model/runner-options.js";
 import { TestProviderConfigFixture } from "./test-provider-config.js";
 import { createTestModelProperties } from "./test-model-format.js";
 
@@ -62,8 +61,8 @@ describe("connectivity probe wire contract", () => {
         { providerId, modelId },
         { maxOutputTokens: 512, reasoningLevel: "disabled" },
       );
-      const result = streamText(
-        createStreamTextOptions({
+      const result = wireStream(
+        wireInput({
           includeModelIO: false,
           resolved: { ...resolved, properties: createTestModelProperties() },
           request: {
@@ -80,12 +79,10 @@ describe("connectivity probe wire contract", () => {
           } as never,
         }),
       );
-      const events = [];
-      for await (const event of result.fullStream) events.push(event);
-      expect(events.some((event) => event.type === "error")).toBe(true);
+      await expect(Array.fromAsync(result)).rejects.toThrow("Model HTTP 400");
       expect(requests).toHaveLength(1);
       // 配置名变为api.baseUrl，但SDK仍要求baseURL；不能丢失endpoint回落到默认域名。
-      expect(requests[0]?.url).toBe(
+      expect(requests[0]?.url.split("?")[0]).toBe(
         `https://probe.invalid/v1/${kind === "anthropic" ? "messages" : kind === "openai-compatible" ? "chat/completions" : "responses"}`,
       );
       expect(requests[0]?.headers.get("authorization")).toBe(`Bearer ${apiKey}`);

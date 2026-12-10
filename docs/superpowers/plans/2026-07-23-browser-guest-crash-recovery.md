@@ -28,7 +28,7 @@
 
 **Interfaces:**
 - Produces: `ElectronWebviewRenderProcessGoneEvent`，包含 `details.reason` 与 `details.exitCode`。
-- Consumes: Electron 本地文档 `docs/electron/docs/api/webview-tag.md` 与 `structures/render-process-gone-details.md`。
+- Consumes: 项目所用 Electron 版本的 `webview` API 和 `RenderProcessGoneDetails` 类型。
 
 - [x] **Step 1: 写可恢复退出的失败测试**
 

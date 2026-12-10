@@ -2,7 +2,11 @@ import type { ToolSearchExecutionContext, ToolSearchMode } from "@zcode/contract
 import type { SessionControlBinding } from "../tool/session-control/contract.js";
 import type { ExecutionState, RequestVerificationReason } from "@zcode/shared";
 import type { GetAgentDefinitions, LoadAgentDefinitions } from "../subagent/definitions.js";
-import type { RuntimeInputPresentation, TurnExecutionModelFallbackReason } from "@zcode/contracts";
+import type {
+  DesktopPiStream,
+  RuntimeInputPresentation,
+  TurnExecutionModelFallbackReason,
+} from "@zcode/contracts";
 /* eslint-disable max-lines -- Runtime 类型集中承载 core/runtime 对外结构，拆分需要单独迁移。 */
 import { PermissionService, ToolScheduler } from "./deps.js";
 import type {
@@ -78,7 +82,6 @@ import type {
   BrowserControlPort,
   ExecutionShellSelection,
   AutomationPort,
-  OffPeakPort,
   TopicResourcePort,
   PluginDiscoveryPort,
   FileSystemPort,
@@ -368,7 +371,57 @@ export interface MemoryRuntimeConfig {
 
 export type McpStartupPolicy = "blocking" | "background";
 
+export interface DesktopPiCompaction {
+  request(messages: ModelInputMessage[], stream: DesktopPiStream, signal: AbortSignal): Promise<void>;
+  completed(result: {
+    reason: "manual" | "threshold" | "overflow";
+    summary: string;
+    tokensBefore: number;
+    tokensAfter?: number;
+    firstKeptMessageId?: MessageId;
+  }): Promise<void>;
+}
+
 export interface AgentRuntimeDeps {
+  runDesktopSession?: (
+    input: {
+      cwd: string;
+      sessionId: string;
+      history: ModelInputMessage[];
+      model: Model;
+      signal: AbortSignal;
+      readOnly: boolean;
+      compactWindow?: number;
+      compactReserve?: number;
+      compaction: DesktopPiCompaction;
+    } & (
+      | {
+          compact: true;
+          instructions?: string;
+        }
+      | {
+          compact?: false;
+          userMessageId: MessageId;
+          prompt: string;
+          inputContext: ModelInputMessage[];
+          projectRequest: (
+            messages: ModelInputMessage[],
+            tools: ModelToolContract[],
+            stream: DesktopPiStream,
+          ) => Promise<MessageId>;
+          takeSteering: () => ModelInputMessage[];
+          canUseTool: (name: string) => boolean;
+          confirm: (
+            id: string,
+            name: string,
+            args: unknown,
+            reason: string,
+            signal: AbortSignal,
+          ) => Promise<boolean>;
+          settle: (results: ToolExecutionResult[]) => Promise<void>;
+        }
+    ),
+  ) => Promise<string | undefined>;
   /** 只读目录入口；必须同步读取内存，不在请求收集阶段进行 I/O。 */
   getAgentDefinitions?: GetAgentDefinitions;
   /** 新父上下文读取一次；子执行不得继承此加载器。 */
@@ -458,7 +511,6 @@ export interface AgentRuntimeDeps {
   artifactStore?: ToolArtifactStorePort;
   sessionControl?: SessionControlBinding;
   automationPort?: AutomationPort;
-  offPeakPort?: OffPeakPort;
   topicResourcePort?: TopicResourcePort;
   pluginDiscoveryPort?: PluginDiscoveryPort;
   contextSourcePort?: ContextSourcePort;

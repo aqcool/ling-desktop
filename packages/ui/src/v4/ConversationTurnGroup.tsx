@@ -3,9 +3,6 @@ import { CollapsedChangeSummary } from "@/ToolCallBlocks/renderers.js";
 import { SummaryGroupBoundaryContext } from "@/v4/conversationRowContext.js";
 import { ConsecutiveSummaryGroup } from "@/ToolCallBlocks/ToolSummaryRow.js";
 import { useShallow } from "zustand/react/shallow";
-import { BotTopicPreparation } from "@/v4/BotTopicPreparation.js";
-import { useBotTopicInterruption } from "@/v4/botGroupDeliveryContext.js";
-import { ConnectedBotGroupDeliveryAction } from "@/v4/BotGroupDeliveryAction.js";
 /* eslint-disable max-lines -- turn group 需要在同一处维护普通 assistant 与后台结果的严格行序，拆分会重复 actions/preview/tail 协议。 */
 import { useIsOfficeMode } from "@/hooks/useInterfaceMode.js";
 import {
@@ -47,12 +44,6 @@ import {
   readCronCreateAutomationSummary,
   type CronCreateAutomationSummary,
 } from "@/ToolCallBlocks/renderers/cron-create.js";
-import {
-  isOffPeakCreateToolCall,
-  OffPeakCreateTaskCard,
-  readOffPeakCreateTaskSummary,
-  type OffPeakCreateTaskSummary,
-} from "@/ToolCallBlocks/renderers/offpeak-create.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { HighspeedShareDialog } from "@/highspeed/HighspeedShareNoticeCard.js";
 import { isHighspeedShareEligible } from "@/highspeed/highspeedShare.js";
@@ -89,10 +80,6 @@ import {
   workflowRowNotification,
   type WorkflowRowNotification,
 } from "@/v4/WorkflowNotificationToolRow.js";
-import { ConversationWorkflowDigests } from "@/v4/ConversationWorkflowDigests.js";
-import { ConversationWorkflowCompletion } from "@/v4/ConversationWorkflowCompletion.js";
-import { resolveWorkflowTurnDigests } from "@/v4/workflowTurnDigests.js";
-import { resolveWorkflowTurnCompletion } from "@/v4/workflowTurnCompletion.js";
 import {
   ConversationAssistantTextActions,
   type UserInputEditHandler,
@@ -130,12 +117,6 @@ interface CronAutomationTurnCard {
   rowId: number;
   toolCallId: string;
   automation: CronCreateAutomationSummary;
-}
-
-interface OffPeakTurnCard {
-  rowId: number;
-  toolCallId: string;
-  task: OffPeakCreateTaskSummary;
 }
 
 const MIN_VISIBLE_API_RETRY_ATTEMPT = 3;
@@ -438,36 +419,6 @@ function resolveCronAutomationTurnCards(
   return cards;
 }
 
-// 只收本轮 status==="success" 的 OffPeakCreate；同 id 重复输出保留最新一次。
-// 刻意不复用 resolveCronAutomationTurnCards——那套带 CronDelete 撤销过滤语义，闲时无对应工具。
-function resolveOffPeakTurnCards(rows: readonly AssistantWorkRow[]): OffPeakTurnCard[] {
-  let cards: OffPeakTurnCard[] = [];
-
-  for (const row of rows) {
-    if (row.kind !== "toolCall" || row.status !== "success") {
-      continue;
-    }
-    const node = toolCallRowToLegacyNode(row);
-    if (!isOffPeakCreateToolCall(node.toolCall)) {
-      continue;
-    }
-    const task = readOffPeakCreateTaskSummary(node.toolCall);
-    if (!task) {
-      continue;
-    }
-    if (task.offPeakTaskId) {
-      cards = cards.filter((card) => card.task.offPeakTaskId !== task.offPeakTaskId);
-    }
-    cards.push({
-      rowId: row.rowId,
-      toolCallId: row.toolCallId,
-      task,
-    });
-  }
-
-  return cards;
-}
-
 function parseJsonRecord(value: unknown): Record<string, unknown> | null {
   let candidate = value;
   if (typeof candidate === "string") {
@@ -512,31 +463,6 @@ function CronAutomationTurnCards({
         <CronCreateAutomationCard
           key={`${card.rowId}:${card.toolCallId}`}
           automation={card.automation}
-          onOpenAutomationsMain={context.onOpenAutomationsMain}
-        />
-      ))}
-    </div>
-  );
-}
-
-function OffPeakTurnCards({
-  cards,
-  context,
-}: {
-  cards: readonly OffPeakTurnCard[];
-  context: ConversationRowRenderContext;
-}) {
-  if (cards.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className="flex flex-col gap-3">
-      {cards.map((card) => (
-        <OffPeakCreateTaskCard
-          key={`${card.rowId}:${card.toolCallId}`}
-          task={card.task}
-          onOpenAutomationsMain={context.onOpenAutomationsMain}
         />
       ))}
     </div>
@@ -559,7 +485,6 @@ function AssistantHistoryStatus({
   collapsible?: boolean;
 }) {
   const { intl, locale } = useZCodeIntl();
-  const topicInterrupted = useBotTopicInterruption(sourceCommandIds);
   const durationLabel = formatConversationWorkDuration(
     segment.workStatus?.durationMs,
     intl,
@@ -574,7 +499,7 @@ function AssistantHistoryStatus({
   const label =
     segment.workStatus?.state === "interrupted"
       ? intl.formatMessage({
-          id: topicInterrupted ? "chat.history.topicInterrupted" : "chat.history.stopped",
+          id: "chat.history.stopped",
         })
       : segment.workStatus?.state === "running"
         ? intl.formatMessage({ id: "chat.history.workingFor" }, { duration: durationLabel ?? "" })
@@ -1370,40 +1295,6 @@ function ConversationTurnGroupImpl({
   );
   // 上方已是工具摘要；下方运行卡在联接到 run 后立即显示，不能再等主代理回复结束。
   // 依赖联接表保持实时更新，并由解析器按 runId 去重。直接启动轮
-  // 的 run 卡也从这里出：那一轮没有用户气泡、没有助手内容，run 卡就是它的全部呈现。
-  const workflowRunByToolCallId = context.workflowRunByToolCallId;
-  const workflowRunByRunId = context.workflowRunByRunId;
-  const workflowGraphByToolCallId = context.workflowGraphByToolCallId;
-  const workflowFillGraphByRunId = context.workflowFillGraphByRunId;
-  const workflowTurnDigests = useMemo(
-    () =>
-      resolveWorkflowTurnDigests(unit, {
-        byToolCallId: workflowRunByToolCallId,
-        byRunId: workflowRunByRunId,
-        graphByToolCallId: workflowGraphByToolCallId,
-        fillGraphByRunId: workflowFillGraphByRunId,
-      }),
-    [
-      unit,
-      workflowFillGraphByRunId,
-      workflowGraphByToolCallId,
-      workflowRunByRunId,
-      workflowRunByToolCallId,
-    ],
-  );
-  // 完成卡：主代理消化 completed 通知的那一轮，轮尾落卡。
-  // 同一条门（轮结束）；联接只认 byRunId——通知轮里没有 CreateWorkflow 行可按 toolCallId 联。
-  const workflowTurnCompletion = useMemo(
-    () =>
-      unit.isRunning
-        ? undefined
-        : resolveWorkflowTurnCompletion(unit.header, { byRunId: workflowRunByRunId }),
-    [unit.header, unit.isRunning, workflowRunByRunId],
-  );
-  const offPeakTurnCards = useMemo(
-    () => (unit.isRunning ? [] : resolveOffPeakTurnCards(unit.assistantWorkRows)),
-    [unit.assistantWorkRows, unit.isRunning],
-  );
   const canRenderAssistantActions =
     !unit.timelineOnly &&
     latestAssistantTextRow?.state === "complete" &&
@@ -1436,8 +1327,7 @@ function ConversationTurnGroupImpl({
     Boolean(unit.header?.fileChanges) ||
     canRenderAssistantActions ||
     hasHookActions ||
-    showHighspeedOutputFooter ||
-    workflowTurnDigests.length > 0;
+    showHighspeedOutputFooter;
   const editWorkspaceRewindAvailability = useMemo<EditWorkspaceRewindAvailability>(() => {
     const fileChanges = unit.header?.fileChanges;
     if (!fileChanges || fileChanges.files <= 0) return { enabled: false, reason: "noFiles" };
@@ -1555,24 +1445,9 @@ function ConversationTurnGroupImpl({
                 }
               />
             )}
-            {/* 完成卡：这一轮消化的那条 run 做了什么、花了多少，紧跟最后一段正文。 */}
-            {workflowTurnCompletion === undefined ? null : (
-              <ConversationWorkflowCompletion
-                completion={workflowTurnCompletion}
-                context={context}
-                turnKey={unit.key}
-              />
-            )}
-            {/* 轮尾摘要：这一轮留下在跑的 run，排在完成卡之后、其余轮尾块之前。 */}
-            <ConversationWorkflowDigests
-              context={context}
-              digests={workflowTurnDigests}
-              turnKey={unit.key}
-            />
             {/* 修复原因：CronCreate/CronUpdate 工具本身仍按普通工具行展示；成功卡片属于整轮
               完成后的结果摘要，必须等回复结束再跟随最终 assistant 正文收尾。 */}
             <CronAutomationTurnCards cards={cronAutomationTurnCards} context={context} />
-            <OffPeakTurnCards cards={offPeakTurnCards} context={context} />
             {!isOfficeMode && unit.header?.fileChanges ? (
               <ConversationFileSummaryPanel
                 header={unit.header}
@@ -1611,7 +1486,7 @@ function ConversationTurnGroupImpl({
                   "flex items-center gap-1",
                   context.compactForRemoteControl
                     ? "opacity-100"
-                    : "opacity-0 transition-opacity group-hover/assistant-turn:opacity-100 focus-within:opacity-100 has-[[data-bot-group-delivery]]:opacity-100",
+                    : "opacity-0 transition-opacity group-hover/assistant-turn:opacity-100 focus-within:opacity-100",
                 )}
               />
             ) : (hasHookActions || !unit.isRunning) && !canRenderAssistantActions ? (
@@ -1621,16 +1496,12 @@ function ConversationTurnGroupImpl({
                 className={cn(
                   context.compactForRemoteControl
                     ? "opacity-100"
-                    : "opacity-0 transition-opacity group-hover/assistant-turn:opacity-100 focus-within:opacity-100 has-[[data-bot-group-delivery]]:opacity-100",
+                    : "opacity-0 transition-opacity group-hover/assistant-turn:opacity-100 focus-within:opacity-100",
                 )}
               >
                 {hasHookActions ? (
                   <ConversationHookDetailsAction rows={unit.hookInvocations} turnId={unit.turnId} />
                 ) : null}
-                <ConnectedBotGroupDeliveryAction
-                  turnId={unit.turnId}
-                  sourceCommandIds={deliverySourceCommandIds}
-                />
               </MessageActions>
             ) : null}
             {showHighspeedOutputFooter ? (
@@ -1675,9 +1546,6 @@ function ConversationTurnGroupImpl({
             highspeedMeta={highspeedMeta}
           />
         )}
-        {unit.topicPreparations?.length ? (
-          <BotTopicPreparation items={unit.topicPreparations} />
-        ) : null}
       </section>
     </SummaryGroupBoundaryContext.Provider>
   );

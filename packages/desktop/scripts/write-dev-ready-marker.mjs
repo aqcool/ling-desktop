@@ -7,9 +7,7 @@ const readyMarkerNames = {
   main: ".main-build-ready",
   host: ".host-build-ready",
   preload: ".preload-build-ready",
-  // scheduler 已成为独立 tsup target，onSuccess 会调用同一 marker 脚本。
   // 旧白名单缺少该 target，导致 production build 在 bundle 成功后仍以 unknown target 失败。
-  scheduler: ".scheduler-build-ready",
   // 扩展进程（docs/plugins/extension-host.md §12.1）：独立 tsup target，dev.mjs 等待它就绪。
   "extension-host": ".extension-host-build-ready",
 };

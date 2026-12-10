@@ -70,7 +70,7 @@ Account Overlay 继续约束对应 Built-in Account Provider：
 
 ## 3. Built-in Config 当前结构
 
-当前 `config/provider/zcode-builtin.json` 原子包含 Provider Map 和 Model Config Rules，覆盖三种 API Schema：
+当前 `packages/provider-node/resources/zcode-builtin.json` 原子包含 Provider Map 和 Model Config Rules，覆盖三种 API Schema：
 
 - `anthropic-messages`
 - `openai-chat-completions`
@@ -367,7 +367,7 @@ Runtime 不判断 Plan ID、Access mode 或模型名称；它只读取 Active Mo
 
 必须检查的实现种子：
 
-- `config/provider/zcode-builtin.json`：Provider 成员、物理顺序和 Built-in Rules；
+- `packages/provider-node/resources/zcode-builtin.json`：Provider 成员、物理顺序和 Built-in Rules；
 - `ModelConfigRules.composeEffective()` / `ModelConfigRules.resolve()`：顺序组合和 matcher 解析；
 - `packages/provider/src/resolver.ts`：Effective Provider/Model 完整性与 Registry 输入；
 - `packages/provider-node/test/zcode-builtin-integrity.test.ts`：真实 Built-in Provider/Model Config 事实证据；

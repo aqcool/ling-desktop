@@ -1,4 +1,4 @@
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { wireProvider, wireResult } from "./pi-capture.js";
 import {
   buildToolExposure,
   buildToolSearchAnnouncement,
@@ -10,11 +10,7 @@ import { deferredToolCallEntry } from "../../core/src/tool/handlers/deferred-too
 import { taskOutputToolEntry } from "../../core/src/tool/handlers/task-output.js";
 import { createTestRuntimeModel } from "../../core/tests/test-runtime-model.js";
 import type { RuntimeMessageEntry } from "../../core/src/agent/message-history.js";
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { generateText } from "ai";
 import { expect, it } from "vitest";
-import { toAiSdkMessages } from "../src/model/transform.js";
-import { toAiSdkTools } from "../src/model/tool-transform.js";
 import { toolSearchHeaders } from "../src/model/tool-search.js";
 import { createSessionId, type Model } from "@zcode/contracts";
 import { createTestAgentRuntime } from "../../core/tests/test-agent-runtime.js";
@@ -36,7 +32,7 @@ it.each([
       : ["TaskOutput"];
     let body: any;
     let headers: Headers | undefined;
-    const provider = createAnthropic({
+    const provider = wireProvider("anthropic", {
       apiKey: "test",
       fetch: async (_url, init) => {
         body = JSON.parse(String(init?.body));
@@ -49,40 +45,35 @@ it.each([
     });
     const options = { stripMedia, providerKind: "anthropic" as const, toolSearchEnabled: true };
     await expect(
-      generateText({
+      wireResult({
         model: provider("test"),
         maxRetries: 0,
+        toolSearchEnabled: true,
         headers: toolSearchHeaders({ "anthropic-beta": "existing-beta" }, true),
-        tools: toAiSdkTools(
-          names.map((name) => ({ name, inputSchema: { type: "object" }, deferLoading: true })),
-          options,
-        ),
-        messages: toAiSdkMessages(
-          [
-            {
-              role: "assistant",
-              content: "",
-              toolCalls: [
-                {
-                  id: "search-1",
-                  name: "ToolSearch",
-                  input: { query: `select:${names.join(",")}` },
-                },
-              ],
-            },
-            {
-              role: "tool",
-              toolCallId: "search-1",
-              toolName: "ToolSearch",
-              content: [
-                { type: "text", text: "before" },
-                ...names.map((toolName) => ({ type: "tool_reference" as const, toolName })),
-                { type: "text", text: "after" },
-              ],
-            },
-          ],
-          options,
-        ),
+        tools: names.map((name) => ({ name, inputSchema: { type: "object" }, deferLoading: true })),
+        messages: [
+          {
+            role: "assistant",
+            content: "",
+            toolCalls: [
+              {
+                id: "search-1",
+                name: "ToolSearch",
+                input: { query: `select:${names.join(",")}` },
+              },
+            ],
+          },
+          {
+            role: "tool",
+            toolCallId: "search-1",
+            toolName: "ToolSearch",
+            content: [
+              { type: "text", text: "before" },
+              ...names.map((toolName) => ({ type: "tool_reference" as const, toolName })),
+              { type: "text", text: "after" },
+            ],
+          },
+        ],
       }),
     ).rejects.toBeDefined();
     expect(
@@ -106,7 +97,7 @@ it("keeps one announcement in native Anthropic bodies through continuation and t
     messages: unknown[];
     tools: Array<{ name: string; description: string; input_schema: unknown }>;
   }> = [];
-  const provider = createAnthropic({
+  const provider = wireProvider("anthropic", {
     apiKey: "test",
     fetch: async (_url, init) => {
       bodies.push(JSON.parse(String(init?.body)));
@@ -123,12 +114,13 @@ it("keeps one announcement in native Anthropic bodies through continuation and t
         toolSearchEnabled: request.toolSearchEnabled,
       };
       await expect(
-        generateText({
+        wireResult({
           model: provider("test"),
           maxRetries: 0,
+          toolSearchEnabled: true,
           headers: toolSearchHeaders(undefined, request.toolSearchEnabled),
-          tools: toAiSdkTools(request.tools, options),
-          messages: toAiSdkMessages(request.messages, options),
+          tools: request.tools,
+          messages: request.messages,
         }),
       ).rejects.toBeDefined();
       return { text: "response", finishReason: bodies.length <= 3 ? "length" : "stop", usage: {} };
@@ -240,15 +232,15 @@ it.each(["anthropic", "openai-compatible"] as const)(
     };
     const provider =
       providerKind === "anthropic"
-        ? createAnthropic(options)("test")
-        : createOpenAICompatible({ ...options, name: "fixture" })("test");
+        ? wireProvider("anthropic", options)("test")
+        : wireProvider("openai-compatible", { ...options, name: "fixture" })("test");
     const transform = { providerKind, toolSearchEnabled: request.toolSearchEnabled };
     await expect(
-      generateText({
+      wireResult({
         model: provider,
         maxRetries: 0,
-        tools: toAiSdkTools(request.tools, transform),
-        messages: toAiSdkMessages(request.messages, transform),
+        tools: request.tools,
+        messages: request.messages,
       }),
     ).rejects.toBeDefined();
     const names = body.tools.map((tool: any) => tool.name ?? tool.function.name);

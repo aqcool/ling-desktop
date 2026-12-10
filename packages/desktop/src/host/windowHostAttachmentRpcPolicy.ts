@@ -72,7 +72,6 @@ const WEB_REMOTE_REPLAYABLE_ALLOWED_CHANNELS = new Set<string>([
   ServiceChannels.SettingsSync,
   ServiceChannels.Bots,
   ServiceChannels.PromptAttachmentTransfer,
-  ServiceChannels.OffPeakTask,
 ]);
 
 const WEB_REMOTE_REPLAYABLE_EXPOSURE_POLICY: ServiceExposurePolicy = {

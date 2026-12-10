@@ -15,7 +15,7 @@ import {
   traceContextToLogContext,
   TurnMachineImpl,
 } from "../deps.js";
-import type { MessageId, ModelNetworkStatusEvent, ModelToolContract } from "../deps.js";
+import type { ModelNetworkStatusEvent, ModelToolContract } from "../deps.js";
 import {
   buildAssistantEntries,
   createRuntimeAssistantEntry,
@@ -103,39 +103,68 @@ import {
 
 type ModelStepResult = "continue" | "output_continuation" | "break";
 
+interface ExchangeOptions {
+  drainedSteerForNextRequest?: DrainedPendingInputDiagnostics;
+  latestRealUserMessageIndex?: number;
+  messages: RunModelTextRequestOptions["messages"];
+  sourceEntries: readonly (RuntimeMessageEntry | undefined)[];
+  originEntries?: readonly (readonly RuntimeMessageEntry[])[];
+  requestEntries: readonly RuntimeMessageEntry[];
+  tools: ModelToolContract[];
+  toolSearch?: ToolSearchExecutionContext;
+}
+
 export async function runModelBackedTurnStep(
   this: AgentRuntimeInternal,
   state: RegularTurnLoopState,
-  options: {
-    drainedSteerForNextRequest?: DrainedPendingInputDiagnostics;
-    latestRealUserMessageIndex?: number;
-    messages: RunModelTextRequestOptions["messages"];
-    sourceEntries: readonly (RuntimeMessageEntry | undefined)[];
-    originEntries?: readonly (readonly RuntimeMessageEntry[])[];
-    requestEntries: readonly RuntimeMessageEntry[];
-    tools: ModelToolContract[];
-    toolSearch?: ToolSearchExecutionContext;
-  },
+  options: ExchangeOptions,
 ): Promise<ModelStepResult> {
-  const assistantMessageId = createMessageId();
-  return runModelBackedTurnStepImpl.call(this, state, options, assistantMessageId);
+  const exchange = await requestModelExchange.call(this, state, options);
+  if (typeof exchange === "string") return exchange;
+  const {
+    assistantPersistenceAnchor,
+    assistantCreatedAt,
+    assistantMessageId,
+    modelTraceContext,
+    result,
+    toolCalls: executableToolCalls,
+    streamedToolResults,
+  } = exchange;
+  if (executableToolCalls.length === 0) {
+    return await finishModelStepWithoutToolCalls.call(this, state, {
+      assistantPersistenceAnchor,
+      assistantCreatedAt,
+      assistantMessageId,
+      modelTraceContext,
+      result,
+    });
+  }
+
+  state.toolCallCount += executableToolCalls.length;
+  // 合并修复：工具调用 assistant 必须同时进入 canonical history 与本轮 request history。
+  // 只写 canonical history 会让紧随其后的工具结果失去对应 assistant tool-call。
+  if (commitAssistantToTurnRequest(this, state, result, executableToolCalls)) {
+    recordModelHistoryRound(state);
+  }
+  const toolStepResult = await executeToolCallsForModelStep.call(this, state, {
+    toolSearch: options.toolSearch,
+    assistantCreatedAt,
+    assistantMessageId,
+    modelTraceContext,
+    result,
+    toolCalls: executableToolCalls,
+    streamedToolResults,
+  });
+  return toolStepResult;
 }
 
-async function runModelBackedTurnStepImpl(
+// 单次传输、故障恢复和桌面事件共用同一提交路径。调用方决定工具执行与下一轮。
+export async function requestModelExchange(
   this: AgentRuntimeInternal,
   state: RegularTurnLoopState,
-  options: {
-    drainedSteerForNextRequest?: DrainedPendingInputDiagnostics;
-    latestRealUserMessageIndex?: number;
-    messages: RunModelTextRequestOptions["messages"];
-    sourceEntries: readonly (RuntimeMessageEntry | undefined)[];
-    originEntries?: readonly (readonly RuntimeMessageEntry[])[];
-    requestEntries: readonly RuntimeMessageEntry[];
-    tools: ModelToolContract[];
-    toolSearch?: ToolSearchExecutionContext;
-  },
-  assistantMessageId: MessageId,
-): Promise<ModelStepResult> {
+  options: ExchangeOptions,
+) {
+  const assistantMessageId = createMessageId();
   const model = state.model;
   const modelStepIndex = state.modelStepCount;
   const modelStartedAt = Date.now();
@@ -195,12 +224,15 @@ async function runModelBackedTurnStepImpl(
   );
   await this.appendEvent(modelRequestEvent, modelTraceContext);
   state.events.push(modelRequestEvent);
-  const streamingToolCoordinator = createStreamingToolCoordinator(this, state, {
-    assistantMessageId,
-    model,
-    toolSearch: options.toolSearch,
-    traceContext: modelTraceContext,
-  });
+  let streamingToolCoordinator: ReturnType<typeof createStreamingToolCoordinator> | undefined;
+  const coordinator = () =>
+    (streamingToolCoordinator ??= createStreamingToolCoordinator(this, state, {
+      assistantMessageId,
+      model,
+      toolSearch: options.toolSearch,
+      traceContext: modelTraceContext,
+    }));
+  coordinator();
   const networkEventStartIndex = state.events.length;
   let latestStreamSnapshot: RuntimeModelStreamSnapshot = { reasoning: [], text: "" };
   const streamRecoveryRequest = state.pendingStreamRecoveryRequest;
@@ -244,9 +276,9 @@ async function runModelBackedTurnStepImpl(
         latestStreamSnapshot = snapshot;
       },
       onModelNetworkStatus: recordModelNetworkStatus,
-      onStreamReasoningDelta: (text) => streamingToolCoordinator.recordReasoningDelta(text),
-      onStreamTextDelta: (text) => streamingToolCoordinator.recordTextDelta(text),
-      onStreamToolCall: (toolCall) => streamingToolCoordinator.accept(toolCall),
+      onStreamReasoningDelta: (text) => coordinator().recordReasoningDelta(text),
+      onStreamTextDelta: (text) => coordinator().recordTextDelta(text),
+      onStreamToolCall: (toolCall) => coordinator().accept(toolCall),
       streamRecovery: streamRecoveryRequest,
       tools: options.tools,
       toolSearchEnabled: options.toolSearch?.mode === "native",
@@ -283,7 +315,7 @@ async function runModelBackedTurnStepImpl(
           executionModel: model,
           match: selectionFallbackMatch,
           modelTraceContext,
-          streamingToolCoordinator,
+          streamingToolCoordinator: coordinator(),
         })
       : undefined;
     if (selectionFallbackResult?.applied) {
@@ -292,14 +324,14 @@ async function runModelBackedTurnStepImpl(
       if (state.toolCallCount > toolCallCountBeforeSelectionFallback) {
         completeOutputTokenRecovery(state.turnRequestState);
       }
-      return "continue";
+      return "continue" as const;
     }
     const toolCallCountBeforeStreamRecovery = state.toolCallCount;
     // Bug 根因：退回目标解析失败后若继续进入通用恢复，会重新请求同一个已失败的 execution provider。
     // 命中声明就已消费本轮恢复决策；无处可退必须保留原错误并直接失败。
     if (
       !selectionFallbackMatch &&
-      (await streamingToolCoordinator.recoverFromModelFailure(
+      (await coordinator().recoverFromModelFailure(
         error,
         assistantCreatedAt,
         failedRequestId ? { failedRequestId } : undefined,
@@ -308,14 +340,14 @@ async function runModelBackedTurnStepImpl(
       if (state.toolCallCount > toolCallCountBeforeStreamRecovery) {
         completeOutputTokenRecovery(state.turnRequestState);
       }
-      return "continue";
+      return "continue" as const;
     }
     if (
       !state.turnAbortSignal.aborted &&
       isOffPeakUserTakeover(error) &&
       refreshOffPeakTurnAfterTakeover(this, state)
     ) {
-      await streamingToolCoordinator.abandon("model_failed");
+      await streamingToolCoordinator?.abandon("model_failed");
       await this.persistAssistantMessage(
         assistantMessageId,
         state.userMessageId,
@@ -333,7 +365,7 @@ async function runModelBackedTurnStepImpl(
       recordModelHistoryRound(state);
       state.turnMachine = new TurnMachineImpl(state.turnMachine.receiveModelResponse(""));
       state.turnMachine = new TurnMachineImpl(state.turnMachine.aggregateResults());
-      return "continue";
+      return "continue" as const;
     }
     const admissionRetryDelayMs = getStartPlanBusyAdmissionRetryDelayMs({
       error: finalError,
@@ -402,10 +434,10 @@ async function runModelBackedTurnStepImpl(
           toolCallIds: [],
         },
       );
-      await streamingToolCoordinator.abandon("model_failed");
+      await streamingToolCoordinator?.abandon("model_failed");
       await new Promise((resolve) => setTimeout(resolve, admissionRetryDelayMs));
       throwIfTurnAborted(state.turnAbortSignal);
-      return "continue";
+      return "continue" as const;
     }
     if (
       !selectionFallbackMatch &&
@@ -419,7 +451,7 @@ async function runModelBackedTurnStepImpl(
     }
     // 无 fallback target 时工具已在上方 settlement；再次 abandon 会发布与终态矛盾的 ledger 事件。
     if (!selectionFallbackResult?.settledAcceptedTools) {
-      await streamingToolCoordinator.abandon(
+      await streamingToolCoordinator?.abandon(
         state.turnAbortSignal.aborted ? "cancelled" : "model_failed",
       );
     }
@@ -526,7 +558,7 @@ async function runModelBackedTurnStepImpl(
         options.requestEntries,
       ))
     ) {
-      return "continue";
+      return "continue" as const;
     }
     throw finalError;
   }
@@ -627,7 +659,7 @@ async function runModelBackedTurnStepImpl(
         options.requestEntries,
       )
     ) {
-      return "continue";
+      return "continue" as const;
     }
     throw contextError;
   }
@@ -774,10 +806,9 @@ async function runModelBackedTurnStepImpl(
     toolCallCount: toolCalls.length,
   });
 
-  const executableToolCalls = toolCalls
-    .filter((toolCall) => !toolCall.providerExecuted)
-    .map((toolCall) => streamingToolCoordinator.admit(toolCall));
-  const streamedToolResults = await streamingToolCoordinator.drain(executableToolCalls);
+  const calls = toolCalls.filter((call) => !call.providerExecuted);
+  const executableToolCalls = calls.map((call) => coordinator().admit(call));
+  const streamedToolResults = await coordinator().drain(executableToolCalls);
   if (outputTokenContinuation !== "none") {
     const assistantCommitted = await persistCompletedAssistantStep(this, state, {
       assistantPersistenceAnchor,
@@ -792,7 +823,7 @@ async function runModelBackedTurnStepImpl(
       await appendOutputTokenContinuation(this, state);
       state.reactiveCompactAttemptedInCurrentModelStep = false;
       state.turnMachine = new TurnMachineImpl(state.turnMachine.aggregateResults());
-      return "output_continuation";
+      return "output_continuation" as const;
     }
 
     const exhaustedError = createCoreError(
@@ -836,32 +867,15 @@ async function runModelBackedTurnStepImpl(
     throw exhaustedError;
   }
   completeOutputTokenRecovery(state.turnRequestState);
-  if (executableToolCalls.length === 0) {
-    return await finishModelStepWithoutToolCalls.call(this, state, {
-      assistantPersistenceAnchor,
-      assistantCreatedAt,
-      assistantMessageId,
-      modelTraceContext,
-      result,
-    });
-  }
-
-  state.toolCallCount += executableToolCalls.length;
-  // 合并修复：工具调用 assistant 必须同时进入 canonical history 与本轮 request history。
-  // 只写 canonical history 会让紧随其后的工具结果失去对应 assistant tool-call。
-  if (commitAssistantToTurnRequest(this, state, result, executableToolCalls)) {
-    recordModelHistoryRound(state);
-  }
-  const toolStepResult = await executeToolCallsForModelStep.call(this, state, {
-    toolSearch: options.toolSearch,
+  return {
+    assistantPersistenceAnchor,
     assistantCreatedAt,
     assistantMessageId,
     modelTraceContext,
     result,
     toolCalls: executableToolCalls,
     streamedToolResults,
-  });
-  return toolStepResult;
+  };
 }
 
 function maxResultBlockIndex(result: RuntimeModelTextResult): number {

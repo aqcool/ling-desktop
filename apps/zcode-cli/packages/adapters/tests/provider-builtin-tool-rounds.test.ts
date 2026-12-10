@@ -21,7 +21,7 @@ import {
   parseProviderConfig,
 } from "@zcode/provider";
 import { createSqliteSessionStore } from "../src/storage/session-store/sqlite-session-store.js";
-import { AiSdkModelAdapter } from "../src/model/runner.js";
+import { PiModelAdapter } from "../src/model/runner.js";
 import { createTestModelProperties } from "./test-model-format.js";
 import { AgentRuntime } from "../../core/src/runtime.js";
 import { OUTPUT_TOKEN_CONTINUE_PROMPT } from "../../core/src/runtime/methods/turn-output-token-continuation.js";
@@ -107,7 +107,7 @@ function createRuntime(
     }),
   );
   if (!provider.ok || !model.ok) throw new Error("Invalid model fixture config");
-  const adapter = new AiSdkModelAdapter({ env: {}, retry: { maxAttempts: 1 } });
+  const adapter = new PiModelAdapter({ env: {}, retry: { maxAttempts: 1 } });
   return new AgentRuntime(
     sessionID,
     {

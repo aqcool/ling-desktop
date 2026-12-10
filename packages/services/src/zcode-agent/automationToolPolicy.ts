@@ -10,15 +10,5 @@ export function mergeAutomationMutationToolDenylist(
   return [...merged];
 }
 
-// 闲时派发轮只 deny OffPeakCreate（防止闲时任务递归自我派生、无限调度），OffPeakList 只读保留。
-// 独立常量，绝不并入 AUTOMATION_MUTATION_TOOL_NAMES——cron automation 轮
-// 明确放行 OffPeakCreate（定时派生闲时任务），混入会让 automation 轮误 deny。
+// 给旧版调用保留防御性限制，闲时派发会在 CLI 入队前被拒绝。
 export const OFF_PEAK_MUTATION_TOOL_NAMES = ["OffPeakCreate"] as const;
-
-export function mergeOffPeakMutationToolDenylist(current: readonly string[] | undefined): string[] {
-  const merged = new Set(current);
-  for (const toolName of OFF_PEAK_MUTATION_TOOL_NAMES) {
-    merged.add(toolName);
-  }
-  return [...merged];
-}

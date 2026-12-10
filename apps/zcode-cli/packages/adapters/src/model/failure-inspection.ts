@@ -1,7 +1,5 @@
-import { APICallError, RetryError } from "ai";
-
 export function unwrapRetryError(error: unknown): unknown {
-  if (RetryError.isInstance(error)) {
+  if (error instanceof Error && "lastError" in error) {
     return error.lastError ?? error;
   }
   return error;
@@ -20,7 +18,7 @@ function getHttpResponseStatusFromError(error: unknown, seen: WeakSet<object>): 
     return undefined;
   }
 
-  if (APICallError.isInstance(error) && error.statusCode !== undefined) {
+  if (error instanceof Error && "statusCode" in error && typeof error.statusCode === "number") {
     return error.statusCode;
   }
 
@@ -46,13 +44,6 @@ function getStatusCodeFromError(error: unknown, seen: WeakSet<object>): number |
     return undefined;
   }
 
-  if (APICallError.isInstance(error)) {
-    const statusCode = error.statusCode;
-    if (statusCode !== undefined) {
-      return statusCode;
-    }
-  }
-
   const record = asRecord(error);
   const statusCode = numberProperty(record, "statusCode") ?? numberProperty(record, "status");
   if (statusCode !== undefined) {
@@ -71,11 +62,7 @@ function getStatusCodeFromError(error: unknown, seen: WeakSet<object>): number |
 }
 
 export function getApiCallResponseBody(error: unknown): unknown {
-  if (!APICallError.isInstance(error)) {
-    return undefined;
-  }
-
-  const { responseBody } = error;
+  const { responseBody } = asRecord(error);
   if (typeof responseBody === "string") {
     try {
       return JSON.parse(responseBody) as unknown;
@@ -88,7 +75,7 @@ export function getApiCallResponseBody(error: unknown): unknown {
 }
 
 export function getApiCallErrorData(error: unknown): unknown {
-  return APICallError.isInstance(error) ? error.data : undefined;
+  return asRecord(error).data;
 }
 
 export function getResponseHeaders(error: unknown): Record<string, string> | undefined {
@@ -101,13 +88,6 @@ function getResponseHeadersFromError(
 ): Record<string, string> | undefined {
   if (markSeen(error, seen)) {
     return undefined;
-  }
-
-  if (APICallError.isInstance(error)) {
-    const headers = asStringRecord(error.responseHeaders);
-    if (headers) {
-      return headers;
-    }
   }
 
   const record = asRecord(error);
@@ -275,10 +255,6 @@ export function isNetworkFailure(code?: string): boolean {
 }
 
 export function isProviderMarkedRetryable(error: unknown): boolean {
-  if (APICallError.isInstance(error)) {
-    return error.isRetryable;
-  }
-
   const retryable = asRecord(error).isRetryable;
   return typeof retryable === "boolean" ? retryable : false;
 }

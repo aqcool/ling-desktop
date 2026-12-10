@@ -2,8 +2,8 @@
 
 import {
   createModelRequestSecurityState,
-  AiSdkModelAdapter,
-  type AiSdkModelExecutionConfig,
+  PiModelAdapter,
+  type PiModelExecutionConfig,
   type EnvRecord,
 } from "@zcode/adapters/model";
 import type { Logger, ModelStatusSink } from "@zcode/contracts";
@@ -18,17 +18,17 @@ interface CreateModelAdapterBaseOptions {
 }
 
 export type CreateModelAdapterOptions = CreateModelAdapterBaseOptions & {
-  executionConfig: AiSdkModelExecutionConfig;
+  executionConfig: PiModelExecutionConfig;
 };
 
 // 可复用资源由进程拥有，每个 execution 保留自己的请求状态。
 const processRequestSecurityState = createModelRequestSecurityState();
 
-export function createModelAdapter(options: CreateModelAdapterOptions): AiSdkModelAdapter {
+export function createModelAdapter(options: CreateModelAdapterOptions): PiModelAdapter {
   if (!options.executionConfig) {
     throw new Error("createModelAdapter requires executionConfig");
   }
-  return new AiSdkModelAdapter({
+  return new PiModelAdapter({
     ...options.executionConfig,
     requestSecurityState: processRequestSecurityState,
     debugDir: options.modelIoDir,

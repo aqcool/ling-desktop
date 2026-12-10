@@ -1,5 +1,4 @@
 import type { RequestVerificationReason } from "@zcode/shared";
-import { generateText as aiGenerateText, streamText as aiStreamText } from "ai";
 import type {
   ModelProperties,
   ModelRequestAuth,
@@ -7,23 +6,14 @@ import type {
   TraceContext,
 } from "@zcode/contracts";
 import type { ZCodeProviderAccountAccess } from "@zcode/shared";
-import type { AiSdkResolvedModel } from "./model-execution.js";
+import type { PiResolvedModel } from "./model-execution.js";
 
-export type AiSdkGenerateTextOptions = Parameters<typeof aiGenerateText>[0];
-export type AiSdkGenerateTextResult = Awaited<ReturnType<typeof aiGenerateText>>;
-export type AiSdkStreamTextOptions = Parameters<typeof aiStreamText>[0];
-export type AiSdkStreamTextResult = ReturnType<typeof aiStreamText>;
-export type ResolvedAiSdkModel = AiSdkResolvedModel & {
+export type ResolvedPiModel = PiResolvedModel & {
   properties: ModelProperties;
   accountAccess?: ZCodeProviderAccountAccess;
 };
 
-export interface AiSdkModelRuntime {
-  generateText(options: AiSdkGenerateTextOptions): Promise<AiSdkGenerateTextResult>;
-  streamText(options: AiSdkStreamTextOptions): AiSdkStreamTextResult;
-}
-
-export interface AiSdkModelTextRequest extends ModelTextRequest {
+export interface PiModelTextRequest extends ModelTextRequest {
   abortSignal?: AbortSignal;
   traceContext?: TraceContext;
   // Start Plan 的账号鉴权材料按 attempt 刷新；adapter 内部 retry 也是真实模型请求，
@@ -48,8 +38,3 @@ export interface AiSdkModelTextRequest extends ModelTextRequest {
   // 避免 contracts 构建产物尚未刷新时 adapter 独立 typecheck 丢失该 runtime-only 字段。
   preserveProviderStreamBoundaries?: boolean;
 }
-
-export const defaultRuntime: AiSdkModelRuntime = {
-  generateText: aiGenerateText,
-  streamText: aiStreamText,
-};

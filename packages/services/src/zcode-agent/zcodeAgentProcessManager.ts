@@ -81,6 +81,8 @@ export interface ZCodeAgentProcessManagerOptions {
   useSharedTaskRuntime?: (workspace: RuntimeWorkspace) => Promise<boolean>;
 
   commandResolver?: ZCodeAgentCommandResolver;
+  /** 本地窗口 Host 的主对话进程使用 Pi。 */
+  desktopPi?: boolean;
   presentationSurface?: ZCodeAgentPresentationSurface;
   requestTimeoutMs?: number;
   processLifecycleReporter?: RuntimeProcessLifecycleReporter;
@@ -574,6 +576,7 @@ export class ZCodeAgentProcessManager {
   }
 
   private readonly commandResolver: ZCodeAgentCommandResolver;
+  private readonly desktopPi: boolean;
   private readonly presentationSurface: ZCodeAgentProcessManagerOptions["presentationSurface"];
   private readonly requestTimeoutMs: number | undefined;
   private readonly processLifecycleReporter: RuntimeProcessLifecycleReporter | undefined;
@@ -598,6 +601,7 @@ export class ZCodeAgentProcessManager {
   constructor(options?: ZCodeAgentProcessManagerOptions) {
     this.useSharedTaskRuntime = options?.useSharedTaskRuntime;
     this.commandResolver = options?.commandResolver ?? resolveDefaultZCodeAgentCommand;
+    this.desktopPi = options?.desktopPi === true;
     this.presentationSurface = options?.presentationSurface;
     this.requestTimeoutMs = options?.requestTimeoutMs;
     this.processLifecycleReporter = options?.processLifecycleReporter;
@@ -1184,7 +1188,12 @@ export class ZCodeAgentProcessManager {
     if (admissionSignal.aborted) {
       throw admissionSignal.reason ?? new Error("ZCode agent process start was cancelled.");
     }
-    const effectiveCommand = wrapZCodeAgentCommandWithStdioTapDevProxy(command, workspaceKey);
+    // 引擎随进程启动绑定，防止恢复、排队和插件发起的输入因缺少旧协议标记而落入旧循环。
+    const chatCommand =
+      this.desktopPi && !this.lane && !params.workspaceIdentity?.trim()
+        ? { ...command, args: [...(command.args ?? []), "--desktop-pi"] }
+        : command;
+    const effectiveCommand = wrapZCodeAgentCommandWithStdioTapDevProxy(chatCommand, workspaceKey);
     log("ZCode agent command resolved", {
       workspaceKey,
       command: command.command,

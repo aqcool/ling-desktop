@@ -11,7 +11,6 @@ export default defineConfig({
     alias: {
       "@": resolve(__dirname, "packages/ui/src"),
       "@desktop": resolve(__dirname, "packages/desktop/src"),
-      "@web": resolve(__dirname, "packages/web/src"),
       // 间接 import desktopNetworkTelemetry 等的单测无需真实 ARMS；需 vi.fn 的用例在文件内 vi.mock 覆盖
       // Bugfix: 具体的 /browser 子路径必须排在包根别名前，否则会被根别名拼成不存在的 stub.ts/browser。
       "@arms/rum-electron/browser": resolve(
@@ -56,9 +55,6 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        // 评测工具的回归测试以子进程运行这些脚本；声明为资源后测试可以 import 它们（只得到路径），
-        // 依赖图里有了它们，改脚本时受影响工程测试才会选中 docker/plugin-eval/legal-bench/test/。
-        assetsInclude: ["**/docker/plugin-eval/**/*.{pl,sh,py}"],
         test: {
           name: "engineering",
           include: engineeringTestFiles,
@@ -67,7 +63,6 @@ export default defineConfig({
           maxWorkers: 1,
         },
       },
-      "packages/zcode-cua/vitest.config.ts",
     ],
   },
 });

@@ -6,8 +6,6 @@ export interface SettingsSearchAvailability {
   windowsHost: boolean;
   tray: boolean;
   notWindows: boolean;
-  workflow: boolean;
-  computerUse: boolean;
 }
 
 // 翻译 key 同时作为稳定定位 id；索引只描述入口，不持有任何配置值。
@@ -101,12 +99,6 @@ export const SETTINGS_SEARCH_ITEMS = [
     section: "general",
     description: "settings.notificationSoundDescription",
     visibility: "all",
-  },
-  {
-    id: "settings.mobilePush",
-    section: "general",
-    description: "settings.mobilePushDescription",
-    visibility: "desktop",
   },
   {
     id: "settings.closeToTrayOnWindows",
@@ -266,18 +258,6 @@ export const SETTINGS_SEARCH_ITEMS = [
     visibility: "all",
   },
   {
-    id: "settings.computerUse.toggleLabel",
-    section: "computerUse",
-    description: "settings.computerUse.toggleDescription",
-    visibility: "computerUse",
-  },
-  {
-    id: "settings.computerUse.composerEntry.label",
-    section: "computerUse",
-    description: "settings.computerUse.composerEntry.description",
-    visibility: "computerUse",
-  },
-  {
     id: "settings.memory.workspaceMemory",
     section: "memory",
     description: "settings.memoryDescription",
@@ -288,12 +268,6 @@ export const SETTINGS_SEARCH_ITEMS = [
     section: "agentBehavior",
     description: "settings.pluginAutoRecommendationDescription",
     visibility: "all",
-  },
-  {
-    id: "settings.dynamicWorkflow",
-    section: "agentBehavior",
-    description: "settings.dynamicWorkflowDescription",
-    visibility: "workflow",
   },
   {
     id: "chat.officeSuggestions.setting",

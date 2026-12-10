@@ -186,6 +186,7 @@ export class AgentRuntime {
   private logger?: Logger;
   private eventSinks = new Set<SessionEventSink>();
   private now: () => Date;
+  private runDesktopSession?: AgentRuntimeDeps["runDesktopSession"];
   private isRemoteWorkspace: () => boolean;
   private registry: ToolRegistry;
   private executor: ToolExecutor;
@@ -343,6 +344,7 @@ export class AgentRuntime {
       this.eventSinks.add(deps.eventSink);
     }
     this.now = deps.now ?? (() => new Date());
+    this.runDesktopSession = deps.runDesktopSession;
     this.isRemoteWorkspace = deps.isRemoteWorkspace ?? (() => false);
     this.modelFactory = deps.modelFactory;
     this.modelIoDir = deps.modelIoDir;
@@ -350,10 +352,7 @@ export class AgentRuntime {
     this.readReplyLanguage = deps.readReplyLanguage;
     this.browserControlPort = deps.browserControlPort;
     this.modelRequestAdmission = deps.modelRequestAdmission;
-    configureOffPeakRuntime(
-      this as unknown as import("./internal.js").AgentRuntimeInternal,
-      deps.onOffPeakLifecycleEvent,
-    );
+    if (!this.runDesktopSession) configureOffPeakRuntime(runtime, deps.onOffPeakLifecycleEvent);
     // 旧会话的选择缺失不能阻断历史恢复；不在这里制造默认模型。
     this.sessionModelSelection =
       config.modelSelection && cloneModelSelection(config.modelSelection);
@@ -376,7 +375,8 @@ export class AgentRuntime {
     this.fileSystemPort = deps.fileSystemPort;
     this.imageProcessorPort = deps.imageProcessorPort;
     this.pdfDocumentPort = deps.pdfDocumentPort;
-    this.subagentPort = deps.subagentPort ?? runtime.createDefaultSubagentPort(deps);
+    this.subagentPort =
+      deps.subagentPort ?? (this.runDesktopSession ? undefined : runtime.createDefaultSubagentPort(deps));
     this.dynamicWorkflowRunPort = deps.dynamicWorkflowRunPort;
     // GUI「配置」解析子代理模型用的目录（与工具上下文拿的是同一个端口）。
     this.modelCatalogPort = deps.modelCatalogPort;

@@ -1,14 +1,11 @@
+import { wireProvider, wireResult } from "./pi-capture.js";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { generateText } from "ai";
 import { expect, it } from "vitest";
 import { createMcpAdapter } from "../src/mcp/index.js";
 import { createNodePluginAdapter } from "../src/plugins/index.js";
-import { toAiSdkMessages } from "../src/model/transform.js";
-import { toAiSdkTools } from "../src/model/tool-transform.js";
 import { toolSearchHeaders } from "../src/model/tool-search.js";
 import { registerMcpTools } from "../../core/src/mcp/index.js";
 import { createToolRegistry } from "../../core/src/tool/registry.js";
@@ -115,7 +112,7 @@ it.each(["file", "manifest"] as const)(
         let wire:
           | { tools: Array<{ name: string; input_schema: unknown; defer_loading?: boolean }> }
           | undefined;
-        const provider = createAnthropic({
+        const provider = wireProvider("anthropic", {
           apiKey: "test",
           fetch: async (_url, init) => {
             wire = JSON.parse(String(init?.body));
@@ -133,12 +130,13 @@ it.each(["file", "manifest"] as const)(
           toolSearchEnabled: prepared.toolSearchEnabled,
         };
         await expect(
-          generateText({
+          wireResult({
             model: provider("test"),
             maxRetries: 0,
+            toolSearchEnabled: true,
             headers: toolSearchHeaders(undefined, prepared.toolSearchEnabled),
-            tools: toAiSdkTools(prepared.tools, options),
-            messages: toAiSdkMessages(prepared.messages, options),
+            tools: prepared.tools,
+            messages: prepared.messages,
           }),
         ).rejects.toBeDefined();
         expect(wire?.tools.map((tool) => tool.name).sort()).toEqual(

@@ -150,7 +150,11 @@ export class V4PromptRejectedError extends Error {
   readonly turnStartUncertain = false;
 
   constructor(
-    readonly reasonCode: "restoreWarning" | "activePrompt" | typeof MODEL_UNAVAILABLE_REASON_CODE,
+    readonly reasonCode:
+      | "restoreWarning"
+      | "activePrompt"
+      | "idleTimeTaskRetired"
+      | typeof MODEL_UNAVAILABLE_REASON_CODE,
     message: string,
   ) {
     super(message);
@@ -172,6 +176,9 @@ export async function preflightPromptTurn(
   record: V4SessionRecordView,
   params: StartPromptTurnParams,
 ): Promise<void> {
+  if (params.offPeakTaskId || params.modelExecution?.offPeak) {
+    throw new V4PromptRejectedError("idleTimeTaskRetired", "Idle-time execution has been retired");
+  }
   // 排队输入的 execution 只在提升边界应用，准入阶段一律按普通 Selection 预检，供卡失效后提升。
   const usesExecutionSelection =
     params.modelExecution?.selectionScope === "execution" && !params.requireQueue;

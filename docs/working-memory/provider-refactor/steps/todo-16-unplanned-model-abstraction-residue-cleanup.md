@@ -165,8 +165,7 @@ Todo 14 已要求从 `RuntimeModelFactoryInput` 删除无效的 `contextWindow/p
 - `apps/zcode-cli/docs/design/v2/model/model-capability-resolution.md`；
 - `docs/chat/manual-model-switch-resolution-chain.md`；
 - `docs/model-request-output-tokens.md`；
-- `docs/compact-media-capability-projection.md`；
-- `apps/dev-docs/src/data/productCapabilityMap.ts` 中的旧 Catalog/Modality 节点。
+- `docs/compact-media-capability-projection.md`。
 
 第二类包括：
 

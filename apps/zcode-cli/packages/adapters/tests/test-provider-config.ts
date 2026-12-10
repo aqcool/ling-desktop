@@ -14,15 +14,15 @@ import {
   type ZhipuAccountMode,
 } from "@zcode/provider";
 import {
-  AiSdkModelAdapter as ProductionAiSdkModelAdapter,
-  type AiSdkModelAdapterOptions,
-  type CreateAiSdkModelOptions,
+  PiModelAdapter as ProductionPiModelAdapter,
+  type PiModelAdapterOptions,
+  type CreatePiModelOptions,
 } from "../src/model/runner.js";
 import {
-  AiSdkModelExecution,
-  type AiSdkModelExecutionConfig,
-  type AiSdkModelExecutionOptions,
-  type AiSdkResolvedModel,
+  PiModelExecution,
+  type PiModelExecutionConfig,
+  type PiModelExecutionOptions,
+  type PiResolvedModel,
 } from "../src/model/model-execution.js";
 import { createTestModelProperties } from "./test-model-format.js";
 
@@ -37,7 +37,7 @@ interface LegacyTestProviderConfig {
   readonly providerOptions?: Readonly<Record<string, unknown>>;
 }
 
-interface LegacyTestRegistryConfig extends AiSdkModelExecutionConfig {
+interface LegacyTestRegistryConfig extends PiModelExecutionConfig {
   readonly defaultProvider?: string;
   readonly providers: Readonly<Record<string, LegacyTestProviderConfig>>;
 }
@@ -50,7 +50,7 @@ interface TestCreateModelOptions {
   readonly optionSpecs?: RegistryModelConfig["optionSpecs"];
   readonly options?: ModelOptions;
   readonly properties?: ModelProperties;
-  readonly requestDependencies?: CreateAiSdkModelOptions["requestDependencies"];
+  readonly requestDependencies?: CreatePiModelOptions["requestDependencies"];
 }
 
 /**
@@ -61,18 +61,18 @@ interface TestCreateModelOptions {
  */
 export class TestProviderConfigFixture {
   private config: LegacyTestRegistryConfig;
-  private execution: AiSdkModelExecution;
-  private readonly executionOptions: AiSdkModelExecutionOptions;
+  private execution: PiModelExecution;
+  private readonly executionOptions: PiModelExecutionOptions;
 
-  constructor(config: LegacyTestRegistryConfig, options: AiSdkModelExecutionOptions = {}) {
+  constructor(config: LegacyTestRegistryConfig, options: PiModelExecutionOptions = {}) {
     this.config = config;
     this.executionOptions = options;
-    this.execution = new AiSdkModelExecution(this.executionConfig(), this.executionOptions);
+    this.execution = new PiModelExecution(this.executionConfig(), this.executionOptions);
   }
 
   replaceConfig(config: LegacyTestRegistryConfig): void {
     this.config = config;
-    this.execution = new AiSdkModelExecution(this.executionConfig(), this.executionOptions);
+    this.execution = new PiModelExecution(this.executionConfig(), this.executionOptions);
   }
 
   resolveConfig(selection: ModelSelection | string, accountMode?: ZhipuAccountMode) {
@@ -89,7 +89,7 @@ export class TestProviderConfigFixture {
   resolve(
     selection: ModelSelection | string,
     options: ModelOptions = { maxOutputTokens: 32_000, reasoningLevel: "disabled" },
-  ): AiSdkResolvedModel {
+  ): PiResolvedModel {
     const resolvedSelection = parseTestSelection(selection, this.config.defaultProvider);
     const resolved = this.resolveConfig(resolvedSelection);
     const source = this.config.providers[resolvedSelection.providerId];
@@ -105,24 +105,22 @@ export class TestProviderConfigFixture {
     });
   }
 
-  executionConfig(): AiSdkModelExecutionConfig {
+  executionConfig(): PiModelExecutionConfig {
     const { providers: _providers, defaultProvider: _defaultProvider, ...execution } = this.config;
     return execution;
   }
 }
 
-export class TestAiSdkModelAdapter extends ProductionAiSdkModelAdapter {
+export class TestPiModelAdapter extends ProductionPiModelAdapter {
   readonly testProviderConfigs?: TestProviderConfigFixture;
 
-  constructor(
-    options: AiSdkModelAdapterOptions & { readonly registry?: TestProviderConfigFixture },
-  ) {
+  constructor(options: PiModelAdapterOptions & { readonly registry?: TestProviderConfigFixture }) {
     const { registry, ...productionOptions } = options;
     super({ ...productionOptions, ...registry?.executionConfig() });
     this.testProviderConfigs = registry;
   }
 
-  createModel(options: CreateAiSdkModelOptions | TestCreateModelOptions): Model {
+  createModel(options: CreatePiModelOptions | TestCreateModelOptions): Model {
     if ("providerConfig" in options) return super.createModel(options);
     const fixture = this.testProviderConfigs;
     if (!fixture) throw new Error("Test Provider Config fixture is required");
@@ -156,10 +154,10 @@ export class TestAiSdkModelAdapter extends ProductionAiSdkModelAdapter {
   }
 }
 
-export function createTestAiSdkModelAdapter(
-  options: AiSdkModelAdapterOptions & { readonly registry?: TestProviderConfigFixture },
-): TestAiSdkModelAdapter {
-  return new TestAiSdkModelAdapter(options);
+export function createTestPiModelAdapter(
+  options: PiModelAdapterOptions & { readonly registry?: TestProviderConfigFixture },
+): TestPiModelAdapter {
+  return new TestPiModelAdapter(options);
 }
 
 function createRegistryModelConfig(

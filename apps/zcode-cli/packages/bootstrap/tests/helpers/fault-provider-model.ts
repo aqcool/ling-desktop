@@ -1,6 +1,6 @@
 /**
  * 把假 provider 服务器接成一条**真**的模型链（apps/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）：
- * 真 `ProviderRegistry`（一个 api-key provider 指向假服务器）→ 真 `AiSdkModelAdapter`（真 fetch、
+ * 真 `ProviderRegistry`（一个 api-key provider 指向假服务器）→ 真 `PiModelAdapter`（真 fetch、
  * 极小的重试底延迟）→ 真 `ApiProviderModelRuntime.modelFactory`。矩阵与自测都从这里拿模型，
  * 于是 3008 事故走过的那条 HTTP 解析路径（fetch 包装 → 业务码 → runner → driver）一段不少。
  *
@@ -9,7 +9,7 @@
  * 会把回环请求劫走。
  */
 
-import { AiSdkModelAdapter, type AiSdkModelRetryOptions } from "@zcode/adapters/model";
+import { PiModelAdapter, type PiModelRetryOptions } from "@zcode/adapters/model";
 import type { ModelStatusSink } from "@zcode/contracts";
 import {
   ModelConfig,
@@ -42,7 +42,7 @@ export const FAULT_MODEL_SELECTION: ModelSelection = {
 } as ModelSelection;
 
 /** 矩阵的步调杠杆之一：runner 的本地退避从 10ms 起、50ms 封顶（无上限预算下 maxAttempts 不生效）。 */
-const FAULT_RETRY_OPTIONS: AiSdkModelRetryOptions = {
+const FAULT_RETRY_OPTIONS: PiModelRetryOptions = {
   backoffFactor: 2,
   baseDelayMs: 10,
   jitter: true,
@@ -57,7 +57,7 @@ export interface FaultProviderModelOptions {
   baseURL: string;
   apiFormat: WireFormat;
   statusSink?: ModelStatusSink;
-  retry?: AiSdkModelRetryOptions;
+  retry?: PiModelRetryOptions;
   streamIdleTimeoutMs?: number;
 }
 
@@ -105,8 +105,8 @@ function createFaultProviderRegistry(options: {
   return new ProviderRegistry([provider]);
 }
 
-function createFaultModelAdapter(options: FaultProviderModelOptions): AiSdkModelAdapter {
-  return new AiSdkModelAdapter({
+function createFaultModelAdapter(options: FaultProviderModelOptions): PiModelAdapter {
+  return new PiModelAdapter({
     env: {},
     retry: options.retry ?? FAULT_RETRY_OPTIONS,
     streamIdleTimeoutMs: options.streamIdleTimeoutMs ?? FAULT_STREAM_IDLE_TIMEOUT_MS,
@@ -116,7 +116,7 @@ function createFaultModelAdapter(options: FaultProviderModelOptions): AiSdkModel
 
 export function createFaultModelFactory(options: FaultProviderModelOptions): {
   modelFactory: RuntimeModelFactory;
-  adapter: AiSdkModelAdapter;
+  adapter: PiModelAdapter;
   registry: ProviderRegistry;
   dispose(): void;
 } {

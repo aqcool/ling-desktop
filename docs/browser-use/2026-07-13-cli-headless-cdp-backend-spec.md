@@ -207,10 +207,10 @@ adapter，不足以证明 ZCode Browser Use。
 pnpm --dir apps/zcode-cli test:browser-headless
 ```
 
-Linux、非 root、无 `DISPLAY`/Xvfb 的容器验收：
+在 Linux 上以普通用户运行无显示器验收，使用浏览器 Headless 模式。
 
 ```bash
-pnpm --dir apps/zcode-cli test:browser-headless:linux
+pnpm --dir apps/zcode-cli test:browser-headless
 ```
 
 ## 10. 非目标

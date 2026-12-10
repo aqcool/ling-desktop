@@ -119,25 +119,11 @@ import {
 } from "./mapper.js";
 import { optionalModelSelectionFromString } from "./model-mapper.js";
 import { resolveResumeWorkspaceRef } from "./workspace.js";
-import {
-  ProtocolRequestError,
-  assertExpectedRevision,
-  createProtocolLogger,
-  createProtocolRootTraceContext,
-  protocolTraceFromTraceContext,
-  parseParams,
-  requireSession,
-  type ZCodeProtocolAgentServerContext,
-  type ZCodeProtocolSessionRecord,
-  type ZCodeProtocolToolInputTransmissionState,
-} from "./server-types.js";
+import { ProtocolRequestError, assertExpectedRevision, createProtocolRootTraceContext, parseParams, requireSession, type ZCodeProtocolAgentServerContext, type ZCodeProtocolSessionRecord, type ZCodeProtocolToolInputTransmissionState } from "./server-types.js";
 import { createWorkspaceZCodeApp } from "./workspace-model-runtime.js";
 import { buildAppUsageSnapshot, resolveTzOffsetMs } from "./usage-stats-builder.js";
 import { createProtocolInteractionBroker } from "./interaction-broker.js";
-import { createProtocolAutomationPort } from "./automation-port.js";
 import { createAppSessionControlBinding } from "../session-control/index.js";
-import { createProtocolOffPeakPort } from "./offpeak-port.js";
-import { createProtocolTopicResourcePort } from "./topic-resource-port.js";
 import { createProtocolBrowserControlBroker } from "./browser-control-broker.js";
 import { mapComputerUseOperationEvent } from "./computer-use-operation-event.js";
 import { protocolMcpServersToRuntimeMcpConfig } from "./protocol-mcp-config.js";
@@ -2266,6 +2252,11 @@ export async function subscribeSession(
 
 export async function sendPrompt(context: ZCodeProtocolAgentServerContext, rawParams: unknown) {
   const params = parseParams(zcodeSessionSendParamsSchema, rawParams);
+  if (params.offPeakTaskId || params.modelExecution?.offPeak) {
+    throw new ProtocolRequestError(-32010, "Idle-time execution has been retired", {
+      reasonCode: "idleTimeTaskRetired",
+    });
+  }
   const record = requireSession(context, params.sessionId);
   // legacy 输入入口同样必须保持子代理只读，不能绕过 V4 用户输入准入。
   if (isReadonlyAgentSessionKind(record.taskType)) {
@@ -3868,7 +3859,6 @@ async function createRecord(
       parentSessionId,
       taskType,
       // 动态工作流灰度门（docs/dynamic-workflow/launch.md「Gray release」「On demand: activation」）：
-      // 与 offPeakPort 同一套读法——本次 create/resume 参数优先，缺席时读 Host 同步到进程的
       // workspace 级结论。取值与「必须显式布尔」的理由收在 resolveDynamicWorkflowRuntimeGate。
       ...resolveDynamicWorkflowRuntimeGate(
         {
@@ -3926,8 +3916,6 @@ async function createRecord(
           }),
         }
       : {}),
-    automationPort: createProtocolAutomationPort(context, () => ownSessionRecord),
-    topicResourcePort: createProtocolTopicResourcePort(context),
     // 能力归属每条输入，不归属创建/恢复 record 的第一个连接。延迟目录初始化，旧端及 headless 不读插件存储。
     ...(!isReadonlyAgentSessionKind(taskType)
       ? {
@@ -3950,10 +3938,6 @@ async function createRecord(
       : {}),
     // 只接入 Host 已开放的工具面；缺省不注入。复用现行异步工厂，
     // 不恢复旧 deferred ModelAdapter/Registry overlay，也不改变 Session Selection。
-    ...(("offPeakToolEnabled" in params && params.offPeakToolEnabled === true) ||
-    context.appRuntimePreferences.offPeakToolEnabled === true
-      ? { offPeakPort: createProtocolOffPeakPort(context, () => ownSessionRecord) }
-      : {}),
     resolveInitialBashShellSelection: startupPreferences.resolveInitialBashShellSelection,
     // 修复：这里曾按 workspace 身份排除远程，远端 Host 有快照也接不上，推送的子智能体要新建 task 才能用。
     // 是否接入只看持有本 stdio 的 Host 声明的能力。

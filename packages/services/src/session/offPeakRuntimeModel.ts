@@ -1,16 +1,12 @@
-/* eslint-disable max-lines -- Off-Peak 凭证解析、支持矩阵与 Request Auth 共用同一组契约，拆散会让双凭证/Team 身份边界更难追踪。 */
-/* Host 派发时按当前票据构造逐请求鉴权材料；Provider/Model 静态事实由 Built-in Config 提供。 */
+/* eslint-disable max-lines -- Coding Plan 凭证解析与支持判断 共用同一组契约，拆散会让双凭证/Team 身份边界更难追踪。 */
+/* Highspeed 使用当前 Coding Plan 账号解析请求凭据。 */
 import {
-  BUILTIN_MODEL_PROVIDER_IDS,
   resolveOffPeakProviderId,
-  buildRuntimeZCodeApiUrl,
   type OffPeakCodingPlanKind,
   type OffPeakCodingPlanSupport,
   type OffPeakCodingPlanUnsupportedReason,
   type ZCodeAccountAccess,
 } from "@zcode/shared";
-import { isOffPeakMockEnabled, startOffPeakMockGateway } from "./offPeakMockGateway.js";
-import type { ServiceLogger } from "../logger/serviceLogger.js";
 import { AccountRequestCredentialUnavailableError } from "../model-provider/accountProviderRequestAuthService.js";
 import type { IAccountRequestAuthService } from "../model-provider/accountRequestAuthService.js";
 import {
@@ -45,18 +41,6 @@ export class OffPeakCodingPlanUnavailableError extends OffPeakPermanentDispatchE
   constructor(readonly reason: OffPeakCodingPlanUnsupportedReason) {
     super(`off-peak selected coding plan unavailable: ${reason}`);
     this.name = "OffPeakCodingPlanUnavailableError";
-  }
-}
-
-/** 用户常驻模型或 idle plan 模型缺失时停止空耗 ticket 的类型化错误。 */
-export class OffPeakModelUnavailableError extends OffPeakPermanentDispatchError {
-  constructor(readonly scope: "idlePlan" | "workspaceUser") {
-    super(
-      scope === "idlePlan"
-        ? "off-peak dispatch has no usable model (Built-in Provider models empty)"
-        : "off-peak dispatch has no usable user workspace model",
-    );
-    this.name = "OffPeakModelUnavailableError";
   }
 }
 
@@ -139,24 +123,7 @@ function createOffPeakSelectionFingerprint(
  */
 export async function resolveOffPeakCredentials(
   deps: OffPeakCredentialResolverDeps,
-  options: { allowMockCredentials?: boolean } = {},
 ): Promise<OffPeakCredentialSnapshot> {
-  const env = deps.env ?? process.env;
-  if (options.allowMockCredentials !== false && env["ZCODE_OFFPEAK_MOCK"] === "1") {
-    if (env["ZCODE_OFFPEAK_MOCK_NO_PLAN"] === "1") {
-      throw new OffPeakCodingPlanUnavailableError("connection_unavailable");
-    }
-    // mock 网关不校验凭证；使用确定性 metadata 让 UI 和 ticket/runtime 仍共享同一 support 形状。
-    return {
-      jwt: "offpeak-mock-jwt",
-      codingPlanApiKey: "offpeak-mock-key",
-      codingPlanAuthorization: "offpeak-mock-business-jwt",
-      kind: "bigmodel-personal",
-      providerFamily: "bigmodel",
-      providerId: BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
-    };
-  }
-
   // settings 可能在账号 Provider 解析期间切换。前后指纹不一致时重读一次，禁止拼接两代凭证。
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const registryRevision = deps.getRegistryRevision();
@@ -223,51 +190,6 @@ export async function resolveOffPeakCredentials(
   throw new OffPeakCodingPlanUnavailableError("selection_changed");
 }
 
-/**
- * BigModel Team 的组织/项目必须和鉴权凭证来自同一次 selected connection 解析。
- *
- * Off-Peak 过去只传 JWT 与 Coding Plan key，服务端没有 BigModel access key，
- * 无法反查 Team Plan 的 organization/project。旧版 connection key 可能只有 projectId，
- * 此时禁止发送半套身份头，避免服务端按错误组织归属校验。
- */
-export function buildOffPeakPlanIdentityHeaders(
-  credentials: OffPeakCredentialSnapshot,
-): Record<string, string> {
-  if (credentials.kind !== "bigmodel-team") {
-    return {};
-  }
-  const organizationId = credentials.organizationId?.trim() ?? "";
-  const projectId = credentials.projectId?.trim() ?? "";
-  if (!organizationId || !projectId) {
-    return {};
-  }
-  return {
-    "bigmodel-organization": organizationId,
-    "bigmodel-project": projectId,
-  };
-}
-
-/**
- * 构造一次闲时执行的动态鉴权材料。Endpoint、模型能力和 reasoning 等静态事实由
- * Built-in Provider / Model Config 提供，禁止再随单次派发下发。
- */
-export function buildOffPeakRequestAuth(params: {
-  credentials: OffPeakCredentialSnapshot;
-  ticketId: string;
-}): { apiKey: string; headers: Record<string, string>; accountScope?: string } {
-  return {
-    // Anthropic 兼容客户端会发送 x-api-key；服务端仍以 Authorization 与计划 Key 裁决。
-    apiKey: params.credentials.jwt,
-    ...(params.credentials.accountScope ? { accountScope: params.credentials.accountScope } : {}),
-    headers: {
-      Authorization: `Bearer ${params.credentials.jwt}`,
-      "X-Coding-Plan-Api-Key": params.credentials.codingPlanApiKey,
-      "X-Off-Peak-Ticket-ID": params.ticketId,
-      ...buildOffPeakPlanIdentityHeaders(params.credentials),
-    },
-  };
-}
-
 /** renderer 可见的脱敏支持快照；凭证原文始终留在 host/service 内存。 */
 export async function resolveOffPeakCodingPlanSupport(
   deps: OffPeakCredentialResolverDeps,
@@ -292,72 +214,4 @@ export async function resolveOffPeakCodingPlanSupport(
     }
     throw error;
   }
-}
-
-/**
- * mock 网关的上游解析：把 admitted 的 messages 代理到用户 coding plan 的 anthropic
- * 兼容端点（真模型、走用户自己的 key，仅开发/演示）。
- */
-export async function resolveOffPeakMockUpstream(deps: {
-  loadOAuthAccountMaterial: OffPeakCredentialResolverDeps["loadOAuthAccountMaterial"];
-  getRegistryRevision: OffPeakCredentialResolverDeps["getRegistryRevision"];
-  accountRequestAuthService: OffPeakCredentialResolverDeps["accountRequestAuthService"];
-  resolveAccountProvider: OffPeakCredentialResolverDeps["resolveAccountProvider"];
-  env?: NodeJS.ProcessEnv;
-}): Promise<{ url: string; headers: Record<string, string> }> {
-  const credentials = await resolveOffPeakCredentials(deps, {
-    // mock 自己的 placeholder 不能拿去代理上游；这里强制解析真实 selected connection。
-    allowMockCredentials: false,
-  });
-  if (!credentials.providerBaseURL) {
-    throw new Error("off-peak mock upstream requires a selected coding plan provider endpoint");
-  }
-  return {
-    url: `${credentials.providerBaseURL.replace(/\/$/, "")}/v1/messages`,
-    headers: {
-      "x-api-key": credentials.codingPlanApiKey,
-      authorization: `Bearer ${credentials.codingPlanApiKey}`,
-    },
-  };
-}
-
-/**
- * origin 解析器（memoized）：mock 模式懒启动进程内网关（固定端口，多实例经 EADDRINUSE
- * 复用同一份票据状态），真实模式指向 zcode API origin。node 服务装配与 host 派发两侧
- * 各持一个解析器也安全——谁先绑定谁持有网关，另一方外部复用。
- */
-export function createOffPeakOriginResolver(deps: {
-  logger: ServiceLogger;
-  resolveUpstream: () => Promise<{ url: string; headers: Record<string, string> }>;
-  env?: NodeJS.ProcessEnv;
-}): { resolveOrigin: () => Promise<string>; close: () => Promise<void> } {
-  const env = deps.env ?? process.env;
-  let originPromise: Promise<string> | null = null;
-  let closeGateway: (() => Promise<void>) | null = null;
-  return {
-    resolveOrigin: () => {
-      if (!originPromise) {
-        originPromise = (async () => {
-          if (!isOffPeakMockEnabled(env)) {
-            return new URL(buildRuntimeZCodeApiUrl(env, "/")).origin;
-          }
-          const gateway = await startOffPeakMockGateway({
-            logger: deps.logger,
-            resolveUpstream: deps.resolveUpstream,
-          });
-          if (!gateway.external) closeGateway = gateway.close;
-          return gateway.origin;
-        })().catch((error) => {
-          originPromise = null; // 失败后允许重试（如端口短暂占用）
-          throw error;
-        });
-      }
-      return originPromise;
-    },
-    close: async () => {
-      const close = closeGateway;
-      closeGateway = null;
-      if (close) await close();
-    },
-  };
 }

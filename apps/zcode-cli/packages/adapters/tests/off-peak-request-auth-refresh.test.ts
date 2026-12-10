@@ -1,5 +1,6 @@
+import { piReply } from "./pi-wire.js";
 import { runWithModelInvocationContext } from "@zcode/contracts";
-import { TestAiSdkModelAdapter, TestProviderConfigFixture } from "./test-provider-config.js";
+import { TestPiModelAdapter, TestProviderConfigFixture } from "./test-provider-config.js";
 import { describe, expect, it, vi } from "vitest";
 import { refreshOffPeakRequestAuth } from "../src/model/off-peak-request-auth.js";
 const scope = "a".repeat(64);
@@ -84,7 +85,7 @@ describe("闲时每次模型请求刷新 PAT", () => {
 it("真实 runner 同一个闲时 Model 连续请求也向 owner 刷新，不只首次派发刷新", async () => {
   // 将测试依赖在文件加载阶段准备好，断言只测每次请求刷新，不包含冷加载耗时。
   const seen: string[] = [];
-  const adapter = new TestAiSdkModelAdapter({
+  const adapter = new TestPiModelAdapter({
     registry: new TestProviderConfigFixture({
       providers: {
         idle: {
@@ -94,20 +95,11 @@ it("真实 runner 同一个闲时 Model 连续请求也向 owner 刷新，不只
         },
       },
     }),
-    runtime: {
-      async generateText(options) {
-        seen.push(new Headers(options.headers).get("X-Coding-Plan-Api-Key")!);
-        expect(new Headers(options.headers).get("X-Off-Peak-Ticket-ID")).toBe("ticket");
-        return {
-          text: "ok",
-          finishReason: "stop",
-          usage: { inputTokens: 1, outputTokens: 1 },
-          totalUsage: { inputTokens: 1, outputTokens: 1 },
-        } as never;
-      },
-      streamText() {
-        throw Error("unused");
-      },
+    transport: async (url, init) => {
+      const headers = new Request(url, init).headers;
+      seen.push(headers.get("X-Coding-Plan-Api-Key")!);
+      expect(headers.get("X-Off-Peak-Ticket-ID")).toBe("ticket");
+      return piReply("anthropic-messages", "glm");
     },
   });
   const model = adapter.createModel({

@@ -93,6 +93,8 @@ export async function persistCompactTimeline(
     sessionId: this.sessionId,
     messageID: payload.messageId,
     partID: compactTimelinePartId(payload),
+    // Pi 超窗重试会撤掉失败回复，压缩横线随原生摘要分叉，不能继承失败回复的 ID。
+    ...(this.runDesktopSession ? { parentID: payload.summaryMessageId ?? payload.messageId } : {}),
     created,
     completed: payload.endedAt,
     finish: payload.status,

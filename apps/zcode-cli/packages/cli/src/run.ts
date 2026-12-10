@@ -264,6 +264,7 @@ const runZCodeProtocolCommand = async (
   deps: RunDependencies,
   presentationSurface: PresentationSurface,
   prepareStorageOnly = false,
+  desktopPi = false,
 ): Promise<number> => {
   try {
     const env = prepareCliRuntimeEnv(deps.env ?? process.env);
@@ -298,6 +299,7 @@ const runZCodeProtocolCommand = async (
       output: ctx.stdout,
       presentationSurface,
       prepareStorageOnly,
+      ...(desktopPi ? { desktopPi: true } : {}),
       version,
     });
     return 0;
@@ -518,6 +520,16 @@ export const run = async (ctx: RunContext, deps: RunDependencies = {}): Promise<
     return 1;
   }
 
+  const selectedCommand = commandName(parsed.positionals);
+  if (
+    parsed.values["desktop-pi"] &&
+    selectedCommand !== "app-server" &&
+    selectedCommand !== "agent-server"
+  ) {
+    ctx.stderr.write("--desktop-pi is only supported by app-server or agent-server.\n");
+    return 1;
+  }
+
   if (parsed.values.help === true) {
     writeHelp(ctx.stdout, options.locale, options.detectedLocale);
     return 0;
@@ -672,7 +684,7 @@ export const run = async (ctx: RunContext, deps: RunDependencies = {}): Promise<
     );
   }
 
-  switch (commandName(parsed.positionals)) {
+  switch (selectedCommand) {
     case "help":
       writeHelp(ctx.stdout, options.locale, options.detectedLocale);
       return 0;
@@ -687,6 +699,7 @@ export const run = async (ctx: RunContext, deps: RunDependencies = {}): Promise<
         commandDeps,
         presentationSurface,
         parsed.values["prepare-storage"] === true,
+        parsed.values["desktop-pi"] === true,
       );
     case "doctor":
       return runDoctor(ctx, options, workingDirectory);

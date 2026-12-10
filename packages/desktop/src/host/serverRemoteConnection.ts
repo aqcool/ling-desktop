@@ -1,18 +1,9 @@
 import { WebSocket, type RawData } from "ws";
 import { RemoteServiceAccess } from "@zcode/client";
-import {
-  ChannelClient,
-  ChannelServer,
-  Emitter,
-  SocketProtocol,
-  VSBuffer,
-  type ISocket,
-  type IServerChannel,
-} from "@zcode/rpc";
+import { ChannelClient, Emitter, SocketProtocol, VSBuffer, type ISocket } from "@zcode/rpc";
 import type { IServiceAccessor } from "@zcode/services";
 import {
   ZCODE_RPC_HOST_CAPABILITY_HEADER,
-  TOPIC_RESOURCE_RELAY_CHANNEL,
   serverRemoteHostCapabilitySchema,
   serverRemoteInfoSchema,
   type ServerConnectOptions,
@@ -41,13 +32,11 @@ export interface ServerRemoteConnection {
 export interface ServerRemoteConnectionOptions {
   signal?: AbortSignal;
   commitMembership?(sourceServerId: string): Promise<void>;
-  topicResourceChannel?: IServerChannel;
   fetchImpl?: typeof fetch;
   onClose?: (event: { code: number; reason: string }) => void;
 }
 
 export interface ServerRemoteDuplexConnectionOptions {
-  topicResourceChannel?: IServerChannel;
   ingressToken: string;
   createConnection: ServerRemoteDuplexFactory;
   onClose?: (event: { code: number; reason: string }) => void;
@@ -183,20 +172,13 @@ function wrapNodeWebSocket(
 function createNodeWebSocketServiceConnection(
   socket: WebSocket,
   onClose?: ServerRemoteConnectionOptions["onClose"],
-  topicResourceChannel?: IServerChannel,
 ): { services: IServiceAccessor; dispose(): void } {
   const protocol = new SocketProtocol(wrapNodeWebSocket(socket, onClose));
   const client = new ChannelClient(protocol);
-  const reverseServer = topicResourceChannel
-    ? new ChannelServer(protocol, "desktop-resource")
-    : undefined;
-  if (reverseServer && topicResourceChannel)
-    reverseServer.registerChannel(TOPIC_RESOURCE_RELAY_CHANNEL, topicResourceChannel);
   const dispose = () => {
     // Bug 根因：仅关闭 socket 会让未完成的 RPC 永久 pending，旧 Provisioning 请求
     // 因而占住 Environment lane，新连接始终无法发布 attachment。由物理连接统一
     // 释放客户端与协议，让旧请求拒绝并沿现有同步失败路径收口；重复释放保持幂等。
-    reverseServer?.dispose();
     client.dispose();
     protocol.dispose();
     socket.off("close", dispose);
@@ -298,11 +280,7 @@ function connectNodeWebSocket(
       settled = true;
       resolve({
         socket,
-        rpc: createNodeWebSocketServiceConnection(
-          socket,
-          options.onClose,
-          options.topicResourceChannel,
-        ),
+        rpc: createNodeWebSocketServiceConnection(socket, options.onClose),
       });
     });
   });
@@ -398,11 +376,7 @@ export async function connectServerRemoteOverDuplex(
       createConnection: options.createConnection,
       agent,
       onSocketCreated: (webSocket) => {
-        rpc = createNodeWebSocketServiceConnection(
-          webSocket,
-          options.onClose,
-          options.topicResourceChannel,
-        );
+        rpc = createNodeWebSocketServiceConnection(webSocket, options.onClose);
       },
     });
     if (!rpc) throw new Error("Source Server RPC protocol was not initialized");

@@ -20,9 +20,12 @@ import {
   normalizeModelToolCallsForRuntime,
   normalizeStreamError,
 } from "../helpers/index.js";
+import type { DesktopPiStream } from "@zcode/contracts";
+import { projectedStream } from "./model.js";
 import type { RuntimeModelTextResult } from "../types.js";
 
 type CompactSummaryModelRequest = {
+  piStream?: DesktopPiStream;
   toolSearchEnabled?: boolean;
   abortSignal?: AbortSignal;
   maxOutputTokens?: number;
@@ -105,6 +108,7 @@ export async function runCompactSummaryModelRequest(
       throw new Error("Compact summary stream ended without a complete provider response");
     }
   } catch (error) {
+    if (input.request.piStream) throw error;
     return handleCompactSummaryStreamFailure({ ...input, request: streamingRequest }, state, error);
   }
 
@@ -309,8 +313,11 @@ function compactModelStream(
   input: RunCompactSummaryModelRequestInput,
   request: CompactSummaryModelRequest,
 ): AsyncIterable<ModelStreamEvent> {
-  return runWithModelInvocationContext(invocationContext(request), () =>
-    input.model.streamText(cleanRequest(request)),
+  return projectedStream(
+    input.model,
+    cleanRequest(request),
+    invocationContext(request),
+    request.piStream,
   );
 }
 
@@ -346,7 +353,6 @@ function isCompactSummarySetupFailure(error: unknown): boolean {
   }
 
   if (streamFailurePhase === "request_setup") {
-
     // 其他同步 setup 或明确 HTTP 拒绝属于原请求错误，不能用第二种 transport 掩盖。
     return context?.httpResponseStatus !== 404;
   }

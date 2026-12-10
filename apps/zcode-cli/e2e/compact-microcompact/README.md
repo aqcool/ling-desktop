@@ -1,6 +1,6 @@
 # Compact E2E
 
-This harness runs real ZCode compact paths through the provider adapter, runtime, session events, and Docker-local request capture.
+This harness runs real ZCode compact paths through the provider adapter, runtime, session events, and local request capture.
 
 Default cases:
 
@@ -82,29 +82,9 @@ Dry-run setup:
 node e2e/compact-microcompact/run.mjs --dry-run
 ```
 
-## Docker
+## Artifacts
 
-```bash
-docker build -f e2e/compact-microcompact/Dockerfile -t zcode-compact-microcompact .
-docker run --rm -e ZCODE_API_KEY zcode-compact-microcompact
-```
-
-Run only the local scripted background Bash case in Docker, with no API key:
-
-```bash
-docker run --rm zcode-compact-microcompact --case=background-bash
-```
-
-To export artifacts from a disposable Docker run:
-
-```bash
-mkdir -p .tmp/compact-e2e
-docker run --rm \
-  --env-file .env \
-  -v "$PWD/.tmp/compact-e2e:/artifacts" \
-  zcode-compact-microcompact \
-  --artifacts-dir=/artifacts
-```
+Export artifacts with `--artifacts-dir`.
 
 This writes:
 
@@ -115,29 +95,7 @@ This writes:
 - `cases/<case>/events.json`: ZCode runtime/session events.
 - `cases/<case>/result.json`: focused case result.
 
-The Dockerfile defaults to `node:24.14-alpine`. To use a local mirror or already cached Node image:
-
-```bash
-docker build \
-  --build-arg NODE_IMAGE=node:24-bookworm-slim \
-  --build-arg NPM_CONFIG_REGISTRY=https://registry.npmmirror.com \
-  -f e2e/compact-microcompact/Dockerfile \
-  -t zcode-compact-microcompact .
-```
-
-`@mbears` packages default back to `https://registry.npmjs.org/` because some mirrors may not sync private or scoped packages. Override `MBEARS_NPM_CONFIG_REGISTRY` only when your mirror has those packages.
-
-If the provider request fails with `SELF_SIGNED_CERT_IN_CHAIN`, pass the CA trusted by your host:
-
-```bash
-docker run --rm \
-  --env-file .env \
-  -e NODE_EXTRA_CA_CERTS=/certs/provider-ca.pem \
-  -v /path/to/provider-ca.pem:/certs/provider-ca.pem:ro \
-  zcode-compact-microcompact
-```
-
-If your base image has working distro package repositories, you can also build with `--build-arg INSTALL_CA_CERTIFICATES=true`.
+Set `NODE_EXTRA_CA_CERTS` to a trusted CA file if your provider requires a custom certificate.
 
 ## Optional Args
 

@@ -22,7 +22,6 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { showAboutDialog } from "./about.js";
 import { checkForUpdateMenuClick } from "./autoUpdater.js";
-import { resolveCuaOsSupport } from "./cuaOsSupport.js";
 import { syncWindowControlsOverlayForZoomLevel } from "./desktopWindowButtonPosition.js";
 import {
   DEFAULT_DESKTOP_WINDOW_HEIGHT,
@@ -265,7 +264,7 @@ export function resolveLocalAppConfigPath(options?: {
     // Contents/config。内置配置由 electron-builder 放在 resources/config，必须从 resourcesPath 解析。
     return join(options?.resourcesPath ?? process.resourcesPath, "config/default.json");
   }
-  return join(options?.appPath ?? app.getAppPath(), "../../config/default.json");
+  return join(options?.appPath ?? app.getAppPath(), "../../packages/shared/resources/default.json");
 }
 
 async function readLocalAppConfig(readLocalConfig?: () => unknown): Promise<unknown> {
@@ -528,7 +527,6 @@ export async function executeDesktopCommand(options: {
   credentialsDir: string;
   currentApplicationLocale: Locale;
   /** 远控诊断：向已配对手机拉取日志并导出（窗口 id 为命令来源窗口）。 */
-  pullMobileLogs?: (windowId: number | undefined) => Promise<unknown>;
 }) {
   const targetWindow = resolveTargetWindow(options.senderWindow);
   options.logger.info(
@@ -640,9 +638,6 @@ export async function executeDesktopCommand(options: {
     case DesktopCommandIds.ExportLogs:
       await exportLogs();
       return;
-    case DesktopCommandIds.PullMobileLogs:
-      await options.pullMobileLogs?.(targetWindow?.id);
-      return;
     case DesktopCommandIds.ToggleDevTools:
       targetWindow?.webContents.toggleDevTools();
       return;
@@ -715,6 +710,6 @@ export async function executeDesktopCommand(options: {
       await clearCodingPlanWebviewStorage({ logger: options.logger });
       return;
     case DesktopCommandIds.GetCuaOsSupport:
-      return resolveCuaOsSupport();
+      return { supported: false, reason: "retired" };
   }
 }

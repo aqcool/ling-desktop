@@ -158,7 +158,7 @@ Conversation replay Case 还必须：
 6. `pnpm typecheck`；
 7. `pnpm lint`；
 8. `pnpm test:unit`；
-9. `pnpm test:e2e:container:conversation` 或当前实际收录 Provider Case 的对应 preset。
+9. 使用 `pnpm --filter @zcode/desktop test:e2e -- --spec <spec>` 回放相关 Provider 用例。
 
 在 MacBook Pro 上统一从标准仓库目录构建和运行，不从 worktree 的半成品 build、旧 Electron 进程或另一份 clone 混用产物。临时日志和 artifact 使用测试框架既有目录，不建立第二套永久环境配置。
 

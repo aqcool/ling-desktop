@@ -1,15 +1,14 @@
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { generateText } from "ai";
+import { piReply } from "./pi-wire.js";
+import { wireProvider, wireInput, wireResult } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
 import type { ModelInputMessage, ModelToolContract } from "@zcode/contracts";
-import { createGenerateTextOptions } from "../src/model/runner-options.js";
-import type { ResolvedAiSdkModel } from "../src/model/runner-runtime.js";
+import type { ResolvedPiModel } from "../src/model/runner-runtime.js";
 import { createTestModelProperties } from "./test-model-format.js";
 
 describe("OpenAI-compatible wire shape", () => {
   it("keeps generic OpenAI-compatible tool refs unchanged", async () => {
     let capturedBody: Record<string, unknown> | undefined;
-    const provider = createOpenAICompatible({
+    const provider = wireProvider("openai-compatible", {
       apiKey: "fake-ak",
       baseURL: "https://api.kimi.com/coding/v1",
       name: "Kimi K3 tool schema",
@@ -18,19 +17,7 @@ describe("OpenAI-compatible wire shape", () => {
           throw new Error("Expected a JSON request body");
         }
         capturedBody = JSON.parse(init.body) as Record<string, unknown>;
-        return new Response(
-          JSON.stringify({
-            choices: [
-              {
-                finish_reason: "stop",
-                message: { content: "ok", role: "assistant" },
-              },
-            ],
-            id: "chatcmpl-kimi-k3-tools",
-            model: "kimi-k3",
-          }),
-          { headers: { "content-type": "application/json" } },
-        );
+        return piReply("openai-chat-completions", "fixture");
       },
     });
     const manageFunctionsTool: ModelToolContract = {
@@ -56,7 +43,7 @@ describe("OpenAI-compatible wire shape", () => {
       outputSchema: { type: "object" },
       readOnly: false,
     };
-    const options = createGenerateTextOptions({
+    const options = wireInput({
       includeModelIO: false,
       request: {
         messages: [{ role: "user", content: "hi" }],
@@ -69,7 +56,7 @@ describe("OpenAI-compatible wire shape", () => {
         providerKind: "openai-compatible",
         providerId: "moonshot-kimi",
         modelId: "kimi-k3",
-      } as ResolvedAiSdkModel,
+      } as ResolvedPiModel,
       statusContext: {
         providerId: "moonshot-kimi",
         modelId: "kimi-k3",
@@ -80,7 +67,7 @@ describe("OpenAI-compatible wire shape", () => {
       } as never,
     });
 
-    await generateText(options);
+    await wireResult(options);
 
     expect(capturedBody).toMatchObject({
       tools: [
@@ -132,7 +119,7 @@ describe("OpenAI-compatible wire shape", () => {
     expect(messages[3]).not.toHaveProperty("reasoning_content");
   });
 
-  it("serializes a sole empty DeepSeek reasoning block as empty assistant content", async () => {
+  it("drops a sole empty reasoning block without leaking it into the next user message", async () => {
     const capturedBody = await captureDeepSeekReasoningHistoryBody([
       { role: "user", content: "start" },
       { role: "assistant", content: [{ type: "reasoning", text: "" }] },
@@ -140,7 +127,10 @@ describe("OpenAI-compatible wire shape", () => {
     ]);
     const messages = capturedBody.messages as Record<string, unknown>[];
 
-    expect(messages[1]).toEqual({ role: "assistant", content: "" });
+    expect(messages).toEqual([
+      { role: "user", content: "start" },
+      { role: "user", content: "finish" },
+    ]);
   });
 });
 
@@ -149,7 +139,7 @@ async function captureDeepSeekReasoningHistoryBody(
 ): Promise<Record<string, unknown>> {
   const providerName = "DeepSeek reasoning history E2E";
   let capturedBody: Record<string, unknown> | undefined;
-  const provider = createOpenAICompatible({
+  const provider = wireProvider("openai-compatible", {
     apiKey: "fake-ak",
     baseURL: "https://api.deepseek.example.test/v1",
     name: providerName,
@@ -158,22 +148,10 @@ async function captureDeepSeekReasoningHistoryBody(
         throw new Error("Expected a JSON request body");
       }
       capturedBody = JSON.parse(init.body) as Record<string, unknown>;
-      return new Response(
-        JSON.stringify({
-          choices: [
-            {
-              finish_reason: "stop",
-              message: { content: "ok", role: "assistant" },
-            },
-          ],
-          id: "chatcmpl-deepseek-reasoning-history",
-          model: "deepseek-v4-pro",
-        }),
-        { headers: { "content-type": "application/json" } },
-      );
+      return piReply("openai-chat-completions", "fixture");
     },
   });
-  const options = createGenerateTextOptions({
+  const options = wireInput({
     includeModelIO: false,
     request: { messages },
     resolved: {
@@ -183,7 +161,7 @@ async function captureDeepSeekReasoningHistoryBody(
       providerKind: "openai-compatible",
       providerId: "deepseek",
       modelId: "deepseek-v4-pro",
-    } as ResolvedAiSdkModel,
+    } as ResolvedPiModel,
     statusContext: {
       providerId: "deepseek",
       modelId: "deepseek-v4-pro",
@@ -194,7 +172,7 @@ async function captureDeepSeekReasoningHistoryBody(
     } as never,
   });
 
-  await generateText(options);
+  await wireResult(options);
   if (!capturedBody) {
     throw new Error("DeepSeek reasoning history request body was not captured");
   }

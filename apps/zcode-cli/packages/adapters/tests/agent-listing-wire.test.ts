@@ -1,3 +1,4 @@
+import { piReply } from "./pi-wire.js";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 import { createModelId, createModelProviderId } from "@zcode/contracts";
@@ -11,7 +12,7 @@ import {
 import { collectAgentListingAttachment } from "../../core/src/subagent/listing.js";
 import { buildProviderRequestMessages } from "../../core/src/runtime/helpers/provider-request-messages.js";
 import type { RuntimeMessageEntry } from "../../core/src/agent/message-history.js";
-import { AiSdkModelAdapter } from "../src/model/runner.js";
+import { PiModelAdapter } from "../src/model/runner.js";
 
 // 首次与完整工具批次后的 listing 在 MCS 分支都为 system string，
 // 不能只验证 formatter 的 meta user 中间态。
@@ -33,7 +34,7 @@ describe("agent listing final Anthropic wire", () => {
   ])("MCS=%s after complete tool batch=%s", async (mcs, afterTools) => {
     const release = JSON.parse(
       await readFile(
-        new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+        new URL("../../../../../packages/provider-node/resources/zcode-builtin.json", import.meta.url),
         "utf8",
       ),
     );
@@ -60,21 +61,12 @@ describe("agent listing final Anthropic wire", () => {
       [];
     vi.stubGlobal("fetch", async (url: RequestInfo | URL, init?: RequestInit) => {
       const request = new Request(url, init);
-      expect(request.url).toBe(`${BASE_URL}/messages`);
+      expect(request.url).toBe(`${BASE_URL}/messages?beta=true`);
       bodies.push(await request.json());
-      return Response.json({
-        id: "fixture",
-        type: "message",
-        role: "assistant",
-        model: MODEL_ID,
-        content: [{ type: "text", text: "ok" }],
-        stop_reason: "end_turn",
-        stop_sequence: null,
-        usage: { input_tokens: 1, output_tokens: 1 },
-      });
+      return piReply("anthropic-messages", MODEL_ID);
     });
     try {
-      const model = new AiSdkModelAdapter({ env: {}, retry: { maxAttempts: 1 } }).createModel({
+      const model = new PiModelAdapter({ env: {}, retry: { maxAttempts: 1 } }).createModel({
         providerId: createModelProviderId("fixture"),
         modelId: createModelId(MODEL_ID),
         providerConfig: providerConfig.config,

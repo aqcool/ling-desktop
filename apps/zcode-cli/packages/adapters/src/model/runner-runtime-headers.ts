@@ -3,9 +3,9 @@ import {
   ZCODE_PROVIDER_PROJECT_TOKEN_NETWORK_ERROR,
   type RequestVerificationReason,
 } from "@zcode/shared";
-import type { ModelRequestAuth } from "@zcode/contracts";
+import type { ModelRequestAuth, AuthorizeAccount } from "@zcode/contracts";
 import { ModelErrorCode, ModelProtocolError } from "@zcode/contracts";
-import type { AiSdkModelTextRequest, ResolvedAiSdkModel } from "./runner-runtime.js";
+import { type PiModelTextRequest, type ResolvedPiModel } from "./runner-runtime.js";
 
 export class RuntimeHeadersRefreshError extends Error {
   readonly retryable: boolean;
@@ -25,34 +25,34 @@ export class RuntimeHeadersRefreshError extends Error {
 }
 
 export async function resolveModelForAttempt(input: {
+  authorizeAccount?: AuthorizeAccount;
   attempt: number;
   reason?: RequestVerificationReason;
-  request: AiSdkModelTextRequest;
-  resolveModel: (requestAuth?: ModelRequestAuth) => ResolvedAiSdkModel;
-}): Promise<ResolvedAiSdkModel> {
+  request: PiModelTextRequest;
+  resolveModel: (requestAuth?: ModelRequestAuth) => ResolvedPiModel;
+}): Promise<ResolvedPiModel> {
   const signal = input.request.abortSignal;
   signal?.throwIfAborted();
   const boundModel = input.resolveModel();
   if (!input.request.refreshRuntimeHeadersBeforeAttempt) return boundModel;
   try {
-    const refreshResult = await waitForHeaders(
-      () =>
-        input.request.refreshRuntimeHeadersBeforeAttempt!({
-          attempt: input.attempt,
-          reason: input.reason ?? "model-request",
-          abortSignal: signal,
-          providerId: String(boundModel.providerId),
-          modelId: String(boundModel.modelId),
-          traceContext: input.request.traceContext,
-        }),
-      signal,
-    );
+    const read = async () => {
+      const result = await input.request.refreshRuntimeHeadersBeforeAttempt!({
+        attempt: input.attempt,
+        reason: input.reason ?? "model-request",
+        abortSignal: signal,
+        providerId: String(boundModel.providerId),
+        modelId: String(boundModel.modelId),
+        traceContext: input.request.traceContext,
+      });
+      if (!result.headersApplied || !result.requestAuth)
+        throw new Error("Provider request auth was not returned before model request attempt.");
+      return result.requestAuth;
+    };
+    const authorize = boundModel.accountAccess ? input.authorizeAccount : undefined;
+    const auth = await waitForHeaders(() => (authorize ? authorize(read) : read()), signal);
     signal?.throwIfAborted();
-    if (!refreshResult.headersApplied || !refreshResult.requestAuth) {
-      throw new Error("Provider request auth was not returned before model request attempt.");
-    }
-    // 当前绑定负责将完整鉴权材料投影到私有请求，不写共享 Registry，也不重新选择模型。
-    return input.resolveModel(refreshResult.requestAuth);
+    return input.resolveModel(auth);
   } catch (error) {
     if (signal?.aborted) throw error;
     // 执行作用域凭据缺失已有稳定错误码；不能被 headers 等待的通用包装吞掉。

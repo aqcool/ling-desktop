@@ -84,6 +84,7 @@ export const parseGlobalArgs = (argv: string[]) =>
         type: "boolean",
       },
       "prepare-storage": { type: "boolean" },
+      "desktop-pi": { type: "boolean" },
       stdio: {
         type: "boolean",
       },

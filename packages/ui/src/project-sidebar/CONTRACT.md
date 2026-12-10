@@ -22,7 +22,6 @@ composer 的“创建项目”复用侧栏 ProjectCreation：当前为远程会�
 
 本机入口 ID 决定远端可见项目集合，远端 readTree 决定这些项目的权威内容；离线缓存只含名称和 roots，不含会话索引。请求提交前重读入口列表，拒绝移除后迟到结果；旧入口仅唯一 cwd 匹配才解析。未添加的远端项目不自动进入树。同名/同 ID 跨 Host 的排序、选择和去重必须使用 Host + 项目 ID。
 
-Web 远端 attachment 的整体可选 `windowProjectDirectory` 能力提供窗口项目服务、远端入口服务和只读项目变化流。目录 owner 一次选择完整组，读取、修改、accepted snapshot 身份与订阅不可混用窗口和 Source；无能力时沿用 base 目录。有能力但就绪校验失败必须报错。原工作区 project/broadcast 服务不替换，非目录消费者保持 Source 语义。bridge 服务换代释放旧订阅并拒绝迟到结果。详见 `docs/web-remote-control/wide-screen-task-list.md`。
 
 本地和远程项目平铺混排，设备标识与连接状态放在项目行，连接状态只读连接管理器；离线可连接或移除本机成员，在线可显式选择已有项目或创建并添加入口。选择器 readTree 不写入口，只有用户选择/创建成功调用 addEntry。新建使用 Host 分配的 workspaceIdentity；同 cwd 不跨 Source 复用 logical attachment。Host 移除后重连不得创建成员或重建入口。
 

@@ -312,7 +312,7 @@ function createApp(input) {
   };
   const modelAdapter = input.modules.bootstrap.createModelAdapter({
     env,
-    executionConfig: input.modules.bootstrap.createRuntimeAiSdkModelExecutionConfig(env),
+    executionConfig: input.modules.bootstrap.createRuntimePiModelExecutionConfig(env),
   });
   const providerRegistry = createProviderRegistry(input.modules.provider, target);
 

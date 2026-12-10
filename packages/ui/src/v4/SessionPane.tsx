@@ -17,7 +17,6 @@ import { buildConversationShareItems } from "@/v4/conversationShareItems.js";
 import { resolveSelectionSideInheritedModel } from "@/lib/selectionSideInheritedModel.js";
 import { useStartPlanRecommendation } from "@/hooks/useStartPlanRecommendation.js";
 import type { SessionCreateSource } from "@zcode/shared";
-import { BotGroupDeliveryProvider } from "@/v4/BotGroupDeliveryAction.js";
 /* oxlint-disable eslint(max-lines) -- SessionPane 是单 pane 竖切的命令编排收口（订阅/发送/停止/fork/edit/retry/queue/slash 全集），与旧 ChatView 同粒度；HEAD 已超限（693 行计数），拆散命令组会打散 dispatchCommand/snapshotRef 的闭包纪律。 */
 import { useOptionalProjectDirectoryActions } from "@/project-sidebar/index.js";
 import { useIsOfficeMode } from "@/hooks/useInterfaceMode.js";
@@ -6126,6 +6125,12 @@ export function SessionPane({
         composerEdit.pendingLockQueueItemId !== null ||
         quotaBanner.state.blocksSubmit
       }
+      localPiModes={
+        isDesktop &&
+        !compactForRemoteControl &&
+        !remoteSessionId &&
+        !isRemoteWorkspaceIdentity(workspaceIdentity ?? "")
+      }
       isWebRemoteControl={compactForRemoteControl}
       workspacePath={workspacePath}
       workspaceIdentity={workspaceIdentity}
@@ -6332,11 +6337,6 @@ export function SessionPane({
         <ConversationDraftSuggestedPromptsContainer
           className={isOfficeMode ? "mt-4" : "mt-6"}
           proactive={isOfficeMode}
-          onOpenAutomations={
-            onOpenAutomationsMain && !compactForRemoteControl
-              ? (automationTab) => onOpenAutomationsMain(undefined, automationTab)
-              : undefined
-          }
           workspacePath={workspacePath}
           workspaceIdentity={workspaceIdentity}
           remoteSessionId={remoteSessionId ?? undefined}
@@ -6506,138 +6506,128 @@ export function SessionPane({
               workspaceIdentity={workspaceIdentity}
               workspacePath={workspacePath}
             >
-              <BotGroupDeliveryProvider
-                taskId={sessionId}
-                workspacePath={workspacePath}
-                workspaceIdentity={workspaceIdentity}
-              >
-                <ForkDestinationContext.Provider value={forkDestinationValue}>
-                  <ConversationTimeline
-                    compactForRemoteControl={compactForRemoteControl}
-                    scrollToBottomActionRef={timelineScrollToBottomRef}
-                    scrollToQueryActionRef={timelineScrollToQueryRef}
-                    selectionPanelLayoutContainerRef={conversationLayoutContainerRef}
-                    rows={timelineRows?.window ?? []}
-                    pendingGuides={timelineSnapshot ? pendingGuideProjection?.pendingGuides : []}
-                    apiRetry={timelineSnapshot?.control.apiRetry ?? null}
-                    totalCount={timelineRows?.totalCount ?? 0}
-                    sessionKey={sessionId ?? "draft"}
-                    scrollMemoryKey={timelineScrollMemoryKey}
-                    rowContext={rowContext}
-                    onFork={forkActionsEnabled ? handleFork : undefined}
-                    onRetry={retryActionsEnabled ? handleRetry : undefined}
-                    onFeedbackChange={
-                      !readOnly && !selectionSideChat && sessionId
-                        ? handleAssistantFeedback
-                        : undefined
-                    }
-                    onEdit={editActionsEnabled ? composerEdit.beginUserQueryEdit : undefined}
-                    canLoadOlder={
-                      !state.editPresentation && timelineSnapshot
-                        ? hasOlderRows(timelineSnapshot)
-                        : false
-                    }
-                    loadingOlder={timelineSnapshot ? state.loadingOlder : false}
-                    onLoadOlder={handleLoadOlder}
-                    onLoadAllOlder={state.editPresentation ? undefined : handleLoadAllOlder}
-                    turnNavigatorDirectoryRevision={state.turnNavigatorDirectoryRevision}
-                    bottomDock={conversationBottomDock}
-                    hideTurnNavigator={shareSelectionPanelVisible && !compactForRemoteControl}
-                    backgroundScrollLocked={false}
-                    headerSlot={
-                      // unsupportedRowCount 也要开这个门：整份副本的行都被本 build 跳过时
-                      // rows 为空，但只读块必须留下来显示「需要更新 ZCode」，不能整块消失。
-                      importedShare &&
-                      (importedShare.rows.length > 0 || importedShare.unsupportedRowCount > 0) ? (
-                        <ConversationShareImportNotice
-                          rows={importedShare.rows}
-                          contentBlocks={importedShare.contentBlocks}
-                          unsupportedRowCount={importedShare.unsupportedRowCount}
-                          artifactNames={importedShareArtifactNames}
-                          artifactWorkspaceRelativePaths={
-                            importedShareArtifactWorkspaceRelativePaths
-                          }
-                          workspacePath={workspacePath}
-                          {...(workspaceIdentity ? { workspaceIdentity } : {})}
-                          {...(remoteSessionId
-                            ? { workspaceRemoteSessionId: remoteSessionId }
-                            : {})}
-                          locale={locale}
-                          theme={theme}
-                          codePreviewSettings={codePreviewSettings}
-                          onOpenShareUrl={onOpenBrowserUrl ? handleOpenImportedShareUrl : undefined}
-                          onOpenFileLink={onOpenFileLink}
-                          onOpenCodeViewer={onOpenCodeViewer}
+              <ForkDestinationContext.Provider value={forkDestinationValue}>
+                <ConversationTimeline
+                  compactForRemoteControl={compactForRemoteControl}
+                  scrollToBottomActionRef={timelineScrollToBottomRef}
+                  scrollToQueryActionRef={timelineScrollToQueryRef}
+                  selectionPanelLayoutContainerRef={conversationLayoutContainerRef}
+                  rows={timelineRows?.window ?? []}
+                  pendingGuides={timelineSnapshot ? pendingGuideProjection?.pendingGuides : []}
+                  apiRetry={timelineSnapshot?.control.apiRetry ?? null}
+                  totalCount={timelineRows?.totalCount ?? 0}
+                  sessionKey={sessionId ?? "draft"}
+                  scrollMemoryKey={timelineScrollMemoryKey}
+                  rowContext={rowContext}
+                  onFork={forkActionsEnabled ? handleFork : undefined}
+                  onRetry={retryActionsEnabled ? handleRetry : undefined}
+                  onFeedbackChange={
+                    !readOnly && !selectionSideChat && sessionId
+                      ? handleAssistantFeedback
+                      : undefined
+                  }
+                  onEdit={editActionsEnabled ? composerEdit.beginUserQueryEdit : undefined}
+                  canLoadOlder={
+                    !state.editPresentation && timelineSnapshot
+                      ? hasOlderRows(timelineSnapshot)
+                      : false
+                  }
+                  loadingOlder={timelineSnapshot ? state.loadingOlder : false}
+                  onLoadOlder={handleLoadOlder}
+                  onLoadAllOlder={state.editPresentation ? undefined : handleLoadAllOlder}
+                  turnNavigatorDirectoryRevision={state.turnNavigatorDirectoryRevision}
+                  bottomDock={conversationBottomDock}
+                  hideTurnNavigator={shareSelectionPanelVisible && !compactForRemoteControl}
+                  backgroundScrollLocked={false}
+                  headerSlot={
+                    // unsupportedRowCount 也要开这个门：整份副本的行都被本 build 跳过时
+                    // rows 为空，但只读块必须留下来显示「需要更新 ZCode」，不能整块消失。
+                    importedShare &&
+                    (importedShare.rows.length > 0 || importedShare.unsupportedRowCount > 0) ? (
+                      <ConversationShareImportNotice
+                        rows={importedShare.rows}
+                        contentBlocks={importedShare.contentBlocks}
+                        unsupportedRowCount={importedShare.unsupportedRowCount}
+                        artifactNames={importedShareArtifactNames}
+                        artifactWorkspaceRelativePaths={importedShareArtifactWorkspaceRelativePaths}
+                        workspacePath={workspacePath}
+                        {...(workspaceIdentity ? { workspaceIdentity } : {})}
+                        {...(remoteSessionId ? { workspaceRemoteSessionId: remoteSessionId } : {})}
+                        locale={locale}
+                        theme={theme}
+                        codePreviewSettings={codePreviewSettings}
+                        onOpenShareUrl={onOpenBrowserUrl ? handleOpenImportedShareUrl : undefined}
+                        onOpenFileLink={onOpenFileLink}
+                        onOpenCodeViewer={onOpenCodeViewer}
+                      />
+                    ) : null
+                  }
+                  emptyState={
+                    !remoteAvailable ? (
+                      <div className="p-6 text-center text-ui-base text-foreground-subtle">
+                        {intl.formatMessage({ id: "remote.conversation.placeholder" })}
+                      </div>
+                    ) : isDraft ? (
+                      <div data-testid={TID_CHAT_EMPTY} className="w-full">
+                        <ConversationDraftEmptyState
+                          compactForRemoteControl={compactForRemoteControl}
                         />
-                      ) : null
-                    }
-                    emptyState={
-                      !remoteAvailable ? (
-                        <div className="p-6 text-center text-ui-base text-foreground-subtle">
-                          {intl.formatMessage({ id: "remote.conversation.placeholder" })}
-                        </div>
-                      ) : isDraft ? (
-                        <div data-testid={TID_CHAT_EMPTY} className="w-full">
-                          <ConversationDraftEmptyState
-                            compactForRemoteControl={compactForRemoteControl}
-                          />
-                        </div>
-                      ) : null
-                    }
-                    // 浮窗形态只露出底部输入区，空会话也必须贴底，不能居中。
-                    centerEmptyStateWithDock={isDraft && !isFloatingPresentation}
-                    floatingComposerDock={isFloatingPresentation}
-                    onComposerDockHeightChange={
-                      isFloatingPresentation && focused
-                        ? panePresentation.reportComposerDockHeight
-                        : undefined
-                    }
-                    onLatestTurnSummaryChange={
-                      isFloatingPresentation && focused
-                        ? handleFloatingLatestTurnSummaryChange
-                        : undefined
-                    }
-                    compactEmptyStateWithDock={compactForRemoteControl}
-                    conversationFindQuery={!isDraft && focused ? conversationFindQuery : ""}
-                    conversationFindActiveIndex={
-                      !isDraft && focused ? conversationFindActiveIndex : -1
-                    }
-                    conversationFindNavigationRequestId={
-                      !isDraft && focused ? conversationFindNavigationRequestId : 0
-                    }
-                    onConversationFindMatchStateChange={
-                      !isDraft && focused ? onConversationFindMatchStateChange : undefined
-                    }
-                    searchResultHighlightRequest={isDraft ? null : searchResultHighlightRequest}
-                    onSearchResultHighlightDone={onSearchResultHighlightDone}
-                    sessionPhase={isDraft ? undefined : snapshot?.control.phase}
-                    selectionActions={
-                      // 辅助对话（selection side chat）复用主对话同一套选区注释：
-                      // handleAddSelectionToCurrentTask 按本 pane 的 sessionId（即子会话）写入，
-                      // 注释自然进辅助对话自己的 composer。辅助对话里不提供“再开辅助对话”。
-                      // enabled 由 focused（侧栏可见且为激活 tab）与阻塞态决定，收起侧栏、切 tab、
-                      // 出现阻塞都走同一条 enabled 变 false 路径，关闭浮层并丢弃未保存输入。
-                      !isDraft && sessionId && !readOnly && !isMobileTextInputViewport
-                        ? {
-                            enabled: resolveConversationSelectionTooltipEnabled({
-                              selectionActionsEnabled: focused && !blockingInteractionId,
-                              partialShareActive: shareActive,
-                            }),
-                            commentEnabled: selectionCommentSupported,
-                            annotationWorkspaceKey: workspaceKey,
-                            onAddToCurrentTask: handleAddSelectionToCurrentTask,
-                            ...(selectionSideChat
-                              ? {}
-                              : {
-                                  sideActionDisabled: selectionSideActionBlocked,
-                                  onAskInSideChat: handleOpenSelectionSideConversation,
-                                }),
-                          }
-                        : undefined
-                    }
-                  />
-                </ForkDestinationContext.Provider>
-              </BotGroupDeliveryProvider>
+                      </div>
+                    ) : null
+                  }
+                  // 浮窗形态只露出底部输入区，空会话也必须贴底，不能居中。
+                  centerEmptyStateWithDock={isDraft && !isFloatingPresentation}
+                  floatingComposerDock={isFloatingPresentation}
+                  onComposerDockHeightChange={
+                    isFloatingPresentation && focused
+                      ? panePresentation.reportComposerDockHeight
+                      : undefined
+                  }
+                  onLatestTurnSummaryChange={
+                    isFloatingPresentation && focused
+                      ? handleFloatingLatestTurnSummaryChange
+                      : undefined
+                  }
+                  compactEmptyStateWithDock={compactForRemoteControl}
+                  conversationFindQuery={!isDraft && focused ? conversationFindQuery : ""}
+                  conversationFindActiveIndex={
+                    !isDraft && focused ? conversationFindActiveIndex : -1
+                  }
+                  conversationFindNavigationRequestId={
+                    !isDraft && focused ? conversationFindNavigationRequestId : 0
+                  }
+                  onConversationFindMatchStateChange={
+                    !isDraft && focused ? onConversationFindMatchStateChange : undefined
+                  }
+                  searchResultHighlightRequest={isDraft ? null : searchResultHighlightRequest}
+                  onSearchResultHighlightDone={onSearchResultHighlightDone}
+                  sessionPhase={isDraft ? undefined : snapshot?.control.phase}
+                  selectionActions={
+                    // 辅助对话（selection side chat）复用主对话同一套选区注释：
+                    // handleAddSelectionToCurrentTask 按本 pane 的 sessionId（即子会话）写入，
+                    // 注释自然进辅助对话自己的 composer。辅助对话里不提供“再开辅助对话”。
+                    // enabled 由 focused（侧栏可见且为激活 tab）与阻塞态决定，收起侧栏、切 tab、
+                    // 出现阻塞都走同一条 enabled 变 false 路径，关闭浮层并丢弃未保存输入。
+                    !isDraft && sessionId && !readOnly && !isMobileTextInputViewport
+                      ? {
+                          enabled: resolveConversationSelectionTooltipEnabled({
+                            selectionActionsEnabled: focused && !blockingInteractionId,
+                            partialShareActive: shareActive,
+                          }),
+                          commentEnabled: selectionCommentSupported,
+                          annotationWorkspaceKey: workspaceKey,
+                          onAddToCurrentTask: handleAddSelectionToCurrentTask,
+                          ...(selectionSideChat
+                            ? {}
+                            : {
+                                sideActionDisabled: selectionSideActionBlocked,
+                                onAskInSideChat: handleOpenSelectionSideConversation,
+                              }),
+                        }
+                      : undefined
+                  }
+                />
+              </ForkDestinationContext.Provider>
             </SessionPluginReferenceIconBoundary>
           )}
         </div>

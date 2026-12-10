@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # E2E Case Lifecycle
 
-Use this skill for the z-code E2E lifecycle: manual-review automation, capture/replay evidence, formal fixture promotion, Docker admission, and CI. It is intentionally domain-neutral: use it for conversation flows, SSH, provider settings, UI workflows, filesystem behavior, remote runtimes, auth/config, and similar product surfaces. Work from the z-code repo root.
+Use this skill for the z-code E2E lifecycle: manual-review automation, capture/replay evidence, formal fixture promotion, and CI. It is intentionally domain-neutral: use it for conversation flows, SSH, provider settings, UI workflows, filesystem behavior, remote runtimes, auth/config, and similar product surfaces. Work from the z-code repo root.
 
 目录分类遵循 `docs/testing/e2e-business-scenarios.md`。转正保留业务场景目录，只移除 `manual-review/pending`；fixture 仍按 caseName 索引。
 
@@ -140,28 +140,6 @@ Then run default replay:
 pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/<scenario>/<case>.test.ts'
 ```
 
-Before adding the case to the Docker suite, prove the formal case in isolated replay:
-
-```bash
-E2E_SPEC=./test/e2e/conversation-session/<scenario>/<case>.test.ts pnpm run test:e2e:container
-```
-
-After that passes, admit it to the Docker conversation preset:
-
-```bash
-pnpm --filter @zcode/desktop e2e:docker:admit -- --spec ./test/e2e/conversation-session/<scenario>/<case>.test.ts --verified --artifact packages/desktop/.e2e-artifacts/<run-id> --apply
-pnpm run test:e2e:container:conversation
-```
-
-Docker runs are suite-oriented after admission. Use one isolated single-spec
-Docker run only as the admission proof or for failure localization. Once a case
-is admitted, batch stable compatible specs through the matching preset such as
-`pnpm run test:e2e:container:conversation`; this reuses the image, container
-startup, WDIO entrypoint, desktop app build, and agent server build. Split a case
-into a separate preset or container only when it needs real capture, fault
-injection, performance/timing-sensitive replay, global-state pollution, or
-special network/file-system setup.
-
 For E2E code changes, run the following required code checks once for the final change. Documentation-only edits use the documentation checks in [AGENTS.md](../../../AGENTS.md):
 
 ```bash
@@ -170,4 +148,4 @@ pnpm typecheck
 pnpm lint
 ```
 
-After the applicable lifecycle checks and code checks pass, finish; repeat or expand only after new edits, failures, or unresolved risks. Keep human review and promotion/admission requirements above intact. If a required environment or check is blocked, finish the executable parts and report the remaining evidence; use the root AGENTS.md completion rules and do not automatically commit incomplete verification. Report existing warnings separately from new failures.
+After the applicable lifecycle checks and code checks pass, finish; repeat or expand only after new edits, failures, or unresolved risks. Keep human review and promotion requirements above intact. If a required environment or check is blocked, finish the executable parts and report the remaining evidence; use the root AGENTS.md completion rules and do not automatically commit incomplete verification. Report existing warnings separately from new failures.

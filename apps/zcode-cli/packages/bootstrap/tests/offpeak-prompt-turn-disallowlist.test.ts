@@ -5,7 +5,6 @@ import {
   startPromptTurn,
 } from "../src/zcode-protocol-v4/commands/prompt-turn.js";
 import { createFakeApp } from "./helpers/fake-zcode-app.js";
-import type { SendInputOptions } from "../src/app/types.js";
 import type { V4SessionRecordView } from "../src/zcode-protocol-v4/commands/types.js";
 
 describe("buildTurnToolDisallowlist (off-peak, D49)", () => {
@@ -62,65 +61,21 @@ describe("resolveTurnOffPeakTaskId", () => {
   });
 });
 
-describe("闲时 turn 清理与当前执行约束共存", () => {
-  it.each(["completed", "queued", "rejected", "thrown"])(
-    "%s 不残留 idle 身份，不丢 modelExecution/sharedContextRefs",
-    async (outcome) => {
-      const completion = Promise.withResolvers<void>();
-      const sendInput = vi.fn(async () => {
-        if (outcome === "thrown") throw new Error("admission failed");
-        if (outcome === "rejected") return { kind: "rejected", reason: "no_active_turn" };
-        if (outcome === "queued") return { kind: "queued", queueItemId: "q1" };
-        return { kind: "started_turn", turnId: "turn-1", completion: completion.promise };
-      });
-      const record = {
-        app: createFakeApp(undefined, {
-          sendInput: sendInput as ReturnType<typeof createFakeApp>["sendInput"],
-        }),
-        workspace: { workspacePath: "/test/offpeak" },
-        persistence: "immediate",
-        traceContext: { traceId: "trace-offpeak", sessionId: "sess_test" },
-        activeOffPeakTaskId: "previous-id",
-      } as V4SessionRecordView;
-      const modelExecution = { selectionScope: "execution" } satisfies NonNullable<
-        SendInputOptions["modelExecution"]
-      >;
-      const sharedContextRefs: NonNullable<SendInputOptions["sharedContextRefs"]> = [];
-      const run = startPromptTurn({ getRecord: () => record }, record, {
-        content: "p",
-        inputId: "input-1",
-        offPeakTaskId: "current-id",
-        modelExecution,
-        sharedContextRefs,
-      });
-      if (outcome === "thrown" || outcome === "rejected") {
-        await expect(run).rejects.toThrow();
-      } else {
-        const started = await run;
-        if (outcome === "completed") {
-          expect(record.activeOffPeakTaskId).toBe("current-id");
-          completion.resolve();
-          await started.completion;
-        }
-      }
-      expect(sendInput).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.objectContaining({
-          modelExecution,
-          sharedContextRefs,
-          offPeakTaskId: "current-id",
-          toolDisallowlist: [
-            "OffPeakCreate",
-            "Workflow",
-            "CreateWorkflow",
-            "AmendWorkflow",
-            "ResumeWorkflowRun",
-            "EvalWorkflowSnippet",
-          ],
-        }),
-      );
-      expect(record.activeOffPeakTaskId).toBe("previous-id");
-      expect(record.activeBotDeliveryTarget).toBeUndefined();
-    },
-  );
+describe("retired idle-time execution", () => {
+  it("rejects a legacy dispatch before changing session persistence or admitting input", async () => {
+    const sendInput = vi.fn();
+    const record = {
+      app: createFakeApp(undefined, { sendInput }),
+      workspace: { workspacePath: "/test/workspace" },
+      persistence: "deferred",
+    } as V4SessionRecordView;
+
+    await expect(startPromptTurn({ getRecord: () => record }, record, {
+      content: "Finish the old task",
+      inputId: "legacy-dispatch",
+      offPeakTaskId: "offpeak-1",
+    })).rejects.toMatchObject({ reasonCode: "idleTimeTaskRetired" });
+    expect(sendInput).not.toHaveBeenCalled();
+    expect(record.persistence).toBe("deferred");
+  });
 });

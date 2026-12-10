@@ -4,7 +4,7 @@
 > 本次整合证据另记在 todo103-staging-integration-ledger.md，未改变 Provider/Selection 边界。
 
 帮助菜单里的“用户社群”入口与平台“问题反馈”统一从当前 endpoint 的
-`client/configs.data.configs.feedbackUrl` 读取；内置 `config/default.json` 用作默认值。
+`client/configs.data.configs.feedbackUrl` 读取；内置默认值由 shared 模块维护，源文件是 `packages/shared/resources/default.json`。
 
 ## 配置格式
 
@@ -58,7 +58,7 @@
 `app_version` 和 `platform` 参数，严格验证 `code=0` 后读取
 `data.configs.feedbackUrl`。包含 `community_urls`、`feedback_url` 和
 `feedback_use_external_form`。旧 CDN 文件保留给旧版客户端，内置
-`config/default.json` 保留，Desktop 继续随包发布，Web 继续打包导入。
+默认值随 Desktop 安装包发布到 `resources/config/default.json`。Web 通过 `@zcode/shared/client-default-config` 导入同一份源文件。
 
 ```text
 可见性检查 / 点击入口
@@ -103,5 +103,5 @@ platform，实测正式 endpoint 返回 HTTP 200 / code 0。桌面沿用 platfor
 
 新版不再导出旧 CDN 地址常量及版本 URL 构造函数；删除对应过时单测。
 保留 `remoteAppConfig.ts` 中仍使用的字段解析函数及其测试。
-内置 `config/default.json` 内容与 Desktop/Web 打包方式均不变；线上旧 CDN 文件仍供旧版使用。
+线上旧 CDN 文件仍供旧版使用。
 本次只清理无调用代码和说明，不改变交互；正式 HC-01～HC-05（8 个 case）继续覆盖新链路。

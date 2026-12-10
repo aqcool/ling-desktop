@@ -1,6 +1,8 @@
+import { resolveAnthropicRequestMetadataUserId } from "./anthropic-request-metadata.js";
+import { shouldRecordModelIO, isDevelopmentModelIOEnv } from "./runner-debug.js";
 import type { ModelRequestSecurityState } from "./request-security.js";
 // ============================================================
-// Vercel AI SDK model runner
+// Pi model runner
 // ============================================================
 
 import {
@@ -16,70 +18,55 @@ import type {
   ModelRequestDependencies,
   ModelRequestAuthSourceInput,
   ModelStatusSink,
-  ModelStreamEvent,
-  ModelTextResult,
+  SessionId,
 } from "@zcode/contracts";
 import type { RegistryModelConfig, RegistryProviderConfig } from "@zcode/provider";
 import {
-  AiSdkModelExecution,
-  type AiSdkResolvedModel,
-  type AiSdkNetworkConfig,
-  type AiSdkModelExecutionConfig,
+  PiModelExecution,
+  type PiResolvedModel,
+  type PiNetworkConfig,
+  type PiModelExecutionConfig,
   type EnvRecord,
 } from "./model-execution.js";
 import {
-  resolveAiSdkModelRetryOptions,
-  type AiSdkModelRetryOptions,
-  type ResolvedAiSdkModelRetryOptions,
+  resolvePiModelRetryOptions,
+  type PiModelRetryOptions,
+  type ResolvedPiModelRetryOptions,
 } from "./retry-policy.js";
 import { resolveRetryOptionsForBudget } from "./retry-budget.js";
 import { DEFAULT_MODEL_STREAM_IDLE_TIMEOUT_MS } from "./stream-idle-timeout.js";
-import { runGenerateText } from "./runner-generate.js";
-import { runStreamText } from "./runner-stream.js";
+import { streamPiRequest, collectPiResult } from "./pi-request.js";
 import {
   normalizeOpenAiReasoningHistory,
   normalizeReasoningHistory,
 } from "./reasoning-history-normalization.js";
-import {
-  defaultRuntime,
-  type AiSdkModelRuntime,
-  type AiSdkModelTextRequest,
-  type ResolvedAiSdkModel,
-} from "./runner-runtime.js";
+import { type PiModelTextRequest, type ResolvedPiModel } from "./runner-runtime.js";
 import { resolveModelRequestCapabilities } from "./tool-search.js";
 import { createModel, type ModelExecutionRequest } from "./model.js";
 import { refreshOffPeakRequestAuth } from "./off-peak-request-auth.js";
+import { prepareNativeRequest } from "./native-request.js";
 
-export type { AiSdkModelRetryOptions } from "./retry-policy.js";
-export type {
-  AiSdkGenerateTextOptions,
-  AiSdkGenerateTextResult,
-  AiSdkModelRuntime,
-  AiSdkModelTextRequest,
-  AiSdkStreamTextOptions,
-  AiSdkStreamTextResult,
-} from "./runner-runtime.js";
-export { normalizeUsage, toModelStreamEvent } from "./runner-normalization.js";
+export type { PiModelRetryOptions } from "./retry-policy.js";
+export type { PiModelTextRequest } from "./runner-runtime.js";
 
-export interface AiSdkModelAdapterOptions {
+export interface PiModelAdapterOptions {
   /** 注入请求观测或测试传输，仍经过现有代理、协议及参数映射链。 */
   transport?: typeof globalThis.fetch;
   observeTransport?: (transport: typeof globalThis.fetch) => typeof globalThis.fetch;
-  defaultHeaders?: AiSdkModelExecutionConfig["defaultHeaders"];
+  defaultHeaders?: PiModelExecutionConfig["defaultHeaders"];
   requestSecurityState?: ModelRequestSecurityState;
   endpointRoutingPort?: import("@zcode/contracts").ProviderEndpointRoutingPort;
-  network?: AiSdkNetworkConfig;
-  runtime?: AiSdkModelRuntime;
+  network?: PiNetworkConfig;
   env?: EnvRecord;
   debugDir?: string;
   logger?: Logger;
-  retry?: AiSdkModelRetryOptions;
+  retry?: PiModelRetryOptions;
   statusSink?: ModelStatusSink;
   streamIdleTimeoutMs?: number;
   modelIoFullRetentionEnabled?: boolean;
 }
 
-export interface CreateAiSdkModelOptions {
+export interface CreatePiModelOptions {
   providerId: string;
   modelId: string;
   providerConfig: RegistryProviderConfig;
@@ -90,19 +77,18 @@ export interface CreateAiSdkModelOptions {
   requestDependencies?: ModelRequestDependencies;
 }
 
-export class AiSdkModelAdapter {
-  private readonly execution: AiSdkModelExecution;
-  private readonly runtime: AiSdkModelRuntime;
+export class PiModelAdapter {
+  private readonly execution: PiModelExecution;
   private readonly env: EnvRecord;
   private readonly debugDir?: string;
   private readonly logger?: Logger;
-  private readonly retry: ResolvedAiSdkModelRetryOptions;
+  private readonly retry: ResolvedPiModelRetryOptions;
   private statusSink?: ModelStatusSink;
   private readonly streamIdleTimeoutMs: number;
   private modelIoFullRetentionEnabled: boolean;
 
-  constructor(options: AiSdkModelAdapterOptions) {
-    this.execution = new AiSdkModelExecution(
+  constructor(options: PiModelAdapterOptions) {
+    this.execution = new PiModelExecution(
       {
         defaultHeaders: options.defaultHeaders,
         ...(options.endpointRoutingPort
@@ -120,11 +106,10 @@ export class AiSdkModelAdapter {
         ...(options.logger ? { logger: options.logger } : {}),
       },
     );
-    this.runtime = options.runtime ?? defaultRuntime;
     this.env = options.env ?? process.env;
     this.debugDir = options.debugDir;
     this.logger = options.logger;
-    this.retry = resolveAiSdkModelRetryOptions(options.retry, this.env);
+    this.retry = resolvePiModelRetryOptions(options.retry, this.env);
     this.statusSink = options.statusSink;
     this.streamIdleTimeoutMs = options.streamIdleTimeoutMs ?? DEFAULT_MODEL_STREAM_IDLE_TIMEOUT_MS;
     this.modelIoFullRetentionEnabled = options.modelIoFullRetentionEnabled ?? false;
@@ -156,7 +141,7 @@ export class AiSdkModelAdapter {
     };
   }
 
-  createModel(options: CreateAiSdkModelOptions): Model {
+  createModel(options: CreatePiModelOptions): Model {
     const boundResolution = this.execution.bindModel({
       providerId: options.providerId,
       modelId: options.modelId,
@@ -174,7 +159,7 @@ export class AiSdkModelAdapter {
         : {}),
     };
     const optionSpecs = options.modelConfig.optionSpecs;
-    const toLegacyRequest = (request: ModelExecutionRequest): AiSdkModelTextRequest => {
+    const prepareRequest = (request: ModelExecutionRequest, native = false): PiModelTextRequest => {
       const context = getCurrentModelInvocationContext();
       const {
         refreshRuntimeHeadersBeforeAttempt: contextRefreshRuntimeHeadersBeforeAttempt,
@@ -195,9 +180,9 @@ export class AiSdkModelAdapter {
       // 调用级 runtime header Port 只服务绑定完整 Account Access 的账号型 Model；
       // 普通 API-key Model 若也消费该 Port，会把静态鉴权误送到 Host 刷新并在请求前失败。
       // 派生模式保留执行作用域票据/卡身份；Off-Peak 的 PAT 仍逐请求向原账号 owner 刷新。
-      // 订阅 OAuth 没有静态 apiKey。每次请求经 runtime header 向 Host 取当前访问令牌。
+      // 桌面会话从 Pi 凭据库读取订阅令牌，其他调用方沿用各自的凭据来源。
       const usesSubscriptionRuntimeHeaders =
-        options.providerConfig.access.type === "subscription-oauth";
+        options.providerConfig.access.type === "subscription-oauth" && !native;
       const refreshRuntimeHeadersBeforeAttempt = requestAuthRequired
         ? async (input: ModelRequestAuthSourceInput) => {
             const requestAuth = await requestAuthDependency?.source?.resolve(input);
@@ -219,8 +204,7 @@ export class AiSdkModelAdapter {
                 : requestAuth;
             return { headersApplied: true, requestAuth: refreshedAuth };
           }
-        : options.providerConfig.access.type === "zhipu-account" ||
-            usesSubscriptionRuntimeHeaders
+        : options.providerConfig.access.type === "zhipu-account" || usesSubscriptionRuntimeHeaders
           ? (contextRefreshRuntimeHeadersBeforeAttempt ??
             (async () => {
               throw new ModelProtocolError(
@@ -264,9 +248,9 @@ export class AiSdkModelAdapter {
       };
     };
     const resolveForRequest = (
-      request: AiSdkModelTextRequest,
+      request: PiModelTextRequest,
       optionValues: Required<ModelOptions>,
-    ): ((requestAuth?: ModelRequestAuth) => ResolvedAiSdkModel) => {
+    ): ((requestAuth?: ModelRequestAuth) => ResolvedPiModel) => {
       const maxOutputTokens = requireMaxOutputTokens(optionValues);
       return request.refreshRuntimeHeadersBeforeAttempt
         ? (requestAuth) => ({
@@ -298,6 +282,46 @@ export class AiSdkModelAdapter {
               : {}),
           });
     };
+    const prepare = (request: ModelExecutionRequest, desktop = false) => {
+      const prepared = prepareRequest(request, desktop);
+      return prepareNativeRequest({
+        request: prepared,
+        debug: shouldRecordModelIO(this.env)
+          ? {
+              debugDir: this.debugDir,
+              isDev: isDevelopmentModelIOEnv(this.env),
+              modelIoFullRetentionEnabled: this.modelIoFullRetentionEnabled,
+            }
+          : undefined,
+        maxTokens: request.options.maxOutputTokens,
+        resolved,
+        resolveModel: resolveForRequest(prepared, request.options),
+        retry: resolveRetryOptionsForBudget(this.retry, prepared.modelRetryBudget),
+        streamIdleTimeoutMs: this.streamIdleTimeoutMs,
+        logger: this.logger,
+        statusSink: this.statusSink,
+      });
+    };
+    const streamText = (request: ModelExecutionRequest) => {
+      // 异步迭代开始时调用方可能已退出请求作用域，必须在返回流之前绑定鉴权、准入和会话。
+      const plan = prepare(request);
+      const metadata = getCurrentModelInvocationContext()?.metadata;
+      const env = this.env;
+      return (async function* () {
+        request.abortSignal?.throwIfAborted();
+        const anthropicMetadataUserId = await resolveAnthropicRequestMetadataUserId({
+          env,
+          providerKind: resolved.providerKind,
+          sessionId:
+            typeof metadata?.sessionId === "string" ? (metadata.sessionId as SessionId) : undefined,
+        });
+        yield* streamPiRequest(
+          plan,
+          { ...projectRequestHistory(request, resolved), anthropicMetadataUserId },
+          resolved,
+        );
+      })();
+    };
     return createModel({
       requestCapabilities: resolveModelRequestCapabilities(
         options.providerConfig.api.type,
@@ -313,65 +337,10 @@ export class AiSdkModelAdapter {
       },
       options: options.options,
       executor: {
-        generateText: (request) => {
-          const legacyRequest = toLegacyRequest(request);
-          return this.generateTextWithResolved(
-            legacyRequest,
-            resolved,
-            resolveForRequest(legacyRequest, request.options),
-          );
-        },
-        streamText: (request) => {
-          const legacyRequest = toLegacyRequest(request);
-          return this.streamTextWithResolved(
-            legacyRequest,
-            resolved,
-            resolveForRequest(legacyRequest, request.options),
-          );
-        },
+        prepareNative: (request) => prepare(request, true),
+        streamText,
+        generateText: (request) => collectPiResult(streamText(request)),
       },
-    });
-  }
-
-  private generateTextWithResolved(
-    request: AiSdkModelTextRequest,
-    resolved: ResolvedAiSdkModel,
-    resolveModel: () => ResolvedAiSdkModel,
-  ): Promise<ModelTextResult> {
-    const projectedRequest = projectRequestHistory(request, resolved);
-    return runGenerateText({
-      debugDir: this.debugDir,
-      env: this.env,
-      logger: this.logger,
-      request: projectedRequest,
-      resolveModel,
-      resolved,
-      retry: resolveRetryOptionsForBudget(this.retry, projectedRequest.modelRetryBudget),
-      runtime: this.runtime,
-      statusSink: this.statusSink,
-      modelIoFullRetentionEnabled: this.modelIoFullRetentionEnabled,
-    });
-  }
-
-  private async *streamTextWithResolved(
-    request: AiSdkModelTextRequest,
-    resolved: ResolvedAiSdkModel,
-    resolveModel: () => ResolvedAiSdkModel,
-  ): AsyncGenerator<ModelStreamEvent> {
-    const projectedRequest = projectRequestHistory(request, resolved);
-    yield* runStreamText({
-      debugDir: this.debugDir,
-      env: this.env,
-      logger: this.logger,
-      request: projectedRequest,
-      resolveModel,
-      resolved,
-      // single-attempt 预算（带 selectionFallback 的执行作用域句柄）把 maxAttempts 收敛为 1。
-      retry: resolveRetryOptionsForBudget(this.retry, projectedRequest.modelRetryBudget),
-      runtime: this.runtime,
-      statusSink: this.statusSink,
-      streamIdleTimeoutMs: this.streamIdleTimeoutMs,
-      modelIoFullRetentionEnabled: this.modelIoFullRetentionEnabled,
     });
   }
 }
@@ -393,10 +362,7 @@ function hasRequestAuth(
   return Object.values(requestAuth?.headers ?? {}).some((value) => value.trim().length > 0);
 }
 
-function assertSameBoundModel(
-  bound: ResolvedAiSdkModel,
-  refreshed: AiSdkResolvedModel,
-): AiSdkResolvedModel {
+function assertSameBoundModel(bound: ResolvedPiModel, refreshed: PiResolvedModel): PiResolvedModel {
   if (bound.providerId !== refreshed.providerId || bound.modelId !== refreshed.modelId) {
     throw new Error("Runtime header refresh changed the bound model identity.");
   }
@@ -404,9 +370,9 @@ function assertSameBoundModel(
 }
 
 function projectRequestHistory(
-  request: AiSdkModelTextRequest,
-  resolved: ResolvedAiSdkModel,
-): AiSdkModelTextRequest {
+  request: ModelExecutionRequest,
+  resolved: ResolvedPiModel,
+): ModelExecutionRequest {
   const targetModel = { providerId: resolved.providerId, modelId: resolved.modelId };
   if (resolved.providerKind === "openai") {
     const messages = normalizeOpenAiReasoningHistory(request.messages, targetModel);

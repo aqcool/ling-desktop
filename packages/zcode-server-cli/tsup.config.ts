@@ -52,7 +52,6 @@ export default defineConfig({
     // 首次长连接即抛 Dynamic require；esbuild 懒初始化只执行一次，之后重试拿到半初始化模块，
     // 远端机器人显示 "Lark.EventDispatcher is not a constructor"。与 Desktop Host 一样保持外置，
     // 由 Node 加载 CJS 实现，staging 按产物裸导入从 workspace 收集同源 SDK。
-    "@larksuiteoapi/node-sdk",
     "node-forge",
     "undici",
     "axios",

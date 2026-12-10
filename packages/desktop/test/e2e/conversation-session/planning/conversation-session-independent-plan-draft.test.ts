@@ -5,11 +5,7 @@ import {
   testId,
 } from "@zcode/shared/test-ids";
 import { clearAppData } from "#e2e/helpers/desktop-app";
-import {
-  prepareV4ConversationE2E,
-  switchV4Mode,
-  getV4ModelConfig,
-} from "#e2e/helpers/v4-conversation";
+import { prepareV4ConversationE2E, getV4ModelConfig } from "#e2e/helpers/v4-conversation";
 import { getUpstreamRequestRecordCount } from "#e2e/helpers/conversation-session-network";
 
 describe("Todo151 独立 Plan 草稿", () => {
@@ -41,36 +37,43 @@ describe("Todo151 独立 Plan 草稿", () => {
       }
       await prepareV4ConversationE2E();
     }
-    await switchV4Mode("yolo");
+    const originalMode = (await getV4ModelConfig()).mode;
     const before = await getUpstreamRequestRecordCount();
     await $(`[data-testid="${TID_CHAT_MODE_SELECT_TRIGGER}"]`).click();
     const plan = $(`[data-testid="${testId(TID_CHAT_MODE_SELECT_ITEM, "plan")}"]`);
     await plan.waitForDisplayed();
-    expect(await plan.getText()).toMatch(/编辑前先出计划。|Plan before editing\./);
-    expect(await plan.getAttribute("role")).toBe("menuitemcheckbox");
+    const menu = $(
+      `[role="menu"]:has([data-testid="${testId(TID_CHAT_MODE_SELECT_ITEM, "plan")}"])`,
+    );
+    expect(await menu.$$('[role^="menuitem"]').length).toBe(2);
+    expect(await menu.$('[role="separator"]').isExisting()).toBe(false);
+    await browser.saveScreenshot(".e2e-artifacts/pi-mode-menu.png");
+    expect(await plan.getText()).toContain("Plan");
+    expect(await plan.getAttribute("role")).toBe("menuitemradio");
     await plan.click();
-    const marker = $('[data-testid="v4-composer-plan-marker"]');
-    await marker.waitForDisplayed();
-    expect((await getV4ModelConfig()).mode).toBe("yolo");
-    // 草稿更新先于菜单关闭动画结束；等旧菜单卸载后，再次打开权限菜单。
+    const markerSelector = '[data-testid="v4-composer-plan-marker"]';
+    await $(markerSelector).waitForDisplayed();
+    expect((await getV4ModelConfig()).mode).toBe(originalMode);
+    // 草稿更新先于菜单关闭动画结束；等旧菜单卸载后，再次打开模式菜单。
     await plan.waitForExist({ reverse: true });
     await $(`[data-testid="${TID_CHAT_MODE_SELECT_TRIGGER}"]`).click();
     await plan.waitForDisplayed();
     expect(await plan.getAttribute("aria-checked")).toBe("true");
-    await plan.click();
-    await marker.waitForExist({ reverse: true });
-    expect((await getV4ModelConfig()).mode).toBe("yolo");
+    const agent = $(`[data-testid="${testId(TID_CHAT_MODE_SELECT_ITEM, "agent")}"]`);
+    expect(await agent.getAttribute("aria-checked")).toBe("false");
+    await agent.click();
+    await $(markerSelector).waitForExist({ reverse: true });
+    expect((await getV4ModelConfig()).mode).toBe(originalMode);
     expect(await getUpstreamRequestRecordCount()).toBe(before);
     await plan.waitForExist({ reverse: true });
     await $(`[data-testid="${TID_CHAT_MODE_SELECT_TRIGGER}"]`).click();
     await plan.waitForDisplayed();
     expect(await plan.getAttribute("aria-checked")).toBe("false");
     await plan.click();
+    // 退出 Plan 会卸载标记，重新进入后必须获取新节点。
+    const marker = $(markerSelector);
     await marker.waitForDisplayed();
     await plan.waitForExist({ reverse: true });
-    // Edit 已从新建权限菜单移除；用可选的变更前确认验证 Plan 与权限独立。
-    await switchV4Mode("build");
-    expect((await getV4ModelConfig()).mode).toBe("build");
     expect(await marker.isDisplayed()).toBe(true);
     const button = marker.$("button");
     const divider = marker.$('[role="separator"]');
@@ -83,8 +86,7 @@ describe("Todo151 独立 Plan 草稿", () => {
     await browser.waitUntil(async () =>
       browser.execute(() => !document.querySelector('[data-slot="tooltip-content"]')),
     );
-    expect(await button.$("svg.lucide-lightbulb").isDisplayed()).toBe(true);
-    expect(await button.$("svg.lucide-x").isDisplayed()).toBe(false);
+    expect(await button.$("svg.lucide-x").isDisplayed()).toBe(true);
     await button.moveTo();
     // Radix 的 role=tooltip 是无障碍副本；断言用户实际看到的内容层。
     await browser.waitUntil(
@@ -102,7 +104,6 @@ describe("Todo151 独立 Plan 草稿", () => {
       },
       { timeoutMsg: "Plan 关闭提示未显示" },
     );
-    expect(await button.$("svg.lucide-lightbulb").isDisplayed()).toBe(false);
     expect(await button.$("svg.lucide-x").isDisplayed()).toBe(true);
     for (const width of [1280, 980, 740, 520, 390]) {
       await browser.electron.execute(async (electron, viewportWidth) => {
@@ -130,12 +131,12 @@ describe("Todo151 独立 Plan 草稿", () => {
         expect(await divider.getSize("height")).toBe(12);
         const modeButton = $(`[data-testid="${TID_CHAT_MODE_SELECT_TRIGGER}"]`);
         if (width === 390) {
-          expect(await button.$("span").isDisplayed()).toBe(false);
+          expect(await modeButton.getAttribute("aria-label")).toContain("Plan");
           expect(await button.getSize()).toEqual({ width: 28, height: 28 });
           expect(await modeButton.getSize()).toEqual({ width: 28, height: 28 });
         } else if (width === 1280) {
-          expect(await button.$("span").isDisplayed()).toBe(true);
-          expect(await button.getSize("width")).toBeGreaterThan(28);
+          expect(await modeButton.getText()).toContain("Plan");
+          expect(await modeButton.getSize("width")).toBeGreaterThan(28);
         }
         const groupsSeparated = await browser.execute(() => {
           const left = document
@@ -156,10 +157,9 @@ describe("Todo151 独立 Plan 草稿", () => {
       )!;
       await target.webContents.debugger.sendCommand("Emulation.clearDeviceMetricsOverride");
     });
-    // 点击文字区域也必须关闭，避免退回只有尾部叉号可点击的样式。
-    await button.$("span").click();
+    await button.click();
     await marker.waitForExist({ reverse: true });
-    expect((await getV4ModelConfig()).mode).toBe("build");
+    expect((await getV4ModelConfig()).mode).toBe(originalMode);
     expect(await getUpstreamRequestRecordCount()).toBe(before);
   });
 });

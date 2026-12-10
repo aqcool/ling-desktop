@@ -160,22 +160,3 @@ Remote Host --------------------------X--> create/launch local Computer Use Help
 | 当前/未来 | scope 明确标记，LOC 只计当前                                                             | PDF、DOCX/DOC/XLSX Preview、DOCX/PDF/PPTX/XLSX Skills、macOS/Windows CUA beta | 把 PPTX preview 或 Office native editor 写成已完成          | user + code                              |
 | CUA 平台  | 本地 macOS/Windows Helper 是当前 product 权限主体；模型经 shared-host `node_repl` SDK 调用；Windows Main 额外投影按 Computer Use cell 触发、30 秒兜底截止的顶部提示 | shared-host attachment                                                        | remote Host 自建 Helper、把提示状态写入 replayable/snapshot | CUA fact spec + operation indicator spec |
 | Office IO | 未来服务边界先归 Host Workbench Services                                                 | local/remote 文件、转换、保存                                                 | Renderer 直接 Node/LibreOffice IO                           | architecture                             |
-
-## Accepted Cases
-
-| Case ID        | Setup                     | Action       | Assertions                                                          | Evidence layers | E2E status |
-| -------------- | ------------------------- | ------------ | ------------------------------------------------------------------- | --------------- | ---------- |
-| DOC-CUA-MAP-01 | 加载能力图                | 搜索 Office  | 找到独立孵化群及文档/表格/演示/编辑节点                             | data + DOM      | automated  |
-| DOC-CUA-MAP-02 | 选择 Office 节点          | 查看一阶关系 | 可追踪到 Host document service 与 CLI Document Skills               | data + DOM      | automated  |
-| DOC-CUA-MAP-03 | 搜索 Computer Use         | 选择节点     | 可追踪 Renderer UX、Host CUA 和 CLI MCP，scope 显示 current/planned | data + DOM      | automated  |
-| DOC-CUA-MAP-04 | Desktop/Mobile、亮/暗主题 | 适应全局视图 | 新群不遮挡、无页面横向溢出                                          | screenshot      | manual     |
-
-## Planning Handoff
-
-| Item             | Destination                                | Status   |
-| ---------------- | ------------------------------------------ | -------- |
-| Spec update      | `docs/product-capability-map.md`           | complete |
-| Case catalog     | 本文 Accepted Cases                        | complete |
-| Coverage matrix  | 本文 Accepted Cases                        | complete |
-| Decision backlog | 本文 Unresolved Questions                  | complete |
-| E2E handoff      | dev-docs data/layout tests + browser smoke | ready    |

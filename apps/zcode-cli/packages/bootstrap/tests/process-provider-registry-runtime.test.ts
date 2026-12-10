@@ -46,7 +46,7 @@ describe("process provider registry runtime", () => {
     const bundled = join(root, "bundled.json");
     const active = join(root, "active.json");
     const original = await readFile(
-      new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+      new URL("../../../../../packages/provider-node/resources/zcode-builtin.json", import.meta.url),
       "utf8",
     );
     await writeFile(bundled, original);
@@ -115,7 +115,7 @@ describe("process provider registry runtime", () => {
     const root = await temporaryDirectory();
     const builtin = JSON.parse(
       await readFile(
-        new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+        new URL("../../../../../packages/provider-node/resources/zcode-builtin.json", import.meta.url),
         "utf8",
       ),
     );
@@ -150,7 +150,7 @@ describe("process provider registry runtime", () => {
     const root = await temporaryDirectory();
     const runtime = await startProcessProviderRegistryRuntime({
       [ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: fileURLToPath(
-        new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+        new URL("../../../../../packages/provider-node/resources/zcode-builtin.json", import.meta.url),
       ),
       [ZCODE_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: join(root, "personal.json"),
     });

@@ -13,7 +13,7 @@ export function configureDatabaseStartupQuit(handler: () => void): void {
   quit = handler;
 }
 const readyListeners = new Set<() => void>();
-/** Main 只按 Host ready 调度既有 scheduler，不拥有迁移状态或账本。 */
+/** Main 转发 Host 的启动进度。 */
 export function onLocalDatabaseStartupReady(listener: () => void): void {
   if (localStorageReady) listener();
   else readyListeners.add(listener);

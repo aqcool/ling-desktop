@@ -13,11 +13,6 @@ const NODE_TLS_REJECT_UNAUTHORIZED_WARNING =
   /^\(node:\d+\) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification\.\r?$/;
 const TRACE_WARNINGS_HINT =
   /^\(Use `[^`]+ --trace-(?:warnings|deprecation) \.\.\.` to show where the warning was created\)\r?$/;
-const AI_SDK_WARNING_SYSTEM =
-  /^AI SDK Warning System: To turn off warning logging, set the AI_SDK_LOG_WARNINGS global to false\.\r?$/;
-const AI_SDK_ANTHROPIC_THINKING_BUDGET_WARNING =
-  /^AI SDK Warning \(anthropic\.messages \/ [^)]+\): The feature "extended thinking" is used in a compatibility mode\. thinking budget is required when thinking is enabled\. using default budget of \d+ tokens\.\r?$/;
-
 export function interceptKnownRuntimeWarnings(
   stderr: NodeJS.WriteStream,
 ): RuntimeWarningInterceptor {
@@ -42,7 +37,7 @@ export function interceptKnownRuntimeWarnings(
     return originalWrite.call(stderr, chunk, undefined, callback);
   };
 
-  // Node/AI SDK dependency warnings can be emitted during headless
+  // Node dependency warnings can be emitted during headless
   // provider setup before ZCode can format them as actionable diagnostics. Keep
   // these known notices out of user-facing CLI stderr while preserving normal
   // errors and unknown warnings.
@@ -103,11 +98,6 @@ function filterKnownRuntimeWarningChunk(
       NODE_TLS_REJECT_UNAUTHORIZED_WARNING.test(line)
     ) {
       state.dropNextTraceHint = true;
-      state.onSuppressed();
-      continue;
-    }
-
-    if (AI_SDK_WARNING_SYSTEM.test(line) || AI_SDK_ANTHROPIC_THINKING_BUDGET_WARNING.test(line)) {
       state.onSuppressed();
       continue;
     }

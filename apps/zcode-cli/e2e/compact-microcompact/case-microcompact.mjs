@@ -106,7 +106,7 @@ export const microcompactCase = {
 
 function buildPrompt() {
   return [
-    "Run this exact disposable Docker E2E procedure.",
+    "Run this exact disposable E2E procedure.",
     "Use the Bash tool exactly twice. Do not combine the commands into one Bash call.",
     "First Bash command: node scripts/emit-alpha.mjs",
     "Second Bash command: node scripts/emit-beta.mjs",

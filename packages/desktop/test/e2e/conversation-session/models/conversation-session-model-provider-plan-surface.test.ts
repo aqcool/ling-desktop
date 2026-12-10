@@ -4,19 +4,13 @@ import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { encodeCustomModelValue } from "@zcode/shared";
 import {
-  TID_AUTOMATION_CREATE_MANUALLY,
-  TID_AUTOMATION_CREATE_MENU,
   TID_AUTOMATION_CARD,
   TID_AUTOMATION_FORM_PROMPT,
   TID_AUTOMATION_FORM_SUBMIT,
-  TID_AUTOMATION_FORM_TITLE,
   TID_AUTOMATIONS_LIST,
-  TID_AUTOMATIONS_OPEN,
-  TID_AUTOMATION_SCHEDULE_ADD,
   TID_CHAT_MODEL_SELECT_GROUP,
   TID_CHAT_MODEL_SELECT_ITEM,
   TID_CHAT_MODEL_SELECT_TRIGGER,
-  TID_AUTOMATION_FREQUENCY_OPTION,
   TID_START_PLAN_RECOMMENDATION_DIALOG,
   testId,
 } from "@zcode/shared/test-ids";
@@ -26,7 +20,6 @@ import {
   clickTestIdByDom,
   clickTestIdByWebDriver,
   getE2EAppDataPaths,
-  pinE2ELocale,
   setInputValueByTestIdDom,
   waitForTestIdByDom,
 } from "#e2e/helpers/desktop-app";
@@ -37,13 +30,11 @@ import {
   E2E_PLAN_NON_DEFAULT_MODEL,
   seedBigModelOAuthCredential,
   seedBigModelConnectionSelection,
-  seedBigModelStartPlanCredential,
   seedReplayProvider,
   waitForSelectedModel,
 } from "#e2e/helpers/model-provider-restart";
 import {
   prepareV4ConversationE2E,
-  startNewV4Draft,
   setV4ComposerText,
   waitForV4Pane,
 } from "#e2e/helpers/v4-conversation";
@@ -69,88 +60,6 @@ describe("Automation 在 Start/Coding Plan 间保存模型身份 E2E", () => {
   after(async () => {
     await browser.electron.restoreAllMocks();
     await clearAppData();
-  });
-
-  it("F-AUTOMATION-004/F-AUTOMATION-005/F-AUTOMATION-006/F-PLAN-004/F-PLAN-008: 两种计划分别保存，任务记录不跟随默认值漂移", async function () {
-    this.timeout(180000);
-
-    await prepareV4ConversationE2E({ skipProvider: true });
-    await seedBigModelOAuthCredential();
-    await seedBigModelStartPlanCredential();
-    await seedBigModelConnectionSelection({
-      kind: "team-coding-plan",
-      productId: "product-team-a",
-      organizationId: "org-team-a",
-      projectId: "proj-team-a",
-    });
-    await seedReplayProvider({
-      id: PLAN_PROVIDER_ID,
-      models: [PLAN_MODEL],
-      name: "BigModel Coding Plan E2E",
-    });
-    await seedReplayProvider({
-      id: START_PROVIDER_ID,
-      models: [START_MODEL],
-      name: "BigModel Start Plan E2E",
-    });
-    await restartCatalogWorkspace();
-    // 先走正式 上游 provider 初始化，确保 Automation 表单的本地 Host
-    // 已有可执行模型；随后再从真实下拉菜单切到两个 case-local 计划 provider。
-    await prepareV4ConversationE2E();
-    // 首帧跟随宿主语言，mac runner 上是英文；本 case 断言中文文案，须固定语言。
-    await pinE2ELocale("zh-CN");
-
-    const codingTitle = `E2E_AUTOMATION_CODING_PLAN_${Date.now()}`;
-    await createAutomation(codingTitle, "固定 Coding Plan 模型", PLAN_MODEL_VALUE);
-    const codingRecord = await waitForAutomationModel(codingTitle);
-    expect(codingRecord).toEqual({
-      providerId: PLAN_PROVIDER_ID,
-      modelId: PLAN_MODEL,
-    });
-    // 编辑与模型无关的 prompt 后重新读取持久化值，覆盖“保存其他字段不会
-    // 清掉模型身份”的路径；先编辑第一张卡片，避免同时创建第二张卡片后列表排序
-    // 让用户点击落到另一张任务上。
-    await editAutomationPrompt(codingTitle, "只修改 prompt，不修改模型");
-    expect(await readAutomationModel(codingTitle)).toEqual({
-      providerId: PLAN_PROVIDER_ID,
-      modelId: PLAN_MODEL,
-    });
-
-    // 两个计划 provider 都是真实模型菜单项；这里直接在 Automation 表单中切换，
-    // 验证任务保存的是完整 providerId，而不是把同名 GLM-5.2 按当前聊天连接重写。
-    // Family 连接选择与 Automation 的显式模型选择是两个正交事实；本 case 只验证
-    // Automation 保存完整 Provider/Model 身份，避免把产品状态耦合成不可诊断的失败。
-    const startTitle = `E2E_AUTOMATION_START_PLAN_${Date.now()}`;
-    await createAutomation(startTitle, "固定 Start Plan 模型", START_MODEL_VALUE);
-    const startRecord = await waitForAutomationModel(startTitle);
-    expect(startRecord).toEqual({
-      providerId: START_PROVIDER_ID,
-      modelId: START_MODEL,
-    });
-
-    // 创建第二个任务并不会改写第一个任务；这是“同名模型按完整计划身份区分”的关键断言。
-    expect(await readAutomationModel(codingTitle)).toEqual({
-      providerId: PLAN_PROVIDER_ID,
-      modelId: PLAN_MODEL,
-    });
-
-    // 同一个用户在聊天草稿中切换连接时，菜单必须保留完整 provider 身份，不能只按
-    // 模型名称去重；Automation 的两个已保存值也必须继续保持不变。
-    await startNewV4Draft();
-    await selectAutomationModel(START_MODEL_VALUE);
-    expect(
-      await $(sel(TID_CHAT_MODEL_SELECT_TRIGGER)).getAttribute("data-model-current-value"),
-    ).toBe(START_MODEL_VALUE);
-    await selectAutomationModel(PLAN_MODEL_VALUE);
-    expect(
-      await $(sel(TID_CHAT_MODEL_SELECT_TRIGGER)).getAttribute("data-model-current-value"),
-    ).toBe(PLAN_MODEL_VALUE);
-    // 当前连接切回 Coding Plan 后，之前保存的 Start Plan 任务仍保留原身份；
-    // 这也是任务等待期间套餐失效时“不静默改绑另一计划”的最小可观察边界。
-    expect(await readAutomationModel(startTitle)).toEqual({
-      providerId: START_PROVIDER_ID,
-      modelId: START_MODEL,
-    });
   });
 
   it("F-PLAN-005: 套餐目录暂时不可用时保留当前选择，恢复后仍可继续使用", async function () {
@@ -259,21 +168,6 @@ async function setCatalogMode(mode: "full" | "partial" | "unavailable"): Promise
     body: JSON.stringify({ mode }),
   });
   if (!response.ok) throw new Error(`模型目录状态切换失败：${response.status}`);
-}
-
-async function createAutomation(title: string, prompt: string, modelValue: string): Promise<void> {
-  await clickTestIdByDom(TID_AUTOMATIONS_OPEN, { timeout: 15000 });
-  await clickTestIdByWebDriver(TID_AUTOMATION_CREATE_MENU, { timeout: 15000 });
-  await clickTestIdByDom(TID_AUTOMATION_CREATE_MANUALLY, { timeout: 15000 });
-  await setInputValueByTestIdDom(TID_AUTOMATION_FORM_TITLE, title);
-  await setInputValueByTestIdDom(TID_AUTOMATION_FORM_PROMPT, prompt);
-  await clickTestIdByWebDriver(TID_AUTOMATION_SCHEDULE_ADD, { timeout: 15000 });
-  await clickTestIdByDom(testId(TID_AUTOMATION_FREQUENCY_OPTION, "daily"), {
-    timeout: 15000,
-  });
-  await selectAutomationModel(modelValue);
-  await clickTestIdByDom(TID_AUTOMATION_FORM_SUBMIT, { timeout: 15000 });
-  await finishAutomationSave();
 }
 
 async function finishAutomationSave(): Promise<void> {

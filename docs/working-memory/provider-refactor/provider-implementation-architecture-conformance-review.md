@@ -351,7 +351,7 @@ Config；缺失项继承 Built-in Rule，不能补迁移默认或形成通用 Ru
 
 | State/fact                       | Draft/display owner          | Authoritative owner          | Commit command/service    | Persistence/cache                    |
 | -------------------------------- | ---------------------------- | ---------------------------- | ------------------------- | ------------------------------------ |
-| Built-in Provider/Model Config   | Settings View 只读投影       | Built-in Config Source       | 产品发布                  | `config/provider/zcode-builtin.json` |
+| Built-in Provider/Model Config   | Settings View 只读投影       | Built-in Config Source       | 产品发布                  | `packages/provider-node/resources/zcode-builtin.json` |
 | Account Built-in Provider Config | Settings/Selection View 投影 | Account Provider Service     | Account refresh           | process-local last-known-good        |
 | Personal Provider/Model Config   | Renderer Draft               | Personal Config Repository   | Provider Settings Service | 当前 Environment Personal Config     |
 | Effective Provider Config        | Facade View                  | Resolver/Registry Snapshot   | Source refresh/rebuild    | 不独立持久化                         |

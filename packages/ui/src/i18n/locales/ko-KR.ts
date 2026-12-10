@@ -6295,6 +6295,8 @@ const koKR: Record<string, string> = {
     "이 대화가 사용한 컨텍스트가 최대 출력을 예약한 후 대상 모델에서 사용할 수 있는 컨텍스트보다 큽니다. 모델을 전환하기 전에 대화를 압축해야 하지만, 현재 작업이 아직 실행 중이어서 지금은 컨텍스트 압축을 실행할 수 없습니다. 작업이 끝날 때까지 기다린 후 다시 모델을 전환하세요.",
   "chat.modelSwitch.contextWindowGuard.stillTooLarge":
     "압축 후에도 이 대화가 사용한 컨텍스트가 최대 출력을 예약한 후 대상 모델에서 사용할 수 있는 컨텍스트보다 큽니다. 모델 전환이 취소되었습니다.",
+  "chat.pi.agentDescription": "파일을 직접 수정하고 명령을 실행합니다.",
+  "chat.pi.planDescription": "변경 없이 분석하고 계획을 제안합니다.",
   "chat.toolbar.mode.label": "모드 전환",
   // CUA composer entry button
   "chat.toolbar.computerUse.label": "Computer Use",

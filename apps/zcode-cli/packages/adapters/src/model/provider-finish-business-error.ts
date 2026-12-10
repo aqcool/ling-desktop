@@ -1,4 +1,4 @@
-import type { AiSdkProviderKind, ProviderBusinessErrorOptions } from "./model-execution.js";
+import type { PiProviderKind, ProviderBusinessErrorOptions } from "./model-execution.js";
 import { isProviderCodeShaped, ProviderBusinessError } from "./model-execution.js";
 import { getHttpResponseStatus, getResponseHeaders } from "./failure-inspection.js";
 import { asRecord, stringProperty } from "./runner-record.js";
@@ -8,7 +8,7 @@ const PROVIDER_BUSINESS_ERROR_WRAPPER_CODE = "PROVIDER_BUSINESS_ERROR";
 
 interface DetectProviderBusinessFinishErrorOptions {
   providerId: string;
-  providerKind?: AiSdkProviderKind | string;
+  providerKind?: PiProviderKind | string;
   source: unknown;
 }
 
@@ -63,7 +63,7 @@ export function detectProviderBusinessFinishError(
   return new ProviderBusinessError(errorOptions);
 }
 
-function normalizeProviderKind(value: AiSdkProviderKind | string | undefined): AiSdkProviderKind {
+function normalizeProviderKind(value: PiProviderKind | string | undefined): PiProviderKind {
   return value === "openai" || value === "anthropic" || value === "openai-compatible"
     ? value
     : "openai-compatible";

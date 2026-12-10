@@ -12,7 +12,6 @@ import { useDesktopUpdateMenu } from "@/hooks/useDesktopUpdateMenu.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { runExportLogsAction } from "@/lib/exportLogsAction.js";
 import { setPendingSettingsUsageIntent } from "@/lib/settingsNavigation.js";
-import { WorkspaceWebRemoteControlTrigger } from "@/WorkspaceWebRemoteControlTrigger.js";
 import { DesktopCommandIds } from "@zcode/shared";
 import {
   TID_SIDEBAR_CODING_PLAN_USAGE_BUTTON,
@@ -36,9 +35,6 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooter({
   onSettingsButtonClick,
   onUsageClick,
   settingsButtonMode = "settings",
-  workspacePath,
-  workspaceIdentity,
-  workspaceRemoteSessionId,
   isDesktop,
   banner,
   className,
@@ -81,14 +77,6 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooter({
           </Button>
         ) : null}
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          {isDesktop && workspacePath ? (
-            <WorkspaceWebRemoteControlTrigger
-              workspacePath={workspacePath}
-              workspaceIdentity={workspaceIdentity}
-              remoteSessionId={workspaceRemoteSessionId}
-              compact
-            />
-          ) : null}
           <DropdownMenu>
             <ControlHintTooltip title={moreLabel}>
               <DropdownMenuTrigger asChild>

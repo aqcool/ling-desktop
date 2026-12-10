@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { AiSdkModelRuntime } from "../src/model/runner.js";
 import { ProviderBusinessError } from "../src/model/model-execution.js";
 import {
-  TestAiSdkModelAdapter as AiSdkModelAdapter,
+  TestPiModelAdapter as PiModelAdapter,
   TestProviderConfigFixture,
 } from "./test-provider-config.js";
 import {
@@ -72,7 +72,7 @@ function ticketUnavailable(code: string | number = "3102"): ProviderBusinessErro
 }
 
 function makeAdapter(runtime: AiSdkModelRuntime, maxAttempts: number) {
-  return new AiSdkModelAdapter({
+  return new PiModelAdapter({
     registry: new TestProviderConfigFixture(offPeakRegistryConfig()),
     retry: { baseDelayMs: 0, jitter: false, maxAttempts },
     runtime,

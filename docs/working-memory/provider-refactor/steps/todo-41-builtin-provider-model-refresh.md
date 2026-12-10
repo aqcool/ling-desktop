@@ -10,7 +10,7 @@
 ## 1. 目标
 
 基于 2026-08 当前厂商官网、搜索发现和已确认的 ZCode 产品事实，把
-`config/provider/zcode-builtin.json` 升级为 revision 3：补齐当前主推/独特模型，校正确定能力，使用
+`packages/provider-node/resources/zcode-builtin.json` 升级为 revision 3：补齐当前主推/独特模型，校正确定能力，使用
 Provider-Model Exact Rule 表达默认 enabled，并让 Provider 成员物理顺序与 enabled 区一致。
 
 本轮接受保守但不完美的结果；不把未经验证的猜测写成开启状态。后续用独立模型验证 API 继续校准。
@@ -49,7 +49,7 @@ workspace identity。Active Model 仍冻结本轮创建时的 Effective Model Co
 
 ### 2.3 主要实现种子
 
-- `config/provider/zcode-builtin.json`
+- `packages/provider-node/resources/zcode-builtin.json`
 - `packages/provider-node/test/zcode-builtin-integrity.test.ts`
 - `docs/working-memory/provider-refactor/design/registry/zcode-builtin-provider-config.md`
 - `docs/working-memory/provider-refactor/research/account-provider-and-builtin-config-review.md`

@@ -578,7 +578,7 @@ Endpoint 依据当前配置 / 模板记录，实施时按对应路径生成匹�
 
 最终删除 providerMatch 字段及对应解析、匹配、序列化逻辑；四条原规则改为站点规则，不以兼容新格式为由保留第二套 Provider 正则匹配入口。按 providerId + modelId 的精确实例规则仍保留。
 
-证据：[当前 Built-in 配置](../../../../config/provider/zcode-builtin.json)、[规则解析及序列化](../../../../packages/provider/src/config/model-config.ts)。账号媒体通配规则在模板重构提交 `9d3289240d4` 中加入；这些是静态实现事实和本轮设计裁决，不宣称已完成真实服务端能力验证。
+证据：[当前 Built-in 配置](../../../../packages/provider-node/resources/zcode-builtin.json)、[规则解析及序列化](../../../../packages/provider/src/config/model-config.ts)。账号媒体通配规则在模板重构提交 `9d3289240d4` 中加入；这些是静态实现事实和本轮设计裁决，不宣称已完成真实服务端能力验证。
 
 ### 6.4 Provider 模板、实例与规则集合：已确认
 
@@ -1120,7 +1120,7 @@ staging 已发布数据 --升级----> 同一最终格式
 | 个人 config 包装和默认选择合并 | provider-node 的 provider-config-file-codec.ts、personal-provider-config-repository.ts、model-selection-config-repository.ts，以及宿主装配和默认选择订阅；不得保留第二个持续写入的 model-selection.json             |
 | staging 个人配置导入           | App 的 legacyPersonalProviderConfigImporter.ts 与独立 CLI 的 legacy-cli-personal-provider-config-importer.ts 都输出最终格式；保留现有用户意图提取和旧身份转换，不把旧 Effective Config 的系统默认能力冻结成用户覆盖 |
 | Bot 保留 v3 新文件             | bots/repo.ts 与 storageMigration.ts 沿用当前新文件导入链路；验证旧配置 / 草稿选择进入 v3 文件，旧文件不被覆盖，不实施此前误记的原路径迁移                                                                           |
-| 内置发布和运行时来源标识       | config/provider/zcode-builtin.json、release codec、下载 Source、固定资源释放路径及 CLI / Server 内嵌资源链路一起核对，随包与下载使用同一最终发布 schema                                                             |
+| 内置发布和运行时来源标识       | packages/provider-node/resources/zcode-builtin.json、release codec、下载 Source、固定资源释放路径及 CLI / Server 内嵌资源链路一起核对，随包与下载使用同一最终发布 schema                                                             |
 | 分发适配                       | shared/provider-provisioning.ts 与 Source / Target / 状态结果编解码一起变更；发送、接收和失败回滚读取同一份 personalConfig                                                                                          |
 
 已有迁移入口证据：[App 个人配置导入](../../../../packages/services/src/model-provider/legacyPersonalProviderConfigImporter.ts)、[独立 CLI 个人配置导入](../../../../apps/zcode-cli/packages/bootstrap/src/app/legacy-cli-personal-provider-config-importer.ts)、[Bot 存储迁移](../../../../packages/services/src/bots/storageMigration.ts)。其他代码入口见相应裁决章节，不再复制一套实现设计。

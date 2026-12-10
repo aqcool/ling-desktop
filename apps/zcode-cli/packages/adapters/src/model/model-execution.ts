@@ -1,13 +1,4 @@
 import { withoutRequestVerificationHeaders } from "@zcode/shared";
-/* eslint-disable max-lines -- AI SDK 模型执行装配集中维护 provider factory、鉴权和网络错误适配，拆分会让状态同步更脆弱。 */
-// ============================================================
-// Vercel AI SDK model execution
-// ============================================================
-
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { createOpenAI } from "@ai-sdk/openai";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import type { LanguageModel } from "ai";
 import {
   compileModelOptionMaps,
   type CompiledModelOptionMaps,
@@ -16,6 +7,7 @@ import {
 import {
   type Logger,
   type ModelId,
+  type NativeModelConnection,
   type ModelProviderId,
   type ModelRequestAuth,
   type ProviderEndpointRoutingPort,
@@ -25,10 +17,6 @@ import { withOpenRouterAttributionHeaders } from "@zcode/shared";
 import { createAnthropicCompatFetch } from "./anthropic-stream-compat.js";
 import { createModelRequestSecurityState } from "./request-security-edition/index.js";
 import type { ModelRequestSecurityState, ModelRequestSecurityPort } from "./request-security.js";
-import {
-  createOpenAIResponsesJsonCompatFetch,
-  normalizeOpenAIResponsesJson,
-} from "./openai-responses-json-compat.js";
 import { createModelOptionMapFetch, type RawRequestBodyCapture } from "./model-option-map-fetch.js";
 import { createNetworkProxyFetch } from "../network/proxy-fetch.js";
 import { createProviderEndpointRoutingFetch } from "./provider-endpoint-routing-fetch.js";
@@ -39,15 +27,15 @@ import {
   withoutRetiredModelHeaders,
 } from "./model-request-headers.js";
 
-export type AiSdkProviderKind = "openai" | "anthropic" | "openai-compatible";
+export type PiProviderKind = "openai" | "anthropic" | "openai-compatible";
 
 const OPENAI_ENCRYPTED_REASONING_INCLUDE = "reasoning.encrypted_content";
 
 export type EnvRecord = Record<string, string | undefined>;
 
-interface AiSdkProviderConfig {
+interface PiProviderConfig {
   access: RegistryProviderConfig["access"];
-  kind: AiSdkProviderKind;
+  kind: PiProviderKind;
   apiKey?: string;
   baseURL: string;
   headers?: Record<string, string>;
@@ -55,15 +43,15 @@ interface AiSdkProviderConfig {
   name?: string;
 }
 
-export interface AiSdkModelExecutionConfig {
+export interface PiModelExecutionConfig {
   /** 执行环境提供的默认来源信息，不属于 Provider 持久化配置。 */
   defaultHeaders?: Readonly<Record<string, string>>;
   endpointRoutingPort?: ProviderEndpointRoutingPort;
   env?: EnvRecord;
-  network?: AiSdkNetworkConfig;
+  network?: PiNetworkConfig;
 }
 
-export interface AiSdkModelExecutionOptions {
+export interface PiModelExecutionOptions {
   requestSecurityState?: ModelRequestSecurityState;
   logger?: Logger;
   transport?: ProviderFetch;
@@ -71,19 +59,21 @@ export interface AiSdkModelExecutionOptions {
   observeTransport?: (transport: ProviderFetch) => ProviderFetch;
 }
 
-export interface AiSdkNetworkConfig {
+export interface PiNetworkConfig {
   caCertFile?: string;
   httpProxy?: string;
   noProxy?: string;
 }
 
-export interface AiSdkResolvedModel {
+export interface PiResolvedModel {
+  nativeConnection?: () => NativeModelConnection;
   baseURL?: string;
   headers?: Record<string, string>;
   providerId: ModelProviderId;
   modelId: ModelId;
-  model: LanguageModel;
-  providerKind: AiSdkProviderKind;
+  requestModelId: string;
+  supportsJsonSchemaOutput: boolean;
+  providerKind: PiProviderKind;
   providerOptions?: Record<string, unknown>;
   rawRequestBodyCapture?: RawRequestBodyCapture;
   chatGptSubscription?: boolean;
@@ -92,15 +82,14 @@ export interface AiSdkResolvedModel {
   streamTiming?: { firstContentAt?: number };
 }
 
-export interface AiSdkBoundModelResolution {
-  readonly resolved: AiSdkResolvedModel;
+export interface PiBoundModelResolution {
+  readonly resolved: PiResolvedModel;
   resolveRequest(input: {
     readonly options: ModelOptionValues;
     readonly requestAuth?: ModelRequestAuth;
-  }): AiSdkResolvedModel;
+  }): PiResolvedModel;
 }
 
-type LanguageModelFactory = (modelId: string) => LanguageModel;
 type ProviderFetch = typeof globalThis.fetch;
 type ProviderCode = string | number;
 
@@ -109,9 +98,9 @@ export interface ProviderBusinessErrorFetchOptions {
   endpointRoutingPort?: ProviderEndpointRoutingPort;
   env?: EnvRecord;
   providerId: string;
-  providerKind: AiSdkProviderKind;
+  providerKind: PiProviderKind;
   streamTiming?: { firstContentAt?: number };
-  codexResponse?: "stream" | "json";
+  codexResponse?: "stream";
   fetch?: ProviderFetch;
   httpProxy?: string;
   noProxy?: string;
@@ -120,7 +109,7 @@ export interface ProviderBusinessErrorFetchOptions {
 export interface ProviderBusinessErrorOptions {
   providerCode?: ProviderCode;
   providerId: string;
-  providerKind: AiSdkProviderKind;
+  providerKind: PiProviderKind;
   providerMessage?: string;
   providerRequestId?: string;
   responseBodySummary?: Record<string, unknown>;
@@ -134,7 +123,7 @@ export class ProviderBusinessError extends Error {
   readonly isProviderBusinessError = true;
   readonly providerCode?: ProviderCode;
   readonly providerId: string;
-  readonly providerKind: AiSdkProviderKind;
+  readonly providerKind: PiProviderKind;
   readonly providerMessage?: string;
   readonly providerRequestId?: string;
   readonly responseBodySummary?: Record<string, unknown>;
@@ -175,18 +164,18 @@ const PROVIDER_BUSINESS_ERROR_WRAPPER_CODE = "PROVIDER_BUSINESS_ERROR";
 const SSE_FRAME_SEPARATOR_PATTERN = /\r\n\r\n|\n\n|\r\r/;
 const AUTHORIZATION_HEADER_NAME = "Authorization";
 
-export class AiSdkModelExecution {
+export class PiModelExecution {
   private readonly env: EnvRecord;
   private readonly defaultHeaders: Record<string, string>;
-  private readonly network: AiSdkNetworkConfig;
+  private readonly network: PiNetworkConfig;
   private readonly endpointRoutingPort?: ProviderEndpointRoutingPort;
   private readonly logger?: Logger;
   private readonly baseTransport?: ProviderFetch;
-  private readonly observeTransport?: AiSdkModelExecutionOptions["observeTransport"];
+  private readonly observeTransport?: PiModelExecutionOptions["observeTransport"];
   private readonly providerTransports = new Map<string, ProviderFetch>();
   private readonly requestSecurity: ModelRequestSecurityPort;
 
-  constructor(config: AiSdkModelExecutionConfig = {}, options: AiSdkModelExecutionOptions = {}) {
+  constructor(config: PiModelExecutionConfig = {}, options: PiModelExecutionOptions = {}) {
     this.env = config.env ?? process.env;
     this.defaultHeaders = { ...config.defaultHeaders };
     this.network = { ...config.network };
@@ -215,7 +204,7 @@ export class AiSdkModelExecution {
       readonly reasoningLevel: { readonly map: string };
       readonly maxOutputTokens: { readonly map: string };
     };
-  }): AiSdkBoundModelResolution {
+  }): PiBoundModelResolution {
     const snapshot = this.captureModelSnapshot(input);
     const optionMaps = compileModelOptionMaps(input.optionSpecs);
     return {
@@ -231,8 +220,8 @@ export class AiSdkModelExecution {
     readonly modelId: string;
     readonly providerConfig: RegistryProviderConfig;
     readonly supportsJsonSchemaOutput: boolean;
-  }): AiSdkModelSnapshot {
-    const configuredProvider = toAiSdkProviderConfig(input.providerId, input.providerConfig);
+  }): PiModelSnapshot {
+    const configuredProvider = toPiProviderConfig(input.providerId, input.providerConfig);
     // 重构后模型 SDK 曾只接到用户 Header，漏掉版本和站点归因；在公共绑定边界恢复，
     // 不依赖签名成功，不给各业务重复补头，也不修改 Provider 或已绑定 Model 的配置。
     configuredProvider.headers = mergeModelRequestHeaders(
@@ -259,12 +248,12 @@ export class AiSdkModelExecution {
   }
 
   private resolveSnapshot(
-    snapshot: AiSdkModelSnapshot,
+    snapshot: PiModelSnapshot,
     requestAuth: ModelRequestAuth | undefined,
     optionMaps: CompiledModelOptionMaps | undefined,
     optionValues: ModelOptionValues | undefined,
     serviceTier?: "priority",
-  ): AiSdkResolvedModel {
+  ): PiResolvedModel {
     const access = snapshot.providerConfig.access;
     const grokFast =
       serviceTier === "priority" &&
@@ -288,46 +277,59 @@ export class AiSdkModelExecution {
     // Model 创建时的 Provider 事实必须被冻结在当前 binding 中。若按 providerId 缓存
     // factory，配置更新后创建的新 Model 会错误复用旧 Endpoint / Header / API Key。
     const rawRequestBodyCapture: RawRequestBodyCapture = {};
-    const streamTiming: NonNullable<AiSdkResolvedModel["streamTiming"]> = {};
-    const factory = this.createFactory(
+    const streamTiming: NonNullable<PiResolvedModel["streamTiming"]> = {};
+    const connection = this.createConnection(
       snapshot.providerId,
       providerConfig,
       optionMaps,
       optionValues,
       rawRequestBodyCapture,
       streamTiming,
-      snapshot.supportsJsonSchemaOutput,
       snapshot.providerConfig.access?.type === "zhipu-account" ? requestAuth?.apiKeyId : undefined,
       serviceTier,
       grokFast,
     );
+    const providerOptions = withOpenAiResponsesReplayOptions(
+      providerConfig,
+      optionMaps,
+      optionValues,
+    );
+    const chatGptSubscription = isChatGptSubscription(providerConfig);
     return {
       baseURL: providerConfig.baseURL,
       headers: providerConfig.headers,
       providerId: snapshot.providerId,
       modelId: snapshot.modelId,
-      model: factory(grokFast ? GROK_BUILD_SUBSCRIPTION.fastModelId : snapshot.modelId),
+      requestModelId: grokFast ? GROK_BUILD_SUBSCRIPTION.fastModelId : snapshot.modelId,
+      supportsJsonSchemaOutput: snapshot.supportsJsonSchemaOutput,
+      nativeConnection: () => ({
+        ...connection,
+        kind: providerConfig.kind,
+        modelId: grokFast ? GROK_BUILD_SUBSCRIPTION.fastModelId : snapshot.modelId,
+        baseUrl: providerConfig.baseURL,
+        chatGptSubscription,
+        includeEncryptedReasoning: Array.isArray(asRecord(providerOptions?.openai)?.include),
+      }),
       providerKind: providerConfig.kind,
-      providerOptions: withOpenAiResponsesReplayOptions(providerConfig, optionMaps, optionValues),
-      chatGptSubscription: isChatGptSubscription(providerConfig),
+      providerOptions,
+      chatGptSubscription,
       rawRequestBodyCapture,
       requestObservations: this.requestSecurity,
       streamTiming,
     };
   }
 
-  private createFactory(
+  private createConnection(
     providerId: string,
-    providerConfig: AiSdkProviderConfig,
+    providerConfig: PiProviderConfig,
     optionMaps: CompiledModelOptionMaps | undefined,
     optionValues: ModelOptionValues | undefined,
     rawRequestBodyCapture: RawRequestBodyCapture,
-    streamTiming: NonNullable<AiSdkResolvedModel["streamTiming"]>,
-    supportsJsonSchemaOutput: boolean,
+    streamTiming: NonNullable<PiResolvedModel["streamTiming"]>,
     apiKeyId?: string,
     serviceTier?: "priority",
     grokFast = false,
-  ): LanguageModelFactory {
+  ) {
     const apiKey = this.resolveApiKey(providerConfig);
     const headers = withoutRetiredModelHeaders(providerConfig.headers);
     const networkTransport = this.resolveProviderTransport(providerId);
@@ -356,9 +358,6 @@ export class AiSdkModelExecution {
       ...businessOptions,
       codexResponse: streamOnlySubscription ? "stream" : undefined,
     });
-    const fetchSubscriptionJson = streamOnlySubscription
-      ? createProviderBusinessErrorFetch({ ...businessOptions, codexResponse: "json" })
-      : undefined;
     const optionFetch =
       optionMaps && optionValues
         ? createModelOptionMapFetch({
@@ -366,7 +365,7 @@ export class AiSdkModelExecution {
             fetch,
             maps: optionMaps,
             values: optionValues,
-            prepare: fetchSubscriptionJson
+            prepare: streamOnlySubscription
               ? (body) => {
                   const { max_output_tokens: _maxOutputTokens, ...codexBody } = body;
                   return {
@@ -375,62 +374,26 @@ export class AiSdkModelExecution {
                       stream: true,
                       ...(chatGptSubscription && serviceTier ? { service_tier: serviceTier } : {}),
                     },
-                    fetch: body.stream === true ? fetch : fetchSubscriptionJson,
+                    fetch,
                   };
                 }
               : undefined,
           })
         : fetch;
 
-    switch (providerConfig.kind) {
-      case "openai": {
-        const provider = createOpenAI({
-          apiKey,
-          baseURL: providerConfig.baseURL,
-          fetch: chatGptSubscription
-            ? optionFetch
-            : createOpenAIResponsesJsonCompatFetch(optionFetch),
-          headers,
-        });
-        return provider.responses as LanguageModelFactory;
-      }
-
-      case "anthropic": {
-        // OAuth 订阅令牌只走 x-api-key。再加 Authorization: Bearer 时，Anthropic 会拒绝并返回
-        // “OAuth authentication is currently not supported.”
-        const subscriptionAnthropic =
-          providerConfig.access.type === "subscription-oauth" &&
-          providerConfig.access.vendor === "anthropic";
-        const provider = createAnthropic({
-          apiKey,
-          baseURL: normalizeAnthropicBaseURL(providerConfig.baseURL),
-          fetch: createAnthropicCompatFetch(optionFetch),
-          headers: subscriptionAnthropic
-            ? headers
-            : withAnthropicAuthorizationHeader(apiKey, headers),
-        });
-        return provider as LanguageModelFactory;
-      }
-
-      case "openai-compatible": {
-        const provider = createOpenAICompatible<string, string, string, string>({
-          name: providerConfig.name ?? providerId,
-          baseURL: providerConfig.baseURL,
-          apiKey,
-          fetch: optionFetch,
-          headers,
-          // OpenAI Compatible 流式 usage 需要显式请求，Usage 是执行结果的一部分。
-          includeUsage: true,
-          // 缺少这一装配时 SDK 默认 false，会把已声明支持的 Schema 静默降为 JSON object。
-          // 使用 binding 冻结的模型事实，不按供应商或实时 Registry 另查一套能力。
-          supportsStructuredOutputs: supportsJsonSchemaOutput,
-        });
-        return provider as LanguageModelFactory;
-      }
-    }
+    if (providerConfig.kind !== "anthropic") return { apiKey, headers, fetch: optionFetch };
+    const transport = createAnthropicCompatFetch(optionFetch);
+    // Anthropic 订阅网关只接受 x-api-key，不能由 Pi 自动改写为 Bearer。
+    if (
+      providerConfig.access.type === "subscription-oauth" &&
+      providerConfig.access.vendor === "anthropic" &&
+      apiKey
+    )
+      return { headers: { ...headers, "x-api-key": apiKey }, fetch: transport };
+    return { apiKey, headers: withAnthropicAuthorizationHeader(apiKey, headers), fetch: transport };
   }
 
-  private resolveApiKey(providerConfig: AiSdkProviderConfig): string | undefined {
+  private resolveApiKey(providerConfig: PiProviderConfig): string | undefined {
     return providerConfig.apiKey;
   }
 
@@ -453,14 +416,14 @@ export class AiSdkModelExecution {
   }
 }
 
-interface AiSdkModelSnapshot {
+interface PiModelSnapshot {
   readonly supportsJsonSchemaOutput: boolean;
-  readonly providerConfig: AiSdkProviderConfig;
+  readonly providerConfig: PiProviderConfig;
   readonly providerId: ModelProviderId;
   readonly modelId: ModelId;
 }
 
-function isChatGptSubscription(config: AiSdkProviderConfig): boolean {
+function isChatGptSubscription(config: PiProviderConfig): boolean {
   return (
     config.kind === "openai" &&
     config.access.type === "subscription-oauth" &&
@@ -468,10 +431,7 @@ function isChatGptSubscription(config: AiSdkProviderConfig): boolean {
   );
 }
 
-function toAiSdkProviderConfig(
-  providerId: string,
-  config: RegistryProviderConfig,
-): AiSdkProviderConfig {
+function toPiProviderConfig(providerId: string, config: RegistryProviderConfig): PiProviderConfig {
   const common = {
     ...(config.access.type !== "zhipu-account" &&
     config.access.type !== "subscription-oauth" &&
@@ -504,7 +464,7 @@ function toAiSdkProviderConfig(
  *   推理映射本来就决定本次请求是否要推理，所以用同一份映射和本次档位求值：写了 reasoning 才补 include。
  */
 function withOpenAiResponsesReplayOptions(
-  providerConfig: AiSdkProviderConfig,
+  providerConfig: PiProviderConfig,
   optionMaps: CompiledModelOptionMaps | undefined,
   optionValues: ModelOptionValues | undefined,
 ): Record<string, unknown> | undefined {
@@ -524,9 +484,9 @@ function withOpenAiResponsesReplayOptions(
 }
 
 function applyModelRequestAuth(
-  providerConfig: AiSdkProviderConfig,
+  providerConfig: PiProviderConfig,
   requestAuth: ModelRequestAuth | undefined,
-): AiSdkProviderConfig {
+): PiProviderConfig {
   if (!requestAuth) return providerConfig;
   const staticHeaders = withoutRequestVerificationHeaders(providerConfig.headers);
   // 账号动态身份头必须先清理静态认证头，避免 SDK 优先使用旧凭据。
@@ -562,32 +522,6 @@ function hasHeader(headers: Record<string, string> | undefined, name: string): b
   }
   const normalizedName = name.toLowerCase();
   return Object.keys(headers).some((key) => key.toLowerCase() === normalizedName);
-}
-
-function normalizeAnthropicBaseURL(baseURL: string | undefined): string | undefined {
-  const trimmed = baseURL?.trim();
-  if (!trimmed) {
-    return undefined;
-  }
-
-  try {
-    const url = new URL(trimmed);
-    const pathname = url.pathname.replace(/\/+$/u, "");
-    if (pathname.toLowerCase().endsWith("/v1")) {
-      url.pathname = pathname;
-      return url.href;
-    }
-
-    // Anthropic's AI SDK provider appends /messages to baseURL, so explicit
-    // gateway roots must include the /v1 API prefix at the adapter boundary.
-    url.pathname = `${pathname}/v1`;
-    return url.href;
-  } catch {
-    const withoutTrailingSlash = trimmed.replace(/\/+$/u, "");
-    return withoutTrailingSlash.toLowerCase().endsWith("/v1")
-      ? withoutTrailingSlash
-      : `${withoutTrailingSlash}/v1`;
-  }
 }
 
 export function createProviderBusinessErrorFetch(
@@ -842,7 +776,6 @@ function createProviderBusinessErrorSseResponse(
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   headers.delete("content-encoding");
-  if (options.codexResponse === "json") headers.set("content-type", "application/json");
   const responseHeaders = responseHeadersToRecord(response.headers);
 
   return new Response(
@@ -913,9 +846,6 @@ function createProviderBusinessErrorSseTransform(
           responseHeaders,
           markFinished,
         );
-      }
-      if (!streamFinished && options.codexResponse === "json") {
-        throw new Error("Responses stream ended before a terminal response.");
       }
     },
   });
@@ -1009,10 +939,7 @@ function emitProviderBusinessSseFrame(
       response &&
       (type === "response.done" || type === "response.completed" || type === "response.incomplete")
     ) {
-      if (options.codexResponse === "json") {
-        frame = JSON.stringify(normalizeOpenAIResponsesJson(response) ?? response);
-        separator = "";
-      } else if (type === "response.done") {
+      if (type === "response.done") {
         const sdkType =
           response.status === "incomplete" ? "response.incomplete" : "response.completed";
         frame = `event: ${sdkType}\ndata: ${JSON.stringify({ ...body, type: sdkType })}`;
@@ -1022,7 +949,6 @@ function emitProviderBusinessSseFrame(
       controller.terminate();
       return false;
     }
-    if (options.codexResponse === "json") return true;
   }
   controller.enqueue(encoder.encode(`${frame}${separator}`));
   return true;
@@ -1030,7 +956,7 @@ function emitProviderBusinessSseFrame(
 
 function providerSseFrameHasContent(
   body: Record<string, unknown> | undefined,
-  kind: AiSdkProviderKind,
+  kind: PiProviderKind,
 ): boolean {
   if (!body) return false;
   const nonEmpty = (value: unknown): boolean => typeof value === "string" && value.length > 0;

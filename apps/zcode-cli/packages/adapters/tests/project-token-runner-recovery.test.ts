@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { APICallError } from "@ai-sdk/provider";
+import { HttpFailure } from "./provider-errors.js";
 import { runWithModelInvocationContext } from "@zcode/contracts";
 import { projectAccessTokenFingerprint } from "@zcode/shared";
-import { TestAiSdkModelAdapter, TestProviderConfigFixture } from "./test-provider-config.js";
+import { TestPiModelAdapter, TestProviderConfigFixture } from "./test-provider-config.js";
 
 const scope = "a".repeat(64);
 const unauthorized = () =>
-  new APICallError({
+  new HttpFailure({
     message: "Unauthorized",
     statusCode: 401,
     url: "https://model.test",
@@ -27,7 +27,7 @@ function fixture({
 } = {}) {
   let attempts = 0;
   const seen: string[] = [];
-  const adapter = new TestAiSdkModelAdapter({
+  const adapter = new TestPiModelAdapter({
     registry: new TestProviderConfigFixture({
       providers: {
         idle: { kind: "anthropic", accountMode: "off-peak", baseURL: "https://model.test" },

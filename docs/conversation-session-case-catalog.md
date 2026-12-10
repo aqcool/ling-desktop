@@ -1,5 +1,16 @@
 # Conversation Session Case Catalog
 
+## 桌面能力收口验收
+
+按 [桌面产品范围](specs/desktop-feature-retirement.md) 验收默认工作区、现有远程项目与手动工作流。历史远控、Bot、定时和闲时任务用例只用于查阅以往行为。
+
+## 本地桌面 Pi SDK
+
+PI04（accepted）本地桌面输入框菜单仅有 Agent 和 Plan，从 Agent 切到 Plan 首发，刷新保留 Plan，切回 Agent 续聊。确认两次请求的工具集与所选模式一致。
+
+PI01（accepted）本地桌面首发、停止与重启续聊使用 Pi 和已选模型。PI02（accepted）原生工具拒绝无副作用，允许只执行一次，下一步收到结果。PI03（accepted）手机、远端工作区、Bot 和自动化继续走原执行路径。
+
+
 2026-11-12：本轮 33 个候选文件完成正式独立夹具与默认回放后转正；当前状态与逐文件证据见[覆盖矩阵](testing/conversation-session-e2e-coverage-matrix.md#2026-11-12-对话与会话候选转正)。旧日期的 pending 记录仅表示当时状态。
 
 ## 会话活动退出确认（SAC，2026-11-12 accepted）
@@ -2069,7 +2080,7 @@ AskUserQuestion / ExitPlanMode 自定义输入交互补充：沿用现有 custom
 
 | ID         | 场景                                      | 期望                                                                                                                           | Review   |
 | ---------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| PLAN151-01 | 菜单开启 Plan，改变权限，再点击 Plan 按钮 | 菜单 Plan 在顶部分隔，保留本地化说明；标记含独立 12px 竖线，hover 原位切换关闭图标，整按钮关闭；权限独立；只改草稿；无模型请求 | accepted |
+| PLAN151-01 | 本地菜单切换 Agent 和 Plan，再点击关闭按钮 | 仅有两个模式，保留本地化说明，标记含独立 12px 竖线及关闭按钮，旧权限不变，只改草稿，无模型请求 | accepted |
 | PLAN151-02 | 提交、排队、Guide 和固定模型 Guide        | 消费冻结的权限与 Plan，固定模型不变；原输入字段保真                                                                            | accepted |
 | PLAN151-03 | 工具进入、批准、拒绝和反馈                | 新进入/批准结果到达直接设置标记，即使期间手动改选；同一结果不重复应用；拒绝/反馈不改草稿；无新增历史事件                       | accepted |
 | PLAN151-04 | 新任务、刷新、旧会话和新会话冷恢复        | 新任务不继承 Plan；旧字段兼容读；新 execution_state 成对恢复，无历史批量改写                                                   | accepted |
@@ -6106,7 +6117,7 @@ Candidate: `conversation-session/manual-review/pending/conversation-session-prei
 ### 远控侧栏主导航边界（2026-10-29）
 
 - RSNAV01（accepted / pending）：390/1024px、深浅主题、中英文，home-only 与 workspace bridge 的首次连接、切换设备和刷新后，自动化及插件市场入口均不存在；设备切换、新建任务保留。复用 `packages/web/test/e2e/remote-control/projects/manual-review/pending/remote-device-switch.mjs`。
-- SNAV01（accepted / formal）：桌面深浅主题、中英文，自动化及插件市场入口均可见，点击后目标导航保持选中，新建任务保留。候选 `packages/desktop/test/e2e/ui-shell/navigation/sidebar-primary-navigation.test.ts`。
+- SNAV01（accepted / formal）：工作流启用时，桌面深浅主题和中英文均显示工作流及插件市场入口，点击后目标导航保持选中，新建任务保留。用例 `packages/desktop/test/e2e/ui-shell/navigation/sidebar-primary-navigation.test.ts`。
 
 规格：`docs/web-remote-control/mobile-task-home-design.md`。本组不扩大远控能力，不改变桌面导航或 continuous/replayable 边界；不计入 formal / Docker 准入。
 

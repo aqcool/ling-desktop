@@ -857,7 +857,7 @@ P0-10 已满足当前目标中的“详细描述、实际验证、promotion 转�
   - 结果：通过，1 个 spec / 1 个 case passed。
   - Artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260702-142959-372/summary.md`。
   - 结论：默认 replay 路径下同一组新增 OpenAI-compatible provider、GLM-5.2 provider 身份、`max`/`nothink` 请求字段、assistant 回复和 session 终态验证仍有效。
-- `E2E_SPEC=./test/e2e/conversation-session/models/conversation-session-glm52-reasoning-request-shape.test.ts pnpm run test:e2e:container`
+- `pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/conversation-session/models/conversation-session-glm52-reasoning-request-shape.test.ts`
   - 结果：未完成，Docker build 在拉取 `docker.io/docker/dockerfile:1.7` 时 TLS handshake timeout。
   - 结论：这是 Docker Hub 网络问题，按本轮约定忽略；未作为 case 行为失败处理。
 
@@ -946,7 +946,7 @@ P0-11 已满足当前目标中的“详细描述、实际验证、转正后重�
   - 结果：通过，1 个 spec / 1 个 case passed。
   - Artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260702-143753-439/summary.md`。
   - 结论：默认 replay 路径下同一组新增 OpenAI-compatible DeepSeek V4 provider、provider 身份、`high`/`max` 请求字段、assistant 回复和 session 终态验证仍有效。
-- `E2E_SPEC=./test/e2e/conversation-session/models/conversation-session-deepseek-v4-reasoning-request-shape.test.ts pnpm run test:e2e:container`
+- `pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/conversation-session/models/conversation-session-deepseek-v4-reasoning-request-shape.test.ts`
   - 结果：未完成，Docker build 在拉取 `docker.io/docker/dockerfile:1.7` 时 TLS handshake timeout。
   - 结论：这是 Docker Hub 网络问题，按本轮约定忽略；未作为 case 行为失败处理。
 

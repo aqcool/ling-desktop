@@ -1,4 +1,4 @@
-import { APICallError } from "ai";
+import { HttpFailure } from "./provider-errors.js";
 import { describe, expect, it } from "vitest";
 import type { ModelInputMessage } from "@zcode/contracts";
 import { ProviderBusinessError } from "../src/model/model-execution.js";
@@ -74,15 +74,11 @@ function businessError(
   });
 }
 
-function apiCallError(
-  status: number,
-  message: string,
-  error: { code?: string } = {},
-): APICallError {
+function apiCallError(status: number, message: string, error: { code?: string } = {}): HttpFailure {
   const body = {
     error: { message, type: "invalid_request_error", param: null, code: null, ...error },
   };
-  return new APICallError({
+  return new HttpFailure({
     data: body,
     message,
     requestBodyValues: {},

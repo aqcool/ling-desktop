@@ -12,10 +12,10 @@ import {
   type RegistryModelConfig,
   type RegistryProviderConfig,
 } from "@zcode/provider";
-import { AiSdkModelAdapter } from "../src/model/runner.js";
+import { PiModelAdapter } from "../src/model/runner.js";
 import type { AiSdkModelRuntime } from "../src/model/runner-runtime.js";
 
-describe("AiSdkModelAdapter Provider Config creation", () => {
+describe("PiModelAdapter Provider Config creation", () => {
   it("keeps option maps out of duplicate AI SDK provider options", async () => {
     const requests: Array<{ providerOptions?: Record<string, unknown> }> = [];
     const statusEvents: ModelNetworkStatusEvent[] = [];
@@ -76,7 +76,7 @@ describe("AiSdkModelAdapter Provider Config creation", () => {
         },
       }),
     }) as RegistryModelConfig;
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       runtime,
       statusSink: { publish: (event) => statusEvents.push(event) },
     });

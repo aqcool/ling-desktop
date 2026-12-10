@@ -6,12 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { recordStreamTextDebug } from "../src/model/runner-debug.js";
-import type {
-  AiSdkModelTextRequest,
-  AiSdkStreamTextOptions,
-  AiSdkStreamTextResult,
-  ResolvedAiSdkModel,
-} from "../src/model/runner-runtime.js";
+import type { PiModelTextRequest, ResolvedPiModel } from "../src/model/runner-runtime.js";
 
 describe("model-io media dataUrl redaction", () => {
   let debugDir: string;
@@ -30,7 +25,7 @@ describe("model-io media dataUrl redaction", () => {
     baseURL: "https://api.example.test",
     headers: {},
     providerKind: "anthropic",
-  } as unknown as ResolvedAiSdkModel;
+  } as unknown as ResolvedPiModel;
 
   async function writeAndReadMessage(
     content: unknown,
@@ -42,25 +37,17 @@ describe("model-io media dataUrl redaction", () => {
     } = {},
   ): Promise<string> {
     const request = {
-      messages: [{ role: "user", content }],
+      messages: [{ role: "user", content }, ...(options.sdkMessages ?? [])],
       metadata: { sessionId: "sess-model-io-media" },
-    } as unknown as AiSdkModelTextRequest;
-    const result = {
-      request: Promise.resolve({ body: options.providerBody }),
-      response: Promise.resolve({ text: "ok" }),
-    } as unknown as AiSdkStreamTextResult;
+    } as unknown as PiModelTextRequest;
     await recordStreamTextDebug({
       attempt: 1,
       debugDir,
       isDev: options.isDev ?? false,
       modelIoFullRetentionEnabled: options.modelIoFullRetentionEnabled ?? false,
-      normalizedToolCalls: [],
-      options: { messages: options.sdkMessages ?? [] } as unknown as AiSdkStreamTextOptions,
-      recordModelIO: true,
       request,
       requestId: "req-model-io-media",
-      resolved,
-      result,
+      resolved: { ...resolved, rawRequestBodyCapture: { body: options.providerBody } },
       startedAt: Date.now(),
     });
     const file = join(debugDir, "model-io-sess-model-io-media.jsonl");

@@ -12,7 +12,6 @@ import {
   Sun,
   BarChart3,
   Terminal,
-  AlarmClock,
   Anchor,
   Brain,
   Blocks,
@@ -130,13 +129,6 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     groupId: "agentCapabilities",
   },
   {
-    id: "automations",
-    icon: AlarmClock,
-    titleId: "settings.automations.title",
-    titleBadgeId: "settings.automations.betaBadge",
-    groupId: "agentCapabilities",
-  },
-  {
     id: "hooks",
     icon: Anchor,
     titleId: "settings.hooks.title",
@@ -148,15 +140,7 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
     titleId: "settings.browser.title",
     groupId: "basics",
   },
-  // 电脑控制紧跟「浏览器」：两者都是给 Agent 用的本机操控入口，
-  // 放在基础设置里让用户在同一处理解「控制浏览器 / 控制整台电脑」的关系。
-  {
-    id: "computerUse",
-    icon: Monitor,
-    titleId: "settings.computerUse.title",
-    groupId: "basics",
-  },
-  // 远程设备放在电脑控制下方，保持浏览器与电脑控制两个本机操控入口相邻。
+  // 远程设备放在浏览器下方。
   {
     id: "remoteDevices",
     icon: HardDrive,
@@ -213,10 +197,8 @@ const BASE_SETTINGS_SECTIONS: SettingsSectionDefinition[] = [
   // },
 ];
 
-// 兼容既有只读消费者：默认配置代表不带桌面平台能力的 Web 视图；
-// macOS/Windows/Linux 必须继续通过 createSettingsPageConfig 动态加入 Computer Use。
-export const SETTINGS_SECTIONS = BASE_SETTINGS_SECTIONS.filter(
-  (section) => section.id !== "computerUse" && isSettingsSectionEnabled(section.id),
+export const SETTINGS_SECTIONS = BASE_SETTINGS_SECTIONS.filter((section) =>
+  isSettingsSectionEnabled(section.id),
 );
 
 export interface SettingsPageConfigOptions {
@@ -225,16 +207,10 @@ export interface SettingsPageConfigOptions {
   isWindowsDesktop?: boolean;
 }
 
-export function createSettingsPageConfig({
-  isDesktop = false,
-  isMacDesktop = false,
-  isWindowsDesktop = false,
-}: SettingsPageConfigOptions = {}) {
-  const showComputerUse = isDesktop || isMacDesktop || isWindowsDesktop;
-  const settingsSections = BASE_SETTINGS_SECTIONS.filter((section) => {
-    if (section.id === "computerUse" && !showComputerUse) return false;
-    return isSettingsSectionEnabled(section.id);
-  });
+export function createSettingsPageConfig(_options: SettingsPageConfigOptions = {}) {
+  const settingsSections = BASE_SETTINGS_SECTIONS.filter((section) =>
+    isSettingsSectionEnabled(section.id),
+  );
   const settingsSectionGroups = BASE_SETTINGS_SECTION_GROUPS.map((group) => ({
     ...group,
     sections: settingsSections.filter((section) => section.groupId === group.id),

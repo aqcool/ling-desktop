@@ -15,7 +15,7 @@ import {
   type ModelExecutor,
 } from "../src/model/model.js";
 import {
-  TestAiSdkModelAdapter as AiSdkModelAdapter,
+  TestPiModelAdapter as PiModelAdapter,
   TestProviderConfigFixture,
 } from "./test-provider-config.js";
 import type { AiSdkModelRuntime } from "../src/model/runner-runtime.js";
@@ -318,7 +318,7 @@ describe("Model", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           test: {
@@ -379,7 +379,7 @@ describe("Model", () => {
         },
       },
     });
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry,
       runtime,
     });
@@ -434,7 +434,7 @@ describe("Model", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           personal: {
@@ -484,7 +484,7 @@ describe("Model", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           request: {
@@ -549,7 +549,7 @@ describe("Model", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           request: {
@@ -595,7 +595,7 @@ describe("Model", () => {
   it("fails with a typed error before network when required request auth is unavailable", async () => {
     const generateText = vi.fn();
     const streamText = vi.fn();
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           request: {
@@ -662,7 +662,7 @@ describe("Model", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           request: {
@@ -701,7 +701,7 @@ describe("Model", () => {
   it("fails closed before network when highspeed request auth is unavailable", async () => {
     const generateText = vi.fn();
     const streamText = vi.fn();
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           request: {
@@ -778,7 +778,7 @@ describe("Model", () => {
         },
       },
     });
-    const adapter = new AiSdkModelAdapter({ registry, runtime });
+    const adapter = new PiModelAdapter({ registry, runtime });
     const model = adapter.createModel({
       accountMode: "individual-coding-plan",
       providerId: "account" as never,
@@ -860,7 +860,7 @@ describe("Model", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           test: {

@@ -93,6 +93,8 @@ export const conversationInputDispatchSchema = z
 
 export const conversationInputIntentSchema = z
   .object({
+    // 只读已存在的 Pi 队列记录，执行器由进程装配绑定。
+    desktopPi: z.literal(true).optional(),
     inputOrigin: z.enum(["desktop", "mobile"]).optional(),
     botGroupSource: botGroupInputSourceSchema.optional(),
     conversationQuotes: conversationQuotesSchema.optional(),

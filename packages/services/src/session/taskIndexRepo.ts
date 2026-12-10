@@ -1,9 +1,4 @@
 import { TaskGroupRepository } from "#src/task-groups/index.js";
-import { pauseAutomationsForArchivedTask } from "#src/session/automationRepo.js";
-import {
-  isTasksStorageMigrated,
-  isTasksStoragePrepared,
-} from "#src/session/tasksDatabase/prepared.js";
 /* eslint-disable max-lines -- task 索引仓库集中维护 sqlite schema、查询和状态写入，迁移稳定后再按读写职责拆分。 */
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -1154,9 +1149,6 @@ export class TaskIndexRepo {
           params.taskId,
         );
         const result = rowToMeta(this.getTaskRow(params)!);
-        // 归档是一次性暂停事件；重复请求不能覆盖用户在归档后手动开启的选择。
-        if (params.patch.archived === true && row.archived !== 1)
-          pauseAutomationsForArchivedTask(db, row.workspace_key, row.task_id);
         this.admitTaskGroup(result, row.archived === 1, row.deleted === 1);
         db.exec("COMMIT");
         return result;

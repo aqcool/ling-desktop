@@ -33,8 +33,8 @@ flowchart TD
 
 | 文件                                                                          | 职责                                              |
 | ----------------------------------------------------------------------------- | ------------------------------------------------- |
-| [正式 JSON](../../config/provider/zcode-builtin.json)                         | 唯一手工编辑源，包含模板、固定 Provider、模型规则 |
-| [测试 JSON](../../config/provider/zcode-builtin.test.json)                    | 从正式配置生成的完整 Release，不独立编辑模型      |
+| [正式 JSON](../../packages/provider-node/resources/zcode-builtin.json)                         | 唯一手工编辑源，包含模板、固定 Provider、模型规则 |
+| [测试 JSON](../../packages/provider-node/resources/zcode-builtin.test.json)                    | 从正式配置生成的完整 Release，不独立编辑模型      |
 | [生成脚本](../../scripts/sync-test-builtin-provider-config.mjs)               | 测试端点映射和相应 Site 规则派生                  |
 | [规则 Schema](../../packages/provider/src/config/rule-data-schema.ts)         | 每层字段、匹配格式和来源写权限                    |
 | [Provider Schema](../../packages/provider/src/config/provider-data-schema.ts) | API、Access、模板元数据                           |
@@ -187,23 +187,10 @@ Map 使用受限 CEL，输入是对应选项值，输出是 JSON Merge Patch；�
 
 ## 正式与测试配置
 
-```text
-编辑正式 JSON → sync-test → 测试 JSON → check-test → 同一 MR
-```
+正式配置与测试配置各自是完整 Release，构建按产品环境选文件。修改正式配置时检查测试配置中的对应模型与规则。
+普通手工 API 模板、第三方地址和 Key 管理链接可能保留正式端点，测试使用真实 Key 时仍可能产生费用。
 
-生成器从完整正式文件重新派生，不在旧测试文件上增量修补：
-
-- 仅转换固定 `zhipu-account` Provider 的已知正式端点，包括个人/团队、Start、闲时和加速卡；未知账号端点明确失败。
-- 普通手工 API 模板、第三方地址和 Key 管理链接保留原值。因此测试包中的普通模板仍可能请求正式供应商并产生真实费用。
-- 保留正式 Site 规则，紧随其后追加测试端点规则，继承相同型号/API 条件、能力和 Map。
-- 模板、模型成员、其余规则、schemaVersion、revision 保持同源。测试环境差异不能用来维护第二套模型能力。
-
-```bash
-pnpm provider:config:sync-test
-pnpm provider:config:check-test
-```
-
-新普通模板若确需不同测试端点，先确认环境要求，再修改生成策略及脚本测试；不能手工改测试 JSON。
+运行 `pnpm test:engineering packages/server/test/tsupConfig.test.ts` 校验两份配置均可由构建入口解码和选用。
 
 ### 当前账号端点映射
 
@@ -219,9 +206,9 @@ pnpm provider:config:check-test
 
 ### 构建选源与最终资源
 
-共同[构建入口](../../scripts/builtin-provider-config.mjs)拥有环境选源职责：显式非空 `ZCODE_ENV` 优先；否则先读取 `.env`，再按 `NODE_ENV=production` 读取 `.env.production`，其他情况依次读取 `.env.development`、`.env.development.local`。后读文件中的值覆盖前值，缺失文件跳过。最终值去空白、转小写，空值默认 `test`，非法非空值报错。
+共同[构建入口](../../scripts/builtin-provider-config.mjs)拥有环境选源职责：显式非空 `ZCODE_ENV` 优先；否则先读取 `.env`，再按 `NODE_ENV=production` 读取 `.env.production`，其他情况依次读取 `.env.development`、`.env.development.local`。这些是可选的本机配置文件，仓库不提供默认文件。后读文件中的值覆盖前值，缺失文件跳过。最终值去空白、转小写，空值默认 `test`，非法非空值报错。
 
-`production` 选 `config/provider/zcode-builtin.json`，`test` 选 `config/provider/zcode-builtin.test.json`。`NODE_ENV` 只决定上述环境文件组，不直接决定产品环境；分支名也不参与选择。
+`production` 选 `packages/provider-node/resources/zcode-builtin.json`，`test` 选 `packages/provider-node/resources/zcode-builtin.test.json`。`NODE_ENV` 只决定上述环境文件组，不直接决定产品环境；分支名也不参与选择。
 
 ```text
 ZCODE_ENV与环境文件 → 选择完整JSON → 复用Release Decoder校验

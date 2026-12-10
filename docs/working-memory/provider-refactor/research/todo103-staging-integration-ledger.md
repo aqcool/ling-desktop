@@ -1039,7 +1039,7 @@ G17 现有 helper `readSSHRuntimeConfig` / `toSSHConnectOptions` 明确使用 pa
 
 ### 独立核对结果
 
-1. **来源保留。** 固定候选的 950 路径重算仍为 source-preserved 647 / combined 298 / current-retained 5，与 inventory 不一致数 0。五项继续引用 §43 的逐项理由；不是把当前分支当作唯一规范。固定 recovery → 候选在 `packages/provider/src`、`packages/provider-node/src`、`config/provider/zcode-builtin.json` 无变更，核心配置实现未被 source 覆盖。
+1. **来源保留。** 固定候选的 950 路径重算仍为 source-preserved 647 / combined 298 / current-retained 5，与 inventory 不一致数 0。五项继续引用 §43 的逐项理由；不是把当前分支当作唯一规范。固定 recovery → 候选在 `packages/provider/src`、`packages/provider-node/src`、`packages/provider-node/resources/zcode-builtin.json` 无变更，核心配置实现未被 source 覆盖。
 2. **配置/设置。** 重新读取 Registry Service 与 Selection Facade：Settings 和 Selection 从已应用快照获取模型/账号事实；配置与 Account 的 Built-in revision 不匹配继续保留旧完整快照，不发布拼装状态。动态成员写入/首次 Personal root 创建、稀疏覆盖、revision 冲突、模型完整性与顺序有对应 core/config/facade 测试；Host 目标路由与读取参数隔离由 services 验证。
 3. **Worker/执行。** 账号交付测试通过真实 server.handleMessage 验证 received 与 applied 分离，不仅测试序列化；缺 current 的普通有权益账号拒绝交付，Off-Peak 不被强加普通账号条件。Model Registry/App 绑定、显式 Subagent、旧身份加载、请求 endpoint/header、安全校验取消与普通消息执行分别验证。新的安全校验端口仍仅由完整 Account Access 请求进入，普通 API 不触发它；随机 requestId 与取消只处理请求交互，不改 Registry 或用户选择。
 4. **新功能与既有选择。** Bot 删除检测只认目标 workspace 的 tombstone；重建清旧交互后仍通过公共 View 解析和 V4 首发，不因列表过滤/归档重建。分享 context_refs 仅追加在冻结提交旁，不替代 ModelSelection。Off-Peak port/派发传入单次 modelExecution，绑定任务不写普通 Session Selection；queued/rejected/completed 分支恢复 turn 归因，不增加第二份 accepted queue。上述代码交集及对应运行测试未发现新的合并回归。

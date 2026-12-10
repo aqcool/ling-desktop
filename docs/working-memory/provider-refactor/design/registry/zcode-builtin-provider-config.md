@@ -2,7 +2,7 @@
 
 > 状态：当前有效设计
 >
-> 本文规定 `config/provider/zcode-builtin.json` 的长期维护方式。字段契约、Overlay 和 Registry
+> 本文规定 `packages/provider-node/resources/zcode-builtin.json` 的长期维护方式。字段契约、Overlay 和 Registry
 > 完整语义分别以 [`configuration.md`](./configuration.md)、
 > [`provider-and-model-configuration-overview.md`](./provider-and-model-configuration-overview.md) 为准。
 

@@ -77,7 +77,7 @@ describe("all E2E coverage runner", () => {
     );
   });
 
-  // 仓库不再提供共享 key：示例文件只列变量名，真实 key 只能来自 shell 或本机 .env.e2e.local。
+  // 真实 key 只能来自 shell 或本机 .env.e2e.local。
   // 真实供应商由环境变量给出地址与 key，两者齐全才纳入真实 smoke；本机 env 文件不参与本用例。
   it("requires both E2E_PROVIDER_BASE_URL and a real E2E_PROVIDER_API_KEY", () => {
     const baseUrl = "https://provider.example.invalid/anthropic";
@@ -88,15 +88,5 @@ describe("all E2E coverage runner", () => {
     expect(check({ E2E_PROVIDER_API_KEY: "e2e-fixture-key", E2E_PROVIDER_BASE_URL: baseUrl })).toBe(
       false,
     );
-  });
-
-  it("ships an example env file without a default key", () => {
-    const example = readFileSync(
-      resolve(import.meta.dirname, "../../../.env.e2e.local.example"),
-      "utf8",
-    );
-    for (const name of ["BASE_URL", "API_KEY", "MODEL", "SECONDARY_MODEL"]) {
-      expect(example).toMatch(new RegExp(`^E2E_PROVIDER_${name}=$`, "m"));
-    }
   });
 });

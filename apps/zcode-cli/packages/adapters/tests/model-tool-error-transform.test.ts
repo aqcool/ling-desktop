@@ -1,12 +1,11 @@
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { generateText } from "ai";
+import { wireProvider, wireResult } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
-import { toAiSdkMessages } from "../src/model/index.js";
+import { piHistory } from "./pi-capture.js";
 
 describe("AI SDK model tool result error transform", () => {
   it("maps provider-neutral failed tool results to AI SDK error output", () => {
     const toolCallId = "call_failed_tool";
-    const messages = toAiSdkMessages([
+    const messages = piHistory([
       {
         role: "tool",
         content: "Command was aborted before completion",
@@ -16,21 +15,19 @@ describe("AI SDK model tool result error transform", () => {
       },
     ]);
 
-    expect((messages[0] as any).content[0]).toEqual({
-      type: "tool-result",
+    expect(messages[0]).toMatchObject({
+      role: "toolResult",
       toolCallId,
       toolName: "Bash",
-      output: {
-        type: "error-text",
-        value: "Command was aborted before completion",
-      },
+      isError: true,
+      content: [{ type: "text", text: "Command was aborted before completion" }],
     });
   });
 
   it("keeps reminders folded into a failed tool result in the error text", () => {
     // core 把提醒以空行接在失败结果的字符串后面；error-text 必须原样带上，不能只留错误本身。
     const folded = "command failed\n\n<system-reminder>\nTODO_AFTER_ERROR\n</system-reminder>";
-    const messages = toAiSdkMessages([
+    const messages = piHistory([
       {
         role: "tool",
         content: folded,
@@ -40,12 +37,12 @@ describe("AI SDK model tool result error transform", () => {
       },
     ]);
 
-    expect((messages[0] as any).content[0].output).toEqual({ type: "error-text", value: folded });
+    expect(messages[0]).toMatchObject({ isError: true, content: [{ type: "text", text: folded }] });
   });
 
   it("serializes failed tool results as Anthropic is_error tool_result blocks", async () => {
     let requestBody: any;
-    const provider = createAnthropic({
+    const provider = wireProvider("anthropic", {
       apiKey: "fake-key",
       baseURL: "https://api.example.test",
       fetch: async (_input, init) => {
@@ -64,7 +61,7 @@ describe("AI SDK model tool result error transform", () => {
       "<tool_use_error>InputValidationError: AskUserQuestion failed due to the following issue:",
       "The required parameter `questions` is missing</tool_use_error>",
     ].join("\n");
-    const messages = toAiSdkMessages([
+    const messages = [
       {
         role: "assistant",
         content: "",
@@ -83,10 +80,10 @@ describe("AI SDK model tool result error transform", () => {
         toolCallId,
         toolName: "AskUserQuestion",
       },
-    ]);
+    ];
 
     await expect(
-      generateText({
+      wireResult({
         messages,
         model: provider("anthropic-model"),
       }),

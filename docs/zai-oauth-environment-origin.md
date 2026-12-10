@@ -24,7 +24,7 @@ ZAI_TEST_BUSINESS_BASE_URL=https://api.z.ai
 
 本地开发默认 `ZCODE_ENV=test`，让 `pnpm dev:web`、`pnpm dev:desktop:test` 都走测试环境登录入口。不要在 `.env*` 里写 `ZCODE_ENV`，当前环境由启动脚本或 CI 注入。
 
-正式环境在 `.env.production` 显式配置生产 client id：
+正式环境使用内置的生产 client id 和链接。需要覆盖时，可设置以下环境变量。
 
 ```env
 ZCODE_PRODUCTION_BASE_URL=https://zcode.z.ai

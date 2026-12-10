@@ -79,7 +79,7 @@ mode: z.enum([
 
 ### 3.2 新增 Built-in Provider（静态事实）
 
-`config/provider/zcode-builtin.json` 的 `providerConfigRules.providerRules` 按 Off-Peak
+`packages/provider-node/resources/zcode-builtin.json` 的 `providerConfigRules.providerRules` 按 Off-Peak
 同构新增两个隐藏 Provider。Access 的 `accountType` 是必填枚举，且加速卡是对当前账号
 Coding Plan 权益的抽取，因此**必须按账号 Family 拆分**，不跨 Family 静默迁移：
 
@@ -117,11 +117,8 @@ Coding Plan 权益的抽取，因此**必须按账号 Family 拆分**，不跨 F
 那不是设计结论，只是没有站点规则的副作用。若后端确认加速端点确实不透传 native
 web search，只需把这一条属性改 `false`，不影响其余迁移面。
 
-**测试环境发布包必须同步派生。** 生产文件 `config/provider/zcode-builtin.json` 是唯一编辑源，
-`config/provider/zcode-builtin.test.json` 由 `pnpm provider:config:sync-test` 机械派生
-（`ZCODE_ENV` 选择实际加载哪个）。派生脚本按端点白名单改写 `zhipu-account` 的 `baseUrl`
-并复制站点规则，因此新增加速端点必须同时登记测试孪生端点，否则 `pnpm provider:config:check-test`
-直接抛 `Unknown account Provider endpoint`，加速卡在测试环境也拿不到 Provider：
+**测试环境发布包必须同步派生。** 生产文件 `packages/provider-node/resources/zcode-builtin.json` 是唯一编辑源，
+`packages/provider-node/resources/zcode-builtin.test.json` 是测试环境的完整 Release。新增端点时同步核对测试地址与站点规则。
 
 | 位置                                                                            | 内容                                                                                                                                               |
 | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

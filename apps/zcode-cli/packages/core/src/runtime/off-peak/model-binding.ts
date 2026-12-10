@@ -92,6 +92,35 @@ export class OffPeakTicketAuthority {
       Object.freeze<Model>({
         ...modelDescriptorOf(model),
         bind: (options) => wrap(model.bind(options)),
+        prepareNative:
+          model.prepareNative &&
+          ((request) => {
+            const plan = model.prepareNative!(request);
+            return {
+              ...plan,
+              attempt(signal) {
+                const current = plan.attempt(signal);
+                const scope = { ticketId: "" };
+                return {
+                  ...current,
+                  async open(authorize) {
+                    if (released) throw new Error("off_peak_round_completed");
+                    scope.ticketId = await lifecycle.waitForTicket(current.signal);
+                    return attempts.run(scope, () => current.open(authorize));
+                  },
+                  async failed(error, committed) {
+                    try {
+                      return await current.failed(error, committed);
+                    } catch (failure) {
+                      if (committed || !retryExpired(failure, scope.ticketId, current.signal))
+                        throw failure;
+                      return 0;
+                    }
+                  },
+                };
+              },
+            };
+          }),
         async generateText(request) {
           while (true) {
             if (released) throw new Error("off_peak_round_completed");

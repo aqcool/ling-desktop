@@ -13,7 +13,7 @@ import {
   parseProviderConfig,
   parseZCodeBuiltinModelConfigRules,
 } from "@zcode/provider";
-import { AiSdkModelAdapter } from "../src/model/runner.js";
+import { PiModelAdapter } from "../src/model/runner.js";
 
 // gpt-6.1-terra 不在 AI SDK 的推理模型名单里，SDK 不会自动补 include；用它证明 include 由 zcode 显式发送。
 const MODEL_ID = "gpt-6.1-terra";
@@ -304,7 +304,7 @@ describe("OpenAI Responses 加密推理回传", () => {
 async function createModel(options: { reasoningMap?: string } = {}) {
   const release = JSON.parse(
     await readFile(
-      new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+      new URL("../../../../../packages/provider-node/resources/zcode-builtin.json", import.meta.url),
       "utf8",
     ),
   );
@@ -331,7 +331,7 @@ async function createModel(options: { reasoningMap?: string } = {}) {
     }),
   );
   if (!modelConfig.ok || !providerConfig.ok) throw new Error("incomplete fixture");
-  return new AiSdkModelAdapter({ env: {}, retry: { maxAttempts: 1 } }).createModel({
+  return new PiModelAdapter({ env: {}, retry: { maxAttempts: 1 } }).createModel({
     providerId: createModelProviderId(PROVIDER_ID),
     modelId: createModelId(MODEL_ID),
     providerConfig: providerConfig.config,

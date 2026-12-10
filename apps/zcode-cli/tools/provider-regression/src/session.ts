@@ -2,7 +2,7 @@ import { mkdtemp, rm, readFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createZCodeApp } from "@zcode/bootstrap";
-import type { AiSdkModelAdapter } from "@zcode/adapters/model";
+import type { PiModelAdapter } from "@zcode/adapters/model";
 import type { ProviderRegistry } from "@zcode/provider";
 import type { TurnAttachment, ToolEntry } from "@zcode/core";
 import { z } from "zod";
@@ -65,7 +65,7 @@ function fixtureTool(seen: Set<string>): ToolEntry {
 }
 
 export async function executeSessionCase(input: {
-  adapter: AiSdkModelAdapter;
+  adapter: PiModelAdapter;
   registry: ProviderRegistry;
   test: RegressionCase;
   row: RegressionRow;

@@ -5,44 +5,15 @@
 ## 所有权与边界
 
 构建工具单独拥有配置选择职责，读取现有 `ZCODE_ENV=test|production`。
-显式环境变量优先；未设置时读取仓库现有 .env 环境文件，再默认 test。
-`NODE_ENV` 只影响读取哪组 .env 文件，不直接决定产品环境。非法非空 ZCODE_ENV 报错。
+显式环境变量优先；未设置时读取可选的本机环境文件，再默认 test。
+`NODE_ENV` 只影响读取哪组环境文件。非法非空 `ZCODE_ENV` 会阻止构建。
 
-| 产品环境   | 仓库源文件                              |
-| ---------- | --------------------------------------- |
-| production | config/provider/zcode-builtin.json      |
-| test       | config/provider/zcode-builtin.test.json |
+| 产品环境   | 仓库源文件                                                 |
+| ---------- | ---------------------------------------------------------- |
+| production | `packages/provider-node/resources/zcode-builtin.json`      |
+| test       | `packages/provider-node/resources/zcode-builtin.test.json` |
 
-两份都是完整 Release。生产文件是唯一编辑源，测试文件由
-`pnpm provider:config:sync-test` 生成并提交，revision 跟随生产文件。
-`pnpm provider:config:check-test` 只检查生成结果是否过期，不写文件；纳入单测。
-不更改 Release Schema、个人 Overlay、Registry 或账号／模型选择。
-
-## 测试配置的生成规则（Todo147）
-
-对照 `staging_backup@790884b1ce`，仅转换 `zhipu-account` Provider 的以下模型地址：
-
-| 生产 Base URL                                  | 测试 Base URL                                          |
-| ---------------------------------------------- | ------------------------------------------------------ |
-| https://api.z.ai/api/anthropic                 | https://api.z.ai/api/anthropic                 |
-| https://open.bigmodel.cn/api/anthropic         | https://open.bigmodel.cn/api/anthropic                  |
-| https://zcode.z.ai/api/v1/zcode-plan/anthropic | https://zcode.z.ai/api/v1/zcode-plan/anthropic |
-| https://zcode.z.ai/api/v1/off-peak/anthropic   | https://zcode.z.ai/api/v1/off-peak/anthropic   |
-| https://zcode.z.ai/api/v1/highspeed/anthropic  | https://zcode.z.ai/api/v1/highspeed/anthropic  |
-
-- 每次从完整生产配置重新生成，不增量修改旧测试配置，不维护第二份模型能力。
-- 手动模板、第三方地址、Key 管理链接等字段原样保留；新增未知账号地址时明确失败，要求补充映射，不偷偷请求生产。
-- 对命中上述生产地址的站点规则，保留原规则并在其后生成测试 URL 对应规则。
-  一条规则只描述一个站点，模型匹配、API 类型、能力、Map 和相对顺序全部继承。
-  保留生产规则是因为测试包里的手动 API 模板仍指向生产官方入口。
-- 完整 Release 校验后才写生成文件；无网络、无用户数据迁移、无在线发布。
-- 构建仍只读取选定文件，不在并行构建时隐式重写源文件；先同步再构建，沿用 Todo146 缓存输入。
-
-```text
-编辑生产 JSON → 同步脚本（账号 URL 映射 + 派生站点规则）→ 测试 JSON
-                       ↓ 校验生成结果
-                  原双环境打包流程
-```
+两份配置由 `packages/provider-node` 维护，都是完整 Release。发布或修改模型配置时分别校验两份文件。构建只选择并读取其中一份，不改写源文件。
 
 签名准入另外在现有 Adapter 增加 `api.z.ai`、`zcode.z.ai` 精确 hostname，
 `bigmodel.cn` 已由既有 `*.bigmodel.cn` 覆盖。不扩大到整个 `*.z.ai`，
@@ -92,11 +63,6 @@ Server 保持原有 JSON 编译常量。开发态 Desktop 根据同一个编译�
 
 ## 验证
 
-用内容不同的临时 Release 区分环境，覆盖缺失／坏 JSON／坏 Schema、环境优先级、
+用内容不同的源文件路径区分环境，覆盖缺失／坏 JSON／坏 Schema、环境优先级、
 已有 JS 时重新构建并刷新配置、同环境内容更新、SEA 资源及最终嵌入产物。真实两份配置分别解码。
 不以“当前两份相同所以测试通过”代替环境选择断言，不要求真实模型请求。
-
-公共构建入口测试与测试环境配置同步测试分文件维护：`builtin-provider-build.test.ts`
-只运行公共构建契约；`builtin-provider-test-config-sync.test.ts` 运行内部同步脚本的 Node 测试。
-后者与同步脚本及其脚本测试一起按文件排除，公共构建测试在开源导出时原样保留，
-不通过补丁删除参数化用例，也不以缺文件时跳过代替闭源侧验证。

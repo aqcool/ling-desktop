@@ -2,10 +2,7 @@
 /**
  * V4 composer 工具条。
  *
- * 展示件全部复用旧 chat-input-toolbar 的纯 props 组件（ModelConfigSelect /
- * ChatModeSwitchControl / ThoughtLevelCycleControl / ChatContextUsage），外观与旧
- * ChatInputToolbar 对齐；但状态编排是全新 v4 wiring，不复活旧 ChatInputToolbar 的
- * effect 链 / 旧协议写路径：
+ * 模式切换由 V4ComposerModeSwitch 处理，模型选择和用量展示复用 chat-input-toolbar 组件。
  * - 当前模型/档位来自 Composer；已运行会话的用量来自 snapshot.usage.contextWindow
  * - 模型、思考深度和模式只更新下一次 Submission 的 Composer 意图
  * - 模型静态事实来自目标 Host ModelSelectionView；workspace configOptions 只提供

@@ -144,8 +144,6 @@ modules:
     publicEntrypoints:
       - packages/services/src/session/contract.ts
       - packages/services/src/session/taskIndexRepo.ts
-      - packages/services/src/session/automationRepo.ts
-      - packages/services/src/session/offPeakTaskRepo.ts
       - packages/services/src/session/tasksDatabase/migrations.ts
       - packages/services/src/session/tasksDatabase/prepared.ts
     owner: conversation
@@ -169,17 +167,8 @@ modules:
   - id: ui
     roots: [packages/ui/src]
     managed: false
-  - id: web
-    roots: [packages/web/src]
-    managed: false
   - id: desktop
     roots: [packages/desktop/src]
-    managed: false
-  - id: formal-proof
-    roots: [packages/formal-proof/src]
-    managed: false
-  - id: stream-animate
-    roots: [packages/stream-animate/src]
     managed: false
   - id: e2e-report
     roots: [packages/e2e-report/src]
@@ -289,7 +278,6 @@ modules:
       - packages/ui/src/project-sidebar/index.tsx
       - packages/ui/src/project-sidebar/contract.ts
       - packages/ui/src/project-sidebar/remote-project-connection.ts
-      - packages/ui/src/project-sidebar/useSavedWorkflowProjectOptions.ts
       - packages/ui/src/project-sidebar/RemoteProjectMenu.tsx
       - packages/ui/src/project-sidebar/WorkspaceDragOverlay.tsx
       - packages/ui/src/project-sidebar/useRemoteProjectConnectionPresentation.ts
@@ -350,19 +338,6 @@ modules:
     layers:
       contract: contract.ts
       domain: selection-id.ts
-      app: .
-    owner: conversation
-  # bot-project-runtime：由 architecture:adopt 登记
-  - id: bot-project-runtime
-    roots:
-      - packages/services/src/bot-project-runtime
-    managed: true
-    requires: [services, shared, remote-projects]
-    publicEntrypoints:
-      - packages/services/src/bot-project-runtime/index.ts
-      - packages/services/src/bot-project-runtime/contract.ts
-    layers:
-      contract: contract.ts
       app: .
     owner: conversation
   # project-workspace-navigation：由 architecture:adopt 登记
@@ -530,23 +505,6 @@ modules:
       ui: ui
     layerOrder: [app, ui]
     owner: remote
-  # project-workflow：由 architecture:adopt 登记
-  - id: project-workflow
-    roots:
-      - packages/ui/src/project-workflow
-    managed: true
-    requires:
-      - shared
-      - ui
-      - project-sidebar
-    publicEntrypoints:
-      - packages/ui/src/project-workflow/contract.ts
-      - packages/ui/src/project-workflow/useWorkflowRunSave.ts
-      - packages/ui/src/project-workflow/WorkflowRunSaveControls.tsx
-      - packages/ui/src/project-workflow/WorkflowRunPaneSaveSlots.tsx
-    layers:
-      app: .
-    owner: conversation
   # host-database-startup：由 architecture:adopt 登记
   - id: host-database-startup
     roots:
@@ -586,17 +544,29 @@ modules:
       - apps/zcode-cli/packages/bootstrap/tests/session-execution
       - apps/zcode-cli/packages/core/src/runtime/permission-full-access.ts
       - apps/zcode-cli/packages/adapters/src/storage/session-store/repositories/permission-full-access.ts
+      - apps/zcode-cli/packages/adapters/src/storage/session-store/pi-history.ts
+      - apps/zcode-cli/packages/adapters/src/model/native-request.ts
+      - apps/zcode-cli/packages/adapters/src/model/pi-request.ts
+      - apps/zcode-cli/packages/adapters/src/model/pi-messages.ts
+      - apps/zcode-cli/packages/adapters/src/model/account-request-retry.ts
+      - apps/zcode-cli/packages/adapters/src/model/request-security-edition/recovery.ts
       - apps/zcode-cli/packages/contracts/src/interfaces/permission-full-access.ts
       - apps/zcode-cli/packages/core/tests/permission-full-access.test.ts
       - apps/zcode-cli/packages/bootstrap/tests/draft-permission-full-access.test.ts
+      - apps/zcode-cli/packages/bootstrap/src/app/desktop-pi.ts
+      - apps/zcode-cli/packages/core/src/runtime/methods/desktop-turn.ts
+      - apps/zcode-cli/packages/bootstrap/tests/desktop-pi.test.ts
     managed: true
     requires:
       - shared
       - zcode-cli
+      - pi-provider-auth
     publicEntrypoints:
       - apps/zcode-cli/packages/bootstrap/src/session-execution/index.ts
       - apps/zcode-cli/packages/bootstrap/src/session-execution/contract.ts
       - apps/zcode-cli/packages/core/src/runtime/permission-full-access.ts
+      - apps/zcode-cli/packages/bootstrap/src/app/desktop-pi.ts
+      - apps/zcode-cli/packages/core/src/runtime/methods/desktop-turn.ts
     layers:
       app: .
     owner: conversation
@@ -613,29 +583,6 @@ modules:
     layers:
       contract: contract.ts
       domain: domain
-      adapters: .
-    owner: remote
-    layerOrder:
-      - contract
-      - domain
-      - app
-      - adapters
-      - ui
-  # desktop-web-remote-relay：由 architecture:adopt 登记
-  - id: desktop-web-remote-relay
-    roots:
-      - packages/desktop/src/main/web-remote-relay
-    managed: true
-    requires:
-      - client
-      - desktop
-      - shared
-      - web-remote-relay
-    publicEntrypoints:
-      - packages/desktop/src/main/web-remote-relay/index.ts
-      - packages/desktop/src/main/web-remote-relay/contract.ts
-    layers:
-      contract: contract.ts
       adapters: .
     owner: remote
     layerOrder:
@@ -681,7 +628,6 @@ modules:
       - packages/ui/src/web-remote-control/index.ts
       - packages/ui/src/web-remote-control/contract.ts
       - packages/ui/src/web-remote-control/WebRemoteControlDeviceHeader.tsx
-      - packages/ui/src/web-remote-control/app/useWebRemoteControlAuthSync.ts
     layers:
       contract: contract.ts
       domain: domain
@@ -694,39 +640,6 @@ modules:
       - app
       - adapters
       - ui
-  # web-remote-control：由 architecture:adopt 登记
-  - id: web-remote-control
-    roots:
-      - packages/web/src/web-remote-control
-    managed: true
-    requires:
-      - client
-      - mobile-ui
-      - shared
-      - ui
-      - web
-      - web-auth
-      - web-remote-relay
-    publicEntrypoints:
-      - packages/web/src/web-remote-control/index.ts
-      - packages/web/src/web-remote-control/adapters/lingMobilePairingPreflight.ts
-      - packages/web/src/web-remote-control/contract.ts
-      - packages/web/src/web-remote-control/views.ts
-      - packages/web/src/web-remote-control/adapters/webRemoteControlThemeSeed.ts
-    layers:
-      contract: contracts
-      domain: domain
-      app: app
-      adapters: adapters
-      ui: ui
-    owner: remote
-    layerOrder:
-      - contract
-      - domain
-      - app
-      - adapters
-      - ui
-
   # 保留既有源码位置；精确登记源文件，不扩大到整个 CLI 或 handlers 目录。
   - id: cli-arguments
     roots:
@@ -1058,18 +971,6 @@ modules:
       - apps/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison.ts
     layers: { domain: . }
     owner: agent
-  - id: window-topic-resource-relay
-    roots:
-      - packages/desktop/src/host/topic-resource-relay
-      - packages/desktop/src/host/windowTopicResourceRelay.ts
-      - packages/desktop/test/topic-resource-relay
-    managed: true
-    requires: [services, shared]
-    publicEntrypoints:
-      - packages/desktop/src/host/topic-resource-relay/contract.ts
-      - packages/desktop/src/host/windowTopicResourceRelay.ts
-    layers: { adapters: . }
-    owner: desktop
   - id: channel-reply-tool
     roots:
       - apps/zcode-cli/packages/core/src/tool/channel-reply
@@ -1384,14 +1285,6 @@ modules:
       - packages/shared/src/local-ttft/contract.ts
     layers:
       contract: .
-  - id: desktop-server-ops
-    roots: [packages/desktop/src/host/server-ops, apps/zcode-cli/packages/server-ops-plugin]
-    managed: true
-    requires: [desktop, server, shared]
-    publicEntrypoints: [packages/desktop/src/host/server-ops/index.ts]
-    layers: { adapters: "." }
-    owner: desktop
-
   - id: desktop-imagegen
     roots: [packages/services/src/model-provider/imagegen, apps/zcode-cli/packages/imagegen-plugin]
     managed: true
@@ -1426,22 +1319,6 @@ modules:
     layers:
       ui: .
     owner: file-preview
-
-  # web-platform：由 architecture:adopt 登记
-  - id: web-platform
-    roots:
-      - packages/web/src/platform
-    managed: true
-    requires:
-      - shared
-      - ui
-      - web
-    publicEntrypoints:
-      - packages/web/src/platform/index.ts
-      - packages/web/src/platform/contract.ts
-    layers:
-      adapters: .
-    owner: web
 
   # image-preview-editor：由 architecture:adopt 登记
   - id: image-preview-editor
@@ -1584,23 +1461,6 @@ modules:
     layers:
       adapters: .
     owner: desktop
-  # web-share-manage：由 architecture:adopt 登记
-  - id: web-share-manage
-    roots:
-      - packages/web/src/share-manage
-    managed: true
-    requires:
-      - shared
-      - ui
-      - web
-      - web-auth
-    publicEntrypoints:
-      - packages/web/src/share-manage/index.ts
-      - packages/web/src/share-manage/contract.ts
-      - packages/web/src/share-manage/mockConversationShareManageClient.ts
-    layers:
-      ui: .
-    owner: conversation
   # managed-worktree-shared：由 architecture:adopt 登记
   - id: managed-worktree-shared
     roots:
@@ -1803,21 +1663,6 @@ modules:
       ui: .
     owner: conversation
 
-  - id: web-auth
-    roots:
-      - packages/web/src/auth
-    managed: true
-    requires:
-      - mobile-ui
-      - shared
-      - ui
-    publicEntrypoints:
-      - packages/web/src/auth/index.ts
-      - packages/web/src/auth/contract.ts
-    layers:
-      app: .
-    owner: identity
-
   - id: credential-security
     roots:
       - packages/shared/src/credential-security
@@ -1994,6 +1839,32 @@ modules:
     layers:
       adapters: .
     owner: runtime
+  # pi-session-migration：由 architecture:adopt 登记
+  - id: pi-session-migration
+    roots:
+      - apps/zcode-cli/tools/pi-session-migration
+    managed: true
+    requires:
+      - zcode-cli
+    publicEntrypoints:
+      - apps/zcode-cli/tools/pi-session-migration/index.ts
+      - apps/zcode-cli/tools/pi-session-migration/contract.ts
+    layers:
+      adapters: .
+    owner: conversation
+
+  # pi-provider-auth：由 architecture:adopt 登记
+  - id: pi-provider-auth
+    roots:
+      - packages/provider-node/src/pi-auth
+    managed: true
+    requires: [provider, shared]
+    publicEntrypoints:
+      - packages/provider-node/src/pi-auth/index.ts
+      - packages/provider-node/src/pi-auth/contract.ts
+    layers:
+      adapters: .
+    owner: agent
 
 global:
   # 临时时间戳（2026-09-10）：unmanaged-new-file 只约束此日期之后首次入库的文件。
@@ -2093,14 +1964,6 @@ exceptions:
     paths:
       - packages/ui/src/store/browserRecentVisitsStore.ts
     reason: Session 最近访问仅为 renderer 内存态展示数据，复用既有 UI store 与浏览器 owner，不改变 UI 模块边界或跨层契约。
-  - id: opensource-cua-broker-placeholder
-    rule: unmanaged-new-file
-    paths: [packages/zcode-cua/broker-in-process.js]
-    reason: 导出时此路径由公开占位包提供，只报告 Computer Use 不可用。真实 broker 实现在 producer 的 src 目录，继续按其架构规则检查。
-  - id: opensource-cua-test-project-config
-    rule: unmanaged-new-file
-    paths: [packages/zcode-cua/vitest.config.ts]
-    reason: 该文件只装配测试项目，开源占位版本用于保持根单测入口可运行；不包含 producer 运行逻辑，不为同目录实现文件开放例外。
   - id: project-location-cache-recovery-existing-edit
     rule: unmanaged-new-file
     paths:
@@ -2441,11 +2304,6 @@ exceptions:
     paths:
       - apps/zcode-cli/packages/node-repl-host/src/tool-contract.ts
     reason: Admitted upstream node_repl host keeps bumping its serverInfo version in tool-contract.ts (the no-progress hint file itself was removed in 0.7.1); adopting the whole node-repl-host package needs a separate module boundary refactor.
-  - id: zcode-cua-unmanaged-new-files
-    rule: unmanaged-new-file
-    paths:
-      - packages/zcode-cua/src/**
-    reason: The whole zcode-cua producer package (broker, native adapters, tools) entered the repo after the gate timestamp as pre-existing code moved from a separate repository; adopting its internal layers needs a dedicated CONTRACT pass (it has known internal cycles by design), not a mechanical split in this branch.
   - id: ui-more-locales-new-files
     rule: unmanaged-new-file
     paths:

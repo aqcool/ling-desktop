@@ -1,22 +1,10 @@
 import { reportedReasoningEffortSchema } from "@zcode/shared/model-config";
-import { withFileLock } from "@zcode/shared/node";
-import { createHash, randomBytes } from "node:crypto";
-import { createServer, type Server } from "node:http";
-import { join } from "node:path";
+import { clearPiSubscription, createPiSubscription } from "@zcode/provider-node/pi-auth";
 import {
-  buildSubscriptionAuthorizeUrl,
-  buildSubscriptionOAuthHeaders as subscriptionOAuthHeaders,
   describeSubscriptionTransportError,
   GROK_BUILD_SUBSCRIPTION,
   parseSubscriptionAuthorizationInput,
-  PERMANENT_OAUTH_ERROR_CODES,
-  readChatGptAccountId,
-  readStoredSubscriptionToken as readStoredToken,
-  readSubscriptionOAuthError as readOAuthError,
-  readSubscriptionOAuthErrorCode as readOAuthErrorCode,
-  SubscriptionOAuthExchangeError as OAuthExchangeError,
-  subscriptionOAuthProfile,
-  type StoredSubscriptionToken,
+  SubscriptionOAuthExchangeError,
   type SubscriptionOAuthVendor,
 } from "@zcode/provider";
 import { z } from "zod";
@@ -88,48 +76,18 @@ const grokSettingsSchema = z.object({
   subscription_tier_display: z.string().trim().nullish(),
 });
 
-interface LoadedSubscriptionToken {
-  readonly raw: string;
-  readonly token: StoredSubscriptionToken;
-}
-
-interface BrowserFlow {
-  readonly vendor: SubscriptionOAuthVendor;
-  readonly verifier: string;
-  readonly state: string;
-  readonly redirectUri: string;
-  readonly authorizeUrl: string;
-  server: Server | null;
-  settle: ((value: { code: string; state: string } | null) => void) | null;
-  readonly done: Promise<{ code: string; state: string } | null>;
-  finishing: Promise<SubscriptionOAuthLoginStatus> | null;
-  timer: NodeJS.Timeout;
-}
-
-interface DeviceFlow {
-  readonly vendor: "xai";
-  readonly deviceCode: string;
-  readonly verificationUrl: string;
-  readonly userCode: string;
-  timer: NodeJS.Timeout | null;
-  aborted: boolean;
-}
-
 interface ActiveFlow {
-  readonly mode: "browser" | "device";
-  readonly status: SubscriptionOAuthLoginStatus;
-  browser?: BrowserFlow;
-  device?: DeviceFlow;
+  controller: AbortController;
+  status?: SubscriptionOAuthLoginStatus;
+  manual: PromiseWithResolvers<string>;
+  done: PromiseWithResolvers<SubscriptionOAuthLoginStatus>;
 }
 
 export function createSubscriptionOAuthService(options: {
-  readonly credentialService: Pick<
-    LocalCredentialService,
-    "load" | "save" | "delete" | "updateMany"
-  >;
+  readonly credentialService: Pick<LocalCredentialService, "load" | "updateMany">;
   readVendor(providerId: string): Promise<SubscriptionOAuthVendor | null>;
   /** 跨进程刷新锁目录：多窗口并发刷新一次性 refresh_token 时避免触发服务端重放吊销。 */
-  readonly lockDirectory?: string;
+  readonly lockDirectory: string;
   /** Host 网络传输。裸 fetch 不走桌面代理，连接失败时界面只能看到 fetch failed。 */
   readonly fetch?: typeof globalThis.fetch;
   /** 凭据写入或删除之后通知模型目录。不传令牌。 */
@@ -143,72 +101,33 @@ export function createSubscriptionOAuthService(options: {
   const flows = new Map<string, ActiveFlow>();
   const failures = new Map<string, string>();
   const permanentFailures = new Set<string>();
-  const refreshes = new Map<string, Promise<StoredSubscriptionToken | null>>();
+  const refreshes = new Set<Promise<SubscriptionRequestAuthDecision>>();
 
-  function credentialKey(providerId: string): string {
-    return `subscription-oauth:${providerId.trim()}`;
-  }
-
-  async function readToken(providerId: string): Promise<LoadedSubscriptionToken | null> {
-    const raw = await options.credentialService.load(credentialKey(providerId));
-    if (!raw) return null;
-    try {
-      const parsed = JSON.parse(raw) as Partial<StoredSubscriptionToken>;
-      if (!parsed.accessToken || !parsed.refreshToken || typeof parsed.expiresAt !== "number") {
-        return null;
-      }
-      return {
-        raw,
-        token: {
-          accessToken: parsed.accessToken,
-          refreshToken: parsed.refreshToken,
-          expiresAt: parsed.expiresAt,
-          ...(parsed.accountId ? { accountId: parsed.accountId } : {}),
-        },
-      };
-    } catch {
-      return null;
-    }
-  }
-
-  async function writeToken(providerId: string, token: StoredSubscriptionToken): Promise<void> {
-    await options.credentialService.save(credentialKey(providerId), JSON.stringify(token));
+  function client(providerId: string, vendor: SubscriptionOAuthVendor) {
+    return createPiSubscription({
+      providerId: providerId.trim(),
+      vendor,
+      storage: options.credentialService,
+      lockDirectory: options.lockDirectory,
+      fetch: fetchImpl,
+    });
   }
 
   async function statusOf(providerId: string): Promise<SubscriptionOAuthLoginStatus> {
     const flow = flows.get(providerId);
-    if (flow) return flow.status;
-    const loaded = await readToken(providerId);
+    if (flow?.status) return flow.status;
+    const vendor = await options.readVendor(providerId);
+    const pi = vendor && client(providerId, vendor);
     const message = failures.get(providerId);
-    // 区分永久吊销与瞬时网络错误：只有服务端明确拒绝（如 invalid_grant）且令牌已过期时才标记需重登，
-    // 断网/代理抖动不把用户误判为掉登录。
-    if (loaded) {
-      if (loaded.token.expiresAt <= Date.now() && permanentFailures.has(providerId) && message) {
-        return { status: "failed", message };
-      }
+    if (pi && (await pi.credentials.read(pi.id)) && !permanentFailures.has(providerId))
       return { status: "signed-in" };
-    }
     return message ? { status: "failed", message } : { status: "signed-out" };
   }
 
-  function closeFlow(providerId: string): void {
+  function closeFlow(providerId: string) {
     const flow = flows.get(providerId);
-    if (!flow) return;
     flows.delete(providerId);
-    if (flow.browser) {
-      clearTimeout(flow.browser.timer);
-      flow.browser.settle?.(null);
-      flow.browser.settle = null;
-      flow.browser.server?.close();
-    }
-    if (flow.device) {
-      flow.device.aborted = true;
-      if (flow.device.timer) clearTimeout(flow.device.timer);
-    }
-  }
-
-  function noteAuthorization(providerId: string, authorized: boolean): void {
-    options.onAuthorizationChanged?.(providerId, authorized);
+    flow?.controller.abort();
   }
 
   async function request(url: string, init: RequestInit): Promise<Response> {
@@ -219,313 +138,43 @@ export function createSubscriptionOAuthService(options: {
     }
   }
 
-  async function exchange(
-    vendor: SubscriptionOAuthVendor,
-    body: Record<string, string>,
-    contentType: "json" | "form",
-    allowMissingRefresh = false,
-  ): Promise<StoredSubscriptionToken> {
-    const profile = subscriptionOAuthProfile(vendor);
-    const response = await request(profile.tokenUrl, {
-      method: "POST",
-      headers: subscriptionOAuthHeaders(vendor, contentType),
-      body: contentType === "json" ? JSON.stringify(body) : new URLSearchParams(body),
-      signal: AbortSignal.timeout(TOKEN_REQUEST_TIMEOUT_MS),
-    });
-    const text = await response.text();
-    if (!response.ok) {
-      const code = readOAuthErrorCode(text);
-      const permanent =
-        (response.status === 400 || response.status === 401) &&
-        PERMANENT_OAUTH_ERROR_CODES.has(code);
-      throw new OAuthExchangeError(readOAuthError(text, response.status), permanent);
-    }
-    return readStoredToken(vendor, text, allowMissingRefresh);
-  }
-
-  async function finishBrowser(
-    providerId: string,
-    flow: BrowserFlow,
-    code: string,
-    state: string | undefined,
-  ): Promise<SubscriptionOAuthLoginStatus> {
-    if (state && state !== flow.state) {
-      throw new Error("Sign-in state did not match.");
-    }
-    // 修复原因：防止浏览器回调与手动粘贴授权码并发兑换同一个一次性 code。
-    if (flow.finishing) return flow.finishing;
-    const pending = (async (): Promise<SubscriptionOAuthLoginStatus> => {
-      const profile = subscriptionOAuthProfile(flow.vendor);
-      const token =
-        flow.vendor === "anthropic"
-          ? await exchange(
-              flow.vendor,
-              {
-                grant_type: "authorization_code",
-                client_id: profile.clientId,
-                code,
-                state: state ?? flow.state,
-                redirect_uri: flow.redirectUri,
-                code_verifier: flow.verifier,
-              },
-              "json",
-            )
-          : await exchange(
-              flow.vendor,
-              {
-                grant_type: "authorization_code",
-                client_id: profile.clientId,
-                code,
-                code_verifier: flow.verifier,
-                redirect_uri: flow.redirectUri,
-              },
-              "form",
-            );
-      // 修复原因：换票期间若用户已取消、登出或发起新登录流，禁止旧请求误杀新流或把凭据写回登录态。
-      if (flows.get(providerId)?.browser !== flow) {
-        throw new Error("Sign-in was cancelled.");
-      }
-      closeFlow(providerId);
-      failures.delete(providerId);
-      permanentFailures.delete(providerId);
-      await writeToken(providerId, token);
-      noteAuthorization(providerId, true);
-      log.info(undefined, "订阅授权已完成", { providerId, vendor: flow.vendor });
-      return { status: "signed-in" };
-    })();
-    flow.finishing = pending;
-    try {
-      return await pending;
-    } finally {
-      if (flow.finishing === pending) flow.finishing = null;
-    }
-  }
-
-  function listenForCallback(flow: BrowserFlow, providerId: string): Server | null {
-    const profile = subscriptionOAuthProfile(flow.vendor);
-    if (!profile.callbackPort || !profile.callbackPath) return null;
-    const server = createServer((request, response) => {
-      try {
-        const url = new URL(request.url || "", "http://localhost");
-        if (url.pathname !== profile.callbackPath) {
-          response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-          response.end("Not found");
-          return;
-        }
-        const state = url.searchParams.get("state");
-        const error = url.searchParams.get("error");
-        if (error) {
-          response.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-          response.end("Sign-in did not complete.");
-          // 修复原因：仅当 state 匹配当前登录流时才终止流程，防止无关请求或 CSRF 毒化本地回调服务。
-          if (state === flow.state && flows.get(providerId)?.browser === flow) {
-            failures.set(providerId, error);
-            closeFlow(providerId);
-          }
-          return;
-        }
-        const code = url.searchParams.get("code");
-        if (!code || state !== flow.state) {
-          // 修复原因：无效或 state 不匹配的请求只返回 400，不提前 settle(null) 破坏后续合法回调。
-          response.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-          response.end("Sign-in did not complete.");
-          return;
-        }
-        response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-        response.end("<p>Signed in. You can close this window.</p>");
-        flow.settle?.({ code, state });
-      } catch {
-        response.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
-        response.end("Sign-in did not complete.");
-      }
-    });
-    server.on("error", (error) => {
-      log.warn(undefined, "订阅授权回调端口不可用，改为粘贴授权码", {
-        providerId,
-        message: error instanceof Error ? error.message : String(error),
-      });
-    });
-    server.listen(profile.callbackPort, "127.0.0.1");
-    return server;
-  }
-
-  async function pollDevice(providerId: string, device: DeviceFlow): Promise<void> {
-    const profile = subscriptionOAuthProfile("xai");
-    const wait = (ms: number) =>
-      new Promise<void>((resolve) => {
-        device.timer = setTimeout(resolve, ms);
-      });
-    let intervalMs = 5_000;
-    const deadline = Date.now() + LOGIN_TIMEOUT_MS;
-    while (!device.aborted && Date.now() < deadline) {
-      await wait(intervalMs);
-      if (device.aborted) return;
-      try {
-        const response = await request(profile.tokenUrl, {
-          method: "POST",
-          headers: subscriptionOAuthHeaders("xai", "form"),
-          body: new URLSearchParams({
-            grant_type: "urn:ietf:params:oauth:grant-type:device_code",
-            client_id: profile.clientId,
-            device_code: device.deviceCode,
-          }),
-          signal: AbortSignal.timeout(TOKEN_REQUEST_TIMEOUT_MS),
-        });
-        const text = await response.text();
-        if (response.ok) {
-          const token = readStoredToken("xai", text);
-          if (device.aborted) return;
-          closeFlow(providerId);
-          failures.delete(providerId);
-          await writeToken(providerId, token);
-          noteAuthorization(providerId, true);
-          log.info(undefined, "订阅授权已完成", { providerId, vendor: "xai" });
-          return;
-        }
-        const error = readOAuthErrorCode(text);
-        if (error === "authorization_pending") continue;
-        if (error === "slow_down") {
-          intervalMs += 5_000;
-          continue;
-        }
-        if (device.aborted) return;
-        failures.set(providerId, readOAuthError(text, response.status));
-        closeFlow(providerId);
-        return;
-      } catch (error) {
-        if (device.aborted) return;
-        failures.set(providerId, error instanceof Error ? error.message : "Sign-in failed.");
-        closeFlow(providerId);
-        return;
-      }
-    }
-    if (!device.aborted) {
-      failures.set(providerId, "Sign-in timed out.");
-      closeFlow(providerId);
-    }
-  }
-
-  async function refreshToken(
-    providerId: string,
-    vendor: SubscriptionOAuthVendor,
-    loaded: LoadedSubscriptionToken,
-    forceRefresh = false,
-  ): Promise<StoredSubscriptionToken | null> {
-    const existing = refreshes.get(providerId);
-    if (existing) return existing;
-    const runRefresh = async (): Promise<StoredSubscriptionToken | null> => {
-      // 跨进程文件锁内二次检查（Double-Checked Locking）：若另一窗口已先完成轮换，直接复用新令牌，
-      // 不再发出重复的 refresh_token 请求，避免触发服务端重放吊销整个 token family。
-      const latestBefore = await readToken(providerId);
-      if (latestBefore && !forceRefresh && latestBefore.token.expiresAt > Date.now()) {
-        failures.delete(providerId);
-        permanentFailures.delete(providerId);
-        return latestBefore.token;
-      }
-      const effective = latestBefore ?? loaded;
-      const { raw, token: current } = effective;
-      const profile = subscriptionOAuthProfile(vendor);
-      try {
-        const next =
-          vendor === "anthropic"
-            ? await exchange(
-                vendor,
-                {
-                  grant_type: "refresh_token",
-                  client_id: profile.clientId,
-                  refresh_token: current.refreshToken,
-                },
-                "json",
-                true,
-              )
-            : await exchange(
-                vendor,
-                {
-                  grant_type: "refresh_token",
-                  client_id: profile.clientId,
-                  refresh_token: current.refreshToken,
-                },
-                "form",
-                true,
-              );
-        const stored = {
-          ...next,
-          refreshToken: next.refreshToken || current.refreshToken,
-          ...(next.accountId || current.accountId
-            ? { accountId: next.accountId ?? current.accountId }
-            : {}),
-        };
-        const key = credentialKey(providerId);
-        const committed = await options.credentialService.updateMany(
-          { [key]: JSON.stringify(stored) },
-          { expected: { [key]: raw } },
-        );
-        const result = committed ? stored : ((await readToken(providerId))?.token ?? null);
-        if (result) {
-          failures.delete(providerId);
-          permanentFailures.delete(providerId);
-        }
-        return result;
-      } catch (error) {
-        const latestAfter = await readToken(providerId);
-        if (latestAfter && latestAfter.raw !== raw && latestAfter.token.expiresAt > Date.now()) {
-          failures.delete(providerId);
-          permanentFailures.delete(providerId);
-          return latestAfter.token;
-        }
-        const permanent = error instanceof OAuthExchangeError && error.permanent;
-        log.warn(undefined, "订阅令牌刷新失败", {
-          providerId,
-          vendor,
-          permanent,
-          message: error instanceof Error ? error.message : "refresh failed",
-        });
-        if (permanent) {
-          permanentFailures.add(providerId);
-          failures.set(providerId, error instanceof Error ? error.message : "Sign-in expired.");
-        }
-        return null;
-      }
-    };
-    const pending = (async () => {
-      try {
-        if (!options.lockDirectory) return await runRefresh();
-        const safeId = providerId.replace(/[^a-zA-Z0-9._-]/g, "_");
-        return await withFileLock(
-          join(options.lockDirectory, `subscription-oauth-${safeId}.lock`),
-          runRefresh,
-          { lockMaxWaitMs: 15_000 },
-        );
-      } finally {
-        refreshes.delete(providerId);
-      }
-    })();
-    refreshes.set(providerId, pending);
-    return pending;
-  }
-
   async function resolveVendorAuth(
     providerId: string,
     vendor: SubscriptionOAuthVendor,
     forceRefresh = false,
   ): Promise<SubscriptionRequestAuthDecision> {
-    const loaded = await readToken(providerId);
-    if (!loaded) return { kind: "signed-out" };
-    const token =
-      forceRefresh || loaded.token.expiresAt <= Date.now()
-        ? await refreshToken(providerId, vendor, loaded, forceRefresh)
-        : loaded.token;
-    if (!token) return { kind: "signed-out" };
-    failures.delete(providerId);
-    permanentFailures.delete(providerId);
-    const accountId = token.accountId ?? readChatGptAccountId(token.accessToken);
-    return {
-      kind: "ready",
-      apiKey: token.accessToken,
-      ...(vendor === "openai-chatgpt" && accountId
-        ? { headers: { [CHATGPT_ACCOUNT_HEADER]: accountId } }
-        : {}),
-    };
+    const pi = client(providerId, vendor);
+    const pending = (async (): Promise<SubscriptionRequestAuthDecision> => {
+      try {
+        const result = await pi.authorize(forceRefresh);
+        const apiKey = result?.auth.apiKey ?? result?.auth.headers?.["x-api-key"];
+        if (!apiKey) return { kind: "signed-out" };
+        failures.delete(providerId);
+        permanentFailures.delete(providerId);
+        const account = result?.auth.headers?.[CHATGPT_ACCOUNT_HEADER];
+        return {
+          kind: "ready",
+          apiKey,
+          ...(account ? { headers: { [CHATGPT_ACCOUNT_HEADER]: account } } : {}),
+        };
+      } catch (error) {
+        let cause = error;
+        while (cause instanceof Error && cause.cause) cause = cause.cause;
+        const permanent = cause instanceof SubscriptionOAuthExchangeError && cause.permanent;
+        if (permanent) {
+          permanentFailures.add(providerId);
+          failures.set(providerId, "Sign-in expired.");
+        }
+        log.warn(undefined, "订阅令牌刷新失败", { providerId, vendor, permanent });
+        return { kind: "signed-out" };
+      }
+    })();
+    refreshes.add(pending);
+    try {
+      return await pending;
+    } finally {
+      refreshes.delete(pending);
+    }
   }
 
   return {
@@ -640,110 +289,75 @@ export function createSubscriptionOAuthService(options: {
       if (!vendor) throw new Error("This provider does not use subscription sign-in.");
       closeFlow(providerId);
       failures.delete(providerId);
-      const profile = subscriptionOAuthProfile(vendor);
-      if (vendor === "xai") {
-        const response = await request(profile.deviceCodeUrl ?? "", {
-          method: "POST",
-          headers: subscriptionOAuthHeaders("xai", "form"),
-          body: new URLSearchParams({
-            client_id: profile.clientId,
-            scope: profile.scope,
-            ...(profile.deviceReferrer ? { referrer: profile.deviceReferrer } : {}),
-          }),
-          signal: AbortSignal.timeout(TOKEN_REQUEST_TIMEOUT_MS),
-        });
-        const text = await response.text();
-        if (!response.ok) throw new Error(readOAuthError(text, response.status));
-        const parsed = JSON.parse(text) as {
-          device_code?: unknown;
-          user_code?: unknown;
-          verification_uri?: unknown;
-          verification_uri_complete?: unknown;
-        };
-        const deviceCode = typeof parsed.device_code === "string" ? parsed.device_code : "";
-        const userCode = typeof parsed.user_code === "string" ? parsed.user_code : "";
-        const verificationUrl =
-          (typeof parsed.verification_uri_complete === "string" &&
-            parsed.verification_uri_complete) ||
-          (typeof parsed.verification_uri === "string" && parsed.verification_uri) ||
-          "";
-        if (!deviceCode || !userCode || !verificationUrl) {
-          throw new Error("Sign-in did not return a device code.");
-        }
-        const device: DeviceFlow = {
-          vendor: "xai",
-          deviceCode,
-          userCode,
-          verificationUrl,
-          timer: null,
-          aborted: false,
-        };
-        const status: SubscriptionOAuthLoginStatus = {
-          status: "waiting",
-          mode: "device",
-          userCode,
-          verificationUrl,
-        };
-        flows.set(providerId, { mode: "device", status, device });
-        void pollDevice(providerId, device);
-        return status;
-      }
-
-      // 授权地址由公开客户端参数在本机拼出。先交给界面打开浏览器，令牌交换发生在回调之后。
-      // 修复原因：state 与 PKCE code_verifier 必须相互独立，避免明文 verifier 暴露在浏览器地址栏与本地回调 URL 中。
-      const verifier = randomBytes(32).toString("base64url");
-      const challenge = createHash("sha256").update(verifier).digest("base64url");
-      const state = randomBytes(16).toString("base64url");
-      const authorizeUrl = buildSubscriptionAuthorizeUrl({ vendor, challenge, state });
-      let settle: BrowserFlow["settle"] = null;
-      const done = new Promise<{ code: string; state: string } | null>((resolve) => {
-        settle = resolve;
-      });
-      const browser: BrowserFlow = {
-        vendor,
-        verifier,
-        state,
-        redirectUri: profile.redirectUri ?? "",
-        authorizeUrl,
-        server: null,
-        settle,
-        done,
-        finishing: null,
-        timer: setTimeout(() => {
-          failures.set(providerId, "Sign-in timed out.");
-          closeFlow(providerId);
-        }, LOGIN_TIMEOUT_MS),
+      const pi = client(providerId, vendor);
+      const ready = Promise.withResolvers<SubscriptionOAuthLoginStatus>();
+      const flow: ActiveFlow = {
+        controller: new AbortController(),
+        manual: Promise.withResolvers(),
+        done: Promise.withResolvers(),
       };
-      browser.server = listenForCallback(browser, providerId);
-      const status: SubscriptionOAuthLoginStatus = {
-        status: "waiting",
-        mode: "browser",
-        verificationUrl: authorizeUrl,
-      };
-      flows.set(providerId, { mode: "browser", status, browser });
-      void browser.done.then(async (callback) => {
-        if (!callback || flows.get(providerId)?.browser !== browser) return;
+      flows.set(providerId, flow);
+      const signal = AbortSignal.any([
+        flow.controller.signal,
+        AbortSignal.timeout(LOGIN_TIMEOUT_MS),
+      ]);
+      async function login(): Promise<SubscriptionOAuthLoginStatus> {
         try {
-          await finishBrowser(providerId, browser, callback.code, callback.state);
-        } catch (error) {
-          failures.set(providerId, error instanceof Error ? error.message : "Sign-in failed.");
-          closeFlow(providerId);
-          log.warn(undefined, "订阅授权交换失败", {
-            providerId,
-            vendor,
-            message: error instanceof Error ? error.message : "exchange failed",
+          await pi.models.login(pi.id, "oauth", {
+            signal,
+            prompt: () => flow.manual.promise,
+            notify(event) {
+              if (flows.get(providerId) !== flow) return;
+              if (event.type === "auth_url")
+                flow.status = { status: "waiting", mode: "browser", verificationUrl: event.url };
+              if (event.type === "device_code")
+                flow.status = {
+                  status: "waiting",
+                  mode: "device",
+                  verificationUrl: event.verificationUri,
+                  userCode: event.userCode,
+                };
+              if (flow.status) ready.resolve(flow.status);
+            },
           });
+          if (flows.get(providerId) !== flow) return { status: "signed-out" };
+          permanentFailures.delete(providerId);
+          failures.delete(providerId);
+          options.onAuthorizationChanged?.(providerId, true);
+          return { status: "signed-in" };
+        } catch (error) {
+          if (flows.get(providerId) !== flow) return { status: "signed-out" };
+          const message = signal.aborted
+            ? "Sign-in timed out."
+            : error instanceof Error
+              ? error.message
+              : "Sign-in failed.";
+          failures.set(providerId, message);
+          return { status: "failed", message };
+        } finally {
+          if (flows.get(providerId) === flow) flows.delete(providerId);
         }
+      }
+      void login().then((status) => {
+        flow.done.resolve(status);
+        ready.resolve(status);
       });
-      return status;
+      return ready.promise;
     },
 
     async submitCode(providerId, code) {
-      const flow = flows.get(providerId)?.browser;
-      if (!flow) throw new Error("Sign-in is not waiting for a code.");
+      const flow = flows.get(providerId);
+      if (flow?.status?.status !== "waiting" || flow.status.mode !== "browser")
+        throw new Error("Sign-in is not waiting for a code.");
       const parsed = parseSubscriptionAuthorizationInput(code);
       if (!parsed.code) throw new Error("Paste the authorization code.");
-      return finishBrowser(providerId, flow, parsed.code, parsed.state);
+      if (
+        parsed.state &&
+        parsed.state !== new URL(flow.status.verificationUrl ?? "").searchParams.get("state")
+      )
+        throw new Error("Invalid sign-in callback.");
+      flow.manual.resolve(code);
+      return flow.done.promise;
     },
 
     async cancel(providerId) {
@@ -756,8 +370,17 @@ export function createSubscriptionOAuthService(options: {
       closeFlow(providerId);
       failures.delete(providerId);
       permanentFailures.delete(providerId);
-      await options.credentialService.delete(credentialKey(providerId));
-      noteAuthorization(providerId, false);
+      const vendor = await options.readVendor(providerId);
+      if (vendor) {
+        const pi = client(providerId, vendor);
+        await pi.models.logout(pi.id);
+      } else
+        await clearPiSubscription({
+          providerId: providerId.trim(),
+          storage: options.credentialService,
+          lockDirectory: options.lockDirectory,
+        });
+      options.onAuthorizationChanged?.(providerId, false);
       return { status: "signed-out" };
     },
 

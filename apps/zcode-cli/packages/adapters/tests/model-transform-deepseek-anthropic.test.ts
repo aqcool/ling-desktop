@@ -1,28 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { toAiSdkMessages } from "../src/model/index.js";
+import { piHistory } from "./pi-capture.js";
 
 describe("Anthropic canonical reasoning replay", () => {
   it("does not synthesize thinking for tool-call history without reasoning", () => {
     const toolCallId = "call_anthropic_plain";
-    const messages = toAiSdkMessages(
-      [
-        {
-          role: "assistant",
-          content: "",
-          toolCalls: [{ id: toolCallId, name: "Read", input: { file_path: "README.md" } }],
-        },
-      ],
+    const messages = piHistory([
       {
-        providerKind: "anthropic",
+        role: "assistant",
+        content: "",
+        toolCalls: [{ id: toolCallId, name: "Read", input: { file_path: "README.md" } }],
       },
-    );
+    ]);
 
     expect((messages[0] as any).content).toEqual([
       {
-        type: "tool-call",
-        toolCallId,
-        toolName: "Read",
-        input: { file_path: "README.md" },
+        type: "toolCall",
+        id: toolCallId,
+        name: "Read",
+        arguments: { file_path: "README.md" },
       },
     ]);
   });

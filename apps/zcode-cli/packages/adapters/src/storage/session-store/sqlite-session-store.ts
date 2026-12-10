@@ -1,3 +1,4 @@
+import { PiHistory } from "./pi-history.js";
 import { randomUUID } from "node:crypto";
 import type { MigrationResult } from "@zcode/shared/sqlite-migrations";
 import { mkdir } from "node:fs/promises";
@@ -240,6 +241,7 @@ export class SqliteSessionStore
     ScriptWorkflowStorePort,
     UsageStorePort
 {
+  private readonly pi: PiHistory;
   private readonly db: DatabaseSync;
   private readonly dbPath: string;
   private readonly forkCommitFaultAt?: ForkCommitFaultStage;
@@ -251,6 +253,7 @@ export class SqliteSessionStore
     options: SqliteSessionStoreOptions,
     readonly migrationResult: MigrationResult,
   ) {
+    this.pi = new PiHistory(db, dbPath);
     this.db = db;
     this.dbPath = dbPath;
     this.forkCommitFaultAt = options.forkCommitFaultAt;
@@ -453,6 +456,8 @@ export class SqliteSessionStore
 
   async commitForkFromSource(input: ForkFromSourceInput): Promise<SessionInfo> {
     this.throwBeforeWrite();
+    await this.pi.restore(input.sessionID);
+    let child: SessionInfo;
     this.db.exec("begin immediate");
     try {
       const session = sessionRepository.getSession(this.db, input.sessionID);
@@ -464,28 +469,31 @@ export class SqliteSessionStore
         throw new Error("Fork source builder must be synchronous");
       }
       if (bundle.child.parentID !== input.sessionID) throw new Error("Fork source parent mismatch");
-      const child = this.writeForkBundle(bundle, source);
+      child = this.writeForkBundle(bundle, source);
       this.db.exec("commit");
-      return child;
     } catch (error) {
       this.db.exec("rollback");
       throw error;
     }
+    await this.pi.restore(child.id);
+    return child;
   }
 
   async commitForkBundle(bundle: ForkCommitBundle): Promise<SessionInfo> {
     // DatabaseSync 事务属于整个连接：BEGIN 到提交/回滚之间不能 await，
     // 否则其他会话的成功写入会被 fork 回滚误删，重启后无法再打开。
     this.throwBeforeWrite();
+    let child: SessionInfo;
     this.db.exec("begin immediate");
     try {
-      const child = this.writeForkBundle(bundle);
+      child = this.writeForkBundle(bundle);
       this.db.exec("commit");
-      return child;
     } catch (error) {
       this.db.exec("rollback");
       throw error;
     }
+    await this.pi.restore(child.id);
+    return child;
   }
 
   private writeForkBundle(bundle: ForkCommitBundle, source?: MessageWithParts[]): SessionInfo {
@@ -516,6 +524,7 @@ export class SqliteSessionStore
 
     assertForkBundleChildLocal(bundle);
     const persistedChild = sessionRepository.createSession(this.db, child);
+    this.pi.fork(persistedChild, bundle.copySources?.messages);
     this.maybeThrowForkCommitFault("afterChild");
     if (source) {
       messageRepository.copyForkMessages(this.db, bundle, source);
@@ -589,6 +598,7 @@ export class SqliteSessionStore
     this.db.exec("begin immediate");
     try {
       for (const message of bundle.messages) {
+        this.pi.stage(bundle.sessionID, message.info.id);
         messageRepository.saveMessage(this.db, message.info);
         for (const part of message.parts) {
           messageRepository.savePart(this.db, part);
@@ -728,6 +738,9 @@ export class SqliteSessionStore
 
   async purgeSessions(sessionIDs: SessionId[]): Promise<void> {
     this.throwBeforeWrite();
+    await this.pi.purge(
+      [...sessionRepository.listOwnedSessionTrees(this.db, sessionIDs).values()].flat(),
+    );
     sessionRepository.purgeSessions(this.db, sessionIDs);
   }
 
@@ -763,11 +776,13 @@ export class SqliteSessionStore
     copyFrom?: Parameters<SessionStorePort["saveMessage"]>[1],
   ): Promise<void> {
     this.throwBeforeWrite();
+    this.pi.stage(input.sessionID, input.id);
     return messageRepository.saveMessage(this.db, input, copyFrom);
   }
 
   async removeMessage(input: { sessionID: SessionId; messageID: MessageId }): Promise<void> {
     this.throwBeforeWrite();
+    this.pi.stage(input.sessionID, input.messageID);
     return messageRepository.removeMessage(this.db, input);
   }
 
@@ -776,6 +791,7 @@ export class SqliteSessionStore
     copyFrom?: Parameters<SessionStorePort["savePart"]>[1],
   ): Promise<void> {
     this.throwBeforeWrite();
+    this.pi.stage(input.sessionID, input.messageID);
     return messageRepository.savePart(this.db, input, copyFrom);
   }
 
@@ -785,6 +801,7 @@ export class SqliteSessionStore
     partID: PartId;
   }): Promise<void> {
     this.throwBeforeWrite();
+    this.pi.stage(input.sessionID, input.messageID);
     return messageRepository.removePart(this.db, input);
   }
 
@@ -792,11 +809,22 @@ export class SqliteSessionStore
     sessionID: SessionId;
     messageID: MessageId;
   }): Promise<MessageWithParts | null> {
+    await this.pi.restore(input.sessionID);
     return messageRepository.messageWithParts(this.db, input);
   }
 
   async messages(input: Parameters<SessionStorePort["messages"]>[0]): Promise<MessageWithParts[]> {
+    await this.pi.restore(input.sessionID);
     return messageRepository.messages(this.db, input);
+  }
+
+  async preparePiHistory(id: SessionId, before: MessageId | undefined, api: string) {
+    await this.pi.restore(id);
+    return this.pi.publish(id, api, before);
+  }
+
+  async flushPiHistory(id: SessionId, nativeEntries?: string) {
+    await this.pi.publish(id, undefined, undefined, nativeEntries);
   }
 
   async saveSessionEntry(input: SessionEntryInfo): Promise<void> {
@@ -1052,11 +1080,15 @@ export class SqliteSessionStore
     revert: SessionRevert;
     summary?: { additions: number; deletions: number; files: number; diffs?: FileDiff[] };
   }): Promise<void> {
-    return sessionRepository.setRevert(this.db, input);
+    await this.pi.restore(input.sessionID);
+    await sessionRepository.setRevert(this.db, input);
+    await this.pi.publish(input.sessionID);
   }
 
   async clearRevert(sessionID: SessionId): Promise<void> {
-    return sessionRepository.clearRevert(this.db, sessionID);
+    await this.pi.restore(sessionID);
+    await sessionRepository.clearRevert(this.db, sessionID);
+    await this.pi.publish(sessionID);
   }
 
   async upsertScriptWorkflowDefinition(
@@ -1159,6 +1191,19 @@ export function createSqliteSessionStore(
   options: SqliteSessionStoreOptions = {},
 ): Promise<SqliteSessionStore> {
   return SqliteSessionStore.open(options);
+}
+
+/** Read the legacy session and its message ledger from the same SQLite snapshot. */
+export function readSqliteSessionForMigration(dbPath: string, id: SessionId) {
+  const db = new DatabaseSync(dbPath, { readOnly: true });
+  try {
+    db.exec("begin");
+    const session = sessionRepository.getSession(db, id);
+    if (!session || session.time.deleted !== undefined) return undefined;
+    return { session, messages: messageRepository.messages(db, { sessionID: id }) };
+  } finally {
+    db.close();
+  }
 }
 
 export function openStartupSqliteSessionStore(

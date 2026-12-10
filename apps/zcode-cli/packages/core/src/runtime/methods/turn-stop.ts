@@ -170,6 +170,7 @@ export async function finishModelStepWithoutToolCalls(
   this: AgentRuntimeInternal,
   state: RegularTurnLoopState,
   options: {
+    deferCompletion?: boolean;
     assistantPersistenceAnchor: AssistantPersistenceAnchor;
     assistantCreatedAt: number;
     assistantMessageId: MessageId;
@@ -234,10 +235,20 @@ export async function finishModelStepWithoutToolCalls(
     state.turnMachine = new TurnMachineImpl(state.turnMachine.aggregateResults());
     return "continue";
   }
+  // Pi 的 turn_end 和 agent_before_settle 仍可续轮，只有 SDK 完成后才能关闭引导和固定分叉点。
+  if (!options.deferCompletion) await completeTextTurn(this, state, options.assistantMessageId);
+  return "break";
+}
+
+export async function completeTextTurn(
+  runtime: AgentRuntimeInternal,
+  state: RegularTurnLoopState,
+  assistantMessageId: MessageId,
+) {
   if (state.activeTurn) {
     // FIFO barrier / reservation 阻止本轮安全 inline 时，仍保留既有权威 queue 兜底；
     // 正常可消费的 text-only guide 已在上方作为 user-role continuation drain。
-    await this.fallbackPendingGuidesToQueue({
+    await runtime.fallbackPendingGuidesToQueue({
       activeTurn: state.activeTurn,
       events: state.events,
       reasonCode: "guide.noToolBoundary",
@@ -248,9 +259,8 @@ export async function finishModelStepWithoutToolCalls(
   // assistant completed 只代表 model step 收口；Stop hook 仍可能继续同一 product turn。
   // 只有最终 break 才把它交给 turn.ts 在 goal accounting 后持久化最终 boundary。
   state.stableProductStartMessageId = state.currentUserMessageId;
-  state.stableBoundaryAssistantMessageId = options.assistantMessageId;
+  state.stableBoundaryAssistantMessageId = assistantMessageId;
   state.turnMachine = new TurnMachineImpl(
     state.turnMachine.complete(state.modelResponse, "success"),
   );
-  return "break";
 }

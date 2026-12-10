@@ -1682,44 +1682,6 @@ describe("session persistence", () => {
     }
   });
 
-  it("routes AI SDK warnings away from ZCode Protocol stdout", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-protocol-ai-sdk-warning-"));
-    const dbPath = join(tempRoot, "session.sqlite");
-    const logDir = join(tempRoot, "log");
-    const output = createMemoryWritable();
-    const originalWarningLogger = (globalThis as AiSdkWarningGlobal).AI_SDK_LOG_WARNINGS;
-    const providerEnv = await createProtocolProviderEnv(tempRoot);
-
-    try {
-      await runZCodeProtocolAgent({
-        env: {
-          ...providerEnv,
-          ZCODE_LOG_DIR: logDir,
-          ZCODE_SESSION_DB_PATH: dbPath,
-          ZCODE_STORAGE_DIR: tempRoot,
-        },
-        input: createClosableReadable(),
-        output,
-      });
-
-      const warningLogger = (globalThis as AiSdkWarningGlobal).AI_SDK_LOG_WARNINGS;
-      if (typeof warningLogger === "function") {
-        warningLogger({
-          model: "claude-opus-test",
-          provider: "anthropic.messages",
-          warnings: [{ type: "unsupported", feature: "temperature" }],
-        });
-      }
-
-      expect(readStorageStartupStates(output.output()).at(-1)).toMatchObject({ phase: "ready" });
-      const logEntries = await readLogEntries(logDir);
-      expect(logEntries.some((entry) => entry.event === "model.sdk.warning")).toBe(true);
-    } finally {
-      (globalThis as AiSdkWarningGlobal).AI_SDK_LOG_WARNINGS = originalWarningLogger;
-      await rm(tempRoot, { recursive: true, force: true });
-    }
-  });
-
   it("loads project AGENTS.md into the default prompt context", async () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-instructions-"));
     const workspace = join(tempRoot, "workspace");
@@ -2671,9 +2633,6 @@ describe("session persistence", () => {
   });
 });
 
-interface AiSdkWarningGlobal {
-  AI_SDK_LOG_WARNINGS?: false | ((options: Record<string, unknown>) => void);
-}
 
 async function createProtocolProviderEnv(root: string): Promise<Record<string, string>> {
   const zcodeBuiltinFilePath = join(root, "zcode-builtin.json");

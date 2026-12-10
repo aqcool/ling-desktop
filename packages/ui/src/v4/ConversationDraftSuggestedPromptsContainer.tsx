@@ -26,7 +26,6 @@ import { usePlatform } from "@/hooks/usePlatform.js";
 import { useWorkspaceServicesResolution } from "@/hooks/useWorkspaceServices.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
-import type { AutomationsNavigationTab } from "@/lib/taskNavigationHistory.js";
 import { invalidateDeferredDraftSessionForSkillChange } from "@/lib/zcodeDraftSkillInvalidation.js";
 import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
 import {
@@ -58,7 +57,6 @@ const INSTALL_OPERATION_TIMEOUT_MS = 10_000;
 
 type Props = ConversationDraftSuggestedPromptsContainerProps & {
   proactive?: boolean;
-  onOpenAutomations?: (automationTab?: AutomationsNavigationTab) => void;
 };
 
 let draftSuggestedPluginOperationSequence = 0;
@@ -84,7 +82,6 @@ export function ConversationDraftSuggestedPromptsContainer({
   workspacePath,
   workspaceIdentity,
   remoteSessionId,
-  onOpenAutomations,
   isDesktop = false,
   isWebRemoteControl = false,
 }: Props) {
@@ -146,13 +143,10 @@ export function ConversationDraftSuggestedPromptsContainer({
     () =>
       (proactive ? recommendedItems : allItems).filter(
         (item) =>
-          !item.actions?.some(
-            (action) =>
-              action === DRAFT_SUGGESTED_PROMPT_NAVIGATE_AUTOMATIONS ||
-              action === DRAFT_SUGGESTED_PROMPT_NAVIGATE_AUTOMATIONS_OFFPEAK,
-          ) || Boolean(onOpenAutomations),
+          !item.actions?.includes(DRAFT_SUGGESTED_PROMPT_NAVIGATE_AUTOMATIONS) &&
+          !item.actions?.includes(DRAFT_SUGGESTED_PROMPT_NAVIGATE_AUTOMATIONS_OFFPEAK),
       ),
-    [allItems, onOpenAutomations, proactive, recommendedItems],
+    [allItems, proactive, recommendedItems],
   );
   const {
     clearPluginActionPopover,
@@ -542,20 +536,6 @@ export function ConversationDraftSuggestedPromptsContainer({
       if (isDesktop) {
         // 埋点是旁路观测，必须早于导航或异步插件解析，且不能阻塞既有交互。
       }
-      if (
-        onOpenAutomations &&
-        item.actions?.includes(DRAFT_SUGGESTED_PROMPT_NAVIGATE_AUTOMATIONS_OFFPEAK)
-      ) {
-        onOpenAutomations("idle");
-        return;
-      }
-      if (
-        onOpenAutomations &&
-        item.actions?.includes(DRAFT_SUGGESTED_PROMPT_NAVIGATE_AUTOMATIONS)
-      ) {
-        onOpenAutomations();
-        return;
-      }
       const plugin = item.plugin
         ? {
             stableId: item.plugin.stableId,
@@ -710,7 +690,6 @@ export function ConversationDraftSuggestedPromptsContainer({
       isDesktop,
       isWebRemoteControl,
       locale,
-      onOpenAutomations,
       platform,
       replacePlainPrompt,
       replaceWithResolvedPluginAndPrompt,

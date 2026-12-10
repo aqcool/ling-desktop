@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildCliZCodeSourceHeaders,
-  createRuntimeAiSdkModelExecutionConfig,
+  createRuntimePiModelExecutionConfig,
 } from "../src/model-config.js";
 import { createModelAdapter, type CreateModelAdapterOptions } from "../src/model-factory.js";
 
@@ -13,14 +13,14 @@ describe("createModelAdapter", () => {
   });
 });
 
-describe("createRuntimeAiSdkModelExecutionConfig", () => {
+describe("createRuntimePiModelExecutionConfig", () => {
   it("装配来源 Header、网络和路由基础设施", () => {
     const endpointRoutingPort = {
       async resolve(url: string) {
         return { routed: false, url };
       },
     };
-    const config = createRuntimeAiSdkModelExecutionConfig(
+    const config = createRuntimePiModelExecutionConfig(
       { ZCODE_APP_VERSION: "3.9.0", ZCODE_ENV: "test" },
       {
         endpointRoutingPort,
@@ -48,9 +48,7 @@ describe("createRuntimeAiSdkModelExecutionConfig", () => {
   });
 
   it("过滤空网络配置", () => {
-    expect(createRuntimeAiSdkModelExecutionConfig({}, { network: {} })).not.toHaveProperty(
-      "network",
-    );
+    expect(createRuntimePiModelExecutionConfig({}, { network: {} })).not.toHaveProperty("network");
   });
 });
 

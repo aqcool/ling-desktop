@@ -15,7 +15,7 @@ import {
   type ModelStatusSink,
 } from "@zcode/contracts";
 import {
-  AiSdkModelAdapter,
+  PiModelAdapter,
   ProviderBusinessError,
   type AiSdkModelRuntime,
 } from "@zcode/adapters/model";
@@ -136,7 +136,7 @@ describe("workflow concurrency — 工具侧模型请求也过闸门（v3 决策
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       retry: { baseDelayMs: 5, jitter: false, maxAttempts: 20, maxDelayMs: 5 },
       runtime,
     });
@@ -236,7 +236,7 @@ describe("workflow concurrency — Start Plan 3008 在 workflow 内是重试而�
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       // 有界预算故意给得很小：3008 若仍走分类器的 retryable:false，这里就会立刻失败。
       retry: { baseDelayMs: 5, jitter: false, maxAttempts: 2, maxDelayMs: 5 },
       runtime,
@@ -324,7 +324,7 @@ describe("workflow concurrency — 主代理重试参考同桶冷却（真治理
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       retry: {
         backoffFactor: 1,
         baseDelayMs: options.backoffMs,

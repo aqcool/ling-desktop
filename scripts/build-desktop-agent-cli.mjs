@@ -80,7 +80,6 @@ const requiredDevPluginRuntimeBuilds = [
     artifactPath: `${name}-plugin/dist/server.mjs`,
   })),
   { packageName: "@zcode/imagegen-plugin", artifactPath: "imagegen-plugin/dist/server.mjs" },
-  { packageName: "@zcode/server-ops-plugin", artifactPath: "server-ops-plugin/dist/server.mjs" },
 ];
 const defaultBuildFilters = [
   ...cliWorkspaceBuilds.map(({ packageName }) => packageName),

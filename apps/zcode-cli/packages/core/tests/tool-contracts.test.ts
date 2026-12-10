@@ -46,8 +46,6 @@ const DIRECT_BRANCH_EXPECTED_PROVIDER_TOOL_ORDER = [
   "WebSearch",
   "Write",
   "DeferredToolCall",
-  "ReadTopicResource",
-  // "ReplyToChannel",
   "CreateWorkflow",
   // 修订入口紧随 CreateWorkflow 注册（docs/dynamic-workflow/launch.md「The `AmendWorkflow` tool」）。
   "AmendWorkflow",
@@ -108,7 +106,6 @@ describe("tool contract declarations", () => {
       includeAgent: true,
       includeSendMessage: true,
       includeSkill: true,
-      includeTopicResource: true,
     });
     expect(directRegistry.list().slice(0, 4)).toEqual([
       "ToolSearch",
@@ -126,7 +123,6 @@ describe("tool contract declarations", () => {
       includeAgent: true,
       includeSendMessage: true,
       includeSkill: true,
-      includeTopicResource: true,
     });
     expect(
       orderProviderVisibleToolContracts(embeddedRegistry.toContracts()).map((tool) => tool.name),
@@ -141,9 +137,8 @@ describe("tool contract declarations", () => {
         { name: "TodoRead" },
         { name: "Task" },
         { name: "Read" },
-        { name: "ReadTopicResource" },
       ]).map((tool) => tool.name),
-    ).toEqual(["Bash", "Read", "TodoRead", "TodoWrite", "Task", "ReadTopicResource"]);
+    ).toEqual(["Bash", "Read", "TodoRead", "TodoWrite", "Task"]);
   });
 
   it("sorts MCP tools by name after the local-only tools", () => {
@@ -152,14 +147,12 @@ describe("tool contract declarations", () => {
         { name: "mcp__beta__search" },
         { name: "Bash" },
         { name: "mcp__alpha__write" },
-        { name: "ReadTopicResource" },
         { name: "mcp__alpha__read" },
         { name: "Read" },
       ]).map((tool) => tool.name),
     ).toEqual([
       "Bash",
       "Read",
-      "ReadTopicResource",
       "mcp__alpha__read",
       "mcp__alpha__write",
       "mcp__beta__search",
@@ -193,10 +186,9 @@ describe("tool contract declarations", () => {
       orderProviderVisibleToolContracts([
         { name: "Write" },
         { name: "Workflow" },
-        { name: "ReadTopicResource" },
         { name: "WebSearch" },
       ]).map((tool) => tool.name),
-    ).toEqual(["WebSearch", "Workflow", "Write", "ReadTopicResource"]);
+    ).toEqual(["WebSearch", "Workflow", "Write"]);
   });
 
   it("matches source-derived provider-visible schema facts for supported tools", () => {

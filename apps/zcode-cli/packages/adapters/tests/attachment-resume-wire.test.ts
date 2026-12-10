@@ -1,7 +1,6 @@
+import { piReply } from "./pi-wire.js";
+import { wireProvider, wireResult } from "./pi-capture.js";
 import { png, fixture } from "./attachment-resume-wire-fixture.js";
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { generateText } from "ai";
 import { describe, expect, it } from "vitest";
 import {
   createMessageId,
@@ -13,7 +12,6 @@ import { resolveTurnAttachments } from "../../core/src/runtime/helpers/attachmen
 import { buildRuntimeUserEntriesFromTurn } from "../../core/src/runtime/helpers/conversation.js";
 import { projectMessagesWithMediaAttachmentPaths } from "../../core/src/runtime/helpers/media-attachment-path.js";
 import { buildProviderRequestMessages } from "../../core/src/runtime/helpers/provider-request-messages.js";
-import { toAiSdkMessages } from "../src/model/transform.js";
 
 const pdf = `data:application/pdf;base64,${Buffer.from("%PDF-1.7\nfixture").toString("base64")}`;
 const scenarios: Array<{ name: string; attachments: TurnAttachment[] }> = [
@@ -41,41 +39,20 @@ async function captureWire(messages: ModelInputMessage[], kind: "anthropic" | "o
   let captured: unknown;
   const fetch = async (_input: unknown, init?: RequestInit) => {
     captured = JSON.parse(String(init?.body));
-    return Response.json(
-      kind === "anthropic"
-        ? {
-            id: "fixture",
-            type: "message",
-            role: "assistant",
-            model: "fixture",
-            content: [{ type: "text", text: "done" }],
-            stop_reason: "end_turn",
-            stop_sequence: null,
-            usage: { input_tokens: 1, output_tokens: 1 },
-          }
-        : {
-            id: "fixture",
-            object: "chat.completion",
-            created: 1,
-            model: "fixture",
-            choices: [
-              { index: 0, message: { role: "assistant", content: "done" }, finish_reason: "stop" },
-            ],
-            usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
-          },
+    return piReply(
+      kind === "anthropic" ? "anthropic-messages" : "openai-chat-completions",
+      "fixture",
     );
   };
   const options = { apiKey: "fixture-key", baseURL: "https://provider.example/v1", fetch };
   const model =
     kind === "anthropic"
-      ? createAnthropic(options)("fixture")
-      : createOpenAICompatible({ ...options, name: "fixture" })("fixture");
-  await generateText({
+      ? wireProvider("anthropic", options)("fixture")
+      : wireProvider("openai-compatible", { ...options, name: "fixture" })("fixture");
+  await wireResult({
     model,
     maxRetries: 0,
-    messages: toAiSdkMessages(messages, {
-      inputFormat: { supportsImage: true, supportsPdf: true, supportsVideo: true },
-    }),
+    messages: messages,
   });
   expect(captured).toBeDefined();
   return captured;
@@ -165,18 +142,16 @@ describe("attachment history across durable cold resume", () => {
       const requests = [f.history, cold.history].map(
         (h) => buildProviderRequestMessages({ entries: h.toRuntimeEntries() }).messages,
       );
-      const transformOptions = {
-        inputFormat: { supportsImage: true, supportsPdf: true, supportsVideo: true },
-      };
-      const first = toAiSdkMessages(requests[0]!, transformOptions);
-      expect(toAiSdkMessages(requests[1]!, transformOptions)).toEqual(first);
-      const user = requests[0]!.find((m) => m.role === "user")!;
-      expect(Array.isArray(user.content) && user.content.map((b) => b.type)).toEqual([
-        "text",
-        "image",
-        "file",
-        "image",
-      ]);
+      const first = await captureWire(requests[0]!, "anthropic");
+      expect(await captureWire(requests[1]!, "anthropic")).toEqual(first);
+      expect(first).toMatchObject({
+        messages: [
+          {
+            role: "user",
+            content: [{ type: "text" }, { type: "image" }, { type: "document" }, { type: "image" }],
+          },
+        ],
+      });
     } finally {
       await f.close();
     }

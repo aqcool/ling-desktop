@@ -1,4 +1,4 @@
-export interface AiSdkModelRetryOptions {
+export interface PiModelRetryOptions {
   maxAttempts?: number;
   baseDelayMs?: number;
   backoffFactor?: number;
@@ -6,7 +6,7 @@ export interface AiSdkModelRetryOptions {
   jitter?: boolean;
 }
 
-export type ResolvedAiSdkModelRetryOptions = Required<AiSdkModelRetryOptions>;
+export type ResolvedPiModelRetryOptions = Required<PiModelRetryOptions>;
 
 type EnvRecord = Record<string, string | undefined>;
 
@@ -20,7 +20,7 @@ const ENV_MODEL_RETRY_BASE_DELAY_MS = "ZCODE_MODEL_RETRY_BASE_DELAY_MS";
 const ENV_MODEL_RETRY_BACKOFF_FACTOR = "ZCODE_MODEL_RETRY_BACKOFF_FACTOR";
 const ENV_MODEL_RETRY_MAX_DELAY_MS = "ZCODE_MODEL_RETRY_MAX_DELAY_MS";
 
-const DEFAULT_RETRY_OPTIONS: ResolvedAiSdkModelRetryOptions = {
+const DEFAULT_RETRY_OPTIONS: ResolvedPiModelRetryOptions = {
   backoffFactor: DEFAULT_RETRY_BACKOFF_FACTOR,
   baseDelayMs: DEFAULT_RETRY_BASE_DELAY_MS,
   jitter: true,
@@ -44,10 +44,10 @@ export function retryWaitJitterSpreadMs(waitMs: number): number {
   return Math.min(waitMs * RETRY_WAIT_JITTER_RATIO, RETRY_WAIT_JITTER_MAX_MS);
 }
 
-export function resolveAiSdkModelRetryOptions(
-  options: AiSdkModelRetryOptions | undefined,
+export function resolvePiModelRetryOptions(
+  options: PiModelRetryOptions | undefined,
   env: EnvRecord,
-): ResolvedAiSdkModelRetryOptions {
+): ResolvedPiModelRetryOptions {
   const envOptions = readRetryOptionsFromEnv(env);
   return {
     backoffFactor: normalizePositiveNumber(
@@ -70,7 +70,7 @@ export function resolveAiSdkModelRetryOptions(
   };
 }
 
-function readRetryOptionsFromEnv(env: EnvRecord): AiSdkModelRetryOptions {
+function readRetryOptionsFromEnv(env: EnvRecord): PiModelRetryOptions {
   const maxRetries = parseNonNegativeInteger(env[ENV_MODEL_RETRY_MAX_RETRIES]);
   return {
     backoffFactor: parsePositiveNumber(env[ENV_MODEL_RETRY_BACKOFF_FACTOR]),

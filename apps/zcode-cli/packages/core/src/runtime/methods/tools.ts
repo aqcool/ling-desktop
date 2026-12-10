@@ -66,6 +66,7 @@ export async function executeTools(
   schedule: ToolSchedule,
   options?: ExecuteToolsOptions,
 ): Promise<ExecuteToolsResult> {
+  if (this.runDesktopSession) throw new Error("Desktop tool execution must be driven by Pi");
   const executableCalls: ExecutableToolCall[] = toolCalls.map((tc) => ({
     id: tc.id,
     name: tc.name,

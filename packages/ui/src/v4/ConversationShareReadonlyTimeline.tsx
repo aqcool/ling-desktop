@@ -103,7 +103,6 @@ import { isAbsoluteFilePath, joinFilePath } from "@/lib/path.js";
 // 公开页 bundle，因此打开动作组件改由 Desktop 消费方经 artifactOpenAction 注入。
 import type { OpenSplitButtonTarget } from "@/OpenSplitButton.js";
 
-import { ConversationShareContent } from "@/v4/ConversationShareContent.js";
 import { logger } from "@/logger.js";
 
 export interface ConversationShareReadonlyTimelineProps {
@@ -1380,36 +1379,6 @@ function ConversationShareReadonlyTimelineContent({
                           labels={labels}
                           onOpenExternalUrl={openShareExternalUrl}
                         />
-                      ) : null}
-                      {turnBlocks.length ? (
-                        <div className="min-w-0 px-4 pb-5 @md/conversation:px-6">
-                          <ConversationShareContent
-                            blocks={turnBlocks}
-                            fallbacks={fallbacks}
-                            artifactUrls={artifactUrls}
-                            locale={locale}
-                            onOpenResource={
-                              artifactOpenContext && onOpenFileLink
-                                ? (id) => {
-                                    const path = workspacePath
-                                      ? resolveImportedArtifactPath(
-                                          workspacePath,
-                                          artifactWorkspaceRelativePaths.get(id),
-                                        )
-                                      : null;
-                                    if (path && workspacePath)
-                                      onOpenFileLink({
-                                        path,
-                                        label: artifactNames.get(id) ?? path,
-                                        workspacePath,
-                                        workspaceIdentity,
-                                        workspaceRemoteSessionId,
-                                      });
-                                  }
-                                : undefined
-                            }
-                          />
-                        </div>
                       ) : null}
                       {fallbackBlocks.map((block) => (
                         <div

@@ -100,16 +100,6 @@ import { createMarketingTouchService } from "#src/marketing-touch/marketingTouch
 import { IVoiceInputService } from "#src/voice-input/contract.js";
 import { createVoiceInputService } from "#src/voice-input/voiceInputService.js";
 import { createMarketingAssetRegistry } from "#src/marketing-touch/marketingAssetRegistry.js";
-import type { IChannel } from "@zcode/rpc";
-import {
-  readTopicResourceFromRelay,
-  validateTopicResourceFromRelay,
-} from "./zcode-agent/topicResourceRelayClient.js";
-export {
-  createTopicResourcePeers,
-  type TopicResourcePeers,
-} from "./zcode-agent/topicResourcePeers.js";
-export { createTopicResourceRelayChannel } from "./zcode-agent/topicResourceRelayChannel.js";
 
 export { createFileService } from "./file/fileService.js";
 export {
@@ -207,23 +197,7 @@ export {
   setZCodeStdioTapDevEnabled,
 } from "./zcode-agent/zcodeStdioTapDevConfig.js";
 export type { ZCodeStdioTapDevState } from "@zcode/shared";
-export {
-  createCuaHelperInstaller,
-  requestHelperAccessibilityPermissionViaLaunchServices,
-  requestHelperScreenRecordingPermissionViaLaunchServices,
-} from "./cua-permission-broker/index.js";
-export {
-  canonicalizeCuaHelperInstallerOptions,
-  createCanonicalCuaHelperInstaller,
-  normalizeCuaHelperArch,
-  normalizeCuaHelperArchs,
-} from "./cua-permission-broker/cuaHelperInstaller.js";
-export type {
-  CuaHelperInstaller,
-  CuaHelperInstallerOptions,
-} from "./cua-permission-broker/index.js";
 export { createProjectWorkspaceNavigation } from "#src/project-workspace-navigation/index.js";
-export { createBotsService } from "./bots/botsService.js";
 export { createFileWatcherService } from "./fileWatcher/fileWatcherService.js";
 export { createOAuthService } from "./oauth/oauthService.js";
 export { createOAuthProviderLogoutHandler } from "./oauth/oauthProviderLogout.js";
@@ -360,35 +334,13 @@ export {
   prepareRuntimeProcessEnvPatch,
 } from "./runtime-tools/runtimeCommandEnv.js";
 
-// 定时任务管理与 scheduler 共用同一套 node-only 存储和 cron 语义。
-export {
-  AutomationRepo,
-  DISPATCH_RETRY_BASE_MS,
-  DISPATCH_RETRY_CAP_MS,
-  DISPATCH_MAX_ATTEMPTS,
-  CLAIM_STALE_MS,
-  computeRetryAt,
-} from "./session/automationRepo.js";
-export { AutomationService, InvalidCronExprError } from "./session/automationService.js";
 // 闲时任务与 automation 同库不同表；类型/常量全独立。
-export { OffPeakTaskRepo, OFF_PEAK_CLAIM_STALE_MS } from "./session/offPeakTaskRepo.js";
 // host 域终态回填 files_changed 复用现有 task diff 汇总。
 export { buildTaskChangeSummary } from "./session/taskChangeSummary.js";
-export { OffPeakTaskService } from "./session/offPeakTaskService.js";
-export { IOffPeakTaskService } from "./session/offPeakTask.js";
 export { IHighspeedCardService } from "./highspeed/highspeedCard.js";
-export { createOffPeakServerClient, OffPeakServerError } from "./session/offPeakServerClient.js";
-export { isOffPeakMockEnabled, startOffPeakMockGateway } from "./session/offPeakMockGateway.js";
 export {
-  buildOffPeakRequestAuth,
-  createOffPeakOriginResolver,
   resolveOffPeakCredentials,
   resolveOffPeakCodingPlanSupport,
-  resolveOffPeakMockUpstream,
-  OffPeakCodingPlanUnavailableError,
-  OffPeakCredentialsUnavailableError,
-  OffPeakModelUnavailableError,
-  OffPeakPermanentDispatchError,
 } from "./session/offPeakRuntimeModel.js";
 export { createServiceLogger } from "./logger/serviceLogger.js";
 export {
@@ -396,13 +348,6 @@ export {
   createOfficialMcpAuthHeadersResolver,
   resolveOfficialMcpCredentials,
 } from "./official-mcp/officialMcpCredentials.js";
-export {
-  computeAutomationNextRunAt,
-  computeNextRunAt,
-  computeScheduleRuleNextRunAt,
-  isOneShotAutomation,
-  isValidCronExpr,
-} from "./session/automationCron.js";
 
 import {
   buildServerRemoteWorkspaceIdentity,
@@ -424,7 +369,6 @@ import { ICredentialService } from "./credential/credential.js";
 import { IBroadcastService } from "./broadcast/broadcast.js";
 import { IZCodeTaskService } from "./session/zcodeTaskService.js";
 import { IZCodeAgentService } from "./zcode-agent/zcodeAgent.js";
-import type { CuaOperationStateReporter } from "./zcode-agent/cuaOperationTurnTracker.js";
 import { IZCodeSessionService } from "./zcode-session/zcodeSession.js";
 import {
   createUnsupportedConversationShareService,
@@ -437,7 +381,6 @@ import {
 } from "./conversation-share/conversationShareService.js";
 import { createLocalConversationShareArtifactSource } from "./conversation-share/conversationShareArtifactSource.js";
 import { ConversationShareHttpClient } from "./conversation-share/conversationShareHttpClient.js";
-import { IBotsService } from "./bots/bots.js";
 import { IFileWatcherService } from "./fileWatcher/fileWatcher.js";
 import { IOAuthService } from "./oauth/oauth.js";
 import { ISourceServerWorkspaceService } from "./source-server-workspace/sourceServerWorkspace.js";
@@ -488,15 +431,7 @@ import { createZCodeTaskServiceAdapter } from "./zcode-agent/zcodeTaskServiceAda
 import { createZCodeSessionService } from "./zcode-session/zcodeSessionService.js";
 import { createZCodeTaskIndexSyncer } from "./zcode-agent/zcodeTaskIndexSyncer.js";
 import { TaskIndexRepo } from "./session/taskIndexRepo.js";
-import { AutomationRepo } from "#src/session/automationRepo.js";
 import type { AppSettings } from "@zcode/shared";
-import { createBotsService } from "./bots/botsService.js";
-import { BotsRepo } from "#src/bots/repo.js";
-import {
-  createBotProjectRuntime,
-  type BotProjectConnection,
-} from "#src/bot-project-runtime/index.js";
-export type { BotProjectConnection } from "#src/bot-project-runtime/contract.js";
 import type { SessionMessageSendRequested } from "#src/session/sessionMailbox.js";
 import { createFileWatcherService } from "./fileWatcher/fileWatcherService.js";
 import { createOAuthService } from "./oauth/oauthService.js";
@@ -546,7 +481,6 @@ import {
 } from "./model-provider/providerProvisioningSource.js";
 import { createProviderProvisioningTarget } from "./model-provider/providerProvisioningTarget.js";
 import { IProviderProvisioningTargetService } from "./model-provider/providerProvisioning.js";
-import { buildOffPeakModelSelectionView } from "./model-provider/offPeakModelSelectionView.js";
 import { resolveClientConfigPlatform } from "./runtime-tools/clientPlatform.js";
 import {
   createAccountRequestAuthService,
@@ -595,10 +529,8 @@ import {
   buildAgentRuntimeEnv,
 } from "./runtime-tools/agentProxyEnv.js";
 import { ensureAppCaCert } from "./runtime-tools/appCaCert.js";
-import { buildHelperOpenArgs, isCuaLocalDevelopmentRuntime } from "@zcode/zcode-cua/broker/server";
 import { createServiceLogger, type ServiceLogger } from "#src/logger/serviceLogger.js";
 import { ensureTelemetryDeviceMid } from "#src/telemetry/telemetryCore.js";
-import { IOffPeakTaskService } from "./session/offPeakTask.js";
 import type { HighspeedMockScenario } from "@zcode/shared";
 import { IHighspeedCardService } from "./highspeed/highspeedCard.js";
 import {
@@ -607,15 +539,9 @@ import {
   createHighspeedHttpTransport,
 } from "./highspeed/highspeedCardService.js";
 import { createHighspeedMockTransport } from "./highspeed/highspeedMockTransport.js";
-import { OffPeakTaskService } from "./session/offPeakTaskService.js";
-import { OffPeakTaskRepo } from "./session/offPeakTaskRepo.js";
-import { createOffPeakServerClient } from "./session/offPeakServerClient.js";
 import {
-  buildOffPeakRequestAuth,
-  createOffPeakOriginResolver,
   resolveOffPeakCredentials,
   resolveOffPeakCodingPlanSupport,
-  resolveOffPeakMockUpstream,
 } from "./session/offPeakRuntimeModel.js";
 import {
   createOfficialMcpAuthHeadersResolver,
@@ -626,68 +552,20 @@ import {
   OFFICIAL_MCP_DEV_TRUSTED_ORIGINS_ENV,
 } from "@zcode/shared";
 import {
-  BROKER_SOCKET_ENV,
-  BROKER_UNAVAILABLE_ENV,
-  createCuaPipSessionService,
-  createCuaProductMcpServerResolver,
-  createProductCuaHelperHost,
-  CuaHelperLifecycleManager,
-  ICuaPermissionService,
-  ICuaPipSessionService,
-  isOfficialCuaPluginEnabledForWorkspace,
-  isPotentialZCodeCuaAgentMcpServer,
-  isScreenCaptureProbeSuccess,
-  reapOrphanedHelpers,
-  resolveStandaloneStatusLaunchAppPath,
-  shouldRunCuaScreenCaptureProbe,
-  type CuaHelperHost,
-  type CuaHelperTransportRestartOptions,
-  type CuaHelperTransportRestartResult,
-  type ManagedCuaProductHelperHost,
-  type CuaProductMcpServerResolver,
-  type CuaProductMcpServerResolverContext,
-  type CuaPermissionRestartOptions,
-  type CuaPermissionRestartResult,
-  type CuaPermissionState,
-  type CuaPermissionStatusQueryOptions,
-  type CuaPermissionStatusResult,
-} from "#src/cua-permission-broker/index.js";
-import {
-  resolveWindowsCuaRuntime,
-  WindowsCuaDevRuntimeResolutionError,
-  type WindowsCuaRuntime,
-} from "#src/cua-permission-broker/windowsCuaDevRuntime.js";
-import { createCanonicalCuaHelperInstaller } from "./cua-permission-broker/cuaHelperInstaller.js";
-import { WindowsCuaHelperHost } from "#src/cua-permission-broker/windowsCuaDevHelperHost.js";
-import {
-  getStableCuaPipeName,
-  resolveStableCuaWinRecipe,
-} from "#src/cua-permission-broker/stableCuaTransport.js";
-import { HELPER_APP_NAME } from "@zcode/zcode-cua/broker/helperConstants";
-import { resolveBrokerSocketPath } from "@zcode/zcode-cua/broker/socketPath";
-import {
   DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY,
   ZCODE_JWT_INVALID_BROADCAST_CHANNEL,
   formatLogPrefix,
   isCredentialDecryptError,
   isBuiltinOAuthProvider,
   isStartPlanModelProviderId,
-  OFF_PEAK_PROVIDER_IDS,
   BIGMODEL_PROVIDER_ID,
   type ProviderFamilyDomain,
   type OAuthAccountAvailability,
   type ServiceAuthorityMode,
   resolveRuntimeZCodeEndpointOrigin,
-  resolveSafeTelemetryHostname,
   type BrowserBackendDescriptor,
   type BrowserClientMode,
   type BrowserCommand,
-  isZCodeCuaMcpCommand,
-  isZCodeCuaMcpPackageArg,
-  isZCodeCuaInternalFeatureEnabled,
-  ZCODE_CUA_PLUGIN_AUTHORITY_ENV_KEY,
-  type ZCodeAutomation,
-  type ZCodeAutomationRun,
   ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
   ZAI_PROVIDER_ID,
   zcodeAccountAccessSchema,
@@ -714,22 +592,6 @@ interface ServiceWithDisposeAllAndWait {
   disposeAllAndWait: () => Promise<void>;
 }
 
-// Bug A: the Helper's first cold launch (large Node SEA + first-time Gatekeeper/notarization
-// assessment) routinely exceeds the old 5s health budget; warm it is <1s. Give the cold path
-// plenty of headroom.
-const CUA_HELPER_HEALTH_TIMEOUT_MS = 30_000;
-
-type DefaultCuaProductHelper = {
-  host: ManagedCuaProductHelperHost;
-  macPermissionHost?: CuaHelperHost;
-  resolver: CuaProductMcpServerResolver;
-};
-
-type ManagedDefaultCuaProductHelper = {
-  helper: DefaultCuaProductHelper;
-  seedContext?: CuaProductMcpServerResolverContext;
-};
-
 function hasDisposeAll(instance: unknown): instance is ServiceWithDisposeAll {
   return (
     typeof instance === "object" &&
@@ -747,15 +609,6 @@ function hasDisposeAllAndWait(instance: unknown): instance is ServiceWithDispose
   );
 }
 
-interface ManagedCuaHelperHostDispose {
-  stop(): Promise<void>;
-}
-
-// 默认 Computer Use Helper 是长生命周期的独立 TCC 授权进程（持 broker socket + Accessibility/Screen Recording）。
-// 它不是 IPC 服务，不进 ServiceCollection 的 disposeAll 列表，但 host 释放时必须显式终止它，否则会以
-// 已授权主体常驻、甚至在 services 重建时再起一个 → 多实例/孤儿/权限主体泄漏。用与 ServiceCollection 绑定
-// 的 WeakMap 侧表登记，dispose 时统一终止（best-effort，不阻断其它资源回收）。
-const managedCuaHelperHosts = new WeakMap<ServiceCollection, ManagedCuaHelperHostDispose>();
 const providerRuntimes = new WeakMap<ServiceCollection, ProviderRuntime>();
 const providerProvisioningSources = new WeakMap<ServiceCollection, ProviderProvisioningSource>();
 const providerProvisioningTriggerDisposers = new WeakMap<
@@ -770,10 +623,6 @@ const taskAutoArchiveDisposers = new WeakMap<ServiceCollection, () => void>();
 // 与其它侧表一样按 ServiceCollection 登记并在 dispose 时统一 close。
 const sharedSqliteRepos = new WeakMap<ServiceCollection, ReadonlyArray<{ close(): void }>>();
 const accountRequestAuthServices = new WeakMap<ServiceCollection, IAccountRequestAuthService>();
-export type OffPeakRequestAuthBuilder = (
-  ticketId: string,
-) => Promise<{ apiKey: string; headers: Record<string, string>; accountScope?: string }>;
-const offPeakRequestAuthBuilders = new WeakMap<ServiceCollection, OffPeakRequestAuthBuilder>();
 
 /** Local Host 进程内能力；不会随 ServiceCollection 暴露到通用 RPC Channel。 */
 export function getAccountRequestAuthService(
@@ -790,11 +639,6 @@ export function getProviderProvisioningSource(
 }
 
 /** Local Host 私有的闲时请求鉴权装配；复用正式 Registry/Account Access 解析，不进入 RPC。 */
-export function getOffPeakRequestAuthBuilder(
-  services: ServiceCollection,
-): OffPeakRequestAuthBuilder | undefined {
-  return offPeakRequestAuthBuilders.get(services);
-}
 
 const pluginUserOptionsReaders = new WeakMap<ServiceCollection, PluginUserOptionsReader>();
 
@@ -816,432 +660,11 @@ const subscriptionOAuthCleanupHooks = new WeakMap<
 >();
 const managedHostApiNetworkTransports = new WeakMap<ServiceCollection, HostApiNetworkTransport>();
 
-export function registerManagedCuaHelperHostForDispose(
-  services: ServiceCollection,
-  host: ManagedCuaHelperHostDispose,
-): void {
-  managedCuaHelperHosts.set(services, host);
-}
-
 export function registerHostApiNetworkTransportForDispose(
   services: ServiceCollection,
   transport: HostApiNetworkTransport,
 ): void {
   managedHostApiNetworkTransports.set(services, transport);
-}
-
-export function shouldEnableDefaultCuaProductHelper(
-  options: {
-    platform?: NodeJS.Platform;
-    env?: NodeJS.ProcessEnv;
-  } = {},
-): boolean {
-  // CUA 已随正式版默认开启（isZCodeCuaInternalFeatureEnabled 默认 ON，仅显式 0/false/off 关闭；2026-08 注释更正——旧注释称默认关闭已过期）。显式开启后 macOS 使用既有产品 Helper，Windows 使用安装包内 runtime；
-  // 两端都保持按需启动。关闭时不创建 host、不探测资源、不产生子进程或权限提示。
-  const env = options.env ?? process.env;
-  if (!isZCodeCuaInternalFeatureEnabled(env)) return false;
-  const platform = options.platform ?? process.platform;
-  return platform === "darwin" || platform === "win32";
-}
-
-/**
- * 是否在当前 host 创建默认 CUA product Helper。Computer Use Helper 只能由**桌面本地** authority 创建：
- * - desktop-attached-remote 与 standalone-server 都绝不自动创建，避免远端 workspace 在错误的
- *   host 上启动 Helper，破坏 shared-host attachment 与权限边界；
- * - 已显式注入 resolver 时不重复创建。
- * 平台/环境层面的启用与否另由 shouldEnableDefaultCuaProductHelper 决定。
- */
-export function shouldCreateDefaultCuaProductHelper(opts: {
-  serviceAuthorityMode?: ServiceAuthorityMode;
-  hasRemoteWorkspaceIdentity?: boolean;
-  hasInjectedResolver: boolean;
-  hasBuiltInCuaPlugin: boolean;
-}): boolean {
-  return (
-    opts.hasBuiltInCuaPlugin &&
-    opts.serviceAuthorityMode === "desktop-local" &&
-    !opts.hasRemoteWorkspaceIdentity &&
-    !opts.hasInjectedResolver
-  );
-}
-
-export function shouldUseCuaPermissionService(opts: {
-  platform?: NodeJS.Platform;
-  cuaEnabled: boolean;
-}): boolean {
-  const platform = opts.platform ?? process.platform;
-  return (platform === "darwin" || platform === "win32") && opts.cuaEnabled;
-}
-
-export function shouldRetainDefaultCuaProductHelper(): boolean {
-  // CUA 开关只门控后续 Agent admission；已创建的 Helper 只在 Host/App dispose 时停止。
-  return true;
-}
-
-export function shouldEnableCuaOperationStateReporter(opts: {
-  serviceAuthorityMode?: ServiceAuthorityMode;
-  hasReporter: boolean;
-}): boolean {
-  // CUA 操作状态属于物理桌面投影；远端 workspace/server 不得把自己的 turn 投影到本机屏幕。
-  return opts.hasReporter && opts.serviceAuthorityMode === "desktop-local";
-}
-
-export async function runCuaScreenCaptureReadinessProbe(
-  host: Pick<CuaHelperHost, "queryScreenCaptureProbe">,
-  screenRecording: "granted" | "denied" | "unknown",
-  queryOptions?: CuaPermissionStatusQueryOptions,
-): Promise<boolean> {
-  if (!shouldRunCuaScreenCaptureProbe(screenRecording, queryOptions)) {
-    return false;
-  }
-  try {
-    return isScreenCaptureProbeSuccess(await host.queryScreenCaptureProbe());
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Screen Recording 的展示态取值：优先短命 Helper 读到的 TCC 真值，拿不到才沿用常驻 Helper 的报告。
- *
- * 为什么不能直接信常驻 Helper：macOS 撤销 Screen Recording 对**已运行进程**不生效 ——
- * 进程在退出前保留已获得的录屏能力，`CGPreflightScreenCaptureAccess()` 也继续返回撤销前的值。
- * 于是用户在系统设置里关掉授权后，常驻 broker Helper 会一直报 granted 直到它自己重启，
- * 设置页跟着显示「已授权」；而下一次 Helper 重启 CUA 就真的不可用了。
- * 授予方向同样陈旧：刚授权完常驻 Helper 仍可能报 denied。
- *
- * fail-open 是刻意的：预检失败（open 失败 / 超时 / 结果不合法）时沿用报告值，
- * 不比不做预检更糟。硬报 denied 会把已授权用户推进一次无意义的授权引导。
- */
-export async function resolveCuaScreenRecordingState(
-  host: Pick<CuaHelperHost, "queryScreenRecordingPreflight">,
-  reported: "granted" | "denied" | "unknown",
-): Promise<"granted" | "denied" | "unknown"> {
-  // unknown 表示连 CGPreflight 符号都没拿到（macOS 10.15 前）。预检跑的是同一个 native 调用，
-  // 换个进程也只会得到 unknown，不值得花一次 LaunchServices 冷启。
-  if (reported === "unknown") return reported;
-  try {
-    return (await host.queryScreenRecordingPreflight()) ?? reported;
-  } catch {
-    return reported;
-  }
-}
-
-export function createDynamicCuaProductMcpServerResolver(options: {
-  isPluginEnabled: (context?: CuaProductMcpServerResolverContext) => boolean;
-  getResolver: (
-    context?: CuaProductMcpServerResolverContext,
-  ) => CuaProductMcpServerResolver | undefined | Promise<CuaProductMcpServerResolver | undefined>;
-  isResolverCurrent?: (
-    resolver: CuaProductMcpServerResolver,
-    context?: CuaProductMcpServerResolverContext,
-  ) => boolean;
-}): CuaProductMcpServerResolver {
-  return {
-    async resolveMcpServers(servers, context) {
-      if (!options.isPluginEnabled(context)) return servers;
-      const resolver = await options.getResolver(context);
-      if (!resolver) return servers;
-      const resolved = await resolver.resolveMcpServers(servers, context);
-      // delegate 可能跨过 Helper start/health await；dispose 在等待中置 terminal 时，不能把旧代际
-      // 刚注入的 socket/token 交给晚到 Agent。移除 CUA candidate，保持其它 MCP 原样。
-      return options.isResolverCurrent?.(resolver, context) === false
-        ? servers?.filter((server) => !isPotentialZCodeCuaAgentMcpServer(server))
-        : resolved;
-    },
-    async restart() {
-      // 委托到底层真实 resolver（由 ICuaPermissionService.restartHelper 经此调用）。
-      const resolver = await options.getResolver();
-      if (!resolver) {
-        throw new Error("ZCode Computer Use is not enabled (plugin off or not product mode).");
-      }
-      await resolver.restart();
-    },
-    async restartAfterPermissionGrant(onboardingSessionId) {
-      // 授权完成后的 restart 必须保留 session id，才能复用底层的幂等与时序保障。
-      const resolver = await options.getResolver();
-      if (!resolver) {
-        throw new Error("ZCode Computer Use is not enabled (plugin off or not product mode).");
-      }
-      await resolver.restartAfterPermissionGrant(onboardingSessionId);
-    },
-  };
-}
-
-let orphanHelperReaperHasRun = false;
-
-type CreateDefaultCuaProductHelperOptions = {
-  // 转发给 resolver，restart 前用来判断是否有活跃 turn（见 cuaProductMcpResolver.ts）。
-  // desktop-local agent service 会提供真实的 CUA turn 状态；其他调用方没有该状态时才回退为 false。
-  hasActiveTurn?: () => boolean;
-  platform?: NodeJS.Platform;
-  env?: NodeJS.ProcessEnv;
-  resourcesPath?: string;
-  arch?: NodeJS.Architecture;
-  electronVersion?: string;
-  resolveWindowsRuntime?: () => Promise<WindowsCuaRuntime>;
-  createMacHost?: () => CuaHelperHost;
-  createWindowsHost?: (runtime: WindowsCuaRuntime) => ManagedCuaProductHelperHost;
-};
-
-/**
- * Windows 侧 Helper 宿主的懒解析包装：把「解析安装包运行时」推迟到首次 start()/checkHealth()，
- * 并把解析结果缓存（含 rejection）。
- *
- * resolveWindowsCuaRuntime 可能因 missing-native-addon、artifact-integrity-mismatch、
- * incompatible-runtime-manifest 等原因失败。若只向调用方抛错而没有诊断记录，设置页的
- * 「未加载」状态无法说明具体原因。因此在这里记录一条带 reason 的
- * error 日志，且因为 rejection 被缓存、日志挂在同一条 promise 链上，重复 start() 不会刷屏。
- * 载荷只有 reason/artifact/errorName/message：解析发生在 mint token 与命名管道之前，天然不含密钥。
- */
-export function createWindowsCuaHelperHost(options: {
-  resolveRuntime: () => Promise<WindowsCuaRuntime>;
-  createHost: (runtime: WindowsCuaRuntime) => ManagedCuaProductHelperHost;
-  logger?: ServiceLogger;
-}): ManagedCuaProductHelperHost {
-  let host: ManagedCuaProductHelperHost | undefined;
-  let resolving: Promise<ManagedCuaProductHelperHost> | undefined;
-  let stopped = false;
-  let lifecycleEpoch = 0;
-  let stopDrain: Promise<void> | undefined;
-  const logResolutionFailure = (error: unknown): void => {
-    if (!options.logger) return;
-    const resolutionError =
-      error instanceof WindowsCuaDevRuntimeResolutionError ? error : undefined;
-    const artifact = resolutionError?.artifact;
-    options.logger.error(undefined, "Windows CUA Helper runtime resolution failed", {
-      reason: resolutionError?.reason ?? "unknown",
-      ...(artifact ? { artifact } : {}),
-      errorName: error instanceof Error ? error.name : typeof error,
-      message: error instanceof Error ? error.message : String(error),
-    });
-  };
-  const assertActive = (epoch: number): void => {
-    if (stopped || epoch !== lifecycleEpoch) {
-      throw new Error("Windows Computer Use Helper startup stopped");
-    }
-  };
-  const getHost = async (epoch: number): Promise<ManagedCuaProductHelperHost> => {
-    assertActive(epoch);
-    if (host) return host;
-    resolving ??= options
-      .resolveRuntime()
-      // catch 只包住 resolveRuntime 本身：下面 then 里的 assertActive 抛出是 stop() 竞态，不是解析失败，
-      // 不能混进同一条诊断日志。
-      .catch((error: unknown) => {
-        logResolutionFailure(error);
-        throw error;
-      })
-      .then((runtime) => {
-        // stop() 会同步推进 epoch。运行时解析完成后必须再次检查，防止 dispose 返回后才构造并启动孤儿 Helper。
-        assertActive(epoch);
-        const nextHost = options.createHost(runtime);
-        assertActive(epoch);
-        host = nextHost;
-        return nextHost;
-      });
-    const resolvedHost = await resolving;
-    assertActive(epoch);
-    return resolvedHost;
-  };
-  const withActiveHost = async <T>(
-    operation: (activeHost: ManagedCuaProductHelperHost) => Promise<T>,
-  ): Promise<T> => {
-    const epoch = lifecycleEpoch;
-    const activeHost = await getHost(epoch);
-    assertActive(epoch);
-    return operation(activeHost);
-  };
-  return {
-    get running() {
-      return host?.running ?? false;
-    },
-    get socketPath() {
-      return host?.socketPath ?? null;
-    },
-    get pluginAuthority() {
-      return host?.pluginAuthority ?? null;
-    },
-    async start() {
-      return withActiveHost((activeHost) => activeHost.start());
-    },
-    async checkHealth(timeoutMs?: number) {
-      return withActiveHost((activeHost) => activeHost.checkHealth(timeoutMs));
-    },
-    async waitForTransport(timeoutMs?: number) {
-      return withActiveHost((activeHost) => {
-        if (!activeHost.waitForTransport) {
-          // 兼容旧注入 Host：没有两阶段接口时，完整 start handle 就是唯一可用 tuple。
-          return activeHost.start().then((handle) => ({
-            socketPath: handle.socketPath,
-            pluginAuthority: handle.pluginAuthority,
-          }));
-        }
-        return activeHost.waitForTransport(timeoutMs);
-      });
-    },
-    async restart() {
-      return withActiveHost((activeHost) => activeHost.restart());
-    },
-    async restartAfterCurrentStart() {
-      return withActiveHost((activeHost) => activeHost.restartAfterCurrentStart());
-    },
-    async restartAfterCurrentStartPreservingTransport(
-      restartOptions?: CuaHelperTransportRestartOptions,
-    ): Promise<CuaHelperTransportRestartResult> {
-      return withActiveHost((activeHost) => {
-        if (activeHost.restartAfterCurrentStartPreservingTransport) {
-          return activeHost.restartAfterCurrentStartPreservingTransport(restartOptions);
-        }
-        // 兼容旧注入 Host：wrapper 一旦暴露 preserving 接口，就必须代为提交 fresh-start
-        // marker；否则 producer 会在新 tuple 已启动后判定 fail-closed 契约被破坏。
-        restartOptions?.beforeFreshStart?.();
-        return activeHost.restartAfterCurrentStart().then((handle) => ({ handle, reused: false }));
-      });
-    },
-    async stop() {
-      if (stopDrain) return stopDrain;
-      stopped = true;
-      lifecycleEpoch += 1;
-      const pendingResolution = resolving;
-      stopDrain = (async () => {
-        // 等待已开始的解析落定，确保它观察到 terminal epoch；否则 dispose 之后仍可能晚到地启动 Helper。
-        await pendingResolution?.catch(() => undefined);
-        await host?.stop();
-      })();
-      return stopDrain;
-    },
-  };
-}
-
-export function createDefaultCuaProductHelper(
-  options: CreateDefaultCuaProductHelperOptions,
-): DefaultCuaProductHelper | undefined {
-  const platform = options.platform ?? process.platform;
-  const env = options.env ?? process.env;
-  if (!shouldEnableDefaultCuaProductHelper({ platform, env })) {
-    return undefined;
-  }
-  const logger = createServiceLogger("cua-product-helper");
-  // Best-effort, once per process: reap Helpers orphaned by prior sessions before minting a
-  // fresh one. Complements the per-Helper launcher-pid watchdog (helperMain); the reaper never
-  // throws, so it cannot block startup.
-  if (platform === "darwin" && !orphanHelperReaperHasRun) {
-    orphanHelperReaperHasRun = true;
-    reapOrphanedHelpers({ logger, env });
-  }
-  let macPermissionHost: CuaHelperHost | undefined;
-  let host: ManagedCuaProductHelperHost;
-  if (platform === "darwin") {
-    const bundledHelperAppPath = resolveBundledCuaHelperAppPath();
-    if (!bundledHelperAppPath) {
-      logger.error(
-        undefined,
-        "CUA product Helper is unavailable: packaged Resources path was not resolved",
-      );
-      return undefined;
-    }
-    macPermissionHost =
-      options.createMacHost?.() ??
-      createProductCuaHelperHost({
-        logger,
-        env: process.env,
-        helperInstaller: createCanonicalCuaHelperInstaller({
-          logger,
-          env: process.env,
-          bundledAppPath: bundledHelperAppPath,
-        }),
-        // 冲突解决原则：macOS 继续严格消费应用内置 Helper，不能退回下载源；
-        // Windows 才走下方独立的安装包 runtime 解析链路。
-        bundledHelperAppPath,
-        // tolerate the Helper's cold first-launch instead of the 5s default.
-        healthTimeoutMs: CUA_HELPER_HEALTH_TIMEOUT_MS,
-        // producer product factory 统一固定 ghost cursor/PiP=true、background=false。
-        // consumer 不再传伪动态 getter，避免两个仓库各保存一份产品策略。
-      });
-    host = macPermissionHost;
-  } else {
-    host = createWindowsCuaHelperHost({
-      resolveRuntime:
-        options.resolveWindowsRuntime ??
-        (() =>
-          resolveWindowsCuaRuntime({
-            platform,
-            env,
-            resourcesPath: options.resourcesPath,
-            arch: options.arch,
-            electronVersion: options.electronVersion,
-          })),
-      createHost:
-        options.createWindowsHost ??
-        ((runtime) =>
-          new WindowsCuaHelperHost({
-            runtime,
-            logger,
-            mintSocketPath: () => getStableCuaPipeName(),
-          })),
-      logger,
-    });
-  }
-  const resolver = createCuaProductMcpServerResolver(host, {
-    hasActiveTurn: options.hasActiveTurn,
-  });
-  return {
-    host,
-    ...(macPermissionHost ? { macPermissionHost } : {}),
-    resolver,
-  };
-}
-
-export const ZCODE_CUA_BUNDLED_HELPER_APP_PATH_ENV = "ZCODE_CUA_BUNDLED_HELPER_APP_PATH";
-
-export function resolveBundledCuaHelperAppPath(
-  env: NodeJS.ProcessEnv = process.env,
-): string | undefined {
-  const injectedPath = env[ZCODE_CUA_BUNDLED_HELPER_APP_PATH_ENV]?.trim();
-  if (injectedPath) {
-    return injectedPath;
-  }
-  const resourcesPath = (
-    process as NodeJS.Process & { resourcesPath?: string }
-  ).resourcesPath?.trim();
-  return resourcesPath ? join(resourcesPath, "cua-helper", HELPER_APP_NAME) : undefined;
-}
-
-export { isOfficialCuaPluginEnabledForWorkspace };
-
-export function hasGlobalCliZCodeCuaServer(env: NodeJS.ProcessEnv = process.env): boolean {
-  const home = env.HOME?.trim() || homedir();
-  const configPath = join(home, ".zcode", "cli", "config.json");
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(readFileSync(configPath, "utf8"));
-  } catch {
-    return false;
-  }
-  if (!isRecord(parsed)) return false;
-  if (isRecord(parsed.features) && parsed.features.mcp === false) return false;
-  if (!isRecord(parsed.mcp) || !isRecord(parsed.mcp.servers)) return false;
-  return Object.entries(parsed.mcp.servers).some(([name, config]) =>
-    isGlobalCliZCodeCuaServer(name, config),
-  );
-}
-
-function isGlobalCliZCodeCuaServer(name: string, config: unknown): boolean {
-  if (!isRecord(config)) return false;
-  if (config.enabled === false) return false;
-  if (typeof config.type === "string" && config.type !== "stdio") return false;
-  if (name === "computer-use") return true;
-  // 与 desktop/services resolver 和 CLI bootstrap 共用 @zcode/shared 的单一事实源，避免第三处
-  // 判定漂移：git/.git/本地路径形态的 zcode-cua 若这里漏判，全局 CLI env 注入不会带 broker
-  // socket/token，agent 会回退成 Python/uvx 自己持有 macOS TCC（违反 product broker 边界）。
-  if (typeof config.command === "string" && isZCodeCuaMcpCommand(config.command)) {
-    return true;
-  }
-  return (
-    Array.isArray(config.args) &&
-    config.args.some((arg) => typeof arg === "string" && isZCodeCuaMcpPackageArg(arg))
-  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -1255,18 +678,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  *        用于 BroadcastService 跨窗口中转。传 null 则广播为空操作。
  */
 export function createLocalServices(options: {
-  resolveServerOpsBridge?: () => Promise<string>;
   enableImagegen?: boolean;
   /** Desktop 注入 Main 的私有加解密桥；系统主密钥不进入 Host/CLI。 */
   credentialCipherProvider?: CredentialCipher;
-  /** 已鉴权 Desktop stdio 连接提供的私有回查频道；不作为公共 service 暴露。 */
-  topicResourceRelayChannel?: (request: unknown) => IChannel;
   parentPort?: Parameters<typeof createBroadcastService>[0];
-  /** Desktop Window Host 提供当前 Source 身份和线路，其他宿主不推断 Desktop 状态。 */
-  resolveBotRemoteWorkspace?: (target: {
-    workspacePath: string;
-    workspaceIdentity: string;
-  }) => Promise<{ workspacePath: string; workspaceIdentity: string } | null>;
   /** Host 装配层注入的设置权威；与网络 transport 必须来自同一 Window Host 生命周期。 */
   settingService?: ISettingService;
   setWorkspaceProjection?: ReturnType<
@@ -1311,12 +726,7 @@ export function createLocalServices(options: {
     request: SessionMessageSendRequested,
   ) => Promise<void> | void;
   /** desktop local host 在 manual run 落库后直接派发，不经过 scheduler 正常路径。 */
-  onAutomationManualRunRequested?: (params: {
-    automation: ZCodeAutomation;
-    run: ZCodeAutomationRun;
-  }) => Promise<void>;
   /** 闲时任务翻 schedulable 后请求宿主立即唤醒 scheduler（desktop host 注入 parentPort 转发）。 */
-  onOffPeakSchedulerWakeRequested?: () => void;
   // 注入点：默认 resolver 已能覆盖 dev/桌面/SSH 远端三类形态；
   // 测试或特殊宿主想强制走自定义 binary/参数时从这里注入。
   zcodeAgentCommandResolver?: ZCodeAgentCommandResolver;
@@ -1347,12 +757,10 @@ export function createLocalServices(options: {
   /** 只取已在线来源的原始项目快照，不触发 identity 迁移、连接或 Agent 启动。 */
   resolveAppControlDiscoverySource?: (hostId: string) => Promise<AppControlDiscoveryConnection>;
   /** Bot 复用窗口已有 Source 连接；不经 main 创建 workspace attachment。 */
-  resolveBotProjectConnection?: (hostId: string) => BotProjectConnection | undefined;
   remoteProjectConnection?: Pick<
     Parameters<typeof createRemoteProjectService>[0],
     "connectHost" | "readConnectionStates"
   >;
-  cuaProductMcpServerResolver?: CuaProductMcpServerResolver;
   /** 窄 App 导航端口，由实际窗口/手机导航 owner 注入；缺席返回 unavailable。 */
   appControlNavigation?: AppControlNavigationPort;
   /**
@@ -1388,8 +796,6 @@ export function createLocalServices(options: {
       command: BrowserCommand;
     }): Promise<{ ok: boolean; [k: string]: unknown }>;
   };
-  /** Windows desktop-local Host 的 CUA turn 状态投影；其它 authority 会在装配层拒绝。 */
-  cuaOperationStateReporter?: CuaOperationStateReporter;
 }): ServiceCollection {
   const isDesktopAttachedRemote = options?.serviceAuthorityMode === "desktop-attached-remote";
   // host / remote server 以前直接沿用当前进程环境启动后续服务。
@@ -1846,13 +1252,18 @@ export function createLocalServices(options: {
     readSubscriptionReasoningLevels,
     refreshSubscriptionCatalog: discoverSubscriptionModelCatalog,
   });
-  const subscriptionCatalogCachePath = join(resolveAppConfigDir(), "subscription-catalog-cache.json");
+  const subscriptionCatalogCachePath = join(
+    resolveAppConfigDir(),
+    "subscription-catalog-cache.json",
+  );
   const subscriptionCatalogRetryTimers = new Map<string, ReturnType<typeof setTimeout>>();
   const subscriptionCatalogRetryCounts = new Map<string, number>();
   let subscriptionCatalogWriteChain = Promise.resolve();
   let subscriptionCatalogDisposed = false;
 
-  async function loadSubscriptionCatalogCache(authorizedIds: ReadonlySet<string>): Promise<boolean> {
+  async function loadSubscriptionCatalogCache(
+    authorizedIds: ReadonlySet<string>,
+  ): Promise<boolean> {
     // 参考 Codex CLI / LKG 策略：启动 hydrate 前先载入上次成功拉取的订阅目录缓存，消除冷启动档位空窗期。
     try {
       const raw = await readFile(subscriptionCatalogCachePath, "utf8");
@@ -2112,416 +1523,6 @@ export function createLocalServices(options: {
   // 决定执行就绪状态。Desktop-attached remote 也读取远端自己的 Config/Account Facts。
   const modelSelectionReadinessSource = providerRuntime.modelSelection;
   const agentAccountProviderConfigSource = accountProviderConfigSource;
-  // ===== Computer Use Helper lifecycle 层（port 自 feat）=====
-  // 约束：lifecycle coordinator 懒获取 + 代际 fence（dispose 仅来自显式 workspace 生命周期）；
-  // 不创建定时健康探测；Helper restart 尽可能复用 host transport，既有 Agent 的 session、
-  // 进程与 MCP stream 保持不变。
-  // P1-a mitigation：createDefaultCuaProductHelper() 在 zcodeAgentService 存在之前就要组装 resolver，
-  // 但"是否有活跃 turn"这个信号只有 zcodeAgentService 建好之后才能查询。用前向引用占位——resolver 真正
-  // 调用 hasActiveTurn() 发生在后续某次 resolveMcpServers（异步），那时 hasActiveTurnRef 早已被赋值。
-  // 先用前向引用连接 agent service 的 CUA turn tracker，避免在活跃 CUA 请求中途重启 Helper；
-  // service 创建完成后再赋值。Helper recovery 始终不能回收 Agent。
-  let hasActiveTurnRef: (() => boolean) | undefined;
-  const isCuaEnabledForContext = (context?: CuaProductMcpServerResolverContext): boolean =>
-    // 保留 main 原有 gate 行为（避免回归）：dev/internal 特性开启时（ZCODE_CUA_DEV_MODE=1 或
-    // ZCODE_CUA_PRODUCT_HELPER=1）即视为启用，不依赖 config.json 显式 enable——main 的 bootstrap
-    // 用 isZCodeCuaInternalFeatureEnabled 门控 bundled plugin，与 feat 的 workspace enablement 不同。
-    // 生产路径（dev mode off）回落到官方插件 workspace enablement 判定（与 feat 一致）。
-    isZCodeCuaInternalFeatureEnabled(process.env) ||
-    isOfficialCuaPluginEnabledForWorkspace({
-      env: process.env,
-      workingDirectory: context?.workspacePath,
-    });
-  const defaultCuaProductHelperLifecycle =
-    new CuaHelperLifecycleManager<ManagedDefaultCuaProductHelper>(async (managed) => {
-      await managed.helper.host.stop();
-    });
-  const createManagedDefaultCuaProductHelper = (
-    context?: CuaProductMcpServerResolverContext,
-  ): ManagedDefaultCuaProductHelper | undefined => {
-    const helper = createDefaultCuaProductHelper({
-      // 转发活跃-turn 查询（前向引用，zcodeAgentService 建好后赋值）。
-      hasActiveTurn: () => hasActiveTurnRef?.() ?? false,
-    });
-    if (!helper) return undefined;
-
-    // 历史默认装配启动 10 秒周期 watchdog；空闲期一次 broker_info 超时就会在后台
-    // 调用 resolver.restart()。Helper 不是 Agent runtime owner，且无需在没有 CUA 需求时自愈；
-    // 健康检查保留在 spawn env / resolver request boundary，避免后台 timer 干扰其他模块。
-    return {
-      helper,
-      ...(context ? { seedContext: context } : {}),
-    };
-  };
-  const getOrCreateDefaultCuaProductHelper = async (
-    context?: CuaProductMcpServerResolverContext,
-  ): Promise<DefaultCuaProductHelper | undefined> => {
-    const managed = await defaultCuaProductHelperLifecycle.acquire({
-      isAdmitted: () =>
-        shouldCreateDefaultCuaProductHelper({
-          serviceAuthorityMode: options?.serviceAuthorityMode,
-          hasRemoteWorkspaceIdentity: Boolean(context?.workspaceIdentity?.trim()),
-          hasInjectedResolver: Boolean(options?.cuaProductMcpServerResolver),
-          hasBuiltInCuaPlugin: isCuaEnabledForContext(context),
-        }),
-      shouldRetainCurrent: shouldRetainDefaultCuaProductHelper,
-      create: () => createManagedDefaultCuaProductHelper(context),
-    });
-    return managed?.helper;
-  };
-  const isDefaultCuaProductHelperCurrent = (helper: DefaultCuaProductHelper): boolean =>
-    defaultCuaProductHelperLifecycle.peek()?.helper === helper;
-  // Helper 懒启动：宿主启动时仅探测稳定 socket 上是否有一个
-  // 自启动（SDK 首调拉起）的 Helper。只 ping，绝不拉起；300ms 预算。probe 结果仅用于
-  // 状态展示 / PiP 凭据发现；权限详情与 onboarding 仍走显式 host 流。
-  const probeStableCuaHelperSocket = async (): Promise<string | null> => {
-    const socketPath =
-      process.platform === "win32" ? getStableCuaPipeName() : resolveBrokerSocketPath();
-    try {
-      const { createConnection } = await import("node:net");
-      return await new Promise<string | null>((resolve) => {
-        const socket = createConnection(socketPath);
-        const finish = (value: string | null): void => {
-          socket.destroy();
-          resolve(value);
-        };
-        const timer = setTimeout(() => finish(null), 300);
-        socket.on("connect", () => {
-          clearTimeout(timer);
-          socket.write(`{"id":0,"method":"ping","params":{}}\n`);
-          let buffer = "";
-          socket.on("data", (chunk: Buffer) => {
-            buffer += chunk.toString("utf8");
-            if (buffer.includes("\n")) {
-              try {
-                const nl = buffer.indexOf("\n");
-                const reply = JSON.parse(buffer.slice(0, nl)) as { ok?: boolean };
-                finish(reply.ok === true ? socketPath : null);
-              } catch {
-                finish(null);
-              }
-            }
-          });
-        });
-        socket.on("error", () => {
-          clearTimeout(timer);
-          finish(null);
-        });
-      });
-    } catch {
-      return null;
-    }
-  };
-
-  // 按需启动：拉起 standalone Helper（稳定 socket）。dev 场景（本 Helper 构建内嵌 dev
-  // policy）成对带 unsigned-launcher/external-escape argv，让 ad-hoc 签名的本进程也能过
-  // 签名门查询；产品 Helper 不嵌 dev policy，这对 argv 无效（产品签名天然过 Team 门）。
-  // 拉起后轮询 ping（5s/100ms），就绪返回 socket 路径，否则 null。
-  //
-  // dev 判定直接用上游的 isCuaLocalDevelopmentRuntime（@zcode/zcode-cua/broker/server，
-  // 即本文件已经用来 import buildHelperOpenArgs 的那个 subpath，可正常导入）。
-  //
-  // 行为等价性（别误读成安全加固）：上游是 `COMPILED_LOCAL_DEVELOPMENT_RUNTIME &&
-  // ZCODE_RUNTIME_ENV!=="production"`，而那个编译期常量只有 scripts/build-cua-helper-app.mjs
-  // 会用 define 折叠（Helper bundle）；desktop host bundle 没有该 define，于是回退成
-  // `process.env.NODE_ENV !== "production"` —— 正是复制品写的那一项。所以在**当前**打包形态下
-  // 两者逐字等价，关门靠的是 ZCODE_RUNTIME_ENV=production（打包态显式注入且不传 NODE_ENV）。
-  //
-  // 换成上游的收益是消除漂移面：折叠点、因子个数与 fail-closed 方向都由上游一处决定，
-  // 哪天 host bundle 也补上 __ZCODE_LOCAL_DEVELOPMENT_RUNTIME__ define（Helper 侧已经有），
-  // 编译期门自动生效，不需要再回来改这里。
-
-  const cuaStatusLaunchLog = createServiceLogger("cua-status-launch");
-  const launchStandaloneCuaHelperForStatus = async (): Promise<string | null> => {
-    if (process.platform !== "darwin") return null;
-    const { existsSync } = await import("node:fs");
-    const { execFile } = await import("node:child_process");
-    const { promisify } = await import("node:util");
-    const socketPath = resolveBrokerSocketPath();
-    let appPath: string | null;
-    try {
-      appPath = await resolveStandaloneStatusLaunchAppPath({
-        env: process.env,
-        bundledAppPath: resolveBundledCuaHelperAppPath(),
-        exists: existsSync,
-        ensureInstalled: (bundledAppPath) =>
-          createCanonicalCuaHelperInstaller({
-            logger: cuaStatusLaunchLog,
-            env: process.env,
-            bundledAppPath,
-          }).ensureInstalled(),
-      });
-    } catch (error) {
-      cuaStatusLaunchLog.warn(undefined, "CUA Helper install before status launch failed", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-      return null;
-    }
-    if (!appPath) return null;
-    // Helper 启动参数统一由 buildHelperOpenArgs 构造，避免多处手写导致漏传或漂移。
-    // 设置页只读权限探测不承载 PiP，不传 --launcher-pid 和 --pip-mode；
-    // exit-log 使用 .settings.exit.log。新增参数应定义在 HelperLaunchSpec 中供调用方共用。
-    // ghostCursorOverlay 必须传：overlay 是进程级开关，Helper 常驻，设置页先拉起后
-    // 真实 CUA 动作会复用同一进程 —— 漏传则整轮操作没有虚拟光标（2026-10-27 本机实测，
-    // 第 6 次 argv 漏传，见 docs/cua/producer/ghost-cursor-revival-and-polish.md §0）。
-    // PiP 不同：它依赖 --launcher-pid 的生命周期绑定，按原设计仍不传。
-    const args = buildHelperOpenArgs({
-      appPath,
-      socketPath,
-      exitLogPath: `${socketPath}.settings.exit.log`,
-      ghostCursorOverlay: true,
-      ...(isCuaLocalDevelopmentRuntime(process.env)
-        ? { allowUnsignedLauncherLocalDev: true, allowExternalBrokerClientLocalDev: true }
-        : {}),
-    });
-    try {
-      await promisify(execFile)("/usr/bin/open", args, { timeout: 5_000 });
-    } catch {
-      // LaunchServices 已接单也可能超时；继续等 ping。
-    }
-    for (let attempt = 0; attempt < 50; attempt += 1) {
-      const ready = await probeStableCuaHelperSocket();
-      if (ready) return ready;
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-    return null;
-  };
-
-  const launchWindowsCuaHelperForStatus = async (): Promise<string | null> => {
-    try {
-      const managed = await getOrCreateDefaultCuaProductHelper(undefined);
-      if (managed) void managed.host.start().catch(() => {});
-    } catch {}
-    for (let attempt = 0; attempt < 50; attempt += 1) {
-      const ready = await probeStableCuaHelperSocket();
-      if (ready) return ready;
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-    return null;
-  };
-
-  // enabled 与 onCuaPipSessionLifecycle 是否挂上，都由 serviceAuthorityMode 单点决定；
-  // 提出来命名，避免下面的启动期诊断与真实取值漂移。
-  const cuaPipSessionEnabled =
-    process.platform === "darwin" && options?.serviceAuthorityMode === "desktop-local";
-  const cuaPipSessionService = createCuaPipSessionService({
-    enabled: cuaPipSessionEnabled,
-    resolveCredentials: async () => {
-      const host = defaultCuaProductHelperLifecycle.peek()?.helper.macPermissionHost;
-      // PiP 客户端以 role=presentation 声明，资格由 Helper 按对端（ZCode 主进程）签名 identifier 裁决。
-      if (host?.running && host.socketPath) {
-        return {
-          socketPath: host.socketPath,
-        };
-      }
-      // 懒启动：无托管 host 时探测稳定 socket 上自启动的 Helper（probe-only，不拉起）。
-      const stable = await probeStableCuaHelperSocket();
-      return stable ? { socketPath: stable } : undefined;
-    },
-  });
-  // 启动期就把 PiP 投递链的接线状态写出来。dev 实测 PiP 事件一条都没投，而
-  // 「enabled=false」与「lifecycle 回调没挂（tracker 整体 undefined、accept 全程 no-op）」
-  // 这两种成因在运行期都不产生任何日志，只能靠这行在启动时分辨——重启即可判定，
-  // 不必先跑一轮 CUA。scope 沿用 cua-pip-session：已验证该 logger 的 info 会进宿主日志。
-  createServiceLogger("cua-pip-session").info(undefined, "[cua-pip-session] wiring resolved", {
-    enabled: cuaPipSessionEnabled,
-    platform: process.platform,
-    serviceAuthorityMode: options?.serviceAuthorityMode ?? null,
-    lifecycleWired: options?.serviceAuthorityMode === "desktop-local",
-  });
-  // Computer Use Helper macOS 权限状态服务：renderer 经 host RPC 查询当前 Helper 的运行态与权限，并在
-  // 用户授权后从明确入口精确重启一次 Helper。重启**必须走 resolver.restart()**（不是裸 host.restart），
-  // 因为 resolver 优先复用既有 socket/token；裸 host.restart() 可能 fresh 新凭据，使已有 Agent
-  // 继续持有旧 transport，无法连接新的 broker。
-  const cuaPermissionService: ICuaPermissionService = {
-    async getStatus(
-      workspacePath: string,
-      workspaceIdentity?: string,
-      queryOptions?: CuaPermissionStatusQueryOptions,
-    ): Promise<CuaPermissionStatusResult> {
-      if (process.platform !== "darwin" && process.platform !== "win32") {
-        return {
-          available: false,
-          reason: "CUA permissions are only available on macOS and Windows.",
-        };
-      }
-      const context = workspacePath ? { workspacePath, workspaceIdentity } : undefined;
-      // 插件关闭只门控后续 Agent；权限页刷新不得进入 acquire，否则会把仍被已有 Agent 使用的 Helper 停掉。
-      if (
-        !shouldUseCuaPermissionService({
-          cuaEnabled: isCuaEnabledForContext(context),
-        })
-      ) {
-        return {
-          available: false,
-          reason: "ZCode Computer Use is not enabled (plugin off or not product mode).",
-        };
-      }
-      // 懒启动：状态查询绝不拉起 Helper。托管 host 在（如刚完成授权流）→ 全量查询；
-      // 否则探测稳定 socket 上自启动的 Helper（probe-only）；都没有 → 未运行（首次使用时自动启动）。
-      const peeked = defaultCuaProductHelperLifecycle.peek()?.helper;
-      const helper = peeked && isDefaultCuaProductHelperCurrent(peeked) ? peeked : undefined;
-      const host = helper ? helper.macPermissionHost : undefined;
-      if (!host || !host.running) {
-        // Helper 按需启动：设置页查询 = 拉起 standalone Helper（稳定 socket、
-        // 无 launcher-pid → 300s 无访问自动休眠，不进托管体系）。拉起后经稳定 socket 查真值。
-        let stable = await probeStableCuaHelperSocket();
-        if (!stable) {
-          stable =
-            process.platform === "darwin"
-              ? await launchStandaloneCuaHelperForStatus()
-              : await launchWindowsCuaHelperForStatus();
-        }
-        if (!stable) {
-          return {
-            available: false,
-            reason:
-              "ZCode Computer Use is not running; it will start automatically on first Computer Use use.",
-            idle: true,
-          } satisfies { available: false; reason: string; idle: true };
-        }
-        // standalone Helper 上直接查权限真值（身份模式，无 token）。
-        try {
-          const { callBrokerMethod } = await import("@zcode/zcode-cua/broker/helperHealth");
-          const report = await callBrokerMethod<{
-            grant_owner: string;
-            owner?: { display_name?: string };
-            accessibility: CuaPermissionState;
-            accessibility_probe_ok?: boolean;
-            screen_recording: CuaPermissionState;
-          }>({
-            socketPath: stable,
-            method: "permission_status",
-            timeoutMs: 3000,
-          });
-          return {
-            grantOwner: report.grant_owner,
-            grantOwnerDisplayName: report.owner?.display_name ?? report.grant_owner,
-            accessibility: report.accessibility,
-            accessibilityProbeOk: report.accessibility_probe_ok === true,
-            screenRecording: report.screen_recording,
-            screenCaptureProbeOk: false,
-          };
-        } catch {
-          return {
-            available: false,
-            reason: "ZCode Computer Use is starting up; retry in a moment.",
-            idle: true,
-          } satisfies { available: false; reason: string; idle: true };
-        }
-      }
-      try {
-        const report = await host.queryPermissionStatus();
-        if (!helper || !isDefaultCuaProductHelperCurrent(helper)) {
-          return {
-            available: false,
-            reason: "ZCode Computer Use lifecycle is disposed.",
-          };
-        }
-        // Screen Recording 的真值必须来自一个新进程：撤销对已运行的常驻 Helper 不生效，
-        // 它会一直报撤销前的 granted。拿不到真值时 fail-open 沿用 report 值。
-        const screenRecording = await resolveCuaScreenRecordingState(host, report.screen_recording);
-        if (!isDefaultCuaProductHelperCurrent(helper)) {
-          return {
-            available: false,
-            reason: "ZCode Computer Use lifecycle is disposed.",
-          };
-        }
-        // 真实 screen-capture 探针：TCC screen_recording === "granted" 只说明系统记录了授权，并不保证
-        // WindowServer 已对本进程放行像素（wallpaper-frame / SR-not-live 背离）。只有真的抓到非空像素
-        // 才算 screen 端到端可用——UI 的"就绪/自动关闭"据此判定。fail-closed：探测抛错/超时一律 false。
-        // 用预检后的 state 做门控：预检已判 denied 时没有必要再花一次抓屏。
-        const screenCaptureProbeOk = await runCuaScreenCaptureReadinessProbe(
-          host,
-          screenRecording,
-          queryOptions,
-        );
-        if (!isDefaultCuaProductHelperCurrent(helper)) {
-          return {
-            available: false,
-            reason: "ZCode Computer Use lifecycle is disposed.",
-          };
-        }
-        const reportedOwnerDisplayName =
-          typeof report.owner?.display_name === "string" ? report.owner.display_name : undefined;
-        return {
-          grantOwner: report.grant_owner,
-          grantOwnerDisplayName: reportedOwnerDisplayName ?? report.grant_owner,
-          accessibility: report.accessibility,
-          accessibilityProbeOk:
-            report.accessibility_probe?.ok === true &&
-            report.accessibility_probe?.classification === "functional",
-          screenRecording,
-          screenCaptureProbeOk,
-        };
-      } catch (error) {
-        return {
-          available: false,
-          reason: `Could not read Computer Use Helper permission status: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
-        };
-      }
-    },
-    async restartHelper(
-      workspacePath: string,
-      workspaceIdentity?: string,
-      restartOptions?: CuaPermissionRestartOptions,
-    ): Promise<CuaPermissionRestartResult> {
-      if (process.platform !== "darwin") {
-        return {
-          ok: false,
-          reason: "CUA permissions are only available on macOS.",
-        };
-      }
-      const context = workspacePath ? { workspacePath, workspaceIdentity } : undefined;
-      // 与 getStatus 一致：插件关闭时不触碰现有 Helper，避免设置页动作改变已有 Agent runtime。
-      if (
-        !shouldUseCuaPermissionService({
-          cuaEnabled: isCuaEnabledForContext(context),
-        })
-      ) {
-        return {
-          ok: false,
-          reason: "ZCode Computer Use is not enabled (plugin off or not product mode).",
-        };
-      }
-      // 走 resolver.restart()，让 host 尽可能复用 transport；不得通过 disposeWorkspace
-      // 重建正在运行的 Agent。
-      const helper = await getOrCreateDefaultCuaProductHelper(context);
-      const resolver =
-        helper && helper.macPermissionHost && isDefaultCuaProductHelperCurrent(helper)
-          ? helper.resolver
-          : undefined;
-      if (!resolver) {
-        return {
-          ok: false,
-          reason: "ZCode Computer Use is not enabled (plugin off or not product mode).",
-        };
-      }
-      try {
-        if (restartOptions?.reason === "permission_granted") {
-          await resolver.restartAfterPermissionGrant(restartOptions.onboardingSessionId);
-        } else {
-          await resolver.restart();
-        }
-        if (!helper || !isDefaultCuaProductHelperCurrent(helper)) {
-          return {
-            ok: false,
-            reason: "ZCode Computer Use lifecycle is disposed.",
-          };
-        }
-        return { ok: true };
-      } catch (error) {
-        return {
-          ok: false,
-          reason: `Failed to restart ZCode Computer Use: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
-        };
-      }
-    },
-  };
   // 动态工作流的用户选择（docs/dynamic-workflow/launch.md「The user's choice」）：本机设置文件是唯一来源，
   // 每次使用时读取。desktop-attached remote Host 读不到桌面的设置，选择由 desktop 推送
   // （zcodeAgentService.syncDynamicWorkflowUserMode），这里不注入。读取失败按「跟随」处理。
@@ -2533,22 +1534,7 @@ export function createLocalServices(options: {
     loadOAuthAccountMaterial,
     credentialService,
     ...(resolveDynamicWorkflowUserMode ? { resolveDynamicWorkflowUserMode } : {}),
-    resolveOffPeakModelSelectionView: async () => {
-      await providerRuntime.start();
-      return buildOffPeakModelSelectionView(providerRuntime.registryService.getView());
-    },
   });
-  // OffPeakTaskService 单例在下方 DI register IIFE 中创建（晚于 agent service）；
-  // 用前向引用 holder 惰性绑定——offPeak/create 协议请求只会发生在服务集合装配完成后。
-  let offPeakTaskServiceForAgent: OffPeakTaskService | undefined;
-  // desktop-attached-remote 装配不暴露 Off-Peak 工具面（远程不在支持范围）。
-  const offPeakToolWiring =
-    options?.serviceAuthorityMode === "desktop-attached-remote"
-      ? {}
-      : {
-          resolveOffPeakClientConfig: () => codingPlanSubscriptionService.getOffPeakClientConfig(),
-          resolveOffPeakTaskService: () => offPeakTaskServiceForAgent,
-        };
   const setWorkspaceProjection =
     options?.setWorkspaceProjection ?? localSettings?.setWorkspaceProjection;
   setWorkspaceProjection?.(async (settings) => {
@@ -2705,7 +1691,6 @@ export function createLocalServices(options: {
       codingPlanSubscriptionService.getRequestVerificationConfig(),
     ...(modelSelectionReadinessSource ? { modelSelectionReadinessSource } : {}),
     authorizeLocalMediaPreviewPath: options?.authorizeLocalMediaPreviewPath,
-    ...offPeakToolWiring,
     // 动态工作流灰度：与 Off-Peak 不同，
     // 这里不按 serviceAuthorityMode 裁剪——SSH/WSL/Docker 的 desktop-attached-remote Host
     // 是它自己那些 workspace 的唯一裁决者，灰度开启时远程 workspace 同样提供工作流。
@@ -2714,12 +1699,12 @@ export function createLocalServices(options: {
     ...(resolveDynamicWorkflowUserMode ? { resolveDynamicWorkflowUserMode } : {}),
     forwardDynamicWorkflowUserMode: options?.forwardDynamicWorkflowUserMode,
     commandResolver: options?.zcodeAgentCommandResolver,
+    desktopPi: options?.agentPresentationSurface === "desktop_local_host",
     presentationSurface: resolveZCodeAgentPresentationSurface({
       runtimeSurface: options?.agentPresentationSurface,
       serviceAuthorityMode: options?.serviceAuthorityMode,
       desktopContextPromptEnabled,
     }),
-    onAutomationManualRunRequested: options?.onAutomationManualRunRequested,
     // createLocalServices 虽然暴露了 reporter 注入点，旧装配却没有继续传给
     // ZCodeAgentProcessManager，导致 host 永远不向 main 上报 Agent spawn/exit，进程监控器
     // 因而看不到实际运行的 Agent，也无法验证只读到可写升级是否复用同一进程。
@@ -2729,51 +1714,6 @@ export function createLocalServices(options: {
     browserControlExecutor: options?.browserControlExecutor,
     // 机器人凭据只归属于授权 Host；远端独立服务不能借用本机配置扩大读取范围。
     // 渠道工具等待插件入口接入，仅停用默认发送接线，保留完整实现。
-    // channelReplyExecutor: async (value) => {
-    //   const request = channelReplyHostRequestSchema.parse(value);
-    //   if (
-    //     options?.topicResourceRelayChannel &&
-    //     (isDesktopAttachedRemote || request.remoteSessionId)
-    //   )
-    //     return channelReplyResultSchema.parse(
-    //       await options.topicResourceRelayChannel(request).call("reply", request),
-    //     );
-    //   if (isDesktopAttachedRemote) throw new Error("Desktop channel reply peer unavailable");
-    //   const bots = services.getOptional(IBotsService);
-    //   if (!bots?.replyToChannel) throw new Error("Bot channel reply unavailable");
-    //   return bots.replyToChannel(request);
-    // },
-    topicResourceExecutor: async (request, signal) => {
-      if (
-        options?.topicResourceRelayChannel &&
-        (isDesktopAttachedRemote || request.remoteSessionId)
-      )
-        return readTopicResourceFromRelay(
-          options.topicResourceRelayChannel(request),
-          request,
-          signal,
-        );
-      if (isDesktopAttachedRemote) throw new Error("Desktop topic resource peer unavailable");
-      const bots = services.getOptional(IBotsService);
-      if (!bots?.readTopicResource) throw new Error("Topic resource service is unavailable");
-      return bots.readTopicResource({ ...request, signal });
-    },
-    topicResourceValidator: async (request, signal) => {
-      if (
-        options?.topicResourceRelayChannel &&
-        (isDesktopAttachedRemote || request.remoteSessionId)
-      )
-        return validateTopicResourceFromRelay(
-          options.topicResourceRelayChannel(request),
-          request,
-          signal,
-        );
-      if (isDesktopAttachedRemote) throw new Error("Desktop topic resource peer unavailable");
-      const bots = services.getOptional(IBotsService);
-      if (!bots?.validateTopicResource)
-        throw new Error("Topic resource authorization is unavailable");
-      return bots.validateTopicResource({ ...request, signal });
-    },
     // 官方 Server MCP 身份头：host 是唯一身份权威，Agent 经反向请求索取。
     // Provider 存在性读取正式 Model Selection View；不恢复旧 Provider Snapshot。
     officialMcpAuthHeadersResolver: createOfficialMcpAuthHeadersResolver({
@@ -2793,20 +1733,6 @@ export function createLocalServices(options: {
       devTrustedOriginsRaw: process.env[OFFICIAL_MCP_DEV_TRUSTED_ORIGINS_ENV],
       resolveZCodeApiOrigin: resolveCurrentZCodeEndpointOrigin,
     }),
-    cuaOperationStateReporter: shouldEnableCuaOperationStateReporter({
-      serviceAuthorityMode: options?.serviceAuthorityMode,
-      hasReporter: Boolean(options?.cuaOperationStateReporter),
-    })
-      ? options?.cuaOperationStateReporter
-      : undefined,
-    // ZCode 只发布 turn/session 事实；面板 terminal policy 由 producer coordinator 决定。
-    ...(options?.serviceAuthorityMode === "desktop-local"
-      ? {
-          onCuaPipSessionLifecycle: (_workspace, event) => {
-            void cuaPipSessionService.publishLifecycle(event);
-          },
-        }
-      : {}),
     // 设置页的 HTTP 代理、No Proxy + 自定义 CA 按 spawn 时读取注入 agent 子进程 env，
     // 覆盖模型 API / MCP / Bash 出口流量并信任用户显式配置的证书；改动后下次启动 agent 生效。
     resolveSpawnEnv: async (context) => {
@@ -2818,37 +1744,10 @@ export function createLocalServices(options: {
               httpProxy: settings.httpProxy,
               noProxy: settings.httpProxyNoProxy,
             };
-      const cuaPluginEnabled = isCuaEnabledForContext(context);
-      let cuaProductHelperEnv: Record<string, string> = {};
-      if (cuaPluginEnabled && (process.platform === "darwin" || process.platform === "win32")) {
-        const brokerSocket =
-          process.platform === "win32" ? getStableCuaPipeName() : resolveBrokerSocketPath();
-        cuaProductHelperEnv = {
-          [BROKER_SOCKET_ENV]: brokerSocket,
-          [ZCODE_CUA_PLUGIN_AUTHORITY_ENV_KEY]: randomBytes(16).toString("hex"),
-        };
-        if (process.platform === "win32") {
-          const recipe = await resolveStableCuaWinRecipe();
-          if (recipe) {
-            cuaProductHelperEnv["ZCODE_CUA_WIN_HELPER_RECIPE"] = JSON.stringify({
-              ...recipe,
-              hostPid: process.pid,
-            });
-          } else {
-            cuaProductHelperEnv = {
-              [BROKER_UNAVAILABLE_ENV]:
-                "broker_unavailable: windows helper recipe could not be resolved",
-            };
-          }
-        }
-      }
       // Host 是旧配置迁移的唯一写入者。Agent spawn 前等待初始化完成，避免 Worker
       // 先拿到尚不存在的 provider_config.json 并发布短暂空 Registry。
       await providerConfigRuntime.start();
       return {
-        ...(options?.resolveServerOpsBridge
-          ? { ZCODE_SERVER_OPS_BRIDGE: await options.resolveServerOpsBridge() }
-          : {}),
         ...(imagegenBridge ? { ZCODE_IMAGEGEN_BRIDGE: await imagegenBridge.environment() } : {}),
         [ZCODE_PREINSTALLED_TOOLS_AVAILABLE_ENV]:
           !isDesktopAttachedRemote && options.preinstalledToolsBinDir ? "1" : undefined,
@@ -2867,9 +1766,6 @@ export function createLocalServices(options: {
         // 跟界面语言无关；这里把 Host 的实时界面语言按 spawn 时下发，切换语言后下一次启动 Agent 生效。
         // 远端 Host 不注入 resolveClientLanguage，保持远端 Intl 行为。
         ...buildAgentClientLanguageEnv(options?.resolveClientLanguage?.()),
-        // broker 凭据（socket/token）注入 agent spawn env，让内置 zcode-cua plugin 的
-        // computer-use MCP server 经 __zcode-plugin-host 恢复 token 后连上 broker。
-        ...cuaProductHelperEnv,
         ...createNodeProviderRuntimePathEnv({
           // Built-in Active 路径按当前 Endpoint 隔离，不能通过同步的固定路径
           // getter 读取；Agent spawn 必须等待本轮 Endpoint Source 完成解析和物化。
@@ -2913,9 +1809,6 @@ export function createLocalServices(options: {
         }),
   });
   providerConnectivityAgentService = zcodeAgentService;
-  // Helper health probe 短暂超时不应在 Computer Use turn 中途回收 Agent。resolver 会把 restart
-  // 推迟到下一个 request/turn 边界；若 broker 确实已失效，当前 turn 会自然失败并由下一次请求恢复。
-  hasActiveTurnRef = () => zcodeAgentService.hasActiveCuaOperationTurn();
   // desktop-continuous UI 直接订阅 zcodeSessionService，绕开 ZCode task adapter 的
   // mapServiceEvent 路径，导致 task_complete 永远不会写回 sqlite，侧边栏 spinner 不停。
   // 在 services 层装配一个共享的 taskIndexRepo + syncer，session 任意入口都会唤醒
@@ -2951,27 +1844,9 @@ export function createLocalServices(options: {
       await publishProjectChange();
     },
   });
-  // The plugin can be toggled at runtime. Do not let a previously created resolver continue
-  // health-checking/restarting Helper after disable, and create it lazily after enable.
-  // 动态 resolver：isPluginEnabled 与 helper 创建用同一个 isCuaEnabledForContext 门控（dev mode 一致），
-  // 避免开发场景下 resolver pass-through 而 helper 已建的割裂。
-  const defaultCuaProductMcpServerResolver = createDynamicCuaProductMcpServerResolver({
-    isPluginEnabled: (context) => isCuaEnabledForContext(context),
-    getResolver: async () => {
-      // peek-only——resolver 属托管 host 体系，host 未建时返回 undefined（懒启动下
-      // CUA 经 node_repl + 稳定 socket，不依赖此 resolver）；绝不在此 acquire。
-      const helper = defaultCuaProductHelperLifecycle.peek()?.helper;
-      return helper && isDefaultCuaProductHelperCurrent(helper) ? helper.resolver : undefined;
-    },
-    isResolverCurrent: (resolver) =>
-      defaultCuaProductHelperLifecycle.peek()?.helper.resolver === resolver,
-  });
-  const cuaProductMcpServerResolver =
-    options?.cuaProductMcpServerResolver ?? defaultCuaProductMcpServerResolver;
   const zcodeSessionService = createZCodeSessionService({
     agentService: zcodeAgentService,
     taskIndexSyncer: zcodeTaskIndexSyncer,
-    cuaProductMcpServerResolver,
   });
   const gitCommitMessageGenerator = new GitCommitMessageGenerator({
     currentModelProvider: {
@@ -3044,7 +1919,6 @@ export function createLocalServices(options: {
     taskIndexRepo,
     taskIndexSyncer: zcodeTaskIndexSyncer,
     settingService,
-    cuaProductMcpServerResolver,
   });
   appControlService = createAppControlService({
     sourceServerId: options?.projectStorageHostId ?? "local",
@@ -3083,40 +1957,6 @@ export function createLocalServices(options: {
     service: appControlService,
     sourceServerId: options?.projectStorageHostId ?? "local",
   });
-  const botsRepo = new BotsRepo();
-  const botLog = createServiceLogger("bots");
-  const botRemoteWorkspaceService = options.resolveBotProjectConnection
-    ? createBotProjectRuntime({
-        remoteProjectService,
-        resolveOnline: options.resolveBotProjectConnection,
-        onConnectionsChanged: (listener) =>
-          broadcastService.onMessage((event) => {
-            if (event.channel === "state:projects") listener();
-          }),
-        readBoundTargets: async () =>
-          Object.values((await botsRepo.readState()).bots).flatMap((context) =>
-            context.workspaceIdentity
-              ? [
-                  {
-                    workspacePath: context.workspacePath,
-                    workspaceIdentity: context.workspaceIdentity,
-                    hostId: context.hostId,
-                  },
-                ]
-              : [],
-          ),
-        readRuntimePreferences: async () => {
-          const settings = await settingService.get();
-          return {
-            askUserQuestionAutoResolutionEnabled:
-              settings.askUserQuestionAutoResolutionEnabled !== false,
-            modelIoFullRetentionEnabled: settings.modelIoFullRetentionEnabled === true,
-            pluginAutoRecommendationEnabled: settings.pluginAutoRecommendationEnabled === true,
-          };
-        },
-        warn: (message) => botLog.warn(message),
-      })
-    : undefined;
   const oauthService = createOAuthService(credentialService, {
     captureCredentialGuard: () => credentialService.captureRecoveryGuard(),
     apiClient,
@@ -3145,7 +1985,7 @@ export function createLocalServices(options: {
   };
   // Desktop Host 曾从 Settings View 再扫描一次 Account Provider，既绕开
   // Registry 的 entitlement/executable 事实，也在多个套餐同时可见时无法唯一选择。
-  // 闲时服务与 Host 派发必须共享同一个 Registry-backed 凭据解析闭包。
+  // Highspeed 需要复用 Registry 的当前凭据。
   const offPeakCredentialResolverDeps = {
     loadOAuthAccountMaterial,
     getRegistryRevision: () =>
@@ -3174,11 +2014,6 @@ export function createLocalServices(options: {
       };
     },
   };
-  const buildOffPeakRequestAuthForTicket: OffPeakRequestAuthBuilder = async (ticketId) =>
-    buildOffPeakRequestAuth({
-      credentials: await resolveOffPeakCredentials(offPeakCredentialResolverDeps),
-      ticketId,
-    });
   const fileService = createFileService({
     workspaceFileSearchFilter: options?.workspaceFileSearchFilter,
   });
@@ -3279,29 +2114,7 @@ export function createLocalServices(options: {
     .register(IProjectService, projectService)
     .register(ITaskGroupService, taskGroupService)
     .register(IRemoteProjectService, remoteProjectService)
-    .register(ICuaPermissionService, cuaPermissionService)
-    .register(ICuaPipSessionService, cuaPipSessionService)
     .register(IConversationShareService, conversationShareService)
-    .register(
-      IBotsService,
-      createBotsService({
-        repo: botsRepo,
-        projectService,
-        remoteProjectService,
-        ownerHostId: options?.projectStorageHostId ?? "local",
-        credentialService,
-        zcodeTaskService,
-        broadcastService,
-        settingService,
-        modelSelectionService: providerRuntime.modelSelection,
-        remoteWorkspaceService: botRemoteWorkspaceService
-          ? { ...botRemoteWorkspaceService, resolveWorkspace: options?.resolveBotRemoteWorkspace }
-          : undefined,
-        // 远端与本地 Bot 都读取所属 Environment 的 Model Selection View。
-        // 远端启动期不再轮询旧 Preset，避免重新制造一套模型候选事实。
-        runStartupBackgroundTasks: !isDesktopAttachedRemote,
-      }),
-    )
     .register(IFileWatcherService, createFileWatcherService())
     .register(IOAuthService, oauthService)
     .register(ISourceServerWorkspaceService, sourceServerWorkspaceService)
@@ -3329,89 +2142,6 @@ export function createLocalServices(options: {
       }),
     )
     .register(IClientScenesService, createClientScenesService({ apiClient }))
-    .register(
-      IOffPeakTaskService,
-      (() => {
-        // 闲时任务编排服务（与 automation 服务面独立）：
-        // 单例属主在本集合，renderer 经 ProxyChannel 直连，host 派发经 getOptional 取同一实例。
-        const offPeakLogger = createServiceLogger("off-peak");
-        const resolveCredentials = () => resolveOffPeakCredentials(offPeakCredentialResolverDeps);
-        const originResolver = createOffPeakOriginResolver({
-          logger: offPeakLogger,
-          resolveUpstream: () => resolveOffPeakMockUpstream(offPeakCredentialResolverDeps),
-        });
-        const offPeakTaskRepo = new OffPeakTaskRepo();
-        // OffPeakTaskRepo 也持有 tasks-index.sqlite 连接；收集到链前数组，services 建好后统一登记
-        // （工厂在注册链求值期执行，此时 services 常量尚未初始化，不能直接引用）
-        sqliteReposToClose.push(offPeakTaskRepo);
-        const offPeakTaskService = new OffPeakTaskService({
-          prepareProjectExecution,
-          repo: offPeakTaskRepo,
-          client: createOffPeakServerClient({
-            resolveOrigin: originResolver.resolveOrigin,
-            resolveCredentials,
-            logger: offPeakLogger,
-            resolveClientLanguage: options?.resolveClientLanguage,
-          }),
-          resolveCodingPlanSupport: () =>
-            resolveOffPeakCodingPlanSupport(offPeakCredentialResolverDeps),
-          resolveTelemetryProviderName: async () =>
-            resolveSafeTelemetryHostname(await originResolver.resolveOrigin()),
-          resolveModelSelection: async (input) => {
-            await providerRuntime.start();
-            const support = await resolveOffPeakCodingPlanSupport(offPeakCredentialResolverDeps);
-            const providerId = support.supported
-              ? OFF_PEAK_PROVIDER_IDS[support.providerFamily]
-              : undefined;
-            const provider = providerId
-              ? providerRuntime.registryService
-                  .getView()
-                  .providers.find((candidate) => candidate.providerId === providerId)
-              : undefined;
-            const modelId = input.modelId ?? provider?.models[0]?.modelId;
-            if (!provider || !modelId) {
-              return {
-                ok: false as const,
-                validation: {
-                  ok: false as const,
-                  code: "provider-not-found" as const,
-                  providerId: OFF_PEAK_PROVIDER_IDS.zai,
-                },
-              };
-            }
-            // 旧行没有 Provider 身份；只能复用当前账号凭据链已裁定的 Account Family，
-            // 不能靠 Registry/JSON 顺序在 Z.ai 与 BigModel 间猜测。
-            const selection = {
-              providerId: provider.providerId,
-              modelId,
-              ...(input.reasoningLevel
-                ? { options: { reasoningLevel: input.reasoningLevel } }
-                : {}),
-            };
-            const validation = providerRuntime.registryService.validateSelection(selection);
-            return validation.ok
-              ? { ok: true as const, selection }
-              : { ok: false as const, validation };
-          },
-          logger: offPeakLogger,
-          requestSchedulerWake: options?.onOffPeakSchedulerWakeRequested,
-          stopRunningTask: async (params) => {
-            await zcodeTaskService.stopGeneration({
-              taskId: params.conversationId,
-              workspacePath: params.workspacePath,
-              ...(params.workspaceIdentity ? { workspaceIdentity: params.workspaceIdentity } : {}),
-            });
-          },
-          onDispose: () => {
-            void originResolver.close().catch(() => undefined);
-          },
-        });
-        offPeakTaskService.startSync();
-        // 回写前向引用，供 zcodeAgentService 的 offPeak/create、offPeak/list 协议 handler 调用。
-        offPeakTaskServiceForAgent = offPeakTaskService;
-        return offPeakTaskService;
-      })(),
-    )
     .register(
       IHighspeedCardService,
       (() => {
@@ -3448,9 +2178,7 @@ export function createLocalServices(options: {
               healthyBaseUrl: `${origin}/api/v1/highspeed/`,
               logger: createServiceLogger("highspeed"),
               drawHeaders: async () => {
-                const credentials = await resolveOffPeakCredentials(offPeakCredentialResolverDeps, {
-                  allowMockCredentials: false,
-                });
+                const credentials = await resolveOffPeakCredentials(offPeakCredentialResolverDeps);
                 return buildHighspeedCodingPlanAuthHeaders({
                   zcodeJwt: credentials.jwt,
                   codingPlanAuthorization: credentials.codingPlanAuthorization,
@@ -3496,9 +2224,7 @@ export function createLocalServices(options: {
           // 无法校验 Coding Plan 权益，返回 401 auth_failed。与 draw 头复用同一次 selected
           // connection 解析，避免把 ZAI 身份的卡打到 BigModel 加速 Provider。
           resolveInferenceAuth: async () => {
-            const credentials = await resolveOffPeakCredentials(offPeakCredentialResolverDeps, {
-              allowMockCredentials: false,
-            });
+            const credentials = await resolveOffPeakCredentials(offPeakCredentialResolverDeps);
             return {
               zcodeJwt: credentials.jwt,
               family: credentials.providerFamily,
@@ -3552,13 +2278,6 @@ export function createLocalServices(options: {
     .register(ISettingsSyncService, createSettingsSyncService({ settingService }))
     .register(IPromptAttachmentTransferService, createLocalPromptAttachmentTransferService());
 
-  // 即使初始配置关闭也必须登记 lifecycle disposer：terminal fence 需要早于任意延迟 setting/acquire
-  // 恢复，不能把"当前还没有 Helper"误当成"不需要生命周期所有者"。dispose 时串行 stop host。
-  registerManagedCuaHelperHostForDispose(services, {
-    stop: async () => {
-      await defaultCuaProductHelperLifecycle.dispose();
-    },
-  });
   registerHostApiNetworkTransportForDispose(services, hostApiNetworkTransport);
   // disposer 注册完成后才排预热。若 createLocalServices 中途抛错，不能留下一个无人持有、却会在当前
   // 调用栈结束后才创建的高权限 Helper；若返回后立即 dispose，terminal fence 会先于 acquire 生效。
@@ -3566,13 +2285,13 @@ export function createLocalServices(options: {
   // 稳定 socket），或用户显式授权流（restartHelper）拉起。启动即零 Helper 常驻。
 
   accountRequestAuthServices.set(services, accountRequestAuthService);
-  offPeakRequestAuthBuilders.set(services, buildOffPeakRequestAuthForTicket);
   const pluginUserOptionsReader = getInProcessPluginUserOptionsReader(zcodeAgentService);
   if (pluginUserOptionsReader) pluginUserOptionsReaders.set(services, pluginUserOptionsReader);
 
   if (imagegenBridge) imagegenBridges.set(services, imagegenBridge);
   subscriptionOAuthCleanupHooks.set(services, {
-    waitForPendingRefreshes: (timeoutMs) => subscriptionAuthorization.waitForPendingRefreshes(timeoutMs),
+    waitForPendingRefreshes: (timeoutMs) =>
+      subscriptionAuthorization.waitForPendingRefreshes(timeoutMs),
     dispose: () => {
       subscriptionCatalogDisposed = true;
       for (const timer of subscriptionCatalogRetryTimers.values()) clearTimeout(timer);
@@ -3728,10 +2447,8 @@ export function disposeServiceResources(services: ServiceCollection): void {
     services.getOptional(IZCodeTaskService),
     services.getOptional(IZCodeAgentService),
     services.getOptional(IZCodeSessionService),
-    services.getOptional(IBotsService),
     services.getOptional(IFileWatcherService),
     services.getOptional(ISubagentsService),
-    services.getOptional(IOffPeakTaskService),
   ].filter((service) => service !== undefined);
 
   for (const service of disposableServices) {
@@ -3740,11 +2457,6 @@ export function disposeServiceResources(services: ServiceCollection): void {
     }
   }
 
-  // 同步 best-effort：终止托管的 Computer Use Helper（不 await，避免阻断同步 dispose 路径）。
-  const managedCuaHelperHost = managedCuaHelperHosts.get(services);
-  if (managedCuaHelperHost) {
-    void managedCuaHelperHost.stop().catch(() => {});
-  }
   // 关闭共享 tasks-index sqlite 句柄（Windows 上悬着句柄会让后续目录清理撞 EBUSY）
   for (const repo of sharedSqliteRepos.get(services) ?? []) repo.close();
   sharedSqliteRepos.delete(services);
@@ -3772,10 +2484,8 @@ export async function disposeServiceResourcesAndWait(services: ServiceCollection
     services.getOptional(ITerminalService),
     services.getOptional(IZCodeTaskService),
     services.getOptional(IZCodeSessionService),
-    services.getOptional(IBotsService),
     services.getOptional(IFileWatcherService),
     services.getOptional(ISubagentsService),
-    services.getOptional(IOffPeakTaskService),
   ].filter((service) => service !== undefined);
 
   for (const service of disposableServices) {
@@ -3786,12 +2496,6 @@ export async function disposeServiceResourcesAndWait(services: ServiceCollection
     }
   }
 
-  // 等待托管的 Computer Use Helper 终止（best-effort）：Helper 是长生命周期高权限进程，服务释放语义必须显式
-  // 收口它，不能只靠 launcher-pid watchdog / 进程退出兜底。
-  const managedCuaHelperHost = managedCuaHelperHosts.get(services);
-  if (managedCuaHelperHost) {
-    await managedCuaHelperHost.stop().catch(() => {});
-  }
   // 关闭共享 tasks-index sqlite 句柄（同 disposeServiceResources，异步收口路径也要释放）
   for (const repo of sharedSqliteRepos.get(services) ?? []) repo.close();
   sharedSqliteRepos.delete(services);
@@ -3821,23 +2525,14 @@ export async function migrateApplicationStorage(
   settings?: Pick<AppSettings, "lastWorkspaceSession" | "recentProjects">,
   hostId?: string,
 ): Promise<{ backupSkipped: boolean }> {
-  const automations = new AutomationRepo();
-  const offPeak = new OffPeakTaskRepo();
   const tasks = new TaskIndexRepo(settings, hostId);
   try {
-    await automations.ensureReady();
-    await offPeak.ensureReady();
     await tasks.ensureReady();
     return {
-      backupSkipped:
-        tasks.migrationBackupSkipped ||
-        automations.migrationBackupSkipped ||
-        offPeak.migrationBackupSkipped,
+      backupSkipped: tasks.migrationBackupSkipped,
     };
   } finally {
     tasks.close();
-    offPeak.close();
-    automations.close();
   }
 }
 
@@ -3850,9 +2545,6 @@ export { startupStorage } from "#src/startup-storage/index.js";
 
 /** 独立 Server 共用迁移屏障与身份装配；入口不得以 local owner 开放远端项目 RPC。 */
 export async function createServerHostServices(options: {
-  topicResourceRelayChannel?: NonNullable<
-    Parameters<typeof createLocalServices>[0]
-  >["topicResourceRelayChannel"];
   sourceServerId: string;
   zcodeBuiltinProviderConfigFilePath: string;
   providerProvisioningTargetEnabled?: boolean;
@@ -3901,7 +2593,6 @@ export async function createServerHostServices(options: {
     zcodeBuiltinProviderConfigFilePath: options.zcodeBuiltinProviderConfigFilePath,
     providerProvisioningTargetEnabled: options.providerProvisioningTargetEnabled,
     serviceAuthorityMode: "standalone-server",
-    topicResourceRelayChannel: options.topicResourceRelayChannel,
     projectStorageHostId,
     sourceServerWorkspaceService,
   });

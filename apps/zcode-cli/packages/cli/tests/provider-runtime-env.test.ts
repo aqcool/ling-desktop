@@ -40,7 +40,7 @@ test("preserves explicitly injected provider runtime paths", async () => {
 test("resolves the development ZCode Built-in Config and shared Personal Config", async () => {
   const root = await temporaryDirectory();
   const entrypoint = join(root, "apps/zcode-cli/packages/cli/src/main.ts");
-  const zcodeBuiltinFilePath = join(root, "config/provider/zcode-builtin.json");
+  const zcodeBuiltinFilePath = join(root, "packages/provider-node/resources/zcode-builtin.json");
   await mkdir(dirname(entrypoint), { recursive: true });
   await mkdir(dirname(zcodeBuiltinFilePath), { recursive: true });
   // 随包配置按入口真实路径（解析软链接后）定位，入口文件必须真实存在。

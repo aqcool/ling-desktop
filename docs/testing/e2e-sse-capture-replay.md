@@ -85,36 +85,5 @@ artifact 写入合同：
 
 ## 运行模式
 
-- `replay`：默认模式，所有 DeepSeek 请求打到本地 replay server，使用 fixture 响应。适合 Docker 完全隔离运行。
+- `replay`：默认模式，所有 DeepSeek 请求打到本地 replay server，使用 fixture 响应。日常回归和 CI 使用此模式。
 - `capture`：显式设置 `E2E_PROVIDER_HTTP_MODE=capture` 后启用 MITM proxy，真实访问上游并输出带 `responseEvents` 的 artifact。录制产物经过 review 后再转成 fixture。
-
-## Docker 回放
-
-容器入口是 `pnpm test:e2e:container`，由 `scripts/test-desktop-e2e-container.sh` 调度。默认网络模式是 `E2E_NETWORK_MODE=replay-isolated`：
-
-```bash
-E2E_NETWORK_MODE=replay-isolated \
-E2E_SPEC=./test/e2e/conversation-session/context/conversation-session-compact.test.ts \
-pnpm test:e2e:container
-```
-
-`replay-isolated` 会给测试容器加 `--network none`，并强制 `E2E_PROVIDER_HTTP_MODE=replay`。此时 WDIO、Electron、app、agent、DeepSeek replay server 都在同一个容器内运行，外部模型接口不会出网。
-
-DeepSeek capture/replay JSON 会挂载到本次报告目录的 `network-capture/` 下，默认文件是 `network-capture/upstream-provider.json`。这份 JSON 记录了 app 对 DeepSeek 的请求、响应以及 SSE `responseEvents` 时间线，可作为 fixture review 和后续回放依据。
-
-可选模式：
-
-- `E2E_NETWORK_MODE=replay-isolated`：默认，断网回放，只允许容器内 loopback。
-- `E2E_NETWORK_MODE=bridge`：使用 Docker 默认网络，但 DeepSeek 默认仍为 replay。
-- `E2E_NETWORK_MODE=capture`：受控出网录制，脚本会强制 `E2E_PROVIDER_HTTP_MODE=capture`，并要求提供真实 `E2E_PROVIDER_API_KEY`。
-
-录制命令示例：
-
-```bash
-E2E_NETWORK_MODE=capture \
-E2E_PROVIDER_API_KEY=sk-... \
-E2E_SPEC=./test/e2e/conversation-session/context/conversation-session-compact.test.ts \
-pnpm test:e2e:container
-```
-
-`capture` 产物会输出到 `network-capture/upstream-provider.json`，review 后再转成 fixture；CI 和日常回归应使用 `replay-isolated`。

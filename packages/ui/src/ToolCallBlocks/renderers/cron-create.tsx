@@ -1,8 +1,6 @@
 import { ClockIcon } from "lucide-react";
-import { TID_CRON_CREATE_CARD, TID_CRON_CREATE_OPEN } from "@zcode/shared/test-ids";
+import { TID_CRON_CREATE_CARD } from "@zcode/shared/test-ids";
 import type { ZCodeAutomationScheduleRule } from "@zcode/shared";
-import { Button } from "@/components/ui/button.js";
-import { cn } from "@/components/lib/utils.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { describeAutomationCardSchedule } from "@/settings/automationCardSchedule.js";
 import type { ToolCallBlockRenderContext } from "@/ToolCallBlocks/shared.js";
@@ -18,14 +16,7 @@ export interface CronCreateAutomationSummary {
   maxRuns?: number;
 }
 
-const SCHEDULE_RULE_UNITS = new Set([
-  "minute",
-  "hourly",
-  "daily",
-  "weekly",
-  "monthly",
-  "yearly",
-]);
+const SCHEDULE_RULE_UNITS = new Set(["minute", "hourly", "daily", "weekly", "monthly", "yearly"]);
 
 function isScheduleRule(value: unknown): value is ZCodeAutomationScheduleRule {
   // 宽松结构校验：输出可能来自协议或历史工具结果，字段宽松地放行后由 describe 层兜底。
@@ -38,9 +29,7 @@ function isScheduleRule(value: unknown): value is ZCodeAutomationScheduleRule {
 }
 
 function normalizeToolName(value: unknown): string {
-  return typeof value === "string"
-    ? value.toLowerCase().replace(/[^a-z0-9]/gu, "")
-    : "";
+  return typeof value === "string" ? value.toLowerCase().replace(/[^a-z0-9]/gu, "") : "";
 }
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -116,8 +105,7 @@ export function readCronCreateAutomationOutputSummary(
   const scheduleRule = isScheduleRule(automation.scheduleRule)
     ? (automation.scheduleRule as ZCodeAutomationScheduleRule)
     : undefined;
-  const recurring =
-    typeof automation.recurring === "boolean" ? automation.recurring : undefined;
+  const recurring = typeof automation.recurring === "boolean" ? automation.recurring : undefined;
   const maxRuns =
     typeof automation.maxRuns === "number" && Number.isFinite(automation.maxRuns)
       ? automation.maxRuns
@@ -160,10 +148,8 @@ export function readCronCreateAutomationSummary(
 
 export function CronCreateAutomationCard({
   automation,
-  onOpenAutomationsMain,
 }: {
   automation: CronCreateAutomationSummary;
-  onOpenAutomationsMain?: (automationId?: string) => void;
 }) {
   const { intl } = useZCodeIntl();
   const title =
@@ -180,7 +166,6 @@ export function CronCreateAutomationCard({
         intl,
       )
     : intl.formatMessage({ id: "automations.chatCreated.scheduleFallback" });
-  const canOpenAutomations = Boolean(onOpenAutomationsMain);
 
   return (
     <div
@@ -195,22 +180,6 @@ export function CronCreateAutomationCard({
           <div className="truncate text-ui-base font-medium text-foreground">{title}</div>
           <div className="mt-0.5 truncate text-ui-base text-foreground-subtle">{schedule}</div>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          data-testid={TID_CRON_CREATE_OPEN}
-          className={cn(
-            // 次级文字色加尾箭头会让明确的导航操作显得像辅助说明。
-            // 固定 h-7 会压缩文字热区，导致视觉内边距无法达到上下 6px。
-            "h-auto rounded-lg border-border/70 bg-transparent px-3 py-1.5 text-ui-base text-foreground hover:bg-hover hover:text-foreground",
-            !canOpenAutomations && "opacity-50",
-          )}
-          disabled={!canOpenAutomations}
-          onClick={() => onOpenAutomationsMain?.(automation.automationId)}
-        >
-          <span>{intl.formatMessage({ id: "automations.chatCreated.open" })}</span>
-        </Button>
       </div>
     </div>
   );
@@ -224,10 +193,5 @@ export function CronCreateToolCallBlock(context: ToolCallBlockRenderContext) {
     return <FallbackToolCallBlock {...context} />;
   }
 
-  return (
-    <CronCreateAutomationCard
-      automation={automation}
-      onOpenAutomationsMain={context.onOpenAutomationsMain}
-    />
-  );
+  return <CronCreateAutomationCard automation={automation} />;
 }

@@ -1,12 +1,23 @@
-// Model adapters backed by the Vercel AI SDK
+export {
+  piFinish,
+  desktopModelEvent,
+  assistant,
+  transcript,
+  endpoint,
+  cost,
+} from "./pi-messages.js";
+export { createNetworkProxyFetch } from "../network/proxy-fetch.js";
 export * from "./errors.js";
 export * from "./model-execution.js";
 export * from "./runner.js";
+export {
+  normalizeReasoningHistory,
+  normalizeOpenAiReasoningHistory,
+} from "./reasoning-history-normalization.js";
 export * from "./model.js";
 export * from "./retry-policy.js";
 export * from "./workflow-model-failure-policy.js";
-export * from "./transform.js";
-export * from "./tool-transform.js";
+
 export { createProviderEndpointRoutingPort } from "./endpoint-routing-edition/index.js";
 export type { ProviderEndpointRoutingFactoryOptions } from "./provider-endpoint-routing-options.js";
 export * from "./provider-endpoint-routing-fetch.js";

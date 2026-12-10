@@ -59,7 +59,6 @@ Electron 候选用例：`packages/desktop/test/e2e/conversation-session/composer
 - E2E artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260908135636857-p81797-6b6d86ab55faaebc/summary.md`（本地忽略产物，不入库）。
 - `pnpm typecheck`、`typecheck:e2e`、lint、fixture check、conversation coverage audit、改动 TS/JSON 格式检查通过；lint 为已有 43 warnings / 0 errors。
 - `verify:pre-push` 通过，但其 affected runner 只比较提交范围，未提交时会跳过；以上 3000 项另用同一 lint-staged related runner 显式传工作区改动执行。
-- 全仓 `pnpm fmt:check` 未通过：仓库既有大量格式差异，且 `docs/electron/docs/fiddles/` 下示例 HTML 存在解析错误；未批量修改无关文件。
 - 未验证真实手机远控、Windows/Linux；未执行人工 promotion 或 Docker suite。本用例保持 pending，供后续人工验收。
 
 ## 会话列表读取范围

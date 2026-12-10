@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ModelToolContract } from "@zcode/contracts";
-import { TestAiSdkModelAdapter, TestProviderConfigFixture } from "./test-provider-config.js";
+import { TestPiModelAdapter, TestProviderConfigFixture } from "./test-provider-config.js";
 import { createTestModelProperties } from "./test-model-format.js";
 
 describe("MFJS 使用固定执行模型的 properties", () => {
@@ -35,7 +35,7 @@ describe("MFJS 使用固定执行模型的 properties", () => {
           );
         });
         const properties = createTestModelProperties({}, { requiresMfjsToolSchema: enabled });
-        const model = new TestAiSdkModelAdapter({ registry }).createModel({
+        const model = new TestPiModelAdapter({ registry }).createModel({
           providerId: "mfjs",
           modelId: "test-model",
           properties,

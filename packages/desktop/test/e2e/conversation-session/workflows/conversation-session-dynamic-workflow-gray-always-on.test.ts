@@ -80,9 +80,5 @@ describe("动态工作流灰度命中（alwaysOn）", () => {
       timeout: 30000,
       timeoutMsg: "自动化页标题没有「工作流」切换",
     });
-    await waitForTestIdByDom(automationsPageTabTestId("automation"), {
-      timeout: 30000,
-      timeoutMsg: "自动化页标题没有「自动化」切换",
-    });
   });
 });

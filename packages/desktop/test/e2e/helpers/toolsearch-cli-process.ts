@@ -123,7 +123,7 @@ export async function createToolSearchCliFixture(
     ...(options.modelIo ? { ZCODE_RUNTIME_ENV: "development" } : {}),
     ZCODE_DATA_BASE_DIR: root,
     ZCODE_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
-    ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: join(repoRoot, "config/provider/zcode-builtin.json"),
+    ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: join(repoRoot, "packages/provider-node/resources/zcode-builtin.json"),
   };
   return {
     root,

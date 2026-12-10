@@ -1,65 +1,28 @@
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { createOpenAI } from "@ai-sdk/openai";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { wireProvider, wireResult } from "./pi-capture.js";
 import { ModelErrorCode } from "@zcode/contracts";
-import { generateText } from "ai";
 import { describe, expect, it } from "vitest";
 import { AiSdkModelAdapterError } from "../src/model/errors.js";
-import { toAiSdkMessages } from "../src/model/index.js";
+import { piHistory } from "./pi-capture.js";
 
 const TOOL_CALL_ID = "call_empty_name";
 const MODEL_CONTENT = "<tool_use_error>Error: No such tool available: </tool_use_error>";
 
 describe("empty tool name provider projection", () => {
-  it("gives explicit apiFormat precedence over provider kind", () => {
-    const messages = emptyToolMessages();
-
-    const anthropic = toAiSdkMessages(messages, {
-      apiFormat: "anthropic-messages",
-      providerKind: "openai-compatible",
-    });
-    const chatCompletions = toAiSdkMessages(messages, {
-      apiFormat: "openai-chat-completions",
-      providerKind: "anthropic",
-    });
-
-    expect((anthropic[0] as any).content[0].toolName).toBe("");
-    expect((anthropic[1] as any).content[0].toolName).toBe("");
-    expect((chatCompletions[0] as any).content[0].toolName).toBe("empty_tool_name");
-    expect((chatCompletions[1] as any).content[0].toolName).toBe("empty_tool_name");
-  });
-
-  it("reads apiFormat from provider options when the direct format is absent", () => {
-    const messages = toAiSdkMessages(emptyToolMessages(), {
-      providerKind: "openai-compatible",
-      providerOptions: { apiFormat: "anthropic-messages" },
-    });
-
-    expect((messages[0] as any).content[0].toolName).toBe("");
-    expect((messages[1] as any).content[0].toolName).toBe("");
-  });
-
-  it("falls back only to provider kind and does not infer the format from a URL", () => {
-    const anthropic = toAiSdkMessages(emptyToolMessages(), {
-      providerKind: "anthropic",
-      providerOptions: { baseURL: "https://api.openai.example/v1" },
-    });
-    const openAiCompatible = toAiSdkMessages(emptyToolMessages(), {
-      providerKind: "openai-compatible",
-      providerOptions: { baseURL: "https://api.anthropic.example/v1/messages" },
-    });
-
-    expect((anthropic[0] as any).content[0].toolName).toBe("");
-    expect((anthropic[1] as any).content[0].toolName).toBe("");
-    expect((openAiCompatible[0] as any).content[0].toolName).toBe("empty_tool_name");
-    expect((openAiCompatible[1] as any).content[0].toolName).toBe("empty_tool_name");
-  });
+  it.each(["anthropic-messages", "openai-completions", "openai-responses"] as const)(
+    "uses the selected protocol for empty names (%s)",
+    (api) => {
+      const [assistant, result] = piHistory(emptyToolMessages(), api);
+      const expected = api === "anthropic-messages" ? "" : "empty_tool_name";
+      expect(assistant).toMatchObject({ content: [{ type: "toolCall", name: expected }] });
+      expect(result).toMatchObject({ toolName: expected });
+    },
+  );
 
   it.each([{ toolCallId: undefined, toolName: "Read" }])(
     "keeps rejecting incomplete tool-result identity %#",
     ({ toolCallId, toolName }) => {
       expect(() =>
-        toAiSdkMessages([
+        piHistory([
           {
             role: "tool",
             content: MODEL_CONTENT,
@@ -97,7 +60,7 @@ describe("empty tool name provider projection", () => {
       for (const messages of invalidMessages) {
         let error: unknown;
         try {
-          toAiSdkMessages(messages as never);
+          piHistory(messages as never);
         } catch (caught) {
           error = caught;
         }
@@ -112,20 +75,17 @@ describe("empty tool name provider projection", () => {
 
   it("keeps the raw empty name on Anthropic wire", async () => {
     let requestBody: any;
-    const provider = createAnthropic({
+    const provider = wireProvider("anthropic", {
       apiKey: "fake-key",
       baseURL: "https://api.example.test",
       fetch: captureRejectedRequest((body) => {
         requestBody = body;
       }),
     });
-    const messages = toAiSdkMessages(emptyToolMessages(), {
-      apiFormat: "anthropic-messages",
-      providerKind: "anthropic",
-    });
+    const messages = emptyToolMessages();
 
     await expect(
-      generateText({ maxRetries: 0, messages, model: provider("anthropic-model") }),
+      wireResult({ maxRetries: 0, messages, model: provider("anthropic-model") }),
     ).rejects.toBeDefined();
 
     expect(requestBody.messages).toEqual([
@@ -149,7 +109,7 @@ describe("empty tool name provider projection", () => {
 
   it("uses the placeholder only for Chat Completions assistant function name", async () => {
     let requestBody: any;
-    const provider = createOpenAICompatible({
+    const provider = wireProvider("openai-compatible", {
       apiKey: "fake-key",
       baseURL: "https://api.example.test/v1",
       name: "empty-name-chat",
@@ -157,13 +117,10 @@ describe("empty tool name provider projection", () => {
         requestBody = body;
       }),
     });
-    const messages = toAiSdkMessages(emptyToolMessages(), {
-      apiFormat: "openai-chat-completions",
-      providerKind: "openai-compatible",
-    });
+    const messages = emptyToolMessages();
 
     await expect(
-      generateText({ maxRetries: 0, messages, model: provider("chat-model") }),
+      wireResult({ maxRetries: 0, messages, model: provider("chat-model") }),
     ).rejects.toBeDefined();
 
     const assistant = requestBody.messages.find((message: any) => message.role === "assistant");
@@ -183,20 +140,17 @@ describe("empty tool name provider projection", () => {
 
   it("uses the placeholder only for Responses function_call name", async () => {
     let requestBody: any;
-    const provider = createOpenAI({
+    const provider = wireProvider("openai", {
       apiKey: "fake-key",
       baseURL: "https://api.example.test/v1",
       fetch: captureRejectedRequest((body) => {
         requestBody = body;
       }),
     });
-    const messages = toAiSdkMessages(emptyToolMessages(), {
-      apiFormat: "openai-responses",
-      providerKind: "openai",
-    });
+    const messages = emptyToolMessages();
 
     await expect(
-      generateText({ maxRetries: 0, messages, model: provider.responses("responses-model") }),
+      wireResult({ maxRetries: 0, messages, model: provider("responses-model") }),
     ).rejects.toBeDefined();
 
     const functionCall = requestBody.input.find((item: any) => item.type === "function_call");

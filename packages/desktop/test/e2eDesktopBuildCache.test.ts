@@ -196,7 +196,6 @@ describe("desktop E2E build cache", () => {
     expect(E2E_DESKTOP_REQUIRED_OUTPUT_PATHS).toEqual([
       "out/main/index.js",
       "out/host/index.js",
-      "out/scheduler/index.js",
       "out/extension-host/index.js",
       "out/preload/index.cjs",
       "out/preload/resourceManager.cjs",

@@ -7,7 +7,7 @@ import {
   type ModelStreamEvent,
   type ModelTextRequest,
 } from "@zcode/contracts";
-import type { TestAiSdkModelAdapter } from "./test-provider-config.js";
+import type { TestPiModelAdapter } from "./test-provider-config.js";
 import { createTestModelProperties } from "./test-model-format.js";
 import type { ZhipuAccountMode } from "@zcode/provider";
 
@@ -18,7 +18,7 @@ type TestModelTextRequest = ModelTextRequest & {
 };
 
 export function executeAdapterGenerateText(
-  adapter: TestAiSdkModelAdapter,
+  adapter: TestPiModelAdapter,
   request: TestModelTextRequest,
 ): Promise<ModelResult> {
   const model = createAdapterTestModel(adapter, request);
@@ -28,7 +28,7 @@ export function executeAdapterGenerateText(
 }
 
 export function executeAdapterStreamText(
-  adapter: TestAiSdkModelAdapter,
+  adapter: TestPiModelAdapter,
   request: TestModelTextRequest,
 ): AsyncIterable<ModelStreamEvent> {
   const model = createAdapterTestModel(adapter, request);
@@ -37,7 +37,7 @@ export function executeAdapterStreamText(
   );
 }
 
-function createAdapterTestModel(adapter: TestAiSdkModelAdapter, request: TestModelTextRequest) {
+function createAdapterTestModel(adapter: TestPiModelAdapter, request: TestModelTextRequest) {
   const maxOutputTokens = request.maxOutputTokens ?? 32_000;
   return adapter.createModel({
     ...(request.accountMode || request.refreshRuntimeHeadersBeforeAttempt

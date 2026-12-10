@@ -1,4 +1,6 @@
-import { clearAppData } from "#e2e/helpers/desktop-app";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 import { waitForUpstreamNetworkCapture } from "#e2e/helpers/upstream-capture";
 import {
   E2E_REPLY_TOKEN,
@@ -11,7 +13,7 @@ import {
   waitForV4UserMessageContaining,
 } from "#e2e/helpers/v4-conversation";
 import {
-  buildReadonlyToolPrompt,
+  E2E_READONLY_TOOL_FILE_PATH,
   ensureReadonlyToolFixtureFile,
 } from "#e2e/helpers/conversation-session-readonly-tool";
 
@@ -29,7 +31,7 @@ describe("会话区首发和完成态 E2E", () => {
     await ensureReadonlyToolFixtureFile();
 
     const runId = Date.now();
-    const firstPrompt = buildReadonlyToolPrompt(`E2E_FIRST_SEND_${runId}`);
+    const firstPrompt = `E2E_FIRST_SEND_${runId}: Use the native read tool on ${E2E_READONLY_TOOL_FILE_PATH}, then reply with exactly "${E2E_REPLY_TOKEN}".`;
     await sendV4Prompt(firstPrompt);
     await waitForV4ComposerText("", "首发后输入框没有清空");
     await waitForV4UserMessageContaining(firstPrompt);
@@ -55,10 +57,38 @@ describe("会话区首发和完成态 E2E", () => {
     await waitForUpstreamNetworkCapture(`E2E_SECOND_TURN_${runId}`);
     await waitForV4AssistantMessageContaining(E2E_REPLY_TOKEN);
 
+    await waitForV4ConversationState(
+      (snapshot) => snapshot.state === "idle",
+      "第二轮完成后会话没有回到 idle",
+      90000,
+    );
+
     const finalSnapshot = await getV4ConversationState();
     expect(finalSnapshot.sessionId || finalSnapshot.taskId).toBe(
       firstSnapshot.sessionId || firstSnapshot.taskId,
     );
     expect(finalSnapshot.queueCount).toBe(0);
+
+    // 旧循环也能产出相同的 UI 行。读取 Pi 的 JSONL，确认两轮都由同一个原生会话写入。
+    const history = await readFile(
+      join(
+        getE2EAppDataPaths().storageRoot,
+        "cli",
+        "db",
+        "db.sqlite.pi-sessions",
+        `${firstSnapshot.sessionId}.jsonl`,
+      ),
+      "utf8",
+    );
+    const [header, ...entries] = history
+      .trimEnd()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    expect(header).toMatchObject({ type: "session", id: firstSnapshot.sessionId });
+    const prompts = entries
+      .filter((entry) => entry.type === "message" && entry.message.role === "user")
+      .map((entry) => JSON.stringify(entry.message.content));
+    expect(prompts.some((prompt) => prompt.includes(`E2E_FIRST_SEND_${runId}`))).toBe(true);
+    expect(prompts.some((prompt) => prompt.includes(`E2E_SECOND_TURN_${runId}`))).toBe(true);
   });
 });

@@ -20,7 +20,7 @@ sshd → logind 会话 → user@UID.service
 重连：新 SSH 会话 → user manager 重新拉起 → 全新 Core（新端口）→ 原轮次已中断，只能手动继续
 ```
 
-- 单元定义：`packages/zcode-server-cli/src/platform/serviceManager.ts:66-71`；探测与注册：`:166-196`、`:212-214`。产品代码不处理 linger；唯一的 `enable-linger` 调用在验证脚本 `packages/zcode-server-cli/scripts/verify-remote-ssh.mjs:164`。
+- 单元定义：`packages/zcode-server-cli/src/platform/serviceManager.ts:66-71`；探测与注册：`:166-196`、`:212-214`。产品代码不处理 linger；旧验证脚本曾在测试准备阶段执行 `enable-linger`。
 - 复现（Docker：Ubuntu 22.04 + systemd 249 + sshd，真实 3.16.2 包）：会话结束后 10.07s `Stopping User Manager`，随即 `Stopped ZCode Server`；注入服务 cgroup 的 `nohup sleep` 也被杀；停止后 status.json 仍写着 ready 与已死的 pid/port。
 
 | 实验                    | 断开间隔 | 结果                        |

@@ -17,7 +17,7 @@ import { applyPermissionUpdates } from "./permission-rules.js";
 import type { ToolExecutorDeps } from "./types.js";
 
 export async function loadProjectPermissionRuleset(
-  deps: ToolExecutorDeps,
+  deps: Pick<ToolExecutorDeps, "sessionId" | "sessionStore">,
 ): Promise<PermissionRuleset | null> {
   if (!deps.sessionStore) return null;
   const session = await deps.sessionStore.getSession(deps.sessionId);

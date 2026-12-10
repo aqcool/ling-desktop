@@ -92,13 +92,9 @@ pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/infrastructure/smoke/
 
 只有 capture 模式和真实 provider smoke 需要真实地址与 key，仓库不提供默认值。
 WDIO 按顺序读取 `packages/desktop/.env.e2e.local`、根目录 `.env.e2e.local`；shell 里显式传入的值优先。
-根目录 `.env.e2e.local.example` 只列出变量名、值留空，不作为 fallback 读取。推荐写到本地忽略文件里：
-
-```bash
-cp .env.e2e.local.example .env.e2e.local
-```
-
-然后在 `.env.e2e.local` 里填写地址、key 与模型。GLM highspeed 录制优先读取
+创建本地忽略的 `.env.e2e.local`，按需填写 `E2E_PROVIDER_BASE_URL`、
+`E2E_PROVIDER_API_KEY`、`E2E_PROVIDER_MODEL` 和 `E2E_PROVIDER_SECONDARY_MODEL`。
+GLM highspeed 录制优先读取
 `GLM_HIGHSPEED_E2E_API_KEY`，也兼容 `BIGMODEL_API_KEY` / `ZHIPUAI_API_KEY`。
 
 `*.local` 表示本机私有配置，适合长期个人 API key，已被 `.gitignore` 忽略；不要把真实 key 写进可提交的 `.env.e2e`。

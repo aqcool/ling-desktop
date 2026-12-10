@@ -1,5 +1,4 @@
 // Main 侧的扩展进程监管器（docs/plugins/extension-host.md §3.2、§12.1）。
-// 进程管理、日志转发、退出收口照抄 desktopCronScheduler.ts；新增崩溃恢复：
 // gen 代际、崩溃预算、存活探测、环境变量白名单、计划重启与重新加载、牵线一个 Window Host。
 // 日志控制台（§16.8）：监管器是日志环形缓冲的唯一 owner，写日志文件的同一行同时进缓冲。
 import { MessageChannelMain, utilityProcess as electronUtilityProcess } from "electron";

@@ -122,14 +122,14 @@ JSON-001 使用显式 responseJsonSchema，结构符合 Schema 是协议能力�
 
 ## 使用方式
 
-仓库维护 `config/provider/regression/providers.example.json` 和 `test-list.json`。将 Provider 示例复制到私有目录，填入两个入口各自的 Key，将 `builtinFile` 指向要测试的内置 JSON（可使用相对 Provider 配置文件的路径）。需要可独立使用的容器母板时，把这份内置 JSON 一起放入私有目录。不要将填好 Key 的文件复制回仓库。
+仓库维护 `apps/zcode-cli/tools/provider-regression/examples/providers.example.json` 和 `test-list.json`。将 Provider 示例复制到私有目录，填入两个入口各自的 Key，将 `builtinFile` 指向要测试的内置 JSON（可使用相对 Provider 配置文件的路径）。需要可独立使用的容器母板时，把这份内置 JSON 一起放入私有目录。不要将填好 Key 的文件复制回仓库。
 
 OpenAI 另维护 `providers.openai.example.json` 和 `test-list.openai.json`，供 Luna/Terra 后续验证使用，本轮未实际调用。清单附带 `fixtures/color.png` 与 `fixtures/marker.pdf`，覆盖六个思考档位和其余六项用例，共 24 项；缺 Key 时为未测，`--dry-run` 只预览，不能作为真实通过证据。复制 Provider 文件后修正 `builtinFile` 路径；清单与素材可继续使用仓库中的原路径。准备与能力依据见[Terra 维护规格](./openai-terra.md)。
 
 从仓库根目录运行（路径换成自己的文件）：
 
 ```bash
-pnpm provider:regression --providers /private/providers.json --list config/provider/regression/test-list.json --output /private/reports/run-001
+pnpm provider:regression --providers /private/providers.json --list apps/zcode-cli/tools/provider-regression/examples/test-list.json --output /private/reports/run-001
 ```
 
 加 `--dry-run` 只列出匹配结果并生成预览报告，不发网络请求。路径按当前命令目录解析，`builtinFile` 相对于 Provider 配置文件解析。`--output` 指定报告根目录；省略时使用 Provider 配置所在目录的 `reports/`。每次自动创建唯一 run-id 子目录，生成 `report.json`，正常收尾时另存 `report.md`，不覆盖旧结果。正式运行若有失败、待复核或未测，退出码为 1；取消为 130；配置或保存错误为 2。

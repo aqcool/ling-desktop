@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import { Console } from "node:console";
 import { Writable } from "node:stream";
 import { test } from "node:test";
-import { generateText } from "ai";
-import { MockLanguageModelV3 } from "ai/test";
 import { extractDisallowedToolsArgs } from "../src/arguments.js";
 import { installStderrConsoleBoundary } from "../src/protocol-console.js";
 import { interceptKnownRuntimeWarnings } from "../src/runtime-warnings.js";
@@ -20,39 +18,22 @@ function output() {
   return { stream, read: () => text };
 }
 
-test("TUI console captures real AI SDK warnings while preserving model output and explicit errors", async () => {
+test("TUI console captures dependency warnings while preserving explicit errors", async () => {
   const stdout = output();
   const stderr = output();
   const previousConsole = globalThis.console;
-  const previousWarningLogger = globalThis.AI_SDK_LOG_WARNINGS;
   globalThis.console = new Console({ stdout: stdout.stream, stderr: stderr.stream });
   const restoreConsole = installStderrConsoleBoundary(stderr.stream);
   const warnings = interceptKnownRuntimeWarnings(stderr.stream);
   const tui = interceptTuiStderr(stderr.stream);
-  globalThis.AI_SDK_LOG_WARNINGS = undefined;
   try {
-    const result = await generateText({
-      prompt: "test",
-      model: new MockLanguageModelV3({
-        doGenerate: {
-          content: [{ type: "text", text: "model response" }],
-          finishReason: { unified: "stop", raw: "stop" },
-          usage: {
-            inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-            outputTokens: { total: 1, text: 1, reasoning: 0 },
-          },
-          warnings: [{ type: "other", message: "sdk-warning-regression" }],
-        },
-      }),
-    });
+    console.warn("sdk-warning-regression");
     console.info("dependency info");
     console.debug("dependency debug");
     console.log("dependency log");
     console.error("dependency error");
-    assert.equal(result.text, "model response");
     assert.equal(stdout.read(), "");
     assert.equal(stderr.read(), "");
-    assert.match(tui.bufferedOutput, /AI SDK Warning System/);
     assert.match(tui.bufferedOutput, /sdk-warning-regression/);
     assert.match(tui.bufferedOutput, /dependency info/);
     assert.match(tui.bufferedOutput, /dependency debug/);
@@ -62,13 +43,11 @@ test("TUI console captures real AI SDK warnings while preserving model output an
     assert.equal(stderr.read(), "Error: actionable CLI failure\n");
     tui.restore({ flush: true });
     assert.match(stderr.read(), /sdk-warning-regression/);
-    assert.doesNotMatch(stderr.read(), /AI SDK Warning System/);
   } finally {
     tui.restore();
     warnings.restore();
     restoreConsole();
     globalThis.console = previousConsole;
-    globalThis.AI_SDK_LOG_WARNINGS = previousWarningLogger;
   }
 });
 

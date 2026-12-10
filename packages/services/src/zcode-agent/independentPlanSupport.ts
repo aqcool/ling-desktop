@@ -26,7 +26,11 @@ export function ensureIndependentPlanSupport(
 type CapabilityClient = Pick<ZCodeProtocolClient, "request">;
 const discoveredCapabilities = new WeakMap<
   object,
-  Promise<{ historyFirst?: boolean; pluginDiscoveryUi?: boolean; pluginExtensionSummary?: boolean }>
+  Promise<{
+    historyFirst?: boolean;
+    pluginDiscoveryUi?: boolean;
+    pluginExtensionSummary?: boolean;
+  }>
 >();
 function discoverCapabilities(client: CapabilityClient) {
   let result = discoveredCapabilities.get(client);

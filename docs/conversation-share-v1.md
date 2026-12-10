@@ -38,10 +38,8 @@ Web preview
   -> 当前本地 workspace 新 task/session + shared_context + 全部产物
 ```
 
-Share 落地页是独立静态构建：`pnpm run build:web-share` 使用 Vite `base=/cn/share/`，由
-`Dockerfile.web-share` 和 `nginx.web-share.conf` 发布到 `/cn/share` 与 `/share` 两个语言入口。
-两者共用同一份 SPA 和静态资源，路径前缀决定中文或英文 UI locale；它与 `/remote/v4` 使用独立镜像、
-Deployment、CI Job 和回滚版本；公开 Preview 匿名访问，private Preview 使用同源 Web OAuth。
+Share 落地页使用 `pnpm build:web-share` 独立生成 Vite 静态产物。静态站点提供 `/cn/share` 与
+`/share` 两个语言入口，路径前缀决定 UI locale。公开 Preview 匿名可访问，private Preview 使用同源 Web OAuth。
 
 裁剪构建只安装 `@zcode/web-share` 的依赖闭包。复用的 Web/UI 源文件不能依赖完整工作区的
 `node_modules` 链接；Vite 对 `@zcode/shared` 根入口使用精确匹配的源码别名，避免从 Web
@@ -49,15 +47,12 @@ Deployment、CI Job 和回滚版本；公开 Preview 匿名访问，private Prev
 `@zcode/shared/*` 子路径（如 `test-ids`、`zcode-protocol-v4`）都要在 `packages/web-share/vite.config.ts`
 登记精确的源码别名。隔离构建回归覆盖此约束。
 
-镜像和 nginx 路由的手工验收用 `scripts/test-web-share-build.sh`（需要本机 Docker，不需要 CUA Git
-凭据）。它校验构建产物落在 `/cn/share/assets`，
-并确认 `/cn/share`、`/share` 两个入口和 callback 都能访问，同时不服务 `/remote/v4`；这些
-base 路径和路由隔离在单测里覆盖不到，改动 Dockerfile 或 nginx 配置后应该跑一次。
+构建及路由验收见 [Share 静态构建](web-share/web-share-static-deployment.md)。
 
 OAuth callback 按语言入口提供 `/cn/share/callback` 与 `/share/callback`，登录凭据仍写入同源
 `BrowserOAuthCredentialRepo`，因此登录后两个 Share 入口、`/remote` 和其他 Web 路径共享同一 Web
 session。Web JWT 不进入 Deep Link，也不传给 Desktop。两个入口不互相重定向，避免英文页面被切换为
-中文 locale；静态资源和 callback 均由 share 镜像独立托管。
+中文 locale；静态资源和 callback 均由 Share 静态站点托管。
 
 权限映射固定为：`private` 需要 owner Web OAuth 后才能 Preview/import；`public_readonly` 和
 `public_importable` 的 Preview 完全匿名开放。匿名请求 private 时，`401/3213` 或隐匿策略下的

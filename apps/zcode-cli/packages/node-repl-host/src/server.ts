@@ -15,16 +15,6 @@ import {
   type NodeReplRequestMeta,
   type NodeReplRunResult,
 } from "@zcode/core/repl";
-import { createComputerUseRuntime, type ComputerUseRuntime } from "@zcode/zcode-cua";
-import {
-  startInProcessComputerUseBroker,
-  type InProcessComputerUseBroker,
-} from "@zcode/zcode-cua/broker/in-process";
-import {
-  BROKER_SOCKET_ENV,
-  IN_PROCESS_BROKER_SOCKET,
-  mintBrokerSocketPath,
-} from "@zcode/zcode-cua/broker/socketPath";
 // 只加载 broker 协议常量；shared 总入口会初始化无关领域的 schema。
 import {
   NODE_REPL_BROWSER_BROKER_SOCKET_ENV,
@@ -41,12 +31,6 @@ import {
   createNodeReplCallLedger,
   type NodeReplBrowserBrokerUpstream,
 } from "./call-ledger/contract.js";
-import {
-  createComputerUseBridgeGlobals,
-  type ActiveCuaNodeReplCall,
-  type NodeReplCuaBrokerConnection,
-} from "./cua-bridge.js";
-import { createNodeReplCuaBroker, type NodeReplCuaBroker } from "./cua-broker.js";
 import {
   isDirectMcpEntrypoint,
   installNodeReplProcessGuards,
@@ -65,13 +49,7 @@ const UNTRUSTED_SESSION_KEY = "__unscoped__";
 const WORKER_KIND = "zcode-node-repl-call";
 export const NODE_REPL_MCP_PROCESS_TITLE = "zcode-node-repl-mcp";
 const pluginRoot = process.env.ZCODE_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT ?? process.cwd();
-// CUA 与 Browser Use 共用 node_repl host，但文档和 native 依赖必须按领域隔离；
-// 否则 CUA skill 会因为 host root 恰好来自 Browser Use 而再次产生隐式依赖。
 const browserDocumentationRoot = resolve(pluginRoot, "docs");
-const cuaDocumentationRoot = resolve(
-  process.env.ZCODE_CUA_PLUGIN_ROOT ?? pluginRoot,
-  "docs",
-);
 const jsInputSchema = z
   .object({
     code: z.string(),
@@ -111,7 +89,6 @@ export interface NodeReplExecuteInput {
   requestMeta: NodeReplRequestMeta;
   signal: AbortSignal;
   syncTimeoutMs: number;
-  cuaBroker?: NodeReplCuaBrokerConnection;
   browserBroker?: NodeReplBrowserBrokerConnection;
 }
 
@@ -127,7 +104,6 @@ interface WorkerCallData {
   kind: typeof WORKER_KIND;
   requestMeta: NodeReplRequestMeta;
   syncTimeoutMs: number;
-  cuaBroker?: NodeReplCuaBrokerConnection;
   browserBroker?: NodeReplBrowserBrokerConnection;
 }
 
@@ -142,7 +118,6 @@ export function setNodeReplMcpProcessTitle(target: { title: string } = process):
 export function createInProcessNodeReplExecutor(): NodeReplExecutor {
   return async (input) => {
     let activeCall: ActiveNodeReplCall | undefined;
-    let activeCuaCall: ActiveCuaNodeReplCall | undefined;
     let session: NodeReplSession;
     const generation = 1;
     session = new NodeReplSession({
@@ -155,22 +130,10 @@ export function createInProcessNodeReplExecutor(): NodeReplExecutor {
             getActiveCall: () => activeCall,
             session: () => session,
           }),
-          ...createComputerUseBridgeGlobals({
-            broker: input.cuaBroker,
-            generation,
-            getActiveCall: () => activeCuaCall,
-            session: () => session,
-            documentationRoot: cuaDocumentationRoot,
-          }),
         }),
       protectProtocolStdio: true,
     });
     activeCall = {
-      generation,
-      requestMeta: input.requestMeta,
-      signal: input.signal,
-    };
-    activeCuaCall = {
       generation,
       requestMeta: input.requestMeta,
       signal: input.signal,
@@ -183,7 +146,6 @@ export function createInProcessNodeReplExecutor(): NodeReplExecutor {
       });
     } finally {
       activeCall = undefined;
-      activeCuaCall = undefined;
       session.dispose();
     }
   };
@@ -192,19 +154,12 @@ export function createInProcessNodeReplExecutor(): NodeReplExecutor {
 export function createNodeReplMcpRuntime(
   input: {
     executeJs?: NodeReplExecutor;
-    cuaRuntime?: ComputerUseRuntime;
     /** ZCode 主进程浏览器 broker 的地址和 token；默认从环境变量读取（测试注入假 broker）。 */
     browserBrokerUpstream?: NodeReplBrowserBrokerUpstream;
   } = {},
 ): NodeReplMcpRuntime {
   const executeJs = input.executeJs ?? executeJsInWorker;
-  const cuaRuntime =
-    input.cuaRuntime ?? captureComputerUseRuntimeFromEnvironment();
-  // 本次调用的可信事实只由主线程的两个 broker 记进账本（20-node-repl-call-ledger.md）。
   const ledger = createNodeReplCallLedger();
-  const cuaBroker = cuaRuntime
-    ? createNodeReplCuaBroker({ runtime: cuaRuntime, ledger, platform: process.platform })
-    : undefined;
   const browserBrokerUpstream =
     input.browserBrokerUpstream ?? browserBrokerUpstreamFromEnvironment(process.env);
   const browserBrokerProxy = browserBrokerUpstream
@@ -270,9 +225,6 @@ export function createNodeReplMcpRuntime(
             requestMeta: callMeta,
             signal,
             syncTimeoutMs: Math.min(timeoutMs, MAX_SYNC_TIMEOUT_MS),
-            ...(cuaBroker
-              ? { cuaBroker: { socketPath: cuaBroker.connection.socketPath, token: call.token } }
-              : {}),
             ...(browserBrokerProxy
               ? {
                   browserBroker: {
@@ -299,9 +251,7 @@ export function createNodeReplMcpRuntime(
       for (const controller of activeCalls) controller.abort();
       activeCalls.clear();
       queues.clear();
-      void cuaBroker?.close();
       void browserBrokerProxy?.close();
-      void cuaRuntime?.dispose();
     },
   };
 }
@@ -313,7 +263,6 @@ async function executeJsInWorker(input: NodeReplExecuteInput): Promise<NodeReplR
     kind: WORKER_KIND,
     requestMeta: input.requestMeta,
     syncTimeoutMs: input.syncTimeoutMs,
-    cuaBroker: input.cuaBroker,
     browserBroker: input.browserBroker,
   };
   const worker = new Worker(new URL(import.meta.url), { workerData: data, env: workerEnvironment() });
@@ -392,15 +341,9 @@ export { installNodeReplProcessGuards, installNodeReplShutdownTriggers };
 export async function main(): Promise<void> {
   setNodeReplMcpProcessTitle();
   const runtimes = new Set<NodeReplMcpRuntime>();
-  // 官方 plugin host 在 main() 返回后会清除短暂恢复的 Helper 凭据，而
-  // serveStdio 的 server factory 要到 MCP initialize 时才执行。过去在 factory 内读取
-  // process.env，必然得到空值，导致 node_repl 永久把 Computer Use 判为 unavailable。
-  // 这里在 main() 生命周期内先捕获 runtime；Worker 只收到二次 bridge token，
-  // 不会接触 Helper 的原始 socket/token。
-  const computerUseRuntime = captureComputerUseRuntimeFromEnvironment();
   const handle = serveStdio(
     () => {
-      const runtime = createNodeReplMcpRuntime({ cuaRuntime: computerUseRuntime });
+      const runtime = createNodeReplMcpRuntime();
       runtimes.add(runtime);
       return runtime.server;
     },
@@ -432,7 +375,6 @@ if (!isMainThread && isWorkerCallData(workerData)) {
     requestMeta: workerData.requestMeta,
     signal: controller.signal,
     syncTimeoutMs: workerData.syncTimeoutMs,
-    cuaBroker: workerData.cuaBroker,
     browserBroker: workerData.browserBroker,
   })
     .then((result) => parentPort?.postMessage(result))
@@ -445,85 +387,6 @@ if (!isMainThread && isWorkerCallData(workerData)) {
         },
       } satisfies NodeReplRunResult);
     });
-}
-
-export function captureComputerUseRuntimeFromEnvironment(
-  env: NodeJS.ProcessEnv = process.env,
-): ComputerUseRuntime | undefined {
-  const socketPath = env[BROKER_SOCKET_ENV]?.trim();
-  if (!socketPath) return undefined;
-  if (socketPath === IN_PROCESS_BROKER_SOCKET) {
-    return createInProcessComputerUseRuntime(env);
-  }
-  return createComputerUseRuntime({
-    brokerSocketPath: socketPath,
-    refreshMarkerPath: env.ZCODE_CUA_PERMISSION_BROKER_REFRESH_MARKER?.trim(),
-  });
-}
-
-/**
- * 独立 CLI 形态：broker 跑在本进程，首次 CUA 调用才加载 native addon 并监听。
- * 启动失败直接抛给本次调用（模型能看到真实原因），不缓存失败，下次调用重试。
- * ensureBrokerAvailable 置空，避免 SDK 默认的 standalone 懒启动去 open 外部 Helper。
- */
-export function createInProcessComputerUseRuntime(
-  env: NodeJS.ProcessEnv,
-  start: (socketPath: string, env: NodeJS.ProcessEnv) => Promise<InProcessComputerUseBroker> = async (
-    socketPath,
-    brokerEnv,
-  ) =>
-    startInProcessComputerUseBroker({
-      socketPath,
-      env: brokerEnv,
-      addonPath: await findSeededCuaAddon(brokerEnv.ZCODE_CUA_PLUGIN_ROOT),
-    }),
-): ComputerUseRuntime {
-  const brokerEnv = { ...env };
-  delete brokerEnv[BROKER_SOCKET_ENV];
-  const socketPath = mintBrokerSocketPath({ env: brokerEnv });
-  let broker: Promise<InProcessComputerUseBroker> | undefined;
-  const ensureBroker = (): Promise<InProcessComputerUseBroker> => {
-    if (broker) return broker;
-    const starting = start(socketPath, brokerEnv);
-    broker = starting;
-    starting.catch(() => {
-      if (broker === starting) broker = undefined;
-    });
-    return starting;
-  };
-  const runtime = createComputerUseRuntime({
-    brokerSocketPath: socketPath,
-    ensureBrokerAvailable: async () => {},
-    env: brokerEnv,
-  });
-  return {
-    execute: async (input) => {
-      await ensureBroker();
-      return runtime.execute(input);
-    },
-    closeSession: (context) => runtime.closeSession(context),
-    dispose: async () => {
-      await runtime.dispose();
-      const running = broker;
-      broker = undefined;
-      const started = await running?.catch(() => undefined);
-      await started?.stop();
-    },
-  };
-}
-
-const SEEDED_CUA_ADDON_PATH = ["native", "ax_native.node"] as const;
-
-/** SEA 发布物把 addon seed 到插件根。源码运行没有这份文件，需要用 ZCODE_CUA_HELPER_ADDON 指定。 */
-export async function findSeededCuaAddon(pluginRoot: string | undefined): Promise<string | undefined> {
-  if (!pluginRoot) return undefined;
-  const candidate = join(pluginRoot, ...SEEDED_CUA_ADDON_PATH);
-  try {
-    await access(candidate);
-    return candidate;
-  } catch {
-    return undefined;
-  }
 }
 
 function isWorkerCallData(value: unknown): value is WorkerCallData {

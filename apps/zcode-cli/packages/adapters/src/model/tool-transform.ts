@@ -1,14 +1,8 @@
-// ============================================================
-// Vercel AI SDK tool transforms
-// ============================================================
-
-import { anthropic } from "@ai-sdk/anthropic";
-import { jsonSchema, tool, type ToolSet } from "ai";
 import { ModelErrorCode, type JsonSchema, type ModelToolContract } from "@zcode/contracts";
 import { AiSdkModelAdapterError } from "./errors.js";
 import { isAnthropicFirstPartyModelId, toStrictToolSchema } from "./strict-tool-schema.js";
 
-export interface AiSdkToolTransformOptions {
+export interface PiToolTransformOptions {
   toolSearchEnabled?: boolean;
   requiresMfjsToolSchema?: boolean;
   supportsNativeWebSearch?: boolean;
@@ -20,75 +14,19 @@ export interface AiSdkToolTransformOptions {
   modelId?: string;
 }
 
-export function toAiSdkTools(
-  tools?: ModelToolContract[],
-  options: AiSdkToolTransformOptions = {},
-): ToolSet | undefined {
-  if (!tools || tools.length === 0) {
-    return undefined;
-  }
-
-  const entries = tools.flatMap((contract): [string, ToolSet[string]][] => {
-    if (contract.providerNative) {
-      const providerTool = toAiSdkProviderNativeTool(contract, options);
-      return providerTool ? [[contract.name, providerTool]] : [];
-    }
-
-    const strictSchema = resolveStrictToolSchema(contract, options);
-    const strict = strictSchema === undefined ? options.defaultStrict : true;
-    const baseTool = {
-      description: contract.description,
-      inputSchema: jsonSchema<unknown>(
-        normalizeToolInputSchema(
-          contract.name,
-          strictSchema ?? (contract.inputSchema as JsonSchema),
-          options,
-        ),
-      ),
-      ...(strict === undefined ? {} : { strict }),
-      needsApproval: contract.needsApproval,
-      ...providerOptionsForClientTool(options, contract),
-    };
-
-    if (!contract.execute) {
-      return [[contract.name, tool<unknown, never>(baseTool)]];
-    }
-
-    return [
-      [
-        contract.name,
-        tool<unknown, unknown>({
-          ...baseTool,
-          execute: async (input, options) =>
-            contract.execute?.(input, {
-              toolCallId: options.toolCallId,
-              abortSignal: options.abortSignal,
-              metadata: {
-                readOnly: contract.readOnly,
-                destructive: contract.destructive,
-                concurrentSafe: contract.concurrentSafe,
-                requiresUserInteraction: contract.requiresUserInteraction,
-                sideEffectScope: contract.sideEffectScope,
-                maxOutputBytes: contract.maxOutputBytes,
-                timeoutMs: contract.timeoutMs,
-                experimentalContext: options.experimental_context,
-              },
-            }),
-        }),
-      ],
-    ];
-  });
-
-  return entries.length > 0 ? (Object.fromEntries(entries) as ToolSet) : undefined;
+export function piTool(contract: ModelToolContract, options: PiToolTransformOptions) {
+  const strict = resolveStrictToolSchema(contract, options);
+  return {
+    name: contract.name,
+    description: contract.description ?? "",
+    parameters: normalizeToolInputSchema(contract.name, strict ?? contract.inputSchema, options),
+    ...(strict ? { strict: true } : {}),
+  };
 }
 
-/**
- * contract 声明 strict、provider 能力匹配、模型具备首方资格且 schema 可表达时，返回严格 schema；
- * 任一条件不满足都返回 undefined，调用方继续发送原 schema，避免兼容端收到陌生字段或非法形状。
- */
 function resolveStrictToolSchema(
   contract: ModelToolContract,
-  options: AiSdkToolTransformOptions,
+  options: PiToolTransformOptions,
 ): JsonSchema | undefined {
   if (contract.strict !== true) return undefined;
   if (options.providerKind !== "anthropic") return undefined;
@@ -99,7 +37,7 @@ function resolveStrictToolSchema(
 function normalizeToolInputSchema(
   toolName: string,
   schema: JsonSchema,
-  options: AiSdkToolTransformOptions,
+  options: PiToolTransformOptions,
 ): JsonSchema {
   if (!options.requiresMfjsToolSchema) {
     return schema;
@@ -226,34 +164,7 @@ function asPlainRecord(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
-function providerOptionsForClientTool(
-  options: AiSdkToolTransformOptions,
-  contract: ModelToolContract,
-): {
-  providerOptions?: Record<string, Record<string, boolean>>;
-} {
-  if (options.providerKind !== "anthropic") {
-    return {};
-  }
-
-  // AI SDK enables Anthropic fine-grained tool input streaming by default
-  // and serializes eager_input_streaming on every function tool. Several
-  // Anthropic-compatible gateways reject that extra tool field, so ZCode opts out
-  // at the provider-option boundary unless a future capability contract enables it.
-  return {
-    providerOptions: {
-      anthropic: {
-        eagerInputStreaming: false,
-        ...(options.toolSearchEnabled && contract.deferLoading ? { deferLoading: true } : {}),
-      },
-    },
-  };
-}
-
-function toAiSdkProviderNativeTool(
-  contract: ModelToolContract,
-  options: AiSdkToolTransformOptions,
-): ToolSet[string] | undefined {
+export function nativeTool(contract: ModelToolContract, options: PiToolTransformOptions) {
   if (contract.providerNative?.logicalName !== "WebSearch") {
     return undefined;
   }
@@ -271,11 +182,13 @@ function toAiSdkProviderNativeTool(
           "Effective Model Config does not support provider-native WebSearch",
         );
       }
-      return anthropic.tools.webSearch_20260209({
-        maxUses,
-        allowedDomains,
-        blockedDomains,
-      }) as ToolSet[string];
+      return {
+        type: "web_search_20260209",
+        name: "web_search",
+        max_uses: maxUses,
+        allowed_domains: allowedDomains,
+        blocked_domains: blockedDomains,
+      };
 
     default:
       throw new AiSdkModelAdapterError(

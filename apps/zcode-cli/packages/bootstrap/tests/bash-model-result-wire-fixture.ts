@@ -19,7 +19,7 @@ import {
   ProviderRegistry,
 } from "@zcode/provider";
 import { createZCodeApp } from "../src/app/create-app.js";
-import { createRuntimeAiSdkModelExecutionConfig } from "../src/model-config.js";
+import { createRuntimePiModelExecutionConfig } from "../src/model-config.js";
 import { createModelAdapter } from "../src/model-factory.js";
 
 const PROVIDER_ID = "bash-wire";
@@ -122,7 +122,7 @@ export async function createFixture(options: { recordHooks?: boolean } = {}): Pr
       env,
       modelAdapter: createModelAdapter({
         env,
-        executionConfig: createRuntimeAiSdkModelExecutionConfig(env),
+        executionConfig: createRuntimePiModelExecutionConfig(env),
       }),
       providerRegistry: registry,
       pluginStorageRoot: join(root, "plugins"),

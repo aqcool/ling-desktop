@@ -102,10 +102,6 @@ describe("动态工作流灰度请求失败（按需加载）", () => {
       timeout: 30000,
       timeoutMsg: "自动化页标题没有「工作流」切换",
     });
-    await waitForTestIdByDom(automationsPageTabTestId("automation"), {
-      timeout: 30000,
-      timeoutMsg: "自动化页标题没有「自动化」切换",
-    });
 
     // 4) 新会话普通一轮：请求带着工具面，但没有工作流工具，Agent/Task 描述没有 CreateWorkflow 行。
     await prepareV4ConversationE2E();

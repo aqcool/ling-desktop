@@ -12,12 +12,6 @@ import { enterPlanModeToolEntry, exitPlanModeToolEntry } from "../src/tool/handl
 import { taskOutputToolEntry } from "../src/tool/handlers/task-output.js";
 import { taskStopToolEntry } from "../src/tool/handlers/task-stop.js";
 import { sendMessageToolEntry } from "../src/tool/handlers/send-message.js";
-import {
-  cronCreateToolEntry,
-  cronListToolEntry,
-  cronDeleteToolEntry,
-  cronPauseSelfToolEntry,
-} from "../src/tool/handlers/cron.js";
 import { createTestRuntimeModel } from "./test-runtime-model.js";
 
 const catalog = [
@@ -41,10 +35,6 @@ describe("ToolSearch semantics", () => {
       taskOutputToolEntry,
       taskStopToolEntry,
       sendMessageToolEntry,
-      cronCreateToolEntry,
-      cronListToolEntry,
-      cronDeleteToolEntry,
-      cronPauseSelfToolEntry,
     ].forEach((entry) => registry.register(entry));
     const tools = registry.toContracts();
     const exposed = buildToolExposure({
@@ -62,17 +52,11 @@ describe("ToolSearch semantics", () => {
       expect(tool.searchHint, tool.name).toBeTruthy();
     for (const [query, name] of [
       ["logs", "TaskOutput"],
-      ["cancel", "CronDelete"],
-      ["active", "CronList"],
-      ["pause", "CronPauseSelf"],
     ]) {
       expect(searchTools(query!, exposed.context.catalog)).toContain(name);
       expect(searchTools(`+${query}`, exposed.context.catalog)).toContain(name);
     }
-    expect(searchTools("+cancel cron", exposed.context.catalog)).toEqual(["CronDelete"]);
     expect(searchTools("+logs absent", exposed.context.catalog)).toEqual(["TaskOutput"]);
-    const scoped = exposed.context.catalog.filter((t) => t.name !== "CronDelete");
-    expect(searchTools("+cancel cron", scoped)).not.toContain("CronDelete");
   });
 
   it("selects canonical tools and aliases without truncating direct selection", () => {

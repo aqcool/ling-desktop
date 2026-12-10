@@ -1,7 +1,8 @@
-import { generateText } from "ai";
+import { piReply } from "./pi-wire.js";
+import { wireResult } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
 import { mergeModelRequestHeaders } from "../src/model/model-request-headers.js";
-import { AiSdkModelExecution } from "../src/model/model-execution.js";
+import { PiModelExecution } from "../src/model/model-execution.js";
 import { createRegistryProviderConfig, parseProviderConfig } from "@zcode/provider";
 
 describe("模型 Header 合并与绑定边界", () => {
@@ -22,21 +23,12 @@ describe("模型 Header 合并与绑定边界", () => {
   it("绑定后默认值/Provider 修改不影响旧 Model，鉴权只覆盖本次请求", async () => {
     const defaults = { "X-Title": "Z Code@electron", "X-ZCode-App-Version": "3.12.0" };
     const requests: Request[] = [];
-    const execution = new AiSdkModelExecution(
+    const execution = new PiModelExecution(
       { defaultHeaders: defaults, env: {} },
       {
         transport: async (input, init) => {
           requests.push(new Request(input, init));
-          return Response.json({
-            id: "msg_headers",
-            type: "message",
-            role: "assistant",
-            model: "model-a",
-            content: [{ type: "text", text: "ok" }],
-            stop_reason: "end_turn",
-            stop_sequence: null,
-            usage: { input_tokens: 1, output_tokens: 1 },
-          });
+          return piReply("anthropic-messages", "fixture");
         },
       },
     );
@@ -74,7 +66,7 @@ describe("模型 Header 合并与绑定边界", () => {
       next.resolveRequest({ options }),
     ];
     for (const model of resolved)
-      await generateText({ model: model.model, prompt: "hello", maxRetries: 0 });
+      await wireResult({ model: model, prompt: "hello", maxRetries: 0 });
     expect(requests.map((r) => r.headers.get("x-title"))).toEqual([
       "Personal",
       "Personal",

@@ -1,0 +1,23 @@
+{
+  "name": "@zcode/pi-session-migration",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "oxlint --no-ignore *.ts tests",
+    "pi": "tsx run-pi.ts",
+    "test": "tsx --test tests/import-session.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.9.0",
+    "@zcode/bootstrap": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@zcode/adapters": "workspace:*",
+    "@zcode/contracts": "workspace:*",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

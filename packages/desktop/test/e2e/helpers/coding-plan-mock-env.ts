@@ -3,10 +3,6 @@ export const CODING_PLAN_UPGRADE_MOCK_BASE_URL_ENV = "ZCODE_CODING_PLAN_UPGRADE_
 
 type MutableEnvironment = Record<string, string | undefined>;
 
-export function isOffPeakTeamPlanSpec(specs: readonly string[]) {
-  return specs.some((spec) => spec.endsWith("conversation-session-off-peak-team-plan.test.ts"));
-}
-
 const CODING_PLAN_COMMON_ENV_KEYS = [
   "ZCODE_BASE_URL",
   "ZCODE_ENDPOINT_ORIGIN",
@@ -79,17 +75,9 @@ const CODING_PLAN_TEAM_SPEC_MARKERS = [
   "conversation-session-active-model-context.test.ts",
   // 项目 Token 断网恢复需要团队账号控制面的换证故障开关与默认套餐数据面回复。
   "conversation-session-project-token-network-retry.test.ts",
-  "conversation-session-off-peak-team-plan.test.ts",
   // Bug 原因：只有取票网关 mock，没有账号控制面，当前 Registry 会正确判定无闲时
   // 模型，导致 OffPeakCreate 不曝光。复用正常账号解析前置，不在产品里塞静态名单。
-  "conversation-session-offpeak-create.test.ts",
-  "conversation-session-offpeak-create-existing-session.test.ts",
-  "conversation-session-offpeak-subagent-model-inheritance.test.ts",
-  "conversation-session-off-peak-invalid-ticket.test.ts",
-  "off-peak-create-manage.test.ts",
   // 主页布局和额度门禁同样依赖 Registry 的账号模型事实，取号网关不提供这些数据。
-  "off-peak-automations-home-layout.test.ts",
-  "off-peak-limit-pre-gate.test.ts",
 ] as const;
 
 export function shouldPrepareCodingPlanTeamMock(specs: readonly string[]) {

@@ -6,7 +6,7 @@ import {
 } from "@zcode/contracts";
 import { calculateOutputTps } from "@zcode/shared";
 import { createProviderBusinessErrorFetch } from "../src/model/model-execution.js";
-import { TestAiSdkModelAdapter, TestProviderConfigFixture } from "./test-provider-config.js";
+import { TestPiModelAdapter, TestProviderConfigFixture } from "./test-provider-config.js";
 
 type Frame = Record<string, unknown>;
 type ScheduledFrame = [number, Frame | Error];
@@ -115,7 +115,7 @@ function anthropicFrames(kind: "tool" | "text" | "reasoning", firstMs = 300): Sc
 function harness(kind: "anthropic" | "openai-compatible" = "anthropic") {
   const status: ModelNetworkStatusEvent[] = [];
   const visible: Array<{ at: number; event: ModelStreamEvent }> = [];
-  const adapter = new TestAiSdkModelAdapter({
+  const adapter = new TestPiModelAdapter({
     env: { ZCODE_RUNTIME_ENV: "test" },
     registry: new TestProviderConfigFixture({
       env: {},

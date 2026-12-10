@@ -1,9 +1,7 @@
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { generateText } from "ai";
+import { wireProvider, wireInput, wireResult } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
 import { createProviderBusinessErrorFetch } from "../src/model/model-execution.js";
-import { createGenerateTextOptions } from "../src/model/runner-options.js";
-import type { ResolvedAiSdkModel } from "../src/model/runner-runtime.js";
+import type { ResolvedPiModel } from "../src/model/runner-runtime.js";
 import { createTestModelProperties } from "./test-model-format.js";
 
 const OUTPUT_TOKEN_CONTINUE_PROMPT =
@@ -15,7 +13,7 @@ describe("Anthropic Continue request body", () => {
     "keeps %i exact Continue prompts when Anthropic merges adjacent users",
     async (count) => {
       let capturedBody: Record<string, unknown> | undefined;
-      const provider = createAnthropic({
+      const provider = wireProvider("anthropic", {
         apiKey: "fake-key",
         baseURL: "https://api.example.test",
         fetch: async (_input, init) => {
@@ -30,7 +28,7 @@ describe("Anthropic Continue request body", () => {
           );
         },
       });
-      const options = createGenerateTextOptions({
+      const options = wireInput({
         includeModelIO: false,
         request: {
           messages: [
@@ -47,7 +45,7 @@ describe("Anthropic Continue request body", () => {
           providerKind: "anthropic",
           providerId: "wire-provider",
           modelId: "anthropic-model",
-        } as ResolvedAiSdkModel,
+        } as ResolvedPiModel,
         statusContext: {
           providerId: "wire-provider",
           modelId: "anthropic-model",
@@ -58,7 +56,7 @@ describe("Anthropic Continue request body", () => {
         } as never,
       });
 
-      await expect(generateText(options)).rejects.toBeDefined();
+      await expect(wireResult(options)).rejects.toBeDefined();
 
       expect(capturedBody?.messages).toEqual([expect.objectContaining({ role: "user" })]);
       const bodyText = JSON.stringify(capturedBody);

@@ -4,6 +4,7 @@ import {
   ModelProtocolError,
   type Model,
   type ModelEvent,
+  type NativeModelRequest,
   type ModelOptionSpecs,
   type ModelOptions,
   type ModelProperties,
@@ -19,6 +20,7 @@ export interface ModelExecutionRequest extends Omit<ModelRequest, "options"> {
 }
 
 export interface ModelExecutor {
+  prepareNative?(request: ModelExecutionRequest): NativeModelRequest;
   generateText(request: ModelExecutionRequest): Promise<ModelResult>;
   streamText(request: ModelExecutionRequest): AsyncIterable<ModelEvent>;
 }
@@ -46,6 +48,7 @@ class ExecutableModel implements Model {
   readonly properties: ModelProperties;
   readonly optionSpecs: ModelOptionSpecs;
   readonly options: ModelOptions;
+  readonly prepareNative?: Model["prepareNative"];
   private readonly executor: ModelExecutor;
 
   constructor(input: CreateModelOptions) {
@@ -57,6 +60,8 @@ class ExecutableModel implements Model {
     this.optionSpecs = freezeOptionSpecs(input.optionSpecs);
     this.options = Object.freeze(validatePartialOptions(this.optionSpecs, input.options ?? {}));
     this.executor = input.executor;
+    const prepare = input.executor.prepareNative;
+    if (prepare) this.prepareNative = (request) => prepare(this.prepareRequest(request));
   }
 
   bind(options?: ModelOptions): Model {

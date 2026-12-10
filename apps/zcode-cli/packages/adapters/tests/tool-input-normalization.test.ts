@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { markUnparsedToolInput, ModelErrorCode, readUnparsedToolInput } from "@zcode/contracts";
 import type { AiSdkModelRuntime } from "../src/model/runner.js";
 import {
-  TestAiSdkModelAdapter as AiSdkModelAdapter,
+  TestPiModelAdapter as PiModelAdapter,
   TestProviderConfigFixture,
 } from "./test-provider-config.js";
 import { normalizeModelToolInput } from "../src/model/tool-input-normalization.js";
@@ -65,7 +65,7 @@ describe("model tool input normalization", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       runtime,
     });
@@ -210,7 +210,7 @@ describe("model tool input normalization", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({ registry: registry(), runtime });
+    const adapter = new PiModelAdapter({ registry: registry(), runtime });
 
     const result = await executeAdapterGenerateText(adapter, {
       providerId: "test" as never,
@@ -248,7 +248,7 @@ describe("model tool input normalization", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       runtime,
     });
@@ -291,7 +291,7 @@ describe("model tool input normalization", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       logger: testLogger(warn),
       registry: registry(),
       runtime,
@@ -374,7 +374,7 @@ describe("model tool input normalization", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       runtime,
     });
@@ -441,7 +441,7 @@ describe("model tool input normalization", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       logger: testLogger(warn),
       registry: registry(),
       runtime,
@@ -514,7 +514,7 @@ describe("model tool input normalization", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       runtime,
     });
@@ -559,7 +559,7 @@ describe("model tool input normalization", () => {
           throw new Error("not used");
         },
       };
-      const adapter = new AiSdkModelAdapter({ registry: registry(), runtime });
+      const adapter = new PiModelAdapter({ registry: registry(), runtime });
 
       await expect(
         executeAdapterGenerateText(adapter, {
@@ -594,7 +594,7 @@ describe("model tool input normalization", () => {
         throw new Error("not used");
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       runtime,
     });
@@ -628,7 +628,7 @@ describe("model tool input normalization", () => {
         } as never;
       },
     };
-    const adapter = new AiSdkModelAdapter({
+    const adapter = new PiModelAdapter({
       registry: registry(),
       runtime,
     });
@@ -688,7 +688,7 @@ describe("model tool input normalization", () => {
           } as never;
         },
       };
-      const adapter = new AiSdkModelAdapter({ registry: registry(), runtime });
+      const adapter = new PiModelAdapter({ registry: registry(), runtime });
       const request = {
         providerId: "test" as never,
         modelId: "model-a" as never,
@@ -770,7 +770,7 @@ async function generateTextWithToolInput(options: {
       throw new Error("not used");
     },
   };
-  const adapter = new AiSdkModelAdapter({
+  const adapter = new PiModelAdapter({
     registry: registry(),
     runtime,
   });

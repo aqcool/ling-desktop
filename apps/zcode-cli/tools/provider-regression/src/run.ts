@@ -4,10 +4,10 @@ import { randomUUID } from "node:crypto";
 import { runWithModelInvocationContext } from "@zcode/contracts";
 import { createConfig } from "@zcode/adapters/config";
 import {
-  createRuntimeAiSdkModelExecutionConfig,
+  createRuntimePiModelExecutionConfig,
   createDefaultProviderEndpointRoutingPort,
 } from "@zcode/bootstrap";
-import { AiSdkModelAdapter } from "@zcode/adapters/model";
+import { PiModelAdapter } from "@zcode/adapters/model";
 import { compileModelOptionMaps } from "@zcode/model-option-map";
 import type { RegressionOptions, RegressionReport, RegressionRow } from "#contract";
 import { loadConfiguration } from "#regression/config";
@@ -55,7 +55,7 @@ export async function runRegression(options: RegressionOptions): Promise<Regress
     skipUserConfig: true,
     sourceTitle: "electron",
   });
-  const executionConfig = createRuntimeAiSdkModelExecutionConfig(process.env, {
+  const executionConfig = createRuntimePiModelExecutionConfig(process.env, {
     appVersion,
     network,
     endpointRoutingPort,
@@ -217,7 +217,7 @@ export async function runRegression(options: RegressionOptions): Promise<Regress
                 }
               : model.config.optionSpecs,
           ).apply({}, { reasoningLevel: expectedLevel, maxOutputTokens: expectedBudget });
-          const adapter = new AiSdkModelAdapter({
+          const adapter = new PiModelAdapter({
             ...executionConfig,
             // 1 pass 只限制用例重复；保留产品内部重试和空回答恢复。
             modelIoFullRetentionEnabled: false,

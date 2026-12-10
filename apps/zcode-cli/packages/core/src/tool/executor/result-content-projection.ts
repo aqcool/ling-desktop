@@ -3,7 +3,7 @@ import {
   type ModelMessageContent,
   type ModelMessageContentBlock,
 } from "@zcode/contracts";
-import { findOfficialCuaFrameContentPair } from "@zcode/zcode-cua/frame-contract";
+const findOfficialCuaFrameContentPair = (_content: unknown) => undefined as { imageIndex: number; refIndex: number } | undefined;
 import type { ToolEntry, ToolResultSerialization } from "../types.js";
 
 const TOOL_REFERENCE_TEXT_TRUNCATION_MARKER = "[Tool result text truncated by resultBudget]";

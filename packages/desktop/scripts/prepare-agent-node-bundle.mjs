@@ -33,7 +33,7 @@ const adaptersRoot = resolve(repoRoot, "apps/zcode-cli/packages/adapters");
 const pnpmRunEnv = {
   ...process.env,
   // pnpm 11 会在 apps/zcode-cli 子 workspace 执行 run 前触发 install；
-  // 子 workspace 不能解析根 workspace 的 @zcode/shared，Docker/web app 打包会因此卡在插件 runtime 构建。
+  // 子 workspace 不能解析根 workspace 的 @zcode/shared，Web App 打包会因此卡在插件 runtime 构建。
   PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false",
 };
 const BROWSER_USE_PLUGIN_PACKAGE_NAME = "@zcode/browser-use-plugin";
@@ -257,14 +257,6 @@ const officialPluginPackages = [
     requiredRuntimePaths: ["dist/server.mjs"],
     runtimeBuildScript: "build.mjs",
     stagedPath: "packages/imagegen-plugin",
-  },
-  {
-    packageName: "@zcode/server-ops-plugin",
-    relativePath: "apps/zcode-cli/packages/server-ops-plugin",
-    requiresRuntime: true,
-    requiredRuntimePaths: ["dist/server.mjs", "dist/picker.html"],
-    runtimeBuildScript: "build.mjs",
-    stagedPath: "packages/server-ops-plugin",
   },
   {
     // node_repl 宿主：Browser Use 与 Computer Use 共用的 MCP runtime，本轮抽成独立包。

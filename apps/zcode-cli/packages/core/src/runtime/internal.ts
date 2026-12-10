@@ -95,6 +95,7 @@ export interface AgentRuntimeInternal
   logger?: Logger;
   eventSinks: Set<SessionEventSink>;
   now: () => Date;
+  runDesktopSession?: AgentRuntimeDeps["runDesktopSession"];
   isRemoteWorkspace: () => boolean;
   createChildMcpAccess: AgentRuntime["createChildMcpAccess"];
   registry: ToolRegistry;

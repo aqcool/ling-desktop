@@ -30,7 +30,7 @@ async function startRuntime(personal?: unknown) {
   }
   const started = await startProcessProviderRegistryRuntime({
     [ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: fileURLToPath(
-      new URL("../../../../../config/provider/zcode-builtin.json", import.meta.url),
+      new URL("../../../../../packages/provider-node/resources/zcode-builtin.json", import.meta.url),
     ),
     [ZCODE_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: personalPath,
   });

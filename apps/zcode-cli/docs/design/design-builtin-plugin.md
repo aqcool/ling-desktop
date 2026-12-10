@@ -60,7 +60,6 @@ For an HTML design, prototype, HTML deck or redesign, load the `design` skill fi
 | `packages/server/src/remote/zcodeAgentOfficialPluginAssets.ts` | 远端 Agent 官方插件复制名单与必需文件 |
 | `packages/shared/src/plugin-marketplaces.ts`、`packages/services/src/plugins/officialPluginCache.ts` | Settings / services 侧默认启用集合不包含 design |
 | `packages/ui/src/lib/builtinSkillI18n.ts` | `design` 技能中英描述、内置插件名与路径标记 |
-| `docker/plugin-eval/Dockerfile` | 评测镜像 stage 的纯内容型内置插件 |
 | `.gitattributes` | `design-resources/**` 按字节保存；两个 hook 脚本固定 LF |
 
 版本在 `package.json`、两份 `plugin.json`、definitions、SEA 清单五处一致，由 bootstrap 与 build-sea 测试机械对照。
