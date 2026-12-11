@@ -275,6 +275,17 @@ export { IPluginSyncService } from "./plugin-sync/pluginSync.js";
 
 // Plugins service — IPluginsService is both a type (interface) and value (descriptor)
 export { IPluginsService } from "./plugins/plugins.js";
+export {
+  IPiPackagesService,
+  type PiGalleryPackage,
+  type PiGallerySearchResult,
+  type PiInstalledPackage,
+  type PiInstalledPackageResources,
+  type PiInstalledPackagesResult,
+  type PiPackageMutationResult,
+  type PiPackageScope,
+  type PiPackageUpdateInfo,
+} from "./pi-packages/contract.js";
 // 设置页插件管理薄服务（UI 平台能力面不再直触 zcodeAgentService）
 export { IPluginManagementService } from "./plugins/pluginManagement.js";
 

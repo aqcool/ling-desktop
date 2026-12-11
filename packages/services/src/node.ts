@@ -310,6 +310,7 @@ export { createWindowHostExtensions, type WindowHostExtensions } from "./extensi
 export { createMcpSyncService } from "./mcp-sync/mcpSyncService.js";
 export { createPluginSyncService } from "./plugin-sync/pluginSyncService.js";
 export { createPluginsService } from "./plugins/pluginsService.js";
+export { createPiPackagesService } from "./pi-packages/index.js";
 export { createPluginManagementService } from "./plugins/pluginManagementService.js";
 export { createSubagentsService } from "./subagents/subagentsService.js";
 export { createCommandsService } from "./commands/commandsService.js";
@@ -394,6 +395,7 @@ import { IPluginSyncService } from "./plugin-sync/pluginSync.js";
 import { IUserConfigSyncService } from "./data-sync/contract.js";
 import { createUserConfigSyncService } from "./data-sync/userConfigSyncService.js";
 import { IPluginsService } from "./plugins/plugins.js";
+import { IPiPackagesService, createPiPackagesService } from "./pi-packages/index.js";
 import { IPluginManagementService } from "./plugins/pluginManagement.js";
 import { ISubagentsService } from "./subagents/subagents.js";
 import { ICommandsService } from "./commands/commands.js";
@@ -2263,6 +2265,7 @@ export function createLocalServices(options: {
     // 数据同步：子智能体 / 命令 / 钩子共用的用户配置同步通道，本机与远端 Host 都经此注册。
     .register(IUserConfigSyncService, createUserConfigSyncService())
     .register(IPluginsService, createPluginsService({ isDesktopRuntime: true }))
+    .register(IPiPackagesService, createPiPackagesService())
     // 设置页插件管理薄服务——plugins/* 旧协议词的 host 侧唯一消费点。
     .register(
       IPluginManagementService,

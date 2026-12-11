@@ -63,6 +63,7 @@ const WEB_REMOTE_REPLAYABLE_ALLOWED_CHANNELS = new Set<string>([
   // McpSync 例外：通道里混有手机 MCP 设置页在用的配置方法，按方法放行，见 scopeMcpSyncServiceForMobile。
   ServiceChannels.McpSync,
   ServiceChannels.Plugins,
+  ServiceChannels.PiPackages,
   ServiceChannels.PluginManagement,
   ServiceChannels.Subagents,
   ServiceChannels.Commands,

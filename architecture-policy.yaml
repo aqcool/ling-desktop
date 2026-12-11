@@ -1878,6 +1878,18 @@ modules:
       adapters: .
     owner: agent
 
+  - id: pi-packages-service
+    roots:
+      - packages/services/src/pi-packages
+    managed: true
+    requires: [shared, services]
+    publicEntrypoints:
+      - packages/services/src/pi-packages/index.ts
+      - packages/services/src/pi-packages/contract.ts
+    layers:
+      adapters: .
+    owner: plugin
+
 global:
   newFileScopes: [packages, apps]
   # 临时时间戳（2026-09-10）：unmanaged-new-file 只约束此日期之后首次入库的文件。

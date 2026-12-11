@@ -50,9 +50,23 @@ const apis = {
   "openai-responses": "openai-responses",
 } as const;
 
+const packageEntrySchema = z.union([
+  z.string(),
+  z.object({
+    source: z.string(),
+    extensions: z.array(z.string()).optional(),
+    skills: z.array(z.string()).optional(),
+    prompts: z.array(z.string()).optional(),
+    themes: z.array(z.string()).optional(),
+  }),
+]);
+
 const resourcePaths = z.object({
+  packages: z.array(packageEntrySchema).optional(),
   extensions: z.array(z.string()).optional(),
   skills: z.array(z.string()).optional(),
+  prompts: z.array(z.string()).optional(),
+  themes: z.array(z.string()).optional(),
   compaction: z
     .object({
       enabled: z.boolean().optional(),

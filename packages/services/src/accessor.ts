@@ -45,6 +45,7 @@ import type { IVoiceInputService } from "./voice-input/index.js";
 import type { IMcpSyncService } from "./mcp-sync/mcpSync.js";
 import type { IPluginSyncService } from "./plugin-sync/pluginSync.js";
 import type { IPluginsService } from "./plugins/plugins.js";
+import type { IPiPackagesService } from "./pi-packages/contract.js";
 import type { IPluginManagementService } from "./plugins/pluginManagement.js";
 import type { ISubagentsService } from "./subagents/subagents.js";
 import type { ICommandsService } from "./commands/commands.js";
@@ -128,6 +129,7 @@ export interface IServiceAccessor {
   /** 数据同步：子智能体 / 命令 / 钩子共用的用户配置同步通道（按 category 区分）。 */
   readonly userConfigSyncService: IUserConfigSyncService;
   readonly pluginsService: IPluginsService;
+  readonly piPackagesService?: IPiPackagesService;
   /** 设置页插件管理（UI 不再直触 zcodeAgentService 的 plugins/* 面） */
   readonly pluginManagementService: IPluginManagementService;
   readonly subagentsService: ISubagentsService;

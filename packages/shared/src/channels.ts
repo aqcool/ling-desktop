@@ -164,6 +164,8 @@ export const ServiceChannels = {
   UserConfigSync: "user-config-sync",
   /** 插件管理服务 */
   Plugins: "plugins",
+  /** Pi Package 市场与包管理服务 */
+  PiPackages: "pi-packages",
   /** 设置页插件管理服务（UI 平台能力面收敛，不再直触 zcodeAgentService） */
   PluginManagement: "plugin-management",
   /** 插件 UI 沙箱桥：host 读取 ui:// 资源并向 main 登记、代理 UI 发起的工具调用 */

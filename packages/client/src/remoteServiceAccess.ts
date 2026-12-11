@@ -48,6 +48,7 @@ import {
   IPluginUiBridgeService,
   IPluginSyncService,
   IPluginsService,
+  IPiPackagesService,
   IPluginManagementService,
   ISubagentsService,
   ICommandsService,
@@ -124,6 +125,7 @@ export class RemoteServiceAccess implements IServiceAccessor {
   readonly pluginSyncService: IPluginSyncService;
   readonly userConfigSyncService: IUserConfigSyncService;
   readonly pluginsService: IPluginsService;
+  readonly piPackagesService: IPiPackagesService;
   readonly pluginManagementService: IPluginManagementService;
   readonly subagentsService: ISubagentsService;
   readonly commandsService: ICommandsService;
@@ -332,6 +334,9 @@ export class RemoteServiceAccess implements IServiceAccessor {
     );
     this.pluginsService = ProxyChannel.toService<IPluginsService>(
       channelClient.getChannel(IPluginsService.channelName),
+    );
+    this.piPackagesService = ProxyChannel.toService<IPiPackagesService>(
+      channelClient.getChannel(IPiPackagesService.channelName),
     );
     this.pluginManagementService = ProxyChannel.toService<IPluginManagementService>(
       channelClient.getChannel(IPluginManagementService.channelName),
