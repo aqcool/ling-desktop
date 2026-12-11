@@ -29,8 +29,6 @@ const WEB_REMOTE_REPLAYABLE_ALLOWED_CHANNELS = new Set<string>([
   // 引导记录与 settings 同属该 attachment 的 owner；漏放行时手机调用超时，回退 settings 判定误弹引导。
   ServiceChannels.OnboardingRecord,
   ServiceChannels.Credential,
-  ServiceChannels.CuaPermission,
-  ServiceChannels.CuaPipSession,
   ServiceChannels.Broadcast,
   ServiceChannels.ZCodeTask,
   ServiceChannels.WindowController,

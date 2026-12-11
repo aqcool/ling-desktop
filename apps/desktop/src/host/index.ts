@@ -165,7 +165,6 @@ import {
   type WindowRemoteConnectionCloseEvent,
   type WindowRemoteConnectionHandle,
 } from "./windowRemoteConnectionRegistry.js";
-import { pushDynamicWorkflowUserModeToRemoteHosts } from "./remoteDynamicWorkflowUserMode.js";
 import { connectDesktopSourceServer } from "./connectDesktopSourceServer.js";
 import { prepareRemoteWorkspaceIdentity } from "./remoteWorkspacePreparation.js";
 import { createWindowHostControllerRuntime } from "./windowHostControllerService.js";
@@ -3165,19 +3164,6 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
               resolveClientLanguage: resolveHostClientLanguage,
               resolveReplyLanguage: () => replyLanguage,
               authorizeLocalMediaPreviewPath,
-              // launch.md「The user's choice」：本机用户选择变化后，推给本窗口所有在线的远程 Host。
-              forwardDynamicWorkflowUserMode: (mode) => {
-                void pushDynamicWorkflowUserModeToRemoteHosts(
-                  windowRemoteConnectionRegistry
-                    .listReadyConnections()
-                    .map(({ target, services: remoteServices }) => ({
-                      target,
-                      zcodeAgentService: remoteServices.get(IZCodeAgentService),
-                    })),
-                  mode,
-                  (error) => logger.warn("remote dynamic workflow user mode forward failed", error),
-                );
-              },
               registerPluginSandbox: pluginSandboxRegistrationBridge.register,
               runtimeProcessEnvPatch: msg.runtimeProcessEnvPatch,
               getDeviceMid: () => msg.deviceMid,

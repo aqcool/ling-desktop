@@ -125,7 +125,6 @@ import {
   collectHighspeedCardShareBlockers,
   listHighspeedCardsAwaitingAutoShare,
 } from "@/highspeed/highspeedShareDiagnostics.js";
-import { useDynamicWorkflowAvailability } from "@/hooks/useDynamicWorkflowAvailability.js";
 import { resolveWorkflowResumeHandler } from "@/v4/workflowResumeGate.js";
 import {
   workflowSessionModelOf,
@@ -2622,9 +2621,7 @@ export function SessionPane({
     [dispatchCommand, intl, readOnly, sessionId],
   );
 
-  // 动态工作流灰度快照：只读 store，
-  // 取数在 Root 里做一次。未就绪时 enabled 为 false，按未命中处理。
-  const { enabled: dynamicWorkflowEnabled } = useDynamicWorkflowAvailability();
+  const dynamicWorkflowEnabled = false;
 
   // resumeWorkflowRun：工具卡页脚的 Resume。与详情页
   // 同一条 v4 命令，不携 baseRevision；`name` 喂恢复后完成通知的主题。
