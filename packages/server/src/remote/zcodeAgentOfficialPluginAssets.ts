@@ -3,18 +3,7 @@ import { posix } from "node:path";
 export const REMOTE_AGENT_OFFICIAL_PLUGIN_DIR_NAME = "packages";
 
 export const REMOTE_AGENT_OFFICIAL_PLUGIN_PACKAGE_NAMES = [
-  "android-emulator-plugin",
   "browser-use-plugin",
-  "documents-plugin",
-  "pdf-plugin",
-  "presentations-plugin",
-  "spreadsheets-plugin",
-  "image-search-plugin",
-  "ios-simulator-plugin",
-  "skill-creator-plugin",
-  "plugin-creator-plugin",
-  "visualize-plugin",
-  "design-plugin",
 ] as const;
 
 export const REMOTE_AGENT_OFFICIAL_PLUGIN_INCLUDED_TOP_LEVEL_PATHS = [

@@ -9,7 +9,16 @@ const source = new URL(
 
 /** Inline 和导出共用实际资源文件，避免维护另一份有细节差异的运行时。 */
 export async function copyGenUiRuntimeAssets(destination) {
-  const manifest = JSON.parse(await readFile(new URL("vendor/manifest.json", source), "utf8"));
+  let manifestRaw;
+  try {
+    manifestRaw = await readFile(new URL("vendor/manifest.json", source), "utf8");
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
+      return;
+    }
+    throw error;
+  }
+  const manifest = JSON.parse(manifestRaw);
   const vendorFiles = new Map();
   for (const resource of manifest.resources) {
     vendorFiles.set(resource.file, resource.sha256);

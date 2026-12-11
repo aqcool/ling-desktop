@@ -1119,19 +1119,6 @@ modules:
       ui: .
     owner: plugin
 
-  # office-runtime：内置文档插件查看面板的共享运行时，由 architecture:adopt 登记
-  - id: office-runtime
-    roots:
-      - plugins/office-runtime
-    managed: true
-    requires: []
-    publicEntrypoints:
-      - plugins/office-runtime/index.ts
-      - plugins/office-runtime/contract.ts
-    layers:
-      app: .
-    owner: plugin
-
   # embedded-browser-permission：由 architecture:adopt 登记
   - id: embedded-browser-permission
     roots:
@@ -1312,7 +1299,7 @@ modules:
     layers:
       contract: .
   - id: desktop-imagegen
-    roots: [packages/services/src/model-provider/imagegen, plugins/imagegen]
+    roots: [packages/services/src/model-provider/imagegen]
     managed: true
     requires: []
     publicEntrypoints: [packages/services/src/model-provider/imagegen/module.ts]

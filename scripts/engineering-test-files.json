@@ -172,8 +172,6 @@
   "packages/zcode-server-cli/test/stageRemoteAssetsCli.test.ts",
   "packages/zcode-server-cli/test/tsupConfig.test.ts",
   "packages/zcode-server-cli/test/verifyRemoteSshTarget.test.ts",
-  "scripts/check-document-libreoffice.test.ts",
-  "scripts/check-document-python.test.ts",
   "apps/desktop/test/credential-keyring-assets.test.ts",
   "apps/desktop/test/stdioTapCredentialRedaction.test.ts",
   "scripts/test/ling-github-update-manifest.test.mjs",

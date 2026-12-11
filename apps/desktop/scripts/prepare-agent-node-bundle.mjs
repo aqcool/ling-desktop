@@ -27,122 +27,8 @@ const browserUseRequiredRuntimePaths = [
   "skills/web-gui-tester/SKILL.md",
 ];
 // 文档插件（documents / pdf / presentations / spreadsheets）的查看面板由共享包
-// @zcode/office-runtime 构建进各插件 dist/；插件包自身没有 TypeScript 源码。
-const officeInvocationPaths = [
-  "scripts/zcode_libreoffice.py",
-  "scripts/libreoffice-profile/user/registrymodifications.xcu",
-  "scripts/libreoffice-profile/user/basic/script.xlc",
-  "scripts/libreoffice-profile/user/basic/dialog.xlc",
-  "scripts/libreoffice-profile/user/basic/Standard/script.xlb",
-  "scripts/libreoffice-profile/user/basic/Standard/dialog.xlb",
-  "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
-];
-
-const officeViewerRuntimePaths = ["dist/server.mjs", "dist/ui/assets.json", "dist/ui/panel.html"];
 const officialPluginPackages = [
   {
-    packageName: "@zcode/android-emulator-plugin",
-    relativePath: "plugins/android-emulator",
-    requiresRuntime: true,
-    requiredRuntimePaths: ["dist/mcp/server.js"],
-    runtimeBuildScript: "scripts/build-mcp.mjs",
-    stagedPath: "packages/android-emulator-plugin",
-  },
-  {
-    packageName: "@zcode/documents-plugin",
-    relativePath: "plugins/documents",
-    requiresRuntime: true,
-    requiredRuntimePaths: officeViewerRuntimePaths,
-    requiredSeedPaths: [
-      "skills/docx/SKILL.md",
-      "skills/docx-viewer/SKILL.md",
-      ...officeInvocationPaths,
-    ],
-    runtimeBuildScript: "../office-runtime/scripts/build.mjs",
-    stagedPath: "packages/documents-plugin",
-  },
-  {
-    packageName: "@zcode/image-search-plugin",
-    relativePath: "plugins/image-search",
-    requiresRuntime: false,
-    requiredSeedPaths: [".mcp.json"],
-    stagedPath: "packages/image-search-plugin",
-  },
-  {
-    packageName: "@zcode/pdf-plugin",
-    relativePath: "plugins/pdf",
-    requiresRuntime: true,
-    requiredRuntimePaths: officeViewerRuntimePaths,
-    requiredSeedPaths: [
-      "skills/pdf/SKILL.md",
-      "skills/pdf-viewer/SKILL.md",
-      ...officeInvocationPaths,
-    ],
-    runtimeBuildScript: "../office-runtime/scripts/build.mjs",
-    stagedPath: "packages/pdf-plugin",
-  },
-  {
-    packageName: "@zcode/presentations-plugin",
-    relativePath: "plugins/presentations",
-    requiresRuntime: true,
-    requiredRuntimePaths: officeViewerRuntimePaths,
-    requiredSeedPaths: [
-      "skills/pptx/SKILL.md",
-      "skills/pptx-viewer/SKILL.md",
-      ...officeInvocationPaths,
-    ],
-    runtimeBuildScript: "../office-runtime/scripts/build.mjs",
-    stagedPath: "packages/presentations-plugin",
-  },
-  {
-    packageName: "@zcode/spreadsheets-plugin",
-    relativePath: "plugins/spreadsheets",
-    requiresRuntime: true,
-    requiredRuntimePaths: officeViewerRuntimePaths,
-    requiredSeedPaths: [
-      "skills/xlsx/SKILL.md",
-      "skills/xlsx-viewer/SKILL.md",
-      ...officeInvocationPaths,
-    ],
-    runtimeBuildScript: "../office-runtime/scripts/build.mjs",
-    stagedPath: "packages/spreadsheets-plugin",
-  },
-  {
-    packageName: "@zcode/visualize-plugin",
-    relativePath: "plugins/visualize",
-    requiresRuntime: false,
-    requiredSeedPaths: [
-      "skills/visualize/SKILL.md",
-      "skills/visualize/references/api.md",
-      "skills/visualize/references/styles.md",
-      "skills/visualize/tweak.md",
-      "skills/visualize/LICENSE.md",
-      "skills/visualize/scripts/render.py",
-      "skills/visualize/assets/visualize.css",
-      "skills/visualize/assets/visualize.html",
-      "skills/visualize/assets/calendar.js",
-      "skills/visualize/assets/runtime-manifest.json",
-      "skills/visualize/scripts/vendor.py",
-      "skills/visualize/assets/vendor/manifest.json",
-      "skills/visualize/assets/vendor/floating-ui-core-1.7.3.min.js",
-      "skills/visualize/assets/vendor/floating-ui-core-1.7.3.min.js.LICENSE",
-      "skills/visualize/assets/vendor/floating-ui-dom-1.7.4.min.js",
-      "skills/visualize/assets/vendor/floating-ui-dom-1.7.4.min.js.LICENSE",
-      "skills/visualize/assets/vendor/lucide-1.17.0.js",
-      "skills/visualize/assets/vendor/lucide-1.17.0.js.LICENSE",
-      "skills/visualize/assets/vendor/d3-7.9.0.min.js",
-      "skills/visualize/assets/vendor/d3-7.9.0.min.js.LICENSE",
-      "skills/visualize/widgets/calendar.md",
-      "skills/visualize/examples/calendar.html",
-      "skills/visualize/assets/standalone-host-bridge.js",
-      "skills/visualize/assets/standalone-shell.js",
-    ],
-    requiredRuntimePaths: [],
-    stagedPath: "packages/visualize-plugin",
-  },
-  {
-    // browser-use 只携带自己的 client script 与 skill/docs；node_repl MCP runtime 归
-    // @zcode/node-repl-host（见上方常量注释）。
     packageName: "@zcode/browser-use-plugin",
     relativePath: "plugins/browser",
     requiresRuntime: true,
@@ -151,37 +37,6 @@ const officialPluginPackages = [
     stagedPath: "packages/browser-use-plugin",
   },
   {
-    packageName: "@zcode/ios-simulator-plugin",
-    relativePath: "plugins/ios-simulator",
-    requiresRuntime: true,
-    requiredRuntimePaths: ["dist/mcp/server.js"],
-    runtimeBuildScript: "scripts/build-mcp.mjs",
-    stagedPath: "packages/ios-simulator-plugin",
-  },
-  {
-    packageName: "@zcode/skill-creator-plugin",
-    relativePath: "plugins/skill-creator",
-    requiresRuntime: false,
-    stagedPath: "packages/skill-creator-plugin",
-  },
-  {
-    packageName: "@zcode/plugin-creator-plugin",
-    relativePath: "plugins/plugin-creator",
-    requiresRuntime: false,
-    stagedPath: "packages/plugin-creator-plugin",
-  },
-  {
-    packageName: "@zcode/imagegen-plugin",
-    relativePath: "plugins/imagegen",
-    requiresRuntime: true,
-    requiredRuntimePaths: ["dist/server.mjs"],
-    runtimeBuildScript: "build.mjs",
-    stagedPath: "packages/imagegen-plugin",
-  },
-  {
-    // node_repl 宿主：Browser Use 与 Computer Use 共用的 MCP runtime，本轮抽成独立包。
-    // 它没有 listing（不进插件市场展示面），但生产包首启 seed 必须拿到它的 dist runtime，
-    // 否则 bua/cua 任一开启时都会连不上 node_repl。
     packageName: "@zcode/node-repl-host",
     relativePath: "plugins/node-repl-host",
     requiresRuntime: true,
@@ -189,40 +44,6 @@ const officialPluginPackages = [
     runtimeBuildScript: "scripts/build.mjs",
     stagedPath: "packages/node-repl-host",
   },
-  {
-    // design（默认启用内容型插件）：Electron 生产包靠这里 stage 的目录做首启 seed，漏掉它
-    // 生产桌面包就没有设计技能。必需文件与 official-plugin-definitions.ts 的 requiredSeedPaths 一致。
-    packageName: "@zcode/design-plugin",
-    relativePath: "plugins/design",
-    requiresRuntime: false,
-    requiredSeedPaths: [
-      "skills/design/SKILL.md",
-      "skills/design/references/app.md",
-      "skills/design/references/catalog.md",
-      "skills/design/references/check.md",
-      "skills/design/references/create.md",
-      "skills/design/references/deck.md",
-      "skills/design/references/design-system.md",
-      "skills/design/references/image.md",
-      "skills/design/references/interact.md",
-      "skills/design/references/motion.md",
-      "skills/design/references/page.md",
-      "skills/design/references/redesign.md",
-      "skills/design/scripts/adapt-canvas.mjs",
-      "skills/design/scripts/audit-page.js",
-      "skills/design/scripts/audit.mjs",
-      "skills/design/scripts/design-lint.mjs",
-      "skills/design/scripts/design-tokens.mjs",
-      "skills/design/scripts/import-design-system.mjs",
-      "skills/design/scripts/probe.js",
-      "hooks/hooks.json",
-      "hooks/run-hook.cmd",
-      "hooks/design-rules",
-    ],
-    requiredRuntimePaths: [],
-    stagedPath: "packages/design-plugin",
-  },
-  // superpowers 已从内置插件下线，改走 UI 推荐区按需安装；这里不再 stage 它的资源。
 ];
 const includedOfficialPluginTopLevelPaths = new Set([
   ".mcp.json",
