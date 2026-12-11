@@ -1,4 +1,4 @@
-# ZCode Design System
+# LING Design System
 
 Portable design system for AI-assisted UI work in this repository.
 

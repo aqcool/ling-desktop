@@ -45,7 +45,6 @@ import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { SSHDialog } from "@/SSHDialog.js";
 import { SettingsPage } from "@/SettingsPage.js";
 import { setPendingSettingsSectionIntent } from "@/lib/settingsNavigation.js";
-import { RewardsProvider } from "@/rewards/RewardsProvider.js";
 import { CredentialStoreRecovery } from "@/WelcomeScreen.js";
 import { useCredentialStoreRecovery } from "@/hooks/useCredentials.js";
 import { setDefaultFileDisplayBasePath } from "@/lib/fileDisplay.js";
@@ -92,7 +91,6 @@ import {
   markCodeCommentRemoved,
 } from "@/lib/codeCommentContext.js";
 import { useCodeCommentPreviewStore } from "@/store/codeCommentPreviewStore.js";
-import { MarketingTouchProvider } from "@/components/marketing-touch/MarketingTouchProvider.js";
 import { RootStartupLoading } from "@/root/RootStartupLoading.js";
 import { resolveProviderAvailabilityState } from "@/lib/modelProviderAvailability.js";
 import { useProviderAvailabilityLoginEntryGuard } from "@/root/useProviderAvailabilityLoginEntryGuard.js";
@@ -143,16 +141,12 @@ export function Root(props: RootProps) {
                     <AssistantCodeCommentFeatureProvider
                       enabled={props.assistantCodeCommentCardsEnabled}
                     >
-                      <RewardsProvider desktop={props.isDesktop === true}>
-                        <RequestSecurityHost />
-                        <MarketingTouchProvider desktop={props.isDesktop === true}>
-                          <RemoteConnectionProgressProvider>
-                            <DataSyncDialogProvider>
-                              <RootInner {...props} />
-                            </DataSyncDialogProvider>
-                          </RemoteConnectionProgressProvider>
-                        </MarketingTouchProvider>
-                      </RewardsProvider>
+                      <RequestSecurityHost />
+                      <RemoteConnectionProgressProvider>
+                        <DataSyncDialogProvider>
+                          <RootInner {...props} />
+                        </DataSyncDialogProvider>
+                      </RemoteConnectionProgressProvider>
                     </AssistantCodeCommentFeatureProvider>
                   </DiffsWorkerPoolProvider>
                 </ProjectDirectoryProvider>

@@ -84,8 +84,7 @@
                   "@zcode/workspace-runtime/**",
                   "@zcode/adapters",
                   "@zcode/adapters/**",
-                  "**/services/src/**",
-                  "**/tools/zcode-cli/**"
+                  "**/services/src/**"
                 ],
                 "message": "Session control uses injected ports; environment and host implementations belong in adapters."
               },
@@ -225,9 +224,6 @@
     "packages/ui/src/components/ui",
     "packages/ui/src/components/ai-elements",
     ".claude/skills",
-    ".agents/skills",
-    "plugins/visualize/skills/visualize/assets/**",
-    "plugins/design/skills/design/design-resources/**",
-    "tools/zcode-cli"
+    ".agents/skills"
   ]
 }

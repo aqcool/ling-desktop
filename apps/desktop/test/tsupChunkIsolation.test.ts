@@ -81,12 +81,6 @@ describe("desktop tsup chunk isolation", () => {
     expect(getExternal("host")).toContain("yaml");
   });
 
-  it("main/host 应内联 CUA producer，安装包不能依赖被排除的 @zcode node_modules", () => {
-    for (const configName of ["main", "host"]) {
-      expect(getNoExternal(configName)).toContain("@zcode/zcode-cua");
-    }
-  });
-
   it("main/host 应内联 Provider workspace 包，Electron 不能直接加载 TypeScript 源码", () => {
     for (const configName of ["main", "host"]) {
       expect(getNoExternal(configName)).toContain("@zcode/provider");
