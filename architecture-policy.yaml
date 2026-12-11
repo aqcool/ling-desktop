@@ -704,19 +704,6 @@ modules:
       - app
       - adapters
       - ui
-  # 保留既有源码位置；精确登记源文件，不扩大到整个 CLI 或 handlers 目录。
-  - id: cli-arguments
-    roots:
-      - tools/zcode-cli/packages/cli/src/argument-parsing
-      - tools/zcode-cli/packages/cli/src/arguments.ts
-      - tools/zcode-cli/packages/cli/tests/argument-parsing
-    managed: true
-    requires: []
-    publicEntrypoints:
-      - tools/zcode-cli/packages/cli/src/arguments.ts
-      - tools/zcode-cli/packages/cli/src/argument-parsing/contract.ts
-    layers: { adapters: . }
-    owner: agent
   # bash-cmd-readonly-policy：shell 为 cmd / legacy-shell 时按 CMD 语法做保守只读判定（替代 Bash AST，见 tool/04-bash.md）。
   - id: bash-cmd-readonly-policy
     roots:
@@ -1005,18 +992,6 @@ modules:
     publicEntrypoints:
       - packages/runtime/session/src/runtime/conversation-quote-context/contract.ts
       - packages/runtime/session/src/runtime/helpers/conversation-quotes.ts
-    layers: { domain: . }
-    owner: agent
-  - id: tool-search-comparison
-    roots:
-      - tools/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison-contract
-      - tools/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison.ts
-      - tools/zcode-cli/tools/prompt-trajectory/tests/tool-search-comparison
-    managed: true
-    requires: [zcode-cli]
-    publicEntrypoints:
-      - tools/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison-contract/contract.ts
-      - tools/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison.ts
     layers: { domain: . }
     owner: agent
   - id: channel-reply-tool
@@ -1454,15 +1429,6 @@ modules:
     layers:
       app: .
     owner: plugin
-  - id: provider-regression
-    roots: [tools/zcode-cli/tools/provider-regression]
-    managed: true
-    requires: [workspace-runtime, provider, provider-node, shared]
-    publicEntrypoints:
-      - tools/zcode-cli/tools/provider-regression/index.ts
-      - tools/zcode-cli/tools/provider-regression/contract.ts
-    layers: { adapters: . }
-    owner: agent
   # session-lifecycle：由 architecture:adopt 登记
   - id: session-lifecycle
     roots:
@@ -1898,19 +1864,6 @@ modules:
     layers:
       adapters: .
     owner: runtime
-  # pi-session-migration：由 architecture:adopt 登记
-  - id: pi-session-migration
-    roots:
-      - tools/zcode-cli/tools/pi-session-migration
-    managed: true
-    requires:
-      - workspace-runtime
-    publicEntrypoints:
-      - tools/zcode-cli/tools/pi-session-migration/index.ts
-      - tools/zcode-cli/tools/pi-session-migration/contract.ts
-    layers:
-      adapters: .
-    owner: conversation
 
   # pi-provider-auth：由 architecture:adopt 登记
   - id: pi-provider-auth
@@ -1926,7 +1879,7 @@ modules:
     owner: agent
 
 global:
-  newFileScopes: [packages, apps, tools/zcode-cli]
+  newFileScopes: [packages, apps]
   # 临时时间戳（2026-09-10）：unmanaged-new-file 只约束此日期之后首次入库的文件。
   # 基于领先 staging 很多的分支开工时，merge-base 之前的"新增"文件不应被追溯。
   newFilesEnforcedSince: "2026-09-10"

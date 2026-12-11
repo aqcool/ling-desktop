@@ -171,15 +171,6 @@ const officialPluginPackages = [
     stagedPath: "packages/plugin-creator-plugin",
   },
   {
-    // 修复原因：zcode-guide 已注册为官方默认启用内容型插件（见 official-plugin-definitions.ts）。
-    // Electron 生产包不是 SEA 路径，官方插件 seed 依赖这里 stage 的 resources/glm/packages/*-plugin；
-    // 漏掉它会导致生产桌面包首启 seed 不到该插件，用户拿不到默认启用的配置指南技能。
-    packageName: "@zcode/zcode-guide-plugin",
-    relativePath: "plugins/zcode-guide",
-    requiresRuntime: false,
-    stagedPath: "packages/zcode-guide-plugin",
-  },
-  {
     packageName: "@zcode/imagegen-plugin",
     relativePath: "plugins/imagegen",
     requiresRuntime: true,

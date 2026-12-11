@@ -3,9 +3,6 @@ packages:
   - packages/*
   - packages/runtime/*
   - plugins/*
-  - tools/zcode-cli
-  - tools/zcode-cli/packages/*
-  - tools/zcode-cli/tools/*
 supportedArchitectures:
   os:
     - current

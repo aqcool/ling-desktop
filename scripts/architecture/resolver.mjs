@@ -25,9 +25,6 @@ const DEFAULT_WORKSPACE_GLOBS = [
   "packages/*",
   "packages/runtime/*",
   "plugins/*",
-  "tools/zcode-cli",
-  "tools/zcode-cli/packages/*",
-  "tools/zcode-cli/tools/*",
 ];
 const EXPORT_CONDITION_ORDER = ["import", "default", "node", "require", "types"];
 

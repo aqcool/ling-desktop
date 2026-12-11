@@ -1,9 +1,0 @@
-{
-  "name": "zcode-compact-microcompact-e2e",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dry-run": "node run.mjs --dry-run",
-    "e2e": "node run.mjs"
-  }
-}
