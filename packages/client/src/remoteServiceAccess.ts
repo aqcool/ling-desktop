@@ -18,7 +18,6 @@ import {
   IManagedWorktreeService,
   ITaskGroupService,
   IRemoteProjectService,
-  IConversationShareService,
   IFileWatcherService,
   IOAuthService,
   IModelSelectionService,
@@ -90,7 +89,6 @@ export class RemoteServiceAccess implements IServiceAccessor {
   readonly projectService: IProjectService;
   readonly managedWorktreeService?: IManagedWorktreeService;
   readonly remoteProjectService: IRemoteProjectService;
-  readonly conversationShareService: IConversationShareService;
   readonly fileWatcherService: IFileWatcherService;
   readonly oauthService: IOAuthService;
   readonly providerSettingsService: IProviderSettingsService;
@@ -217,9 +215,6 @@ export class RemoteServiceAccess implements IServiceAccessor {
       : undefined;
     this.zcodeSessionService = ProxyChannel.toService<IZCodeSessionService>(
       channelClient.getChannel(IZCodeSessionService.channelName),
-    );
-    this.conversationShareService = ProxyChannel.toService<IConversationShareService>(
-      channelClient.getChannel(IConversationShareService.channelName),
     );
     this.fileWatcherService = ProxyChannel.toService<IFileWatcherService>(
       channelClient.getChannel(IFileWatcherService.channelName),

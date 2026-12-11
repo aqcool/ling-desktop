@@ -60,7 +60,6 @@ import {
   IExtensionGrantsService,
   IPluginManagementService,
   IWindowControllerService,
-  IConversationShareService,
   IPromptAttachmentTransferService,
   IZCodeAgentService,
   IZCodeTaskService,
@@ -161,7 +160,6 @@ import {
   createWindowHostTerminalOwners,
   createTerminalScope,
 } from "./windowHostAttachmentRpcPolicy.js";
-import { scopeConversationShareServiceForAttachment } from "./conversationShareAttachmentService.js";
 import {
   createWindowRemoteConnectionRegistry,
   type WindowRemoteConnectionCloseEvent,
@@ -1868,20 +1866,6 @@ function exposeServicesOnMessagePort(
   }
   if (connectionScope) {
     overrides.set(IZCodeAgentService.channelName, connectionScope.service);
-  }
-  const conversationShareService = services.getOptional(IConversationShareService);
-  if (conversationShareService) {
-    // Share service 若继续持有 raw Agent，会绕过当前 MessagePort 已握手的 trusted carrier，
-    // rowsRange 会以 connection untrusted 拒绝。必须复用同一 attachment connection scope。
-    overrides.set(
-      IConversationShareService.channelName,
-      scopeConversationShareServiceForAttachment(
-        conversationShareService,
-        clientMode,
-        connectionScope?.service,
-        connectionContext,
-      ),
-    );
   }
   if (scopedTerminal) overrides.set(ITerminalService.channelName, scopedTerminal);
   const isWebRemoteAttachment = clientMode === "web-remote-replayable";

@@ -13,7 +13,6 @@
   "apps/desktop/test/confirmedProcess.test.ts",
   "apps/desktop/test/conversationSessionChatRootSnapshot.test.ts",
   "apps/desktop/test/conversationSessionNetwork.test.ts",
-  "apps/desktop/test/conversationShareMockRoute.test.ts",
   "apps/desktop/test/conversationTurnEvidence.test.ts",
   "apps/desktop/test/credentialFault.test.ts",
   "apps/desktop/test/customOpenAIProviderStore.test.ts",

@@ -10,7 +10,6 @@ import {
   writeEmptyPreinstalledToolsCatalog,
 } from "#e2e/helpers/preinstalled-tools-fixture";
 import { seedSidebarRichContentFixture } from "./test/e2e/helpers/sidebar-rich-content-fixture.js";
-import { createConversationShareMockRoute } from "./test/e2e/helpers/conversation-share-mock-route.js";
 import { resolveWindowsE2EMobileBrowserExecutable } from "./test/e2e/helpers/e2e-mobile-browser-executable.js";
 import {
   loadToolSearchResponses,
@@ -1463,9 +1462,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
     path: string;
     query: Record<string, string>;
   }> = [];
-  const shareMockRoute = await createConversationShareMockRoute();
   codingPlanTeamMockServer = createServer(async (request, response) => {
-    if (await shareMockRoute(request, response)) return;
     const url = new URL(request.url ?? "/", "http://127.0.0.1");
     if (url.pathname === "/__e2e/coding-plan/case-mode" && request.method === "POST") {
       presentation = undefined;
