@@ -5,10 +5,7 @@
     "rootDir": ".",
     "lib": ["es2025", "dom", "dom.iterable"],
     "types": ["node", "@wdio/globals/types", "@wdio/electron-types", "mocha"],
-    "noEmit": true,
-    "paths": {
-      "@zcode/e2e-report": ["../../packages/e2e-report/src/node/index.ts"]
-    }
+    "noEmit": true
   },
   "include": [
     "wdio.conf.ts",
@@ -20,7 +17,6 @@
   "references": [
     { "path": "../../packages/shared" },
     { "path": "../../packages/ui" },
-    { "path": "../../packages/e2e-report" },
     { "path": "../../packages/zcode-server-cli" }
   ]
 }

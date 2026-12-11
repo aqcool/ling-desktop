@@ -109,7 +109,6 @@
   "apps/desktop/test/packagedPlatformDependencyPrune.test.ts",
   "apps/desktop/test/packagedSourcemapCleanup.test.ts",
   "apps/desktop/test/permissionInteractionId.test.ts",
-  "apps/desktop/test/placeholderProducerDetection.test.ts",
   "apps/desktop/test/pluginE2EAdmissionScripts.test.ts",
   "apps/desktop/test/pluginMarketStartupCredentials.test.ts",
   "apps/desktop/test/powershell-command.test.ts",

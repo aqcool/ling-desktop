@@ -220,9 +220,6 @@ modules:
   - id: desktop
     roots: [apps/desktop/src]
     managed: false
-  - id: e2e-report
-    roots: [packages/e2e-report/src]
-    managed: false
   # design-runtime：内置浏览器设计模式注入页面的运行时（docs/browser-use/2026-11-03-browser-design-mode-spec.md）
   - id: design-runtime
     roots: [packages/design-runtime/src]

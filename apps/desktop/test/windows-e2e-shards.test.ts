@@ -562,9 +562,6 @@ describe("Windows E2E shard runner", () => {
       readFileSync(resolve(process.cwd(), "package.json"), "utf-8"),
     ) as { scripts: Record<string, string> };
 
-    expect(desktopPackage.scripts["pretest:e2e"]).toBe(
-      "pnpm --filter @zcode/e2e-report build:node",
-    );
     expect(desktopPackage.scripts["test:e2e"]).toBe("node scripts/run-windows-e2e-shards.mjs");
     expect(rootPackage.scripts["test:e2e"]).toBe("pnpm --filter @ling/desktop test:e2e");
     expect(desktopPackage.scripts["test:e2e:windows:sharded"]).toBe("pnpm test:e2e -- --shards=10");
