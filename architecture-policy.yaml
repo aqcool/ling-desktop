@@ -2483,4 +2483,5 @@ exceptions:
     rule: unmanaged-new-file
     paths:
       - packages/ui/src/v4/officeSuggestedPrompts.ts
-    reason: 仅移除已退役的 zcode-guide 推荐卡片条目，不改变推荐池结构与模块边界。
+      - packages/ui/src/v4/featureSuggestedPrompts.ts
+    reason: 移除已退役的 ZCode 插件、定时与闲时推荐卡片，只保留通用与编码提示词，不改变模块边界。

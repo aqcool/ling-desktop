@@ -1,6 +1,4 @@
 [
-  ".agents/skills/zcode-large-task-fixture/scripts/generate-large-task-fixture.test.mjs",
-  "apps/desktop/scripts/gen-ui-runtime-assets.test.ts",
   "apps/desktop/test/app-asar-repack.test.ts",
   "apps/desktop/test/build-native-search-tools.test.ts",
   "apps/desktop/test/bundleMirrorFallback.test.ts",
@@ -166,7 +164,6 @@
   "apps/desktop/test/windowsInstallerNshSmoke.test.ts",
   "apps/desktop/test/windowsInstallerPreserveFiles.test.ts",
   "packages/plugin-api/test/version.test.ts",
-  "packages/server/test/remoteOfficialPluginAssets.test.ts",
   "packages/server/test/tsupConfig.test.ts",
   "packages/zcode-server-cli/test/packaging.test.ts",
   "packages/zcode-server-cli/test/stageRemoteAssetsCli.test.ts",
