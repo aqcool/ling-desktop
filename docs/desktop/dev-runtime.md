@@ -2,7 +2,7 @@
 
 ## 规则与所有者
 
-- macOS 开发启动脚本 `packages/desktop/scripts/dev.mjs` 指定仓库根目录下的
+- macOS 开发启动脚本 `apps/desktop/scripts/dev.mjs` 指定仓库根目录下的
   `.zcode-runtime/desktop-dev` 为 Electron 开发副本目录。
 - `prepareDevElectronAppBundle` 通过现有 `runtimeRoot` 参数接收目录，并负责创建、
   校验和复用 `<Electron 版本>-<架构>/ZCode Dev.app`。

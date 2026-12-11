@@ -15,9 +15,9 @@ Read the matching node and relationships referencing its ID, then inspect the de
 | UI and state          | `packages/ui/src`, `DESIGN.md`            | entrypoint, draft owner, shared callers, validation, commit action   |
 | Business services     | `packages/services/src`                   | authoritative owner, command admission, public contract, persistence |
 | Shared contracts      | `packages/shared/src`, `packages/rpc/src` | runtime schema, request/event shape, routing boundary                |
-| Desktop lifecycle     | `packages/desktop/src`                    | renderer/host/main responsibilities, process ownership               |
+| Desktop lifecycle     | `apps/desktop/src`                    | renderer/host/main responsibilities, process ownership               |
 | Web client and server | `packages/web/src`, `packages/server/src` | transport, authentication, attachment, client mode                   |
-| Agent runtime         | `apps/zcode-cli/packages`                 | command handler, runtime state, emitted events                       |
+| Agent runtime         | `tools/zcode-cli/packages`                 | command handler, runtime state, emitted events                       |
 | Module boundaries     | `architecture-policy.yaml`                | declared roots, layers, public entrypoints, dependencies             |
 
 Start with bounded searches in the relevant area:

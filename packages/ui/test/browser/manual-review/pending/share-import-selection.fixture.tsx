@@ -10,7 +10,7 @@ import { ZCodeIntlProvider, useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
 import { V4ComposerModeSwitch } from "@/v4/composer/V4ComposerModeControls.js";
 import { ThoughtLevelCycleControl } from "@/chat-input-toolbar/ThoughtLevelCycleControl.js";
-import { ModelConfigSelect } from "@/ModelConfigSelect.js";
+import AIModelSelector from "@/components/kokonutui/ai-model-selector.js";
 import { buildRegistryModelSelectGroups } from "@/lib/modelSelectionGroups.js";
 import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
 import { captureComposerRecentSubmission } from "@/lib/composerRecent.js";
@@ -180,21 +180,16 @@ function Fixture() {
           onConfigPickerOpenChange={open}
           onSwitchMode={control.handleDraftSwitchMode}
         />
-        <ModelConfigSelect
-          modelGroups={buildRegistryModelSelectGroups("glm", view)}
-          normalizedValue={
-            current ? encodeCustomModelValue(current.providerId, current.modelId) : ""
-          }
-          triggerLabel={current?.modelId ?? "Pick model"}
-          labelVisibilityClassName="inline-flex"
-          showManageModelsAction={false}
-          lockReasonMessage=""
-          isItemLocked={() => false}
-          onValueChange={(value) => {
+        <AIModelSelector
+          groups={buildRegistryModelSelectGroups("glm", view)}
+          value={current ? encodeCustomModelValue(current.providerId, current.modelId) : ""}
+          label={current?.modelId ?? "Pick model"}
+          onChange={(value) => {
             const parsed = decodeCustomModelValue(value);
             if (parsed?.modelName)
               control.handleDraftSelectModel(parsed.providerId, parsed.modelName);
           }}
+          closeOnSelect
         />
         <span ref={thoughtRef}>
           <ThoughtLevelCycleControl

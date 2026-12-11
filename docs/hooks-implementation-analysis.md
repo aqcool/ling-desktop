@@ -3,7 +3,7 @@
 > 文档目的：供后续同学快速理解 ZCode hooks 的分层架构、已支持能力，以及已知缺口与演进方向。
 >
 > 更新时间：2026-07-10
-> 相关规范：`docs/plugin-hooks-compat.md`、`apps/zcode-cli/docs/design/v2/hooks.md`
+> 相关规范：`docs/plugin-hooks-compat.md`、`tools/zcode-cli/docs/design/v2/hooks.md`
 
 ---
 
@@ -14,7 +14,7 @@ ZCode hooks **不是单一模块**，分两层，行为可能不一致：
 | 层级               | 路径                                                                                                     | 职责                                      | 实际执行？                     |
 | ------------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------ |
 | **UI / 设置层**    | `packages/services/src/hooks/hooksService.ts`<br>`packages/ui/src/store/hooksStore.ts`                   | 读取、展示、编辑并写入 runtime hooks 配置 | 通过 `.zcode/config.json` 生效 |
-| **CLI Runtime 层** | `apps/zcode-cli/packages/core/src/hooks/`<br>`apps/zcode-cli/packages/core/src/runtime/methods/hooks.ts` | agent loop 中触发、执行、聚合决策         | **是**                         |
+| **CLI Runtime 层** | `tools/zcode-cli/packages/core/src/hooks/`<br>`tools/zcode-cli/packages/core/src/runtime/methods/hooks.ts` | agent loop 中触发、执行、聚合决策         | **是**                         |
 
 **重要结论**：UI 层能读到 `.claude/settings.json` / `.agents/settings.json` 里的 legacy hooks，但 **runtime 不会自动执行** 这些配置；只有写入 `.zcode/config.json` 或通过**已启用插件**注入的 hooks 才会在会话中运行。
 
@@ -22,7 +22,7 @@ ZCode hooks **不是单一模块**，分两层，行为可能不一致：
 
 ## 2. Runtime 支持的事件（7 个）
 
-定义：`apps/zcode-cli/packages/contracts/src/hooks/index.ts`
+定义：`tools/zcode-cli/packages/contracts/src/hooks/index.ts`
 
 | Event                | 触发点                                        | 可阻断                         | 主要代码入口                                         |
 | -------------------- | --------------------------------------------- | ------------------------------ | ---------------------------------------------------- |
@@ -49,7 +49,7 @@ ZCode hooks **不是单一模块**，分两层，行为可能不一致：
 | `http`                  | ❌            | HTTP POST hook                                                             |
 | `callback` / `function` | ⚠️ 仅测试/SDK | `InMemoryHookRunner` 内存回调，非用户配置持久化形态                        |
 
-实现入口：`apps/zcode-cli/packages/core/src/hooks/configured-runner.ts`
+实现入口：`tools/zcode-cli/packages/core/src/hooks/configured-runner.ts`
 
 ---
 
@@ -61,7 +61,7 @@ ZCode hooks **不是单一模块**，分两层，行为可能不一致：
 2. **项目级**：`<workspace>/.zcode/config.json` → `hooks` 字段
 3. **插件级**：已启用插件的 `hooks/hooks.json` 或 manifest `hooks` 字段
 
-合并逻辑：`apps/zcode-cli/packages/bootstrap/src/app/runtime-config.ts` 的 `mergeRuntimeHooks()`  
+合并逻辑：`tools/zcode-cli/packages/bootstrap/src/app/runtime-config.ts` 的 `mergeRuntimeHooks()`
 → 用户/项目 hooks 在前，**插件 hooks 追加在后**。
 
 插件发现规范见 `docs/plugin-hooks-compat.md`：
@@ -115,7 +115,7 @@ Hook 触发
 | `SessionStart`                                                            | `source`                              |
 | `Stop`                                                                    | 无 query；执行该事件下全部 matcher 组 |
 
-实现：`apps/zcode-cli/packages/core/src/hooks/output.ts` → `matchesHookMatcher()`。简单
+实现：`tools/zcode-cli/packages/core/src/hooks/output.ts` → `matchesHookMatcher()`。简单
 `A|B` 使用精确选项匹配，`*` 全匹配，其他字符串按正则处理；工具名同时支持兼容 alias。
 
 ### 5.2 stdin / stdout 契约
@@ -223,11 +223,11 @@ Lifecycle additional context 以 `hook_context` attachment 注入 message histor
 | P2      | Config snapshot                                        | 防止会话中配置漂移         |
 | P3      | Notification / Elicitation / Worktree / FileChanged 等 | 完整事件覆盖               |
 
-设计文档中的 P1 规划见 `apps/zcode-cli/docs/design/v2/hooks.md`。
+设计文档中的 P1 规划见 `tools/zcode-cli/docs/design/v2/hooks.md`。
 
 ### 8.3 内部特例
 
-`AgentRuntime` 在启用 session mailbox 时会额外注册内存 hook（`createSessionMailboxHookRegistrations`），属于内部机制，非用户配置 hook。它注册 `UserPromptSubmit`、`PostToolUse`、`PostToolUseFailure` 和 `Stop`；两个工具后事件都把邮件作为 guide 排队，所以错误结果之后也投递（`apps/zcode-cli/docs/design/v2/hooks.md`「失败的定义」）。
+`AgentRuntime` 在启用 session mailbox 时会额外注册内存 hook（`createSessionMailboxHookRegistrations`），属于内部机制，非用户配置 hook。它注册 `UserPromptSubmit`、`PostToolUse`、`PostToolUseFailure` 和 `Stop`；两个工具后事件都把邮件作为 guide 排队，所以错误结果之后也投递（`tools/zcode-cli/docs/design/v2/hooks.md`「失败的定义」）。
 
 ---
 
@@ -235,20 +235,20 @@ Lifecycle additional context 以 `hook_context` attachment 注入 message histor
 
 | 模块                   | 路径                                                                                          |
 | ---------------------- | --------------------------------------------------------------------------------------------- |
-| 事件 / 输入输出 schema | `apps/zcode-cli/packages/contracts/src/hooks/index.ts`                                        |
-| Hook runner            | `apps/zcode-cli/packages/core/src/hooks/runner.ts`                                            |
-| 配置 → 回调适配        | `apps/zcode-cli/packages/core/src/hooks/configured-runner.ts`                                 |
-| 输出解析与聚合         | `apps/zcode-cli/packages/core/src/hooks/output.ts`                                            |
-| Lifecycle 触发         | `apps/zcode-cli/packages/core/src/runtime/methods/hooks.ts`                                   |
-| Tool 链路触发          | `apps/zcode-cli/packages/core/src/tool/executor/hook-flow.ts`                                 |
-| Runtime 配置合并       | `apps/zcode-cli/packages/bootstrap/src/app/runtime-config.ts`                                 |
-| 插件 hook 发现         | `apps/zcode-cli/packages/adapters/src/plugins/index.ts`                                       |
+| 事件 / 输入输出 schema | `tools/zcode-cli/packages/contracts/src/hooks/index.ts`                                        |
+| Hook runner            | `tools/zcode-cli/packages/core/src/hooks/runner.ts`                                            |
+| 配置 → 回调适配        | `tools/zcode-cli/packages/core/src/hooks/configured-runner.ts`                                 |
+| 输出解析与聚合         | `tools/zcode-cli/packages/core/src/hooks/output.ts`                                            |
+| Lifecycle 触发         | `tools/zcode-cli/packages/core/src/runtime/methods/hooks.ts`                                   |
+| Tool 链路触发          | `tools/zcode-cli/packages/core/src/tool/executor/hook-flow.ts`                                 |
+| Runtime 配置合并       | `tools/zcode-cli/packages/bootstrap/src/app/runtime-config.ts`                                 |
+| 插件 hook 发现         | `tools/zcode-cli/packages/adapters/src/plugins/index.ts`                                       |
 | UI 配置读写            | `packages/services/src/hooks/hooksService.ts`                                                 |
 | Shared 类型（UI）      | `packages/shared/src/hooks.ts`                                                                |
 | 插件兼容规范           | `docs/plugin-hooks-compat.md`                                                                 |
-| v2 设计 / 验收         | `apps/zcode-cli/docs/design/v2/hooks.md`                                                      |
-| 7 事件合同测试         | `apps/zcode-cli/packages/core/tests/hooks-seven-events.test.ts`                               |
-| 整体桌面 E2E           | `packages/desktop/test/e2e/conversation-session/hooks/conversation-session-hooks-lifecycle.test.ts` |
+| v2 设计 / 验收         | `tools/zcode-cli/docs/design/v2/hooks.md`                                                      |
+| 7 事件合同测试         | `tools/zcode-cli/packages/core/tests/hooks-seven-events.test.ts`                               |
+| 整体桌面 E2E           | `apps/desktop/test/e2e/conversation-session/hooks/conversation-session-hooks-lifecycle.test.ts` |
 
 ---
 
@@ -272,6 +272,6 @@ pnpm --filter @zcode/core test tool-hook-context
 pnpm exec vitest run packages/services/test/hooksService.test.ts packages/ui/test/hooksSection.test.ts
 
 # 整体 7 事件桌面 lifecycle
-pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts \
+pnpm --filter @ling/desktop exec wdio run wdio.conf.ts \
   --spec './test/e2e/conversation-session/hooks/conversation-session-hooks-lifecycle.test.ts'
 ```

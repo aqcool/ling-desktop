@@ -1,3 +1,4 @@
+import { ColorInput, InlineInput } from "@/components/ui/input.js";
 import {
   useRef,
   useState,
@@ -9,7 +10,7 @@ import { AlignCenter, AlignLeft, AlignRight } from "lucide-react";
 import { parseCssColor, toHexColor } from "@zcode/design-runtime";
 import { joinColor, splitColor } from "@/browser-use/browserDesignProperties.js";
 import { cn } from "@/components/lib/utils.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
 
 // 属性面板的数值 / 颜色字段（docs/browser-use/2026-11-03-browser-design-mode-spec.md 第五节）。
@@ -123,7 +124,7 @@ export function NumberField({
           {prefix}
         </span>
       )}
-      <input
+      <InlineInput
         {...dataAttribute}
         aria-label={label}
         // 有没提交的输入时 Cmd/Ctrl + Z 撤销打字；否则交给面板撤销上一次写回
@@ -236,7 +237,7 @@ export function ColorField({
         }}
       >
         <PopoverTrigger asChild>
-          <button
+          <ActionButton
             type="button"
             aria-label={label}
             className="grid h-full w-7 shrink-0 place-items-center disabled:cursor-not-allowed"
@@ -247,7 +248,7 @@ export function ColorField({
               className="size-4 rounded-sm border border-border"
               style={{ background: alpha === 0 ? undefined : joinColor(hex, alpha) }}
             />
-          </button>
+          </ActionButton>
         </PopoverTrigger>
         <PopoverContent
           align="start"
@@ -260,7 +261,7 @@ export function ColorField({
           </div>
           <div className="grid grid-cols-6 gap-1.5">
             {palette.map((color) => (
-              <button
+              <ActionButton
                 key={color.name}
                 type="button"
                 aria-label={`${color.name} ${color.value}`}
@@ -281,10 +282,9 @@ export function ColorField({
           </div>
           <label className="flex items-center gap-2 text-ui-sm text-foreground-subtle">
             {t("browser.design.edit.customColor")}
-            <input
+            <ColorInput
               aria-label={t("browser.design.edit.customColor")}
-              className="h-6 flex-1 cursor-pointer rounded-md border border-border bg-transparent"
-              type="color"
+              className="flex-1"
               value={(picked ?? hex).toLowerCase()}
               onChange={(event) => {
                 const next = event.target.value.toUpperCase();
@@ -295,7 +295,7 @@ export function ColorField({
           </label>
         </PopoverContent>
       </Popover>
-      <input
+      <InlineInput
         {...dataAttribute}
         aria-label={label}
         data-design-draft={draft !== null}
@@ -315,7 +315,7 @@ export function ColorField({
         }}
       />
       <span className="h-4 w-px shrink-0 bg-border" />
-      <input
+      <InlineInput
         aria-label={t("browser.design.edit.opacity")}
         data-design-alpha={
           dataAttribute["data-design-field"] ?? dataAttribute["data-design-variable"]

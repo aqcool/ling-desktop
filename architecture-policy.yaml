@@ -55,71 +55,71 @@ modules:
     layers: { adapters: . }
     owner: conversation
   - id: cli-session-control-tools
-    roots: [apps/zcode-cli/packages/core/src/tool/session-control]
+    roots: [packages/runtime/session/src/tool/session-control]
     managed: true
-    requires: [session-control, zcode-cli]
+    requires: [session-control, workspace-runtime]
     publicEntrypoints:
-      - apps/zcode-cli/packages/core/src/tool/session-control/contract.ts
-      - apps/zcode-cli/packages/core/src/tool/session-control/index.ts
+      - packages/runtime/session/src/tool/session-control/contract.ts
+      - packages/runtime/session/src/tool/session-control/index.ts
     layers: { app: . }
     owner: agent
   - id: cli-session-control-bootstrap
-    roots: [apps/zcode-cli/packages/bootstrap/src/session-control]
+    roots: [packages/runtime/workspace/src/session-control]
     managed: true
-    requires: [session-control, app-control-protocol, shared, zcode-cli, cli-session-control-tools]
+    requires: [session-control, app-control-protocol, shared, workspace-runtime, cli-session-control-tools]
     publicEntrypoints:
-      - apps/zcode-cli/packages/bootstrap/src/session-control/contract.ts
-      - apps/zcode-cli/packages/bootstrap/src/session-control/index.ts
+      - packages/runtime/workspace/src/session-control/contract.ts
+      - packages/runtime/workspace/src/session-control/index.ts
     layers: { adapters: . }
     owner: agent
   - id: cli-session-control-runtime
     roots:
-      - apps/zcode-cli/packages/bootstrap/src/cli-session-control
-      - apps/zcode-cli/packages/bootstrap/tests/cli-session-control/vitest.config.ts
+      - packages/runtime/workspace/src/cli-session-control
+      - packages/runtime/workspace/tests/cli-session-control/vitest.config.ts
     managed: true
-    requires: [session-control, zcode-cli, cli-active-transcript]
+    requires: [session-control, workspace-runtime, cli-active-transcript]
     publicEntrypoints:
-      - apps/zcode-cli/packages/bootstrap/src/cli-session-control/contract.ts
-      - apps/zcode-cli/packages/bootstrap/src/cli-session-control/index.ts
+      - packages/runtime/workspace/src/cli-session-control/contract.ts
+      - packages/runtime/workspace/src/cli-session-control/index.ts
     layers: { adapters: . }
     owner: agent
   - id: cli-active-transcript
-    roots: [apps/zcode-cli/packages/bootstrap/src/active-transcript]
+    roots: [packages/runtime/workspace/src/active-transcript]
     managed: true
-    requires: [shared, zcode-cli]
+    requires: [shared, workspace-runtime]
     publicEntrypoints:
-      - apps/zcode-cli/packages/bootstrap/src/active-transcript/index.ts
-      - apps/zcode-cli/packages/bootstrap/src/active-transcript/contract.ts
+      - packages/runtime/workspace/src/active-transcript/index.ts
+      - packages/runtime/workspace/src/active-transcript/contract.ts
     layers: { adapters: . }
     owner: conversation
   - id: cli-session-fork-commit
-    roots: [apps/zcode-cli/packages/core/src/runtime/session-fork-commit]
+    roots: [packages/runtime/session/src/runtime/session-fork-commit]
     managed: true
-    requires: [shared, zcode-cli]
+    requires: [shared, workspace-runtime]
     publicEntrypoints:
-      - apps/zcode-cli/packages/core/src/runtime/session-fork-commit/index.ts
-      - apps/zcode-cli/packages/core/src/runtime/session-fork-commit/contract.ts
+      - packages/runtime/session/src/runtime/session-fork-commit/index.ts
+      - packages/runtime/session/src/runtime/session-fork-commit/contract.ts
     layers: { app: . }
     owner: conversation
   - id: cli-conversation-materialization
-    roots: [apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/materialization]
+    roots: [packages/runtime/workspace/src/zcode-protocol-v4/materialization]
     managed: true
-    requires: [shared, zcode-cli]
+    requires: [shared, workspace-runtime]
     publicEntrypoints:
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/materialization/index.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/materialization/contract.ts
+      - packages/runtime/workspace/src/zcode-protocol-v4/materialization/index.ts
+      - packages/runtime/workspace/src/zcode-protocol-v4/materialization/contract.ts
     layers: { adapters: . }
     owner: conversation
   - id: app-control-navigation
-    roots: [packages/desktop/src/app-control-navigation]
+    roots: [apps/desktop/src/app-control-navigation]
     managed: true
     requires: [app-control, shared, desktop, services]
     publicEntrypoints:
-      - packages/desktop/src/app-control-navigation/contract.ts
-      - packages/desktop/src/app-control-navigation/index.ts
-      - packages/desktop/src/app-control-navigation/host.ts
-      - packages/desktop/src/app-control-navigation/main.ts
-      - packages/desktop/src/app-control-navigation/renderer.ts
+      - apps/desktop/src/app-control-navigation/contract.ts
+      - apps/desktop/src/app-control-navigation/index.ts
+      - apps/desktop/src/app-control-navigation/host.ts
+      - apps/desktop/src/app-control-navigation/main.ts
+      - apps/desktop/src/app-control-navigation/renderer.ts
     layers: { adapters: . }
     owner: conversation
   - id: rpc
@@ -164,11 +164,61 @@ modules:
   - id: zcode-server-cli
     roots: [packages/zcode-server-cli/src]
     managed: false
+  - id: kokonut-ui
+    roots: [packages/ui/src/components/kokonutui]
+    managed: true
+    requires: [ui, shared]
+    publicEntrypoints:
+      - packages/ui/src/components/kokonutui/contract.ts
+      - packages/ui/src/components/kokonutui/action-search-bar.tsx
+      - packages/ui/src/components/kokonutui/ai-agent-lanes.tsx
+      - packages/ui/src/components/kokonutui/ai-attachment.tsx
+      - packages/ui/src/components/kokonutui/ai-chat.tsx
+      - packages/ui/src/components/kokonutui/ai-checkpoint.tsx
+      - packages/ui/src/components/kokonutui/ai-code-run.tsx
+      - packages/ui/src/components/kokonutui/ai-composer.tsx
+      - packages/ui/src/components/kokonutui/ai-context-meter.tsx
+      - packages/ui/src/components/kokonutui/ai-diff-review.tsx
+      - packages/ui/src/components/kokonutui/ai-file-tree.tsx
+      - packages/ui/src/components/kokonutui/ai-inline-edit.tsx
+      - packages/ui/src/components/kokonutui/ai-loading.tsx
+      - packages/ui/src/components/kokonutui/ai-memory.tsx
+      - packages/ui/src/components/kokonutui/ai-message-queue.tsx
+      - packages/ui/src/components/kokonutui/ai-model-selector.tsx
+      - packages/ui/src/components/kokonutui/ai-plan.tsx
+      - packages/ui/src/components/kokonutui/ai-reasoning.tsx
+      - packages/ui/src/components/kokonutui/ai-suggestions.tsx
+      - packages/ui/src/components/kokonutui/ai-terminal.tsx
+      - packages/ui/src/components/kokonutui/ai-text-loading.tsx
+      - packages/ui/src/components/kokonutui/ai-todo.tsx
+      - packages/ui/src/components/kokonutui/ai-tool-approval.tsx
+      - packages/ui/src/components/kokonutui/ai-tool-calls.tsx
+      - packages/ui/src/components/kokonutui/ai-upload.tsx
+      - packages/ui/src/components/kokonutui/ai-voice.tsx
+      - packages/ui/src/components/kokonutui/background-paths.tsx
+      - packages/ui/src/components/kokonutui/bento-grid.tsx
+      - packages/ui/src/components/kokonutui/command-button.tsx
+      - packages/ui/src/components/kokonutui/empty-state.tsx
+      - packages/ui/src/components/kokonutui/helpful-rating.tsx
+      - packages/ui/src/components/kokonutui/inline-alert.tsx
+      - packages/ui/src/components/kokonutui/lightbox-grid.tsx
+      - packages/ui/src/components/kokonutui/loader.tsx
+      - packages/ui/src/components/kokonutui/metric-card.tsx
+      - packages/ui/src/components/kokonutui/morph-popover.tsx
+      - packages/ui/src/components/kokonutui/promise-toast.tsx
+      - packages/ui/src/components/kokonutui/save-status.tsx
+      - packages/ui/src/components/kokonutui/scroll-index.tsx
+      - packages/ui/src/components/kokonutui/smooth-tab.tsx
+      - packages/ui/src/components/kokonutui/status-island.tsx
+      - packages/ui/src/components/kokonutui/switch-button.tsx
+      - packages/ui/src/components/kokonutui/toolbar.tsx
+    layers: { ui: . }
+    owner: ui
   - id: ui
     roots: [packages/ui/src]
     managed: false
   - id: desktop
-    roots: [packages/desktop/src]
+    roots: [apps/desktop/src]
     managed: false
   - id: e2e-report
     roots: [packages/e2e-report/src]
@@ -183,8 +233,21 @@ modules:
       - packages/design-runtime/src/contract.ts
     layers: { app: "." }
     owner: browser
+  - id: pi-runtime
+    roots: [packages/runtime/src, packages/runtime/adapters/src/model/pi-messages.ts]
+    managed: true
+    requires: [workspace-runtime, pi-provider-auth]
+    publicEntrypoints:
+      - packages/runtime/src/index.ts
+      - packages/runtime/src/contract.ts
+      - packages/runtime/adapters/src/model/pi-messages.ts
+    layers: { adapters: . }
+    owner: conversation
+  - id: workspace-runtime
+    roots: [packages/runtime, plugins]
+    managed: false
   - id: zcode-cli
-    roots: [apps/zcode-cli]
+    roots: [tools/zcode-cli]
     managed: false
   # sqlite-migrations：由 architecture:adopt 登记
   # Agent runtime 退出诊断：desktop 稳定性上报与 Host 退出提示共用的纯函数判定。
@@ -259,12 +322,14 @@ modules:
   - id: project-sidebar
     roots:
       - packages/ui/src/project-sidebar
+      - packages/ui/src/WorkspaceSidebar/RemoteProjectDetailsPopover.tsx
     managed: true
     requires:
       - resource-manager
       - services
       - shared
       - ui
+      - kokonut-ui
       - conversation-workspace-target
       - web-remote-control-ui
       - remote-connection-flow
@@ -423,15 +488,15 @@ modules:
     owner: plugin
   - id: mcp-ui
     roots:
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/mcp-ui
-      - apps/zcode-cli/packages/core/src/runtime/methods/sample-model.ts
+      - packages/runtime/workspace/src/zcode-protocol/mcp-ui
+      - packages/runtime/session/src/runtime/methods/sample-model.ts
     managed: true
-    requires: [zcode-cli, shared, mcp-apps-protocol]
+    requires: [workspace-runtime, shared, mcp-apps-protocol]
     publicEntrypoints:
       [
-        apps/zcode-cli/packages/bootstrap/src/zcode-protocol/mcp-ui/index.ts,
-        apps/zcode-cli/packages/bootstrap/src/zcode-protocol/mcp-ui/contract.ts,
-        apps/zcode-cli/packages/core/src/runtime/methods/sample-model.ts,
+        packages/runtime/workspace/src/zcode-protocol/mcp-ui/index.ts,
+        packages/runtime/workspace/src/zcode-protocol/mcp-ui/contract.ts,
+        packages/runtime/session/src/runtime/methods/sample-model.ts,
       ]
     layers:
       app: "."
@@ -452,21 +517,21 @@ modules:
     owner: plugin
   - id: plugin-sandbox
     roots:
-      - packages/desktop/src/main/pluginSandbox
-      - packages/desktop/src/host/pluginSandbox
-      - packages/desktop/src/preload/pluginSandbox
-      - packages/desktop/src/renderer/src/plugin-sandbox
+      - apps/desktop/src/main/pluginSandbox
+      - apps/desktop/src/host/pluginSandbox
+      - apps/desktop/src/preload/pluginSandbox
+      - apps/desktop/src/renderer/src/plugin-sandbox
     managed: true
     requires: [desktop, shared, mcp-apps-protocol, gen-ui-protocol]
     publicEntrypoints: [
-        packages/desktop/src/host/pluginSandbox/index.ts,
-        packages/desktop/src/host/pluginSandbox/contract.ts,
-        packages/desktop/src/preload/pluginSandbox/hostBridge.ts,
-        packages/desktop/src/main/pluginSandbox/index.ts,
-        packages/desktop/src/main/pluginSandbox/contract.ts,
+        apps/desktop/src/host/pluginSandbox/index.ts,
+        apps/desktop/src/host/pluginSandbox/contract.ts,
+        apps/desktop/src/preload/pluginSandbox/hostBridge.ts,
+        apps/desktop/src/main/pluginSandbox/index.ts,
+        apps/desktop/src/main/pluginSandbox/contract.ts,
         # 页面兼容接口由宿主及其契约测试维护。
-        packages/desktop/src/renderer/src/plugin-sandbox/aliasRuntime.ts,
-        packages/desktop/src/renderer/src/plugin-sandbox/aliasApi.ts,
+        apps/desktop/src/renderer/src/plugin-sandbox/aliasRuntime.ts,
+        apps/desktop/src/renderer/src/plugin-sandbox/aliasApi.ts,
       ]
     layers:
       adapters: "."
@@ -492,14 +557,18 @@ modules:
   - id: remote-connection-flow
     roots:
       - packages/ui/src/remote-connection-flow
+      - packages/ui/src/remote-connection/RemoteConnectionSelection.tsx
     managed: true
     requires:
       - shared
       - ui
+      - kokonut-ui
     publicEntrypoints:
+      - packages/ui/src/remote-connection/RemoteConnectionSelection.tsx
       - packages/ui/src/remote-connection-flow/index.ts
       - packages/ui/src/remote-connection-flow/contract.ts
       - packages/ui/src/remote-connection-flow/ui/RemoteConnectionProgress.tsx
+      - packages/ui/src/remote-connection-flow/ui/RemoteConnectionStateIcon.tsx
     layers:
       app: .
       ui: ui
@@ -508,65 +577,63 @@ modules:
   # host-database-startup：由 architecture:adopt 登记
   - id: host-database-startup
     roots:
-      - packages/desktop/src/host/database-startup
+      - apps/desktop/src/host/database-startup
     managed: true
     requires:
       - project-storage
       - shared
       - desktop
     publicEntrypoints:
-      - packages/desktop/src/host/database-startup/contract.ts
-      - packages/desktop/src/host/database-startup/tasksStorageWorker.ts
-      - packages/desktop/src/host/database-startup/hostDatabaseStartup.ts
-      - packages/desktop/src/host/database-startup/storagePreparationProcesses.ts
+      - apps/desktop/src/host/database-startup/contract.ts
+      - apps/desktop/src/host/database-startup/tasksStorageWorker.ts
+      - apps/desktop/src/host/database-startup/hostDatabaseStartup.ts
+      - apps/desktop/src/host/database-startup/storagePreparationProcesses.ts
     layers:
       adapters: .
     owner: persistence
   # cli-subagent-config：由 architecture:adopt 登记
   - id: cli-subagent-config
     roots:
-      - apps/zcode-cli/packages/bootstrap/src/runtime-subagents
-      - apps/zcode-cli/packages/bootstrap/tests/runtime-subagents
+      - packages/runtime/workspace/src/runtime-subagents
+      - packages/runtime/workspace/tests/runtime-subagents
     managed: true
     requires:
       - shared
     publicEntrypoints:
-      - apps/zcode-cli/packages/bootstrap/src/runtime-subagents/index.ts
-      - apps/zcode-cli/packages/bootstrap/src/runtime-subagents/contract.ts
+      - packages/runtime/workspace/src/runtime-subagents/index.ts
+      - packages/runtime/workspace/src/runtime-subagents/contract.ts
     layers:
       domain: .
     owner: agent
   # cli-session-execution：由 architecture:adopt 登记
   - id: cli-session-execution
     roots:
-      - apps/zcode-cli/packages/bootstrap/src/session-execution
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/interaction-response-race.ts
-      - apps/zcode-cli/packages/bootstrap/tests/session-execution
-      - apps/zcode-cli/packages/core/src/runtime/permission-full-access.ts
-      - apps/zcode-cli/packages/adapters/src/storage/session-store/repositories/permission-full-access.ts
-      - apps/zcode-cli/packages/adapters/src/storage/session-store/pi-history.ts
-      - apps/zcode-cli/packages/adapters/src/model/native-request.ts
-      - apps/zcode-cli/packages/adapters/src/model/pi-request.ts
-      - apps/zcode-cli/packages/adapters/src/model/pi-messages.ts
-      - apps/zcode-cli/packages/adapters/src/model/account-request-retry.ts
-      - apps/zcode-cli/packages/adapters/src/model/request-security-edition/recovery.ts
-      - apps/zcode-cli/packages/contracts/src/interfaces/permission-full-access.ts
-      - apps/zcode-cli/packages/core/tests/permission-full-access.test.ts
-      - apps/zcode-cli/packages/bootstrap/tests/draft-permission-full-access.test.ts
-      - apps/zcode-cli/packages/bootstrap/src/app/desktop-pi.ts
-      - apps/zcode-cli/packages/core/src/runtime/methods/desktop-turn.ts
-      - apps/zcode-cli/packages/bootstrap/tests/desktop-pi.test.ts
+      - packages/runtime/workspace/src/session-execution
+      - packages/runtime/workspace/src/zcode-protocol/interaction-response-race.ts
+      - packages/runtime/workspace/tests/session-execution
+      - packages/runtime/session/src/runtime/permission-full-access.ts
+      - packages/runtime/adapters/src/storage/session-store/repositories/permission-full-access.ts
+      - packages/runtime/adapters/src/storage/session-store/pi-history.ts
+      - packages/runtime/adapters/src/model/native-request.ts
+      - packages/runtime/adapters/src/model/pi-request.ts
+      - packages/runtime/adapters/src/model/account-request-retry.ts
+      - packages/runtime/adapters/src/model/request-security-edition/recovery.ts
+      - packages/runtime/contracts/src/interfaces/permission-full-access.ts
+      - packages/runtime/session/tests/permission-full-access.test.ts
+      - packages/runtime/workspace/tests/draft-permission-full-access.test.ts
+      - packages/runtime/session/src/runtime/methods/desktop-turn.ts
+      - packages/runtime/workspace/tests/desktop-pi.test.ts
     managed: true
     requires:
       - shared
-      - zcode-cli
+      - workspace-runtime
       - pi-provider-auth
+      - pi-runtime
     publicEntrypoints:
-      - apps/zcode-cli/packages/bootstrap/src/session-execution/index.ts
-      - apps/zcode-cli/packages/bootstrap/src/session-execution/contract.ts
-      - apps/zcode-cli/packages/core/src/runtime/permission-full-access.ts
-      - apps/zcode-cli/packages/bootstrap/src/app/desktop-pi.ts
-      - apps/zcode-cli/packages/core/src/runtime/methods/desktop-turn.ts
+      - packages/runtime/workspace/src/session-execution/index.ts
+      - packages/runtime/workspace/src/session-execution/contract.ts
+      - packages/runtime/session/src/runtime/permission-full-access.ts
+      - packages/runtime/session/src/runtime/methods/desktop-turn.ts
     layers:
       app: .
     owner: conversation
@@ -643,53 +710,53 @@ modules:
   # 保留既有源码位置；精确登记源文件，不扩大到整个 CLI 或 handlers 目录。
   - id: cli-arguments
     roots:
-      - apps/zcode-cli/packages/cli/src/argument-parsing
-      - apps/zcode-cli/packages/cli/src/arguments.ts
-      - apps/zcode-cli/packages/cli/tests/argument-parsing
+      - tools/zcode-cli/packages/cli/src/argument-parsing
+      - tools/zcode-cli/packages/cli/src/arguments.ts
+      - tools/zcode-cli/packages/cli/tests/argument-parsing
     managed: true
     requires: []
     publicEntrypoints:
-      - apps/zcode-cli/packages/cli/src/arguments.ts
-      - apps/zcode-cli/packages/cli/src/argument-parsing/contract.ts
+      - tools/zcode-cli/packages/cli/src/arguments.ts
+      - tools/zcode-cli/packages/cli/src/argument-parsing/contract.ts
     layers: { adapters: . }
     owner: agent
   # bash-cmd-readonly-policy：shell 为 cmd / legacy-shell 时按 CMD 语法做保守只读判定（替代 Bash AST，见 tool/04-bash.md）。
   - id: bash-cmd-readonly-policy
     roots:
-      - apps/zcode-cli/packages/core/src/tool/cmd-readonly
-      - apps/zcode-cli/packages/core/src/tool/handlers/bash-cmd-readonly-policy.ts
-      - apps/zcode-cli/packages/core/tests/cmd-readonly
+      - packages/runtime/session/src/tool/cmd-readonly
+      - packages/runtime/session/src/tool/handlers/bash-cmd-readonly-policy.ts
+      - packages/runtime/session/tests/cmd-readonly
     managed: true
-    requires: [zcode-cli]
+    requires: [workspace-runtime]
     publicEntrypoints:
-      - apps/zcode-cli/packages/core/src/tool/handlers/bash-cmd-readonly-policy.ts
-      - apps/zcode-cli/packages/core/src/tool/cmd-readonly/contract.ts
+      - packages/runtime/session/src/tool/handlers/bash-cmd-readonly-policy.ts
+      - packages/runtime/session/src/tool/cmd-readonly/contract.ts
     layers: { app: . }
     owner: agent
 
   # MCP 的连接基础设施、配置桥接与会话消费；工具实现归工具自身，不混入等待模块。
   - id: mcp-runtime
     roots:
-      - apps/zcode-cli/packages/core/src/mcp/runtime
-      - apps/zcode-cli/packages/adapters/src/mcp/resource-subscriptions.ts
-      - apps/zcode-cli/packages/adapters/src/mcp/tool-catalog-cache.ts
-      - apps/zcode-cli/packages/adapters/src/mcp/config-source.ts
-      - apps/zcode-cli/packages/adapters/src/mcp/config-loader.ts
-      - apps/zcode-cli/packages/adapters/src/mcp/transport-errors.ts
-      - apps/zcode-cli/packages/bootstrap/src/app/dynamic-mcp-config.ts
-      - apps/zcode-cli/packages/core/tests/mcp
-      - apps/zcode-cli/packages/core/tests/mcp-runtime-fixture.ts
+      - packages/runtime/session/src/mcp/runtime
+      - packages/runtime/adapters/src/mcp/resource-subscriptions.ts
+      - packages/runtime/adapters/src/mcp/tool-catalog-cache.ts
+      - packages/runtime/adapters/src/mcp/config-source.ts
+      - packages/runtime/adapters/src/mcp/config-loader.ts
+      - packages/runtime/adapters/src/mcp/transport-errors.ts
+      - packages/runtime/workspace/src/app/dynamic-mcp-config.ts
+      - packages/runtime/session/tests/mcp
+      - packages/runtime/session/tests/mcp-runtime-fixture.ts
     managed: true
-    requires: [zcode-cli, shared, plugin-discovery, live-config-watch, plugin-host-queries]
+    requires: [workspace-runtime, shared, plugin-discovery, live-config-watch, plugin-host-queries]
     publicEntrypoints:
-      - apps/zcode-cli/packages/core/src/mcp/runtime/session.ts
-      - apps/zcode-cli/packages/core/src/mcp/runtime/contract.ts
-      - apps/zcode-cli/packages/adapters/src/mcp/resource-subscriptions.ts
-      - apps/zcode-cli/packages/adapters/src/mcp/config-source.ts
-      - apps/zcode-cli/packages/adapters/src/mcp/tool-catalog-cache.ts
-      - apps/zcode-cli/packages/adapters/src/mcp/transport-errors.ts
-      - apps/zcode-cli/packages/bootstrap/src/app/dynamic-mcp-config.ts
-      - apps/zcode-cli/packages/core/tests/mcp-runtime-fixture.ts
+      - packages/runtime/session/src/mcp/runtime/session.ts
+      - packages/runtime/session/src/mcp/runtime/contract.ts
+      - packages/runtime/adapters/src/mcp/resource-subscriptions.ts
+      - packages/runtime/adapters/src/mcp/config-source.ts
+      - packages/runtime/adapters/src/mcp/tool-catalog-cache.ts
+      - packages/runtime/adapters/src/mcp/transport-errors.ts
+      - packages/runtime/workspace/src/app/dynamic-mcp-config.ts
+      - packages/runtime/session/tests/mcp-runtime-fixture.ts
     layers:
       contract: contract.ts
       app: ../../../../core/src/mcp/runtime
@@ -700,61 +767,61 @@ modules:
   # MCP 配置源与 Skill 实时目录各自的加载器都建在它上面（docs/skills-live-catalog.md）。
   - id: live-config-watch
     roots:
-      - apps/zcode-cli/packages/adapters/src/watch
-      - apps/zcode-cli/packages/adapters/src/plugins/live-inventory.ts
-      - apps/zcode-cli/packages/adapters/tests/watched-source-directories.test.ts
+      - packages/runtime/adapters/src/watch
+      - packages/runtime/adapters/src/plugins/live-inventory.ts
+      - packages/runtime/adapters/tests/watched-source-directories.test.ts
     managed: true
-    requires: [zcode-cli, plugin-discovery, workspace-plugin-declaration]
+    requires: [workspace-runtime, plugin-discovery, workspace-plugin-declaration]
     publicEntrypoints:
-      - apps/zcode-cli/packages/adapters/src/watch/watched-source.ts
-      - apps/zcode-cli/packages/adapters/src/watch/contract.ts
-      - apps/zcode-cli/packages/adapters/src/plugins/live-inventory.ts
+      - packages/runtime/adapters/src/watch/watched-source.ts
+      - packages/runtime/adapters/src/watch/contract.ts
+      - packages/runtime/adapters/src/plugins/live-inventory.ts
     layers: { contract: contract.ts, adapters: . }
     owner: agent
 
   # Skill 实时目录：进程级目录快照、读快照的 SkillPort 与只追加增量的列表公告。
   - id: skill-live-catalog
     roots:
-      - apps/zcode-cli/packages/core/src/skills
-      - apps/zcode-cli/packages/adapters/src/skills/catalog.ts
-      - apps/zcode-cli/packages/bootstrap/src/app/dynamic-skill-catalog.ts
-      - apps/zcode-cli/packages/adapters/tests/skill-catalog.test.ts
-      - apps/zcode-cli/packages/core/tests/skills-listing.test.ts
+      - packages/runtime/session/src/skills
+      - packages/runtime/adapters/src/skills/catalog.ts
+      - packages/runtime/workspace/src/app/dynamic-skill-catalog.ts
+      - packages/runtime/adapters/tests/skill-catalog.test.ts
+      - packages/runtime/session/tests/skills-listing.test.ts
     managed: true
-    requires: [zcode-cli, shared, live-config-watch]
+    requires: [workspace-runtime, shared, live-config-watch]
     publicEntrypoints:
-      - apps/zcode-cli/packages/core/src/skills/listing.ts
-      - apps/zcode-cli/packages/core/src/skills/listing-metadata.ts
-      - apps/zcode-cli/packages/core/src/skills/contract.ts
-      - apps/zcode-cli/packages/adapters/src/skills/catalog.ts
-      - apps/zcode-cli/packages/bootstrap/src/app/dynamic-skill-catalog.ts
+      - packages/runtime/session/src/skills/listing.ts
+      - packages/runtime/session/src/skills/listing-metadata.ts
+      - packages/runtime/session/src/skills/contract.ts
+      - packages/runtime/adapters/src/skills/catalog.ts
+      - packages/runtime/workspace/src/app/dynamic-skill-catalog.ts
     layers: { contract: contract.ts, app: . }
     owner: agent
 
   - id: plugin-discovery
     roots:
       [
-        apps/zcode-cli/packages/adapters/src/plugins/discovery,
-        apps/zcode-cli/packages/adapters/tests/plugin-discovery,
+        packages/runtime/adapters/src/plugins/discovery,
+        packages/runtime/adapters/tests/plugin-discovery,
       ]
     managed: true
-    requires: [zcode-cli, shared]
+    requires: [workspace-runtime, shared]
     publicEntrypoints:
-      - apps/zcode-cli/packages/adapters/src/plugins/discovery/index.ts
-      - apps/zcode-cli/packages/adapters/src/plugins/discovery/contract.ts
+      - packages/runtime/adapters/src/plugins/discovery/index.ts
+      - packages/runtime/adapters/src/plugins/discovery/contract.ts
     layers: { contract: contract.ts, adapters: . }
     owner: plugin
 
   - id: tool-result-settlement
     roots:
-      - apps/zcode-cli/packages/core/src/runtime/tool-result-settlement
-      - apps/zcode-cli/packages/core/src/runtime/methods/tool-result-settlement.ts
-      - apps/zcode-cli/packages/core/tests/tool-result-settlement
+      - packages/runtime/session/src/runtime/tool-result-settlement
+      - packages/runtime/session/src/runtime/methods/tool-result-settlement.ts
+      - packages/runtime/session/tests/tool-result-settlement
     managed: true
-    requires: [zcode-cli]
+    requires: [workspace-runtime]
     publicEntrypoints:
-      - apps/zcode-cli/packages/core/src/runtime/methods/tool-result-settlement.ts
-      - apps/zcode-cli/packages/core/src/runtime/tool-result-settlement/contract.ts
+      - packages/runtime/session/src/runtime/methods/tool-result-settlement.ts
+      - packages/runtime/session/src/runtime/tool-result-settlement/contract.ts
     layers: { app: . }
     owner: agent
 
@@ -764,61 +831,61 @@ modules:
     roots:
       - packages/shared/src/zcode-protocol-v4/input-prediction
       - packages/services/src/zcode-agent/inputPredictionSwitch.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/input-prediction-handler.ts
-      - apps/zcode-cli/packages/core/src/runtime/methods/input-prediction-sidecar.ts
+      - packages/runtime/workspace/src/zcode-protocol/input-prediction-handler.ts
+      - packages/runtime/session/src/runtime/methods/input-prediction-sidecar.ts
     managed: true
-    requires: [shared, zcode-cli]
+    requires: [shared, workspace-runtime]
     publicEntrypoints:
       - packages/shared/src/zcode-protocol-v4/input-prediction/contract.ts
       - packages/services/src/zcode-agent/inputPredictionSwitch.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/input-prediction-handler.ts
-      - apps/zcode-cli/packages/core/src/runtime/methods/input-prediction-sidecar.ts
+      - packages/runtime/workspace/src/zcode-protocol/input-prediction-handler.ts
+      - packages/runtime/session/src/runtime/methods/input-prediction-sidecar.ts
     layers: { app: . }
     owner: remote
   # context-composition：context 组成（扩展进程 P1）：v4 线格式、CLI 分类/预演/修订号/协议处理、App 侧查询与通知。
-  # 规格：apps/zcode-cli/docs/design/v2/model/context-composition.md。
+  # 规格：tools/zcode-cli/docs/design/v2/model/context-composition.md。
   - id: context-composition
     roots:
       - packages/shared/src/zcode-protocol-v4/context-composition
-      - apps/zcode-cli/packages/core/src/runtime/context-composition
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/context-composition
+      - packages/runtime/session/src/runtime/context-composition
+      - packages/runtime/workspace/src/zcode-protocol/context-composition
       - packages/services/src/zcode-agent/contextCompositionClient.ts
-      - apps/zcode-cli/packages/core/tests/context-composition
-      - apps/zcode-cli/packages/bootstrap/tests/context-composition
+      - packages/runtime/session/tests/context-composition
+      - packages/runtime/workspace/tests/context-composition
     managed: true
-    requires: [rpc, services, shared, tool-discovery, zcode-cli]
+    requires: [rpc, services, shared, tool-discovery, workspace-runtime]
     publicEntrypoints:
       - packages/shared/src/zcode-protocol-v4/context-composition/contract.ts
-      - apps/zcode-cli/packages/core/src/runtime/context-composition/index.ts
+      - packages/runtime/session/src/runtime/context-composition/index.ts
       # runtime 内部的变更点直接引用 state.ts：经 index 会形成 context-refresh → query → preview → context-refresh 的环。
-      - apps/zcode-cli/packages/core/src/runtime/context-composition/state.ts
-      - apps/zcode-cli/packages/core/src/runtime/context-composition/query.ts
-      - apps/zcode-cli/packages/core/src/runtime/context-composition/classifier.ts
-      - apps/zcode-cli/packages/core/src/runtime/context-composition/items.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/context-composition/index.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/context-composition/tracker.ts
+      - packages/runtime/session/src/runtime/context-composition/state.ts
+      - packages/runtime/session/src/runtime/context-composition/query.ts
+      - packages/runtime/session/src/runtime/context-composition/classifier.ts
+      - packages/runtime/session/src/runtime/context-composition/items.ts
+      - packages/runtime/workspace/src/zcode-protocol/context-composition/index.ts
+      - packages/runtime/workspace/src/zcode-protocol/context-composition/tracker.ts
       - packages/services/src/zcode-agent/contextCompositionClient.ts
     layers: { app: . }
     owner: agent
   # plugin-host-queries：扩展进程 P2 的插件宿主查询——敏感选项私有存储、plugins/readUserOptions、
-  # plugins/mentionItems 的线格式、CLI 实现与 App 侧客户端。规格：apps/zcode-cli/docs/design/v2/plugin-compat.md
+  # plugins/mentionItems 的线格式、CLI 实现与 App 侧客户端。规格：tools/zcode-cli/docs/design/v2/plugin-compat.md
   # 「Sensitive Option Storage」「Composer Mention Items」。
   - id: plugin-host-queries
     roots:
       - packages/shared/src/zcode-protocol/plugin-host-queries
-      - apps/zcode-cli/packages/adapters/src/config/plugin-secrets.adapter.ts
-      - apps/zcode-cli/packages/bootstrap/src/plugin-secrets.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/plugin-user-options.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/plugin-mention-items.ts
+      - packages/runtime/adapters/src/config/plugin-secrets.adapter.ts
+      - packages/runtime/workspace/src/plugin-secrets.ts
+      - packages/runtime/workspace/src/zcode-protocol/plugin-user-options.ts
+      - packages/runtime/workspace/src/zcode-protocol/plugin-mention-items.ts
       - packages/services/src/zcode-agent/pluginHostQueriesClient.ts
     managed: true
-    requires: [services, shared, zcode-cli]
+    requires: [services, shared, workspace-runtime]
     publicEntrypoints:
       - packages/shared/src/zcode-protocol/plugin-host-queries/contract.ts
-      - apps/zcode-cli/packages/adapters/src/config/plugin-secrets.adapter.ts
-      - apps/zcode-cli/packages/bootstrap/src/plugin-secrets.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/plugin-user-options.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/plugin-mention-items.ts
+      - packages/runtime/adapters/src/config/plugin-secrets.adapter.ts
+      - packages/runtime/workspace/src/plugin-secrets.ts
+      - packages/runtime/workspace/src/zcode-protocol/plugin-user-options.ts
+      - packages/runtime/workspace/src/zcode-protocol/plugin-mention-items.ts
       - packages/services/src/zcode-agent/pluginHostQueriesClient.ts
     layers: { app: . }
     owner: plugin
@@ -836,21 +903,21 @@ modules:
   # 官方市场工具只在接到支持卡片的输入时开放，目录排序和安装由 CLI 所有。
   - id: agent-plugin-discovery
     roots:
-      - apps/zcode-cli/packages/bootstrap/src/plugin-discovery
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/plugin-discovery-port.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/plugin-install-interaction.ts
-      - apps/zcode-cli/packages/contracts/src/interfaces/plugin-discovery.port.ts
-      - apps/zcode-cli/packages/contracts/src/tools/plugin-discovery.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/plugin-discovery.ts
+      - packages/runtime/workspace/src/plugin-discovery
+      - packages/runtime/workspace/src/zcode-protocol/plugin-discovery-port.ts
+      - packages/runtime/workspace/src/zcode-protocol/plugin-install-interaction.ts
+      - packages/runtime/contracts/src/interfaces/plugin-discovery.port.ts
+      - packages/runtime/contracts/src/tools/plugin-discovery.ts
+      - packages/runtime/session/src/tool/handlers/plugin-discovery.ts
     managed: true
-    requires: [shared, zcode-cli, plugin-install-interaction]
+    requires: [shared, workspace-runtime, plugin-install-interaction]
     publicEntrypoints:
-      - apps/zcode-cli/packages/bootstrap/src/plugin-discovery/contract.ts
-      - apps/zcode-cli/packages/bootstrap/src/plugin-discovery/subscription.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/plugin-discovery-port.ts
-      - apps/zcode-cli/packages/contracts/src/interfaces/plugin-discovery.port.ts
-      - apps/zcode-cli/packages/contracts/src/tools/plugin-discovery.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/plugin-discovery.ts
+      - packages/runtime/workspace/src/plugin-discovery/contract.ts
+      - packages/runtime/workspace/src/plugin-discovery/subscription.ts
+      - packages/runtime/workspace/src/zcode-protocol/plugin-discovery-port.ts
+      - packages/runtime/contracts/src/interfaces/plugin-discovery.port.ts
+      - packages/runtime/contracts/src/tools/plugin-discovery.ts
+      - packages/runtime/session/src/tool/handlers/plugin-discovery.ts
     layers: { app: . }
     owner: plugin
   # 卡片只投影协议载荷并提交选择；不拥有安装或重载状态。
@@ -873,110 +940,110 @@ modules:
     owner: plugin
   - id: tool-discovery
     roots:
-      - apps/zcode-cli/packages/core/src/tool/search
-      - apps/zcode-cli/packages/core/src/tool/handlers/tool-search.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/deferred-tool-call.ts
-      - apps/zcode-cli/packages/contracts/src/tools/tool-search.ts
+      - packages/runtime/session/src/tool/search
+      - packages/runtime/session/src/tool/handlers/tool-search.ts
+      - packages/runtime/session/src/tool/handlers/deferred-tool-call.ts
+      - packages/runtime/contracts/src/tools/tool-search.ts
       # ToolSearch 关闭时说明连接中 MCP server 的工具。
-      - apps/zcode-cli/packages/core/src/tool/handlers/wait-for-mcp-servers.ts
-      - apps/zcode-cli/packages/contracts/src/tools/wait-for-mcp-servers.ts
-      - apps/zcode-cli/packages/core/tests/tool-discovery
-      - apps/zcode-cli/packages/core/tests/tool-search
-      - apps/zcode-cli/packages/core/src/agent/tool-search-hydration.ts
+      - packages/runtime/session/src/tool/handlers/wait-for-mcp-servers.ts
+      - packages/runtime/contracts/src/tools/wait-for-mcp-servers.ts
+      - packages/runtime/session/tests/tool-discovery
+      - packages/runtime/session/tests/tool-search
+      - packages/runtime/session/src/agent/tool-search-hydration.ts
     managed: true
-    requires: [zcode-cli]
+    requires: [workspace-runtime]
     publicEntrypoints:
-      - apps/zcode-cli/packages/core/src/tool/search/contract.ts
-      - apps/zcode-cli/packages/core/src/tool/search/exposure.ts
-      - apps/zcode-cli/packages/core/src/tool/search/history.ts
-      - apps/zcode-cli/packages/core/src/tool/search/search.ts
-      - apps/zcode-cli/packages/core/src/tool/search/description.ts
-      - apps/zcode-cli/packages/core/src/tool/search/local-projection.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/tool-search.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/deferred-tool-call.ts
-      - apps/zcode-cli/packages/contracts/src/tools/tool-search.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/wait-for-mcp-servers.ts
-      - apps/zcode-cli/packages/contracts/src/tools/wait-for-mcp-servers.ts
-      - apps/zcode-cli/packages/core/src/agent/tool-search-hydration.ts
+      - packages/runtime/session/src/tool/search/contract.ts
+      - packages/runtime/session/src/tool/search/exposure.ts
+      - packages/runtime/session/src/tool/search/history.ts
+      - packages/runtime/session/src/tool/search/search.ts
+      - packages/runtime/session/src/tool/search/description.ts
+      - packages/runtime/session/src/tool/search/local-projection.ts
+      - packages/runtime/session/src/tool/handlers/tool-search.ts
+      - packages/runtime/session/src/tool/handlers/deferred-tool-call.ts
+      - packages/runtime/contracts/src/tools/tool-search.ts
+      - packages/runtime/session/src/tool/handlers/wait-for-mcp-servers.ts
+      - packages/runtime/contracts/src/tools/wait-for-mcp-servers.ts
+      - packages/runtime/session/src/agent/tool-search-hydration.ts
     layers: { app: . }
     owner: agent
-  # node-repl-call-ledger：node_repl 结果里可信事实的唯一来源（apps/zcode-cli/docs/design/v2/tool/20-node-repl-call-ledger.md）
+  # node-repl-call-ledger：node_repl 结果里可信事实的唯一来源（tools/zcode-cli/docs/design/v2/tool/20-node-repl-call-ledger.md）
   - id: node-repl-call-ledger
     roots:
-      - apps/zcode-cli/packages/node-repl-host/src/call-ledger
-      - apps/zcode-cli/packages/node-repl-host/test/call-ledger
+      - plugins/node-repl-host/src/call-ledger
+      - plugins/node-repl-host/test/call-ledger
     managed: true
-    requires: [zcode-cli]
+    requires: [workspace-runtime]
     publicEntrypoints:
-      - apps/zcode-cli/packages/node-repl-host/src/call-ledger/contract.ts
+      - plugins/node-repl-host/src/call-ledger/contract.ts
     layers: { adapters: . }
     owner: agent
   - id: provider-tool-rounds
     roots:
-      - apps/zcode-cli/packages/core/src/runtime/provider-tool-rounds
-      - apps/zcode-cli/packages/core/tests/provider-tool-rounds
+      - packages/runtime/session/src/runtime/provider-tool-rounds
+      - packages/runtime/session/tests/provider-tool-rounds
     managed: true
-    requires: [zcode-cli]
+    requires: [workspace-runtime]
     publicEntrypoints:
-      - apps/zcode-cli/packages/core/src/runtime/provider-tool-rounds/contract.ts
+      - packages/runtime/session/src/runtime/provider-tool-rounds/contract.ts
     layers: { app: . }
     owner: agent
   - id: provider-builtin-tool-compat
     roots:
-      - apps/zcode-cli/packages/adapters/src/model/provider-builtin-tool-compat
-      - apps/zcode-cli/packages/adapters/tests/provider-builtin-tool-compat
+      - packages/runtime/adapters/src/model/provider-builtin-tool-compat
+      - packages/runtime/adapters/tests/provider-builtin-tool-compat
     managed: true
     requires: []
     publicEntrypoints:
-      - apps/zcode-cli/packages/adapters/src/model/provider-builtin-tool-compat/contract.ts
+      - packages/runtime/adapters/src/model/provider-builtin-tool-compat/contract.ts
     layers: { adapters: . }
     owner: agent
   - id: conversation-quote-context
     roots:
-      - apps/zcode-cli/packages/core/src/runtime/conversation-quote-context
-      - apps/zcode-cli/packages/core/src/runtime/helpers/conversation-quotes.ts
-      - apps/zcode-cli/packages/core/tests/conversation-quote-context
+      - packages/runtime/session/src/runtime/conversation-quote-context
+      - packages/runtime/session/src/runtime/helpers/conversation-quotes.ts
+      - packages/runtime/session/tests/conversation-quote-context
     managed: true
-    requires: [zcode-cli]
+    requires: [workspace-runtime]
     publicEntrypoints:
-      - apps/zcode-cli/packages/core/src/runtime/conversation-quote-context/contract.ts
-      - apps/zcode-cli/packages/core/src/runtime/helpers/conversation-quotes.ts
+      - packages/runtime/session/src/runtime/conversation-quote-context/contract.ts
+      - packages/runtime/session/src/runtime/helpers/conversation-quotes.ts
     layers: { domain: . }
     owner: agent
   - id: tool-search-comparison
     roots:
-      - apps/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison-contract
-      - apps/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison.ts
-      - apps/zcode-cli/tools/prompt-trajectory/tests/tool-search-comparison
+      - tools/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison-contract
+      - tools/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison.ts
+      - tools/zcode-cli/tools/prompt-trajectory/tests/tool-search-comparison
     managed: true
     requires: [zcode-cli]
     publicEntrypoints:
-      - apps/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison-contract/contract.ts
-      - apps/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison.ts
+      - tools/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison-contract/contract.ts
+      - tools/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison.ts
     layers: { domain: . }
     owner: agent
   - id: channel-reply-tool
     roots:
-      - apps/zcode-cli/packages/core/src/tool/channel-reply
-      - apps/zcode-cli/packages/core/src/tool/handlers/reply-to-channel.ts
-      - apps/zcode-cli/packages/core/tests/channel-reply
+      - packages/runtime/session/src/tool/channel-reply
+      - packages/runtime/session/src/tool/handlers/reply-to-channel.ts
+      - packages/runtime/session/tests/channel-reply
     managed: true
-    requires: [shared, zcode-cli]
+    requires: [shared, workspace-runtime]
     publicEntrypoints:
-      - apps/zcode-cli/packages/core/src/tool/handlers/reply-to-channel.ts
-      - apps/zcode-cli/packages/core/src/tool/channel-reply/contract.ts
+      - packages/runtime/session/src/tool/handlers/reply-to-channel.ts
+      - packages/runtime/session/src/tool/channel-reply/contract.ts
     layers: { app: . }
     owner: agent
   # topic-resource-tool：ReadSessionContext(topic, attachment) 拆出的话题资源工具（会话工具设计 0.8）。
   - id: topic-resource-tool
     roots:
-      - apps/zcode-cli/packages/core/src/tool/topic-resource
-      - apps/zcode-cli/packages/core/src/tool/handlers/read-topic-resource.ts
+      - packages/runtime/session/src/tool/topic-resource
+      - packages/runtime/session/src/tool/handlers/read-topic-resource.ts
     managed: true
-    requires: [shared, zcode-cli]
+    requires: [shared, workspace-runtime]
     publicEntrypoints:
-      - apps/zcode-cli/packages/core/src/tool/handlers/read-topic-resource.ts
-      - apps/zcode-cli/packages/core/src/tool/topic-resource/contract.ts
+      - packages/runtime/session/src/tool/handlers/read-topic-resource.ts
+      - packages/runtime/session/src/tool/topic-resource/contract.ts
     layers: { app: . }
     owner: agent
   # bot-topic-history-attachment：登记既有话题历史附件构造，提示改指向 ReadTopicResource 时纳管。
@@ -1083,12 +1150,12 @@ modules:
   # office-runtime：内置文档插件查看面板的共享运行时，由 architecture:adopt 登记
   - id: office-runtime
     roots:
-      - apps/zcode-cli/packages/office-runtime
+      - plugins/office-runtime
     managed: true
     requires: []
     publicEntrypoints:
-      - apps/zcode-cli/packages/office-runtime/index.ts
-      - apps/zcode-cli/packages/office-runtime/contract.ts
+      - plugins/office-runtime/index.ts
+      - plugins/office-runtime/contract.ts
     layers:
       app: .
     owner: plugin
@@ -1096,15 +1163,15 @@ modules:
   # embedded-browser-permission：由 architecture:adopt 登记
   - id: embedded-browser-permission
     roots:
-      - packages/desktop/src/main/embedded-browser-permission-contract
-      - packages/desktop/src/main/embeddedBrowserPermissionPolicy.ts
+      - apps/desktop/src/main/embedded-browser-permission-contract
+      - apps/desktop/src/main/embeddedBrowserPermissionPolicy.ts
     managed: true
     requires:
       - desktop
       - shared
     publicEntrypoints:
-      - packages/desktop/src/main/embeddedBrowserPermissionPolicy.ts
-      - packages/desktop/src/main/embedded-browser-permission-contract/contract.ts
+      - apps/desktop/src/main/embeddedBrowserPermissionPolicy.ts
+      - apps/desktop/src/main/embedded-browser-permission-contract/contract.ts
     layers:
       adapters: .
     owner: desktop
@@ -1180,6 +1247,7 @@ modules:
       - shared
       - ui
       - conversation-workspace-target
+      - kokonut-ui
     publicEntrypoints:
       - packages/ui/src/data-sync/index.ts
       - packages/ui/src/data-sync/contract.ts
@@ -1200,6 +1268,7 @@ modules:
       - shared
       - ui
       - shortcuts
+      - kokonut-ui
     publicEntrypoints:
       - packages/ui/src/voice-input/index.ts
       - packages/ui/src/voice-input/contract.ts
@@ -1221,6 +1290,7 @@ modules:
       - ui
       - conversation-workspace-target
       - workspace-config-catalog
+      - kokonut-ui
     publicEntrypoints:
       - packages/ui/src/settings-scope/index.ts
       - packages/ui/src/settings-scope/contract.ts
@@ -1270,7 +1340,7 @@ modules:
     layers:
       contract: .
   - id: desktop-imagegen
-    roots: [packages/services/src/model-provider/imagegen, apps/zcode-cli/packages/imagegen-plugin]
+    roots: [packages/services/src/model-provider/imagegen, plugins/imagegen]
     managed: true
     requires: []
     publicEntrypoints: [packages/services/src/model-provider/imagegen/module.ts]
@@ -1280,12 +1350,12 @@ modules:
   # file-open-apps：由 architecture:adopt 登记
   - id: file-open-apps
     roots:
-      - packages/desktop/src/main/file-open-apps
+      - apps/desktop/src/main/file-open-apps
     managed: true
     requires: [shared]
     publicEntrypoints:
-      - packages/desktop/src/main/file-open-apps/index.ts
-      - packages/desktop/src/main/file-open-apps/contract.ts
+      - apps/desktop/src/main/file-open-apps/index.ts
+      - apps/desktop/src/main/file-open-apps/contract.ts
     layers:
       adapters: .
     owner: desktop
@@ -1328,10 +1398,12 @@ modules:
   - id: conversation-user-input-presentation
     roots:
       - packages/ui/src/conversation-user-input-presentation
+      - packages/ui/src/v4/BotGroupSourceLabel.tsx
       - packages/ui/src/v4/ConversationUserInputBubble.tsx
     managed: true
-    requires: [ui, shared, image-preview-editor]
+    requires: [ui, shared, image-preview-editor, kokonut-ui]
     publicEntrypoints:
+      - packages/ui/src/v4/BotGroupSourceLabel.tsx
       - packages/ui/src/conversation-user-input-presentation/contract.ts
       - packages/ui/src/v4/ConversationUserInputBubble.tsx
     layers:
@@ -1352,70 +1424,70 @@ modules:
   # cli-session-data-files：由 architecture:adopt 登记
   - id: cli-session-data-files
     roots:
-      - apps/zcode-cli/packages/adapters/src/storage/session-data-files
+      - packages/runtime/adapters/src/storage/session-data-files
     managed: true
     requires: []
     publicEntrypoints:
-      - apps/zcode-cli/packages/adapters/src/storage/session-data-files/index.ts
-      - apps/zcode-cli/packages/adapters/src/storage/session-data-files/contract.ts
+      - packages/runtime/adapters/src/storage/session-data-files/index.ts
+      - packages/runtime/adapters/src/storage/session-data-files/contract.ts
     layers:
       adapters: .
   # cli-session-data：由 architecture:adopt 登记
   - id: cli-session-data
     roots:
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/session-data
+      - packages/runtime/workspace/src/zcode-protocol/session-data
     managed: true
     requires:
       - shared
-      - zcode-cli
+      - workspace-runtime
     publicEntrypoints:
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/session-data/index.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/session-data/contract.ts
+      - packages/runtime/workspace/src/zcode-protocol/session-data/index.ts
+      - packages/runtime/workspace/src/zcode-protocol/session-data/contract.ts
     layers:
       app: .
 
   - id: cli-plugin-startup-budget
     roots:
-      - apps/zcode-cli/packages/bootstrap/src/plugin-startup-budget
+      - packages/runtime/workspace/src/plugin-startup-budget
     managed: true
-    requires: [zcode-cli]
+    requires: [workspace-runtime]
     publicEntrypoints:
-      - apps/zcode-cli/packages/bootstrap/src/plugin-startup-budget/index.ts
-      - apps/zcode-cli/packages/bootstrap/src/plugin-startup-budget/contract.ts
+      - packages/runtime/workspace/src/plugin-startup-budget/index.ts
+      - packages/runtime/workspace/src/plugin-startup-budget/contract.ts
     layers:
       app: .
     owner: plugin
   - id: provider-regression
-    roots: [apps/zcode-cli/tools/provider-regression]
+    roots: [tools/zcode-cli/tools/provider-regression]
     managed: true
-    requires: [zcode-cli, provider, provider-node, shared]
+    requires: [workspace-runtime, provider, provider-node, shared]
     publicEntrypoints:
-      - apps/zcode-cli/tools/provider-regression/index.ts
-      - apps/zcode-cli/tools/provider-regression/contract.ts
+      - tools/zcode-cli/tools/provider-regression/index.ts
+      - tools/zcode-cli/tools/provider-regression/contract.ts
     layers: { adapters: . }
     owner: agent
   # session-lifecycle：由 architecture:adopt 登记
   - id: session-lifecycle
     roots:
-      - apps/zcode-cli/packages/bootstrap/src/session-lifecycle
-      - apps/zcode-cli/packages/bootstrap/tests/session-lifecycle
+      - packages/runtime/workspace/src/session-lifecycle
+      - packages/runtime/workspace/tests/session-lifecycle
     managed: true
     requires: [shared]
     publicEntrypoints:
-      - apps/zcode-cli/packages/bootstrap/src/session-lifecycle/index.ts
-      - apps/zcode-cli/packages/bootstrap/src/session-lifecycle/contract.ts
+      - packages/runtime/workspace/src/session-lifecycle/index.ts
+      - packages/runtime/workspace/src/session-lifecycle/contract.ts
     layers:
       app: .
     owner: agent-runtime
   # workspace-mcp-trust：由 architecture:adopt 登记
   - id: workspace-mcp-trust
     roots:
-      - apps/zcode-cli/packages/bootstrap/src/workspace-mcp-trust
+      - packages/runtime/workspace/src/workspace-mcp-trust
     managed: true
-    requires: [zcode-cli, shared]
+    requires: [workspace-runtime, shared]
     publicEntrypoints:
-      - apps/zcode-cli/packages/bootstrap/src/workspace-mcp-trust/index.ts
-      - apps/zcode-cli/packages/bootstrap/src/workspace-mcp-trust/contract.ts
+      - packages/runtime/workspace/src/workspace-mcp-trust/index.ts
+      - packages/runtime/workspace/src/workspace-mcp-trust/contract.ts
     layers:
       adapters: .
     owner: cli
@@ -1435,13 +1507,13 @@ modules:
   # desktop-microphone-access：由 architecture:adopt 登记
   - id: desktop-microphone-access
     roots:
-      - packages/desktop/src/main/microphone-access
+      - apps/desktop/src/main/microphone-access
     managed: true
     requires:
       - shared
     publicEntrypoints:
-      - packages/desktop/src/main/microphone-access/index.ts
-      - packages/desktop/src/main/microphone-access/contract.ts
+      - apps/desktop/src/main/microphone-access/index.ts
+      - apps/desktop/src/main/microphone-access/contract.ts
     layers:
       adapters: .
     owner: desktop
@@ -1510,10 +1582,14 @@ modules:
     owner: desktop
 
   - id: session-tool-presentation
-    roots: [packages/ui/src/ToolCallBlocks/session]
+    roots:
+      - packages/ui/src/ToolCallBlocks/session
+      - packages/ui/src/v4/WorkflowNotificationHoleRow.tsx
     managed: true
-    requires: [ui]
-    publicEntrypoints: [packages/ui/src/ToolCallBlocks/session/contract.ts]
+    requires: [ui, shared]
+    publicEntrypoints:
+      - packages/ui/src/v4/WorkflowNotificationHoleRow.tsx
+      - packages/ui/src/ToolCallBlocks/session/contract.ts
     layers: { ui: "." }
     owner: conversation
   # extension-host-protocol：扩展进程三方共用的纯 schema、类型与纯函数（docs/plugins/extension-host.md §4）。
@@ -1561,8 +1637,8 @@ modules:
   # extension-host：全 App 唯一的扩展进程与 Main 侧监管器（docs/plugins/extension-host.md §12.1）。
   - id: extension-host
     roots:
-      - packages/desktop/src/extension-host
-      - packages/desktop/src/main/extensionHostSupervisor.ts
+      - apps/desktop/src/extension-host
+      - apps/desktop/src/main/extensionHostSupervisor.ts
     managed: true
     requires:
       - extension-host-protocol
@@ -1571,9 +1647,9 @@ modules:
       - rpc
       - desktop
     publicEntrypoints:
-      - packages/desktop/src/extension-host/index.ts
-      - packages/desktop/src/extension-host/contract.ts
-      - packages/desktop/src/main/extensionHostSupervisor.ts
+      - apps/desktop/src/extension-host/index.ts
+      - apps/desktop/src/extension-host/contract.ts
+      - apps/desktop/src/main/extensionHostSupervisor.ts
     layers:
       adapters: .
     owner: plugin
@@ -1604,12 +1680,12 @@ modules:
   # 内置浏览器本地 HTML 的受控文件读取边界。
   - id: browser-local-preview
     roots:
-      - packages/desktop/src/main/browser-local-preview
+      - apps/desktop/src/main/browser-local-preview
     managed: true
     requires: [shared]
     publicEntrypoints:
-      - packages/desktop/src/main/browser-local-preview/index.ts
-      - packages/desktop/src/main/browser-local-preview/contract.ts
+      - apps/desktop/src/main/browser-local-preview/index.ts
+      - apps/desktop/src/main/browser-local-preview/contract.ts
     layers:
       adapters: .
     owner: desktop
@@ -1640,6 +1716,7 @@ modules:
     managed: true
     requires:
       - ui
+      - kokonut-ui
     publicEntrypoints:
       - packages/ui/src/selection-comment/index.ts
       - packages/ui/src/selection-comment/contract.ts
@@ -1675,12 +1752,12 @@ modules:
   # desktop-preinstalled-tools：由 architecture:adopt 登记
   - id: desktop-preinstalled-tools
     roots:
-      - packages/desktop/src/preinstalled-tools
+      - apps/desktop/src/preinstalled-tools
     managed: true
     requires: [desktop, services, shared, preinstalled-tools-contract]
     publicEntrypoints:
-      - packages/desktop/src/preinstalled-tools/index.ts
-      - packages/desktop/src/preinstalled-tools/contract.ts
+      - apps/desktop/src/preinstalled-tools/index.ts
+      - apps/desktop/src/preinstalled-tools/contract.ts
     layers:
       adapters: .
     owner: desktop
@@ -1747,18 +1824,18 @@ modules:
   # cli-memory-diagnostics：由 architecture:adopt 登记
   - id: cli-memory-diagnostics
     roots:
-      - apps/zcode-cli/packages/adapters/src/memory-diagnostics
-      - apps/zcode-cli/packages/adapters/tests/memory-diagnostics
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/resource-sampler.ts
+      - packages/runtime/adapters/src/memory-diagnostics
+      - packages/runtime/adapters/tests/memory-diagnostics
+      - packages/runtime/workspace/src/zcode-protocol/resource-sampler.ts
       - packages/services/src/feedback/feedbackLogArchive.ts
-      - packages/desktop/scripts/cli-diagnostic-evidence-smoke.mjs
+      - apps/desktop/scripts/cli-diagnostic-evidence-smoke.mjs
       - packages/services/src/zcode-agent/agentStderrCollector.ts
     managed: true
-    requires: [shared, zcode-cli, agent-crash-diagnostic]
+    requires: [shared, workspace-runtime, agent-crash-diagnostic]
     publicEntrypoints:
-      - apps/zcode-cli/packages/adapters/src/memory-diagnostics/index.ts
-      - apps/zcode-cli/packages/adapters/src/memory-diagnostics/contract.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/resource-sampler.ts
+      - packages/runtime/adapters/src/memory-diagnostics/index.ts
+      - packages/runtime/adapters/src/memory-diagnostics/contract.ts
+      - packages/runtime/workspace/src/zcode-protocol/resource-sampler.ts
       - packages/services/src/feedback/feedbackLogArchive.ts
       - packages/services/src/zcode-agent/agentStderrCollector.ts
     layers:
@@ -1768,6 +1845,7 @@ modules:
   - id: shortcuts
     roots:
       - packages/ui/src/shortcuts
+      - packages/ui/src/SidebarShortcutHint.tsx
     managed: true
     requires:
       - shared
@@ -1785,28 +1863,28 @@ modules:
   # workspace-plugin-trust：由 architecture:adopt 登记
   - id: workspace-plugin-trust
     roots:
-      - apps/zcode-cli/packages/bootstrap/src/workspace-plugin-trust
+      - packages/runtime/workspace/src/workspace-plugin-trust
     managed: true
     requires:
       - shared
-      - zcode-cli
+      - workspace-runtime
     publicEntrypoints:
-      - apps/zcode-cli/packages/bootstrap/src/workspace-plugin-trust/index.ts
-      - apps/zcode-cli/packages/bootstrap/src/workspace-plugin-trust/contract.ts
+      - packages/runtime/workspace/src/workspace-plugin-trust/index.ts
+      - packages/runtime/workspace/src/workspace-plugin-trust/contract.ts
     layers:
       adapters: .
     owner: cli
   # workspace-plugin-declaration：由 architecture:adopt 登记
   - id: workspace-plugin-declaration
     roots:
-      - apps/zcode-cli/packages/adapters/src/plugins/workspace-plugin-declaration
+      - packages/runtime/adapters/src/plugins/workspace-plugin-declaration
     managed: true
     requires:
       - plugin-discovery
-      - zcode-cli
+      - workspace-runtime
     publicEntrypoints:
-      - apps/zcode-cli/packages/adapters/src/plugins/workspace-plugin-declaration/index.ts
-      - apps/zcode-cli/packages/adapters/src/plugins/workspace-plugin-declaration/contract.ts
+      - packages/runtime/adapters/src/plugins/workspace-plugin-declaration/index.ts
+      - packages/runtime/adapters/src/plugins/workspace-plugin-declaration/contract.ts
     layers:
       adapters: .
     owner: cli
@@ -1826,13 +1904,13 @@ modules:
   # pi-session-migration：由 architecture:adopt 登记
   - id: pi-session-migration
     roots:
-      - apps/zcode-cli/tools/pi-session-migration
+      - tools/zcode-cli/tools/pi-session-migration
     managed: true
     requires:
-      - zcode-cli
+      - workspace-runtime
     publicEntrypoints:
-      - apps/zcode-cli/tools/pi-session-migration/index.ts
-      - apps/zcode-cli/tools/pi-session-migration/contract.ts
+      - tools/zcode-cli/tools/pi-session-migration/index.ts
+      - tools/zcode-cli/tools/pi-session-migration/contract.ts
     layers:
       adapters: .
     owner: conversation
@@ -1851,6 +1929,7 @@ modules:
     owner: agent
 
 global:
+  newFileScopes: [packages, apps, tools/zcode-cli]
   # 临时时间戳（2026-09-10）：unmanaged-new-file 只约束此日期之后首次入库的文件。
   # 基于领先 staging 很多的分支开工时，merge-base 之前的"新增"文件不应被追溯。
   newFilesEnforcedSince: "2026-09-10"
@@ -1878,49 +1957,49 @@ exceptions:
     reason: 上游已有埋点目录仅删除已移除分组选项的三个事件声明；本次不接管整个 UI lib 目录。
   - id: assistant-block-order-tool-part-order-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/agent/tool-part-order.ts]
-    reason: 已准入的工具 part 选择只增加 blockIndex 排序（apps/zcode-cli/docs/design/v2/model/assistant-block-order.md），declarationIndex 与物理顺序兜底不变；接管整个 core 包不在本次范围内。
+    paths: [packages/runtime/session/src/agent/tool-part-order.ts]
+    reason: 已准入的工具 part 选择只增加 blockIndex 排序（tools/zcode-cli/docs/design/v2/model/assistant-block-order.md），declarationIndex 与物理顺序兜底不变；接管整个 core 包不在本次范围内。
   - id: assistant-block-order-prompt-trajectory-continuity-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/tools/prompt-trajectory/src/message-continuity.ts]
-    reason: 已准入的调试工具比较回复前折叠多个文字块，适配每个文字块单独回放（apps/zcode-cli/docs/design/v2/model/assistant-block-order.md）；只读比较逻辑，不改变模块边界。
+    paths: [tools/zcode-cli/tools/prompt-trajectory/src/message-continuity.ts]
+    reason: 已准入的调试工具比较回复前折叠多个文字块，适配每个文字块单独回放（tools/zcode-cli/docs/design/v2/model/assistant-block-order.md）；只读比较逻辑，不改变模块边界。
   - id: retired-model-attribution-headers
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/adapters/src/model/runner-attribution.ts
-      - apps/zcode-cli/packages/adapters/src/model/model-request-headers.ts
+      - packages/runtime/adapters/src/model/runner-attribution.ts
+      - packages/runtime/adapters/src/model/model-request-headers.ts
     reason: 移除已退役的统计归因头。保留既有请求关联和 provider 会话类型。
   - id: plugin-ui-composer-placement-manifest
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/adapters/src/plugins/ui-surfaces.ts]
+    paths: [packages/runtime/adapters/src/plugins/ui-surfaces.ts]
     reason: 在既有 MCP App 清单解析入口登记输入框挂载位置。
   - id: resource-manager-retired-sampling-removal
     rule: unmanaged-new-file
-    paths: [packages/desktop/src/main/resourceManagerWindow.ts]
+    paths: [apps/desktop/src/main/resourceManagerWindow.ts]
     reason: 移除旧资源上报使用的进程分组，保留资源管理器的采样和展示。
   - id: mcp-process-inventory-after-telemetry-removal
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/adapters/src/mcp/process-registry.ts]
+    paths: [packages/runtime/adapters/src/mcp/process-registry.ts]
     reason: 从旧采样模块保留资源管理器需要的进程归属，复用原有 MCP 生命周期。
   - id: session-features-workflow-command-pattern-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/runtime/methods/dynamic-workflow-activation.ts]
+    paths: [packages/runtime/session/src/runtime/methods/dynamic-workflow-activation.ts]
     reason: 已准入的动态工作流激活只导出既有 `/workflow` 历史判据常量，供 session-features 的历史推导复用同一判据；激活行为、owner 与模块边界不变。
   - id: node-repl-call-ledger-cua-bridge-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/node-repl-host/src/cua-bridge.ts]
-    reason: 已准入的 node_repl CUA bridge 只删去 Worker 侧的会话信息构造与目标应用身份记录，二者移到主线程 CUA broker（apps/zcode-cli/docs/design/v2/tool/20-node-repl-call-ledger.md）；subagent 拒绝与对模型的行为不变，接管整个 node-repl-host 包不在本次范围内。
+    paths: [plugins/node-repl-host/src/cua-bridge.ts]
+    reason: 已准入的 node_repl CUA bridge 只删去 Worker 侧的会话信息构造与目标应用身份记录，二者移到主线程 CUA broker（tools/zcode-cli/docs/design/v2/tool/20-node-repl-call-ledger.md）；subagent 拒绝与对模型的行为不变，接管整个 node-repl-host 包不在本次范围内。
   - id: node-repl-call-ledger-cua-broker-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/node-repl-host/src/cua-broker.ts]
+    paths: [plugins/node-repl-host/src/cua-broker.ts]
     reason: 已准入的 node_repl CUA broker 改为只认 node-repl-call-ledger 签发的本次调用 token，按账本条目构造会话信息并把目标应用身份记进账本（20-node-repl-call-ledger.md「CUA broker」）。
   - id: node-repl-call-ledger-result-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/node-repl-host/src/result.ts]
+    paths: [plugins/node-repl-host/src/result.ts]
     reason: 已准入的 node_repl 结果组装改为只从账本 facts 取可信 key，忽略 Worker 结果消息里的同名字段（20-node-repl-call-ledger.md「结果组装」）。
   - id: offpeak-expiration-codes-existing-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/runtime/off-peak/model-binding.ts]
+    paths: [packages/runtime/session/src/runtime/off-peak/model-binding.ts]
     reason: 已准入的闲时请求包装器仅复用共享错误码判断，补齐 3106 运行超时的既有生命周期通知；不改变 owner、控制协议或模块边界，不扩展为整个 CLI runtime 目录接管。
   - id: conversation-share-manage-scope-passthrough-edit
     rule: unmanaged-new-file
@@ -1929,15 +2008,15 @@ exceptions:
   - id: multi-cursor-badge-title-passthrough-edit
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/node-repl-host/src/cua-broker.ts
-    reason: 已准入的 node_repl CUA broker 仅增透传可选 actionTitle 字段（node_repl cell title → badge 文字，docs/cua/producer/multi-session-cursor-overlay-spec.md §4.8）——cua-broker 按 ledger meta 构建的 requestContext 注入、parseContext 白名单补字段；签名、broker 形态与模块边界不变，不接管 zcode-cli 目录。
+      - plugins/node-repl-host/src/cua-broker.ts
+    reason: 已准入的 node_repl CUA broker 仅增透传可选 actionTitle 字段（node_repl cell title → badge 文字，docs/cua/producer/multi-session-cursor-overlay-spec.md §4.8）——cua-broker 按 ledger meta 构建的 requestContext 注入、parseContext 白名单补字段；签名、broker 形态与模块边界不变，不接管 workspace-runtime 目录。
   - id: conversation-selection-comment-quote-schema-edit
     rule: unmanaged-new-file
     paths: [packages/shared/src/conversationSelection.ts]
     reason: 已准入的对话引用 schema 只追加可选 comment 与 agent 字段（选区批注，docs/ui/conversation-selection-side-chat.md「选区批注」）；仍是 conversationQuotes 的唯一 schema，长度上限与模块边界不变，接管整个 shared 包不在本次范围内。
   - id: conversation-selection-comment-model-guidance-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/runtime/helpers/conversation-quotes.ts]
+    paths: [packages/runtime/session/src/runtime/helpers/conversation-quotes.ts]
     reason: 已准入的引用模型材料拼装只在引用带批注时追加一句说明（docs/ui/conversation-selection-side-chat.md「选区批注」）；仍是 withConversationQuotes 的唯一实现，canonical 正文与 Bot 投递边界不变，接管整个 core 包不在本次范围内。
   - id: side-pane-full-view-shortcut-command-edit
     rule: unmanaged-new-file
@@ -1979,7 +2058,7 @@ exceptions:
     reason: 用户自定义指令字节上限共享常量（与 CLI 读取截断对齐，spec：docs/ui/settings-personalization.md），服务层校验与 UI 计数共用同一数值；仅两个常量导出，接管整个 shared 目录不在本次范围内。
   - id: remote-workspace-admission-deadline-existing-edit
     rule: unmanaged-new-file
-    paths: [packages/desktop/src/host/remoteWorkspacePreparation.ts]
+    paths: [apps/desktop/src/host/remoteWorkspacePreparation.ts]
     reason: 已准入的远程项目目录 admission 只增加 30 秒截止时间和可重试的无响应错误码（3.16.2 远端回归 R8，docs/remote/project-first-remote-navigation-spec.md §2.4）；owner、调用方与模块边界不变，接管 desktop host 目录不在本次修复范围内。
   - id: gen-ui-existing-capability-check
     rule: unmanaged-new-file
@@ -1999,7 +2078,7 @@ exceptions:
     reason: 已存在的远程连接错误展示映射为新增公开码 remote-authentication-unsupported 补一项标题与“查看详情”操作，修复 SSH 二次验证失败被提示为检查密码；签名与模块边界不变，接管 ui 目录不在本次修复范围内。
   - id: source-server-operation-log-level-unmanaged-edit
     rule: unmanaged-new-file
-    paths: [packages/desktop/src/host/sourceServerOperationLogs.ts]
+    paths: [apps/desktop/src/host/sourceServerOperationLogs.ts]
     reason: 已有连接日志封装透传 TransportContext 已定义的 level，使低版本 glibc 提示保留 warn；Host 仍是唯一日志 owner，签名与模块边界不变，接管整个 desktop 包不在本次范围内。
   - id: client-config-public-field-unmanaged-edit
     rule: unmanaged-new-file
@@ -2023,76 +2102,80 @@ exceptions:
     reason: 现有配置读取器新增宿主注入的可选 JWT，并隔离身份缓存和 CDN 请求头；不新增源码文件或改变服务与下载器的 owner，整包架构接管不属于本次请求头修复。
   - id: highspeed-fallback-snapshot-unmanaged-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/runtime/methods/turn-execution-fallback.ts]
+    paths: [packages/runtime/session/src/runtime/methods/turn-execution-fallback.ts]
     reason: 合并已存在于 staging 的加速卡回退模块，仅将可变 Session 读取替换为本轮固定候选；保持现有 Core 模块边界，不在同步分支时机械拆分整个 runtime。
   - id: session-owned-workflow-shutdown-existing-files
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/bootstrap/src/app/dynamic-workflow-run-submit.ts
-      - apps/zcode-cli/packages/bootstrap/src/app/workflow-driver-quiescence.ts
+      - packages/runtime/workspace/src/app/dynamic-workflow-run-submit.ts
+      - packages/runtime/workspace/src/app/workflow-driver-quiescence.ts
     reason: 两个文件已存在于集成基线；本次在既有 bootstrap owner 内补启动关闭互斥和 actor 清理等待，不新增模块或跨层依赖。整个 bootstrap/app 的接管另行治理，生命周期公开模块边界保持不变。
   - id: workflow-quota-auto-resume-unmanaged-file
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/bootstrap/src/app/dynamic-workflow-quota-resume.ts]
-    reason: 额度停止的 run 到点自动续跑，是 run service 旁的一个宿主模块（只读 journal 行、订阅结算、经注入的 resume 续跑）；与同目录的 run service 文件同属未受管的 zcode-cli bootstrap，接管该目录需要单独的模块边界整理。
+    paths: [packages/runtime/workspace/src/app/dynamic-workflow-quota-resume.ts]
+    reason: 额度停止的 run 到点自动续跑，是 run service 旁的一个宿主模块（只读 journal 行、订阅结算、经注入的 resume 续跑）；与同目录的 run service 文件同属未受管的 workspace-runtime bootstrap，接管该目录需要单独的模块边界整理。
   - id: mcp-node-fallback-unmanaged-file
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/adapters/src/mcp/node-fallback.ts
-      - apps/zcode-cli/packages/bootstrap/src/app/mcp-node-fallback.ts
-    reason: 桌面 Electron Node 下 stdio MCP 的 node/npm/npx 回退（apps/zcode-cli/docs/design/v2/mcp-node-fallback.md）。adapters 文件只负责 shim 目录与子进程 env 合并，经 CreateMcpAdapterOptions.nodeFallback 注入；bootstrap 文件只判定 Electron 并给出随包 npm 候选目录。两者同属未受管的 zcode-cli，接管 adapters/mcp 或 bootstrap/app 需要单独的模块边界整理。
+      - packages/runtime/adapters/src/mcp/node-fallback.ts
+      - packages/runtime/workspace/src/app/mcp-node-fallback.ts
+    reason: 桌面 Electron Node 下 stdio MCP 的 node/npm/npx 回退（tools/zcode-cli/docs/design/v2/mcp-node-fallback.md）。adapters 文件只负责 shim 目录与子进程 env 合并，经 CreateMcpAdapterOptions.nodeFallback 注入；bootstrap 文件只判定 Electron 并给出随包 npm 候选目录。两者同属未受管的 zcode-cli，接管 adapters/mcp 或 bootstrap/app 需要单独的模块边界整理。
   - id: workflow-unrecognized-code-cap-unmanaged-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/adapters/src/model/workflow-model-failure-policy.ts]
+    paths: [packages/runtime/adapters/src/model/workflow-model-failure-policy.ts]
     reason: 已准入的 workflow 模型错误策略表只增加一行（分类器不认识的业务码在同一次请求里连续出现 10 次时停 run）、一个连续计数入参与两个计数纯函数；runner 与 driver 读同一函数的约束与模块边界不变，接管 adapters/model 目录不在本次范围内。
+  - id: standalone-cli-plugin-format-package-move
+    rule: unmanaged-new-file
+    paths: [tools/zcode-cli/packages/cli/src/plugins-command-format.ts]
+    reason: 既有 CLI 插件格式化文件仅随共享包迁移更新两个 import，格式化职责与命令行为不变。
   - id: plugin-async-discovery-existing-callers
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/plugin-ui-surfaces.ts
-      - apps/zcode-cli/packages/bootstrap/src/zcode-protocol/runtime-cleanup.ts
-      - apps/zcode-cli/packages/cli/src/plugins-command-shared.ts
-      - apps/zcode-cli/packages/cli/src/plugins-marketplace-command.ts
-      - apps/zcode-cli/packages/cli/src/tui-prompt-handler-queries.ts
+      - packages/runtime/workspace/src/zcode-protocol/plugin-ui-surfaces.ts
+      - packages/runtime/workspace/src/zcode-protocol/runtime-cleanup.ts
+      - tools/zcode-cli/packages/cli/src/plugins-command-shared.ts
+      - tools/zcode-cli/packages/cli/src/plugins-marketplace-command.ts
+      - tools/zcode-cli/packages/cli/src/tui-prompt-handler-queries.ts
     reason: 已有插件发现调用方迁移为 await；runtime-cleanup 在原进程关闭编排中释放注入的准备 owner，没有新增文件。对应契约见 docs/workspace-capability-discovery-cache.md，不为此次异步化与预热接管整个 CLI 或协议目录。
   - id: automation-self-pause-turn-visibility-existing-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/runtime/methods/turn-tool-visibility.ts]
-    reason: 已有 turn 工具可见性 owner 仅增加当前 automation 自暂停的反向可见性规则；不新增跨模块依赖或 owner，接管整个 zcode-cli runtime 超出本次缺陷修复范围。
+    paths: [packages/runtime/session/src/runtime/methods/turn-tool-visibility.ts]
+    reason: 已有 turn 工具可见性 owner 仅增加当前 automation 自暂停的反向可见性规则；不新增跨模块依赖或 owner，接管整个 workspace-runtime runtime 超出本次缺陷修复范围。
   - id: compact-bundle-reminder-builder-unmanaged-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/runtime/methods/runtime-reminder-persistence.ts]
+    paths: [packages/runtime/session/src/runtime/methods/runtime-reminder-persistence.ts]
     reason: 已入库的隐藏提醒落盘函数拆出只构建记录的函数，供 compaction 把公告、summary 与附件交给同一个 store 事务；记录不再写 tools 字段，中断标记按普通 user 文本取正文；Core 模块边界不变，接管整个 runtime 目录不在本次范围内。
   - id: tool-search-schema-key-order-unmanaged-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/contracts/src/tools/tool-search.ts]
+    paths: [packages/runtime/contracts/src/tools/tool-search.ts]
     reason: 已入库的 ToolSearch 输入 schema 改走统一的 toToolJsonSchema，使 key 顺序与其他工具一致，$schema 随之从 draft-07 改为 2020-12；contracts 模块边界不变，接管整个 tools 目录不在本次范围内。
   - id: tool-search-removal-reason-unmanaged-edit
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/adapters/src/model/tool-search.ts
-      - apps/zcode-cli/packages/core/src/tool/search/exposure.ts
-      - apps/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison.ts
+      - packages/runtime/adapters/src/model/tool-search.ts
+      - packages/runtime/session/src/tool/search/exposure.ts
+      - tools/zcode-cli/tools/prompt-trajectory/src/tool-search-comparison.ts
     reason: 已入库的 ToolSearch 能力解析、公告渲染与离线轨迹识别按删除原因分段，并由 adapter 声明 Anthropic 协议的提醒折叠能力；增量事实、持久化与模块边界不变，接管整个 zcode-cli 目录不在本次范围内。
   - id: interrupt-marker-unmanaged-new-file
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/runtime/methods/interrupt-marker.ts]
-    reason: 停止轮次后给模型的中断标记放在 runtime/methods 的独立小文件，避免继续增大已超行数的 turn.ts；复用隐藏提醒的落盘函数（persistRuntimeReminderMessage）与历史提交，Core 模块边界不变，接管整个 zcode-cli 目录不在本次范围内。
+    paths: [packages/runtime/session/src/runtime/methods/interrupt-marker.ts]
+    reason: 停止轮次后给模型的中断标记放在 runtime/methods 的独立小文件，避免继续增大已超行数的 turn.ts；复用隐藏提醒的落盘函数（persistRuntimeReminderMessage）与历史提交，Core 模块边界不变，接管整个 workspace-runtime 目录不在本次范围内。
   - id: instruction-files-delta-unmanaged-new-file
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/context/sections/instruction-files.ts]
-    reason: 指令文件与 MEMORY.md 索引的按文件渲染、hash 与增量文案放在 context/sections 的独立小文件，完整公告与增量公告共用（apps/zcode-cli/docs/design/v2/loop/meta-user-context.md）；只被同包的 request-user-context 与 context-refresh 引用，Core 模块边界不变，接管整个 zcode-cli 目录不在本次范围内。
+    paths: [packages/runtime/session/src/context/sections/instruction-files.ts]
+    reason: 指令文件与 MEMORY.md 索引的按文件渲染、hash 与增量文案放在 context/sections 的独立小文件，完整公告与增量公告共用（tools/zcode-cli/docs/design/v2/loop/meta-user-context.md）；只被同包的 request-user-context 与 context-refresh 引用，Core 模块边界不变，接管整个 zcode-cli 目录不在本次范围内。
   - id: prompt-snapshot-unmanaged-new-file
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/runtime/helpers/prompt-snapshot.ts]
-    reason: 主会话已发 system 的快照读写放在 runtime/helpers 的独立小文件（apps/zcode-cli/docs/design/v2/loop/prompt-snapshot.md）；数据存在现有 session_entry（类型 runtime/prompt_snapshot），不改表，只被同包的 turn-loop、resume、compact-active、session-fork 与 rebuildContextPrefix 引用，Core 模块边界不变，接管整个 zcode-cli 目录不在本次范围内。
+    paths: [packages/runtime/session/src/runtime/helpers/prompt-snapshot.ts]
+    reason: 主会话已发 system 的快照读写放在 runtime/helpers 的独立小文件（tools/zcode-cli/docs/design/v2/loop/prompt-snapshot.md）；数据存在现有 session_entry（类型 runtime/prompt_snapshot），不改表，只被同包的 turn-loop、resume、compact-active、session-fork 与 rebuildContextPrefix 引用，Core 模块边界不变，接管整个 zcode-cli 目录不在本次范围内。
   - id: gen-ui-output-fork-session-unmanaged-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/runtime/helpers/gen-ui-output.ts]
-    reason: 已入库的 Gen UI 输出目录解析加一个可选 session id 参数，fork 时取子会话自己的目录写入环境更新（docs/specs/gen-ui-output-directory.md）；默认仍取当前会话，调用方与 Core 模块边界不变，接管整个 zcode-cli 目录不在本次范围内。
+    paths: [packages/runtime/session/src/runtime/helpers/gen-ui-output.ts]
+    reason: 已入库的 Gen UI 输出目录解析加一个可选 session id 参数，fork 时取子会话自己的目录写入环境更新（docs/specs/gen-ui-output-directory.md）；默认仍取当前会话，调用方与 Core 模块边界不变，接管整个 workspace-runtime 目录不在本次范围内。
   - id: off-peak-takeover-context-prefix-unmanaged-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/runtime/off-peak/turn.ts]
-    reason: 已入库的闲时接管函数换成用户模型后，按新模型重建 Context Prefix，与 guide 换模型共用 rebuildContextPrefix；接管时机、归属与 Core 模块边界不变，接管整个 zcode-cli 目录不在本次范围内。
+    paths: [packages/runtime/session/src/runtime/off-peak/turn.ts]
+    reason: 已入库的闲时接管函数换成用户模型后，按新模型重建 Context Prefix，与 guide 换模型共用 rebuildContextPrefix；接管时机、归属与 Core 模块边界不变，接管整个 workspace-runtime 目录不在本次范围内。
   - id: turn-work-segment-comment-unmanaged-edit
     rule: unmanaged-new-file
     paths: [packages/ui/src/v4/conversationTurnRenderUnitTypes.ts]
@@ -2124,18 +2207,18 @@ exceptions:
     reason: Preserve the existing single hook owner and closure; module adoption must not mechanically split state to satisfy line counts.
   - id: gen-ui-tweak-runtime-size
     rule: max-file-lines
-    paths: [packages/desktop/src/renderer/src/plugin-sandbox/genUiTweakRuntime.js]
+    paths: [apps/desktop/src/renderer/src/plugin-sandbox/genUiTweakRuntime.js]
     reason: Keep parameter binding and registration lifecycle together; runtime-manifest.json and tests verify file integrity.
   - id: gen-ui-tweak-runtime-lint
     rule: disable-count
-    paths: [packages/desktop/src/renderer/src/plugin-sandbox/genUiTweakRuntime.js]
+    paths: [apps/desktop/src/renderer/src/plugin-sandbox/genUiTweakRuntime.js]
     reason: Allow the control-character validation regex and the single-file parameter-control runtime.
   - id: workflow-amend-provider-boundary-unmanaged-edit
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/contracts/src/tools/amend-workflow.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/amend-workflow-resolve.ts
-    reason: Admitted upstream files edited only to make an own-run AmendWorkflow that brings in a new provider ask the user; adopting the zcode-cli contracts and core handlers needs a separate module boundary refactor.
+      - packages/runtime/contracts/src/tools/amend-workflow.ts
+      - packages/runtime/session/src/tool/handlers/amend-workflow-resolve.ts
+    reason: Admitted upstream files edited only to make an own-run AmendWorkflow that brings in a new provider ask the user; adopting the workspace-runtime contracts and core handlers needs a separate module boundary refactor.
   - id: remote-device-list-unmanaged-new-files
     rule: unmanaged-new-file
     paths:
@@ -2161,7 +2244,7 @@ exceptions:
       - packages/ui/src/hooks/useToolPresentationHostCapabilities.ts
       - packages/ui/src/chat-input-toolbar/thoughtLevelLabels.ts
       - packages/ui/src/components/workflow-timeline/subagent-model-label.ts
-      - packages/desktop/src/main/fileApplications.ts
+      - apps/desktop/src/main/fileApplications.ts
     reason: Feature-branch files admitted path-exact; adopting conversation-share, tool presentation or renderer directories needs a separate module boundary refactor (same pattern as settings-machine-unmanaged-edit).
   # 既有 workflow 摘要 renderer 的展示调整；仅登记这两个文件，不放开整个 renderer 目录。
   - id: workflow-summary-row-existing-ui-edit
@@ -2173,21 +2256,17 @@ exceptions:
   - id: workflow-notifications-unmanaged-files
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/core/src/runtime-task/workflow-blocked-reminder.ts
-      - apps/zcode-cli/packages/core/src/runtime/methods/dynamic-workflow-blocked-reminder.ts
-      - apps/zcode-cli/packages/core/src/runtime-task/workflow-notification-copy.ts
-      - apps/zcode-cli/packages/core/src/runtime/methods/dynamic-workflow-run-hole-notification.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/model-reference.ts
+      - packages/runtime/session/src/runtime-task/workflow-blocked-reminder.ts
+      - packages/runtime/session/src/runtime/methods/dynamic-workflow-blocked-reminder.ts
+      - packages/runtime/session/src/runtime-task/workflow-notification-copy.ts
+      - packages/runtime/session/src/runtime/methods/dynamic-workflow-run-hole-notification.ts
+      - packages/runtime/session/src/tool/handlers/model-reference.ts
       - packages/shared/src/test-ids-workflow.ts
-    reason: Workflow reminder, notification and model reference files reached staging without the MR architecture gate running; adopting the zcode-cli core and shared test ids needs a separate module boundary refactor.
+    reason: Workflow reminder, notification and model reference files reached staging without the MR architecture gate running; adopting the workspace-runtime core and shared test ids needs a separate module boundary refactor.
   - id: composer-toolbar-unmanaged-files
     rule: unmanaged-new-file
     paths:
       - packages/ui/src/ControlShortcutBadge.tsx
-      - packages/ui/src/chat-input-toolbar/ComposerEffortHeading.tsx
-      - packages/ui/src/chat-input-toolbar/ComposerModelMenu.tsx
-      - packages/ui/src/chat-input-toolbar/ComposerProviderMenu.tsx
-      - packages/ui/src/chat-input-toolbar/ComposerTriggerTransition.tsx
       - packages/ui/src/hooks/useComposerConnectionSwitch.ts
       - packages/ui/src/lib/composerPlanGroups.ts
       - packages/ui/src/lib/providerFamilyConnectionTransition.ts
@@ -2196,8 +2275,8 @@ exceptions:
   - id: provider-endpoint-routing-unmanaged-edit
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/adapters/src/model/endpoint-routing-edition/index.ts
-      - apps/zcode-cli/packages/adapters/src/model/provider-endpoint-routing-options.ts
+      - packages/runtime/adapters/src/model/endpoint-routing-edition/index.ts
+      - packages/runtime/adapters/src/model/provider-endpoint-routing-options.ts
     reason: Existing upstream routing assembly files gain the endpoint origin and injected JWT reader; adopting the full CLI model adapter directory needs a separate module boundary refactor.
   - id: workflow-mode-user-choice-unmanaged-edit
     rule: unmanaged-new-file
@@ -2210,32 +2289,32 @@ exceptions:
   - id: workflow-source-error-hint-unmanaged-edit
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/contracts/src/tools/fill-workflow-hole.ts
-    reason: Admitted upstream file edited only to rename the constant its comment refers to (CREATE_WORKFLOW_SOURCE_ERROR split into conflict and missing messages); adopting apps/zcode-cli needs a separate module boundary refactor.
+      - packages/runtime/contracts/src/tools/fill-workflow-hole.ts
+    reason: Admitted upstream file edited only to rename the constant its comment refers to (CREATE_WORKFLOW_SOURCE_ERROR split into conflict and missing messages); adopting runtime needs a separate module boundary refactor.
   - id: workflow-analyzer-complexity-unmanaged-edit
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-bindings.ts
-      - apps/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-calls.ts
-      - apps/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-functions.ts
-      - apps/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-loops.ts
-      - apps/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-settle.ts
-      - apps/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-state.ts
-      - apps/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-strands.ts
-      - apps/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-types.ts
-      - apps/zcode-cli/packages/dynamic-workflow/src/analysis/flow-strands.ts
-    reason: Admitted upstream analyzer files edited only to stop the workflow analysis from growing much faster than the script (callback bindings, loop regions, join control, flow strands); adopting apps/zcode-cli/packages/dynamic-workflow needs a separate module boundary refactor that first breaks its 24 internal import cycles.
+      - tools/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-bindings.ts
+      - tools/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-calls.ts
+      - tools/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-functions.ts
+      - tools/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-loops.ts
+      - tools/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-settle.ts
+      - tools/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-state.ts
+      - tools/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-strands.ts
+      - tools/zcode-cli/packages/dynamic-workflow/src/analysis/causality-order-types.ts
+      - tools/zcode-cli/packages/dynamic-workflow/src/analysis/flow-strands.ts
+    reason: Admitted upstream analyzer files edited only to stop the workflow analysis from growing much faster than the script (callback bindings, loop regions, join control, flow strands); adopting tools/zcode-cli/packages/dynamic-workflow needs a separate module boundary refactor that first breaks its 24 internal import cycles.
   - id: off-peak-model-descriptor-unmanaged-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/runtime/off-peak/model-binding.ts]
+    paths: [packages/runtime/session/src/runtime/off-peak/model-binding.ts]
     reason: 已入库的闲时 Model 包装改用 contracts 的 modelDescriptorOf 复制全部数据字段，修复逐字段手抄漏掉 requestCapabilities；包装行为与 Core 模块边界不变，接管整个 runtime 目录不在本次范围内。
   - id: workflow-draft-read-state-per-path-unmanaged-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/tool/handlers/workflow-draft-read-state.ts]
+    paths: [packages/runtime/session/src/tool/handlers/workflow-draft-read-state.ts]
     reason: 已入库的工作流草稿读状态登记改走 setReadFileStateEntry，跟随读状态改为每个路径一条；草稿流程与 Core 模块边界不变，接管整个 tool 目录不在本次范围内。
   - id: workflow-skill-gate-compact-read-state-comment-unmanaged-edit
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/tool/handlers/workflow-skill-gate.ts]
+    paths: [packages/runtime/session/src/tool/handlers/workflow-skill-gate.ts]
     reason: 已入库的工作流技能门只更新一句注释，跟随 compaction 后读取状态改为只留补回的文件；门的判据、代码与 Core 模块边界不变，接管整个 tool 目录不在本次范围内。
   - id: desktop-installer-update-menu-unmanaged-edit
     rule: unmanaged-new-file
@@ -2248,8 +2327,8 @@ exceptions:
     paths:
       - packages/ui/src/browser-use/browserPageExport.ts
       - packages/ui/src/browser-use/useBrowserPageExport.ts
-      - packages/desktop/src/main/desktopCaptureBrowserGuestPage.ts
-    reason: Browser pane export (docs/browser-use/2026-10-16-browser-device-presets-and-export-spec.md) colocates with the existing unmanaged browser-use view and toolbar it extends, and its main-side PNG capture sits next to the existing unmanaged desktopPrintToPdf handler it mirrors; adopting packages/ui/src/browser-use and packages/desktop/src/main as managed modules needs a separate boundary refactor of the embedded browser.
+      - apps/desktop/src/main/desktopCaptureBrowserGuestPage.ts
+    reason: Browser pane export (docs/browser-use/2026-10-16-browser-device-presets-and-export-spec.md) colocates with the existing unmanaged browser-use view and toolbar it extends, and its main-side PNG capture sits next to the existing unmanaged desktopPrintToPdf handler it mirrors; adopting packages/ui/src/browser-use and apps/desktop/src/main as managed modules needs a separate boundary refactor of the embedded browser.
   - id: browser-element-screenshot-unmanaged-new-files
     rule: unmanaged-new-file
     paths: [packages/ui/src/browser-use/browserElementScreenshot.ts]
@@ -2272,8 +2351,8 @@ exceptions:
     reason: Browser design mode (docs/browser-use/2026-11-03-browser-design-mode-spec.md) adds the thin host layer next to the existing unmanaged UnifiedBrowserView it extends; page logic lives in the managed design-runtime package. Adopting packages/ui/src/browser-use as a managed module needs a separate boundary refactor of the embedded browser.
   - id: browser-design-preload-bridge-unmanaged-new-file
     rule: unmanaged-new-file
-    paths: [packages/desktop/src/preload/embeddedBrowserDesignBridge.ts]
-    reason: The design runtime's page-to-host forwarder (docs/browser-use/2026-11-03-browser-design-mode-spec.md) is installed by the existing unmanaged embedded browser guest preload next to its embeddedBrowserWheel forwarder and reuses the same sendToHost channel registry; adopting packages/desktop/src/preload as a managed module needs a separate boundary refactor.
+    paths: [apps/desktop/src/preload/embeddedBrowserDesignBridge.ts]
+    reason: The design runtime's page-to-host forwarder (docs/browser-use/2026-11-03-browser-design-mode-spec.md) is installed by the existing unmanaged embedded browser guest preload next to its embeddedBrowserWheel forwarder and reuses the same sendToHost channel registry; adopting apps/desktop/src/preload as a managed module needs a separate boundary refactor.
   - id: file-tree-html-click-browser-unmanaged-new-file
     rule: unmanaged-new-file
     paths: [packages/ui/src/settings/FileTreeHtmlOpenSetting.tsx]
@@ -2286,13 +2365,13 @@ exceptions:
   - id: node-repl-no-progress-hint-unmanaged-edit
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/node-repl-host/src/tool-contract.ts
+      - plugins/node-repl-host/src/tool-contract.ts
     reason: Admitted upstream node_repl host keeps bumping its serverInfo version in tool-contract.ts (the no-progress hint file itself was removed in 0.7.1); adopting the whole node-repl-host package needs a separate module boundary refactor.
   - id: ui-more-locales-new-files
     rule: unmanaged-new-file
     paths:
       - packages/shared/src/locale.ts
-      - packages/desktop/src/main/desktopApplicationLocaleBootstrap.ts
+      - apps/desktop/src/main/desktopApplicationLocaleBootstrap.ts
       - packages/ui/src/i18n/localeMessages.ts
       - packages/ui/src/i18n/locales/ja-JP.ts
       - packages/ui/src/i18n/locales/ko-KR.ts
@@ -2309,11 +2388,11 @@ exceptions:
       - packages/ui/src/components/workflow-timeline/WorkflowRoll.tsx
       - packages/ui/src/components/workflow-timeline/WorkflowRosterParts.tsx
       - packages/ui/src/v4/BotTopicPreparation.tsx
-    reason: 已准入的四个存量 UI 文件仅统一 Lucide 图标为 LoaderCircle（docs/design/loading-icons.md），不新增文件、不改变状态 owner、公共契约或模块依赖；本次不接管其所在业务模块。
+    reason: 已准入的四个存量 UI 文件只调整加载图标（docs/design/loading-icons.md），不新增文件、不改变状态 owner、公共契约或模块依赖；本次不接管其所在业务模块。
   - id: ui-more-locales-existing-edit
     rule: unmanaged-new-file
     paths:
-      - packages/desktop/src/host/hostSessionCreateTelemetry.ts
+      - apps/desktop/src/host/hostSessionCreateTelemetry.ts
       - packages/services/src/marketing-touch/marketingTouch.ts
       - packages/services/src/marketing-touch/marketingTouchService.ts
       - packages/shared/src/marketingTouch.ts
@@ -2327,32 +2406,32 @@ exceptions:
   - id: dwf-held-elsewhere-and-leftovers-existing-edit
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/bootstrap/src/app/dynamic-workflow-run-fill.ts
-      - apps/zcode-cli/packages/bootstrap/src/app/dynamic-workflow-run-roster-phases.ts
-      - apps/zcode-cli/packages/bootstrap/src/app/dynamic-workflow-run-roster.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/amend-workflow-source.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/fill-workflow-hole-resolve.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/get-workflow-run-format-roster.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/get-workflow-run-summary.ts
+      - packages/runtime/workspace/src/app/dynamic-workflow-run-fill.ts
+      - packages/runtime/workspace/src/app/dynamic-workflow-run-roster-phases.ts
+      - packages/runtime/workspace/src/app/dynamic-workflow-run-roster.ts
+      - packages/runtime/session/src/tool/handlers/amend-workflow-source.ts
+      - packages/runtime/session/src/tool/handlers/fill-workflow-hole-resolve.ts
+      - packages/runtime/session/src/tool/handlers/get-workflow-run-format-roster.ts
+      - packages/runtime/session/src/tool/handlers/get-workflow-run-summary.ts
     reason: Existing dynamic-workflow files only gain the refusal for a run held by another process and accurate wording for unfinished steps (docs/dynamic-workflow/launch.md); no new file, owner or module boundary changes.
   - id: dwf-websearch-budget
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/bootstrap/src/app/workflow-driver-types.ts
-      - apps/zcode-cli/packages/bootstrap/src/app/workflow-driver-web-search-budget.ts
-      - apps/zcode-cli/packages/contracts/src/interfaces/workflow-web-search-budget.port.ts
-      - apps/zcode-cli/packages/dynamic-workflow/src/analysis/actor-budgets.ts
-      - apps/zcode-cli/packages/dynamic-workflow/src/analysis/actor-models.ts
-      - apps/zcode-cli/packages/dynamic-workflow/src/engine/persona.ts
+      - packages/runtime/workspace/src/app/workflow-driver-types.ts
+      - packages/runtime/workspace/src/app/workflow-driver-web-search-budget.ts
+      - packages/runtime/contracts/src/interfaces/workflow-web-search-budget.port.ts
+      - tools/zcode-cli/packages/dynamic-workflow/src/analysis/actor-budgets.ts
+      - tools/zcode-cli/packages/dynamic-workflow/src/analysis/actor-models.ts
+      - tools/zcode-cli/packages/dynamic-workflow/src/engine/persona.ts
     reason: The per-task WebSearch limit for workflow subagents (docs/dynamic-workflow/authoring.md, "A subagent's search budget") adds three small files beside the workflow driver, the contracts interfaces and the compiler's persona check, and edits three existing ones; it follows the existing escalation path and changes no owner or module boundary.
   - id: tool-executor-live-entry-resolution-unmanaged-file
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/tool/executor/live-entry-resolution.ts]
-    reason: 执行前把缓存 advertisement entry 换成 live entry 的纯函数，从同目录的 call-runner 拆出，只收敛不可用与取消两种错误形态；与同目录文件同属未受管的 zcode-cli core，接管整个 tool/executor 目录需要单独的模块边界整理。
+    paths: [packages/runtime/session/src/tool/executor/live-entry-resolution.ts]
+    reason: 执行前把缓存 advertisement entry 换成 live entry 的纯函数，从同目录的 call-runner 拆出，只收敛不可用与取消两种错误形态；与同目录文件同属未受管的 workspace-runtime core，接管整个 tool/executor 目录需要单独的模块边界整理。
   - id: design-plugin-third-party-resources
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/design-plugin/skills/design/design-resources/**
+      - plugins/design/skills/design/design-resources/**
     reason: 内置 design 插件随包的第三方设计资源（骨架里的 deck-stage.js、schema.ts 等示例资产），按上游字节保留并登记在 third-party/copied-components.json；它们只作为技能读取或复制给用户的模板，不被任何产品代码 import，不构成产品模块。
   - id: agent-runtime-exit-banner
     rule: unmanaged-new-file
@@ -2361,21 +2440,21 @@ exceptions:
   - id: background-subagent-stall-notice
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/core/src/subagent/background-stall.ts
-      - apps/zcode-cli/packages/core/src/runtime/methods/subagent-stall-reminder.ts
-      - apps/zcode-cli/packages/core/src/tool/handlers/task-output-projection.ts
-    reason: 后台 Agent 无进展提醒（apps/zcode-cli/docs/design/v2/tool/07-subagent.md「后台 Agent 无进展提醒」）新增纯逻辑停滞钟与 runtime 接线两个小文件，与既有 workflow 空闲提醒钟同构；task-output-projection 只为运行中的 local_agent 加 activity 投影。进展事实仍归 RuntimeTaskRegistry，投递复用后台通知队列，不改变模块边界。
+      - packages/runtime/session/src/subagent/background-stall.ts
+      - packages/runtime/session/src/runtime/methods/subagent-stall-reminder.ts
+      - packages/runtime/session/src/tool/handlers/task-output-projection.ts
+    reason: 后台 Agent 无进展提醒（tools/zcode-cli/docs/design/v2/tool/07-subagent.md「后台 Agent 无进展提醒」）新增纯逻辑停滞钟与 runtime 接线两个小文件，与既有 workflow 空闲提醒钟同构；task-output-projection 只为运行中的 local_agent 加 activity 投影。进展事实仍归 RuntimeTaskRegistry，投递复用后台通知队列，不改变模块边界。
   - id: previous-runtime-subagent-leftovers-observation
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/bootstrap/src/app/subagent-observation.ts]
-    reason: TUI 的子代理观察与 V4 冷恢复共用 projectSessionSubagents；只多传本进程启动时间，使上一代 runtime 崩溃遗留的 child 不再显示为 running（apps/zcode-cli/docs/design/v2/tool/07-subagent.md「上一代 runtime 遗留的 Agent」）。不改变模块边界。
+    paths: [packages/runtime/workspace/src/app/subagent-observation.ts]
+    reason: TUI 的子代理观察与 V4 冷恢复共用 projectSessionSubagents；只多传本进程启动时间，使上一代 runtime 崩溃遗留的 child 不再显示为 running（tools/zcode-cli/docs/design/v2/tool/07-subagent.md「上一代 runtime 遗留的 Agent」）。不改变模块边界。
   - id: total-tokens-reminder
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/core/src/context/total-tokens.ts
-      - apps/zcode-cli/packages/core/src/runtime/helpers/total-tokens-budget.ts
-      - apps/zcode-cli/packages/core/src/runtime/helpers/provider-entry-origins.ts
-    reason: token 预算提醒（apps/zcode-cli/docs/design/v2/loop/meta-user-context.md「Total-tokens reminder」）新增两个小文件：预算行文本与计数器纯函数；已准入的 provider-entry-origins 只追加真实用户 prompt 的判定，复用既有来源判据。提醒走现有 system-reminder 来源与投影，不新增 owner、协议或模块边界，接管整个 zcode-cli 不在本次范围内。
+      - packages/runtime/session/src/context/total-tokens.ts
+      - packages/runtime/session/src/runtime/helpers/total-tokens-budget.ts
+      - packages/runtime/session/src/runtime/helpers/provider-entry-origins.ts
+    reason: token 预算提醒（tools/zcode-cli/docs/design/v2/loop/meta-user-context.md「Total-tokens reminder」）新增两个小文件：预算行文本与计数器纯函数；已准入的 provider-entry-origins 只追加真实用户 prompt 的判定，复用既有来源判据。提醒走现有 system-reminder 来源与投影，不新增 owner、协议或模块边界，接管整个 zcode-cli 不在本次范围内。
   - id: startup-failure-export-logs
     rule: unmanaged-new-file
     paths:
@@ -2395,8 +2474,8 @@ exceptions:
   - id: remove-telemetry-bootstrap-wiring
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/cli/src/tui-prompt-handler-runtime.ts
-      - packages/desktop/src/main/databaseStartupRelay.ts
+      - tools/zcode-cli/packages/cli/src/tui-prompt-handler-runtime.ts
+      - apps/desktop/src/main/databaseStartupRelay.ts
     reason: 原有启动入口移除遥测装配，保留 Provider Registry 和数据库启动状态转发。
   - id: message-markdown-cjk-bare-url-unmanaged-new-file
     rule: unmanaged-new-file
@@ -2405,39 +2484,49 @@ exceptions:
     reason: 消息 Markdown 解析前预处理新增「中文边界裸链接」改写（docs/ui/markdown-preview-renderers.md），由已有 unmanaged 的 message.tsx 预处理链调用。不改变状态 owner 或模块边界，接管整个 ui 目录不在本次修复范围内。
   - id: workflow-draft-symlink-index-lines
     rule: disable-count
-    paths: [apps/zcode-cli/packages/adapters/src/fs/index.ts]
+    paths: [packages/runtime/adapters/src/fs/index.ts]
     reason: 存量 1673 计数行，超过 max-lines 上限；本次只为 ZP-20261110-04 在草稿写入路径增加符号链接校验，校验已移到 fs/symlink-guard.ts 以限制增长。拆分 index.ts 另开工单，不在本次安全修复范围内。
   - id: workflow-draft-symlink-guard-new-file
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/adapters/src/fs/symlink-guard.ts
-    reason: 从 fs/index.ts 拆出的符号链接写入校验（ZP-20261110-04），仅含 assertNoSymlinkBetween 与其错误类型，供草稿写入前核验父目录。拆分以限制 index.ts 增长，不新增模块边界；接管整个 zcode-cli 不在本次范围内。
+      - packages/runtime/adapters/src/fs/symlink-guard.ts
+    reason: 从 fs/index.ts 拆出的符号链接写入校验（ZP-20261110-04），仅含 assertNoSymlinkBetween 与其错误类型，供草稿写入前核验父目录。拆分以限制 index.ts 增长，不新增模块边界；接管整个 workspace-runtime 不在本次范围内。
   - id: compact-task-status-restore
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/runtime/helpers/compact-task-status.ts]
-    reason: compaction 后补回后台任务状态（apps/zcode-cli/docs/design/v2/rewind-compact.md「后台任务状态」）新增一个纯函数小文件，只把 RuntimeTaskRegistry 快照转成 task_status 提醒文字；只被同包 compact-active 调用。任务事实仍归 RuntimeTaskRegistry，提醒走现有 system-reminder 来源与投影，不新增 owner、协议或模块边界，接管整个 zcode-cli 不在本次范围内。
+    paths: [packages/runtime/session/src/runtime/helpers/compact-task-status.ts]
+    reason: compaction 后补回后台任务状态（tools/zcode-cli/docs/design/v2/rewind-compact.md「后台任务状态」）新增一个纯函数小文件，只把 RuntimeTaskRegistry 快照转成 task_status 提醒文字；只被同包 compact-active 调用。任务事实仍归 RuntimeTaskRegistry，提醒走现有 system-reminder 来源与投影，不新增 owner、协议或模块边界，接管整个 zcode-cli 不在本次范围内。
   - id: output-token-continuation-persisted
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/core/src/runtime/helpers/compact-preservation.ts]
-    reason: 输出上限 Continue 改为持久化的隐藏行（docs/model-request-output-tokens.md「Output-limit Continue 恢复」）后，已准入的 compact-preservation 只删除 queryScope 排除条件，Continue 按普通历史计数。不新增文件、owner、协议或模块边界，接管整个 zcode-cli 不在本次范围内。
+    paths: [packages/runtime/session/src/runtime/helpers/compact-preservation.ts]
+    reason: 输出上限 Continue 改为持久化的隐藏行（docs/model-request-output-tokens.md「Output-limit Continue 恢复」）后，已准入的 compact-preservation 只删除 queryScope 排除条件，Continue 按普通历史计数。不新增文件、owner、协议或模块边界，接管整个 workspace-runtime 不在本次范围内。
   - id: contracts-zod4-tool-json-schema
     rule: unmanaged-new-file
-    paths: [apps/zcode-cli/packages/contracts/src/tools/deferred-tool-call.ts]
-    reason: 工具契约迁到 zod 4 后（apps/zcode-cli/docs/design/v2/tool/00-tool-change-chain.md「工具 JSON Schema 生成」），已准入的 deferred-tool-call 只把 zod-to-json-schema 换成统一的 toToolJsonSchema，record 写成双参数。不新增文件、owner、协议或模块边界，接管整个 zcode-cli 不在本次范围内。
+    paths: [packages/runtime/contracts/src/tools/deferred-tool-call.ts]
+    reason: 工具契约迁到 zod 4 后（tools/zcode-cli/docs/design/v2/tool/00-tool-change-chain.md「工具 JSON Schema 生成」），已准入的 deferred-tool-call 只把 zod-to-json-schema 换成统一的 toToolJsonSchema，record 写成双参数。不新增文件、owner、协议或模块边界，接管整个 zcode-cli 不在本次范围内。
   - id: tool-error-wrapping-texts
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/contracts/src/model/unparsed-tool-input.ts
-      - apps/zcode-cli/packages/core/src/tool/levenshtein.ts
-      - apps/zcode-cli/packages/core/src/tool/deferred-call.ts
-    reason: 工具错误的包装与文字（apps/zcode-cli/docs/design/v2/tool/00-tool-change-chain.md「工具错误的包装与文字」）新增两个纯函数小文件：入参 JSON 解析失败的 symbol 标记（adapter 写、executor 读），以及从 Read/Edit 各自副本合并出的编辑距离函数（Skill 的相近名称也用它）；已准入的 deferred-call 只把拒绝结果改成带错误码的工具失败。不新增 owner、协议或模块边界，接管整个 zcode-cli 不在本次范围内。
+      - packages/runtime/contracts/src/model/unparsed-tool-input.ts
+      - packages/runtime/session/src/tool/levenshtein.ts
+      - packages/runtime/session/src/tool/deferred-call.ts
+    reason: 工具错误的包装与文字（tools/zcode-cli/docs/design/v2/tool/00-tool-change-chain.md「工具错误的包装与文字」）新增两个纯函数小文件：入参 JSON 解析失败的 symbol 标记（adapter 写、executor 读），以及从 Read/Edit 各自副本合并出的编辑距离函数（Skill 的相近名称也用它）；已准入的 deferred-call 只把拒绝结果改成带错误码的工具失败。不新增 owner、协议或模块边界，接管整个 zcode-cli 不在本次范围内。
   - id: cli-browser-state-loader-new-file
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/adapters/src/browser/storage-state.ts
-    reason: CLI headless Browser Use 登录态注入（docs/browser-use/2026-11-17-cli-browser-state-spec.md）的文件读取与 schema 校验，只被同目录已有 unmanaged 的 managed CDP adapter（browser/index.ts）调用并经其公开入口导出。不新增模块边界或状态 owner；接管整个 zcode-cli 不在本次范围内。
+      - packages/runtime/adapters/src/browser/storage-state.ts
+    reason: CLI headless Browser Use 登录态注入（docs/browser-use/2026-11-17-cli-browser-state-spec.md）的文件读取与 schema 校验，只被同目录已有 unmanaged 的 managed CDP adapter（browser/index.ts）调用并经其公开入口导出。不新增模块边界或状态 owner；接管整个 workspace-runtime 不在本次范围内。
   - id: cli-browser-state-option-new-file
     rule: unmanaged-new-file
     paths:
-      - apps/zcode-cli/packages/cli/src/browser-state-option.ts
+      - tools/zcode-cli/packages/cli/src/browser-state-option.ts
     reason: --browser-state 与 --no-browser-state 的参数校验与来源解析（docs/browser-use/2026-11-17-cli-browser-state-spec.md §4），只被已有 unmanaged 的 CLI 入口 run.ts 调用。不新增模块边界或状态 owner；接管整个 zcode-cli 不在本次范围内。
+  - id: workspace-runtime-layout-reorg-new-files
+    rule: unmanaged-new-file
+    paths:
+      - packages/runtime/session/src/runtime/pi-engine.ts
+      - packages/runtime/session/src/runtime/standalone-engine.ts
+      - packages/runtime/session/src/tool/workflow-names.ts
+      - packages/runtime/vitest.config.ts
+      - packages/runtime/workspace/src/desktop.ts
+      - packages/runtime/workspace/src/process/coverage.ts
+    reason: Workspace runtime 重组拆出的入口与引擎装配文件，接管整个 workspace-runtime 目录另行处理。

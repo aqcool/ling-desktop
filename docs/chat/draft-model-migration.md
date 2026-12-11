@@ -95,7 +95,7 @@
 
 ## 气泡
 
-- 复用模型选择器 `ModelConfigSelect` 的引导气泡（`guide` 属性），内容为服务端文案和关闭按钮。
+- 复用模型选择器 `AIModelSelector` 的引导气泡（`guide` 属性），内容为服务端文案和关闭按钮。
 - 显示条件：草稿未首发、模型按钮处于普通状态、菜单未打开、当前不是设置页、本设备语言能取到
   文案。条件不满足时待显示状态按草稿作用域保留，不写气泡标记；同一作用域重新打开（如重启后立即
   点“新建”）时继续显示，切到其他作用域时不显示。
@@ -162,7 +162,7 @@ Promise 的 await；判定 effect 也以最新状态为准，迟到的 effect �
 - 规则与文案解析：`packages/shared/src/clientConfig.ts`；官方模板：`packages/shared/src/model-provider-types.ts`
 - 判定、标记与文案语言选择：`packages/ui/src/v4/composer/draftModelMigration.ts`
 - 接线：`packages/ui/src/v4/composer/useDraftConfigControl.ts`、`newTaskDraft.ts`、`lib/composerRecent.ts`
-- 气泡：`packages/ui/src/ModelConfigSelect.tsx`、`ControlHintTooltip.tsx`、`v4/composer/V4ComposerToolbar.tsx`、`v4/SessionPane.tsx`
+- 气泡：`packages/ui/src/components/kokonutui/ai-model-selector.tsx`、`ControlHintTooltip.tsx`、`v4/composer/V4ComposerToolbar.tsx`、`v4/SessionPane.tsx`
 
 ## 验收用例
 

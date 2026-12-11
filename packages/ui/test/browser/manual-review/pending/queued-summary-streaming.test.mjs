@@ -13,7 +13,7 @@ import { chromium } from "playwright-core";
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const artifacts =
   process.env.ZCODE_SUMMARY_ARTIFACT_DIR ??
-  join(root, "packages/desktop/.e2e-artifacts/queued-summary-streaming");
+  join(root, "apps/desktop/.e2e-artifacts/queued-summary-streaming");
 let server, browser;
 before(async () => {
   await mkdir(artifacts, { recursive: true });
@@ -109,42 +109,36 @@ for (const width of [390, 1200]) {
       test(`XSG03 stream ${mode} ${width}/${theme}`, async () => {
         const { page, errors } = await openPage(options, `${mode}=1`);
         try {
-          await page.locator("[data-reasoning-streaming-text]").waitFor();
-          await page.evaluate(() => {
-            window.originalTextNode = document.querySelector("[data-reasoning-streaming-text]");
+          const selector =
+            mode === "group" ? "[data-group-preview]" : "[data-reasoning-scroll-mask] > div";
+          const body = page.locator(selector).first();
+          await body.waitFor();
+          await body.evaluate((el) => {
+            window.originalTextNode = el;
           });
           await page.evaluate(() => window.summaryFixture.burst());
           await textIs(page, "A token 200");
-          assert.equal(
-            await page.evaluate(
-              () =>
-                window.originalTextNode ===
-                document.querySelector("[data-reasoning-streaming-text]"),
-            ),
-            true,
-          );
-          await page.screenshot({ path: join(artifacts, `stream-${mode}-${width}-${theme}.png`) });
-          const viewport = page.locator("[data-reasoning-streaming-line]");
-          assert.equal(await viewport.getAttribute("data-reasoning-streaming-mask"), "both");
-          const scroll = await viewport.evaluate((node) => ({
-            left: node.scrollLeft,
-            remaining: node.scrollWidth - node.clientWidth - node.scrollLeft,
-          }));
-          assert.ok(scroll.left > 0 && scroll.remaining <= 2);
-          await update(page, { text: "Short" });
-          await page.waitForFunction(
-            () =>
-              document
-                .querySelector("[data-reasoning-streaming-line]")
-                ?.getAttribute("data-reasoning-streaming-mask") === "none",
-          );
-          await update(page, { text: "Short\nNext reasoning line" });
-          await textIs(page, "Next reasoning line");
-          await update(page, { streaming: false });
-          await page.waitForFunction(
-            () => !document.querySelector("[data-reasoning-streaming-text]"),
-          );
-          assert.match(await page.locator("[data-reasoning-label]").textContent(), /Thought|思考/);
+          assert.equal(await body.evaluate((el) => window.originalTextNode === el), true);
+          if (mode === "reasoning") {
+            const scroll = page.locator("[data-reasoning-scroll-mask]");
+            await page.waitForFunction(() => {
+              const el = document.querySelector("[data-reasoning-scroll-mask]");
+              return el.scrollTop > 0 && el.scrollHeight - el.clientHeight - el.scrollTop <= 2;
+            });
+            await update(page, { text: "Short" });
+            await page.waitForFunction(
+              () => document.querySelector("[data-reasoning-scroll-mask]")?.scrollTop === 0,
+            );
+            assert.equal(await scroll.textContent(), "Short");
+            await update(page, { text: "Short\nNext reasoning line" });
+            await textIs(page, "Next reasoning line");
+            await update(page, { streaming: false });
+            await page.locator('[data-kokonut-reasoning] [aria-expanded="false"]').waitFor();
+            assert.match(
+              await page.locator("[data-reasoning-label]").textContent(),
+              /(?:Thought|思考) \d+(?:s|秒)/,
+            );
+          }
           assert.deepEqual(errors, []);
         } finally {
           await page.close();

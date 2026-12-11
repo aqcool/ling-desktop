@@ -4,8 +4,8 @@ import { dirname, relative, resolve, sep } from "node:path";
 import {
   collectSeaTuiAssets,
   seaTuiAssetPrefix,
-} from "../../apps/zcode-cli/packages/cli/scripts/sea-tui-assets.mjs";
-import { supportedTargets } from "../../apps/zcode-cli/packages/cli/scripts/sea-targets.mjs";
+} from "../../tools/zcode-cli/packages/cli/scripts/sea-tui-assets.mjs";
+import { supportedTargets } from "../../tools/zcode-cli/packages/cli/scripts/sea-targets.mjs";
 const root = resolve(import.meta.dirname, "../..");
 const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
 
@@ -35,7 +35,7 @@ export async function stageTuiRuntime(packageRoot) {
   try {
     for (const target of supportedTargets) {
       const { assets, manifest } = await collectSeaTuiAssets({
-        root: resolve(root, "apps/zcode-cli"),
+        root: resolve(root, "tools/zcode-cli"),
         stagingDirectory,
         target,
       });
@@ -168,7 +168,7 @@ export async function copyRuntimeNodeModules(packageRoot) {
   await copyRuntimePackageTree({
     packageName: "playwright-core",
     packageRoot: resolve(packageRoot, "agent"),
-    requireFrom: createRequire(resolve(root, "apps/zcode-cli/packages/cli/package.json")),
+    requireFrom: createRequire(resolve(root, "tools/zcode-cli/packages/cli/package.json")),
     seen: new Set(),
   });
 }

@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { memo, useCallback } from "react";
 import {
   TID_V4_BACKGROUND_WORKS,
@@ -81,14 +82,14 @@ const CancelButton = memo(function CancelButton({
     [onCancel, workId],
   );
   return (
-    <button
+    <ActionButton
       type="button"
       data-testid={testId(TID_V4_BACKGROUND_WORK_CANCEL, workId)}
       onClick={handleClick}
       className="shrink-0 rounded border border-[var(--color-border)] px-1.5 py-0.5 text-[var(--color-danger)] hover:bg-[var(--color-surface-hover)]"
     >
       取消
-    </button>
+    </ActionButton>
   );
 });
 

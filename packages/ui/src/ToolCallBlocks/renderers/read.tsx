@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { renderFileSummaryName } from "@/ToolCallBlocks/renderers.js";
 import { SearchIcon } from "lucide-react";
 import { useCallback, useMemo } from "react";
@@ -221,7 +222,7 @@ export function ReadFileChip({
 }) {
   if (clickable) {
     return (
-      <button
+      <ActionButton
         type="button"
         className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1.5 text-foreground hover:underline"
         onMouseDown={(event) => {
@@ -235,7 +236,7 @@ export function ReadFileChip({
       >
         <FileDisplayIcon src={summary.fileIconSrc} size={16} className="size-4 shrink-0" />
         {renderFileSummaryName(summary.fileName, summary.path)}
-      </button>
+      </ActionButton>
     );
   }
 

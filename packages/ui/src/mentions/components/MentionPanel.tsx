@@ -1,4 +1,6 @@
 /* oxlint-disable eslint(max-lines) -- 提示面板集中承载虚拟列表和 E2E 定位属性，暂不为少量测试属性拆组件。 */
+import { ActionButton } from "@/components/ui/button.js";
+import { actionRow } from "@/components/kokonutui/action-search-bar.js";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
@@ -305,7 +307,7 @@ export function MentionPanel({
 
   return (
     <div
-      className="mb-1 overflow-hidden rounded-2xl border border-border bg-menu shadow-xs"
+      className="mb-1 overflow-hidden rounded-2xl border border-popover-border bg-menu shadow-[0_16px_40px_-16px_rgb(0_0_0/0.18)] dark:shadow-xl"
       data-testid={TID_PROMPT_SUGGESTION_PANEL}
       data-trigger={trigger}
     >
@@ -468,7 +470,7 @@ function OptionRow({
 
   return (
     <div className="py-px w-full">
-      <button
+      <ActionButton
         type="button"
         role="option"
         aria-selected={isSelected}
@@ -481,11 +483,12 @@ function OptionRow({
         data-selected={isSelected ? "true" : "false"}
         data-disabled={isDisabled ? "true" : "false"}
         className={cn(
-          "flex h-8 w-full items-center gap-3 rounded-xl px-3 text-left transition-colors",
+          actionRow,
+          "h-8 gap-3 px-3 transition-colors data-[disabled=true]:pointer-events-auto",
           isDisabled
             ? "cursor-not-allowed opacity-50"
             : isSelected
-              ? "bg-selected"
+              ? "bg-selected text-foreground"
               : isHovered
                 ? "bg-hover"
                 : "hover:bg-hover",
@@ -517,7 +520,7 @@ function OptionRow({
             </span>
           </span>
         )}
-      </button>
+      </ActionButton>
     </div>
   );
 }

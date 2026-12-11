@@ -6,7 +6,7 @@
 
 本文只统计 goal 专项组合，避免把普通 running/queue/compact 的通用覆盖误算成 goal 覆盖。
 
-注意：goal 相关 spec 当前随 conversation 主路径一起迁入 `packages/desktop/test/e2e/conversation-session/manual-review/pending/`。本文件里的 `covered` 表示已有历史专项 setup/action/assert；在人工 review 并升格回默认路径前，它们不代表默认 conversation 质量门禁已经收口。
+注意：goal 相关 spec 当前随 conversation 主路径一起迁入 `apps/desktop/test/e2e/conversation-session/manual-review/pending/`。本文件里的 `covered` 表示已有历史专项 setup/action/assert；在人工 review 并升格回默认路径前，它们不代表默认 conversation 质量门禁已经收口。
 
 Goal 与 fork 的交叉组合按 fork 不变量剪枝，详见 [conversation-session-fork-cross-product-matrix.md](./conversation-session-fork-cross-product-matrix.md)。
 
@@ -52,10 +52,10 @@ Goal 与 fork 的交叉组合按 fork 不变量剪枝，详见 [conversation-ses
 
 ### G0-07 / G0-08 暂停时序回归（2026-11-11）
 
-- CI 暂停失败发生在首个输出到达窗口。本地受控释放首个输出后立即点击，复现 `pauseGoal` ACK 为 `stale / proto.staleRevision`（artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20261111120818371-p35937-d94f52f325cb4608`）。点击脚本返回成功不能证明命令接纳。
+- CI 暂停失败发生在首个输出到达窗口。本地受控释放首个输出后立即点击，复现 `pauseGoal` ACK 为 `stale / proto.staleRevision`（artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20261111120818371-p35937-d94f52f325cb4608`）。点击脚本返回成功不能证明命令接纳。
 - 用例先等待首个正文输出进入真实时间线，fixture 在第三个 SSE chunk 后挂起，再点击暂停；真实暂停负责中止挂起请求。移除固定 45 秒结束窗口，不增加重试或放宽超时。
 - 暂停与继续分别断言真实 ACK `accepted`，随后保留 `paused` 与恢复状态断言。该用例验证稳定运行态的暂停/继续，不修改产品 CAS 规则；并发版本冲突的产品交互不在本次修复范围。
-- 修复后 macOS 桌面回放 1/1 通过，暂停与继续 ACK 均为 `accepted`：`packages/desktop/.e2e-artifacts/desktop-e2e-20261111120930601-p36774-2fa4d0e55c34502b`。App 与 Agent 在诊断首轮完整重建，修复只涉及测试，复用同一产物。fixture 校验、E2E 类型检查、根类型检查、lint（0 错误）、架构检查通过。Windows CI 尚未验证，未运行 Docker 或手机。
+- 修复后 macOS 桌面回放 1/1 通过，暂停与继续 ACK 均为 `accepted`：`apps/desktop/.e2e-artifacts/desktop-e2e-20261111120930601-p36774-2fa4d0e55c34502b`。App 与 Agent 在诊断首轮完整重建，修复只涉及测试，复用同一产物。fixture 校验、E2E 类型检查、根类型检查、lint（0 错误）、架构检查通过。Windows CI 尚未验证，未运行 Docker 或手机。
 
 ## G1. Goal + Queue
 

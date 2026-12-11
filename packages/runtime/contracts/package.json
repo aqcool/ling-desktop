@@ -1,0 +1,127 @@
+{
+  "name": "@zcode/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "ling-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./browser-control": {
+      "ling-source": "./src/interfaces/browser-control.port.ts",
+      "types": "./dist/interfaces/browser-control.port.d.ts",
+      "import": "./dist/interfaces/browser-control.port.js"
+    },
+    "./interfaces": {
+      "ling-source": "./src/interfaces/index.ts",
+      "types": "./dist/interfaces/index.d.ts",
+      "import": "./dist/interfaces/index.js"
+    },
+    "./events": {
+      "ling-source": "./src/events/index.ts",
+      "types": "./dist/events/index.d.ts",
+      "import": "./dist/events/index.js"
+    },
+    "./compact": {
+      "ling-source": "./src/compact/index.ts",
+      "types": "./dist/compact/index.d.ts",
+      "import": "./dist/compact/index.js"
+    },
+    "./rewind": {
+      "ling-source": "./src/rewind/index.ts",
+      "types": "./dist/rewind/index.d.ts",
+      "import": "./dist/rewind/index.js"
+    },
+    "./model": {
+      "ling-source": "./src/model/index.ts",
+      "types": "./dist/model/index.d.ts",
+      "import": "./dist/model/index.js"
+    },
+    "./errors": {
+      "ling-source": "./src/errors/index.ts",
+      "types": "./dist/errors/index.d.ts",
+      "import": "./dist/errors/index.js"
+    },
+    "./capabilities": {
+      "ling-source": "./src/capabilities/index.ts",
+      "types": "./dist/capabilities/index.d.ts",
+      "import": "./dist/capabilities/index.js"
+    },
+    "./config": {
+      "ling-source": "./src/config/index.ts",
+      "types": "./dist/config/index.d.ts",
+      "import": "./dist/config/index.js"
+    },
+    "./hooks": {
+      "ling-source": "./src/hooks/index.ts",
+      "types": "./dist/hooks/index.d.ts",
+      "import": "./dist/hooks/index.js"
+    },
+    "./skills": {
+      "ling-source": "./src/skills/index.ts",
+      "types": "./dist/skills/index.d.ts",
+      "import": "./dist/skills/index.js"
+    },
+    "./commands": {
+      "ling-source": "./src/commands/index.ts",
+      "types": "./dist/commands/index.d.ts",
+      "import": "./dist/commands/index.js"
+    },
+    "./plugins": {
+      "ling-source": "./src/plugins/index.ts",
+      "types": "./dist/plugins/index.d.ts",
+      "import": "./dist/plugins/index.js"
+    },
+    "./workflow": {
+      "ling-source": "./src/workflow/index.ts",
+      "types": "./dist/workflow/index.d.ts",
+      "import": "./dist/workflow/index.js"
+    },
+    "./tools": {
+      "ling-source": "./src/tools/index.ts",
+      "types": "./dist/tools/index.d.ts",
+      "import": "./dist/tools/index.js"
+    },
+    "./tools/node-repl": {
+      "ling-source": "./src/tools/node-repl.ts",
+      "types": "./dist/tools/node-repl.d.ts",
+      "import": "./dist/tools/node-repl.js"
+    },
+    "./mcp": {
+      "ling-source": "./src/interfaces/mcp.port.ts",
+      "types": "./dist/interfaces/mcp.port.d.ts",
+      "import": "./dist/interfaces/mcp.port.js"
+    },
+    "./tools/websearch": {
+      "ling-source": "./src/tools/websearch.ts",
+      "types": "./dist/tools/websearch.d.ts",
+      "import": "./dist/tools/websearch.js"
+    },
+    "./telemetry": {
+      "ling-source": "./src/telemetry/index.ts",
+      "types": "./dist/telemetry/index.d.ts",
+      "import": "./dist/telemetry/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "node ../../../scripts/clean-dist.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest tests",
+    "coverage": "vitest run tests --coverage",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --write src"
+  },
+  "dependencies": {
+    "@zcode/shared": "workspace:*",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "vitest": "^4.1.5"
+  }
+}

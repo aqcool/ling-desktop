@@ -25,8 +25,8 @@ node-repl-host 与 Browser Use 数字相同**只是同源历史的巧合**，不
 
 ### 2.1 Browser Use（四处，手工维护）
 
-1. `apps/zcode-cli/packages/browser-use-plugin/package.json`；
-2. `apps/zcode-cli/packages/browser-use-plugin/.zcode-plugin/plugin.json`；
+1. `plugins/browser/package.json`；
+2. `plugins/browser/.zcode-plugin/plugin.json`；
 3. Bootstrap `OFFICIAL_PLUGIN_DEFINITIONS` 里 `browser-use` 条目；
 4. SEA `officialSeaPlugins` 里 `browser-use` 条目。
 
@@ -34,8 +34,8 @@ node-repl-host 与 Browser Use 数字相同**只是同源历史的巧合**，不
 
 ### 2.2 node-repl-host（五处，手工维护）
 
-1. `apps/zcode-cli/packages/node-repl-host/package.json`；
-2. `apps/zcode-cli/packages/node-repl-host/.zcode-plugin/plugin.json`；
+1. `plugins/node-repl-host/package.json`；
+2. `plugins/node-repl-host/.zcode-plugin/plugin.json`；
 3. Bootstrap `OFFICIAL_PLUGIN_DEFINITIONS` 里 `node-repl-host` 条目；
 4. SEA `officialSeaPlugins` 里 `node-repl-host` 条目；
 5. `src/tool-contract.ts` 的 `NODE_REPL_SERVER_VERSION`，即 MCP `serverInfo.version`。

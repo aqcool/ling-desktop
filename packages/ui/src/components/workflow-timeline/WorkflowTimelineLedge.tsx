@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import {
   useRef,
   useState,
@@ -149,7 +150,7 @@ export function WorkflowLedge({
             width={LEDGE_PITCH - LEDGE_LAMP}
           />
         ) : null}
-        <button
+        <ActionButton
           aria-label={label}
           className="wf-ledge-lamp relative flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-none before:absolute before:-inset-1 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring/40"
           data-station-index={index}
@@ -164,7 +165,7 @@ export function WorkflowLedge({
             className={cn(stationLampClass(station.status, station.hole), "wf-land")}
             data-lamp={station.status ?? "pending"}
           />
-        </button>
+        </ActionButton>
       </span>
     );
   });

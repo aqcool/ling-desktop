@@ -15,7 +15,7 @@ import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";
 import { FileDisplayInline } from "@/lib/fileDisplay.js";
 import { buildTurnChangeSummary, toWorkspaceRelativePath } from "@/lib/taskChangeSummary.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { OpenSplitButton } from "@/OpenSplitButton.js";
 import { cn } from "@/components/lib/utils.js";
 import {
@@ -118,7 +118,7 @@ export function MessageChangeSummaryPanel({
           但仍只让左侧标题区域负责 toggle，避免右侧撤销按钮误触发折叠。 */}
       <div className="flex h-10 items-center justify-between gap-3 px-2 transition-colors hover:bg-hover">
         <CollapsibleTrigger asChild>
-          <button
+          <ActionButton
             type="button"
             aria-label={panelToggleLabel}
             title={panelToggleLabel}
@@ -137,7 +137,7 @@ export function MessageChangeSummaryPanel({
               <span className="text-diff-added">+{turnSummary.added}</span>{" "}
               <span className="text-diff-removed">-{turnSummary.removed}</span>
             </span>
-          </button>
+          </ActionButton>
         </CollapsibleTrigger>
         {canRequestFileRewind && turnSummary.fileCount > 0 && changeDetails ? (
           <div className="flex items-center gap-1.5 text-ui-base text-foreground-subtle">

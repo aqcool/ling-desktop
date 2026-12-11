@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
 import { cn } from "@/components/lib/utils.js";
@@ -88,7 +89,7 @@ export function RemoteProjectDetailsPopover({
       }}
     >
       <PopoverTrigger asChild>
-        <button
+        <ActionButton
           type="button"
           data-remote-project-details-trigger
           aria-describedby={statusId}
@@ -139,7 +140,7 @@ export function RemoteProjectDetailsPopover({
                   )
                 : intl.formatMessage({ id: presentation.shortMessageId })}
           </span>
-        </button>
+        </ActionButton>
       </PopoverTrigger>
       {/* Radix 首帧会为 Trigger 自动注册锚点；虚拟锚点必须随后覆盖它，
           否则自动锚点退场后仍指向旧节点，详情会错误定位到窗口原点。 */}

@@ -1,3 +1,4 @@
+import EmptyState from "@/components/kokonutui/empty-state.js";
 import { TID_AUTOMATION_CREATE_MANUALLY, TID_AUTOMATION_CREATE_MENU } from "@zcode/shared/test-ids";
 import type { ReactNode } from "react";
 import {
@@ -40,11 +41,7 @@ export type AutomationSettingsHistoryTab = "settings" | "history";
 
 /** 定时与闲时共用运行历史空态，防止透明留白与卡片容器样式再次漂移。 */
 export function AutomationHistoryEmptyState({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-[226px] items-center justify-center rounded-xl border border-dashed border-card-border bg-background px-4 text-center text-ui-base text-foreground-subtle">
-      {children}
-    </div>
-  );
+  return <EmptyState className="min-h-[226px]">{children}</EmptyState>;
 }
 
 /** 定时与闲时设置页复用 Hooks scope tabs 的 pill 视觉，避免详情页分段样式漂移。 */

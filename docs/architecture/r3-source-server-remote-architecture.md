@@ -844,7 +844,7 @@ Source transport 断开
 | OAuth / `zcodejwttoken` 登录态                       | 各端自持；本机为源                        | Provisioning allowlist 凭据（`oauth:active_provider`、`oauth:zai\|bigmodel:*`、`zcodejwttoken`、`account-provider:*:api-key`）随每次下发 replace 到目标 Source，Source 端解密、目标端用自身 Credential Store 重新加密；本机登出 / 换号在下一次触发时收敛。远端不能自行发起浏览器 OAuth                                                  |
 | Connection Profile、窗口、Theme、Locale              | 控制端                                    | Theme/Locale 由窗口 base attachment 的本地服务提供，不随 Source 切换                                                                                                                                                                                                                                                                    |
 
-服务集合落点：三种 transport 统一改用 `createServerRemoteWorkspaceServiceCollection({ connectionServices, sourceServices })` 的全转发模式（`packages/desktop/src/host/remoteWorkspaceServiceCollection.ts`），删除 SSH/WSL/Docker 专用的「本地权威混装」分支；`onDynamicSessionRuntimePreferencesRequest` 反向桥随 desktop-attached 模式一并退役。全转发集合同时把 Host 私有的 `RemoteProviderProvisioningExecutor`（本机 `ProviderProvisioningSource` + 远端 `IProviderProvisioningTargetService`）登记在 WeakMap 上供 Main 调度，不进入 Renderer RPC（§8.3）。
+服务集合落点：三种 transport 统一改用 `createServerRemoteWorkspaceServiceCollection({ connectionServices, sourceServices })` 的全转发模式（`apps/desktop/src/host/remoteWorkspaceServiceCollection.ts`），删除 SSH/WSL/Docker 专用的「本地权威混装」分支；`onDynamicSessionRuntimePreferencesRequest` 反向桥随 desktop-attached 模式一并退役。全转发集合同时把 Host 私有的 `RemoteProviderProvisioningExecutor`（本机 `ProviderProvisioningSource` + 远端 `IProviderProvisioningTargetService`）登记在 WeakMap 上供 Main 调度，不进入 Renderer RPC（§8.3）。
 
 全转发下 app-global 类服务（OAuth、usage-stats、bots、coding-plan-subscription 等）在 remote scope 的行为需在实施切片 5 按 channel 清单逐项确认，其中已定：远端 Source 不能直接发起浏览器 OAuth（控制端浏览器无法服务远端回调），而是由 Provider Provisioning 自动接收本机当前 active OAuth 会话（allowlist 凭据）；目标未持有可用模型时，对话区显示「此远程设备尚无可用模型，请先在本机配置模型，保存后会自动同步到远程设备」，配置 / 升级动作始终指向本机。
 
@@ -868,7 +868,7 @@ Source transport 断开
 新增 channel 必须先更新本表与 `RemoteWorkspaceRpcContract v1`；控制端本地仍只保留 Source/Profile
 目录、窗口、Theme/Locale、Web 远控配对、attachment 调度，以及模型 Provider 的编辑权威（本地 `IProviderSettingsService`）与 Provisioning Source。
 
-`REMOTE_WORKSPACE_RPC_CHANNELS`（`packages/desktop/src/host/remoteWorkspaceRpcContract.ts`，`REMOTE_WORKSPACE_RPC_CONTRACT_VERSION = 1`）当前清单，握手时 `assertRemoteWorkspaceRpcContract` 逐项要求远端提供：
+`REMOTE_WORKSPACE_RPC_CHANNELS`（`apps/desktop/src/host/remoteWorkspaceRpcContract.ts`，`REMOTE_WORKSPACE_RPC_CONTRACT_VERSION = 1`）当前清单，握手时 `assertRemoteWorkspaceRpcContract` 逐项要求远端提供：
 
 ```text
 fileService gitService gitCheckpointService systemService terminalService
@@ -1060,7 +1060,7 @@ Desktop Main（desktopHostProcess → remoteSessionManager → coordinator）
 
 ### 8.4 设备管理合同（2026-09-13 自 `docs/archive/remote-r3/r3-remote-ui-prototype-gap-audit.md` §8 并入，原文已归档）
 
-以下合同已实现。代码事实源：`packages/shared/src/source-server/contracts.ts`、`packages/shared/src/source-server/errorCodes.ts`、`packages/desktop/src/host/sourceServerDirectory.ts`、`packages/desktop/src/host/sourceServerManagementService.ts`、`packages/shared/src/validationAppSettings.ts`。
+以下合同已实现。代码事实源：`packages/shared/src/source-server/contracts.ts`、`packages/shared/src/source-server/errorCodes.ts`、`apps/desktop/src/host/sourceServerDirectory.ts`、`apps/desktop/src/host/sourceServerManagementService.ts`、`packages/shared/src/validationAppSettings.ts`。
 
 **8.4.1 `declaredWorkspaces`（远端已知目录）**
 

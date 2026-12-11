@@ -1,3 +1,4 @@
+import { MetricTrend } from "@/components/kokonutui/metric-card.js";
 import { RefreshCcw } from "lucide-react";
 import { Fragment, lazy, useState } from "react";
 import { APP_USAGE_RANGES } from "@zcode/shared";
@@ -93,6 +94,7 @@ export function AppUsagePanel() {
       </div>
       {error ? <UsageStatsErrorNotice error={error} /> : null}
 
+      {snapshot.dailyModelUsage.length > 1 && <UsageTrend key={range} snapshot={snapshot} />}
       <UsageChartLoadBoundary
         scope="settings.usage.app-daily-model-chart"
         resetKeys={[snapshot.range, snapshot.generatedAt]}
@@ -135,9 +137,7 @@ export function AppUsageLifetimeSummaryStrip({ snapshot }: { snapshot: AppUsageS
   const items = [
     {
       label: intl.formatMessage({ id: "settings.usage.lifetimeTotalTokens" }),
-      value: snapshot
-        ? formatSummaryCompactTokenUsage(locale, snapshot.summary.totalTokens)
-        : "--",
+      value: snapshot ? formatSummaryCompactTokenUsage(locale, snapshot.summary.totalTokens) : "--",
     },
     {
       label: intl.formatMessage({ id: "settings.usage.lifetimePeakTokens" }),
@@ -229,5 +229,34 @@ function AppUsageRangeTabs({
         ))}
       </TabsList>
     </Tabs>
+  );
+}
+
+function UsageTrend({
+  snapshot,
+}: {
+  snapshot: NonNullable<ReturnType<typeof useAppUsageStats>["snapshot"]>;
+}) {
+  const { intl } = useZCodeIntl();
+  const days = [...snapshot.dailyModelUsage].sort((a, b) => a.date.localeCompare(b.date));
+  const ids = [...new Set(days.flatMap((day) => day.models.map((m) => m.modelId)))];
+  const periods = [...new Set([1, 7, 14, 30, days.length].filter((n) => n <= days.length))].sort(
+    (a, b) => a - b,
+  );
+  if (!ids.length) return null;
+  return (
+    <MetricTrend
+      key={JSON.stringify([days.length, ids])}
+      label={intl.formatMessage({ id: "settings.usage.appUsageRangeTitle" }) + " · Tokens"}
+      periods={periods}
+      defaultPeriod={days.length}
+      segments={ids.map((id) => id || "—")}
+      data={days.map((day) => ({
+        date: day.date,
+        parts: ids.map((id) =>
+          day.models.reduce((sum, m) => sum + (m.modelId === id ? m.totalTokens : 0), 0),
+        ),
+      }))}
+    />
   );
 }

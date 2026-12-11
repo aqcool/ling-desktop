@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
-import { FolderOpen, LoaderCircle, Plus } from "lucide-react";
+import { FolderOpen, Plus } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { Button } from "@/components/ui/button.js";
 import { Checkbox } from "@/components/ui/checkbox.js";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog.js";
@@ -197,7 +198,7 @@ export function AddMarketplaceSourceDialog({
             onClick={() => void handleAdd()}
           >
             {adding ? (
-              <LoaderCircle data-icon="inline-start" className="animate-spin" aria-hidden="true" />
+              <LoadingIcon data-icon="inline-start" aria-hidden="true" />
             ) : (
               <Plus data-icon="inline-start" aria-hidden="true" />
             )}

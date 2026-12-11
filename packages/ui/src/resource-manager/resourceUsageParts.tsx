@@ -2,6 +2,7 @@
  * 资源管理器 CPU / 内存 tab 的展示零件：双层指标卡、分组列表、进程行。
  * 只做格式化与布局，不持有任何指标状态。
  */
+import { ActionButton } from "@/components/ui/button.js";
 import { ChevronRight } from "lucide-react";
 import type { ResourceUsageProcess } from "@zcode/shared";
 import { cn } from "@/components/lib/utils.js";
@@ -101,7 +102,7 @@ export function UsageGroup({
       className="overflow-hidden rounded-xl border border-card-border bg-card"
       data-testid={`resource-manager-group-${group.category}`}
     >
-      <button
+      <ActionButton
         type="button"
         className="flex h-9 w-full items-center gap-2 px-3 text-left hover:bg-hover"
         aria-expanded={expanded}
@@ -121,7 +122,7 @@ export function UsageGroup({
         <span className="w-24 text-right font-mono text-ui-sm text-foreground-subtle">
           {metric === "cpu" ? formatPercent(group.cpuPercent) : formatBytes(group.memoryBytes)}
         </span>
-      </button>
+      </ActionButton>
       {expanded ? (
         group.processes.length === 0 ? (
           <div className="border-t border-border px-3 py-2 text-ui-sm text-foreground-subtlest">

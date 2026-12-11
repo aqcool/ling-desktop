@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { TaskIndexRepo } from "../packages/services/src/session/taskIndexRepo.js";
 import { getTasksIndexDatabasePath, setDataBaseDir } from "../packages/services/src/paths.js";
-import { SQLITE_MIGRATIONS } from "../apps/zcode-cli/packages/adapters/src/storage/session-store/migrations.js";
+import { SQLITE_MIGRATIONS } from "../packages/runtime/adapters/src/storage/session-store/migrations.js";
 import { sqliteMigrations } from "../packages/shared/src/sqlite-migrations/index.js";
 import { assertAdditiveSchema, dumpSqliteSchema } from "./sqlite-schema-contract.mjs";
 
@@ -40,7 +40,7 @@ try {
   const schemas = [
     ["packages/services/src/project-storage/schema.baseline.sql", appSql],
     [
-      "apps/zcode-cli/packages/adapters/src/storage/session-store/schema.baseline.sql",
+      "packages/runtime/adapters/src/storage/session-store/schema.baseline.sql",
       dumpSqliteSchema(cli),
     ],
   ];

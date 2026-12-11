@@ -1493,7 +1493,7 @@ export function createZCodeAgentService(
   const worktreeCwdClients = new WeakSet<ZCodeProtocolClient>();
   /**
    * 在 runtime/capabilities 中声明 extensionInputSource 的 CLI 连接
-   * （apps/zcode-cli/docs/design/v2/conversation-input-source.md §7）。
+   * （tools/zcode-cli/docs/design/v2/conversation-input-source.md §7）。
    */
   const extensionInputSourceClients = new WeakSet<ZCodeProtocolClient>();
   /** 在 runtime/capabilities 中声明 conversationQuoteComment 的 CLI 连接（选区批注）。 */

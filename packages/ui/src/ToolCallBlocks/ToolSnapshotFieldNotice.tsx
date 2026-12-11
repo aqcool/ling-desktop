@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LoaderCircle } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type { ZCodeTaskSnapshotToolFieldRef } from "@zcode/shared";
 import { Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -62,7 +62,7 @@ export function ToolSnapshotFieldNotice({
             });
         }}
       >
-        {loading ? <LoaderCircle className="mr-1 size-3 animate-spin" /> : null}
+        {loading ? <LoadingIcon className="mr-1 size-3" /> : null}
         {buttonLabel}
       </Button>
     </div>

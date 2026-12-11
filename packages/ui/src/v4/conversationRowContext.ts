@@ -240,4 +240,5 @@ export const SummaryPreviewContext = createContext(false);
 export const SummaryGroupBoundaryContext = createContext<{
   taskRunning: boolean;
   tailRowId?: number;
+  reasoningActive?: boolean;
 }>({ taskRunning: false });

@@ -204,13 +204,13 @@ adapter，不足以证明 ZCode Browser Use。
 本机真实浏览器链路：
 
 ```bash
-pnpm --dir apps/zcode-cli test:browser-headless
+pnpm --dir tools/zcode-cli test:browser-headless
 ```
 
 在 Linux 上以普通用户运行无显示器验收，使用浏览器 Headless 模式。
 
 ```bash
-pnpm --dir apps/zcode-cli test:browser-headless
+pnpm --dir tools/zcode-cli test:browser-headless
 ```
 
 ## 10. 非目标

@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { Hourglass, MessageCircleQuestion, Workflow } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
@@ -180,13 +181,13 @@ function WorkflowNotificationBaseRow({
   }, []);
 
   const openRunLink = onOpenRun ? (
-    <button
+    <ActionButton
       type="button"
       onClick={onOpenRun}
       className="text-ui-sm text-foreground-subtle decoration-dotted underline-offset-2 hover:text-foreground hover:underline"
     >
       {intl.formatMessage({ id: "chat.toolCall.workflow.openRunDetails" })}
-    </button>
+    </ActionButton>
   ) : null;
 
   const isEscalation = notification.kind === "escalation";

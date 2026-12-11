@@ -17,7 +17,8 @@ import {
 } from "@/git-branch-switcher/switchAssist.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { FileDisplayInline } from "@/lib/fileDisplay.js";
-import { AlertCircleIcon, GitBranchIcon, LoaderCircle } from "lucide-react";
+import { AlertCircleIcon, GitBranchIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 
 interface GitBranchCreateDialogProps {
   open: boolean;
@@ -110,7 +111,7 @@ export function GitBranchCreateDialog({
               disabled={mutationPending || branchName.trim().length === 0}
               className="h-10 min-w-0 px-5"
             >
-              {mutationPending ? <LoaderCircle className="size-4 animate-spin" /> : null}
+              {mutationPending ? <LoadingIcon className="size-4" /> : null}
               {intl.formatMessage({
                 id: "git.branchSwitcher.createDialog.confirm",
               })}
@@ -384,7 +385,7 @@ export function GitBranchSwitchAssistDialog({
                 disabled={mutationPending || (!hasIdentity && state.identity !== null)}
                 className="h-10 min-w-0 px-5"
               >
-                {mutationPending ? <LoaderCircle className="size-4 animate-spin" /> : null}
+                {mutationPending ? <LoadingIcon className="size-4" /> : null}
                 {intl.formatMessage({
                   id: "git.branchSwitcher.commitDialog.confirm",
                 })}

@@ -97,7 +97,7 @@
 - 修复提交：`feat/multi-device-remote-3-real-ssh-feature` 上包含本记录的提交（`fix(release): validate Source Server descriptor and archives`）
 - 根因：构建/上传两端已切换到 descriptor+archive 合同，`validateRemoteAssets()` 未同步，且 `build:remote:assets` 切换时删掉了共享目录旧产物清理。复现：用真实脚本对"6 平台 + descriptor + 4 archive"目录校验抛 `missing remote manifest: manifest-darwin-arm64.json`；目录残留旧 manifest 时把 archive 改坏、甚至删掉 descriptor 都能通过。
 - 修复：`validateRemoteAssets()` 改为 `validateSourceServerRelease()`，校验 descriptor 的 `schemaVersion`、版本、四个 target、`fileName`、`version`、`urls`（必须含指向 archive 的安全相对路径）、`sizeBytes`、`sha256` 与真实 archive，并 fail-closed 拒绝残留 `manifest-*.json` / `components/` 及未被引用的 `zcode-server-*.tar.gz`；`build:remote:assets` 在复制前清掉自己负责的根目录产物；`docs/desktop-ci-cd.md` validate 描述同步。
-- 自动化验证：`packages/desktop/test/validateReleaseArtifacts.test.ts` 重写为新布局（含 target 常量与 `@zcode/shared` 的 `SOURCE_SERVER_RELEASE_TARGETS` 对接断言）；`gitlabCiBuildGraph.test.ts` 新增“CI 收集 target 集合 == validator 期望集合、复制前有清理”断言。
+- 自动化验证：`apps/desktop/test/validateReleaseArtifacts.test.ts` 重写为新布局（含 target 常量与 `@zcode/shared` 的 `SOURCE_SERVER_RELEASE_TARGETS` 对接断言）；`gitlabCiBuildGraph.test.ts` 新增“CI 收集 target 集合 == validator 期望集合、复制前有清理”断言。
 - 运行时验证：未在真实 tag / `ci*` 管道上运行，需下一次 `CI_RELEASE_BRANCH=1` 演练确认后关闭。
 - 剩余风险：`scripts/upload-oss.sh` 仍保留 `manifest-*.json` 特判分支（死代码，未清理）；validator 拒绝 legacy 残留后，若 runner 共享目录被人工放入旧文件会直接阻断 validate，需清理目录后重试。
 
@@ -109,9 +109,9 @@
 - 现象：Main 投递 `ScopedServicePort` 时携带 `workspacePath`、`workspaceIdentity`、`workspacePurpose`，Preload 转发时只保留 `attachmentId`、`sessionId`、`target`、`sourceServerId`。
 - 影响：Renderer 注册的 remote session 缺少 workspace 和 purpose 信息；从项目进入 Source conversation 时，可能不创建独立 logical session，而把原项目 session rebind 到 conversation backing workspace。
 - 证据：
-  - [`packages/desktop/src/main/desktopRemoteSessions.ts`](../../packages/desktop/src/main/desktopRemoteSessions.ts) 的 Main payload 含完整 scope；
-  - [`packages/desktop/src/preload/index.ts`](../../packages/desktop/src/preload/index.ts) 截断上述三字段；
-  - [`packages/desktop/src/renderer/src/remoteWorkspaceServicePortBridge.ts`](../../packages/desktop/src/renderer/src/remoteWorkspaceServicePortBridge.ts) 已准备解析这三字段；
+  - [`apps/desktop/src/main/desktopRemoteSessions.ts`](../../apps/desktop/src/main/desktopRemoteSessions.ts) 的 Main payload 含完整 scope；
+  - [`apps/desktop/src/preload/index.ts`](../../apps/desktop/src/preload/index.ts) 截断上述三字段；
+  - [`apps/desktop/src/renderer/src/remoteWorkspaceServicePortBridge.ts`](../../apps/desktop/src/renderer/src/remoteWorkspaceServicePortBridge.ts) 已准备解析这三字段；
   - [`packages/ui/src/root/useRemoteWorkspaceHistory.ts`](../../packages/ui/src/root/useRemoteWorkspaceHistory.ts) 依赖 session 的 path/purpose 决定是否新建 conversation session。
 - 关闭条件：Main、Preload、Renderer 共享严格 payload schema；三字段端到端保留；集成测试证明项目与 conversation 使用不同 logical session，且不会共用同一 `remoteSessionId`。
 - 当前进展（2026-08-28）：
@@ -186,7 +186,7 @@
 - 根因：retry 与 offline probe 各自维护终止条件，且只硬编码识别 `SourceServerUpgradeRequiredError`；`connectOnce()` 已发布的 install/identity/non-retryable 终态随后又被调度器覆盖。Host 同时只转发 `retrying/offline`，pending 状态无法让 logical recovery 收口。
 - 修复：Manager 在更新断连、2/4/8 秒 retry 和 2 分钟 probe 三个入口统一按公开错误码、原始 `retryable` 与 recovery owner 状态终止自动路径；owner 保留 actionable 状态，sibling Profile 收口为 terminal offline。Host 复用纯 recovery policy，把 pending 与 `failed + retryable:false` 转为既有 `recoverable:false` close，不修改 Registry、relay、main 或 realtime delivery 合同。
 - 验证：Manager、recovery policy、Window Registry 与 Directory 四个 focused test 文件共 110 项通过，覆盖 install/upgrade/identity、普通 `retryable:false`、offline probe、更新断连、同 Source 多 Profile、瞬态预算和手动恢复；fake timer 运行时回放跨过 4/8 秒及 2 分钟边界后没有新增 probe。`pnpm typecheck`、`pnpm lint` 以及新增 policy/test 与本 issue 文档的 `oxfmt --check` 通过；lint 仅报告仓库既有 warning。
-- 实机验证：当前修复提交 `9b56031ac2` 执行 `pnpm bootstrap:with-remote` 与真实 Electron `pnpm dev:desktop`，通过 CDP 9229 将 SSH `linux-amd64-dev`（Ubuntu x64、用户 `dev`）连接到 Source `32a10b89-141c-469b-aa97-850f41ab7deb`。15:49:40 UTC 临时移走 `/home/dev/.zcode/server/bin/zcode` 并由备份 launcher 正常停止 daemon；约 2 秒后 UI 从首次 recovery 直接收口为“未连接 / 远端已卸载 ZCode Server”，3 个项目历史保留。176 秒观察窗口完整跨过 2/4/8 秒和 2 分钟 probe 边界，UI 未进入 2/3、3/3 或 offline probe，Host 在首次 recoverable close 后只再发布一次 terminal close，日志没有新的 connect、remote-connected、upload 或 recovery-budget 记录，远端始终保持 `stopped`。恢复 launcher 后等待 8 秒仍未自动复活；用户显式点击“重新安装并连接”后于 15:55:03 恢复 online，Desktop 退出后远端保持 3.9.1 `ready`，临时备份已清除。截图证据位于 `packages/desktop/.e2e-artifacts/r3-issue-007-live-20260828-9b56031a/`。
+- 实机验证：当前修复提交 `9b56031ac2` 执行 `pnpm bootstrap:with-remote` 与真实 Electron `pnpm dev:desktop`，通过 CDP 9229 将 SSH `linux-amd64-dev`（Ubuntu x64、用户 `dev`）连接到 Source `32a10b89-141c-469b-aa97-850f41ab7deb`。15:49:40 UTC 临时移走 `/home/dev/.zcode/server/bin/zcode` 并由备份 launcher 正常停止 daemon；约 2 秒后 UI 从首次 recovery 直接收口为“未连接 / 远端已卸载 ZCode Server”，3 个项目历史保留。176 秒观察窗口完整跨过 2/4/8 秒和 2 分钟 probe 边界，UI 未进入 2/3、3/3 或 offline probe，Host 在首次 recoverable close 后只再发布一次 terminal close，日志没有新的 connect、remote-connected、upload 或 recovery-budget 记录，远端始终保持 `stopped`。恢复 launcher 后等待 8 秒仍未自动复活；用户显式点击“重新安装并连接”后于 15:55:03 恢复 online，Desktop 退出后远端保持 3.9.1 `ready`，临时备份已清除。截图证据位于 `apps/desktop/.e2e-artifacts/r3-issue-007-live-20260828-9b56031a/`。
 - 实机覆盖边界：本次确认 SSH install-required、Desktop continuous logical terminal 与显式恢复；identity-change、普通 `retryable:false` 和 Mobile replayable 仍由 focused state matrix 覆盖，未以修改共享 installation identity 或未建立的手机配对环境伪报实测。
 
 ### R3-ISSUE-008：启动自动重连偏好被完整 AppSettings schema 丢弃
@@ -199,7 +199,7 @@
 - 修复：完整 schema 增加可选布尔字段，保持旧配置缺字段即开启且不触发迁移；按产品决策从 AppSettings、patch、设置页、i18n 与 SSH 表单预填链删除全局 `remoteDefaultAssetInstallMode`。线路级 `assetInstallMode`、Profile 持久化与 release resolver 不变；新建连接弹窗每次打开固定重置为 `local-download-upload`，避免形成隐藏的“上次选择”偏好。
 - 验证：6 个 focused test 文件 68 项通过，覆盖 schema full/patch、SettingService 跨实例重建、Host `false/true/undefined` 三态门禁、设置页只保留启动开关、i18n 删除与新建表单 reopen 重置；全量 `pnpm test:unit` 为 1497 files / 13271 tests 通过（另 1 file / 11 tests skipped），`pnpm typecheck` 通过，`pnpm lint` 0 error（仅仓库既有 warning）。
 - 进程级验证：两个独立 Node/tsx 进程依次执行“SettingService 写入 false”与“新进程重读后调用 `runStartupReconnectBatch`”，观察到 `readAfterProcessRestart=false`、候选枚举 0 次、reconnect 0 次、结果 `[]`，证明持久化事实先于 Host recovery 生效。
-- 实机验证：在提交 `645958b80b` 执行 `pnpm bootstrap:with-remote` 与真实 Electron `pnpm dev:desktop`，通过 CDP 9229 操作 SSH `linux-amd64-dev`（Ubuntu x64、`dev@localhost:2222`）。首次显式连接完成 74.2 MB Source Server archive 上传并安装/握手 3.9.1，Source `32a10b89-141c-469b-aa97-850f41ab7deb` 显示“已连接”；设置页只显示“启动时自动重连”，不再出现全局“默认资源下载方式”，新建 SSH 线路的高级选项仍显示“本地下载后上传 / 远端服务器下载”且默认前者，已保存 Profile 的 `remote-download` 保持。关闭开关并重启后，16:47:02 Host 记录 `Source Server startup reconnect finished, online=0, failed=0`，页面保持“未连接”；16:47:54 用户显式点击连接后恢复为“已连接”，证明手动路径不受门禁。重新开启并再次重启后，16:48:57 Host 记录 `online=1, failed=0`，无需用户动作恢复在线；对应截图位于 `packages/desktop/.e2e-artifacts/r3-issue-008-live-20260828-645958b8/`。测试结束后停止 Dev Desktop，并用测试前 SHA-256 备份恢复本机 `setting.json` 与 `credentials.json`；原始未配置开关、4 条 Profile、6 条历史均恢复。
+- 实机验证：在提交 `645958b80b` 执行 `pnpm bootstrap:with-remote` 与真实 Electron `pnpm dev:desktop`，通过 CDP 9229 操作 SSH `linux-amd64-dev`（Ubuntu x64、`dev@localhost:2222`）。首次显式连接完成 74.2 MB Source Server archive 上传并安装/握手 3.9.1，Source `32a10b89-141c-469b-aa97-850f41ab7deb` 显示“已连接”；设置页只显示“启动时自动重连”，不再出现全局“默认资源下载方式”，新建 SSH 线路的高级选项仍显示“本地下载后上传 / 远端服务器下载”且默认前者，已保存 Profile 的 `remote-download` 保持。关闭开关并重启后，16:47:02 Host 记录 `Source Server startup reconnect finished, online=0, failed=0`，页面保持“未连接”；16:47:54 用户显式点击连接后恢复为“已连接”，证明手动路径不受门禁。重新开启并再次重启后，16:48:57 Host 记录 `online=1, failed=0`，无需用户动作恢复在线；对应截图位于 `apps/desktop/.e2e-artifacts/r3-issue-008-live-20260828-645958b8/`。测试结束后停止 Dev Desktop，并用测试前 SHA-256 备份恢复本机 `setting.json` 与 `credentials.json`；原始未配置开关、4 条 Profile、6 条历史均恢复。
 
 ### R3-ISSUE-009：手机 bridge 重建预算耗尽后没有明确终态
 
@@ -220,7 +220,7 @@
 - 根因：Renderer store 只以 `sourceServerId` 保存裸 `IServiceAccessor`，port close 也只按该 ID 删除；Port B 覆盖 Port A 后，A 的迟到 close 因而会删除当前 B。bridge 同时使用只返回 services 的 `connectViaMessagePort()`，丢失了主动释放旧 connection 所需的生命周期句柄。
 - 修复：store 注册项携带 attachment identity、services 与 disposer，并以 entry 对象作为 owner token；注册 B 时先把 B 设为当前 owner，再主动 dispose A。每次注册返回绑定自身 entry 的 release，close 只有在该 entry 仍是当前 owner 时才删除。Renderer bridge 改用 `createMessagePortServiceConnection()` 保留幂等 disposer，复用既有 `attachmentId` 注册并在 port close 时调用 owner-aware release。
 - 验证：新增 store owner 与真实 MessageChannel bridge 回归测试，覆盖 A→B→A-close 后 B 保持可用、替换主动 dispose A、B close 才删除及重复 release 幂等；相关 4 个 focused 文件 14 项通过，`pnpm typecheck` 通过，`pnpm lint` 0 error（仅仓库既有 warning）。`pnpm verify:pre-push` 因分支已有删除文件自动升级全量 unit，1496 个文件、13269 项通过，另有 3 个无关文件 5 项在高并发下超时；三文件单独复跑 35 项全部通过。
-- 实机验证：提交 `d8a919b7ee` 执行 `pnpm bootstrap:with-remote` 和 `pnpm dev:desktop`，通过 CDP 9229 将 SSH `linux-amd64-dev`（`dev@localhost:2222`）连接到 Source `32a10b89-141c-469b-aa97-850f41ab7deb`，远端运行 3.9.1。模型设置先注册 attachment `source-settings-fa670e48-...`，再经真实 Preload → Main → Window Host 链路连续请求 `source-settings-7c315610-...` 与 `source-settings-0e7c8ddd-...`；Host 在第二次换代后仍为 `connections=1, logicalSessions=1, attachments=4`，没有继续增长为 5。最新 attachment 随后的 `model-provider.getDisplayOrder/getAllCached/getProviderRegistrySnapshot/getAll` 全部成功；页面刷新后继续选中远端 Source，供应商与模型列表可用，未进入 loading/error。截图位于 `packages/desktop/.e2e-artifacts/r3-issue-010-live-20260828-d8a919b7/after-two-replacements.png`。测试结束后通过管理服务“移除全部连接”清理临时 Source/Profile/凭据，恢复 `sourceServers=[]` 与原 4 条 Profile，Desktop 已停止；SSH 直查远端 daemon 仍为 3.9.1 `ready`。
+- 实机验证：提交 `d8a919b7ee` 执行 `pnpm bootstrap:with-remote` 和 `pnpm dev:desktop`，通过 CDP 9229 将 SSH `linux-amd64-dev`（`dev@localhost:2222`）连接到 Source `32a10b89-141c-469b-aa97-850f41ab7deb`，远端运行 3.9.1。模型设置先注册 attachment `source-settings-fa670e48-...`，再经真实 Preload → Main → Window Host 链路连续请求 `source-settings-7c315610-...` 与 `source-settings-0e7c8ddd-...`；Host 在第二次换代后仍为 `connections=1, logicalSessions=1, attachments=4`，没有继续增长为 5。最新 attachment 随后的 `model-provider.getDisplayOrder/getAllCached/getProviderRegistrySnapshot/getAll` 全部成功；页面刷新后继续选中远端 Source，供应商与模型列表可用，未进入 loading/error。截图位于 `apps/desktop/.e2e-artifacts/r3-issue-010-live-20260828-d8a919b7/after-two-replacements.png`。测试结束后通过管理服务“移除全部连接”清理临时 Source/Profile/凭据，恢复 `sourceServers=[]` 与原 4 条 Profile，Desktop 已停止；SSH 直查远端 daemon 仍为 3.9.1 `ready`。
 
 ### R3-ISSUE-011：多 workspace logical replacement 不是完整原子操作
 
@@ -253,7 +253,7 @@
   `7f940331-...`，conversation 单次换代为 `d37b04dd-...`；B 保持旧 `eb878642-...`，未产生对外 ghost
   generation，并在约 0.5 秒后的独立 retry 换代为 `d61d448a-...`。过程中 logical session 始终为 3，
   attachment 按 `1 → 3 → 4` 收敛，最终设置页显示设备在线且 2 个项目仍在。截图位于
-  `packages/desktop/.e2e-artifacts/r3-issue-011-live-20260828-927f819c/after-fault-recovery-settings.png`。
+  `apps/desktop/.e2e-artifacts/r3-issue-011-live-20260828-927f819c/after-fault-recovery-settings.png`。
   测试结束后已移除临时 fault injection、Source/Profile/凭据/历史与远端测试目录，恢复测试前设置；远端
   daemon 保持 3.9.1 `ready`、`runningTaskCount=0`。
 
@@ -295,7 +295,7 @@
 - 状态：待修复
 - 现象：descriptor/archive fetch 未完整传递 AbortSignal，同 version/target 的并发请求没有共享 single-flight，可能同时操作同一 cache 文件。
 - 影响：用户取消后下载继续；多 Source 同时下载时可能竞争 delete/download/rename，Windows 行为尤其需要验证。
-- 证据：[`packages/desktop/src/host/sourceServerReleaseResolver.ts`](../../packages/desktop/src/host/sourceServerReleaseResolver.ts)。
+- 证据：[`apps/desktop/src/host/sourceServerReleaseResolver.ts`](../../apps/desktop/src/host/sourceServerReleaseResolver.ts)。
 - 关闭条件：补 cancel、并发、Windows cache 竞争测试；相同 cache key 共享下载 flight；所有调用者取消时停止底层 fetch；原子发布 cache 文件。
 
 ### R3-ISSUE-015：RemoteWorkspaceController 尚未成为统一写入口
@@ -308,7 +308,7 @@
 - 修复：六类 handler 改为强类型必填，在 `useRemoteWorkspaceHistory` 内按 Source/attachment/persistence owner 完整装配单一 controller，并通过 Root provider 供 UI 使用；普通 Profile 连接统一携带 `open-conversation` completion intent。项目选择、设备断开、workspace 重连和 user-close 均先 dispatch，再进入既有 owner helper。
 - 验证：controller 全 intent/错误传播、Root production wiring、Settings disconnect 和 Sidebar 禁止直接 `disconnectSource` 的 focused tests 通过；全量 unit（1500 passed，1 skipped）、`pnpm typecheck` 与 `pnpm lint` 通过。`pnpm bootstrap:with-remote` 构建成功，`VITE_ZCODE_E2E_STORE_BRIDGE=1 pnpm dev:desktop` 启动成功并监听 CDP 9229。
 - 真实 SSH/CDP（2026-08-28）：使用 SSH alias `linux-amd64-dev`（`dev@localhost:2222`，密码由测试环境注入）连接真实设备，远端 `~/.zcode/server/current.json` 为 `3.9.1`，设备 `4fedce9b49f0`，Source Server 为 `32a10b89-141c-469b-aa97-850f41ab7deb`。设置页普通连接完成后自动打开 `/home/dev/.zcode/workspace/default` 的 `conversation` tab，`workspaceIdentity=remote:server:<sourceServerId>:/home/dev/.zcode/workspace/default`；断开后卡片由“已连接”变为“未连接”，远程 attachment/session 被释放；再次连接生成新的 `remoteSessionId` 并重新打开 conversation。随后从 conversation 选择 `/home/dev` 打开 project，project 与 conversation 使用不同 `remoteSessionId`；通过真实 tab close 触发 user-close 后 project 被移除且 conversation 保留。
-- 自动化 SSH E2E：`E2E_SSH_REMOTE_PROJECT_CONVERSATION_SCOPE` 1 项通过，报告 [`desktop-e2e-20260828-153721-524`](../../packages/desktop/.e2e-artifacts/desktop-e2e-20260828-153721-524/summary.md)。同轮执行的 pending-cancel 手工复核因代理 socket 在 30 秒断言窗口后约 1.5 秒才关闭而失败（`desktop-e2e-20260828-153846-870`）；该失败路径不涉及本 issue 的 controller 写入口变更，未将其计入 R3-ISSUE-015 关闭条件。
+- 自动化 SSH E2E：`E2E_SSH_REMOTE_PROJECT_CONVERSATION_SCOPE` 1 项通过，报告 [`desktop-e2e-20260828-153721-524`](../../apps/desktop/.e2e-artifacts/desktop-e2e-20260828-153721-524/summary.md)。同轮执行的 pending-cancel 手工复核因代理 socket 在 30 秒断言窗口后约 1.5 秒才关闭而失败（`desktop-e2e-20260828-153846-870`）；该失败路径不涉及本 issue 的 controller 写入口变更，未将其计入 R3-ISSUE-015 关闭条件。
 
 ### R3-ISSUE-016：RemoteWorkspaceProjection 未完全接线且会误投影本地 tab
 
@@ -361,7 +361,7 @@
 - 根因：原型精确像素和透明描边直接进入远程 UI JSX class，绕过已有 radius/size/semantic surface token；既有布局测试还把部分 arbitrary class 当作预期输出。
 - 修复：远程连接方式卡片改用 `min-h-32`、`rounded-lg`、`rounded-md` 和 `size-5`；连接面板、LinkRail、设置页离线点和 Source boundary dialog 统一使用既有语义边框/表面 token，移除组件级 alpha 与 340/180px 固定值；新增远程 UI token conformance 检查，并补 descriptor/continuity token 的四主题解析与对比度测试。
 - 自动化验证：相关 6 个 UI 测试文件 37 项通过；全量 `pnpm test:unit` 通过（1501 files / 13293 tests，1 skipped file / 11 skipped tests）；`pnpm typecheck` 通过；`pnpm lint` 0 error（38 条既有 warning）。
-- 运行时验证：Electron test 环境通过 CDP 9229 验证设置页和连接弹窗设备/连接方式步骤，Zai Light/Zai Dark 截图归档于 `packages/desktop/.e2e-artifacts/r3-issue-018-live-20260829/`；截图中 SSH/WSL/Docker descriptor 与状态 token 正常显示。
+- 运行时验证：Electron test 环境通过 CDP 9229 验证设置页和连接弹窗设备/连接方式步骤，Zai Light/Zai Dark 截图归档于 `apps/desktop/.e2e-artifacts/r3-issue-018-live-20260829/`；截图中 SSH/WSL/Docker descriptor 与状态 token 正常显示。
 - 剩余风险：connecting 状态面板和 continuity dialog 尚未在当前 Electron 会话中单独截图；语义 token 对比度已有自动化覆盖，仍需补两类场景的最终视觉 artifact 后关闭 issue。
 
 ### R3-ISSUE-019：架构、计划、coverage 与实机记录状态漂移
@@ -419,7 +419,7 @@
 - 根因：删除 legacy 资产链时，“构建并断言官方插件 MCP runtime”的责任没有落到新 staging 链任何一环。
 - 修复：`scripts/build-desktop-agent-cli.mjs` 的 MCP runtime 清单补入 `@zcode/android-emulator-plugin` 与 `@zcode/ios-simulator-plugin`，该脚本是桌面与 Source Server staging 共用的唯一构建入口；`stage.ts` 复制每个插件后新增 `assertOfficialPluginRuntime`，manifest 缺失或 `mcpServers` 引用的 `${ZCODE_PLUGIN_ROOT}/...` 文件不存在即抛错。R2 spec 新增“官方插件 MCP runtime 不变量”条目。
 - 自动化验证：`packaging.test.ts` 新增 2 项 fail-closed 用例（缺 MCP 入口、缺 manifest），修复前失败、修复后通过；既有插件 staging 用例补断言 `dist/mcp/server.js` 被打包；`runtime-asset-scripts.test.ts` 清单断言同步。
-- 运行时验证：本地删除 `apps/zcode-cli/packages/{android-emulator,ios-simulator}-plugin/dist` 后执行 `pnpm --filter @zcode/server-cli stage --target linux-x64`，构建链实际重建两个插件，`zcode-server-linux-x64.tar.gz` 内四个 MCP 插件的 `runtime/packages/*/dist/mcp/server.js` 均存在，耗时约 1 分钟。未运行真实 CI `build:remote:assets`。
+- 运行时验证：本地删除 `tools/zcode-cli/packages/{android-emulator,ios-simulator}-plugin/dist` 后执行 `pnpm --filter @zcode/server-cli stage --target linux-x64`，构建链实际重建两个插件，`zcode-server-linux-x64.tar.gz` 内四个 MCP 插件的 `runtime/packages/*/dist/mcp/server.js` 均存在，耗时约 1 分钟。未运行真实 CI `build:remote:assets`。
 - 剩余风险：`stageRelease` 现在会对所有被复制的 `*-plugin` 目录做校验，若未来新增声明 mcpServers 却不在构建清单中的官方插件，staging 会显式失败而非静默残缺，这是预期行为。
 
 ### R3-ISSUE-023：恢复态手动连接成功不发 reconnect，Registry 停在 recovering

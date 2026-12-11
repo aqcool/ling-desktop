@@ -16,7 +16,7 @@
 - 路径 A：`node harness/remote/run-local-docker.mjs <spec...>`。容器镜像 `zcode-remote-ssh:test`，`uname -m` 为 `aarch64`。
   old-glibc 用例使用 `zcode-remote-ssh:glibc227`（ubuntu 18.04，glibc 2.27）。
 - 本地 UI 与 AUTH 用例使用 `node scripts/run-windows-e2e-shards.mjs --spec <spec>`，即 `pnpm test:e2e` 的入口。
-- 工件：`packages/desktop/.e2e-artifacts/<runId>/summary.json`。
+- 工件：`apps/desktop/.e2e-artifacts/<runId>/summary.json`。
 - 改动生效的证据中，“改动前失败”部分沿用各提交记录的复现 runId，本轮只重跑改动后的版本。
   release 清理是例外，本轮对旧包和新包做了对照。
 

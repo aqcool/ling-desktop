@@ -1,4 +1,5 @@
-import { CheckIcon, LoaderCircle } from "lucide-react";
+import { CheckIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type { CodingPlanResetType } from "@zcode/shared";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import type { CodingPlanQuotaResetUiStatus } from "@/lib/codingPlanQuotaResetUi.js";
@@ -21,10 +22,7 @@ export function CodingPlanQuotaResetStatusContent({
   if (status === "processing") {
     return (
       <span role="status" className="inline-flex items-center gap-1.5 text-ui-base">
-        <LoaderCircle
-          className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none"
-          aria-hidden="true"
-        />
+        <LoadingIcon className="size-3.5 shrink-0" aria-hidden="true" />
         <span>
           {intl.formatMessage({
             id:

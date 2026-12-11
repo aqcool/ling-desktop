@@ -33,9 +33,9 @@ ZCode 的子智能体调度工具名是 `Agent`，Claude Code 插件生态里的
 
 核心实现位置：
 
-- `apps/zcode-cli/packages/core/src/tool/handlers/agent.ts`
-- `apps/zcode-cli/packages/core/src/tool/handlers/index.ts`
-- `apps/zcode-cli/packages/core/src/tool/compat.ts`
+- `tools/zcode-cli/packages/core/src/tool/handlers/agent.ts`
+- `tools/zcode-cli/packages/core/src/tool/handlers/index.ts`
+- `tools/zcode-cli/packages/core/src/tool/compat.ts`
 
 ## 子 Runtime 防递归
 
@@ -50,8 +50,8 @@ ZCode 的子智能体调度工具名是 `Agent`，Claude Code 插件生态里的
 
 核心实现位置：
 
-- `apps/zcode-cli/packages/core/src/runtime/methods/subagent.ts`
-- `apps/zcode-cli/packages/core/src/tool/compat.ts`
+- `tools/zcode-cli/packages/core/src/runtime/methods/subagent.ts`
+- `tools/zcode-cli/packages/core/src/tool/compat.ts`
 
 ## Hook Matcher 兼容
 
@@ -64,10 +64,10 @@ Claude Code 插件 hook 可能写 `matcher: "Task"`，而 ZCode 原生调用可�
 
 核心实现位置：
 
-- `apps/zcode-cli/packages/core/src/hooks/types.ts`
-- `apps/zcode-cli/packages/core/src/hooks/runner.ts`
-- `apps/zcode-cli/packages/core/src/tool/executor/hook-flow.ts`
-- `apps/zcode-cli/packages/core/src/tool/compat.ts`
+- `tools/zcode-cli/packages/core/src/hooks/types.ts`
+- `tools/zcode-cli/packages/core/src/hooks/runner.ts`
+- `tools/zcode-cli/packages/core/src/tool/executor/hook-flow.ts`
+- `tools/zcode-cli/packages/core/src/tool/compat.ts`
 
 ## 后台任务与权限
 
@@ -77,14 +77,14 @@ Claude Code 插件 hook 可能写 `matcher: "Task"`，而 ZCode 原生调用可�
 - `Task` 不走普通 execution background cancel；和 `Agent` 一样由 subagent 生命周期管理。
 - permission service / scheduler 将 `Task` 归为 read-only、low-risk session-scope subagent 工具，权限声明仍来自共享的 `agentToolEntry.permission`。
 - 开关开启（2026-11-18）：模型可见输入没有 `run_in_background`；插件指令或模型仍传入时，runtime schema 丢掉这个字段，不报错。每次调用直接返回 `async_launched` 并进入 background snapshot 生命周期；禁止后台的执行（`modelOverride.background: "deny"`）改为前台运行，不报错。
-- 开关关闭：`run_in_background` 是 `Agent` / `Task` 的固定能力：请求后台执行时直接返回 `async_launched` 并进入 background snapshot 生命周期；前台执行可通过 `subagents.autoBackgroundMs` 在超时后自动切入同一套后台路径；用户在前台执行中立即发送时，前台等待中的执行也切入同一套后台路径；启动阶段、收尾阶段（child 已完成、失败或闲置超时）和禁止后台的执行照旧取消（2026-10-29，见 `apps/zcode-cli/docs/design/v2/loop/turn-steering.md` 前台子代理转后台）。
-- 开关规则见 `apps/zcode-cli/docs/design/v2/tool/07-subagent.md`「ZCode 当前实现」。
+- 开关关闭：`run_in_background` 是 `Agent` / `Task` 的固定能力：请求后台执行时直接返回 `async_launched` 并进入 background snapshot 生命周期；前台执行可通过 `subagents.autoBackgroundMs` 在超时后自动切入同一套后台路径；用户在前台执行中立即发送时，前台等待中的执行也切入同一套后台路径；启动阶段、收尾阶段（child 已完成、失败或闲置超时）和禁止后台的执行照旧取消（2026-10-29，见 `tools/zcode-cli/docs/design/v2/loop/turn-steering.md` 前台子代理转后台）。
+- 开关规则见 `tools/zcode-cli/docs/design/v2/tool/07-subagent.md`「ZCode 当前实现」。
 
 核心实现位置：
 
-- `apps/zcode-cli/packages/core/src/tool/executor/background-tasks.ts`
-- `apps/zcode-cli/packages/core/src/permission/service.ts`
-- `apps/zcode-cli/packages/core/src/tool/scheduler.ts`
+- `tools/zcode-cli/packages/core/src/tool/executor/background-tasks.ts`
+- `tools/zcode-cli/packages/core/src/permission/service.ts`
+- `tools/zcode-cli/packages/core/src/tool/scheduler.ts`
 
 ## UI 与历史数据
 
@@ -106,11 +106,11 @@ App/UI 层需要同时识别现役 `Task` 和历史 ZCode Agent 投影：
 
 关键回归覆盖：
 
-- `apps/zcode-cli/packages/core/tests/tool-contracts.test.ts`：`Agent` / `Task` 只在 subagent port 可用时注册，且共享 handler/schema/permission；provider-visible contracts 只包含 `Agent`。
-- `apps/zcode-cli/packages/core/tests/tool-hook-context.test.ts`：`Agent` / `Task` hook matcher alias 双向匹配，hook input 不被改写。
-- `apps/zcode-cli/packages/core/tests/main-tool-pool.test.ts`：父 runtime 具备 `Agent` runtime 能力，`Task` 仅作为非 provider-visible alias 保留。
-- `apps/zcode-cli/packages/core/tests/subagent-explore.test.ts`：子 runtime 不暴露 `Agent` / `Task`。
-- `apps/zcode-cli/packages/core/tests/tool-executor-trace.test.ts`：Superpowers `SessionStart` 不再追加专用工具映射。
+- `tools/zcode-cli/packages/core/tests/tool-contracts.test.ts`：`Agent` / `Task` 只在 subagent port 可用时注册，且共享 handler/schema/permission；provider-visible contracts 只包含 `Agent`。
+- `tools/zcode-cli/packages/core/tests/tool-hook-context.test.ts`：`Agent` / `Task` hook matcher alias 双向匹配，hook input 不被改写。
+- `tools/zcode-cli/packages/core/tests/main-tool-pool.test.ts`：父 runtime 具备 `Agent` runtime 能力，`Task` 仅作为非 provider-visible alias 保留。
+- `tools/zcode-cli/packages/core/tests/subagent-explore.test.ts`：子 runtime 不暴露 `Agent` / `Task`。
+- `tools/zcode-cli/packages/core/tests/tool-executor-trace.test.ts`：Superpowers `SessionStart` 不再追加专用工具映射。
 - `packages/ui/test/toolIdentity.test.ts`：现役 `Task` 与历史 `title: "Task"` legacy 投影边界不串。
 
 ## 扩展规则

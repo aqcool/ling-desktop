@@ -1,4 +1,5 @@
-import { LoaderCircle, CircleAlertIcon, CheckCircle2Icon } from "lucide-react";
+import { CircleAlertIcon, CheckCircle2Icon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button.js";
 import { Switch } from "@/components/ui/switch.js";
@@ -102,7 +103,7 @@ export function ProviderModelMetadataDialogActions({
           {cancelLabel}
         </Button>
         <Button type="button" variant="default" size="lg" disabled={saving} onClick={onSave}>
-          {saving ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : null}
+          {saving ? <LoadingIcon className="size-3.5" aria-hidden="true" /> : null}
           {saveLabel}
         </Button>
       </div>

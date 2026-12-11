@@ -11,7 +11,7 @@ import { chromium } from "playwright-core";
 
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = join(root, "hook-reminder-fixture.tsx");
-const artifacts = join(root, "packages/desktop/.e2e-artifacts/workspace-hook-pending-browser");
+const artifacts = join(root, "apps/desktop/.e2e-artifacts/workspace-hook-pending-browser");
 const fixture = `
 import { useState } from "react";
 import { createRoot } from "react-dom/client";

@@ -115,7 +115,7 @@ ZCode 继续支持标准 `hookSpecificOutput`：
 
 - `fork`：fork 出来的子会话在第一条输入之前打开时使用，之后用 `resume`。matcher 只写 `startup|resume` 的 hook 这时不会运行；从父会话复制来的上下文仍在子会话里。
 - `compact`：每次 compaction（手动、auto、reactive）都会运行一次。
-- 生命周期 Hook 的上下文会写入会话，冷恢复后原样回放。`startup`、`resume`、`fork` 的正文与会话里最近一份 SessionStart 上下文相同时不再写入；`compact` 只和 compaction 保留下来的那部分历史比较。完整规则见 `apps/zcode-cli/docs/design/v2/hooks.md`「生命周期 Hook 上下文的持久化」。
+- 生命周期 Hook 的上下文会写入会话，冷恢复后原样回放。`startup`、`resume`、`fork` 的正文与会话里最近一份 SessionStart 上下文相同时不再写入；`compact` 只和 compaction 保留下来的那部分历史比较。完整规则见 `tools/zcode-cli/docs/design/v2/hooks.md`「生命周期 Hook 上下文的持久化」。
 
 ## Claude Code 工具兼容
 

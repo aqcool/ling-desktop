@@ -1,7 +1,7 @@
 import { NotepadText } from "lucide-react";
 import { useCallback } from "react";
 import { MessageResponse } from "@/components/ai-elements/message.js";
-import { ToolOutput } from "@/components/ai-elements/tool.js";
+import { ToolOutput } from "@/components/kokonutui/ai-tool-calls.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { getToolCallErrorText } from "@/lib/toolError.js";
 import { ToolSnapshotFieldNotice } from "@/ToolCallBlocks/ToolSnapshotFieldNotice.js";

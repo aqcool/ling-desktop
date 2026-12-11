@@ -29,7 +29,7 @@ process.execPath  <Electron Helper>
 
 ## 实现
 
-**bundle 目标版本**（`apps/zcode-cli/packages/cli/scripts/build.mjs`）
+**bundle 目标版本**（`tools/zcode-cli/packages/cli/scripts/build.mjs`）
 esbuild `target` 从 `node26` 降到 **`node22`**，取两端运行时里最低的 Node 版本（远端 v22.16）。保证同一份 `zcode.cjs` 在桌面 Node 24 和远端 Node 22 上都不会用到目标运行时不支持的语法。
 
 **桌面**
@@ -45,7 +45,7 @@ esbuild `target` 从 `node26` 降到 **`node22`**，取两端运行时里最低�
 
 ## MCP stdio 复用同一份 Node
 
-桌面 agent 拉起的 stdio MCP（插件或用户配置，`command: "node"` / `"npx"`）在用户机器没有 Node 时，回退到同一个 Electron 可执行文件与随包 npm（`resources/glm/node-runtime/npm`）。用户自己的 node/npm/npx 永远优先。shim 目录、环境变量契约与已知限制见 [mcp-node-fallback.md](../../apps/zcode-cli/docs/design/v2/mcp-node-fallback.md)。
+桌面 agent 拉起的 stdio MCP（插件或用户配置，`command: "node"` / `"npx"`）在用户机器没有 Node 时，回退到同一个 Electron 可执行文件与随包 npm（`resources/glm/node-runtime/npm`）。用户自己的 node/npm/npx 永远优先。shim 目录、环境变量契约与已知限制见 [mcp-node-fallback.md](../../tools/zcode-cli/docs/design/v2/mcp-node-fallback.md)。
 
 ## 验证
 

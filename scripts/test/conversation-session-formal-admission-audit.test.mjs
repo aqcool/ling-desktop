@@ -42,12 +42,12 @@ test("projects formal rejection into audit errors, JSON, text, and nonzero check
             {
               code: "MISSING_CASE_FIXTURE",
               message: "case-local provider fixture is missing",
-              specPath: "packages/desktop/test/e2e/conversation-session/rejected-case.test.ts",
+              specPath: "apps/desktop/test/e2e/conversation-session/rejected-case.test.ts",
               subjectPath:
-                "packages/desktop/test/e2e/fixtures/upstream/conversation-session/rejected-case.json",
+                "apps/desktop/test/e2e/fixtures/upstream/conversation-session/rejected-case.json",
             },
           ],
-          specPath: "packages/desktop/test/e2e/conversation-session/rejected-case.test.ts",
+          specPath: "apps/desktop/test/e2e/conversation-session/rejected-case.test.ts",
         },
       ],
     },
@@ -59,7 +59,7 @@ test("projects formal rejection into audit errors, JSON, text, and nonzero check
   assert.equal(integration.json, formalAdmission);
   assert.match(integration.text.join("\n"), /formal admission: 0 admitted, 1 rejected/);
   assert.deepEqual(integration.errors, [
-    "formal admission rejected packages/desktop/test/e2e/conversation-session/rejected-case.test.ts: MISSING_CASE_FIXTURE: case-local provider fixture is missing (packages/desktop/test/e2e/fixtures/upstream/conversation-session/rejected-case.json)",
+    "formal admission rejected apps/desktop/test/e2e/conversation-session/rejected-case.test.ts: MISSING_CASE_FIXTURE: case-local provider fixture is missing (apps/desktop/test/e2e/fixtures/upstream/conversation-session/rejected-case.json)",
   ]);
   assert.equal(module.getCoverageAuditExitCode(true, integration.errors), 1);
   assert.equal(module.getCoverageAuditExitCode(false, integration.errors), 0);
@@ -87,11 +87,11 @@ test("projects pending fixture metadata rejection into audit errors", async () =
             code: "PENDING_FIXTURE_FORMAL_TARGET_MISMATCH",
             message: "case manifest spec must resolve to the canonical formal target",
             subjectPath:
-              "packages/desktop/test/e2e/fixtures/cases/conversation-session/pending.json",
+              "apps/desktop/test/e2e/fixtures/cases/conversation-session/pending.json",
           },
         ],
         specPath:
-          "packages/desktop/test/e2e/conversation-session/manual-review/pending/pending.test.ts",
+          "apps/desktop/test/e2e/conversation-session/manual-review/pending/pending.test.ts",
       },
     ],
   };
@@ -100,7 +100,7 @@ test("projects pending fixture metadata rejection into audit errors", async () =
 
   assert.match(integration.text.join("\n"), /pending fixture metadata: 1 rejected/);
   assert.deepEqual(integration.errors, [
-    "pending fixture metadata rejected packages/desktop/test/e2e/conversation-session/manual-review/pending/pending.test.ts: PENDING_FIXTURE_FORMAL_TARGET_MISMATCH: case manifest spec must resolve to the canonical formal target (packages/desktop/test/e2e/fixtures/cases/conversation-session/pending.json)",
+    "pending fixture metadata rejected apps/desktop/test/e2e/conversation-session/manual-review/pending/pending.test.ts: PENDING_FIXTURE_FORMAL_TARGET_MISMATCH: case manifest spec must resolve to the canonical formal target (apps/desktop/test/e2e/fixtures/cases/conversation-session/pending.json)",
   ]);
 });
 
@@ -108,7 +108,7 @@ test("actual audit CLI reports overridden formal rejection in JSON and text", as
   const root = await mkdtemp(join(tmpdir(), "zcode-formal-cli-"));
   const specPath = join(
     root,
-    "packages/desktop/test/e2e/conversation-session/cli-rejected.test.ts",
+    "apps/desktop/test/e2e/conversation-session/cli-rejected.test.ts",
   );
   await mkdir(dirname(specPath), { recursive: true });
   await writeFile(specPath, "it('has no fixture contract', async () => {});\n", "utf8");
@@ -173,7 +173,7 @@ test("current coverage audit stays consistent after App unit evidence retirement
   assert.ok(indexedSpecs.length > 0);
   for (const spec of indexedSpecs) {
     assert.ok(
-      spec.startsWith("packages/desktop/test/e2e/") || spec.startsWith("apps/zcode-cli/"),
+      spec.startsWith("apps/desktop/test/e2e/") || spec.startsWith("tools/zcode-cli/"),
       `retired App unit evidence remains in the automation index: ${spec}`,
     );
     await readFile(join(REPO_ROOT, spec));
@@ -189,8 +189,8 @@ test("VI03 keeps its retained CLI unit evidence with unambiguous full paths", as
   assert.ok(row, "VI03 is missing from the coverage matrix");
   assert.equal(row.split("|")[2].trim(), "covered-unit");
   for (const spec of [
-    "apps/zcode-cli/packages/core/tests/read-tool-contract.test.ts",
-    "apps/zcode-cli/packages/adapters/tests/fs-context.test.ts",
+    "packages/runtime/session/tests/read-tool-contract.test.ts",
+    "packages/runtime/adapters/tests/fs-context.test.ts",
   ]) {
     assert.ok(row.includes(`\`${spec}\``), `VI03 must identify its CLI evidence: ${spec}`);
     await readFile(join(REPO_ROOT, spec));

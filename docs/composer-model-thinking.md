@@ -1,8 +1,12 @@
 # Composer 模型与思考档位合并入口
 
-## 交互
+## 当前交互
 
-2026-11-13 验收：Popover、Provider 悬停展开和胶囊搜索框的浏览器场景 8/8 通过（macOS Electron / 390px 手机模拟、深浅主题、中英文）。桌面 Composer 集成回归 16/16 通过，产物为 `packages/desktop/.e2e-artifacts/desktop-e2e-20261113-072002-565/`。真实开发窗口验证了搜索、清除、hover 保留焦点、键盘选模和思考档位操作。全量类型检查、E2E 类型检查、Lint、架构和变更文件格式检查通过；未做 Windows/Linux 原生界面或手机真机验收。
+当前模型按钮、模型列表和档位全部由 [AI Model Selector](ui/chat-model-select-menu.md) 提供。点击按钮直接打开唯一模型面板，模型列表不带搜索。以下为历史交互记录，当前验收以[桌面规格](specs/kokonut-desktop-ui.md#输入栏的-ai-model-selector)为准。
+
+## 历史记录
+
+2026-11-13 验收：Popover、Provider 悬停展开和胶囊搜索框的浏览器场景 8/8 通过（macOS Electron / 390px 手机模拟、深浅主题、中英文）。桌面 Composer 集成回归 16/16 通过，产物为 `apps/desktop/.e2e-artifacts/desktop-e2e-20261113-072002-565/`。真实开发窗口验证了搜索、清除、hover 保留焦点、键盘选模和思考档位操作。全量类型检查、E2E 类型检查、Lint、架构和变更文件格式检查通过；未做 Windows/Linux 原生界面或手机真机验收。
 
 合并面板由 `Popover` 承载，使用 dialog 语义；标题、搜索框和思考滑杆均为普通控件，不再是 Dropdown 菜单项。模型列表使用 listbox/option 语义，焦点移动限定在列表内：上下键与 Home/End 移动，Enter/空格确认，Tab 进入或离开列表。搜索框默认背景和边框透明，hover 和聚焦均使用 `border-border` 显示边框，聚焦背景保持透明。搜索框使用胶囊圆角，保留现有高度、搜索图标和三级颜色圆形清除按钮。搜索框右边缘与模型行 hover 背景右边缘对齐，复用面板的 4px 内边距；清除图标在输入框内保留约 6–8px 右间距。搜索框方向下键进入第一个可用结果；输入、清除及鼠标 hover 不移动焦点。打开面板默认聚焦面板容器，不自动拉起手机键盘。Escape 与一次外部点击关闭，现有 Composer picker 互斥及关闭焦点恢复保留。
 
@@ -37,9 +41,9 @@ Popover 开关 → 现有 Composer picker owner
 
 验收：桌面和 390px 手机布局、深浅主题、中英文；验证大小写与空格、空态、清空、锁定项、键盘选择、关闭重开及 Provider 切换后的搜索重置。浏览器场景在 `composer-menu-dismiss.test.mjs`，桌面集成断言在 `conversation-session-v4-composer-toolbar.test.ts`；浏览器夹具不代表真实远端传输验收。
 
-2026-11-11：上述浏览器场景在 macOS Electron 与手机模拟布局中 8/8 通过，产物位于 `packages/desktop/.e2e-artifacts/composer-menu-dismiss/`。搜索重排不改变输入焦点；Tab 从 Provider 按钮进入搜索框，方向下键进入结果。
+2026-11-11：上述浏览器场景在 macOS Electron 与手机模拟布局中 8/8 通过，产物位于 `apps/desktop/.e2e-artifacts/composer-menu-dismiss/`。搜索重排不改变输入焦点；Tab 从 Provider 按钮进入搜索框，方向下键进入结果。
 
-桌面 Composer 集成回归 16/16 通过（`packages/desktop/.e2e-artifacts/desktop-e2e-20261111-093827-824/`），包含搜索空态、空白查询恢复列表及既有选模、档位、picker 互斥和远控配置门禁。全量 typecheck、E2E typecheck、lint、架构及变更文件格式检查通过；未做 Windows/Linux 原生界面和手机真机输入法验收。
+桌面 Composer 集成回归 16/16 通过（`apps/desktop/.e2e-artifacts/desktop-e2e-20261111-093827-824/`），包含搜索空态、空白查询恢复列表及既有选模、档位、picker 互斥和远控配置门禁。全量 typecheck、E2E typecheck、lint、架构及变更文件格式检查通过；未做 Windows/Linux 原生界面和手机真机输入法验收。
 
 High 使用次要文字色。绿条始终是同一按钮内的展示，不单独响应点击；按模型声明的档位显示强度，关闭或无效选择为空槽。
 
@@ -78,7 +82,7 @@ Provider / Effort 操作 → 原有选择链路 → 菜单保持打开
 
 外侧点击回归原因：Radix 打开 modal 菜单后将 body 的 pointer-events 设为 none，但插件 webview 显式设置 auto，继续接收点击；guest 内事件不冒泡到宿主 document，因此菜单没有收到外部 pointerdown。Electron 事件采样确认该次点击执行了插件按钮，菜单仍为打开态。合并菜单打开期间提供透明指针层，放在插件页面之上、Composer 和浮窗之下，复用 Radix 的外部关闭逻辑，保留工具栏菜单互切。该层与菜单共用 open，不保存额外状态。
 
-回归验证：菜单组件单测 47 条、Electron webview / 手机宽度 iframe 深浅主题交互 4 条、完整桌面工具栏 11 条通过，覆盖选模型后保持打开及随后一次外侧点击关闭。浏览器候选通过 `node --test packages/ui/test/browser/manual-review/pending/composer-menu-dismiss.test.mjs` 运行，产物在 `packages/desktop/.e2e-artifacts/composer-menu-dismiss/`。未覆盖 Windows/Linux 原生窗口、手机真机和远控连接；插件资源采用测试页，不验证插件安装或 Agent 握手。
+回归验证：菜单组件单测 47 条、Electron webview / 手机宽度 iframe 深浅主题交互 4 条、完整桌面工具栏 11 条通过，覆盖选模型后保持打开及随后一次外侧点击关闭。浏览器候选通过 `node --test packages/ui/test/browser/manual-review/pending/composer-menu-dismiss.test.mjs` 运行，产物在 `apps/desktop/.e2e-artifacts/composer-menu-dismiss/`。未覆盖 Windows/Linux 原生窗口、手机真机和远控连接；插件资源采用测试页，不验证插件安装或 Agent 握手。
 
 ## 整体压缩优先级
 
@@ -386,7 +390,7 @@ flowchart LR
 
 FlashX 动画范围（2026-10-12）：GLM + FlashX 复用 GLM + Highspeed 的蓝色普通档/入口竖条、最高档蓝紫 OKLab 渐变及 32 个快速气泡。单独 FlashX、普通 GLM、其他品牌 Highspeed 不启用；匹配不区分大小写，只读取显示名称。降档、切回普通模型、减少动态效果沿用既有规则。
 
-FlashX 验证：新增 GLM FlashX 大小写用例先复现 12 气泡；修复后相关受影响测试 4,625 条通过。macOS Electron 分别回放 GLM FlashX、GLM Highspeed 与普通模型，3/3 通过，验证 32/12 气泡、快速周期、渐变、入口标记及降档退出。命名模型通过正式 Personal Config 测试数据提供，不发送模型请求；首轮仍使用录制 fixture。FlashX 证据目录 `packages/desktop/.e2e-artifacts/desktop-e2e-20261012-094941-814/`。typecheck、typecheck:e2e、lint 与架构检查通过；本次未验证手机真机、Windows/Linux。
+FlashX 验证：新增 GLM FlashX 大小写用例先复现 12 气泡；修复后相关受影响测试 4,625 条通过。macOS Electron 分别回放 GLM FlashX、GLM Highspeed 与普通模型，3/3 通过，验证 32/12 气泡、快速周期、渐变、入口标记及降档退出。命名模型通过正式 Personal Config 测试数据提供，不发送模型请求；首轮仍使用录制 fixture。FlashX 证据目录 `apps/desktop/.e2e-artifacts/desktop-e2e-20261012-094941-814/`。typecheck、typecheck:e2e、lint 与架构检查通过；本次未验证手机真机、Windows/Linux。
 
 展示读取消费者隔离（MR review）：显式 refresh 返回 ready 或 superseded 回执；已被同 owner 新请求或新 input 取代的读取，其成功和失败均不得决定连接终态。当前请求失败仍拒绝并发布失败回执。Composer 仅在重读结束后按当前展示 state 与目标 revision/选择结算。OAuth session 成功后，连接域初始化属于独立辅助步骤；CAS 冲突保留并发新设置、单独记录初始化失败，继续 Provider 刷新及登录成功标记，不自动重试初始化。
 
@@ -476,7 +480,7 @@ Renderer 共享设置快照也要重读：原流程靠保存时的 `update` 刷�
 
 验收：RPR-02（`docs/conversation-session-case-catalog.md`）。远端访问账号 mock 的请求经延迟代理变慢：设置页把连接改为团队，远端写入团队后仍在慢速刷新，此时在 Composer 点个人。修复前报“切换连接失败”并回滚；修复后没有错误，本机和远端都是个人，最后一轮 `account-settings` 下发为 `applied`。RPR-01、CTP-22/28/29/31/32/33 按原断言回归。
 
-验证（2026-11-16）：RPR-02 修复前失败、修复后连续 2 次通过，RPR-01 回归通过（证据见 case 目录）。本机 Electron 上 CTP-22 双向、CTP-28、CTP-32 双向、CTP-33 通过（`packages/desktop/.e2e-artifacts/zct2121-ctp-regression/`）。CTP-29/31 在准备阶段失败（`chat-model-select-trigger: not-started`），换回修复前的 hook 后失败特征相同（`packages/desktop/.e2e-artifacts/zct2121-ctp-baseline/`），属既有问题，未处理。
+验证（2026-11-16）：RPR-02 修复前失败、修复后连续 2 次通过，RPR-01 回归通过（证据见 case 目录）。本机 Electron 上 CTP-22 双向、CTP-28、CTP-32 双向、CTP-33 通过（`apps/desktop/.e2e-artifacts/zct2121-ctp-regression/`）。CTP-29/31 在准备阶段失败（`chat-model-select-trigger: not-started`），换回修复前的 hook 后失败特征相同（`apps/desktop/.e2e-artifacts/zct2121-ctp-baseline/`），属既有问题，未处理。
 
 ### 旧 CLI 附件输入兼容
 

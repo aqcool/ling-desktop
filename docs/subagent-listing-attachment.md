@@ -104,7 +104,7 @@ microcompact 只清工具结果时无需补发。cold resume、fork、rewind 从
 
 生产代码未改。核心新增 5 个文件的语句/分支/函数/行覆盖均为 100%；分层相关测试 558 项通过。
 正式 Electron 2/2 首次通过：10 次父请求目录各一份，5 次 child 无 Agent/listing；artifact：
-`packages/desktop/.e2e-artifacts/desktop-e2e-20260914124036720-p33068-abdaaec9eb6005b6/`。
+`apps/desktop/.e2e-artifacts/desktop-e2e-20260914124036720-p33068-abdaaec9eb6005b6/`。
 另行扩大回归发现的 Explore 后台通知断言在 HEAD 复现；覆盖审计仍有下述既有引用/统计漂移，未修无关代码。
 
 ## 2026-09-14 通用 attachment 接入复验
@@ -121,7 +121,7 @@ microcompact 只清工具结果时无需补发。cold resume、fork、rewind 从
   请求均无 Agent 和 listing。断言包含目录正文保持、role/wrapper/顺序、完整工具配对、
   child 执行完成及 UI 无伪用户消息。MCS Electron 使用显式声明 MCS 能力的模型配置，发布配置的 first-party 模型
   由上面的 wire 测试覆盖；没有调用线上模型服务。
-- Artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260914120729653-p63978-8d35aec89b130289/`。
+- Artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260914120729653-p63978-8d35aec89b130289/`。
   `network-capture/upstream-provider.json` 为实际请求；`agent-listing-verification.json` 为逐请求
   核对结果；投影 fixture 为对照结果（不是进程抓包）。
 - root `pnpm typecheck`、`pnpm lint`、Core/Adapters typecheck、Core lint、Desktop E2E
@@ -148,11 +148,11 @@ provider-visible 合同的证明。当前合同必须重新运行 focused/wire �
   以及两条 background notification 包装断言；本次不修改这些基线问题。
 - `pnpm architecture:check --changed`：0 violations；根目录 `pnpm typecheck`、
   `pnpm lint`、Core typecheck/lint、Desktop `typecheck:e2e` 与 case fixture check 均通过。
-- 正式 Electron 命令：`pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/conversation-session/subagents/conversation-session-subagent-prompt-assembly.test.ts`。
+- 正式 Electron 命令：`pnpm --filter @ling/desktop test:e2e -- --spec ./test/e2e/conversation-session/subagents/conversation-session-subagent-prompt-assembly.test.ts`。
   I21/SA 1/1 passed，包含 general-purpose、Explore、custom、isolated custom 四组场景。
   实际父请求共 8 次，每次仅含一份 user listing；4 次 child 请求均无 Agent 和 listing。
   响应使用 case-local provider replay fixture，未调用真实模型服务。
-- E2E artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260914094914319-p65512-58d2158db972bffc/`；
+- E2E artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260914094914319-p65512-58d2158db972bffc/`；
   `summary.md` 为结果，`network-capture/upstream-provider.json` 为实际请求抓包。
 - `pnpm audit:conversation-session-coverage` 未通过；原始 HEAD 复现相同问题：
   D19/I74/I75 的自动化缩写引用、矩阵统计过期，以及三份 generated review 文档过期。

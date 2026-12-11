@@ -1,4 +1,5 @@
-import { CheckIcon, LoaderCircle } from "lucide-react";
+import { CheckIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { useEffect, useRef, useState } from "react";
 import type { CodingPlanResetType } from "@zcode/shared";
 import { Button } from "@/components/ui/button.js";
@@ -241,14 +242,7 @@ export function CodingPlanQuotaResetAction({
           });
       }}
     >
-      {effectiveProcessing ? (
-        <LoaderCircle
-          className="size-3 animate-spin motion-reduce:animate-none"
-          aria-hidden="true"
-        />
-      ) : (
-        resetLabel
-      )}
+      {effectiveProcessing ? <LoadingIcon className="size-3" aria-hidden="true" /> : resetLabel}
     </Button>
   );
 }

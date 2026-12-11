@@ -16,7 +16,7 @@
 - `test-ids.ts` 的常量只从 `@zcode/shared/test-ids` 导入，根入口 `@zcode/shared` 不导出它们；工作流一族 `test-ids-workflow.ts` 仍从根入口导入。原因见 [pre-push 说明](testing/pre-push-hook.md) 的受影响单测一节。
 - 新增常量必须带中文注释。
 - UI 组件禁止硬编码 test id 字符串。
-- E2E 使用 `packages/desktop/test/e2e/helpers/selectors.ts` 的 `sel(tid)` 或等价 helper。
+- E2E 使用 `apps/desktop/test/e2e/helpers/selectors.ts` 的 `sel(tid)` 或等价 helper。
 - 动态列表项使用 `testId(BASE, suffix)`。
 
 ## 断言原则
@@ -193,7 +193,7 @@ Tool call 当前不是独立消息，而是 assistant message 内部的结构化
 `workspace-file-tree-button` / `conversation-new-task`）已随 Group 视图与目录节点一起下线，
 对应常量已从 `test-ids.ts` 删除。E2E 通过项目 `<section>` 的 `data-project-id` /
 `data-project-name` 定位项目（老 workspace 首次迁移成同名单 root 项目，项目名 = 目录 basename），
-helper 见 `packages/desktop/test/e2e/helpers/project-sidebar.ts`。
+helper 见 `apps/desktop/test/e2e/helpers/project-sidebar.ts`。
 
 | 常量                                                       | 值                                                      | 用途                                                                                                              |
 | ---------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |

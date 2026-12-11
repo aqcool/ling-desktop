@@ -7,7 +7,7 @@ import { z } from "zod";
  * 完整 schema 不能只存在于 contracts（CLI 侧，zod3）：
  * services 层无法依赖 apps 下的包，只好手写局部字段校验（只看
  * workspaceIdentity 与 digest 形状）。结果同一份"JSON 合法但结构非法"的
- * store 文件，runtime/adapters 判 corrupt（fail-closed 全部阻断），services
+ * store 文件，packages/runtime/adapters 判 corrupt（fail-closed 全部阻断），services
  * 却把其中的 digest 当作已信任展示——UI 显示"已信任"、执行层永远拒绝，
  * 且无法通过统一路径诊断。信任存储是权限边界，所有消费者必须对同一
  * 文件得出同一结论，因此 schema 下沉到 shared 作为单源，contracts 侧

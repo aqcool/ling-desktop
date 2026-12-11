@@ -6,8 +6,8 @@ import {
 } from "../lib/retired-app-unit-evidence.mjs";
 
 const unit = "packages/ui/test/example.test.ts";
-const e2e = "packages/desktop/test/e2e/conversation-session/example.test.ts";
-const options = { engineeringTests: new Set(["packages/desktop/test/fixture.test.ts"]) };
+const e2e = "apps/desktop/test/e2e/conversation-session/example.test.ts";
+const options = { engineeringTests: new Set(["apps/desktop/test/fixture.test.ts"]) };
 
 test("retired evidence is rejected in prose, arbitrary aliases and extended case IDs", () => {
   for (const text of [
@@ -41,10 +41,10 @@ test("historical labels, planned E2E and retained CLI CUA browser engineering ev
     `| M06g | unit-retired | \`retired:${unit}\` | 待补 E2E |`,
     `| M06o | partial | \`retired:${unit}\` + \`${e2e}\` | remaining E2E |`,
     `| \`LONG\` | \`${e2e}\`（planned） |`,
-    "`apps/zcode-cli/packages/core/tests/read-tool-contract.test.ts`",
+    "`packages/runtime/session/tests/read-tool-contract.test.ts`",
     "`packages/zcode-cua/test/example.test.ts`",
     "`packages/ui/test/browser/manual-review/pending/example.test.mjs`",
-    "`packages/desktop/test/fixture.test.ts`",
+    "`apps/desktop/test/fixture.test.ts`",
   ].join("\n");
   assert.deepEqual(inspectRetiredAppUnitEvidence(markdown, options), []);
 });
@@ -66,10 +66,10 @@ test("planned prose cannot stand in for retained evidence", () => {
 test("retirement cannot relabel protected CLI CUA browser E2E or engineering evidence", () => {
   for (const path of [
     e2e,
-    "apps/zcode-cli/packages/core/tests/read-tool-contract.test.ts",
+    "packages/runtime/session/tests/read-tool-contract.test.ts",
     "packages/zcode-cua/test/example.test.ts",
     "packages/ui/test/browser/example.test.mjs",
-    "packages/desktop/test/fixture.test.ts",
+    "apps/desktop/test/fixture.test.ts",
   ]) {
     assert.ok(
       inspectRetiredAppUnitEvidence(

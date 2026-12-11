@@ -46,7 +46,7 @@ live         calls [Bash, Read] -> results [Bash, Read]
 part 在工具开始前就按声明顺序落盘，完成时原地更新、位置不变，所以 part 顺序和 `declarationIndex`
 都不是 live 写入文件读取状态的顺序；工具结果返回的先后也不是（handler 写入之后还有序列化、
 PostToolUse hook、结果事件等异步步骤）。冷恢复需要 live 的写入顺序（见
-[Read File State Resume](../../../../apps/zcode-cli/docs/design/v2/tool/17-read-file-state-resume.md)）。
+[Read File State Resume](../../../../tools/zcode-cli/docs/design/v2/tool/17-read-file-state-resume.md)）。
 
 ```text
 声明         完整 Read A(0) ──┐ 并行
@@ -86,7 +86,7 @@ PostToolUse hook、结果事件等异步步骤）。冷恢复需要 live 的写�
   Desktop E2E 类型检查和 fixture 检查。
 - macOS Electron D19 回放通过（1/1），真实请求命中 `d19-tools`、`d19-followup`、
   `d19-title`、`d19-later`、`d19-edited`，没有 fixture miss。报告：
-  `packages/desktop/.e2e-artifacts/desktop-e2e-20260910122250619-p1669-f4f6ced2e19e5429/summary.md`。
+  `apps/desktop/.e2e-artifacts/desktop-e2e-20260910122250619-p1669-f4f6ced2e19e5429/summary.md`。
   待审用例不计入正式 E2E 覆盖；Windows/Linux、手机远控未运行。
 - 待审 runner 默认 240-token 窗口会触发额外 compact。本例比较未压缩历史，必须使用
   128000-token 窗口。首次准备因相对 fixture 路径解析失败，第二次因默认小窗口触发
@@ -97,8 +97,8 @@ ZCODE_E2E_MANUAL_REVIEW=1 \
 ZCODE_E2E_DEEPSEEK_CONTEXT_WINDOW=128000 \
 ZCODE_E2E_DEEPSEEK_MAX_OUTPUT_TOKENS=32768 \
 E2E_PROVIDER_HTTP_MODE=replay \
-E2E_PROVIDER_REPLAY_FIXTURE_PATH="$PWD/packages/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-tool-history-order.json" \
-pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/conversation-session/tools/conversation-session-tool-history-order.test.ts
+E2E_PROVIDER_REPLAY_FIXTURE_PATH="$PWD/apps/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-tool-history-order.json" \
+pnpm --filter @ling/desktop test:e2e -- --spec ./test/e2e/conversation-session/tools/conversation-session-tool-history-order.test.ts
 ```
 
 ### 2026-09-11：按调用选择最新尝试
@@ -109,7 +109,7 @@ pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/conversation-session/
   覆盖模型历史、fallback、断流、取消、fork、文件状态及 UI transcript hydration。
 - macOS Electron D19 synthetic 回放 1/1 通过；runner 重新构建 desktop 和 Agent，继续验证
   live、后续提问、编辑后请求中的 calls/results 一致。报告：
-  `packages/desktop/.e2e-artifacts/desktop-e2e-20260911095916848-p74882-7ee773cd74562b10/summary.md`。
+  `apps/desktop/.e2e-artifacts/desktop-e2e-20260911095916848-p74882-7ee773cd74562b10/summary.md`。
 - core build、根 typecheck、根 lint、架构检查、Desktop E2E 类型检查和 fixture 检查通过。
   根 lint 有既有 warning；core 独立 lint 的报错位置/规则与修复前一致，包含原有超长文件。
   手动严格检查新增/修改测试时，剩余错误仅来自未改动的 `test-runtime-model.ts`、
@@ -122,11 +122,11 @@ pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/conversation-session/
 消失。同 callID 的多份 part 只在模型 hydration 中合并，不删除/迁移数据库记录，不改变
 Stop 时原来未落库调用的集合。文件读取状态和 UI 继续消费原始 parts。
 回退与断流恢复契约见
-[流式工具执行与恢复](../../../../apps/zcode-cli/docs/design/v2/model/streaming-tool-execution-and-recovery.md)。
+[流式工具执行与恢复](../../../../tools/zcode-cli/docs/design/v2/model/streaming-tool-execution-and-recovery.md)。
 
 ### 2026-11-02：`blockIndex` 接替 `declarationIndex` 的写入
 
-[Assistant 内容块顺序](../../../../apps/zcode-cli/docs/design/v2/model/assistant-block-order.md)
+[Assistant 内容块顺序](../../../../tools/zcode-cli/docs/design/v2/model/assistant-block-order.md)
 引入 `blockIndex`：一次响应里所有块（reasoning、text、tool，包括服务端执行的工具）共用的到达序号。
 工具之间的先后由它表达，所以：
 

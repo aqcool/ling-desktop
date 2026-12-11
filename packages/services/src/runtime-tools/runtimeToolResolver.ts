@@ -60,10 +60,10 @@ function resolvePlatformScopedBundledToolRoots(moduleDir?: string): Array<string
   const platformKey = `${process.platform}-${process.arch}`;
   return [
     resolvePath(process.cwd(), "bundled-tools", platformKey),
-    resolvePath(process.cwd(), "packages", "desktop", "bundled-tools", platformKey),
-    resolvePath(process.cwd(), "..", "desktop", "bundled-tools", platformKey),
-    moduleDir ? resolvePath(moduleDir, "..", "..", "..", "desktop", "bundled-tools", platformKey) : null,
-    moduleDir ? resolvePath(moduleDir, "..", "..", "desktop", "bundled-tools", platformKey) : null,
+    resolvePath(process.cwd(), "apps", "desktop", "bundled-tools", platformKey),
+    resolvePath(process.cwd(), "..", "..", "apps", "desktop", "bundled-tools", platformKey),
+    moduleDir ? resolvePath(moduleDir, "..", "..", "..", "..", "apps", "desktop", "bundled-tools", platformKey) : null,
+    moduleDir ? resolvePath(moduleDir, "..", "..", "..", "apps", "desktop", "bundled-tools", platformKey) : null,
   ];
 }
 

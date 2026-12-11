@@ -5,8 +5,8 @@
   "case": "conversation-session-browser-zoom-coordinates",
   "sourceSha256": {
     "packages/ui/src/browser-use/UnifiedBrowserView.tsx": "4a49abed2bb7402038d77a30eabc954fa98ca36388ed9f28431050a2e6e9b26c",
-    "packages/desktop/src/main/browserView/browserGuestManager.ts": "ae4b11bc1a51e5efc366cef0fc0b3e6fd77146348a404f72ccd9a6983ba4ce2d",
-    "packages/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-browser-zoom-coordinates.test.ts": "2503bffe289e5b3ffb2d7979325e4690bcfc15e97864117916ab18d5f6ef5c3c"
+    "apps/desktop/src/main/browserView/browserGuestManager.ts": "ae4b11bc1a51e5efc366cef0fc0b3e6fd77146348a404f72ccd9a6983ba4ce2d",
+    "apps/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-browser-zoom-coordinates.test.ts": "2503bffe289e5b3ffb2d7979325e4690bcfc15e97864117916ab18d5f6ef5c3c"
   },
   "notes": [
     "Existing five rounds use case-local model replay and the real Node REPL -> Host/Main -> guest chain.",

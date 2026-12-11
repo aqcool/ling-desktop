@@ -143,7 +143,7 @@ App：用自己的插件 API 版本判断 ──► 安装按钮、「有更新�
 
 - 字段名不用 `extension`：没有 `plugin.json` 的插件，CLI 会用目录条目合成清单（`createManifestFromMarketplaceEntry`），一个不完整的 `extension` 键会被当成清单内容。`extensionSummary` 在合成清单时剔除，与商店信息字段同样处理。
 - 旧 ZCode 不受影响：App 的 `componentTypes` 是开放的字符串数组（`packages/shared/src/zcode-protocol/index.ts` 的 `componentTypes: z.array(z.string())`）；目录里不认识的键，CLI 读目录时会忽略。
-- 新 CLI 要改：现在 `inferComponentTypes`（`apps/zcode-cli/packages/bootstrap/src/plugins.ts:1376-1386`）只把目录条目里的 `"ui"` 传给 App，要同样传 `"extension"`。
+- 新 CLI 要改：现在 `inferComponentTypes`（`packages/runtime/workspace/src/plugins.ts:1376-1386`）只把目录条目里的 `"ui"` 传给 App，要同样传 `"extension"`。
 
 ### 4.3 新版 ZCode 怎么挡
 

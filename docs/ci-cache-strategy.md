@@ -39,7 +39,7 @@ GitLab cache 打包 node 依赖             GIT_CLEAN_FLAGS 排除 + 工作区�
 
 - **Node 依赖缓存（`.pnpm-store` / `.npm-cache` / `.next/cache`）一律不声明 GitLab cache。**
   工作区持久化（`GIT_CLEAN_FLAGS` 排除项）是唯一事实源。
-- **`packages/desktop/mock-cdn/`（remote assets 二进制）同样改为工作区持久化**，
+- **`apps/desktop/mock-cdn/`（remote assets 二进制）同样改为工作区持久化**，
   失效管理依赖 `build:remote:assets` 脚本内已有的旧 release 清理逻辑，
   原先为它服务的 `remote-assets-cache-key.txt` key 汇总机制废弃删除。
 - 冷启动（新 runner / 工作区被清）接受一次全量 `pnpm install`：
@@ -51,7 +51,7 @@ GitLab cache 打包 node 依赖             GIT_CLEAN_FLAGS 排除 + 工作区�
 
 | 文件 | 改动 |
 | --- | --- |
-| `.gitlab/ci/00-workflow.yml` | 删除 `.ci:npm-cache` / `.ci:npm-cache:pull` 模板；`GIT_CLEAN_FLAGS` 追加 `-e packages/desktop/mock-cdn/` |
+| `.gitlab/ci/00-workflow.yml` | 删除 `.ci:npm-cache` / `.ci:npm-cache:pull` 模板；`GIT_CLEAN_FLAGS` 追加 `-e apps/desktop/mock-cdn/` |
 | `.gitlab/ci/30-build.yml` | `build:desktop:app`、`.build:linux:template`、`build:remote:assets`（两条 cache）、macos/cua-helper/web-remote-control/windows 模板的 cache 引用全部删除 |
 | `.gitlab/ci/remote-assets-cache-key.txt` | 删除（cache key 汇总机制废弃） |
 | `scripts/ci/ci-lint-pipeline.mjs` | 新增守卫（规则见 §4） |
@@ -66,7 +66,7 @@ GitLab cache 打包 node 依赖             GIT_CLEAN_FLAGS 排除 + 工作区�
   不得出现 `.pnpm-store` / `.npm-cache` / `.next/cache`。
 - **R2**：不得出现对 `.ci:npm-cache` / `.ci:npm-cache:pull` 的 `!reference` 引用（模板已删除，出现即坏引用）。
 - **R3**：每个含顶层 `workflow:` 的入口，合并无条件本地 include 后的 `GIT_CLEAN_FLAGS` 必须包含排除项
-  `node_modules/`、`.pnpm-store/`、`.npm-cache/`、`.tmp/`、`.electron-cache/`、`.electron-builder-cache/`、`packages/desktop/mock-cdn/`。
+  `node_modules/`、`.pnpm-store/`、`.npm-cache/`、`.tmp/`、`.electron-cache/`、`.electron-builder-cache/`、`apps/desktop/mock-cdn/`。
   入口本身的变量优先于 include；有条件的 include 不作为必定继承的缓存保护，避免保护随条件失效。
 - 普通流水线与 release MR / schedule 的独立安全流水线共同 include `.gitlab/ci/05-workspace-variables.yml`，
   复用 Node 版本、依赖和 Electron 缓存位置、registry、清理排除项及 submodule 策略；产品发布变量仍由普通入口维护。

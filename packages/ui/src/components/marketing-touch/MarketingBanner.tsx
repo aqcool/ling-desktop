@@ -1,5 +1,6 @@
-import { LoaderCircle, XIcon } from "lucide-react";
-import { Button } from "@/components/ui/button.js";
+import { XIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { useEffect, useState } from "react";
 import { CloudInteractiveBundleHero } from "@/components/cloud-content-dialog/CloudDialogHero.js";
 import { CloudVideo } from "@/components/cloud-content-dialog/CloudDialogMediaHero.js";
@@ -56,7 +57,7 @@ function MarketingBannerContent(props: MarketingBannerProps) {
       style={ready ? undefined : { height: 0, overflow: "hidden", visibility: "hidden" }}
     >
       {/* 由同一按钮裁切图片与 iframe，避免资源越过圆角；关闭/loading 保留为兄弟覆盖层。 */}
-      <button
+      <ActionButton
         type="button"
         disabled={!ready || props.pending || !props.hasAction}
         aria-label={props.hasAction ? props.actionLabel : undefined}
@@ -94,17 +95,14 @@ function MarketingBannerContent(props: MarketingBannerProps) {
             draggable={false}
           />
         )}
-      </button>
+      </ActionButton>
       {props.pending ? (
         // 原 bg-card 让关闭/loading 带上常驻底色；两种状态都保持透明。
         <span
           role="status"
           className="absolute right-2.5 top-2.5 flex size-5 items-center justify-center rounded-full text-foreground"
         >
-          <LoaderCircle
-            className="size-3.5 animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
+          <LoadingIcon className="size-3.5" aria-hidden="true" />
           <span className="sr-only">{props.pendingLabel}</span>
         </span>
       ) : props.hasClose ? (

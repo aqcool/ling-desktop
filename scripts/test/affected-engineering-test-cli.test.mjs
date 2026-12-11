@@ -244,7 +244,7 @@ test("pre-push retains the engineering runner and the E2E provider seed regressi
   const files = JSON.parse(
     await readFile(join(root, "scripts/engineering-test-files.json"), "utf8"),
   );
-  const seed = "packages/desktop/test/modelProviderRestartConfig.test.ts";
+  const seed = "apps/desktop/test/modelProviderRestartConfig.test.ts";
   assert.ok(files.includes(seed));
   await readFile(join(root, seed));
 });

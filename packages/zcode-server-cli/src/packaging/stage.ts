@@ -74,31 +74,27 @@ async function copyDirectoryIfPresent(
   } catch {
     return [];
   }
-  const candidates = (await readdir(sourceDir, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory() && entry.name.endsWith("-plugin"))
-    .map((entry) => entry.name)
-    .filter((name) => name !== "superpowers-plugin")
-    .sort();
-  // Bug 原因：只按 "-plugin" 后缀识别官方插件，会把 checkout 残留的僵尸目录也算进去。CI 用
-  // GIT_CLEAN_FLAGS "-e node_modules/" 跨 job 保留 node_modules，别的分支（例如把 zcode-cua-plugin
-  // 改名为 computer-use-plugin 的分支）install 过的插件目录切回来后只剩 node_modules；tracked 文件
-  // 全没了，但目录还在。官方插件的 package.json 都是 tracked 文件，以它是否存在判定"该目录属于
-  // 当前 checkout"；通过判定的插件仍走下方 fail-closed 校验，不放松对残缺插件的拒绝。
   const names: string[] = [];
-  for (const name of candidates) {
-    try {
-      await access(join(sourceDir, name, "package.json"));
-      names.push(name);
-    } catch {
-      // 无 package.json ⇒ 不是当前 checkout 的 workspace 包，跳过。
-    }
+  const entries = await readdir(sourceDir, { withFileTypes: true });
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    if (!entry.isDirectory()) continue;
+    const source = join(sourceDir, entry.name);
+    // 源码目录使用短名。发布路径取自包名，避免目录调整改变已安装插件身份。
+    // 预留目录和切换分支后只剩 node_modules 的目录均没有清单。
+    const raw = await readFile(join(source, "package.json"), "utf8").catch((error) => {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    });
+    if (raw === null) continue;
+    const { name } = JSON.parse(raw) as { name?: string };
+    const packageName = name?.match(/^@zcode\/([a-z0-9-]+-plugin)$/u)?.[1];
+    if (!packageName || packageName === "superpowers-plugin") continue;
+    const stagedDir = join(targetDir, packageName);
+    await copyPackageDir(source, stagedDir);
+    await assertOfficialPluginRuntime(stagedDir, packageName);
+    names.push(packageName.replace(/-plugin$/u, ""));
   }
-  for (const name of names) {
-    const stagedDir = join(targetDir, name);
-    await copyPackageDir(join(sourceDir, name), stagedDir);
-    await assertOfficialPluginRuntime(stagedDir, name);
-  }
-  return names.map((name) => name.replace(/-plugin$/u, ""));
+  return names.sort();
 }
 
 const PLUGIN_ROOT_PLACEHOLDER_PREFIX = "${ZCODE_PLUGIN_ROOT}/";

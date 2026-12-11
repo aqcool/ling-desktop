@@ -70,7 +70,7 @@ Workspace 直接 MCP 行提供「信任 / 撤销信任」，与启用开关独�
 
 候选验收 WMT-01：Desktop 设置 → MCP → 当前工作区，首次刷新不启动 fixture；逐条信任
 持久化但不连接；手动刷新后握手成功；撤销后显示待信任。用例位于
-`packages/desktop/test/e2e/conversation-session/plugins/manual-review/pending/conversation-session-workspace-mcp-trust.test.ts`，尚未转正。
+`apps/desktop/test/e2e/conversation-session/plugins/manual-review/pending/conversation-session-workspace-mcp-trust.test.ts`，尚未转正。
 
 WMT-02：通过隔离本机 relay 配对的 390px 手机 Web 对同一 Host/workspace 声明信任与撤销；
 直接检查同一用户域记录，并保存手机界面证据。使用测试账号与本机服务，不访问真实账号。

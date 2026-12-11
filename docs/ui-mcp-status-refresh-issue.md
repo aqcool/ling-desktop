@@ -1,7 +1,7 @@
 # MCP servers 设置页：刷新按钮不刷新 MCP 连接状态
 
 > 类型：Bug（连接池 + UI）
-> 影响面：`packages/ui` 设置页 → 插件 → MCP servers；`apps/zcode-cli` MCP 连接池
+> 影响面：`packages/ui` 设置页 → 插件 → MCP servers；`tools/zcode-cli` MCP 连接池
 > 状态：已修复（见「修复」一节）
 
 ## 现象
@@ -17,9 +17,9 @@
 
 链路（改动前）：
 
-1. `apps/zcode-cli/packages/bootstrap/src/zcode-protocol-entrypoint.ts:115` —— 设置页用的
+1. `tools/zcode-cli/packages/bootstrap/src/zcode-protocol-entrypoint.ts:115` —— 设置页用的
    `mcpPort` 是**进程级**的单个 lease：`acquireLease({ leaseId: "protocol-settings" })`。
-2. `apps/zcode-cli/packages/adapters/src/mcp/pool.ts` 的 `connectionKey` =
+2. `tools/zcode-cli/packages/adapters/src/mcp/pool.ts` 的 `connectionKey` =
    `serverName + leaseId（默认 session 隔离）+ stableStringify(config)`。
    同一个 lease + 配置未变 ⇒ **key 恒等**。
 3. `acquire` 命中已有 entry 时只做「清 closeTimer、加 ref」，然后
@@ -101,12 +101,12 @@ mcps tab 渲染的是 `McpSettingsSection`，它有自己的 header actions 并�
 
 ### 回归测试
 
-- `apps/zcode-cli/packages/adapters/tests/mcp-connection-pool.test.ts`：ping 判活不重连 /
+- `tools/zcode-cli/packages/adapters/tests/mcp-connection-pool.test.ts`：ping 判活不重连 /
   判死原地重连 / 已 disconnected 直接重连且不 ping / OAuth 握手不打扰 / 无 ping 能力视为活 /
   未要求 revalidate 时不 ping / 并发刷新共享一次校验。
-- `apps/zcode-cli/packages/adapters/tests/mcp.test.ts`：ping 成功保持 connected；
+- `tools/zcode-cli/packages/adapters/tests/mcp.test.ts`：ping 成功保持 connected；
   transport 失败翻 disconnected 并告警；JSON-RPC 错误判活；未知 server 判死。
-- `apps/zcode-cli/packages/bootstrap/tests/mcp-protocol.test.ts`：connect 模式带 `revalidate`，
+- `tools/zcode-cli/packages/bootstrap/tests/mcp-protocol.test.ts`：connect 模式带 `revalidate`，
   status 模式不触发 `connectConfiguredServers`。
 - `packages/ui/test/mcpSettingsSectionStatusList.test.ts`：manual 不受空 key 拦截，
   workspace 一致性 guard 对 manual 仍然生效。

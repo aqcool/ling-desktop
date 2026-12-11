@@ -180,11 +180,11 @@ covers IPE04 with the real Composer. Promotion remains subject to human review.
   and verified the fix for the container blocking gallery navigation.
 - Browser: 20/20 passed, including 390/1100px, both themes, Chinese/English,
   separate save placement, no eraser, PNG output, navigation and disabled-save
-  click isolation. Evidence: `packages/desktop/.e2e-artifacts/image-preview-edit-browser/20261102-results.log`
+  click isolation. Evidence: `apps/desktop/.e2e-artifacts/image-preview-edit-browser/20261102-results.log`
   and the screenshots in the same directory.
 - macOS Electron: IPE04 passed with the actual Composer, including layout,
   original draft/attachment retention and zero sends. Evidence:
-  `packages/desktop/.e2e-artifacts/desktop-e2e-20261102092929053-p92626-eefc98a26d487a2b`.
+  `apps/desktop/.e2e-artifacts/desktop-e2e-20261102092929053-p92626-eefc98a26d487a2b`.
 - Typecheck, Desktop E2E typecheck, lint (existing warnings), scoped formatting,
   architecture and fixture checks passed. Affected engineering selection found
   no tests. Windows/Linux native apps, physical phones and real remote attachment
@@ -203,12 +203,12 @@ The existing pointer membership guard still commits once. Genuine cancellation
 and capture loss while pressed still discard the unfinished draft. No timers,
 new history owner or color-specific workaround are introduced.
 
-Evidence: `packages/desktop/.e2e-artifacts/image-preview-stroke-diagnosis/` contains
+Evidence: `apps/desktop/.e2e-artifacts/image-preview-stroke-diagnosis/` contains
 `manual-trace.json`, `fixed-electron-trace.json` and `browser-results.log`.
 CDP replay reproduced the same native event order and failed before the fix;
 after it, browser regressions passed 23/23, including consecutive colored strokes,
 undo/redo and both cancellation paths. macOS Composer save passed 1/1 in
-`packages/desktop/.e2e-artifacts/desktop-e2e-20261102095521629-p29703-d2ab6d64b0eca68e`.
+`apps/desktop/.e2e-artifacts/desktop-e2e-20261102095521629-p29703-d2ab6d64b0eca68e`.
 Typechecks, lint (existing warnings), scoped formatting and architecture passed;
 no affected engineering tests were selected. Native Windows/Linux and physical
 phones were not verified. Browser and Desktop candidates remain pending.

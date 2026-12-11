@@ -425,7 +425,10 @@ import {
   getInProcessPluginUserOptionsReader,
 } from "./zcode-agent/zcodeAgentService.js";
 import type { PluginUserOptionsReader } from "./zcode-agent/pluginHostQueriesClient.js";
-import type { ZCodeAgentCommandResolver } from "./zcode-agent/zcodeAgentProcessManager.js";
+import {
+  resolveDesktopPiCommand,
+  type ZCodeAgentCommandResolver,
+} from "./zcode-agent/zcodeAgentProcessManager.js";
 import { resolveZCodeAgentPresentationSurface } from "./zcode-agent/zcodeAgentPresentationSurface.js";
 import { createZCodeTaskServiceAdapter } from "./zcode-agent/zcodeTaskServiceAdapter.js";
 import { createZCodeSessionService } from "./zcode-session/zcodeSessionService.js";
@@ -1698,8 +1701,11 @@ export function createLocalServices(options: {
       codingPlanSubscriptionService.getDynamicWorkflowClientConfig(),
     ...(resolveDynamicWorkflowUserMode ? { resolveDynamicWorkflowUserMode } : {}),
     forwardDynamicWorkflowUserMode: options?.forwardDynamicWorkflowUserMode,
-    commandResolver: options?.zcodeAgentCommandResolver,
-    desktopPi: options?.agentPresentationSurface === "desktop_local_host",
+    commandResolver:
+      options?.zcodeAgentCommandResolver ??
+      (options?.agentPresentationSurface === "desktop_local_host"
+        ? resolveDesktopPiCommand
+        : undefined),
     presentationSurface: resolveZCodeAgentPresentationSurface({
       runtimeSurface: options?.agentPresentationSurface,
       serviceAuthorityMode: options?.serviceAuthorityMode,

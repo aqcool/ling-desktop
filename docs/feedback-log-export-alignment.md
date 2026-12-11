@@ -29,7 +29,7 @@ native 地址/函数、JS 行列位置与换行，同时确认附加字段和模
 `ERR_OUT_OF_MEMORY` 或分配采样不能证明错误栈保留。
 只读导出不会调用 CLI、改变退出时机或添加进程生命周期依赖。
 
-运行时验收：`node packages/desktop/scripts/cli-diagnostic-evidence-smoke.mjs`，覆盖真实子进程
+运行时验收：`node apps/desktop/scripts/cli-diagnostic-evidence-smoke.mjs`，覆盖真实子进程
 异常/OOM 到 ZIP 的证据链、full/compact 大日志、脱敏与采样位置；原始采样验证见
 [内存诊断规格](monitoring/memory-diagnostics-log.md)。
 
@@ -47,7 +47,7 @@ Windows helper 的退出摘要和 Main 调度延迟汇总以固定标记及独�
 
 ## 本地手动导出的脱敏
 
-手动导出（问号菜单、系统菜单「导出日志」）走 `packages/desktop/src/main/exportLogs.ts`，与上传包是两套收集范围，脱敏按行流式进行：
+手动导出（问号菜单、系统菜单「导出日志」）走 `apps/desktop/src/main/exportLogs.ts`，与上传包是两套收集范围，脱敏按行流式进行：
 
 - 整行能 `JSON.parse` 的（CLI `rollout/model-io-*.jsonl`、CLI JSONL 日志，以及整行是一个 JSON 字符串的行），按结构脱敏后重新序列化：敏感键名族（含 `token`、`auth`、`secret` 等子串，排除 LLM token 计数等白名单）下的字符串换成 `***REDACTED***`，敏感键下的对象/数组整体继承（其中的键也换成占位符，见下一条）；其余字符串按文本规则处理，字符串里嵌套的 JSON 递归处理。未命中敏感内容的行原样输出。导出后每行仍是合法 JSON。
 - 敏感父字段下的对象键一律换成 `***REDACTED***`，重名时加 ` (2)` 这类序号（每个对象记住各占位符下一个可用序号，几万个键也是线性耗时，不会阻塞导出）：以 token 为键的映射（`{"token":{"tok_…":{…}}}`）里，键本身就是凭据，不一定带有连接串、URL、Bearer 这些可识别的形态。值仍按原规则处理（字符串、数字换成占位符，布尔和 null 保留），因此字段个数和开关状态还在。
@@ -63,4 +63,4 @@ Windows helper 的退出摘要和 Main 调度延迟汇总以固定标记及独�
   - 敏感键下的对象/数组值按括号配对（识别字符串里的括号和转义）整段换成带引号的占位符，内层键名不敏感也不会漏（`{"token":{"value":"…"}}`）。同一行内配不上（截断）就替换到行尾。只有开括号、后面没有内容的行是多行格式化 JSON 的开头，保持原样，后续行仍逐行按键名处理，文件结构不被破坏。
   - Bearer、URL query、连接串（`scheme://user:pass@host`）的值与 staging 规则一致，引号和反斜杠一律算内容：`p"a"s`、`ex'ample`、`ab\cd` 这类口令都整段替换。曾为保护文本里的内嵌 JSON 让这些规则在引号、反斜杠处停下，结果口令整段或部分原样导出（审查两次复现），已撤回。代价是文本行里内嵌的 JSON 可能被多替换一段（例如连接串吞到下一个字段的 `@`），只损失上下文，不泄露。
   - 已知限制（staging 同样存在）：逐行处理看不到跨行结构，多行格式化 JSON 里敏感父键下、键名本身不敏感的值不会被替换；口令里含未编码的 `/` 时连接串规则匹配不到。
-- 修复原因：文本正则直接改 JSON 文本曾产生未加引号的占位符、吞掉 `\"` 的反斜杠、把对象值切掉半截，model-io 整行无法解析。验收：正式 E2E `packages/desktop/test/e2e/feedback/logs/export-logs-jsonl-redaction.test.ts`（ELR-01，2026-11-09 由 manual-review/pending 转正，进入默认 E2E 与 MR 增量 E2E）在隔离 HOME 的 rollout 目录和 CLI 日志目录放入样本，经菜单真实导出后逐行解析，并确认模拟密钥（含敏感键下的数字 `{"password":123456}`、`{"token":[123456]}`，口令带单引号、双引号、反斜杠的连接串，原始文本里带两个双引号的口令和 query 值、敏感键下的对象值、带反斜杠的 Bearer，作为对象键的连接串 / query / Bearer，顶层 JSON 字符串行，以及 5000 层嵌套的行）不在归档的任何条目中、usage 计数原样保留、重写行里的大整数 / `1.50` / `__proto__` 原样保留、超深的行被换成占位行。
+- 修复原因：文本正则直接改 JSON 文本曾产生未加引号的占位符、吞掉 `\"` 的反斜杠、把对象值切掉半截，model-io 整行无法解析。验收：正式 E2E `apps/desktop/test/e2e/feedback/logs/export-logs-jsonl-redaction.test.ts`（ELR-01，2026-11-09 由 manual-review/pending 转正，进入默认 E2E 与 MR 增量 E2E）在隔离 HOME 的 rollout 目录和 CLI 日志目录放入样本，经菜单真实导出后逐行解析，并确认模拟密钥（含敏感键下的数字 `{"password":123456}`、`{"token":[123456]}`，口令带单引号、双引号、反斜杠的连接串，原始文本里带两个双引号的口令和 query 值、敏感键下的对象值、带反斜杠的 Bearer，作为对象键的连接串 / query / Bearer，顶层 JSON 字符串行，以及 5000 层嵌套的行）不在归档的任何条目中、usage 计数原样保留、重写行里的大整数 / `1.50` / `__proto__` 原样保留、超深的行被换成占位行。

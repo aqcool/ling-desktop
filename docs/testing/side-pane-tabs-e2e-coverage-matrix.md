@@ -25,9 +25,9 @@ DGJ01–03 accepted，2026-11-03 已完成下列本地验收，候选仍保留 m
 | DGJ02 | `packages/ui/test/browser/manual-review/pending/draft-greeting-layout.test.mjs` | 真实组件浏览器验收 4/4 通过，覆盖直接收窄、连续改变宽度、快速反向、父组件重渲染与语言切换；无临时换行、无 ResizeObserver 循环错误。旧实现的桌面用例捕获过标题高度 36→72→30px，修复后不再出现 72px 中间态。                    |
 | DGJ03 | 同一浏览器入口的 compact 用例                                                   | 4/4 通过；390px、320px，深浅主题 × 中英文，保持 20px，文字完整且不越界。只覆盖共享组件紧凑分支，不代表手机实机或真实远控连接已验收。                                                                                          |
 
-桌面证据位于 `packages/desktop/.e2e-artifacts/desktop-e2e-20261103071911420-p15551-807e0007df687214/`，含报告、每组布局采样和宽/窄截图；浏览器证据位于 `packages/desktop/.e2e-artifacts/draft-greeting-browser/`，含 `before.log`、`after.log`、布局采样与截图。构建基线为 `681c5f2d5b` 加本次修复；最后一次桌面复跑复用本轮生产构建。
+桌面证据位于 `apps/desktop/.e2e-artifacts/desktop-e2e-20261103071911420-p15551-807e0007df687214/`，含报告、每组布局采样和宽/窄截图；浏览器证据位于 `apps/desktop/.e2e-artifacts/draft-greeting-browser/`，含 `before.log`、`after.log`、布局采样与截图。构建基线为 `681c5f2d5b` 加本次修复；最后一次桌面复跑复用本轮生产构建。
 
-桌面正式入口使用默认 replay，执行 `pnpm --filter @zcode/desktop test:e2e -- --spec './test/e2e/ui-shell/composer/draft-greeting-layout.test.ts'`。浏览器执行 `node --test packages/ui/test/browser/manual-review/pending/draft-greeting-layout.test.mjs`，可用 `CHROME_EXECUTABLE_PATH` 指定已安装的 Chromium。
+桌面正式入口使用默认 replay，执行 `pnpm --filter @ling/desktop test:e2e -- --spec './test/e2e/ui-shell/composer/draft-greeting-layout.test.ts'`。浏览器执行 `node --test packages/ui/test/browser/manual-review/pending/draft-greeting-layout.test.mjs`，可用 `CHROME_EXECUTABLE_PATH` 指定已安装的 Chromium。
 
 原生 Windows/Linux、手机实机与真实远控链路未验证。测试等待草稿投影就绪及字体加载完成；桌面临时调整 renderer 时区到下午并在结束时恢复，浏览器固定到下午时刻，避免短问候语随运行时间变化而不再触发缩字。冷启动 scope 回填不属于此次布局回归。
 
@@ -47,7 +47,7 @@ STF01–04 为 accepted，候选仍为 `ui-shell/navigation/sidebar-toggle-perfo
 
 - staging `8ddfb93310` 基线复验 STF01–04 covered（限定已执行环境）：macOS 生产 renderer，性能候选 run `desktop-e2e-20261102111151415-p98010-fdd8e48c01275cda`，40 个动作通过，非快速反向场景的中间宽度变化最多 1 次。1400px 浅色中文 / 800 行合成文字下，左栏开关各 2 次布局，右栏展开 4 次、收起 2 次。标签/拖动 10 条通过、1 条 Windows 窗控条件跳过，完整视图 7/7 通过，run `desktop-e2e-20261102103105624-p15132-cf0d410d267f8efa`。共享 Side Pane 浏览器 1200px 英文浅色 / 390px 中文深色 2/2 通过，日志与截图存于性能候选 run 的 `mobile-browser/`。
 - staging 首轮性能候选因左栏按钮选择器依赖原开发分支标记而未进入采样；改用受测语言的可访问名称后完成上述复验。产品代码未为测试增加入口或状态。
-- 原开发基线 STF01–03 covered：macOS 生产 renderer，`packages/desktop/.e2e-artifacts/desktop-e2e-20261102101504827-p66493-20a5aa6a24a39b0b`，40 个开关动作采样通过；含底部终端开关/恢复、终端与 Browser 标签保留、快速反向、完整视图保持、800 行合成文字。
+- 原开发基线 STF01–03 covered：macOS 生产 renderer，`apps/desktop/.e2e-artifacts/desktop-e2e-20261102101504827-p66493-20a5aa6a24a39b0b`，40 个开关动作采样通过；含底部终端开关/恢复、终端与 Browser 标签保留、快速反向、完整视图保持、800 行合成文字。
 - 原开发基线 STF04 covered（限定已执行环境）：同一 run 的 SPT 标签/拖动回归 10 条通过、1 条 Windows 窗控条件跳过；完整视图最终 7/7 通过，run `desktop-e2e-20261102102024512-p79752-961de5b73403c715`。桌面两种主题、中英文及 1400/1000px 几何断言通过。共享 Side Pane 浏览器验收 1200px 英文浅色 / 390px 中文深色 2/2 通过，证据存于 `desktop-e2e-20261102100025431-p47950-a12eb481c8c926f6/mobile-browser/`。
 - 回归准备修正：原开发基线的原始构建也会在草稿预热尚未完成时失败，负对照 run `desktop-e2e-20261102100542748-p51518-2c19b1613085f7bb`。诊断 run `desktop-e2e-20261102101111864-p61727-47cec774b39a28fc` 的日志确认，预热后 scope 回填把已经展开的面板重新同步为收起。布局用例改为先等待草稿投影 ready；本次未修改这条冷启动产品路径。完整视图恢复采样改为从真实按下开始，等待完整 500ms 窗口并检查所有采样高度，不再用固定帧数作为几何验收前提；高度不超出最终值的断言保留。
 - 未验证原生 Windows/Linux、真实手机远控、真实流式长会话和重型文件首次解析；不将合成负载或浏览器服务夹具记为上述覆盖。
@@ -67,7 +67,7 @@ STF01–04 为 accepted，候选仍为 `ui-shell/navigation/sidebar-toggle-perfo
 
 ## Coverage Notes
 
-- SPT-E2E-009：`packages/desktop/test/e2e/ui-shell/panels/side-pane-draft-promotion.test.ts`，草稿里打开 Browser 并加载本地页面后真实首发。断言首发后同一 tab 仍可见且为活动 tab（侧栏展开）、guest 内页面标记保留、夹具页面没有被再次请求，最后从 UI 关闭成功（main 关闭入口按 owner 校验）。2026-10-28 macOS Electron：修复后 1/1 通过；负对照 A 去掉迁移，失败在「首发后草稿 Browser tab 不再可见」（即工单现象）；负对照 B 只迁移 renderer、不升级 main owner，失败在「无法关闭」，main 日志为 `attachGuest rejected reason=session-mismatch`。保留 manual-review，未宣称 Windows/Linux、手机远控或分屏草稿首发验证。
+- SPT-E2E-009：`apps/desktop/test/e2e/ui-shell/panels/side-pane-draft-promotion.test.ts`，草稿里打开 Browser 并加载本地页面后真实首发。断言首发后同一 tab 仍可见且为活动 tab（侧栏展开）、guest 内页面标记保留、夹具页面没有被再次请求，最后从 UI 关闭成功（main 关闭入口按 owner 校验）。2026-10-28 macOS Electron：修复后 1/1 通过；负对照 A 去掉迁移，失败在「首发后草稿 Browser tab 不再可见」（即工单现象）；负对照 B 只迁移 renderer、不升级 main owner，失败在「无法关闭」，main 日志为 `attachGuest rejected reason=session-mismatch`。保留 manual-review，未宣称 Windows/Linux、手机远控或分屏草稿首发验证。
 
 - SPT-E2E-010 / SPT-E2E-011（2026-11-09）：同一文件。010：草稿打开 Browser 后主动收起侧栏再首发。断言 tab 迁到新任务（收起时 tab 壳仍挂载）、侧栏保持收起（开关可访问名称与首发前收起态相同）、展开后它是活动 tab 且可关闭（main owner 已升级）。011：草稿展开空面板只得到新标签页，首发后新任务没有任何 tab，侧栏收起。macOS Electron 修复前：009 通过；010 失败，侧栏被展开（收到 `Collapse side pane`）；011 失败，新标签页被迁入新任务。run `desktop-e2e-20261109081950415-p20751-d1b9e245d1b1ba3e`。修复后 3/3 通过，run `desktop-e2e-20261109082327133-p27453-ba6989c71ae56ae4`。保留 manual-review。未验证 Windows/Linux、手机远控、分屏草稿首发；工作区公共 tab（Git 等）继承折叠态没有 E2E 覆盖。
 
@@ -82,9 +82,9 @@ STF01–04 为 accepted，候选仍为 `ui-shell/navigation/sidebar-toggle-perfo
 - SPT-E2E-007：`packages/ui/test/browser/manual-review/pending/side-pane-plugin-menu.test.mjs`，空态 launcher + active new-tab launcher 使用真实 reducer 创建标签，覆盖鼠标、Tab/Enter、作用域与重复打开、安装/启用、草稿/无宿主门禁及冷加载；1200px/en-US/亮色与 390px/zh-CN/暗色。2026-10-14 自动浏览器 E2E 11/11 通过，其中 8 组以可控响应验证安装/启用进度仅归属目标插件、其他插件保留原文案、全局禁用、失败后换插件重试及成功后不自动打开。仍为 pending，未提升 CI admission，未声明插件沙箱或真实手机远控覆盖。
 - Logo 样式迁移：SPT-E2E-000 在 Windows/Linux 验证旧 28px 点击区域及位置、18px 底座、11px 静态 SVG、真实 hover 和点击收起/恢复 Sidebar。Windows 实测通过：`desktop-e2e-20261009065750634-p17396-21ed3ac7f4753068`，1/1；Linux 真机待补，平台条件由组件测试覆盖。
 
-- SPT-E2E-008：`packages/desktop/test/e2e/ui-shell/panels/side-pane-scope.test.ts`，当前断言检查标签栏左侧内边距及按对话隔离标签关闭。旧版关闭与恢复用例于 2026-09-30 macOS Electron 1/1 通过（`desktop-e2e-20260930-063101-322`），保留 manual-review/pending。跨工作区及异步 authority 由 `retired:packages/ui/test/useAppPanelsScope.test.ts` 覆盖，归属类型由 `retired:packages/ui/test/workspaceSidePane.test.ts` 覆盖。未宣称 Windows/Linux 或手机实机验证。（retired: 为退役历史证据，不计现行覆盖。）
+- SPT-E2E-008：`apps/desktop/test/e2e/ui-shell/panels/side-pane-scope.test.ts`，当前断言检查标签栏左侧内边距及按对话隔离标签关闭。旧版关闭与恢复用例于 2026-09-30 macOS Electron 1/1 通过（`desktop-e2e-20260930-063101-322`），保留 manual-review/pending。跨工作区及异步 authority 由 `retired:packages/ui/test/useAppPanelsScope.test.ts` 覆盖，归属类型由 `retired:packages/ui/test/workspaceSidePane.test.ts` 覆盖。未宣称 Windows/Linux 或手机实机验证。（retired: 为退役历史证据，不计现行覆盖。）
 - 本轮小重构回归：552/552 相关单测；原侧栏交互 7 通过、1 非 macOS 窗口控件用例跳过（`desktop-e2e-20260930-062902-680`）；完整权限 22/22（`desktop-e2e-20260930-063214-472`）。根 typecheck、E2E typecheck、lint（63 个已有 warning）、architecture check 和变更代码格式检查通过。
-- 修复前证据：Hook 7/8 失败；旧构建 `desktop-e2e-20260930-061702-522` 在 B 关闭其他后找不到 A 设置 tab。快捷 Browser 入口遗漏工作区另有先红后绿的单测。运行报告与逐次日志：`packages/desktop/.e2e-artifacts/side-pane-scope-20260930/README.md`。
+- 修复前证据：Hook 7/8 失败；旧构建 `desktop-e2e-20260930-061702-522` 在 B 关闭其他后找不到 A 设置 tab。快捷 Browser 入口遗漏工作区另有先红后绿的单测。运行报告与逐次日志：`apps/desktop/.e2e-artifacts/side-pane-scope-20260930/README.md`。
 
 - SPT-E2E-004 验证选中 tab 显示关闭按钮、未选中且未 hover 时隐藏，hover 后通过真实鼠标点击关闭且不激活该 tab；键盘 focus-within 也显示关闭按钮，触屏通过先选中再关闭。
 - SPT-E2E-004 同时检查 item-content 使用 mask、文字不使用 ellipsis，hover 时 mask 改变而内容宽度和文字位置不变。
@@ -108,7 +108,7 @@ STF01–04 为 accepted，候选仍为 `ui-shell/navigation/sidebar-toggle-perfo
 
 ## 通用 / 编程界面模式 M1
 
-范围与 MODE-01～07 用例见 [模式验证矩阵](general-coding-mode-verification.md)。新增桌面用例位于 `packages/desktop/test/e2e/ui-shell/navigation/general-coding-mode.test.ts`，覆盖设置偏好、入口隐藏和已有面板保留；已人工验收并转为 ui-shell 正式用例，尚未加入 Docker preset。对话展示由组件单测补充，验证状态以该矩阵为准。
+范围与 MODE-01～07 用例见 [模式验证矩阵](general-coding-mode-verification.md)。新增桌面用例位于 `apps/desktop/test/e2e/ui-shell/navigation/general-coding-mode.test.ts`，覆盖设置偏好、入口隐藏和已有面板保留；已人工验收并转为 ui-shell 正式用例，尚未加入 Docker preset。对话展示由组件单测补充，验证状态以该矩阵为准。
 
 2026-10-09 平台尺寸：SPT-E2E-000 Windows 6px 外沿／收起左留白、8px 圆角、指示线和实际拖动通过，run `desktop-e2e-20261009070445229-p20968-57b667c6addfb7fa`。Linux 4px／12px 保留，真机待补。
 

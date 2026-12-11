@@ -78,7 +78,7 @@ export async function validateFormalAdmissionManifest({
     return;
   }
 
-  const desktopRoot = resolve(root, "packages/desktop");
+  const desktopRoot = resolve(root, "apps/desktop");
   const providerFixtureRoot = resolve(desktopRoot, "test/e2e/fixtures/upstream");
   const staticFileFixtureRoot = resolve(desktopRoot, "test/e2e/fixtures");
   const resolvedProviderFixtures = await resolveProviderFixturePaths({
@@ -195,7 +195,7 @@ function validateCaseFixtureIdentity({
   }
   if (
     typeof caseFixture.spec !== "string" ||
-    resolve(root, "packages/desktop", caseFixture.spec) !== absoluteSpecPath
+    resolve(root, "apps/desktop", caseFixture.spec) !== absoluteSpecPath
   ) {
     reasons.push(
       diagnostic({
@@ -237,7 +237,7 @@ function validateManifestIdentity({
       }),
     );
   }
-  const desktopRoot = resolve(root, "packages/desktop");
+  const desktopRoot = resolve(root, "apps/desktop");
   if (
     typeof manifest.spec !== "string" ||
     resolve(desktopRoot, manifest.spec) !== absoluteSpecPath

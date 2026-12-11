@@ -10,7 +10,6 @@ import { clearHoistedPatchedDependencyTargets } from "./bootstrap-patched-depend
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(scriptDir, "..");
-const gitCommand = "git";
 const withRemoteAssets = process.argv.includes("--with-remote");
 
 function prependPathEntries(pathValue, entries) {
@@ -97,13 +96,6 @@ function resolveBootstrapWithRemoteEnv(baseEnv = process.env) {
 const bootstrapWithRemoteEnv = resolveBootstrapWithRemoteEnv();
 const pnpmCommand = resolvePnpmCommand();
 
-function runGit(args) {
-  runCommand(gitCommand, args, {
-    cwd: rootDir,
-    env: process.env,
-  });
-}
-
 function runPnpm(args, options = {}) {
   runCommand(pnpmCommand, args, {
     cwd: rootDir,
@@ -167,7 +159,7 @@ function runBootstrapE2eReportBuild() {
 }
 
 function runBootstrapDesktopBuild() {
-  const desktopDir = resolve(rootDir, "packages/desktop");
+  const desktopDir = resolve(rootDir, "apps/desktop");
   // bootstrap:with-remote 的目标是完成远程资源和本地 runtime 初始化。
   // 继续触发 desktop app bundle 会进入生产构建脚本里的 tsup/vite 路径，在本地低内存环境中被 SIGKILL。
   // 这里仅在 bootstrap runner 中保留 build meta，生产/CI 的 build:no-runtime-assets 仍保持原语义。
@@ -191,8 +183,6 @@ function runBootstrapWithRemoteBuild() {
   runBootstrapServerBuild();
   runBootstrapDesktopBuild();
 }
-
-runGit(["submodule", "update", "--init", "--recursive", "apps/zcode-cli"]);
 
 const clearedPatchedDependencies = await clearHoistedPatchedDependencyTargets({
   rootDir,

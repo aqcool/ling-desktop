@@ -10,7 +10,7 @@ import { chromium } from "playwright-core";
 
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = join(root, "interaction-origin-preview.tsx");
-const artifacts = join(root, "packages/desktop/.e2e-artifacts/interaction-origin-badge");
+const artifacts = join(root, "apps/desktop/.e2e-artifacts/interaction-origin-badge");
 const fixture = `
 import { createRoot } from "react-dom/client";
 import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";

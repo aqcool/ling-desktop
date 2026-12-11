@@ -1,11 +1,5 @@
-import {
-  Download,
-  LoaderCircle,
-  MoreHorizontal,
-  Plus,
-  RefreshCcw,
-  SquareArrowRightEnter,
-} from "lucide-react";
+import { Download, MoreHorizontal, Plus, RefreshCcw, SquareArrowRightEnter } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { Button } from "@/components/ui/button.js";
 import {
@@ -112,11 +106,7 @@ export function SettingsResourceHeaderActions({
             disabled={refreshDisabled || refreshing}
             onClick={onRefresh}
           >
-            {refreshing ? (
-              <LoaderCircle className="animate-spin" aria-hidden="true" />
-            ) : (
-              <RefreshCcw aria-hidden="true" />
-            )}
+            {refreshing ? <LoadingIcon aria-hidden="true" /> : <RefreshCcw aria-hidden="true" />}
           </Button>
         </ControlHintTooltip>
       ) : null}

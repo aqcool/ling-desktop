@@ -1,16 +1,8 @@
 import { formatProjectError } from "@/project-sidebar/view.js";
 import { useOptionalProjectDirectory } from "@/project-sidebar/ProjectDirectoryProvider.js";
 import { useEffect, useRef, useState } from "react";
-import {
-  ChevronRight,
-  Folder,
-  FolderPlus,
-  LoaderCircle,
-  Monitor,
-  Plus,
-  Server,
-  X,
-} from "lucide-react";
+import { ChevronRight, Folder, FolderPlus, Monitor, Plus, Server, X } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type {
   IProjectService,
   VirtualProject,
@@ -24,7 +16,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import {
   Select,
   SelectContent,
@@ -76,7 +68,7 @@ function DeviceOption({ label, status }: { label: string; status?: string }) {
           className="ml-auto flex shrink-0 items-center gap-1.5 text-ui-sm text-foreground-subtle"
         >
           {presentation.icon === "spinner" ? (
-            <LoaderCircle className={`size-3 animate-spin ${presentation.foreground}`} />
+            <LoadingIcon className={`size-3 ${presentation.foreground}`} />
           ) : (
             <span className={`size-2 rounded-full ${presentation.dot}`} />
           )}
@@ -543,7 +535,7 @@ export function ProjectEditor({
                     {remote && selectedDevice && onBrowseExisting ? (
                       <p className="flex flex-wrap items-center gap-x-1 text-ui-sm text-foreground-subtle">
                         {msg("existingOnDeviceHint")}
-                        <button
+                        <ActionButton
                           ref={existingButton}
                           type="button"
                           disabled={busy || Boolean(created)}
@@ -553,7 +545,7 @@ export function ProjectEditor({
                         >
                           {msg("existingOnDeviceAction")}
                           <ChevronRight className="size-3.5" />
-                        </button>
+                        </ActionButton>
                       </p>
                     ) : null}
                   </div>
@@ -624,7 +616,7 @@ export function ProjectEditor({
                       </div>
                     ))}
                     {!fixedFolder && (!remote || !project) ? (
-                      <button
+                      <ActionButton
                         type="button"
                         data-testid="virtual-project-browse"
                         aria-label={msg(needsConnection ? "connectAndBrowse" : "browse")}
@@ -662,7 +654,7 @@ export function ProjectEditor({
                             </span>
                           </>
                         )}
-                      </button>
+                      </ActionButton>
                     ) : null}
                   </div>
                 </fieldset>

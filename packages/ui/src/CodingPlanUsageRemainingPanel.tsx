@@ -10,9 +10,10 @@ import {
   type OAuthProviderId,
   ZAI_PROVIDER_ID,
 } from "@zcode/shared";
-import { ChevronRightIcon, LoaderCircle } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { useMemo } from "react";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import {
   findCodingPlanQuotaLimit,
@@ -341,7 +342,7 @@ export function CodingPlanUsageRemainingPanel({
                   const active = provider.id === state.displayedProviderId;
                   const label = provider.label;
                   return (
-                    <button
+                    <ActionButton
                       key={provider.id}
                       type="button"
                       aria-pressed={active}
@@ -363,7 +364,7 @@ export function CodingPlanUsageRemainingPanel({
                         resolveCodingPlanTabProviderIcon(provider.providerId),
                         "size-3.5",
                       )}
-                    </button>
+                    </ActionButton>
                   );
                 })}
               </div>
@@ -374,7 +375,7 @@ export function CodingPlanUsageRemainingPanel({
       <div className="px-3 py-2">
         {state.loading && !state.visibleSnapshot ? (
           <div className="flex items-center gap-2 p-2 text-ui-base text-foreground-subtle">
-            <LoaderCircle className="size-3.5 animate-spin" />
+            <LoadingIcon className="size-3.5" />
             {intl.formatMessage({ id: "sidebar.usage.plan.loading" })}
           </div>
         ) : state.displayedEntitlement?.error ? (

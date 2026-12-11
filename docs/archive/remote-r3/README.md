@@ -32,7 +32,7 @@
 | 证据 | 必须保留的解释边界 |
 | --- | --- |
 | 2026-08-20/21 SSH 实跑 | 基线并非当前分支祖先，不能证明当前 HEAD；R3-ISSUE-020 仍待验证。原始环境、artifact 路径、通过与阻塞项在对应快照。 |
-| 2026-09-08 首批验证 | 产品基线 `2af3a51991`；原三项 SSH E2E 为 0/3，后续代表通过不等于整套通过。原 artifact 根为 `packages/desktop/.e2e-artifacts/r3-20260907-155200/`。 |
+| 2026-09-08 首批验证 | 产品基线 `2af3a51991`；原三项 SSH E2E 为 0/3，后续代表通过不等于整套通过。原 artifact 根为 `apps/desktop/.e2e-artifacts/r3-20260907-155200/`。 |
 | 环境准备度 / 早期全量 | 连接、登录、配对探针只能证明前置；历史 FAIL、BLOCKED 与清理记录保留在原快照，不转换为当前 PASS。 |
 | Provider 合并决策 | 采用本地编辑、自动 Provisioning；当前合同见 [Provider Provisioning](../../remote/provider-provisioning.md)，遗留项见主规格 §15。 |
 | 旧发布计划和审查 | 用例稳定 ID 由 case 目录承接；执行要求见当前测试方案。历史评论不是新增实施授权。 |

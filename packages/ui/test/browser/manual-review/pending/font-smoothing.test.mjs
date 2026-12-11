@@ -10,7 +10,7 @@ import { chromium } from "playwright-core";
 
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = join(root, "font-smoothing-preview.tsx");
-const artifacts = join(root, "packages/desktop/.e2e-artifacts/font-smoothing");
+const artifacts = join(root, "apps/desktop/.e2e-artifacts/font-smoothing");
 const fixture = `
 import { createRoot } from "react-dom/client";
 import { useStore } from "zustand";

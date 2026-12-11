@@ -1,4 +1,4 @@
-# ZCode
+# Ling Desktop
 
 <div align="center">
   <img src="public/logo/icons/1024x1024.png" alt="ZCode" width="128" height="128" />
@@ -11,7 +11,7 @@
   <a href="README.md">简体中文</a> | English
 </p>
 
-ZCode is an AI coding workspace with desktop, browser, and terminal interfaces. This repository contains the clients, backend services, shared UI, and Agent CLI and runtime source code.
+Ling is a Pi desktop client built on the ZCode UI and its plugin system. The React Native companion is planned.
 
 ## Updates
 
@@ -38,14 +38,14 @@ pnpm bootstrap
 
 `pnpm bootstrap` installs workspace dependencies, prepares local desktop runtime assets, and runs `build:bootstrap`.
 
-The Agent CLI and runtime source code lives in [apps/zcode-cli/](apps/zcode-cli/) as a regular directory included when you clone this repository. No separate checkout or Git submodule initialization is required.
+The [desktop app](apps/desktop/) builds its [Pi runtime](packages/runtime/) independently of the [standalone CLI](tools/zcode-cli/).
 
 Additional setup and build commands:
 
 | Command                        | Purpose                                                                                                                             |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm install`                 | Install dependencies                                                                                                                |
-| `pnpm prepare:desktop-runtime` | Prepare desktop runtime assets, including remote assets by default                                                                  |
+| `pnpm prepare:desktop-runtime` | Prepare local desktop runtime assets                                                                  |
 | `pnpm prepare:remote-assets`   | Prepare remote runtime assets separately                                                                                            |
 | `pnpm bootstrap:with-remote`   | Set up dependencies and local and remote assets, then build the relevant packages sequentially; skip the desktop application bundle |
 | `pnpm build`                   | Recursively run each workspace package's build script, including its asset preparation steps                                        |
@@ -71,20 +71,9 @@ Set `ZCODE_DATA_BASE_DIR` to use a separate development data directory. For exam
 ZCODE_DATA_BASE_DIR="$HOME/.zcode-dev-home" pnpm dev:desktop:test
 ```
 
-### Web Development
+### Server development
 
-Use development mode when editing Web or backend source code:
-
-```bash
-pnpm dev:web
-
-# Set the backend workspace (macOS / Linux)
-ZCODE_SERVER_WORKSPACE=/path/to/project pnpm dev:web
-```
-
-This starts both the Web development server (default: `http://localhost:5173`) and the backend (default: `http://localhost:3030`). Open the Web development server in your browser. `/ws` and general `/api` requests are proxied to the local backend; `/api/v1/oauth/token` is proxied separately to the configured product service.
-
-After changing Agent source code, run `pnpm --filter @zcode/cli... build` and restart the service. To validate the complete distribution, extract and run it as described under Packaging → ZCode CLI distribution below.
+Run `pnpm dev:server` to start [the HTTP server](packages/server/). Desktop development uses `pnpm dev:desktop`.
 
 ### ZCode CLI distribution
 
@@ -113,7 +102,7 @@ See Packaging below for build instructions. `pnpm build:zcode` only creates the 
 
 ### CLI Source Development
 
-See the [CLI usage guide (Chinese)](apps/zcode-cli/docs/usage/README.md) for model configuration, non-interactive runs, tools and extensions, batch evaluation, and trajectory capture.
+See the [CLI usage guide (Chinese)](tools/zcode-cli/docs/usage/README.md) for model configuration, non-interactive runs, tools and extensions, batch evaluation, and trajectory capture.
 
 Use the source entry when developing the TUI or Agent:
 
@@ -123,10 +112,10 @@ pnpm --filter @zcode/cli dev
 
 # Build the CLI and its workspace dependencies
 pnpm --filter @zcode/cli... build
-node apps/zcode-cli/packages/cli/dist/zcode.cjs --help
+node tools/zcode-cli/packages/cli/dist/zcode.cjs --help
 ```
 
-This entry runs the Agent CLI directly and does not handle the distribution's `--web` switch. Use `pnpm dev:web` for Web development, or the extracted `bin/zcode.mjs` shown below to test the unified command.
+This entry runs the Agent CLI directly and does not handle the distribution's `--web` switch. Use the extracted `bin/zcode.mjs` shown below to test the unified command.
 
 ### UI Plugin development
 
@@ -162,7 +151,7 @@ pnpm bundle:desktop -- --os win --arch x64
 pnpm bundle:desktop -- --help
 ```
 
-The default target is macOS arm64, and the default output directory is `packages/desktop/dist/`. `--os` accepts `mac`, `win`, or `linux`; `--arch` accepts `x64` or `arm64`. Packaging and signing require the tools and configuration for the target platform.
+The default target is macOS arm64, and the default output directory is `apps/desktop/dist/`. `--os` accepts `mac`, `win`, or `linux`; `--arch` accepts `x64` or `arm64`. Packaging and signing require the tools and configuration for the target platform.
 
 ### ZCode CLI distribution
 
@@ -208,22 +197,26 @@ node dist/zcode/debug/zcode/bin/zcode.mjs --web \
   --workspace "$PWD" --port 3030 --no-open
 ```
 
-Open `http://127.0.0.1:3030` to validate the complete flow, with one backend serving the Web pages and running the Agent. The port must be available; if `pnpm dev:web` is already running, choose another `--port`.
+Open `http://127.0.0.1:3030` to validate the complete flow, with one backend serving the Web pages and running the Agent. The port must be available; if it is in use, choose another `--port`.
 
 ## Repository Structure
 
-| Directory                                            | Responsibility                                                                          |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `packages/desktop`                                   | Electron Main, Host, Renderer, and desktop packaging                                    |
-| `packages/web`                                       | Web client                                                                              |
-| `packages/server`                                    | HTTP / WebSocket services and remote connections                                        |
-| `packages/zcode-server-cli`                          | Standalone server startup and process management                                        |
-| `packages/ui`                                        | Shared React components, hooks, and Zustand state                                       |
-| `packages/services`                                  | Business services and persistence                                                       |
-| `packages/shared`, `packages/rpc`, `packages/client` | Shared protocols and types, RPC framework, and Agent client SDK                         |
-| `packages/provider`, `packages/provider-node`        | Common provider capabilities and Node implementations                                   |
-| `apps/zcode-cli`                                     | Agent CLI, TUI, runtime, and tools                                                      |
-| `scripts`, `config`, `third-party`                   | Build and maintenance scripts, built-in configuration, and third-party notice materials |
+| Directory | Responsibility |
+| --- | --- |
+| [`apps/desktop`](apps/desktop/) | Electron main, Host, preload, renderer and packaging |
+| [`packages/runtime`](packages/runtime/) | Pi SDK, session execution and workspace coordination |
+| [`packages/ui`](packages/ui/) | React components, hooks and Zustand stores |
+| [`packages/services`](packages/services/) | Services and persistence |
+| [`packages/shared`](packages/shared/), [`packages/rpc`](packages/rpc/), [`packages/client`](packages/client/) | Desktop protocols, RPC and client SDK |
+| [`packages/provider`](packages/provider/), [`packages/provider-node`](packages/provider-node/) | Provider configuration and Node adapters |
+| [`packages/server`](packages/server/), [`packages/zcode-server-cli`](packages/zcode-server-cli/) | Server and standalone launcher |
+| [`packages/plugin-api`](packages/plugin-api/), [`plugins`](plugins/) | Desktop plugin SDK, plugins and shared assets |
+| [`tools/zcode-cli`](tools/zcode-cli/) | Standalone CLI, TUI and tooling |
+| [`scripts`](scripts/), [`docs`](docs/), [`third-party`](third-party/) | Engineering scripts, documentation and third-party notices |
+| [`apps/mobile`](apps/mobile/), [`plugins/mobile-link`](plugins/mobile-link/), [`packages/protocol`](packages/protocol/) | Reserved for React Native, phone connectivity and the cross-device protocol |
+| [`extensions`](extensions/), [`skills`](skills/) | Reserved for first-party Pi extensions and skills |
+
+[Workspace boundaries and acceptance criteria](docs/specs/workspace-layout.md)
 
 ## Project Notice
 

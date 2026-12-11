@@ -1,4 +1,9 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import EmptyState, {
+  EmptyStateTarget,
+  CollectionCount,
+} from "@/components/kokonutui/empty-state.js";
+import AIMemory, { MemoryDisclosure } from "@/components/kokonutui/ai-memory.js";
+import { useEffect, useMemo, useState } from "react";
 import type { ProjectMemoryWorkspaceSummary } from "@zcode/services";
 import {
   TID_SETTINGS_MEMORY_COUNT,
@@ -28,6 +33,7 @@ import { WorkspaceEditorButtonGroup } from "@/WorkspaceEditorButtonGroup.js";
 export type MemoryViewerLoadingState = "idle" | "loading" | "ready" | "error";
 
 export function MemorySettingsViewer({
+  readFile,
   catalogError,
   catalogState,
   selectedWorkspace,
@@ -36,6 +42,7 @@ export function MemorySettingsViewer({
   onScopeKeyChange,
 }: {
   catalogError: string | null;
+  readFile: (params: { workspaceId: string; fileName: string }) => Promise<{ content: string }>;
   catalogState: MemoryViewerLoadingState;
   selectedWorkspace: ProjectMemoryWorkspaceSummary | undefined;
   workspaces: ProjectMemoryWorkspaceSummary[];
@@ -75,18 +82,14 @@ export function MemorySettingsViewer({
 
   if (catalogState === "loading" && workspaces.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-border bg-transparent px-4 py-8 text-center text-ui-base text-foreground-subtle">
+      <EmptyState loading>
         {intl.formatMessage({ id: "settings.memory.viewer.loading" })}
-      </div>
+      </EmptyState>
     );
   }
 
   if (!selectedWorkspace) {
-    return (
-      <div className="rounded-xl border border-dashed border-border bg-transparent px-4 py-8 text-center text-ui-base text-foreground-subtle">
-        {intl.formatMessage({ id: "settings.memory.viewer.empty" })}
-      </div>
-    );
+    return <EmptyState>{intl.formatMessage({ id: "settings.memory.viewer.empty" })}</EmptyState>;
   }
 
   return (
@@ -110,7 +113,9 @@ export function MemorySettingsViewer({
             data-testid={TID_SETTINGS_MEMORY_COUNT}
             className="shrink-0 text-ui-sm text-foreground-subtle"
           >
-            {formatMemoryCount(selectedWorkspace.files.length)}
+            <CollectionCount value={selectedWorkspace.files.length}>
+              {formatMemoryCount(selectedWorkspace.files.length)}
+            </CollectionCount>
           </span>
         </div>
         <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">
@@ -150,16 +155,21 @@ export function MemorySettingsViewer({
               })}
             />
           </div>
-          <div className="overflow-hidden rounded-xl bg-surface">
+          <AIMemory>
             {visibleFiles.map((file, index) => (
-              <Fragment key={file.name}>
-                {index > 0 ? <div className="h-px bg-border/50" aria-hidden="true" /> : null}
-                <div className="flex min-w-0 items-center hover:bg-hover">
+              <MemoryDisclosure
+                key={JSON.stringify([selectedWorkspace.id, file.name, file.updatedAt])}
+                read={async () =>
+                  (await readFile({ workspaceId: selectedWorkspace.id, fileName: file.name }))
+                    .content
+                }
+                title={
                   <div
                     data-testid={testId(TID_SETTINGS_MEMORY_FILE, file.name)}
                     className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left"
                   >
-                    <span
+                    <EmptyStateTarget
+                      first={index === 0}
                       data-testid={testId(TID_SETTINGS_MEMORY_FILE_ICON, file.name)}
                       className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-background"
                     >
@@ -168,7 +178,7 @@ export function MemorySettingsViewer({
                         size={16}
                         className="size-4 shrink-0"
                       />
-                    </span>
+                    </EmptyStateTarget>
                     <span className="min-w-0 flex-1">
                       <span
                         data-testid={testId(TID_SETTINGS_MEMORY_FILE_NAME, file.name)}
@@ -189,16 +199,18 @@ export function MemorySettingsViewer({
                       </span>
                     </span>
                   </div>
+                }
+                actions={
                   <span
                     data-testid={testId(TID_SETTINGS_MEMORY_FILE_EDITOR_ACTIONS, file.name)}
                     className="mr-3 shrink-0"
                   >
                     <WorkspaceEditorButtonGroup workspaceAbsPath={file.path} />
                   </span>
-                </div>
-              </Fragment>
+                }
+              />
             ))}
-          </div>
+          </AIMemory>
         </>
       )}
     </section>

@@ -1,4 +1,6 @@
-import { FolderOpen, LoaderCircle } from "lucide-react";
+import SaveStatus from "@/components/kokonutui/save-status.js";
+import { FolderOpen } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { useCallback, useEffect, useState } from "react";
 import { isDataBaseDirForbiddenWindowsInstallDirError } from "@zcode/shared";
 import {
@@ -108,36 +110,23 @@ export function DataBaseDirControl({
           onClick={() => void handleSave()}
         >
           {isSaving ? (
-            <LoaderCircle className="size-4 animate-spin" />
+            <LoadingIcon className="size-4" />
           ) : (
             intl.formatMessage({ id: "settings.dataBaseDirSave" })
           )}
         </Button>
       </div>
-      {saveState === "saving" ? (
-        <p
-          data-testid={TID_SETTINGS_DATA_BASE_DIR_STATUS}
-          data-state="saving"
-          className="text-ui-base text-foreground-subtle"
-        >
-          {intl.formatMessage({ id: "settings.dataBaseDirCopying" })}
-        </p>
-      ) : saveState === "saved" ? (
-        <p
-          data-testid={TID_SETTINGS_DATA_BASE_DIR_STATUS}
-          data-state="saved"
-          className="text-ui-base text-amber-600 dark:text-amber-400"
-        >
-          {intl.formatMessage({ id: "settings.dataBaseDirRestartRequired" })}
-        </p>
-      ) : saveState === "error" ? (
-        <p
-          data-testid={TID_SETTINGS_DATA_BASE_DIR_STATUS}
-          data-state="error"
-          className="text-ui-base text-destructive"
-        >
-          {intl.formatMessage({ id: errorMessageId })}
-        </p>
+      {saveState !== "idle" ? (
+        <SaveStatus state={saveState} data-testid={TID_SETTINGS_DATA_BASE_DIR_STATUS}>
+          {intl.formatMessage({
+            id:
+              saveState === "saving"
+                ? "settings.dataBaseDirCopying"
+                : saveState === "saved"
+                  ? "settings.dataBaseDirRestartRequired"
+                  : errorMessageId,
+          })}
+        </SaveStatus>
       ) : null}
     </div>
   );

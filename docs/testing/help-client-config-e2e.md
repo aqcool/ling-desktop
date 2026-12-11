@@ -74,7 +74,7 @@ TTL 精确到期、请求未完成时切换 endpoint 保留在可控时钟单测
 
 ## E2E Handoff Notes
 
-- 用户在本机 8/8 通过后明确授权转正；正式路径为 `packages/desktop/test/e2e/feedback/help/help-client-config.test.ts`，默认 desktop E2E 收集。
+- 用户在本机 8/8 通过后明确授权转正；正式路径为 `apps/desktop/test/e2e/feedback/help/help-client-config.test.ts`，默认 desktop E2E 收集。
 - fixture 使用 case-local JSON；模型请求策略 none，全部帮助请求为 synthetic，注明 syntheticReason。
 - 本地 HTTP server 只监听 loopback；每 case 独立 origin，恢复 settings 和临时默认配置文件。
 - 现有 e2e:fixture:check / e2e:promote 只实现 conversation/plugins 域，不能直接处理 settings。
@@ -96,14 +96,14 @@ TTL 精确到期、请求未完成时切换 endpoint 保留在可控时钟单测
 - 迁移到受支持的候选目录后，限定 common provider fixture 重跑 8/8 passed：
   `desktop-e2e-20260904062010268-p58126-9129778db7899df8`。provider capture 的 records 为 0。
 - 帮助配置相关单元测试 36/36 passed（shared reader、remote config、Web resolver、desktop commands）。
-- `pnpm --filter @zcode/desktop typecheck:e2e`、`pnpm typecheck`、`pnpm lint` 全部通过；
+- `pnpm --filter @ling/desktop typecheck:e2e`、`pnpm typecheck`、`pnpm lint` 全部通过；
   lint 41 个既有 warning、0 error。
 
 ### 重跑正式用例
 
 ```bash
-E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json \
-pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/feedback/help/help-client-config.test.ts
+E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json \
+pnpm --filter @ling/desktop test:e2e -- --spec ./test/e2e/feedback/help/help-client-config.test.ts
 ```
 
 先完成 typecheck 再构建/运行 Electron，避免二者同时写 out/host。
@@ -126,6 +126,6 @@ pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/feedback/help/help-cl
 
 ## 可选登录请求头增量验收（2026-11-03）
 
-HC-05 在同一 Chromium 页面依次读取匿名、账号 A、账号 B 和退出状态，断言请求头、同身份去重与缓存隔离。对应 client-config-service.md 的可选登录约定；本次正式 E2E 9/9 通过，证据：`packages/desktop/.e2e-artifacts/desktop-e2e-20261103072354051-p27008-4b1f5847ed2c0020`。
+HC-05 在同一 Chromium 页面依次读取匿名、账号 A、账号 B 和退出状态，断言请求头、同身份去重与缓存隔离。对应 client-config-service.md 的可选登录约定；本次正式 E2E 9/9 通过，证据：`apps/desktop/.e2e-artifacts/desktop-e2e-20261103072354051-p27008-4b1f5847ed2c0020`。
 
 补充隔离运行时：Node/Electron 56 项和 Chromium 默认凭据仓储 5 项检查通过。覆盖公开 HTTP 缓存、匿名/登录 A/登录 B/退出、凭据错误与非法字符、身份缓存隔离、迟到响应、重定向不外发凭据，以及浏览器残缺会话只读。完整包、Windows/Linux、手机实机与生产后台未验收。

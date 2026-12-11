@@ -16,7 +16,7 @@ HTTP fixture 返回合成的 ZCode、Z.ai、BigModel token 及未知扩展字段
 不代表中国区完整登录、真实套餐访问或存量账号兼容已验证。
 
 状态：2026-10-28 已通过，沿用已有 AUTH-07 的完成竞态断言。运行产物：
-`packages/desktop/.e2e-artifacts/desktop-e2e-20261028112642952-p8066-e8fc4f692946a5ae`。
+`apps/desktop/.e2e-artifacts/desktop-e2e-20261028112642952-p8066-e8fc4f692946a5ae`。
 修改前的新日志断言已复现失败，修改后连同原取消、双路径完成及迟到归因断言一起通过。
 
 fixture 同时覆盖换证 URL 和 `ZAI_BUSINESS_BASE_URL`，确保登录完成后自动发起的
@@ -30,7 +30,7 @@ fixture 同时覆盖换证 URL 和 `ZAI_BUSINESS_BASE_URL`，确保登录完成�
 - 用户取消后才返回的兑换 500 不展示旧失败，不改写保留的登录。
 - CLI 定向测试检查整组 CAS 冲突、同值重登 revision、闲置坏凭据隔离及跨渠道清理。
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261028115607624-p64138-6966f329ab2a859e`。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261028115607624-p64138-6966f329ab2a859e`。
 三份规格共五个场景通过，另含损坏凭据恢复、共享 JWT 401 退出。CLI adapters 25 项、bootstrap 9 项通过；类型、Lint、架构检查通过。未据此声称 Windows/Linux、手机或中国区真实套餐已验证。
 
 ## 分区登录入口与存储验证
@@ -44,14 +44,14 @@ fixture 同时覆盖换证 URL 和 `ZAI_BUSINESS_BASE_URL`，确保登录完成�
 
 `v3.18.0` hotfix 回归补充：在上述中国区场景中先投递官网 deep link，确认带归因和不带归因的授权码都不触发客户端兑换；随后释放 polling，验证主会话和关联材料落盘。polling 完成后再投递回调只更新归因，取消后的迟到回调必须拒绝。
 
-2026-11-11 macOS Electron：`auth-config/login/oauth-completion-race.test.ts` 12/12 通过，产物 `packages/desktop/.e2e-artifacts/desktop-e2e-20261110-162553-457`（目录时间为 UTC）。修复前同一中转断言已在 `desktop-e2e-20261110-162344-980` 失败：实际回调仍指向 fixture 的服务端地址。该回归使用真实 Main/Host/RPC 和合成 OAuth 服务，不代表真实上游授权、Windows/Linux 或手机 Web 已完成验收。
+2026-11-11 macOS Electron：`auth-config/login/oauth-completion-race.test.ts` 12/12 通过，产物 `apps/desktop/.e2e-artifacts/desktop-e2e-20261110-162553-457`（目录时间为 UTC）。修复前同一中转断言已在 `desktop-e2e-20261110-162344-980` 失败：实际回调仍指向 fixture 的服务端地址。该回归使用真实 Main/Host/RPC 和合成 OAuth 服务，不代表真实上游授权、Windows/Linux 或手机 Web 已完成验收。
 
-2026-10-28 macOS Electron：三份规格共七个场景通过；最新构建来源的 WelcomeScreen sourcemap 与当前源文件一致。产物 `packages/desktop/.e2e-artifacts/desktop-e2e-20261028120903566-p6156-0de5353fd4d28b7b`。
+2026-10-28 macOS Electron：三份规格共七个场景通过；最新构建来源的 WelcomeScreen sourcemap 与当前源文件一致。产物 `apps/desktop/.e2e-artifacts/desktop-e2e-20261028120903566-p6156-0de5353fd4d28b7b`。
 CLI adapters 27 项、bootstrap 9 项通过。该证据不包含真实套餐调用、MCP、手机和混版本远端；完整接入仍在实施。
 
 ## AUTH-CN-START：国内新账号无 BigModel 关联时使用 Start Plan（pending）
 
-- Spec：`packages/desktop/test/e2e/auth-config/login/manual-review/pending/start-plan-cn-unlinked-login.test.ts`；Manifest：`packages/desktop/test/e2e/fixtures/cases/auth-config/start-plan-cn-unlinked-login.json`；共用夹具 `helpers/start-plan-cn-unlinked-fixture.ts`。
+- Spec：`apps/desktop/test/e2e/auth-config/login/manual-review/pending/start-plan-cn-unlinked-login.test.ts`；Manifest：`apps/desktop/test/e2e/fixtures/cases/auth-config/start-plan-cn-unlinked-login.json`；共用夹具 `helpers/start-plan-cn-unlinked-fixture.ts`。
 - 场景：隔离凭据中种入 `zai_cn` 会话（ZCode 主体、共享 JWT、上游 OAuth token），没有 `oauth:linked_bigmodel`，设置中没有 `providerFamilyDomain` 与连接选择。账号控制面对该 JWT 的 profile 返回成功但无 `bigmodel` 块，Start balance 返回有效体验套餐与 GLM-5.3 额度。
 - 断言：重启后进入工作区而不是登录页；`getAccountAvailability()` 为 `zai_cn`、`families=[]`；BigModel Start 为 `available` 且 `current=true`，Z.ai Start 与 BigModel 个人套餐仍是 `not-connected`；balance 请求带 `Bearer <ZCode JWT>`，任何请求都不带中国区上游 token；以静态 Start 访问约束查询额度不返回 `not_authenticated`；设置页智谱分组只有 `coding-plan:account:bigmodel-start-plan` 一个 Start 入口，详情没有登录按钮；Composer 可选中 BigModel Start 的 GLM-5.3。Z.ai／BigModel 付费入口按原规则保留显示。
 - 运行：manual-review 默认 capture 需要真实模型入口，本例不调用模型，使用显式 replay（`E2E_PROVIDER_REPLAY_FIXTURE_PATH=…/fixtures/upstream/common.json`）。
@@ -63,7 +63,7 @@ CLI adapters 27 项、bootstrap 9 项通过。该证据不包含真实套餐调�
 ## AUTH-CN-STALE-DOMAIN：国内关联账号纠正登录前跳过写入的 Z.ai 运行域（pending）
 
 - 规则：[登录方案](../zcode-login-rework.md)“当前账号用不了、且没有保存过连接选择的 `providerFamilyDomain`”一条。
-- Spec：`packages/desktop/test/e2e/auth-config/login/manual-review/pending/cn-login-stale-provider-family-domain.test.ts`；Manifest：`packages/desktop/test/e2e/fixtures/cases/auth-config/cn-login-stale-provider-family-domain.json`。用例名加入升级 mock 的构建期映射，使购买页 origin 指向本地 mock。
+- Spec：`apps/desktop/test/e2e/auth-config/login/manual-review/pending/cn-login-stale-provider-family-domain.test.ts`；Manifest：`apps/desktop/test/e2e/fixtures/cases/auth-config/cn-login-stale-provider-family-domain.json`。用例名加入升级 mock 的构建期映射，使购买页 origin 指向本地 mock。
 - 场景：隔离凭据种入 `zai_cn` 会话（共享 JWT）和已关联的 BigModel 材料；设置为 `providerFamilyDomain=zai`（模拟登录前在 API Key 页“跳过”选了 Z.ai），已保存 `bigmodel` 个人套餐选择。账号控制面切到无订阅场景，头像菜单没有可用套餐，只能按 family 回退。
 - CSD-01 断言：重启恢复后 `providerFamilyDomain` 变为 `bigmodel`，已保存的 BigModel 选择不变；BigModel 个人套餐与 BigModel Start 的 Account State 均为 `current=true`；头像菜单“升级”打开的购买页请求带 `provider=bigmodel`，没有 `provider=zai` 请求。
 - CSD-02（反向）：Z.ai 主登录、无 BigModel 关联（模拟所选关联套餐的关联已失效被清除），设置为 `providerFamilyDomain=bigmodel` 且已保存 `bigmodel` 个人套餐选择。以启动 profile 查询为锚点再观察 15 秒，domain 必须保持 `bigmodel`，连接选择不得新增 zai。对应 spec“当前关联失效时提示用户重新选择，不自动切换”。首版修复（无条件纠正）在此失败：`desktop-e2e-20261117113030107-p36789-460507979b956ace` 实际切到 `zai`。
@@ -135,20 +135,20 @@ JWT 仍按现有明确专项保留，不因为存在账号 mock 就默认注入�
 
 本机恢复权限回归：`server-websocket.ts` 对 Web Server（有/无连接令牌）及 Source Server Core 分别建立真实 `/ws`，再由同一普通身份领取 capability 建立 `/ws/host`；伪造模式、领票、票据重放均不得取得整库检查/恢复能力。兼容远端 stdio、手机和远端/source-settings attachment 同样拒绝，原始字节、备份集合与恢复代次不变，普通 CRUD 保留。只有本机桌面 local MessagePort attachment 允许恢复，完整 App 的原生确认路径另行验证。覆盖源码与完整 Server release 的实际 Core 进程；未运行前不计覆盖。上一轮 3.17.118 的“受信 Desktop”正向结论已被新授权链检查推翻，不能用作网络恢复权限成立的证据。
 
-2026-11-02 Core 权限增量验收：旧实现真实 Core WebSocket 回归失败（检查/恢复均意外成功）；共用权限函数后两种发布入口均拒绝普通客户端，普通读写、受信 Desktop 检查/完整备份/恢复通过。源码桌面单次 9/9（artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20261102054127242-p21052-0bbe7b26de4013af`）。完整 macOS arm64 Server release 的包内 Node 与实际 Core entry 同项通过；测试仅在临时 HOME 初始化安装身份，没有安装系统服务。完整签名 App 3.17.118 实际 Desktop + 包内 CLI 两渠道 × init/poll/material/config-lock 共 8/8，恢复后旧登录均失败且空库/默认配置保留，新登录成功。两个完整压缩包均与运行文件逐字核对；未公证，Windows/Linux、实体手机、生产账号和真实 SSH 部署仍未验收。
+2026-11-02 Core 权限增量验收：旧实现真实 Core WebSocket 回归失败（检查/恢复均意外成功）；共用权限函数后两种发布入口均拒绝普通客户端，普通读写、受信 Desktop 检查/完整备份/恢复通过。源码桌面单次 9/9（artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20261102054127242-p21052-0bbe7b26de4013af`）。完整 macOS arm64 Server release 的包内 Node 与实际 Core entry 同项通过；测试仅在临时 HOME 初始化安装身份，没有安装系统服务。完整签名 App 3.17.118 实际 Desktop + 包内 CLI 两渠道 × init/poll/material/config-lock 共 8/8，恢复后旧登录均失败且空库/默认配置保留，新登录成功。两个完整压缩包均与运行文件逐字核对；未公证，Windows/Linux、实体手机、生产账号和真实 SSH 部署仍未验收。
 
-2026-11-02 恢复代次增量验收：CLI 29/29（包含两种账号 × 凭据锁/配置锁的 4 个新增 API Key 用例）；当前恢复专项源码 Electron 9/9，产物 `packages/desktop/.e2e-artifacts/desktop-e2e-20261102045424245-p5221-364c55bcf4c46e49`。完整 Developer ID 签名包 3.17.117 的包内 bootstrap/真实 Host RPC 增量场景 6/6、既有 OAuth 暂停/恢复场景 8/8；ZIP 与运行的 App/Agent 字节一致。增量凭据锁场景在隔离文件锁内推进恢复代次并替换空库，配置锁场景通过真实桌面确认恢复；未使用真实账号、未公证，不代表 Windows/Linux/实体手机验收。语言视觉夹具使用实际 Intl 切换入口更新本地偏好与持久化设置，不能只手改 setting.json 后假设浏览器偏好也改变。
+2026-11-02 恢复代次增量验收：CLI 29/29（包含两种账号 × 凭据锁/配置锁的 4 个新增 API Key 用例）；当前恢复专项源码 Electron 9/9，产物 `apps/desktop/.e2e-artifacts/desktop-e2e-20261102045424245-p5221-364c55bcf4c46e49`。完整 Developer ID 签名包 3.17.117 的包内 bootstrap/真实 Host RPC 增量场景 6/6、既有 OAuth 暂停/恢复场景 8/8；ZIP 与运行的 App/Agent 字节一致。增量凭据锁场景在隔离文件锁内推进恢复代次并替换空库，配置锁场景通过真实桌面确认恢复；未使用真实账号、未公证，不代表 Windows/Linux/实体手机验收。语言视觉夹具使用实际 Intl 切换入口更新本地偏好与持久化设置，不能只手改 setting.json 后假设浏览器偏好也改变。
 
-恢复专项保留为 [auth-config/credentials/manual-review/pending/credential-store-recovery.test.ts](../../packages/desktop/test/e2e/auth-config/credentials/manual-review/pending/credential-store-recovery.test.ts)，当前包含 **10 个 case**：7 个桌面恢复与交互场景、1 个条件写入/删除代次场景、1 个网络入口与本机权限边界场景、1 个旧纯归因回调代次场景（两个账号族的实际服务与文件 IO）。2026-11-02 完整单次 **10/10** 已通过（artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20261102071941569-p25646-202a4d1453c803dd`）；下述单次 9/9 为新增前的历史运行。2026-11-02 完整单次运行 **9/9** 通过，证据为 `packages/desktop/.e2e-artifacts/desktop-e2e-20261102060826266-p40462-134332e03a98a116`；其中网络 case 覆盖 9 组入口与 attachment 配置，不是 9 个独立 case。
+恢复专项保留为 [auth-config/credentials/manual-review/pending/credential-store-recovery.test.ts](../../apps/desktop/test/e2e/auth-config/credentials/manual-review/pending/credential-store-recovery.test.ts)，当前包含 **10 个 case**：7 个桌面恢复与交互场景、1 个条件写入/删除代次场景、1 个网络入口与本机权限边界场景、1 个旧纯归因回调代次场景（两个账号族的实际服务与文件 IO）。2026-11-02 完整单次 **10/10** 已通过（artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20261102071941569-p25646-202a4d1453c803dd`）；下述单次 9/9 为新增前的历史运行。2026-11-02 完整单次运行 **9/9** 通过，证据为 `apps/desktop/.e2e-artifacts/desktop-e2e-20261102060826266-p40462-134332e03a98a116`；其中网络 case 覆盖 9 组入口与 attachment 配置，不是 9 个独立 case。
 
-与单入口登录、系统安全存储集成后（2026-11-05）：重新登录与旧 OAuth 响应两例在登录前显式选全球区，使夹具的 hold-poll / enable-poll 作用于 zai 流程（国内 zai_cn 只受 cn-ready 控制）；重新登录以主 JWT 写入为准。双 Host 重复确认例按解密值断言，合成明文会被迁移为密文。replay 模式单次 **10/10** 通过（artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20261105121500371-p26803-4a3b2bc9274a2b3d`），运行日志确认旧 zai 轮询结果在另一 Host 恢复后以 `ZCODE_CREDENTIAL_STORE_CHANGED` 被拒绝。仍为 pending，未人工转正。
+与单入口登录、系统安全存储集成后（2026-11-05）：重新登录与旧 OAuth 响应两例在登录前显式选全球区，使夹具的 hold-poll / enable-poll 作用于 zai 流程（国内 zai_cn 只受 cn-ready 控制）；重新登录以主 JWT 写入为准。双 Host 重复确认例按解密值断言，合成明文会被迁移为密文。replay 模式单次 **10/10** 通过（artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20261105121500371-p26803-4a3b2bc9274a2b3d`），运行日志确认旧 zai 轮询结果在另一 Host 恢复后以 `ZCODE_CREDENTIAL_STORE_CHANGED` 被拒绝。仍为 pending，未人工转正。
 
 以下为 2026-10-29 的历史分组证据，只覆盖当时的 8 个 case，不代表当前专项总数，也不覆盖后来新增的条件写入/删除代次及完整网络提权边界：
 
-- 既有源码 Electron 场景 **7/7** 通过，证据为 `packages/desktop/.e2e-artifacts/desktop-e2e-20261029-082358-487`，包含已有不完整备份保留与独立完整备份恢复。
-- 新增 Web Server 场景 **1/1** 通过，证据为 `packages/desktop/.e2e-artifacts/desktop-e2e-20261029-085713-935`。实际 HTTP/WS 普通客户端调用 inspectStore/recoverStore 均返回 `feature_disabled`，损坏原件不变，普通 load/save/delete 仍成功；断言结果保存在该目录的 `server-credential-rpc-denied.json`。此次仅筛选运行新增项，未重新整组运行，不记为单次 8/8。
+- 既有源码 Electron 场景 **7/7** 通过，证据为 `apps/desktop/.e2e-artifacts/desktop-e2e-20261029-082358-487`，包含已有不完整备份保留与独立完整备份恢复。
+- 新增 Web Server 场景 **1/1** 通过，证据为 `apps/desktop/.e2e-artifacts/desktop-e2e-20261029-085713-935`。实际 HTTP/WS 普通客户端调用 inspectStore/recoverStore 均返回 `feature_disabled`，损坏原件不变，普通 load/save/delete 仍成功；断言结果保存在该目录的 `server-credential-rpc-denied.json`。此次仅筛选运行新增项，未重新整组运行，不记为单次 8/8。
 
-独立手机路径：390×844 浏览器通过实际手机 attachment 拒绝 inspectStore/recoverStore，并验证桌面恢复后重新连接，证据为 `packages/desktop/.e2e-artifacts/desktop-e2e-20261029-082549-046`（非物理手机）。独立完整签名包 3.16.100 已验证取消、不完整备份恢复、空库和登录入口；后续 3.16.103 对齐严格 UTF-8 的 CLI 后重新验证相同原生恢复流程。源码测试桥未包含在正式包内；Server 场景使用独立 HTTP/WS 进程，不宣称包含于桌面正式包。专项尚未转正或完成跨平台 CI 准入。
+独立手机路径：390×844 浏览器通过实际手机 attachment 拒绝 inspectStore/recoverStore，并验证桌面恢复后重新连接，证据为 `apps/desktop/.e2e-artifacts/desktop-e2e-20261029-082549-046`（非物理手机）。独立完整签名包 3.16.100 已验证取消、不完整备份恢复、空库和登录入口；后续 3.16.103 对齐严格 UTF-8 的 CLI 后重新验证相同原生恢复流程。源码测试桥未包含在正式包内；Server 场景使用独立 HTTP/WS 进程，不宣称包含于桌面正式包。专项尚未转正或完成跨平台 CI 准入。
 
 补充回归：凭据库整体为非法 JSON 或值类型不符时，真实 Host 的账号状态读取失败，登录页仍显示 Z.ai 和 BigModel 渠道。原始文件必须逐字保留；不能假装已登录，也不因渠道读取失败自动恢复或重建整库。显式恢复仍走上面的用户确认流程，与单条密文损坏的清理合同分开验收。
 
@@ -158,8 +158,8 @@ JWT 仍按现有明确专项保留，不因为存在账号 mock 就默认注入�
 
 | 字段             | 内容                                                                                  |
 | ---------------- | ------------------------------------------------------------------------------------- |
-| Spec             | `packages/desktop/test/e2e/auth-config/credentials/oauth-credential-recovery.test.ts` |
-| Fixture manifest | `packages/desktop/test/e2e/fixtures/cases/auth-config/oauth-credential-recovery.json` |
+| Spec             | `apps/desktop/test/e2e/auth-config/credentials/oauth-credential-recovery.test.ts` |
+| Fixture manifest | `apps/desktop/test/e2e/fixtures/cases/auth-config/oauth-credential-recovery.json` |
 | Provider fixture | 无，`providerRequestPolicy: "none"`                                                   |
 | 当前状态         | 已转正，正式路径 cold-start case                                                      |
 
@@ -200,15 +200,15 @@ JWT 仍按现有明确专项保留，不因为存在账号 mock 就默认注入�
 
 ### 转正说明
 
-该 spec 已位于正式路径 `packages/desktop/test/e2e/auth-config/credentials/oauth-credential-recovery.test.ts`，会被默认 `./test/e2e/**/*.test.ts` 收集，不在 `manual-review/pending` 下。因此不执行 `promote-conversation-e2e.mjs` 的移动流程；本次转正补齐正式 manifest 与 auth/config 覆盖文档。
+该 spec 已位于正式路径 `apps/desktop/test/e2e/auth-config/credentials/oauth-credential-recovery.test.ts`，会被默认 `./test/e2e/**/*.test.ts` 收集，不在 `manual-review/pending` 下。因此不执行 `promote-conversation-e2e.mjs` 的移动流程；本次转正补齐正式 manifest 与 auth/config 覆盖文档。
 
 ### 实际验证结论
 
 2026-07-09 已执行：
 
-- `pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/auth-config/credentials/oauth-credential-recovery.test.ts`
+- `pnpm --filter @ling/desktop test:e2e -- --spec ./test/e2e/auth-config/credentials/oauth-credential-recovery.test.ts`
   - 结果：通过，1 个 spec / 1 个 case passed。
-  - Artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260709-042306-597/summary.md`。
+  - Artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260709-042306-597/summary.md`。
   - 结论：冷启动遇到无法解密的 OAuth 凭据时，Z.ai 与 BigModel 登录渠道均可见，页面没有 OAuth 错误提示，损坏登录态被清理。
 
 Docker 准入暂不执行：该 case 不依赖 provider replay，也不属于 conversation Docker preset。
@@ -226,8 +226,8 @@ Docker 准入暂不执行：该 case 不依赖 provider replay，也不属于 co
 
 | 字段             | 内容                                                                                         |
 | ---------------- | -------------------------------------------------------------------------------------------- |
-| Spec             | `packages/desktop/test/e2e/workspace/runtime/provider-readiness-agent-startup.test.ts`       |
-| Fixture manifest | `packages/desktop/test/e2e/fixtures/cases/auth-config/provider-readiness-agent-startup.json` |
+| Spec             | `apps/desktop/test/e2e/workspace/runtime/provider-readiness-agent-startup.test.ts`       |
+| Fixture manifest | `apps/desktop/test/e2e/fixtures/cases/auth-config/provider-readiness-agent-startup.json` |
 | Provider fixture | 无，`providerRequestPolicy: "none"`                                                          |
 | 当前状态         | 已转正，正式路径 cold-start case                                                             |
 
@@ -259,16 +259,16 @@ desktop local 使用隔离 HOME 冷启动；CLI session DB 与 App tasks-index �
 ### 实际验证结论
 
 2026-10-16 修复后复跑：1 个 spec / 1 个 case passed。Artifact：
-`packages/desktop/.e2e-artifacts/desktop-e2e-20261016040830885-p3810818-9b9ec2468aec7c23/summary.md`。
+`apps/desktop/.e2e-artifacts/desktop-e2e-20261016040830885-p3810818-9b9ec2468aec7c23/summary.md`。
 新增断言确认首个 Provider 就绪后保留原文、发送按钮启用、pending command 仍为空，
 同一 workspace Agent 保持 1 个；模型控件通过共享解码函数校验 Personal 实例身份。
 共享 Hook 单测覆盖本地/远端 identity；未执行真实手机配对 E2E。
 
 2026-07-20 已执行：
 
-- `pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/workspace/runtime/provider-readiness-agent-startup.test.ts`
+- `pnpm --filter @ling/desktop test:e2e -- --spec ./test/e2e/workspace/runtime/provider-readiness-agent-startup.test.ts`
   - 结果：通过，1 个 spec / 1 个 case passed。
-  - Artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260720121301941-p51454-824198917812e029/summary.md`。
+  - Artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260720121301941-p51454-824198917812e029/summary.md`。
   - Provider capture：`upstream-provider.json` 的 `records` 为空，符合 `providerRequestPolicy: "none"`。
   - 结论：空 provider 冷启动时真实历史可见、可点开读取，新草稿首发仍被门禁拒绝；保存 provider 后复用同一目标 workspace Agent 并完成模型水合。
 
@@ -276,14 +276,14 @@ Docker 准入不执行：该 auth/config case 不依赖 provider replay，也不
 
 ## AUTH-03: ZCode JWT 过期后重新认证
 
-2026-10-12 隔离 Electron 自动复测：1 case passed；artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20261012-113824-131/summary.md`。确认本轮运行时恢复入口变更没有破坏冷启动过期清理和登录入口；仍保留 pending。
+2026-10-12 隔离 Electron 自动复测：1 case passed；artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20261012-113824-131/summary.md`。确认本轮运行时恢复入口变更没有破坏冷启动过期清理和登录入口；仍保留 pending。
 
 ### Case 定义
 
 | 字段             | 内容                                                                                    |
 | ---------------- | --------------------------------------------------------------------------------------- |
-| Spec             | `packages/desktop/test/e2e/auth-config/session/jwt-expiry-reauthentication.test.ts`     |
-| Fixture manifest | `packages/desktop/test/e2e/fixtures/cases/auth-config/jwt-expiry-reauthentication.json` |
+| Spec             | `apps/desktop/test/e2e/auth-config/session/jwt-expiry-reauthentication.test.ts`     |
+| Fixture manifest | `apps/desktop/test/e2e/fixtures/cases/auth-config/jwt-expiry-reauthentication.json` |
 | Provider fixture | 无，`providerRequestPolicy: "none"`                                                     |
 | 当前状态         | 候选 case，等待人工确认过期提示与重新登录入口后转正                                     |
 
@@ -338,9 +338,9 @@ Welcome 展示 Z.ai + BigModel 登录入口
 
 2026-08-06 已执行：
 
-- `ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/auth-config/session/jwt-expiry-reauthentication.test.ts`
+- `ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @ling/desktop test:e2e -- --spec ./test/e2e/auth-config/session/jwt-expiry-reauthentication.test.ts`
   - 结果：通过，1 个 spec / 1 个 case passed。
-  - Artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260806040559238-p94707-95e800e8762670fe/summary.md`。
+  - Artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260806040559238-p94707-95e800e8762670fe/summary.md`。
   - 运行时发现并修复：provider 启动门禁的 `open=false` 曾无条件清空 `session-expired`，导致用户确认后重新登录页被工作区覆盖；现在门禁只关闭自己拥有的 `startup-provider-required`。
   - Provider capture 没有模型请求，符合 `providerRequestPolicy: "none"`。
 
@@ -354,14 +354,14 @@ Welcome 展示 Z.ai + BigModel 登录入口
 
 共享 JWT 与业务 access_token 使用同一个过期提示入口，确认后直接进入 Welcome 登录页。用例已改为本地 HTTP fixture 暂停真实 Host 余额请求，返回 HTTP 401；不再用 main net.fetch mock 代替 Host transport。确认前清理 OAuth/JWT、保留独立 Bot 凭据，确认后断言登录入口可见、app.relaunch/quit 均未调用。
 
-隔离 Electron 自动复测：1 case passed；artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20261012-113752-866/summary.md`。用例保留 pending；以下重启断言及运行记录是历史背景。
+隔离 Electron 自动复测：1 case passed；artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20261012-113752-866/summary.md`。用例保留 pending；以下重启断言及运行记录是历史背景。
 
 ### Case 定义
 
 | 字段             | 内容                                                                            |
 | ---------------- | ------------------------------------------------------------------------------- |
-| Spec             | `packages/desktop/test/e2e/auth-config/session/jwt-401-auto-logout.test.ts`     |
-| Fixture manifest | `packages/desktop/test/e2e/fixtures/cases/auth-config/jwt-401-auto-logout.json` |
+| Spec             | `apps/desktop/test/e2e/auth-config/session/jwt-401-auto-logout.test.ts`     |
+| Fixture manifest | `apps/desktop/test/e2e/fixtures/cases/auth-config/jwt-401-auto-logout.json` |
 | Provider fixture | 无，`providerRequestPolicy: "none"`                                             |
 | 当前状态         | 候选 case，等待人工确认 401 触发提示、凭据清理和重启动作后转正                  |
 
@@ -426,8 +426,8 @@ Renderer 显示“登录已过期”
 
 | 字段             | 内容                                                                                                     |
 | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| Spec             | `packages/desktop/test/e2e/auth-config/session/manual-review/pending/logout-relaunch-login-gate.test.ts` |
-| Fixture manifest | `packages/desktop/test/e2e/fixtures/cases/auth-config/logout-relaunch-login-gate.json`                   |
+| Spec             | `apps/desktop/test/e2e/auth-config/session/manual-review/pending/logout-relaunch-login-gate.test.ts` |
+| Fixture manifest | `apps/desktop/test/e2e/fixtures/cases/auth-config/logout-relaunch-login-gate.json`                   |
 | HTTP fixture     | 复用 `helpers/oauth-completion-race-fixture.ts`（合成 OAuth 控制面，中国区 poll 返回 ready）             |
 | Provider fixture | 无，`providerRequestPolicy: "none"`                                                                      |
 | 当前状态         | 候选 case，等待人工确认后转正                                                                            |
@@ -474,8 +474,8 @@ Renderer 显示“登录已过期”
 
 | 字段             | 内容                                                                                                     |
 | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| Spec             | `packages/desktop/test/e2e/coding-plan/account/subagent-coding-plan-login-catalog-stale.test.ts`         |
-| Fixture manifest | `packages/desktop/test/e2e/fixtures/cases/auth-config/subagent-coding-plan-login-catalog-stale.json`     |
+| Spec             | `apps/desktop/test/e2e/coding-plan/account/subagent-coding-plan-login-catalog-stale.test.ts`         |
+| Fixture manifest | `apps/desktop/test/e2e/fixtures/cases/auth-config/subagent-coding-plan-login-catalog-stale.json`     |
 | Provider fixture | 无模型请求；OAuth、`release/latest`、`client/configs`、套餐与 API key 接口均由 case-local HTTP mock 固定 |
 | 当前状态         | 已转正，正式路径登录后 UI 可用性与当前 Environment Model Selection 就绪 case                             |
 
@@ -520,23 +520,23 @@ Settings 的模型成员和能力唯一来源是 Local Host 的 Model Selection 
 
 ### 自动运行记录
 
-- `ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @zcode/desktop test:e2e:serial -- --spec ./test/e2e/manual-review/pending/subagent-coding-plan-login-catalog-stale.test.ts`
+- `ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @ling/desktop test:e2e:serial -- --spec ./test/e2e/manual-review/pending/subagent-coding-plan-login-catalog-stale.test.ts`
   - 结果：通过，1 个 spec / 1 个 case passed。
   - Runtime 证据：`workspace/readState` 返回 `modelCount=5`，renderer workspace catalog 包含 `builtin:bigmodel-coding-plan/GLM-5.2` 及其 reasoning 档位，Subagent effort 控件为 supported。
-  - Artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260819-070650-011/summary.md`。
+  - Artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260819-070650-011/summary.md`。
   - Provider capture 没有模型请求，符合 `providerRequestPolicy: "none"`。
 - 隔离回归：同一 WDIO run 中先执行 AUTH-04，再执行 `coding-plan-team-usage.test.ts`。
   - 结果：通过，2 个 spec / 19 个 case passed；后续 18 个普通 Coding Plan case 全部恢复默认 Team Plan mock 状态。
-  - Artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260819-102158-548/summary.md`。
-- 转正后正式路径：`pnpm --filter @zcode/desktop test:e2e:serial -- --spec ./test/e2e/coding-plan/account/subagent-coding-plan-login-catalog-stale.test.ts`
+  - Artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260819-102158-548/summary.md`。
+- 转正后正式路径：`pnpm --filter @ling/desktop test:e2e:serial -- --spec ./test/e2e/coding-plan/account/subagent-coding-plan-login-catalog-stale.test.ts`
   - 结果：通过，1 个 spec / 1 个 case passed；首次通过率 100%，无 flaky 或 infra failure。
-  - Artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260819-103737-817/summary.md`。
+  - Artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260819-103737-817/summary.md`。
 - Review 优化后重跑正式路径：登录前后使用不同 `config_version`，带版本目录保持不可变。
   - 结果：通过，1 个 spec / 1 个 case passed；首次通过率 100%，无 flaky 或 infra failure。
-  - Artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260819-114837-011/summary.md`。
+  - Artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260819-114837-011/summary.md`。
 - 2026-08-27 合并 `origin/staging` 并适配 Desktop OAuth polling mock 后重跑正式路径：catalog 保持 `loading` 且缺 GLM-5.2 时先验证控件 supported，再切到 `ready` 等待 runtime catalog 出现 Coding Plan `high` / `max`。
   - 结果：通过，1 个 spec / 1 个 case passed；无 provider request。
-  - Artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260827-103453-349/summary.md`。
+  - Artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260827-103453-349/summary.md`。
 
 ### 转正说明
 
@@ -560,22 +560,22 @@ CR-01 本地隔离 Electron 回归（2026-10-12），以下三组各 1 case pass
 
 | 场景                      | 运行产物                                                                     |
 | ------------------------- | ---------------------------------------------------------------------------- |
-| ZAI 有效身份、业务普通403 | `packages/desktop/.e2e-artifacts/desktop-e2e-20261012-130134-910/summary.md` |
-| ZAI 有效身份、业务空200   | `packages/desktop/.e2e-artifacts/desktop-e2e-20261012-130212-817/summary.md` |
-| ZAI 真正401后进入重新登录 | `packages/desktop/.e2e-artifacts/desktop-e2e-20261012-130238-083/summary.md` |
+| ZAI 有效身份、业务普通403 | `apps/desktop/.e2e-artifacts/desktop-e2e-20261012-130134-910/summary.md` |
+| ZAI 有效身份、业务空200   | `apps/desktop/.e2e-artifacts/desktop-e2e-20261012-130212-817/summary.md` |
+| ZAI 真正401后进入重新登录 | `apps/desktop/.e2e-artifacts/desktop-e2e-20261012-130238-083/summary.md` |
 
 本轮隔离 Electron 自动复测（2026-10-12），三组各 1 case passed：
 
 | 场景                             | 运行产物                                                                     |
 | -------------------------------- | ---------------------------------------------------------------------------- |
-| BigModel 身份接口空正文 HTTP 200 | `packages/desktop/.e2e-artifacts/desktop-e2e-20261012-113906-886/summary.md` |
-| ZAI HTTP 200 + 数值业务 401      | `packages/desktop/.e2e-artifacts/desktop-e2e-20261012-112942-876/summary.md` |
-| BigModel HTTP 401                | `packages/desktop/.e2e-artifacts/desktop-e2e-20261012-113245-109/summary.md` |
+| BigModel 身份接口空正文 HTTP 200 | `apps/desktop/.e2e-artifacts/desktop-e2e-20261012-113906-886/summary.md` |
+| ZAI HTTP 200 + 数值业务 401      | `apps/desktop/.e2e-artifacts/desktop-e2e-20261012-112942-876/summary.md` |
+| BigModel HTTP 401                | `apps/desktop/.e2e-artifacts/desktop-e2e-20261012-113245-109/summary.md` |
 
 采用本地 HTTP fixture 和合成凭据；用例继续保留 pending。未验证真实后端、手机或 Windows/Linux 设备，不声称正式 CI 准入。
 
-- 候选 spec：`packages/desktop/test/e2e/auth-config/session/access-token-401-auto-logout.test.ts`。
-- manifest：`packages/desktop/test/e2e/fixtures/cases/auth-config/access-token-401-auto-logout.json`。
+- 候选 spec：`apps/desktop/test/e2e/auth-config/session/access-token-401-auto-logout.test.ts`。
+- manifest：`apps/desktop/test/e2e/fixtures/cases/auth-config/access-token-401-auto-logout.json`。
 - 输入：隔离 HOME 的 BigModel 旧版用户资料缓存、不同值的业务 access token 与未被判定过期的 ZCode JWT，以及一个独立 Bot 凭据。
 - 动作：启动资料迁移真实发出 userinfo 请求；本地 HTTP fixture 暂停响应，待 UI 可用后返回 HTTP 401，或通过 `ZCODE_E2E_AUTH_EXPIRY_HTTP_STATUS=200` 返回 HTTP 200 + `{"code":401,"msg":"登录状态已过期","success":false}`。用例确认 fixture 实际启用的状态码；其它控制面请求返回正常 200，避免 JWT 401 掩盖新增判断。
 - 断言：fixture 确认请求用的是业务 token；原过期弹窗出现；确认前 active/token/profile/JWT 已清除且 Bot 凭据保留；确认后经 preload 发出原 RelaunchApp 命令。测试在主进程 IPC 边界截断命令，不实际执行退出/重启，避免 Host 关闭屏障干扰 WebDriver 收尾。
@@ -597,7 +597,7 @@ CR-01 本地隔离 Electron 回归（2026-10-12），以下三组各 1 case pass
 - 服务层先在原 JWT 判断上复现 4 项失败；增加匹配后，凭据分类及既有 API client 回归共 41 项通过，另有 4 项原 OAuth logout/资料迁移清理回归通过。
 - Electron E2E 最终 1/1 通过，运行 ID：`desktop-e2e-20260908035743975-p37710-5701199aa046d5f2`。最后一次仅调整测试的 IPC 截断点，复用此前同一业务源码构建的产物（`ZCODE_E2E_SKIP_BUILD=1 ZCODE_E2E_SKIP_AGENT_BUILD=1`）。
 - 首轮并行类型检查覆盖 Host 构建输出导致启动失败；分开执行后定位到测试 mock 重启仍执行 Host 关闭屏障，引发 WebDriver 收尾超时；改在 IPC 边界记录命令后完整通过。业务实现未因这些测试环境问题扩展范围。
-- `pnpm typecheck`、`pnpm --filter @zcode/desktop typecheck:e2e`、`pnpm lint` 均通过；Lint 有 43 条既有警告，新增文件专项检查为 0 警告/0 错误。
+- `pnpm typecheck`、`pnpm --filter @ling/desktop typecheck:e2e`、`pnpm lint` 均通过；Lint 有 43 条既有警告，新增文件专项检查为 0 警告/0 错误。
 - 当前 fixture checker 不支持 auth/config pending spec，命令返回不支持该目录；不将此结果计为 fixture 校验通过。
 - macOS arm64，测试 runner Node 24.12.0，Electron 41.0.3 内置 Node 24.14.0。未验证真实平台失效响应、Windows/Linux、手机 shared-host UI 或人工视觉验收。
 
@@ -616,32 +616,32 @@ Todo103 本轮运行证据记录在 staging-integration ledger。
 - Electron：重跑既有隔离 AUTH-06，验证当前 token 的真实 Host userinfo 401 仍完成原凭据清理、Bot 独立、唯一提示和确认重启命令。精确的读取/入队竞态由上述服务层测试覆盖，未将其记作 Electron 并发场景覆盖。
 - 沿用现有 pending case 与合成凭据，不使用真实平台或用户文件。
 - 最终验证：`pnpm exec vitest run packages/services/test/oauthUnauthorizedLogout.test.ts packages/services/test/oauthUnauthorizedRequest.test.ts packages/services/test/nodeApiClient.test.ts packages/services/test/nodeApiClientEndpoint.test.ts packages/services/test/oauthService.test.ts`：148/148 通过，含 9 项新竞态/通知回归。
-- `pnpm typecheck`、`pnpm --filter @zcode/desktop typecheck:e2e`、`pnpm lint`、`pnpm architecture:check --changed` 通过；lint 为 46 条既有警告、0 错误。
-- `ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/auth-config/session/access-token-401-auto-logout.test.ts`：最终代码重新构建 App/Agent 后 1/1 通过，未设置 skip build。制品：`packages/desktop/.e2e-artifacts/desktop-e2e-20260909071607852-p66392-b7f49a248cd9bd36/summary.json`。
+- `pnpm typecheck`、`pnpm --filter @ling/desktop typecheck:e2e`、`pnpm lint`、`pnpm architecture:check --changed` 通过；lint 为 46 条既有警告、0 错误。
+- `ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @ling/desktop test:e2e -- --spec ./test/e2e/auth-config/session/access-token-401-auto-logout.test.ts`：最终代码重新构建 App/Agent 后 1/1 通过，未设置 skip build。制品：`apps/desktop/.e2e-artifacts/desktop-e2e-20260909071607852-p66392-b7f49a248cd9bd36/summary.json`。
 - macOS arm64；保留现有 IPC 拦截以验证 RelaunchApp 命令，不执行真实进程重启。手机 shared-host、Windows/Linux 和真实平台响应未补跑。
 
-- 跟进审查基线检查后，已 rebase 到 `a1fcf91ec11ab34d263b6347bc704b5dd09ac016`；WDIO 冲突保留新增的安全校验 fixture 与认证 fixture 两个按 case 启用的入口。rebase 后再次通过上述 148 项单测、typecheck、E2E typecheck、lint 和 architecture 检查，App/Agent 重新构建后 AUTH-06 为 1/1 通过。最新制品：`packages/desktop/.e2e-artifacts/desktop-e2e-20260909072706868-p75427-b55cce637bf05b15/summary.json`。
+- 跟进审查基线检查后，已 rebase 到 `a1fcf91ec11ab34d263b6347bc704b5dd09ac016`；WDIO 冲突保留新增的安全校验 fixture 与认证 fixture 两个按 case 启用的入口。rebase 后再次通过上述 148 项单测、typecheck、E2E typecheck、lint 和 architecture 检查，App/Agent 重新构建后 AUTH-06 为 1/1 通过。最新制品：`apps/desktop/.e2e-artifacts/desktop-e2e-20260909072706868-p75427-b55cce637bf05b15/summary.json`。
 
 ### AUTH-06 CR-01 URL 配置回归（2026-09-09）
 
 - 新增 25 项 URL 边界测试：BigModel/ZAI 非法、相对、非 HTTP(S) 与空白配置；坏候选不影响有效候选；无效请求与全部候选非法；无关配置不参与 userinfo 分类；原 JWT 分支保持兼容。实现前 13 项失败，修复后分类器测试 51/51、上述五个服务测试文件合计 173/173 通过。
 - 运行真实 NodeApiClient/helper 的合成凭据探针：无效业务 base + 有效 userinfo、无效 userinfo + 有效 customerInfo 均保留 HTTP 401，并各触发一次失效回调。未请求真实平台或读取用户凭据。
 - `pnpm typecheck`（含 Desktop E2E）、`pnpm lint`（46 条既有警告、0 错误）、`pnpm architecture:check -- --changed`（0 violations）通过。
-- 重新构建 App/Agent 后运行上述 AUTH-06 命令，1/1 通过；制品：`packages/desktop/.e2e-artifacts/desktop-e2e-20260909081228959-p89316-72990aef331d8ad0/summary.json`。异常配置分支由服务测试覆盖，Electron 验证正常 401 交互链路；保留前述 pending、macOS 与重启 IPC 拦截边界，手机 shared-host/Windows/Linux 未补跑。
+- 重新构建 App/Agent 后运行上述 AUTH-06 命令，1/1 通过；制品：`apps/desktop/.e2e-artifacts/desktop-e2e-20260909081228959-p89316-72990aef331d8ad0/summary.json`。异常配置分支由服务测试覆盖，Electron 验证正常 401 交互链路；保留前述 pending、macOS 与重启 IPC 拦截边界，手机 shared-host/Windows/Linux 未补跑。
 
 ### AUTH-06：HTTP 200 业务 401 回归（2026-10-08）
 
 - 原因：业务登录过期返回 HTTP 200 + JSON 数值 code=401，旧请求观察器没有进入退出与重启提示链路。身份、企业定价、团队订阅详情复用同一当前凭据白名单及会话队列复核。
 - 服务层 8 个相关测试文件 260/260 通过；覆盖 BigModel/ZAI 三接口、并发仅一次清理/通知、重新登录/刷新后旧响应不清理新会话、原响应正文可读、空/损坏正文及 SSE 不误判。
-- `pnpm typecheck`、`pnpm --filter @zcode/desktop typecheck:e2e`、`pnpm lint`（68 条其它文件既有警告、0 错误）、`pnpm architecture:check --changed`（0 violations）、变更代码格式检查通过。
-- pending replay 需显式传入 `E2E_PROVIDER_HTTP_MODE=replay` 和 `E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json`，再以 `ZCODE_E2E_AUTH_EXPIRY_HTTP_STATUS=200` 或 `401` 运行本用例；没有模型请求。fixture checker 当前只支持 conversation-session/plugin，不支持此 auth-config 路径；AUTH-06 manifest 保持无模型请求声明。
-- HTTP 200 + 业务 401：重新构建 App/Agent 后 1/1 通过；制品 `packages/desktop/.e2e-artifacts/desktop-e2e-20261008081902034-p54677-f19c52bf23b72057/summary.json`。
-- HTTP 401：复用上一次相同源码的 App 产物（`ZCODE_E2E_SKIP_BUILD=1`）、重新构建 Agent 后 1/1 通过；制品 `packages/desktop/.e2e-artifacts/desktop-e2e-20261008082005216-p55748-74de9060da312d0b/summary.json`。
+- `pnpm typecheck`、`pnpm --filter @ling/desktop typecheck:e2e`、`pnpm lint`（68 条其它文件既有警告、0 错误）、`pnpm architecture:check --changed`（0 violations）、变更代码格式检查通过。
+- pending replay 需显式传入 `E2E_PROVIDER_HTTP_MODE=replay` 和 `E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json`，再以 `ZCODE_E2E_AUTH_EXPIRY_HTTP_STATUS=200` 或 `401` 运行本用例；没有模型请求。fixture checker 当前只支持 conversation-session/plugin，不支持此 auth-config 路径；AUTH-06 manifest 保持无模型请求声明。
+- HTTP 200 + 业务 401：重新构建 App/Agent 后 1/1 通过；制品 `apps/desktop/.e2e-artifacts/desktop-e2e-20261008081902034-p54677-f19c52bf23b72057/summary.json`。
+- HTTP 401：复用上一次相同源码的 App 产物（`ZCODE_E2E_SKIP_BUILD=1`）、重新构建 Agent 后 1/1 通过；制品 `apps/desktop/.e2e-artifacts/desktop-e2e-20261008082005216-p55748-74de9060da312d0b/summary.json`。
 - 两次均验证确认前凭据清理、Bot 凭据保留、唯一原过期弹窗及确认后 RelaunchApp 命令。沿用 IPC 拦截，不声称实际进程重启；macOS arm64 验证，手机 shared-host、Windows/Linux 未实机回归。复用原 UI、广播及重启动作，不改 continuous/replayable 边界；用例保持 pending。
 
 ## HM-01～HM-04：帮助菜单应用入口
 
-用户于 2026-09-16 确认转正。正式用例 `packages/desktop/test/e2e/feedback/help/help-menu-about.test.ts`，默认 desktop E2E 收集 Preview 分支，production 使用 `ZCODE_E2E_HELP_MENU_FLAVOR=production` 与 production 构建单独运行。HM-02 对下载完成状态分别验证动作文案和版本 pill，关闭重开后再次验证版本。共 4 个 case，覆盖草稿页/设置页、中英文关于窗口、更新状态及禁用/重开、真实开发包检查更新回执和 Preview 隐藏。无模型请求，无 provider replay fixture 依赖；合成更新事件仅用于菜单状态展示。完整矩阵和运行命令见 [桌面帮助菜单](../windows-caption-help-menu.md)。
+用户于 2026-09-16 确认转正。正式用例 `apps/desktop/test/e2e/feedback/help/help-menu-about.test.ts`，默认 desktop E2E 收集 Preview 分支，production 使用 `ZCODE_E2E_HELP_MENU_FLAVOR=production` 与 production 构建单独运行。HM-02 对下载完成状态分别验证动作文案和版本 pill，关闭重开后再次验证版本。共 4 个 case，覆盖草稿页/设置页、中英文关于窗口、更新状态及禁用/重开、真实开发包检查更新回执和 Preview 隐藏。无模型请求，无 provider replay fixture 依赖；合成更新事件仅用于菜单状态展示。完整矩阵和运行命令见 [桌面帮助菜单](../windows-caption-help-menu.md)。
 
 ## AUTH-07: OAuth 回调与轮询完成竞态（pending）
 
@@ -658,11 +658,11 @@ Todo103 本轮运行证据记录在 staging-integration ledger。
 
 时钟场景必须独立安装并恢复 openExternal mock，单独筛选执行时也不得打开系统浏览器。改写凭据、开窗和等待就绪均属于受保护区；开窗失败或取证失败后，仍须关闭本例新增窗口、恢复原凭据和窗口焦点、复位 HTTP 时钟状态。取证失败不能中断清理，也不能掩盖原始失败。
 
-清理专项复验：单独筛选回拨用例通过，最终整组 4/4 通过（`packages/desktop/.e2e-artifacts/desktop-e2e-20261029-092609-842`）。开窗后故障、取证故障及两者同时故障三组注入均保留预期失败，同时确认原凭据、初始窗口集合和服务端时钟状态恢复。macOS close 只隐藏窗口，夹具清理必须销毁本例窗口并触发 Host 回收。临时故障注入均已还原；产品代码未变。
+清理专项复验：单独筛选回拨用例通过，最终整组 4/4 通过（`apps/desktop/.e2e-artifacts/desktop-e2e-20261029-092609-842`）。开窗后故障、取证故障及两者同时故障三组注入均保留预期失败，同时确认原凭据、初始窗口集合和服务端时钟状态恢复。macOS close 只隐藏窗口，夹具清理必须销毁本例窗口并触发 Host 回收。临时故障注入均已还原；产品代码未变。
 
-2026-10-29 补强复验：最终 Electron E2E 4/4 通过，artifact `packages/desktop/.e2e-artifacts/desktop-e2e-20261029-090946-529`。关闭注入时因缺少本次 `clock-shift` 失败（仍有两次网络查询）；恢复旧绝对时间调度时，已记录回拨但只发生一次查询，登录未完成。两个临时变更均逐字还原后再运行最终验证；没有新增业务单测或修改产品行为。
+2026-10-29 补强复验：最终 Electron E2E 4/4 通过，artifact `apps/desktop/.e2e-artifacts/desktop-e2e-20261029-090946-529`。关闭注入时因缺少本次 `clock-shift` 失败（仍有两次网络查询）；恢复旧绝对时间调度时，已记录回拨但只发生一次查询，登录未完成。两个临时变更均逐字还原后再运行最终验证；没有新增业务单测或修改产品行为。
 
-- Spec：`packages/desktop/test/e2e/auth-config/login/oauth-completion-race.test.ts`。
+- Spec：`apps/desktop/test/e2e/auth-config/login/oauth-completion-race.test.ts`。
 - Fixture：`helpers/oauth-completion-race-fixture.ts` 启动本地 HTTP，init 后真实 Host 轮询；
   preload 回调启动 token 兑换并挂起，poll ready 返回后才释放 token HTTP 500。
 - 先挂起一次兑换并通过 UI 取消，释放兑换成功响应；等待 Host 回调完成后确认未登录、无错误，再重新发起登录。
@@ -709,7 +709,7 @@ Todo103 本轮运行证据记录在 staging-integration ledger。
 
 - 凭据完成事件回归：`web-remote-control-session-events.test.ts` 使用单窗口、真实 Host OAuth 与 loopback V2 relay。已配对后持有隔离 HOME 的 setting.json 写锁，保留有效设置读取与独立凭据写入，再从真实用户菜单登出；断言凭据清空、Main 为 `auth-required`、旧 terminal WS 关闭且未靠重启关闭。额外断言凭据清除之后出现 `setting.update FAIL`，清理阶段释放写锁。该候选不覆盖多窗口，也不代表真实 OAuth 或线上 relay 验收。
 
-- Spec：`packages/desktop/test/e2e/remote-control/authentication/web-remote-control-auth-gate.test.ts`。
+- Spec：`apps/desktop/test/e2e/remote-control/authentication/web-remote-control-auth-gate.test.ts`。
 - 前置：隔离 HOME 的 OAuth/JWT 凭据为空；保留上次启用目标；case-local HTTP/WS 计数服务在 Electron 启动前接入 main 的 endpoint 和 relay URL。
 - 操作：打开移动端远控弹窗，依次检查 Zai Light/Dark × zh-CN/en-US，点击登录入口。
 - 断言：main 保持 `auth-required`；标题、说明、登录按钮可见；没有二维码、复制链接或生成中占位；真实登录渠道可达；远控 HTTP 和 WS Upgrade 次数均为零。
@@ -759,8 +759,8 @@ Todo103 本轮运行证据记录在 staging-integration ledger。
 
 规则见[启用状态恢复](../web-remote-control/web-remote-control-architecture.md#桌面应用重启后的启用状态恢复)。
 
-- Spec：`packages/desktop/test/e2e/remote-control/connection/web-remote-control-startup-restore.test.ts`。
-  Manifest：`packages/desktop/test/e2e/fixtures/cases/auth-config/web-remote-control-startup-restore.json`。
+- Spec：`apps/desktop/test/e2e/remote-control/connection/web-remote-control-startup-restore.test.ts`。
+  Manifest：`apps/desktop/test/e2e/fixtures/cases/auth-config/web-remote-control-startup-restore.json`。
 - 前置：复用 AUTH-08 的 loopback V2 relay 与合成登录。隔离 HOME 只恢复默认 workspace
   `ZCodeProject`；上次启用目标写成未打开的 `ZCodeProject-previous`，对应“在 A 开启远控，切到 B 后
   退出，重启后窗口里只有 B”。
@@ -791,7 +791,7 @@ Todo103 本轮运行证据记录在 staging-integration ledger。
 
 当前对应正式入口已存在，复核证据见[转正记录](conversation-session-e2e-coverage-matrix.md#2026-11-10-候选转正验收)。旧验证批次的 pending 表述仅作历史记录。
 
-- Spec：`packages/desktop/test/e2e/conversation-session/remote/mobile/conversation-session-r3-mobile-startup-restore.test.ts`。
+- Spec：`apps/desktop/test/e2e/conversation-session/remote/mobile/conversation-session-r3-mobile-startup-restore.test.ts`。
   由本机 Docker 远端 runner 运行：`node harness/remote/run-local-docker.mjs <spec>`。
 - 前置：复用 AUTH-08 的 loopback V2 relay、合成登录与手机 Web 夹具；远端为 runner 新建的 Linux 容器。
 - 操作与断言：
@@ -836,7 +836,7 @@ Todo103 本轮运行证据记录在 staging-integration ledger。
 
 ## PAT-LOCATION-RECOVERY：项目定位密文异常局部恢复（pending）
 
-- Spec：`packages/desktop/test/e2e/workspace/recovery/project-location-decrypt-recovery.test.ts`。
+- Spec：`apps/desktop/test/e2e/workspace/recovery/project-location-decrypt-recovery.test.ts`。
 - 有效 BigModel OAuth 与同账号坏位置共存；真实 Host 原子删除坏位置，自动重新查询并换证。
 - 断言 OAuth 原始密文、Bot 凭据保持；头像恢复；无登录失效提示、无 OAuth polling、无重启。
 - 同一用例经本地 HTTP 控制再次制造缓存故障及元数据 503，断言恢复失败仍保留当前登录；
@@ -857,11 +857,11 @@ Todo103 本轮运行证据记录在 staging-integration ledger。
 
 ## PAT-KEY-UPGRADE：有效登录态与坏旧 Key 共存
 
-候选用例：`packages/desktop/test/e2e/coding-plan/account/account-key-usage-scene.test.ts`。
+候选用例：`apps/desktop/test/e2e/coding-plan/account/account-key-usage-scene.test.ts`。
 复用该文件 Z.AI 恢复用例：在隔离 HOME 的 credentials.json 中保存有效合成 OAuth 与账号资料，同时将同账号 account-provider:\*:api-key 写为损坏密文；重启 Electron，要求直接恢复工作区，Host 创建 usageScene=1 的专用 Key 并签发 Token，不调用 Copy，原坏旧记录保持不变。BigModel 用例覆盖无旧 Key 的创建/换证路径。
 此用例不触发模型推理；HTTP 为既有本地 Coding Plan mock，不代表真实后端联调。手机/远程链路由 Provisioning 与鉴权服务测试覆盖，本轮不宣称设备级远程 E2E。保持 pending，不自动转正。
 
-本轮自动复测：2026-09-23，2 cases passed；artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260923070315610-p85476-12717808333f5136/summary.md`。未进行人工确认或转正；手机、真实后端及混版本远端不在本 case 范围。
+本轮自动复测：2026-09-23，2 cases passed；artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260923070315610-p85476-12717808333f5136/summary.md`。未进行人工确认或转正；手机、真实后端及混版本远端不在本 case 范围。
 
 凭据恢复补充回归：CLI 必须与 Desktop 一样严格解码 UTF-8；损坏 key 与完整密文共存时，load/save 均失败并保留原始字节。手机权限回归纳入 `conversation-session-new-task-missing-root-mobile.test.ts`：在真实配对的项目草稿中直接经实际 Credential RPC 调用 inspectStore/recoverStore，两者均返回 feature_disabled，文件字节保持且不显示恢复入口；保留原目录移动/恢复回归。
 
@@ -869,9 +869,9 @@ Todo103 本轮运行证据记录在 staging-integration ledger。
 
 复用 `project-location-decrypt-recovery.test.ts` 与本地 HTTP 夹具。已有有效 OAuth 和已保存 Key ID，完整重启清空内存 PAT；第一次签发返回 503，第二次签发成功。断言两次请求使用同一 Key 路径、没有创建 Key、OAuth 与独立 Bot 凭据不变、无登录完成事件，随后正常显示套餐。只覆盖隔离 Host 的已归类临时故障恢复；两次失败、拒绝、取消和账号切换由共享客户端的 CLI 回归及真实 HTTP 探针覆盖，不宣称生产账号或实体手机已验收。
 
-2026-10-28 macOS Electron 验证：原有位置恢复与新增冷缓存签发重试共 2 个场景通过，产物为 `packages/desktop/.e2e-artifacts/desktop-e2e-20261028-144449-869`。新增场景捕获相同 Key 路径的两次签发、零 Key 创建、零登录完成事件，并确认套餐恢复。此结果不代表真实服务或 Windows/Linux/实体手机已验收。
+2026-10-28 macOS Electron 验证：原有位置恢复与新增冷缓存签发重试共 2 个场景通过，产物为 `apps/desktop/.e2e-artifacts/desktop-e2e-20261028-144449-869`。新增场景捕获相同 Key 路径的两次签发、零 Key 创建、零登录完成事件，并确认套餐恢复。此结果不代表真实服务或 Windows/Linux/实体手机已验收。
 
-2026-11-02 本机恢复边界最终验收：源码9组连接/授权配置及桌面E2E单次9/9（artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20261102060826266-p40462-134332e03a98a116`）；旧8db完整Core包的自领票据反向用例失败，新production完整Core包以及兼容HTTP/stdio编译产物全部拒绝网络整库检查/恢复，原件/恢复代次/备份保留，普通CRUD通过。完整签名App3.17.119的实际本机Desktop＋包内CLI两渠道×init/poll/material/config-lock共8/8。网络中的desktop-continuous不再被视为本机恢复授权。完整归档与运行字节核对通过；未部署、未公证，Windows/Linux、实体手机和生产账号未验收。
+2026-11-02 本机恢复边界最终验收：源码9组连接/授权配置及桌面E2E单次9/9（artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20261102060826266-p40462-134332e03a98a116`）；旧8db完整Core包的自领票据反向用例失败，新production完整Core包以及兼容HTTP/stdio编译产物全部拒绝网络整库检查/恢复，原件/恢复代次/备份保留，普通CRUD通过。完整签名App3.17.119的实际本机Desktop＋包内CLI两渠道×init/poll/material/config-lock共8/8。网络中的desktop-continuous不再被视为本机恢复授权。完整归档与运行字节核对通过；未部署、未公证，Windows/Linux、实体手机和生产账号未验收。
 
 ## 关联 BigModel 套餐访问（核心链路已验证）
 
@@ -940,28 +940,28 @@ Todo103 本轮运行证据记录在 staging-integration ledger。
 
 ## 关联 JWT 拒绝恢复（ASSOC-401，本地已验证）
 
-候选规格：`packages/desktop/test/e2e/coding-plan/account/account-key-usage-scene.test.ts`。真实 Host 的 NodeApiClient 使用本地 HTTP fixture，主登录为中国区，关联 customer ID 与主 user ID 不同。
+候选规格：`apps/desktop/test/e2e/coding-plan/account/account-key-usage-scene.test.ts`。真实 Host 的 NodeApiClient 使用本地 HTTP fixture，主登录为中国区，关联 customer ID 与主 user ID 不同。
 
 - 普通403和成功响应不触发 profile；关联 JWT 的 HTTP401 / 数字 JSON code401 才后台刷新，不退出主登录、不重放原业务请求。
 - 挂起业务响应，只改变 session revision、保留 token，释放旧401后等待后台完成日志，再断言没有 profile 请求。不能用固定等待或请求刚返回时的计数替代完成屏障。
 - 挂起 profile 后再发401，只产生一个 profile；释放后后续请求使用新关联 JWT。
 - JSON401触发的 profile 在退出后才回包，不得恢复 active provider 或关联记录。
 
-2026-10-28 macOS：账号5例和原有直接 BigModel 登录401例，6/6通过；制品 `packages/desktop/.e2e-artifacts/desktop-e2e-20261028135859983-p17763-2b5fdf1570ed49cf/summary.json`。类型、Lint（217个既有警告）、架构通过。未升级用例准入状态；真实token过期、跨系统与手机/SSH实机不在本轮证据范围。
+2026-10-28 macOS：账号5例和原有直接 BigModel 登录401例，6/6通过；制品 `apps/desktop/.e2e-artifacts/desktop-e2e-20261028135859983-p17763-2b5fdf1570ed49cf/summary.json`。类型、Lint（217个既有警告）、架构通过。未升级用例准入状态；真实token过期、跨系统与手机/SSH实机不在本轮证据范围。
 
 ## 中国区远控鉴权（AUTH-CN-REMOTE，本地已验证）
 
 复用 `web-remote-control-session-events.test.ts`，使用中国区原始 `user_id/name` 资料、不同的上游/关联token和有效主JWT。原Main只接受两个旧渠道，远控返回auth-required；修复为共享内置渠道判断，仍按主user ID读取和复核ZCodeJWT，不触碰或清理凭据。
 
-真实 Main 注册设备、真实 WebSocket 在本地relay配对，实际profile补关联后维持原SID和socket；调用OAuth退出后连接关闭。2026-10-28，3/3通过：`packages/desktop/.e2e-artifacts/desktop-e2e-20261028140521667-p24525-f392f902ed90c4d1/summary.json`，另两例覆盖设备保存失败和退出后的设置失败。原实现复现：`desktop-e2e-20261028140225252-p20917-65ccfc186c7a40d1`。
+真实 Main 注册设备、真实 WebSocket 在本地relay配对，实际profile补关联后维持原SID和socket；调用OAuth退出后连接关闭。2026-10-28，3/3通过：`apps/desktop/.e2e-artifacts/desktop-e2e-20261028140521667-p24525-f392f902ed90c4d1/summary.json`，另两例覆盖设备保存失败和退出后的设置失败。原实现复现：`desktop-e2e-20261028140225252-p20917-65ccfc186c7a40d1`。
 
 只验证本地桌面/Host/Main/relay鉴权边界，未包含实体手机UI、公网relay或SSH实机；保持现有候选准入状态。
 
 ## 中国区桌面与手机页面（AUTH-CN-MOBILE，候选已运行）
 
-候选：`packages/desktop/test/e2e/remote-control/authentication/manual-review/pending/web-remote-control-regional-login.test.ts`。独立本地relay把两份不同JWT映射至同一ZCode主体；桌面为CN原始资料，手机沿用独立存量zai浏览器登录。390px触屏Chromium配对后从真实Host显示工作区，profile补关联保持设备session；reload要求新socket成功bootstrap且包含预期工作区，不以页面壳或旧active状态作通过依据。桌面退出后新socket关闭，截图显示离线，手机存储没有CN上游或关联token。
+候选：`apps/desktop/test/e2e/remote-control/authentication/manual-review/pending/web-remote-control-regional-login.test.ts`。独立本地relay把两份不同JWT映射至同一ZCode主体；桌面为CN原始资料，手机沿用独立存量zai浏览器登录。390px触屏Chromium配对后从真实Host显示工作区，profile补关联保持设备session；reload要求新socket成功bootstrap且包含预期工作区，不以页面壳或旧active状态作通过依据。桌面退出后新socket关闭，截图显示离线，手机存储没有CN上游或关联token。
 
-通过制品：`packages/desktop/.e2e-artifacts/desktop-e2e-20261028141013492-p26279-ad749d8626346fe2/summary.json`，1/1。首次运行在beforeSuite因manual默认capture缺少上游配置退出，未执行断言；改为显式replay+common后通过。此场景没有模型请求。未人工转正/准入CI，不代表新区域浏览器OAuth、实体手机或公网relay已验收。
+通过制品：`apps/desktop/.e2e-artifacts/desktop-e2e-20261028141013492-p26279-ad749d8626346fe2/summary.json`，1/1。首次运行在beforeSuite因manual默认capture缺少上游配置退出，未执行断言；改为显式replay+common后通过。此场景没有模型请求。未人工转正/准入CI，不代表新区域浏览器OAuth、实体手机或公网relay已验收。
 
 同一fixture默认模式回归：`desktop-e2e-20261028141130651-p28832-e457bc0237de5668`，原会话事件3/3通过；新区域选项默认关闭。根类型、Lint（217个既有警告）、架构、格式和开源检查通过。截图核对完成：连接页显示真实项目列表，退出页显示桌面端已离线。
 

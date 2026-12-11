@@ -1,13 +1,13 @@
 # Desktop E2E Reporting
 
-桌面端 E2E 默认会把测试报告写到 `packages/desktop/.e2e-artifacts/<run-id>/`。这个目录只用于测试产物，已加入 `.gitignore`。
+桌面端 E2E 默认会把测试报告写到 `apps/desktop/.e2e-artifacts/<run-id>/`。这个目录只用于测试产物，已加入 `.gitignore`。
 
 ## 运行
 
 本机运行：
 
 ```bash
-ZCODE_E2E_SPEC=./test/e2e/infrastructure/smoke/e2ecase-regression.test.ts pnpm --filter @zcode/desktop test:e2e
+ZCODE_E2E_SPEC=./test/e2e/infrastructure/smoke/e2ecase-regression.test.ts pnpm --filter @ling/desktop test:e2e
 ```
 
 可用环境变量：
@@ -75,7 +75,7 @@ summary；guard 超时只作为基础设施失败兜底，必须先从现有 NDJ
 renderer UI coverage 默认关闭，只在显式设置 `ZCODE_E2E_COVERAGE=1` 时启用：
 
 ```bash
-ZCODE_E2E_COVERAGE=1 pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/conversation-session/execution/conversation-session-running-actions.test.ts
+ZCODE_E2E_COVERAGE=1 pnpm --filter @ling/desktop test:e2e -- --spec ./test/e2e/conversation-session/execution/conversation-session-running-actions.test.ts
 ```
 
 需要把正式、`manual-review` 一次跑完并生成四域报告时，使用仓库入口：
@@ -97,7 +97,7 @@ coverage 插桩必须发生在源码级 `pre` transform 阶段，直接对原始
 当前纳入 UI coverage 的源码范围是：
 
 - `packages/ui/src`
-- `packages/desktop/src/renderer`
+- `apps/desktop/src/renderer`
 
 E2E summary 和 e2e-report viewer 只展示覆盖率总览、逐文件摘要和 artifact 入口；逐行命中/未命中的专业视图以 `coverage/ui-renderer-html/index.html` 为准。这个分层可以避免 E2E 运行报告重复实现完整 coverage UI，也让 CI 后续可以直接上传 LCOV 或 Istanbul HTML。
 
@@ -105,7 +105,7 @@ E2E summary 和 e2e-report viewer 只展示覆盖率总览、逐文件摘要和 
 
 `ZCODE_E2E_COVERAGE=1` 必须采集同一次 Desktop E2E run 中的四个运行域，且分别出具报告：
 
-- `renderer`：`packages/ui/src` 与 `packages/desktop/src/renderer` 的 Istanbul 源码覆盖率。
+- `renderer`：`packages/ui/src` 与 `apps/desktop/src/renderer` 的 Istanbul 源码覆盖率。
 - `main`：Electron main 及其打包进 main graph 的一方源码覆盖率。
 - `host`：Electron utility host 及其打包进 host graph 的一方源码覆盖率。
 - `cli`：桌面启动的 zcode-cli `app-server` 及其打包进 CLI graph 的一方源码覆盖率。

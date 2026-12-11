@@ -39,7 +39,7 @@
 - Browser 的 owner 在 main 也有一份，attach 时冻结，草稿编码为 `"unscoped"`。迁移时 renderer 先调用 `browserViewPromoteDraftTabs`，再提交新的 `ownerTaskId`。main 只接受同窗口、同工作区、同远端连接、当前 owner 是 `"unscoped"` 的用户 tab，并同步改写 owner、user owner、scope 索引和 residency 记录，然后持久化 shell。同一 frame 的 IPC 按顺序处理，所以后续带新 sessionId 的 attach、residency、关闭请求都能看到新 owner，guest 原样保留，页面不重载。
 - 不升级 main owner 的后果：新 sessionId 的 attach 被 `session-mismatch` 拒绝；user tab 不走重绑，guest 保持旧 owner，用户无法关闭该 tab，residency 上报失败，新会话的 AI 也认领不到它。
 - main 拒绝或平台没有该接口（Web、手机远控没有 main guest）时，renderer 照常迁移，只记 warn 日志，不重试、不回滚。
-- 验收：`packages/desktop/test/e2e/ui-shell/panels/side-pane-draft-promotion.test.ts` 的 SPT-E2E-009（展开时首发）、SPT-E2E-010（收起时首发）、SPT-E2E-011（只有新标签页时首发）。
+- 验收：`apps/desktop/test/e2e/ui-shell/panels/side-pane-draft-promotion.test.ts` 的 SPT-E2E-009（展开时首发）、SPT-E2E-010（收起时首发）、SPT-E2E-011（只有新标签页时首发）。
 
 ```mermaid
 sequenceDiagram

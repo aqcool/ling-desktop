@@ -44,24 +44,24 @@ The same boundary applies on macOS, Linux, and Windows. Windows retry cleanup af
 
 1. enters the configured z-code checkout;
 2. fetches `staging` from the configured HTTPS repository and updates the local branch with a fast-forward merge;
-3. clears inherited spec filters and runs the desktop E2E suite once, without entering the shard runner, through `pnpm --filter @zcode/desktop test:e2e:serial`;
+3. clears inherited spec filters and runs the desktop E2E suite once, without entering the shard runner, through `pnpm --filter @ling/desktop test:e2e:serial`;
 4. invokes `scripts/ci/push-e2e-metrics-to-bitable.mjs` and then `scripts/ci/push-e2e-report-to-feedback.mjs` for that artifact directory, including when the E2E command fails. Failure artifact collection is enabled so the report upload can attach failed-case videos.
 
 The continuous loop owns exactly one run-specific output directory:
-`packages/desktop/.e2e-artifacts/continuous-<UTC timestamp>-<PID>/`. The serial
+`apps/desktop/.e2e-artifacts/continuous-<UTC timestamp>-<PID>/`. The serial
 WDIO child writes `summary.json` directly into that directory, so metrics upload
 does not need to discover or merge per-shard summaries. Its application state
-uses the fixed, ignored `packages/desktop/.e2e-home/` directory; the loop must not
-create run-specific `packages/desktop/.e2e-home-<run>-shard-*` siblings. The
+uses the fixed, ignored `apps/desktop/.e2e-home/` directory; the loop must not
+create run-specific `apps/desktop/.e2e-home-<run>-shard-*` siblings. The
 serial entry point applies only to this continuous loop. Other E2E entry points
 may keep their own sharding policy.
 
 The loop never resets or discards repository changes. A dirty checkout, failed fetch, or non-fast-forward branch skips that iteration and retries after the configured delay. Generated E2E HOME directories are ignored by Git so test state from a prior interrupted run is not mistaken for a source change. Bitable credentials and `ZCODE_FEEDBACK_NOTIFICATION_TOKEN` remain environment variables consumed by the upload scripts. `-Once` runs one iteration for maintenance or validation.
 
 Before each fetch, the loop removes only runner-owned transient state from the
-previous iteration: the fixed `packages/desktop/.e2e-home/`, legacy
-`packages/desktop/.e2e-home-*` directories, and the legacy
-`packages/desktop/.e2e-network-capture/` directory. Every deletion target must
+previous iteration: the fixed `apps/desktop/.e2e-home/`, legacy
+`apps/desktop/.e2e-home-*` directories, and the legacy
+`apps/desktop/.e2e-network-capture/` directory. Every deletion target must
 resolve inside the checkout and must still be ignored by Git. The loop retains
 `.e2e-artifacts/` so a failed report upload can be diagnosed or retried, and it
 retains `.e2e-cache/` and normal build caches. After cleanup, any remaining

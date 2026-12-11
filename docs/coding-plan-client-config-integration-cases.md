@@ -83,7 +83,7 @@
 
 ## E2E handoff notes
 
-- Provider fixture：复用 `packages/desktop/test/e2e/fixtures/coding-plan-client-configs.json`，禁止复制商品数组。
+- Provider fixture：复用 `apps/desktop/test/e2e/fixtures/coding-plan-client-configs.json`，禁止复制商品数组。
 - Timing：App 内 client-config 缓存测试需显式清理。
 - Desktop/mobile：购买页已有响应式实现，本次不新增 conversation realtime 状态。
 - Review risk：团队 pricing 按 `productId` 合并时必须保留 raw enterprise product，支付参数仍取 realtime product。

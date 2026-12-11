@@ -515,6 +515,7 @@ export type ZCodeContextUsageBreakdownItem = z.infer<typeof zcodeContextUsageBre
 export const zcodeContextUsageBreakdownSchema = z.array(zcodeContextUsageBreakdownItemSchema);
 export const zcodeSessionContextUsageSchema = z
   .object({
+    autoCompactThresholdTokens: z.number().int().nonnegative().nullable().optional(),
     used: z.number().int().nonnegative(),
     size: z.number().int().positive(),
     cost: z

@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { memo } from "react";
 import { SquareArrowRightEnter } from "lucide-react";
 
@@ -80,7 +81,7 @@ export const ConversationShareImportNotice = memo(function ConversationShareImpo
         onOpenCodeViewer={onOpenCodeViewer}
       />
       {onOpenShareUrl ? (
-        <button
+        <ActionButton
           type="button"
           data-conversation-share-import-divider="true"
           className="group/share-import flex w-full items-center gap-3 px-4 py-2 text-ui-base text-foreground-subtle hover:text-foreground"
@@ -92,7 +93,7 @@ export const ConversationShareImportNotice = memo(function ConversationShareImpo
             {label}
           </span>
           <span aria-hidden="true" className="h-px min-w-8 flex-1 bg-border/50" />
-        </button>
+        </ActionButton>
       ) : (
         <div
           data-conversation-share-import-divider="true"

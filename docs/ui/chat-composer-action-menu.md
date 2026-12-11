@@ -48,7 +48,7 @@
 - PLUS05：工作流位于目标之后；空草稿可见、非空草稿隐藏；选择后插入 `/workflow` 并保持在消息开头。
 
 组件测试：`packages/ui/test/chatPromptActionMenuInteraction.test.ts`。
-Electron 候选用例：`packages/desktop/test/e2e/conversation-session/composer/conversation-session-plus-menu.test.ts`。
+Electron 候选用例：`apps/desktop/test/e2e/conversation-session/composer/conversation-session-plus-menu.test.ts`。
 新用例未经过人工验收与正式 promotion，不宣称已进入 Docker/CI suite。
 
 ## 提交前验证（2026-09-08）
@@ -56,7 +56,7 @@ Electron 候选用例：`packages/desktop/test/e2e/conversation-session/composer
 - 基线已同步 `origin/staging`：`054cf7c06c`，新鲜度检查通过。
 - focused UI：10 文件、109 项通过；工作区改动关联测试：312 文件、3000 项通过。
 - Electron pending E2E：3 项通过；目标仅新会话空输入可见、插件引用/Escape、宽窄布局均通过，每项结束断言 provider capture 为空。
-- E2E artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260908135636857-p81797-6b6d86ab55faaebc/summary.md`（本地忽略产物，不入库）。
+- E2E artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260908135636857-p81797-6b6d86ab55faaebc/summary.md`（本地忽略产物，不入库）。
 - `pnpm typecheck`、`typecheck:e2e`、lint、fixture check、conversation coverage audit、改动 TS/JSON 格式检查通过；lint 为已有 43 warnings / 0 errors。
 - `verify:pre-push` 通过，但其 affected runner 只比较提交范围，未提交时会跳过；以上 3000 项另用同一 lint-staged related runner 显式传工作区改动执行。
 - 未验证真实手机远控、Windows/Linux；未执行人工 promotion 或 Docker suite。本用例保持 pending，供后续人工验收。
@@ -67,7 +67,7 @@ Electron 候选用例：`packages/desktop/test/e2e/conversation-session/composer
 
 Goal 入口限制回归：先确认新增测试在旧实现失败，再验证 10 项菜单组件测试通过；相关 focused tests 共 31 项通过，最新 Electron E2E 3 项通过。类型检查与 lint 再次通过。
 
-最终锚点回归（2026-09-08）：修复自定义锚点被默认按钮锚点覆盖、旧按钮卸载后菜单零宽的问题。Electron 增加连续打开四次并断言与输入框等宽，最终 4 项通过；菜单组件 10 项通过。最新 artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260908141040179-p91755-f8ea6aba86ad30d3/summary.md`。当前 dev 热更新后连续开关及新建任务入口手工检查通过。
+最终锚点回归（2026-09-08）：修复自定义锚点被默认按钮锚点覆盖、旧按钮卸载后菜单零宽的问题。Electron 增加连续打开四次并断言与输入框等宽，最终 4 项通过；菜单组件 10 项通过。最新 artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260908141040179-p91755-f8ea6aba86ad30d3/summary.md`。当前 dev 热更新后连续开关及新建任务入口手工检查通过。
 
 评审边界补充：目标遵守 excludedSlashCommandNames（含 selection side chat 的 Goal 禁用），仅严格空字符串草稿提供，纯空白不提供；添加项为空时隐藏分区。浮层打开期间草稿被替换，已失效的选区节点不恢复，改在当前草稿末尾插入。正式 v4-mention E2E 同步验证底部提示和手动触发路径。coverage audit 只检查目录/矩阵合同，不执行 E2E。
 
@@ -101,6 +101,6 @@ CLI listProtocolSlashCommands
 
 测试：`chatPromptActionMenuInteraction.test.ts`（顺序、任意会话可见、catalog 缺失/非空草稿/排除名隐藏、
 插入 `/workflow`）；`promptMentionNode.test.ts`（图标节点）；
-`apps/zcode-cli/packages/bootstrap/tests/protocol-slash-commands.test.ts`（catalog 顺序）；
+`tools/zcode-cli/packages/bootstrap/tests/protocol-slash-commands.test.ts`（catalog 顺序）；
 Electron pending 用例 PLUS05。
 

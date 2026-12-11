@@ -17,7 +17,7 @@ async function fixture(t, queue = declaration, inventory = JSON.stringify([spec]
   const root = await mkdtemp(join(tmpdir(), "remote-target-check-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const queuePath = join(root, "harness/remote/run-all-remote.sh");
-  const inventoryPath = join(root, "packages/desktop/scripts/e2e-remote-target-specs.json");
+  const inventoryPath = join(root, "apps/desktop/scripts/e2e-remote-target-specs.json");
   for (const [path, content] of [
     [queuePath, queue],
     [inventoryPath, inventory],

@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { GiftIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
@@ -91,7 +92,7 @@ export function CodingPlanQuotaResetOpportunity({
   if (dialog) {
     // 单机会同样可以点开重置弹框；文案与倒计时保持单机会形态，仅交互升级为按钮。
     const button = (
-      <button
+      <ActionButton
         type="button"
         aria-label={label}
         aria-hidden={!effectiveVisible}
@@ -105,7 +106,7 @@ export function CodingPlanQuotaResetOpportunity({
         }}
       >
         {badgeBody}
-      </button>
+      </ActionButton>
     );
     return (
       <>

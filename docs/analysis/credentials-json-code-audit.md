@@ -43,7 +43,7 @@ App 的 ZAI、BigModel 登录互斥：登录完成必须清理旧平台登录凭
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | Desktop / Node service | `{dataBaseDir}/.zcode/v2/credentials.json`                                                                                            | [credentialService.ts](../../packages/services/src/credential/credentialService.ts#L27)             |
 | service 的 dataBaseDir | `setDataBaseDir()` 覆盖值 > 模块初始化时读取的 `ZCODE_DATA_BASE_DIR` > `HOME` > `os.homedir()`；前三项去除首尾空白                    | [paths.ts](../../packages/services/src/paths.ts#L57)                                                |
-| CLI / MCP shared store | 显式 `filePath` 优先；否则 `{baseDir ?? env.ZCODE_DATA_BASE_DIR ?? os.homedir()}/.zcode/v2/credentials.json`；支持 `~`、`~/` 和绝对化 | [shared-credentials.ts](../../apps/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L257) |
+| CLI / MCP shared store | 显式 `filePath` 优先；否则 `{baseDir ?? env.ZCODE_DATA_BASE_DIR ?? os.homedir()}/.zcode/v2/credentials.json`；支持 `~`、`~/` 和绝对化 | [shared-credentials.ts](../../tools/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L257) |
 
 因此“共用文件”的前提是两端解析出的数据目录相同。CLI 不调用 App 的 `setDataBaseDir()`，空白路径的处理也不完全相同；不能仅凭文件名推断所有进程使用同一文件。
 
@@ -68,8 +68,8 @@ Server remote
 ```
 
 - `ICredentialService` 公开 `load/save/delete`；UI 使用 `useCredentials()` 等 hook。泛用存储层不理解 OAuth provider、账号或 workspace，只接受 key/value。[接口](../../packages/services/src/credential/credential.ts#L11)、[hook](../../packages/ui/src/hooks/useCredentials.ts#L8)。
-- 本地服务在 `createLocalServices` 中创建并注册 credential service；Desktop main 还为 relay 和 telemetry 创建同种文件服务，因此不能将其描述成只有一个 Host 实例访问文件。[services/node.ts](../../packages/services/src/node.ts#L1213)、[main/index.ts](../../packages/desktop/src/main/index.ts#L675)。
-- SSH/WSL/Docker workspace 服务集合显式创建本机 credential/OAuth service；Server remote 则转接连接目标的服务。这是两个不同的归属边界。[remoteWorkspaceServiceCollection.ts](../../packages/desktop/src/host/remoteWorkspaceServiceCollection.ts#L83)、[Server 分支](../../packages/desktop/src/host/remoteWorkspaceServiceCollection.ts#L315)。
+- 本地服务在 `createLocalServices` 中创建并注册 credential service；Desktop main 还为 relay 和 telemetry 创建同种文件服务，因此不能将其描述成只有一个 Host 实例访问文件。[services/node.ts](../../packages/services/src/node.ts#L1213)、[main/index.ts](../../apps/desktop/src/main/index.ts#L675)。
+- SSH/WSL/Docker workspace 服务集合显式创建本机 credential/OAuth service；Server remote 则转接连接目标的服务。这是两个不同的归属边界。[remoteWorkspaceServiceCollection.ts](../../apps/desktop/src/host/remoteWorkspaceServiceCollection.ts#L83)、[Server 分支](../../apps/desktop/src/host/remoteWorkspaceServiceCollection.ts#L315)。
 - 浏览器 OAuth 虽然复用 `oauth:active_provider`、`zcodejwttoken`、`oauth:zai:*` 名称，但其本地存储不是 `credentials.json`。浏览器自己的登录状态与已连接 Host 的服务应分别追踪。[browserOAuthCredentialRepo.ts](../../packages/web/src/auth/browserOAuthCredentialRepo.ts#L11)。
 - 本文不改变桌面 continuous 或手机 replayable 的消息恢复边界；凭据归属不能据此推导为另建手机 Agent/runtime。
 
@@ -94,7 +94,7 @@ Server remote
 | 损坏文件         | JSON/schema 非法时保留按内容 hash 命名的 `.corrupt-<hash>.bak`，再抛错；禁止按空对象覆盖                                |
 | 解密失败         | Desktop 抛结构化 credential decrypt error；CLI cipher 抛普通 `Error`。业务层决定是否清理 OAuth 会话                     |
 
-代码依据：[Desktop cipher](../../packages/services/src/credential/providers/credentialCipherProvider.ts#L6)、[CLI cipher](../../apps/zcode-cli/packages/adapters/src/auth/credential-cipher.ts#L4)、[schema](../../packages/shared/src/validation.ts#L365)、[备份](../../packages/shared/src/node/privateFilePersistence.ts#L109)。
+代码依据：[Desktop cipher](../../packages/services/src/credential/providers/credentialCipherProvider.ts#L6)、[CLI cipher](../../tools/zcode-cli/packages/adapters/src/auth/credential-cipher.ts#L4)、[schema](../../packages/shared/src/validation.ts#L365)、[备份](../../packages/shared/src/node/privateFilePersistence.ts#L109)。
 
 当前默认密钥由系统信息推导，不是操作系统钥匙串托管的随机密钥；AES-GCM 格式不等于使用了 Electron `safeStorage`。若要改变密钥来源，需要单独设计旧密文迁移，不能只替换密钥推导函数。
 
@@ -121,19 +121,19 @@ Server remote
 | Desktop OAuth mutation queue | 串行同一个 OAuthService 实例的登录完成、退出等操作                     | 不是多个窗口、多个 Host、CLI 共享的登录级队列                        |
 | 读取                         | 原子替换使读者通常看到某次完整文件；CLI `loadMany` 同次读取多个 key    | 多次独立 `load` 仍可能跨过其它进程的写入，不能自动认为是同一会话快照 |
 
-代码依据：[Desktop store](../../packages/services/src/credential/credentialService.ts#L90)、[CLI store](../../apps/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L88)、[OAuth 队列](../../packages/services/src/oauth/oauthService.ts#L366)。这是并发边界事实，不单凭它断言已有线上串号。
+代码依据：[Desktop store](../../packages/services/src/credential/credentialService.ts#L90)、[CLI store](../../tools/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L88)、[OAuth 队列](../../packages/services/src/oauth/oauthService.ts#L366)。这是并发边界事实，不单凭它断言已有线上串号。
 
-CLI 还导出 `loadSharedZCodeCredentialSync`：同步读取中发生任何错误都返回 `undefined`，不会按异步读取路径保留损坏证据。本次检索未发现生产调用者，不能将它描述为当前所有 CLI 读取的行为。[同步兼容入口](../../apps/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L234)。
+CLI 还导出 `loadSharedZCodeCredentialSync`：同步读取中发生任何错误都返回 `undefined`，不会按异步读取路径保留损坏证据。本次检索未发现生产调用者，不能将它描述为当前所有 CLI 读取的行为。[同步兼容入口](../../tools/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L234)。
 
 ### 整个文件的删除与数据目录迁移
 
-- **Clear All Data 是全文件删除入口。** Desktop 用户确认清除全部数据后，`clearAllDataAndRelaunch` 对传入的 `credentialsDir` 执行递归删除；该目录来自当前 `getAppConfigDir()`，默认是 `~/.zcode/v2`，也可跟随自定义数据目录。操作会一起移除该目录中的 App OAuth、MCP、Bot、远端连接、relay 等凭据与配置，而非仅清 OAuth 字段；随后清浏览器存储并重启。命令还调用购买 WebView 分区清理。这与普通 App logout 的定向删除不同，也不是删除远端 Server 的数据。[清除实现](../../packages/desktop/src/main/desktopCommandHandlers.ts#L162)、[目录来源](../../packages/desktop/src/main/desktopRuntimeEnv.ts#L81)、[命令分发](../../packages/desktop/src/main/desktopCommandHandlers.ts#L763)。
+- **Clear All Data 是全文件删除入口。** Desktop 用户确认清除全部数据后，`clearAllDataAndRelaunch` 对传入的 `credentialsDir` 执行递归删除；该目录来自当前 `getAppConfigDir()`，默认是 `~/.zcode/v2`，也可跟随自定义数据目录。操作会一起移除该目录中的 App OAuth、MCP、Bot、远端连接、relay 等凭据与配置，而非仅清 OAuth 字段；随后清浏览器存储并重启。命令还调用购买 WebView 分区清理。这与普通 App logout 的定向删除不同，也不是删除远端 Server 的数据。[清除实现](../../apps/desktop/src/main/desktopCommandHandlers.ts#L162)、[目录来源](../../apps/desktop/src/main/desktopRuntimeEnv.ts#L81)、[命令分发](../../apps/desktop/src/main/desktopCommandHandlers.ts#L763)。
 - **数据目录变更会复制凭据文件。** Setting service 调用 `copyDataDirectory` 将旧 `.zcode/v2` 复制到新位置。过滤器排除 `setting.json` 及其临时兄弟文件、符号链接，没有专门排除 credentials.json，也没有对其中的值解密再加密；该 helper 是 copy，不删除原目录。因此新路径解析成功不代表旧文件副本已经销毁，跨用户/系统复制还可能因密钥材料不同而无法解密。[调用方](../../packages/services/src/setting/settingService.ts#L452)、[复制实现](../../packages/services/src/paths.ts#L587)。
 
 ### 日志与归档边界
 
 - RPC 中间件常规成功日志只记录频道、命令和耗时，不记录 credential 请求参数或返回值；失败日志附带错误对象。[logging-middleware.ts](../../packages/rpc/src/logging-middleware.ts#L40)。
-- Desktop 日志导出按文件名排除 `credentials.json` 和 `.credentials.json`；反馈 fallback 归档使用包含 `credentials.json` 的路径匹配。其它业务日志仍应逐调用方检查，不能由这两处推导为所有 token 都不会进入日志。[Desktop 导出](../../packages/desktop/src/main/exportLogs.ts#L716)、[反馈归档](../../packages/services/src/feedback/compactLogArchive.ts#L15)。
+- Desktop 日志导出按文件名排除 `credentials.json` 和 `.credentials.json`；反馈 fallback 归档使用包含 `credentials.json` 的路径匹配。其它业务日志仍应逐调用方检查，不能由这两处推导为所有 token 都不会进入日志。[Desktop 导出](../../apps/desktop/src/main/exportLogs.ts#L716)、[反馈归档](../../packages/services/src/feedback/compactLogArchive.ts#L15)。
 
 ## OAuth / ZCode 平台登录凭据：代码事实
 
@@ -299,7 +299,7 @@ Host credentials.json / CredentialService
 
 可信检查针对**当前导航 URL**，不是只信任初始 src；离开可信页只执行该 origin 的清理，不注入 App 凭据。PayPal 的受信 `/coding-plan/payment/callback` 回跳通过同源 returnTo 规则继续允许注入。注入前清理和注入在同一次 `executeJavaScript` 中顺序执行。关闭时尝试清理三个 token key 和报告上下文，但 WebView 已销毁时允许失败；Root 主动 logout 和设置页 provider unlink 会另发 `ClearCodingPlanWebviewStorage`，Main 清整个持久分区；Clear All Data 也明确清该分区。
 
-依据：[CodingPlanEmbeddedWebviewDialog.tsx:149](../../packages/ui/src/settings/CodingPlanEmbeddedWebviewDialog.tsx#L149)、`:386`、`:540`；[codingPlanEmbeddedWebview.ts:60](../../packages/ui/src/settings/model-provider-section/codingPlanEmbeddedWebview.ts#L60)、`:124`、`:175`、`:257`、`:310`；[useRootWorkspaceActions.ts:298](../../packages/ui/src/root/useRootWorkspaceActions.ts#L298)、`:315`；[ModelProviderSection.tsx:1087](../../packages/ui/src/settings/ModelProviderSection.tsx#L1087)；[desktopCommandHandlers.ts:213](../../packages/desktop/src/main/desktopCommandHandlers.ts#L213)、`:763`。
+依据：[CodingPlanEmbeddedWebviewDialog.tsx:149](../../packages/ui/src/settings/CodingPlanEmbeddedWebviewDialog.tsx#L149)、`:386`、`:540`；[codingPlanEmbeddedWebview.ts:60](../../packages/ui/src/settings/model-provider-section/codingPlanEmbeddedWebview.ts#L60)、`:124`、`:175`、`:257`、`:310`；[useRootWorkspaceActions.ts:298](../../packages/ui/src/root/useRootWorkspaceActions.ts#L298)、`:315`；[ModelProviderSection.tsx:1087](../../packages/ui/src/settings/ModelProviderSection.tsx#L1087)；[desktopCommandHandlers.ts:213](../../apps/desktop/src/main/desktopCommandHandlers.ts#L213)、`:763`。
 
 购买完成消息用于关闭购买页并刷新当前 provider key/权益/团队项目，并不把购买网站的新 token 写回 credentials.json。依据：[CodingPlanEmbeddedWebviewDialog.tsx:340](../../packages/ui/src/settings/CodingPlanEmbeddedWebviewDialog.tsx#L340)；[CodingPlanUpgradeDialog.tsx:52](../../packages/ui/src/settings/CodingPlanUpgradeDialog.tsx#L52)、`:66`、`:108`。
 
@@ -381,7 +381,7 @@ Web `BrowserOAuthCredentialRepo` 将同名 ZAI 字段放在 **localStorage**，�
 
 ### CLI 应用登录字段完整清单
 
-字段常量及 CLI 写入入口见 [shared-credentials.ts:11](../../apps/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L11)、[shared-credentials.ts:215](../../apps/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L215)。下表描述的是**解密后的值**。
+字段常量及 CLI 写入入口见 [shared-credentials.ts:11](../../tools/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L11)、[shared-credentials.ts:215](../../tools/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L215)。下表描述的是**解密后的值**。
 
 | 完整 key                  | 值结构/语义                                                                                                      | 当前 CLI 行为                          | 状态                                          |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------- |
@@ -391,7 +391,7 @@ Web `BrowserOAuthCredentialRepo` 将同名 ZAI 字段放在 **localStorage**，�
 | `oauth:zai:user_info`     | `JSON.stringify(user)`；CLI user 为 `{user_id: string, avatar?: string, email?: string, name?: string}`          | ZAI 登录覆盖；logout 删除              | 当前主链路，非 token                          |
 | `oauth:zai:refresh_token` | 历史/其他 writer 可留下的 refresh token 字符串                                                                   | CLI 登录不产生也不清除；logout 删除    | CLI 仅清理兼容字段，不是当前 CLI 新登录的输出 |
 
-CLI OAuth ready 响应的源码类型仅含 `status`、`token`、`user`、`zai.access_token`，没有 refresh token 和持久化到期字段：[cli-oauth.ts:32](../../apps/zcode-cli/packages/adapters/src/auth/cli-oauth.ts#L32)。CLI 登录存储方法也没有 `expiresAt` 参数，因此不能从该方法推断存在应用 JWT 自动刷新管理。
+CLI OAuth ready 响应的源码类型仅含 `status`、`token`、`user`、`zai.access_token`，没有 refresh token 和持久化到期字段：[cli-oauth.ts:32](../../tools/zcode-cli/packages/adapters/src/auth/cli-oauth.ts#L32)。CLI 登录存储方法也没有 `expiresAt` 参数，因此不能从该方法推断存在应用 JWT 自动刷新管理。
 
 以下三个 BigModel key 由桌面 OAuth repo 定义；当前 CLI ZAI 登录和 logout 都不处理它们。它们是核对“单一平台登录”时必须一起考虑的旧会话状态，不是当前 CLI BigModel Coding Plan setup 的落盘输出：
 
@@ -405,7 +405,7 @@ CLI OAuth ready 响应的源码类型仅含 `status`、`token`、`user`、`zai.a
 
 #### ZAI CLI 登录
 
-[loginZCodeCli](../../apps/zcode-cli/packages/bootstrap/src/auth-login.ts#L130) 的实际时序：
+[loginZCodeCli](../../tools/zcode-cli/packages/bootstrap/src/auth-login.ts#L130) 的实际时序：
 
 ```text
 生成临时 poll_token
@@ -426,28 +426,28 @@ CLI OAuth ready 响应的源码类型仅含 `status`、`token`、`user`、`zai.a
                 +--> 最终模型 API Key 写 ~/.zcode/cli/config.json
 ```
 
-- init/poll 的 `poll_token` 只作为当前设备授权流请求凭据，不写 `credentials.json`：[cli-oauth.ts:88](../../apps/zcode-cli/packages/adapters/src/auth/cli-oauth.ts#L88)、[cli-oauth.ts:106](../../apps/zcode-cli/packages/adapters/src/auth/cli-oauth.ts#L106)。
-- 共享凭据先于业务 token 兑换和 config 更新落盘：[auth-login.ts:165](../../apps/zcode-cli/packages/bootstrap/src/auth-login.ts#L165)。
-- MaaS 业务 token 在 resolver 内使用，resolver 当前只返回最终模型 API Key，不返回给 shared store：[coding-plan-api-key.ts:96](../../apps/zcode-cli/packages/adapters/src/auth/coding-plan-api-key.ts#L96)、[coding-plan-api-key.ts:111](../../apps/zcode-cli/packages/adapters/src/auth/coding-plan-api-key.ts#L111)。
-- 模型 API Key 由 config adapter 写 config，而非凭据 store：[file-config.adapter.ts:331](../../apps/zcode-cli/packages/adapters/src/config/file-config.adapter.ts#L331)。
+- init/poll 的 `poll_token` 只作为当前设备授权流请求凭据，不写 `credentials.json`：[cli-oauth.ts:88](../../tools/zcode-cli/packages/adapters/src/auth/cli-oauth.ts#L88)、[cli-oauth.ts:106](../../tools/zcode-cli/packages/adapters/src/auth/cli-oauth.ts#L106)。
+- 共享凭据先于业务 token 兑换和 config 更新落盘：[auth-login.ts:165](../../tools/zcode-cli/packages/bootstrap/src/auth-login.ts#L165)。
+- MaaS 业务 token 在 resolver 内使用，resolver 当前只返回最终模型 API Key，不返回给 shared store：[coding-plan-api-key.ts:96](../../tools/zcode-cli/packages/adapters/src/auth/coding-plan-api-key.ts#L96)、[coding-plan-api-key.ts:111](../../tools/zcode-cli/packages/adapters/src/auth/coding-plan-api-key.ts#L111)。
+- 模型 API Key 由 config adapter 写 config，而非凭据 store：[file-config.adapter.ts:331](../../tools/zcode-cli/packages/adapters/src/config/file-config.adapter.ts#L331)。
 
 #### CLI BigModel Coding Plan setup / 手动 API Key setup
 
-`loginBigmodelCodingPlan()` 是“取模型 API Key 并配置 CLI”的流程：localhost callback 收 auth code，兑换 BigModel access token，获取 API Key，写 config，关闭 callback server。该方法**没有 shared credential store，也不写 `oauth:bigmodel:*` 或 `zcodejwttoken`**，不能把它当作桌面 BigModel 应用登录的另一入口。[auth-login.ts:212](../../apps/zcode-cli/packages/bootstrap/src/auth-login.ts#L212)、[auth-login.ts:254](../../apps/zcode-cli/packages/bootstrap/src/auth-login.ts#L254)。
+`loginBigmodelCodingPlan()` 是“取模型 API Key 并配置 CLI”的流程：localhost callback 收 auth code，兑换 BigModel access token，获取 API Key，写 config，关闭 callback server。该方法**没有 shared credential store，也不写 `oauth:bigmodel:*` 或 `zcodejwttoken`**，不能把它当作桌面 BigModel 应用登录的另一入口。[auth-login.ts:212](../../tools/zcode-cli/packages/bootstrap/src/auth-login.ts#L212)、[auth-login.ts:254](../../tools/zcode-cli/packages/bootstrap/src/auth-login.ts#L254)。
 
-手动 API Key setup 同样只校验非空后写 provider config，不写应用 OAuth state：[auth-login.ts:279](../../apps/zcode-cli/packages/bootstrap/src/auth-login.ts#L279)。
+手动 API Key setup 同样只校验非空后写 provider config，不写应用 OAuth state：[auth-login.ts:279](../../tools/zcode-cli/packages/bootstrap/src/auth-login.ts#L279)。
 
 #### CLI logout
 
-`logoutZCodeCli()` 只调用 `clearZaiLoginCredentials()`。后者在单次文件锁事务中删除 ZAI access/refresh/user 和共享 `zcodejwttoken`，但 active marker 只在它等于 `zai` 时删除；BigModel namespace 完全保留。[auth-login.ts:298](../../apps/zcode-cli/packages/bootstrap/src/auth-login.ts#L298)、[shared-credentials.ts:70](../../apps/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L70)。
+`logoutZCodeCli()` 只调用 `clearZaiLoginCredentials()`。后者在单次文件锁事务中删除 ZAI access/refresh/user 和共享 `zcodejwttoken`，但 active marker 只在它等于 `zai` 时删除；BigModel namespace 完全保留。[auth-login.ts:298](../../tools/zcode-cli/packages/bootstrap/src/auth-login.ts#L298)、[shared-credentials.ts:70](../../tools/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L70)。
 
 该 CLI logout 路径没有删除 `~/.zcode/cli/config.json` 中的模型 API Key，也没有遍历或删除 `mcp:oauth:*`。应用账号登出、CLI 模型调用凭据、第三方 MCP 授权是当前代码中的三个不同生命周期。
 
 ### MCP OAuth 命名空间与隔离范围
 
-只有 MCP authorization-code OAuth 使用本共享 store。当前运行期入口 `createOAuthClientProvider()` 对 HTTP/SSE authorization-code 返回 `createMcpOAuthTokenProvider()`；stdio 和官方鉴权不走此 provider；client-credentials 模式直接创建 SDK `ClientCredentialsProvider`，没有把本 store 注入给它。[mcp/index.ts:1527](../../apps/zcode-cli/packages/adapters/src/mcp/index.ts#L1527)。
+只有 MCP authorization-code OAuth 使用本共享 store。当前运行期入口 `createOAuthClientProvider()` 对 HTTP/SSE authorization-code 返回 `createMcpOAuthTokenProvider()`；stdio 和官方鉴权不走此 provider；client-credentials 模式直接创建 SDK `ClientCredentialsProvider`，没有把本 store 注入给它。[mcp/index.ts:1527](../../tools/zcode-cli/packages/adapters/src/mcp/index.ts#L1527)。
 
-命名空间函数见 [oauth.ts:558](../../apps/zcode-cli/packages/adapters/src/mcp/oauth.ts#L558)：
+命名空间函数见 [oauth.ts:558](../../tools/zcode-cli/packages/adapters/src/mcp/oauth.ts#L558)：
 
 ```text
 serverName
@@ -483,7 +483,7 @@ config.redirectPath 或 ""
 | `P:pending_authorization`      | `{attempt_id, authorization_url, baseline_generation?, expires_at, state}` JSON                                                | 当前授权事务共享状态，不是长期 refresh/access token |
 | `P:code_verifier:<state>`      | PKCE verifier 原始字符串                                                                                                       | 旧 provider 的持久化形态；当前 Phase 2 只放内存     |
 
-前三个 key 的常量、类型和原子发布见 [oauth-credentials.ts:6](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L6)、[oauth-credentials.ts:143](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L143)。后四类见 [oauth-shared.ts:5](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-shared.ts#L5)、[oauth-lease.ts:82](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-lease.ts#L82)、[oauth.ts:535](../../apps/zcode-cli/packages/adapters/src/mcp/oauth.ts#L535)。
+前三个 key 的常量、类型和原子发布见 [oauth-credentials.ts:6](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L6)、[oauth-credentials.ts:143](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L143)。后四类见 [oauth-shared.ts:5](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-shared.ts#L5)、[oauth-lease.ts:82](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-lease.ts#L82)、[oauth.ts:535](../../tools/zcode-cli/packages/adapters/src/mcp/oauth.ts#L535)。
 
 `authorization_credentials` 的完整本地包装结构：
 
@@ -498,7 +498,7 @@ config.redirectPath 或 ""
 | `expires_at?`        | `obtained_at + expires_in * 1000`；服务器未返回可用 `expires_in` 时缺省                                     |
 | `issuer?`            | 授权服务器 issuer/URL，用于发现元数据一致性，不改变 key                                                     |
 
-类型及读取规则见 [oauth-credentials.ts:19](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L19)、[oauth-credentials.ts:62](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L62)。对 SDK 对象的完整存储并不意味着本地为每个 SDK 扩展字段定义了独立 schema；当前 canonical shape checker 主要检查版本、`published_by`、client ID、access token、token type。
+类型及读取规则见 [oauth-credentials.ts:19](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L19)、[oauth-credentials.ts:62](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L62)。对 SDK 对象的完整存储并不意味着本地为每个 SDK 扩展字段定义了独立 schema；当前 canonical shape checker 主要检查版本、`published_by`、client ID、access token、token type。
 
 ### MCP OAuth 授权、刷新、失效与历史兼容
 
@@ -524,13 +524,13 @@ Phase 2：交互授权事务
                      -> 关闭 listener、按 attempt 删除 pending、释放 lease
 ```
 
-Phase 1 在 [oauth-provider.ts:47](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-provider.ts#L47)。临期余量为 30 秒；缺 `expires_at` 也当临期，但没有 refresh token 就用现有 access token 等待资源服务端最终返回 401：[oauth-credentials.ts:179](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L179)。
+Phase 1 在 [oauth-provider.ts:47](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-provider.ts#L47)。临期余量为 30 秒；缺 `expires_at` 也当临期，但没有 refresh token 就用现有 access token 等待资源服务端最终返回 401：[oauth-credentials.ts:179](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L179)。
 
-Phase 2 默认等待授权事务 5 分钟，leader/follower 使用 authz lease；pending TTL 只决定显示/可读性，不承担锁所有权。DCR 注册 client 和 PKCE verifier 在当前事务内存中保留，只有拿到 token 时才发布整对 client/token；回调等待可超时/取消，code exchange 阶段等 settle 后再释放 lease，避免 token 已写回但旧事务提前放锁。[oauth-interactive.ts:37](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-interactive.ts#L37)、[oauth-interactive.ts:77](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-interactive.ts#L77)、[oauth-interactive.ts:168](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-interactive.ts#L168)、[oauth-interactive.ts:246](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-interactive.ts#L246)。
+Phase 2 默认等待授权事务 5 分钟，leader/follower 使用 authz lease；pending TTL 只决定显示/可读性，不承担锁所有权。DCR 注册 client 和 PKCE verifier 在当前事务内存中保留，只有拿到 token 时才发布整对 client/token；回调等待可超时/取消，code exchange 阶段等 settle 后再释放 lease，避免 token 已写回但旧事务提前放锁。[oauth-interactive.ts:37](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-interactive.ts#L37)、[oauth-interactive.ts:77](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-interactive.ts#L77)、[oauth-interactive.ts:168](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-interactive.ts#L168)、[oauth-interactive.ts:246](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-interactive.ts#L246)。
 
 #### 刷新与 token 删除
 
-refresh 使用独立于 credentials 文件的锁路径，等待预算 45 秒。先观察 generation，拿锁后重读：其他进程已经换代就复用结果，避免多进程同时消耗同一个 rotation refresh token。成功后重新生成 generation，一次 `saveMany` 原子更新 canonical 和两个 mirrors。[oauth-refresh.ts:70](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-refresh.ts#L70)、[oauth-refresh.ts:127](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-refresh.ts#L127)。
+refresh 使用独立于 credentials 文件的锁路径，等待预算 45 秒。先观察 generation，拿锁后重读：其他进程已经换代就复用结果，避免多进程同时消耗同一个 rotation refresh token。成功后重新生成 generation，一次 `saveMany` 原子更新 canonical 和两个 mirrors。[oauth-refresh.ts:70](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-refresh.ts#L70)、[oauth-refresh.ts:127](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-refresh.ts#L127)。
 
 | 触发条件                                                                        | 当前处理                                                                                       |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -540,20 +540,20 @@ refresh 使用独立于 credentials 文件的锁路径，等待预算 45 秒。�
 | 网络/5xx/discovery 临时错误                                                     | 不当作 grant 确定失效；proactive 可继续现 token，reactive 抛临时刷新错误                       |
 | legacy-only pair，没有 canonical `raw`                                          | 上述 canonical 删除 helper 不执行；仍按错误分类进入交互授权/配置错误                           |
 
-代码：[oauth-refresh.ts:173](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-refresh.ts#L173)、[oauth-refresh.ts:190](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-refresh.ts#L190)、[oauth-credentials.ts:207](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L207)。这里 `tokens` 失效删的是存储记录，不是向 OAuth 服务端发送 revoke 请求。
+代码：[oauth-refresh.ts:173](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-refresh.ts#L173)、[oauth-refresh.ts:190](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-refresh.ts#L190)、[oauth-credentials.ts:207](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L207)。这里 `tokens` 失效删的是存储记录，不是向 OAuth 服务端发送 revoke 请求。
 
 #### metadata、pending 和锁文件
 
-- discovery metadata TTL 为 24 小时；缺有效缓存、过期或 issuer 不匹配时返回 undefined，触发重新发现；过期读取本身不删除 key，下次保存覆盖 state + 时间戳。[oauth-shared.ts:43](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-shared.ts#L43)。
-- pending 在 leader 提供授权 URL 时写入；结束时只按所属 attempt 做 compare-and-delete。过期读取仅视为不存在，不等于物理清理；进程崩溃可留下过期 pending，后续授权会覆盖/清理。[oauth-lease.ts:108](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-lease.ts#L108)、[oauth-lease.ts:148](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-lease.ts#L148)。
-- authz/refresh 锁与 credentials 放在同目录，以去掉冒号等字符的 prefix 派生 `<sanitized-P>.authz` / `<sanitized-P>.refresh` 作为锁资源路径；底层锁目录再追加 `.lock`。这些锁是进程互斥元数据，不是 `credentials.json` 字段或业务 token。[oauth-lease.ts:33](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-lease.ts#L33)、[oauth-refresh.ts:285](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-refresh.ts#L285)。
+- discovery metadata TTL 为 24 小时；缺有效缓存、过期或 issuer 不匹配时返回 undefined，触发重新发现；过期读取本身不删除 key，下次保存覆盖 state + 时间戳。[oauth-shared.ts:43](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-shared.ts#L43)。
+- pending 在 leader 提供授权 URL 时写入；结束时只按所属 attempt 做 compare-and-delete。过期读取仅视为不存在，不等于物理清理；进程崩溃可留下过期 pending，后续授权会覆盖/清理。[oauth-lease.ts:108](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-lease.ts#L108)、[oauth-lease.ts:148](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-lease.ts#L148)。
+- authz/refresh 锁与 credentials 放在同目录，以去掉冒号等字符的 prefix 派生 `<sanitized-P>.authz` / `<sanitized-P>.refresh` 作为锁资源路径；底层锁目录再追加 `.lock`。这些锁是进程互斥元数据，不是 `credentials.json` 字段或业务 token。[oauth-lease.ts:33](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-lease.ts#L33)、[oauth-refresh.ts:285](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-refresh.ts#L285)。
 - 本轮在当前 CLI/MCP adapter、bootstrap 和 service MCP/plugin 代码中没有找到按整个 `mcp:oauth:<hash>` namespace 遍历删除的业务入口。不能声称断连、停用或移除 MCP 一定会清除全部授权材料；当前明确可见的是成功覆盖、确定失效 CAS 和 pending/verifier 清理。
 
 #### mirrors 不等于废弃凭据；旧 provider 不等于当前主链路
 
-`loadCredentialPair()` 一次读 canonical 与两个 mirrors，根据版本与内容兼容旧 reader/writer。v1 没镜像是正常状态；v2 删 tokens mirror 表示旧 writer 已失效，不能用 canonical 把 token 复活；client 未变而 legacy tokens 变化时可接受旧进程 refresh；client/token 都变化且不能证明同一事务时不会猜测拼接。[oauth-credentials.ts:239](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L239)、[oauth-credentials.ts:289](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L289)。
+`loadCredentialPair()` 一次读 canonical 与两个 mirrors，根据版本与内容兼容旧 reader/writer。v1 没镜像是正常状态；v2 删 tokens mirror 表示旧 writer 已失效，不能用 canonical 把 token 复活；client 未变而 legacy tokens 变化时可接受旧进程 refresh；client/token 都变化且不能证明同一事务时不会猜测拼接。[oauth-credentials.ts:239](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L239)、[oauth-credentials.ts:289](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-credentials.ts#L289)。
 
-`oauth.ts` 仍包含完整旧 `ZCodeMcpAuthorizationCodeProvider` 和 `createMcpAuthorizationCodeOAuthSession()`，但当前仓库调用搜索中只有 `mcp-oauth.e2e.test.ts` 使用这一 session factory，生产创建点已经切到纯 token provider。该旧 provider 仍会把 PKCE verifier 写 `P:code_verifier:<state>` 并在 close 尝试清理，也仍存在逐 key CAS 的兼容代码。不要据此描述当前生产 Phase 2 把 verifier 落盘，也不要把旧 provider 中的逐 key CAS 风险当作已证明的生产主链路 bug。[oauth.ts:67](../../apps/zcode-cli/packages/adapters/src/mcp/oauth.ts#L67)、[oauth.ts:289](../../apps/zcode-cli/packages/adapters/src/mcp/oauth.ts#L289)、[oauth.ts:361](../../apps/zcode-cli/packages/adapters/src/mcp/oauth.ts#L361)、[mcp/index.ts:1537](../../apps/zcode-cli/packages/adapters/src/mcp/index.ts#L1537)。
+`oauth.ts` 仍包含完整旧 `ZCodeMcpAuthorizationCodeProvider` 和 `createMcpAuthorizationCodeOAuthSession()`，但当前仓库调用搜索中只有 `mcp-oauth.e2e.test.ts` 使用这一 session factory，生产创建点已经切到纯 token provider。该旧 provider 仍会把 PKCE verifier 写 `P:code_verifier:<state>` 并在 close 尝试清理，也仍存在逐 key CAS 的兼容代码。不要据此描述当前生产 Phase 2 把 verifier 落盘，也不要把旧 provider 中的逐 key CAS 风险当作已证明的生产主链路 bug。[oauth.ts:67](../../tools/zcode-cli/packages/adapters/src/mcp/oauth.ts#L67)、[oauth.ts:289](../../tools/zcode-cli/packages/adapters/src/mcp/oauth.ts#L289)、[oauth.ts:361](../../tools/zcode-cli/packages/adapters/src/mcp/oauth.ts#L361)、[mcp/index.ts:1537](../../tools/zcode-cli/packages/adapters/src/mcp/index.ts#L1537)。
 
 ### 官方 MCP 读取的 token 与实际请求承载
 
@@ -584,46 +584,46 @@ Host 要求 `oauth:active_provider` 与当前 setting family 一致且有 ZCode 
 
 常量与构造：[official-mcp-auth.ts:22](../../packages/shared/src/official-mcp-auth.ts#L22)、[officialMcpCredentials.ts:382](../../packages/services/src/official-mcp/officialMcpCredentials.ts#L382)。`X-Coding-Plan-Api-Key` 是旧服务端兼容通道，当前客户端不再发，且仍禁止插件用静态 headers 注入：[official-mcp-auth.ts:41](../../packages/shared/src/official-mcp-auth.ts#L41)。
 
-HTTP adapter 每次请求重新走 auth port；endpoint/origin 不可信时不解析凭据、不发网络请求。**身份解析失败与不可信 origin 是不同分支**：当前 HTTP 实现对前者发匿名请求，让服务端权威裁定，不使用旧 token；已有身份请求遇 401 最多重取身份再试一次，这不是 OAuth refresh token 兑换，也不删除 credentials。403/重定向分别分类失败。[official-auth.ts:115](../../apps/zcode-cli/packages/adapters/src/mcp/official-auth.ts#L115)、[official-auth.ts:155](../../apps/zcode-cli/packages/adapters/src/mcp/official-auth.ts#L155)、[official-auth.ts:296](../../apps/zcode-cli/packages/adapters/src/mcp/official-auth.ts#L296)。
+HTTP adapter 每次请求重新走 auth port；endpoint/origin 不可信时不解析凭据、不发网络请求。**身份解析失败与不可信 origin 是不同分支**：当前 HTTP 实现对前者发匿名请求，让服务端权威裁定，不使用旧 token；已有身份请求遇 401 最多重取身份再试一次，这不是 OAuth refresh token 兑换，也不删除 credentials。403/重定向分别分类失败。[official-auth.ts:115](../../tools/zcode-cli/packages/adapters/src/mcp/official-auth.ts#L115)、[official-auth.ts:155](../../tools/zcode-cli/packages/adapters/src/mcp/official-auth.ts#L155)、[official-auth.ts:296](../../tools/zcode-cli/packages/adapters/src/mcp/official-auth.ts#L296)。
 
-stdio 官方 MCP 每个出站协议消息通过 `requestMetaProvider` 注入同名 namespace；普通第三方 stdio MCP 不注入。缺 auth port 时显式给 `{ok:false, reason:"official_auth_unavailable"}`，不会通过 env 或 credentials 文件另找兜底身份。[mcp/index.ts:568](../../apps/zcode-cli/packages/adapters/src/mcp/index.ts#L568)、[mcp/index.ts:599](../../apps/zcode-cli/packages/adapters/src/mcp/index.ts#L599)、[mcp/index.ts:1428](../../apps/zcode-cli/packages/adapters/src/mcp/index.ts#L1428)。
+stdio 官方 MCP 每个出站协议消息通过 `requestMetaProvider` 注入同名 namespace；普通第三方 stdio MCP 不注入。缺 auth port 时显式给 `{ok:false, reason:"official_auth_unavailable"}`，不会通过 env 或 credentials 文件另找兜底身份。[mcp/index.ts:568](../../tools/zcode-cli/packages/adapters/src/mcp/index.ts#L568)、[mcp/index.ts:599](../../tools/zcode-cli/packages/adapters/src/mcp/index.ts#L599)、[mcp/index.ts:1428](../../tools/zcode-cli/packages/adapters/src/mcp/index.ts#L1428)。
 
-Standalone CLI 不因为本地有 credentials 文件就自动构造官方 MCP 身份头；协议 auth port 需要 Host 上下文和 workspace 才能请求 service resolver。[official-mcp-auth-port.ts:48](../../apps/zcode-cli/packages/bootstrap/src/zcode-protocol/official-mcp-auth-port.ts#L48)。
+Standalone CLI 不因为本地有 credentials 文件就自动构造官方 MCP 身份头；协议 auth port 需要 Host 上下文和 workspace 才能请求 service resolver。[official-mcp-auth-port.ts:48](../../tools/zcode-cli/packages/bootstrap/src/zcode-protocol/official-mcp-auth-port.ts#L48)。
 
 ### 相关秘密中哪些不由这条路径写入 credentials.json
 
 | 秘密/字段                                                           | 当前保存或传递位置                                                                                            | 依据与边界                                                                                                                                                                                                                                                                                                   |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| CLI 最终模型 API Key                                                | `~/.zcode/cli/config.json` 的 provider 配置                                                                   | [file-config.adapter.ts:331](../../apps/zcode-cli/packages/adapters/src/config/file-config.adapter.ts#L331)；桌面 provider 存储另见总文档，不把 CLI 规则泛化到桌面                                                                                                                                           |
-| 模型环境变量 API Key                                                | 运行期读取 provider `apiKeyEnv` 或默认 env 名                                                                 | [registry.ts:493](../../apps/zcode-cli/packages/adapters/src/model/registry.ts#L493)；优先显式 provider `apiKey`，无 shared credential fallback                                                                                                                                                              |
-| app-server 模型 `session-secret`                                    | 按 `workspace.workspaceKey` 隔离的 `catalog.secrets` 内存 Map，key 形如 `model-provider:<providerId>:api-key` | [workspace-model-catalog.ts:1275](../../apps/zcode-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts#L1275)、[workspace-model-catalog.ts:1446](../../apps/zcode-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts#L1446)；这个像 credential key 的名字不是本文件的 key |
-| app-server 模型 `env` secret reference                              | 保留 env 引用，解析时从传入 env 读取                                                                          | [workspace-model-catalog.ts:1523](../../apps/zcode-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts#L1523)                                                                                                                                                                               |
-| ZAI CLI `poll_token`、flow/state                                    | 当前登录方法内存和 init/poll 请求                                                                             | [cli-oauth.ts:88](../../apps/zcode-cli/packages/adapters/src/auth/cli-oauth.ts#L88)；不是长期 access/refresh token                                                                                                                                                                                           |
-| CLI BigModel setup 中间 access token                                | 回调兑换之后的内存变量，用来取最终模型 API Key                                                                | [auth-login.ts:254](../../apps/zcode-cli/packages/bootstrap/src/auth-login.ts#L254)                                                                                                                                                                                                                          |
-| 当前 MCP Phase 2 的 PKCE verifier、尚未成功交换 token 的 DCR client | 当前交互授权 provider 内存                                                                                    | [oauth-interactive.ts:246](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-interactive.ts#L246)、[oauth-interactive.ts:409](../../apps/zcode-cli/packages/adapters/src/mcp/oauth-interactive.ts#L409)；成功后 client 进入 canonical/mirror                                                              |
-| MCP client-credentials 配置 `clientId/clientSecret`                 | MCP 配置对象传给 SDK `ClientCredentialsProvider`                                                              | [mcp/index.ts:1547](../../apps/zcode-cli/packages/adapters/src/mcp/index.ts#L1547)；本分支不注入 shared store，不能声称写了 `P:tokens`                                                                                                                                                                       |
-| MCP 静态 headers / stdio env                                        | MCP 配置/进程启动环境直接传递                                                                                 | [mcp/index.ts:1423](../../apps/zcode-cli/packages/adapters/src/mcp/index.ts#L1423)；不是从 shared store 自动展开的凭据                                                                                                                                                                                       |
-| `ZCODE_CREDENTIAL_SECRET`                                           | 环境中的本地加密 key material                                                                                 | [credential-cipher.ts:87](../../apps/zcode-cli/packages/adapters/src/auth/credential-cipher.ts#L87)；不是业务 JWT                                                                                                                                                                                            |
+| CLI 最终模型 API Key                                                | `~/.zcode/cli/config.json` 的 provider 配置                                                                   | [file-config.adapter.ts:331](../../tools/zcode-cli/packages/adapters/src/config/file-config.adapter.ts#L331)；桌面 provider 存储另见总文档，不把 CLI 规则泛化到桌面                                                                                                                                           |
+| 模型环境变量 API Key                                                | 运行期读取 provider `apiKeyEnv` 或默认 env 名                                                                 | [registry.ts:493](../../tools/zcode-cli/packages/adapters/src/model/registry.ts#L493)；优先显式 provider `apiKey`，无 shared credential fallback                                                                                                                                                              |
+| app-server 模型 `session-secret`                                    | 按 `workspace.workspaceKey` 隔离的 `catalog.secrets` 内存 Map，key 形如 `model-provider:<providerId>:api-key` | [workspace-model-catalog.ts:1275](../../tools/zcode-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts#L1275)、[workspace-model-catalog.ts:1446](../../tools/zcode-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts#L1446)；这个像 credential key 的名字不是本文件的 key |
+| app-server 模型 `env` secret reference                              | 保留 env 引用，解析时从传入 env 读取                                                                          | [workspace-model-catalog.ts:1523](../../tools/zcode-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts#L1523)                                                                                                                                                                               |
+| ZAI CLI `poll_token`、flow/state                                    | 当前登录方法内存和 init/poll 请求                                                                             | [cli-oauth.ts:88](../../tools/zcode-cli/packages/adapters/src/auth/cli-oauth.ts#L88)；不是长期 access/refresh token                                                                                                                                                                                           |
+| CLI BigModel setup 中间 access token                                | 回调兑换之后的内存变量，用来取最终模型 API Key                                                                | [auth-login.ts:254](../../tools/zcode-cli/packages/bootstrap/src/auth-login.ts#L254)                                                                                                                                                                                                                          |
+| 当前 MCP Phase 2 的 PKCE verifier、尚未成功交换 token 的 DCR client | 当前交互授权 provider 内存                                                                                    | [oauth-interactive.ts:246](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-interactive.ts#L246)、[oauth-interactive.ts:409](../../tools/zcode-cli/packages/adapters/src/mcp/oauth-interactive.ts#L409)；成功后 client 进入 canonical/mirror                                                              |
+| MCP client-credentials 配置 `clientId/clientSecret`                 | MCP 配置对象传给 SDK `ClientCredentialsProvider`                                                              | [mcp/index.ts:1547](../../tools/zcode-cli/packages/adapters/src/mcp/index.ts#L1547)；本分支不注入 shared store，不能声称写了 `P:tokens`                                                                                                                                                                       |
+| MCP 静态 headers / stdio env                                        | MCP 配置/进程启动环境直接传递                                                                                 | [mcp/index.ts:1423](../../tools/zcode-cli/packages/adapters/src/mcp/index.ts#L1423)；不是从 shared store 自动展开的凭据                                                                                                                                                                                       |
+| `ZCODE_CREDENTIAL_SECRET`                                           | 环境中的本地加密 key material                                                                                 | [credential-cipher.ts:87](../../tools/zcode-cli/packages/adapters/src/auth/credential-cipher.ts#L87)；不是业务 JWT                                                                                                                                                                                            |
 
-模型 registry 替换会清旧 `model-provider:*` 内存 secrets，移除 provider 会删对应 secret：[workspace-model-catalog.ts:245](../../apps/zcode-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts#L245)、[workspace-model-catalog.ts:370](../../apps/zcode-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts#L370)。这不等于修改 credentials 文件。
+模型 registry 替换会清旧 `model-provider:*` 内存 secrets，移除 provider 会删对应 secret：[workspace-model-catalog.ts:245](../../tools/zcode-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts#L245)、[workspace-model-catalog.ts:370](../../tools/zcode-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts#L370)。这不等于修改 credentials 文件。
 
 ### 本轮已验证的 CLI 三个问题
 
 #### CLI-1：同一 ZAI access key 的 token 类型分裂
 
-CLI 将 ready 原始 OAuth access token 写入 `oauth:zai:access_token`；桌面已明确该 key 必须存 `/api/auth/z/login` 返回的 MaaS JWT，并在自己的 polling adapter 正规化。CLI 后续确实取得 MaaS JWT，却只在 API Key resolver 内使用。影响是 CLI 登录可能覆盖桌面/官方 MCP/业务用量消费者依赖的 MaaS token。[auth-login.ts:166](../../apps/zcode-cli/packages/bootstrap/src/auth-login.ts#L166)、[zaiProviderAdapter.ts:307](../../packages/services/src/oauth/providers/zaiProviderAdapter.ts#L307)。
+CLI 将 ready 原始 OAuth access token 写入 `oauth:zai:access_token`；桌面已明确该 key 必须存 `/api/auth/z/login` 返回的 MaaS JWT，并在自己的 polling adapter 正规化。CLI 后续确实取得 MaaS JWT，却只在 API Key resolver 内使用。影响是 CLI 登录可能覆盖桌面/官方 MCP/业务用量消费者依赖的 MaaS token。[auth-login.ts:166](../../tools/zcode-cli/packages/bootstrap/src/auth-login.ts#L166)、[zaiProviderAdapter.ts:307](../../packages/services/src/oauth/providers/zaiProviderAdapter.ts#L307)。
 
 本轮合成 harness 执行真实 CLI login、OAuth adapter、API Key resolver、加密存储和锁，注入合成 HTTP 响应，最终 config writer 为仅记录参数的 stub；结果：业务请求使用 MaaS JWT=true，shared store 存原始 OAuth token=true，shared store 存 MaaS JWT=false，最终模型 API Key 配置成功=true。未进行真实网络登录。
 
-现有 [auth-login.test.ts:95](../../apps/zcode-cli/packages/bootstrap/tests/auth-login.test.ts#L95) 已提供不同 OAuth token 与业务 JWT 响应，但 [auth-login.test.ts:176](../../apps/zcode-cli/packages/bootstrap/tests/auth-login.test.ts#L176) 错误断言原始 OAuth token 落共享 key。后续修复应先更新该回归测试及跨桌面消费者的契约覆盖。
+现有 [auth-login.test.ts:95](../../tools/zcode-cli/packages/bootstrap/tests/auth-login.test.ts#L95) 已提供不同 OAuth token 与业务 JWT 响应，但 [auth-login.test.ts:176](../../tools/zcode-cli/packages/bootstrap/tests/auth-login.test.ts#L176) 错误断言原始 OAuth token 落共享 key。后续修复应先更新该回归测试及跨桌面消费者的契约覆盖。
 
 #### CLI-2：成功登录未整体替换旧平台会话
 
-`saveZaiLoginCredentials()` 只覆盖四个 key，不清 BigModel access/refresh/user，也不清旧 ZAI refresh。按用户“仅允许一个平台登录、清旧 JWT”的契约，这是成功发布后的直接不一致，不能只把 active marker 换成 zai 就认为清理完成。[shared-credentials.ts:215](../../apps/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L215)。
+`saveZaiLoginCredentials()` 只覆盖四个 key，不清 BigModel access/refresh/user，也不清旧 ZAI refresh。按用户“仅允许一个平台登录、清旧 JWT”的契约，这是成功发布后的直接不一致，不能只把 active marker 换成 zai 就认为清理完成。[shared-credentials.ts:215](../../tools/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L215)。
 
 #### CLI-3：从 BigModel 当前会话执行 CLI logout 只清一半
 
-`clearZaiLoginCredentials()` 无条件删共享 ZCode JWT，保留 active=bigmodel 与全部 BigModel namespace。问题是**全局单一会话没有完整退出**；按用户最新规则，不能将修复建议写成“保留另一个平台登录”。[shared-credentials.ts:70](../../apps/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L70)。
+`clearZaiLoginCredentials()` 无条件删共享 ZCode JWT，保留 active=bigmodel 与全部 BigModel namespace。问题是**全局单一会话没有完整退出**；按用户最新规则，不能将修复建议写成“保留另一个平台登录”。[shared-credentials.ts:70](../../tools/zcode-cli/packages/adapters/src/auth/shared-credentials.ts#L70)。
 
 CLI-2/3 已使用两个独立临时文件、真实共享存储源码与真实加密/锁执行。只输出 active provider 与 key 存在性：
 
@@ -731,9 +731,9 @@ provider runtime / provider adapter
 
 ### 外部 Relay 配对凭据
 
-唯一固定键：`web-remote-control:external-relay:pass_hash`（[webRemoteControlRelayAuthStorageProvider.ts:4](../../packages/desktop/src/main/webRemoteControlRelayAuthStorageProvider.ts#L4)）。值是 `passHash` 字符串，虽然名为 hash，但它用于生成认证证明，是认证材料。`deviceSid` 是配套非敏感身份，保存在 settings 的 `webRemoteControlExternalRelayDevice.deviceSid`，不是另一个 credential 键。
+唯一固定键：`web-remote-control:external-relay:pass_hash`（[webRemoteControlRelayAuthStorageProvider.ts:4](../../apps/desktop/src/main/webRemoteControlRelayAuthStorageProvider.ts#L4)）。值是 `passHash` 字符串，虽然名为 hash，但它用于生成认证证明，是认证材料。`deviceSid` 是配套非敏感身份，保存在 settings 的 `webRemoteControlExternalRelayDevice.deviceSid`，不是另一个 credential 键。
 
-来源：首次注册产生 24 字节随机 password，将其 SHA-256 后以 base64 编码为 passHash；认证证明为 `HMAC-SHA256(passHash, nonce|role|deviceSid)`，base64url 输出（[webRemoteControlRelayAuthProvider.ts:15](../../packages/desktop/src/main/webRemoteControlRelayAuthProvider.ts#L15)）。随机原始 password 不另存 credentials.json。
+来源：首次注册产生 24 字节随机 password，将其 SHA-256 后以 base64 编码为 passHash；认证证明为 `HMAC-SHA256(passHash, nonce|role|deviceSid)`，base64url 输出（[webRemoteControlRelayAuthProvider.ts:15](../../apps/desktop/src/main/webRemoteControlRelayAuthProvider.ts#L15)）。随机原始 password 不另存 credentials.json。
 
 ```text
 Main manager.start
@@ -752,10 +752,10 @@ invalid persisted auth / resetPairing
 
 调用链与生命周期：
 
-- Main 注入 credential/settings service：[index.ts:931](../../packages/desktop/src/main/index.ts#L931)。启动读取并选择 persisted/register：[webRemoteControlManager.ts:1327](../../packages/desktop/src/main/webRemoteControlManager.ts#L1327)；新注册成功 ready 后保存：`:1446`。
-- `load` 同时读取 settings/deviceSid 与 credential/passHash；两者都缺失返回 undefined，只有一边存在时先 clear 再返回 undefined（[webRemoteControlRelayAuthStorageProvider.ts:54](../../packages/desktop/src/main/webRemoteControlRelayAuthStorageProvider.ts#L54)）。
+- Main 注入 credential/settings service：[index.ts:931](../../apps/desktop/src/main/index.ts#L931)。启动读取并选择 persisted/register：[webRemoteControlManager.ts:1327](../../apps/desktop/src/main/webRemoteControlManager.ts#L1327)；新注册成功 ready 后保存：`:1446`。
+- `load` 同时读取 settings/deviceSid 与 credential/passHash；两者都缺失返回 undefined，只有一边存在时先 clear 再返回 undefined（[webRemoteControlRelayAuthStorageProvider.ts:54](../../apps/desktop/src/main/webRemoteControlRelayAuthStorageProvider.ts#L54)）。
 - `save` 先 patch settings 再写 passHash（同文件 `:80`）；`clear` 先清 settings 再删 passHash（`:44`）；公开 `rotate` 为 clear 后 save（`:96`）。同样不是两文件事务，但 load 会修复单边缺失状态。
-- manager 收到 invalid persisted auth 时调用 clear（[webRemoteControlManager.ts:1398](../../packages/desktop/src/main/webRemoteControlManager.ts#L1398)）；用户 resetPairing 停旧 runtime、clear，再 start（`:1537`）。普通 start 会复用完整配对材料，所以关闭一次运行时不应被描述成删除配对凭据。
+- manager 收到 invalid persisted auth 时调用 clear（[webRemoteControlManager.ts:1398](../../apps/desktop/src/main/webRemoteControlManager.ts#L1398)）；用户 resetPairing 停旧 runtime、clear，再 start（`:1537`）。普通 start 会复用完整配对材料，所以关闭一次运行时不应被描述成删除配对凭据。
 - 此键没有 workspace 隔离后缀，属于桌面应用的外部 relay 配对状态。它与模型服务 OAuth token、Bot token、Server workspace token 无关。
 
 ### 桌面、手机 Web 与远程主机的归属边界
@@ -774,8 +774,8 @@ Desktop Main external relay auth ------------------> 本机 credentialService
 ```
 
 - 桌面基础服务在 [node.ts:1213](../../packages/services/src/node.ts#L1213) 创建 credential service，并注入 Bots（`:1919`）。
-- SSH/WSL/Docker 的 host scope 明确保留本机 settings/credential service，同时代理远端文件/任务；[remoteWorkspaceServiceCollection.ts:83](../../packages/desktop/src/host/remoteWorkspaceServiceCollection.ts#L83)、`:239`、`:247`、`:255`。相应 renderer 合并只覆盖 workspace 服务，保留 base credential/Bot 服务：[remoteWorkspaceSessionServices.ts:3](../../packages/desktop/src/renderer/src/remoteWorkspaceSessionServices.ts#L3)。不能因当前 workspace path 在远端就把 Bot/连接认证写到远端机器。
-- Server remote 是例外：完整 Server 是业务状态权威，credential/Bot 服务直接转接 Server（[remoteWorkspaceServiceCollection.ts:316](../../packages/desktop/src/host/remoteWorkspaceServiceCollection.ts#L316)、`:334`、`:339`；renderer 同文件 Server 合并入口位于 [remoteWorkspaceSessionServices.ts:53](../../packages/desktop/src/renderer/src/remoteWorkspaceSessionServices.ts#L53)）。
+- SSH/WSL/Docker 的 host scope 明确保留本机 settings/credential service，同时代理远端文件/任务；[remoteWorkspaceServiceCollection.ts:83](../../apps/desktop/src/host/remoteWorkspaceServiceCollection.ts#L83)、`:239`、`:247`、`:255`。相应 renderer 合并只覆盖 workspace 服务，保留 base credential/Bot 服务：[remoteWorkspaceSessionServices.ts:3](../../apps/desktop/src/renderer/src/remoteWorkspaceSessionServices.ts#L3)。不能因当前 workspace path 在远端就把 Bot/连接认证写到远端机器。
+- Server remote 是例外：完整 Server 是业务状态权威，credential/Bot 服务直接转接 Server（[remoteWorkspaceServiceCollection.ts:316](../../apps/desktop/src/host/remoteWorkspaceServiceCollection.ts#L316)、`:334`、`:339`；renderer 同文件 Server 合并入口位于 [remoteWorkspaceSessionServices.ts:53](../../apps/desktop/src/renderer/src/remoteWorkspaceSessionServices.ts#L53)）。
 - 手机 Web 建立 bridge 后通过协议得到 services，见 [main.tsx:1838](../../packages/web/src/main.tsx#L1838)；`RemoteServiceAccess` 将 credential/Bot 服务做成 RPC 代理，见 [remoteServiceAccess.ts:113](../../packages/client/src/remoteServiceAccess.ts#L113)、`:134`。未连接的 home-only 状态 credential load 返回 null（[main.tsx:1109](../../packages/web/src/main.tsx#L1109)），不创建浏览器端 credentials.json。
 - 手机 `/remote` 依附窗口已存在的 shared-host scope；凭据文件归属与 attachment 相同，并不会因为手机 replayable 流另起 credential store/Agent。桌面 `desktop-continuous` 与手机 `web-remote-replayable` 是消息交付边界，不是此文件的键命名规则。当前事实来源：[task-realtime-sync.md:9](../../docs/web-remote-control/task-realtime-sync.md#L9)、`:22`；[web-remote-control-task-command-queue.md:20](../../docs/web-remote-control-task-command-queue.md#L20)。
 
@@ -819,14 +819,14 @@ Desktop Main external relay auth ------------------> 本机 credentialService
 
 | 覆盖方向                                | 当前可检查的测试文件                                                                                                                                                                                                         |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 通用存储加密、并发写、损坏 JSON 保留    | [credentialService.test.ts](../../packages/services/test/credentialService.test.ts)、[CLI auth.test.ts](../../apps/zcode-cli/packages/adapters/tests/auth.test.ts)                                                           |
+| 通用存储加密、并发写、损坏 JSON 保留    | [credentialService.test.ts](../../packages/services/test/credentialService.test.ts)、[CLI auth.test.ts](../../tools/zcode-cli/packages/adapters/tests/auth.test.ts)                                                           |
 | Desktop 登录切平台、过期/损坏恢复、取消 | [oauthService.test.ts](../../packages/services/test/oauthService.test.ts)                                                                                                                                                    |
-| CLI 登录兑换和字段落盘                  | [auth-login.test.ts](../../apps/zcode-cli/packages/bootstrap/tests/auth-login.test.ts)；其中原始 OAuth token 落共享 key 的断言需要随契约纠正                                                                                 |
-| MCP OAuth、跨进程授权/刷新              | [mcp-oauth-refresh.test.ts](../../apps/zcode-cli/packages/adapters/tests/mcp-oauth-refresh.test.ts)、[mcp-oauth-cross-process.e2e.test.ts](../../apps/zcode-cli/packages/adapters/tests/mcp-oauth-cross-process.e2e.test.ts) |
+| CLI 登录兑换和字段落盘                  | [auth-login.test.ts](../../tools/zcode-cli/packages/bootstrap/tests/auth-login.test.ts)；其中原始 OAuth token 落共享 key 的断言需要随契约纠正                                                                                 |
+| MCP OAuth、跨进程授权/刷新              | [mcp-oauth-refresh.test.ts](../../tools/zcode-cli/packages/adapters/tests/mcp-oauth-refresh.test.ts)、[mcp-oauth-cross-process.e2e.test.ts](../../tools/zcode-cli/packages/adapters/tests/mcp-oauth-cross-process.e2e.test.ts) |
 | 官方 MCP 的身份选择                     | [officialMcpCredentials.test.ts](../../packages/services/test/officialMcpCredentials.test.ts)                                                                                                                                |
 | 浏览器独立登录存储                      | [browserOAuthCredentialRepo.test.ts](../../packages/web/test/browserOAuthCredentialRepo.test.ts)                                                                                                                             |
 | Desktop 交互回归入口                    | [desktop-auth-config-e2e-cases.md](../testing/desktop-auth-config-e2e-cases.md)；实际改动登录交互时需要补相应 E2E，不能只覆盖私有方法                                                                                        |
 
-既有文档不能取代当前代码事实：例如 [OAuth 实施说明](../oauth/oauth-multi-provider-implementation.md)仍有 ZAI token 来源和转换时机的旧描述，[CLI auth-login](../../apps/zcode-cli/docs/design/v2/auth-login.md)记录了当前 CLI 原始 OAuth token 的落盘方式，与 Desktop 同文件消费契约不一致。后续修改应统一这些 spec 与测试，避免单独修代码后继续保留矛盾的约定。
+既有文档不能取代当前代码事实：例如 [OAuth 实施说明](../oauth/oauth-multi-provider-implementation.md)仍有 ZAI token 来源和转换时机的旧描述，[CLI auth-login](../../tools/zcode-cli/docs/design/v2/auth-login.md)记录了当前 CLI 原始 OAuth token 的落盘方式，与 Desktop 同文件消费契约不一致。后续修改应统一这些 spec 与测试，避免单独修代码后继续保留矛盾的约定。
 
 本次仅新增梳理文档，没有实现修复。基线新鲜度检查通过；`pnpm typecheck` 和 `pnpm lint` 已执行，但当前 worktree 无 node_modules，分别因 tsc / oxlint 不存在而未能运行。未声明 Vitest、Desktop E2E、手机远控 E2E、Windows/Linux 回归通过。

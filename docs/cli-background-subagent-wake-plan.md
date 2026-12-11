@@ -31,14 +31,14 @@ P1 再考虑：
 
 ### Agent 和 profile
 
-- `apps/zcode-cli/packages/core/src/tool/handlers/agent.ts` 中 `parsed.subagent_type ?? AgentType.GeneralPurpose`，省略时默认 `general-purpose`。
-- `apps/zcode-cli/packages/core/src/subagent/profile.ts` 中 `DEFAULT_SUBAGENT_TYPE = GENERAL_PURPOSE_AGENT_TYPE`，`normalizeAgentProfiles()` 先注册 built-in `general-purpose`，再注册 built-in `Explore`，最后覆盖用户/项目/插件 profile。
-- `apps/zcode-cli/packages/bootstrap/src/subagents.ts` 已加载用户级 `~/.zcode/agents`、项目级 `.zcode/agents`、插件 `agents/*.md`，并保留 `general-purpose` / `Explore` reserved name。
-- `apps/zcode-cli/packages/contracts/src/tools/agent.ts` 已有 `run_in_background`，输出包含 `completed` 和 `async_launched` 两种状态。
+- `tools/zcode-cli/packages/core/src/tool/handlers/agent.ts` 中 `parsed.subagent_type ?? AgentType.GeneralPurpose`，省略时默认 `general-purpose`。
+- `tools/zcode-cli/packages/core/src/subagent/profile.ts` 中 `DEFAULT_SUBAGENT_TYPE = GENERAL_PURPOSE_AGENT_TYPE`，`normalizeAgentProfiles()` 先注册 built-in `general-purpose`，再注册 built-in `Explore`，最后覆盖用户/项目/插件 profile。
+- `tools/zcode-cli/packages/bootstrap/src/subagents.ts` 已加载用户级 `~/.zcode/agents`、项目级 `.zcode/agents`、插件 `agents/*.md`，并保留 `general-purpose` / `Explore` reserved name。
+- `tools/zcode-cli/packages/contracts/src/tools/agent.ts` 已有 `run_in_background`，输出包含 `completed` 和 `async_launched` 两种状态。
 
 ### Subagent runner
 
-- `apps/zcode-cli/packages/core/src/subagent/runner.ts` 里的 `createExploreSubagentPort` 名字仍偏旧，但实际是 profile-backed port。
+- `tools/zcode-cli/packages/core/src/subagent/runner.ts` 里的 `createExploreSubagentPort` 名字仍偏旧，但实际是 profile-backed port。
 - `launch()` 根据 `runInBackground` 或 profile `background` 决定走 `start()` 还是 `run()`。
 - `start()` 已能直接后台启动：注册 `local_agent` task，返回 `async_launched`，子 runtime 异步跑完后调用 `finalizeBackgroundCompletion()` / `finalizeBackgroundFailure()`。
 - `run()` 已能前台转后台：注册 `isBackgrounded=false` task 后，把 `runAgentToCompletion()` 和 `RuntimeTaskRegistry.waitForBackgroundRequest(agentId)` 做 race；如果收到 background request，就立即返回 `async_launched`，同一个 child completion promise 继续在后台完成。
@@ -47,16 +47,16 @@ P1 再考虑：
 
 ### Parent runtime notification
 
-- `apps/zcode-cli/packages/core/src/runtime/agent-runtime.ts` 中 `pendingBackgroundTaskNotifications` 是 `AgentRuntime` 私有内存数组。
-- `apps/zcode-cli/packages/core/src/runtime/methods/subagent.ts` 中 `enqueueParentNotification` 只是 `push({ queuedAt, text, traceContext })`。
-- `apps/zcode-cli/packages/core/src/runtime/methods/background-notifications.ts` 的 drain 会把 notification 写入 `messageHistory.addUser(...)`，并持久化为 `source: "background_task"`。
+- `tools/zcode-cli/packages/core/src/runtime/agent-runtime.ts` 中 `pendingBackgroundTaskNotifications` 是 `AgentRuntime` 私有内存数组。
+- `tools/zcode-cli/packages/core/src/runtime/methods/subagent.ts` 中 `enqueueParentNotification` 只是 `push({ queuedAt, text, traceContext })`。
+- `tools/zcode-cli/packages/core/src/runtime/methods/background-notifications.ts` 的 drain 会把 notification 写入 `messageHistory.addUser(...)`，并持久化为 `source: "background_task"`。
 - `executeTurn()` 和 `runRegularTurnLoop()` 会在已有 turn/request 前调用 drain，所以“下一次显式用户输入”或“active turn 下一次 model request”能看到 `<task-notification>`。
 - 如果父 turn 已 finish/idle，当前没有 queue subscriber / wake scheduler，因此 completion 只停留在内存数组里，不会自动生成下一次父模型请求。
 - `ExecuteTurnOptions` 已支持 `inputVisibility: "model-only"` 和 `inputSource: "background_task"`，可以作为 idle wake 的最小实现基座。
 
 ### 测试覆盖现状
 
-- `apps/zcode-cli/packages/core/tests/subagent-explore.test.ts` 已覆盖默认 `general-purpose`、background launch、completion 在“后续显式 turn”中被 drain。
+- `tools/zcode-cli/packages/core/tests/subagent-explore.test.ts` 已覆盖默认 `general-purpose`、background launch、completion 在“后续显式 turn”中被 drain。
 - 现有 background 测试会在子任务完成后手动调用 `runtime.executeTurn("continue")`，因此没有覆盖“父 turn 已 idle 后自动 wake”。
 - Bash/goal continuation 已有 model-only turn 相关测试，可复用其断言方式验证 `inputVisibility` / `inputSource`。
 

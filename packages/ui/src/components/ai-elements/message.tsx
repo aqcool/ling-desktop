@@ -6,7 +6,8 @@
  */
 "use client";
 
-import { Button } from "../ui/button.js";
+import Toolbar from "@/components/kokonutui/toolbar.js";
+import { ActionButton, Button } from "../ui/button.js";
 import { ButtonGroup, ButtonGroupText } from "../ui/button-group.js";
 import { cn } from "../lib/utils.js";
 import { cjk } from "@streamdown/cjk";
@@ -14,7 +15,7 @@ import { code } from "@streamdown/code";
 import { createMathPlugin } from "@streamdown/math";
 import { mermaid } from "@streamdown/mermaid";
 import type { EditorInfo, FileStat, OpenInEditorOptions } from "@zcode/shared";
-import type { UIMessage } from "ai";
+type MessageRole = "system" | "user" | "assistant";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -120,7 +121,7 @@ import { projectZCodeFileCitations } from "@/lib/zcodeFileCitation.js";
 import { rewriteMarkdownArtifactImageSources } from "@zcode/shared";
 
 export type MessageProps = HTMLAttributes<HTMLDivElement> & {
-  from: UIMessage["role"];
+  from: MessageRole;
 };
 
 export const Message = ({ className, from, ...props }: MessageProps) => (
@@ -153,9 +154,9 @@ export const MessageContent = ({ children, className, ...props }: MessageContent
 export type MessageActionsProps = ComponentProps<"div">;
 
 export const MessageActions = ({ className, children, ...props }: MessageActionsProps) => (
-  <div className={cn("flex items-center gap-1", className)} {...props}>
+  <Toolbar compact className={className} {...props}>
     {children}
-  </div>
+  </Toolbar>
 );
 
 export type MessageActionProps = ComponentProps<typeof Button> & {
@@ -1598,7 +1599,7 @@ function MessageExternalLink({
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
-        <button
+        <ActionButton
           type="button"
           className={cn(
             messageLinkClassName,
@@ -1612,7 +1613,7 @@ function MessageExternalLink({
           onClick={handleClick}
         >
           {children}
-        </button>
+        </ActionButton>
       </ContextMenuTrigger>
       <ContextMenuContent className="w-52">
         {/* 通用“打开”无法说明目标；两个打开动作同组，用文案和图标区分内置与外部浏览器。 */}
@@ -1646,7 +1647,7 @@ const MessageFileLinkButton = forwardRef<HTMLButtonElement, MessageFileLinkButto
     ref,
   ) {
     return (
-      <button
+      <ActionButton
         ref={ref}
         type="button"
         className={cn(messageFileLinkClassName, "cursor-pointer", className)}
@@ -1656,7 +1657,7 @@ const MessageFileLinkButton = forwardRef<HTMLButtonElement, MessageFileLinkButto
       >
         <FileDisplayIcon src={fileIconSrc} size={16} className="ml-0.5 shrink-0 self-center" />
         <span className="min-w-0 self-baseline truncate">{children}</span>
-      </button>
+      </ActionButton>
     );
   },
 );
@@ -1735,6 +1736,7 @@ function ScopedMessageFileLink({ className, fileIconSrc, fileLink, onOpen }: Mes
     };
   }, [queryKey]);
 
+  const { load: loadFileApplications } = fileApplications;
   const loadEditors = useCallback(async () => {
     if (loadingEditors) return;
     const request = ++query.current;
@@ -1744,7 +1746,7 @@ function ScopedMessageFileLink({ className, fileIconSrc, fileLink, onOpen }: Mes
       if (request !== query.current || currentQueryKey.current !== queryKey) return;
       setPathKind(stat.type);
       if (stat.type === "file" && !isRemote) {
-        await fileApplications.load();
+        await loadFileApplications();
         return;
       }
       const installedEditors = await platform.getInstalledEditors();
@@ -1758,15 +1760,7 @@ function ScopedMessageFileLink({ className, fileIconSrc, fileLink, onOpen }: Mes
     } finally {
       if (request === query.current) setLoadingEditors(false);
     }
-  }, [
-    fileLink.path,
-    loadingEditors,
-    platform,
-    services,
-    isRemote,
-    fileApplications.load,
-    queryKey,
-  ]);
+  }, [fileLink.path, loadingEditors, platform, services, isRemote, loadFileApplications, queryKey]);
 
   const hasDefaultShortcut =
     pathKind === "file" &&

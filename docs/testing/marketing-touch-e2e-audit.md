@@ -76,7 +76,7 @@ HTTP GET(seq) -> schema -> 资源授权/下载/校验 -> Controller 当前候选
 
 ## 当前用例逐项审计
 
-两份营销 spec 均在 `packages/desktop/test/e2e/ui-shell/manual-review/pending/`。delivery 有 16 个 `it`，entitlement 有 1 个。多个 case ID 写在一个标题中不等于多个独立测试。
+两份营销 spec 均在 `apps/desktop/test/e2e/ui-shell/manual-review/pending/`。delivery 有 16 个 `it`，entitlement 有 1 个。多个 case ID 写在一个标题中不等于多个独立测试。
 
 | 范围          | 已有 setup/action/assertion                                                             | 缺失或调整                                                                                                                                                | 优先级 |
 | ------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
@@ -169,7 +169,7 @@ impact-only，本轮不修改产品 spec/测试或自动 promotion。后续计�
 | -------------------------------------------- | ----------------------------------------------------- |
 | workspace freshness                          | 通过；新 test 分支没有 upstream                       |
 | `pnpm typecheck`                             | 失败，9 处错误，详见下表                              |
-| `pnpm --filter @zcode/desktop typecheck:e2e` | 失败，权益 E2E 的 5 处旧 API 错误                     |
+| `pnpm --filter @ling/desktop typecheck:e2e` | 失败，权益 E2E 的 5 处旧 API 错误                     |
 | `pnpm lint`                                  | 0 errors / 45 warnings，未修改代码去消除已有 warnings |
 | `pnpm architecture:check --changed`          | 0 violations                                          |
 
@@ -187,7 +187,7 @@ impact-only，本轮不修改产品 spec/测试或自动 promotion。后续计�
 
 所有运行均为隔离 fixture，不领取线上套餐、不执行支付。第一次构建设置 `ZCODE_E2E_COVERAGE=1`，后续复用同一覆盖率构建。
 
-| Run ID（`packages/desktop/.e2e-artifacts/` 下） | 范围                                         | 结果            | 解释                                                                                                        |
+| Run ID（`apps/desktop/.e2e-artifacts/` 下） | 范围                                         | 结果            | 解释                                                                                                        |
 | ----------------------------------------------- | -------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------- |
 | `desktop-e2e-20260911-170338-218`               | delivery + entitlement 完整 17 个用例        | 9 通过 / 8 失败 | MTA-05 首次失败；后 6 个 delivery 被旧弹窗污染；entitlement 报“模型供应商设置没有 BigModel 导航项: missing” |
 | `desktop-e2e-20260911-171040-787`               | 保留必要前置，跳过模型定位，9 个用例         | 4 通过 / 5 失败 | MTA-06 单独通过，证明首轮此失败是污染；MTA-07 本轮仍等待事件数超时（35s），后面 4 个又受残留遮挡            |
@@ -203,7 +203,7 @@ impact-only，本轮不修改产品 spec/测试或自动 promotion。后续计�
 
 ```sh
 ZCODE_E2E_COVERAGE=1 ZCODE_E2E_MANUAL_REVIEW=1 \
-pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts \
+pnpm --filter @ling/desktop exec wdio run wdio.conf.ts \
   --spec './test/e2e/ui-shell/manual-review/pending/marketing-touch-delivery.test.ts' \
   --spec './test/e2e/ui-shell/manual-review/pending/marketing-touch-entitlement.test.ts'
 ```

@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { memo, useCallback, useEffect, useState } from "react";
 import type { ZCodeAgentRuntimeExitedEvent } from "@zcode/services";
 import { resolveWorkspaceKey } from "@zcode/shared";
@@ -8,7 +9,7 @@ import { useZCodeIntl } from "@/i18n/IntlProvider.js";
  * 当前 workspace 的后台 runtime（app-server）最近一次意外退出。
  *
  * 只是展示：进程崩溃时 CLI 来不及写下终态，回合、子代理的收口由重连后的 CLI 投影给出
- * （apps/zcode-cli/docs/design/v2/tool/07-subagent.md「上一代 runtime 遗留的 Agent」），这里不改写会话
+ * （tools/zcode-cli/docs/design/v2/tool/07-subagent.md「上一代 runtime 遗留的 Agent」），这里不改写会话
  * 状态，只告诉用户发生了什么。手机远控的服务面没有该事件，不显示。
  */
 export function useAgentRuntimeExitNotice(target: {
@@ -59,13 +60,13 @@ export const AgentRuntimeExitBanner = memo(function AgentRuntimeExitBanner({
               : "chat.runtimeExit.generic",
         })}
       </p>
-      <button
+      <ActionButton
         type="button"
         className="shrink-0 rounded-md px-2 py-1 text-foreground-subtle hover:bg-hover"
         onClick={onDismiss}
       >
         {intl.formatMessage({ id: "chat.runtimeExit.dismiss" })}
-      </button>
+      </ActionButton>
     </div>
   );
 });

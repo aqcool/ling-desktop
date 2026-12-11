@@ -13,7 +13,7 @@
 | --------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 设计运行时      | `packages/design-runtime`（`@zcode/design-runtime`，纯 TS，无 React、无宿主依赖）                                           | 注入页面的脚本：固定命令、选中框、设计稿信号；元素定位 / 唯一选择器（选择元素脚本复用同一份）；宿主侧解析与上限；CSS 变量 → 控件、WCAG 对比度等纯函数 |
 | 源码写回        | `packages/design-runtime/src/sourceEdit.ts`（parse5，只在宿主侧用）                                                         | 在 HTML 源码里找到页面上的那个元素 / CSS 变量声明，只改它的 `style` 属性、文字或变量值，文件其余字节不动                                              |
-| 页面 → 宿主转发 | `packages/desktop/src/preload/embeddedBrowserDesignBridge.ts`（内置浏览器固定 guest preload）                               | 校验页面 `postMessage` 的来源、命名空间和大小，`sendToHost` 转给宿主                                                                                  |
+| 页面 → 宿主转发 | `apps/desktop/src/preload/embeddedBrowserDesignBridge.ts`（内置浏览器固定 guest preload）                               | 校验页面 `postMessage` 的来源、命名空间和大小，`sendToHost` 转给宿主                                                                                  |
 | 通信            | `packages/ui/src/browser-use/useBrowserDesignRuntime.ts`                                                                    | 信号探测、注入、`ipc-message` 收事件、`executeJavaScript` 发命令                                                                                      |
 | 状态与动作      | `packages/ui/src/browser-use/useBrowserDesignMode.ts`                                                                       | 设计工具是否显示、选中集合、面板、方案、页码的唯一 owner（每个浏览器 tab 一份）                                                                       |
 | 写文件与撤销    | `packages/ui/src/browser-use/useBrowserDesignSourceWriter.ts` + `IFileService.readDesignSourceFile / writeDesignSourceFile` | 读源码、算改动、带「文件仍是读到的那份」校验写回；撤销 / 重做栈                                                                                       |
@@ -202,4 +202,4 @@ writeDesignSourceFile(expected = 读到的内容) ──文件变了──▶ �
   页面脚本伪造的消息改不了源文件。
 - 页面变量改值 → 源文件 `:root` 里那条声明的值改变。脚本生成的元素 → 面板只读并提示。
 - 三方案切换、3 页翻页正常。
-- E2E：`packages/desktop/test/e2e/browser/design/browser-design-mode.test.ts`；`browser-design-page-tools.test.ts`（设备预设、导出、file:// 自动刷新、preload 桥）。
+- E2E：`apps/desktop/test/e2e/browser/design/browser-design-mode.test.ts`；`browser-design-page-tools.test.ts`（设备预设、导出、file:// 自动刷新、preload 桥）。

@@ -77,9 +77,9 @@ PPTX tooltip            → 动态字段转义 → HTML 只包含静态格式和
 | OPS02 | 真实 XLSX 的单元格、形状、图片点击危险协议，既不调用原生 `window.open`，也不打开 Browser；合法 HTTP(S) 仍路由，内部工作表跳转仍可用 | failing：Canvas 前置超时，后续断言未执行 |
 | OPS03 | 主窗口直接请求危险协议 popup，主窗口地址与原生窗口数量不变；HTTP(S) 转入 Browser，仍不创建原生窗口                                  | covered：本轮通过，文件保留 pending |
 
-候选 E2E：`packages/desktop/test/e2e/ui-shell/panels/manual-review/pending/office-preview-security.test.ts`。
+候选 E2E：`apps/desktop/test/e2e/ui-shell/panels/manual-review/pending/office-preview-security.test.ts`。
 
-2026-11-10 转正回放：`packages/desktop/.e2e-artifacts/desktop-e2e-20261110-091822-523`，
+2026-11-10 转正回放：`apps/desktop/.e2e-artifacts/desktop-e2e-20261110-091822-523`，
 OPS01/03 通过，OPS02 在等待 XLSX Canvas 显示时超时（30 秒）。单元格、形状、图片外链与
 工作表跳转断言未执行；根因尚未确认。人工复核已确认，但整份文件仍保留 pending。
 2026-10-29：macOS Electron 候选回归 3/3 通过（包含真实 PDF 文件导出），运行 ID：

@@ -1,3 +1,4 @@
+import EmptyState, { EmptyStateCollection } from "@/components/kokonutui/empty-state.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   IMemoryService,
@@ -20,7 +21,7 @@ import {
 import { PluginScopeMenu } from "@/settings/PluginScopeMenu.js";
 
 import { TID_SETTINGS_MEMORY_SWITCH } from "@zcode/shared/test-ids";
-import { Switch } from "@/components/ui/switch.js";
+import { MemorySwitch } from "@/components/kokonutui/ai-memory.js";
 import {
   MemorySettingsViewer,
   type MemoryViewerLoadingState,
@@ -125,19 +126,17 @@ function MemoryDeviceSettings({
       setSaveError(null);
       try {
         await (async () => {
-            // 原先开关固定写 base Host，远端因此无效。整次写入绑定所选设备，不同步本机设置。
-            await updateSettingsAndRefreshSnapshot({
-              settingService: services.settingService,
-              patch: { memoryEnabled: enabled },
-            });
-            if (isLocal) {
-              await services.onboardingRecordService
-                ?.updateRecordPreferences({ memoryEnabled: enabled })
-                .catch((cause: unknown) =>
-                  logger.warn("[memory-settings] 回写引导记录失败", cause),
-                );
-            }
-          })();
+          // 原先开关固定写 base Host，远端因此无效。整次写入绑定所选设备，不同步本机设置。
+          await updateSettingsAndRefreshSnapshot({
+            settingService: services.settingService,
+            patch: { memoryEnabled: enabled },
+          });
+          if (isLocal) {
+            await services.onboardingRecordService
+              ?.updateRecordPreferences({ memoryEnabled: enabled })
+              .catch((cause: unknown) => logger.warn("[memory-settings] 回写引导记录失败", cause));
+          }
+        })();
       } catch (cause) {
         const message = cause instanceof Error ? cause.message : String(cause);
         setSaveError(message);
@@ -179,7 +178,7 @@ function MemoryDeviceSettings({
   );
 }
 
-type MemoryCatalogService = Pick<IMemoryService, "listProjectMemories">;
+type MemoryCatalogService = Pick<IMemoryService, "listProjectMemories" | "readProjectMemoryFile">;
 
 function normalizeWorkspaceDisplayName(value: string): string {
   const slug = value
@@ -331,7 +330,7 @@ export function MemorySettingsSection({
             id: "settings.memoryDescription",
           })}
           control={
-            <Switch
+            <MemorySwitch
               aria-label={intl.formatMessage({
                 id: "settings.memory.workspaceMemory",
               })}
@@ -347,27 +346,25 @@ export function MemorySettingsSection({
       </SettingsGroupCard>
 
       {!projectMemoryViewerAvailable ? (
-        <div
-          data-testid={remoteDevice ? "settings-memory-remote-details" : undefined}
-          className="rounded-xl border border-dashed border-border bg-transparent px-4 py-8 text-center text-ui-base text-foreground-subtle"
-        >
+        <EmptyState data-testid={remoteDevice ? "settings-memory-remote-details" : undefined}>
           {intl.formatMessage({
             id: remoteDevice
               ? "settings.memory.viewer.remoteUnavailable"
               : "settings.memory.viewer.localOnly",
           })}
-        </div>
+        </EmptyState>
       ) : !memoryEnabled ? null : (
-        <MemorySettingsViewer
-          catalogError={catalogError}
-          catalogState={catalogState}
-          selectedWorkspace={selectedWorkspace}
-          workspaces={displayWorkspaces}
-          onRefresh={handleRefresh}
-          onScopeKeyChange={(workspaceId) =>
-            setSelectedWorkspaceId(workspaceId)
-          }
-        />
+        <EmptyStateCollection>
+          <MemorySettingsViewer
+            readFile={(params) => memoryService.readProjectMemoryFile(params)}
+            catalogError={catalogError}
+            catalogState={catalogState}
+            selectedWorkspace={selectedWorkspace}
+            workspaces={displayWorkspaces}
+            onRefresh={handleRefresh}
+            onScopeKeyChange={(workspaceId) => setSelectedWorkspaceId(workspaceId)}
+          />
+        </EmptyStateCollection>
       )}
     </div>
   );

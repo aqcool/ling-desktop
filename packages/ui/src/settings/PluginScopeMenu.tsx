@@ -1,3 +1,4 @@
+import { SearchField } from "@/components/ui/command.js";
 import {
   Check,
   ChevronDown,
@@ -254,7 +255,7 @@ function ScopeProjectList({
           onKeyDown={(event) => event.stopPropagation()}
         >
           <InputGroup className="h-8 border-0 !bg-transparent hover:border-input-border-hover">
-            <input
+            <SearchField
               value={query}
               placeholder={intl.formatMessage({ id: "settings.scope.searchProjects" })}
               onChange={(event) => setQuery(event.target.value)}

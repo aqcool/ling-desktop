@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = "/packages/ui/test/browser/manual-review/pending/collapsible-measurement.fixture.tsx";
 const artifacts =
   process.env.ZCODE_E2E_ARTIFACT_DIR ||
-  join(root, "packages/desktop/.e2e-artifacts/collapsible-measurement");
+  join(root, "apps/desktop/.e2e-artifacts/collapsible-measurement");
 let server, browser, electron, origin;
 before(async () => {
   await mkdir(artifacts, { recursive: true });

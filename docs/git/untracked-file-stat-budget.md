@@ -46,7 +46,7 @@ CommandInbox、owner、snapshot、desktop continuous 或 mobile replayable 链�
 
 - 相同 8 × 32 MiB 二进制文件，直接执行实际 helper：修复前堆外内存增量约 256 MiB，修复后约 0.3 MiB；两次统计结果均为零行。
 - Git helper / repo / service：35 项单测通过；新增读取预算测试在旧实现上为 4 失败、1 通过，修复后全部通过。
-- 真实 macOS Electron 资源回归通过，自动刷新后状态栏为 `+4 -0`，Host working set 峰值增量 1,648 KiB；独立重跑为 464 KiB（1 case 通过），没有调用模型。报告位于 `packages/desktop/.e2e-artifacts/desktop-e2e-20260914-041207-001/summary.md`。
+- 真实 macOS Electron 资源回归通过，自动刷新后状态栏为 `+4 -0`，Host working set 峰值增量 1,648 KiB；独立重跑为 464 KiB（1 case 通过），没有调用模型。报告位于 `apps/desktop/.e2e-artifacts/desktop-e2e-20260914-041207-001/summary.md`。
 - `pnpm typecheck`、desktop `typecheck:e2e`、`pnpm lint`、`pnpm architecture:check --changed` 通过；lint 保留原有 42 项 warning，无 error。
 - 原有 SP13 `Changes` 打开 Git pane 的 pending 场景本轮失败，未执行到大文件读取；附加资源回归独立运行，不宣称修复该导航问题或整个 pending 文件通过。
 - conversation 覆盖率审计仍报 I74/I75 未知缩写、计数与生成文档过期；用当前 HEAD 的临时干净目录运行得到同样错误，本次不修改审计基线。
@@ -55,7 +55,7 @@ CommandInbox、owner、snapshot、desktop continuous 或 mobile replayable 链�
 资源回归独立运行命令：
 
 ```bash
-ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts \
+ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @ling/desktop exec wdio run wdio.conf.ts \
   --spec ./test/e2e/conversation-session/projects/conversation-session-git-review-entry.test.ts \
   --mochaOpts.grep 'Git 自动刷新'
 ```

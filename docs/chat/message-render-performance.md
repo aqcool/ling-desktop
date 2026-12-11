@@ -76,7 +76,7 @@ flowchart LR
 
 真实链路同时验证 Read 工具、前后台任务切换、最终正文精确相等、历史行不变及草稿清空。移除 Scan、React hook 和状态探针后，普通构建三次均无长任务；RAF 间隔 P95 从基线 17.4–17.6ms 到 17.5–17.6ms，样本重叠，不能据此认定可感知延迟改善。渲染工作减少与业务正确性分别验证。
 
-可重复的仓库回归：`node --test packages/ui/test/browser/manual-review/pending/message-render-isolation.test.mjs`。截图和计数写入 `packages/desktop/.e2e-artifacts/message-render-isolation/`。工程受影响测试选择为 0 项，不计为工程测试通过；typecheck、lint、architecture 与改动文件格式检查单独记录。未覆盖 Windows/Linux 整机与真实手机远程传输；候选仍 pending。
+可重复的仓库回归：`node --test packages/ui/test/browser/manual-review/pending/message-render-isolation.test.mjs`。截图和计数写入 `apps/desktop/.e2e-artifacts/message-render-isolation/`。工程受影响测试选择为 0 项，不计为工程测试通过；typecheck、lint、architecture 与改动文件格式检查单独记录。未覆盖 Windows/Linux 整机与真实手机远程传输；候选仍 pending。
 
 消息查找去重仅放在 App 的被动命中回报入口；公用 selection/navigation 转换保持原样。最终普通构建的单命中首次定位、next、previous、Enter、Shift+Enter 均通过。额外运行的消息/文件变更组合用例在文件变更首次定位处失败（命中 1/1，但 scrollTop=0）；仅撤销去重的隔离构建仍在相同位置失败。此组合用例不记为通过，独立文件变更定位问题不纳入本次消息流修复；未修改 GitPane。
 
@@ -139,4 +139,4 @@ CR-01 验证：修复前 16 个无 Range 反例全部失败（手动滚动 900�
 
 完整 Electron 最终通过 PERF04、v4-scroll、v4-turn-navigator 三个规格；另通过宽屏加载后缩至 480px 的 PERF04，覆盖宽度重测、多命中切换、单命中离窗回环和定位完成后不夺回滚动。该宽度场景修复前出现计数 1/11 而 Range=null，以及居中后被缓冲行测高推离视口的失败。430px 浏览器布局通过，Electron 最小窗口为 480px；未声明真实手机传输或 Windows/Linux 整机验证。浏览器 RRI01–05、RRI07–08 合计 14 个场景通过；typecheck（含 E2E）、lint、architecture、fixture 合约通过，lint 保留 172 个既有警告。受影响工程测试选择为 0 项，未执行工程测试。新增候选仍 pending。
 
-本轮原始 trace、CPU profile、失败基线、最终验收记录与 manifest 保存在 `packages/desktop/.e2e-artifacts/render-boundaries/search-runtime-20261027/`，不进入源码提交。沿用前述浏览器入口及 PERF04；设置 `ZCODE_E2E_SEARCH_VIEWPORT_WIDTH=480` 可复核宽度变化，设置 `ZCODE_E2E_SEARCH_LONG_TASK_BUDGET_MS=80` 可独立复核本机首次搜索预算。
+本轮原始 trace、CPU profile、失败基线、最终验收记录与 manifest 保存在 `apps/desktop/.e2e-artifacts/render-boundaries/search-runtime-20261027/`，不进入源码提交。沿用前述浏览器入口及 PERF04；设置 `ZCODE_E2E_SEARCH_VIEWPORT_WIDTH=480` 可复核宽度变化，设置 `ZCODE_E2E_SEARCH_LONG_TASK_BUDGET_MS=80` 可独立复核本机首次搜索预算。

@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import type { ReactNode } from "react";
 import { ImagePreviewDialog } from "@/components/ai-elements/image-preview-dialog.js";
 import { cn } from "@/components/lib/utils.js";
@@ -22,7 +23,7 @@ export function ConversationImageFileMention({
   if (!preview.available) return <span className={className}>{children}</span>;
   return (
     <>
-      <button
+      <ActionButton
         type="button"
         data-image-file-mention=""
         aria-haspopup="dialog"
@@ -34,7 +35,7 @@ export function ConversationImageFileMention({
         onClick={() => void preview.open()}
       >
         {children}
-      </button>
+      </ActionButton>
       <ImagePreviewDialog
         initialIndex={0}
         open={preview.state !== null}

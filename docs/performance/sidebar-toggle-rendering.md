@@ -51,9 +51,9 @@ Panel 命令仍须在库注册约束后执行；取消旧帧回调，快速反�
 | STF06 | 同一会话底部跟随/离底阅读，快速反向开关、拖动；表格主动展开/收回   | 跟随状态和阅读位置正确；反向操作最终状态正确；表格自身动画、滚动范围和滚动条仍可用                                           |
 | STF07 | 生产构建，相同会话副本、窗口、主题和操作，A/B 交替各至少 5 轮      | 数据来源与构建可核验；记录每轮错误和实际表格数量；报告中位数与范围；不把 trace 录制开销作为生产性能                          |
 
-正式入口：`packages/desktop/test/e2e/ui-shell/navigation/sidebar-rich-content-performance.test.ts`。默认确定性富内容夹具仅作回归；真实性能对比须显式提供本地只读导出的会话副本。原始正文不入库，证据只登记摘要哈希、消息/表格数量与指标。原会话不参与写入。STF01–04、DGJ01–03、表格布局/增强滚动与时间线 resize 用例共同保护现有交互。2026-11-10 已人工复核并转正；固定夹具的两轮正式回放见[转正清单](../testing/e2e-business-scenarios.md#2026-11-10-人工复核与转正回放)，不能沿用旧纯文字负载的通过记录，也不能把固定夹具结果当作真实性能对比。
+正式入口：`apps/desktop/test/e2e/ui-shell/navigation/sidebar-rich-content-performance.test.ts`。默认确定性富内容夹具仅作回归；真实性能对比须显式提供本地只读导出的会话副本。原始正文不入库，证据只登记摘要哈希、消息/表格数量与指标。原会话不参与写入。STF01–04、DGJ01–03、表格布局/增强滚动与时间线 resize 用例共同保护现有交互。2026-11-10 已人工复核并转正；固定夹具的两轮正式回放见[转正清单](../testing/e2e-business-scenarios.md#2026-11-10-人工复核与转正回放)，不能沿用旧纯文字负载的通过记录，也不能把固定夹具结果当作真实性能对比。
 
-以下用例为 accepted，正式入口为 `packages/desktop/test/e2e/ui-shell/navigation/sidebar-toggle-performance.test.ts`。
+以下用例为 accepted，正式入口为 `apps/desktop/test/e2e/ui-shell/navigation/sidebar-toggle-performance.test.ts`。
 
 | ID    | Setup / Action                                                      | Assertions                                                                                        |
 | ----- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -89,7 +89,7 @@ A 为 `75e035372d037cb15cbe82c9e2d719ad90610392`；B 为本次实现。macOS arm
 | 右侧打开时展开左侧        | 238.6（227.6–259.7） | 177.2（167.3–191.6） |
 | 右侧收起                  | 188.0（177.4–207.8） | 164.3（158.5–181.5） |
 
-证据均位于 `packages/desktop/.e2e-artifacts/`；汇总为 `sidebar-rich-comparison-20261105/comparison.json`，附构建文件哈希、逐轮 load 与比较脚本。
+证据均位于 `apps/desktop/.e2e-artifacts/`；汇总为 `sidebar-rich-comparison-20261105/comparison.json`，附构建文件哈希、逐轮 load 与比较脚本。
 
 | 轮次 | A artifact                                              | B artifact                                              |
 | ---- | ------------------------------------------------------- | ------------------------------------------------------- |
@@ -101,7 +101,7 @@ A 为 `75e035372d037cb15cbe82c9e2d719ad90610392`；B 为本次实现。macOS arm
 
 负对照 `desktop-e2e-20261105120334720-p121-17eec9618444a855` 在原构建上被新断言拒绝：首个动作出现 133 段额外表格尺寸过渡，期望为 0。5 轮 B 的底部跟随、离底阅读、快速反向均通过；其余表格、输入框、标签、拖动、完整视图与共享组件回归见 [覆盖矩阵](../testing/side-pane-tabs-e2e-coverage-matrix.md)。未验证原生 Windows/Linux、手机实机远控、发布安装包及更大规模表格负载。
 
-正式入口使用默认 replay；真实对照额外提供 `ZCODE_SIDEBAR_HISTORY_SNAPSHOT`，值为本地会话副本 JSON 路径，未提供时使用合成夹具且不计入真实性能结果。A/B 均通过 `VITE_ZCODE_E2E_STORE_BRIDGE=1 pnpm --filter @zcode/desktop build:no-runtime-assets` 构建，依次运行同一 `sidebar-rich-content-performance.test.ts`；A 使用 `ZCODE_SIDEBAR_PERF_RECORD_ONLY=1`，B 关闭该开关。
+正式入口使用默认 replay；真实对照额外提供 `ZCODE_SIDEBAR_HISTORY_SNAPSHOT`，值为本地会话副本 JSON 路径，未提供时使用合成夹具且不计入真实性能结果。A/B 均通过 `VITE_ZCODE_E2E_STORE_BRIDGE=1 pnpm --filter @ling/desktop build:no-runtime-assets` 构建，依次运行同一 `sidebar-rich-content-performance.test.ts`；A 使用 `ZCODE_SIDEBAR_PERF_RECORD_ONLY=1`，B 关闭该开关。
 
 ## 历史运行证据（2026-11-02，尺寸瞬切策略已撤回）
 
@@ -120,7 +120,7 @@ macOS Electron、生产 renderer、1400 × 900、浅色中文、真实 shell 中
 
 修改前单次动作通常有 11–13 次中间宽度变化，修改后上述场景为 0–1 次。帧间隔 P95 在两版中均主要位于 17ms 左右；本机未证明帧率成倍提升。这些数据来自移除尺寸动画后的不等价交互，不能作为保留原体验的性能收益；2026-11-05 起不再作为验收目标。
 
-证据目录位于 `packages/desktop/.e2e-artifacts/`：
+证据目录位于 `apps/desktop/.e2e-artifacts/`：
 
 - 修改前：`desktop-e2e-20261102095234418-p23517-e3244b0addb1d0a2`，record-only 负对照。
 - 修改后：`desktop-e2e-20261102100025431-p47950-a12eb481c8c926f6`，40 个动作采样；`sidebar-performance.json`、`comparison.json` 和双主题截图。

@@ -1,7 +1,7 @@
 import { useSessionRuntimeRestart } from "@/app-shell/useWorkspaceSessionReload.js";
 import { useOptionalProjectSelectionDirectory } from "@/project-sidebar/index.js";
 import { resolveWorkspaceRemoteSessionId } from "@/lib/workspaceServiceResolver.js";
-import { RemoteConnectionStateIcon } from "@/remote-connection/RemoteConnectionStateIcon.js";
+import { RemoteConnectionStateIcon } from "@/remote-connection-flow/ui/RemoteConnectionStateIcon.js";
 import { useRemoteProjectPresentationFacts } from "@/hooks/RemoteProjectPresentationContext.js";
 import { useRemoteWorkspaceSessionStore } from "@/store/remoteWorkspaceSessionStore.js";
 import {
@@ -25,7 +25,8 @@ import { useMemo, useRef, useState } from "react";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
-import { Ellipsis, Folder, FolderGit2, GitBranch, LoaderCircle } from "lucide-react";
+import { Ellipsis, Folder, FolderGit2, GitBranch } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { formatWorktreeLabel } from "@/managed-worktrees/index.js";
 import { useGlobalTaskList } from "@/hooks/useGlobalTaskList.js";
 import { useWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
@@ -678,7 +679,7 @@ export function WorkspaceHeaderTitleSection({
                 compact ? "size-6" : "size-7",
               )}
             >
-              <LoaderCircle className={cn("animate-spin", compact ? "size-3.5" : "size-4")} />
+              <LoadingIcon className={compact ? "size-3.5" : "size-4"} />
             </span>
           </ControlHintTooltip>
         ) : null}

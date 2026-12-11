@@ -217,13 +217,13 @@ S 中的 cookie 和 storage 变化
 
 | 位置                                                                      | 改动                                                                                                   |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `apps/zcode-cli/packages/cli/src/arguments.ts`                            | 新增 `browser-state`（string）和 `no-browser-state`（boolean）                                         |
-| `apps/zcode-cli/packages/cli/src/run.ts`                                  | 在 `--browser-executable` 校验旁解析来源、调用校验、处理报错和默认文件提示                             |
-| `apps/zcode-cli/packages/shared-types/src/index.ts`                       | `GlobalOptions` 增加登录态来源字段                                                                     |
-| `apps/zcode-cli/packages/cli/src/headless-browser.ts`                     | 把来源传给 `createManagedCdpBrowserRuntime`                                                            |
-| `apps/zcode-cli/packages/adapters/src/browser/storage-state.ts`（新文件） | 默认路径、zod schema、异步读取与校验、未知字段收集、POSIX 权限检查                                     |
-| `apps/zcode-cli/packages/adapters/src/browser/index.ts`                   | `ManagedCdpBrowserRuntimeOptions` 增加 `storageStatePath`；`ensureSession` 读取后注入                  |
-| 文档                                                                      | `apps/zcode-cli/docs/design/v2/commands.md`、`apps/zcode-cli/docs/usage/02-cli-reference.md`、上位规格 |
+| `tools/zcode-cli/packages/cli/src/arguments.ts`                            | 新增 `browser-state`（string）和 `no-browser-state`（boolean）                                         |
+| `tools/zcode-cli/packages/cli/src/run.ts`                                  | 在 `--browser-executable` 校验旁解析来源、调用校验、处理报错和默认文件提示                             |
+| `tools/zcode-cli/packages/shared-types/src/index.ts`                       | `GlobalOptions` 增加登录态来源字段                                                                     |
+| `tools/zcode-cli/packages/cli/src/headless-browser.ts`                     | 把来源传给 `createManagedCdpBrowserRuntime`                                                            |
+| `tools/zcode-cli/packages/adapters/src/browser/storage-state.ts`（新文件） | 默认路径、zod schema、异步读取与校验、未知字段收集、POSIX 权限检查                                     |
+| `tools/zcode-cli/packages/adapters/src/browser/index.ts`                   | `ManagedCdpBrowserRuntimeOptions` 增加 `storageStatePath`；`ensureSession` 读取后注入                  |
+| 文档                                                                      | `tools/zcode-cli/docs/design/v2/commands.md`、`tools/zcode-cli/docs/usage/02-cli-reference.md`、上位规格 |
 
 文件 I/O 只出现在 CLI 入口层和 adapters，符合 CLI 的外部 I/O 边界规则。
 

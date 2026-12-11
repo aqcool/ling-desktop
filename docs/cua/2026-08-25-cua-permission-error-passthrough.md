@@ -76,6 +76,6 @@ ZCode confirmation -> existing permission onboarding
 - 真实模型：全部使用 Kimi K3，应用最终状态由独立 oracle 验证。
 
 当前 deterministic replay artifact：
-`packages/desktop/.e2e-artifacts/desktop-e2e-20260824-194204-941`。该 artifact 证明包含历史
+`apps/desktop/.e2e-artifacts/desktop-e2e-20260824-194204-941`。该 artifact 证明包含历史
 `CUA_PERMISSION_REQUIRED` 文本的普通 MCP error 只生成一个失败工具行，live/cold restore
 一致且没有自动权限弹窗；它不替代 Kimi K3 真实模型门禁。

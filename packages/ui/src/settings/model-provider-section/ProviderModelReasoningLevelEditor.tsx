@@ -1,3 +1,4 @@
+import { InlineInput } from "@/components/ui/input.js";
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { PlusIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button.js";
@@ -108,7 +109,7 @@ export function ProviderModelReasoningLevelEditor({
           )}
         >
           {editingIndex === index ? (
-            <input
+            <InlineInput
               {...TECHNICAL_INPUT_ATTRIBUTES}
               ref={inputRef}
               value={editingValue}
@@ -152,7 +153,7 @@ export function ProviderModelReasoningLevelEditor({
         </div>
       ))}
       {editingIndex === values.length ? (
-        <input
+        <InlineInput
           {...TECHNICAL_INPUT_ATTRIBUTES}
           ref={inputRef}
           value={editingValue}

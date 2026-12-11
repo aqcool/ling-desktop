@@ -1,4 +1,6 @@
-import { CheckIcon, ChevronRightIcon, InfoIcon, LoaderCircle } from "lucide-react";
+import { ActionButton } from "@/components/ui/button.js";
+import { CheckIcon, ChevronRightIcon, InfoIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { useEffect, useRef, useState } from "react";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
@@ -49,7 +51,7 @@ export function CodingPlanUsageHeaderAction({
         aria-label={refreshingLabel}
         className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-foreground-subtle"
       >
-        <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />
+        <LoadingIcon className="size-3.5" />
       </span>
     );
   }
@@ -82,7 +84,7 @@ export function CodingPlanUsageHeaderAction({
         </TooltipProvider>
       ) : null}
       {onUsageClick ? (
-        <button
+        <ActionButton
           type="button"
           aria-label={openLabel}
           className="inline-flex h-6 shrink-0 items-center gap-0.5 text-ui-sm text-foreground-subtle hover:text-foreground hover:underline"
@@ -94,7 +96,7 @@ export function CodingPlanUsageHeaderAction({
         >
           <span>{openLabel}</span>
           <ChevronRightIcon className="size-3.5" />
-        </button>
+        </ActionButton>
       ) : null}
     </span>
   );

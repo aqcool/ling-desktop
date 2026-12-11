@@ -38,7 +38,7 @@ flowchart LR
 
 以 `hotfix/v3.17.2` 的 `c3bb5e783a` 为基线，移植已合入 staging 的独立提交 `c87528891a`。只迁入本规格定义的草稿入口、保活、首发提升与完全访问修复；保留 hotfix 的首发结算幂等、导航代际保护和已有浏览器安全修复，不合入 staging 的其他功能。数据库、协议和插件生命周期约束不变。当前分支的验证结果单独记录，不复用历史运行作为通过证据。
 
-本轮 macOS arm64 / Electron 44.7.0 的 `PLM-UI-001` 首次运行通过（1/1、0 skipped），run `desktop-e2e-20261030044614273-p5180-8d87823b0b07505c`；录屏和关键帧保存在 `packages/desktop/.e2e-artifacts/desktop-e2e-20261030044614273-p5180-8d87823b0b07505c`。覆盖首轮前打开、完全访问、零正式任务、完整视图与工作区切换、同 session/guest 首发以及两类过期打开取消。CLI 138 项和共享审批浏览器 8 项通过；根与 CLI 类型/lint、架构、E2E 类型及 fixture 检查通过。工程 affected 未选中测试，未作为运行通过项。Windows/Linux 实机、真实手机、真实模型 sampling、长时后台回收及历史组合失效验收缺口未补测。
+本轮 macOS arm64 / Electron 44.7.0 的 `PLM-UI-001` 首次运行通过（1/1、0 skipped），run `desktop-e2e-20261030044614273-p5180-8d87823b0b07505c`；录屏和关键帧保存在 `apps/desktop/.e2e-artifacts/desktop-e2e-20261030044614273-p5180-8d87823b0b07505c`。覆盖首轮前打开、完全访问、零正式任务、完整视图与工作区切换、同 session/guest 首发以及两类过期打开取消。CLI 138 项和共享审批浏览器 8 项通过；根与 CLI 类型/lint、架构、E2E 类型及 fixture 检查通过。工程 affected 未选中测试，未作为运行通过项。Windows/Linux 实机、真实手机、真实模型 sampling、长时后台回收及历史组合失效验收缺口未补测。
 
 ## 目标与产品约束
 

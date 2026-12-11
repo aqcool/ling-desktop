@@ -66,7 +66,7 @@
 - 正常完成的对照：当天 09:04–09:35 共 11 条 `zcode-session.updateProviderRegistry OK/FAIL (~2s)` host 完成记录；09:57 与 10:01 两次均无完成记录。
 - 卡死窗口（10:01:26 → 10:08:52）内：零 `zcode-session/zcode-task` RPC 完成、零 `[remote]` 日志、零 demo 持久化——6 项红信号断言两次运行全部通过。
 - 卡死期间同一连接上 `file.readdir`（147ms）、`file.resolvePath`（22ms）秒级成功 → 排除传输层故障。
-- renderer 侧「先注册 store 新 services、后 ACK」（`packages/desktop/src/renderer/src/main.tsx` `registerRemoteWorkspaceServicePort`，v3.8.1 同序）→ 排除"发到已换代的死端口"。
+- renderer 侧「先注册 store 新 services、后 ACK」（`apps/desktop/src/renderer/src/main.tsx` `registerRemoteWorkspaceServicePort`，v3.8.1 同序）→ 排除"发到已换代的死端口"。
 
 ### 2.3 复发面
 
@@ -125,7 +125,7 @@
 
 - `packages/client/src/messageport.ts`：新增导出 `createMessagePortServiceConnection(port): { services: IServiceAccessor; dispose(reason?: Error): void }`，dispose = `client.dispose(reason)` + `protocol.disconnect()`。保留 `connectViaMessagePort` 供窗口生命周期的 base services 使用（不释放，非目标）。
 - `packages/ui/src/store/remoteWorkspaceSessionStore.ts`：`RemoteWorkspaceSession` 增加可选 `dispose?: (reason?: Error) => void`；`unregisterSession` 与 `registerSession`（同 sessionId 替换且对象不同——即换代）时调用**被移除条目**的 dispose。依赖注入，store 不接触传输实现。
-- `packages/desktop/src/renderer/src/main.tsx` `registerRemoteWorkspaceServicePort`：改用新 helper 并把 disposer 注入注册；reject reason 携带既有规范错误码 `ZCODE_REMOTE_WORKSPACE_DISCONNECTED`（`packages/ui/src/lib/remoteWorkspaceServiceError.ts:1-2`；`channelClient.ts:84-97` 的 `code` 透传路径已存在），与"断连代理"对后续调用的报错保持同码。
+- `apps/desktop/src/renderer/src/main.tsx` `registerRemoteWorkspaceServicePort`：改用新 helper 并把 disposer 注入注册；reject reason 携带既有规范错误码 `ZCODE_REMOTE_WORKSPACE_DISCONNECTED`（`packages/ui/src/lib/remoteWorkspaceServiceError.ts:1-2`；`channelClient.ts:84-97` 的 `code` 透传路径已存在），与"断连代理"对后续调用的报错保持同码。
 
 ### 4.3 修复前后时序
 

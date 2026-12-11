@@ -38,7 +38,7 @@
 
 | Case | Path | Status | Setup | Action | Assert |
 | --- | --- | --- | --- | --- | --- |
-| GCD-UI-01 | `packages/desktop/test/e2e/git/commit/git-commit-dialog-ui-flow.test.ts` | formal | WDIO 启动前把默认 workspace 初始化为 Git repo，包含 staged、unstaged 和第二个本地分支 | 打开提交弹窗，输入提交信息，切换 checkbox，方向键切换 Command，展开分支列表 | 弹窗 overlay 存在，输入框自动聚焦，按钮 / checkbox / Command / branch list 状态符合预期 |
+| GCD-UI-01 | `apps/desktop/test/e2e/git/commit/git-commit-dialog-ui-flow.test.ts` | formal | WDIO 启动前把默认 workspace 初始化为 Git repo，包含 staged、unstaged 和第二个本地分支 | 打开提交弹窗，输入提交信息，切换 checkbox，方向键切换 Command，展开分支列表 | 弹窗 overlay 存在，输入框自动聚焦，按钮 / checkbox / Command / branch list 状态符合预期 |
 | GCD-GEN-01 | 待定 | planned | case-local provider replay + dirty repo | 点击 Sparkles 生成 | 输入框填入 Conventional Commit message，未触发 commit |
 | GCD-COMMIT-01 | 待定 | planned | disposable repo + no remote | 手动输入 message，Cmd/Ctrl+Enter 触发“提交” | Git 历史新增 commit；只 stage 当前 scope 文件 |
 | GCD-PUSH-01 | 待定 | planned | disposable bare remote + ahead branch | clean ahead 点击主按钮 | 打开推送弹窗并执行 push / set-upstream |
@@ -59,6 +59,6 @@ GCD-UI-01 增加提交弹窗计算圆角 16px 的断言。共享默认值、业�
 ### 本次验证结果
 
 - 新增圆角测试在修改前失败；修改后相关单测通过（首轮 34 项，补充聊天区查找分支后该测试组 18 项通过）。
-- `pnpm typecheck`、`pnpm --filter @zcode/desktop typecheck:e2e`、`pnpm lint` 通过；Lint 为 41 个已有警告、0 错误。
+- `pnpm typecheck`、`pnpm --filter @ling/desktop typecheck:e2e`、`pnpm lint` 通过；Lint 为 41 个已有警告、0 错误。
 - macOS Electron GCD-UI-01：1/1 通过，包含计算圆角 16px 断言；运行 ID：`desktop-e2e-20260904080854303-p50838-b01f152a8e3d50f0`。
 - 三类预览保留 xl 的入口由单测验证，未逐个运行预览 UI；手机 Web、Windows、Linux 尚未进行独立视觉验证。

@@ -6,7 +6,7 @@ import {
   resolveWebRemoteControlWorkspaceKey,
   type WebRemoteControlWorkspaceTarget,
 } from "@zcode/shared";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { toast } from "@/components/ui/toast.js";
 import { cn } from "@/components/lib/utils.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -18,7 +18,7 @@ import {
 import { getRemoteConnectionFailureCode } from "@/lib/remoteWorkspaceServiceError.js";
 import { logger } from "@/logger.js";
 import { useHomeOnlyWorkspaces } from "@/project-sidebar/useHomeOnlyWorkspaces.js";
-import { RemoteConnectionStateIcon } from "@/remote-connection/RemoteConnectionStateIcon.js";
+import { RemoteConnectionStateIcon } from "@/remote-connection-flow/ui/RemoteConnectionStateIcon.js";
 import type { WebRemoteControlWorkspaceSwitcherApi } from "@/root/types.js";
 
 /** home-only 首页的工作区入口：可 bridge 的行打开工作区，其余行交给桌面已有重连 owner。 */
@@ -81,7 +81,7 @@ export function HomeOnlyWorkspaceRows({
         const busy = presentation.status === "connecting";
         return (
           <SidebarNativeTooltip key={workspaceKey}>
-            <button
+            <ActionButton
               type="button"
               data-home-only-workspace={workspaceKey}
               title={workspace.label}
@@ -112,7 +112,7 @@ export function HomeOnlyWorkspaceRows({
                     : null}
                 </span>
               ) : null}
-            </button>
+            </ActionButton>
           </SidebarNativeTooltip>
         );
       })}

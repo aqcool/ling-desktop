@@ -1,3 +1,6 @@
+import { ColorInput, RangeInput } from "@/components/ui/input.js";
+import { NativeSelect } from "@/components/ui/select.js";
+import { Switch } from "@/components/ui/switch.js";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button.js";
@@ -28,7 +31,7 @@ export function TweakPanel({ snapshot, page }: { snapshot: GenUiPageSnapshot; pa
               <label key={control.id} className="flex items-center gap-3">
                 <span className="min-w-20">{control.label}</span>
                 {control.type === "select" ? (
-                  <select
+                  <NativeSelect
                     aria-label={control.label}
                     className="min-w-0 flex-1 rounded border bg-panel p-1"
                     value={String(values[control.id])}
@@ -42,29 +45,29 @@ export function TweakPanel({ snapshot, page }: { snapshot: GenUiPageSnapshot; pa
                         {typeof option === "string" ? option : option.label}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 ) : control.type === "toggle" ? (
-                  <input
+                  <Switch
                     aria-label={control.label}
-                    type="checkbox"
                     checked={Boolean(values[control.id])}
-                    onChange={(event) => change(control.id, event.target.checked)}
+                    onCheckedChange={(checked) => change(control.id, checked)}
+                  />
+                ) : control.type === "color" ? (
+                  <ColorInput
+                    aria-label={control.label}
+                    className="flex-1"
+                    value={String(values[control.id])}
+                    onChange={(event) => change(control.id, event.currentTarget.value)}
                   />
                 ) : (
-                  <input
+                  <RangeInput
                     aria-label={control.label}
-                    type={control.type === "color" ? "color" : "range"}
-                    className="min-w-0 flex-1"
-                    value={String(values[control.id])}
-                    {...(control.type === "slider"
-                      ? { min: control.min, max: control.max, step: control.step ?? 1 }
-                      : {})}
-                    onChange={(event) =>
-                      change(
-                        control.id,
-                        control.type === "slider" ? Number(event.target.value) : event.target.value,
-                      )
-                    }
+                    min={control.min}
+                    max={control.max}
+                    step={control.step ?? 1}
+                    className="h-1.5 flex-1"
+                    value={Number(values[control.id])}
+                    onChange={(event) => change(control.id, event.currentTarget.valueAsNumber)}
                   />
                 )}
                 {control.type === "slider" && (

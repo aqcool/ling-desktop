@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
 const workspaceRoot = resolve(import.meta.dirname, "..");
-const desktopRoot = resolve(workspaceRoot, "packages/desktop");
+const desktopRoot = resolve(workspaceRoot, "apps/desktop");
 const enableHostInspect = process.argv.includes("--host-inspect");
 
 function resolveElectronExecutable() {

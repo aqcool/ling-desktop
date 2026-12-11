@@ -42,7 +42,7 @@ Workspace header action 区在终端按钮左侧提供轻量帮助菜单，作�
 
 复制验收：组件单测覆盖成功、剪贴板失败和 Web 隐藏；桌面 E2E 实际点击英文“Copy device MID”，从 Electron 系统剪贴板读取并核对当前 renderer 注入的 device MID。
 
-2026-10-09 验证：macOS arm64 Preview E2E 4/4 通过，英文 Zai Light、中文 Zai Dark 截图已核对；帮助配置使用本地夹具，等待动态项加载结束后断言顺序。相关单测 34/34、typecheck、E2E typecheck、lint、架构及格式检查通过；lint 有 68 条非本次改动警告。未运行 Windows/Linux 实机、手机浏览器及 production 身份 E2E。运行记录：`packages/desktop/.e2e-artifacts/desktop-e2e-20261009043852849-p29715-f22a05c87493b116/summary.json`。
+2026-10-09 验证：macOS arm64 Preview E2E 4/4 通过，英文 Zai Light、中文 Zai Dark 截图已核对；帮助配置使用本地夹具，等待动态项加载结束后断言顺序。相关单测 34/34、typecheck、E2E typecheck、lint、架构及格式检查通过；lint 有 68 条非本次改动警告。未运行 Windows/Linux 实机、手机浏览器及 production 身份 E2E。运行记录：`apps/desktop/.e2e-artifacts/desktop-e2e-20261009043852849-p29715-f22a05c87493b116/summary.json`。
 
 所有可见文案必须走 i18n；菜单项使用 lucide 图标，不硬编码中文到组件内。
 

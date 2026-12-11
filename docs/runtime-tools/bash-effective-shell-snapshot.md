@@ -15,7 +15,7 @@ Bash tool 的 shell 选择会同时影响三类行为：
 运行时维护一个 runtime 级别的 `ExecutionShellSelection`（`config.bashShellSelection`），它是 Bash tool 的有效 shell。selection 不落库：新 session 和 cold resume 都读取用户当前的 shell 设置，和其他环境字段一样，变化通过 environment 公告告诉模型。
 
 - 普通 session 创建和 deferred draft 预热都不解析用户配置的 shell selection。
-- `apps/zcode-cli/packages/core/src/runtime/methods/session-shell-environment.ts` 是 session shell environment 的唯一 owner，负责初始化、读取和首发前的 EnvInfo patch。
+- `tools/zcode-cli/packages/core/src/runtime/methods/session-shell-environment.ts` 是 session shell environment 的唯一 owner，负责初始化、读取和首发前的 EnvInfo patch。
 - 新 session 第一次接受输入前，统一用户执行边界通过 `session/requestRuntimePreferences` 的 `user-execution` scope 向所属 Host 读取一次当前 shell 候选值，再由 `initializeSessionShellEnvironmentIfNeeded()` 初始化。该请求最多等待 15 秒；超时按协议错误阻断首次用户执行，不重试或静默回退到其他 shell。
 - cold resume 与新 session 相同：resume 入口在恢复历史前用同一个读取初始化 selection，不使用 session 创建时的 shell。
 - Bash tool 执行、`# Environment` 公告的 `Shell` 字段（`display.name`）、Explore 子任务的 prompt 环境和 child runtime 都使用同一个 selection。
@@ -31,12 +31,12 @@ Bash tool 的 shell 选择会同时影响三类行为：
 Bash tool 运行时有三种名字相近但职责不同的 snapshot：
 
 1. session shell selection
-   - 由 `apps/zcode-cli/packages/core/src/runtime/methods/session-shell-environment.ts` 管理。
+   - 由 `tools/zcode-cli/packages/core/src/runtime/methods/session-shell-environment.ts` 管理。
    - 决定当前 runtime 的有效 shell、provider-visible `# Environment` Shell 字段、Explore 继承的 shell display。
    - runtime 存活期间不会因为 settings 切换而热更新；它不是 `.sh` 文件，也不落库。
 
 2. shell init snapshot
-   - 由 `apps/zcode-cli/packages/adapters/src/exec/shell-init-snapshot.ts` 管理。
+   - 由 `tools/zcode-cli/packages/adapters/src/exec/shell-init-snapshot.ts` 管理。
    - POSIX/Git Bash 下，adapter 首次用 login shell 执行 snapshot creation script，source 用户 rc 文件，并把 functions、aliases、shell options、PATH 写入 ZCode storage 下的 `shell-snapshots/snapshot-${shell}-${timestamp}-${random}.sh`。
    - functions/options/aliases 的导出策略：只在用户 rc 存在时导出，过滤单下划线补全函数，options/aliases 输出最多 1000 行，并在 Git Bash/MSYS/Cygwin 下过滤 `winpty` aliases。
    - snapshot creation script 使用 adapter 侧 host path 写文件；Git Bash path 转换只发生在后续真实命令 source snapshot 时。
@@ -52,7 +52,7 @@ Bash tool 运行时有三种名字相近但职责不同的 snapshot：
    - CMD 和 legacy shell 不创建也不 source shell init snapshot。
 
 3. ZCode startup script snapshot
-   - 由 `apps/zcode-cli/packages/adapters/src/exec/bash-startup-script.ts` 根据 execution request 的 `bashPrelude` 生成并物化；不再有 core 侧 `bash-startup.ts` descriptor。
+   - 由 `tools/zcode-cli/packages/adapters/src/exec/bash-startup-script.ts` 根据 execution request 的 `bashPrelude` 生成并物化；不再有 core 侧 `bash-startup.ts` descriptor。
    - 这个脚本是 ZCode 内部执行基础设施，不是 provider-visible prompt content，也不改变 tool schema。
    - `rg` fallback 始终保留；`find` / `grep` 是否映射到 `bfs` / `ugrep`，由根 Session runtime 物化时固定的增强搜索启动偏好决定，默认启用。
 
@@ -98,17 +98,17 @@ Windows:
 
 ## Prompt 与缓存
 
-模型只通过 environment 公告知道当前 shell，没有单独的 shell 提醒。公告规则见 `apps/zcode-cli/docs/design/v2/loop/meta-user-context.md`；与 shell 相关的部分：
+模型只通过 environment 公告知道当前 shell，没有单独的 shell 提醒。公告规则见 `tools/zcode-cli/docs/design/v2/loop/meta-user-context.md`；与 shell 相关的部分：
 
 - 每次请求比较当前 selection 的 `display.name` 与历史里最近一次环境公告的 Shell。
 - 首个公告是完整 `# Environment`，Shell 是当前 selection。
 - 之后 shell 不同时（通常是 cold resume 读到了新设置），追加 `# Environment update` 的 ` - Shell: <new> (was <old>)` 一行；最近一次公告的 Shell 为空（旧 Windows 会话）时不写 `(was …)`。
-- Shell 是 `cmd.exe` 时，CMD 规则一律放进 Shell 行括号：完整块写 `Shell: cmd.exe (<规则>)`，update 换成 `cmd.exe` 时写 `Shell: cmd.exe (was <old>; <规则>)`。其他切换（含离开 `cmd.exe`）只写 `(was <old>)`；离开 `cmd.exe` 时若重发完整块，Shell 行也带 `(was cmd.exe)`。文本与原因见 `apps/zcode-cli/docs/design/v2/loop/meta-user-context.md`。
+- Shell 是 `cmd.exe` 时，CMD 规则一律放进 Shell 行括号：完整块写 `Shell: cmd.exe (<规则>)`，update 换成 `cmd.exe` 时写 `Shell: cmd.exe (was <old>; <规则>)`。其他切换（含离开 `cmd.exe`）只写 `(was <old>)`；离开 `cmd.exe` 时若重发完整块，Shell 行也带 `(was cmd.exe)`。文本与原因见 `tools/zcode-cli/docs/design/v2/loop/meta-user-context.md`。
 - 公告随请求写库，cold resume 由 hydration 原位还原，所以只和最近一次公告比较：设置不变时不重复追加；A → B → A 每次变化都会宣告。已发送的历史前缀在多次 cold resume 之间保持不变。
 - system 与工具定义不含 shell，切换 shell 不改写已发送前缀。
 - 环境公告属于输入附件，遵守同一跳过规则：冷恢复后第一轮若是新轮通知（`task_notification` / `subagent_reply`），首个请求不收集输入附件，shell 变化要到工具结果之后的下一个请求才宣告。这一个请求内模型可能仍按旧 shell 写命令，Bash 已用新 shell 执行。cwd 等环境字段同样如此，不为 shell 单独开例外。
 
-`apps/zcode-cli/packages/bootstrap/src/app/create-app.ts` 在统一用户执行边界和 resume 入口 lazy 请求一次 Host 候选值，并在 app 生命周期内复用该结果。Host 候选无效或未显式选择时，再由 CLI 运行环境的 `resolveEffectiveBashShellSelection()` 自动解析。runtime 已有 selection 时忽略候选值。
+`tools/zcode-cli/packages/bootstrap/src/app/create-app.ts` 在统一用户执行边界和 resume 入口 lazy 请求一次 Host 候选值，并在 app 生命周期内复用该结果。Host 候选无效或未显式选择时，再由 CLI 运行环境的 `resolveEffectiveBashShellSelection()` 自动解析。runtime 已有 selection 时忽略候选值。
 
 deferred draft 预热不冻结 shell；首次真实用户执行前才读取。desktop continuous、web-remote replayable、legacy/V4 prompt、goal external activity、expert workflow 和 script workflow 都必须经过同一 app/runtime admission。desktop-attached remote 通过 workspace-scoped Agent service 请求回到 desktop shared Host 的本地 `SettingService`；手机 `/remote` 复用该 Host。relay/main 不保存 shell 设置，远端 `~/.zcode/v2` 也不作为 desktop-attached workspace 的权威源。
 

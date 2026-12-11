@@ -112,7 +112,7 @@ test.skipIf(process.platform !== "darwin")(
     const root = await mkdtemp(join(tmpdir(), "ling-qualify-manual-"));
     const target = `mac-${process.arch}`;
     const appDirectory = process.arch === "arm64" ? "mac-arm64" : "mac";
-    const dist = join(root, "source/packages/desktop/dist");
+    const dist = join(root, "source/apps/desktop/dist");
     const contents = join(dist, appDirectory, "LING.app/Contents");
     const tools = join(root, "tools");
     try {

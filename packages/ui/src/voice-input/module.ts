@@ -5,7 +5,7 @@
  */
 export const voiceInputModule = {
   id: "voice-input",
-  requires: ["services", "shared", "ui", "shortcuts"],
+  requires: ["services", "shared", "ui", "shortcuts", "kokonut-ui"],
   provides: ["voice-input"],
   publicEntrypoints: ["index.ts", "contract.ts"],
 } as const;

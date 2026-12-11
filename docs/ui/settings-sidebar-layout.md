@@ -38,11 +38,11 @@
 | SS03 | 宽桌面、窄桌面、390px Web CSS 条件，中英文和 Zai Light / Dark 的入口、搜索、结果、定位可见且无横向溢出                              | covered，pending review |
 | SS04 | 定位后约 2 秒移除高亮但保留焦点和位置；高亮期间再次选择同一项时重新计时，旧轮次不得提前清除新高亮                                   | covered，pending review |
 
-用例：`packages/desktop/test/e2e/settings/general/settings-navigation-search.test.ts`。真实 Windows/Linux 和手机实机另列验证，不把 CSS 平台模拟视为实机覆盖。2026-11-10 已人工复核并转正；两轮正式回放证据见[转正清单](../testing/e2e-business-scenarios.md#2026-11-10-人工复核与转正回放)，未新增 Docker/三平台 CI 准入。
+用例：`apps/desktop/test/e2e/settings/general/settings-navigation-search.test.ts`。真实 Windows/Linux 和手机实机另列验证，不把 CSS 平台模拟视为实机覆盖。2026-11-10 已人工复核并转正；两轮正式回放证据见[转正清单](../testing/e2e-business-scenarios.md#2026-11-10-人工复核与转正回放)，未新增 Docker/三平台 CI 准入。
 
-验收记录（2026-11-09）：macOS Electron 离线回放 SS01–SS03 通过（3/3），证据：`packages/desktop/.e2e-artifacts/desktop-e2e-20261109081139737-p93950-33ccf68a27f3d9c9`。SS02 从空查询枚举当时可见的全部固定设置项，逐项点击并检查真实行的焦点、高亮和可见位置。SS03 覆盖 1200px / 600px 桌面及 390px Web CSS 条件、中英文、Zai Light / Dark，共 12 组截图；没有运行 Windows/Linux 原生端和手机实机。首次采集模式运行因缺少模型地址停在 before hook，未执行产品断言；上述通过记录来自显式离线回放模式。
+验收记录（2026-11-09）：macOS Electron 离线回放 SS01–SS03 通过（3/3），证据：`apps/desktop/.e2e-artifacts/desktop-e2e-20261109081139737-p93950-33ccf68a27f3d9c9`。SS02 从空查询枚举当时可见的全部固定设置项，逐项点击并检查真实行的焦点、高亮和可见位置。SS03 覆盖 1200px / 600px 桌面及 390px Web CSS 条件、中英文、Zai Light / Dark，共 12 组截图；没有运行 Windows/Linux 原生端和手机实机。首次采集模式运行因缺少模型地址停在 before hook，未执行产品断言；上述通过记录来自显式离线回放模式。
 
-补充验收（2026-11-09）：高亮到期与再次命中 SS04 通过，SS01–SS04 全部通过（4/4）。运行证据：`packages/desktop/.e2e-artifacts/desktop-e2e-20261109082653997-p49461-25a16796e2a7ea40`。SS04 以真实时间跨过旧轮次截止点，确认新高亮仍在；到期后确认焦点和位置不变。平台覆盖范围同上。
+补充验收（2026-11-09）：高亮到期与再次命中 SS04 通过，SS01–SS04 全部通过（4/4）。运行证据：`apps/desktop/.e2e-artifacts/desktop-e2e-20261109082653997-p49461-25a16796e2a7ea40`。SS04 以真实时间跨过旧轮次截止点，确认新高亮仍在；到期后确认焦点和位置不变。平台覆盖范围同上。
 
 ## 导航分组
 
@@ -122,10 +122,10 @@ CLI pending interaction
 
 回复语言（2026-11-11 追加）不走设置服务的保存回调：值由 Main 持有，设置页经 `platform.setReplyLanguage` 写入；读取仍用设置服务快照（Main 写盘后广播 `settings-changed` 刷新）。Web 远控没有这个平台方法，显示本机提示。SAB01 的项目清单与 SAB03 的布局截图都加入这一行。
 
-自动化：`packages/desktop/test/e2e/settings/agent/settings-agent-behavior.test.ts`（SAB01–SAB03）与 `packages/desktop/test/e2e/settings/agent/settings-agent-behavior-reply-language.test.ts`（SAB04），均已转正。既有工具搜索、增强搜索、提问自动继续、动态工作流、插件自动推荐和交互行为用例同步迁移入口。
+自动化：`apps/desktop/test/e2e/settings/agent/settings-agent-behavior.test.ts`（SAB01–SAB03）与 `apps/desktop/test/e2e/settings/agent/settings-agent-behavior-reply-language.test.ts`（SAB04），均已转正。既有工具搜索、增强搜索、提问自动继续、动态工作流、插件自动推荐和交互行为用例同步迁移入口。
 
-本轮 SAB01–SAB03 在 macOS Electron 通过（3/3），证据：`packages/desktop/.e2e-artifacts/desktop-e2e-20261106114045260-p41350-19f4f24cf5ed027c`。包含中英文、Zai Light / Zai Dark、1200px 桌面和 390px Web CSS 条件模拟；没有运行 Windows/Linux 原生端或手机实机。
+本轮 SAB01–SAB03 在 macOS Electron 通过（3/3），证据：`apps/desktop/.e2e-artifacts/desktop-e2e-20261106114045260-p41350-19f4f24cf5ed027c`。包含中英文、Zai Light / Zai Dark、1200px 桌面和 390px Web CSS 条件模拟；没有运行 Windows/Linux 原生端或手机实机。
 
-2026-11-11 加入回复语言后，macOS Electron 上已转正的 SAB01–SAB03 通过（3/3），证据：`packages/desktop/.e2e-artifacts/desktop-e2e-20261111-145343-999`；SAB04 候选通过（1/1），证据：`packages/desktop/.e2e-artifacts/desktop-e2e-20261111-145502-885`。SAB04 的 pending 回放要指定 `E2E_PROVIDER_HTTP_MODE=replay E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json`。2026-11-11 用户确认人工 review 后转正 SAB04：只用 `common.json` 与本用例 fixture 回放 1/1（`desktop-e2e-20261111-150938-754`），默认回放 1/1（`desktop-e2e-20261111-151050-649`），两轮都没有模型请求。rebase 前同一改动在 Windows 原生 4/4 通过；没有运行 Linux 或手机实机。Web 浏览器验收：设置页这一行显示本机提示、没有输入框，深浅主题、1200px 与 390px 下可读不溢出。
+2026-11-11 加入回复语言后，macOS Electron 上已转正的 SAB01–SAB03 通过（3/3），证据：`apps/desktop/.e2e-artifacts/desktop-e2e-20261111-145343-999`；SAB04 候选通过（1/1），证据：`apps/desktop/.e2e-artifacts/desktop-e2e-20261111-145502-885`。SAB04 的 pending 回放要指定 `E2E_PROVIDER_HTTP_MODE=replay E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json`。2026-11-11 用户确认人工 review 后转正 SAB04：只用 `common.json` 与本用例 fixture 回放 1/1（`desktop-e2e-20261111-150938-754`），默认回放 1/1（`desktop-e2e-20261111-151050-649`），两轮都没有模型请求。rebase 前同一改动在 Windows 原生 4/4 通过；没有运行 Linux 或手机实机。Web 浏览器验收：设置页这一行显示本机提示、没有输入框，深浅主题、1200px 与 390px 下可读不溢出。
 
-动态工作流回归 DWG-08 / DWG-23 通过（3/3），覆盖自动化页「工作流设置」直达新分类、服务端默认开启/关闭、用户覆盖及恢复默认；证据：`packages/desktop/.e2e-artifacts/desktop-e2e-20261106114258831-p51494-ba572ae4a4014861`。其余仅迁移导航入口的既有会话用例本轮未全量重跑。
+动态工作流回归 DWG-08 / DWG-23 通过（3/3），覆盖自动化页「工作流设置」直达新分类、服务端默认开启/关闭、用户覆盖及恢复默认；证据：`apps/desktop/.e2e-artifacts/desktop-e2e-20261106114258831-p51494-ba572ae4a4014861`。其余仅迁移导航入口的既有会话用例本轮未全量重跑。

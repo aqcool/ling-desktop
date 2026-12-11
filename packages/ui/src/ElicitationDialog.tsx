@@ -1,4 +1,5 @@
 /* eslint-disable max-lines */
+import { ApprovalSurface } from "@/components/kokonutui/ai-tool-approval.js";
 import {
   useCallback,
   useEffect,
@@ -11,7 +12,7 @@ import type { ZCodeElicitationQuestion, ZCodeElicitationRequest } from "@zcode/s
 import type { InteractionAutoResolution } from "@zcode/shared/zcode-protocol-v4";
 import { CheckIcon, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import { Textarea } from "@/components/ui/textarea.js";
 import { InteractionRequestOriginBadge } from "@/InteractionRequestOriginBadge.js";
@@ -751,7 +752,7 @@ function ElicitationDialogContent({
           })
         : option.description;
     return (
-      <button
+      <ActionButton
         key={option.value}
         ref={(node) => {
           optionRefs.current[index] = node;
@@ -801,7 +802,7 @@ function ElicitationDialogContent({
             </span>
           ) : null}
         </span>
-      </button>
+      </ActionButton>
     );
   };
 
@@ -961,13 +962,13 @@ function ElicitationDialogContent({
     ) : null;
 
   return (
-    <div className="w-full shrink-0">
+    <ApprovalSurface className="shrink-0">
       {/* Bugfix: 手机远控视口较短，长问题和多选项会把按钮顶出弹窗；卡片限高后让内容区内部滚动。 */}
       <div
         ref={cardRef}
         tabIndex={activeOptionIndex < 0 ? 0 : -1}
         data-elicitation-dialog-card="true"
-        className="relative z-1 flex w-full max-h-[min(72dvh,42rem)] flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-xs outline-none"
+        className="relative z-1 flex w-full max-h-[min(72dvh,42rem)] flex-col overflow-hidden rounded-2xl bg-popover shadow-xs ring-1 ring-border outline-none"
         onMouseEnter={() => reportFirstInteraction("panelHover")}
         onKeyDown={handleCardKeyDown}
       >
@@ -1098,7 +1099,7 @@ function ElicitationDialogContent({
 
           {!isDialogExpanded ? (
             <div className="hidden min-w-0 items-center justify-between gap-2 max-md:flex">
-              <button
+              <ActionButton
                 type="button"
                 onClick={() => setIsDialogExpanded(true)}
                 className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1 py-0.5 text-left text-ui-base font-medium text-foreground hover:bg-hover"
@@ -1112,7 +1113,7 @@ function ElicitationDialogContent({
                   </Badge>
                 ) : null}
                 <span className="min-w-0 flex-1 truncate">{titleQuestion}</span>
-              </button>
+              </ActionButton>
               {countdownButton}
               <span className="shrink-0 text-ui-base font-medium text-foreground-subtlest">
                 {`${Math.min(questionIndex + 1, Math.max(questions.length, 1))} / ${Math.max(questions.length, 1)}`}
@@ -1160,6 +1161,6 @@ function ElicitationDialogContent({
           </div>
         </div>
       </div>
-    </div>
+    </ApprovalSurface>
   );
 }

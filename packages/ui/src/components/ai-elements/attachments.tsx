@@ -6,10 +6,25 @@
  */
 "use client";
 
+import AIAttachment from "@/components/kokonutui/ai-attachment.js";
 import { Button } from "../ui/button.js";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../ui/hover-card.js";
 import { cn } from "../lib/utils.js";
-import type { FileUIPart, SourceDocumentUIPart } from "ai";
+
+export interface FileUIPart {
+  type: "file";
+  mediaType: string;
+  filename?: string;
+  url: string;
+}
+
+export interface SourceDocumentUIPart {
+  type: "source-document";
+  sourceId: string;
+  mediaType: string;
+  title: string;
+  filename?: string;
+}
 import {
   FileTextIcon,
   GlobeIcon,
@@ -259,29 +274,10 @@ export const Attachment = ({
 
   return (
     <AttachmentContext.Provider value={contextValue}>
-      <div
+      <AIAttachment
+        variant={variant}
         aria-label={ariaLabel ?? openLabel}
-        className={cn(
-          "group relative",
-          variant === "grid" && "size-24 overflow-hidden rounded-lg",
-          variant === "inline" && [
-            "flex h-8 select-none items-center gap-0.5",
-            "overflow-hidden rounded-md border border-border p-1 pr-2.5",
-            "font-medium text-ui-base transition-all",
-            "bg-background",
-            "[--attachment-bg:var(--color-background)]",
-          ],
-          variant === "list" && [
-            "flex w-full items-center gap-3 rounded-lg border p-3",
-            "hover:bg-accent/50",
-          ],
-          isOpenable && [
-            "cursor-pointer hover:border-border-hover hover:text-accent-foreground",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          ],
-          !isOpenable && "cursor-default",
-          className,
-        )}
+        className={cn(isOpenable ? "cursor-pointer" : "cursor-default", className)}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
         role={role ?? (isOpenable ? "button" : undefined)}
@@ -289,7 +285,7 @@ export const Attachment = ({
         {...props}
       >
         {children}
-      </div>
+      </AIAttachment>
     </AttachmentContext.Provider>
   );
 };

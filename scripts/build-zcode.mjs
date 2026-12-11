@@ -157,8 +157,8 @@ async function buildOutputs(skipBuild) {
 async function stageZCodePackage({ packageRoot, version }) {
   const webDist = resolve(root, "packages", "web", "dist");
   const serverDist = resolve(root, "packages", "server", "dist");
-  const agentBundle = resolve(root, "apps", "zcode-cli", "packages", "cli", "dist", "zcode.cjs");
-  const agentProvider = resolve(root, "apps/zcode-cli/packages/cli/dist/provider");
+  const agentBundle = resolve(root, "tools", "zcode-cli", "packages", "cli", "dist", "zcode.cjs");
+  const agentProvider = resolve(root, "tools/zcode-cli/packages/cli/dist/provider");
 
   await assertDirectory(webDist, "web dist");
   await assertDirectory(serverDist, "server dist");
@@ -187,7 +187,7 @@ async function stageZCodePackage({ packageRoot, version }) {
   // TUI 入口通过真正的 CLI 路径定位伴随配置；只复制 JS 会在仓库外启动失败。
   await cp(agentProvider, resolve(packageRoot, "agent/provider"), { recursive: true });
   await cp(
-    resolve(root, "apps/zcode-cli/packages/cli/dist/THIRD-PARTY-NOTICES.md"),
+    resolve(root, "tools/zcode-cli/packages/cli/dist/THIRD-PARTY-NOTICES.md"),
     resolve(packageRoot, "agent/THIRD-PARTY-NOTICES.md"),
   );
   await chmod(resolve(packageRoot, "agent", "zcode.cjs"), 0o755);

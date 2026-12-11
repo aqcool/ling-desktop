@@ -37,7 +37,7 @@ function removeTarget(targetPath, ownerDir) {
   return true;
 }
 
-const ownerDirs = [repoRoot, ...collectPackageDirs()];
+const ownerDirs = [repoRoot, join(repoRoot, "apps/desktop"), ...collectPackageDirs()];
 let removedCount = 0;
 
 for (const ownerDir of ownerDirs) {

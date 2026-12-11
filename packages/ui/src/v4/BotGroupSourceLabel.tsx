@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { useContext } from "react";
 import { BotGroupMemberNamesContext } from "@/v4/BotGroupMemberNamesContext.js";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
@@ -20,7 +21,7 @@ export function BotGroupSourceLabel({ source }: { source?: BotGroupInputSource }
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
+        <ActionButton
           type="button"
           data-bot-group-source="true"
           title={source.senderId}
@@ -29,7 +30,7 @@ export function BotGroupSourceLabel({ source }: { source?: BotGroupInputSource }
           onClick={(event) => event.stopPropagation()}
         >
           {provider} · {name}
-        </button>
+        </ActionButton>
       </PopoverTrigger>
       <PopoverContent
         align="end"

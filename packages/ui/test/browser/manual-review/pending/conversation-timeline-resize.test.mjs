@@ -16,7 +16,7 @@ const entry =
   "/packages/ui/test/browser/manual-review/pending/conversation-timeline-resize.fixture.tsx";
 const artifacts =
   process.env.ZCODE_E2E_ARTIFACT_DIR ||
-  join(root, "packages/desktop/.e2e-artifacts/conversation-timeline-resize");
+  join(root, "apps/desktop/.e2e-artifacts/conversation-timeline-resize");
 let server, browser, origin;
 before(async () => {
   await mkdir(artifacts, { recursive: true });
@@ -50,7 +50,7 @@ before(async () => {
       host: "127.0.0.1",
       port: 0,
       hmr: false,
-      watch: { ignored: ["**/packages/desktop/out/**", "**/.e2e-artifacts/**"] },
+      watch: { ignored: ["**/apps/desktop/out/**", "**/.e2e-artifacts/**"] },
     },
   });
   await server.listen();

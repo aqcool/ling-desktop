@@ -317,7 +317,7 @@ V4 conversation 使用同一事件契约，但入口由 V4 session quota banner 
 - `packages/shared/src/telemetry.ts`：`TelemetryEventPayload` 增加 `eventText?: string`。
 - `packages/shared/src/validation.ts`：IPC schema 增加 `eventText: z.string().optional()`。
 - `packages/ui/src/lib/appTelemetry.ts`：payload 支持 `eventText`。
-- `packages/desktop/src/preload/index.ts`：bridge 类型支持 `eventText`。
+- `apps/desktop/src/preload/index.ts`：bridge 类型支持 `eventText`。
 - `packages/services/src/telemetry/telemetryCore.ts`：
   `reportEvent` 和 `sendReport` 透传，并在请求体写入
   `event_text: payload.eventText ?? ""`。

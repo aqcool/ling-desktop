@@ -47,7 +47,7 @@ HooksService / conversation projection
   -> atomic Trust mutation / supersede / revoke
 ```
 
-- Hook 的执行权只在 `apps/zcode-cli` Agent runtime。
+- Hook 的执行权只在 `tools/zcode-cli` Agent runtime。
 - UI 和 `packages/services` 只管理配置和只读来源展示，不执行 Hook。
 - 每个 session 启动时捕获 Hook 配置快照。配置修改只保证新 session
   生效；设置页保存后要关闭尚未使用的 deferred draft session，避免下一次首发继续复用旧快照。
@@ -151,7 +151,7 @@ ZCode 扩展字段保留，但不能替代 `tool_response`。
 `PostToolUseFailure`，判定与 tool_result 的 `is_error` 相同：Bash 按命令语义的非零退出、超时、
 取消，MCP 返回 `isError: true`。这时字符串 `error` 是模型看到的 tool_result 正文，
 `is_interrupt` 为 `false`，没有 `tool_response`。grep、rg 等退出 1 不算错误。详见
-`apps/zcode-cli/docs/design/v2/hooks.md`「失败的定义」。
+`tools/zcode-cli/docs/design/v2/hooks.md`「失败的定义」。
 
 ZCode 当前没有 Claude JSONL transcript 文件，因此 configured runner 为每次 Hook 创建临时
 兼容 transcript：Stop 至少包含最后一条 assistant message，其他事件至少提供存在且可读的

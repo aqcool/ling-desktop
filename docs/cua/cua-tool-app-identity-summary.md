@@ -32,7 +32,7 @@ Node REPL 工具卡 leading icon -> IPlatformService.getApplicationIcon(locator)
 ```
 
 - **信任边界**：身份只能由 node-repl-host 主线程的 CUA broker 在拿到 runtime 结果时记入本次调用的账本
-  （[node_repl 调用账本](../../apps/zcode-cli/docs/design/v2/tool/20-node-repl-call-ledger.md)）。原来由 Worker
+  （[node_repl 调用账本](../../tools/zcode-cli/docs/design/v2/tool/20-node-repl-call-ledger.md)）。原来由 Worker
   里的 bridge 记录，cell 可以经 `worker_threads` 冒充 Worker 的结果消息伪造它，所以记录点移出了 Worker。
   `nodeRepl.setResponseMeta` 与 `nodeRepl.emitStructuredResult` 都挂在模型可见的 sandbox
   globals 上，因此经这两条通道到达的 `zcode.cua/app-associations-v1` 一律**丢弃**，不得参与展示

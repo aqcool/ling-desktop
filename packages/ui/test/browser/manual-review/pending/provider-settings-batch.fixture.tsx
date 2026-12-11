@@ -13,7 +13,7 @@ import {
   JsonSlotEditor,
 } from "@/settings/model-provider-section/ProviderModelMetadataFields.js";
 import { ProviderModelInputModalityOptions } from "@/settings/model-provider-section/ProviderModelModalityOptions.js";
-import { ModelConfigSelect } from "@/ModelConfigSelect.js";
+import AIModelSelector from "@/components/kokonutui/ai-model-selector.js";
 import { buildRegistryModelSelectGroups } from "@/lib/modelSelectionGroups.js";
 import { ToolLayout } from "@/ToolCallBlocks/ToolLayout.js";
 import { getToolCallErrorText } from "@/lib/toolError.js";
@@ -117,18 +117,15 @@ function Fixture() {
         </section>
       ) : null}
       {params.has("vision") ? (
-        <ModelConfigSelect
-          modelGroups={buildRegistryModelSelectGroups("glm", {
+        <AIModelSelector
+          groups={buildRegistryModelSelectGroups("glm", {
             revision: 1,
             providers: [provider],
           })}
-          normalizedValue=""
-          triggerLabel="Pick model"
-          showManageModelsAction={false}
-          lockReasonMessage=""
-          isItemLocked={() => false}
-          onValueChange={() => undefined}
-          showProviderLevel={false}
+          value=""
+          label="Pick model"
+          onChange={() => undefined}
+          closeOnSelect
         />
       ) : null}
       {params.has("tiles") ? (

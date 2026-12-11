@@ -35,7 +35,7 @@
 
 ## 尚未通过的发布验收
 
-- Electron GUI：隔离最小 BrowserWindow 也在创建窗口前退出 133（Trace/breakpoint trap）；WDIO 返回 `session not created: Chrome instance exited`。新用例保持 manual-review/pending，不宣称 GUI 已通过。日志 `/tmp/zcode-global-startup-e2e.log`；报告 `packages/desktop/.e2e-artifacts/desktop-e2e-20260914-144856-843/summary.md`。
+- Electron GUI：隔离最小 BrowserWindow 也在创建窗口前退出 133（Trace/breakpoint trap）；WDIO 返回 `session not created: Chrome instance exited`。新用例保持 manual-review/pending，不宣称 GUI 已通过。日志 `/tmp/zcode-global-startup-e2e.log`；报告 `apps/desktop/.e2e-artifacts/desktop-e2e-20260914-144856-843/summary.md`。
 - Windows/macOS 打包 Worker、主题/窗口交互、手机 shared-host 和远端真实回归尚未执行；Node Worker 测试不能替代这些平台结果。手机准备时继续既有连接状态，未新增手机数据库阶段页面。
 - ARMS 实际后台入库未发送生产事件验证；HTTP 接收确认不等于后台可查询。无跨重启 outbox / 周期 checkpoint；整应用强杀、离线、SDK 禁用可能丢终态。
 - 不做 20 GB 性能承诺，不减少原迁移峰值资源需求；未对真实用户数据库执行测试。
@@ -55,7 +55,7 @@
 
 验证：先运行新增回归，旧实现失败；修复后将端口到达顺序与跨代用例分开加强，最终 8 文件 87 项全部通过（`/tmp/zcode-startup-fixes-verified-tests.log`）。根 typecheck、desktop typecheck:e2e、lint（45 warnings / 0 errors）、architecture（0 violations）、tsup 和 Vite 构建通过。额外 Main/preload/renderer tsc 仍有此前的基线问题（已对比 9 月 14 日日志），不计通过；新增 ID/准入/cwd 文件未产生诊断。
 
-新增 GLOBALDB-27/28 E2E 已进入原 pending spec。实际 WDIO 执行在用例前失败：`session not created: Chrome instance exited`；不加载项目的最小 Electron BrowserWindow 同样以 SIGTRAP 退出。报告：`packages/desktop/.e2e-artifacts/desktop-e2e-20260915-030844-230/summary.md`；日志 `/tmp/zcode-startup-fixes-e2e.log`、`/tmp/zcode-startup-fixes-minimal-electron.log`。不把环境失败标成 GUI 验收通过。
+新增 GLOBALDB-27/28 E2E 已进入原 pending spec。实际 WDIO 执行在用例前失败：`session not created: Chrome instance exited`；不加载项目的最小 Electron BrowserWindow 同样以 SIGTRAP 退出。报告：`apps/desktop/.e2e-artifacts/desktop-e2e-20260915-030844-230/summary.md`；日志 `/tmp/zcode-startup-fixes-e2e.log`、`/tmp/zcode-startup-fixes-minimal-electron.log`。不把环境失败标成 GUI 验收通过。
 
 本轮继续遵守交互 E2E 通过后提交的要求，修复保留在工作区，未提交/推送。
 

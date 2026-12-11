@@ -5,12 +5,12 @@
  */
 export const remoteInputPredictionModule = {
   id: "remote-input-prediction",
-  requires: ["shared", "zcode-cli"],
+  requires: ["shared", "workspace-runtime"],
   provides: ["remote-input-prediction"],
   publicEntrypoints: [
     "contract.ts",
     "../../../../services/src/zcode-agent/inputPredictionSwitch.ts",
-    "../../../../../apps/zcode-cli/packages/bootstrap/src/zcode-protocol/input-prediction-handler.ts",
-    "../../../../../apps/zcode-cli/packages/core/src/runtime/methods/input-prediction-sidecar.ts",
+    "../../../../runtime/workspace/src/zcode-protocol/input-prediction-handler.ts",
+    "../../../../runtime/session/src/runtime/methods/input-prediction-sidecar.ts",
   ],
 } as const;

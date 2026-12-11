@@ -31,7 +31,7 @@ Helper/CUA runtime。桌面使用 `desktop-continuous`，手机使用 `web-remot
 | CUA SDK | `@zcode/zcode-cua-plugin` | `scripts/computer-use-client.mjs` + `scripts/check-sdk.mjs` |
 | CUA 文档与 Skill | producer plugin | `docs/computer-use.md`、`skills/computer-use/SKILL.md` |
 | node_repl MCP | `@zcode/browser-use-plugin` | `dist/mcp/server.js` + `scripts/computer-use-client.mjs`（shared host runtime） |
-| CUA runtime/session/frame | shared-host `CuaControlPort` | `createComputerUseRuntime()`；按 `workspaceKey`/`remoteSessionId`/`sessionId` 隔离 |
+| CUA packages/runtime/session/frame | shared-host `CuaControlPort` | `createComputerUseRuntime()`；按 `workspaceKey`/`remoteSessionId`/`sessionId` 隔离 |
 | native capability | CUA Helper + TCC | broker token、frame freshness、kill switch、input cleanup |
 
 ## 必须保持的约束
@@ -49,7 +49,7 @@ Helper/CUA runtime。桌面使用 `desktop-continuous`，手机使用 `web-remot
 | Case | 验证 |
 | --- | --- |
 | SDK 30 方法契约 | producer manifest/schema 与 SDK 方法 union 一一对应 |
-| Worker 重建 | 多次 `node_repl js` 调用可重新 bootstrap，CUA runtime/session 状态保持 |
+| Worker 重建 | 多次 `node_repl js` 调用可重新 bootstrap，CUA packages/runtime/session 状态保持 |
 | 图片结果 | SDK 将 CUA image block 送入通用 `nodeRepl.emitImage`，不把 base64 变成文本 |
 | 无 broker/权限 | 返回 unavailable/permission error，不启动独立 MCP/Helper |
 | 远程边界 | desktop continuous 与 web remote replayable 共享 attachment，不把 CUA 状态放进 relay/snapshot |
@@ -57,9 +57,9 @@ Helper/CUA runtime。桌面使用 `desktop-continuous`，手机使用 `web-remot
 
 ## 相关实现
 
-- `apps/zcode-cli/packages/browser-use-plugin/src/cua-bridge.ts`
-- `apps/zcode-cli/packages/browser-use-plugin/src/mcp/cua-broker.ts`
-- `apps/zcode-cli/packages/browser-use-plugin/src/mcp/server.ts`
-- `apps/zcode-cli/packages/zcode-cua-plugin/scripts/computer-use-client.mjs`
-- `apps/zcode-cli/packages/bootstrap/src/app/built-in-node-repl.ts`
+- `tools/zcode-cli/packages/browser-use-plugin/src/cua-bridge.ts`
+- `tools/zcode-cli/packages/browser-use-plugin/src/mcp/cua-broker.ts`
+- `tools/zcode-cli/packages/browser-use-plugin/src/mcp/server.ts`
+- `tools/zcode-cli/packages/zcode-cua-plugin/scripts/computer-use-client.mjs`
+- `tools/zcode-cli/packages/bootstrap/src/app/built-in-node-repl.ts`
 - `docs/cua/2026-08-24-cua-node-repl-sdk-migration-spec.md`

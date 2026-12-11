@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import type {
   ConversationSharePreflightState,
   ConversationSharePreflightStatusProps,
@@ -89,7 +90,7 @@ function ConversationSharePreflightStatusImpl({
     >
       <Popover>
         <PopoverTrigger asChild>
-          <button
+          <ActionButton
             type="button"
             data-testid="conversation-share-selection-preflight-status"
             aria-label={triggerLabel}
@@ -105,7 +106,7 @@ function ConversationSharePreflightStatusImpl({
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             )}
             <span className="min-w-0">{triggerLabel}</span>
-          </button>
+          </ActionButton>
         </PopoverTrigger>
         <PopoverContent
           side="top"
@@ -136,7 +137,7 @@ function ConversationSharePreflightStatusImpl({
                   {blockingIssues.includes(issue) &&
                   issue.productTurnId !== undefined &&
                   onDeselectTurn ? (
-                    <button
+                    <ActionButton
                       type="button"
                       className="w-fit text-ui-sm font-medium text-foreground underline underline-offset-2"
                       onClick={() => onDeselectTurn(issue.productTurnId!)}
@@ -144,12 +145,12 @@ function ConversationSharePreflightStatusImpl({
                       {intl.formatMessage({
                         id: "conversationShare.issue.deselectTurn",
                       })}
-                    </button>
+                    </ActionButton>
                   ) : null}
                   {blockingIssues.includes(issue) &&
                   issue.scope === "transport" &&
                   onRetryPreflight ? (
-                    <button
+                    <ActionButton
                       type="button"
                       data-testid="conversation-share-preflight-retry"
                       className="w-fit text-ui-sm font-medium text-foreground underline underline-offset-2"
@@ -158,7 +159,7 @@ function ConversationSharePreflightStatusImpl({
                       {intl.formatMessage({
                         id: "conversationShare.issue.retryPreflight",
                       })}
-                    </button>
+                    </ActionButton>
                   ) : null}
                 </li>
               ))}

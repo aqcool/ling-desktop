@@ -6,7 +6,7 @@ MCP stdio servers are external processes owned by the CLI adapter. Many configur
 
 ## Requirements
 
-- `apps/zcode-cli/packages/adapters/src/mcp` owns stdio MCP process cleanup.
+- `tools/zcode-cli/packages/adapters/src/mcp` owns stdio MCP process cleanup.
 - Every stdio MCP close path must explicitly terminate the process tree for the SDK transport pid before or alongside `client.close()` / `transport.close()`.
 - The cleanup path must be idempotent. Reconnect, disconnect, adapter close, connect timeout, and connect failure can all race with an already closed transport.
 - Windows cleanup must use `taskkill /PID <pid> /T /F` so wrappers and descendants are removed together.
@@ -21,4 +21,4 @@ For stdio transports, the adapter captures the transport pid before invoking SDK
 ## Non Goals
 
 - This change does not alter task archive semantics in the UI. Archiving a task hides it from the active list and does not imply `session/close`.
-- This change does not change when MCP startup is scheduled by runtime/session creation.
+- This change does not change when MCP startup is scheduled by packages/runtime/session creation.

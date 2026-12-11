@@ -8,7 +8,7 @@
 | Capability | Engineering Infrastructure |
 | Change layer | presentation |
 | Operating mode | planning |
-| Primary seeds | `.gitlab/ci/*.yml`、`packages/desktop/scripts`、`packages/desktop/test/e2e`、`packages/distillation`、`packages/e2e-report`、`scripts/ci` |
+| Primary seeds | `.gitlab/ci/*.yml`、`apps/desktop/scripts`、`apps/desktop/test/e2e`、`packages/distillation`、`packages/e2e-report`、`scripts/ci` |
 | Out of scope | 修改真实 CI、发布、E2E 或产品运行时行为 |
 
 ## UI Surface Matrix
@@ -29,8 +29,8 @@
 
 | Rank | From | Semantic edge | To | Condition | Why inspect it | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| must-inspect | 构建与发布工程 | produces update artifacts for | Host 客户端更新生命周期 | 仅通过安装包和 update feed 交付 | 现有 Host “更新与发布”混合了研发发布与客户端 updater | `.gitlab/ci/30-build.yml`、`.gitlab/ci/50-release.yml`、`packages/desktop/src/main/autoUpdater.ts` |
-| must-inspect | 测试自动化平台 | publishes results to | 质量数据与工程治理 | E2E 结束后生成 summary、coverage、video | 报告和执行平台是两个维护边界 | `packages/desktop/test/e2e/reporting`、`packages/e2e-report` |
+| must-inspect | 构建与发布工程 | produces update artifacts for | Host 客户端更新生命周期 | 仅通过安装包和 update feed 交付 | 现有 Host “更新与发布”混合了研发发布与客户端 updater | `.gitlab/ci/30-build.yml`、`.gitlab/ci/50-release.yml`、`apps/desktop/src/main/autoUpdater.ts` |
+| must-inspect | 测试自动化平台 | publishes results to | 质量数据与工程治理 | E2E 结束后生成 summary、coverage、video | 报告和执行平台是两个维护边界 | `apps/desktop/test/e2e/reporting`、`packages/e2e-report` |
 | should-inspect | CI 流水线 | schedules | 构建、测试和静态门禁 | GitLab pipeline | 确认 CI 是编排者而不是所有能力的 owner | `.gitlab/ci/20-test.yml`、`.gitlab/ci/30-build.yml` |
 | invariant-only | 工程质量数据 | must remain isolated from | 产品可观测性 | 所有环境 | 测试通过率、覆盖率和时长不是用户行为数据 | `docs/testing/desktop-e2e-reporting.md`、`docs/monitoring/performance-telemetry-catalog.md` |
 | evidence-only | E2E case | verifies | 对应产品能力 | 仅作为验证证据 | 测试可达性不构成产品运行时依赖 | `docs/feature-impact-discovery.md` |
@@ -41,7 +41,7 @@
 | --- | --- | --- | --- | --- | --- |
 | Pipeline DAG | GitLab UI | `.gitlab/ci/*.yml` | GitLab Runner | CI pipeline/job/artifact | `.gitlab-ci.yml` |
 | Release artifacts | CI job | 构建与发布 pipeline | build/sign/upload/publish scripts | GitLab artifact、OSS/CDN、update feed | `.gitlab/ci/30-build.yml`、`.gitlab/ci/50-release.yml` |
-| E2E execution | WDIO/CLI runner | test harness + fixture contract | WDIO、Docker、capture/replay runner | `.e2e-artifacts`、fixture/capture | `packages/desktop/wdio.conf.ts`、`packages/distillation` |
+| E2E execution | WDIO/CLI runner | test harness + fixture contract | WDIO、Docker、capture/replay runner | `.e2e-artifacts`、fixture/capture | `apps/desktop/wdio.conf.ts`、`packages/distillation` |
 | Quality summary | report generator/viewer | E2E summary and coverage artifacts | reporter/upload scripts | summary JSON/Markdown、video、Bitable/report platform | `packages/e2e-report`、`scripts/ci/push-e2e-*.mjs` |
 
 ## Must-Preserve Invariants
@@ -60,7 +60,7 @@
 | Seed | Query | Direct callers / key path | Depth | Interpretation |
 | --- | --- | --- | --- | --- |
 | `.gitlab/ci/00-workflow.yml` | `rg` stage/rule | test -> build -> notify -> approve -> validate -> upload -> preload -> publish -> promote | 2 | 发布是异步 CI DAG，不是 Host 进程能力 |
-| `packages/desktop/wdio.conf.ts` | `rg` E2E helper/reporter | Electron service、fixture、capture/replay、summary | 2 | Desktop E2E 有独立共享平台 |
+| `apps/desktop/wdio.conf.ts` | `rg` E2E helper/reporter | Electron service、fixture、capture/replay、summary | 2 | Desktop E2E 有独立共享平台 |
 | `packages/e2e-report` | file inventory | node reporter -> viewer -> CI upload | 2 | 质量数据有独立生成、展示和上传链 |
 
 ## Graph Drift Candidates

@@ -106,6 +106,6 @@ Maintain full orthographic correctness for <Language>, including all required di
 
 ## 验证
 
-- CLI：`apps/zcode-cli/packages/core/tests/runtime-context-announcements.test.ts`（首次公告、不重复、工具批次后重读、失败跳过、`null` 清除、subagent 不读、顺序、转义、反解往返、compaction 重述与清除不重述、标题规则）；`apps/zcode-cli/packages/bootstrap/tests/reply-language-reader.test.ts`（请求参数与超时、`null` 映射、错误原样抛给 core）。
-- E2E：`packages/desktop/test/e2e/conversation-session/context/conversation-session-reply-language.test.ts`（RL01–RL09，non-MCS 与 MCS 两种投影各一遍），设置入口见 `packages/desktop/test/e2e/settings/agent/settings-agent-behavior-reply-language.test.ts`（SAB04）；两者已转正。RL 在 `conversation-session/**` 下，随 CI 的 conversation-session 清单运行；SAB04 不在 CI 清单里；两者都没有做 Docker 准入。已转正的 `settings/agent/settings-agent-behavior.test.ts`（SAB01/SAB03）同步覆盖这一行的分类清单与布局。
+- CLI：`tools/zcode-cli/packages/core/tests/runtime-context-announcements.test.ts`（首次公告、不重复、工具批次后重读、失败跳过、`null` 清除、subagent 不读、顺序、转义、反解往返、compaction 重述与清除不重述、标题规则）；`tools/zcode-cli/packages/bootstrap/tests/reply-language-reader.test.ts`（请求参数与超时、`null` 映射、错误原样抛给 core）。
+- E2E：`apps/desktop/test/e2e/conversation-session/context/conversation-session-reply-language.test.ts`（RL01–RL09，non-MCS 与 MCS 两种投影各一遍），设置入口见 `apps/desktop/test/e2e/settings/agent/settings-agent-behavior-reply-language.test.ts`（SAB04）；两者已转正。RL 在 `conversation-session/**` 下，随 CI 的 conversation-session 清单运行；SAB04 不在 CI 清单里；两者都没有做 Docker 准入。已转正的 `settings/agent/settings-agent-behavior.test.ts`（SAB01/SAB03）同步覆盖这一行的分类清单与布局。
 - Web 远控：浏览器验收，确认显示本机提示（深浅主题）。

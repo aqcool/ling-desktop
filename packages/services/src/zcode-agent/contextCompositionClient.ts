@@ -1,5 +1,5 @@
 // App 侧 context 组成：查询、变更通知与模型请求指标通知（context-composition 模块）。
-// 规格：apps/zcode-cli/docs/design/v2/model/context-composition.md §3.6；
+// 规格：tools/zcode-cli/docs/design/v2/model/context-composition.md §3.6；
 // 模型请求指标见 docs/monitoring/conversation-telemetry-v4.md「模型请求指标」。
 //
 // 不在模块顶层创建 logger：本文件经 zcodeAgent 可达 Renderer，createServiceLogger 读 process.pid 会白屏。

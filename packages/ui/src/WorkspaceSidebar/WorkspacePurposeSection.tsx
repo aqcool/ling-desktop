@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import type { CSSProperties, ReactNode } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useSortable } from "@dnd-kit/sortable";
@@ -84,7 +85,7 @@ export function WorkspacePurposeSection({
           <CollapsibleTrigger asChild>
             {/* purpose 分组标题之前使用 13px，比同级“已置顶”更小。
                 这里统一为 section title 的 text-ui-base，避免可折叠能力改变标题层级。 */}
-            <button
+            <ActionButton
               ref={setActivatorNodeRef}
               {...attributes}
               {...listeners}
@@ -107,7 +108,7 @@ export function WorkspacePurposeSection({
                   className="size-3.5 shrink-0 opacity-0 transition-opacity group-hover/purpose-section:opacity-100 group-focus-within/purpose-section:opacity-100 [@media(hover:none)]:opacity-100"
                 />
               )}
-            </button>
+            </ActionButton>
           </CollapsibleTrigger>
           {/* 标题操作缺少项目行的 4px 间距，会让倒数第二个按钮向右偏移。 */}
           <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover/purpose-section:opacity-100 group-focus-within/purpose-section:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100">

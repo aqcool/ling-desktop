@@ -87,6 +87,6 @@ conversation transcript 或 session config。
 - `packages/ui/src/v4/composer/useDraftSessionPrewarm.ts`
 - `packages/shared/src/zcode-protocol-v4/command.ts`
 - `packages/shared/src/zcode-protocol-v4/snapshot.ts`
-- `apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/model-config.ts`
-- `apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/session-mgmt.ts`
-- `apps/zcode-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts`
+- `tools/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/model-config.ts`
+- `tools/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/session-mgmt.ts`
+- `tools/zcode-cli/packages/bootstrap/src/zcode-protocol/workspace-model-catalog.ts`

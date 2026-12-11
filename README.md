@@ -1,4 +1,4 @@
-# ZCode
+# Ling Desktop
 
 <div align="center">
   <img src="public/logo/icons/1024x1024.png" alt="ZCode" width="128" height="128" />
@@ -11,7 +11,7 @@
   简体中文 | <a href="README.en.md">English</a>
 </p>
 
-ZCode 是 AI 编程工作台，提供桌面应用、浏览器界面和终端 Agent。本仓库包含客户端、后端服务、共享 UI，以及 Agent CLI 与运行时源码。
+Ling 是基于 Pi 的桌面客户端，沿用 ZCode 的界面和 UI 插件机制。React Native 移动端尚在规划中。
 
 ## 更新
 
@@ -38,14 +38,14 @@ pnpm bootstrap
 
 `pnpm bootstrap` 安装 workspace 依赖、准备桌面本地运行资源，再执行 `build:bootstrap`。
 
-Agent CLI 与运行时源码位于 [apps/zcode-cli/](apps/zcode-cli/)，作为普通目录随本仓库一起克隆，无需单独拉取或初始化 Git submodule。
+[桌面端](apps/desktop/) 独立构建 [Pi 运行时](packages/runtime/)。[命令行工具](tools/zcode-cli/) 单独维护。
 
 根据需要选择其他初始化或构建入口：
 
 | 命令                           | 用途                                                              |
 | ------------------------------ | ----------------------------------------------------------------- |
 | `pnpm install`                 | 安装依赖                                                          |
-| `pnpm prepare:desktop-runtime` | 准备桌面运行资源，默认包含远程资源准备                            |
+| `pnpm prepare:desktop-runtime` | 准备桌面本地运行资源                            |
 | `pnpm prepare:remote-assets`   | 单独准备远程运行资源                                              |
 | `pnpm bootstrap:with-remote`   | 初始化依赖、本地与远程资源，并串行构建相关包；跳过桌面应用 bundle |
 | `pnpm build`                   | 递归执行各 workspace 包的构建脚本，包括包内的资源准备步骤         |
@@ -73,22 +73,11 @@ ZCODE_DATA_BASE_DIR="$HOME/.zcode-dev-home" pnpm dev:desktop:test
 
 ### 远程功能（SSH/WSL）
 
-先执行 `pnpm bootstrap:with-remote` 准备远程资源（mock-cdn），再 `pnpm dev:desktop`；连接远程项目时资源选择「本地下载后上传」。开发态资源取自本地 `packages/desktop/mock-cdn` 和本地构建产物，经 SFTP 上传到远程，不访问 CDN。
+先执行 `pnpm bootstrap:with-remote` 准备远程资源（mock-cdn），再 `pnpm dev:desktop`；连接远程项目时资源选择「本地下载后上传」。开发态资源取自本地 `apps/desktop/mock-cdn` 和本地构建产物，经 SFTP 上传到远程，不访问 CDN。
 
-### Web 开发
+### 服务端开发
 
-修改 Web 或后端源码时，使用开发模式：
-
-```bash
-pnpm dev:web
-
-# 指定后端工作区（macOS / Linux）
-ZCODE_SERVER_WORKSPACE=/path/to/project pnpm dev:web
-```
-
-该命令同时启动 Web 开发服务器（默认 `http://localhost:5173`）和后端（默认 `http://localhost:3030`）；浏览器访问前者。`/ws` 和一般 `/api` 请求代理到本地后端，`/api/v1/oauth/token` 单独代理到当前配置的产品服务。
-
-Agent 源码修改后，执行 `pnpm --filter @zcode/cli... build` 并重启服务。需要验证完整发行包时，按下方“ZCode 命令行版”打包章节解压运行。
+使用 `pnpm dev:server` 启动 [HTTP 服务端](packages/server/)。本地桌面开发只需运行 `pnpm dev:desktop`。
 
 ### ZCode 命令行版
 
@@ -117,7 +106,7 @@ Web 模式默认工作目录为当前目录，监听 `127.0.0.1`，默认不启�
 
 ### CLI 源码开发
 
-CLI 的模型配置、非交互调用、工具与扩展、批量评测和轨迹记录见 [CLI 使用指南](apps/zcode-cli/docs/usage/README.md)。
+CLI 的模型配置、非交互调用、工具与扩展、批量评测和轨迹记录见 [CLI 使用指南](tools/zcode-cli/docs/usage/README.md)。
 
 直接开发 TUI 或 Agent 时，运行源码入口：
 
@@ -127,10 +116,10 @@ pnpm --filter @zcode/cli dev
 
 # 构建 CLI 及其 workspace 依赖
 pnpm --filter @zcode/cli... build
-node apps/zcode-cli/packages/cli/dist/zcode.cjs --help
+node tools/zcode-cli/packages/cli/dist/zcode.cjs --help
 ```
 
-这个入口直接运行 Agent CLI，不经过发行包的 `--web` 分流。开发 Web 用 `pnpm dev:web`；验证统一的 `zcode` 命令，用下方解压后的 `bin/zcode.mjs`。
+这个入口直接运行 Agent CLI，不经过发行包的 `--web` 分流。验证统一的 `zcode` 命令，用下方解压后的 `bin/zcode.mjs`。
 
 ### UI Plugin 开发
 
@@ -166,7 +155,7 @@ pnpm bundle:desktop -- --os win --arch x64
 pnpm bundle:desktop -- --help
 ```
 
-默认目标为 macOS arm64，默认输出目录为 `packages/desktop/dist/`。`--os` 支持 `mac`、`win`、`linux`，`--arch` 支持 `x64`、`arm64`；实际打包与签名需要目标平台对应的工具和配置。
+默认目标为 macOS arm64，默认输出目录为 `apps/desktop/dist/`。`--os` 支持 `mac`、`win`、`linux`，`--arch` 支持 `x64`、`arm64`；实际打包与签名需要目标平台对应的工具和配置。
 
 安装：双击打开产物 DMG，将 ZCode 拖入"应用程序"。本地构建未签名，首次打开若被 macOS 拦截，执行：
 
@@ -218,22 +207,26 @@ node dist/zcode/debug/zcode/bin/zcode.mjs --web \
   --workspace "$PWD" --port 3030 --no-open
 ```
 
-浏览器打开 `http://127.0.0.1:3030`，即可验证同一后端服务托管 Web 页面和 Agent 的完整链路。该端口需要空闲；如正在运行 `pnpm dev:web`，可改用其他 `--port`。
+浏览器打开 `http://127.0.0.1:3030`，即可验证同一后端服务托管 Web 页面和 Agent 的完整链路。该端口需要空闲；如端口已被占用，可改用其他 `--port`。
 
 ## 仓库结构
 
-| 目录                                                 | 职责                                       |
-| ---------------------------------------------------- | ------------------------------------------ |
-| `packages/desktop`                                   | Electron Main、Host、Renderer 与桌面打包   |
-| `packages/web`                                       | Web 客户端                                 |
-| `packages/server`                                    | HTTP / WebSocket 服务与远程连接            |
-| `packages/zcode-server-cli`                          | 独立 Server 启动与进程管理                 |
-| `packages/ui`                                        | 共享 React 组件、hooks 与 Zustand 状态     |
-| `packages/services`                                  | 业务服务与持久化                           |
-| `packages/shared`、`packages/rpc`、`packages/client` | 共享协议和类型、RPC 框架、Agent 客户端 SDK |
-| `packages/provider`、`packages/provider-node`        | Provider 公共能力与 Node 实现              |
-| `apps/zcode-cli`                                     | Agent CLI、TUI、运行时与工具               |
-| `scripts`、`config`、`third-party`                   | 构建维护脚本、内置配置与第三方声明材料     |
+| 目录 | 职责 |
+| --- | --- |
+| [`apps/desktop`](apps/desktop/) | Electron 主进程、Host、预加载、渲染与打包 |
+| [`packages/runtime`](packages/runtime/) | Pi SDK、会话执行与工作区协调 |
+| [`packages/ui`](packages/ui/) | React 组件、hooks 与 Zustand 状态 |
+| [`packages/services`](packages/services/) | 业务服务与持久化 |
+| [`packages/shared`](packages/shared/)、[`packages/rpc`](packages/rpc/)、[`packages/client`](packages/client/) | 桌面协议、RPC 框架和客户端 SDK |
+| [`packages/provider`](packages/provider/)、[`packages/provider-node`](packages/provider-node/) | 模型服务商配置与 Node 适配 |
+| [`packages/server`](packages/server/)、[`packages/zcode-server-cli`](packages/zcode-server-cli/) | 服务端与独立启动工具 |
+| [`packages/plugin-api`](packages/plugin-api/)、[`plugins`](plugins/) | 桌面插件 SDK、插件与共用资源 |
+| [`tools/zcode-cli`](tools/zcode-cli/) | 独立 CLI、TUI 及配套工具 |
+| [`scripts`](scripts/)、[`docs`](docs/)、[`third-party`](third-party/) | 工程脚本、文档和第三方声明 |
+| [`apps/mobile`](apps/mobile/)、[`plugins/mobile-link`](plugins/mobile-link/)、[`packages/protocol`](packages/protocol/) | 预留的 RN 客户端、桌面连接插件和跨端协议 |
+| [`extensions`](extensions/)、[`skills`](skills/) | 预留的自研 Pi 扩展和技能 |
+
+[目录边界和验收场景](docs/specs/workspace-layout.md)
 
 ## 项目声明
 

@@ -1,3 +1,4 @@
+import { SelectedTab } from "@/components/kokonutui/smooth-tab.js";
 import { TID_TASK_ITEM, TID_TASK_ROW_WORKTREE_ICON, testId } from "@zcode/shared/test-ids";
 import type { ProjectTask as ZCodeTaskMeta } from "@/project-sidebar/contract.js";
 import { memo, useContext, useState } from "react";
@@ -5,7 +6,8 @@ import type { KeyboardEvent, MouseEvent } from "react";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import type { UniqueIdentifier } from "@dnd-kit/core";
 import { isCronTask, isOffPeakTask } from "@zcode/shared";
-import { ArrowUpToLine, Clock, GitBranch, ListTree, LoaderCircle, Moon, X } from "lucide-react";
+import { ArrowUpToLine, Clock, GitBranch, ListTree, Moon, X } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { formatWorktreeLabel } from "@/managed-worktrees/index.js";
 import { cn } from "@/components/lib/utils.js";
 import { Badge } from "@/components/ui/badge.js";
@@ -144,15 +146,16 @@ function GroupedTaskRowComponent({
       tabIndex={dragOverlay ? undefined : 0}
       data-mobile-active-task={!dragOverlay && isMobileActive ? "true" : undefined}
       className={cn(
-        "group/task-row",
+        "group/task-row relative isolate",
         TASK_GROUP_ROW_CLASS,
         dragOverlay
           ? "pointer-events-none cursor-grabbing border border-border bg-background shadow-lg opacity-100"
           : "cursor-pointer",
-        isActive ? "bg-selected" : canShowHoverActions && "hover:bg-surface-hover",
+        isActive ? "font-medium" : canShowHoverActions && "hover:bg-surface-hover",
         dragging && "opacity-0",
       )}
     >
+      {isActive && <SelectedTab />}
       <span className={TASK_GROUP_ROW_LINE_CLASS}>
         <TaskTitleOverflowText
           as="span"
@@ -186,7 +189,7 @@ function GroupedTaskRowComponent({
             )}
           >
             {leadingIndicator === "loading" ? (
-              <LoaderCircle className="size-3.5 animate-spin text-foreground-subtle" />
+              <LoadingIcon className="size-3.5 text-foreground-subtle" />
             ) : statusDotClassName ? (
               <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center">
                 <span className={cn("size-1.5 rounded-full", statusDotClassName)} />
@@ -345,13 +348,14 @@ function GroupedTaskRowComponent({
       data-task-item-key={groupedTaskDomKey}
       data-mobile-active-task={isMobileActive ? "true" : undefined}
       className={cn(
-        "group/task-row",
+        "group/task-row relative isolate",
         TASK_GROUP_ROW_CLASS,
         "cursor-pointer",
         isActive ? "bg-selected" : "hover:bg-surface-hover",
         dragging && "opacity-0",
       )}
     >
+      {isActive && <SelectedTab />}
       <span className={TASK_GROUP_ROW_LINE_CLASS}>
         <TaskTitleOverflowText as="span" className="text-foreground" title={taskTitle}>
           {/* Bugfix: grouped task 标题超出时不要显示省略号，右侧渐隐能保留标题连续性，避免和右侧状态元信息挤在一起。 */}
@@ -372,7 +376,7 @@ function GroupedTaskRowComponent({
           {!shouldSuppressTaskMetadata ? (
             <span className="flex shrink-0 items-center gap-1">
               {leadingIndicator === "loading" ? (
-                <LoaderCircle className="size-3.5 animate-spin text-foreground-subtle" />
+                <LoadingIcon className="size-3.5 text-foreground-subtle" />
               ) : statusDotClassName ? (
                 <span
                   aria-hidden="true"

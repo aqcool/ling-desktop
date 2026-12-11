@@ -1,4 +1,4 @@
-import { LoaderCircle } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import type { CodingPlanLoginOptions } from "./codingPlanPricingCards.js";
@@ -34,7 +34,7 @@ export function CodingPlanStatusActions({
     <div className="flex shrink-0 flex-wrap justify-start gap-2">
       {loginVisible && (isDisconnected || isUnavailable) && onLogin ? (
         <Button type="button" size="lg" onClick={() => onLogin()} disabled={loginLoading}>
-          {loginLoading ? <LoaderCircle className="size-3.5 animate-spin" /> : null}
+          {loginLoading ? <LoadingIcon className="size-3.5" /> : null}
           {intl.formatMessage({ id: loginButtonId }, { provider: providerName })}
         </Button>
       ) : null}
@@ -46,7 +46,7 @@ export function CodingPlanStatusActions({
           disabled={disconnectLoading}
           onClick={onDisconnect}
         >
-          {disconnectLoading ? <LoaderCircle className="size-3.5 animate-spin" /> : null}
+          {disconnectLoading ? <LoadingIcon className="size-3.5" /> : null}
           {intl.formatMessage({
             id: "settings.modelProvider.codingPlan.disconnect",
           })}

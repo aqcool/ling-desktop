@@ -21,7 +21,7 @@ const {
   ZCODE_AUTO_UPDATE: autoUpdate,
 } = process.env;
 const target = `${os}-${arch}`;
-const dist = resolve("source/packages/desktop/dist");
+const dist = resolve("source/apps/desktop/dist");
 const output = resolve("release-assets");
 const prefix = `LING-${version}-${target}`;
 

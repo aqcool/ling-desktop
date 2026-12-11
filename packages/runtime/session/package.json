@@ -1,0 +1,70 @@
+{
+  "name": "@zcode/session-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "ling-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./session-control": {
+      "ling-source": "./src/tool/session-control/contract.ts",
+      "types": "./dist/tool/session-control/contract.d.ts",
+      "import": "./dist/tool/session-control/contract.js"
+    },
+    "./repl": {
+      "ling-source": "./src/repl/node-repl-session.ts",
+      "types": "./dist/repl/node-repl-session.d.ts",
+      "import": "./dist/repl/node-repl-session.js"
+    },
+    "./browser-client": {
+      "ling-source": "./src/browser-client/index.ts",
+      "types": "./dist/browser-client/index.d.ts",
+      "import": "./dist/browser-client/index.js"
+    },
+    "./create-workflow-graph-bounds": {
+      "ling-source": "./src/tool/handlers/create-workflow-graph-bounds.ts",
+      "types": "./dist/tool/handlers/create-workflow-graph-bounds.d.ts",
+      "import": "./dist/tool/handlers/create-workflow-graph-bounds.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "node ../../../scripts/clean-dist.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest tests",
+    "coverage": "vitest run tests --coverage",
+    "lint": "oxlint src --no-ignore",
+    "lint:fix": "oxlint --fix src --no-ignore"
+  },
+  "dependencies": {
+    "@ling/pi-runtime": "workspace:*",
+    "@zcode/contracts": "workspace:*",
+    "@zcode/session-control": "workspace:*",
+    "@zcode/shared": "workspace:*",
+    "@zcode/shared-types": "workspace:*",
+    "diff": "^9.0.0",
+    "ipaddr.js": "1.9.1",
+    "marked": "16.4.2",
+    "meriyah": "^7.1.1",
+    "unbash": "4.0.1",
+    "yaml": "^2.9.0",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "vitest": "^4.1.5"
+  },
+  "imports": {
+    "#session-engine": {
+      "ling-desktop": "./src/runtime/pi-engine.ts",
+      "ling-source": "./src/runtime/standalone-engine.ts",
+      "types": "./src/runtime/standalone-engine.ts",
+      "default": "./dist/runtime/standalone-engine.js"
+    }
+  }
+}

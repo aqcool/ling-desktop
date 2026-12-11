@@ -1,5 +1,6 @@
 /* oxlint-disable eslint(max-lines) -- 输入壳同时收口 Lexical 同步、拖拽和工具栏插槽，暂不拆组件。 */
 // 输入展示壳：纯 props 组件、无 store/协议依赖；mention 面板通过 enableMentionPanel 透传。
+import AIComposer, { AIComposerAction } from "@/components/kokonutui/ai-composer.js";
 import type {
   KeyboardEventHandler,
   DragEventHandler,
@@ -9,10 +10,9 @@ import type {
 } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TID_CHAT_SEND_BUTTON } from "@zcode/shared/test-ids";
-import { ArrowUpIcon, Hand, XIcon } from "lucide-react";
+import { Hand, XIcon } from "lucide-react";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { Button } from "@/components/ui/button.js";
-import { Spinner } from "@/components/ui/spinner.js";
 import { cn } from "@/components/lib/utils.js";
 import {
   LexicalChatInput,
@@ -415,13 +415,12 @@ export function ChatPromptEditor({
           className="absolute inset-x-0 bottom-full z-20"
         />
       )}
-      <div
+      <AIComposer
         data-composer-layout={layout}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          "relative flex flex-col gap-3 overflow-hidden rounded-2xl border-[0.5px] border-input-border bg-input p-3 shadow-(--shadow-composer-soft) transition-colors hover:border-input-border-hover focus-within:!border-input-border-focused focus-within:bg-input-focused",
           isInline && "flex-row flex-wrap items-end gap-2 p-2",
           (isWorkspaceFileDropActive || isExternalFileDropActive) &&
             "border-brand bg-input-focused ring-1 ring-brand/30",
@@ -488,22 +487,17 @@ export function ChatPromptEditor({
             {betweenCancelAndSubmitAction}
             {submitControl ?? (
               <ControlHintTooltip title={submitLabel} shortcut={enterSubmits ? "Enter" : undefined}>
-                <Button
-                  type="submit"
-                  size="icon-md"
+                <AIComposerAction
+                  face={submitting ? "pending" : "send"}
                   disabled={submitDisabled}
                   data-testid={submitTestId ?? TID_CHAT_SEND_BUTTON}
                   aria-label={submitLabel}
-                  className="gap-1 rounded-full bg-brand text-ui-base text-foreground-inverse hover:bg-brand/80"
-                >
-                  {submitting ? <Spinner className="size-4" /> : <ArrowUpIcon className="size-4" />}
-                  <span className="sr-only">{submitLabel}</span>
-                </Button>
+                />
               </ControlHintTooltip>
             )}
           </div>
         </div>
-      </div>
+      </AIComposer>
     </form>
   );
 }

@@ -186,7 +186,7 @@ turn-navigator/scroll 保留功能回归。耗时用 production React 的独立 
 | 窄屏同场景 query 几何读取                 |          112–128 |               0 |
 
 原始 trace、CPU profile、场景脚本与源码指纹保留于本地验收产物
-`packages/desktop/.e2e-artifacts/conversation-navigator-performance/profile/`；这些是合成 renderer
+`apps/desktop/.e2e-artifacts/conversation-navigator-performance/profile/`；这些是合成 renderer
 场景的数据，不代表真实 Windows 设备、远控网络、冷恢复总耗时或所有超长单轮场景。
 
 覆盖项登记在 `docs/conversation-session-case-catalog.md` 的 `TN` 分组和

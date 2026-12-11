@@ -9,7 +9,7 @@ import {
   TID_MODEL_PROVIDER_TEMPLATE_PICKER,
   testId,
 } from "@zcode/shared/test-ids";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
@@ -136,7 +136,7 @@ function ProviderTemplateCard({
 }) {
   return (
     <ControlHintTooltip title={label}>
-      <button
+      <ActionButton
         type="button"
         data-testid={cardTestId}
         disabled={disabled}
@@ -146,7 +146,7 @@ function ProviderTemplateCard({
         {icon}
         <span className="min-w-0 flex-1 break-words text-ui-base font-medium">{label}</span>
         <ChevronRightIcon className="size-4 shrink-0 text-foreground-subtlest" aria-hidden="true" />
-      </button>
+      </ActionButton>
     </ControlHintTooltip>
   );
 }

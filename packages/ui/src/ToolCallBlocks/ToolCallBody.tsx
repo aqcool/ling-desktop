@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { CodeBlock } from "@/components/ai-elements/code-block.js";
 import { MessageResponse, type MessageFileLinkTarget } from "@/components/ai-elements/message.js";
-import { ToolInput, ToolOutput } from "@/components/ai-elements/tool.js";
+import { ToolInput, ToolOutput } from "@/components/kokonutui/ai-tool-calls.js";
 import { useToolPresentationCapabilities } from "@/ToolCallBlocks/presentationCapabilities.js";
 import { logger } from "@/logger.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

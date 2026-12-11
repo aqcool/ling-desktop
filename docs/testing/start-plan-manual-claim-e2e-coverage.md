@@ -8,7 +8,7 @@
 
 ## 正式 Electron E2E
 
-文件：`packages/desktop/test/e2e/start-plan-manual-claim-experience.test.ts`。本轮按用户最新要求在 MacBook Pro 的独立测试 HOME 执行。
+文件：`apps/desktop/test/e2e/start-plan-manual-claim-experience.test.ts`。本轮按用户最新要求在 MacBook Pro 的独立测试 HOME 执行。
 
 | Case                       | 验证行为                                                                                                                                                                       |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -234,12 +234,12 @@ Desktop Renderer 使用不同的 instrumentation/source-map 粒度，不能直�
   验证分享入口可见，且分享与开始按钮同排等高。
 - 领取凭据与双分支修复复跑：`desktop-e2e-20260902-113435-283`，4/4 通过；SPMC-09 与
   SPMC-02 分别真实新增一次带安全校验替身 token header 的失败/成功 claim，排除登录 401 或安全校验错误假通过。
-- E2E coverage 产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20260827-130252-862/coverage/`；
+- E2E coverage 产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20260827-130252-862/coverage/`；
   case 报告：同 run 目录的 `summary.md`。
 
 ## E2E Handoff
 
-- Formal spec：`packages/desktop/test/e2e/start-plan-manual-claim-experience.test.ts`
+- Formal spec：`apps/desktop/test/e2e/start-plan-manual-claim-experience.test.ts`
 - Mock fixture：扩展 Coding Plan shard-owned local server，新增 manual-claim scenario 和 request ledger；不访问真实后端。
 - Provider fixture：不需要；case 不发送模型 prompt。
 - File-system fixture：隔离 E2E HOME 中的 credential、provider config、settings。

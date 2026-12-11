@@ -8,7 +8,7 @@ import { chromium } from "playwright-core";
 
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = "/packages/ui/test/browser/manual-review/pending/conversation-drop-owner.fixture.tsx";
-const artifacts = `${root}packages/desktop/.e2e-artifacts/renderer-retention-20261104/drop-owner`;
+const artifacts = `${root}apps/desktop/.e2e-artifacts/renderer-retention-20261104/drop-owner`;
 let server, browser;
 before(async () => {
   await mkdir(artifacts, { recursive: true });

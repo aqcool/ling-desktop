@@ -121,7 +121,7 @@ child query -> live child adapter -> unavailable -> existing ancestor adapter ->
 
 ## 本轮验证（2026-09-09）
 
-本地报告保存在 `packages/desktop/.e2e-artifacts/`；fixture 用例固定 provider 工具调用，Bash、文件、barrier、进程和 UI 为真实运行。
+本地报告保存在 `apps/desktop/.e2e-artifacts/`；fixture 用例固定 provider 工具调用，Bash、文件、barrier、进程和 UI 为真实运行。
 
 | 验证 | 结果 / 报告目录 |
 | --- | --- |

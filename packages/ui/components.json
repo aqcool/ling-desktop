@@ -12,11 +12,12 @@
   "iconLibrary": "lucide",
   "aliases": {
     "components": "@/components",
-    "utils": "@/lib/utils",
+    "utils": "@/components/lib/utils",
     "ui": "@/components/ui",
     "hooks": "@/hooks"
   },
   "registries": {
+    "@kokonutui": "https://kokonutui.com/r/{name}.json",
     "@ai-elements": "https://ai-sdk.dev/elements/api/registry/{name}.json"
   }
 }

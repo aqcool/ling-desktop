@@ -4,7 +4,7 @@
  */
 export const selectionCommentModule = {
   id: "selection-comment",
-  requires: ["ui"],
+  requires: ["ui", "kokonut-ui"],
   provides: ["selection-comment"],
   publicEntrypoints: ["index.ts", "contract.ts"],
 } as const;

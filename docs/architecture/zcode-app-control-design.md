@@ -738,12 +738,12 @@ packages/session-control/
     review-regressions.test.ts    输出范围、终态、零超时和泛型回归
     isolation.test.ts             独立配置不加载根应用 setup
 
-apps/zcode-cli/packages/core/src/tool/session-control/       共用工具声明和 handler
-apps/zcode-cli/packages/bootstrap/src/cli-session-control/   独立 CLI owner adapter
-apps/zcode-cli/packages/bootstrap/src/session-control/       App 反向 RPC client
+packages/runtime/session/src/tool/session-control/       共用工具声明和 handler
+packages/runtime/workspace/src/cli-session-control/   独立 CLI owner adapter
+packages/runtime/workspace/src/session-control/       App 反向 RPC client
 packages/services/src/app-control/                          App 后端与 Host 装配
 packages/shared/src/app-control/                            专用反向 RPC schema
-packages/desktop/src/app-control-navigation/                 Host/Main/renderer 分进程入口
+apps/desktop/src/app-control-navigation/                 Host/Main/renderer 分进程入口
 packages/ui/src/project-sidebar/useAppControlNavigation.ts  原导航 owner 的注入适配
 ```
 
@@ -933,25 +933,25 @@ pnpm --filter @zcode/session-control typecheck
 
 关键源码（行号对应基线）：
 
-- 独立 CLI 启动/恢复：`apps/zcode-cli/packages/cli/src/run.ts:601`；`apps/zcode-cli/packages/cli/src/prompt-command.ts:243`。
-- 子 Agent 消息范围：`apps/zcode-cli/packages/core/src/subagent/runner.ts:907`；mailbox：`apps/zcode-cli/packages/core/src/hooks/session-mailbox.ts:16`。
+- 独立 CLI 启动/恢复：`tools/zcode-cli/packages/cli/src/run.ts:601`；`tools/zcode-cli/packages/cli/src/prompt-command.ts:243`。
+- 子 Agent 消息范围：`packages/runtime/session/src/subagent/runner.ts:907`；mailbox：`packages/runtime/session/src/hooks/session-mailbox.ts:16`。
 - 产品 task/session 同 ID：`packages/shared/src/zcode-task-types-core.ts:276`；主任务过滤：`packages/services/src/zcode-agent/zcodeTaskIndexSyncer.ts:1677`。
 - 创建稳定身份：`packages/services/src/zcode-agent/zcodeAgentService.ts:3868`；firstInput：`packages/shared/src/zcode-protocol-v4/command.ts:54`。
 - Controller：`packages/services/src/window-controller/windowController.ts:62`；实际导航：`packages/ui/src/project-sidebar/useProjectTaskNavigation.ts:15`。
 - 完整 Submission 校验：`packages/ui/src/v4/composer/composerSubmissionConfig.ts:13`；发送：`packages/services/src/zcode-agent/zcodeAgentService.ts:6249`。
 - ACK 与 turn 完成：`packages/shared/src/zcode-protocol-v4/command.ts:435`；`packages/shared/src/zcode-protocol-v4/rows.ts:68`。
-- 反向 RPC 先例：`apps/zcode-cli/packages/bootstrap/src/zcode-protocol/automation-port.ts:35`；`packages/services/src/zcode-agent/zcodeAgentService.ts:2964`。
-- response 与请求队列：`apps/zcode-cli/packages/bootstrap/src/zcode-protocol/transport.ts:218`；`apps/zcode-cli/packages/bootstrap/src/zcode-protocol/transport.ts:293`。
-- 副作用分类：`apps/zcode-cli/packages/contracts/src/tools/contract.ts:40`。
+- 反向 RPC 先例：`packages/runtime/workspace/src/zcode-protocol/automation-port.ts:35`；`packages/services/src/zcode-agent/zcodeAgentService.ts:2964`。
+- response 与请求队列：`packages/runtime/workspace/src/zcode-protocol/transport.ts:218`；`packages/runtime/workspace/src/zcode-protocol/transport.ts:293`。
+- 副作用分类：`packages/runtime/contracts/src/tools/contract.ts:40`。
 
 主要影响是新工具注册/授权和提交入口。状态 owner、CommandInbox、持久事实、项目组织和 UI 导航保留既有归属；CLI 跨进程 owner 是需单独证明的新能力。两种实现的 capability/port 及其 owner 调用边已通过受控模块登记和依赖门禁约束。原规格中的 Group 本地限制已被最新分组合同覆盖，旧 snapshot 名称也不能证明无 resume 副作用。
 
 独立包与测试接线证据：
 
-- workspace 范围：`pnpm-workspace.yaml:1`；CLI 内部 workspace：`apps/zcode-cli/pnpm-workspace.yaml:1`。
-- 中立包先例：`packages/model-option-map/package.json:1`；CLI 消费声明：`apps/zcode-cli/packages/adapters/package.json:110`。
+- workspace 范围：`pnpm-workspace.yaml:1`；CLI 内部 workspace：`tools/zcode-cli/pnpm-workspace.yaml:1`。
+- 中立包先例：`packages/model-option-map/package.json:1`；CLI 消费声明：`packages/runtime/adapters/package.json:110`。
 - 核心独立入口：`packages/session-control/package.json`、`packages/session-control/vitest.config.ts`；根工程/CUA 接线：`vitest.config.ts`、`scripts/engineering-test-files.json`。
-- 根 typecheck 显式清单：`package.json:60`；CLI 聚合 runner：`apps/zcode-cli/package.json:30`、`apps/zcode-cli/turbo.json:49`。
+- 根 typecheck 显式清单：`package.json:60`；CLI 聚合 runner：`tools/zcode-cli/package.json:30`、`tools/zcode-cli/turbo.json:49`。
 - Agent 构建顺序：`scripts/build-desktop-agent-cli.mjs:31`，workspace 安装边界处理：`scripts/build-desktop-agent-cli.mjs:160`。
 
 上述模块已创建并接入 workspace；独立核心、CLI 工具/adapter 测试和依赖隔离门禁已有运行证据。App 业务单测的历史结果不代表退役后的现行覆盖；保留的 App SCT02/03 macOS 桌面与 390px Web E2E 有通过记录。真实 SSH/WSL/Docker、Windows/Linux 和跨终端控制不在已验证范围。最终运行结果与待验证项统一登记在 [覆盖矩阵 SCT 节](../testing/conversation-session-e2e-coverage-matrix.md)，不重复生成总结文档。

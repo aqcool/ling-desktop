@@ -1,6 +1,7 @@
+import { ActionButton } from "@/components/ui/button.js";
 import type { RemoteConnectionProgress } from "@/remote-connection-flow/contract.js";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { AlertTriangleIcon, LoaderCircle } from "lucide-react";
+import LoadingStep, { StepProgress } from "@/components/kokonutui/ai-loading.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { resolveRemoteConnectionPhases } from "@/remote-connection/RemoteConnectionConnectingStep.js";
 import { formatRemoteLinkRailTarget } from "@/remote-connection/RemoteLinkRail.js";
@@ -80,7 +81,7 @@ export function RemoteConnectionMinimizedProgress(props: RemoteConnectionProgres
   );
   return (
     <div data-background-connection className="px-4 pb-3">
-      <button
+      <ActionButton
         type="button"
         data-testid="remote-connection-minimized"
         onClick={onResume}
@@ -93,15 +94,12 @@ export function RemoteConnectionMinimizedProgress(props: RemoteConnectionProgres
               : "bg-surface text-foreground",
         )}
       >
-        <span className="flex items-center gap-2 text-ui-sm font-medium">
-          {error ? (
-            <AlertTriangleIcon className="size-3.5 shrink-0" />
-          ) : progressing ? (
-            <LoaderCircle className="size-3.5 shrink-0 animate-spin" />
-          ) : null}
-          <span className="min-w-0 flex-1 truncate">{title}</span>
-          {!error && progressing ? <span>{percent}%</span> : null}
-        </span>
+        <LoadingStep
+          state={error ? "error" : ready ? "ready" : progressing ? "pending" : "idle"}
+          percent={progressing && !error ? percent : undefined}
+        >
+          {title}
+        </LoadingStep>
         <span className="mt-1 block break-words text-ui-sm">
           {(error ? `${error} · ${reason}` : "") ||
             intl.formatMessage({
@@ -112,34 +110,20 @@ export function RemoteConnectionMinimizedProgress(props: RemoteConnectionProgres
                   : active.titleId,
             })}
         </span>
-        {!error && progressing ? (
-          <span
-            role="progressbar"
-            aria-label={title}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percent}
-            className="mt-2 block h-1 overflow-hidden rounded-full bg-border"
-          >
-            <span
-              className="block h-full bg-progress-surface-foreground"
-              style={{ width: `${percent}%` }}
-            />
-          </span>
-        ) : null}
+        {!error && progressing ? <StepProgress label={title} percent={percent} /> : null}
         <span className="mt-1 block text-ui-sm underline">
           {intl.formatMessage({
             id: ready ? "remote.background.continue" : "remote.background.review",
           })}
         </span>
-      </button>
-      <button
+      </ActionButton>
+      <ActionButton
         type="button"
         onClick={onCancel}
         className="text-ui-sm text-foreground-subtle hover:text-foreground underline"
       >
         {intl.formatMessage({ id: ready ? "common.close" : "remote.background.cancel" })}
-      </button>
+      </ActionButton>
     </div>
   );
 }

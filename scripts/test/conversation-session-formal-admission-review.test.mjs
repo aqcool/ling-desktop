@@ -63,19 +63,19 @@ async function addFormalCase(
   };
   await writeText(
     root,
-    `packages/desktop/test/e2e/conversation-session/${caseName}.test.ts`,
+    `apps/desktop/test/e2e/conversation-session/${caseName}.test.ts`,
     specSource,
   );
-  await writeJson(root, "packages/desktop/test/e2e/fixtures/upstream/common.json", commonFixture);
+  await writeJson(root, "apps/desktop/test/e2e/fixtures/upstream/common.json", commonFixture);
   await writeJson(
     root,
-    `packages/desktop/test/e2e/fixtures/upstream/conversation-session/${caseName}.json`,
+    `apps/desktop/test/e2e/fixtures/upstream/conversation-session/${caseName}.json`,
     // 准入新增身份校验后，合法夹具也须携带归属，避免无关拒绝掩盖本场景断言。
     { version: 1, caseName, spec: defaultManifest.spec, fixtures: [providerEntry(defaultRequest)] },
   );
   await writeJson(
     root,
-    `packages/desktop/test/e2e/fixtures/cases/conversation-session/${caseName}.json`,
+    `apps/desktop/test/e2e/fixtures/cases/conversation-session/${caseName}.json`,
     defaultManifest,
   );
   return { defaultManifest, defaultRequest };
@@ -115,7 +115,7 @@ test("rejects absolute or traversal provider and static file fixture paths", asy
   await writeJson(root, "outside-provider.json", { version: 1, fixtures: [] });
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/unsafe-provider.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/unsafe-provider.json",
     {
       ...providerValues.defaultManifest,
       providerFixtures: [...providerValues.defaultManifest.providerFixtures, absoluteProvider],
@@ -127,7 +127,7 @@ test("rejects absolute or traversal provider and static file fixture paths", asy
   await writeText(root, "outside-static-file.txt", "outside\n");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/unsafe-file.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/unsafe-file.json",
     {
       ...fileValues.defaultManifest,
       fileFixtures: [absoluteFile, "./test/e2e/fixtures/../../outside.txt"],
@@ -145,7 +145,7 @@ test("only exempts complete runtime file descriptors with an allowed source", as
   const missing = await addFormalCase(root, "descriptor-missing-source");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/descriptor-missing-source.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/descriptor-missing-source.json",
     {
       ...missing.defaultManifest,
       fileFixtures: [{ path: "/tmp/not-enough.txt" }],
@@ -154,7 +154,7 @@ test("only exempts complete runtime file descriptors with an allowed source", as
   const invalid = await addFormalCase(root, "descriptor-invalid-source");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/descriptor-invalid-source.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/descriptor-invalid-source.json",
     {
       ...invalid.defaultManifest,
       fileFixtures: [
@@ -188,12 +188,12 @@ test("rejects incomplete provider fixture entry shapes", async () => {
     const values = await addFormalCase(root, caseName);
     await writeJson(
       root,
-      `packages/desktop/test/e2e/fixtures/upstream/conversation-session/${caseName}.json`,
+      `apps/desktop/test/e2e/fixtures/upstream/conversation-session/${caseName}.json`,
       { version: 1, fixtures: [fixture] },
     );
     await writeJson(
       root,
-      `packages/desktop/test/e2e/fixtures/cases/conversation-session/${caseName}.json`,
+      `apps/desktop/test/e2e/fixtures/cases/conversation-session/${caseName}.json`,
       {
         ...values.defaultManifest,
         requests: [request(fixture.id || `${caseName}-request`)],
@@ -214,7 +214,7 @@ test("only allows explicit common requests from canonical common.json", async ()
   const valid = await addFormalCase(root, "canonical-common-valid");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/canonical-common-valid.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/canonical-common-valid.json",
     {
       ...valid.defaultManifest,
       requests: [commonRequest, valid.defaultRequest],
@@ -224,7 +224,7 @@ test("only allows explicit common requests from canonical common.json", async ()
   const wrongKind = await addFormalCase(root, "canonical-common-wrong-kind");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/canonical-common-wrong-kind.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/canonical-common-wrong-kind.json",
     {
       ...wrongKind.defaultManifest,
       requests: [wrongKindRequest, wrongKind.defaultRequest],
@@ -235,12 +235,12 @@ test("only allows explicit common requests from canonical common.json", async ()
   const thirdPartyPath = "./test/e2e/fixtures/upstream/conversation-session/other-case.json";
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/upstream/conversation-session/other-case.json",
+    "apps/desktop/test/e2e/fixtures/upstream/conversation-session/other-case.json",
     { version: 1, fixtures: [providerEntry(thirdPartyRequest)] },
   );
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/third-party-common.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/third-party-common.json",
     {
       ...thirdParty.defaultManifest,
       providerFixtures: [...thirdParty.defaultManifest.providerFixtures, thirdPartyPath],
@@ -250,13 +250,13 @@ test("only allows explicit common requests from canonical common.json", async ()
   const duplicate = await addFormalCase(root, "duplicate-manifest-request");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/duplicate-manifest-request.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/duplicate-manifest-request.json",
     {
       ...duplicate.defaultManifest,
       requests: [duplicate.defaultRequest, duplicate.defaultRequest],
     },
   );
-  await writeJson(root, "packages/desktop/test/e2e/fixtures/upstream/common.json", {
+  await writeJson(root, "apps/desktop/test/e2e/fixtures/upstream/common.json", {
     version: 1,
     fixtures: [providerEntry(commonRequest), providerEntry(wrongKindRequest)],
   });

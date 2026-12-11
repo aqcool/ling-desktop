@@ -36,7 +36,8 @@ import {
   isCoarseTouchDevice,
   shouldRestoreChatInputFocusAfterPickerClose,
 } from "@/lib/pickerFocus.js";
-import { ChevronDownIcon, GitBranchIcon, GitGraph, LoaderCircle, PlusIcon } from "lucide-react";
+import { ChevronDownIcon, GitBranchIcon, GitGraph, PlusIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 
 interface GitBranchSwitcherProps {
   workspacePath: string;
@@ -295,9 +296,9 @@ function GitBranchSwitcherView({
                       <span className="min-w-0 max-w-25 truncate text-left">{triggerLabel}</span>
                     )}
                     {loadingBranches || mutationPending ? (
-                      <LoaderCircle
+                      <LoadingIcon
                         data-branch-switcher-trailing-icon="true"
-                        className="size-3.5 animate-spin text-foreground-subtle"
+                        className="size-3.5 text-foreground-subtle"
                       />
                     ) : (
                       <ChevronDownIcon

@@ -95,10 +95,10 @@ export function resolveRipgrepDownloadPlan({
     version === LEGACY_REMOTE_RIPGREP_VERSION
       ? LEGACY_REMOTE_RIPGREP_ARCHIVE_SHA256_BY_TARGET[platformKey]
       : undefined;
-  const localOutputDir = join(repoRoot, "packages/desktop/bundled-tools", platformKey, "ripgrep");
+  const localOutputDir = join(repoRoot, "apps/desktop/bundled-tools", platformKey, "ripgrep");
   const remoteOutputDir = join(
     repoRoot,
-    "packages/desktop/mock-cdn/releases",
+    "apps/desktop/mock-cdn/releases",
     packageVersion,
     "tools",
     platformKey,

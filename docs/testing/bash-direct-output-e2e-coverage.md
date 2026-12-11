@@ -160,12 +160,12 @@ Terminal fixture 同步补齐本 case 的自动标题响应，避免隔离回放
 
 机读统计和可重算脚本位于最终 artifact：
 
-- `packages/desktop/.e2e-artifacts/bash-output-final-20260908/coverage/bash-change-coverage.json`
-- `packages/desktop/.e2e-artifacts/bash-output-final-20260908/coverage/analyze-bash-change-coverage.mjs`
+- `apps/desktop/.e2e-artifacts/bash-output-final-20260908/coverage/bash-change-coverage.json`
+- `apps/desktop/.e2e-artifacts/bash-output-final-20260908/coverage/analyze-bash-change-coverage.mjs`
 
 ### 尚未由通过的 Bash E2E 命中的改动行
 
-以下 adapter 文件均在 `apps/zcode-cli/packages/adapters/src/exec/`；行号对应目标提交。
+以下 adapter 文件均在 `packages/runtime/adapters/src/exec/`；行号对应目标提交。
 
 | 文件                                          | 未命中行                                                   | 原因 / 证据边界                                                                                    |
 | --------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -197,13 +197,13 @@ fixture check 唯一提示为 response-only 的 `E2E_BDO_QUERY_NOTIFIED` 未作�
 
 ```bash
 ZCODE_E2E_COVERAGE=1 \
-pnpm --filter @zcode/desktop test:e2e -- \
+pnpm --filter @ling/desktop test:e2e -- \
   --spec ./test/e2e/conversation-session/tools/conversation-session-bash-direct-output.test.ts \
   --spec ./test/e2e/conversation-session/tools/conversation-session-tool-groups-history-restore.test.ts
 ```
 
 隔离 replay 在同一命令前设置 `E2E_PROVIDER_REPLAY_FIXTURE_PATH` 为
-`packages/desktop/test/e2e/fixtures/upstream/common.json,packages/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-bash-direct-output.json,packages/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-tool-groups-history-restore.json`。
+`apps/desktop/test/e2e/fixtures/upstream/common.json,apps/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-bash-direct-output.json,apps/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-tool-groups-history-restore.json`。
 V4 background-work 的本次证据仅取 Bash cancel 单条；不把整个文件中的其它场景算入验收集。
 
 最终 run 复用了同一工作区、同一 coverage 配置下已完成的 Desktop/CLI 构建，以
@@ -232,7 +232,7 @@ V4 background-work 的本次证据仅取 Bash cancel 单条；不把整个文件
 仅复跑新用例（保留同一 wrapper 的 HOME/artifact 隔离；不增加额外 `--` 以免 grep 被忽略）：
 
 ```bash
-pnpm --filter @zcode/desktop test:e2e \
+pnpm --filter @ling/desktop test:e2e \
   --spec ./test/e2e/conversation-session/tools/conversation-session-bash-direct-output.test.ts \
   --mochaOpts.grep BDO07
 ```

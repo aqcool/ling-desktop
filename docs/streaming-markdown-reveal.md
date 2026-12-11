@@ -286,4 +286,4 @@ ease-out 下 30ms 就到 38%、90ms 到 91%，每个字只有 2–3 帧在渐变
 正在流式的那一轮作为 live tail 留在普通文档流（不进 virtualizer），这是动画的唯一作用区；
 一旦溢出到已进入虚拟历史的轮次，就会重现 SSV05/SSV06 记录过的「重播淡入」「整片闪空」。
 
-验收用例：`packages/desktop/test/e2e/conversation-session/presentation/manual-review/pending/conversation-session-streaming-word-reveal.test.ts`（SWR01）。
+验收用例：`apps/desktop/test/e2e/conversation-session/presentation/manual-review/pending/conversation-session-streaming-word-reveal.test.ts`（SWR01）。

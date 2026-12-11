@@ -1,27 +1,13 @@
 /* eslint-disable max-lines -- context 面板聚合 Context windows、Coding Plan 和 Start Plan 三段紧耦合展示；后续拆分需要单独梳理弹层状态边界。 */
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   type CodingPlanResetType,
   type ZCodeContextUsageBreakdownItem,
   type ZCodeProvider,
 } from "@zcode/shared";
 import { TID_CHAT_CONTEXT_USAGE_TRIGGER } from "@zcode/shared/test-ids";
-import {
-  Context,
-  ContextContentBody,
-  ContextContent,
-  ContextTrigger,
-} from "@/components/ai-elements/context.js";
 import { cn } from "@/components/lib/utils.js";
-import { Progress } from "@/components/ui/progress.js";
+import AIContextMeter from "@/components/kokonutui/ai-context-meter.js";
 import { useOptionalTabStore } from "@/store/TabStoreProvider.js";
 import { isSettingsTab } from "@/store/tabStore.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
@@ -53,7 +39,6 @@ import {
 } from "@/chat-input-toolbar/StartPlanContextBalance.js";
 import { runContextPanelActionWithClose } from "@/chat-input-toolbar/contextPanelAction.js";
 import { coordinateCodingPlanQuotaResetAutoPlay } from "@/chat-input-toolbar/codingPlanQuotaResetAutoPlay.js";
-import { formatCompactTokenNumber } from "@/lib/tokenNumberFormat.js";
 import {
   CONTEXT_QUOTA_RESET_URGENT_SECONDS,
   ContextQuotaResetOpportunityReminderContent,
@@ -67,52 +52,21 @@ import {
 type ContextUsageBreakdownSource = ZCodeContextUsageBreakdownItem["source"];
 
 interface ContextUsageBreakdownSegment {
-  chars: number;
   percent: number;
   source: ContextUsageBreakdownSource;
 }
 
-const CONTEXT_PROGRESS_TONE_COLORS = [
-  "var(--color-usage-chart-1)",
-  "color-mix(in oklab, var(--color-usage-chart-1) 78%, var(--color-surface))",
-  "color-mix(in oklab, var(--color-usage-chart-1) 58%, var(--color-surface))",
-  "color-mix(in oklab, var(--color-usage-chart-1) 42%, var(--color-surface))",
-  "color-mix(in oklab, var(--color-usage-chart-1) 28%, var(--color-surface))",
-] as const;
-const PERCENT_MAX = 100;
+// 颜色与来源固定对应，消息增长时不因排序而变色。
+const BREAKDOWN_COLORS: Record<ContextUsageBreakdownSource, string> = {
+  system_prompt: "bg-zinc-300 in-[.dark]:bg-zinc-500",
+  system_tool_schemas: "bg-violet-400",
+  mcp_tool_schemas: "bg-purple-500",
+  tool_prompt: "bg-indigo-400",
+  skills: "bg-amber-400",
+  meta_user_context: "bg-orange-400",
+  messages: "bg-sky-500 in-[.dark]:bg-sky-400",
+};
 const CACHE_HIT_RATE_DISPLAY_THRESHOLD = 0.78;
-
-export function formatContextUsageTokenCount(
-  value: number,
-  locale: string,
-  options: { maximumFractionDigits?: number } = {},
-): string {
-  return formatCompactTokenNumber(locale, value, options);
-}
-
-export function formatContextUsageSummary({
-  locale,
-  percent,
-  size,
-  used,
-}: {
-  locale: string;
-  percent: number;
-  size: number;
-  used: number;
-}): string {
-  const percentageFormatter = new Intl.NumberFormat(locale, {
-    maximumFractionDigits: 1,
-    style: "percent",
-  });
-  return `${formatContextUsageTokenCount(used, locale)}/${formatContextUsageTokenCount(
-    size,
-    locale,
-    {
-      maximumFractionDigits: 0,
-    },
-  )} (${percentageFormatter.format(percent)})`;
-}
 
 export function formatContextCacheHitRateLabel(
   hitRate: number | null | undefined,
@@ -125,10 +79,7 @@ export function formatContextCacheHitRateLabel(
 
   // 生产面板只露出明显缓存收益，避免低命中率分散对上下文容量的注意力；
   // 开发环境需要观察 provider 的真实低命中值，因此允许绕过 78% 展示阈值。
-  if (
-    !options.showBelowThreshold &&
-    hitRate < CACHE_HIT_RATE_DISPLAY_THRESHOLD
-  ) {
+  if (!options.showBelowThreshold && hitRate < CACHE_HIT_RATE_DISPLAY_THRESHOLD) {
     return null;
   }
 
@@ -136,15 +87,6 @@ export function formatContextCacheHitRateLabel(
     maximumFractionDigits: 1,
     style: "percent",
   }).format(Math.max(0, hitRate));
-}
-
-function getBreakdownToneStyle(index: number): CSSProperties {
-  return {
-    backgroundColor:
-      CONTEXT_PROGRESS_TONE_COLORS[
-        Math.min(index, CONTEXT_PROGRESS_TONE_COLORS.length - 1)
-      ] ?? CONTEXT_PROGRESS_TONE_COLORS[0],
-  };
 }
 
 const BREAKDOWN_SOURCE_LABEL_ID: Record<ContextUsageBreakdownSource, string> = {
@@ -158,13 +100,13 @@ const BREAKDOWN_SOURCE_LABEL_ID: Record<ContextUsageBreakdownSource, string> = {
 };
 
 const BREAKDOWN_SOURCE_ORDER: Record<ContextUsageBreakdownSource, number> = {
-  messages: 0,
-  system_prompt: 1,
-  meta_user_context: 2,
-  skills: 3,
-  tool_prompt: 4,
-  system_tool_schemas: 5,
-  mcp_tool_schemas: 6,
+  system_prompt: 0,
+  system_tool_schemas: 1,
+  mcp_tool_schemas: 2,
+  tool_prompt: 3,
+  skills: 4,
+  meta_user_context: 5,
+  messages: 6,
 };
 
 export function buildContextUsageBreakdownSegments(
@@ -175,47 +117,27 @@ export function buildContextUsageBreakdownSegments(
     if (!Number.isFinite(item.chars) || item.chars <= 0) {
       continue;
     }
-    charsBySource.set(
-      item.source,
-      (charsBySource.get(item.source) ?? 0) + item.chars,
-    );
+    charsBySource.set(item.source, (charsBySource.get(item.source) ?? 0) + item.chars);
   }
 
-  const totalChars = [...charsBySource.values()].reduce(
-    (sum, chars) => sum + chars,
-    0,
-  );
+  const totalChars = [...charsBySource.values()].reduce((sum, chars) => sum + chars, 0);
   if (totalChars <= 0) {
     return [];
   }
 
   return [...charsBySource.entries()]
     .map(([source, chars]) => ({
-      chars,
       percent: chars / totalChars,
       source,
     }))
     .sort(
-      (left, right) =>
-        right.chars - left.chars ||
-        BREAKDOWN_SOURCE_ORDER[left.source] -
-          BREAKDOWN_SOURCE_ORDER[right.source],
+      (left, right) => BREAKDOWN_SOURCE_ORDER[left.source] - BREAKDOWN_SOURCE_ORDER[right.source],
     );
 }
 
-export function buildContextUsageProgressSegments(
-  segments: readonly ContextUsageBreakdownSegment[],
-) {
-  return segments.map((segment, index) => ({
-    id: segment.source,
-    percent: segment.percent,
-    style: getBreakdownToneStyle(index),
-  }));
-}
-
-export function getRenderableTaskUsage<
-  T extends { used: number; size: number },
->(taskUsage: T | null): T | null {
+export function getRenderableTaskUsage<T extends { used: number; size: number }>(
+  taskUsage: T | null,
+): T | null {
   if (!taskUsage) {
     return null;
   }
@@ -239,12 +161,8 @@ export function getContextCompressionCommand(_provider: ZCodeProvider): string {
 }
 
 // 自动/运营完成（startedAt 为空）当前生效的 used_at；手动完成不进入触发器交互。
-function resolveAutomaticCompletedAt(
-  entry: CodingPlanQuotaResetUiEntry | null,
-): number | null {
-  return entry?.status === "completed" &&
-    entry.startedAt === null &&
-    entry.observedAt !== null
+function resolveAutomaticCompletedAt(entry: CodingPlanQuotaResetUiEntry | null): number | null {
+  return entry?.status === "completed" && entry.startedAt === null && entry.observedAt !== null
     ? entry.completedAt
     : null;
 }
@@ -262,7 +180,9 @@ export function ChatContextUsage({
   codingPlanUsageRemaining,
   startPlanBalance,
   taskUsage,
-  selectedProvider: _selectedProvider,
+  selectedProvider,
+  onSendCompressionCommand,
+  compressionDisabled,
   intl,
   locale,
 }: {
@@ -271,6 +191,7 @@ export function ChatContextUsage({
   taskUsage: {
     used: number;
     size: number;
+    autoCompactThresholdTokens?: number | null;
     cache?: { hitRate: number | null };
     breakdown?: ZCodeContextUsageBreakdownItem[];
   } | null;
@@ -280,8 +201,8 @@ export function ChatContextUsage({
   onSendCompressionCommand?: (command: string) => void;
   compressionDisabled?: boolean;
 }) {
-  const isWorkspaceVisible = useOptionalTabStore((state) =>
-    !state.tabs.some((tab) => tab.id === state.activeTabId && isSettingsTab(tab)),
+  const isWorkspaceVisible = useOptionalTabStore(
+    (state) => !state.tabs.some((tab) => tab.id === state.activeTabId && isSettingsTab(tab)),
   );
   const [contextOpen, setContextOpen] = useState(false);
   const [contextAccessRefreshing, setContextAccessRefreshing] = useState(false);
@@ -291,7 +212,7 @@ export function ChatContextUsage({
   const contextAccessRefreshSeqRef = useRef(0);
   const handleContextOpenChange = useCallback(
     (open: boolean) => {
-      // Dialog 打开后会把焦点移出 HoverCard，Radix 随即请求关闭 HoverCard；
+      // Dialog 打开后会把焦点移出面板，Radix 随即请求关闭面板；
       // 若此时卸载内容，Portal 中的重置弹框也会一起消失，因此弹框存活期间必须拒绝关闭。
       if (!open && quotaResetDialogOpenRef.current) {
         return;
@@ -300,8 +221,7 @@ export function ChatContextUsage({
       // hover 刷新入口不能只认 Coding Plan 的 onAccess：Start Plan（今日余额）与
       // Coding Plan 连接方式互斥，start plan 用户 hover 时整条刷新链路都不触发，余额只能被动等
       // 设置页/侧栏刷新。改为两段配置任一提供 onAccess 即发起本次静默 access 刷新（互斥下实际只有一个存在）。
-      const accessRefresh =
-        codingPlanUsageRemaining?.onAccess ?? startPlanBalance?.onAccess;
+      const accessRefresh = codingPlanUsageRemaining?.onAccess ?? startPlanBalance?.onAccess;
       if (!open || !accessRefresh) {
         return;
       }
@@ -334,8 +254,7 @@ export function ChatContextUsage({
     }
     const base = {
       ...codingPlanUsageRemaining,
-      refreshing:
-        contextAccessRefreshing || codingPlanUsageRemaining.refreshing === true,
+      refreshing: contextAccessRefreshing || codingPlanUsageRemaining.refreshing === true,
     };
     if (!codingPlanUsageRemaining.onUsageClick) {
       return base;
@@ -350,9 +269,7 @@ export function ChatContextUsage({
         }),
     };
   }, [codingPlanUsageRemaining, contextAccessRefreshing]);
-  const startPlanBalanceWithClose = useMemo<
-    ChatStartPlanBalanceConfig | undefined
-  >(() => {
+  const startPlanBalanceWithClose = useMemo<ChatStartPlanBalanceConfig | undefined>(() => {
     if (!startPlanBalance) {
       return undefined;
     }
@@ -366,29 +283,23 @@ export function ChatContextUsage({
   const hasCodingPlanUsageRemaining = codingPlanUsageRemainingWithClose
     ? hasChatCodingPlanUsageRemaining(codingPlanUsageRemainingWithClose)
     : false;
-  const hasStartPlanBalance = hasChatStartPlanBalance(
-    startPlanBalanceWithClose,
-  );
+  const hasStartPlanBalance = hasChatStartPlanBalance(startPlanBalanceWithClose);
 
   // 自动重置：触发器和面板复用同一完整 Personal/Team scope；共享 in-flight 避免重复请求。
   const resetCodingPlanState = useMemo(
     () =>
       codingPlanUsageRemainingWithClose
-        ? resolveCodingPlanUsageRemainingState(
-            codingPlanUsageRemainingWithClose,
-          )
+        ? resolveCodingPlanUsageRemainingState(codingPlanUsageRemainingWithClose)
         : null,
     [codingPlanUsageRemainingWithClose],
   );
   const resetSourceKey = resetCodingPlanState?.displayedProviderId ?? null;
   // MCP 与不足三张的主额度同排；主额度占满三列时才在下一行贯穿，浮层始终保持统一宽度。
-  const contextPanelWidthClass = "!w-80";
   const resetUi = useCodingPlanQuotaResetUi({
     sourceKey: resetSourceKey,
     preferredProviderId: resetCodingPlanState?.displayedEntitlement?.providerId,
     accountAccess: resetCodingPlanState?.displayedEntitlement?.accountAccess,
-    onEntitlementRefresh:
-      codingPlanUsageRemainingWithClose?.onEntitlementRefresh,
+    onEntitlementRefresh: codingPlanUsageRemainingWithClose?.onEntitlementRefresh,
   });
   const opportunityBadge = resolveChatCodingPlanResetOpportunityBadge(
     resetCodingPlanState,
@@ -428,21 +339,15 @@ export function ChatContextUsage({
       }
     };
     const untilUrgent =
-      opportunityBadge.expiresAt -
-      now -
-      CONTEXT_QUOTA_RESET_URGENT_SECONDS * 1_000;
+      opportunityBadge.expiresAt - now - CONTEXT_QUOTA_RESET_URGENT_SECONDS * 1_000;
     if (untilUrgent <= 0) {
       startUrgentCountdown();
     } else {
-      urgentThresholdTimer = window.setTimeout(
-        startUrgentCountdown,
-        untilUrgent,
-      );
+      urgentThresholdTimer = window.setTimeout(startUrgentCountdown, untilUrgent);
     }
     return () => {
       if (countdownTimer !== undefined) window.clearInterval(countdownTimer);
-      if (urgentThresholdTimer !== undefined)
-        window.clearTimeout(urgentThresholdTimer);
+      if (urgentThresholdTimer !== undefined) window.clearTimeout(urgentThresholdTimer);
     };
   }, [opportunityBadge.expiresAt, opportunityBadge.visible, resetSourceKey]);
   const opportunityReminder = resolveContextQuotaResetOpportunityReminder({
@@ -450,12 +355,10 @@ export function ChatContextUsage({
     now: opportunityNow,
     opportunity: { ...opportunityBadge, sourceKey: resetSourceKey },
   });
-  const opportunityTriggerTone = resolveContextQuotaResetOpportunityTriggerTone(
-    {
-      now: opportunityNow,
-      opportunity: { ...opportunityBadge, sourceKey: resetSourceKey },
-    },
-  );
+  const opportunityTriggerTone = resolveContextQuotaResetOpportunityTriggerTone({
+    now: opportunityNow,
+    opportunity: { ...opportunityBadge, sourceKey: resetSourceKey },
+  });
   const dismissOpportunityReminder = useCallback(() => {
     if (!opportunityReminder) return;
     contextQuotaResetOpportunityDismissalStore.dismiss(opportunityReminder);
@@ -489,9 +392,7 @@ export function ChatContextUsage({
   const fiveHourEntry = resetUi.entry;
   const weekEntry = resetUi.week.entry;
   // 自动/运营完成（startedAt 为空）只是播放候选；status 入口不能直接驱动 Tooltip/撒花。
-  const automaticCompletionCandidateByType = useMemo<
-    Record<CodingPlanResetType, number | null>
-  >(
+  const automaticCompletionCandidateByType = useMemo<Record<CodingPlanResetType, number | null>>(
     () => ({
       FIVE_HOUR: resolveAutomaticCompletedAt(fiveHourEntry),
       WEEK: resolveAutomaticCompletedAt(weekEntry),
@@ -515,8 +416,7 @@ export function ChatContextUsage({
     sourceKey: resetSourceKey,
     completedAtByType: automaticCompletionCandidateByType,
   };
-  const [autoPlayReservationRetryTick, setAutoPlayReservationRetryTick] =
-    useState(0);
+  const [autoPlayReservationRetryTick, setAutoPlayReservationRetryTick] = useState(0);
 
   // Main 返回 claim winner 前 Composer 可能已经卸载或切换 source。现在先获取带 token
   // 的临时 reservation，只有组件与候选仍有效且即将展示时才 commit played；失效 winner release，
@@ -531,22 +431,18 @@ export function ChatContextUsage({
       completedAtByType: {
         FIVE_HOUR:
           sameSource &&
-          previous.completedAtByType.FIVE_HOUR ===
-            automaticCompletionCandidateByType.FIVE_HOUR
+          previous.completedAtByType.FIVE_HOUR === automaticCompletionCandidateByType.FIVE_HOUR
             ? previous.completedAtByType.FIVE_HOUR
             : null,
         WEEK:
-          sameSource &&
-          previous.completedAtByType.WEEK ===
-            automaticCompletionCandidateByType.WEEK
+          sameSource && previous.completedAtByType.WEEK === automaticCompletionCandidateByType.WEEK
             ? previous.completedAtByType.WEEK
             : null,
       },
     };
     if (
       previous.sourceKey !== synchronized.sourceKey ||
-      previous.completedAtByType.FIVE_HOUR !==
-        synchronized.completedAtByType.FIVE_HOUR ||
+      previous.completedAtByType.FIVE_HOUR !== synchronized.completedAtByType.FIVE_HOUR ||
       previous.completedAtByType.WEEK !== synchronized.completedAtByType.WEEK
     ) {
       claimedAutomaticCompletionRef.current = synchronized;
@@ -555,15 +451,11 @@ export function ChatContextUsage({
 
     for (const resetType of CODING_PLAN_QUOTA_RESET_TYPES) {
       const completedAt = automaticCompletionCandidateByType[resetType];
-      if (
-        completedAt === null ||
-        synchronized.completedAtByType[resetType] === completedAt
-      ) {
+      if (completedAt === null || synchronized.completedAtByType[resetType] === completedAt) {
         continue;
       }
       void coordinateCodingPlanQuotaResetAutoPlay({
-        reserve: () =>
-          resetUi.reserveAutomaticCompletion(resetType, completedAt),
+        reserve: () => resetUi.reserveAutomaticCompletion(resetType, completedAt),
         isCurrent: () => {
           const latest = latestAutomaticCompletionCandidateRef.current;
           return (
@@ -631,9 +523,7 @@ export function ChatContextUsage({
   ]);
 
   // Tooltip/撒花只消费本窗口已经 claim 成功且仍对应当前候选的 used_at。
-  const automaticCompletedAtByType = useMemo<
-    Record<CodingPlanResetType, number | null>
-  >(() => {
+  const automaticCompletedAtByType = useMemo<Record<CodingPlanResetType, number | null>>(() => {
     if (claimedAutomaticCompletion.sourceKey !== resetSourceKey) {
       return { FIVE_HOUR: null, WEEK: null };
     }
@@ -664,17 +554,14 @@ export function ChatContextUsage({
       WEEK: null,
     });
   // 待补播撒花的自动完成 used_at(按类型记录)；hover 展开面板后由对应额度条「已重置」位置各迸发一次。
-  const [armedAutoConfetti, setArmedAutoConfetti] =
-    useState<CodingPlanQuotaResetAutoConfettiArms>({
-      FIVE_HOUR: null,
-      WEEK: null,
-    });
+  const [armedAutoConfetti, setArmedAutoConfetti] = useState<CodingPlanQuotaResetAutoConfettiArms>({
+    FIVE_HOUR: null,
+    WEEK: null,
+  });
   const isTypeDismissed = useCallback(
     (resetType: CodingPlanResetType): boolean => {
       const completedAt = automaticCompletedAtByType[resetType];
-      return (
-        completedAt !== null && resetTooltipDismissed[resetType] === completedAt
-      );
+      return completedAt !== null && resetTooltipDismissed[resetType] === completedAt;
     },
     [automaticCompletedAtByType, resetTooltipDismissed],
   );
@@ -717,22 +604,14 @@ export function ChatContextUsage({
       return null;
     }
     return candidates.reduce((chosen, resetType) => {
-      const chosenObserved =
-        (chosen === "WEEK" ? weekEntry : fiveHourEntry)?.observedAt ?? 0;
-      const currentObserved =
-        (resetType === "WEEK" ? weekEntry : fiveHourEntry)?.observedAt ?? 0;
+      const chosenObserved = (chosen === "WEEK" ? weekEntry : fiveHourEntry)?.observedAt ?? 0;
+      const currentObserved = (resetType === "WEEK" ? weekEntry : fiveHourEntry)?.observedAt ?? 0;
       return currentObserved > chosenObserved ? resetType : chosen;
     });
   }, [phaseByType, fiveHourEntry, weekEntry]);
-  const resetTooltipPhase = activeResetType
-    ? phaseByType[activeResetType]
-    : null;
+  const resetTooltipPhase = activeResetType ? phaseByType[activeResetType] : null;
   const activeEntry =
-    activeResetType === "WEEK"
-      ? weekEntry
-      : activeResetType === "FIVE_HOUR"
-        ? fiveHourEntry
-        : null;
+    activeResetType === "WEEK" ? weekEntry : activeResetType === "FIVE_HOUR" ? fiveHourEntry : null;
   const triggerTooltipKind = resolveContextTriggerTooltipKind(
     resetTooltipPhase,
     opportunityReminder?.phase ?? null,
@@ -780,12 +659,8 @@ export function ChatContextUsage({
     if (resetTooltipPhase !== "processing" || observedAt === null) {
       return;
     }
-    const remaining =
-      observedAt + CODING_PLAN_QUOTA_RESET_AUTOMATIC_PROCESSING_MS - Date.now();
-    const timer = window.setTimeout(
-      () => setResetTooltipNow(Date.now()),
-      Math.max(0, remaining),
-    );
+    const remaining = observedAt + CODING_PLAN_QUOTA_RESET_AUTOMATIC_PROCESSING_MS - Date.now();
+    const timer = window.setTimeout(() => setResetTooltipNow(Date.now()), Math.max(0, remaining));
     return () => window.clearTimeout(timer);
   }, [resetTooltipPhase, activeEntry?.observedAt]);
 
@@ -837,10 +712,7 @@ export function ChatContextUsage({
     });
   }, []);
 
-  const numberFormatter = useMemo(
-    () => new Intl.NumberFormat(locale),
-    [locale],
-  );
+  const numberFormatter = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const contextUsageLabel = useMemo(() => {
     if (!renderableTaskUsage) {
       return null;
@@ -855,31 +727,14 @@ export function ChatContextUsage({
     );
   }, [intl, numberFormatter, renderableTaskUsage]);
   const cacheHitRateLabel = useMemo(() => {
-    return formatContextCacheHitRateLabel(
-      renderableTaskUsage?.cache?.hitRate,
-      locale,
-      {
-        showBelowThreshold: import.meta.env.DEV,
-      },
-    );
+    return formatContextCacheHitRateLabel(renderableTaskUsage?.cache?.hitRate, locale, {
+      showBelowThreshold: import.meta.env.DEV,
+    });
   }, [locale, renderableTaskUsage]);
   const breakdownSegments = useMemo(
     () => buildContextUsageBreakdownSegments(renderableTaskUsage?.breakdown),
     [renderableTaskUsage?.breakdown],
   );
-  const progressSegments = useMemo(
-    () => buildContextUsageProgressSegments(breakdownSegments),
-    [breakdownSegments],
-  );
-  const percentageFormatter = useMemo(
-    () =>
-      new Intl.NumberFormat(locale, {
-        maximumFractionDigits: 1,
-        style: "percent",
-      }),
-    [locale],
-  );
-
   if (
     (!renderableTaskUsage || !contextUsageLabel) &&
     !hasCodingPlanUsageRemaining &&
@@ -888,20 +743,6 @@ export function ChatContextUsage({
     return null;
   }
 
-  const usagePercent = renderableTaskUsage
-    ? Math.min(
-        Math.max(renderableTaskUsage.used / renderableTaskUsage.size, 0),
-        1,
-      )
-    : 0;
-  const compactTokenUsageLabel = renderableTaskUsage
-    ? formatContextUsageSummary({
-        locale,
-        percent: usagePercent,
-        size: renderableTaskUsage.size,
-        used: renderableTaskUsage.used,
-      })
-    : null;
   const triggerLabel =
     contextUsageLabel ??
     (hasCodingPlanUsageRemaining
@@ -909,181 +750,96 @@ export function ChatContextUsage({
       : intl.formatMessage({
           id: "settings.modelProvider.startPlan.balance.title",
         }));
-  const contextUsedTokens = renderableTaskUsage?.used ?? 0;
-  const contextMaxTokens = renderableTaskUsage?.size ?? 1;
-
   return (
-    <Context
-      usedTokens={contextUsedTokens}
-      maxTokens={contextMaxTokens}
+    <AIContextMeter
       open={contextOpen}
       onOpenChange={handleContextOpenChange}
-    >
-      <ControlHintTooltip
-        className={
-          triggerTooltipKind === "reset-status"
-            ? undefined
-            : "bg-background py-0.5 pr-0.5"
-        }
-        open={resetStatusTooltipOpen}
-        side="top"
-        standalone
-        triggerRef={contextUsageTriggerRef}
-        title={
-          triggerTooltipKind === "reset-status" && resetTooltipPhase ? (
-            <CodingPlanQuotaResetStatusContent
-              status={resetTooltipPhase}
-              resetType={activeResetType ?? "FIVE_HOUR"}
-            />
-          ) : opportunityReminder ? (
-            <ContextQuotaResetOpportunityReminderContent
-              count={opportunityReminder.count}
-              intl={intl}
-              onDismiss={dismissOpportunityReminder}
-              phase={opportunityReminder.phase}
-              remainingSeconds={opportunityReminder.remainingSeconds}
-            />
-          ) : null
-        }
-      >
-        {/* Bugfix：span 承载 ControlHintTooltip 的 asChild 锚点，内部 ContextTrigger 仍作为
-            HoverCard 触发器，避免两个 Radix 浮层在同一 DOM 上叠加 ref。手动核销的
-            processing 由弹层内「重置」按钮自身展示，触发器不转圈。 */}
-        <span className="inline-flex shrink-0">
-          <ContextTrigger
-            aria-label={triggerLabel}
-            className={cn(
-              "text-foreground-subtle",
-              opportunityTriggerTone === "available" && "text-success",
-              opportunityTriggerTone === "urgent" &&
-                "bg-warning/10 text-warning",
-            )}
-            data-chat-toolbar-popover-trigger="true"
-            data-testid={TID_CHAT_CONTEXT_USAGE_TRIGGER}
-            onPointerDown={(event) => {
-              // Radix HoverCard 会在 touchstart 中阻止后续 click，手机端无法打开面板；
-              // 在触摸 pointerdown 阶段先打开，桌面端继续保持原有 hover/focus 语义。
-              if (
-                !event.defaultPrevented &&
-                event.pointerType === "touch" &&
-                typeof window !== "undefined" &&
-                window.matchMedia?.("(hover: none)").matches
-              ) {
-                // 统一走受控 open handler，确保触摸打开也会触发额度 access 刷新和刷新态反馈。
-                if (!contextOpen) {
-                  handleContextOpenChange(true);
-                }
-              }
-            }}
-          />
-        </span>
-      </ControlHintTooltip>
-      <ContextContent
-        className={cn(contextPanelWidthClass, "!rounded-xl !shadow-md")}
-        side="top"
-        sideOffset={2}
-      >
-        <ContextContentBody className="space-y-3">
-          {/* Bugfix: 默认 ai-elements Header 会硬编码标题并把摘要拆到独立头部。
-          工具栏上下文 hover 只需要一块紧凑信息面板，摘要和明细统一放在 body 里。 */}
-          {renderableTaskUsage && compactTokenUsageLabel ? (
-            <div className="space-y-2">
-              <div className="flex min-w-0 mb-3 items-center gap-3">
-                <span className="shrink-0 text-ui-base font-medium text-foreground">
-                  {intl.formatMessage({ id: "chat.contextUsage.title" })}
-                </span>
-                <span className="ml-auto shrink-0 text-right font-mono text-ui-sm text-foreground-subtle">
-                  {compactTokenUsageLabel}
-                </span>
-              </div>
-              <Progress
-                className="h-2 bg-surface"
-                indicatorClassName="min-w-2"
-                segments={progressSegments}
-                value={usagePercent * PERCENT_MAX}
+      used={renderableTaskUsage?.used ?? 0}
+      limit={renderableTaskUsage?.size ?? 0}
+      autoCompactThresholdTokens={renderableTaskUsage?.autoCompactThresholdTokens}
+      segments={breakdownSegments.map(({ source, percent }) => ({
+        id: source,
+        color: BREAKDOWN_COLORS[source],
+        label: intl.formatMessage({ id: BREAKDOWN_SOURCE_LABEL_ID[source] }),
+        tokens: percent * (renderableTaskUsage?.used ?? 0),
+      }))}
+      triggerLabel={triggerLabel}
+      triggerTestId={TID_CHAT_CONTEXT_USAGE_TRIGGER}
+      triggerClassName={cn(
+        opportunityTriggerTone === "available" && "text-success",
+        opportunityTriggerTone === "urgent" && "bg-warning/10 text-warning",
+      )}
+      onCompact={
+        onSendCompressionCommand
+          ? () => onSendCompressionCommand(getContextCompressionCommand(selectedProvider))
+          : undefined
+      }
+      compressionDisabled={compressionDisabled}
+      wrapTrigger={(trigger) => (
+        <ControlHintTooltip
+          className={
+            triggerTooltipKind === "reset-status" ? undefined : "bg-background py-0.5 pr-0.5"
+          }
+          open={resetStatusTooltipOpen}
+          side="top"
+          standalone
+          triggerRef={contextUsageTriggerRef}
+          title={
+            triggerTooltipKind === "reset-status" && resetTooltipPhase ? (
+              <CodingPlanQuotaResetStatusContent
+                status={resetTooltipPhase}
+                resetType={activeResetType ?? "FIVE_HOUR"}
               />
-            </div>
-          ) : null}
-          {renderableTaskUsage &&
-          (breakdownSegments.length > 0 || cacheHitRateLabel) ? (
-            <>
-              {breakdownSegments.length > 0 ? (
-                <div
-                  aria-label={intl.formatMessage({
-                    id: "chat.contextUsage.breakdown",
-                  })}
-                  className="space-y-1.5"
-                >
-                  <div className="grid gap-1.5">
-                    {breakdownSegments.map((segment, index) => (
-                      <div
-                        className="flex min-w-0 items-center gap-2 text-ui-sm"
-                        key={segment.source}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="size-2 shrink-0 rounded-sm border border-border"
-                          style={getBreakdownToneStyle(index)}
-                        />
-                        <span className="min-w-0 truncate text-foreground-subtle">
-                          {intl.formatMessage({
-                            id: BREAKDOWN_SOURCE_LABEL_ID[segment.source],
-                          })}
-                        </span>
-                        {/* Bugfix: breakdown 行只展示占比，分项 token 数会和顶部总量口径混在一起造成误读。 */}
-                        <span className="ml-auto min-w-10 shrink-0 text-right font-mono text-ui-sm tabular-nums text-foreground">
-                          {percentageFormatter.format(segment.percent)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-              {cacheHitRateLabel ? (
-                <div
-                  className={cn(
-                    "flex items-center justify-between gap-3 text-ui-sm",
-                    breakdownSegments.length > 0 &&
-                      "border-t border-border pt-3",
-                  )}
-                >
-                  <span className="text-foreground-subtle">
-                    {intl.formatMessage({
-                      id: "chat.contextUsage.cacheHitRate",
-                    })}
-                  </span>
-                  <span className="font-mono text-ui-sm text-foreground">
-                    {cacheHitRateLabel}
-                  </span>
-                </div>
-              ) : null}
-            </>
-          ) : null}
-          {codingPlanUsageRemainingWithClose && hasCodingPlanUsageRemaining ? (
-            <ChatCodingPlanUsageRemainingPanel
-              autoCelebrateArm={armedAutoConfetti}
-              config={codingPlanUsageRemainingWithClose}
-              intl={intl}
-              locale={locale}
-              quotaResetDialogOpen={quotaResetDialogOpen}
-              separated={Boolean(renderableTaskUsage && compactTokenUsageLabel)}
-              onAutoCelebrated={handleAutoResetCelebrated}
-              onQuotaResetDialogOpenChange={handleQuotaResetDialogOpenChange}
-            />
-          ) : null}
-          {startPlanBalanceWithClose && hasStartPlanBalance ? (
-            <ChatStartPlanBalancePanel
-              config={startPlanBalanceWithClose}
-              intl={intl}
-              locale={locale}
-              separated={Boolean(
-                (renderableTaskUsage && compactTokenUsageLabel) ||
-                hasCodingPlanUsageRemaining,
-              )}
-            />
-          ) : null}
-        </ContextContentBody>
-      </ContextContent>
-    </Context>
+            ) : opportunityReminder ? (
+              <ContextQuotaResetOpportunityReminderContent
+                count={opportunityReminder.count}
+                intl={intl}
+                onDismiss={dismissOpportunityReminder}
+                phase={opportunityReminder.phase}
+                remainingSeconds={opportunityReminder.remainingSeconds}
+              />
+            ) : null
+          }
+        >
+          <span className="inline-flex shrink-0">{trigger}</span>
+        </ControlHintTooltip>
+      )}
+    >
+      {renderableTaskUsage && cacheHitRateLabel ? (
+        <div
+          className={cn(
+            "mt-3 flex items-center justify-between gap-3 text-ui-sm",
+            breakdownSegments.length > 0 && "border-t border-border pt-3",
+          )}
+        >
+          <span className="text-foreground-subtle">
+            {intl.formatMessage({
+              id: "chat.contextUsage.cacheHitRate",
+            })}
+          </span>
+          <span className="font-mono text-ui-sm text-foreground">{cacheHitRateLabel}</span>
+        </div>
+      ) : null}
+      {codingPlanUsageRemainingWithClose && hasCodingPlanUsageRemaining ? (
+        <ChatCodingPlanUsageRemainingPanel
+          autoCelebrateArm={armedAutoConfetti}
+          config={codingPlanUsageRemainingWithClose}
+          intl={intl}
+          locale={locale}
+          quotaResetDialogOpen={quotaResetDialogOpen}
+          separated={Boolean(renderableTaskUsage)}
+          onAutoCelebrated={handleAutoResetCelebrated}
+          onQuotaResetDialogOpenChange={handleQuotaResetDialogOpenChange}
+        />
+      ) : null}
+      {startPlanBalanceWithClose && hasStartPlanBalance ? (
+        <ChatStartPlanBalancePanel
+          config={startPlanBalanceWithClose}
+          intl={intl}
+          locale={locale}
+          separated={Boolean(renderableTaskUsage || hasCodingPlanUsageRemaining)}
+        />
+      ) : null}
+    </AIContextMeter>
   );
 }

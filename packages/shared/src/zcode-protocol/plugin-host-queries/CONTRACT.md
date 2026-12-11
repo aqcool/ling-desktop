@@ -1,6 +1,6 @@
 # plugin-host-queries
 
-扩展进程 P2 需要 CLI 提供的插件宿主能力：敏感设置值的私有存储、App 读取本插件设置值的查询，以及输入框 `@` 面板的 MCP 工具候选项。完整规格见 `apps/zcode-cli/docs/design/v2/plugin-compat.md`「Sensitive Option Storage」「Composer Mention Items」。
+扩展进程 P2 需要 CLI 提供的插件宿主能力：敏感设置值的私有存储、App 读取本插件设置值的查询，以及输入框 `@` 面板的 MCP 工具候选项。完整规格见 `tools/zcode-cli/docs/design/v2/plugin-compat.md`「Sensitive Option Storage」「Composer Mention Items」。
 
 本模块由几处组成：
 

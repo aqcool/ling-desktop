@@ -225,7 +225,7 @@ useSettings.update({ shortcutBindings: {...} })
 - 拆行多绑定构建器：`buildShortcutOverridesAfterAppend`（默认键+覆盖全保留、未分配追加=第一条）、`buildShortcutOverridesWithoutBindingAt`（删指定条、删空落显式 `[]`、不影响其他命令）、`buildShortcutOverridesWithBindingAt`（指定位置替换、其余默认键保留）。
 - schema：shortcutBindings patch 更新往返、未知字段剥除行为。
 
-e2e（packages/desktop/test/e2e/，涉及 App 交互按仓库要求必须有 e2e）：
+e2e（apps/desktop/test/e2e/，涉及 App 交互按仓库要求必须有 e2e）：
 
 - 设置页录制新键位 → 重启后仍生效（setting.json 持久化）。
 - 新键位在主界面实际触发命令（如 toggleSidebar 换绑后按新键侧栏开合）。

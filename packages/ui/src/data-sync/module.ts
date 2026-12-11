@@ -5,7 +5,7 @@
  */
 export const dataSyncModule = {
   id: "data-sync",
-  requires: ["services", "shared", "ui", "conversation-workspace-target"],
+  requires: ["services", "shared", "ui", "kokonut-ui", "conversation-workspace-target"],
   provides: ["data-sync"],
   publicEntrypoints: ["index.ts", "contract.ts"],
 } as const;

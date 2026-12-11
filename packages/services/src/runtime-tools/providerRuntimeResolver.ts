@@ -1,7 +1,11 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, resolve as resolvePath } from "node:path";
-import { ZCODE_AGENT_RUNTIME, sanitizeZCodeRuntimeEnvInPlace } from "@zcode/shared";
+import {
+  DESKTOP_PI_BUNDLE,
+  ZCODE_AGENT_RUNTIME,
+  sanitizeZCodeRuntimeEnvInPlace,
+} from "@zcode/shared";
 import { getDataBaseDir, getProviderWorkspaceConfigDir } from "../paths.js";
 import { buildRuntimeProcessEnvPatch } from "./runtimeCommandEnv.js";
 
@@ -92,12 +96,12 @@ function resolvePlatformScopedBundledAgentRoots(moduleDir?: string): Array<strin
   const platformKey = `${process.platform}-${process.arch}`;
   return [
     resolvePath(process.cwd(), "bundled-agents", platformKey),
-    resolvePath(process.cwd(), "packages", "desktop", "bundled-agents", platformKey),
+    resolvePath(process.cwd(), "apps", "desktop", "bundled-agents", platformKey),
     // dev:web 会用 pnpm --filter @zcode/server dev 启动，cwd 落在 packages/server。
     // ZCode Agent 资源可能位于桌面包或仓库根的 bundled-agents/<platform>。
     // 这里统一补齐仓库内所有平台化目录候选，desktop/web/server 共享一套解析链路。
-    resolvePath(process.cwd(), "..", "desktop", "bundled-agents", platformKey),
-    moduleDir ? resolvePath(moduleDir, "..", "..", "desktop", "bundled-agents", platformKey) : null,
+    resolvePath(process.cwd(), "..", "..", "apps", "desktop", "bundled-agents", platformKey),
+    moduleDir ? resolvePath(moduleDir, "..", "..", "..", "apps", "desktop", "bundled-agents", platformKey) : null,
     moduleDir ? resolvePath(moduleDir, "..", "..", "bundled-agents", platformKey) : null,
   ];
 }
@@ -105,9 +109,9 @@ function resolvePlatformScopedBundledAgentRoots(moduleDir?: string): Array<strin
 function resolveLegacyBundledResourceRoots(moduleDir?: string): Array<string | null> {
   return [
     resolvePath(process.cwd(), "bundled-resources"),
-    resolvePath(process.cwd(), "packages", "desktop", "bundled-resources"),
-    resolvePath(process.cwd(), "..", "desktop", "bundled-resources"),
-    moduleDir ? resolvePath(moduleDir, "..", "..", "desktop", "bundled-resources") : null,
+    resolvePath(process.cwd(), "apps", "desktop", "bundled-resources"),
+    resolvePath(process.cwd(), "..", "..", "apps", "desktop", "bundled-resources"),
+    moduleDir ? resolvePath(moduleDir, "..", "..", "..", "apps", "desktop", "bundled-resources") : null,
     moduleDir ? resolvePath(moduleDir, "..", "..", "bundled-resources") : null,
   ];
 }
@@ -139,32 +143,17 @@ export function findZCodeAgentRuntimeBinary(): string | null {
   return resolveExistingPath(candidates);
 }
 
-/**
- * 查找 agent 的 JS bundle（resources/glm/zcode.cjs）。
- * 桌面打包态用 app 内置的 Electron Node runtime 直接执行这个 bundle，不再随包内置独立 Node 二进制。
- * 候选目录与 findZCodeAgentRuntimeBinary 完全平行，只是入口换成平台无关的 nodeBundleEntryFile。
- * 不查 GLM_BINARY_PATH——那个 env 指向原生二进制，语义不同。
- */
-export function findZCodeAgentRuntimeNodeBundle(): string | null {
-  const runtime = ZCODE_AGENT_RUNTIME;
-  const entrySegments = runtime.resolveNodeBundleSegments();
-  const resourceSegments = [runtime.bundledResourceDir, ...entrySegments];
-
-  // 与 findZCodeAgentRuntimeBinary 一致，打包后的 CJS bundle 里 import.meta.dirname 为 undefined，
-  // 这里做空值保护后再构建仓库内候选路径。
-  const moduleDir: string | undefined = import.meta.dirname;
-  const platformScopedRoots = resolvePlatformScopedBundledAgentRoots(moduleDir);
-  const legacyRoots = resolveLegacyBundledResourceRoots(moduleDir);
-
-  const candidates = [
-    packagedResourcesPath ? resolvePath(packagedResourcesPath, ...resourceSegments) : null,
-    resolvePath(homedir(), ".zcode", "server", "agents", ...resourceSegments),
-    ...platformScopedRoots.map((root) =>
-      root ? resolvePath(root, runtime.bundledResourceDir, ...entrySegments) : null,
+/** 只查找随桌面分发的 Pi，避免误用远程 Agent 或历史安装的 CLI。 */
+export function findDesktopPiBundle(): string | null {
+  if (packagedResourcesPath && existsSync(resolvePath(packagedResourcesPath, "app.asar"))) {
+    // 安装包缺少入口时拒绝从 cwd 加载同名脚本，防止工作区文件冒充桌面进程。
+    return resolveExistingPath([resolvePath(packagedResourcesPath, ...DESKTOP_PI_BUNDLE)]);
+  }
+  return resolveExistingPath(
+    resolvePlatformScopedBundledAgentRoots(import.meta.dirname).map((root) =>
+      root ? resolvePath(root, ...DESKTOP_PI_BUNDLE) : null,
     ),
-    ...legacyRoots.map((root) => (root ? resolvePath(root, ...resourceSegments) : null)),
-  ];
-  return resolveExistingPath(candidates);
+  );
 }
 
 /** 根据 provider 查找对应 binary 路径 */
@@ -217,7 +206,7 @@ function findGlmDevEntry(): GlmDevEntry | null {
       return entry;
     }
   }
-  // Bugfix: desktop dev 进程的 cwd 是 packages/desktop，旧逻辑只查 cwd 的父级，
+  // Bugfix: desktop dev 进程的 cwd 是 apps/desktop，旧逻辑只查 cwd 的父级，
   // 会误找 packages/zcode-cli，而不是仓库旁边的 ../zcode-cli。这里先向上定位仓库根，
   // 再按“仓库相邻目录”发现本地 GLM 源码，同时保留 cwd 相邻目录作为非 monorepo 兜底。
   const repoRoot = findWorkspaceRoot(process.cwd());

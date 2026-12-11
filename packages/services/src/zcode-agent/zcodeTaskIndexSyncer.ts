@@ -1947,7 +1947,7 @@ function hasUserVisibleContent(snapshot: ZCodeSessionStateSnapshot): boolean {
 const TASK_SEARCH_TEXT_MAX_CHARS = 200_000;
 
 // 全局会话搜索只索引默认可见的聊天正文，不包含思考过程、tool 调用和 compaction 折叠区。
-// assistant 改为一个文字块存一个 text part（apps/zcode-cli/docs/design/v2/model/assistant-block-order.md）。
+// assistant 改为一个文字块存一个 text part（tools/zcode-cli/docs/design/v2/model/assistant-block-order.md）。
 // 先把它们按顺序直接拼接，还原成改动前那一个 text part 的内容，再按原规则处理；
 // 只取最后一个 part 会漏掉工具调用之前的正文。
 function buildSearchableTextFromSnapshot(snapshot: ZCodeSessionStateSnapshot): string {

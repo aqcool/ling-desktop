@@ -160,7 +160,7 @@ producer 仍可作为显式人工流程使用：在对应平台的 producer runn
 | ------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 设置了 `NATIVE_SEARCH_TOOLS_ARTIFACT_SOURCE=intranet` 或 `=repository`                            | 按取值       | 显式选择优先于下面两行的推断；取值只接受这两个，其他值（含拼写错误）直接失败，不回落到推断结果                                                                                                                |
 | 设置了 `NATIVE_SEARCH_TOOLS_DOWNLOAD_BASE_URL`，或 `resolveIntranetDepsBaseUrl(env)` 能解析出地址 | `intranet`   | 原样调用 `downloadNativeSearchTools`：URL、代理、SHA-256、bundle meta 与缓存跳过语义均不变；remote Linux/macOS 仍分别执行既有的 `download-native-search-tools.mjs` 与 legacy rg13 `download-ripgrep.mjs` 命令 |
-| 内网依赖源未配置（解析抛错或为空）                                                                | `repository` | 先校验 `apps/zcode-cli/dependencies/native-search` 中本次 plan 全部归档的 SHA-256，再逐个解包、做目标架构校验并写 bundle meta；不下载、不回退镜像                                                             |
+| 内网依赖源未配置（解析抛错或为空）                                                                | `repository` | 先校验 `tools/zcode-cli/dependencies/native-search` 中本次 plan 全部归档的 SHA-256，再逐个解包、做目标架构校验并写 bundle meta；不下载、不回退镜像                                                             |
 
 - 本仓库的 `intranetDefaults.mjs` 带默认内网地址，因此默认总是 `intranet`，内网构建与 CI 行为不变；仓库归档只在依赖源确实未配置的环境（例如导出后的开源树）生效。
 - 默认内网地址可解析但不可达的构建机（例如隔离网络中的桌面预览 VM）设置 `NATIVE_SEARCH_TOOLS_ARTIFACT_SOURCE=repository`，在不改动内网默认值的前提下使用同一 release plan 的仓库归档；显式 `repository` 时 plan 不解析下载地址。
@@ -211,12 +211,12 @@ TODO：全部平台的 native build 与 E2E 接入完成后，将上述锁定源
 - x64 `ugrep` 使用 baseline CPU 配置，禁用 AVX2/AVX512；arm64 使用目标编译器的 NEON 路径。
 - macOS 构建依赖 Xcode Command Line Tools、系统 `make`、`curl` 和 `tar`，不要求 Cargo/Rust 或 Homebrew library。Linux 构建依赖 binutils、`make`、`curl`、`file` 和 `tar`，同样不要求 Cargo/Rust；`CC` / `CXX` 可显式覆盖，但脚本必须分别执行实际 compiler 的版本探测，两个 major 都必须是 12。Windows producer 只构建 `ugrep.exe`，依赖 VS 2022 Build Tools、CMake、`curl` 和 `tar`；arm64 target 还要求对应的 MSVC ARM64 toolset。
 - 默认输出位置沿用 desktop runtime asset 结构：
-  - `packages/desktop/bundled-tools/darwin-<arch>/{bfs,ugrep,ripgrep}` 由 native search 预编译下载链路准备。
-  - `packages/desktop/bundled-tools/linux-<arch>/{bfs,ugrep,ripgrep}` 由 native search 预编译下载链路准备。
-  - `packages/desktop/bundled-tools/win32-<arch>/{ugrep,ripgrep}` 由 native search 预编译下载链路准备。
+  - `apps/desktop/bundled-tools/darwin-<arch>/{bfs,ugrep,ripgrep}` 由 native search 预编译下载链路准备。
+  - `apps/desktop/bundled-tools/linux-<arch>/{bfs,ugrep,ripgrep}` 由 native search 预编译下载链路准备。
+  - `apps/desktop/bundled-tools/win32-<arch>/{ugrep,ripgrep}` 由 native search 预编译下载链路准备。
 - desktop host 和 Linux remote server 通过现有 runtime tool resolver 发现各平台已启用的产物，并把绝对路径投影为对应的 `ZCODE_BFS_BINARY`、`ZCODE_UGREP_BINARY`、`ZCODE_RG_BINARY`。Windows 不生成也不投影 `ZCODE_BFS_BINARY`，`find` 继续走 Git Bash/system；已发现工具的所在目录追加到 Agent runtime 的 `PATH`，保留用户命令优先级。
 - SEA 仍按 target 交付单一可执行文件，不能把 `bfs`、`ugrep`、`rg` 作为同目录 sidecar 交付。构建时把当前 target 已启用的原生工具及 manifest 写入 SEA assets；运行时首次读取 asset 并解压到 `ZCODE_STORAGE_DIR`（默认 `~/.zcode`）下的 `cache/runtime_tools`。
-- `pnpm build:sea` 保持既有 all-target 契约并显式传入 `--all`。各目标平台的 producer 必须先构建、验证并发布预编译归档；SEA 构建再按同一 release plan 为每个 target 下载、校验并准备 `packages/desktop/bundled-tools/<platform>-<arch>` 后统一消费。缺少 foreign target 工具时必须 fail-closed，不能把公开命令降级成 host-only。host E2E 使用底层 `sea --target <host-target>`，不改变发行入口。
+- `pnpm build:sea` 保持既有 all-target 契约并显式传入 `--all`。各目标平台的 producer 必须先构建、验证并发布预编译归档；SEA 构建再按同一 release plan 为每个 target 下载、校验并准备 `apps/desktop/bundled-tools/<platform>-<arch>` 后统一消费。缺少 foreign target 工具时必须 fail-closed，不能把公开命令降级成 host-only。host E2E 使用底层 `sea --target <host-target>`，不改变发行入口。
 - SEA runtime tool 缓存必须按 `<target>/<tool>/<tool-version>-<binary-sha256>` 定位，不能包含 CLI 版本。多个 CLI 版本携带完全相同的工具版本和二进制内容时必须复用同一份缓存；单个工具升级时也不能迫使其他未变化工具重复解压。
 - SEA 解压必须逐文件校验 manifest 中的 SHA-256，写入同级临时目录后原子替换，并恢复可执行权限。并发首次启动必须收敛到同一缓存目录；已完成且 marker、文件大小、实际 SHA-256 和可执行权限均有效的缓存直接复用。
 - SEA runtime tool manifest 只描述目标平台、工具 id、工具版本、二进制名称、大小和 SHA-256。缓存路径和 manifest 均不得依赖 ZCode/CLI 版本；非 SEA 的 desktop、源码 CLI 和 remote runtime 继续沿用各自现有发现链路。

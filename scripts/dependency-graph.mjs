@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import ts from "typescript";
+import { loadWorkspace } from "./architecture/resolver.mjs";
 
 const ROOT = process.cwd();
 const DEFAULT_OUTPUT = "dependency-graph.mmd";
@@ -82,7 +83,7 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`根据 packages 里的源码 import/export 关系生成文件级依赖图。
+  console.log(`根据工作区源码 import/export 关系生成文件级依赖图。
 
 用法:
   pnpm dep:graph
@@ -129,34 +130,6 @@ function walkCodeFiles(entryPath, bucket) {
   }
 
   bucket.push(path.resolve(entryPath));
-}
-
-function readJson(jsonPath) {
-  return JSON.parse(fs.readFileSync(jsonPath, "utf8"));
-}
-
-function listWorkspacePackages() {
-  const packagesDir = path.join(ROOT, "packages");
-  const packages = [];
-
-  for (const name of fs.readdirSync(packagesDir)) {
-    const packageRoot = path.join(packagesDir, name);
-    const packageJsonPath = path.join(packageRoot, "package.json");
-
-    if (!fs.existsSync(packageJsonPath)) {
-      continue;
-    }
-
-    const packageJson = readJson(packageJsonPath);
-    packages.push({
-      name: packageJson.name,
-      root: packageRoot,
-      srcRoot: path.join(packageRoot, "src"),
-      exports: packageJson.exports ?? {},
-    });
-  }
-
-  return packages;
 }
 
 function getDefaultRoots(workspacePackages) {
@@ -270,7 +243,7 @@ function resolveWorkspaceSpecifier(specifier, sourceFile, workspacePackages, kno
     return findExistingFile(path.join(sourcePackage.srcRoot, specifier.slice(2)), knownFiles);
   }
 
-  if (!specifier.startsWith("@zcode/")) {
+  if (!specifier.startsWith("@")) {
     return null;
   }
 
@@ -370,9 +343,16 @@ function writeOutput(outputPath, content) {
   fs.writeFileSync(absoluteOutput, content, "utf8");
 }
 
-function main() {
+async function main() {
   const options = parseArgs(process.argv.slice(2));
-  const workspacePackages = listWorkspacePackages();
+  // 运行时含嵌套包，按 workspace 清单和最长目录匹配，避免子包被父包认领。
+  const { packages } = await loadWorkspace(ROOT);
+  const workspacePackages = packages.map(({ dir, name, exports }) => ({
+    name,
+    exports,
+    root: dir,
+    srcRoot: path.join(dir, "src"),
+  }));
   const defaultRoots = getDefaultRoots(workspacePackages);
   const roots =
     options.paths.length > 0
@@ -453,7 +433,7 @@ function main() {
 }
 
 try {
-  main();
+  await main();
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);

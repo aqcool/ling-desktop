@@ -23,15 +23,15 @@ nodes:
     aliases: ["崩溃重启", "renderer crash restart", "应用错误页重启"]
     docs: ["docs/desktop/crash-restart.md"]
     codeSeeds:
-      - file: "packages/desktop/src/main/desktopCommandHandlers.ts"
+      - file: "apps/desktop/src/main/desktopCommandHandlers.ts"
         symbol: "restartAppAfterCrash"
-      - file: "packages/desktop/src/main/desktopCommandHandlers.ts"
+      - file: "apps/desktop/src/main/desktopCommandHandlers.ts"
         symbol: "showRendererCrashDialog"
-      - file: "packages/desktop/src/main/index.ts"
+      - file: "apps/desktop/src/main/index.ts"
         symbol: "createWindowInstance"
       - file: "packages/ui/src/ErrorBoundary.tsx"
         symbol: "AppErrorBoundary"
-      - file: "packages/desktop/src/renderer/src/main.tsx"
+      - file: "apps/desktop/src/renderer/src/main.tsx"
     invariants:
       - "Main owns one recovery dialog and one restart request; recovery bypasses normal quit barriers."
       - "Only desktop injects the restart callback; web and mobile retain page reload."
@@ -44,9 +44,9 @@ nodes:
     codeSeeds:
       - file: "packages/ui/src/project-sidebar/useArchiveManagement.ts"
         symbol: "useArchiveManagement"
-      - file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/session-data/permanent-deletion.ts"
+      - file: "packages/runtime/workspace/src/zcode-protocol/session-data/permanent-deletion.ts"
         symbol: "executeSessionDeletionWith"
-      - file: "apps/zcode-cli/packages/adapters/src/storage/session-store/repositories/sessions.ts"
+      - file: "packages/runtime/adapters/src/storage/session-store/repositories/sessions.ts"
         symbol: "purgeSessions"
     invariants:
       - "Archive deletion performs physical session cleanup; retain independent forks and still-referenced artifacts, with itemized confirmation."
@@ -64,7 +64,7 @@ nodes:
         symbol: "createZCodeAgentService"
       - file: "packages/services/src/project-storage/project-repository.ts"
         symbol: "hasProjectWorkspace"
-      - file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/transport.ts"
+      - file: "packages/runtime/workspace/src/zcode-protocol/transport.ts"
     invariants:
       - "Existing workspace runtime ownership wins until its physical process tree exits; moving a task changes project affiliation only."
       - "Process startup and global preferences are coordinated per physical CLI; workspace initialization, session routing and persistence keep their own identities."
@@ -81,7 +81,7 @@ nodes:
       - file: "packages/shared/src/gen-ui/contract.ts"
         symbol: "selectGenUiModelContext"
       - file: "packages/ui/src/v4/SessionPane.tsx"
-      - file: "apps/zcode-cli/packages/core/src/agent/message-history.ts"
+      - file: "packages/runtime/session/src/agent/message-history.ts"
         symbol: "normalizeGenUiInput"
     invariants:
       - "Only modelContent supplies model context; privateContent restores widget UI."
@@ -109,11 +109,11 @@ nodes:
     kind: "capability"
     label: "Provider-aware deferred ToolSearch"
     aliases: ["ToolSearch", "LocalToolSearch", "工具搜索", "延迟工具加载"]
-    docs: ["apps/zcode-cli/docs/design/v2/tool/19-tool-search.md"]
+    docs: ["tools/zcode-cli/docs/design/v2/tool/19-tool-search.md"]
     codeSeeds:
-      - file: "apps/zcode-cli/packages/core/src/tool/search/exposure.ts"
+      - file: "packages/runtime/session/src/tool/search/exposure.ts"
         symbol: "buildToolExposure"
-      - file: "apps/zcode-cli/packages/core/src/tool/search/history.ts"
+      - file: "packages/runtime/session/src/tool/search/history.ts"
         symbol: "collectDiscoveredTools"
     invariants:
       - "Current provider and launch override decide exposure; genuine results and effective compact boundaries own discovery."
@@ -123,7 +123,7 @@ nodes:
     kind: "ui-surface"
     label: "Shared ToolSearch and LocalToolSearch conversation card"
     aliases: ["搜索工具卡片", "LocalToolSearch 卡片"]
-    docs: ["apps/zcode-cli/docs/design/v2/tool/19-tool-search.md"]
+    docs: ["tools/zcode-cli/docs/design/v2/tool/19-tool-search.md"]
     codeSeeds:
       - file: "packages/ui/src/ToolCallBlocks/resolveRenderer.ts"
         symbol: "resolveToolCallRenderer"
@@ -136,13 +136,13 @@ nodes:
   - id: "surface.tool-search-settings"
     kind: "ui-surface"
     label: "General Settings ToolSearch mode"
-    docs: ["apps/zcode-cli/docs/design/v2/tool/19-tool-search.md"]
+    docs: ["tools/zcode-cli/docs/design/v2/tool/19-tool-search.md"]
     codeSeeds:
       - file: "packages/ui/src/SettingsPage.tsx"
         symbol: "SettingsPage"
       - file: "packages/ui/src/settingsPageHelpers.tsx"
         symbol: "GeneralSectionContent"
-      - file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts"
+      - file: "packages/runtime/workspace/src/zcode-protocol/server-operations.ts"
         symbol: "resolveSessionStartupPreferences"
     invariants:
       - "Host settings own auto/local/off (default off); new and cold-restored runtimes read once. Active runtimes and warm resumes stay fixed; forks inherit the parent."
@@ -151,11 +151,11 @@ nodes:
     label: "ToolSearch Desktop, CLI/TUI E2E and Runtime HTTP integration"
     docs: ["docs/testing/conversation-session-e2e-coverage-matrix.md"]
     codeSeeds:
-      - file: "packages/desktop/test/e2e/conversation-session/tools/conversation-session-toolsearch-lifecycle.test.ts"
-      - file: "packages/desktop/test/e2e/conversation-session/tools/conversation-session-toolsearch-cli.test.ts"
-      - file: "packages/desktop/test/e2e/conversation-session/tools/conversation-session-toolsearch-tui.test.ts"
-      - file: "packages/desktop/test/e2e/conversation-session/tools/conversation-session-toolsearch-catalog.test.ts"
-      - file: "packages/desktop/test/e2e/conversation-session/tools/conversation-session-tool-discovery-card.test.ts"
+      - file: "apps/desktop/test/e2e/conversation-session/tools/conversation-session-toolsearch-lifecycle.test.ts"
+      - file: "apps/desktop/test/e2e/conversation-session/tools/conversation-session-toolsearch-cli.test.ts"
+      - file: "apps/desktop/test/e2e/conversation-session/tools/conversation-session-toolsearch-tui.test.ts"
+      - file: "apps/desktop/test/e2e/conversation-session/tools/conversation-session-toolsearch-catalog.test.ts"
+      - file: "apps/desktop/test/e2e/conversation-session/tools/conversation-session-tool-discovery-card.test.ts"
 
   - id: "capability.preview-pane-image-actions"
     kind: "capability"
@@ -236,7 +236,7 @@ nodes:
         "docs/working-memory/provider-refactor/steps/todo-158-permission-dialog-full-access-and-queued-mode.md",
       ]
     codeSeeds:
-      - file: "apps/zcode-cli/packages/core/src/runtime/permission-full-access.ts"
+      - file: "packages/runtime/session/src/runtime/permission-full-access.ts"
         symbol: "grantPermissionFullAccess"
       - file: "packages/ui/src/v4/composer/composerPermissionGrant.ts"
         symbol: "applyComposerPermissionGrant"
@@ -254,7 +254,7 @@ nodes:
     aliases: ["Agent 插件推荐", "SearchPlugins", "SuggestPluginInstall"]
     docs: ["docs/plugins/agent-plugin-discovery.md"]
     codeSeeds:
-      - file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/plugin-discovery-port.ts"
+      - file: "packages/runtime/workspace/src/zcode-protocol/plugin-discovery-port.ts"
         symbol: "createProtocolPluginDiscoveryPort"
       - file: "packages/ui/src/v4/PluginInstallCard.tsx"
         symbol: "PluginInstallCard"
@@ -306,7 +306,7 @@ nodes:
         symbol: "sortPluginStoreEntries"
       - file: "packages/services/src/zcode-agent/pluginReferenceCatalogRequest.ts"
         symbol: "requestPluginReferenceCatalog"
-      - file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/plugin-reference-catalog.ts"
+      - file: "packages/runtime/workspace/src/zcode-protocol/plugin-reference-catalog.ts"
         symbol: "getPluginReferenceCatalog"
       - file: "packages/shared/src/pluginStoreOrder.ts"
         symbol: "parsePluginStoreOrder"
@@ -347,7 +347,7 @@ nodes:
         symbol: "ExecuteOutput"
       - file: "packages/ui/src/components/ui/scroll-fade-viewport.tsx"
         symbol: "ScrollFadeViewport"
-      - file: "apps/zcode-cli/packages/adapters/src/exec/bash-progress-poller.ts"
+      - file: "packages/runtime/adapters/src/exec/bash-progress-poller.ts"
         symbol: "subscribeBashOutputProgress"
     invariants:
       - "Only expanded details render output; running and final fit short content with a five-line maximum and no additional notices or file links."
@@ -365,7 +365,7 @@ nodes:
         symbol: "BackgroundBashOutputSidePane"
       - file: "packages/ui/src/hooks/useBackgroundBashOutput.ts"
         symbol: "useBackgroundBashOutput"
-      - file: "apps/zcode-cli/packages/core/src/runtime/methods/background-bash-output.ts"
+      - file: "packages/runtime/session/src/runtime/methods/background-bash-output.ts"
         symbol: "readBackgroundBashOutput"
     invariants:
       - "Visible selected tab only; bounded 8 KiB tail; no model tool or runtime startup."
@@ -402,17 +402,17 @@ nodes:
       - "docs/dangerous-command-approval-v1-plan.md"
     codeSeeds:
       - symbol: "matchDangerousCommand"
-        file: "apps/zcode-cli/packages/core/src/tool/handlers/guarded/command.ts"
+        file: "packages/runtime/session/src/tool/handlers/guarded/command.ts"
       - symbol: "resolveToolPermission"
-        file: "apps/zcode-cli/packages/core/src/tool/executor/permission-flow.ts"
+        file: "packages/runtime/session/src/tool/executor/permission-flow.ts"
       - symbol: "buildProtocolPermissionOptions"
-        file: "apps/zcode-cli/packages/bootstrap/src/permission-options.ts"
+        file: "packages/runtime/workspace/src/permission-options.ts"
       - symbol: "getZCodeAgentAvailableModes"
         file: "packages/shared/src/zcode-agent-model-state.ts"
       - symbol: "buildAutomationModeOption"
         file: "packages/ui/src/settings/automationAgentConfigOptions.ts"
       - symbol: "filterModeOptions"
-        file: "apps/zcode-cli/packages/tui/src/app-mode-command.ts"
+        file: "tools/zcode-cli/packages/tui/src/app-mode-command.ts"
     invariants:
       - "Only guarded mode explicit catalog matches add mandatory one-time approval; unsupported analysis retains YOLO policy. Existing modes and defaults are unchanged."
       - "Guarded replaces Edit only in selectable menus and shortcut cycles; persisted edit values and explicit legacy commands retain their original policy. YOLO and full-auto aliases remain unchanged."
@@ -480,7 +480,7 @@ nodes:
     codeSeeds:
       - file: "packages/shared/src/helpAppConfig.ts"
         symbol: "createHelpAppConfigReader"
-      - file: "packages/desktop/src/main/desktopHelpConfig.ts"
+      - file: "apps/desktop/src/main/desktopHelpConfig.ts"
         symbol: "createDesktopHelpConfigReader"
       - file: "packages/web/src/communityUrl.ts"
         symbol: "resolveWebHelpConfig"
@@ -493,16 +493,16 @@ nodes:
       - "subagent computer use unavailable"
     docs:
       - "docs/cua/2026-08-18-subagent-computer-use-unavailable-spec.md"
-      - "apps/zcode-cli/docs/design/v2/tool/07-subagent.md"
+      - "tools/zcode-cli/docs/design/v2/tool/07-subagent.md"
     codeSeeds:
       - symbol: "createBorrowedSubagentMcpAccess"
-        file: "apps/zcode-cli/packages/core/src/subagent/borrowed-mcp-port.ts"
+        file: "packages/runtime/session/src/subagent/borrowed-mcp-port.ts"
       - symbol: "resolveSubagentMcpAccess"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/subagent.ts"
+        file: "packages/runtime/session/src/runtime/methods/subagent.ts"
       - symbol: "resolveSubagentSkillPort"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/subagent.ts"
+        file: "packages/runtime/session/src/runtime/methods/subagent.ts"
       - symbol: "main"
-        file: "apps/zcode-cli/packages/node-repl-host/src/server.ts"
+        file: "plugins/node-repl-host/src/server.ts"
     invariants:
       - "Only authority-verified official CUA is restricted; third-party MCP/Skill is unchanged."
       - "Main CUA and desktop/web delivery boundaries are unchanged."
@@ -517,12 +517,12 @@ nodes:
       - "模型轨迹全量保留"
     docs:
       - "docs/model-io-full-retention-setting.md"
-      - "apps/zcode-cli/docs/design/v2/model/README.md"
+      - "tools/zcode-cli/docs/design/v2/model/README.md"
     codeSeeds:
       - symbol: "writeModelIODebugRecord"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner-debug.ts"
+        file: "packages/runtime/adapters/src/model/runner-debug.ts"
       - symbol: "AiSdkModelAdapter"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner.ts"
+        file: "packages/runtime/adapters/src/model/runner.ts"
 
   - id: "capability.agent-core-runtime"
     kind: "capability"
@@ -535,14 +535,14 @@ nodes:
       - "本地桌面 Pi SDK"
     docs:
       - "docs/product-capability-map.md"
-      - "apps/zcode-cli/docs/design/v2/runtime-refactor.md"
-      - "apps/zcode-cli/docs/design/v2/loop/architecture.md"
-      - "apps/zcode-cli/docs/design/v2/loop/pi-sdk-migration.md"
+      - "tools/zcode-cli/docs/design/v2/runtime-refactor.md"
+      - "tools/zcode-cli/docs/design/v2/loop/architecture.md"
+      - "tools/zcode-cli/docs/design/v2/loop/pi-sdk-migration.md"
     codeSeeds:
       - symbol: "runDesktopTurn"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/desktop-turn.ts"
+        file: "packages/runtime/session/src/runtime/methods/desktop-turn.ts"
       - symbol: "runDesktopSession"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/desktop-pi.ts"
+        file: "packages/runtime/workspace/src/app/desktop-pi.ts"
 
   - id: "capability.pi-session-migration"
     kind: "capability"
@@ -552,13 +552,13 @@ nodes:
       - "import-zcode-session"
       - "Pi 会话迁移"
     docs:
-      - "apps/zcode-cli/docs/design/v2/loop/pi-sdk-migration.md"
-      - "apps/zcode-cli/tools/pi-session-migration/CONTRACT.md"
+      - "tools/zcode-cli/docs/design/v2/loop/pi-sdk-migration.md"
+      - "tools/zcode-cli/tools/pi-session-migration/CONTRACT.md"
     codeSeeds:
       - symbol: "importZCodeSession"
-        file: "apps/zcode-cli/tools/pi-session-migration/import-session.ts"
+        file: "tools/zcode-cli/tools/pi-session-migration/import-session.ts"
       - symbol: "readLegacySessionForMigration"
-        file: "apps/zcode-cli/packages/bootstrap/src/session-transcript.ts"
+        file: "packages/runtime/workspace/src/session-transcript.ts"
     invariants:
       - "An explicit Pi command imports only the visible active branch of a local session bound to the current working directory."
       - "The legacy source is read-only, and an existing Pi file is never overwritten."
@@ -571,17 +571,17 @@ nodes:
       - "PDF Read"
       - "PDF 页面提取"
     docs:
-      - "apps/zcode-cli/docs/design/v2/tool/01-read.md"
-      - "apps/zcode-cli/docs/design/v2/tool/00-tool-change-chain.md"
+      - "tools/zcode-cli/docs/design/v2/tool/01-read.md"
+      - "tools/zcode-cli/docs/design/v2/tool/00-tool-change-chain.md"
     codeSeeds:
       - symbol: "readToolEntry"
-        file: "apps/zcode-cli/packages/core/src/tool/handlers/read.ts"
+        file: "packages/runtime/session/src/tool/handlers/read.ts"
       - symbol: "createPopplerPdfDocumentAdapter"
-        file: "apps/zcode-cli/packages/adapters/src/pdf/index.ts"
+        file: "packages/runtime/adapters/src/pdf/index.ts"
       - symbol: "persistToolResultMediaAttachments"
-        file: "apps/zcode-cli/packages/core/src/runtime/helpers/tool-result-media-persistence.ts"
+        file: "packages/runtime/session/src/runtime/helpers/tool-result-media-persistence.ts"
       - symbol: "toAiSdkMessages"
-        file: "apps/zcode-cli/packages/adapters/src/model/transform.ts"
+        file: "packages/runtime/adapters/src/model/transform.ts"
     invariants:
       - "supportsPdf conditionally controls both provider-visible and executor Read schemas from the current turn snapshot."
       - "Native PDF and extracted page images keep supportsPdf and supportsImages as independent capabilities."
@@ -607,16 +607,16 @@ nodes:
       - "docs/testing/browser-use-coverage-matrix.md"
     codeSeeds:
       - symbol: "loadBrowserDocumentation"
-        file: "apps/zcode-cli/packages/core/src/browser-client/documentation.ts"
+        file: "packages/runtime/session/src/browser-client/documentation.ts"
       - symbol: "buildJsToolDescription"
-        file: "apps/zcode-cli/packages/core/src/tool/handlers/node-repl.ts"
+        file: "packages/runtime/session/src/tool/handlers/node-repl.ts"
       - symbol: "TAB_CONTEXT_RECOVERY_HINT"
-        file: "packages/desktop/src/main/browserView/browserGuestManager.ts"
-      - file: "apps/zcode-cli/packages/browser-use-plugin/docs/api.json"
-      - file: "apps/zcode-cli/packages/browser-use-plugin/docs/overview.md"
-      - file: "apps/zcode-cli/packages/browser-use-plugin/docs/playwright.md"
-      - file: "apps/zcode-cli/packages/browser-use-plugin/docs/workflow.md"
-      - file: "apps/zcode-cli/packages/browser-use-plugin/skills/control-browser/SKILL.md"
+        file: "apps/desktop/src/main/browserView/browserGuestManager.ts"
+      - file: "plugins/browser/docs/api.json"
+      - file: "plugins/browser/docs/overview.md"
+      - file: "plugins/browser/docs/playwright.md"
+      - file: "plugins/browser/docs/workflow.md"
+      - file: "plugins/browser/skills/control-browser/SKILL.md"
 
   - id: "capability.browser-use-plugin-distribution"
     kind: "capability"
@@ -631,24 +631,24 @@ nodes:
       - "docs/browser-use/2026-08-14-browser-use-plugin-version-0-3-0-spec.md"
       - "docs/browser-use/2026-08-06-browser-use-plugin-version-0-2-1-spec.md"
       - "docs/browser-use/2026-08-02-browser-use-plugin-version-0-1-3-spec.md"
-      - "apps/zcode-cli/docs/design/v2/plugin-compat.md"
+      - "tools/zcode-cli/docs/design/v2/plugin-compat.md"
       - "docs/browser-use/2026-07-13-node-repl-mcp-runtime-spec.md"
     codeSeeds:
-      - file: "apps/zcode-cli/packages/browser-use-plugin/package.json"
-      - file: "apps/zcode-cli/packages/browser-use-plugin/.zcode-plugin/plugin.json"
+      - file: "plugins/browser/package.json"
+      - file: "plugins/browser/.zcode-plugin/plugin.json"
       - symbol: "OFFICIAL_PLUGIN_DEFINITIONS"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/official-plugin-definitions.ts"
+        file: "packages/runtime/workspace/src/app/official-plugin-definitions.ts"
       - symbol: "OFFICIAL_BROWSER_USE_REQUIRED_SEED_PATHS"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/official-plugin-definitions.ts"
+        file: "packages/runtime/workspace/src/app/official-plugin-definitions.ts"
       - symbol: "officialSeaPlugins"
-        file: "apps/zcode-cli/packages/cli/scripts/sea-official-plugin-assets.mjs"
+        file: "tools/zcode-cli/packages/cli/scripts/sea-official-plugin-assets.mjs"
       - symbol: "NODE_REPL_SERVER_VERSION"
-        file: "apps/zcode-cli/packages/node-repl-host/src/tool-contract.ts"
+        file: "plugins/node-repl-host/src/tool-contract.ts"
       - symbol: "REMOTE_AGENT_OFFICIAL_PLUGIN_INCLUDED_TOP_LEVEL_PATHS"
         file: "packages/server/src/remote/zcodeAgentOfficialPluginAssets.ts"
       - symbol: "REMOTE_AGENT_OFFICIAL_PLUGIN_REQUIRED_RELATIVE_PATHS"
         file: "packages/server/src/remote/zcodeAgentOfficialPluginAssets.ts"
-      - file: "packages/desktop/scripts/prepare-agent-node-bundle.mjs"
+      - file: "apps/desktop/scripts/prepare-agent-node-bundle.mjs"
       - file: "scripts/prepare-prebuilds.mjs"
 
   - id: "capability.model-capabilities"
@@ -696,7 +696,7 @@ nodes:
       - symbol: "compileModelOptionMaps"
         file: "packages/model-option-map/src/option-maps.ts"
       - symbol: "createModelOptionMapFetch"
-        file: "apps/zcode-cli/packages/adapters/src/model/model-option-map-fetch.ts"
+        file: "packages/runtime/adapters/src/model/model-option-map-fetch.ts"
       - symbol: "ProviderConfigResolver"
         file: "packages/provider/src/resolver.ts"
       - symbol: "ProviderRegistry"
@@ -706,9 +706,9 @@ nodes:
       - symbol: "createProviderModelDraftValues"
         file: "packages/ui/src/settings/model-provider-section/ProviderModelMetadata.ts"
       - symbol: "ApiProviderModelRuntime"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/provider-registry-model-runtime.ts"
+        file: "packages/runtime/workspace/src/app/provider-registry-model-runtime.ts"
       - symbol: "compactActiveConversation"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/compact-active.ts"
+        file: "packages/runtime/session/src/runtime/methods/compact-active.ts"
       - symbol: "zcodeSessionSettingsToZCodeConfigOptions"
         file: "packages/shared/src/zcode-agent-model-state.ts"
     invariants:
@@ -742,11 +742,11 @@ nodes:
       - "docs/working-memory/provider-refactor/steps/todo-99-worker-account-selection-repair.md"
     codeSeeds:
       - symbol: "startManualCompact"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/goal-compact.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/commands/handlers/goal-compact.ts"
       - symbol: "ModelSelectionFacade"
         file: "packages/provider/src/facades.ts"
       - symbol: "ApiProviderModelRuntime"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/provider-registry-model-runtime.ts"
+        file: "packages/runtime/workspace/src/app/provider-registry-model-runtime.ts"
       - symbol: "useModelSelectionServiceView"
         file: "packages/ui/src/hooks/useModelSelectionView.ts"
       - symbol: "resolveEffectiveModelSelection"
@@ -754,7 +754,7 @@ nodes:
       - symbol: "createNodeModelSelectionFacade"
         file: "packages/provider-node/src/model-selection-facade.ts"
       - symbol: "resolveSubagentSelection"
-        file: "apps/zcode-cli/packages/core/src/runtime/helpers/subagent-selection.ts"
+        file: "packages/runtime/session/src/runtime/helpers/subagent-selection.ts"
     invariants:
       - "Manual compact freezes the submitted Composer ModelSelection through direct execution, FIFO queue and recovery; later menu edits cannot replace it. Both slash and context-panel entries share this contract. Auto compact retains its triggering Active Model."
       - "ModelSelectionFacade projects visible user candidates and change events only; authoritative selection validation occurs against the current process Registry when ModelFactory builds a Model. Internal products such as Off-Peak may preflight an exact hidden selection through the Registry, but that preflight never replaces final Model construction validation."
@@ -840,7 +840,7 @@ nodes:
     docs:
       - "docs/product-capability-map.md"
       - "docs/usage-stats-app-coding-plan-split.md"
-      - "apps/zcode-cli/docs/design/v2/usage-observability.md"
+      - "tools/zcode-cli/docs/design/v2/usage-observability.md"
 
   - id: "capability.data-observability"
     kind: "capability"
@@ -866,21 +866,21 @@ nodes:
       - "docs/trace/model-attempt-error-diagnostics.md"
     codeSeeds:
       - symbol: "sanitizeTelemetryError"
-        file: "apps/zcode-cli/packages/telemetry/src/error-sanitizer.ts"
+        file: "tools/zcode-cli/packages/telemetry/src/error-sanitizer.ts"
       - symbol: "TerminalStreamChunkError"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner-retry.ts"
+        file: "packages/runtime/adapters/src/model/runner-retry.ts"
       - symbol: "createZCodeProcessResourceSampler"
-        file: "apps/zcode-cli/packages/bootstrap/src/process-resource-sampler.ts"
+        file: "packages/runtime/workspace/src/process-resource-sampler.ts"
       - symbol: "createZCodeAgentService"
         file: "packages/services/src/zcode-agent/zcodeAgentService.ts"
       - symbol: "ingestCliResourceSample"
-        file: "packages/desktop/src/main/processResourceCliSource.ts"
+        file: "apps/desktop/src/main/processResourceCliSource.ts"
       - symbol: "registerHostServiceResourceTelemetry"
-        file: "packages/desktop/src/host/hostServiceResourceTelemetry.ts"
+        file: "apps/desktop/src/host/hostServiceResourceTelemetry.ts"
       - symbol: "createMcpTelemetryTracker"
-        file: "apps/zcode-cli/packages/adapters/src/mcp/telemetry.ts"
+        file: "packages/runtime/adapters/src/mcp/telemetry.ts"
       - symbol: "reportMcpTelemetryToArms"
-        file: "packages/desktop/src/main/desktopMcpTelemetry.ts"
+        file: "apps/desktop/src/main/desktopMcpTelemetry.ts"
     invariants:
       - "Resource telemetry stays outside desktop continuous and mobile replayable task delivery."
       - "Host runtime environment identity isolates equal-hardware remote samples; identity is never an ARMS property."
@@ -902,7 +902,7 @@ nodes:
       - symbol: "RendererUserActionTelemetry"
         file: "packages/ui/src/lib/userActionTelemetry.ts"
       - symbol: "createRendererActionTraceBroker"
-        file: "packages/desktop/src/main/rendererActionTraceBroker.ts"
+        file: "apps/desktop/src/main/rendererActionTraceBroker.ts"
     invariants:
       - "Only Electron Desktop Renderer creates ui_action spans; Web/mobile remain no-op."
       - "Host, CLI, RPC and ZCode Protocol receive no trace changes."
@@ -921,13 +921,13 @@ nodes:
       - "docs/monitoring/performance-monitoring.md"
     codeSeeds:
       - symbol: "createZCodeDataSizeTelemetryScheduler"
-        file: "packages/desktop/src/main/desktopZCodeDataSizeTelemetry.ts"
+        file: "apps/desktop/src/main/desktopZCodeDataSizeTelemetry.ts"
       - symbol: "scanZCodeDataDirectory"
-        file: "packages/desktop/src/main/zcodeDataSizeScanner.ts"
+        file: "apps/desktop/src/main/zcodeDataSizeScanner.ts"
       - symbol: "scanZCodeDataDirectoryInWorker"
-        file: "packages/desktop/src/main/zcodeDataSizeWorkerClient.ts"
+        file: "apps/desktop/src/main/zcodeDataSizeWorkerClient.ts"
       - symbol: "writeZCodeDataSizeTelemetryState"
-        file: "packages/desktop/src/main/zcodeDataSizeTelemetryState.ts"
+        file: "apps/desktop/src/main/zcodeDataSizeTelemetryState.ts"
       - symbol: "getZCodeDataRootDir"
         file: "packages/services/src/paths.ts"
     invariants:
@@ -958,21 +958,21 @@ nodes:
       - symbol: "WorkspaceHelpMenuButton"
         file: "packages/ui/src/WorkspaceHelpMenuButton.tsx"
       - symbol: "buildResourceUsageSnapshot"
-        file: "packages/desktop/src/main/resourceManagerWindow.ts"
+        file: "apps/desktop/src/main/resourceManagerWindow.ts"
       - symbol: "requestHostResourceUsage"
-        file: "packages/desktop/src/main/resourceManagerHostSampling.ts"
+        file: "apps/desktop/src/main/resourceManagerHostSampling.ts"
       - symbol: "createHostResourceUsageResponder"
-        file: "packages/desktop/src/host/hostResourceUsage.ts"
+        file: "apps/desktop/src/host/hostResourceUsage.ts"
       - symbol: "attributeHostProcessTree"
         file: "packages/services/src/process/processResourceSampler.ts"
       - symbol: "collectLocalRuntimeChildProcesses"
         file: "packages/services/src/zcode-agent/zcodeAgentService.ts"
       - symbol: "listChildProcesses"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/process-child-processes.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/process-child-processes.ts"
       - symbol: "registerResourceManagerStorageIpc"
-        file: "packages/desktop/src/main/resourceManagerStorage.ts"
+        file: "apps/desktop/src/main/resourceManagerStorage.ts"
       - symbol: "startResourceManagerNetwork"
-        file: "packages/desktop/src/main/resourceManagerNetwork.ts"
+        file: "apps/desktop/src/main/resourceManagerNetwork.ts"
       - symbol: "LocalRuntimeNetworkCapture"
         file: "packages/services/src/zcode-agent/localRuntimeNetworkCapture.ts"
       - symbol: "createStorageService"
@@ -1012,7 +1012,7 @@ nodes:
       - "docs/desktop/zcode-preview-packaging.md"
     codeSeeds:
       - symbol: "runDesktopProductionBuild"
-        file: "packages/desktop/scripts/run-production-build.mjs"
+        file: "apps/desktop/scripts/run-production-build.mjs"
 
   - id: "capability.development-storage-isolation"
     kind: "capability"
@@ -1029,9 +1029,9 @@ nodes:
       - symbol: "resolveZCodeStorageProfile"
         file: "packages/shared/src/storageProfile.ts"
       - symbol: "applyEarlyDataBaseDirBootstrap"
-        file: "packages/desktop/src/main/desktopDataBaseDirBootstrap.ts"
+        file: "apps/desktop/src/main/desktopDataBaseDirBootstrap.ts"
       - symbol: "resolveZCodeStorageRoot"
-        file: "apps/zcode-cli/packages/adapters/src/storage/zcode-storage-root.ts"
+        file: "packages/runtime/adapters/src/storage/zcode-storage-root.ts"
 
   - id: "capability.embedded-native-search"
     kind: "capability"
@@ -1051,7 +1051,7 @@ nodes:
       - symbol: "buildRuntimeToolEnvPatch"
         file: "packages/services/src/runtime-tools/runtimeToolResolver.ts"
       - symbol: "buildEmbeddedSearchPreludeContent"
-        file: "apps/zcode-cli/packages/adapters/src/exec/embedded-search-prelude.ts"
+        file: "packages/runtime/adapters/src/exec/embedded-search-prelude.ts"
 
   - id: "capability.test-automation-platform"
     kind: "capability"
@@ -1067,9 +1067,9 @@ nodes:
       - "docs/testing/conversation-session-e2e-development-workflow.md"
     codeSeeds:
       - symbol: "config"
-        file: "packages/desktop/wdio.conf.ts"
+        file: "apps/desktop/wdio.conf.ts"
       - symbol: "startConversationModelProviderReplayServer"
-        file: "packages/desktop/test/e2e/helpers/model-provider-replay.ts"
+        file: "apps/desktop/test/e2e/helpers/model-provider-replay.ts"
 
   - id: "capability.quality-intelligence"
     kind: "capability"
@@ -1086,7 +1086,7 @@ nodes:
       - "docs/testing/e2e-failure-artifact-report-upload.md"
     codeSeeds:
       - symbol: "createE2EReporter"
-        file: "packages/desktop/test/e2e/reporting/e2e-reporting.ts"
+        file: "apps/desktop/test/e2e/reporting/e2e-reporting.ts"
       - symbol: "createE2EReportViewerUrl"
         file: "packages/e2e-report/src/node/index.ts"
 
@@ -1168,8 +1168,8 @@ nodes:
       - symbol: "resolvePluginDisplayName"
         file: "packages/ui/src/settings/pluginStoreListing.ts"
       - symbol: "OFFICIAL_PLUGIN_DEFINITIONS"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/official-plugin-definitions.ts"
-      - file: "apps/zcode-cli/packages/zcode-cua-plugin/skills/computer-use/SKILL.md"
+        file: "packages/runtime/workspace/src/app/official-plugin-definitions.ts"
+      - file: "tools/zcode-cli/packages/zcode-cua-plugin/skills/computer-use/SKILL.md"
 
   - id: "capability.conversation-runtime"
     kind: "capability"
@@ -1194,13 +1194,13 @@ nodes:
       - "docs/v4-refactor/17-cold-resume-runtime-activation.md"
     codeSeeds:
       - symbol: "ConversationV4Gateway.normalizeRuntimeEventSequence"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/v4-gateway.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/v4-gateway.ts"
       - symbol: "startPromptTurn"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/commands/prompt-turn.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/commands/prompt-turn.ts"
       - symbol: "sendText"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/session-flow.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/commands/handlers/session-flow.ts"
       - symbol: "drainPendingInput"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/steering.ts"
+        file: "packages/runtime/session/src/runtime/methods/steering.ts"
     invariants:
       - "3.12.2: all new and cold-resumed runtimes normalize compatibility budget inputs to preflight-v1; runtime preferences never await client/configs for budgeting."
 
@@ -1219,7 +1219,7 @@ nodes:
       - symbol: "handleOpenSelectionSideConversation"
         file: "packages/ui/src/v4/SessionPane.tsx"
       - symbol: "createSelectionSideConversation"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/session-fork.ts"
+        file: "packages/runtime/session/src/runtime/methods/session-fork.ts"
 
   - id: "capability.provider-retry-live-tail"
     kind: "capability"
@@ -1232,7 +1232,7 @@ nodes:
       - "重连次数"
     docs:
       - "docs/v4-composer-api-retry-status.md"
-      - "apps/zcode-cli/docs/design/v2/model/stream-error-retry.md"
+      - "tools/zcode-cli/docs/design/v2/model/stream-error-retry.md"
       - "docs/conversation-session-case-catalog.md"
     codeSeeds:
       - symbol: "ChatApiRetryStatus"
@@ -1240,7 +1240,7 @@ nodes:
       - symbol: "TurnChatLoadingSlot"
         file: "packages/ui/src/v4/ConversationTurnGroup.tsx"
       - symbol: "ProductProjection"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/product-projection.ts"
       - symbol: "zcodeApiRetryFromStreamRecoveryPayload"
         file: "packages/shared/src/zcode-api-retry-status.ts"
 
@@ -1254,14 +1254,14 @@ nodes:
       - "SSE 断流恢复"
       - "思考阶段重试"
     docs:
-      - "apps/zcode-cli/docs/design/v2/model/stream-error-retry.md"
-      - "apps/zcode-cli/docs/design/v2/model/streaming-tool-execution-and-recovery.md"
+      - "tools/zcode-cli/docs/design/v2/model/stream-error-retry.md"
+      - "tools/zcode-cli/docs/design/v2/model/streaming-tool-execution-and-recovery.md"
       - "docs/testing/conversation-session-environment-fault-catalog.md"
     codeSeeds:
       - symbol: "recoverPartialAssistantOutputFailure"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/streaming-recovery.ts"
+        file: "packages/runtime/session/src/runtime/methods/streaming-recovery.ts"
       - symbol: "createStreamingToolCoordinator"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/streaming-tool-coordinator.ts"
+        file: "packages/runtime/session/src/runtime/methods/streaming-tool-coordinator.ts"
 
   - id: "capability.model-empty-completion-retry"
     kind: "capability"
@@ -1272,16 +1272,16 @@ nodes:
       - "空返回重试"
       - "finish=other 空响应"
     docs:
-      - "apps/zcode-cli/docs/design/v2/model/stream-error-retry.md"
+      - "tools/zcode-cli/docs/design/v2/model/stream-error-retry.md"
     codeSeeds:
       - symbol: "canRetryEmptyCompletion"
-        file: "apps/zcode-cli/packages/adapters/src/model/empty-completion-retry.ts"
+        file: "packages/runtime/adapters/src/model/empty-completion-retry.ts"
       - symbol: "isZeroOutputModelCompletion"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner-diagnostics.ts"
+        file: "packages/runtime/adapters/src/model/runner-diagnostics.ts"
       - symbol: "runGenerateText"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner-generate.ts"
+        file: "packages/runtime/adapters/src/model/runner-generate.ts"
       - symbol: "runStreamText"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner-stream.ts"
+        file: "packages/runtime/adapters/src/model/runner-stream.ts"
 
   - id: "capability.assistant-file-preview-links"
     kind: "capability"
@@ -1315,18 +1315,18 @@ nodes:
       - "会话去激活"
     docs:
       - "docs/session-idle-deactivation.md"
-      - "apps/zcode-cli/docs/design/v2/session-idle-deactivation.md"
+      - "tools/zcode-cli/docs/design/v2/session-idle-deactivation.md"
     codeSeeds:
       - symbol: "SessionResidentPool"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/session-resident-pool.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/session-resident-pool.ts"
       - symbol: "deactivateSessionRecord"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/session-residency.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/session-residency.ts"
       - symbol: "hasResidencyBlockingWork"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/residency.ts"
+        file: "packages/runtime/session/src/runtime/methods/residency.ts"
       - symbol: "acquireSessionResidencyFinalization"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/session-residency.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/session-residency.ts"
       - symbol: "clearSession"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/command-inbox.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/command-inbox.ts"
 
   - id: "capability.ask-user-question-auto-resolution"
     kind: "capability"
@@ -1349,7 +1349,7 @@ nodes:
       - "project memory"
       - "持久 Memory"
     docs:
-      - "apps/zcode-cli/docs/design/v2/memory/README.md"
+      - "tools/zcode-cli/docs/design/v2/memory/README.md"
     codeSeeds:
       - symbol: "MemorySettingsSection"
         file: "packages/ui/src/settings/MemorySettingsSection.tsx"
@@ -1424,9 +1424,9 @@ nodes:
       - "docs/browser-use/2026-07-15-browser-turn-final-screenshot-spec.md"
     codeSeeds:
       - symbol: "BrowserGuestManager"
-        file: "packages/desktop/src/main/browserView/browserGuestManager.ts"
+        file: "apps/desktop/src/main/browserView/browserGuestManager.ts"
       - symbol: "DesktopBrowserScreenshotSurfaceCoordinator"
-        file: "packages/desktop/src/main/browserView/browserScreenshotSurfaceCoordinator.ts"
+        file: "apps/desktop/src/main/browserView/browserScreenshotSurfaceCoordinator.ts"
 
   - id: "capability.browser-webview-video-recording"
     kind: "capability"
@@ -1443,15 +1443,15 @@ nodes:
       - "docs/browser-use/browser-use-plugin-runtime-boundary.md"
     codeSeeds:
       - symbol: "BrowserGuestManager"
-        file: "packages/desktop/src/main/browserView/browserGuestManager.ts"
+        file: "apps/desktop/src/main/browserView/browserGuestManager.ts"
       - symbol: "Tab"
-        file: "apps/zcode-cli/packages/core/src/browser-client/facade.ts"
+        file: "packages/runtime/session/src/browser-client/facade.ts"
       - symbol: "createBrowserControlMainBridge"
-        file: "packages/desktop/src/host/browserControlMainBridge.ts"
+        file: "apps/desktop/src/host/browserControlMainBridge.ts"
       - symbol: "materializeBrowserRecordingArtifact"
-        file: "packages/desktop/src/host/browserRecordingArtifactMaterializer.ts"
+        file: "apps/desktop/src/host/browserRecordingArtifactMaterializer.ts"
       - symbol: "recordBrowserVideo"
-        file: "packages/desktop/src/main/browserView/browserVideoRecorder.ts"
+        file: "apps/desktop/src/main/browserView/browserVideoRecorder.ts"
 
   - id: "capability.embedded-browser-network-policy"
     kind: "capability"
@@ -1463,13 +1463,13 @@ nodes:
       - "内置浏览器自签名证书"
       - "内置浏览器代理"
     docs:
-      - "apps/zcode-cli/docs/design/v2/model/http-proxy.md"
+      - "tools/zcode-cli/docs/design/v2/model/http-proxy.md"
       - "docs/testing/browser-use-coverage-matrix.md"
     codeSeeds:
       - symbol: "applyDesktopChromiumNetworkPolicies"
-        file: "packages/desktop/src/main/desktopNetworkPolicy.ts"
+        file: "apps/desktop/src/main/desktopNetworkPolicy.ts"
       - symbol: "EMBEDDED_BROWSER_PARTITION"
-        file: "packages/desktop/src/main/browserDataManager.ts"
+        file: "apps/desktop/src/main/browserDataManager.ts"
       - symbol: "BrowserViewportSurface"
         file: "packages/ui/src/browser-use/BrowserViewportSurface.tsx"
 
@@ -1485,14 +1485,14 @@ nodes:
     docs:
       - "docs/superpowers/specs/2026-08-25-host-api-proxy-design.md"
       - "docs/architecture/external-api-client.md"
-      - "apps/zcode-cli/docs/design/v2/model/http-proxy.md"
+      - "tools/zcode-cli/docs/design/v2/model/http-proxy.md"
     codeSeeds:
       - symbol: "NodeApiClient"
         file: "packages/services/src/providers/api/nodeApiClient.ts"
       - symbol: "createLocalServices"
         file: "packages/services/src/node.ts"
       - symbol: "createRemoteWorkspaceServiceCollection"
-        file: "packages/desktop/src/host/remoteWorkspaceServiceCollection.ts"
+        file: "apps/desktop/src/host/remoteWorkspaceServiceCollection.ts"
     invariants:
       - "AppSettings is the only Host app-managed proxy, No Proxy, and custom CA authority; ambient shell proxy and CA variables remain sanitized."
       - "The first phase injects a request-scoped transport into NodeApiClient and never installs a process-global dispatcher."
@@ -1541,7 +1541,7 @@ nodes:
       - "docs/browser-use/2026-08-25-browser-guest-route-residency-spec.md"
     codeSeeds:
       - symbol: "BrowserGuestManager"
-        file: "packages/desktop/src/main/browserView/browserGuestManager.ts"
+        file: "apps/desktop/src/main/browserView/browserGuestManager.ts"
       - symbol: "AnimatedSidePanePanel"
         file: "packages/ui/src/app-shell/AnimatedSidePanePanel.tsx"
       - symbol: "WorkspaceShellLayout"
@@ -1583,9 +1583,9 @@ nodes:
       - "docs/runtime-tools/mcp-status-list-control-plane.md"
     codeSeeds:
       - symbol: "startMcpStartup"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/mcp.ts"
+        file: "packages/runtime/session/src/runtime/methods/mcp.ts"
       - symbol: "registerMcpTools"
-        file: "apps/zcode-cli/packages/core/src/mcp/index.ts"
+        file: "packages/runtime/session/src/mcp/index.ts"
 
   - id: "capability.mcp-dual-era-version-negotiation"
     kind: "capability"
@@ -1601,11 +1601,11 @@ nodes:
       - "docs/mcp-platform-boundary.md"
     codeSeeds:
       - symbol: "NodeMcpAdapter"
-        file: "apps/zcode-cli/packages/adapters/src/mcp/index.ts"
+        file: "packages/runtime/adapters/src/mcp/index.ts"
       - symbol: "resolveVersionNegotiationMode"
-        file: "apps/zcode-cli/packages/adapters/src/mcp/index.ts"
+        file: "packages/runtime/adapters/src/mcp/index.ts"
       - symbol: "ProcessTreeStdioClientTransport"
-        file: "apps/zcode-cli/packages/adapters/src/mcp/stdio-transport.ts"
+        file: "packages/runtime/adapters/src/mcp/stdio-transport.ts"
 
   - id: "capability.stateless-browser-use-mcp"
     kind: "capability"
@@ -1621,12 +1621,12 @@ nodes:
       - "docs/browser-use/browser-use-plugin-runtime-boundary.md"
     codeSeeds:
       - symbol: "createNodeReplMcpRuntime"
-        file: "apps/zcode-cli/packages/node-repl-host/src/server.ts"
+        file: "plugins/node-repl-host/src/server.ts"
       - symbol: "createNodeReplBrowserBroker"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/node-repl-browser-broker.ts"
-      - file: "apps/zcode-cli/packages/node-repl-host/src/tool-contract.ts"
-      - file: "apps/zcode-cli/packages/browser-use-plugin/skills/control-browser/SKILL.md"
-      - file: "apps/zcode-cli/packages/contracts/src/tools/node-repl.ts"
+        file: "packages/runtime/workspace/src/app/node-repl-browser-broker.ts"
+      - file: "plugins/node-repl-host/src/tool-contract.ts"
+      - file: "plugins/browser/skills/control-browser/SKILL.md"
+      - file: "packages/runtime/contracts/src/tools/node-repl.ts"
 
   - id: "capability.official-server-mcp"
     kind: "capability"
@@ -1662,7 +1662,7 @@ nodes:
       - symbol: "mergeMcpServerStatusSnapshots"
         file: "packages/ui/src/store/mcpStoreStatusList.ts"
       - symbol: "listMcpServers"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/mcp.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/mcp.ts"
       - symbol: "fetchMcpQuotaSnapshot"
         file: "packages/services/src/usage-stats/providers/zcodeMcpQuotaProvider.ts"
       - symbol: "useV4SessionQuotaBanner"
@@ -1674,20 +1674,20 @@ nodes:
     aliases: ["重启任务", "关闭所属子代理", "workflow cleanup", "session restart"]
     docs:
       - "docs/session-task-restart.md"
-      - "apps/zcode-cli/docs/design/v2/session-runtime-lifecycle.md"
+      - "tools/zcode-cli/docs/design/v2/session-runtime-lifecycle.md"
     codeSeeds:
       - symbol: "createSessionFacade"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/session-facade.ts"
+        file: "packages/runtime/workspace/src/app/session-facade.ts"
       - symbol: "AgentRuntime"
-        file: "apps/zcode-cli/packages/core/src/runtime/agent-runtime.ts"
+        file: "packages/runtime/session/src/runtime/agent-runtime.ts"
       - symbol: "createExploreSubagentPort"
-        file: "apps/zcode-cli/packages/core/src/subagent/runner.ts"
+        file: "packages/runtime/session/src/subagent/runner.ts"
       - symbol: "ScriptWorkflowRuntime"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/script-workflow-runtime.ts"
+        file: "packages/runtime/workspace/src/app/script-workflow-runtime.ts"
       - symbol: "createRunServiceLifecycle"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/dynamic-workflow-run-lifecycle.ts"
+        file: "packages/runtime/workspace/src/app/dynamic-workflow-run-lifecycle.ts"
       - symbol: "releaseActorSessions"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/workflow-driver-quiescence.ts"
+        file: "packages/runtime/workspace/src/app/workflow-driver-quiescence.ts"
     invariants:
       - "Background work detaches from a turn, not its session owner. Shutdown closes admission, cancels owned work and drains actual execution and cleanup before releasing shared resources."
       - "Task terminal status and workflow settlement do not prove cleanup completion. Failed cleanup keeps the existing lifecycle faulted; restart must not create a second instance."
@@ -1710,11 +1710,11 @@ nodes:
       - "docs/superpowers/plans/2026-07-06-subagent-permission-delegation.md"
     codeSeeds:
       - symbol: "AgentInputSchema"
-        file: "apps/zcode-cli/packages/contracts/src/tools/agent.ts"
+        file: "packages/runtime/contracts/src/tools/agent.ts"
       - symbol: "agentHandler"
-        file: "apps/zcode-cli/packages/core/src/tool/handlers/agent.ts"
+        file: "packages/runtime/session/src/tool/handlers/agent.ts"
       - symbol: "createExploreSubagentPort"
-        file: "apps/zcode-cli/packages/core/src/subagent/runner.ts"
+        file: "packages/runtime/session/src/subagent/runner.ts"
       - symbol: "migrateUserSubagentMarkdown"
         file: "packages/shared/src/node/subagentMarkdownMigration.ts"
       - symbol: "parseSubagentMarkdownSelection"
@@ -1780,11 +1780,11 @@ nodes:
       - symbol: "createCredentialService"
         file: "packages/services/src/credential/credentialService.ts"
       - symbol: "ApiProviderModelRuntime"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/provider-registry-model-runtime.ts"
+        file: "packages/runtime/workspace/src/app/provider-registry-model-runtime.ts"
       - symbol: "RuntimeModelFactory"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/provider-registry-model-runtime.ts"
+        file: "packages/runtime/workspace/src/app/provider-registry-model-runtime.ts"
       - symbol: "ApiProviderModelRuntime"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/provider-registry-model-runtime.ts"
+        file: "packages/runtime/workspace/src/app/provider-registry-model-runtime.ts"
     invariants:
       - "Model input/output format facts use the same properties.input_format/output_format shape in Config, Model, Runtime, and protocol; no parallel media capability DTO is authoritative."
       - "Project location metadata is recoverable cache, not OAuth identity. Unreadable metadata is rechecked and conditionally removed under the shared credential-file lock before one bounded rebuild; valid OAuth and unrelated credentials remain intact. Superseded requests cannot recover or commit cache changes."
@@ -1835,8 +1835,8 @@ nodes:
       - "动态端点转发"
       - "静态网关"
     docs:
-      - "apps/zcode-cli/docs/design/v2/model/provider-endpoint-routing.md"
-      - "apps/zcode-cli/docs/design/v2/model/http-proxy.md"
+      - "tools/zcode-cli/docs/design/v2/model/provider-endpoint-routing.md"
+      - "tools/zcode-cli/docs/design/v2/model/http-proxy.md"
 
   - id: "capability.model-request-session-type-attribution"
     kind: "capability"
@@ -1848,14 +1848,14 @@ nodes:
       - "主会话子代理请求归因"
     docs:
       - "docs/superpowers/specs/2026-06-09-agent-model-request-session-header-design.md"
-      - "apps/zcode-cli/docs/design/v2/model/README.md"
+      - "tools/zcode-cli/docs/design/v2/model/README.md"
     codeSeeds:
       - symbol: "ModelRequestSessionType"
-        file: "apps/zcode-cli/packages/contracts/src/model/index.ts"
+        file: "packages/runtime/contracts/src/model/index.ts"
       - symbol: "resolveModelRequestSessionTypeFromTaskType"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/model-request-session-type.ts"
+        file: "packages/runtime/session/src/runtime/methods/model-request-session-type.ts"
       - symbol: "createModelRequestAttributionHeaders"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner-status.ts"
+        file: "packages/runtime/adapters/src/model/runner-status.ts"
 
   - id: "capability.anthropic-request-metadata"
     kind: "capability"
@@ -1879,7 +1879,7 @@ nodes:
       - "Anthropic 推理历史回放"
       - "thinking 签名修复"
     docs:
-      - "apps/zcode-cli/docs/design/v2/model/anthropic-reasoning-history-replay.md"
+      - "tools/zcode-cli/docs/design/v2/model/anthropic-reasoning-history-replay.md"
 
   - id: "capability.model-reasoning-request-projection"
     kind: "capability"
@@ -1890,8 +1890,8 @@ nodes:
       - "reasoning request projection"
       - "空 reasoning 请求投影"
     docs:
-      - "apps/zcode-cli/docs/design/v2/model/README.md"
-      - "apps/zcode-cli/docs/design/v2/model/anthropic-reasoning-history-replay.md"
+      - "tools/zcode-cli/docs/design/v2/model/README.md"
+      - "tools/zcode-cli/docs/design/v2/model/anthropic-reasoning-history-replay.md"
 
   - id: "capability.oauth-login-attribution"
     kind: "capability"
@@ -1946,7 +1946,7 @@ nodes:
       - "docs/testing/r3-remote-automation-plan.md"
     codeSeeds:
       - symbol: "ProviderProvisioningEnvironmentCoordinator"
-        file: "packages/desktop/src/main/providerProvisioningEnvironmentCoordinator.ts"
+        file: "apps/desktop/src/main/providerProvisioningEnvironmentCoordinator.ts"
       - symbol: "createProviderProvisioningSource"
         file: "packages/services/src/model-provider/providerProvisioningSource.ts"
       - symbol: "createProviderProvisioningTarget"
@@ -2024,13 +2024,13 @@ nodes:
     docs:
       - "docs/remote-prompt-attachment-materialization.md"
       - "docs/conversation-session-case-catalog.md"
-      - "apps/zcode-cli/docs/design/v2/message-attachments.md"
+      - "tools/zcode-cli/docs/design/v2/message-attachments.md"
       - "docs/ui/chat-file-attachments.md"
     codeSeeds:
       - symbol: "NodeToolArtifactStore.ensureMediaAttachmentPath"
-        file: "apps/zcode-cli/packages/adapters/src/storage/index.ts"
+        file: "packages/runtime/adapters/src/storage/index.ts"
       - symbol: "projectMessagesWithMediaAttachmentPaths"
-        file: "apps/zcode-cli/packages/core/src/runtime/helpers/media-attachment-path.ts"
+        file: "packages/runtime/session/src/runtime/helpers/media-attachment-path.ts"
 
   - id: "capability.video-input"
     kind: "capability"
@@ -2042,17 +2042,17 @@ nodes:
       - "视频附件"
     docs:
       - "docs/plans/2026-08-17-video-input-support-plan.md"
-      - "apps/zcode-cli/docs/design/v2/message-attachments.md"
-      - "apps/zcode-cli/docs/design/v2/tool/01-read.md"
+      - "tools/zcode-cli/docs/design/v2/message-attachments.md"
+      - "tools/zcode-cli/docs/design/v2/tool/01-read.md"
     codeSeeds:
       - symbol: "ModelVideoContentBlock"
-        file: "apps/zcode-cli/packages/contracts/src/model/index.ts"
+        file: "packages/runtime/contracts/src/model/index.ts"
       - symbol: "resolveTurnAttachments"
-        file: "apps/zcode-cli/packages/core/src/runtime/helpers/attachments.ts"
+        file: "packages/runtime/session/src/runtime/helpers/attachments.ts"
       - symbol: "readVideoFile"
-        file: "apps/zcode-cli/packages/core/src/tool/handlers/read-video.ts"
+        file: "packages/runtime/session/src/tool/handlers/read-video.ts"
       - symbol: "toAiSdkMessages"
-        file: "apps/zcode-cli/packages/adapters/src/model/transform.ts"
+        file: "packages/runtime/adapters/src/model/transform.ts"
 
   - id: "capability.task-persistence"
     kind: "capability"
@@ -2105,21 +2105,21 @@ nodes:
       - symbol: "prepareRuntimeProcessEnvPatch"
         file: "packages/services/src/runtime-tools/runtimeCommandEnv.ts"
       - symbol: "createWindow"
-        file: "packages/desktop/src/main/desktopWindowLifecycle.ts"
+        file: "apps/desktop/src/main/desktopWindowLifecycle.ts"
       - symbol: "useTabPersistence"
         file: "packages/ui/src/hooks/useTabPersistence.ts"
       - symbol: "RootStartupLoading"
         file: "packages/ui/src/root/RootStartupLoading.tsx"
       - symbol: "runSqliteSessionMigrations"
-        file: "apps/zcode-cli/packages/adapters/src/storage/session-store/migration-runner.ts"
-      - file: "packages/desktop/src/renderer/src/main.tsx"
-      - file: "packages/desktop/src/host/index.ts"
+        file: "packages/runtime/adapters/src/storage/session-store/migration-runner.ts"
+      - file: "apps/desktop/src/renderer/src/main.tsx"
+      - file: "apps/desktop/src/host/index.ts"
       - symbol: "TaskIndexRepo"
         file: "packages/services/src/session/taskIndexRepo.ts"
       - symbol: "SqliteSessionMigrationError"
-        file: "apps/zcode-cli/packages/adapters/src/storage/session-store/errors.ts"
+        file: "packages/runtime/adapters/src/storage/session-store/errors.ts"
       - symbol: "dispatchFinalArmsCustomEvent"
-        file: "packages/desktop/src/main/desktopArmsCustomEvent.ts"
+        file: "apps/desktop/src/main/desktopArmsCustomEvent.ts"
     invariants:
       - "Todo145 planned: global database preparation precedes business Root and background admission; includes Host tasks-index initialization and session storage, preserves frozen migration SQL/checksums and SQLite authority. Current workspace-driven loading does not satisfy the planned contract."
       - "Todo145 planned: structured storage-full errors drive UI and telemetry; periodic statfs aggregates observed available-space decline, never claims exclusive migration disk usage. Telemetry failure must not gate application readiness."
@@ -2147,9 +2147,9 @@ nodes:
     label: "Desktop per-window Local Host startup gate"
     codeSeeds:
       - symbol: "createWindow"
-        file: "packages/desktop/src/main/desktopWindowLifecycle.ts"
+        file: "apps/desktop/src/main/desktopWindowLifecycle.ts"
       - symbol: "spawnHostProcess"
-        file: "packages/desktop/src/main/desktopHostProcess.ts"
+        file: "apps/desktop/src/main/desktopHostProcess.ts"
 
   - id: "evidence.desktop-startup-critical-path-tests"
     kind: "evidence"
@@ -2176,7 +2176,7 @@ nodes:
       - symbol: "NetworkSection"
         file: "packages/ui/src/resource-manager/NetworkSection.tsx"
       - symbol: "openResourceManager"
-        file: "packages/desktop/src/main/resourceManagerWindow.ts"
+        file: "apps/desktop/src/main/resourceManagerWindow.ts"
       - symbol: "WindowsCaptionMenuButton"
         file: "packages/ui/src/WindowsCaptionMenuButton.tsx"
 
@@ -2257,8 +2257,8 @@ nodes:
       - "docs/testing/marketing-touch-e2e-audit.md"
       - "docs/testing/marketing-touch-e2e-implementation.md"
     codeSeeds:
-      - file: "packages/desktop/test/e2e/ui-shell/manual-review/pending/marketing-touch-delivery.test.ts"
-      - file: "packages/desktop/test/e2e/ui-shell/manual-review/pending/marketing-touch-entitlement.test.ts"
+      - file: "apps/desktop/test/e2e/ui-shell/manual-review/pending/marketing-touch-delivery.test.ts"
+      - file: "apps/desktop/test/e2e/ui-shell/manual-review/pending/marketing-touch-entitlement.test.ts"
 
   - id: "surface.office-document-workbench"
     kind: "ui-surface"
@@ -2300,7 +2300,7 @@ nodes:
       - symbol: "CuaToolCallBlock"
         file: "packages/ui/src/ToolCallBlocks/renderers/cua.tsx"
       - symbol: "createWindowsCuaOperationIndicator"
-        file: "packages/desktop/src/main/windowsCuaOperationIndicator.ts"
+        file: "apps/desktop/src/main/windowsCuaOperationIndicator.ts"
       - symbol: "createCuaOperationTurnTracker"
         file: "packages/services/src/zcode-agent/cuaOperationTurnTracker.ts"
 
@@ -2646,7 +2646,7 @@ nodes:
       - symbol: "V4InteractionDialogs"
         file: "packages/ui/src/v4/V4InteractionDialogs.tsx"
       - symbol: "onPermissionRequested"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/product-projection.ts"
 
   - id: "surface.conversation-tool-call"
     kind: "ui-surface"
@@ -2668,7 +2668,7 @@ nodes:
       - symbol: "toolCallRowToLegacyNode"
         file: "packages/ui/src/v4/toolCallRowAdapter.ts"
       - symbol: "ProductProjection"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/product-projection.ts"
       - symbol: "groupConsecutiveAssistantSummaries"
         file: "packages/ui/src/v4/conversationAssistantWorkItems.ts"
 
@@ -2749,11 +2749,11 @@ nodes:
       - symbol: "ChatMediaAttachmentPreviewDialog"
         file: "packages/ui/src/ChatMediaAttachmentPreviewDialog.tsx"
       - symbol: "ConversationV4Gateway.attachmentRead"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/v4-gateway.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/v4-gateway.ts"
       - symbol: "ConversationV4Gateway.attachmentPreviewSource"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/v4-gateway.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/v4-gateway.ts"
       - symbol: "installLocalMediaPreviewProtocol"
-        file: "packages/desktop/src/main/localMediaPreviewProtocol.ts"
+        file: "apps/desktop/src/main/localMediaPreviewProtocol.ts"
 
   - id: "surface.user-subagent-form"
     kind: "ui-surface"
@@ -2864,7 +2864,7 @@ nodes:
       - "docs/ui/mention-panel-layout.md"
     codeSeeds:
       - symbol: "resolveDefaultSkillRoots"
-        file: "apps/zcode-cli/packages/adapters/src/skills/roots.ts"
+        file: "packages/runtime/adapters/src/skills/roots.ts"
       - symbol: "createSkillsService"
         file: "packages/services/src/skills/skillsService.ts"
       - symbol: "filterSkillsForProvider"
@@ -2899,7 +2899,7 @@ nodes:
       - "docs/external-agent-skills-import.md"
     codeSeeds:
       - symbol: "resolveDefaultSkillRoots"
-        file: "apps/zcode-cli/packages/adapters/src/skills/roots.ts"
+        file: "packages/runtime/adapters/src/skills/roots.ts"
       - symbol: "resolveAncestorWorkspaceRoots"
         file: "packages/services/src/skills/skillsService.ts"
 
@@ -2909,7 +2909,7 @@ nodes:
     docs:
       - "docs/external-agent-skills-import.md"
     codeSeeds:
-      - file: "apps/zcode-cli/packages/adapters/tests/skills.test.ts"
+      - file: "packages/runtime/adapters/tests/skills.test.ts"
 
   - id: "capability.command-workspace-scope"
     kind: "capability"
@@ -2985,10 +2985,10 @@ nodes:
 
   - id: "shared-ui.model-config-select"
     kind: "shared-ui"
-    label: "ModelConfigSelect"
+    label: "AIModelSelector"
     codeSeeds:
-      - symbol: "ModelConfigSelect"
-        file: "packages/ui/src/ModelConfigSelect.tsx"
+      - symbol: "AIModelSelector"
+        file: "packages/ui/src/components/kokonutui/ai-model-selector.tsx"
 
   - id: "shared-ui.model-select-groups"
     kind: "shared-ui"
@@ -3017,7 +3017,7 @@ nodes:
       - symbol: "expectAcceptedInputProjection"
         file: "packages/ui/src/v4/conversationProjectionStore.ts"
       - symbol: "ProductProjection"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/product-projection.ts"
     invariants:
       - "An accepted sendText waits for the same sourceCommandId queue item or real-user userInput row; complete silence triggers one same-sub recovery without synthesizing a row, creating a renderer queue, or replaying the command."
       - "The watchdog reuses the trusted attachment's desktop-continuous or web-remote-replayable delivery boundary; it does not move conversation state into host, relay, or renderer-local queue."
@@ -3029,9 +3029,9 @@ nodes:
       - "docs/cua/2026-08-18-ax-action-state-consistency.md"
     codeSeeds:
       - symbol: "registerMcpTools"
-        file: "apps/zcode-cli/packages/core/src/mcp/index.ts"
+        file: "packages/runtime/session/src/mcp/index.ts"
       - symbol: "serializeOutput"
-        file: "apps/zcode-cli/packages/core/src/tool/executor/result-serialization.ts"
+        file: "packages/runtime/session/src/tool/executor/result-serialization.ts"
     invariants:
       - "Only zcode-cua owns pre/post state ids and mutation epochs; ZCode preserves or safely rejects their atomic projection."
       - "A synced outcome and its post-state reach the model together; over-budget or malformed pairs become refresh_required."
@@ -3041,18 +3041,18 @@ nodes:
     label: "Assistant model provenance in canonical model history"
     codeSeeds:
       - symbol: "MessageHistoryImpl"
-        file: "apps/zcode-cli/packages/core/src/agent/message-history.ts"
+        file: "packages/runtime/session/src/agent/message-history.ts"
       - symbol: "hydrateMessageHistoryFromSession"
-        file: "apps/zcode-cli/packages/core/src/agent/session-history-hydrator.ts"
+        file: "packages/runtime/session/src/agent/session-history-hydrator.ts"
 
   - id: "state.subagent-child-runtime"
     kind: "state-owner"
     label: "Subagent child runtime events and tool execution"
     codeSeeds:
       - symbol: "createDefaultSubagentPort"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/subagent.ts"
+        file: "packages/runtime/session/src/runtime/methods/subagent.ts"
       - symbol: "mirrorSubagentToolEvent"
-        file: "apps/zcode-cli/packages/core/src/subagent/tool-event-mirror.ts"
+        file: "packages/runtime/session/src/subagent/tool-event-mirror.ts"
 
   - id: "state.mcp-tool-catalog-cache"
     kind: "state-owner"
@@ -3080,18 +3080,18 @@ nodes:
       - "docs/mcp-stateless-node-repl.md"
     codeSeeds:
       - symbol: "createProtocolBrowserControlBroker"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/browser-control-broker.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/browser-control-broker.ts"
       - symbol: "requireSession"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/server-types.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/server-types.ts"
 
   - id: "state.browser-screenshot-surface-coordination"
     kind: "state-owner"
     label: "Desktop main transient browser screenshot surface groups"
     codeSeeds:
       - symbol: "DesktopBrowserScreenshotSurfaceCoordinator"
-        file: "packages/desktop/src/main/browserView/browserScreenshotSurfaceCoordinator.ts"
+        file: "apps/desktop/src/main/browserView/browserScreenshotSurfaceCoordinator.ts"
       - symbol: "BrowserScreenshotSurfaceCoordinator"
-        file: "packages/desktop/src/main/browserView/browserScreenshotSurfaceContracts.ts"
+        file: "apps/desktop/src/main/browserView/browserScreenshotSurfaceContracts.ts"
 
   - id: "state.browser-recording-job-registry"
     kind: "state-owner"
@@ -3100,8 +3100,8 @@ nodes:
       - "docs/browser-use/2026-08-12-browser-webview-video-recording-spec.md"
     codeSeeds:
       - symbol: "BrowserGuestManager"
-        file: "packages/desktop/src/main/browserView/browserGuestManager.ts"
-      - file: "packages/desktop/src/main/browserView/browserVideoRecorder.ts"
+        file: "apps/desktop/src/main/browserView/browserGuestManager.ts"
+      - file: "apps/desktop/src/main/browserView/browserVideoRecorder.ts"
 
   - id: "state.embedded-browser-resize-gesture"
     kind: "state-owner"
@@ -3141,7 +3141,7 @@ nodes:
       - symbol: "BrowserUseSidePaneTab"
         file: "packages/ui/src/lib/workspaceSidePane.ts"
       - symbol: "BrowserGuestManager"
-        file: "packages/desktop/src/main/browserView/browserGuestManager.ts"
+        file: "apps/desktop/src/main/browserView/browserGuestManager.ts"
 
   - id: "state.coding-plan-purchase-funnel"
     kind: "state-owner"
@@ -3185,7 +3185,7 @@ nodes:
     label: "Process-local routing registry; dynamic implementations own their snapshot"
     codeSeeds:
       - symbol: "resolveProcessProviderEndpointRoutingPort"
-        file: "apps/zcode-cli/packages/bootstrap/src/provider-endpoint-routing.ts"
+        file: "packages/runtime/workspace/src/provider-endpoint-routing.ts"
 
   - id: "service.model-provider"
     kind: "service"
@@ -3230,18 +3230,18 @@ nodes:
     label: "ZCode CLI provider endpoint routing service"
     codeSeeds:
       - symbol: "createProviderEndpointRoutingPort"
-        file: "apps/zcode-cli/packages/adapters/src/model/endpoint-routing-edition/index.ts"
+        file: "packages/runtime/adapters/src/model/endpoint-routing-edition/index.ts"
       - symbol: "createProviderEndpointRoutingFetch"
-        file: "apps/zcode-cli/packages/adapters/src/model/provider-endpoint-routing-fetch.ts"
+        file: "packages/runtime/adapters/src/model/provider-endpoint-routing-fetch.ts"
 
   - id: "service.active-session-model-limits"
     kind: "service"
     label: "Active session model limit synchronization"
     codeSeeds:
       - symbol: "refreshActiveWorkspaceSessionModelLimits"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/active-session-model-limits.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/active-session-model-limits.ts"
       - symbol: "emitModelSelected"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/steering.ts"
+        file: "packages/runtime/session/src/runtime/methods/steering.ts"
 
   - id: "service.host-model-selection"
     kind: "service"
@@ -3256,7 +3256,7 @@ nodes:
         file: "packages/ui/src/hooks/useWorkspaceServices.tsx"
       - symbol: "useModelSelectionServiceView"
         file: "packages/ui/src/hooks/useModelSelectionView.ts"
-      - file: "packages/desktop/src/host/remoteWorkspaceServiceCollection.ts"
+      - file: "apps/desktop/src/host/remoteWorkspaceServiceCollection.ts"
 
   - id: "service.subagents"
     kind: "service"
@@ -3270,38 +3270,38 @@ nodes:
     label: "Conversation row action command authority"
     codeSeeds:
       - symbol: "resolveRowActionTarget"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/product-projection.ts"
       - symbol: "editUserQuery"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/fork-edit-retry.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/commands/handlers/fork-edit-retry.ts"
 
   - id: "service.selection-side-session-creation"
     kind: "service"
     label: "Selection side session command and atomic conversation fork"
     codeSeeds:
       - symbol: "createSelectionSideSession"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/commands/handlers/selection-side-session.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/commands/handlers/selection-side-session.ts"
       - symbol: "createSelectionSideConversation"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/session-fork.ts"
+        file: "packages/runtime/session/src/runtime/methods/session-fork.ts"
 
   - id: "service.project-memory-extraction-lifecycle"
     kind: "service"
     label: "Project Memory Extraction scheduler lifecycle"
     codeSeeds:
       - symbol: "createMemoryExtractionScheduler"
-        file: "apps/zcode-cli/packages/core/src/memory/extraction.ts"
+        file: "packages/runtime/session/src/memory/extraction.ts"
       - symbol: "scheduleProjectMemoryExtraction"
-        file: "apps/zcode-cli/packages/core/src/runtime/helpers/project-memory-extraction.ts"
+        file: "packages/runtime/session/src/runtime/helpers/project-memory-extraction.ts"
       - symbol: "createSessionFacade"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/session-facade.ts"
+        file: "packages/runtime/workspace/src/app/session-facade.ts"
 
   - id: "service.headless-cli-prompt-runtime"
     kind: "service"
     label: "Headless CLI prompt and target runtime"
     codeSeeds:
       - symbol: "runPrompt"
-        file: "apps/zcode-cli/packages/cli/src/prompt-command.ts"
+        file: "tools/zcode-cli/packages/cli/src/prompt-command.ts"
       - symbol: "run"
-        file: "apps/zcode-cli/packages/cli/src/run.ts"
+        file: "tools/zcode-cli/packages/cli/src/run.ts"
 
   - id: "service.project-memory-catalog"
     kind: "service"
@@ -3317,16 +3317,16 @@ nodes:
     label: "Subagent parent-routed blocking interaction broker"
     codeSeeds:
       - symbol: "createSubagentInteractionBroker"
-        file: "apps/zcode-cli/packages/core/src/runtime/helpers/subagent-interaction-broker.ts"
+        file: "packages/runtime/session/src/runtime/helpers/subagent-interaction-broker.ts"
       - symbol: "createProtocolInteractionBroker"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/interaction-broker.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/interaction-broker.ts"
 
   - id: "service.interaction-auto-resolution-runtime"
     kind: "service"
     label: "CLI interaction auto-resolution registry"
     codeSeeds:
       - symbol: "V4InteractionRegistry"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/interaction-registry.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/interaction-registry.ts"
       - symbol: "syncAppRuntimePreferences"
         file: "packages/services/src/zcode-agent/zcodeAgentService.ts"
       - symbol: "createZCodeAgentService"
@@ -3339,7 +3339,7 @@ nodes:
       - symbol: "loadAllOlder"
         file: "packages/ui/src/v4/conversationProjectionStore.ts"
       - symbol: "getRowsRange"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/conversation-topic-publisher.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/conversation-topic-publisher.ts"
 
   - id: "service.session-runtime-activation"
     kind: "service"
@@ -3348,11 +3348,11 @@ nodes:
       - "docs/v4-refactor/17-cold-resume-runtime-activation.md"
     codeSeeds:
       - symbol: "activateSessionForResume"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/server-operations.ts"
       - symbol: "ColdSessionResumeCoordinator"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/cold-session-resume.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/cold-session-resume.ts"
       - symbol: "createConversationV4Gateway"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/v4-bridge.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/v4-bridge.ts"
 
   - id: "service.persisted-remote-session-repair"
     kind: "service"
@@ -3361,20 +3361,20 @@ nodes:
       - "docs/v4-refactor/14-sessions-index.md"
     codeSeeds:
       - symbol: "repairPersistedRemoteSessionPaths"
-        file: "apps/zcode-cli/packages/core/src/runtime/helpers/persisted-remote-session-path-repair.ts"
+        file: "packages/runtime/session/src/runtime/helpers/persisted-remote-session-path-repair.ts"
       - symbol: "claimLegacySessionWorkspace"
-        file: "apps/zcode-cli/packages/adapters/src/storage/session-store/repositories/sessions.ts"
+        file: "packages/runtime/adapters/src/storage/session-store/repositories/sessions.ts"
       - symbol: "activateSessionForResume"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/server-operations.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/server-operations.ts"
 
   - id: "service.mcp-session-runtime"
     kind: "service"
     label: "Session-scoped live MCP runtime"
     codeSeeds:
       - symbol: "McpPort"
-        file: "apps/zcode-cli/packages/contracts/src/interfaces/mcp.port.ts"
+        file: "packages/runtime/contracts/src/interfaces/mcp.port.ts"
       - symbol: "createMcpConnectionPool"
-        file: "apps/zcode-cli/packages/adapters/src/mcp/pool.ts"
+        file: "packages/runtime/adapters/src/mcp/pool.ts"
 
   - id: "service.shared-browser-use-mcp-runtime"
     kind: "service"
@@ -3383,9 +3383,9 @@ nodes:
       - "docs/mcp-stateless-node-repl.md"
     codeSeeds:
       - symbol: "NodeMcpAdapter"
-        file: "apps/zcode-cli/packages/adapters/src/mcp/index.ts"
+        file: "packages/runtime/adapters/src/mcp/index.ts"
       - symbol: "createMcpConnectionPool"
-        file: "apps/zcode-cli/packages/adapters/src/mcp/pool.ts"
+        file: "packages/runtime/adapters/src/mcp/pool.ts"
 
   - id: "service.oauth"
     kind: "service"
@@ -3406,64 +3406,64 @@ nodes:
     label: "ZCode CLI agent OTLP telemetry"
     codeSeeds:
       - symbol: "AgentExecutionTelemetryRuntime"
-        file: "apps/zcode-cli/packages/telemetry/src/agent-trace-runtime.ts"
+        file: "tools/zcode-cli/packages/telemetry/src/agent-trace-runtime.ts"
       - symbol: "RuntimeTelemetryFacade"
-        file: "apps/zcode-cli/packages/core/src/telemetry/runtime-telemetry.ts"
+        file: "packages/runtime/session/src/telemetry/runtime-telemetry.ts"
 
   - id: "service.cli-device-mid"
     kind: "service"
     label: "ZCode CLI deviceMid ensure"
     codeSeeds:
       - symbol: "ensureCliDeviceMid"
-        file: "apps/zcode-cli/packages/adapters/src/device/cli-device-mid.ts"
+        file: "packages/runtime/adapters/src/device/cli-device-mid.ts"
 
   - id: "service.anthropic-request-options"
     kind: "service"
     label: "Anthropic model request metadata options"
     codeSeeds:
       - symbol: "createAnthropicRequestMetadataUserId"
-        file: "apps/zcode-cli/packages/adapters/src/model/anthropic-request-metadata.ts"
+        file: "packages/runtime/adapters/src/model/anthropic-request-metadata.ts"
       - symbol: "createGenerateTextOptions"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner-options.ts"
+        file: "packages/runtime/adapters/src/model/runner-options.ts"
       - symbol: "createStreamTextOptions"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner-options.ts"
+        file: "packages/runtime/adapters/src/model/runner-options.ts"
 
   - id: "service.model-request-session-type-attribution"
     kind: "service"
     label: "Runtime model request session type attribution"
     codeSeeds:
       - symbol: "resolveModelRequestSessionTypeFromTaskType"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/model-request-session-type.ts"
+        file: "packages/runtime/session/src/runtime/methods/model-request-session-type.ts"
       - symbol: "resolveModelRequestSessionType"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner-status.ts"
+        file: "packages/runtime/adapters/src/model/runner-status.ts"
       - symbol: "createModelRequestAttributionHeaders"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner-status.ts"
+        file: "packages/runtime/adapters/src/model/runner-status.ts"
 
   - id: "service.anthropic-reasoning-history-projection"
     kind: "service"
     label: "Anthropic request-local reasoning history projection"
     codeSeeds:
       - symbol: "AiSdkModelAdapter"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner.ts"
+        file: "packages/runtime/adapters/src/model/runner.ts"
       - symbol: "normalizeReasoningHistory"
-        file: "apps/zcode-cli/packages/adapters/src/model/reasoning-history-normalization.ts"
+        file: "packages/runtime/adapters/src/model/reasoning-history-normalization.ts"
       - symbol: "repairReasoningHistoryAfterSignatureRejection"
-        file: "apps/zcode-cli/packages/adapters/src/model/reasoning-history-normalization.ts"
+        file: "packages/runtime/adapters/src/model/reasoning-history-normalization.ts"
       - symbol: "runGenerateText"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner-generate.ts"
+        file: "packages/runtime/adapters/src/model/runner-generate.ts"
       - symbol: "runStreamText"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner-stream.ts"
+        file: "packages/runtime/adapters/src/model/runner-stream.ts"
 
   - id: "service.model-reasoning-request-projection"
     kind: "service"
     label: "Model request-local reasoning content projection"
     codeSeeds:
       - symbol: "toAiSdkMessages"
-        file: "apps/zcode-cli/packages/adapters/src/model/transform.ts"
+        file: "packages/runtime/adapters/src/model/transform.ts"
       - symbol: "withOpenAiCompatibleReasoningContent"
-        file: "apps/zcode-cli/packages/adapters/src/model/reasoning-content-compat.ts"
+        file: "packages/runtime/adapters/src/model/reasoning-content-compat.ts"
       - symbol: "withDeepSeekV4AnthropicThinkingReplay"
-        file: "apps/zcode-cli/packages/adapters/src/model/anthropic-reasoning-metadata.ts"
+        file: "packages/runtime/adapters/src/model/anthropic-reasoning-metadata.ts"
 
   - id: "service.usage-stats-bridge"
     kind: "service"
@@ -3494,15 +3494,15 @@ nodes:
       - "docs/document-skills-plugin.md"
     codeSeeds:
       - symbol: "OFFICIAL_PLUGIN_DEFINITIONS"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/official-plugin-definitions.ts"
+        file: "packages/runtime/workspace/src/app/official-plugin-definitions.ts"
       - symbol: "collectFilesystemPluginFiles"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/bundled-plugins.ts"
+        file: "packages/runtime/workspace/src/app/bundled-plugins.ts"
       - symbol: "collectSeaOfficialPluginAssets"
-        file: "apps/zcode-cli/packages/cli/scripts/sea-official-plugin-assets.mjs"
+        file: "tools/zcode-cli/packages/cli/scripts/sea-official-plugin-assets.mjs"
       - symbol: "enumeratePluginComponents"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/plugin-components.ts"
+        file: "packages/runtime/adapters/src/plugins/plugin-components.ts"
       - symbol: "loadPluginAgentProfiles"
-        file: "apps/zcode-cli/packages/bootstrap/src/subagents.ts"
+        file: "packages/runtime/workspace/src/subagents.ts"
     invariants:
       - "Every official packaging and seed whitelist preserves agents/, and document-skills completeness requires agents/judge.md before a cache is reusable."
 
@@ -3510,7 +3510,7 @@ nodes:
     kind: "service"
     label: "Official marketplace-aligned PPTX production skill"
     codeSeeds:
-      - file: "apps/zcode-cli/packages/document-skills-plugin/agents/judge.md"
+      - file: "tools/zcode-cli/packages/document-skills-plugin/agents/judge.md"
 
   - id: "service.cua-platform"
     kind: "service"
@@ -3545,7 +3545,7 @@ nodes:
       - "docs/testing/cua-e2e-case-catalog.md"
     codeSeeds:
       - symbol: "createWindowsCuaOperationIndicator"
-        file: "packages/desktop/src/main/windowsCuaOperationIndicator.ts"
+        file: "apps/desktop/src/main/windowsCuaOperationIndicator.ts"
       - symbol: "createCuaOperationTurnTracker"
         file: "packages/services/src/zcode-agent/cuaOperationTurnTracker.ts"
 
@@ -3561,8 +3561,8 @@ nodes:
     codeSeeds:
       - file: "scripts/build-cua-helper-app.mjs"
       - file: "scripts/package-cua-helper-release.mjs"
-      - file: "packages/desktop/electron-builder.config.js"
-      - file: "packages/desktop/src/main/desktopCuaHelperInstaller.ts"
+      - file: "apps/desktop/electron-builder.config.js"
+      - file: "apps/desktop/src/main/desktopCuaHelperInstaller.ts"
 
   - id: "state.cua-frame-pixel-authority"
     kind: "state-owner"
@@ -3572,7 +3572,7 @@ nodes:
       - "docs/cua/2026-08-18-frame-pixel-zoom-regression.md"
     codeSeeds:
       - file: "packages/zcode-cua/package.json"
-      - file: "apps/zcode-cli/packages/core/src/mcp/index.ts"
+      - file: "packages/runtime/session/src/mcp/index.ts"
     invariants:
       - "Official CUA raster bytes and adjacent image_ref reach the model unchanged."
       - "Coordinate strategy=event uses WindowServer provenance and never requires AX hit-test."
@@ -3584,10 +3584,10 @@ nodes:
     docs:
       - "docs/cua-permission-broker/cua-dev-mcp-runtime-assets.md"
     codeSeeds:
-      - file: "scripts/build-desktop-agent-cli.mjs"
-      - file: "apps/zcode-cli/packages/zcode-cua-plugin/scripts/computer-use-client.mjs"
+      - file: "scripts/build-desktop-pi.mjs"
+      - file: "tools/zcode-cli/packages/zcode-cua-plugin/scripts/computer-use-client.mjs"
       - symbol: "resolveOfficialPluginRoots"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/bundled-plugins.ts"
+        file: "packages/runtime/workspace/src/app/bundled-plugins.ts"
 
   - id: "service.cua-node-repl-bridge"
     kind: "service"
@@ -3596,11 +3596,11 @@ nodes:
       - "docs/cua/2026-08-24-cua-node-repl-sdk-migration-spec.md"
     codeSeeds:
       - symbol: "createNodeReplMcpRuntime"
-        file: "apps/zcode-cli/packages/node-repl-host/src/server.ts"
+        file: "plugins/node-repl-host/src/server.ts"
       - symbol: "createComputerUseBridgeGlobals"
-        file: "apps/zcode-cli/packages/node-repl-host/src/cua-bridge.ts"
+        file: "plugins/node-repl-host/src/cua-bridge.ts"
       - symbol: "createNodeReplCuaBroker"
-        file: "apps/zcode-cli/packages/node-repl-host/src/cua-broker.ts"
+        file: "plugins/node-repl-host/src/cua-broker.ts"
     invariants:
       - "Only node_repl js/js_add_node_module_dir/js_reset are model-visible; CUA is SDK-only."
       - "Subagent requests are rejected and remote callers attach to an existing shared host."
@@ -3614,7 +3614,7 @@ nodes:
       - symbol: "createComputerUseRuntime"
         file: "packages/zcode-cua/src/tools/computer-use-runtime.ts"
       - symbol: "setupComputerUseRuntime"
-        file: "apps/zcode-cli/packages/zcode-cua-plugin/scripts/computer-use-client.mjs"
+        file: "tools/zcode-cli/packages/zcode-cua-plugin/scripts/computer-use-client.mjs"
     invariants:
       - "Session keys use workspaceKey + remoteSessionId + sessionId."
       - "AccessibilitySession, frame freshness, kill switch, input holds, and possibly-sent remain runtime-owned."
@@ -3628,7 +3628,7 @@ nodes:
       - "docs/cua-get-app-state-user-title.md"
     codeSeeds:
       - symbol: "registerMcpTools"
-        file: "apps/zcode-cli/packages/core/src/mcp/index.ts"
+        file: "packages/runtime/session/src/mcp/index.ts"
       - symbol: "CuaToolCallBlock"
         file: "packages/ui/src/ToolCallBlocks/renderers/cua.tsx"
 
@@ -3637,9 +3637,9 @@ nodes:
     label: "Desktop app shutdown policy"
     codeSeeds:
       - symbol: "resolveAppShutdownPolicy"
-        file: "packages/desktop/src/main/appShutdownPolicy.ts"
+        file: "apps/desktop/src/main/appShutdownPolicy.ts"
       - symbol: "prepareAppQuit"
-        file: "packages/desktop/src/main/index.ts"
+        file: "apps/desktop/src/main/index.ts"
 
   - id: "service.data-directory-setting"
     kind: "service"
@@ -3657,25 +3657,25 @@ nodes:
       - symbol: "syncAppRuntimePreferences"
         file: "packages/services/src/zcode-agent/zcodeAgentService.ts"
       - symbol: "updateModelIoPreferences"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/model-io-preferences.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/model-io-preferences.ts"
 
   - id: "service.desktop-browser-screenshot-activity"
     kind: "service"
     label: "Desktop owner-renderer and target-guest bounded screenshot activity lease"
     codeSeeds:
       - symbol: "DesktopBrowserScreenshotActivityController"
-        file: "packages/desktop/src/main/browserView/browserScreenshotActivityController.ts"
+        file: "apps/desktop/src/main/browserView/browserScreenshotActivityController.ts"
 
   - id: "service.desktop-chromium-network-policy"
     kind: "service"
     label: "Desktop main Chromium Session proxy and certificate policy"
     docs:
-      - "apps/zcode-cli/docs/design/v2/model/http-proxy.md"
+      - "tools/zcode-cli/docs/design/v2/model/http-proxy.md"
     codeSeeds:
       - symbol: "applyDesktopChromiumNetworkPolicies"
-        file: "packages/desktop/src/main/desktopNetworkPolicy.ts"
+        file: "apps/desktop/src/main/desktopNetworkPolicy.ts"
       - symbol: "applyDesktopSessionNetworkPolicy"
-        file: "packages/desktop/src/main/desktopNetworkPolicy.ts"
+        file: "apps/desktop/src/main/desktopNetworkPolicy.ts"
 
   - id: "service.host-api-network-policy"
     kind: "service"
@@ -3688,7 +3688,7 @@ nodes:
       - symbol: "createLocalServices"
         file: "packages/services/src/node.ts"
       - symbol: "createRemoteWorkspaceServiceCollection"
-        file: "packages/desktop/src/host/remoteWorkspaceServiceCollection.ts"
+        file: "apps/desktop/src/host/remoteWorkspaceServiceCollection.ts"
 
   - id: "service.desktop-browser-tab-residency"
     kind: "service"
@@ -3697,7 +3697,7 @@ nodes:
       - "docs/browser-use/2026-07-31-browser-tab-residency-budget-spec.md"
     codeSeeds:
       - symbol: "BrowserGuestManager"
-        file: "packages/desktop/src/main/browserView/browserGuestManager.ts"
+        file: "apps/desktop/src/main/browserView/browserGuestManager.ts"
 
   - id: "service.workspace-identity-builder"
     kind: "service"
@@ -3722,16 +3722,16 @@ nodes:
       - symbol: "IPromptAttachmentTransferService"
         file: "packages/services/src/prompt-attachment-transfer/promptAttachmentTransfer.ts"
       - symbol: "createRemotePromptAttachmentTransferService"
-        file: "packages/desktop/src/host/promptAttachmentTransferService.ts"
+        file: "apps/desktop/src/host/promptAttachmentTransferService.ts"
 
   - id: "persistence.usage-observability-db"
     kind: "persistence"
     label: "ZCode CLI model, turn, and tool usage facts"
     codeSeeds:
       - symbol: "queryAppUsage"
-        file: "apps/zcode-cli/packages/adapters/src/storage/session-store/repositories/usage.ts"
+        file: "packages/runtime/adapters/src/storage/session-store/repositories/usage.ts"
       - symbol: "buildAppUsageSnapshot"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/usage-stats-builder.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/usage-stats-builder.ts"
 
   - id: "persistence.subagent-markdown"
     kind: "persistence"
@@ -3745,33 +3745,33 @@ nodes:
     label: "Session model change timeline parts"
     codeSeeds:
       - symbol: "persistPendingModelChangeTimeline"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/timeline-persistence.ts"
+        file: "packages/runtime/session/src/runtime/methods/timeline-persistence.ts"
       - symbol: "synthesizeEventsFromMessages"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/transcript-hydration.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/transcript-hydration.ts"
 
   - id: "persistence.session-media-artifacts"
     kind: "persistence"
     label: "Provider-neutral session media artifacts"
     docs:
       - "docs/plans/2026-08-17-video-input-support-plan.md"
-      - "apps/zcode-cli/docs/design/v2/message-attachments.md"
-      - "apps/zcode-cli/docs/design/v2/session-persistence.md"
+      - "tools/zcode-cli/docs/design/v2/message-attachments.md"
+      - "tools/zcode-cli/docs/design/v2/session-persistence.md"
     codeSeeds:
       - symbol: "persistToolResultMediaAttachments"
-        file: "apps/zcode-cli/packages/core/src/runtime/helpers/tool-result-media-persistence.ts"
+        file: "packages/runtime/session/src/runtime/helpers/tool-result-media-persistence.ts"
       - symbol: "hydrateMessageHistoryFromSession"
-        file: "apps/zcode-cli/packages/core/src/agent/session-history-hydrator.ts"
+        file: "packages/runtime/session/src/agent/session-history-hydrator.ts"
       - symbol: "NodeToolArtifactStore"
-        file: "apps/zcode-cli/packages/adapters/src/storage/index.ts"
+        file: "packages/runtime/adapters/src/storage/index.ts"
 
   - id: "persistence.assistant-message-model-provenance"
     kind: "persistence"
     label: "Persisted assistant provider and model provenance"
     codeSeeds:
       - symbol: "persistAssistantMessage"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/message-persistence.ts"
+        file: "packages/runtime/session/src/runtime/methods/message-persistence.ts"
       - symbol: "hydrateMessageHistoryFromSession"
-        file: "apps/zcode-cli/packages/core/src/agent/session-history-hydrator.ts"
+        file: "packages/runtime/session/src/agent/session-history-hydrator.ts"
 
   - id: "persistence.task-index"
     kind: "persistence"
@@ -3794,7 +3794,7 @@ nodes:
     label: "Per-session ModelIO JSONL diagnostics"
     codeSeeds:
       - symbol: "writeModelIODebugRecord"
-        file: "apps/zcode-cli/packages/adapters/src/model/runner-debug.ts"
+        file: "packages/runtime/adapters/src/model/runner-debug.ts"
       - symbol: "readModelTrajectory"
         file: "packages/services/src/zcode-agent/modelTrajectory.ts"
 
@@ -3803,7 +3803,7 @@ nodes:
     label: "Local Project Memory Markdown files"
     codeSeeds:
       - symbol: "resolveProjectMemoryRoot"
-        file: "apps/zcode-cli/packages/core/src/memory/project-root.ts"
+        file: "packages/runtime/session/src/memory/project-root.ts"
       - symbol: "createMemoryService"
         file: "packages/services/src/memory/memoryService.ts"
 
@@ -3819,11 +3819,11 @@ nodes:
     label: "Host telemetry state deviceMid"
     codeSeeds:
       - symbol: "ensureDesktopDeviceMidSync"
-        file: "packages/desktop/src/main/desktopDeviceMid.ts"
+        file: "apps/desktop/src/main/desktopDeviceMid.ts"
       - symbol: "createTelemetryCore"
         file: "packages/services/src/telemetry/telemetryCore.ts"
       - symbol: "ensureCliDeviceMid"
-        file: "apps/zcode-cli/packages/adapters/src/device/cli-device-mid.ts"
+        file: "packages/runtime/adapters/src/device/cli-device-mid.ts"
 
   - id: "persistence.native-search-shared-deps"
     kind: "persistence"
@@ -3885,7 +3885,7 @@ nodes:
       - symbol: "SessionPane"
         file: "packages/ui/src/v4/SessionPane.tsx"
       - symbol: "listProtocolSlashCommands"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/slash-commands.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/slash-commands.ts"
 
   - id: "surface.composer-at-context-picker"
     kind: "ui-surface"
@@ -3956,7 +3956,7 @@ nodes:
       - symbol: "useSkills"
         file: "packages/ui/src/hooks/useSkills.ts"
       - symbol: "getSkillReferenceCatalog"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/skill-reference-catalog.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/skill-reference-catalog.ts"
 
   - id: "capability.plugin-source-acquisition"
     kind: "capability"
@@ -3973,40 +3973,40 @@ nodes:
       - "docs/plugin-management-lifecycle-case-catalog.md"
     codeSeeds:
       - symbol: "loadMarketplaceFromSource"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/marketplace.ts"
+        file: "packages/runtime/adapters/src/plugins/marketplace.ts"
       - symbol: "resolvePluginSourceRoot"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/marketplace.ts"
+        file: "packages/runtime/adapters/src/plugins/marketplace.ts"
       - symbol: "resolveZipPluginSource"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/zip-source.ts"
+        file: "packages/runtime/adapters/src/plugins/zip-source.ts"
 
   - id: "service.plugin-source-materializer"
     kind: "service"
     label: "GitHub Archive or system Git plugin source materializer"
     codeSeeds:
       - symbol: "resolvePluginSourceRoot"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/marketplace.ts"
+        file: "packages/runtime/adapters/src/plugins/marketplace.ts"
       - symbol: "loadMarketplaceFromSource"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/marketplace.ts"
+        file: "packages/runtime/adapters/src/plugins/marketplace.ts"
       - symbol: "execGitCommand"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/marketplace.ts"
+        file: "packages/runtime/adapters/src/plugins/marketplace.ts"
 
   - id: "persistence.plugin-marketplace-installed-cache"
     kind: "persistence"
     label: "Known marketplace snapshots and installed plugin cache"
     codeSeeds:
       - symbol: "loadKnownMarketplacesSync"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/marketplace.ts"
+        file: "packages/runtime/adapters/src/plugins/marketplace.ts"
       - symbol: "copyMarketplaceDirectoryPlugins"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/marketplace.ts"
+        file: "packages/runtime/adapters/src/plugins/marketplace.ts"
       - symbol: "cacheMarketplacePlugin"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/marketplace.ts"
+        file: "packages/runtime/adapters/src/plugins/marketplace.ts"
 
   - id: "boundary.plugin-agent-host"
     kind: "delivery-boundary"
     label: "Plugin operations execute in the authoritative local or remote Agent Host"
     codeSeeds:
       - symbol: "updatePluginMarketplace"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/plugins.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/plugins.ts"
       - symbol: "PluginSyncService"
         file: "packages/services/src/plugin-sync/pluginSyncService.ts"
 
@@ -4025,11 +4025,11 @@ nodes:
       - "docs/plugin-management-lifecycle-case-catalog.md"
     codeSeeds:
       - symbol: "createConfig"
-        file: "apps/zcode-cli/packages/adapters/src/config/config-factory.ts"
+        file: "packages/runtime/adapters/src/config/config-factory.ts"
       - symbol: "mergeConfigs"
-        file: "apps/zcode-cli/packages/adapters/src/config/config-merger.ts"
+        file: "packages/runtime/adapters/src/config/config-merger.ts"
       - symbol: "resolveStartupPlugins"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/startup-marks.ts"
+        file: "packages/runtime/workspace/src/app/startup-marks.ts"
 
   - id: "surface.workspace-plugin-scope-controls"
     kind: "ui-surface"
@@ -4061,11 +4061,11 @@ nodes:
       - "插件有效配置"
     codeSeeds:
       - symbol: "createConfig"
-        file: "apps/zcode-cli/packages/adapters/src/config/config-factory.ts"
+        file: "packages/runtime/adapters/src/config/config-factory.ts"
       - symbol: "mergeConfigs"
-        file: "apps/zcode-cli/packages/adapters/src/config/config-merger.ts"
+        file: "packages/runtime/adapters/src/config/config-merger.ts"
       - symbol: "resolveEnabled"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/index.ts"
+        file: "packages/runtime/adapters/src/plugins/index.ts"
 
   - id: "persistence.workspace-plugin-project-config"
     kind: "persistence"
@@ -4075,7 +4075,7 @@ nodes:
       - "project enabledPlugins"
     codeSeeds:
       - symbol: "loadProjectConfigs"
-        file: "apps/zcode-cli/packages/adapters/src/config/project-config.adapter.ts"
+        file: "packages/runtime/adapters/src/config/project-config.adapter.ts"
       - symbol: "resolvePluginConfigPathForScope"
         file: "packages/services/src/settings-sync/settingsSyncService.ts"
 
@@ -4103,9 +4103,9 @@ nodes:
       - "docs/plugins/workspace-level-plugin-architecture.md"
     codeSeeds:
       - symbol: "configureZCodePlugin"
-        file: "apps/zcode-cli/packages/bootstrap/src/plugins.ts"
+        file: "packages/runtime/workspace/src/plugins.ts"
       - symbol: "resolvePluginMcpServers"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/mcp.ts"
+        file: "packages/runtime/adapters/src/plugins/mcp.ts"
       - symbol: "PluginConfigControls"
         file: "packages/ui/src/settings/PluginConfigControls.tsx"
 
@@ -4122,8 +4122,8 @@ nodes:
     docs:
       - "docs/testing/plugin-management-lifecycle-e2e-coverage-matrix.md"
     codeSeeds:
-      - file: "apps/zcode-cli/packages/adapters/tests/plugins.test.ts"
-      - file: "apps/zcode-cli/packages/bootstrap/tests/marketplace-import-e2e.test.ts"
+      - file: "packages/runtime/adapters/tests/plugins.test.ts"
+      - file: "packages/runtime/workspace/tests/marketplace-import-e2e.test.ts"
 
   - id: "capability.plugin-catalog-runtime-separation"
     kind: "capability"
@@ -4139,15 +4139,15 @@ nodes:
       - "docs/adr/0001-store-listing-in-marketplace-catalog.md"
     codeSeeds:
       - symbol: "seedBundledOfficialPlugins"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/bundled-plugins.ts"
+        file: "packages/runtime/workspace/src/app/bundled-plugins.ts"
       - symbol: "writeOfficialMarketplace"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/bundled-plugins.ts"
+        file: "packages/runtime/workspace/src/app/bundled-plugins.ts"
       - symbol: "uninstallZCodeMarketplacePlugin"
-        file: "apps/zcode-cli/packages/bootstrap/src/plugins.ts"
+        file: "packages/runtime/workspace/src/plugins.ts"
       - symbol: "describeMarketplacePlugin"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/marketplace.ts"
+        file: "packages/runtime/adapters/src/plugins/marketplace.ts"
       - symbol: "discoverNodePluginsSync"
-        file: "apps/zcode-cli/packages/adapters/src/plugins/index.ts"
+        file: "packages/runtime/adapters/src/plugins/index.ts"
       - symbol: "buildStoreItems"
         file: "packages/ui/src/settings/pluginStoreListing.ts"
       - symbol: "PluginStoreDetailView"
@@ -4160,11 +4160,11 @@ nodes:
       - "docs/specs/builtin-plugin-catalog-runtime-separation.md"
     codeSeeds:
       - symbol: "suppressedBuiltins"
-        file: "apps/zcode-cli/packages/adapters/src/config/schema.ts"
+        file: "packages/runtime/adapters/src/config/schema.ts"
       - symbol: "addSuppressedBuiltinInFileConfig"
-        file: "apps/zcode-cli/packages/adapters/src/config/file-config.adapter.ts"
+        file: "packages/runtime/adapters/src/config/file-config.adapter.ts"
       - symbol: "removeSuppressedBuiltinInFileConfig"
-        file: "apps/zcode-cli/packages/adapters/src/config/file-config.adapter.ts"
+        file: "packages/runtime/adapters/src/config/file-config.adapter.ts"
 
   - id: "service.plugin-catalog-detail"
     kind: "service"
@@ -4174,7 +4174,7 @@ nodes:
       - "docs/plugin-marketplace-ui-ux.md"
     codeSeeds:
       - symbol: "describeZCodePlugin"
-        file: "apps/zcode-cli/packages/bootstrap/src/plugins.ts"
+        file: "packages/runtime/workspace/src/plugins.ts"
       - symbol: "describePlugin"
         file: "packages/ui/src/store/pluginManagementStore.ts"
       - symbol: "PluginStoreDetailView"
@@ -4187,8 +4187,8 @@ nodes:
       - "docs/plugin-management-lifecycle-case-catalog.md"
       - "docs/testing/plugin-management-lifecycle-e2e-coverage-matrix.md"
     codeSeeds:
-      - file: "apps/zcode-cli/packages/bootstrap/tests/plugins.test.ts"
-      - file: "apps/zcode-cli/packages/adapters/tests/plugins.test.ts"
+      - file: "packages/runtime/workspace/tests/plugins.test.ts"
+      - file: "packages/runtime/adapters/tests/plugins.test.ts"
 
   - id: "capability.plugin-reference"
     kind: "capability"
@@ -4288,9 +4288,9 @@ nodes:
       - "冻结插件目录"
     codeSeeds:
       - symbol: "buildPluginReferenceCatalog"
-        file: "apps/zcode-cli/packages/core/src/plugin-reference/catalog.ts"
+        file: "packages/runtime/session/src/plugin-reference/catalog.ts"
       - symbol: "resolveStartupPlugins"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/startup-marks.ts"
+        file: "packages/runtime/workspace/src/app/startup-marks.ts"
 
   - id: "state.session-skill-catalog"
     kind: "state-owner"
@@ -4300,16 +4300,16 @@ nodes:
       - "Session Skill 快照"
     codeSeeds:
       - symbol: "getSkillCatalog"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/context.ts"
+        file: "packages/runtime/session/src/runtime/methods/context.ts"
       - symbol: "ensureContextInitialized"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/context.ts"
+        file: "packages/runtime/session/src/runtime/methods/context.ts"
 
   - id: "service.skill-reference-catalog"
     kind: "service"
     label: "skills/referenceCatalog protocol query (session vs workspace authority)"
     codeSeeds:
       - symbol: "getSkillReferenceCatalog"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/skill-reference-catalog.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/skill-reference-catalog.ts"
       - symbol: "getSkillReferenceCatalog"
         file: "packages/services/src/zcode-agent/zcodeAgentService.ts"
 
@@ -4318,7 +4318,7 @@ nodes:
     label: "plugins/referenceCatalog protocol query (session vs workspace authority)"
     codeSeeds:
       - symbol: "getPluginReferenceCatalog"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/plugins.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/plugins.ts"
       - symbol: "getPluginReferenceCatalog"
         file: "packages/services/src/zcode-agent/zcodeAgentService.ts"
 
@@ -4334,9 +4334,9 @@ nodes:
       - "docs/plugin-management-lifecycle-case-catalog.md"
     codeSeeds:
       - symbol: "resolveSuggestedPluginReference"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/plugin-reference-catalog.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/plugin-reference-catalog.ts"
       - symbol: "withPluginOperationSignal"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/server.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/server.ts"
       - symbol: "resolveSuggestedPluginReference"
         file: "packages/services/src/zcode-agent/zcodeAgentService.ts"
 
@@ -4345,18 +4345,18 @@ nodes:
     label: "Turn plugin_reference reminder injection (live capability intersection)"
     codeSeeds:
       - symbol: "buildPluginReferenceReminderBody"
-        file: "apps/zcode-cli/packages/core/src/plugin-reference/reminder.ts"
+        file: "packages/runtime/session/src/plugin-reference/reminder.ts"
       - symbol: "injectPluginReferenceReminderFromTurn"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/plugin-reference.ts"
+        file: "packages/runtime/session/src/runtime/methods/plugin-reference.ts"
 
   - id: "persistence.plugin-reference-reminder-history"
     kind: "persistence"
     label: "Append-only model-only plugin_reference notices in session history"
     codeSeeds:
       - symbol: "persistSyntheticUserNoticeForSession"
-        file: "apps/zcode-cli/packages/core/src/runtime/methods/message-persistence.ts"
+        file: "packages/runtime/session/src/runtime/methods/message-persistence.ts"
       - symbol: "hydrateMessageHistoryFromSession"
-        file: "apps/zcode-cli/packages/core/src/agent/session-history-hydrator.ts"
+        file: "packages/runtime/session/src/agent/session-history-hydrator.ts"
 
   - id: "boundary.local-development-runtime"
     kind: "delivery-boundary"
@@ -4389,44 +4389,44 @@ nodes:
       - "docs/testing/conversation-session-fault-e2e-coverage-matrix.md"
       - "docs/testing/conversation-session-network-sse-decision-worksheet.md"
     codeSeeds:
-      - file: "apps/zcode-cli/packages/core/tests/runtime-stream-recovery.test.ts"
-      - file: "apps/zcode-cli/packages/bootstrap/tests/product-projection.test.ts"
+      - file: "packages/runtime/session/tests/runtime-stream-recovery.test.ts"
+      - file: "packages/runtime/workspace/tests/product-projection.test.ts"
 
   - id: "evidence.development-storage-isolation"
     kind: "evidence"
     label: "Development storage Docker E2E and path tests"
     codeSeeds:
-      - file: "packages/desktop/test/e2e/conversation-session/conversation-session-development-storage-isolation.test.ts"
+      - file: "apps/desktop/test/e2e/conversation-session/conversation-session-development-storage-isolation.test.ts"
       - file: "packages/shared/test/storageProfile.test.ts"
-      - file: "packages/desktop/test/desktopStorageProfile.test.ts"
+      - file: "apps/desktop/test/desktopStorageProfile.test.ts"
 
   - id: "evidence.model-io-full-retention-tests"
     kind: "evidence"
     label: "ModelIO full retention schema, UI, protocol, and writer tests"
     codeSeeds:
-      - file: "apps/zcode-cli/packages/bootstrap/tests/zcode-protocol.test.ts"
-      - file: "apps/zcode-cli/packages/adapters/tests/runner.test.ts"
+      - file: "packages/runtime/workspace/tests/zcode-protocol.test.ts"
+      - file: "packages/runtime/adapters/tests/runner.test.ts"
 
   - id: "evidence.model-request-session-type-tests"
     kind: "evidence"
     label: "Model request session type classification and transport tests"
     codeSeeds:
-      - file: "apps/zcode-cli/packages/core/tests/model-request-session-type.test.ts"
-      - file: "apps/zcode-cli/packages/adapters/tests/runner-options.test.ts"
-      - file: "apps/zcode-cli/packages/adapters/tests/runner.test.ts"
+      - file: "packages/runtime/session/tests/model-request-session-type.test.ts"
+      - file: "packages/runtime/adapters/tests/runner-options.test.ts"
+      - file: "packages/runtime/adapters/tests/runner.test.ts"
 
   - id: "evidence.mcp-runtime-tests"
     kind: "evidence"
     label: "MCP runtime, tool bridge, and lifecycle tests"
     codeSeeds:
-      - file: "apps/zcode-cli/packages/core/tests/mcp-runtime.test.ts"
-      - file: "apps/zcode-cli/packages/core/tests/mcp-tool-bridge.test.ts"
-      - file: "apps/zcode-cli/packages/adapters/tests/mcp.test.ts"
-      - file: "apps/zcode-cli/packages/adapters/tests/mcp-process-lifecycle.test.ts"
-      - file: "apps/zcode-cli/packages/adapters/tests/mcp-version-negotiation.test.ts"
-      - file: "packages/desktop/test/upstreamReplayServer.test.ts"
-      - file: "packages/desktop/test/e2e/settings/mcp/mcp-dual-era-version-negotiation.test.ts"
-      - file: "packages/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-browser-use-iab-multisession.test.ts"
+      - file: "packages/runtime/session/tests/mcp-runtime.test.ts"
+      - file: "packages/runtime/session/tests/mcp-tool-bridge.test.ts"
+      - file: "packages/runtime/adapters/tests/mcp.test.ts"
+      - file: "packages/runtime/adapters/tests/mcp-process-lifecycle.test.ts"
+      - file: "packages/runtime/adapters/tests/mcp-version-negotiation.test.ts"
+      - file: "apps/desktop/test/upstreamReplayServer.test.ts"
+      - file: "apps/desktop/test/e2e/settings/mcp/mcp-dual-era-version-negotiation.test.ts"
+      - file: "apps/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-browser-use-iab-multisession.test.ts"
 
   - id: "state.window-host-controller-projection"
     kind: "state-owner"
@@ -4445,9 +4445,9 @@ nodes:
       - "docs/architecture/r1-single-window-host-refactor.md"
     codeSeeds:
       - symbol: "createWindowRemoteConnectionRegistry"
-        file: "packages/desktop/src/host/windowRemoteConnectionRegistry.ts"
+        file: "apps/desktop/src/host/windowRemoteConnectionRegistry.ts"
       - symbol: "createRemoteWorkspaceSessionManager"
-        file: "packages/desktop/src/main/desktopRemoteSessions.ts"
+        file: "apps/desktop/src/main/desktopRemoteSessions.ts"
 
   - id: "evidence.ssh-remote-p0-e2e"
     kind: "evidence"
@@ -4457,8 +4457,8 @@ nodes:
       - "docs/conversation-session-case-catalog.md"
       - "docs/testing/conversation-session-e2e-coverage-matrix.md"
     codeSeeds:
-      - file: "packages/desktop/test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-p0.test.ts"
-      - file: "packages/desktop/test/e2e/conversation-session/remote/connection/manual-review/pending/conversation-session-ssh-remote-cancel-retry.test.ts"
+      - file: "apps/desktop/test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-p0.test.ts"
+      - file: "apps/desktop/test/e2e/conversation-session/remote/connection/manual-review/pending/conversation-session-ssh-remote-cancel-retry.test.ts"
 
   - id: "capability.unified-zcode-lite-server"
     kind: "capability"
@@ -4510,7 +4510,7 @@ nodes:
       - symbol: "Root"
         file: "packages/ui/src/Root.tsx"
       - file: "packages/web/src/main.tsx"
-      - file: "packages/desktop/src/renderer/src/main.tsx"
+      - file: "apps/desktop/src/renderer/src/main.tsx"
 
   - id: "capability.remote-conversation-workspace"
     kind: "capability"
@@ -4548,7 +4548,7 @@ nodes:
       - "docs/ui/ssh-config-alias.md"
     codeSeeds:
       - symbol: "SourceServerDirectory.recordHandshake"
-        file: "packages/desktop/src/host/sourceServerDirectory.ts"
+        file: "apps/desktop/src/host/sourceServerDirectory.ts"
       - symbol: "RemoteConnectionDialog"
         file: "packages/ui/src/SSHDialog.tsx"
       - symbol: "SourceServerManagementPanel"
@@ -4603,7 +4603,7 @@ nodes:
       - "docs/architecture/r3-source-server-remote-architecture.md"
     codeSeeds:
       - symbol: "createSourceServerManagementService"
-        file: "packages/desktop/src/host/sourceServerManagementService.ts"
+        file: "apps/desktop/src/host/sourceServerManagementService.ts"
       - symbol: "useSourceServerOperationLogs"
         file: "packages/ui/src/hooks/useSourceServerOperationLogs.ts"
       - symbol: "SourceServerUpdateActivity"
@@ -4629,9 +4629,9 @@ nodes:
       - symbol: "useRemoteWorkspaceHistory"
         file: "packages/ui/src/root/useRemoteWorkspaceHistory.ts"
       - symbol: "SourceServerConnectionManager"
-        file: "packages/desktop/src/host/sourceServerConnectionManager.ts"
+        file: "apps/desktop/src/host/sourceServerConnectionManager.ts"
       - symbol: "createWindowRemoteConnectionRegistry"
-        file: "packages/desktop/src/host/windowRemoteConnectionRegistry.ts"
+        file: "apps/desktop/src/host/windowRemoteConnectionRegistry.ts"
 
   - id: "persistence.remote-open-workspace-set"
     kind: "persistence"
@@ -4661,9 +4661,9 @@ nodes:
     label: "Desktop-only Source user/server settings attachment"
     codeSeeds:
       - symbol: "createSourceSettingsServiceCollection"
-        file: "packages/desktop/src/host/sourceSettingsServiceCollection.ts"
+        file: "apps/desktop/src/host/sourceSettingsServiceCollection.ts"
       - symbol: "createWindowHostAttachmentRegistry"
-        file: "packages/desktop/src/host/windowHostAttachmentRegistry.ts"
+        file: "apps/desktop/src/host/windowHostAttachmentRegistry.ts"
 
   - id: "persistence.source-workspace-migration-ledger"
     kind: "persistence"
@@ -4679,7 +4679,7 @@ nodes:
       - "docs/architecture/r3-source-server-remote-architecture.md"
     codeSeeds:
       - symbol: "SourceServerDirectory"
-        file: "packages/desktop/src/host/sourceServerDirectory.ts"
+        file: "apps/desktop/src/host/sourceServerDirectory.ts"
 
   - id: "service.zcode-stable-launcher"
     kind: "service"
@@ -4699,11 +4699,11 @@ nodes:
       - "docs/architecture/r3-source-server-remote-architecture.md"
     codeSeeds:
       - symbol: "SourceServerConnectionManager"
-        file: "packages/desktop/src/host/sourceServerConnectionManager.ts"
+        file: "apps/desktop/src/host/sourceServerConnectionManager.ts"
       - symbol: "createWindowRemoteConnectionRegistry"
-        file: "packages/desktop/src/host/windowRemoteConnectionRegistry.ts"
+        file: "apps/desktop/src/host/windowRemoteConnectionRegistry.ts"
       - symbol: "createRemoteWorkspaceSessionManager"
-        file: "packages/desktop/src/main/desktopRemoteSessions.ts"
+        file: "apps/desktop/src/main/desktopRemoteSessions.ts"
 
   - id: "service.source-server-workspace-mapper"
     kind: "service"
@@ -4738,19 +4738,19 @@ nodes:
       - symbol: "createSourceServerTransportAdapter"
         file: "packages/server/src/source-server/transportAdapter.ts"
       - symbol: "connectServerRemoteOverDuplex"
-        file: "packages/desktop/src/host/serverRemoteConnection.ts"
+        file: "apps/desktop/src/host/serverRemoteConnection.ts"
 
   - id: "evidence.browser-screenshot-surface-tests"
     kind: "evidence"
     label: "Browser screenshot surface and bounded activity coverage"
     codeSeeds:
-      - file: "packages/desktop/scripts/browser-background-activity-smoke.mjs"
+      - file: "apps/desktop/scripts/browser-background-activity-smoke.mjs"
 
   - id: "evidence.browser-webview-video-recording-tests"
     kind: "evidence"
     label: "Browser WebView recording schema, SDK, main, artifact and runtime coverage"
     codeSeeds:
-      - file: "apps/zcode-cli/packages/core/tests/browser-client.test.ts"
+      - file: "packages/runtime/session/tests/browser-client.test.ts"
 
   - id: "evidence.embedded-browser-network-policy-tests"
     kind: "evidence"
@@ -4765,30 +4765,30 @@ nodes:
     docs:
       - "docs/superpowers/specs/2026-08-25-host-api-proxy-design.md"
     codeSeeds:
-      - file: "packages/desktop/src/host/remoteWorkspaceServiceCollection.ts"
+      - file: "apps/desktop/src/host/remoteWorkspaceServiceCollection.ts"
 
   - id: "evidence.embedded-browser-responsive-viewport-tests"
     kind: "evidence"
     label: "Responsive browser viewport interaction coverage"
     codeSeeds:
-      - file: "packages/desktop/test/e2e/browser/design/browser-human-viewport-preference.test.ts"
+      - file: "apps/desktop/test/e2e/browser/design/browser-human-viewport-preference.test.ts"
 
   - id: "evidence.browser-use-agent-guidance-tests"
     kind: "evidence"
     label: "Browser Use bundled and fallback agent guidance coverage"
     codeSeeds:
-      - file: "apps/zcode-cli/packages/core/tests/browser-manifest.test.ts"
+      - file: "packages/runtime/session/tests/browser-manifest.test.ts"
 
   - id: "evidence.browser-use-plugin-distribution-tests"
     kind: "evidence"
     label: "Browser Use package, manifest, seed, SEA, and cache version alignment coverage"
     codeSeeds:
-      - file: "apps/zcode-cli/packages/bootstrap/tests/plugins.test.ts"
-      - file: "apps/zcode-cli/packages/bootstrap/tests/bundled-plugins-resilience.test.ts"
-      - file: "apps/zcode-cli/packages/cli/tests/build-sea.test.mjs"
-      - file: "apps/zcode-cli/packages/adapters/tests/plugins.test.ts"
-      - file: "apps/zcode-cli/packages/node-repl-host/test/mcp-server.test.ts"
-      - file: "packages/desktop/test/runtime-asset-scripts.test.ts"
+      - file: "packages/runtime/workspace/tests/plugins.test.ts"
+      - file: "packages/runtime/workspace/tests/bundled-plugins-resilience.test.ts"
+      - file: "tools/zcode-cli/packages/cli/tests/build-sea.test.mjs"
+      - file: "packages/runtime/adapters/tests/plugins.test.ts"
+      - file: "plugins/node-repl-host/test/mcp-server.test.ts"
+      - file: "apps/desktop/test/runtime-asset-scripts.test.ts"
   - id: "capability.side-pane-tab-strip"
     kind: "capability"
     label: "Responsive Side Pane tab strip"
@@ -4842,7 +4842,7 @@ nodes:
     label: "Electron BrowserWindow maximize and Windows build state"
     codeSeeds:
       - symbol: "createBrowserWindow"
-        file: "packages/desktop/src/main/desktopWindowChrome.ts"
+        file: "apps/desktop/src/main/desktopWindowChrome.ts"
 
   - id: "evidence.browser-tab-residency-tests"
     kind: "evidence"
@@ -4887,7 +4887,7 @@ nodes:
       - "docs/specs/workspace-hook-trust-persistent-only.md"
     codeSeeds:
       - symbol: "WorkspaceHookReviewController"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/workspace-hook-review-controller.ts"
+        file: "packages/runtime/workspace/src/app/workspace-hook-review-controller.ts"
       - symbol: "useWorkspaceHookInlineTrust"
         file: "packages/ui/src/settings/useWorkspaceHookInlineTrust.ts"
 
@@ -4904,7 +4904,7 @@ nodes:
       - "docs/chat/conversation-hook-turn-summary.md"
     codeSeeds:
       - symbol: "ProductProjection.onHookRunLifecycle"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/product-projection.ts"
       - symbol: "ConversationHookDetailsAction"
         file: "packages/ui/src/v4/ConversationHookDetailsAction.tsx"
       - symbol: "ConversationTurnGroup"
@@ -4984,16 +4984,16 @@ nodes:
     label: "Runtime Workspace Hook review and Trust mutation controller"
     codeSeeds:
       - symbol: "WorkspaceHookReviewController"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/workspace-hook-review-controller.ts"
+        file: "packages/runtime/workspace/src/app/workspace-hook-review-controller.ts"
 
   - id: "service.workspace-hook-settings-pretrust"
     kind: "service"
     label: "Workspace-scoped Settings pretrust authority without a task"
     codeSeeds:
       - symbol: "grantWorkspaceHookTrust"
-        file: "apps/zcode-cli/packages/bootstrap/src/workspace-hook-trust-cli.ts"
+        file: "packages/runtime/workspace/src/workspace-hook-trust-cli.ts"
       - symbol: "grantWorkspaceHookTrustForProtocol"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/workspace-hook-trust.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/workspace-hook-trust.ts"
       - symbol: "createHooksService"
         file: "packages/services/src/hooks/hooksService.ts"
 
@@ -5002,23 +5002,23 @@ nodes:
     label: "Trusted Host-owned Workspace Hook managed policy provider"
     codeSeeds:
       - symbol: "WorkspaceHookPolicyProvider"
-        file: "apps/zcode-cli/packages/core/src/hooks/workspace-hook-policy.ts"
+        file: "packages/runtime/session/src/hooks/workspace-hook-policy.ts"
       - symbol: "ZCodeProtocolAgentDependencies"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol/server-types.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol/server-types.ts"
 
   - id: "persistence.workspace-hook-trust-store"
     kind: "persistence"
     label: "User-owned Workspace Hook persistent Trust store"
     codeSeeds:
       - symbol: "FileWorkspaceHookTrustStore"
-        file: "apps/zcode-cli/packages/adapters/src/storage/workspace-hook-trust-store.ts"
+        file: "packages/runtime/adapters/src/storage/workspace-hook-trust-store.ts"
 
   - id: "evidence.workspace-hook-persistent-trust-tests"
     kind: "evidence"
     label: "Workspace Hook Settings, controller, identity, and Trust store coverage"
     codeSeeds:
-      - file: "apps/zcode-cli/packages/bootstrap/tests/workspace-hook-review-controller.test.ts"
-      - file: "apps/zcode-cli/packages/adapters/tests/workspace-hook-trust-store.test.ts"
+      - file: "packages/runtime/workspace/tests/workspace-hook-review-controller.test.ts"
+      - file: "packages/runtime/adapters/tests/workspace-hook-trust-store.test.ts"
   - id: "capability.workflow-run-confirmation"
     kind: "capability"
     label: "CreateWorkflow run confirmation gate with analysis preview"
@@ -5030,16 +5030,16 @@ nodes:
       - "工作流权限"
     docs:
       - "docs/dynamic-workflow/launch.md"
-      - "apps/zcode-cli/packages/dynamic-workflow/docs/analysis.md"
+      - "tools/zcode-cli/packages/dynamic-workflow/docs/analysis.md"
     codeSeeds:
       - symbol: "createWorkflowToolEntry"
-        file: "apps/zcode-cli/packages/core/src/tool/handlers/create-workflow.ts"
+        file: "packages/runtime/session/src/tool/handlers/create-workflow.ts"
       - symbol: "resolveToolPermission"
-        file: "apps/zcode-cli/packages/core/src/tool/executor/permission-flow.ts"
+        file: "packages/runtime/session/src/tool/executor/permission-flow.ts"
       - symbol: "buildProtocolPermissionOptions"
-        file: "apps/zcode-cli/packages/bootstrap/src/permission-options.ts"
+        file: "packages/runtime/workspace/src/permission-options.ts"
       - symbol: "onPermissionRequested"
-        file: "apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/product-projection.ts"
+        file: "packages/runtime/workspace/src/zcode-protocol-v4/product-projection.ts"
 
   - id: "surface.workflow-run-confirmation-dialog"
     kind: "ui-surface"
@@ -5068,25 +5068,25 @@ nodes:
       - "运行工作流"
     docs:
       - "docs/dynamic-workflow/presentation.md"
-      - "apps/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md"
-      - "apps/zcode-cli/packages/dynamic-workflow/docs/analysis.md"
+      - "tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md"
+      - "tools/zcode-cli/packages/dynamic-workflow/docs/analysis.md"
     codeSeeds:
       - symbol: "createWorkflowToolEntry"
-        file: "apps/zcode-cli/packages/core/src/tool/handlers/create-workflow.ts"
+        file: "packages/runtime/session/src/tool/handlers/create-workflow.ts"
       - symbol: "runWorkflowScript"
-        file: "apps/zcode-cli/packages/dynamic-workflow-runtime/src/harness.ts"
+        file: "tools/zcode-cli/packages/dynamic-workflow-runtime/src/harness.ts"
       - symbol: "WorkflowEngine"
-        file: "apps/zcode-cli/packages/dynamic-workflow/src/engine/engine.ts"
+        file: "tools/zcode-cli/packages/dynamic-workflow/src/engine/engine.ts"
       - symbol: "createAgentRuntimeWorkflowDriver"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/workflow-driver.ts"
+        file: "packages/runtime/workspace/src/app/workflow-driver.ts"
       - symbol: "createScriptWorkflowAgentRuntime"
-        file: "apps/zcode-cli/packages/bootstrap/src/app/script-workflow-child-runtime.ts"
+        file: "packages/runtime/workspace/src/app/script-workflow-child-runtime.ts"
       - symbol: "BackgroundTaskTracker"
-        file: "apps/zcode-cli/packages/core/src/tool/executor/background-tasks.ts"
+        file: "packages/runtime/session/src/tool/executor/background-tasks.ts"
       - symbol: "statePatchSchema"
         file: "packages/shared/src/zcode-protocol-v4/delta.ts"
       - symbol: "createDwfJournalStore"
-        file: "apps/zcode-cli/packages/adapters/src/storage/session-store/repositories/dwf-journal.ts"
+        file: "packages/runtime/adapters/src/storage/session-store/repositories/dwf-journal.ts"
 
   - id: "surface.workflow-run-detail-pane"
     kind: "ui-surface"
@@ -5175,11 +5175,11 @@ nodes:
       - "docs/dynamic-workflow/launch.md"
     codeSeeds:
       - symbol: "listWorkflowRunsToolEntry"
-        file: "apps/zcode-cli/packages/core/src/tool/handlers/list-workflow-runs.ts"
+        file: "packages/runtime/session/src/tool/handlers/list-workflow-runs.ts"
       - symbol: "getWorkflowRunToolEntry"
-        file: "apps/zcode-cli/packages/core/src/tool/handlers/get-workflow-run.ts"
+        file: "packages/runtime/session/src/tool/handlers/get-workflow-run.ts"
       - symbol: "createDwfJournalStore"
-        file: "apps/zcode-cli/packages/adapters/src/storage/session-store/repositories/dwf-journal.ts"
+        file: "packages/runtime/adapters/src/storage/session-store/repositories/dwf-journal.ts"
 
   - id: "surface.submit-result-tool-card"
     kind: "ui-surface"
@@ -5197,18 +5197,18 @@ nodes:
       - symbol: "ZCODE_KNOWN_TOOL_NAMES"
         file: "packages/shared/src/tool-identity.ts"
       - symbol: "SUBMIT_RESULT_TOOL_NAME"
-        file: "apps/zcode-cli/packages/contracts/src/tools/submit-result.ts"
+        file: "packages/runtime/contracts/src/tools/submit-result.ts"
 
   - id: "state.workflow-run-journal"
     kind: "state-owner"
     label: "Dynamic workflow run journal and cancel registry (engine-owned run truth)"
     docs:
-      - "apps/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md"
+      - "tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md"
     codeSeeds:
       - symbol: "JournalStorePort"
-        file: "apps/zcode-cli/packages/dynamic-workflow/src/engine/types.ts"
+        file: "tools/zcode-cli/packages/dynamic-workflow/src/engine/types.ts"
       - symbol: "SqliteDwfJournalStore"
-        file: "apps/zcode-cli/packages/adapters/src/storage/session-store/repositories/dwf-journal.ts"
+        file: "packages/runtime/adapters/src/storage/session-store/repositories/dwf-journal.ts"
 
   - id: "capability.conversation-sharing"
     kind: "capability"
@@ -5279,7 +5279,7 @@ nodes:
     label: "Shared context import status and provenance"
     codeSeeds:
       - symbol: "transitionSharedContextImport"
-        file: "apps/zcode-cli/packages/adapters/src/storage/session-store/sqlite-session-store.ts"
+        file: "packages/runtime/adapters/src/storage/session-store/sqlite-session-store.ts"
 
   - id: "service.zcode-agent-connection-scope"
     kind: "service"
@@ -5301,7 +5301,7 @@ nodes:
       - file: "packages/ui/src/settings/pluginSearch.ts"
       - file: "packages/ui/src/settings/PluginStoreListView.tsx"
       - file: "packages/ui/src/settings/pluginCapabilityProjection.ts"
-      - file: "apps/zcode-cli/packages/bootstrap/src/app/official-plugin-definitions.ts"
+      - file: "packages/runtime/workspace/src/app/official-plugin-definitions.ts"
     invariants:
       - "Creator only prefills an unsent draft using the target host official skill path."
       - "Market and User management share the two-item menu; Workspace config adds no marketplace mutations."
@@ -5339,7 +5339,7 @@ nodes:
     aliases: ["插件启动预算", "无插件启动", "plugin startup degraded"]
     docs: ["docs/workspace-capability-discovery-cache.md"]
     codeSeeds:
-      - file: "apps/zcode-cli/packages/bootstrap/src/app/bundled-plugins.ts"
+      - file: "packages/runtime/workspace/src/app/bundled-plugins.ts"
         symbol: "createOfficialPluginPreparation"
       - file: "packages/services/src/zcode-agent/zcodeAgentService.ts"
         symbol: "onDynamicPluginStartupDegraded"

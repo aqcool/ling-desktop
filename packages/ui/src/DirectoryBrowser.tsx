@@ -1,8 +1,9 @@
 import { useEffect, useState, useRef, useEffectEvent } from "react";
 import type { IServiceAccessor } from "@zcode/services";
 import type { FileEntry } from "@zcode/shared";
-import { FolderIcon, FolderSymlinkIcon, LoaderCircle } from "lucide-react";
-import { Button } from "@/components/ui/button.js";
+import { FolderIcon, FolderSymlinkIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
@@ -281,7 +282,7 @@ export function DirectoryBrowser({
       >
         {/* 上级目录 */}
         {currentPath && currentPath !== "/" ? (
-          <button
+          <ActionButton
             onClick={handleGoUp}
             // 滚动容器是纵向 flex 布局，子项默认允许 shrink；
             // 当目录很多触发滚动时，首行“返回上级”会被压缩导致高度变化。
@@ -289,7 +290,7 @@ export function DirectoryBrowser({
           >
             <FolderIcon className="size-4 shrink-0 text-foreground-subtle" />
             <span className="text-foreground">..</span>
-          </button>
+          </ActionButton>
         ) : null}
 
         {loading ? (
@@ -308,14 +309,14 @@ export function DirectoryBrowser({
                 : FolderIcon;
 
             return (
-              <button
+              <ActionButton
                 key={entry.path}
                 onClick={() => navigateTo(entry.path)}
                 className="flex w-full shrink-0 cursor-pointer items-center gap-2 px-3 py-2 text-left text-ui-base transition hover:bg-hover/50"
               >
                 <EntryIcon className="size-4 shrink-0 text-foreground-subtle" />
                 <span className="truncate">{entry.name}</span>
-              </button>
+              </ActionButton>
             );
           })
         )}
@@ -369,10 +370,7 @@ export function DirectoryBrowser({
               role={selecting ? "status" : undefined}
               aria-hidden={!selecting}
             >
-              <LoaderCircle
-                aria-hidden="true"
-                className="size-4 animate-spin motion-reduce:animate-none"
-              />
+              <LoadingIcon aria-hidden="true" className="size-4" />
               {intl.formatMessage({ id: "directoryBrowser.opening" })}
             </span>
           ) : null}

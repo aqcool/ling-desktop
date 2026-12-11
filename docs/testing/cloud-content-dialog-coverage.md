@@ -39,8 +39,8 @@
 
 - 2026-09-11 无边框/顶部裁切：先新增单测失败，再修复；2文件12项单测通过。macOS 隔离 Marketing Touch App E2E 12项通过，run `desktop-e2e-20260911065419725-p49538-44fd937cd2b33621`，包含真实 iframe 顶角不命中、圆角与外壳一致、边框为0及原交互回归。截图检查顶部裁切正常。typecheck、E2E typecheck、架构检查通过；lint 0错误/46条既有警告。此次未补 Windows/Linux/手机实机或双主题完整视觉验收，不改变原兼容边界。
 
-- 完整 App preview：4/4 通过，`packages/desktop/.e2e-artifacts/desktop-e2e-20260904040413280-p12214-57effa9488fe0d38/summary.md`，含窄屏/reduced-motion、关闭内容回到加载按钮、关闭面板回到入口的焦点断言。
-- Weekend 最终回归：4/4 通过，`packages/desktop/.e2e-artifacts/desktop-e2e-20260904040659110-p17722-92d58f3c5b964911/summary.md`。
+- 完整 App preview：4/4 通过，`apps/desktop/.e2e-artifacts/desktop-e2e-20260904040413280-p12214-57effa9488fe0d38/summary.md`，含窄屏/reduced-motion、关闭内容回到加载按钮、关闭面板回到入口的焦点断言。
+- Weekend 最终回归：4/4 通过，`apps/desktop/.e2e-artifacts/desktop-e2e-20260904040659110-p17722-92d58f3c5b964911/summary.md`。
 - Web build、根 typecheck、E2E typecheck 通过；lint 0 error，40 个原有 warning。
 - 最终 focused tests：10 文件 80/80 通过（含两个焦点回归）；Node HTTP mock 2/2 通过。
 

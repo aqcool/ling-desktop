@@ -67,7 +67,7 @@ Windows 上禁止把数据根目录设置到 ZCode 的安装目录或其子目�
 | Program Files 安装目录 | `%ProgramFiles%\ZCode`、`%ProgramFiles(x86)%\ZCode`、`%ProgramW6432%\ZCode` |
 | 用户 LocalAppData 安装目录 | `%LOCALAPPDATA%\Programs\ZCode` |
 
-`packages/desktop/src/main/desktopRuntimeEnv.ts` 会在 Windows 打包态把当前安装目录通过 `ZCODE_WINDOWS_APP_INSTALL_DIR` 传给 host process。`packages/services/src/paths.ts` 在服务层按 Windows 路径规则做大小写不敏感的“等于或位于其下”判断，`packages/services/src/setting/settingService.ts` 在复制数据前执行该校验。UI 只展示错误提示，不作为唯一安全边界。
+`apps/desktop/src/main/desktopRuntimeEnv.ts` 会在 Windows 打包态把当前安装目录通过 `ZCODE_WINDOWS_APP_INSTALL_DIR` 传给 host process。`packages/services/src/paths.ts` 在服务层按 Windows 路径规则做大小写不敏感的“等于或位于其下”判断，`packages/services/src/setting/settingService.ts` 在复制数据前执行该校验。UI 只展示错误提示，不作为唯一安全边界。
 
 ### 安装器阻断保护
 
@@ -141,8 +141,8 @@ new App root
 | `packages/services/src/setting/setting.ts` | `ISettingService` 接口定义 |
 | `packages/shared/src/protocol.ts` | `AppSettings.dataBaseDir` 类型 |
 | `packages/shared/src/validation.ts` | zod schema |
-| `packages/desktop/build/installer.nsh` | Windows 安装器在写入文件前阻断安装目录内已有 `.zcode` 的安装 |
-| `packages/desktop/src/main/index.ts` | 主进程 bootstrap 读取 |
-| `packages/desktop/src/main/desktopRuntimeEnv.ts` | `buildHostProcessEnv` 传递环境变量 |
+| `apps/desktop/build/installer.nsh` | Windows 安装器在写入文件前阻断安装目录内已有 `.zcode` 的安装 |
+| `apps/desktop/src/main/index.ts` | 主进程 bootstrap 读取 |
+| `apps/desktop/src/main/desktopRuntimeEnv.ts` | `buildHostProcessEnv` 传递环境变量 |
 | `packages/ui/src/settingsPageHelpers.tsx` | UI 输入框 + 保存状态管理 |
 | `packages/ui/src/SettingsPage.tsx` | 页面级状态 + 服务调用 |

@@ -10,7 +10,7 @@ import { chromium } from "playwright-core";
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const artifacts =
   process.env.ZCODE_RETENTION_ARTIFACT_DIR ??
-  root + "packages/desktop/.e2e-artifacts/renderer-retention-20261105/browser";
+  root + "apps/desktop/.e2e-artifacts/renderer-retention-20261105/browser";
 let server, browser;
 before(async () => {
   await mkdir(artifacts, { recursive: true });
@@ -20,7 +20,7 @@ before(async () => {
   );
   const { config } = await loadConfigFromFile(
     { command: "build", mode: "production" },
-    root + "packages/desktop/vite.config.ts",
+    root + "apps/desktop/vite.config.ts",
   );
   const baseline = new Map();
   if (process.env.ZCODE_RETENTION_BASELINE_REF) {

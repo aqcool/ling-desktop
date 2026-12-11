@@ -11,7 +11,7 @@ import { packSourceAsDeterministicTarGzip } from "./deterministic-tar-archive.mj
 import { resolveNativeSearchPrebuiltPlan } from "./native-search-tools-config.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const require = createRequire(join(repoRoot, "packages/desktop/package.json"));
+const require = createRequire(join(repoRoot, "apps/desktop/package.json"));
 
 export function resolveNativeSearchPackagedArtifactPath({ artifact, artifactsDir }) {
   return join(

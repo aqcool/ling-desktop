@@ -17,10 +17,10 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
   LinkIcon,
-  LoaderCircle,
   FileKey,
   XIcon,
 } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { isValidWslUser } from "@zcode/shared";
 import {
   TID_DOCKER_CONTAINER_INPUT,
@@ -44,7 +44,7 @@ import {
 import type { SSHAuthMethod } from "@/hooks/useRemoteConnectionForm.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { cn } from "@/components/lib/utils.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
 import { RemoteConnectionHistoryInput } from "@/remote-connection/RemoteConnectionHistoryInput.js";
 import {
@@ -112,7 +112,7 @@ export function RemoteSegmentedControl<T extends string>({
         const selected = option.value === value;
         const Icon = option.icon;
         return (
-          <button
+          <ActionButton
             key={option.value}
             type="button"
             aria-pressed={selected}
@@ -131,7 +131,7 @@ export function RemoteSegmentedControl<T extends string>({
           >
             {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
             <span className={cn("min-w-0", wrap && "break-words")}>{option.label}</span>
-          </button>
+          </ActionButton>
         );
       })}
     </div>
@@ -1067,7 +1067,7 @@ export function RemoteConnectionFields({
                       {dockerContainerTriggerLabel}
                     </span>
                     {runtimeOptionsLoading ? (
-                      <LoaderCircle className="size-3.5 shrink-0 animate-spin text-remote-foreground-muted" />
+                      <LoadingIcon className="size-3.5 shrink-0 text-remote-foreground-muted" />
                     ) : (
                       <ChevronDownIcon className="size-3.5 shrink-0 text-remote-foreground-muted" />
                     )}
@@ -1087,7 +1087,7 @@ export function RemoteConnectionFields({
                     <CommandList className="max-h-56 scroll-py-1">
                       {runtimeOptionsLoading ? (
                         <div className="flex min-h-8 items-center gap-2 rounded-lg px-3 py-1.5 text-ui-base text-remote-foreground-muted">
-                          <LoaderCircle className="size-3.5 shrink-0 animate-spin" />
+                          <LoadingIcon className="size-3.5 shrink-0" />
                           <span className="truncate">
                             {intl.formatMessage({ id: "docker.loading" })}
                           </span>

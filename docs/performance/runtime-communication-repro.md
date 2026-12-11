@@ -49,19 +49,19 @@ Phase 1 records user-visible reproduction evidence:
 Run PERF02 with:
 
 ```bash
-E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json,packages/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-runtime-communication-performance.json \
+E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json,apps/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-runtime-communication-performance.json \
 ZCODE_E2E_MANUAL_REVIEW=1 \
-pnpm --filter @zcode/desktop test:e2e -- --spec './test/e2e/conversation-session/conversation-session-runtime-communication-performance.test.ts'
+pnpm --filter @ling/desktop test:e2e -- --spec './test/e2e/conversation-session/conversation-session-runtime-communication-performance.test.ts'
 ```
 
 Run the same case without video recording but with a renderer CPU profile:
 
 ```bash
-E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json,packages/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-runtime-communication-performance.json \
+E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json,apps/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-runtime-communication-performance.json \
 ZCODE_E2E_PROFILE_ONLY=1 \
 ZCODE_E2E_PROFILE_STREAMING=1 \
 ZCODE_E2E_MANUAL_REVIEW=1 \
-pnpm --filter @zcode/desktop test:e2e -- --spec './test/e2e/conversation-session/conversation-session-runtime-communication-performance.test.ts'
+pnpm --filter @ling/desktop test:e2e -- --spec './test/e2e/conversation-session/conversation-session-runtime-communication-performance.test.ts'
 ```
 
 Phase 2 adds profiler evidence after PERF02 reliably reproduces high CPU:
@@ -74,7 +74,7 @@ Phase 2 adds profiler evidence after PERF02 reliably reproduces high CPU:
 
 PERF02 was run with `ZCODE_E2E_PROFILE_ONLY=1` and `ZCODE_E2E_PROFILE_STREAMING=1`.
 
-- Artifact dir: `packages/desktop/.e2e-artifacts/runtime-perf-20260708105637`
+- Artifact dir: `apps/desktop/.e2e-artifacts/runtime-perf-20260708105637`
 - Case duration: `99552ms`
 - Visible renderer tab CPU mean / peak: `2.59%` / `3.87%`
 - Total Electron CPU mean / p95 / peak: `4.19%` / `5.96%` / `6.85%`

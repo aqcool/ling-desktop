@@ -350,6 +350,7 @@ export interface ConversationTimelineProps {
     commentEnabled?: boolean;
     /** 主 composer 引用作用域的 workspaceKey；提供时正文画注释编号标记。 */
     annotationWorkspaceKey?: string;
+    rewrite?: (text: string, instruction: string) => Promise<string>;
     onAddToCurrentTask: (
       reference: ConversationSelectionReference,
     ) => ConversationSelectionAppendResult | undefined;
@@ -1942,6 +1943,7 @@ function ConversationTimelineImpl({
           rows={rows}
           sourceSessionId={sessionKey}
           enabled={selectionActions.enabled}
+          rewrite={selectionActions.rewrite}
           sideActionDisabled={selectionActions.sideActionDisabled}
           commentEnabled={selectionActions.commentEnabled === true}
           annotationWorkspaceKey={selectionActions.annotationWorkspaceKey}

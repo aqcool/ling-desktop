@@ -135,7 +135,7 @@ export function useComposerConnectionSwitch({
     intl,
   ]);
   const select = useCallback(
-    async (connection: ComposerConnection, previousKey?: string) => {
+    async (connection: ComposerConnection, previousKey?: string, requestedModelValue?: string) => {
       if (inFlight.current || !rpcReady || connection.disabled) return;
       const currentOwner = owner.current;
       const stillCurrent = () =>
@@ -148,12 +148,11 @@ export function useComposerConnectionSwitch({
         const connectionKeyOf = (view: ProviderSettingsView) =>
           view.providers.find((p) => p.providerId === connection.providerId)?.accountState
             ?.connectionKey;
-        const hasModels = (view: ModelSelectionView) =>
-          Boolean(
-            buildRegistryModelSelectGroups(agentProvider, view).find(
-              (g) => g.key === `registry-provider:${connection.providerId}`,
-            )?.items.length,
-          );
+        const targetModels = (view: ModelSelectionView) =>
+          buildRegistryModelSelectGroups(agentProvider, view).find(
+            (group) => group.key === "registry-provider:" + connection.providerId,
+          )?.items ?? [];
+        const hasModels = (view: ModelSelectionView) => targetModels(view).length > 0;
         const readModels = async (restoring = false) => {
           if (!restoring && !stillCurrent()) throw new Error("Composer connection owner changed");
           // 配置写入由根 Host 管理；执行候选始终从目标 Host 读取，不向远端伪造本地目录。
@@ -180,8 +179,14 @@ export function useComposerConnectionSwitch({
               throw new Error("Target connection has not synchronized");
           }
           const view = await (stillCurrent() ? target : base).modelSelectionService.getView();
-          if (!restoring && !hasModels(view))
-            throw new Error("Selected connection has no available models");
+          // 目标模型若在刷新期间下线，要在同步事务内失败，让已有机制回滚连接设置。
+          if (
+            !restoring &&
+            !targetModels(view).some(
+              (item) => !requestedModelValue || item.value === requestedModelValue,
+            )
+          )
+            throw new Error("Requested model is unavailable on the selected connection");
           return view;
         };
         // 根因（ZCT-2118278184274395136）：普通 API 不写套餐设置，切回原套餐时连接仍已生效；
@@ -233,13 +238,11 @@ export function useComposerConnectionSwitch({
                 refreshSubscriptionCatalogFor: connection.providerId,
               }));
         if (!stillCurrent()) return;
-        const group = buildRegistryModelSelectGroups(agentProvider, view).find(
-          (g) => g.key === `registry-provider:${connection.providerId}`,
-        );
-        const model = chooseConnectionModel(
-          group?.items ?? [],
-          decodeCustomModelValue(normalizedValue)?.modelName,
-        );
+        const items = targetModels(view);
+        // 直接点选模型不能静默改用第一项。点连接行才沿用原来的选模规则。
+        const model = requestedModelValue
+          ? items.find((item) => item.value === requestedModelValue)
+          : chooseConnectionModel(items, decodeCustomModelValue(normalizedValue)?.modelName);
         const modelId = model && decodeCustomModelValue(model.value)?.modelName;
         if (!model || !modelId) throw new Error("Selected connection has no available models");
         logger.debug("[composer-connection] 连接同步完成", {

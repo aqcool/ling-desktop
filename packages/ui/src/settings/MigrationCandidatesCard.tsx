@@ -1,4 +1,6 @@
-import { Check, Download, LoaderCircle, TriangleAlert } from "lucide-react";
+import EmptyState from "@/components/kokonutui/empty-state.js";
+import { Check, Download, TriangleAlert } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type {
   ZCodeImportSessionsResult,
   ZCodeImportableSessionCandidate,
@@ -7,7 +9,7 @@ import type {
 import type { ClaudeSessionMigrationSupportState } from "@/hooks/useClaudeSessionMigration.js";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert.js";
 import { Badge } from "@/components/ui/badge.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { cn } from "@/components/lib/utils.js";
@@ -149,7 +151,7 @@ export function MigrationCandidatesCard({
               onClick={onImportSelected}
             >
               {isImporting ? (
-                <LoaderCircle className="size-3.5 animate-spin" />
+                <LoadingIcon className="size-3.5" />
               ) : (
                 <Download className="size-3.5" />
               )}
@@ -192,21 +194,21 @@ export function MigrationCandidatesCard({
         ) : null}
 
         {candidates.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border bg-background px-4 py-8 text-center">
+          <EmptyState>
             <div className="text-ui-base font-medium text-foreground">
               {intl.formatMessage({ id: "settings.migration.emptyTitle" })}
             </div>
             <div className="mt-2 text-ui-base text-foreground-subtle">
               {intl.formatMessage({ id: "settings.migration.emptyDescription" })}
             </div>
-          </div>
+          </EmptyState>
         ) : (
           <div className="space-y-2">
             {candidates.map((candidate) => {
               const isSelected = selectedSessionIds.includes(candidate.sessionId);
 
               return (
-                <button
+                <ActionButton
                   key={candidate.sessionId}
                   type="button"
                   disabled={isImporting}
@@ -264,7 +266,7 @@ export function MigrationCandidatesCard({
                       </div>
                     </div>
                   </div>
-                </button>
+                </ActionButton>
               );
             })}
           </div>

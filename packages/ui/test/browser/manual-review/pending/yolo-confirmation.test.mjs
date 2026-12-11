@@ -10,7 +10,7 @@ import { chromium } from "playwright-core";
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = "/packages/ui/test/browser/manual-review/pending/yolo-confirmation.fixture.tsx";
 let server, browser, origin;
-const artifacts = join(root, "packages/desktop/.e2e-artifacts/yolo-confirmation-browser");
+const artifacts = join(root, "apps/desktop/.e2e-artifacts/yolo-confirmation-browser");
 before(async () => {
   await mkdir(artifacts, { recursive: true });
   server = await createServer({
@@ -42,7 +42,7 @@ before(async () => {
       host: "127.0.0.1",
       port: 0,
       hmr: false,
-      watch: { ignored: ["**/packages/desktop/out/**", "**/.e2e-artifacts/**"] },
+      watch: { ignored: ["**/apps/desktop/out/**", "**/.e2e-artifacts/**"] },
     },
   });
   await server.listen();

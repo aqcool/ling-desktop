@@ -123,7 +123,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     process.arch;
   const outputDir =
     args.find((arg) => arg.startsWith("--output-dir="))?.slice(13) ||
-    join(root, "packages/desktop/bundled-tools", `win32-${arch}`, "runtime-host");
+    join(root, "apps/desktop/bundled-tools", `win32-${arch}`, "runtime-host");
   if (!args.includes("--if-windows") || process.platform === "win32") {
     if (!args.includes("--ensure") || !(await isRuntimeHostReady(outputDir, arch))) {
       await buildRuntimeHost({ arch, outputDir });

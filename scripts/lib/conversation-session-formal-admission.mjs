@@ -10,10 +10,10 @@ import {
   toRepoPath,
 } from "./conversation-session-formal-admission-utils.mjs";
 
-const FORMAL_DIRECTORY = "packages/desktop/test/e2e/conversation-session";
-const MANIFEST_DIRECTORY = "packages/desktop/test/e2e/fixtures/cases/conversation-session";
+const FORMAL_DIRECTORY = "apps/desktop/test/e2e/conversation-session";
+const MANIFEST_DIRECTORY = "apps/desktop/test/e2e/fixtures/cases/conversation-session";
 const PROVIDER_FIXTURE_DIRECTORY =
-  "packages/desktop/test/e2e/fixtures/upstream/conversation-session";
+  "apps/desktop/test/e2e/fixtures/upstream/conversation-session";
 
 export async function inspectConversationSessionFormalAdmission(repoRoot) {
   const root = resolve(repoRoot);
@@ -150,7 +150,7 @@ function inspectPendingArtifactIdentity({
   }
   if (
     typeof value.spec !== "string" ||
-    resolve(root, "packages/desktop", value.spec) !== absoluteSpecPath
+    resolve(root, "apps/desktop", value.spec) !== absoluteSpecPath
   ) {
     reasons.push(
       diagnostic({

@@ -1,6 +1,6 @@
 import { Keyboard, Pencil, Trash2 } from "lucide-react";
 import type { ShortcutCommandEntry, ShortcutCommandId } from "@zcode/shared";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Kbd, KbdGroup } from "@/components/ui/kbd.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { formatShortcutBindingLabelParts } from "@/shortcuts/label.js";
@@ -65,7 +65,7 @@ export function ShortcutBindingRow({
       <span className="flex min-w-0 max-w-full flex-col gap-1 break-words">
         <span className="flex min-w-0 flex-wrap items-center gap-2">
           <Keyboard className="size-4 text-foreground-subtle" />
-          <kbd
+          <Kbd
             ref={(el) => {
               // 录制开始即抢占焦点：把焦点从可编辑元素（如上方搜索框）里拉出来，
               // 否则中文 IME 会把 Shift+字母吞成组合输入，录制器只能收到
@@ -76,7 +76,7 @@ export function ShortcutBindingRow({
             className="max-w-full rounded-md bg-surface px-2 py-1 font-mono text-ui-sm outline-none"
           >
             {recording?.preview ?? intl.formatMessage({ id: "settings.shortcuts.recording" })}
-          </kbd>
+          </Kbd>
         </span>
         {recording?.error ? (
           <span
@@ -115,7 +115,7 @@ export function ShortcutBindingRow({
   function renderBinding(binding: string, index: number) {
     return (
       <span key={binding} className="flex min-w-0 max-w-full items-center gap-1.5">
-        <button
+        <ActionButton
           type="button"
           disabled={saving || menuChannelUnavailable}
           className="min-w-0 rounded-lg px-0 py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-60"
@@ -133,7 +133,7 @@ export function ShortcutBindingRow({
               </Kbd>
             ))}
           </KbdGroup>
-        </button>
+        </ActionButton>
         <Button
           variant="ghost"
           size="icon-sm"
@@ -171,7 +171,7 @@ export function ShortcutBindingRow({
           ? renderRecorder()
           : null}
         {bindings.length === 0 && !isRecording ? (
-          <button
+          <ActionButton
             type="button"
             disabled={saving || menuChannelUnavailable}
             className="min-w-0 rounded-lg px-0 py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-60"
@@ -183,7 +183,7 @@ export function ShortcutBindingRow({
             onClick={() => onRecord(null)}
           >
             <Kbd>{intl.formatMessage({ id: "settings.shortcuts.notSet" })}</Kbd>
-          </button>
+          </ActionButton>
         ) : null}
       </span>
       {/* 作用域独立成列：global = 全局生效；composer = 仅聊天输入框内生效 */}

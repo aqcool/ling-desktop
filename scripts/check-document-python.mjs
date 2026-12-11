@@ -3,8 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root =
-  process.argv[2] || fileURLToPath(new URL("../apps/zcode-cli/packages", import.meta.url));
+const root = process.argv[2] || fileURLToPath(new URL("../plugins", import.meta.url));
 const extensions = new Set([".md", ".sh", ".ps1", ".py", ".js", ".mjs", ".ts"]);
 const selection = /\$\(command -v zcode-python \|\| command -v python3\)/g;
 
@@ -46,7 +45,7 @@ try {
   const failures = [];
   for (const plugin of ["documents", "pdf", "presentations", "spreadsheets"]) {
     for (const directory of ["skills", "scripts"]) {
-      await checkDirectory(join(root, `${plugin}-plugin`, directory), failures);
+      await checkDirectory(join(root, plugin, directory), failures);
     }
   }
   if (failures.length) {

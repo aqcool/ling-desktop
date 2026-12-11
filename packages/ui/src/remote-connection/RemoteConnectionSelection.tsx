@@ -17,7 +17,7 @@ import {
   TerminalIcon,
 } from "lucide-react";
 import { Input } from "@/components/ui/input.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { findPreferredSourceConnectionProfile } from "@/lib/remoteConnectionWizard.js";
 import {
@@ -50,7 +50,7 @@ function SelectionRow({
 }) {
   const Icon = icons[kind];
   return (
-    <button
+    <ActionButton
       type="button"
       disabled={disabled}
       onClick={onClick}
@@ -66,7 +66,7 @@ function SelectionRow({
         </span>
       </span>
       {status}
-    </button>
+    </ActionButton>
   );
 }
 
@@ -194,7 +194,7 @@ export function RemoteConnectionSelection({
                             candidate.lifecycleState !== "retired",
                         ) ?? profile;
                       return historyProfile ? (
-                        <button
+                        <ActionButton
                           key={entry.workspacePath}
                           type="button"
                           title={entry.workspacePath}
@@ -203,7 +203,7 @@ export function RemoteConnectionSelection({
                         >
                           <FolderIcon className="size-3 shrink-0" />
                           <span className="truncate">{entry.workspacePath}</span>
-                        </button>
+                        </ActionButton>
                       ) : null;
                     })}
                   </div>

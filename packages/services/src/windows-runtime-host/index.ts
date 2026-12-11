@@ -42,7 +42,7 @@ async function resolveHelper(): Promise<string> {
         ),
         join(
           process.cwd(),
-          "packages/desktop/bundled-tools",
+          "apps/desktop/bundled-tools",
           `win32-${process.arch}`,
           "runtime-host/zcode-runtime-host.exe",
         ),

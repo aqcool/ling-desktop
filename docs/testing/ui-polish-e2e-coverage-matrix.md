@@ -113,7 +113,7 @@ feature graph; this test task does not change its state or persistence contract.
 
 ## E2E Handoff
 
-- Formal spec: `packages/desktop/test/e2e/settings/general/settings-ui-polish.test.ts`
+- Formal spec: `apps/desktop/test/e2e/settings/general/settings-ui-polish.test.ts`
 - Provider fixture: none; the case seeds local provider/settings files and performs no model request.
 - Timing: ordinary UI waits (`fast-text` equivalent), no stream timing.
 - Docker preset: settings/default desktop suite after manual review and promotion.
@@ -123,10 +123,10 @@ feature graph; this test task does not change its state or persistence contract.
 
 - Formal Electron run after promotion: `desktop-e2e-20260819044246639-p7031-0eaf856fbfb1eeae`
 - Formal result: 3/3 passed without `ZCODE_E2E_MANUAL_REVIEW`.
-- Formal artifact: `packages/desktop/.e2e-artifacts/desktop-e2e-20260819044246639-p7031-0eaf856fbfb1eeae/summary.md`.
+- Formal artifact: `apps/desktop/.e2e-artifacts/desktop-e2e-20260819044246639-p7031-0eaf856fbfb1eeae/summary.md`.
 - Electron manual-review run: `desktop-e2e-20260819042607776-p64629-52e741b6f1da02f5`
 - Result: 3/3 passed (UP-01, MP-UI-01, MP-UI-02).
-- Artifact: `packages/desktop/.e2e-artifacts/desktop-e2e-20260819042607776-p64629-52e741b6f1da02f5/summary.md`.
+- Artifact: `apps/desktop/.e2e-artifacts/desktop-e2e-20260819042607776-p64629-52e741b6f1da02f5/summary.md`.
 - No provider request is made, so no replay fixture or timing class is required.
 - Targeted V8 run covered 100% of executable lines added by this branch in the four changed source files;
   whole-file percentages are intentionally not presented as 100% because those components contain unrelated legacy paths.
@@ -135,7 +135,7 @@ feature graph; this test task does not change its state or persistence contract.
 
 Pro `desktop-e2e-20260908-110541-867`：3 specs / 9 cases 通过；SC90-01 新 pending 用例覆盖添加固定模式、空输入拒绝、取消不写、编辑重开及保留禁用状态，原 MP-UI-06 继续验证编辑、档位排序、Mapping、Model Selection 消费，扩展 390px 双主题/中英与 Hover/焦点、标题不裁切断言。其余 UP-01、MP-UI-01～05、Todo89 W89-05/08 修复入口回归通过。
 
-M90-01～08、F92-01～08 以 317 条相关单测和上述代表 Electron 联合覆盖；完整 case 剪枝与未验证端见 Todo90 §8 / Todo92 §7。源生命周期、身份、失败注入使用受控 Promise/真实 Runtime 写入测试，不复制所有账号品牌组合。新用例保留 `settings/manual-review/pending/provider-model-smart-config.test.ts`，未自动转正。Pro 截图 `packages/desktop/.e2e-artifacts/todo90-92/model-editor-{dark,light}-390.png` 已检查；不是 Air 历史预览，也不冒充真实手机远控验证。
+M90-01～08、F92-01～08 以 317 条相关单测和上述代表 Electron 联合覆盖；完整 case 剪枝与未验证端见 Todo90 §8 / Todo92 §7。源生命周期、身份、失败注入使用受控 Promise/真实 Runtime 写入测试，不复制所有账号品牌组合。新用例保留 `settings/manual-review/pending/provider-model-smart-config.test.ts`，未自动转正。Pro 截图 `apps/desktop/.e2e-artifacts/todo90-92/model-editor-{dark,light}-390.png` 已检查；不是 Air 历史预览，也不冒充真实手机远控验证。
 
 ## Menu radius migration (2026-09-04)
 
@@ -150,7 +150,7 @@ M90-01～08、F92-01～08 以 317 条相关单测和上述代表 Electron 联合
 ### Migration verification
 
 - Red: the new shared-radius and business-override contract tests failed against the old styles.
-- Green: 22 targeted unit tests passed; `pnpm typecheck`, `pnpm --filter @zcode/desktop typecheck:e2e`, and `pnpm lint` passed (41 existing lint warnings, no errors).
+- Green: 22 targeted unit tests passed; `pnpm typecheck`, `pnpm --filter @ling/desktop typecheck:e2e`, and `pnpm lint` passed (41 existing lint warnings, no errors).
 - macOS Electron: `settings-ui-polish.test.ts`, 3/3 passed, including computed menu shell/option radii. Run: `desktop-e2e-20260904075731227-p32863-d53541f289639947`.
 - Windows caption and automation/off-peak menu overrides were removed so these surfaces inherit shared radii. ContextMenu, Select, checkbox/radio items and submenus have contract coverage; their individual runtime paths and mobile/Windows/Linux visual checks were not run in this change.
 

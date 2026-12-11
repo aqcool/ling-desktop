@@ -801,7 +801,7 @@ export function AnimatedSidePanePanel({
           <h2 className="pl-2 text-ui-xl font-semibold text-foreground">
             {intl.formatMessage({ id: "sidePane.openTab" })}
           </h2>
-          <div className="grid min-w-0 grid-cols-1 gap-x-8 gap-y-1 @min-[36rem]/launcher:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-3 @min-[36rem]/launcher:grid-cols-2">
             {openTabLauncherItems.map(({ id, icon: Icon, label, description, onOpen }) => (
               <SidePaneLauncherRow
                 key={id}
@@ -842,7 +842,7 @@ export function AnimatedSidePanePanel({
                     <ChevronRightIcon className="size-3.5" aria-hidden="true" />
                   </Button>
                 </div>
-                <div className="mt-2 grid min-w-0 grid-cols-1 gap-x-8 gap-y-1 @min-[36rem]/launcher:grid-cols-2">
+                <div className="mt-2 grid min-w-0 grid-cols-1 gap-3 @min-[36rem]/launcher:grid-cols-2">
                   {onOpenPluginUi ? (
                     <PluginUiLauncherItems
                       workspacePath={pluginUiTarget.workspacePath}

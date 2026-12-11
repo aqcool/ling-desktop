@@ -161,7 +161,7 @@ export const zcodeRuntimeCapabilitiesSchema = z.object({
   /**
    * CLI 认识 `{kind:"extension"}` 输入来源（sendText.source、createSession.firstInput.source）。
    * 旧 CLI 对 sendText 整条拒绝、对 firstInput 静默剥掉来源，Host 据此决定能否代扩展发消息
-   * （apps/zcode-cli/docs/design/v2/conversation-input-source.md §7）。
+   * （tools/zcode-cli/docs/design/v2/conversation-input-source.md §7）。
    */
   extensionInputSource: z.boolean().optional(),
   /**

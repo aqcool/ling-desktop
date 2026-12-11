@@ -51,9 +51,9 @@ Web / 手机根边界 → 原有页面刷新
 
 ## 验证记录
 
-- D：`packages/desktop/.e2e-artifacts/desktop-e2e-20261112065919390-p36483-4c8fad1c74682bfb`，候选桌面 E2E 1/1 通过。真实主窗口和辅助窗口进程崩溃；原生弹窗边界自动选择“稍后”。错误页实际按钮经 preload / IPC 到达 Main，截断 `relaunch/exit`，断言调用顺序及重复点击只执行一次；不将此截断冒充完整 App 重启。
-- B：`packages/desktop/.e2e-artifacts/crash-restart-browser`，浏览器验收 12/12 通过；真实 React 子组件抛错，五种语言、深浅主题及手机宽度 Web 刷新。截图已检查。
-- N：`packages/desktop/.e2e-artifacts/crash-relaunch-native/result.json`。从当前源文件提取恢复函数运行于隔离 Electron 入口，真实 renderer 崩溃后自动选择重启；旧 PID 85585 退出，新 PID 85617 完成窗口加载。特意注册拦截普通退出的 handler，紧急重启仍完成。此探针验证 Electron 进程替换，不是完整发行包恢复验收。
+- D：`apps/desktop/.e2e-artifacts/desktop-e2e-20261112065919390-p36483-4c8fad1c74682bfb`，候选桌面 E2E 1/1 通过。真实主窗口和辅助窗口进程崩溃；原生弹窗边界自动选择“稍后”。错误页实际按钮经 preload / IPC 到达 Main，截断 `relaunch/exit`，断言调用顺序及重复点击只执行一次；不将此截断冒充完整 App 重启。
+- B：`apps/desktop/.e2e-artifacts/crash-restart-browser`，浏览器验收 12/12 通过；真实 React 子组件抛错，五种语言、深浅主题及手机宽度 Web 刷新。截图已检查。
+- N：`apps/desktop/.e2e-artifacts/crash-relaunch-native/result.json`。从当前源文件提取恢复函数运行于隔离 Electron 入口，真实 renderer 崩溃后自动选择重启；旧 PID 85585 退出，新 PID 85617 完成窗口加载。特意注册拦截普通退出的 handler，紧急重启仍完成。此探针验证 Electron 进程替换，不是完整发行包恢复验收。
 - 实测 Electron 44.7.0 在本机把 `forcefullyCrashRenderer()` 报为 `killed / exitCode=2`，因此仅忽略零退出码 killed；非零退出码仍提供恢复。
 - 根类型检查、桌面 E2E 类型检查、Lint、架构检查通过。Lint 保留 671 条既有警告，本次改动文件无诊断。受影响工程检查 51 个文件通过，359 条通过、1 条跳过；格式和 diff 检查通过。
 - 首轮默认 capture 缺模型服务配置，未执行测试；改为 `E2E_PROVIDER_HTTP_MODE=replay` 后无需模型请求。之后定位到 ChromeDriver 在 renderer 已 reload 后仍保留 crashed target，验收后半段改走 Main 调试通道操作真实 DOM；产品不增加测试分支。
@@ -63,7 +63,7 @@ Web / 手机根边界 → 原有页面刷新
 
 ```sh
 ZCODE_E2E_MANUAL_REVIEW=1 E2E_PROVIDER_HTTP_MODE=replay \
-E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json \
-pnpm --filter @zcode/desktop test:e2e -- --spec './test/e2e/ui-shell/recovery/manual-review/pending/desktop-crash-restart.test.ts'
+E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json \
+pnpm --filter @ling/desktop test:e2e -- --spec './test/e2e/ui-shell/recovery/manual-review/pending/desktop-crash-restart.test.ts'
 node --test packages/ui/test/browser/manual-review/pending/crash-restart.test.mjs
 ```

@@ -5,11 +5,7 @@ import { WorkflowToolSummary } from "@/v4/WorkflowToolSummary.js";
 import type { WorkflowRunCardSummary } from "@/ToolCallBlocks/shared.js";
 import { ConsecutiveSummaryGroup } from "@/ToolCallBlocks/ToolSummaryRow.js";
 import { SummaryGroupBoundaryContext } from "@/v4/conversationRowContext.js";
-import {
-  Reasoning,
-  ReasoningTrigger,
-  ReasoningContent,
-} from "@/components/ai-elements/reasoning.js";
+import { ReasoningTimeline } from "@/components/ai-elements/reasoning.js";
 import type { IServiceAccessor } from "@zcode/services";
 import { ZCODE_AGENT_PROVIDER } from "@zcode/shared";
 import { ServiceProvider } from "@/hooks/useServices.js";
@@ -404,6 +400,31 @@ function CrossGroupPreview() {
     </main>
   );
 }
+const fixtureStart = Date.now();
+function ThinkingExample({ text = "Review", live = false }: { text?: string; live?: boolean }) {
+  return (
+    <SummaryGroupBoundaryContext.Provider value={{ taskRunning: live, tailRowId: 1 }}>
+      <ReasoningTimeline
+        items={[
+          {
+            kind: "row",
+            key: "sample",
+            row: {
+              kind: "reasoning",
+              text,
+              rowId: 1,
+              turnId: "example",
+              createdAt: fixtureStart,
+              createdAtSeq: 1,
+              durationMs: 3000,
+              state: live ? "streaming" : "complete",
+            },
+          },
+        ]}
+      />
+    </SummaryGroupBoundaryContext.Provider>
+  );
+}
 function ScrollPreview() {
   const [count, setCount] = useState(20);
   const [extra, setExtra] = useState(false);
@@ -436,12 +457,10 @@ function ScrollPreview() {
             </ConsecutiveSummaryGroup>
           </SummaryGroupBoundaryContext.Provider>
           {params.has("chain") && <div style={{ height: 1000 }} />}
-          <Reasoning defaultOpen>
-            <ReasoningTrigger />
-            <ReasoningContent>
-              {Array.from({ length: count * 2 }, (_, i) => `Thought ${i}`).join("\n")}
-            </ReasoningContent>
-          </Reasoning>
+          <ThinkingExample
+            live
+            text={Array.from({ length: count * 2 }, (_, i) => `Thought ${i}`).join("\n")}
+          />
         </main>
       </TooltipProvider>
     </ZCodeIntlProvider>
@@ -472,14 +491,10 @@ if (params.has("scroll")) {
               />
             </section>
             <section data-example="reasoning-hover">
-              <Reasoning duration={3}>
-                <ReasoningTrigger />
-              </Reasoning>
+              <ThinkingExample />
             </section>
             <section data-example="reasoning-running-hover">
-              <Reasoning isStreaming>
-                <ReasoningTrigger />
-              </Reasoning>
+              <ThinkingExample live />
             </section>
             {params.has("hostColors") ? (
               <ServiceProvider services={fixtureServices}>

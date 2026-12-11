@@ -1,3 +1,6 @@
+import { RewriteReview } from "@/components/kokonutui/ai-inline-edit.js";
+import { Textarea } from "@/components/ui/textarea.js";
+import AIInlineEdit, { selectionExcerpt } from "@/components/kokonutui/ai-inline-edit.js";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CornerDownLeftIcon, Trash2Icon } from "lucide-react";
@@ -28,6 +31,8 @@ export function SelectionCommentEditor({
   center,
   top,
   bottom,
+  rewrite,
+  selectedText,
   quote,
   initialComment = "",
   error,
@@ -44,6 +49,8 @@ export function SelectionCommentEditor({
   top: number;
   bottom: number;
   /** 正文划线已经标出原文，卡片默认不再重复显示；只有正文里看不到划线时才传入。 */
+  rewrite?: (text: string, instruction: string) => Promise<string>;
+  selectedText?: string;
   quote?: string;
   initialComment?: string;
   /** 保存被拒（如注释已满）时的本地化提示；浮层保持打开、输入保留。 */
@@ -82,7 +89,7 @@ export function SelectionCommentEditor({
   const msg = (id: string) => intl.formatMessage({ id });
   const editing = mode === "edit";
   return createPortal(
-    <form
+    <AIInlineEdit
       ref={ref}
       role="dialog"
       aria-label={msg(editing ? "chat.selections.commentEditTitle" : "chat.selections.comment")}
@@ -90,7 +97,6 @@ export function SelectionCommentEditor({
       data-conversation-selection-comment-editor="true"
       data-conversation-selection-comment-mode={mode}
       style={{ left: 12, top: 12 }}
-      className="fixed z-50 flex w-96 max-w-[calc(100vw-24px)] flex-col gap-1.5 rounded-lg border border-popover-border bg-menu p-1.5 text-ui-base text-foreground shadow-md"
       onSubmit={(event) => {
         event.preventDefault();
         save();
@@ -115,12 +121,8 @@ export function SelectionCommentEditor({
           {msg(editing ? "chat.selections.commentEditTitle" : "chat.selections.commentAddTitle")}
         </span>
       </div>
-      {quote ? (
-        <div className="mx-1 line-clamp-2 min-w-0 break-words border-l-2 border-border pl-2 text-ui-sm text-foreground-subtle">
-          {quote}
-        </div>
-      ) : null}
-      <textarea
+      {quote ? <div className={selectionExcerpt}>{quote}</div> : null}
+      <Textarea
         ref={inputRef}
         rows={2}
         value={value}
@@ -143,6 +145,16 @@ export function SelectionCommentEditor({
           }
         }}
       />
+      {selectedText && rewrite && (
+        <RewriteReview
+          key={JSON.stringify([selectedText, value])}
+          text={selectedText}
+          instruction={value}
+          rewrite={rewrite}
+          onAccept={setValue}
+          limit={CONVERSATION_SELECTION_MAX_COMMENT_LENGTH}
+        />
+      )}
       {error ? (
         <span
           role="alert"
@@ -189,7 +201,7 @@ export function SelectionCommentEditor({
           </Button>
         </div>
       </div>
-    </form>,
+    </AIInlineEdit>,
     document.body,
   );
 }

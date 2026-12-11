@@ -116,7 +116,7 @@ PLM-LC-003/004/005 的 user-scope 启停必须在管理页明确选择“全局�
 
 ## Promotion gate
 
-所有新 spec 首先位于 `packages/desktop/test/e2e/plugins/manual-review/pending/`。人工审核截图、
+所有新 spec 首先位于 `apps/desktop/test/e2e/plugins/manual-review/pending/`。人工审核截图、
 交互和证据后，先执行 promotion dry-run，再 apply；未审核的 pending spec 不进入默认 WDIO、
 Docker preset 或 macOS/Windows 正式 CI。
 
@@ -170,7 +170,7 @@ APD01–APD09 已按用户确认计划接受，具体 setup/action/assertions �
 `PLM-UI-SESSION-READY`：持久会话运行态释放后，历史订阅和插件面板同时重开。控制 runtime
 preferences 响应让恢复保持 starting，面板不得进入 error 或提前创建 guest；放行后自动运行，
 只恢复一次、读一次资源、创建一个实例。2026-10-30 人工确认转正，正式入口
-`packages/desktop/test/e2e/plugins/runtime/plugin-ui-session-ready.test.ts`，复用
+`apps/desktop/test/e2e/plugins/runtime/plugin-ui-session-ready.test.ts`，复用
 `mcp-apps-host-e2e.mjs --session-ready-only` 的受控 Electron 回归。隔离 HOME、模型响应
 和 MCP 配置，正式插件 glob 可收集；各平台实跑与 Docker 准入证据见覆盖矩阵。
 
@@ -181,7 +181,7 @@ preferences 响应让恢复保持 starting，面板不得进入 error 或提前�
 
 `PLM-UI-VISIBILITY`：收起侧栏、切换标签、离开聊天页及切换工作区时，保活卡片不显示独立插件浮层，不拦住宿主点击；插件双帧工作和内存编辑状态继续保留，返回复用同一 guest。初始隐藏不得绑定展示锚点。入口 `--managed-only`，深浅主题；宿主页面可见性另用桌面/手机壳组件回归验证。
 
-受控 Electron 回归入口：`node packages/desktop/scripts/mcp-apps-host-e2e.mjs --background-only`。
+受控 Electron 回归入口：`node apps/desktop/scripts/mcp-apps-host-e2e.mjs --background-only`。
 无卡片冷启动、隐藏但仍挂载的 tab、握手后的多帧初始化、窗口最小化执行、session 空闲时内部工作继续、
 同窗空闲 guest 隔离、离屏期限保留内存、删除释放，详见 [后台执行契约](plugin-ui-background-execution.md)。
 设置 `ZCODE_PHOTOCRAFT_SERVER` 指向构建后的 PhotoCraft `dist/server.mjs`，使用
@@ -194,7 +194,7 @@ preferences 响应让恢复保持 starting，面板不得进入 error 或提前�
 
 连续点击两个不同插件的安装按钮，两者都保持安装中且不能重复提交。任一完成或失败后，另一项继续安装中；两者结束后恢复各自最终状态。补充同名并发及切换上下文后同名操作的隔离回归。
 
-浏览器候选用例：`packages/ui/test/browser/manual-review/pending/plugin-concurrent-install.test.mjs`，真实 store 与共享安装按钮，受控服务完成，390/1200px × 中英文 × 深浅主题。浏览器用例保持 pending，不自动晋升。桌面正式用例：`packages/desktop/test/e2e/plugins/installation/plugin-concurrent-install.test.ts`，真实个人来源与 CLI 安装，通过本地 HTTP 响应门控制失败顺序。
+浏览器候选用例：`packages/ui/test/browser/manual-review/pending/plugin-concurrent-install.test.mjs`，真实 store 与共享安装按钮，受控服务完成，390/1200px × 中英文 × 深浅主题。浏览器用例保持 pending，不自动晋升。桌面正式用例：`apps/desktop/test/e2e/plugins/installation/plugin-concurrent-install.test.ts`，真实个人来源与 CLI 安装，通过本地 HTTP 响应门控制失败顺序。
 
 ## PLM-DETAIL-DURING-INSTALL
 
@@ -206,7 +206,7 @@ preferences 响应让恢复保持 starting，面板不得进入 error 或提前�
 
 卸载内置 UI 插件（如 Word 文档）后，可恢复卡片仍在「UI 插件」专区，不掉进「生产力」等分类分组。已安装时同样在专区。
 
-桌面候选用例：`packages/desktop/test/e2e/plugins/installation/manual-review/pending/plugin-builtin-ui-uninstall.test.ts`，真实 CLI，经卡片菜单卸载 `documents@zcode-plugins-official`，等待总览进入 `restorableBuiltins` 后断言卡片在 `plugin-store-ui-section` 内。bootstrap 单测校验内置定义的 `ui` 组件类型与插件包 `ui.surfaces` 一致，且卸载后官方目录与可恢复列表都带 `ui`。保持 pending，不自动晋升。
+桌面候选用例：`apps/desktop/test/e2e/plugins/installation/manual-review/pending/plugin-builtin-ui-uninstall.test.ts`，真实 CLI，经卡片菜单卸载 `documents@zcode-plugins-official`，等待总览进入 `restorableBuiltins` 后断言卡片在 `plugin-store-ui-section` 内。bootstrap 单测校验内置定义的 `ui` 组件类型与插件包 `ui.surfaces` 一致，且卸载后官方目录与可恢复列表都带 `ui`。保持 pending，不自动晋升。
 
 ## 插件市场与管理列表统一（2026-10-22）
 
@@ -228,7 +228,7 @@ P2 回归补充：PLM-UI-001 暂停真实 createSession RPC，从主导航发起
 
 ## PLM-MANIFEST-ISOLATION：外部清单兼容与列表隔离
 
-候选桌面入口：`packages/desktop/test/e2e/plugins/runtime/manual-review/pending/plugin-manifest-isolation.test.ts`。
+候选桌面入口：`apps/desktop/test/e2e/plugins/runtime/manual-review/pending/plugin-manifest-isolation.test.ts`。
 安装带未知 `userConfig.options` 的插件后，列表、其他插件安装和已安装能力仍可读取；
 停用再启用及刷新仍保持正常。损坏已知字段时只隔离该插件并返回带 pluginId 的诊断。
 浏览器候选入口：`packages/ui/test/browser/manual-review/pending/plugin-load-isolation.test.mjs`。
@@ -245,7 +245,7 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 
 ## PLM-EXT-2A：扩展进程基础设施与插槽
 
-设计见 [扩展进程](plugins/extension-host.md) §6、§12、§15、§16.1、§16.2。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-host-runtime.test.ts`。隔离 HOME；四个纯 JS fixture 插件（`test/e2e/fixtures/fs/plugins/plugin-extension-host-runtime/`）复制进 HOME，经 `~/.zcode/cli/config.json` 的 `plugins.dirs` 加载，重启后生效。清单用顶层 `slots`：`e2e-ext-status` 另有启动页视图条目 `open-panel`、引用未声明视图的条目 `broken` 与未知插槽 `future.slot`；`e2e-ext-invalid` 有一个指向自己（非法）扩展命令的条目。
+设计见 [扩展进程](plugins/extension-host.md) §6、§12、§15、§16.1、§16.2。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-host-runtime.test.ts`。隔离 HOME；四个纯 JS fixture 插件（`test/e2e/fixtures/fs/plugins/plugin-extension-host-runtime/`）复制进 HOME，经 `~/.zcode/cli/config.json` 的 `plugins.dirs` 加载，重启后生效。清单用顶层 `slots`：`e2e-ext-status` 另有启动页视图条目 `open-panel`、引用未声明视图的条目 `broken` 与未知插槽 `future.slot`；`e2e-ext-invalid` 有一个指向自己（非法）扩展命令的条目。
 
 | 子项 | 场景                                  | 断言                                                                                                                                                                                                                                                                                  |
 | ---- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -262,7 +262,7 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 
 ## PLM-EXT-2B：扩展视图、context 组成与生成速率
 
-设计见 [扩展进程](plugins/extension-host.md) §7.2、§8、§9、§10、§15、§16.11。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-views.test.ts`。隔离 HOME；两个纯 JS fixture 插件（`test/e2e/fixtures/fs/plugins/plugin-extension-views/`）经 `plugins.dirs` 加载：`e2e-ext-view`（写法一视图 `context`、`composer.status` 的 tok/s、命令里调 `views.open`）与 `e2e-ext-factory`（写法二视图 `factory`，只按 `onView` 激活）。发送消息走 replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH` 指向 `common.json` 与 `plugin-extension-views.json`，提示词带 `E2E_SLOW_STREAM`，命中既有受控慢流 `plugin-extension-views-stream`（三段文字分别在 8s、16s、24s，90s 结束）。
+设计见 [扩展进程](plugins/extension-host.md) §7.2、§8、§9、§10、§15、§16.11。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-views.test.ts`。隔离 HOME；两个纯 JS fixture 插件（`test/e2e/fixtures/fs/plugins/plugin-extension-views/`）经 `plugins.dirs` 加载：`e2e-ext-view`（写法一视图 `context`、`composer.status` 的 tok/s、命令里调 `views.open`）与 `e2e-ext-factory`（写法二视图 `factory`，只按 `onView` 激活）。发送消息走 replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH` 指向 `common.json` 与 `plugin-extension-views.json`，提示词带 `E2E_SLOW_STREAM`，命中既有受控慢流 `plugin-extension-views-stream`（三段文字分别在 8s、16s、24s，90s 结束）。
 
 | 子项 | 场景                               | 断言                                                                                                                                                                                                                                         |
 | ---- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -287,7 +287,7 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 
 ## PLM-EXT-P2B：插件入口——主导航与文件查看器
 
-设计见 [扩展进程](plugins/extension-host.md) §16.3–§16.5、§16.10 第 2 步。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-entries.test.ts`。隔离 HOME；两个纯 JS fixture 插件（`test/e2e/fixtures/fs/plugins/plugin-extension-entries/`）经 `plugins.dirs` 加载：`e2e-ext-entries`（扩展：`nav.primary` 指向视图 `nav`，`file.viewer` 为 `.E2EVIEW` 指向视图 `file`）与 `e2e-mcp-viewer`（只有 MCP App：不依赖 SDK 的 stdio server，`ui.surfaces` 一个页面 `panel` 与工具 `open_document`；`nav.primary` 与 `file.viewer`（`.e2edoc`）都指向 `panel`）。工作区里放 `e2e-entries/notes.e2eview`、`report.e2edoc`、`sheet.xlsx`。正式会话用 replay 创建（提示词带 `upstream-e2e-ok`，命中 `plugin-extension-entries.json` 的 `plugin-extension-entries-1`）。文件经项目文件树打开（文件管理标签内的导航，与 `handleOpenCodeViewer` 共用同一个文件路由）。
+设计见 [扩展进程](plugins/extension-host.md) §16.3–§16.5、§16.10 第 2 步。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-entries.test.ts`。隔离 HOME；两个纯 JS fixture 插件（`test/e2e/fixtures/fs/plugins/plugin-extension-entries/`）经 `plugins.dirs` 加载：`e2e-ext-entries`（扩展：`nav.primary` 指向视图 `nav`，`file.viewer` 为 `.E2EVIEW` 指向视图 `file`）与 `e2e-mcp-viewer`（只有 MCP App：不依赖 SDK 的 stdio server，`ui.surfaces` 一个页面 `panel` 与工具 `open_document`；`nav.primary` 与 `file.viewer`（`.e2edoc`）都指向 `panel`）。工作区里放 `e2e-entries/notes.e2eview`、`report.e2edoc`、`sheet.xlsx`。正式会话用 replay 创建（提示词带 `upstream-e2e-ok`，命中 `plugin-extension-entries.json` 的 `plugin-extension-entries-1`）。文件经项目文件树打开（文件管理标签内的导航，与 `handleOpenCodeViewer` 共用同一个文件路由）。
 
 | 子项 | 场景                            | 断言                                                                                                                                                                           |
 | ---- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -305,7 +305,7 @@ Web 与手机远控不显示导航条目由代码结构保证（扩展门面只�
 
 ## PLM-EXT-P2E：扩展日志控制台
 
-设计见 [扩展进程](plugins/extension-host.md) §16.8、§16.10 第 5 步。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-logs.test.ts`。隔离 HOME；两个纯 JS fixture 插件（`test/e2e/fixtures/fs/plugins/plugin-extension-logs/`）经 `plugins.dirs` 加载：`e2e-ext-logs`（激活时 info / warn / error 各一行、一行 6000 字符的长日志、一行 `console.log`；`composer.status` 条目执行命令 `emit`，每次再按三个级别各写一行）与 `e2e-ext-logs-peer`（激活时一行）。日志里只有固定标记，不输出环境变量。断言读日志标签每行的 `data-seq`、`data-level`、`data-gen`、`data-plugin-id`。
+设计见 [扩展进程](plugins/extension-host.md) §16.8、§16.10 第 5 步。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-logs.test.ts`。隔离 HOME；两个纯 JS fixture 插件（`test/e2e/fixtures/fs/plugins/plugin-extension-logs/`）经 `plugins.dirs` 加载：`e2e-ext-logs`（激活时 info / warn / error 各一行、一行 6000 字符的长日志、一行 `console.log`；`composer.status` 条目执行命令 `emit`，每次再按三个级别各写一行）与 `e2e-ext-logs-peer`（激活时一行）。日志里只有固定标记，不输出环境变量。断言读日志标签每行的 `data-seq`、`data-level`、`data-gen`、`data-plugin-id`。
 
 | 子项 | 场景                     | 断言                                                                                                                                                                                                                                                                     |
 | ---- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -324,7 +324,7 @@ Window Host 重连后的补齐（`getLogs({ sinceSeq })`）没有桌面运行时
 
 ## PLM-EXT-P2C：输入框 `@` 面板的插件分组
 
-设计见 [扩展进程](plugins/extension-host.md) §16.6、§16.10 第 3 步。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-mention.test.ts`。隔离 HOME；两个纯 JS fixture 插件（`test/e2e/fixtures/fs/plugins/plugin-extension-mention/`）经 `plugins.dirs` 加载：`e2e-ext-mention`（扩展：`composer.mention` 条目 `items` 指向命令 `search`；query 越短返回越慢，每少一个字多 1.5 秒，4 个字以上立即返回）与 `e2e-mcp-mention`（只有 MCP：不依赖 SDK 的 stdio server，app 可见的工具 `mention_search` 返回 `structuredContent.items`；条目 `docs` 指向它）。发送用 replay（提示词带 `upstream-e2e-ok`，命中 `plugin-extension-mention.json` 的 `plugin-extension-mention-1`）。query 用不会命中文件、会话、插件名的字母，面板里只剩插件分组。
+设计见 [扩展进程](plugins/extension-host.md) §16.6、§16.10 第 3 步。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-mention.test.ts`。隔离 HOME；两个纯 JS fixture 插件（`test/e2e/fixtures/fs/plugins/plugin-extension-mention/`）经 `plugins.dirs` 加载：`e2e-ext-mention`（扩展：`composer.mention` 条目 `items` 指向命令 `search`；query 越短返回越慢，每少一个字多 1.5 秒，4 个字以上立即返回）与 `e2e-mcp-mention`（只有 MCP：不依赖 SDK 的 stdio server，app 可见的工具 `mention_search` 返回 `structuredContent.items`；条目 `docs` 指向它）。发送用 replay（提示词带 `upstream-e2e-ok`，命中 `plugin-extension-mention.json` 的 `plugin-extension-mention-1`）。query 用不会命中文件、会话、插件名的字母，面板里只剩插件分组。
 
 先发一条 replay 消息，让草稿成为正式会话：草稿的预热会话里「始终允许本项目」不会记住（§16.6「已知限制」）。MCP 分组先跑，之后扩展分组的查询不再弹审批。`@` 查询经 Lexical E2E bridge 写入（先清空、再聚焦、再写入，光标在末尾），页面用 CDP 焦点模拟，不依赖操作系统的前台窗口（同机并行的其他 E2E 会抢前台）。
 
@@ -342,7 +342,7 @@ Window Host 重连后的补齐（`getLogs({ sinceSeq })`）没有桌面运行时
 
 ## PLM-EXT-P3C：扩展经 `ctx.sessions.*` 写会话
 
-设计见 [扩展进程](plugins/extension-host.md) §17.3（实现 P3c-1）、§17.8、§17.10 第 3 步、§18.1 H10。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-sessions-write.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-writes`（`test/e2e/fixtures/fs/plugins/plugin-extension-writes/`，清单 `grants: ["sessions.write"]`、`protocols: { sessions: 1, rows: 4 }`，授权记录预先写进隔离 HOME 的 `grants.json`，授权流程由 PLM-EXT-P3A 覆盖）经 `plugins.dirs` 加载。它在输入框状态栏有一个命令：每次点击读一次用例写的步骤文件，按顺序执行 `ctx.sessions.*` 操作，每个操作的结果或错误码写一行 `E2E_WRITES_RESULT`。模型用 replay（`plugin-management/plugin-extension-sessions-write.json`）。手机由 wdio 的远控夹具起本地 Web 前端与假 relay。插件项目（不指定项目时的默认项目）在 P3c-2，本用例显式传项目。
+设计见 [扩展进程](plugins/extension-host.md) §17.3（实现 P3c-1）、§17.8、§17.10 第 3 步、§18.1 H10。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-sessions-write.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-writes`（`test/e2e/fixtures/fs/plugins/plugin-extension-writes/`，清单 `grants: ["sessions.write"]`、`protocols: { sessions: 1, rows: 4 }`，授权记录预先写进隔离 HOME 的 `grants.json`，授权流程由 PLM-EXT-P3A 覆盖）经 `plugins.dirs` 加载。它在输入框状态栏有一个命令：每次点击读一次用例写的步骤文件，按顺序执行 `ctx.sessions.*` 操作，每个操作的结果或错误码写一行 `E2E_WRITES_RESULT`。模型用 replay（`plugin-management/plugin-extension-sessions-write.json`）。手机由 wdio 的远控夹具起本地 Web 前端与假 relay。插件项目（不指定项目时的默认项目）在 P3c-2，本用例显式传项目。
 
 | 子项 | 场景             | 断言                                                                                                                                                                                                                 |
 | ---- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -374,7 +374,7 @@ Window Host 重连后的补齐（`getLogs({ sinceSeq })`）没有桌面运行时
 
 ## PLM-EXT-P3C2：插件项目（不指定项目建会话）
 
-设计见 [扩展进程](plugins/extension-host.md) §17.4（实现 P3c-2）、§18.1 H7、§17.10 第 3 步。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-plugin-project.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-projects`（`test/e2e/fixtures/fs/plugins/plugin-extension-projects/`，清单 `grants: ["sessions.write"]`，授权记录预先写进隔离 HOME 的 `grants.json`）经 `plugins.dirs` 加载。它在输入框状态栏有一个命令：每次点击读一次用例写的步骤文件，按顺序执行操作：`writeAgents`（在 `ctx.extension.dataPath/workspace` 写 `AGENTS.md`）、`parallel`（一组 `ctx.sessions.*` 同时发出）与单个 `ctx.sessions.*`，每个操作的结果写一行 `E2E_PROJECTS_RESULT`。模型用 replay（`plugin-management/plugin-extension-plugin-project.json`）：首发夹具要求请求体里有 `AGENTS.md` 的标记。证据：Main 日志（`[extensions]` 的 plugin project 行与 fixture 的 `E2E_PROJECTS_*`）、Window Host 项目树、侧栏 DOM、截图。
+设计见 [扩展进程](plugins/extension-host.md) §17.4（实现 P3c-2）、§18.1 H7、§17.10 第 3 步。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-plugin-project.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-projects`（`test/e2e/fixtures/fs/plugins/plugin-extension-projects/`，清单 `grants: ["sessions.write"]`，授权记录预先写进隔离 HOME 的 `grants.json`）经 `plugins.dirs` 加载。它在输入框状态栏有一个命令：每次点击读一次用例写的步骤文件，按顺序执行操作：`writeAgents`（在 `ctx.extension.dataPath/workspace` 写 `AGENTS.md`）、`parallel`（一组 `ctx.sessions.*` 同时发出）与单个 `ctx.sessions.*`，每个操作的结果写一行 `E2E_PROJECTS_RESULT`。模型用 replay（`plugin-management/plugin-extension-plugin-project.json`）：首发夹具要求请求体里有 `AGENTS.md` 的标记。证据：Main 日志（`[extensions]` 的 plugin project 行与 fixture 的 `E2E_PROJECTS_*`）、Window Host 项目树、侧栏 DOM、截图。
 
 | 子项 | 场景                 | 断言                                                                                                                                                                                                                     |
 | ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -389,7 +389,7 @@ Window Host 重连后的补齐（`getLogs({ sinceSeq })`）没有桌面运行时
 
 ## PLM-EXT-P3E：插件回答审批、提问与切换权限模式
 
-设计见 [扩展进程](plugins/extension-host.md) §17.12、§17.7、§17.10 第 5 步。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-session-approvals.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-approvals`（`test/e2e/fixtures/fs/plugins/plugin-extension-approvals/`，清单先是 `grants: ["sessions.write"]`，隔离 HOME 的 `grants.json` 预先写进本阶段以前的旧格式记录，没有 `consentRevision`）经 `plugins.dirs` 加载。它在输入框状态栏有一个命令：每次点击读一次用例写的步骤文件，按顺序执行 `watch` / `unwatch`（`onDidChangeInteractions`，每个事件写一行 `E2E_APPROVALS_EVENT`，含会话、模式、交互 id、种类与选项的 `kind:optionId`）与单个 `ctx.sessions.*`，结果写一行 `E2E_APPROVALS_RESULT`。会话都由插件不带项目建（进插件项目），再 `openSession` 在桌面打开。模型用 replay（`plugin-management/plugin-extension-session-approvals.json`）：Write 与 AskUserQuestion 的工具调用，拒绝与回答之后的收尾夹具要求请求体里有对应的结果或答案。证据：Main 日志（`[extensions]` 的 `sessions.resolveInteraction` / `sessions.setPermissionMode` 行与 fixture 的 `E2E_APPROVALS_*`）、宿主审批面板 DOM、写出的文件、Window Host 项目树、审计 JSONL、截图。
+设计见 [扩展进程](plugins/extension-host.md) §17.12、§17.7、§17.10 第 5 步。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-session-approvals.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-approvals`（`test/e2e/fixtures/fs/plugins/plugin-extension-approvals/`，清单先是 `grants: ["sessions.write"]`，隔离 HOME 的 `grants.json` 预先写进本阶段以前的旧格式记录，没有 `consentRevision`）经 `plugins.dirs` 加载。它在输入框状态栏有一个命令：每次点击读一次用例写的步骤文件，按顺序执行 `watch` / `unwatch`（`onDidChangeInteractions`，每个事件写一行 `E2E_APPROVALS_EVENT`，含会话、模式、交互 id、种类与选项的 `kind:optionId`）与单个 `ctx.sessions.*`，结果写一行 `E2E_APPROVALS_RESULT`。会话都由插件不带项目建（进插件项目），再 `openSession` 在桌面打开。模型用 replay（`plugin-management/plugin-extension-session-approvals.json`）：Write 与 AskUserQuestion 的工具调用，拒绝与回答之后的收尾夹具要求请求体里有对应的结果或答案。证据：Main 日志（`[extensions]` 的 `sessions.resolveInteraction` / `sessions.setPermissionMode` 行与 fixture 的 `E2E_APPROVALS_*`）、宿主审批面板 DOM、写出的文件、Window Host 项目树、审计 JSONL、截图。
 
 | 子项 | 场景             | 断言                                                                                                                                                                                                                                                                                                                                             |
 | ---- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -410,7 +410,7 @@ Window Host 重连后的补齐（`getLogs({ sinceSeq })`）没有桌面运行时
 
 ## PLM-EXT-JARVISHOST：Jarvis 要的宿主能力
 
-设计见 [扩展进程](plugins/extension-host.md) §18.1（H5、H6、H8、H9、H11、H12）、§18.4 Jarvis 第 1 步。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-jarvis-host.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-jarvis-host`（`test/e2e/fixtures/fs/plugins/plugin-extension-jarvis-host/`）经 `plugins.dirs` 加载，有一个 `nav.primary` 条目打开 `scope: "app"` 的视图，视图工具改导航标记、请求授权、发通知。发送消息走 replay（`common.json` 与 `plugin-extension-jarvis-host.json` 的 `plugin-extension-jarvis-host-1`）。Main 的 `Notification.show` 换成记录、窗口焦点换成受控读数，测试机上不弹真实通知。证据：Main 日志（`[extension-host]` / `[extensions]` 前缀与 fixture 的 `E2E_JARVISHOST_*`）、视图标签页与页面 DOM、截图。
+设计见 [扩展进程](plugins/extension-host.md) §18.1（H5、H6、H8、H9、H11、H12）、§18.4 Jarvis 第 1 步。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-jarvis-host.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-jarvis-host`（`test/e2e/fixtures/fs/plugins/plugin-extension-jarvis-host/`）经 `plugins.dirs` 加载，有一个 `nav.primary` 条目打开 `scope: "app"` 的视图，视图工具改导航标记、请求授权、发通知。发送消息走 replay（`common.json` 与 `plugin-extension-jarvis-host.json` 的 `plugin-extension-jarvis-host-1`）。Main 的 `Notification.show` 换成记录、窗口焦点换成受控读数，测试机上不弹真实通知。证据：Main 日志（`[extension-host]` / `[extensions]` 前缀与 fixture 的 `E2E_JARVISHOST_*`）、视图标签页与页面 DOM、截图。
 
 | 子项 | 场景                        | 断言                                                                                                                                                                                                                                          |
 | ---- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -429,7 +429,7 @@ H5 切到远程工作区、窗口重载后恢复 App 视图标签（侧栏标签
 
 ## PLM-EXT-P3B：扩展的会话读连接与商店安装后的激活确认
 
-设计见 [扩展进程](plugins/extension-host.md) §17.3、§17.5、§17.7、§17.10 第 2 步。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-sessions-read.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-reads`（`test/e2e/fixtures/fs/plugins/plugin-extension-reads/`，清单 `grants: ["sessions.read"]`、`protocols: { sessions: 1, rows: 4 }`，授权记录预先写进隔离 HOME 的 `grants.json`，授权流程由 PLM-EXT-P3A 覆盖）经 `plugins.dirs` 加载：订阅会话列表；列表里有 9 个种子会话时做一次上限探测；观察最近的非种子会话的行与会话状态，镜像里出现测试标记时调一次 `readRows`；视图 `rows` 显示镜像的行。9 个种子会话用 `seedProviderReadinessHistoryFixture` 在 App 退出后写入。本地插件市场 `store-market` 有两个带扩展代码与技能的插件，经设置页的插件商店安装。正式会话用 replay 创建（提示词带标记 `E2E_EXT_READS` 与 `upstream-e2e-ok`）。证据：Main 日志（`[extensions]` 的 session read connection / session mirror / activation 行与 fixture 的 `E2E_READS_*` / `E2E_STORE_*`）、隔离 HOME 的 `grants.json`、视图页面 DOM、截图。
+设计见 [扩展进程](plugins/extension-host.md) §17.3、§17.5、§17.7、§17.10 第 2 步。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-sessions-read.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-reads`（`test/e2e/fixtures/fs/plugins/plugin-extension-reads/`，清单 `grants: ["sessions.read"]`、`protocols: { sessions: 1, rows: 4 }`，授权记录预先写进隔离 HOME 的 `grants.json`，授权流程由 PLM-EXT-P3A 覆盖）经 `plugins.dirs` 加载：订阅会话列表；列表里有 9 个种子会话时做一次上限探测；观察最近的非种子会话的行与会话状态，镜像里出现测试标记时调一次 `readRows`；视图 `rows` 显示镜像的行。9 个种子会话用 `seedProviderReadinessHistoryFixture` 在 App 退出后写入。本地插件市场 `store-market` 有两个带扩展代码与技能的插件，经设置页的插件商店安装。正式会话用 replay 创建（提示词带标记 `E2E_EXT_READS` 与 `upstream-e2e-ok`）。证据：Main 日志（`[extensions]` 的 session read connection / session mirror / activation 行与 fixture 的 `E2E_READS_*` / `E2E_STORE_*`）、隔离 HOME 的 `grants.json`、视图页面 DOM、截图。
 
 | 子项 | 场景                   | 断言                                                                                                                                                                                                                                                 |
 | ---- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -447,7 +447,7 @@ H5 切到远程工作区、窗口重载后恢复 App 视图标签（侧栏标签
 
 ## PLM-EXT-STORE：商店按插件 API 版本挡住不兼容的扩展插件
 
-设计见 [插件发布](plugins/plugin-publishing.md) §4.3、§4.4、§11。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-store-extension-compat.test.ts`。隔离 HOME；本地目录市场 `store-market`（`test/e2e/fixtures/fs/plugins/plugin-store-extension-compat/`，市场 id `e2e-ext-compat-market`）有四个插件：`e2e-ext-compat-ok`（`engines ^1.4.0`，申请 `sessions.fullAccess` 与 `notifications`）、`e2e-ext-compat-future`（`^99.0.0`，申请 `sessions.read`）、`e2e-ext-compat-installed`（先装兼容的 1.0.0，运行中把目录与插件包升到要求 `^99.0.0` 的 2.0.0）、`e2e-ext-compat-plain`（不带扩展，运行中升到 2.0.0）。市场经测试动作添加，installed 经测试动作安装，其余经商店界面操作。不调用模型。证据：测试动作 `getPluginsOverview` 的结果（经 services，能力位协商后带 `listing.extensionSummary`）、商店 DOM、截图。
+设计见 [插件发布](plugins/plugin-publishing.md) §4.3、§4.4、§11。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-store-extension-compat.test.ts`。隔离 HOME；本地目录市场 `store-market`（`test/e2e/fixtures/fs/plugins/plugin-store-extension-compat/`，市场 id `e2e-ext-compat-market`）有四个插件：`e2e-ext-compat-ok`（`engines ^1.4.0`，申请 `sessions.fullAccess` 与 `notifications`）、`e2e-ext-compat-future`（`^99.0.0`，申请 `sessions.read`）、`e2e-ext-compat-installed`（先装兼容的 1.0.0，运行中把目录与插件包升到要求 `^99.0.0` 的 2.0.0）、`e2e-ext-compat-plain`（不带扩展，运行中升到 2.0.0）。市场经测试动作添加，installed 经测试动作安装，其余经商店界面操作。不调用模型。证据：测试动作 `getPluginsOverview` 的结果（经 services，能力位协商后带 `listing.extensionSummary`）、商店 DOM、截图。
 
 | 子项 | 场景               | 断言                                                                                                                                                                                    |
 | ---- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -464,7 +464,7 @@ H5 切到远程工作区、窗口重载后恢复 App 视图标签（侧栏标签
 
 ## PLM-EXT-P3A：扩展的会话读权限、授权与审计
 
-设计见 [扩展进程](plugins/extension-host.md) §17.2、§17.3、§17.7、§17.8、§17.10 第 1 步。候选桌面入口：`packages/desktop/test/e2e/plugins/extensions/manual-review/pending/plugin-extension-sessions.test.ts`。隔离 HOME；三个纯 JS fixture 扩展（`test/e2e/fixtures/fs/plugins/plugin-extension-sessions/`）经 `plugins.dirs` 加载：`e2e-ext-sessions`（清单 `grants: ["sessions.read"]`、`protocols: { sessions: 1 }`；激活时与每次换语言时调 `ctx.sessions.listSessions({})`，再对每个会话调 `readSession({ sessionId, view: "messages" })`，日志只有数量、id、角色与是否含测试标记）、`e2e-ext-sessions-nogrant`（没有声明 grants）、`e2e-ext-sessions-late`（带代码，初始禁用）。正式会话用 replay 创建（提示词带标记 `E2E_EXT_SESSIONS` 与 `upstream-e2e-ok`，命中 `provider-basic.json` 的 `upstream-provider-basic`）。证据：Main 日志、隔离 HOME 的 `~/.zcode/v2/extensions/grants.json` 与 `audit/*.jsonl`、启动页与详情页 DOM。
+设计见 [扩展进程](plugins/extension-host.md) §17.2、§17.3、§17.7、§17.8、§17.10 第 1 步。候选桌面入口：`apps/desktop/test/e2e/plugins/extensions/manual-review/pending/plugin-extension-sessions.test.ts`。隔离 HOME；三个纯 JS fixture 扩展（`test/e2e/fixtures/fs/plugins/plugin-extension-sessions/`）经 `plugins.dirs` 加载：`e2e-ext-sessions`（清单 `grants: ["sessions.read"]`、`protocols: { sessions: 1 }`；激活时与每次换语言时调 `ctx.sessions.listSessions({})`，再对每个会话调 `readSession({ sessionId, view: "messages" })`，日志只有数量、id、角色与是否含测试标记）、`e2e-ext-sessions-nogrant`（没有声明 grants）、`e2e-ext-sessions-late`（带代码，初始禁用）。正式会话用 replay 创建（提示词带标记 `E2E_EXT_SESSIONS` 与 `upstream-e2e-ok`，命中 `provider-basic.json` 的 `upstream-provider-basic`）。证据：Main 日志、隔离 HOME 的 `~/.zcode/v2/extensions/grants.json` 与 `audit/*.jsonl`、启动页与详情页 DOM。
 
 | 子项 | 场景                 | 断言                                                                                                                                                                                                                                                                                   |
 | ---- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -481,7 +481,7 @@ H5 切到远程工作区、窗口重载后恢复 App 视图标签（侧栏标签
 
 ## PLM-EXT-P2D：插件设置与扩展的 `settings` 能力
 
-设计见 [扩展进程](plugins/extension-host.md) §16.7、§16.10 第 4 步，存储见 CLI spec「Sensitive Option Storage」。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-settings.test.ts`。隔离 HOME；两个纯 JS fixture 扩展（`test/e2e/fixtures/fs/plugins/plugin-extension-settings/`）经 `plugins.dirs` 加载：`e2e-ext-settings`（`userConfig` 有敏感键 `token` 与普通键 `region`，默认值 `eu`）与 `e2e-ext-settings-other`（只有自己的 `mode`，默认值 `lite`）。两个扩展都在 `env.onDidChange`（订阅后先收当前值，之后每次换语言）时调 `ctx.settings.get()` 并记日志；第一个另订阅 `ctx.settings.onDidChange`。fixture 只记 `hasToken`、token 长度、`region`、`mode` 与键名，不记 token 本身。token 每次运行随机生成。不需要模型。P4 H1（[扩展进程](plugins/extension-host.md) §18.1、§18.4 GitLab 第 1 步）在同一用例里加子项 h–k：第一个扩展多一个视图 `account`（写法一），工具 `login({ token })` 与 `logout()` 调 `ctx.settings.update`，用例经沙箱页面的 `window.zcode.callTool` 调它们（与 GitLab 面板登录同一条路径）；第二个扩展在第一次 `env.onDidChange` 时试写不属于它的键。H4（图标）也在这里验证：账号视图用 `git-pull-request`，启动页条目用 `log-in`，另有一个 `nav.primary` 条目用 `git-merge`。
+设计见 [扩展进程](plugins/extension-host.md) §16.7、§16.10 第 4 步，存储见 CLI spec「Sensitive Option Storage」。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-settings.test.ts`。隔离 HOME；两个纯 JS fixture 扩展（`test/e2e/fixtures/fs/plugins/plugin-extension-settings/`）经 `plugins.dirs` 加载：`e2e-ext-settings`（`userConfig` 有敏感键 `token` 与普通键 `region`，默认值 `eu`）与 `e2e-ext-settings-other`（只有自己的 `mode`，默认值 `lite`）。两个扩展都在 `env.onDidChange`（订阅后先收当前值，之后每次换语言）时调 `ctx.settings.get()` 并记日志；第一个另订阅 `ctx.settings.onDidChange`。fixture 只记 `hasToken`、token 长度、`region`、`mode` 与键名，不记 token 本身。token 每次运行随机生成。不需要模型。P4 H1（[扩展进程](plugins/extension-host.md) §18.1、§18.4 GitLab 第 1 步）在同一用例里加子项 h–k：第一个扩展多一个视图 `account`（写法一），工具 `login({ token })` 与 `logout()` 调 `ctx.settings.update`，用例经沙箱页面的 `window.zcode.callTool` 调它们（与 GitLab 面板登录同一条路径）；第二个扩展在第一次 `env.onDidChange` 时试写不属于它的键。H4（图标）也在这里验证：账号视图用 `git-pull-request`，启动页条目用 `log-in`，另有一个 `nav.primary` 条目用 `git-merge`。
 
 | 子项 | 场景                       | 断言                                                                                                                                                                                                                                                                 |
 | ---- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -503,7 +503,7 @@ H5 切到远程工作区、窗口重载后恢复 App 视图标签（侧栏标签
 
 ## PLM-EXT-H2：扩展开预填草稿（`workbench.startDraft`）
 
-设计见 [扩展进程](plugins/extension-host.md) §18.1 H2、§18.4 GitLab 第 3 步。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-start-draft.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-draft`（`test/e2e/fixtures/fs/plugins/plugin-extension-start-draft/`）经 `plugins.dirs` 加载。它有一个 `composer.status` 条目，点击执行命令，命令调 `ctx.workbench.startDraft`（与 GitLab 面板「用 ZCode 审查」同一条路径）。奇数次点击用当前工作区，偶数次显式传命令作用域的工作区。fixture 日志只记点击序号、长度与结果。不需要模型。
+设计见 [扩展进程](plugins/extension-host.md) §18.1 H2、§18.4 GitLab 第 3 步。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-start-draft.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-draft`（`test/e2e/fixtures/fs/plugins/plugin-extension-start-draft/`）经 `plugins.dirs` 加载。它有一个 `composer.status` 条目，点击执行命令，命令调 `ctx.workbench.startDraft`（与 GitLab 面板「用 ZCode 审查」同一条路径）。奇数次点击用当前工作区，偶数次显式传命令作用域的工作区。fixture 日志只记点击序号、长度与结果。不需要模型。
 
 | 子项 | 场景         | 断言                                                                                                                                                            |
 | ---- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -516,7 +516,7 @@ H5 切到远程工作区、窗口重载后恢复 App 视图标签（侧栏标签
 
 ## PLM-EXT-H3：扩展进程的网络跟随设置页
 
-设计见 [扩展进程](plugins/extension-host.md) §12.1「网络跟随设置页」、§18.1 H3、§18.4 GitLab 第 2 步。正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-network.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-network`（`test/e2e/fixtures/fs/plugins/plugin-extension-network/`）经 `plugins.dirs` 加载，每次激活记下网络相关环境变量是否存在（不记值），再用全局 `fetch` 请求 `https://gitlab.e2e.example.invalid/api/v4/version`。用例起一个 E2E 抓包代理（`helpers/network-capture-proxy.ts`，自己的 CA，对这个地址回固定响应）。设置在真实设置页（通用 → 网络卡片）保存，每次改完从命令中心「重新加载扩展」。不需要模型。
+设计见 [扩展进程](plugins/extension-host.md) §12.1「网络跟随设置页」、§18.1 H3、§18.4 GitLab 第 2 步。正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-network.test.ts`。隔离 HOME；纯 JS fixture 扩展 `e2e-ext-network`（`test/e2e/fixtures/fs/plugins/plugin-extension-network/`）经 `plugins.dirs` 加载，每次激活记下网络相关环境变量是否存在（不记值），再用全局 `fetch` 请求 `https://gitlab.e2e.example.invalid/api/v4/version`。用例起一个 E2E 抓包代理（`helpers/network-capture-proxy.ts`，自己的 CA，对这个地址回固定响应）。设置在真实设置页（通用 → 网络卡片）保存，每次改完从命令中心「重新加载扩展」。不需要模型。
 
 manual-review 默认是 capture 模式：WDIO 在 worker 开始时把上游抓包代理与 CA 写进 `setting.json`，也写进自己的环境（Electron 继承）。用例在重启前清掉 `setting.json` 的三项，Main 环境里的值保留，正好用来验证「设置页留空时沿用环境、有值时压过环境」。
 
@@ -535,7 +535,7 @@ Windows 上变量名不分大小写只写一份、代理地址不合法时只记
 
 ## PLM-REGION-001：商店按登录区域定向展示
 
-设计见 [插件商店 UI/UX](plugin-marketplace-ui-ux.md)「按登录区域定向展示」。正式桌面入口：`packages/desktop/test/e2e/plugins/marketplace/plugin-store-login-region.test.ts`。隔离 HOME；本地目录市场 `store-market`（`test/e2e/fixtures/fs/plugins/plugin-store-login-region/`，市场 id `e2e-region-market`）有三个插件：`e2e-region-cn-only`（`regions: ["cn"]`）、`e2e-region-global-only`（`regions: ["global", "unknown-future-region"]`）、`e2e-region-all-regions`（不写 `regions`）。账号控制面使用本地 mock；换登录渠道时在 Electron 退出后改写隔离凭据再冷启动。市场与安装经测试动作完成。不调用模型。证据：`getPluginsOverview` 结果、商店个人分段 DOM、截图。
+设计见 [插件商店 UI/UX](plugin-marketplace-ui-ux.md)「按登录区域定向展示」。正式桌面入口：`apps/desktop/test/e2e/plugins/marketplace/plugin-store-login-region.test.ts`。隔离 HOME；本地目录市场 `store-market`（`test/e2e/fixtures/fs/plugins/plugin-store-login-region/`，市场 id `e2e-region-market`）有三个插件：`e2e-region-cn-only`（`regions: ["cn"]`）、`e2e-region-global-only`（`regions: ["global", "unknown-future-region"]`）、`e2e-region-all-regions`（不写 `regions`）。账号控制面使用本地 mock；换登录渠道时在 Electron 退出后改写隔离凭据再冷启动。市场与安装经测试动作完成。不调用模型。证据：`getPluginsOverview` 结果、商店个人分段 DOM、截图。
 
 | 子项 | 场景                    | 断言                                                                                                                                          |
 | ---- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |

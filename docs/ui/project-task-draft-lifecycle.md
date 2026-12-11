@@ -104,7 +104,7 @@ flowchart TD
 
 手机整页刷新会释放旧 attachment；只属于手机的未归类草稿目录因此可能不在 bootstrap 的 workspace 列表。恢复时先用当前设备命名空间下的导航作用域与 pending draft 核对保存的工作区、未归类归属与空 taskId，再通过既有项目草稿入口按 draftId 重开。Host 重新校验并复用目录，页面传入明确的未归类作用域；不能因列表缺席跳到第一个项目，也不能仅凭浏览器保存的路径打开任意目录。正式任务、其他设备与其他工作区不认领该草稿；恢复保留首页或聊天页位置。
 
-2026-11-09：VP13 在 macOS Electron + Chrome 手机视口完整通过（`packages/desktop/.e2e-artifacts/desktop-e2e-20261109-071533-036`）。首页和聊天页刷新均恢复同一未归类草稿及正文，后续发送成功且不增加桌面 tab/Host。实体手机、Windows/Linux 原生与线上 relay 未验证。
+2026-11-09：VP13 在 macOS Electron + Chrome 手机视口完整通过（`apps/desktop/.e2e-artifacts/desktop-e2e-20261109-071533-036`）。首页和聊天页刷新均恢复同一未归类草稿及正文，后续发送成功且不增加桌面 tab/Host。实体手机、Windows/Linux 原生与线上 relay 未验证。
 
 ### 远端草稿的创建前置（2026-10-30）
 
@@ -121,7 +121,7 @@ flowchart LR
     D --> E[首次发送接纳，保留项目归属]
 ```
 
-2026-10-30 验证：基线 `7e348452fded4568f876c5c2c23198f304aae4ba` 在 `local-docker-20261030073004-aa5fa8` 冷恢复缺归属并按 Enter 后出现 6 次 `project.remote-project-required`。修复版 `packages/desktop/.e2e-artifacts/local-docker-20261030074146-15e10a` 的 PD13–PD16 完整通过：保留作用域冷启动预热 accepted；缺失作用域时无创建回执且输入保留、发送禁用；显式项目恢复后首发和正式会话续发成功；手机缺归属及恢复首发通过；本地未归类首发保持 projectId 为 NULL。成功发送均核对 Provider 请求，首发另查 Host 的实际项目归属；本轮运行日志无两个项目归属错误。
+2026-10-30 验证：基线 `7e348452fded4568f876c5c2c23198f304aae4ba` 在 `local-docker-20261030073004-aa5fa8` 冷恢复缺归属并按 Enter 后出现 6 次 `project.remote-project-required`。修复版 `apps/desktop/.e2e-artifacts/local-docker-20261030074146-15e10a` 的 PD13–PD16 完整通过：保留作用域冷启动预热 accepted；缺失作用域时无创建回执且输入保留、发送禁用；显式项目恢复后首发和正式会话续发成功；手机缺归属及恢复首发通过；本地未归类首发保持 projectId 为 NULL。成功发送均核对 Provider 请求，首发另查 Host 的实际项目归属；本轮运行日志无两个项目归属错误。
 
 桌面使用 macOS Electron 与独立 Linux arm64 SSH 容器；手机使用 Chrome 390px 触摸视口、真实配对与 shared Host，模型输出为 synthetic fast-text。手机缺归属通过现有 store 的 startDraft 构造，不声称手机自然恢复会丢失项目。原生 Windows/Linux、实体手机及用户缺失导航记录的成因未验证。测试保留 manual-review/pending，不自动转正或加入 CI。根类型、E2E 类型、lint、架构、schema 与受影响工程回归通过；工程夹具 11 项、架构工程检查 51 项通过。既有 lint 警告及 fixture 关闭时的 Vite 扫描警告不计为产品验证证据。
 

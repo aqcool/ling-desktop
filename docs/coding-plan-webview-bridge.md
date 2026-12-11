@@ -65,7 +65,7 @@ token 不放入 URL query，避免被浏览器历史、日志、埋点和 Refere
     │
     │ window.zcodeBridge?.notifyPurchaseComplete?.({ provider })   ← no-op guard
     ▼
-[preload: packages/desktop/src/preload/codingPlanWebview.ts]
+[preload: apps/desktop/src/preload/codingPlanWebview.ts]
     │ ipcRenderer.sendToHost("zcode:coding-plan-purchase-complete", {
     │   provider: "zai" | "bigmodel",
     │   timestamp: number,            ← 客户端时间戳，仅用于日志/去重

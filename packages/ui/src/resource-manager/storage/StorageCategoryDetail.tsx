@@ -1,4 +1,5 @@
-import { ChevronLeft, FolderOpen, LoaderCircle } from "lucide-react";
+import { ChevronLeft, FolderOpen } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import {
   type StorageCategoryId,
   type StorageRootUsage,
@@ -11,7 +12,7 @@ import {
   TID_RESOURCE_MANAGER_STORAGE_DETAIL_ENTRY,
   testId,
 } from "@zcode/shared/test-ids";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { formatBytes } from "@/resource-manager/resourceUsageView.js";
 import {
@@ -80,7 +81,7 @@ export function StorageCategoryDetail({
             disabled={disabled}
             onClick={onClean}
           >
-            {cleaning ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
+            {cleaning ? <LoadingIcon className="size-4" aria-hidden="true" /> : null}
             {intl.formatMessage({
               id: cleaning ? "resourceManager.storage.cleaning" : "resourceManager.storage.clean",
             })}
@@ -131,7 +132,7 @@ export function StorageCategoryDetail({
                   {formatBytes(entry.bytes)}
                 </span>
                 {isMore ? null : (
-                  <button
+                  <ActionButton
                     type="button"
                     className="flex size-8 shrink-0 items-center justify-center rounded-md text-foreground-subtlest hover:bg-surface-hover"
                     title={intl.formatMessage({ id: "resourceManager.storage.reveal" })}
@@ -139,7 +140,7 @@ export function StorageCategoryDetail({
                     onClick={() => void onReveal(joinStoragePath(root.path, entry.relativePath))}
                   >
                     <FolderOpen className="size-4" aria-hidden="true" />
-                  </button>
+                  </ActionButton>
                 )}
               </div>
             );

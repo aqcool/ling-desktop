@@ -295,7 +295,7 @@ issues 的结构、message 与顺序就是目标版本的输出，不再转换�
 工具级 `validateInput` 属于语义/环境校验，失败内容不经过参数错误 formatter；REPL inner tool call 是独立调用点。
 延迟工具还没有被 ToolSearch 发现时，
 schema failure 会在错误正文后接一段发现提示，这段提示在 `</tool_use_error>` 之内，规则见
-`apps/zcode-cli/docs/design/v2/tool/19-tool-search.md`。
+`tools/zcode-cli/docs/design/v2/tool/19-tool-search.md`。
 
 PreToolUse hook 改写后的输入用 JSON Schema 再校验一次。失败时用同一个 formatter 输出逐条问题，结果不包装
 （与 hook 拒绝相同）：

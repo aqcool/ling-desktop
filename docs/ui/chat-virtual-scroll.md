@@ -2,7 +2,7 @@
 
 > **V4 当前事实**：滚动视口、虚拟化、底部跟随与 renderer-local 滚动记忆由
 > `packages/ui/src/v4/ConversationTimeline.tsx` 持有；消息事实仍来自
-> `packages/shared/src/zcode-protocol-v4/` 与 `apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/`。
+> `packages/shared/src/zcode-protocol-v4/` 与 `tools/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/`。
 
 ## 目标
 
@@ -136,10 +136,10 @@ getConversationRowsPartition(rows) = { history, tail }
 
 ### 回归验证
 
-可重复的性能验收入口是 PERF04（`packages/desktop/test/e2e/conversation-session/presentation/manual-review/pending/conversation-session-streaming-history-performance.test.ts`，覆盖记录见 coverage matrix「PERF04 长历史流式渲染」）。它经 Host 导入服务建立 1000 回合 / 3000 行历史，回放 thinking 与正文流式输出，断言完成态正文逐字一致、帧间隔 P95 低于预算，并输出帧间隔、长任务和 renderer CPU profile。
+可重复的性能验收入口是 PERF04（`apps/desktop/test/e2e/conversation-session/presentation/manual-review/pending/conversation-session-streaming-history-performance.test.ts`，覆盖记录见 coverage matrix「PERF04 长历史流式渲染」）。它经 Host 导入服务建立 1000 回合 / 3000 行历史，回放 thinking 与正文流式输出，断言完成态正文逐字一致、帧间隔 P95 低于预算，并输出帧间隔、长任务和 renderer CPU profile。
 
 ```bash
-ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts \
+ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @ling/desktop exec wdio run wdio.conf.ts \
   --spec ./test/e2e/conversation-session/presentation/manual-review/pending/conversation-session-streaming-history-performance.test.ts
 ```
 

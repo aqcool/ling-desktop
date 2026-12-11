@@ -18,7 +18,7 @@ import {
   getRemoteDevicePresentationInput,
   resolveRemoteConnectionPresentation,
 } from "@/lib/remoteConnectionPresentation.js";
-import { RemoteConnectionStateIcon } from "@/remote-connection/RemoteConnectionStateIcon.js";
+import { RemoteConnectionStateIcon } from "@/remote-connection-flow/ui/RemoteConnectionStateIcon.js";
 
 export function RemoteProjectMenu({
   snapshot,

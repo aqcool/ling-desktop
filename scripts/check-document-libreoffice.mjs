@@ -3,8 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root =
-  process.argv[2] || fileURLToPath(new URL("../apps/zcode-cli/packages", import.meta.url));
+const root = process.argv[2] || fileURLToPath(new URL("../plugins", import.meta.url));
 async function files(directory, relative = "") {
   const found = [];
   for (const item of await readdir(join(directory, relative), { withFileTypes: true })) {
@@ -16,11 +15,11 @@ async function files(directory, relative = "") {
   return found.sort();
 }
 try {
-  const reference = resolve(root, "documents-plugin/scripts");
+  const reference = resolve(root, "documents/scripts");
   const profile = "libreoffice-profile";
   const expected = await files(join(reference, profile));
   for (const name of ["pdf", "presentations", "spreadsheets"]) {
-    const target = resolve(root, `${name}-plugin/scripts`);
+    const target = resolve(root, `${name}/scripts`);
     const actual = await files(join(target, profile));
     if (JSON.stringify(actual) !== JSON.stringify(expected))
       throw new Error(`${name}: profile file set differs`);

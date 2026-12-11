@@ -1,5 +1,7 @@
+import EmptyState from "@/components/kokonutui/empty-state.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRightLeft, Info, LoaderCircle, Plug, RotateCcw, Server, Upload } from "lucide-react";
+import { ArrowRightLeft, Info, Plug, RotateCcw, Server, Upload } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type { DeviceSyncState, SourceServerManagementSnapshot } from "@zcode/shared";
 import type {
   DeviceAdditionReturnTarget,
@@ -234,11 +236,11 @@ export function DataSyncSection(props: DataSyncSectionProps) {
         </div>
       </div>
       {devices.length === 0 ? (
-        <div
+        <EmptyState
           data-testid="remote-sync-empty"
-          className="rounded-xl border border-dashed border-border px-6 py-12 text-center"
+          icon={<Server className="size-5" />}
+          className="py-12"
         >
-          <Server className="mx-auto size-8 text-foreground-subtlest" aria-hidden="true" />
           <div className="mt-3 text-ui-base font-medium text-foreground">
             {intl.formatMessage({ id: "remoteSync.empty.title" })}
           </div>
@@ -256,7 +258,7 @@ export function DataSyncSection(props: DataSyncSectionProps) {
               {intl.formatMessage({ id: "remoteSync.empty.connect" })}
             </Button>
           ) : null}
-        </div>
+        </EmptyState>
       ) : (
         <div
           data-testid="remote-sync-device-list"
@@ -287,7 +289,7 @@ export function DataSyncSection(props: DataSyncSectionProps) {
                     : "remoteSync.action.open";
             const ActionIcon =
               displayState === "connecting"
-                ? LoaderCircle
+                ? LoadingIcon
                 : displayState === "disconnected"
                   ? Plug
                   : displayState === "sync-failed"
@@ -361,10 +363,7 @@ export function DataSyncSection(props: DataSyncSectionProps) {
                       });
                   }}
                 >
-                  <ActionIcon
-                    className={cn("size-3.5", displayState === "connecting" && "animate-spin")}
-                    aria-hidden="true"
-                  />
+                  <ActionIcon className="size-3.5" aria-hidden="true" />
                   {intl.formatMessage({ id: actionMessageId })}
                 </Button>
               </div>

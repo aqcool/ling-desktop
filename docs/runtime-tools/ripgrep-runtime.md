@@ -20,7 +20,7 @@
 ### 本地 desktop
 
 ```text
-packages/desktop/bundled-tools/<platform>/ripgrep/rg(.exe)
+apps/desktop/bundled-tools/<platform>/ripgrep/rg(.exe)
 resources/tools/ripgrep/rg(.exe)
 ```
 

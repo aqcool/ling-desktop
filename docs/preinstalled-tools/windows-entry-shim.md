@@ -103,9 +103,9 @@ UTF-8 编码的 JSON，由预装进程按安装记录中的入口定义生成：
 
 | 项目     | 规定                                                                                                                                                                                               |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 源码     | `packages/desktop/native/windows-preinstalled-entry-shim/`：一份 C 源文件和 `CMakeLists.txt`。只依赖 Windows API，静态链接 C 运行库                                                                |
-| 构建     | `pnpm --filter @zcode/desktop prepare:preinstalled-entry-shim`。MSVC/CMake（Visual Studio 17 2022 生成器），与 native-search 编译 `ugrep.exe` 的方式相同。按 `ZCODE_TARGET_ARCH` 产出 x64 或 arm64 |
-| 开发产物 | `packages/desktop/bundled-tools/win32-<arch>/preinstalled-entry-shim/zcode-preinstalled-entry-shim.exe`（已被 gitignore）。Windows 本地准备运行资源时自动构建                                      |
+| 源码     | `apps/desktop/native/windows-preinstalled-entry-shim/`：一份 C 源文件和 `CMakeLists.txt`。只依赖 Windows API，静态链接 C 运行库                                                                |
+| 构建     | `pnpm --filter @ling/desktop prepare:preinstalled-entry-shim`。MSVC/CMake（Visual Studio 17 2022 生成器），与 native-search 编译 `ugrep.exe` 的方式相同。按 `ZCODE_TARGET_ARCH` 产出 x64 或 arm64 |
+| 开发产物 | `apps/desktop/bundled-tools/win32-<arch>/preinstalled-entry-shim/zcode-preinstalled-entry-shim.exe`（已被 gitignore）。Windows 本地准备运行资源时自动构建                                      |
 | 打包位置 | `resources/preinstalled-entry-shim/zcode-preinstalled-entry-shim.exe`。每个安装包只带自己架构的 shim                                                                                               |
 | 签名     | 与浏览器导入辅助程序相同：electron-builder 钩子显式签名，并校验签名者与 App 主程序一致                                                                                                             |
 | 传递     | Main 解析 shim 的绝对路径，经预装进程的 `initialize` 消息传入（字段 `windowsEntryShim`，只在 Windows 上有）。预装进程不自己推算路径                                                                |
@@ -139,7 +139,7 @@ Main 优先使用该运行目录中的副本，然后才回退到开发工作区
 
 2026-11-17 回归：6 个工程测试文件共 77 项通过。构建测试在隔离目录使用平台检测和 CMake
 夹具，实际执行子进程、文件发布、跨进程锁及超时清理；不等同于原生 MSVC 编译。
-macOS Electron tracer 在 `packages/desktop/.e2e-artifacts/cr01-shim-tracer-20261117-b` 通过 1/1。
+macOS Electron tracer 在 `apps/desktop/.e2e-artifacts/cr01-shim-tracer-20261117-b` 通过 1/1。
 Windows 原生编译、`taskkill` 进程树清理与两个以上 shard 的实机验收尚未执行。
 
 在 Windows x64 真机上（arm64 另找机器）：

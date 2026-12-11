@@ -17,14 +17,8 @@ import {
 } from "@zcode/shared";
 /* eslint-disable max-lines -- 连接阶段清单、日志和错误恢复共享同一视图状态，保持原子交互。 */
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import {
-  AlertTriangleIcon,
-  CheckIcon,
-  ChevronRightIcon,
-  LoaderCircle,
-  MinusIcon,
-  XIcon,
-} from "lucide-react";
+import { AlertTriangleIcon, CheckIcon, ChevronRightIcon, MinusIcon, XIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { type RemoteTarget } from "@zcode/shared";
 import { TID_SSH_ERROR } from "@zcode/shared/test-ids";
 import { cn } from "@/components/lib/utils.js";
@@ -507,7 +501,7 @@ export function RemoteConnectionConnectingStep({
           className={cn("flex items-center gap-2 text-ui-sm font-medium", presentation.foreground)}
         >
           {upgradeLoading ? (
-            <LoaderCircle className="size-4 shrink-0 animate-spin" />
+            <LoadingIcon className="size-4 shrink-0" />
           ) : (
             <AlertTriangleIcon className="size-4 shrink-0" />
           )}
@@ -605,9 +599,7 @@ export function RemoteConnectionConnectingStep({
               // 本机阶段由 Host 报告可取消；进入远端阶段后仍禁用。
               disabled={upgradeLoading ? !updateCancelable : loading}
             >
-              {upgradeLoading ? (
-                <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
-              ) : null}
+              {upgradeLoading ? <LoadingIcon className="size-3.5" aria-hidden="true" /> : null}
               {intl.formatMessage({
                 id: presentation.actionMessageId,
               })}
@@ -771,7 +763,7 @@ export function RemoteConnectionConnectingStep({
                   ) : phase.key === waitingPhase ? (
                     <AlertTriangleIcon className="size-3 text-warning" />
                   ) : phase.status === "active" ? (
-                    <LoaderCircle className="size-3 animate-spin" />
+                    <LoadingIcon className="size-3" />
                   ) : phase.status === "failed" ? (
                     <XIcon className="size-3" />
                   ) : (

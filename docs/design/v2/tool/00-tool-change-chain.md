@@ -90,7 +90,7 @@ hydration 在同一 assistant 内按 callID 选最后新建的 part，再按 `bl
 另带执行器在工具记录快照时取的可选 `snapshotIndex`，同一 assistant 内按它重放快照，模型 history
 不使用它。模型流回调和落盘时机保持不变；live 调度、执行和提交结果按 `blockIndex` 排序，和冷恢复同序。
 详细契约见 [工具历史顺序修复方案](./tool-history-order-repair-proposal.md) 与
-[Assistant 内容块顺序](../../../../apps/zcode-cli/docs/design/v2/model/assistant-block-order.md)。
+[Assistant 内容块顺序](../../../../tools/zcode-cli/docs/design/v2/model/assistant-block-order.md)。
 
 ```text
 声明 Bash(0) -> Read(1) -> 原有落盘 Read(1), Bash(0)

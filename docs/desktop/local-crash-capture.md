@@ -58,9 +58,9 @@ Crashpad 采集或 ARMS 上报。为了避免历史 dump 无限占用用户磁�
 
 ## 相关文件
 
-- `packages/desktop/src/main/desktopDataBaseDirBootstrap.ts`
-- `packages/desktop/src/main/desktopEarlyDataBaseDirBootstrap.ts`
-- `packages/desktop/src/main/appCrashCaptureBootstrap.ts`
-- `packages/desktop/src/main/desktopCrashCapture.ts`
-- `packages/desktop/src/main/appARMSBootstrap.ts`
-- `packages/desktop/src/main/index.ts`
+- `apps/desktop/src/main/desktopDataBaseDirBootstrap.ts`
+- `apps/desktop/src/main/desktopEarlyDataBaseDirBootstrap.ts`
+- `apps/desktop/src/main/appCrashCaptureBootstrap.ts`
+- `apps/desktop/src/main/desktopCrashCapture.ts`
+- `apps/desktop/src/main/appARMSBootstrap.ts`
+- `apps/desktop/src/main/index.ts`

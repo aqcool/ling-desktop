@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { getRemoteConnectionFailureCode } from "@/lib/remoteWorkspaceServiceError.js";
 import { formatRemoteConnectionError } from "@/lib/remoteConnectionPresentation.js";
 import { isRemoteConversationWorkspace } from "@/conversation-workspace-target/purpose.js";
@@ -5,7 +6,6 @@ import { isRemoteConversationWorkspace } from "@/conversation-workspace-target/p
 import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { unpackWorkspaceFileEntries } from "@zcode/shared/workspaceFileEntriesCodec";
 import { fetchWorkspaceFileEntriesPacked } from "@/workspace-file-search/fetchWorkspaceFileEntries.js";
-import { Command as CommandPrimitive } from "cmdk";
 import {
   ChevronDownIcon,
   FileIcon,
@@ -13,12 +13,12 @@ import {
   MessageSquareIcon,
   MessagesSquareIcon,
   RocketIcon,
-  SearchIcon,
   Trash2Icon,
 } from "lucide-react";
 import type { WorkspaceFileEntry, ZCodeTaskChangeSummary, ZCodeTaskMeta } from "@zcode/shared";
 import {
   Command,
+  CommandInput,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
@@ -252,7 +252,7 @@ export function CommandCenterScopeButton({
   children: ReactNode;
 }) {
   return (
-    <button
+    <ActionButton
       type="button"
       role="tab"
       aria-selected={active}
@@ -269,7 +269,7 @@ export function CommandCenterScopeButton({
     >
       {children}
       <span>{label}</span>
-    </button>
+    </ActionButton>
   );
 }
 
@@ -349,14 +349,14 @@ export function CommandCenterSearchHistory({
     <>
       <div className="flex items-center gap-2 px-3 pt-2 text-ui-sm font-medium text-foreground-subtle">
         <span>{historyLabel}</span>
-        <button
+        <ActionButton
           type="button"
           aria-label={clearLabel}
           className="ml-auto inline-grid size-6 place-items-center rounded-md text-foreground-subtlest hover:bg-surface-hover hover:text-foreground"
           onClick={onClear}
         >
           <Trash2Icon className="size-3.5" />
-        </button>
+        </ActionButton>
       </div>
       <div
         className={cn(
@@ -367,7 +367,7 @@ export function CommandCenterSearchHistory({
         {entries.map((entry) => {
           const prefix = scopeToPrefix(entry.scope);
           return (
-            <button
+            <ActionButton
               key={`${entry.scope}:${entry.query}:${entry.updatedAt}`}
               type="button"
               // text-ui-base 随 --ui-font-size（12–20px）缩放，不能用固定 h-5
@@ -379,11 +379,11 @@ export function CommandCenterSearchHistory({
             >
               {prefix ? <span className="font-mono text-ui-xs text-brand">{prefix}</span> : null}
               <span className="min-w-0 truncate">{entry.query}</span>
-            </button>
+            </ActionButton>
           );
         })}
         {canExpand ? (
-          <button
+          <ActionButton
             type="button"
             aria-label={expanded ? collapseLabel : expandLabel}
             className="absolute top-1 right-3 inline-grid size-6 place-items-center rounded-md text-foreground-subtle hover:bg-surface-hover hover:text-foreground"
@@ -392,7 +392,7 @@ export function CommandCenterSearchHistory({
             <ChevronDownIcon
               className={cn("size-3.5 transition-transform", expanded ? "rotate-180" : "")}
             />
-          </button>
+          </ActionButton>
         ) : null}
       </div>
     </>
@@ -728,14 +728,14 @@ export const CommandCenterDialog = memo(function CommandCenterDialogComponent({
     }
 
     return (
-      <button
+      <ActionButton
         type="button"
         className="mt-0.5 flex min-h-7 w-full items-center gap-1.5 rounded-xl px-2.5 pl-8 text-left text-ui-base text-foreground-subtle hover:bg-menu-hover hover:text-foreground"
         onClick={() => setExpandedSections((current) => new Set(current).add(sectionId))}
       >
         {intl.formatMessage({ id: "commandCenter.moreResults" })}
         <ChevronDownIcon className="size-3.5" />
-      </button>
+      </ActionButton>
     );
   };
 
@@ -1005,15 +1005,12 @@ export const CommandCenterDialog = memo(function CommandCenterDialogComponent({
     >
       <Command shouldFilter={false} loop className={quickPickCommandClassName}>
         <div className="border-b border-border px-2 pt-2 pb-2">
-          <div className="flex h-8 items-center gap-2 rounded-full border border-input-border bg-input px-2.5 transition-colors hover:border-input-border-hover focus-within:border-input-border-focused focus-within:bg-input-focused">
-            <SearchIcon className="size-4 shrink-0 text-foreground-subtlest" />
-            <CommandPrimitive.Input
-              value={rawQuery}
-              onValueChange={setRawQuery}
-              placeholder={intl.formatMessage({ id: "commandCenter.placeholder" })}
-              className="min-w-0 flex-1 bg-transparent text-ui-base leading-5 text-foreground outline-none placeholder:text-foreground-subtlest"
-            />
-          </div>
+          <CommandInput
+            inputGroupClassName="h-9 rounded-xl border-input-border"
+            value={rawQuery}
+            onValueChange={setRawQuery}
+            placeholder={intl.formatMessage({ id: "commandCenter.placeholder" })}
+          />
           <div
             role="tablist"
             aria-label={intl.formatMessage({ id: "commandCenter.scopeTabs" })}

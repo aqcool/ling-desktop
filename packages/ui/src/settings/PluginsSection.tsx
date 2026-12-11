@@ -1,3 +1,4 @@
+import EmptyState from "@/components/kokonutui/empty-state.js";
 import {
   SettingsScopeDeviceProvider,
   SettingsScopeBlockedNotice,
@@ -787,11 +788,11 @@ function PluginList({
   return (
     <section className="space-y-6" aria-labelledby="plugin-installed-title">
       {hasEmptySearchResult ? (
-        <EmptyState
-          message={intl.formatMessage({
+        <EmptyState>
+          {intl.formatMessage({
             id: "settings.plugin.plugins.empty",
           })}
-        />
+        </EmptyState>
       ) : null}
       <div className={hideInstalledGroup ? "hidden" : "space-y-4"}>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -870,11 +871,11 @@ function PluginList({
           </div>
         ) : null}
         {!target ? (
-          <EmptyState
-            message={intl.formatMessage({
+          <EmptyState>
+            {intl.formatMessage({
               id: "settings.plugin.noWorkspace",
             })}
-          />
+          </EmptyState>
         ) : !targetServiceResolution.rpcReady ? (
           <PluginLoadingState label={intl.formatMessage({ id: "common.connecting" })} />
         ) : loading && visiblePlugins.length === 0 ? (
@@ -931,14 +932,6 @@ function PluginList({
       />
       {dataSync.dialog}
     </section>
-  );
-}
-
-function EmptyState({ message }: { message: string }) {
-  return (
-    <div className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-ui-base text-foreground-subtle">
-      {message}
-    </div>
   );
 }
 
@@ -1336,11 +1329,11 @@ export function PluginsSection({
                     }
                   />
                 ) : (
-                  <EmptyState
-                    message={intl.formatMessage({
+                  <EmptyState>
+                    {intl.formatMessage({
                       id: "settings.plugin.noWorkspace",
                     })}
-                  />
+                  </EmptyState>
                 ))}
             </TabsContent>
           ) : null}
@@ -1371,11 +1364,11 @@ export function PluginsSection({
                     }
                   />
                 ) : (
-                  <EmptyState
-                    message={intl.formatMessage({
+                  <EmptyState>
+                    {intl.formatMessage({
                       id: "settings.plugin.noWorkspace",
                     })}
-                  />
+                  </EmptyState>
                 ))}
             </TabsContent>
           ) : null}
@@ -1409,11 +1402,11 @@ export function PluginsSection({
                     }
                   />
                 ) : (
-                  <EmptyState
-                    message={intl.formatMessage({
+                  <EmptyState>
+                    {intl.formatMessage({
                       id: "settings.plugin.noWorkspace",
                     })}
-                  />
+                  </EmptyState>
                 ))}
             </TabsContent>
           ) : null}

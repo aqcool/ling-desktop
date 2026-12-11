@@ -4,7 +4,7 @@
 
 当前交付：P0/P1 契约与运行时校验、P2 Desktop ZIP 资源服务、P3 四类 Hero 与公共壳、P4 App HTTP mock 入口、P5 Weekend 适配均已实现。完整 App preview 4/4 与 Weekend 4/4 通过；已验证真实 WebM/Lottie、ZIP 下载/校验/缓存/释放、HTML、动态按钮、中英/主题、390px 布局和 reduced-motion。收尾补充受控弹窗的关闭焦点恢复，最终结果统一记录在 coverage 文档。
 
-开发 mock 启动：`node packages/desktop/scripts/cloud-content-mock.mjs`，默认 `http://127.0.0.1:4319/dialog`；然后启动 Desktop dev，在右下角预览入口选择内容并加载。mock 与 App 已接通，详细参数见当前 spec。
+开发 mock 启动：`node apps/desktop/scripts/cloud-content-mock.mjs`，默认 `http://127.0.0.1:4319/dialog`；然后启动 Desktop dev，在右下角预览入口选择内容并加载。mock 与 App 已接通，详细参数见当前 spec。
 
 P2 使用 host 独占缓存目录、随机 lease 资源 URL、关闭释放/退出取消。缓存只保证同 host 生命周期内复用，不承诺跨进程或重启持久缓存。Web/手机未接入 ZIP 资源托管，仅完成共享组件兼容、资源不可达降级和 Web build；未冒充真机验收。P6 生产 CDN/签名/投放与公共 banner 不在本轮范围。
 
@@ -179,7 +179,7 @@ ready -> acquire lease -> render -> release lease -> eligible for eviction
 | -------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | must-inspect   | ManualClaimPlanBanner -> ResultDialog -> Hero/mock；唯一已发现生产入口          | 上述组件源码，rg 直接调用方，深度 2                                                                                      |
 | must-inspect   | mock fixture -> 类型 -> renderer，三者当前未完整对齐                            | cloud-content-dialog 目录                                                                                                |
-| should-inspect | 平台服务、资源通道与缓存；新增 IO 边界                                          | `packages/shared/src/platform.ts`；`packages/desktop/src/main/localMediaPreviewProtocol.ts` 为邻接种子，不直接假定可复用 |
+| should-inspect | 平台服务、资源通道与缓存；新增 IO 边界                                          | `packages/shared/src/platform.ts`；`apps/desktop/src/main/localMediaPreviewProtocol.ts` 为邻接种子，不直接假定可复用 |
 | conditional    | Web/mobile 可访问资源方案                                                       | 待定的传输适配，不扩展 task/Agent 协议                                                                                   |
 | invariant-only | 登录/claim/provider 权威、continuous/replayable、workspace 隔离                 | 现有 manual-claim coverage 与仓库架构约束                                                                                |
 | evidence-only  | Hero 单测、manualClaimPlanBannerInteraction、start-plan-manual-claim-experience | 现有测试；不能代替新 ZIP 流程测试                                                                                        |

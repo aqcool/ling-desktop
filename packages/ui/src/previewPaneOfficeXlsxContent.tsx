@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { useCallback, useEffect, useRef, type KeyboardEvent } from "react";
 import { XlsxViewer, setWasmSource, type XlsxViewerController } from "@extend-ai/react-xlsx";
 import xlsxWasmUrl from "@extend-ai/react-xlsx/duke_sheets_wasm_bg.wasm?url";
@@ -76,7 +77,7 @@ function XlsxSheetTabs({ controller, label }: { controller: XlsxViewerController
       {tabs.map((tab, tabIndex) => {
         const isActive = tabIndex === activeTabIndex;
         return (
-          <button
+          <ActionButton
             aria-selected={isActive}
             className={cn(
               "h-7 max-w-48 shrink-0 truncate rounded-md px-2 text-ui-sm transition-colors",
@@ -93,7 +94,7 @@ function XlsxSheetTabs({ controller, label }: { controller: XlsxViewerController
             type="button"
           >
             {tab.name}
-          </button>
+          </ActionButton>
         );
       })}
     </div>

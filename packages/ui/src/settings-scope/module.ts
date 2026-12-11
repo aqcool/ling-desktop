@@ -9,6 +9,7 @@ export const settingsScopeModule = {
     "services",
     "shared",
     "ui",
+    "kokonut-ui",
     "conversation-workspace-target",
     "workspace-config-catalog",
   ],

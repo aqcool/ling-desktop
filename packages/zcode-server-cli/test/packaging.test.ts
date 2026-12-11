@@ -674,7 +674,7 @@ describe("stageRelease", () => {
     name: string,
     options: { mcpEntry?: string; withMcpEntryFile?: boolean; withManifest?: boolean } = {},
   ): Promise<void> {
-    const pluginDir = join(officialPluginsDir, name);
+    const pluginDir = join(officialPluginsDir, name === "browser-use-plugin" ? "browser" : name);
     await mkdir(join(pluginDir, ".zcode-plugin"), { recursive: true });
     await writeFile(join(pluginDir, "README.md"), name, "utf8");
     // 真实官方插件的 package.json 都是 tracked 文件，是"该目录属于当前 checkout"的判据。

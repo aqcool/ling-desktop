@@ -12,7 +12,7 @@ import { chromium } from "playwright-core";
 test("agent placeholder color and pending summary", { timeout: 120000 }, async () => {
   const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
   const entry = "/packages/ui/test/browser/manual-review/pending/agent-placeholder.fixture.tsx";
-  const artifacts = join(root, "packages/desktop/.e2e-artifacts/agent-placeholder");
+  const artifacts = join(root, "apps/desktop/.e2e-artifacts/agent-placeholder");
   await mkdir(artifacts, { recursive: true });
   const server = await createServer({
     root,

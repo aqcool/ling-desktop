@@ -123,8 +123,8 @@ $env:ZCODE_CUA_HELPER_RUNTIME_PACKAGE_DIR=$zcodeCuaRoot
 $env:ZCODE_SKIP_REMOTE_ASSETS='1'
 $env:ZCODE_TARGET_OS='win32'
 $env:ZCODE_TARGET_ARCH='x64'
-pnpm --filter @zcode/desktop build
-pnpm --filter @zcode/desktop exec electron-builder `
+pnpm --filter @ling/desktop build
+pnpm --filter @ling/desktop exec electron-builder `
   --config electron-builder.config.js --win --x64 --dir
 Remove-Item Env:ZCODE_CUA_HELPER_RUNTIME_PACKAGE_DIR
 ```

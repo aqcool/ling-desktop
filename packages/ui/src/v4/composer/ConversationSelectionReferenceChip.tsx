@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { MessageSquareTextIcon, PencilIcon, PlusIcon, QuoteIcon, Trash2Icon } from "lucide-react";
 import { cn } from "@/components/lib/utils.js";
 import type { AttachmentHoverCardContentProps } from "@/components/ai-elements/attachments.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import {
   isConversationSelectionReference,
@@ -162,7 +162,7 @@ export function ConversationSelectionReferenceChip({
                   {comment}
                 </div>
               ) : editable ? (
-                <button
+                <ActionButton
                   type="button"
                   data-conversation-annotation-add-comment="true"
                   className="mt-1 flex items-center gap-1 text-ui-sm text-icon-blue hover:underline"
@@ -170,7 +170,7 @@ export function ConversationSelectionReferenceChip({
                 >
                   <PlusIcon className="size-3.5" />
                   {addCommentLabel}
-                </button>
+                </ActionButton>
               ) : null}
               {reference.path || isConversationSelectionReference(reference) ? (
                 <div className="mt-0.5 break-words text-ui-sm text-foreground-subtlest">

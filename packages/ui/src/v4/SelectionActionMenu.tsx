@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { MessageSquareTextIcon } from "lucide-react";
@@ -99,7 +100,7 @@ export function SelectionActionMenu({
       ) : (
         <>
           {onComment ? (
-            <button
+            <ActionButton
               type="button"
               data-conversation-selection-action="comment"
               className="flex min-w-0 items-center gap-1 px-2.5 py-1.5 hover:bg-menu-hover"
@@ -107,22 +108,22 @@ export function SelectionActionMenu({
             >
               <MessageSquareTextIcon className="size-3.5 shrink-0 text-foreground-subtle" />
               {intl.formatMessage({ id: "chat.selections.comment" })}
-            </button>
+            </ActionButton>
           ) : (
-            <button
+            <ActionButton
               type="button"
               data-conversation-selection-action="add-to-task"
               className="min-w-0 px-2.5 py-1.5 hover:bg-menu-hover"
               onClick={onAddToCurrentTask}
             >
               {intl.formatMessage({ id: "chat.selections.addToTask" })}
-            </button>
+            </ActionButton>
           )}
           {/* 辅助对话里选区只写入辅助 composer，不再开辅助对话；没有第二个按钮时也不留分隔线。 */}
           {onAskInSideChat ? (
             <>
               <div className="w-px shrink-0 bg-border" />
-              <button
+              <ActionButton
                 type="button"
                 data-conversation-selection-action="ask-in-side-chat"
                 disabled={sideActionDisabled}
@@ -136,7 +137,7 @@ export function SelectionActionMenu({
                 }}
               >
                 {intl.formatMessage({ id: "chat.selections.askInSideChat" })}
-              </button>
+              </ActionButton>
             </>
           ) : null}
         </>

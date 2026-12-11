@@ -12,7 +12,7 @@ import { chromium } from "playwright-core";
 test("session tools summary and details", { timeout: 240000 }, async () => {
   const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
   const entry = "/packages/ui/test/browser/manual-review/pending/session-details.fixture.tsx";
-  const artifacts = join(root, "packages/desktop/.e2e-artifacts/session-details");
+  const artifacts = join(root, "apps/desktop/.e2e-artifacts/session-details");
   await mkdir(artifacts, { recursive: true });
   const server = await createServer({
     root,
@@ -50,7 +50,7 @@ test("session tools summary and details", { timeout: 240000 }, async () => {
     );
     // 使用生产序列化器生成超限结果，避免手写 envelope 掩盖协议变化。
     const { serializeOutput } = await server.ssrLoadModule(
-      "/apps/zcode-cli/packages/core/src/tool/executor/result-serialization.ts",
+      "/runtime/session/src/tool/executor/result-serialization.ts",
     );
     const budgetCases = [];
     const largeText = "Large message\n".repeat(4000);

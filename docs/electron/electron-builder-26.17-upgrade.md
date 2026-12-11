@@ -7,7 +7,7 @@
 - `electron-builder 26.17.0`
 - `electron-updater 6.8.10`
 
-`packages/desktop/package.json` 是直接依赖版本的唯一来源，lockfile 固定传递依赖。Electron 继续使用 44.7.0，pnpm 继续使用 10.33.2。
+`apps/desktop/package.json` 是直接依赖版本的唯一来源，lockfile 固定传递依赖。Electron 继续使用 44.7.0，pnpm 继续使用 10.33.2。
 
 ## 边界
 

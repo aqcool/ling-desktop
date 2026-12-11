@@ -5,7 +5,7 @@
 ### 任务完成触发刷新（2026-09-18）
 
 MTC-TASK-COMPLETE 对应 [客户端约定](../marketing-touch-client.md#任务完成后刷新2026-09-18)。
-本轮待正式回放 spec：`packages/desktop/test/e2e/ui-shell/marketing/marketing-touch-task-completion.test.ts`。
+本轮待正式回放 spec：`apps/desktop/test/e2e/ui-shell/marketing/marketing-touch-task-completion.test.ts`。
 用例通过真实 composer 发起任务，由 case-local synthetic 延迟文本 fixture 返回成功，
 在运行中通过已有 online 入口重置轮询计时，再断言 15 秒内出现新的营销 HTTP 请求，
 排除 30 秒轮询假阳性。2026-10-19 人工复核后补齐标题 fixture，但正式回放尚未执行，阶段提交保留 pending；不代表真实服务端投放或手机实机已验证。
@@ -30,7 +30,7 @@ typecheck、desktop typecheck:e2e、architecture、格式检查通过；lint 55 
 
 推送前全量单测发现 delivery 原有截图路径不符合 E2E runtime 路径门禁。四处截图统一写入 runner 提供的 `ZCODE_E2E_ARTIFACT_DIR`，缺失时明确失败，不写系统临时目录，也不改业务断言；原路径门禁保留作为回归测试。
 
-用户将门槛调整为 90%（排除 Lottie），并明确要求转正。已有同轮 60 项通过及 Renderer 90.07% 证据；该数字不代表全运行域覆盖率。三个 marketing-touch spec 迁至 `packages/desktop/test/e2e/ui-shell/` 正式目录，保留既有隔离 HTTP fixture 和全部断言。正式路径下不依赖 MANUAL_REVIEW 开关，本机 Electron 重新验证，不使用 Docker、不 push。尚未覆盖的平台和历史矩阵剩余边界继续保留，不随转正改为已覆盖。
+用户将门槛调整为 90%（排除 Lottie），并明确要求转正。已有同轮 60 项通过及 Renderer 90.07% 证据；该数字不代表全运行域覆盖率。三个 marketing-touch spec 迁至 `apps/desktop/test/e2e/ui-shell/` 正式目录，保留既有隔离 HTTP fixture 和全部断言。正式路径下不依赖 MANUAL_REVIEW 开关，本机 Electron 重新验证，不使用 Docker、不 push。尚未覆盖的平台和历史矩阵剩余边界继续保留，不随转正改为已覆盖。
 
 标准 promote 工具 dry run 拒绝 ui-shell 路径（仅支持 conversation-session）；因此在原领域迁移并修正 helper 相对路径，不强行迁入 conversation-session，不生成无关 DeepSeek 回放 fixture。
 
@@ -379,7 +379,7 @@ E2E 同时匹配中文和英文名称，不能用英文专用定位阻断取消�
 
 单元回归：9 文件 50 项通过（`/tmp/marketing-checkpoint-unit.log`）；其中包含故障注入设施、Root/弹窗、领取后刷新、覆盖归一化、异步资源释放和原 CUA/网络回收测试。这些不计入 E2E 覆盖率。
 
-本批最终新构建运行 `desktop-e2e-20260912-013813-308`：**31/31 E2E 全通过**，2 个 spec，WDIO 运行 4 分 27 秒；日志 `/tmp/marketing-phase6-e2e.log`，仓库内报告路径 `packages/desktop/.e2e-artifacts/desktop-e2e-20260912-013813-308/summary.md`。退出清理修复后 Bundle 用例通过多 Host 生命周期、冷/热文件快照和 lease 404 验证。全仓 typecheck 通过，lint 45 warnings / 0 errors，architecture 0 violations，diff whitespace 检查通过。
+本批最终新构建运行 `desktop-e2e-20260912-013813-308`：**31/31 E2E 全通过**，2 个 spec，WDIO 运行 4 分 27 秒；日志 `/tmp/marketing-phase6-e2e.log`，仓库内报告路径 `apps/desktop/.e2e-artifacts/desktop-e2e-20260912-013813-308/summary.md`。退出清理修复后 Bundle 用例通过多 Host 生命周期、冷/热文件快照和 lease 404 验证。全仓 typecheck 通过，lint 45 warnings / 0 errors，architecture 0 violations，diff whitespace 检查通过。
 
 最终本批的 Renderer 已映射差异行 **679/900（75.44%）**、函数 170/222（76.58%）、分支 568/885（64.18%）。这是全通过 E2E 的覆盖观察，但仍不是全运行域/全分支达标证明；Goal 保持未完成，下一批与范围决策仍按上表推进。
 

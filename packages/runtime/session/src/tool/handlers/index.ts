@@ -1,0 +1,278 @@
+import { DYNAMIC_WORKFLOW_TOOL_NAMES } from "../workflow-names.js";
+import {
+  SESSION_CONTROL_TOOL_NAMES,
+  sessionControlTools,
+  sessionControlToolsByKind,
+} from "../session-control/index.js";
+// ============================================================
+// Built-in Tool Handlers
+// ============================================================
+
+import {
+  LIST_MODELS_TOOL_NAME,
+  SUBMIT_RESULT_TOOL_NAME,
+  WAIT_FOR_MCP_SERVERS_TOOL_NAME,
+  type JsonSchema,
+} from "@zcode/contracts";
+import type { ToolEntry } from "../types.js";
+import { deferredToolCallEntry } from "./deferred-tool-call.js";
+import { toolSearchToolEntry } from "./tool-search.js";
+import { readToolEntry } from "./read.js";
+import { writeToolEntry } from "./write.js";
+import { editToolEntry } from "./edit.js";
+import { bashToolEntry, createBashToolEntry } from "./bash.js";
+import type { BashTimeoutPolicy } from "../bash-timeout-policy.js";
+import { createJsToolEntry, jsToolEntry } from "./node-repl.js";
+import { globToolEntry } from "./glob.js";
+import { grepToolEntry } from "./grep.js";
+import { webFetchToolEntry } from "./webfetch.js";
+import { webSearchToolEntry } from "./websearch.js";
+import {
+  agentToolEntry,
+  createAgentToolEntry,
+  createTaskToolEntry,
+  taskToolEntry,
+} from "./agent.js";
+import { isSubagentDispatchToolName } from "../compat.js";
+import { skillToolEntry } from "./skill.js";
+import { todoReadToolEntry, todoWriteToolEntry } from "./todo.js";
+import { searchPluginsToolEntry, suggestPluginInstallToolEntry } from "./plugin-discovery.js";
+import {
+  createEnterPlanModeToolEntry,
+  enterPlanModeToolEntry,
+  exitPlanModeToolEntry,
+} from "./plan-mode.js";
+import { askUserQuestionToolEntry } from "./ask-user-question.js";
+import { sendMessageToolEntry } from "./send-message.js";
+import { respondToCoordinatorToolEntry } from "./respond-to-coordinator.js";
+import { createSubmitResultToolEntry, submitResultToolEntry } from "./submit-result.js";
+import { escalateToolEntry } from "./escalate.js";
+import { taskOutputToolEntry } from "./task-output.js";
+import { taskStopToolEntry } from "./task-stop.js";
+import { listModelsToolEntry } from "./list-models.js";
+import { waitForMcpServersToolEntry } from "./wait-for-mcp-servers.js";
+import { createToolRuleNameSet } from "../tool-visibility.js";
+
+// direct 分支保留 Glob/Grep 工具实现；embedded search 分支由 registerBuiltInTools
+// 统一隐藏 Glob/Grep，并通过 Bash find/grep 接管搜索。
+
+export const builtInTools: ToolEntry[] = [
+  searchPluginsToolEntry,
+  suggestPluginInstallToolEntry,
+  ...sessionControlTools,
+  toolSearchToolEntry,
+  deferredToolCallEntry,
+  readToolEntry,
+  writeToolEntry,
+  editToolEntry,
+  // applyPatchToolEntry,
+  bashToolEntry,
+  globToolEntry,
+  grepToolEntry,
+  webFetchToolEntry,
+  webSearchToolEntry,
+  todoReadToolEntry,
+  todoWriteToolEntry,
+  enterPlanModeToolEntry,
+  exitPlanModeToolEntry,
+  askUserQuestionToolEntry,
+  sendMessageToolEntry,
+  respondToCoordinatorToolEntry,
+  submitResultToolEntry,
+  // actor 的升级通道。与 submit_result 完全同构：
+  // 端口在场即注册（includeEscalate），`tools:"none"` 下由 workflow_child 的 allowlist
+  // 补回逻辑救回来。不入 actor 的默认 disallow——最可能撞上未预见之墙的 actor 恰是
+  // 作者没标记的那一个。
+  escalateToolEntry,
+  taskOutputToolEntry,
+  taskStopToolEntry,
+  // 渠道回复等待插件入口接入；仅注释默认注册，保留完整实现。
+  agentToolEntry,
+  taskToolEntry,
+  skillToolEntry,
+  jsToolEntry,
+  listModelsToolEntry,
+  // MCP 连接中的等待入口；只在 runtime 持有 MCP 会话时注册，本轮是否可见由 getTools(model) 决定。
+  waitForMcpServersToolEntry,
+];
+
+interface RegisterBuiltInToolsOptions {
+  includePluginDiscovery?: boolean;
+  bashTimeoutPolicy?: BashTimeoutPolicy;
+  includeSkill?: boolean;
+  includeAgent?: boolean;
+  includeSendMessage?: boolean;
+  includeRespondToCoordinator?: boolean;
+  includeSubmitResult?: boolean;
+  /**
+   * 在场时 submit_result 以 typed 声明注册（`{ result: <schema> }`，strict 资格），供 dwf mono
+   * 子代理；缺席即通用声明。只在 includeSubmitResult 为真时有意义。
+   */
+  submitResultSchema?: JsonSchema;
+  /** actor 的升级通道；门与 includeSubmitResult 同款（注入了 WorkflowEscalatePort 才注册）。 */
+  includeEscalate?: boolean;
+  includeWorkflow?: boolean;
+  /** 只由可信启动绑定指定：选择同名会话工具的变体；未指定时这些工具都不注册。 */
+  sessionControlKind?: "cli" | "app";
+  /**
+   * 动态工作流灰度门。**只有显式 false
+   * 才下架** DYNAMIC_WORKFLOW_TOOL_NAMES：缺席代表调用方不参与灰度（TUI、headless、
+   * workflow_child），它们必须保留全部工具面；fail-closed 的缺省值落在协议服务端的
+   * appRuntimePreferences，不在这一层。
+   */
+  includeDynamicWorkflow?: boolean;
+  /**
+   * Agent / Task 是否总在后台运行（见 createAgentToolEntry）。与动态工作流灰度门同极性：
+   * **缺席即开启**，只有显式 false 回到可选 run_in_background 的旧形态。
+   */
+  agentAlwaysBackground?: boolean;
+  /** WaitForMcpServers：runtime 持有可等待的 MCP 会话时才注册。 */
+  includeMcpServerWait?: boolean;
+  /** node_repl（js）默认关闭，由官方 browser-use 插件启用。 */
+  includeNodeRepl?: boolean;
+  /** browser-use 说明和 agent.browsers 注入由官方 browser-use 插件 + 宿主 browser bridge 共同启用。 */
+  includeBrowserUse?: boolean;
+  embeddedSearchEnabled?: boolean;
+  allowedTools?: readonly string[];
+  disallowedTools?: readonly string[];
+  silentDuplicateWarnings?: boolean;
+}
+
+export function registerBuiltInTools(
+  registry: {
+    register(entry: ToolEntry, options?: { silentDuplicateWarning?: boolean }): void;
+  },
+  options: RegisterBuiltInToolsOptions = {},
+): void {
+  const allowedTools = options.allowedTools ? new Set(options.allowedTools) : undefined;
+  const disallowedTools = createToolRuleNameSet(options.disallowedTools);
+
+  const sessionControlEntries = options.sessionControlKind
+    ? new Map(
+        sessionControlToolsByKind[options.sessionControlKind].map((entry) => [
+          entry.metadata.name,
+          entry,
+        ]),
+      )
+    : undefined;
+  for (const builtIn of builtInTools) {
+    // 会话工具同名两种实现：独立 CLI 只有共有 8 个，App 另有 4 个；缺席即不注册。
+    let entry = builtIn;
+    if (SESSION_CONTROL_TOOL_NAMES.has(builtIn.metadata.name)) {
+      const selected = sessionControlEntries?.get(builtIn.metadata.name);
+      if (!selected) continue;
+      entry = selected;
+    }
+    if (
+      options.embeddedSearchEnabled === true &&
+      (entry.metadata.name === "Glob" || entry.metadata.name === "Grep")
+    ) {
+      continue;
+    }
+    if (allowedTools && !allowedTools.has(entry.metadata.name)) {
+      continue;
+    }
+    if (disallowedTools?.has(entry.metadata.name)) {
+      continue;
+    }
+    if (isSubagentDispatchToolName(entry.metadata.name) && options.includeAgent !== true) {
+      continue;
+    }
+    if (entry.metadata.name === "Skill" && options.includeSkill === false) {
+      continue;
+    }
+    if (entry.metadata.name === "SendMessage" && options.includeSendMessage !== true) {
+      continue;
+    }
+    if (
+      entry.metadata.name === "RespondToCoordinator" &&
+      options.includeRespondToCoordinator !== true
+    ) {
+      continue;
+    }
+    if (entry.metadata.name === "submit_result" && options.includeSubmitResult !== true) {
+      continue;
+    }
+    if (entry.metadata.name === "escalate" && options.includeEscalate !== true) {
+      continue;
+    }
+    if (
+      (entry.metadata.name === "SearchPlugins" || entry.metadata.name === "SuggestPluginInstall") &&
+      options.includePluginDiscovery !== true
+    )
+      continue;
+    if (entry.metadata.name === "Workflow" && options.includeWorkflow !== true) {
+      continue;
+    }
+    if (
+      options.includeDynamicWorkflow === false &&
+      DYNAMIC_WORKFLOW_TOOL_NAMES.has(entry.metadata.name)
+    ) {
+      continue;
+    }
+    // 规格 0.15：ListModels 有消费者才注册。它的两个消费者是 CreateWorkflow（灰度开启）与
+    // CreateSession（会话控制在场）；两者都不在时（例如灰度关闭的子代理）留着它，只会叫模型去填
+    // 不存在的工具。它不在 DYNAMIC_WORKFLOW_TOOL_NAMES 里，因为那份名单同时是冷恢复激活判据，
+    // 而只为挑模型调过一次 ListModels 不说明会话用过工作流——两个用途对它的答案不同，所以分开判。
+    if (
+      entry.metadata.name === LIST_MODELS_TOOL_NAME &&
+      options.includeDynamicWorkflow === false &&
+      options.sessionControlKind === undefined
+    ) {
+      continue;
+    }
+    if (
+      entry.metadata.name === WAIT_FOR_MCP_SERVERS_TOOL_NAME &&
+      options.includeMcpServerWait !== true
+    ) {
+      continue;
+    }
+    if (entry.metadata.name === "js" && options.includeNodeRepl !== true) {
+      continue;
+    }
+    registry.register(resolveBuiltInToolEntryForBranch(entry, options), {
+      silentDuplicateWarning: options.silentDuplicateWarnings,
+    });
+  }
+}
+
+function resolveBuiltInToolEntryForBranch(
+  entry: ToolEntry,
+  options: RegisterBuiltInToolsOptions,
+): ToolEntry {
+  if (entry.metadata.name === "Bash") {
+    return createBashToolEntry({
+      bashTimeoutPolicy: options.bashTimeoutPolicy,
+      embeddedSearchEnabled: options.embeddedSearchEnabled,
+    });
+  }
+  if (entry.metadata.name === SUBMIT_RESULT_TOOL_NAME && options.submitResultSchema !== undefined) {
+    return createSubmitResultToolEntry(options.submitResultSchema);
+  }
+  // 灰度门同时管工具面和**描述**：Agent / Task 的描述里有一条「工作流请求必须改用
+  // CreateWorkflow」，关闭时那个工具不存在，留着只会把模型指向不存在的工具。用的是与注册过滤同一个
+  // options.includeDynamicWorkflow，所以首次装配与分支刷新产出的描述必然一致。
+  if (entry.metadata.name === "Agent") {
+    return createAgentToolEntry({
+      alwaysBackground: options.agentAlwaysBackground !== false,
+      dynamicWorkflowEnabled: options.includeDynamicWorkflow !== false,
+    });
+  }
+  if (entry.metadata.name === "Task") {
+    return createTaskToolEntry({
+      alwaysBackground: options.agentAlwaysBackground !== false,
+      dynamicWorkflowEnabled: options.includeDynamicWorkflow !== false,
+    });
+  }
+  if (entry.metadata.name === "EnterPlanMode") {
+    return createEnterPlanModeToolEntry({
+      embeddedSearchEnabled: options.embeddedSearchEnabled,
+    });
+  }
+  if (entry.metadata.name === "js") {
+    return createJsToolEntry({
+      browserUseEnabled: options.includeBrowserUse === true,
+    });
+  }
+  return entry;
+}

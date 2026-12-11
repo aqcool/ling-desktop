@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronRight, LoaderCircle } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type { SourceServerOperationLog } from "@zcode/shared";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
@@ -58,9 +59,7 @@ export function SourceServerUpdateActivity({
       {!recent ? (
         <>
           <div className="flex min-w-0 items-center gap-2 text-ui-sm">
-            {active ? (
-              <LoaderCircle className="size-3.5 shrink-0 animate-spin" aria-hidden="true" />
-            ) : null}
+            {active ? <LoadingIcon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
             <span className="min-w-0 flex-1 font-medium">
               {intl.formatMessage({
                 id: resolveUpdatePhaseMessageId(latest?.phase ?? "update"),

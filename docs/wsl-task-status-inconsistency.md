@@ -114,12 +114,12 @@ CLI(WSL)              renderer sessionsIndexStore           任务列表      �
 | 2   | error 态保留旧投影且无出口；dormant 分支才正确清空                                     | `packages/ui/src/v4/sessionsIndexStore.ts:522-527,459-468`（对照 :585-590）                          |
 | 3   | 消费方不查 status，error 排除在 hydrating 外                                           | `packages/ui/src/v4/useWorkspaceSessionsIndexItems.ts:85-91,177-191`                                 |
 | 4   | store 是 workspace 级长命对象，切 tab/关面板不重建，error 卡死无用户可救               | `packages/ui/src/v4/sessionsIndexRegistry.ts:88-142`                                                 |
-| 5   | CLI 无订阅者门禁 + existing publisher 不重放种子                                       | `apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/v4-gateway.ts:816,932-960`                  |
+| 5   | CLI 无订阅者门禁 + existing publisher 不重放种子                                       | `tools/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/v4-gateway.ts:816,932-960`                  |
 | 6   | `flushIndex` 对空订阅自 no-op、deltaLog 有界（去门禁安全）                             | `v4-gateway.ts:845-850`、`sessions-index-publisher.ts:93-99`                                         |
 | 7   | sessions-index 是 conversation 投影的下游窄投影（两 surface 同源）                     | `v4-gateway.ts:817-822`                                                                              |
-| 8   | 冷启动种子无条件 completedSuccess（不会发布 running）                                  | `apps/zcode-cli/packages/bootstrap/src/zcode-protocol/v4-bridge.ts:1239-1250`                        |
-| 9   | hydration 把未收口 turn 合成 cancelled 收口（聊天区自愈）                              | `apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/transcript-hydration.ts:786-788`            |
-| 10  | 远程 lifecycle/restart 靠两跳 RPC 隐式透传，无显式 relay；RepoWiki 有失效前科          | `packages/desktop/src/host/remoteWorkspaceServiceCollection.ts:173,300-307`                          |
+| 8   | 冷启动种子无条件 completedSuccess（不会发布 running）                                  | `tools/zcode-cli/packages/bootstrap/src/zcode-protocol/v4-bridge.ts:1239-1250`                        |
+| 9   | hydration 把未收口 turn 合成 cancelled 收口（聊天区自愈）                              | `tools/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/transcript-hydration.ts:786-788`            |
+| 10  | 远程 lifecycle/restart 靠两跳 RPC 隐式透传，无显式 relay；RepoWiki 有失效前科          | `apps/desktop/src/host/remoteWorkspaceServiceCollection.ts:173,300-307`                          |
 | 11  | conversation 侧换代走 ReplaceableConversationTransport.replace()，每次打开会话全新建立 | `packages/ui/src/v4/workspaceConnectionRegistry.ts:167-189`                                          |
 | 12  | 生产构建 renderer 全部日志 no-op（本次定位最大盲区）                                   | `packages/ui/src/logger.ts:38-41`                                                                    |
 
@@ -144,7 +144,7 @@ CLI(WSL)              renderer sessionsIndexStore           任务列表      �
    `connect(transport, { forceSnapshot: true })`；撞到 runtime-unavailable 错误时沿既有分支
    转 `dormant`（防重连风暴，dormant 由 lifecycle available 唤醒）。
 
-### R-B：`apps/zcode-cli/.../v4-gateway.ts` `publishCurrentSummaryToIndex` —— 恢复"归约态忠实"
+### R-B：`tools/zcode-cli/.../v4-gateway.ts` `publishCurrentSummaryToIndex` —— 恢复"归约态忠实"
 
 - 把 `!indexPublisher.hasSubscribers()` 从早退条件移除（保留 `!indexPublisher`）；
   `flushIndex` 对空订阅集自然 no-op，帧语义/seq 记账/schema 全部不变。
@@ -190,7 +190,7 @@ CLI(WSL)              renderer sessionsIndexStore           任务列表      �
 1. 回归测试 1（修复前必红）：`packages/ui/test/sessionsIndexStore.test.ts`
    —— store live 且含 `phase=running` → 注入 recovery fail-closed → 断言投影清空、无 running；
    推进 fake timer → 断言自动 fresh subscribe 成功后 `status=live` 且投影为新 snapshot。
-2. 回归测试 2（修复前必红）：`apps/zcode-cli/packages/bootstrap/tests/v4-gateway-sessions-index.test.ts`
+2. 回归测试 2（修复前必红）：`tools/zcode-cli/packages/bootstrap/tests/v4-gateway-sessions-index.test.ts`
    —— 首次订阅→全部退订→无订阅者窗口注入 TurnStarted+TurnComplete→重订阅
    → 断言 snapshot phase 为当前真值而非窗口前旧值。
 3. 不变量测试：error 进入路径全枚举（failRecovery/resync 失败/connect 非瞬态失败）均不残留
@@ -223,7 +223,7 @@ CLI(WSL)              renderer sessionsIndexStore           任务列表      �
 
 - `packages/ui/test/sessionsIndexStore.test.ts`：recovery fail-closed 清空与 fresh subscribe、非瞬态
   subscribe 的 5s/15s 退避。
-- `apps/zcode-cli/packages/bootstrap/tests/v4-gateway-sessions-index.test.ts`：无订阅者窗口内
+- `tools/zcode-cli/packages/bootstrap/tests/v4-gateway-sessions-index.test.ts`：无订阅者窗口内
   `TurnStarted` 后重订阅 snapshot 返回 `phase=running`。
 
 R-C（生产 renderer 放行 `warn/error`）以及远程 lifecycle e2e 仍是独立后续项，本次未改变。
@@ -256,7 +256,7 @@ R-C（生产 renderer 放行 `warn/error`）以及远程 lifecycle e2e 仍是独
   1 条新用例失败（新测试确实抓得住原缺陷）。
 - 绿验证：修复代码上两文件全绿（28 + 16 通过）。
 - 门禁：根 `pnpm typecheck` 通过；`pnpm lint` 0 errors（39 个 warnings 均不涉及本次改动文件）。
-  `apps/zcode-cli/packages/bootstrap` 局部 `tsc --noEmit` 有 3 个存量/环境错误
+  `tools/zcode-cli/packages/bootstrap` 局部 `tsc --noEmit` 有 3 个存量/环境错误
   （`product-projection.ts:2457`、`workspace-model-catalog.ts:22-23`），均不在本次改动文件内，
   以 CI 为准复核。
 
@@ -332,7 +332,7 @@ R-C（生产 renderer 放行 `warn/error`）以及远程 lifecycle e2e 仍是独
 - `packages/ui/test/rootSettingsSessionsIndexSubscription.test.ts`：单连接 CLI 替换语义 mock；侧栏 scope +
   Root 解析出的通知 scope 只产生 1 次 subscribe；关闭 Settings 后侧栏仍收到 running→completedSuccess。修前红
   （第二 store 订阅为 `six-2`，`six-1` 被替换）。
-- e2e `SSH-P0-TASK-03`（pending，`packages/desktop/test/e2e/conversation-session/remote/configuration/conversation-session-ssh-remote-settings-overlay-sidebar-status.test.ts`）：
+- e2e `SSH-P0-TASK-03`（pending，`apps/desktop/test/e2e/conversation-session/remote/configuration/conversation-session-ssh-remote-settings-overlay-sidebar-status.test.ts`）：
   续发响应延迟 15s，运行中开关设置页，断言侧栏先转圈、完成后收敛；fixture 合同检查通过，待真实 SSH 运行。
 
 ### 本次修复之外（不属于本症状修复，需单独决策）

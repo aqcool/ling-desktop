@@ -1,10 +1,10 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { useMemo, useRef, useState } from "react";
 import { ImagePreviewDialog } from "@/components/ai-elements/image-preview-dialog.js";
-import {
-  ImageThumbnailGallery,
+import LightboxGrid, {
   imageThumbnailClassName,
   imageThumbnailTriggerClassName,
-} from "@/components/ai-elements/image-thumbnail-gallery.js";
+} from "@/components/kokonutui/lightbox-grid.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import type { NodeReplDisplayModel } from "@/lib/nodeReplToolDisplay.js";
 
@@ -41,9 +41,9 @@ export function NodeReplImageGrid({
 
   return (
     <>
-      <ImageThumbnailGallery data-node-repl-image-gallery="" grouped={previewItems.length >= 2}>
+      <LightboxGrid data-node-repl-image-gallery="" grouped={previewItems.length >= 2}>
         {previewItems.map((item, index) => (
-          <button
+          <ActionButton
             ref={(node) => {
               triggerRefs.current[index] = node;
             }}
@@ -64,9 +64,9 @@ export function NodeReplImageGrid({
               loading="lazy"
               src={item.src}
             />
-          </button>
+          </ActionButton>
         ))}
-      </ImageThumbnailGallery>
+      </LightboxGrid>
       <ImagePreviewDialog
         dialogTestId="node-repl-image-lightbox"
         imageTestId="node-repl-image-lightbox-image"

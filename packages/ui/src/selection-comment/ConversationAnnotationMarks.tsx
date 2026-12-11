@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { cn } from "@/components/lib/utils.js";
@@ -254,7 +255,7 @@ export function ConversationAnnotationMarks({
                   </TooltipContent>
                 </Tooltip>
               ) : (
-                <button
+                <ActionButton
                   type="button"
                   data-annotation-mark-id={layout.id}
                   data-annotation-mark-number={layout.number}

@@ -1,0 +1,165 @@
+{
+  "name": "@zcode/adapters",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "ling-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./storage": {
+      "ling-source": "./src/storage/index.ts",
+      "types": "./dist/storage/index.d.ts",
+      "import": "./dist/storage/index.js"
+    },
+    "./fs": {
+      "ling-source": "./src/fs/index.ts",
+      "types": "./dist/fs/index.d.ts",
+      "import": "./dist/fs/index.js"
+    },
+    "./context": {
+      "ling-source": "./src/context/index.ts",
+      "types": "./dist/context/index.d.ts",
+      "import": "./dist/context/index.js"
+    },
+    "./exec": {
+      "ling-source": "./src/exec/index.ts",
+      "types": "./dist/exec/index.d.ts",
+      "import": "./dist/exec/index.js"
+    },
+    "./http": {
+      "ling-source": "./src/http/index.ts",
+      "types": "./dist/http/index.d.ts",
+      "import": "./dist/http/index.js"
+    },
+    "./image": {
+      "ling-source": "./src/image/index.ts",
+      "types": "./dist/image/index.d.ts",
+      "import": "./dist/image/index.js"
+    },
+    "./pdf": {
+      "ling-source": "./src/pdf/index.ts",
+      "types": "./dist/pdf/index.d.ts",
+      "import": "./dist/pdf/index.js"
+    },
+    "./provider": {
+      "ling-source": "./src/provider/index.ts",
+      "types": "./dist/provider/index.d.ts",
+      "import": "./dist/provider/index.js"
+    },
+    "./model": {
+      "ling-source": "./src/model/index.ts",
+      "types": "./dist/model/index.d.ts",
+      "import": "./dist/model/index.js"
+    },
+    "./logging": {
+      "ling-source": "./src/logging/index.ts",
+      "types": "./dist/logging/index.d.ts",
+      "import": "./dist/logging/index.js"
+    },
+    "./config": {
+      "ling-source": "./src/config/index.ts",
+      "types": "./dist/config/index.d.ts",
+      "import": "./dist/config/index.js"
+    },
+    "./skills": {
+      "ling-source": "./src/skills/index.ts",
+      "types": "./dist/skills/index.d.ts",
+      "import": "./dist/skills/index.js"
+    },
+    "./skills/catalog": {
+      "ling-source": "./src/skills/catalog.ts",
+      "types": "./dist/skills/catalog.d.ts",
+      "import": "./dist/skills/catalog.js"
+    },
+    "./commands": {
+      "ling-source": "./src/commands/index.ts",
+      "types": "./dist/commands/index.d.ts",
+      "import": "./dist/commands/index.js"
+    },
+    "./plugins": {
+      "ling-source": "./src/plugins/index.ts",
+      "types": "./dist/plugins/index.d.ts",
+      "import": "./dist/plugins/index.js"
+    },
+    "./auth": {
+      "ling-source": "./src/auth/index.ts",
+      "types": "./dist/auth/index.d.ts",
+      "import": "./dist/auth/index.js"
+    },
+    "./browser": {
+      "ling-source": "./src/browser/index.ts",
+      "types": "./dist/browser/index.d.ts",
+      "import": "./dist/browser/index.js"
+    },
+    "./mcp": {
+      "ling-source": "./src/mcp/index.ts",
+      "types": "./dist/mcp/index.d.ts",
+      "import": "./dist/mcp/index.js"
+    },
+    "./mailbox": {
+      "ling-source": "./src/mailbox/index.ts",
+      "types": "./dist/mailbox/index.d.ts",
+      "import": "./dist/mailbox/index.js"
+    },
+    "./workflow": {
+      "ling-source": "./src/workflow/index.ts",
+      "types": "./dist/workflow/index.d.ts",
+      "import": "./dist/workflow/index.js"
+    },
+    "./tools": {
+      "ling-source": "./src/tools/index.ts",
+      "types": "./dist/tools/index.d.ts",
+      "import": "./dist/tools/index.js"
+    },
+    "./memory-diagnostics": {
+      "ling-source": "./src/memory-diagnostics/index.ts",
+      "types": "./dist/memory-diagnostics/index.d.ts",
+      "import": "./dist/memory-diagnostics/index.js"
+    },
+    "./pi-messages": {
+      "ling-source": "./src/model/pi-messages.ts",
+      "types": "./dist/model/pi-messages.d.ts",
+      "import": "./dist/model/pi-messages.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "node ../../../scripts/clean-dist.mjs",
+    "test": "vitest tests",
+    "coverage": "vitest run tests --coverage",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --write src"
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "1.9.0",
+    "@earendil-works/pi-coding-agent": "1.9.0",
+    "@modelcontextprotocol/client": "2.0.0",
+    "@zcode/contracts": "workspace:*",
+    "@zcode/model-option-map": "workspace:*",
+    "@zcode/provider": "workspace:*",
+    "@zcode/shared": "workspace:*",
+    "chokidar": "4.0.3",
+    "iconv-lite": "0.7.2",
+    "jimp": "^1.6.1",
+    "koffi": "2.15.6",
+    "playwright-core": "1.59.1",
+    "proxy-agent": "^8.0.1",
+    "ripgrep": "0.3.1",
+    "semver": "^7.7.4",
+    "yauzl": "^3.3.0",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/semver": "^7.7.0",
+    "@types/yauzl": "^2.10.3",
+    "node-forge": "^1.4.0",
+    "vitest": "^4.1.5"
+  }
+}

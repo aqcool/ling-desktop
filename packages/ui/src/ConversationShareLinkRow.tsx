@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Spinner } from "@/components/ui/spinner.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 
@@ -33,7 +33,7 @@ export function ConversationShareLinkRow({
             </span>
           </div>
         ) : isPublic && shareUrl ? (
-          <button
+          <ActionButton
             type="button"
             role="link"
             onClick={onOpen}
@@ -49,7 +49,7 @@ export function ConversationShareLinkRow({
               // Bug 根因：opacity-0 仍占用 flex 宽度，导致默认态 URL 提前截断；隐藏后仅在交互态参与布局。
               className="hidden size-4 shrink-0 group-hover:block group-focus-visible:block"
             />
-          </button>
+          </ActionButton>
         ) : null}
         <Button
           type="button"

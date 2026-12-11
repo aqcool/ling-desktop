@@ -35,7 +35,7 @@ Web / 手机 / remote 的不支持回退与 continuous / replayable 边界不变
 并发打开共享恢复结果、恢复失败不创建实例，以及既有失效凭证仍立即拒绝。
 
 该场景于 2026-10-30 经人工确认转正。正式入口为
-`packages/desktop/test/e2e/plugins/runtime/plugin-ui-session-ready.test.ts`，复用受控 Electron
+`apps/desktop/test/e2e/plugins/runtime/plugin-ui-session-ready.test.ts`，复用受控 Electron
 夹具的同一组断言，通过 `--session-ready-only` 单独运行；默认插件 glob 和现有桌面 CI
 均能收集。Provider 使用本例合成响应和隔离数据目录，不访问真实账号或上游。
 正式入口复用 WDIO 已构建的 Agent，避免重复构建耗尽用例预算；独立脚本默认仍从源码构建。
@@ -106,9 +106,9 @@ Web / 手机 / remote 的不支持回退与 continuous / replayable 边界不变
 | 删除 / runtime 失效      | 活动、guest 和租约释放，迟到事件不复活                                                |
 | Web / remote             | 不创建本地沙箱，不产生额外订阅                                                        |
 
-入口：`node packages/desktop/scripts/mcp-apps-host-e2e.mjs --background-only`；
+入口：`node apps/desktop/scripts/mcp-apps-host-e2e.mjs --background-only`；
 既有生命周期与回退使用 `--managed-only`。真实插件验证直接使用声明后台保留的 PhotoCraft：
-`ZCODE_PHOTOCRAFT_SERVER=/path/to/photocraft/dist/server.mjs node packages/desktop/scripts/mcp-apps-host-e2e.mjs --photocraft-background-only`。
+`ZCODE_PHOTOCRAFT_SERVER=/path/to/photocraft/dist/server.mjs node apps/desktop/scripts/mcp-apps-host-e2e.mjs --photocraft-background-only`。
 macOS Electron 已验证：宿主先最小化再首次创建插件、后台初始化与编辑、跨离屏期限保留和恢复截图 `photocraft-restored.png`。
 测试外壳的白底不是插件成功证据，必须结合实际命令结果和恢复截图；该夹具不覆盖商店安装路径。
 

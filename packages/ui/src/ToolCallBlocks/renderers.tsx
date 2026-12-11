@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { FileDisplayIcon, resolveFileDisplayDescriptor } from "@/lib/fileDisplay.js";
@@ -94,7 +95,7 @@ export function renderFileChip({
 
   if (clickable) {
     return (
-      <button
+      <ActionButton
         type="button"
         className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-foreground hover:underline"
         onMouseDown={(event) => {
@@ -108,7 +109,7 @@ export function renderFileChip({
       >
         <FileDisplayIcon src={descriptor.fileIconSrc} size={16} className="size-4 shrink-0" />
         {renderFileSummaryName(getPathLeaf(summary.path), chipTitle)}
-      </button>
+      </ActionButton>
     );
   }
 

@@ -107,7 +107,7 @@
 证据：
 
 - `packages/services/src/credential/providers/credentialCipherProvider.ts:23-37`
-- `apps/zcode-cli/packages/adapters/src/auth/credential-cipher.ts:87-100`
+- `tools/zcode-cli/packages/adapters/src/auth/credential-cipher.ts:87-100`
 
 现状：
 
@@ -129,8 +129,8 @@
 
 证据：
 
-- `packages/desktop/src/preload/index.ts:309`
-- `packages/desktop/src/main/desktopMainIpcRemote.ts:90-92`
+- `apps/desktop/src/preload/index.ts:309`
+- `apps/desktop/src/main/desktopMainIpcRemote.ts:90-92`
 
 现状：
 
@@ -153,7 +153,7 @@
 证据：
 
 - `packages/shared/src/web-remote-control.ts:254-283`
-- `packages/desktop/src/main/webRemoteControlRelayAuthProvider.ts:17-22`
+- `apps/desktop/src/main/webRemoteControlRelayAuthProvider.ts:17-22`
 
 现状：
 
@@ -175,8 +175,8 @@
 
 证据：
 
-- `apps/zcode-cli/packages/debug/server/index.ts:29-31`
-- `apps/zcode-cli/packages/debug/server/index.ts:107-119`
+- `tools/zcode-cli/packages/debug/server/index.ts:29-31`
+- `tools/zcode-cli/packages/debug/server/index.ts:107-119`
 
 现状：
 

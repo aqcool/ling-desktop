@@ -6,7 +6,7 @@
 | --- | --- |
 | Change | Add a built-in `/init` prompt command that creates or updates the current workspace `AGENTS.md`. |
 | User-visible surfaces | Desktop app slash suggestions, app `--stdio` prompt send path, CLI/TUI slash command help and dispatch. |
-| Existing docs | `docs/architecture/zcode-code-architecture-overview.md`, `docs/architecture/message-flow.md`, `apps/zcode-cli/docs/design/agents-user-instructions-merge.md`, `docs/settings-directory-sources.md`. |
+| Existing docs | `docs/architecture/zcode-code-architecture-overview.md`, `docs/architecture/message-flow.md`, `tools/zcode-cli/docs/design/agents-user-instructions-merge.md`, `docs/settings-directory-sources.md`. |
 | Existing code owners | Agent bootstrap input facade, ZCode Protocol slash command list, CLI command center, UI slash suggestions. |
 | Out of scope | New ZCode Protocol method, mobile-only replay semantics, global `~/.zcode/AGENTS.md` initialization, conversation E2E expansion. |
 
@@ -44,11 +44,11 @@
 
 | Concept | Why it matters | Source |
 | --- | --- | --- |
-| `AGENTS.md` instruction merge | Confirms ZCode already reads user default and workspace `AGENTS.md`; `/init` creates the workspace source file. | `apps/zcode-cli/docs/design/agents-user-instructions-merge.md` |
-| Input facade command resolver | Existing place where submitted prompt text can be rewritten before runtime execution. | `apps/zcode-cli/packages/bootstrap/src/app/input-facade.ts` |
-| Protocol slash command list | App snapshots use this list to show built-in and custom commands. | `apps/zcode-cli/packages/bootstrap/src/zcode-protocol/slash-commands.ts` |
+| `AGENTS.md` instruction merge | Confirms ZCode already reads user default and workspace `AGENTS.md`; `/init` creates the workspace source file. | `tools/zcode-cli/docs/design/agents-user-instructions-merge.md` |
+| Input facade command resolver | Existing place where submitted prompt text can be rewritten before runtime execution. | `tools/zcode-cli/packages/bootstrap/src/app/input-facade.ts` |
+| Protocol slash command list | App snapshots use this list to show built-in and custom commands. | `tools/zcode-cli/packages/bootstrap/src/zcode-protocol/slash-commands.ts` |
 | UI visible slash filter | The app hides unsupported builtins locally even if older protocol snapshots contain them. | `packages/ui/src/slashCommandHelpers.ts` |
-| CLI command center | TUI parses known slash commands locally; known commands need explicit dispatch to avoid resume fallback. | `apps/zcode-cli/packages/cli/src/command-center/create.ts` |
+| CLI command center | TUI parses known slash commands locally; known commands need explicit dispatch to avoid resume fallback. | `tools/zcode-cli/packages/cli/src/command-center/create.ts` |
 
 ## State Owners
 

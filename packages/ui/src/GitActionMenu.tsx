@@ -16,7 +16,7 @@ import type {
   ZCodeTaskChangeSummary,
 } from "@zcode/shared";
 import { cn } from "@/components/lib/utils.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Command, CommandItem, CommandList, CommandShortcut } from "@/components/ui/command.js";
 import {
   Dialog,
@@ -57,9 +57,9 @@ import {
   CloudUploadIcon,
   GitBranchIcon,
   GitCommitIcon,
-  LoaderCircle,
   SparklesIcon,
 } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 
 interface GitActionMenuProps {
   workspacePath: string;
@@ -177,7 +177,7 @@ function CommitCommandActionItem({
       )}
     >
       <span className="flex size-5 shrink-0 items-center justify-center">
-        {loading ? <LoaderCircle className="size-4 animate-spin" /> : icon}
+        {loading ? <LoadingIcon className="size-4" /> : icon}
       </span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {shortcutLabel ? <CommandShortcut>{shortcutLabel}</CommandShortcut> : null}
@@ -389,7 +389,7 @@ function GitCommitDialog({
       >
         {loading ? (
           <div className="flex h-56 items-center justify-center px-5 py-5 text-foreground-subtle">
-            <LoaderCircle className="size-5 animate-spin" />
+            <LoadingIcon className="size-5" />
           </div>
         ) : state ? (
           <form
@@ -461,7 +461,7 @@ function GitCommitDialog({
                       className="absolute right-0 top-1.5 text-foreground-subtle hover:text-foreground"
                     >
                       {generationPending ? (
-                        <LoaderCircle className="size-4 animate-spin" />
+                        <LoadingIcon className="size-4" />
                       ) : (
                         <SparklesIcon className="size-4" />
                       )}
@@ -479,7 +479,7 @@ function GitCommitDialog({
             </div>
 
             <div className="px-2.5 pb-2">
-              <button
+              <ActionButton
                 type="button"
                 role="checkbox"
                 data-testid={TID_GIT_COMMIT_INCLUDE_UNSTAGED}
@@ -520,7 +520,7 @@ function GitCommitDialog({
                     },
                   )}
                 </span>
-              </button>
+              </ActionButton>
             </div>
 
             <div className="border-t border-border/50 px-2.5 py-2">
@@ -804,7 +804,7 @@ function GitPushDialog({
                   disabled={mutationPending || !pushEnabled}
                   className="h-10 min-w-0 px-5"
                 >
-                  {mutationPending ? <LoaderCircle className="size-4 animate-spin" /> : null}
+                  {mutationPending ? <LoadingIcon className="size-4" /> : null}
                   {intl.formatMessage({
                     id: "git.actionMenu.pushDialog.confirm",
                   })}
@@ -1284,12 +1284,12 @@ export function GitActionMenu({
     }
 
     (() => {
-        if (primaryActionId === "push") {
-          openPushDialog();
-          return;
-        }
-        void openCommitDialog();
-      })();
+      if (primaryActionId === "push") {
+        openPushDialog();
+        return;
+      }
+      void openCommitDialog();
+    })();
   }, [openCommitDialog, openPushDialog, primaryActionId, primaryActionDisabled]);
 
   const handleStatusRowContainerClick = useCallback(() => {
@@ -1331,7 +1331,7 @@ export function GitActionMenu({
         >
           {/* 主按钮进入 pending 时直接替换左侧动作图标，避免在紧凑头部里额外追加 loading 图标把按钮挤宽。*/}
           {triggerPending ? (
-            <LoaderCircle className="size-4 animate-spin text-foreground-subtle" />
+            <LoadingIcon className="size-4 text-foreground-subtle" />
           ) : primaryActionId === "push" ? (
             <ArrowUpFromLine className="size-4 text-foreground" />
           ) : (

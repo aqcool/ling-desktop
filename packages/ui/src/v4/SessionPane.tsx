@@ -1,3 +1,4 @@
+import { SuggestionPreviewScope } from "@/components/kokonutui/ai-suggestions.js";
 import { GitBranchActionsHost } from "@/GitBranchSwitcher.js";
 import { completeNewModelSelection } from "@zcode/provider";
 import { useSubagents } from "@/hooks/useSubagents.js";
@@ -30,7 +31,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Hand } from "lucide-react";
+import AIUpload from "@/components/kokonutui/ai-upload.js";
 import {
   buildCustomSupplierKey,
   isRemoteWorkspaceIdentity,
@@ -689,6 +690,7 @@ export function SessionPane({
   } = useV4Conversation();
   const platform = useOptionalPlatform();
   const {
+    zcodeAgentService,
     conversationShareService,
     highspeedCardService,
     oauthService,
@@ -6052,6 +6054,7 @@ export function SessionPane({
       <ConversationQueuePanel
         key="conversation-queue"
         queue={visibleQueue}
+        standalone={Boolean(blockingInteractionId)}
         onDeleteItem={handleDeleteQueueItem}
         onEditItem={composerEdit.beginQueueItemEdit}
         pendingEditQueueItemId={composerEdit.pendingLockQueueItemId}
@@ -6311,39 +6314,40 @@ export function SessionPane({
           }
         />
       ) : null}
-      {/* 阻塞交互只隐藏编辑器；队列是已接纳输入，必须仍可管理。
-          独立展示时抵消队列衔接输入框的负边距，不改变原命令或数据归属。 */}
-      {blockingInteractionId && queueNode ? <div className="pb-7">{queueNode}</div> : null}
-      {composerNode}
-      {composerEdit.editSession?.conflictPreview ? (
-        <ConversationFileRewindDialog
-          variant="editConflict"
-          open
-          onOpenChange={handleComposerEditConflictOpenChange}
-          preview={composerEdit.editSession.conflictPreview}
-          previewLoading={false}
-          applying={false}
-          error={null}
-          onApply={() => {}}
-          onConversationOnly={handleComposerEditConflictConversationOnly}
-        />
-      ) : null}
-      {/* 编程模式不再显示 Client Scenes 场景芯片；办公模式仅在主动推荐开启时显示列表。 */}
-      {/* 完整视图浮窗只露出输入框，草稿推荐提示不进入浮窗。 */}
-      {isDraft &&
-      !isFloatingPresentation &&
-      isOfficeMode &&
-      sharedSettings?.proactiveSuggestionsEnabled === true ? (
-        <ConversationDraftSuggestedPromptsContainer
-          className={isOfficeMode ? "mt-4" : "mt-6"}
-          proactive={isOfficeMode}
-          workspacePath={workspacePath}
-          workspaceIdentity={workspaceIdentity}
-          remoteSessionId={remoteSessionId ?? undefined}
-          isWebRemoteControl={compactForRemoteControl}
-          isDesktop={isDesktop}
-        />
-      ) : null}
+      {/* 阻塞交互只隐藏编辑器，队列仍可管理。独立展示不再需要输入框的重叠留白。 */}
+      {blockingInteractionId && queueNode ? <div>{queueNode}</div> : null}
+      <SuggestionPreviewScope>
+        {composerNode}
+        {composerEdit.editSession?.conflictPreview ? (
+          <ConversationFileRewindDialog
+            variant="editConflict"
+            open
+            onOpenChange={handleComposerEditConflictOpenChange}
+            preview={composerEdit.editSession.conflictPreview}
+            previewLoading={false}
+            applying={false}
+            error={null}
+            onApply={() => {}}
+            onConversationOnly={handleComposerEditConflictConversationOnly}
+          />
+        ) : null}
+        {/* 编程模式不再显示 Client Scenes 场景芯片；办公模式仅在主动推荐开启时显示列表。 */}
+        {/* 完整视图浮窗只露出输入框，草稿推荐提示不进入浮窗。 */}
+        {isDraft &&
+        !isFloatingPresentation &&
+        isOfficeMode &&
+        sharedSettings?.proactiveSuggestionsEnabled === true ? (
+          <ConversationDraftSuggestedPromptsContainer
+            className={isOfficeMode ? "mt-4" : "mt-6"}
+            proactive={isOfficeMode}
+            workspacePath={workspacePath}
+            workspaceIdentity={workspaceIdentity}
+            remoteSessionId={remoteSessionId ?? undefined}
+            isWebRemoteControl={compactForRemoteControl}
+            isDesktop={isDesktop}
+          />
+        ) : null}
+      </SuggestionPreviewScope>
     </>
   );
   // 插件图片与草稿附件共用有效 session，首发提升不迁移附件。
@@ -6418,19 +6422,14 @@ export function SessionPane({
         )}
       >
         {effectiveDropTargetController?.active ? (
-          <div className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center bg-accent/55 backdrop-blur-sm">
-            <div className="flex items-center gap-2 rounded-full border border-border bg-accent px-4 py-2 text-ui-base text-foreground shadow-sm">
-              <Hand className="size-4 text-foreground" />
-              <span>
-                {intl.formatMessage({
-                  id:
-                    effectiveDropTargetController.kind === "workspace"
-                      ? "chat.composer.workspaceFileDragHint"
-                      : "chat.attachments.dragHint",
-                })}
-              </span>
-            </div>
-          </div>
+          <AIUpload workspace={effectiveDropTargetController.kind === "workspace"}>
+            {intl.formatMessage({
+              id:
+                effectiveDropTargetController.kind === "workspace"
+                  ? "chat.composer.workspaceFileDragHint"
+                  : "chat.attachments.dragHint",
+            })}
+          </AIUpload>
         ) : null}
         <ConversationHeader
           title={snapshot?.meta.title ?? ""}
@@ -6615,6 +6614,24 @@ export function SessionPane({
                             partialShareActive: shareActive,
                           }),
                           commentEnabled: selectionCommentSupported,
+                          rewrite:
+                            !remoteSessionId && composerSubmissionReady
+                              ? async (text, instruction) => {
+                                  const selection = createSubmissionFromComposer()?.modelSelection;
+                                  if (!selection) throw new Error("Missing model selection");
+                                  const result = await zcodeAgentService.generateWorkspaceText({
+                                    workspacePath,
+                                    workspaceIdentity,
+                                    selection,
+                                    querySource: "inline_edit",
+                                    prompt:
+                                      "Rewrite only the provided excerpt using the instruction. Return only the rewritten text, without commentary.\n" +
+                                      JSON.stringify({ instruction, excerpt: text }),
+                                    maxOutputTokens: 2048,
+                                  });
+                                  return result.text;
+                                }
+                              : undefined,
                           annotationWorkspaceKey: workspaceKey,
                           onAddToCurrentTask: handleAddSelectionToCurrentTask,
                           ...(selectionSideChat

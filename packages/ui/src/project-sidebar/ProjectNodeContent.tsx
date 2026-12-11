@@ -46,7 +46,7 @@ import {
 import { ProjectTaskRows } from "@/project-sidebar/ProjectTaskRows.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { resolveRemoteConnectionPresentation } from "@/lib/remoteConnectionPresentation.js";
-import { RemoteConnectionStateIcon } from "@/remote-connection/RemoteConnectionStateIcon.js";
+import { RemoteConnectionStateIcon } from "@/remote-connection-flow/ui/RemoteConnectionStateIcon.js";
 import { ManagedWorktreeCreatingRows } from "@/managed-worktrees/index.js";
 
 // 修复原因：memo 内容的内联默认对象/数组会在每次渲染时新建引用，触发引用稳定性门禁。

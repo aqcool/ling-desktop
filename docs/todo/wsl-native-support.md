@@ -163,7 +163,7 @@ export const PlatformChannels = {
 
 ## Step 4: Host Process 扩展
 
-**文件**: `packages/desktop/src/host/index.ts`
+**文件**: `apps/desktop/src/host/index.ts`
 
 在现有的 `InitLocal` / `InitRemote` 分支旁添加 `InitWSL` 分支：
 
@@ -201,7 +201,7 @@ async function setupWSLConnection(
 
 ## Step 5: Main Process 扩展
 
-**文件**: `packages/desktop/src/main/index.ts`
+**文件**: `apps/desktop/src/main/index.ts`
 
 ### 5.1 新增 createWSLWindow 函数
 
@@ -241,7 +241,7 @@ ipcMain.handle(PlatformChannels.ListWSLDistros, async () => {
 
 ## Step 6: Preload Bridge 扩展
 
-**文件**: `packages/desktop/src/preload/index.ts`
+**文件**: `apps/desktop/src/preload/index.ts`
 
 在 `window.zcode` 上新增：
 
@@ -265,7 +265,7 @@ connectWSL(options: WSLConnectOptions): Promise<{ success: boolean; error?: stri
 listWSLDistros(): Promise<WSLDistro[]>;
 ```
 
-**文件**: `packages/desktop/src/renderer/src/main.tsx`
+**文件**: `apps/desktop/src/renderer/src/main.tsx`
 
 Desktop 实现接入 `window.zcode.connectWSL` / `window.zcode.listWSLDistros`。
 

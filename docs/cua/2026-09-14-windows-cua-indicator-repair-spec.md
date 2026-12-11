@@ -119,7 +119,7 @@ Reporter 与边界回调的异常都被吞掉并只记 warn（`report` / `notify
 **消费者已核实**（2026-09-14）：`ZCodeComputerUseOperationEvent` 与
 `zcodeComputerUseOperationEventSchema` 的引用只出现在三处——`packages/shared`（定义与其
 测试）、`packages/services/src/zcode-agent/{zcodeAgentService,cuaOperationTurnTracker}.ts`
-及其测试、`apps/zcode-cli/packages/bootstrap/src/zcode-protocol/computer-use-operation-event.ts`。
+及其测试、`tools/zcode-cli/packages/bootstrap/src/zcode-protocol/computer-use-operation-event.ts`。
 UI、desktop main、web 与其他包均无引用，因此 `operationAction` 没有本链路之外的消费者。
 
 `toolName` / `toolCallId` 保留：tracker 需要 `toolCallId` 做排期与开始的配对。

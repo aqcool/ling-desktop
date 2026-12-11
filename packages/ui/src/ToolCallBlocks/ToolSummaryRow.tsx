@@ -1,3 +1,5 @@
+import { LookupSummary, LookupSummaryContext } from "@/components/kokonutui/ai-reasoning.js";
+import AIToolCalls from "@/components/kokonutui/ai-tool-calls.js";
 import { useBottomFollowingScroll } from "@/mentions/components/scrollMask.js";
 import { useContext, useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { BrainIcon, ChevronRightIcon } from "lucide-react";
@@ -177,12 +179,20 @@ function SummaryContent({
 export function ToolSummaryRow(props: ToolSummaryRowProps) {
   const preview = useContext(SummaryPreviewContext);
   const { action, canToggle, forceOpen, isExpanded, title, toggleAriaLabel, toolId } = props;
-  const sharedContent = (
-    <>
-      <SummaryLeadingContent {...props} />
-      <SummaryContent {...props} />
-    </>
-  );
+  const lookup = useContext(LookupSummaryContext);
+  const sharedContent =
+    lookup?.toolId === toolId && !isExpanded && !action ? (
+      <>
+        <LookupSummary {...lookup} />
+        {props.sourceLabel}
+        {props.statusNode}
+      </>
+    ) : (
+      <>
+        <SummaryLeadingContent {...props} />
+        <SummaryContent {...props} />
+      </>
+    );
 
   if (preview) {
     return (
@@ -295,7 +305,8 @@ export function ConsecutiveSummaryGroup({
     >
       {/* 使用块级 flex，避免 inline-flex 的基线空隙抬高统计组头。 */}
       <CollapsibleTrigger asChild>
-        <div
+        <AIToolCalls
+          running={groupRunning}
           role="button"
           tabIndex={0}
           aria-expanded={open}
@@ -305,7 +316,6 @@ export function ConsecutiveSummaryGroup({
           onKeyDown={(event) =>
             handleToolSummaryActionKeyDown(event, () => setOpen((value) => !value))
           }
-          className="summary-hover-text group/tool-summary flex w-fit max-w-full min-w-0 cursor-pointer items-center gap-2 text-ui-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused"
         >
           {/* 无活动项只是工具间隙；收起时保留末尾摘要，结构闭合后才切换统计。 */}
           {open || !groupRunning ? (
@@ -354,11 +364,11 @@ export function ConsecutiveSummaryGroup({
             data-summary-chevron
             aria-hidden
             className={cn(
-              "size-4 shrink-0 text-foreground-subtlest opacity-0 transition-transform transition-opacity group-hover/tool-summary:opacity-100 group-focus-visible/tool-summary:opacity-100",
+              "size-4 shrink-0 text-foreground-subtle transition-transform motion-reduce:transition-none",
               open && "rotate-90",
             )}
           />
-        </div>
+        </AIToolCalls>
       </CollapsibleTrigger>
       {/* 条件卸载会跳过收起动画，交由共享 Collapsible 的 Presence 管理生命周期。 */}
       <CollapsibleContent id={contentId}>
@@ -373,9 +383,8 @@ export function ConsecutiveSummaryGroup({
         >
           <div
             ref={scroll.contentRef}
-            // 实体边框加 14px 内边距只有 23px，子文字会偏左；导线不占布局，8px + 16px 与组头文字严格对齐。
-            // 组内思考原有导线与缩进会叠出第二层边界；由分组统一提供导线，正文与标题对齐，并收紧标题到正文的留白。
-            className="relative ml-2 flex flex-col gap-2 pl-4 before:absolute before:inset-y-0 before:left-0 before:border-l before:border-border [&_[data-summary-leading-icon]]:hidden [&_[data-reasoning-content]>div>div]:pt-1 [&_[data-reasoning-scroll-mask]]:ml-0 [&_[data-reasoning-scroll-mask]]:border-l-0 [&_[data-reasoning-scroll-mask]]:pl-0"
+            // 实体边框加 14px 内边距只有 23px，子文字会偏左；导线不占布局，额外跟随组头左侧的 8px 内边距。
+            className="relative ml-4 flex flex-col gap-2 pl-4 before:absolute before:inset-y-0 before:left-0 before:border-l before:border-border [&_[data-summary-leading-icon]]:hidden"
             data-conversation-work-items="group"
           >
             {children}

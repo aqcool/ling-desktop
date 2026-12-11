@@ -44,15 +44,15 @@ UI locale ──立即──> Main.currentApplicationLocale（实时 owner）
   - 远控 `/api/v1/remote/notification/status`、`notification/events` 与 V2 设备注册：Main 直接 `fetch`，
     由 `getClientLanguage` 传入 `currentApplicationLocale`；拿不到时不带该头，不猜系统语言。
   - Main 的帮助配置、`client/configs` 灰度：`getClientLanguage` 即 `currentApplicationLocale`。
-- Agent（`apps/zcode-cli`）的模型请求与 provider endpoint routing 配置 GET：本地 Host 在 spawn Agent 时
+- Agent（`tools/zcode-cli`）的模型请求与 provider endpoint routing 配置 GET：本地 Host 在 spawn Agent 时
   把 `resolveClientLanguage()` 写入 `ZCODE_CLIENT_LANGUAGE`，Agent 优先读它、缺省回落 `Intl`
-  （规则见 `apps/zcode-cli/docs/design/v2/model/README.md`）。只在 spawn 时读取，切换界面语言后
+  （规则见 `tools/zcode-cli/docs/design/v2/model/README.md`）。只在 spawn 时读取，切换界面语言后
   下一次启动的 Agent 进程生效。以前 Agent 取进程 `Intl`，Dock 启动时固定 `en-US`。
 - 远端 `zcode-server`（SSH/WSL/Docker）不注入，保持原有 `Intl` 行为；远端同步另行设计。
 
 ## 测试覆盖
 
-E2E：`packages/desktop/test/e2e/settings/general/settings-client-language-header.test.ts`。用 `x-request-id`
+E2E：`apps/desktop/test/e2e/settings/general/settings-client-language-header.test.ts`。用 `x-request-id`
 区分 Host（`NodeApiClient`）和 Main（Electron `net`）的 `client/configs` 请求。
 
 | Case   | 场景                                                                 | 断言                                                           |

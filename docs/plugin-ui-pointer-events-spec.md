@@ -37,4 +37,4 @@ MCP Apps 与 Gen UI 共用该承载层，因此内联、侧栏和 popover 预览
 - 不使用 DOM `.click()` 代替鼠标命中测试。故障页为受控夹具，不代表原始用户插件的启动问题也已修复。
 - 无布局、主题、文案或平台能力变化；Web/手机/远程的不支持回退保持现状，不修改 continuous/replayable 消息语义。运行时证据以实际执行平台为准。
 
-回归入口：`node packages/desktop/scripts/mcp-apps-host-e2e.mjs --managed-only`（超时重载及生命周期）与 `--storage-only`（真实 guest 在内联、侧栏、预览中的交互）。
+回归入口：`node apps/desktop/scripts/mcp-apps-host-e2e.mjs --managed-only`（超时重载及生命周期）与 `--storage-only`（真实 guest 在内联、侧栏、预览中的交互）。

@@ -4,7 +4,7 @@
  */
 export const sessionToolPresentationModule = {
   id: "session-tool-presentation",
-  requires: ["ui"],
+  requires: ["ui", "shared"],
   provides: ["session-tool-presentation"],
-  publicEntrypoints: ["contract.ts"],
+  publicEntrypoints: ["../../v4/WorkflowNotificationHoleRow.tsx", "contract.ts"],
 } as const;

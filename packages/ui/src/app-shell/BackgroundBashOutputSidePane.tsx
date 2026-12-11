@@ -1,5 +1,6 @@
 import { memo, useLayoutEffect, useRef } from "react";
-import { ArrowDownIcon, LoaderCircle } from "lucide-react";
+import { ArrowDownIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { Button } from "@/components/ui/button.js";
 import { ScrollFadeViewport } from "@/components/ui/scroll-fade-viewport.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -54,7 +55,7 @@ export const BackgroundBashOutputSidePane = memo(function BackgroundBashOutputSi
             data-testid="background-bash-running"
             className="flex shrink-0 items-center gap-2"
           >
-            <LoaderCircle className="size-3 animate-spin" />
+            <LoadingIcon className="size-3" />
             {intl.formatMessage({ id: "bashOutput.status.running" })}
           </span>
         ) : null}

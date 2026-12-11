@@ -1,17 +1,16 @@
-import { cn } from "../lib/utils.js";
-import { LoaderCircle } from "lucide-react";
+import Loader from "@/components/kokonutui/loader.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 
-function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
+function Spinner({ className, ...props }: React.ComponentProps<typeof Loader>) {
   const { intl } = useZCodeIntl();
   return (
-    <LoaderCircle
+    <Loader
       role="status"
       aria-label={intl.formatMessage({ id: "common.loading" })}
-      className={cn("size-4 animate-spin", className)}
+      className={className}
       {...props}
     />
   );
 }
 
-export { Spinner };
+export { Spinner, Loader as LoadingIcon };

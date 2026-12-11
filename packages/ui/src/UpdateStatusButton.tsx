@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { UpdateStatusDialogController } from "@/UpdateStatusDialogController.js";
 import { UpdateReleaseNotesTooltip } from "@/UpdateReleaseNotesTooltip.js";
-import { ArrowDownToLine, LoaderCircle } from "lucide-react";
+import { ArrowDownToLine } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { formatUpdateReleaseDate, getLocalizedUpdateReleaseNotes } from "@/updateReleaseNotes.js";
 import { resolveUpdateButtonResponsiveClasses } from "@/updateStatusButtonLayout.js";
 import { deriveUpdateStatusViewModel } from "@/updateStatusModel.js";
@@ -139,9 +140,9 @@ export function UpdateStatusButton({
       )}
     >
       {dialogPhase === "downloading" ? (
-        <LoaderCircle
+        <LoadingIcon
           // 下载态本身要靠 spinner 表达 loading，不能复用普通更新图标的展开隐藏规则。
-          className="size-3 shrink-0 animate-spin"
+          className="size-3 shrink-0"
         />
       ) : (
         <ArrowDownToLine className={cn("size-3 shrink-0 inline", hideIconClass)} />

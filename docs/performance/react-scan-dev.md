@@ -10,7 +10,7 @@ CUA 权限浮窗及 Web/手机入口。
 
 ## 加载规则
 
-- React Scan 是 `@zcode/desktop` 的开发依赖，锁定版本，脚本由本地 Vite 服务提供，不依赖 CDN。
+- React Scan 是 `@ling/desktop` 的开发依赖，锁定版本，脚本由本地 Vite 服务提供，不依赖 CDN。
 - 仅 `vite serve` 且 mode 非 `production` 时默认启用。
 - `ZCODE_REACT_SCAN=0` 关闭注入。该变量与连接哪个后端的 `ZCODE_ENV` 无关。
 - 使用 head 中的普通 script，先于 React/React DOM 模块执行，避免首次挂载前未安装 hook 而漏报。
@@ -54,12 +54,12 @@ pnpm dev:desktop
 | RS04 | 真实 Electron renderer 首次挂载后工具栏可见，点击组件产生可观测渲染；刷新不重复挂载工具栏 |
 | RS05 | 关闭 Scan 的真实 renderer 保持交互可用且没有 Scan；构建产物没有 Scan 脚本或代码           |
 
-配置回归在 `packages/desktop/test/viteRendererConfig.test.ts`。
-开发工具 E2E 位于 `packages/desktop/test/e2e/ui-shell/performance/manual-review/pending/react-scan-dev.test.mjs`，
+配置回归在 `apps/desktop/test/viteRendererConfig.test.ts`。
+开发工具 E2E 位于 `apps/desktop/test/e2e/ui-shell/performance/manual-review/pending/react-scan-dev.test.mjs`，
 使用隔离的 Vite fixture 和真实 Electron，不连接业务账号或模型，不进入产品回放套件。
 
 ```sh
-node --test packages/desktop/test/e2e/ui-shell/performance/manual-review/pending/react-scan-dev.test.mjs
+node --test apps/desktop/test/e2e/ui-shell/performance/manual-review/pending/react-scan-dev.test.mjs
 ```
 
 参考：[React Scan Vite 接入](https://github.com/aidenybai/react-scan/blob/main/docs/installation/vite.md)。

@@ -221,7 +221,7 @@ mobile replayable ── snapshot/replay ┴→ 相同事实和展示规则
 
 浏览器候选：`packages/ui/test/browser/manual-review/pending/composer-status-capsules.test.mjs`。
 运行：`node --test packages/ui/test/browser/manual-review/pending/composer-status-capsules.test.mjs`。
-2026-11-09：12/12 通过；截图目录 `packages/desktop/.e2e-artifacts/composer-status-capsules-browser`。覆盖桌面／390px 触摸视口 × 深浅主题 × 中英文，以及真实 Goal 控制、Todo、Plan 目录、Git 双来源、异常恢复回调、Workflow 子代理去重。候选仍为 manual-review/pending，不自动进入 CI。
+2026-11-09：12/12 通过；截图目录 `apps/desktop/.e2e-artifacts/composer-status-capsules-browser`。覆盖桌面／390px 触摸视口 × 深浅主题 × 中英文，以及真实 Goal 控制、Todo、Plan 目录、Git 双来源、异常恢复回调、Workflow 子代理去重。候选仍为 manual-review/pending，不自动进入 CI。
 
 桌面开发版使用已有会话检查 Goal、Todo、Plan、历史活动、真实 Git 文件列表与错误详情，未观察到新增 pageerror。没有执行提交／推送、真实停止任务或付费升级；浏览器中的控制验证使用隔离回调，不代表宿主命令链路端到端覆盖。未将上述证据记为全部 ST01–ST12 covered，移动远控重连、整机多平台及手机实机仍待专项验收。
 
@@ -273,7 +273,7 @@ Activity 叠放头像使用 SVG 本体圆角路径绘制 1px 外侧可见描边�
 #### 本轮验收证据与边界
 
 - 早期五类胶囊版本浏览器回归 40/40 通过（原有 26 项 + 12 组几何矩阵 + 2 项投影更新）；`acceptance-before.log` 与 `acceptance-final.log` 保留前后结果。类型、Lint（671 项既有告警、0 错误）、架构与 E2E 类型检查通过。
-- 浏览器证据目录：`packages/desktop/.e2e-artifacts/composer-status-capsules-browser/`，`geometry-*.json/png` 保存当时五类内容的边界、尺寸和截图，`*-focus.json` 记录 Escape 前的实际焦点与 tooltip 层级。
+- 浏览器证据目录：`apps/desktop/.e2e-artifacts/composer-status-capsules-browser/`，`geometry-*.json/png` 保存当时五类内容的边界、尺寸和截图，`*-focus.json` 记录 Escape 前的实际焦点与 tooltip 层级。
 - 初轮新增几何检查复现窄屏缺陷：390px 容器可用宽度 358px，行 scrollWidth 为 366px；多个胶囊外框小于固定图标和数字，内容互相覆盖。当时修复为 Grid 固定槽位最小宽度加窄容器留白压缩；最终内边距以本文末尾规格为准。未更改协议或状态源。
 - Escape 不是面板关闭缺陷：Goal 自动聚焦暂停按钮时 tooltip 已打开，第一次 Escape 关闭 tooltip，第二次关闭面板。测试按实际层级验收，不增加业务事件处理或超时。
 
@@ -334,7 +334,7 @@ Activity 按当前 session 保留终端、Subagent、Workflow 的真实结束状
 
 面板头像与胶囊聚合徽标复用同一 SVG：左下角，按 20 单位头像中的 11 单位圆等比缩放；16px 头像对应约 8.8px 徽标。完成为 success 圆底与对比色勾，停止为灰色实心圆底与对比色小正方形，异常为 destructive 圆底与对比色感叹号。外沿沿用背景色分隔。单个头像只表示自身结果；胶囊只叠一个聚合结果徽标，运行期间不显示结束徽标。Workflow 内部已完成 Agent 保留完成勾，不随 Workflow 停止而改成停止。保留现有状态优先级与生命周期，不改协议。
 
-视觉验收：`composer-status-capsules.test.mjs` 的 `activity badge parity` 12/12 通过，覆盖三种结果 × 390px 触摸／1200px 桌面视口 × Zai Light／Dark。验证共享 SVG 内容、16px 头像、左下角定位和停止方块，并保存 `packages/desktop/.e2e-artifacts/composer-status-capsules-browser/badge-*.png`。这是共享组件浏览器验收，不代表真实手机远控或工具生命周期 E2E。
+视觉验收：`composer-status-capsules.test.mjs` 的 `activity badge parity` 12/12 通过，覆盖三种结果 × 390px 触摸／1200px 桌面视口 × Zai Light／Dark。验证共享 SVG 内容、16px 头像、左下角定位和停止方块，并保存 `apps/desktop/.e2e-artifacts/composer-status-capsules-browser/badge-*.png`。这是共享组件浏览器验收，不代表真实手机远控或工具生命周期 E2E。
 
 结束头像表情：停止使用 idle 的普通双眼并停止动画；失败使用已有 failed → sad 表情，不能传 undefined 回退等待三点。面板和胶囊均遵守此映射；胶囊结束头像静止，等待三点只用于等待状态。
 
@@ -357,7 +357,7 @@ Workflow 使用同一 runId 恢复时更新原记录，其他会话内活动保�
 
 迁移清理补充：删除旧 Composer 后台入口的六个多语言键、已无消费者的工作流徽标直达/行文案辅助函数，以及旧 Plan 胶囊的 sessionPlans 模型与 props。对话流计划数据及计划详情入口保留。
 
-分支入口回归（2026-11-12）：真实桌面 `conversation-session-git-review-entry` 2 项通过，覆盖展开分支列表、Escape 关闭及继续进入变更审阅；产物 `packages/desktop/.e2e-artifacts/desktop-e2e-20261112024516477-p36510-654f164723258622`。浏览器深浅主题 × 390/1200 宽度 4 项验证长名称 mask、无省略号与固定图标尺寸。手机实机、Windows/Linux 未执行。
+分支入口回归（2026-11-12）：真实桌面 `conversation-session-git-review-entry` 2 项通过，覆盖展开分支列表、Escape 关闭及继续进入变更审阅；产物 `apps/desktop/.e2e-artifacts/desktop-e2e-20261112024516477-p36510-654f164723258622`。浏览器深浅主题 × 390/1200 宽度 4 项验证长名称 mask、无省略号与固定图标尺寸。手机实机、Windows/Linux 未执行。
 
 ### Git 文件列表滚动边界
 
@@ -367,19 +367,19 @@ Workflow 使用同一 runId 恢复时更新原记录，其他会话内活动保�
 
 当前可操作会话在同一 live 投影和日志代内从 running 进入 completedSuccess 时调用现有 onRefreshGit，立即统一重取 Git 摘要、文件列表、增删数和分支。只观察整轮状态，不按工具或子 Agent 完成触发；冷历史挂载、切换会话、断连重订阅、失败和停止不触发本次新增刷新。原文件 watcher 的 60 秒防抖及 Git 操作后刷新保持不变。
 
-验证（2026-11-12）：旧构建在受控整轮成功后 15 秒内未显示新文件，红证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261112031535993-p57477-bd58c7bc81be613e`。修复后重建 App/Agent，`conversation-session-git-review-entry` 3 项通过，产物 `packages/desktop/.e2e-artifacts/desktop-e2e-20261112031644793-p58417-26babb11f063f0e7`；其中新增完成刷新用例在 watcher 防抖前读到文件。类型、lint、架构及 fixture 校验通过；手机实机和 Windows/Linux 未执行。
+验证（2026-11-12）：旧构建在受控整轮成功后 15 秒内未显示新文件，红证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261112031535993-p57477-bd58c7bc81be613e`。修复后重建 App/Agent，`conversation-session-git-review-entry` 3 项通过，产物 `apps/desktop/.e2e-artifacts/desktop-e2e-20261112031644793-p58417-26babb11f063f0e7`；其中新增完成刷新用例在 watcher 防抖前读到文件。类型、lint、架构及 fixture 校验通过；手机实机和 Windows/Linux 未执行。
 
 ### 分支菜单打开 Git 图谱
 
 Git 胶囊中的分支菜单打开图谱时，同一次操作关闭分支菜单和外层胶囊。图谱由状态栏之外的会话 Git 操作宿主持有，避免关闭胶囊时连带卸载图谱；关闭图谱后不自动重开两层菜单。其他分支入口继续使用原有图谱行为，不通过提高全局 z-index 掩盖嵌套浮层生命周期问题。
 
-图谱联动回归（2026-11-12）：旧构建 `desktop-e2e-20261112033327465-p66461-9546c59277bd9a9c` 复现图谱打开后 Git 胶囊未移除。修复后 `desktop-e2e-20261112033741769-p72296-56d245e960681d68` 通过打开图谱、两层菜单消失、Escape 关闭及重新进入变更审阅；同构建的另外两项 Git 回归在 `desktop-e2e-20261112033449266-p67591-a1ced37903e3ed9e` 通过。均位于 `packages/desktop/.e2e-artifacts/`。类型、lint、架构检查通过；Windows/Linux 与手机实机未执行。
+图谱联动回归（2026-11-12）：旧构建 `desktop-e2e-20261112033327465-p66461-9546c59277bd9a9c` 复现图谱打开后 Git 胶囊未移除。修复后 `desktop-e2e-20261112033741769-p72296-56d245e960681d68` 通过打开图谱、两层菜单消失、Escape 关闭及重新进入变更审阅；同构建的另外两项 Git 回归在 `desktop-e2e-20261112033449266-p67591-a1ced37903e3ed9e` 通过。均位于 `apps/desktop/.e2e-artifacts/`。类型、lint、架构检查通过；Windows/Linux 与手机实机未执行。
 
-Git 操作区 E2E 回归（2026-11-12）：查看全部变更使用稳定 test id 定位，验证去重计数与胶囊一致、操作顺序、箭头和数量右对齐及次要颜色一致。桌面入口场景通过，产物 `packages/desktop/.e2e-artifacts/desktop-e2e-20261112051237469-p10610-d52261764416896f`；同构建的任务完成刷新与大文件内存场景在 `desktop-e2e-20261112050817003-p5005-35a0b7881f12be98` 通过。此前尝试等待退出动画后再打开；后续 Windows CI 证明该措施不足，实际焦点恢复问题与修复见下文。手机实机与 Windows/Linux 未执行。
+Git 操作区 E2E 回归（2026-11-12）：查看全部变更使用稳定 test id 定位，验证去重计数与胶囊一致、操作顺序、箭头和数量右对齐及次要颜色一致。桌面入口场景通过，产物 `apps/desktop/.e2e-artifacts/desktop-e2e-20261112051237469-p10610-d52261764416896f`；同构建的任务完成刷新与大文件内存场景在 `desktop-e2e-20261112050817003-p5005-35a0b7881f12be98` 通过。此前尝试等待退出动画后再打开；后续 Windows CI 证明该措施不足，实际焦点恢复问题与修复见下文。手机实机与 Windows/Linux 未执行。
 
 胶囊内的分支菜单关闭后由 Radix 恢复焦点到分支触发按钮，不调用工具栏入口的输入框聚焦路径。退出动画结束不代表异步聚焦完成；此前迟到的输入框聚焦会关闭已重新打开的菜单。独立工具栏分支入口保留原有输入框聚焦行为。
 
-焦点回归（2026-11-12）：CI 的 Windows 日志显示第二次搜索框创建后被卸载；本地事件记录复现搜索框获焦后，焦点再次进入输入框。修复后真实桌面 Git 三项 E2E 同轮通过：`packages/desktop/.e2e-artifacts/desktop-e2e-20261112060213251-p30241-cee8ce4053678c65`。用例直接断言 Escape 后焦点回到分支按钮。类型、E2E 类型、lint 和架构检查通过；该版 Windows CI 后续重跑通过，不代表下述稳定宿主修复已完成 Windows 验证，手机实机未执行。
+焦点回归（2026-11-12）：CI 的 Windows 日志显示第二次搜索框创建后被卸载；本地事件记录复现搜索框获焦后，焦点再次进入输入框。修复后真实桌面 Git 三项 E2E 同轮通过：`apps/desktop/.e2e-artifacts/desktop-e2e-20261112060213251-p30241-cee8ce4053678c65`。用例直接断言 Escape 后焦点回到分支按钮。类型、E2E 类型、lint 和架构检查通过；该版 Windows CI 后续重跑通过，不代表下述稳定宿主修复已完成 Windows 验证，手机实机未执行。
 
 ### Git 操作稳定宿主
 
@@ -389,9 +389,9 @@ Git 操作区 E2E 回归（2026-11-12）：查看全部变更使用稳定 test i
 
 会话连接期间暂存的输入框自动聚焦不得抢占已打开的 Popover/Dialog；兑现聚焦时若焦点已进入浮层，取消本次旧请求。该检查发生在实际聚焦前，不用超时或重新打开菜单补偿。
 
-稳定宿主回归（2026-11-12）：新增真实组件浏览器验收 10 项通过，覆盖深浅主题、390/1200px；受控服务验证提交成功后清空变更、切换失败时错误仍可处理，隐藏状态栏后图谱 DOM 与加载内容保留。证据 `packages/desktop/.e2e-artifacts/git-action-lifecycle-browser/`。这是组件及结构卸载验证，不代表真实错误/额度服务端事件或手机远控验收。既有胶囊浏览器 64 项通过。
+稳定宿主回归（2026-11-12）：新增真实组件浏览器验收 10 项通过，覆盖深浅主题、390/1200px；受控服务验证提交成功后清空变更、切换失败时错误仍可处理，隐藏状态栏后图谱 DOM 与加载内容保留。证据 `apps/desktop/.e2e-artifacts/git-action-lifecycle-browser/`。这是组件及结构卸载验证，不代表真实错误/额度服务端事件或手机远控验收。既有胶囊浏览器 64 项通过。
 
-桌面新构建三项通过：`packages/desktop/.e2e-artifacts/desktop-e2e-20261112074805483-p96073-986c3cffda268120`，包含真实新建分支、连接就绪后保持 Git 浮层、分支菜单 Escape/重开、图谱与变更审阅、任务成功刷新和大文件内存检查。修复前事件及调用栈定位到连接恢复时 `flushPendingFocus` 兑现旧意图，主动聚焦输入框导致浮层关闭；修复在实际聚焦前保留浮层焦点，没有延时重试。根类型、桌面 E2E 类型、lint、架构与 fixture 检查通过，lint 为既有告警；本版 Windows/Linux、手机实机及 Docker 未执行。
+桌面新构建三项通过：`apps/desktop/.e2e-artifacts/desktop-e2e-20261112074805483-p96073-986c3cffda268120`，包含真实新建分支、连接就绪后保持 Git 浮层、分支菜单 Escape/重开、图谱与变更审阅、任务成功刷新和大文件内存检查。修复前事件及调用栈定位到连接恢复时 `flushPendingFocus` 兑现旧意图，主动聚焦输入框导致浮层关闭；修复在实际聚焦前保留浮层焦点，没有延时重试。根类型、桌面 E2E 类型、lint、架构与 fixture 检查通过，lint 为既有告警；本版 Windows/Linux、手机实机及 Docker 未执行。
 
 Git 隔离仅重置控制器，不通过包围 paneContent 的 React key 重挂输入框与时间线。首发晋升、同 pane 切任务和异步 cwd 更新保持子树节点身份；旧 scope 的异步 Git 响应不得写入新 scope；已经确认的提交/切换继续在来源目录完成，保持原有操作语义。新建分支提交按钮验收使用表单 submit 语义定位，不依赖中英文按钮文本。
 

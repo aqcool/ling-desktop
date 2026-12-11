@@ -8,9 +8,10 @@ import {
   type ZCodeAccountAccess,
   type ZCodeProviderAccountAccess,
 } from "@zcode/shared";
-import { InfoIcon, LoaderCircle } from "lucide-react";
+import { InfoIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { logger } from "@/logger.js";
 import { LocalizedCodingPlanQuotaResetAction } from "@/components/coding-plan-quota-reset/CodingPlanQuotaResetAction.js";
@@ -101,7 +102,7 @@ export function ModelProviderLoadingCard({ loadingLabel }: { loadingLabel: strin
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3">
       <div className="flex items-center gap-2 text-ui-base text-foreground-subtle">
-        <LoaderCircle className="size-4 animate-spin" />
+        <LoadingIcon className="size-4" />
         <span>{loadingLabel}</span>
       </div>
     </div>
@@ -396,7 +397,7 @@ export function CodingPlanStatusPanel({
             : "flex w-fit items-center gap-1.5 text-ui-base text-foreground-subtle"
         }
       >
-        {isChecking ? <LoaderCircle className="size-3 animate-spin" /> : null}
+        {isChecking ? <LoadingIcon className="size-3" /> : null}
         {isNotPurchased || teamPlanWarningVisible ? (
           <InfoIcon className="size-3 shrink-0" aria-hidden="true" />
         ) : null}
@@ -428,7 +429,7 @@ export function CodingPlanStatusPanel({
       onClick={() => onLogin?.()}
       disabled={effectiveViewState.loginLoading}
     >
-      {effectiveViewState.loginLoading ? <LoaderCircle className="size-3.5 animate-spin" /> : null}
+      {effectiveViewState.loginLoading ? <LoadingIcon className="size-3.5" /> : null}
       {intl.formatMessage({ id: loginButtonId }, { provider: providerName })}
     </Button>
   ) : upgradeAction ? (
@@ -893,14 +894,14 @@ function PlanUsageMetricCard({
           <span className="min-w-0 truncate text-ui-base font-medium text-foreground">{label}</span>
           {infoDescription ? (
             <ControlHintTooltip title={infoDescription} standalone>
-              <button
+              <ActionButton
                 type="button"
                 aria-label={infoDescription}
                 className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-foreground-subtle transition-colors hover:text-foreground"
                 data-zcode-mcp-info="model-settings"
               >
                 <InfoIcon className="size-3.5" aria-hidden="true" />
-              </button>
+              </ActionButton>
             </ControlHintTooltip>
           ) : null}
           {action ? <span className="shrink-0">{action}</span> : null}

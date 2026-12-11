@@ -12,15 +12,11 @@ describe("document LibreOffice distribution gate", () => {
     const root = await mkdtemp(join(tmpdir(), "document-launcher-gate-"));
     try {
       for (const name of ["documents", "pdf", "presentations", "spreadsheets"]) {
-        await cp(
-          `apps/zcode-cli/packages/${name}-plugin/scripts`,
-          join(root, `${name}-plugin`, "scripts"),
-          { recursive: true },
-        );
+        await cp(`plugins/${name}/scripts`, join(root, name, "scripts"), { recursive: true });
       }
       await expect(exec(process.execPath, [check, root])).resolves.toMatchObject({ stderr: "" });
       await writeFile(
-        join(root, "pdf-plugin/scripts/libreoffice-profile/user/registrymodifications.xcu"),
+        join(root, "pdf/scripts/libreoffice-profile/user/registrymodifications.xcu"),
         "changed",
       );
       await expect(exec(process.execPath, [check, root])).rejects.toMatchObject({ code: 1 });

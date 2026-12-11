@@ -1,16 +1,11 @@
 # 加载图标
 
-界面中的 Lucide 加载图标统一从 `lucide-react` 导入 `LoaderCircle`，直接渲染和状态图标映射均使用这个名称，不再使用 `LoaderIcon`、`Loader2`、`Loader2Icon` 或 `LoaderCircleIcon`。
+桌面和手机 Web 共用 Kokonut UI Loader。图标由 components/ui/spinner 公开。已有可访问名称的操作和行内状态使用 LoadingIcon，独立加载提示使用带有 role="status" 和本地化名称的 Spinner。保持原有状态来源、尺寸、可见条件和颜色，静态状态使用静态图形。
 
-公共 `Spinner` 保留原有接口、`role="status"`、国际化加载文案和 className 合并方式，内部改用 `LoaderCircle`。调用方不需要更换组件。
-
-本次只统一图形和导入名称。保留各处尺寸、描边、语义颜色、透明度、旋转动画、减少动态效果设置及显示条件。已有不旋转的状态图标保持原样。自定义工作中动画不属于 Lucide 加载图标，不在本次替换范围内。
-
-桌面和手机 Web 使用同一图形；Zai Light / Zai Dark 沿用现有主题颜色。不得引入平台判断或新的加载状态。
+小尺寸图标共用一层旋转动画，避免侧栏多行加载时增加合成层。系统要求减少动态效果时环形图案静止。聊天正文的工作动画沿用独立组件。
 
 ## 验收
 
-- 源码中不再引用上述旧名称；`Loader2` 原本就是圆环图标的别名，其替换不改变外观。
-- 公共 `Spinner` 渲染 `.lucide-loader-circle`，保持可访问名称、尺寸和旋转。
-- 复用 `packages/ui/test/browser/manual-review/pending/new-task-rendering.test.mjs` 的 SPT06，检查桌面/手机宽度和深浅主题中的侧栏 loading：运行时显示圆环并旋转，完成后消失。
-- 相关测试使用 `.lucide-loader-circle` 选择器。浏览器夹具验证不等于真实手机传输或多操作系统整机验收。
+- 通过 data-kokonut-loader 定位加载图标，检查独立提示的名称、尺寸、旋转和减少动态效果设置。
+- 复用 packages/ui/test/browser/manual-review/pending/new-task-rendering.test.mjs 的 SPT06，检查桌面与手机宽度、深浅主题下的侧栏项目运行时显示加载图标，完成后图标消失。
+- 浏览器空白页进入就绪状态后不残留加载图标，不因显示占位内容提前创建网页。

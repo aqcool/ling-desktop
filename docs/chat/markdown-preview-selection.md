@@ -36,7 +36,7 @@ workspaceKey 严格使用 workspaceIdentity?.trim() || workspacePath；预览来
 - 相关 UI 单测 80 条通过：包含来源/序列化/限额、触控 selectionchange、窄屏定位、草稿与远程 identity 隔离、源/目标变化及关闭行为，以及既有预览与对话选区回归。
 - macOS Desktop E2E 通过：从项目文件树打开真实 Markdown 文件，选中文字、添加引用、保留草稿、去重、移除；全程保持 draft，不自动发送。
 - E2E artifact：`desktop-e2e-20260904025826214-p12794-fec18ab46a7b3c1d`；已核对 `markdown-selection-tooltip.png` 和 `markdown-selection-composer.png`（暗色主题）。
-- `pnpm typecheck`、`pnpm --filter @zcode/desktop typecheck:e2e` 通过；`pnpm lint` 无错误，仓库既有 40 条 warning。
+- `pnpm typecheck`、`pnpm --filter @ling/desktop typecheck:e2e` 通过；`pnpm lint` 无错误，仓库既有 40 条 warning。
 - 待补环境验证：手机真机原生长按、真实远程 attachment 链路、Windows/Linux 和浅色主题目视。手机事件/窄屏与身份隔离有单测；两种主题使用现有语义 token，中英文复用现有文案。无 host/runtime/协议改动。
 - 新增 E2E 仍为 pending 候选，未进行正式用例转正或 Docker suite 准入。
 
@@ -96,6 +96,6 @@ MPS09 发送证据加强：E2E 从真实 provider 请求的 user 文本提取 us
 
 ### 正式用例转正（2026-09-04）
 
-用户确认转正后，已通过 promote dry run/apply 与覆盖率准入审计，正式路径为 `packages/desktop/test/e2e/conversation-session/presentation/conversation-session-markdown-preview-selection.test.ts`。独立 common + case-local 回放通过（`desktop-e2e-20260904042625480-p37746-25eba58058f16338`），默认回放通过（`desktop-e2e-20260904042658298-p39023-d345d8e8f357eb39`）。fixture check、E2E typecheck、typecheck、lint 通过，lint 为既有 40 条 warning。
+用户确认转正后，已通过 promote dry run/apply 与覆盖率准入审计，正式路径为 `apps/desktop/test/e2e/conversation-session/presentation/conversation-session-markdown-preview-selection.test.ts`。独立 common + case-local 回放通过（`desktop-e2e-20260904042625480-p37746-25eba58058f16338`），默认回放通过（`desktop-e2e-20260904042658298-p39023-d345d8e8f357eb39`）。fixture check、E2E typecheck、typecheck、lint 通过，lint 为既有 40 条 warning。
 
 准入审计发现既有 assistant-preview-cards 与 hooks-lifecycle 的 manifest 顺序/说明和 provider fixture 不一致，已按 provider fixture 机械同步，未改响应或测试行为。按用户要求不加入 Docker 验证集，未执行 Docker 准入；此前 pending 记录为历史状态，以本节为准。

@@ -1,6 +1,8 @@
 // 侧栏项目下"正在创建 worktree"的任务行（docs/git/worktree.md §3.3）。
 // 行集合只来自 Host 的创建记录；点击后切到项目 workspace，并在主区展示这条记录。
-import { LoaderCircle, TriangleAlertIcon } from "lucide-react";
+import { ActionButton } from "@/components/ui/button.js";
+import { TriangleAlertIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { memo, useCallback } from "react";
 import type { ManagedWorktreeCreation } from "@zcode/shared";
 import { TID_WORKTREE_CREATING_ROW } from "@zcode/shared/test-ids";
@@ -47,7 +49,7 @@ function CreatingRow({ creation }: { creation: ManagedWorktreeCreation }) {
     intl.formatMessage({ id: "git.managedWorktree.creation.forkTitle" });
   return (
     <div className="py-px">
-      <button
+      <ActionButton
         type="button"
         data-testid={TID_WORKTREE_CREATING_ROW}
         data-phase={creation.phase}
@@ -62,7 +64,7 @@ function CreatingRow({ creation }: { creation: ManagedWorktreeCreation }) {
           {failed ? (
             <TriangleAlertIcon className="size-3.5 text-destructive" />
           ) : (
-            <LoaderCircle className="size-3.5 animate-spin" />
+            <LoadingIcon className="size-3.5" />
           )}
           {intl.formatMessage({
             id: failed
@@ -70,7 +72,7 @@ function CreatingRow({ creation }: { creation: ManagedWorktreeCreation }) {
               : "git.managedWorktree.creation.sidebarRow",
           })}
         </span>
-      </button>
+      </ActionButton>
     </div>
   );
 }

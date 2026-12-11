@@ -1,21 +1,12 @@
+import AITodoProgress, { TodoIndicator } from "@/components/kokonutui/ai-todo.js";
+import AIPlan, { PlanSegments } from "@/components/kokonutui/ai-plan.js";
 import { useState } from "react";
 import type { ZCodePlanStep } from "@zcode/shared";
-import { Button } from "@/components/ui/button.js";
-import {
-  Plan,
-  PlanAction,
-  PlanContent,
-  PlanDescription,
-  PlanHeader,
-  PlanTitle,
-} from "@/components/ai-elements/plan.js";
-import {
-  QueueItem,
-  QueueItemContent,
-  QueueItemIndicator,
-  QueueList,
-} from "@/components/ai-elements/queue.js";
-import { ChevronsUpDownIcon, ListTodo, LoaderCircle } from "lucide-react";
+import { ActionButton, Button } from "@/components/ui/button.js";
+import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible.js";
+import { ScrollArea } from "@/components/ui/scroll-area.js";
+import { ChevronsUpDownIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { cn } from "./components/lib/utils.js";
@@ -77,102 +68,122 @@ export function TodoPanel({
     : todoStatusContentClassesIdle;
   const toggleLabel = intl.formatMessage({ id: "todo.panel.toggle" });
   const toggleOpen = () => setIsOpen((current) => !current);
+  const progressSegments = plan.map((step) => ({
+    id: step.id,
+    status:
+      step.status === "completed"
+        ? ("completed" as const)
+        : step.status === "in_progress"
+          ? ("inProgress" as const)
+          : ("pending" as const),
+  }));
 
   return (
-    <Plan
-      className="gap-0 overflow-hidden rounded-none border-0 bg-popover py-0"
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      isStreaming={isStreaming}
-    >
-      {/* 修复原因：PlanHeader 负责撑满布局，不能再承担点击展开，否则空白区域也会误触。
-          展开逻辑收敛到内容宽度按钮和右侧图标按钮，保留键盘与读屏状态。 */}
-      <PlanHeader className={cn("group flex items-center gap-3 px-4 !py-3", isOpen && "!pb-1")}>
-        <div className="flex min-w-0 flex-1 items-center">
-          <button
-            type="button"
-            aria-expanded={isOpen}
-            className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-3 rounded-md p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused"
-            onClick={toggleOpen}
-          >
-            {isOpen ? (
-              <>
-                <ListTodo className="size-4 shrink-0 text-foreground" />
-                <PlanTitle className="min-w-0 truncate text-ui-base font-medium text-foreground">
-                  {intl.formatMessage({ id: "todo.panel.title" })}
-                </PlanTitle>
-                <PlanDescription className="shrink-0 text-ui-base font-mono text-foreground-subtlest">
-                  {`${completedCount}/${plan.length}`}
-                </PlanDescription>
-              </>
-            ) : showLoadingState ? (
-              <>
-                <LoaderCircle className="size-4 shrink-0 animate-spin text-foreground" />
-                <PlanTitle className="animated-gradient-text min-w-0 truncate text-ui-base font-medium">
-                  {activeStep?.title ?? intl.formatMessage({ id: "todo.panel.currentTask" })}
-                </PlanTitle>
-              </>
-            ) : (
-              <>
-                <ListTodo className="size-4 shrink-0 text-foreground" />
-                <PlanTitle className="min-w-0 truncate text-ui-base font-medium text-foreground">
-                  {activeStep?.title ?? intl.formatMessage({ id: "todo.panel.currentTask" })}
-                </PlanTitle>
-              </>
-            )}
-            {!isOpen ? (
-              <PlanDescription className="shrink-0 text-ui-base font-mono text-foreground-subtle">
-                {`${completedCount}/${plan.length}`}
-              </PlanDescription>
-            ) : null}
-          </button>
-        </div>
-        <PlanAction className="shrink-0">
-          <ControlHintTooltip
-            title={intl.formatMessage({
-              id: isOpen ? "chat.longRunning.collapse" : "chat.longRunning.expand",
-            })}
-          >
-            <Button
+    <Collapsible open={isOpen} onOpenChange={setIsOpen} asChild>
+      <AIPlan
+        streaming={isStreaming}
+        className="gap-0 overflow-hidden rounded-none border-0 bg-popover py-0 shadow-none"
+      >
+        {/* 展开逻辑收敛到内容宽度按钮和右侧图标按钮，保留键盘与读屏状态。 */}
+        <div
+          className={cn("group flex items-center justify-between gap-3 px-4 py-3", isOpen && "pb-1")}
+        >
+          <div className="flex min-w-0 flex-1 items-center">
+            <ActionButton
               type="button"
-              size="icon"
-              variant="ghost"
               aria-expanded={isOpen}
-              aria-label={toggleLabel}
-              onClick={(event) => {
-                event.stopPropagation();
-                toggleOpen();
-              }}
+              className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-3 rounded-md p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused"
+              onClick={toggleOpen}
             >
-              <ChevronsUpDownIcon className="size-4" />
-              <span className="sr-only">{toggleLabel}</span>
-            </Button>
-          </ControlHintTooltip>
-        </PlanAction>
-      </PlanHeader>
-      <PlanContent className="p-1">
-        <QueueList className="mt-0">
-          {visiblePlan.map((step) => (
-            <QueueItem
-              key={step.id}
-              className="gap-0 w-full rounded-xl px-3 py-2 hover:bg-hover/30"
+              {isOpen ? (
+                <>
+                  <AITodoProgress done={completedCount} total={plan.length} />
+                  <span className="min-w-0 truncate text-ui-base font-medium text-foreground">
+                    {intl.formatMessage({ id: "todo.panel.title" })}
+                  </span>
+                  <span className="shrink-0 rounded-full bg-foreground/5 px-2 py-0.5 text-ui-xs tabular-nums text-foreground-subtle">
+                    {`${completedCount}/${plan.length}`}
+                  </span>
+                </>
+              ) : showLoadingState ? (
+                <>
+                  <LoadingIcon className="size-4 shrink-0 text-foreground" />
+                  <span className="animated-gradient-text min-w-0 truncate text-ui-base font-medium">
+                    {activeStep?.title ?? intl.formatMessage({ id: "todo.panel.currentTask" })}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <AITodoProgress done={completedCount} total={plan.length} />
+                  <span className="min-w-0 truncate text-ui-base font-medium text-foreground">
+                    {activeStep?.title ?? intl.formatMessage({ id: "todo.panel.currentTask" })}
+                  </span>
+                </>
+              )}
+              {!isOpen ? (
+                <span className="shrink-0 rounded-full bg-foreground/5 px-2 py-0.5 text-ui-xs tabular-nums text-foreground-subtle">
+                  {`${completedCount}/${plan.length}`}
+                </span>
+              ) : null}
+            </ActionButton>
+          </div>
+          <div className="shrink-0">
+            <ControlHintTooltip
+              title={intl.formatMessage({
+                id: isOpen ? "chat.longRunning.collapse" : "chat.longRunning.expand",
+              })}
             >
-              <div className="flex min-w-0 items-center gap-3">
-                <QueueItemIndicator
-                  className={todoStatusIndicatorClasses[step.status]}
-                  status={step.status}
-                />
-                <QueueItemContent
-                  className={`min-w-0 line-clamp-none ${todoStatusContentClasses[step.status]}`}
-                  completed={false}
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-expanded={isOpen}
+                aria-label={toggleLabel}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  toggleOpen();
+                }}
+              >
+                <ChevronsUpDownIcon className="size-4" />
+                <span className="sr-only">{toggleLabel}</span>
+              </Button>
+            </ControlHintTooltip>
+          </div>
+        </div>
+        {isOpen ? (
+          <PlanSegments
+            steps={progressSegments}
+            label={intl.formatMessage({ id: "todo.panel.title" })}
+          />
+        ) : null}
+        <CollapsibleContent className="p-1">
+          <ScrollArea className="max-h-40 w-full pr-2">
+            <ul className="space-y-0.5">
+              {visiblePlan.map((step) => (
+                <li
+                  key={step.id}
+                  className="group flex w-full flex-col gap-0 rounded-xl px-3 py-2 text-ui-base transition-colors hover:bg-hover/30"
                 >
-                  {step.title}
-                </QueueItemContent>
-              </div>
-            </QueueItem>
-          ))}
-        </QueueList>
-      </PlanContent>
-    </Plan>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <TodoIndicator
+                      className={todoStatusIndicatorClasses[step.status]}
+                      status={step.status}
+                    />
+                    <span
+                      className={cn(
+                        "min-w-0 grow break-words",
+                        todoStatusContentClasses[step.status],
+                      )}
+                    >
+                      {step.title}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </ScrollArea>
+        </CollapsibleContent>
+      </AIPlan>
+    </Collapsible>
   );
 }

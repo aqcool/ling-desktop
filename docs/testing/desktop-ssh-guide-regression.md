@@ -110,7 +110,7 @@ Desktop `build:no-runtime-assets`，分别构建 test / production。最终构�
 随后重新构建并执行，未把该批次算作通过证据。
 
 最终逐项 ledger、各批 summary、构建凭证和脱敏诊断保存在
-`packages/desktop/.e2e-artifacts/desktop-ssh-guide-regression-20261010/`；完整运行日志与视频按
+`apps/desktop/.e2e-artifacts/desktop-ssh-guide-regression-20261010/`；完整运行日志与视频按
 上述 batchId / case key 保存在服务器原 artifact 中。ledger 保留每项最后实际执行的批次、
 源码指纹、spec、环境和原始状态，不累计早期失败次数制造最终通过率。
 
@@ -132,7 +132,7 @@ Desktop `build:no-runtime-assets`，分别构建 test / production。最终构�
 
 ## 验证与环境边界
 
-- `pnpm --filter @zcode/desktop typecheck:e2e`、根 `pnpm typecheck`、`pnpm lint` 通过。
+- `pnpm --filter @ling/desktop typecheck:e2e`、根 `pnpm typecheck`、`pnpm lint` 通过。
   Lint 的 81 条既有警告保留，无新错误。
 - `pnpm architecture:check --changed` 通过，0 新违规；受影响根单测 20 文件 / 110 用例和
   14 条 Node 审计测试通过，未跑未经授权的全量单测。

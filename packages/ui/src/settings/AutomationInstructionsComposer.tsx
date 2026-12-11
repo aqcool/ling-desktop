@@ -1,3 +1,4 @@
+import { Textarea } from "@/components/ui/textarea.js";
 import {
   useCallback,
   useLayoutEffect,
@@ -99,7 +100,7 @@ export function AutomationInstructionsTextarea({
   };
 
   return (
-    <textarea
+    <Textarea
       {...props}
       ref={textareaRef}
       value={value}

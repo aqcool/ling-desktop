@@ -10,7 +10,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import type { DataSyncBlockedReason, DataSyncModelOverrideSummary } from "@zcode/shared";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Checkbox } from "@/components/ui/checkbox.js";
 import {
   Dialog,
@@ -252,7 +252,7 @@ export function DataSyncDialog(props: DataSyncDialogProps) {
                   ].map((item) => {
                     const Icon = item.icon;
                     return (
-                      <button
+                      <ActionButton
                         key={item.id}
                         type="button"
                         data-testid={`remote-sync-tab-${item.id}`}
@@ -267,7 +267,7 @@ export function DataSyncDialog(props: DataSyncDialogProps) {
                       >
                         <Icon className="size-4 shrink-0" aria-hidden="true" />
                         {intl.formatMessage({ id: `remoteSync.category.${item.id}` })}
-                      </button>
+                      </ActionButton>
                     );
                   })}
                 </nav>
@@ -428,7 +428,7 @@ function OverviewPanel(props: {
                     props.onSelectionChange(category.id, checked === true ? selectableKeys : [])
                   }
                 />
-                <button
+                <ActionButton
                   type="button"
                   data-testid={`remote-sync-overview-${category.id}`}
                   onClick={() => props.onNavigate(category.id)}
@@ -462,7 +462,7 @@ function OverviewPanel(props: {
                     </span>
                     <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
                   </span>
-                </button>
+                </ActionButton>
               </div>
             );
           })}
@@ -544,7 +544,7 @@ function CategoryPanel(props: {
       ) : null}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-background/50">
         <div className="flex shrink-0 items-center gap-3 border-b border-border bg-surface/50 px-5 py-3">
-          <button
+          <ActionButton
             data-testid="remote-sync-select-all"
             type="button"
             role="checkbox"
@@ -555,7 +555,7 @@ function CategoryPanel(props: {
           >
             <SelectionBox checked={allSelected} />
             {formatMessage({ id: "remoteSync.selection.selectAll" })}
-          </button>
+          </ActionButton>
         </div>
         <div
           data-testid="remote-sync-resource-list"
@@ -584,7 +584,7 @@ function CategoryPanel(props: {
               );
               const stoppable = view.push === "pushing" && view.stoppable.has(row.key);
               const rowButton = (
-                <button
+                <ActionButton
                   key={row.key}
                   type="button"
                   role="checkbox"
@@ -664,7 +664,7 @@ function CategoryPanel(props: {
                       </span>
                     ) : null}
                   </span>
-                </button>
+                </ActionButton>
               );
               if (!stoppable) return rowButton;
               // 远端 add / install 期间该行可单独「停止」；按钮放在行外，避免嵌套在行按钮里。

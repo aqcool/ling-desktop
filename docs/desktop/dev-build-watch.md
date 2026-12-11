@@ -27,7 +27,7 @@ dev:runtime
 
 ## 黑名单
 
-以下路径相对于 `packages/desktop`，只用于本地开发 watcher 排除，不改变构建、打包或运行时
+以下路径相对于 `apps/desktop`，只用于本地开发 watcher 排除，不改变构建、打包或运行时
 资源准备：
 
 - `mock-cdn/**`
@@ -40,7 +40,7 @@ dev:runtime
 这些目录可以继续由 E2E、Helper 或 runtime asset 流程写入；写入不会触发 Desktop bundle
 重建。`out`、`.git` 和 `node_modules` 继续使用 tsup 默认排除规则。
 
-watch root 显式覆盖 `packages/desktop/src` 以及 `services`、`server`、`shared`、`rpc`、
+watch root 显式覆盖 `apps/desktop/src` 以及 `services`、`server`、`shared`、`rpc`、
 `client`、`provider`、`provider-node` 的 `src` 目录，保持 workspace 源码变更可触发重建。
 
 ## 约束

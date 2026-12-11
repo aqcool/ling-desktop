@@ -306,7 +306,7 @@ A direct live stream   -X->  B 绕过 replayable recovery
 - 视觉 E2E 必须先把真实 Anchor 滚入 viewport，再使用 WebDriver pointer/click；禁止用
   `HTMLElement.click()` 打开不可见触发器后把截图当作布局通过证据。打开后同时断言 Popover rect 位于
   viewport 内、列表确定溢出且滚动容器是内部 `ul`；滚到底后必须验证末项可见。
-- 机械门禁：`pnpm --filter @zcode/desktop typecheck:e2e`、`pnpm typecheck`、`pnpm lint`。
+- 机械门禁：`pnpm --filter @ling/desktop typecheck:e2e`、`pnpm typecheck`、`pnpm lint`。
 
 ## 实施结果（2026-08-19）
 
@@ -339,15 +339,15 @@ A direct live stream   -X->  B 绕过 replayable recovery
   runtime turn 经 queue drain 切分多个 product turn 时，按持久 message boundary 冻结 Hook invocation
   归属。HK15 正式 Electron 独立 replay 1/1 通过，15 条 execution 已证明内部 `ul` 确实溢出、
   `overflow-y:auto`，滚到底后权威末项可见；artifact：
-  `packages/desktop/.e2e-artifacts/desktop-e2e-20260823-165442-024`。相邻 HK-EF-01 独立复验 1/1
-  通过，artifact：`packages/desktop/.e2e-artifacts/desktop-e2e-20260823-170301-439`。
+  `apps/desktop/.e2e-artifacts/desktop-e2e-20260823-165442-024`。相邻 HK-EF-01 独立复验 1/1
+  通过，artifact：`apps/desktop/.e2e-artifacts/desktop-e2e-20260823-170301-439`。
 - 2026-08-21 Popover 密度微调：保持 `w-80`、字号与信息层级不变，标题/列表/行垂直 padding
   分别收紧到 8px/2px/6px；正式 Electron replay 4/4 通过，artifact：
-  `packages/desktop/.e2e-artifacts/desktop-e2e-20260821-030515-480`，截图：
+  `apps/desktop/.e2e-artifacts/desktop-e2e-20260821-030515-480`，截图：
   `/private/tmp/zcode-hook-turn-summary-compact.png`。
 - 2026-08-21 逐条耗时已加入来源之后：运行中保持空缺，终态显示紧凑 `Nms` / `N.NNs`；
   定向 UI tests 5/5、正式 Electron replay 4/4 通过，artifact：
-  `packages/desktop/.e2e-artifacts/desktop-e2e-20260821-032205-891`，截图：
+  `apps/desktop/.e2e-artifacts/desktop-e2e-20260821-032205-891`，截图：
   `/private/tmp/zcode-hook-turn-summary-duration.png`。
 - client-safe Hook row、startup/resume SessionStart product-turn 归位、cold merge、continuous/replayable
   delivery 已实现。
@@ -357,7 +357,7 @@ A direct live stream   -X->  B 绕过 replayable recovery
   保持均有 focused test。
 - bootstrap 定向测试 3 files / 211 tests 通过；shared/UI 定向测试 4 files / 94 tests 通过。
 - 正式 Desktop Hooks lifecycle replay 4/4 通过：
-  `packages/desktop/.e2e-artifacts/desktop-e2e-20260819-141042-191`。
+  `apps/desktop/.e2e-artifacts/desktop-e2e-20260819-141042-191`。
 - 2026-08-20 反馈确认：此前深色主题截图由测试直接点击 viewport 外 DOM 触发器，且 Popover 高度只按
   `100dvh` 计算，面板越过可用界面；该截图不再算视觉验收通过。HK15 完成并留下真实可见点击证据后再回填结果。
 - 2026-08-20 边界修正版已确认：详情回到 event + 来源 + 异常状态的最小集合；重复 execution 按顺序
@@ -367,11 +367,11 @@ A direct live stream   -X->  B 绕过 replayable recovery
   runtime → hydration 映射后再进入 ProductProjection；cold/replay focused tests 117/117、Hook projection
   定向 tests 17/17 通过。
 - 2026-08-20 逐条版正式 Electron replay 4/4 通过，artifact：
-  `packages/desktop/.e2e-artifacts/desktop-e2e-20260820-055755-608`；视觉抽样 1/1 通过，artifact：
+  `apps/desktop/.e2e-artifacts/desktop-e2e-20260820-055755-608`；视觉抽样 1/1 通过，artifact：
   `desktop-e2e-20260820-055915-282`，本地截图：`/private/tmp/zcode-hook-turn-summary-v3.png`。
   1200×800 viewport 中 Popover bounds 为 `left=450.0, right=769.7, top=55.9, bottom=375.6`。
 - 2026-08-20 旧聚合版复验记录：正式 Electron E2E 先将 Anchor 滚入 viewport、hover 后使用 WebDriver
   click；1200×800 viewport 中 Popover bounds 为 `left=450, right=770, top=55.5, bottom=375.5`。
   当时同类 Hook 聚合、成功态状态/耗时已移除，full-chain 4/4 通过，artifact：
-  `packages/desktop/.e2e-artifacts/desktop-e2e-20260820-050537-413`；可见路径截图抽样 run：
+  `apps/desktop/.e2e-artifacts/desktop-e2e-20260820-050537-413`；可见路径截图抽样 run：
   `desktop-e2e-20260820-050654-995`。该 artifact 只继续证明 Popover 视口边界，不作为当前逐条信息布局的视觉证据。

@@ -1,3 +1,6 @@
+import { PlanSegments } from "@/components/kokonutui/ai-plan.js";
+import AITodoProgress, { TodoIndicator } from "@/components/kokonutui/ai-todo.js";
+import StatusIsland, { StatusIslandRow } from "@/components/kokonutui/status-island.js";
 import { stationLampClass } from "@/components/workflow-timeline/WorkflowTimelineLedge.js";
 import { FileDisplayIcon, resolveFileDisplayDescriptor } from "@/lib/fileDisplay.js";
 import {
@@ -24,15 +27,12 @@ import {
 } from "react";
 import {
   createLucideIcon,
-  ArrowRightIcon,
   CheckCircle2Icon,
   ChevronRightIcon,
   CircleCheckBigIcon,
-  CircleIcon,
   FileDiffIcon,
   GitBranchIcon,
   GoalIcon,
-  ListChecksIcon,
   PauseIcon,
   PlayIcon,
   CircleStopIcon,
@@ -61,7 +61,7 @@ import type {
 import { cn } from "@/components/lib/utils.js";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
 import { GitStatusRepositoryContext } from "@/hooks/useGitRepository.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { ScrollFadeViewport } from "@/components/ui/scroll-fade-viewport.js";
 import { useNowTicker } from "@/components/workflow-graph/use-now-ticker.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
@@ -133,7 +133,9 @@ export function ComposerStatusRow({ children }: { children: ReactNode }) {
           max: parseFloat(css.maxWidth),
         };
       });
+      // 岛内按钮共用外框，测量时需留出外框的左右内边距和描边。
       const total =
+        5 +
         sizes.reduce((sum, item) => sum + Math.min(item.full, item.max), 0) +
         Math.max(0, sizes.length - 1) * parseFloat(getComputedStyle(element).columnGap);
       const next = sizes
@@ -160,14 +162,9 @@ export function ComposerStatusRow({ children }: { children: ReactNode }) {
   return (
     <StatusCapsuleContext.Provider value={value}>
       <div className="@container min-w-0 max-w-full px-3">
-        <div
-          ref={row}
-          data-testid="composer-status-row"
-          // 与输入框底部 pb-4、滚动按钮 mb-4 对齐；不叠加顶部 padding。
-          className="flex min-w-0 max-w-full items-center justify-center gap-2 pb-4 empty:hidden @max-[640px]:gap-1"
-        >
+        <StatusIslandRow ref={row} active={open} onActivate={setOpen}>
           {children}
-        </div>
+        </StatusIslandRow>
       </div>
     </StatusCapsuleContext.Provider>
   );
@@ -237,20 +234,19 @@ export function StatusCapsule({
   return (
     <Popover
       open={open}
-      onOpenChange={(next) => (shared ? shared.setOpen(next ? id : null) : setLocalOpen(next))}
+      onOpenChange={(next) =>
+        shared
+          ? shared.setOpen((previous) => (next ? id : previous === id ? null : previous))
+          : setLocalOpen(next)
+      }
     >
       <PopoverTrigger asChild>
-        <Button
+        <StatusIsland
           ref={trigger}
-          type="button"
-          variant="outline"
-          size="sm"
           data-status-capsule={id}
           {...dataAttributes}
           aria-label={hideLabel && typeof label === "string" ? label : undefined}
-          // 基础 Button 的 bg-clip-padding 会让边框下方缺少背景；胶囊局部覆盖以保持边缘连续。
           className={cn(
-            "relative grid h-8 min-w-min max-w-64 shrink gap-1.5 rounded-full border-[0.5px] border-input-border bg-input bg-clip-border backdrop-blur-md pl-2 pr-2.5 text-ui-base shadow-(--shadow-composer-soft) @max-[640px]:gap-1",
             // flex 的 min-w-0 会把外框缩得比固定图标与数字更窄；Grid 最小列宽保护这些槽位。
             hideLabel
               ? "grid-cols-[auto_auto] shrink-0"
@@ -263,7 +259,7 @@ export function StatusCapsule({
         >
           <span
             className={cn(
-              "flex h-4 shrink-0 items-center justify-center",
+              "flex h-4 shrink-0 items-center justify-center [&_[data-todo-progress]]:size-4",
               id === "activity" ? "min-w-4" : "w-4",
             )}
           >
@@ -288,7 +284,7 @@ export function StatusCapsule({
               {secondary}
             </span>
           ) : null}
-        </Button>
+        </StatusIsland>
       </PopoverTrigger>
       {open ? (
         <PopoverContent
@@ -518,16 +514,6 @@ function GoalStatusSection({
   );
 }
 
-function PlanStatusIcon({ status }: { status: PlanState["items"][number]["status"] }) {
-  if (status === "completed") {
-    return <CheckCircle2Icon aria-hidden className="mt-0.5 size-3.5 shrink-0 text-success" />;
-  }
-  if (status === "inProgress") {
-    return <ArrowRightIcon aria-hidden className="mt-0.5 size-3.5 shrink-0 text-foreground" />;
-  }
-  return <CircleIcon aria-hidden className="mt-0.5 size-3.5 shrink-0 text-foreground-subtlest" />;
-}
-
 function PlanStatusItemRows({ items }: { items: PlanState["items"] }) {
   return items.map((item) => (
     <li
@@ -535,7 +521,10 @@ function PlanStatusItemRows({ items }: { items: PlanState["items"] }) {
       data-plan-status={item.status}
       className="flex min-h-8 items-start gap-2 rounded-lg px-2 py-1.5 text-ui-base hover:bg-hover"
     >
-      <PlanStatusIcon status={item.status} />
+      <TodoIndicator
+        aria-hidden="true"
+        status={item.status === "inProgress" ? "in_progress" : item.status}
+      />
       <span
         title={item.content}
         className={cn(
@@ -550,6 +539,7 @@ function PlanStatusItemRows({ items }: { items: PlanState["items"] }) {
 }
 
 function PlanStatusSection({ model }: { model: ConversationStatusPanelModel }) {
+  const { intl } = useZCodeIntl();
   const focusCurrent = useCallback((node: HTMLUListElement | null) => {
     node?.querySelector('[data-plan-status="inProgress"]')?.scrollIntoView({ block: "nearest" });
   }, []);
@@ -558,6 +548,7 @@ function PlanStatusSection({ model }: { model: ConversationStatusPanelModel }) {
 
   return (
     <section data-status-section="plan" className="min-w-0">
+      <PlanSegments steps={plan.items} label={intl.formatMessage({ id: "todo.panel.toggle" })} />
       <ul ref={focusCurrent}>
         <PlanStatusItemRows items={plan.items} />
       </ul>
@@ -642,7 +633,7 @@ function RunningStatusItem({
       className="group relative flex min-w-0 items-start gap-2 rounded-lg px-2 py-2 hover:bg-hover"
     >
       {onOpenBackgroundBash ? (
-        <button
+        <ActionButton
           type="button"
           className="absolute inset-0 rounded-lg focus-visible:outline-ring"
           aria-label={intl.formatMessage({ id: "bashOutput.open" }, { title: work.title })}
@@ -711,7 +702,7 @@ function WorkflowRunRow({
       className="group relative flex min-w-0 items-start gap-2 rounded-lg p-2 hover:bg-hover"
     >
       {openTarget ? (
-        <button
+        <ActionButton
           type="button"
           data-workflow-run-details-trigger="true"
           data-workflow-run-id={run.runId}
@@ -826,7 +817,7 @@ function SubagentStatusSection({
             {canOpenSubagentSession ? (
               // Agent 行同时包含“打开详情”和 Stop，不能用整行 button 包住
               // Stop 形成嵌套按钮。透明同级按钮承接详情，Stop 保持独立交互层且阻止冒泡。
-              <button
+              <ActionButton
                 type="button"
                 data-running-subagent-session-trigger="true"
                 data-child-session-id={subagent.childSessionId}
@@ -918,7 +909,7 @@ function EndedDirectoryRow({
   if (count <= 0 || !onOpen) return null;
   return (
     <div className={cn(separated && "mt-1 border-t-[0.5px] border-border/50 pt-1")}>
-      <button
+      <ActionButton
         type="button"
         data-testid={testId}
         className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-ui-base text-foreground hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-input-border-focused"
@@ -928,7 +919,7 @@ function EndedDirectoryRow({
         <span>{label}</span>
         <span className="ml-auto text-ui-sm tabular-nums text-foreground-subtle">{count}</span>
         <ChevronRightIcon className="size-4 text-foreground-subtle" />
-      </button>
+      </ActionButton>
     </div>
   );
 }
@@ -960,7 +951,7 @@ function EndedActivityItem({
       className="relative flex items-start gap-2 rounded-lg p-2 hover:bg-hover"
     >
       {onOpen ? (
-        <button
+        <ActionButton
           type="button"
           className="absolute inset-0 rounded-lg"
           aria-label={title}
@@ -1445,7 +1436,7 @@ function ConversationStatusPanelImpl(props: ConversationStatusPanelProps) {
             model.plan.completedCount === model.plan.totalCount ? (
               <CheckCircle2Icon className="size-4 text-success" />
             ) : (
-              <ListChecksIcon className="size-4" />
+              <AITodoProgress done={model.plan.completedCount} total={model.plan.totalCount} />
             )
           }
           label={intl.formatMessage({ id: "chat.capsule.todo." + todoStatus })}
@@ -1477,7 +1468,7 @@ function ConversationStatusPanelImpl(props: ConversationStatusPanelProps) {
             className="-mx-2 max-h-64 flex-none overscroll-y-contain px-2"
           >
             {changes.map(({ change, source }) => (
-              <button
+              <ActionButton
                 key={source + ":" + change.path}
                 type="button"
                 title={`${change.workspaceRelativePath || change.path} · ${intl.formatMessage({ id: "chat.capsule." + source })}`}
@@ -1499,7 +1490,7 @@ function ConversationStatusPanelImpl(props: ConversationStatusPanelProps) {
                     <span className="text-diff-removed">-{change.removed}</span>
                   </span>
                 ) : null}
-              </button>
+              </ActionButton>
             ))}
           </ScrollFadeViewport>
           {gitSummary ? (

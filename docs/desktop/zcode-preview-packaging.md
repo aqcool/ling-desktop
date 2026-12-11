@@ -7,7 +7,7 @@
 | Change                | `ZCODE_ENV=test` 的全平台桌面安装包使用 `ZCode Preview` 产品身份，并可从 MR 流水线手动触发生产级构建、签名和公证链路                                                                                                    |
 | User-visible surfaces | 安装包名、应用名、系统安装记录、任务栏/Dock、About、CUA 权限引导                                                                                                                                                        |
 | Existing docs         | `docs/cua-permission-broker/zcode-cua-permission-broker.md`、`docs/cua-permission-broker/cua-helper-installation.md`、`docs/desktop/auto-update-superseded-ready-package.md`                                            |
-| Existing code owners  | `packages/desktop/electron-builder.config.js`、`packages/desktop/src/main/desktopRuntimeEnv.ts`、`packages/desktop/src/main/autoUpdater.ts`、`packages/services/src/cua-permission-broker/*`、`.gitlab/ci/30-build.yml` |
+| Existing code owners  | `apps/desktop/electron-builder.config.js`、`apps/desktop/src/main/desktopRuntimeEnv.ts`、`apps/desktop/src/main/autoUpdater.ts`、`packages/services/src/cua-permission-broker/*`、`.gitlab/ci/30-build.yml` |
 | Out of scope          | 独立账号/任务/配置目录、独立协议 scheme、Preview 自动更新、生产与 Preview 同时执行 CUA 输入                                                                                                                             |
 
 ## Clarification Log
@@ -49,10 +49,10 @@
 
 | Domain                       | Include? | Why it can change behavior                                                  | Primary sources                                                                                                                        |
 | ---------------------------- | -------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Desktop lifecycle/release    | yes      | 产品名、app id、single-instance、更新器、平台安装格式和手动构建入口均在此域 | `packages/desktop/electron-builder.config.js`、`.gitlab/ci/00-workflow.yml`、`.gitlab/ci/preview-child.yml`、`.gitlab/ci/30-build.yml` |
+| Desktop lifecycle/release    | yes      | 产品名、app id、single-instance、更新器、平台安装格式和手动构建入口均在此域 | `apps/desktop/electron-builder.config.js`、`.gitlab/ci/00-workflow.yml`、`.gitlab/ci/preview-child.yml`、`.gitlab/ci/30-build.yml` |
 | Permission/tool/CUA          | yes      | Preview 的新 app id 必须被 Helper 以同 Team 的签名 requirement 接受         | `docs/cua-permission-broker/zcode-cua-permission-broker.md`                                                                            |
-| Persistence                  | yes      | 业务数据共享，但 Electron `userData` 必须分开才能并行运行                   | `packages/desktop/src/main/desktopRuntimeEnv.ts`、`packages/services/src/paths.ts`                                                     |
-| OAuth/deep link              | yes      | 两个安装包共用 scheme，系统只保留一个默认 handler                           | `packages/desktop/src/main/desktopOAuthDeepLink.ts`                                                                                    |
+| Persistence                  | yes      | 业务数据共享，但 Electron `userData` 必须分开才能并行运行                   | `apps/desktop/src/main/desktopRuntimeEnv.ts`、`packages/services/src/paths.ts`                                                     |
+| OAuth/deep link              | yes      | 两个安装包共用 scheme，系统只保留一个默认 handler                           | `apps/desktop/src/main/desktopOAuthDeepLink.ts`                                                                                    |
 | Conversation/mobile realtime | no       | 不改变 Host/CLI 协议、workspace identity 或 delivery kind                   | architecture invariant                                                                                                                 |
 
 ## High-Risk Cross-Products
@@ -210,7 +210,7 @@ workflow path selection
 
 - `pnpm typecheck`: passed.
 - `pnpm lint`: passed with 0 errors; 59 existing repository warnings remain outside this change.
-- `pnpm exec vitest run packages/desktop/test/ciNodeVersionConfig.test.ts`: 1 file passed, 20 tests passed；覆盖 Preview 手动 job、parent 默认变量继承隔离、child workflow 变量、签名变量、include 边界和禁用的 Web 远控 job。
+- `pnpm exec vitest run apps/desktop/test/ciNodeVersionConfig.test.ts`: 1 file passed, 20 tests passed；覆盖 Preview 手动 job、parent 默认变量继承隔离、child workflow 变量、签名变量、include 边界和禁用的 Web 远控 job。
 - YAML syntax parse: `.gitlab/ci/00-workflow.yml` 与 `.gitlab/ci/preview-child.yml` 均通过。
 - Preview packaging 基线的 `pnpm test:unit:affected`: expanded to the full unit suite by the repository pre-push rule; 841 files passed, 6478 tests passed, 1 skipped.
 - 本次手动触发改动的 `pnpm test:unit:affected`: passed；lint-staged 选中 CI 配置测试，1 file / 20 tests passed。
@@ -265,7 +265,7 @@ workflow path selection
 
 | 位置 | 原判据 | 现判据 |
 | --- | --- | --- |
-| `packages/desktop/scripts/desktop-product-identity.mjs` | `ZCODE_ENV` | `resolveDesktopProductFlavor(env)`；`artifactSuffix` 移出身份记录，改为 `resolveDesktopArtifactSuffix(env)` |
+| `apps/desktop/scripts/desktop-product-identity.mjs` | `ZCODE_ENV` | `resolveDesktopProductFlavor(env)`；`artifactSuffix` 移出身份记录，改为 `resolveDesktopArtifactSuffix(env)` |
 | `desktopRuntimeEnv.ts` `isPreviewPackagedRuntime` | `ZCODE_ENV === "test"` | `ZCODE_PRODUCT_FLAVOR === "preview"` |
 | `index.ts` AUMID / `initAutoUpdater.enabled` / force-update gate | `ZCODE_ENV` | `ZCODE_PRODUCT_FLAVOR`（`resolveWindowsAppUserModelIdForFlavor`） |
 | `desktopApplicationMenu.ts` 检查更新菜单项 | `ZCODE_ENV === "production"` | `ZCODE_PRODUCT_FLAVOR === "production"`；endpoint 切换子菜单仍看 `ZCODE_ENV` |
@@ -307,7 +307,7 @@ workflow path selection
 
 - `pnpm typecheck`：passed。
 - `oxlint` 对改动文件：0 errors。改动文件中 6 个在 HEAD 已非 formatter-clean，只对新增行做了格式化。
-- `vitest`：`packages/desktop/test`、`packages/shared/test`、`packages/ui/test` 全量 1296 文件，含 `desktopProductIdentity`、`ciNodeVersionConfig`、`notarizeMacosScript`、`publishReleaseScript`、`notifyFeishuScript`、`viteRendererConfig`、`tsupChunkIsolation`、`desktopRuntimeEnv`、`desktopApplicationMenu`、`shared/env`、`ui/windowsCaptionMenuButton`；唯一一次失败是 `desktopApplicationMenu.test.ts` 的手写 `@zcode/shared` mock 缺少新导出 `ZCODE_PRODUCT_FLAVOR`，补上 getter 后通过（`dev-cua-plugin-runtime.test.ts` 在新 worktree 需先构建 zcode-cli 包树，与本改动无关，构建后通过）。
+- `vitest`：`apps/desktop/test`、`packages/shared/test`、`packages/ui/test` 全量 1296 文件，含 `desktopProductIdentity`、`ciNodeVersionConfig`、`notarizeMacosScript`、`publishReleaseScript`、`notifyFeishuScript`、`viteRendererConfig`、`tsupChunkIsolation`、`desktopRuntimeEnv`、`desktopApplicationMenu`、`shared/env`、`ui/windowsCaptionMenuButton`；唯一一次失败是 `desktopApplicationMenu.test.ts` 的手写 `@zcode/shared` mock 缺少新导出 `ZCODE_PRODUCT_FLAVOR`，补上 getter 后通过（`dev-cua-plugin-runtime.test.ts` 在新 worktree 需先构建 zcode-cli 包树，与本改动无关，构建后通过）。
 - `scripts/ci/ci-lint-pipeline.mjs`：OK；改动的 YAML 可解析。
 - 未执行：真实 CI 上点击 `build:preview:production`，以及 ZPREVIEW-026 的签名产物手工 smoke。
 

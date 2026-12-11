@@ -15,7 +15,8 @@ import {
   resolveMcpFailureMessageId,
 } from "@/settings/McpFailurePresentation.js";
 import { SettingsResourceList } from "@/settings/SettingsResourceGroup.js";
-import { CircleIcon, Cable, LoaderCircle, ExternalLink, Plus } from "lucide-react";
+import { CircleIcon, Cable, ExternalLink, Plus } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 
 export function McpStatusDot({
   status,
@@ -42,7 +43,7 @@ export function McpStatusDot({
 
   const icon =
     !disabled && status === "connecting" ? (
-      <LoaderCircle className={`size-3 shrink-0 animate-spin ${color}`} aria-hidden="true" />
+      <LoadingIcon className={`size-3 shrink-0 ${color}`} aria-hidden="true" />
     ) : (
       <CircleIcon className={`size-2.5 shrink-0 fill-current ${color}`} aria-hidden="true" />
     );
@@ -186,9 +187,7 @@ function McpServerItem({
             aria-label={openAuthorizationLabel}
             data-testid={testId(TID_MCP_OPEN_AUTHORIZATION_BUTTON, server.name)}
             title={openAuthorizationLabel}
-            onClick={() =>
-              onOpenAuthorization?.(server)
-            }
+            onClick={() => onOpenAuthorization?.(server)}
           >
             <ExternalLink className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">{openAuthorizationLabel}</span>

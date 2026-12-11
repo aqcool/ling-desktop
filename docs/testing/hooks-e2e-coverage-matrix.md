@@ -22,9 +22,9 @@
 
 | Domain                   | Include?            | Reason                                                            | Primary sources                                               |
 | ------------------------ | ------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------- |
-| Agent runtime/config     | yes                 | 决定 Hook 是否真实执行和影响 turn/tool                            | `apps/zcode-cli/packages/{contracts,core,adapters,bootstrap}` |
-| Permission/tool          | yes                 | 4 个 tool 事件横跨校验、permission、success/failure               | `apps/zcode-cli/packages/core/src/tool/executor`              |
-| Conversation/session     | yes                 | SessionStart、UserPromptSubmit、Stop 位于 turn lifecycle          | `apps/zcode-cli/packages/core/src/runtime`                    |
+| Agent runtime/config     | yes                 | 决定 Hook 是否真实执行和影响 turn/tool                            | `tools/zcode-cli/packages/{contracts,core,adapters,bootstrap}` |
+| Permission/tool          | yes                 | 4 个 tool 事件横跨校验、permission、success/failure               | `packages/runtime/session/src/tool/executor`              |
+| Conversation/session     | yes                 | SessionStart、UserPromptSubmit、Stop 位于 turn lifecycle          | `packages/runtime/session/src/runtime`                    |
 | Settings UI/source       | yes                 | 用户需要配置 `.zcode` 并查看 plugin hooks                         | `packages/{services,ui}`                                      |
 | Mobile remote/replayable | representative only | Hook 在共享 Agent runtime 执行，不改变 stream/snapshot/queue 语义 | 架构 invariant                                                |
 
@@ -86,14 +86,14 @@
 
 正式 spec：
 
-`packages/desktop/test/e2e/conversation-session/hooks/conversation-session-hooks-lifecycle.test.ts`
+`apps/desktop/test/e2e/conversation-session/hooks/conversation-session-hooks-lifecycle.test.ts`
 
 Case-local artifacts：
 
 - Provider fixture：
-  `packages/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-hooks-lifecycle.json`
+  `apps/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-hooks-lifecycle.json`
 - Manifest：
-  `packages/desktop/test/e2e/fixtures/cases/conversation-session/conversation-session-hooks-lifecycle.json`
+  `apps/desktop/test/e2e/fixtures/cases/conversation-session/conversation-session-hooks-lifecycle.json`
 - File fixture：WDIO 在隔离 HOME 的 user `~/.zcode/cli/config.json` 写 hooks；spec 在默认
   workspace 写 Node recorder/trace，完成后恢复 user config 并删除 workspace 产物。
 - Timing：`fast-text`。Hook 运行和文件断言不依赖 SSE cadence。
@@ -122,7 +122,7 @@ Case-local artifacts：
 - `e2e:fixture:check`：必跑。
 - isolated case-local replay：必跑，证明不依赖 legacy shared provider fixture。
 - default replay：必跑。
-- 收尾门禁：`pnpm --filter @zcode/desktop typecheck:e2e`、`pnpm typecheck`、`pnpm lint`。
+- 收尾门禁：`pnpm --filter @ling/desktop typecheck:e2e`、`pnpm typecheck`、`pnpm lint`。
 
 ## Verification Record
 

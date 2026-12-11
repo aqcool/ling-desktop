@@ -1,7 +1,7 @@
 import { GitGraph, GitMergeIcon, RefreshCwIcon } from "lucide-react";
 import { useCallback, useMemo, useState, type UIEvent } from "react";
 import { cn } from "@/components/lib/utils.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { GitGraphCommitDetail } from "./GitGraphCommitDetail.js";
 import { formatCommitTime, getRefIcon, getShortHash } from "./GitGraphDisplay.js";
@@ -225,7 +225,7 @@ export function GitGraphPane({
                 const commitTime = formatCommitTime(row.commit.authoredAtMs, locale);
 
                 return (
-                  <button
+                  <ActionButton
                     key={row.commit.hash}
                     type="button"
                     className={cn(
@@ -297,7 +297,7 @@ export function GitGraphPane({
                     >
                       {getShortHash(row.commit.hash)}
                     </span>
-                  </button>
+                  </ActionButton>
                 );
               })}
               {hasMore && onLoadMore ? (
@@ -314,7 +314,7 @@ export function GitGraphPane({
                       ? intl.formatMessage({ id: "gitGraph.loadMore.loading" })
                       : intl.formatMessage({ id: "gitGraph.loadMore" })}
                   </Button>
-                  <button
+                  <ActionButton
                     type="button"
                     disabled={loadingMore}
                     className="hidden w-full rounded-md px-2 py-1 text-ui-base text-foreground-subtle transition-colors hover:bg-hover hover:text-foreground disabled:cursor-default disabled:opacity-60 sm:block"
@@ -323,7 +323,7 @@ export function GitGraphPane({
                     {loadingMore
                       ? intl.formatMessage({ id: "gitGraph.loadMore.loading" })
                       : intl.formatMessage({ id: "gitGraph.loadMore" })}
-                  </button>
+                  </ActionButton>
                 </div>
               ) : null}
             </div>

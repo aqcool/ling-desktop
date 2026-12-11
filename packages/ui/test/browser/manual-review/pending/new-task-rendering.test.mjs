@@ -59,7 +59,7 @@ const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = "/packages/ui/test/browser/manual-review/pending/new-task-rendering.fixture.tsx";
 const artifacts =
   process.env.ZCODE_E2E_ARTIFACT_DIR ||
-  join(root, "packages/desktop/.e2e-artifacts/new-task-rendering");
+  join(root, "apps/desktop/.e2e-artifacts/new-task-rendering");
 let server, browser, origin;
 before(async () => {
   await mkdir(artifacts, { recursive: true });
@@ -183,7 +183,7 @@ for (const width of [390, 1200])
         const spinner = page.getByRole("status");
         await spinner.waitFor();
         assert.equal(await spinner.getAttribute("aria-label"), "加载中...");
-        assert.equal(await page.locator(".lucide-loader-circle").count(), 1);
+        assert.equal(await spinner.getAttribute("data-kokonut-loader"), "");
         const style = await spinner.evaluate((element) => {
           const computed = getComputedStyle(element);
           return {
@@ -194,6 +194,11 @@ for (const width of [390, 1200])
         });
         assert.deepEqual(style, { width: "20px", height: "20px", animation: "spin" });
         await page.screenshot({ path: join(artifacts, `spinner-${width}-${theme}.png`) });
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        assert.equal(
+          await spinner.evaluate((element) => getComputedStyle(element).animationName),
+          "none",
+        );
       } finally {
         await page.close();
       }
@@ -526,7 +531,7 @@ for (const mobile of [false, true])
           await page.goto(`${origin}fixture?theme=${theme}&mobile=${mobile ? 1 : 0}&activity=1`);
           await page.locator('[data-project-id="p43"]').waitFor({ state: "attached" });
           const project = page.locator('[data-project-id="p0"]');
-          await project.locator(".lucide-loader-circle").waitFor();
+          await project.locator("[data-kokonut-loader]").waitFor();
           await page.getByTestId("fixture-chat-loading").waitFor();
           const animationState = () =>
             page.evaluate(() =>
@@ -549,39 +554,34 @@ for (const mobile of [false, true])
           await cdp.send("LayerTree.enable");
           await cdp.send("Performance.enable");
           await page.waitForTimeout(300);
-          const metricsBefore = Object.fromEntries(
-            (await cdp.send("Performance.getMetrics")).metrics.map((metric) => [
-              metric.name,
-              metric.value,
-            ]),
-          );
+          const getMetrics = async () =>
+            Object.fromEntries(
+              (await cdp.send("Performance.getMetrics")).metrics.map(({ name, value }) => [
+                name,
+                value,
+              ]),
+            );
+          const metricsBefore = await getMetrics();
           await page.waitForTimeout(750);
-          const metricsAfter = Object.fromEntries(
-            (await cdp.send("Performance.getMetrics")).metrics.map((metric) => [
-              metric.name,
-              metric.value,
-            ]),
-          );
+          const metricsAfter = await getMetrics();
           const animationBefore = await animationState();
-          const orbs = page.getByTestId("fixture-chat-loading").locator("svg g");
-          const orbsBefore = await orbs.innerHTML();
+          const wave = page.getByTestId("fixture-chat-loading").locator(".kokonut-ai-wave").first();
+          const waveBefore = await wave.evaluate((el) => el.getAnimations()[0].currentTime);
           await page.waitForTimeout(150);
           const animationAfter = await animationState();
-          // 消息区已改为 RAF 驱动的球体，旧像素 CSS 动画断言不再适用；侧栏仍验证合成旋转。
-          assert.notEqual(await orbs.innerHTML(), orbsBefore);
+          // 消息区使用 Kokonut 的文字波动，侧栏仍验证单层合成旋转。
+          assert.ok((await wave.evaluate((el) => el.getAnimations()[0].currentTime)) > waveBefore);
           assert.equal(animationBefore.length, 1);
           assert.equal(animationAfter.length, 1);
-          for (let index = 0; index < animationBefore.length; index++) {
-            assert.ok(animationAfter[index].time > animationBefore[index].time);
-            assert.notEqual(animationAfter[index].transform, animationBefore[index].transform);
-          }
+          assert.ok(animationAfter[0].time > animationBefore[0].time);
+          assert.notEqual(animationAfter[0].transform, animationBefore[0].transform);
           const styleRecalculations =
             metricsAfter.RecalcStyleCount - metricsBefore.RecalcStyleCount;
           console.log({ mobile, theme, animationAfter, styleRecalculations });
           const { root: documentNode } = await cdp.send("DOM.getDocument");
           const { nodeIds } = await cdp.send("DOM.querySelectorAll", {
             nodeId: documentNode.nodeId,
-            selector: '[data-project-id="p0"] .animate-spin',
+            selector: '[data-project-id="p0"] [data-kokonut-loader]',
           });
           assert.equal(nodeIds.length, 1);
           const compositorReasons = [];
@@ -634,7 +634,7 @@ for (const mobile of [false, true])
             "Activity must not render unrelated project content",
           );
           await page.getByTestId("activity-complete").click();
-          await project.locator(".lucide-loader-circle").waitFor({ state: "detached" });
+          await project.locator("[data-kokonut-loader]").waitFor({ state: "detached" });
           await page.getByTestId("fixture-chat-loading").waitFor({ state: "detached" });
           await page.getByTestId("change-task").click();
           await project.getByText("Renamed task", { exact: true }).waitFor();

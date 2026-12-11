@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { ZCodeTaskPendingInteraction } from "@zcode/shared";
 import { cn } from "@/components/lib/utils.js";
@@ -167,7 +168,7 @@ export function TaskInteractionBadge({
 
   if (canSnooze) {
     return (
-      <button
+      <ActionButton
         type="button"
         data-task-interaction-badge={presentation.kind}
         data-slot="badge"
@@ -192,7 +193,7 @@ export function TaskInteractionBadge({
         }}
       >
         {badgeContent}
-      </button>
+      </ActionButton>
     );
   }
 

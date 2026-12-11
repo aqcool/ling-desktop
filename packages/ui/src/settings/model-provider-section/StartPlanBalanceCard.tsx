@@ -1,4 +1,4 @@
-import { LoaderCircle } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type { UsageEntitlementSubscriptionDetail, UsageQuotaLimit } from "@zcode/shared";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { formatStartPlanBucketResetTime } from "@/lib/codingPlanQuotaPresentation.js";
@@ -42,9 +42,7 @@ export function StartPlanBalanceCard({
               id: "settings.modelProvider.startPlan.balance.title",
             })}
           </h4>
-          {isChecking ? (
-            <LoaderCircle className="size-3.5 shrink-0 animate-spin text-foreground-subtle" />
-          ) : null}
+          {isChecking ? <LoadingIcon className="size-3.5 shrink-0 text-foreground-subtle" /> : null}
         </div>
         {expireTimeLabel ? (
           <span className="shrink-0 text-ui-xs text-foreground-subtle">{expireTimeLabel}</span>

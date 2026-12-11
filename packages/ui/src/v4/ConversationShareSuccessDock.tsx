@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/components/lib/utils.js";
 import { CheckCircle2, Copy, ExternalLink, X } from "lucide-react";
 import { Input } from "@/components/ui/input.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import type { ConversationShareDisplayWarnings } from "@/store/conversationShareSelectionStore.js";
 import {
@@ -69,7 +69,7 @@ export function ConversationShareSuccessDock({
             {null}
           </div>
         </div>
-        <button
+        <ActionButton
           type="button"
           data-testid="conversation-share-success-dismiss"
           aria-label={intl.formatMessage({
@@ -79,7 +79,7 @@ export function ConversationShareSuccessDock({
           className="flex size-7 shrink-0 items-center justify-center rounded-lg text-foreground-subtle outline-none transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-input-border-focused"
         >
           <X className="size-4" aria-hidden="true" />
-        </button>
+        </ActionButton>
       </div>
 
       <div className={"grid gap-1"}>

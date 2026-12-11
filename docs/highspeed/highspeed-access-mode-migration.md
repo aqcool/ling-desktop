@@ -107,7 +107,7 @@ Coding Plan 权益的抽取，因此**必须按账号 Family 拆分**，不跨 F
   普通轮为 `true`、加速轮为 `false` 会让同一段历史被两种方式改写。全部 Zhipu 站点
   （含 `off-peak`）都是 `true`，此处没有歧义。
 - `supportsNativeWebSearch` 决定 `shouldExposeWebSearch` 是否把 WebSearch 暴露给模型
-  （`apps/zcode-cli/packages/core/src/runtime/methods/config.ts`，读的是**本轮 Active Model**）。
+  （`tools/zcode-cli/packages/core/src/runtime/methods/config.ts`，读的是**本轮 Active Model**）。
   取 `false` 会让加速轮的工具集少一个工具，等于把「只改变速度」变成「顺带改变工具集」。
 - `inputFormat` 决定附件能否进入本轮。会话普通轮支持图片而加速轮不支持时，已经写好的
   图片输入会在发送瞬间失去合法性。
@@ -349,7 +349,7 @@ Renderer                       Highspeed service            CLI admission       
 
 ### 6.2 CLI 测试文件不参与 typecheck
 
-`apps/zcode-cli/packages/bootstrap/tsconfig.json` 的 `include` 只有 `src/**/*`，
+`tools/zcode-cli/packages/bootstrap/tsconfig.json` 的 `include` 只有 `src/**/*`，
 测试文件不进 `tsc --noEmit`。后果已经实际发生过：`transcript-hydration.test.ts` 里
 Highspeed 相关夹具在 Provider 重构后仍使用已删除的 `providerID` / `modelID` 键名，
 所有 selection 静默变成 `undefined`，「加速轮不参与普通模型切换基线」这条断言长期**假通过**

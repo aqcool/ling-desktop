@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ModelConfigSelect } from "@/ModelConfigSelect.js";
+import AIModelSelector from "@/components/kokonutui/ai-model-selector.js";
 import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
 import "@/styles.css";
 
@@ -18,8 +18,8 @@ function Fixture() {
   return (
     <ZCodeIntlProvider initialLocale="en-US">
       <div className="p-8">
-        <ModelConfigSelect
-          modelGroups={[
+        <AIModelSelector
+          groups={[
             {
               key: "custom",
               label: "Custom provider",
@@ -29,19 +29,10 @@ function Fixture() {
               ],
             },
           ]}
-          normalizedValue={selected}
-          triggerLabel="Models"
-          triggerAriaLabel="Models"
-          showManageModelsAction={false}
-          lockReasonMessage=""
-          isItemLocked={() => false}
-          onValueChange={setSelected}
-          focusSelectorOnClose={null}
-          providerSubmenuClassName={
-            innerWidth < 600
-              ? "w-40 min-w-0 max-w-(--radix-dropdown-menu-content-available-width)"
-              : undefined
-          }
+          value={selected}
+          label="Models"
+          onChange={setSelected}
+          closeOnSelect
         />
         <output data-testid="selected">{selected}</output>
       </div>

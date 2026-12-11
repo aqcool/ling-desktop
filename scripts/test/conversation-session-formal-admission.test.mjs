@@ -93,22 +93,22 @@ async function addFormalCase(
 
   await writeText(
     root,
-    `packages/desktop/test/e2e/conversation-session/${caseName}.test.ts`,
+    `apps/desktop/test/e2e/conversation-session/${caseName}.test.ts`,
     specSource,
   );
   if (writeCommonFixture) {
-    await writeJson(root, "packages/desktop/test/e2e/fixtures/upstream/common.json", commonFixture);
+    await writeJson(root, "apps/desktop/test/e2e/fixtures/upstream/common.json", commonFixture);
   }
   if (writeCaseFixture) {
     await writeJson(
       root,
-      `packages/desktop/test/e2e/fixtures/upstream/conversation-session/${caseName}.json`,
+      `apps/desktop/test/e2e/fixtures/upstream/conversation-session/${caseName}.json`,
       caseFixture ?? defaultCaseFixture,
     );
   }
   if (writeManifest) {
     const manifestValue = manifest ?? defaultManifest;
-    const manifestPath = `packages/desktop/test/e2e/fixtures/cases/conversation-session/${caseName}.json`;
+    const manifestPath = `apps/desktop/test/e2e/fixtures/cases/conversation-session/${caseName}.json`;
     if (typeof manifestValue === "string") {
       await writeText(root, manifestPath, manifestValue);
     } else {
@@ -149,7 +149,7 @@ test("admits a valid V4 formal case and permits compatible TID_CHAT_TOOL usage",
   assert.deepEqual(result.formal.admitted, [
     {
       caseName: "valid-v4",
-      specPath: "packages/desktop/test/e2e/conversation-session/valid-v4.test.ts",
+      specPath: "apps/desktop/test/e2e/conversation-session/valid-v4.test.ts",
     },
   ]);
 });
@@ -160,7 +160,7 @@ test("treats an omitted optional fileFixtures field as an empty list", async () 
   const { fileFixtures: _fileFixtures, ...manifest } = values.defaultManifest;
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/no-file-fixtures.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/no-file-fixtures.json",
     manifest,
   );
 
@@ -175,7 +175,7 @@ test("accepts a runtime-created file fixture descriptor without requiring it on 
   const values = await addFormalCase(root, "runtime-file-fixture");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/runtime-file-fixture.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/runtime-file-fixture.json",
     {
       ...values.defaultManifest,
       fileFixtures: [
@@ -233,28 +233,28 @@ test("rejects invalid manifest JSON, version, case identity, and spec path", asy
   const wrongVersion = await addFormalCase(root, "wrong-version");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/wrong-version.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/wrong-version.json",
     { ...wrongVersion.defaultManifest, version: 2 },
   );
 
   const wrongIdentity = await addFormalCase(root, "wrong-identity");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/wrong-identity.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/wrong-identity.json",
     { ...wrongIdentity.defaultManifest, caseName: "someone-else" },
   );
 
   const wrongSpec = await addFormalCase(root, "wrong-spec");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/wrong-spec.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/wrong-spec.json",
     { ...wrongSpec.defaultManifest, spec: "./test/e2e/other.test.ts" },
   );
 
   const wrongFixtureSpec = await addFormalCase(root, "wrong-fixture-spec");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/upstream/conversation-session/wrong-fixture-spec.json",
+    "apps/desktop/test/e2e/fixtures/upstream/conversation-session/wrong-fixture-spec.json",
     {
       version: 1,
       caseName: "wrong-fixture-spec",
@@ -277,7 +277,7 @@ test("rejects providerRequestPolicy none when requests are declared", async () =
   const values = await addFormalCase(root, "policy-none");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/policy-none.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/policy-none.json",
     { ...values.defaultManifest, providerRequestPolicy: "none" },
   );
 
@@ -294,12 +294,12 @@ test("rejects synthetic requests without a non-empty synthetic reason", async ()
   });
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/synthetic-no-reason.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/synthetic-no-reason.json",
     { ...values.defaultManifest, requests: [syntheticRequest] },
   );
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/upstream/conversation-session/synthetic-no-reason.json",
+    "apps/desktop/test/e2e/fixtures/upstream/conversation-session/synthetic-no-reason.json",
     { version: 1, fixtures: [providerEntry(syntheticRequest)] },
   );
 
@@ -314,7 +314,7 @@ test("rejects case-local request ledger ID, order, and metadata mismatches", asy
   const idValues = await addFormalCase(root, "ledger-id");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/ledger-id.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/ledger-id.json",
     { ...idValues.defaultManifest, requests: [request("invented-id")] },
   );
 
@@ -323,19 +323,19 @@ test("rejects case-local request ledger ID, order, and metadata mismatches", asy
   const second = request("second");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/ledger-order.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/ledger-order.json",
     { ...orderValues.defaultManifest, requests: [second, first] },
   );
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/upstream/conversation-session/ledger-order.json",
+    "apps/desktop/test/e2e/fixtures/upstream/conversation-session/ledger-order.json",
     { version: 1, fixtures: [providerEntry(first), providerEntry(second)] },
   );
 
   const metadataValues = await addFormalCase(root, "ledger-metadata");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/ledger-metadata.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/ledger-metadata.json",
     {
       ...metadataValues.defaultManifest,
       requests: [request("ledger-metadata-request", { timingPolicy: "fault-stream" })],
@@ -355,7 +355,7 @@ test("rejects omitted case fixtures and missing declared provider or file paths"
   const omitted = await addFormalCase(root, "omitted-case-fixture");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/omitted-case-fixture.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/omitted-case-fixture.json",
     {
       ...omitted.defaultManifest,
       providerFixtures: ["./test/e2e/fixtures/upstream/common.json"],
@@ -365,7 +365,7 @@ test("rejects omitted case fixtures and missing declared provider or file paths"
   const missingProvider = await addFormalCase(root, "missing-provider-path");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/missing-provider-path.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/missing-provider-path.json",
     {
       ...missingProvider.defaultManifest,
       providerFixtures: [
@@ -378,7 +378,7 @@ test("rejects omitted case fixtures and missing declared provider or file paths"
   const missingFile = await addFormalCase(root, "missing-file-path");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/missing-file-path.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/missing-file-path.json",
     {
       ...missingFile.defaultManifest,
       fileFixtures: ["./test/e2e/fixtures/fs/not-there/input.txt"],
@@ -396,7 +396,7 @@ test("counts a pending legacy spec without rejecting formal admission", async ()
   const root = await makeRoot();
   await writeText(
     root,
-    "packages/desktop/test/e2e/conversation-session/manual-review/pending/legacy.test.ts",
+    "apps/desktop/test/e2e/conversation-session/manual-review/pending/legacy.test.ts",
     "import { prepareConversationE2E } from '../../../helpers/conversation-session.js';\n" +
       "it('runs', async () => prepareConversationE2E());\n",
   );
@@ -419,17 +419,17 @@ test("checks pending fixture metadata against the canonical formal target", asyn
   const canonicalSpec = `./test/e2e/conversation-session/${caseName}.test.ts`;
   await writeText(
     root,
-    `packages/desktop/test/e2e/conversation-session/manual-review/pending/${caseName}.test.ts`,
+    `apps/desktop/test/e2e/conversation-session/manual-review/pending/${caseName}.test.ts`,
     "it('runs', async () => {});\n",
   );
   await writeJson(
     root,
-    `packages/desktop/test/e2e/fixtures/cases/conversation-session/${caseName}.json`,
+    `apps/desktop/test/e2e/fixtures/cases/conversation-session/${caseName}.json`,
     { version: 1, caseName, spec: canonicalSpec },
   );
   await writeJson(
     root,
-    `packages/desktop/test/e2e/fixtures/upstream/conversation-session/${caseName}.json`,
+    `apps/desktop/test/e2e/fixtures/upstream/conversation-session/${caseName}.json`,
     { version: 1, caseName, spec: pendingSpec, fixtures: [] },
   );
 
@@ -446,14 +446,14 @@ test("checks pending fixture metadata against the canonical formal target", asyn
 test("discovers nested scenarios and retains pending canonical scenario", async () => {
   const root = await makeRoot();
   await addFormalCase(root, "nested-formal");
-  const domain = "packages/desktop/test/e2e/conversation-session";
+  const domain = "apps/desktop/test/e2e/conversation-session";
   await mkdir(join(root, domain, "queue"), { recursive: true });
   await rename(
     join(root, domain, "nested-formal.test.ts"),
     join(root, domain, "queue/nested-formal.test.ts"),
   );
   for (const area of ["cases", "upstream"]) {
-    const file = `packages/desktop/test/e2e/fixtures/${area}/conversation-session/nested-formal.json`;
+    const file = `apps/desktop/test/e2e/fixtures/${area}/conversation-session/nested-formal.json`;
     const value = JSON.parse(await readFile(join(root, file), "utf8"));
     value.spec = "./test/e2e/conversation-session/queue/nested-formal.test.ts";
     await writeJson(root, file, value);
@@ -465,7 +465,7 @@ test("discovers nested scenarios and retains pending canonical scenario", async 
   );
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/nested-pending.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/nested-pending.json",
     {
       version: 1,
       caseName: "nested-pending",

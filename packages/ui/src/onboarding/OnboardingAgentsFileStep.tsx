@@ -1,11 +1,6 @@
-import {
-  AlertTriangleIcon,
-  CheckIcon,
-  FileTextIcon,
-  LoaderCircle,
-  RefreshCwIcon,
-} from "lucide-react";
-import { Button } from "@/components/ui/button.js";
+import { AlertTriangleIcon, CheckIcon, FileTextIcon, RefreshCwIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import type { OnboardingAgentsFileMigrationState } from "@/onboarding/useOnboardingAgentsFileMigration.js";
 
@@ -26,7 +21,7 @@ export function OnboardingAgentsFileStep(props: { migration: OnboardingAgentsFil
           onClick={() => void props.migration.refresh()}
         >
           {props.migration.loading ? (
-            <LoaderCircle className="size-3.5 animate-spin" />
+            <LoadingIcon className="size-3.5" />
           ) : (
             <RefreshCwIcon className="size-3.5" />
           )}
@@ -43,7 +38,7 @@ export function OnboardingAgentsFileStep(props: { migration: OnboardingAgentsFil
         </div>
       ) : null}
 
-      <button
+      <ActionButton
         type="button"
         disabled={!supported}
         onClick={() => props.migration.setSelected(!selected)}
@@ -92,7 +87,7 @@ export function OnboardingAgentsFileStep(props: { migration: OnboardingAgentsFil
             <span>{intl.formatMessage({ id: "onboarding.agentsFile.missingSource" })}</span>
           </div>
         ) : null}
-      </button>
+      </ActionButton>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { useMemo } from "react";
 import type { GitDiffResult } from "@zcode/shared";
 import { ChevronDownIcon, CopyIcon, FolderOpenIcon, ListTreeIcon } from "lucide-react";
@@ -85,7 +86,7 @@ export function GitPaneChangeCard({
     <div className="w-full min-w-0">
       <ContextMenu>
         <ContextMenuTrigger asChild>
-          <button
+          <ActionButton
             type="button"
             aria-expanded={isExpanded}
             className={cn(
@@ -122,7 +123,7 @@ export function GitPaneChangeCard({
                 )}
               />
             </div>
-          </button>
+          </ActionButton>
         </ContextMenuTrigger>
         <ContextMenuContent className="w-56">
           <ContextMenuItem

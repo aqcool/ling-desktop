@@ -32,7 +32,7 @@ export function SettingsSearchInput({
         type="search"
         size="lg"
         className={cn(
-          "h-9 rounded-xl pl-9 [&::-webkit-search-cancel-button]:appearance-none",
+          "h-9 rounded-xl border-transparent bg-foreground/[0.04] pl-9 shadow-none focus-visible:border-input-border-focused focus-visible:bg-input [&::-webkit-search-cancel-button]:appearance-none",
           (canClear || trailingAction) && "pr-9",
           canClear && trailingAction && "pr-16",
           className,

@@ -326,7 +326,7 @@ fork Core，通过同目录 `zcode.cjs` 委派既有 CLI，因此三个入口必
 staging 由 `packages/zcode-server-cli/src/packaging/stage.ts` 实现，
 `pnpm --filter @zcode/server-cli stage --target <os>-<arch>` 触发，只做本地组装，不上传、不发布：
 
-- 入口 bundle 来自本包 `tsup` 产物；`zcode.cjs` 来自 `apps/zcode-cli/packages/cli/dist/zcode.cjs`
+- 入口 bundle 来自本包 `tsup` 产物；`zcode.cjs` 来自 `tools/zcode-cli/packages/cli/dist/zcode.cjs`
   （由 `scripts/build-desktop-agent-cli.mjs` 构建，与远端资产链同源）；
 - `runtime/node_modules` 内容以**产物扫描**为事实源：扫描 bundle 顶层裸模块引用，
   与 workspace `node_modules` 求交集后递归收集生产依赖闭包，从 workspace 复制为扁平布局；
@@ -353,7 +353,7 @@ staging 由 `packages/zcode-server-cli/src/packaging/stage.ts` 实现，
   workspace `node-pty`，同一 checkout 随后 staging 时会复制到这份文件，所以 linux 不按文件是否存在决定来源。
   平台包缺 `lib/` 或 `pty.node` 时 staging 失败；staging 结束前比对 `node-pty/package.json` 的版本
   与 native 来源包的版本，不一致即失败；
-- Node 二进制固定 `v22.16.0`：优先复用 `packages/desktop/mock-cdn/releases/<version>/node/<platform>/`
+- Node 二进制固定 `v22.16.0`：优先复用 `apps/desktop/mock-cdn/releases/<version>/node/<platform>/`
   已下载的缓存，缺失时从 nodejs.org 下载目标格式（POSIX 为 `tar.xz`，Windows 为 `zip`）并缓存；
 - 同时产出目录形态和 `zcode-server-<os>-<arch>.tar.gz`（供 scp 到远端解压验证）；
 - staging 实现六个目标：`darwin-x64/arm64`、`linux-x64/arm64`、`win32-x64/arm64`；POSIX
@@ -369,7 +369,7 @@ staging 由 `packages/zcode-server-cli/src/packaging/stage.ts` 实现，
   plugin（browser-use、document-skills、skill-creator、zcode-guide、android-emulator、
   ios-simulator）。
 - 内置技能包不变量：`stageRelease` 从独立的 `bundledSkillsDir` 参数发布
-  `runtime/packages/bundled-skills`（生产入口传入 `apps/zcode-cli/packages/bundled-skills`），
+  `runtime/packages/bundled-skills`（生产入口传入 `tools/zcode-cli/packages/bundled-skills`），
   只复制 `README.md` 与 `skills/`，排除其他顶层文件。Agent 在
   `zcode.cjs` 旁按官方插件同款候选目录原地读取它，`/workflow` 依赖的 `dynamic-workflows` 技能
   只在这里。它只属于 `agent-runtime` 组件并参与其内容哈希与归档，不写入 manifest 的 `plugins`。

@@ -1,5 +1,7 @@
-"use client";
+import { PageReferences } from "@/components/kokonutui/ai-attachment.js";
+("use client");
 
+import { Input } from "@/components/ui/input.js";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
@@ -410,7 +412,7 @@ export function PdfViewer({ source, labels, onLoadError, className, ...props }: 
           <ChevronLeftIcon />
         </Button>
         <div className="flex items-center gap-1 text-ui-base text-foreground-subtle">
-          <input
+          <Input
             value={pageInput}
             inputMode="numeric"
             disabled={controlsDisabled}
@@ -426,6 +428,11 @@ export function PdfViewer({ source, labels, onLoadError, className, ...props }: 
             className="h-6 w-10 rounded-md border border-input-border bg-input px-1 text-center text-ui-base text-foreground outline-none transition-colors hover:border-input-border-hover focus-visible:border-input-border-focused focus-visible:bg-input-focused disabled:pointer-events-none disabled:opacity-50"
           />
           <span>/ {numPages ?? "-"}</span>
+          {numPages && numPages > 1 ? (
+            <div className="hidden min-w-0 max-w-64 overflow-hidden md:block">
+              <PageReferences current={pageNumber} total={numPages} onPick={goToPage} />
+            </div>
+          ) : null}
         </div>
         <Button
           variant="ghost"

@@ -29,9 +29,9 @@
 
 `MEM-DEVICE-03`：本机/远端切换期间不得展示前一设备值；保存失败时原值不变、允许重试；桌面宽窄窗口、浅深主题下菜单及开关可达。
 
-用例位于 `packages/desktop/test/e2e/conversation-session/remote/configuration/conversation-session-remote-memory-settings.test.ts`，通过 `node harness/remote/run-local-docker.mjs <spec>` 运行，另回归 SSH P0、既有 R3 设置 Scope 和本机 Memory 用例。已转正；正式复核证据见[转正记录](../testing/conversation-session-e2e-coverage-matrix.md#2026-11-10-候选转正验收)。
+用例位于 `apps/desktop/test/e2e/conversation-session/remote/configuration/conversation-session-remote-memory-settings.test.ts`，通过 `node harness/remote/run-local-docker.mjs <spec>` 运行，另回归 SSH P0、既有 R3 设置 Scope 和本机 Memory 用例。已转正；正式复核证据见[转正记录](../testing/conversation-session-e2e-coverage-matrix.md#2026-11-10-候选转正验收)。
 
-手机浏览器验收：`pnpm exec tsx packages/desktop/test/e2e/settings/agent/manual-review/pending/memory-settings-mobile.mjs`。真实记忆组件通过 WebSocket RPC 写入两套隔离的 SettingService；覆盖 390 / 768 宽度及 Zai Light / Dark，断言当前 Host 写入、另一端不变、不显示桌面设备菜单、不读 catalog。此项不冒充实体手机或真实 relay 配对验证。
+手机浏览器验收：`pnpm exec tsx apps/desktop/test/e2e/settings/agent/manual-review/pending/memory-settings-mobile.mjs`。真实记忆组件通过 WebSocket RPC 写入两套隔离的 SettingService；覆盖 390 / 768 宽度及 Zai Light / Dark，断言当前 Host 写入、另一端不变、不显示桌面设备菜单、不读 catalog。此项不冒充实体手机或真实 relay 配对验证。
 
 ## 历史验证记录（2026-11-04）
 
@@ -42,14 +42,14 @@
 
 ```sh
 ZCODE_E2E_MANUAL_REVIEW=1 node harness/remote/run-local-docker.mjs \
-  packages/desktop/test/e2e/conversation-session/remote/configuration/conversation-session-remote-memory-settings.test.ts \
-  packages/desktop/test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-p0.test.ts \
-  packages/desktop/test/e2e/conversation-session/remote/configuration/conversation-session-r3-settings-scopes.test.ts
+  apps/desktop/test/e2e/conversation-session/remote/configuration/conversation-session-remote-memory-settings.test.ts \
+  apps/desktop/test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-p0.test.ts \
+  apps/desktop/test/e2e/conversation-session/remote/configuration/conversation-session-r3-settings-scopes.test.ts
 ```
 
 菜单展开视觉复核：`local-docker-20261104101729-fe23eb`，新增 3 例再次全部通过。截图前明确断言菜单处于展开状态，已复核中英文、宽窄窗口及深浅主题；截图位于该 run 的 `memory-devices/`。
 
-各 run 的报告位于 `packages/desktop/.e2e-artifacts/<runId>/summary.json`。手机浏览器截图位于 `packages/desktop/.e2e-artifacts/memory-settings-mobile/`。
+各 run 的报告位于 `apps/desktop/.e2e-artifacts/<runId>/summary.json`。手机浏览器截图位于 `apps/desktop/.e2e-artifacts/memory-settings-mobile/`。
 
 类型检查、E2E 类型检查、Lint、架构检查、夹具检查、coverage audit 和远程目标清单检查通过；Lint 的存量告警不在本次范围，本次记忆组件没有 Hooks 告警。远程目标清单工程测试 8/8 通过；手机浏览器两端隔离场景均通过。
 

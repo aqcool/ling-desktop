@@ -1,3 +1,4 @@
+import AIMessageQueue, { QueueMessage } from "@/components/kokonutui/ai-message-queue.js";
 import { BotChannelMessageContent } from "@/v4/ChannelMentionContent.js";
 import { parsePromptConversationSelections } from "@/lib/conversationSelectionReference.js";
 import { ConversationSelectionReferenceChip } from "@/v4/composer/ConversationSelectionReferenceChip.js";
@@ -35,6 +36,8 @@ import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 
 export interface ConversationQueuePanelProps {
   queue: QueueState;
+  /** 编辑器隐藏时，队列独立显示，不需要与输入框重叠。 */
+  standalone?: boolean;
   /** 删除队列项（deleteQueueItem command）。 */
   onDeleteItem?: (queueItemId: string) => void;
   /** 在底部 composer 编辑该项：先冻结（lockQueueItemEdit），accepted 后进入编辑态。 */
@@ -218,7 +221,9 @@ const QueueRow = memo(function QueueRow({
     [isDragging, transition, transform],
   );
   return (
-    <li
+    <QueueMessage
+      dragging={isDragging}
+      pending={editPending}
       ref={setNodeRef}
       data-testid={testId(TID_V4_QUEUE_ITEM, item.queueItemId)}
       data-queue-item-id={item.queueItemId}
@@ -227,11 +232,6 @@ const QueueRow = memo(function QueueRow({
       data-dispatch-state={item.dispatch.state}
       data-edit-pending={editPending ? "true" : "false"}
       data-edit-locked={editLocked ? "true" : "false"}
-      className={cn(
-        "relative flex items-center gap-2 rounded-xl px-1.5 py-1 pr-1 transition-colors hover:bg-hover/30",
-        isDragging ? "bg-hover/40 shadow-sm" : null,
-        editPending ? "opacity-60" : null,
-      )}
       style={style}
     >
       <ControlHintTooltip title={intl.formatMessage({ id: "chat.queue.drag" })}>
@@ -363,7 +363,7 @@ const QueueRow = memo(function QueueRow({
           </Button>
         </ControlHintTooltip>
       ) : null}
-    </li>
+    </QueueMessage>
   );
 });
 
@@ -373,6 +373,7 @@ const QueueRow = memo(function QueueRow({
  */
 function ConversationQueuePanelImpl({
   queue,
+  standalone = false,
   onDeleteItem,
   onEditItem,
   pendingEditQueueItemId = null,
@@ -418,16 +419,12 @@ function ConversationQueuePanelImpl({
   }, [onResume, resumePending]);
 
   if (queue.items.length === 0) return null;
-  // 补回 v4 视觉迁移时漏掉的旧队列面板 blur 层，让列表保持贴合 composer 的磨砂背景。
   return (
-    <div
+    <AIMessageQueue
       data-testid={TID_V4_QUEUE}
       data-queue-count={queue.items.length}
       data-queue-auto-drain={queue.autoDrain ? "true" : "false"}
-      className={cn(
-        "relative z-0 w-full overflow-hidden rounded-t-2xl border-[0.5px] border-border bg-surface p-1 backdrop-blur-md",
-        "-mb-7 pb-7",
-      )}
+      className={standalone ? "rounded-2xl" : "-mb-7 pb-7"}
     >
       {!queue.autoDrain ? (
         <div
@@ -467,7 +464,7 @@ function ConversationQueuePanelImpl({
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
-          <ul className="space-y-0.5">
+          <ul className="space-y-1">
             {queue.items.map((item, index) => (
               <QueueRow
                 key={item.queueItemId}
@@ -492,7 +489,7 @@ function ConversationQueuePanelImpl({
           </ul>
         </SortableContext>
       </DndContext>
-    </div>
+    </AIMessageQueue>
   );
 }
 

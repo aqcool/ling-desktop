@@ -41,7 +41,7 @@ continuous 与手机 replayable、远端 workspace 路由保持原有边界。
 
 ## 回归矩阵
 
-现有 `node packages/desktop/scripts/gen-ui-e2e.mjs` 中追加真实 Electron 用例：
+现有 `node apps/desktop/scripts/gen-ui-e2e.mjs` 中追加真实 Electron 用例：
 
 | 场景                                       | 断言                                         |
 | ------------------------------------------ | -------------------------------------------- |

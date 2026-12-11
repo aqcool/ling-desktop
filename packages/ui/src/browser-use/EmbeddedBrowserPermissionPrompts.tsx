@@ -12,7 +12,7 @@ import {
   TID_BROWSER_PERMISSION_PROMPTS,
 } from "@zcode/shared/test-ids";
 import { BrowserPermissionIcon } from "@/browser-use/BrowserPermissionIcon.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import {
   Dialog,
   DialogContent,
@@ -284,7 +284,7 @@ export function EmbeddedBrowserPermissionPrompts({
                         })}
                       </p>
                       {screens.map((screen) => (
-                        <button
+                        <ActionButton
                           type="button"
                           key={screen.sourceId}
                           className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-menu-hover data-[selected=true]:bg-selected"
@@ -306,14 +306,14 @@ export function EmbeddedBrowserPermissionPrompts({
                           <span className="min-w-0 flex-1 truncate text-ui-sm text-foreground">
                             {screen.name}
                           </span>
-                        </button>
+                        </ActionButton>
                       ))}
                     </div>
                   );
                 })
               ) : (
                 prompt.devices.map((device) => (
-                  <button
+                  <ActionButton
                     type="button"
                     key={device.deviceId}
                     className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-menu-hover data-[selected=true]:bg-selected"
@@ -342,7 +342,7 @@ export function EmbeddedBrowserPermissionPrompts({
                         </span>
                       ) : null}
                     </span>
-                  </button>
+                  </ActionButton>
                 ))
               )}
             </div>

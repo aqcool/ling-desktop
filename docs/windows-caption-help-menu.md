@@ -23,9 +23,9 @@ Windows/Linux 桌面端曾在右上角自绘标题栏放一个箭头合并菜单
 ## 测试
 
 - 单测：`packages/ui/test/workspaceHelpMenuButton.test.ts`——`isDesktop` 为真时渲染资源管理器项并调用 `OpenResourceManager`，为假时不渲染。
-- E2E：`packages/desktop/test/e2e/resource-manager/processes/resource-manager.test.ts`——从问号菜单打开资源管理器窗口。
+- E2E：`apps/desktop/test/e2e/resource-manager/processes/resource-manager.test.ts`——从问号菜单打开资源管理器窗口。
 
-- 关于入口正式 E2E：`packages/desktop/test/e2e/feedback/help/help-menu-about.test.ts`——真实点击问号菜单，验证关于窗口可见且包含应用名称和版本；检查更新项按产品身份显示，production 下验证点击转发既有 IPC 命令，不下载或安装。无需模型请求；已由用户确认转正，加入默认 desktop E2E 收集。
+- 关于入口正式 E2E：`apps/desktop/test/e2e/feedback/help/help-menu-about.test.ts`——真实点击问号菜单，验证关于窗口可见且包含应用名称和版本；检查更新项按产品身份显示，production 下验证点击转发既有 IPC 命令，不下载或安装。无需模型请求；已由用户确认转正，加入默认 desktop E2E 收集。
 
 ### 未推送改动的 E2E 补充
 
@@ -40,17 +40,17 @@ Windows/Linux 桌面端曾在右上角自绘标题栏放一个箭头合并菜单
 状态事件使用 case 内合成 `UpdateStatePayload`，只验证 main→preload→菜单展示，不修改真实 updater，也不下载或安装。测试不再依赖 Node 侧 `ZCODE_PRODUCT_FLAVOR`（未编译 define 时固定回退为 preview）；默认期望 Preview；production 必须显式传入期望身份，并对真实菜单断言。
 
 ```bash
-ZCODE_ENV=production ZCODE_PREVIEW_IDENTITY=0 ZCODE_E2E_HELP_MENU_FLAVOR=production pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/feedback/help/help-menu-about.test.ts
-ZCODE_ENV=test ZCODE_PREVIEW_IDENTITY=1 ZCODE_E2E_HELP_MENU_FLAVOR=preview pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/feedback/help/help-menu-about.test.ts
+ZCODE_ENV=production ZCODE_PREVIEW_IDENTITY=0 ZCODE_E2E_HELP_MENU_FLAVOR=production pnpm --filter @ling/desktop test:e2e -- --spec ./test/e2e/feedback/help/help-menu-about.test.ts
+ZCODE_ENV=test ZCODE_PREVIEW_IDENTITY=1 ZCODE_E2E_HELP_MENU_FLAVOR=preview pnpm --filter @ling/desktop test:e2e -- --spec ./test/e2e/feedback/help/help-menu-about.test.ts
 ```
 
 两次身份切换必须重新构建；不设置 skip build。手机 Web 的入口隐藏仍由现有组件单测覆盖，本轮不声称新增手机浏览器 E2E。
 
 2026-09-16 macOS arm64 验证：production / Preview 各 4/4 通过。production 完整构建后因宿主中断及测试定位修正，最终使用同一产物重跑；Preview 切换身份后重新构建 App，复用未改动的 Agent 产物。
 
-- production：`packages/desktop/.e2e-artifacts/desktop-e2e-20260916015817140-p11108-40c450981f4adf75/summary.json`
-- Preview：`packages/desktop/.e2e-artifacts/desktop-e2e-20260916015910292-p13512-0267b1fc0528ad0b/summary.json`
-- `pnpm typecheck`、`pnpm --filter @zcode/desktop typecheck:e2e`、`pnpm lint`、`pnpm architecture:check --changed` 通过；lint 保留 43 条既有警告、0 错误。
+- production：`apps/desktop/.e2e-artifacts/desktop-e2e-20260916015817140-p11108-40c450981f4adf75/summary.json`
+- Preview：`apps/desktop/.e2e-artifacts/desktop-e2e-20260916015910292-p13512-0267b1fc0528ad0b/summary.json`
+- `pnpm typecheck`、`pnpm --filter @ling/desktop typecheck:e2e`、`pnpm lint`、`pnpm architecture:check --changed` 通过；lint 保留 43 条既有警告、0 错误。
 - 未验证 Windows/Linux 实机、手机浏览器及正式安装包下载/安装；用例已转正；Docker suite 准入不在本次范围。
 
-转正验证（2026-09-16）：正式路径不设置 manual-review 或期望身份参数，默认 Preview 4/4 通过；复用上轮已验证的 Preview App/Agent 构建。制品：`packages/desktop/.e2e-artifacts/desktop-e2e-20260916020532683-p21897-d5394bfcb8f7a780/summary.json`。production 的显式分支未改变，沿用上述 4/4 证据。
+转正验证（2026-09-16）：正式路径不设置 manual-review 或期望身份参数，默认 Preview 4/4 通过；复用上轮已验证的 Preview App/Agent 构建。制品：`apps/desktop/.e2e-artifacts/desktop-e2e-20260916020532683-p21897-d5394bfcb8f7a780/summary.json`。production 的显式分支未改变，沿用上述 4/4 证据。

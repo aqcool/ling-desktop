@@ -12,7 +12,7 @@ import { chromium, _electron } from "playwright-core";
 
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = "/packages/ui/test/browser/manual-review/pending/composer-menu-dismiss.fixture.tsx";
-const artifacts = join(root, "packages/desktop/.e2e-artifacts/composer-menu-dismiss");
+const artifacts = join(root, "apps/desktop/.e2e-artifacts/composer-menu-dismiss");
 let server, browser, electron, origin, temporary;
 before(async () => {
   await mkdir(artifacts, { recursive: true });
@@ -20,6 +20,7 @@ before(async () => {
   server = await createServer({
     root,
     configFile: false,
+    cacheDir: join(tmpdir(), "ling-model-selector-vite"),
     plugins: [
       react(),
       tailwindcss(),
@@ -61,7 +62,9 @@ before(async () => {
     main,
     `const { app, BrowserWindow } = require('electron'); app.on('window-all-closed', () => app.quit()); app.whenReady().then(() => { const win = new BrowserWindow({width:1200,height:800,webPreferences:{webviewTag:true}}); win.loadURL(${JSON.stringify(origin + "fixture?electron&theme=light")}); });`,
   );
-  const require = createRequire(new URL("../../../../../desktop/package.json", import.meta.url));
+  const require = createRequire(
+    new URL("../../../../../../apps/desktop/package.json", import.meta.url),
+  );
   electron = await _electron.launch({
     executablePath: require("electron"),
     args: [main, `--user-data-dir=${join(temporary, "profile")}`],
@@ -168,103 +171,26 @@ for (const surface of ["electron", "mobile"])
             "plugin remains interactive after dismissal",
           );
           await open();
-          const search = page.getByTestId("composer-model-search");
-          await page.getByTestId("composer-provider-trigger").focus();
-          await page.keyboard.press("Tab");
-          await page.waitForFunction(
-            () => document.activeElement?.getAttribute("data-testid") === "composer-model-search",
-          );
-          assert.equal(
-            await search.getAttribute("placeholder"),
-            locale === "zh-CN" ? "搜索模型..." : "Search models...",
-          );
-          await page.screenshot({
-            path: join(artifacts, `${surface}-${theme}-${locale}-search.png`),
-          });
-          await search.fill("  tWO  ");
-          assert.equal(await page.getByRole("option").count(), 1);
-          assert.equal(await page.getByTestId("selection").textContent(), "one");
-          const searchShape = await search.evaluate((el) => ({
-            radius: parseFloat(getComputedStyle(el).borderRadius),
-            height: el.getBoundingClientRect().height,
-          }));
-          assert.ok(searchShape.radius >= searchShape.height / 2, "search uses capsule corners");
-          const clear = page.getByTestId("composer-model-search-clear");
-          await clear.waitFor();
-          await page.screenshot({
-            path: join(artifacts, `${surface}-${theme}-${locale}-query.png`),
-          });
-          if (surface === "mobile") await clear.tap();
-          else await clear.click();
-          assert.equal(await search.inputValue(), "");
-          assert.equal(await clear.count(), 0);
-          assert.equal(await page.getByRole("option").count(), 3);
-          assert.equal(
-            await search.evaluate((element) => element === document.activeElement),
-            true,
-          );
-          assert.equal(await trigger.getAttribute("aria-expanded"), "true");
-          await search.fill("missing-model");
-          assert.equal(await page.getByRole("option").count(), 0);
-          await page.locator("[data-composer-model-list] [role=status]").waitFor();
-          await search.fill("Model");
-          await search.press("ArrowRight");
-          await search.press("Space");
-          assert.equal((await search.inputValue()).trim(), "Model");
-          assert.equal(
-            await search.evaluate((element) => element === document.activeElement),
-            true,
-          );
-          if (surface === "electron") {
-            const row = page.getByRole("option", { name: "Model Two", exact: true });
-            await page.mouse.move(10, 10);
-            const background = await row.evaluate(
-              (element) => getComputedStyle(element).backgroundColor,
-            );
-            await row.hover();
-            // 等待浏览器完成指针命中与样式更新，避免首帧读取到 hover 前的颜色。
-            await page.waitForFunction(
-              ({ element, background }) => getComputedStyle(element).backgroundColor !== background,
-              { element: await row.elementHandle(), background },
-            );
-            assert.equal(
-              await search.evaluate((element) => element === document.activeElement),
-              true,
-            );
-            assert.equal(await page.getByTestId("selection").textContent(), "one");
-            await page.keyboard.type("Two");
-            assert.equal((await search.inputValue()).trim(), "Model Two");
-            await page.mouse.move(10, 10);
-            assert.equal(
-              await row.evaluate((element) => getComputedStyle(element).backgroundColor),
-              background,
-            );
-          }
-          await search.fill("two");
-          await search.press("ArrowDown");
-          await page.keyboard.press("Enter");
-          assert.equal(await page.getByTestId("selection").textContent(), "two");
-          await search.fill("");
-          await page.getByRole("option", { name: "Model Two", exact: true }).click();
-          assert.equal(await trigger.getAttribute("aria-expanded"), "true");
-          assert.equal(await page.getByTestId("selection").textContent(), "two");
-          await page.getByRole("option", { name: "Model Two", exact: true }).focus();
-          await page.keyboard.press("Enter");
-          assert.equal(await trigger.getAttribute("aria-expanded"), "true");
-          const waitFocusedModel = async (name) => {
-            const element = await page.getByRole("option", { name, exact: true }).elementHandle();
-            await page.waitForFunction((el) => el === document.activeElement, element);
-          };
-          await page.keyboard.press("Home");
-          await waitFocusedModel("Model One");
+          assert.equal(await page.getByRole("searchbox").count(), 0);
+          const first = page.getByRole("option", { name: "Model One", exact: true });
+          const second = page.getByRole("option", { name: "Model Two", exact: true });
+          await first.focus();
           await page.keyboard.press("ArrowDown");
-          await waitFocusedModel("Model Two");
-          await page.keyboard.press("ArrowUp");
-          await waitFocusedModel("Model One");
-          await page.keyboard.press("End");
-          await waitFocusedModel("Model Two");
-          await page.keyboard.press("Space");
+          await page.waitForFunction(
+            () => document.activeElement?.getAttribute("aria-label") === "Model Two",
+          );
           assert.equal(await page.getByTestId("selection").textContent(), "two");
+          assert.equal(await second.getAttribute("aria-selected"), "true");
+          await trigger.getByText("Model Two", { exact: true }).waitFor();
+          await second.locator("[data-model-check]").waitFor();
+          await page.keyboard.press("ArrowUp");
+          await page.waitForFunction(
+            () => document.activeElement?.getAttribute("aria-label") === "Model One",
+          );
+          assert.equal(await page.getByTestId("selection").textContent(), "one");
+          await page.keyboard.press("ArrowDown");
+          assert.equal(await page.getByTestId("selection").textContent(), "two");
+          assert.equal(await trigger.getAttribute("aria-expanded"), "true");
           trace.push({
             afterSelection: await page.getByTestId("selection").textContent(),
             expanded: await trigger.getAttribute("aria-expanded"),
@@ -275,43 +201,23 @@ for (const surface of ["electron", "mobile"])
           await closed();
           assert.equal(await guestClicks(), clicksAfterSelection);
           await open();
-          assert.equal(await search.inputValue(), "");
-          await search.fill("locked");
           await page.getByRole("option", { name: "Locked Model" }).click({ force: true });
           assert.equal(await page.getByTestId("selection").textContent(), "two");
           assert.equal(await trigger.getAttribute("aria-expanded"), "true");
-          if (surface === "electron") {
-            await search.focus();
-            await page.getByTestId("composer-provider-trigger").hover();
-            const providerPanel = page.getByTestId("composer-provider-panel");
-            await providerPanel.waitFor();
-            // 入场缩放会移动选项坐标，先等真实动画结束再计算鼠标跨面板路径。
-            await providerPanel.evaluate(async (element) => {
-              await Promise.allSettled(
-                element.getAnimations().map((animation) => animation.finished),
-              );
-            });
-            assert.equal(await search.evaluate((el) => el === document.activeElement), true);
-            const providerRow = page.getByRole("option", { name: "Provider B", exact: true });
-            const bounds = await providerRow.boundingBox();
-            await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2, {
-              steps: 8,
-            });
-            assert.equal(await providerPanel.isVisible(), true);
-            assert.equal(await search.evaluate((el) => el === document.activeElement), true);
-            await search.hover();
-            await providerPanel.waitFor({ state: "hidden" });
-            assert.equal(await search.evaluate((el) => el === document.activeElement), true);
-          }
-          await page.getByTestId("composer-provider-trigger").click();
-          await page.getByRole("option", { name: "Provider B", exact: true }).click();
+          const panel = page.getByTestId("composer-model-panel");
+          const panelId = await panel.getAttribute("id");
+          await panel.getByRole("option", { name: "Model Three", exact: true }).click();
+          assert.equal(await panel.getAttribute("id"), panelId);
+          assert.equal(await page.getByTestId("composer-provider-panel").count(), 0);
           assert.equal(await page.getByTestId("selection").textContent(), "three");
-          assert.equal(await search.inputValue(), "");
           assert.equal(await trigger.getAttribute("aria-expanded"), "true");
-          await search.focus();
+          await page.getByRole("option", { selected: true }).first().focus();
           await page.getByRole("slider").hover();
           assert.equal(
-            await search.evaluate((element) => element === document.activeElement),
+            await page
+              .getByRole("option", { selected: true })
+              .first()
+              .evaluate((element) => element === document.activeElement),
             true,
           );
           await page.getByRole("slider").click();
@@ -373,3 +279,87 @@ for (const width of [390, 1200]) {
     });
   }
 }
+
+for (const width of [820, 390])
+  test("Kokonut model selector " + width, async () => {
+    const small = width === 390;
+    const page = await browser.newPage({
+      viewport: { width, height: 550 },
+      hasTouch: small,
+      reducedMotion: small ? "reduce" : "no-preference",
+    });
+    page.setDefaultTimeout(8000);
+    try {
+      await page.goto(origin + "fixture?single&theme=" + (small ? "dark&locale=zh-CN" : "light"));
+      const trigger = page.getByTestId("chat-model-select-trigger");
+      if (small) await trigger.tap();
+      else await trigger.click();
+      const panel = page.getByTestId("composer-model-panel");
+      await panel.locator("[data-model-check]").waitFor();
+      assert.equal(await page.locator('[data-ai-model-selector="trigger"]').count(), 1);
+      assert.equal(await page.locator('[data-ai-model-selector="panel"]').count(), 1);
+      assert.equal(await trigger.getAttribute("aria-controls"), await panel.getAttribute("id"));
+      assert.equal(await page.getByRole("menu").count(), 0);
+      assert.equal(await panel.getByRole("searchbox").count(), 0);
+      assert.equal(await panel.locator("[data-model-description]").count(), 4);
+      assert.equal(await panel.locator("[data-composer-thought-stop]").count(), 4);
+      const hint = panel.getByTestId("composer-effort-hint");
+      const previous = await hint.innerText();
+      const slider = panel.getByRole("slider");
+      assert.equal(await slider.getAttribute("aria-valuetext"), "High");
+      await panel.evaluate((el) =>
+        Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+      );
+      const bounds = await panel.boundingBox();
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width && bounds.y >= 0);
+      await page.screenshot({ path: join(artifacts, "model-" + width + ".png") });
+      const track = await slider.boundingBox();
+      if (small) {
+        await page.touchscreen.tap(track.x + track.width / 8, track.y + track.height / 2);
+        assert.equal(await slider.getAttribute("aria-valuetext"), "Low");
+        await slider.press("End");
+        await slider.press("ArrowLeft");
+      }
+      await slider.press("ArrowLeft");
+      assert.equal(await slider.getAttribute("aria-valuetext"), "Medium");
+      await page.waitForFunction(
+        (before) =>
+          document.querySelector('[data-testid="composer-effort-hint"]').innerText !== before,
+        previous,
+      );
+      const row = panel.getByRole("option", { name: "GPT-5.6", exact: true });
+      if (small) await row.tap();
+      else await row.click();
+      assert.equal(await row.getAttribute("aria-selected"), "true");
+      await trigger.getByText("GPT-5.6", { exact: true }).waitFor();
+      await page.keyboard.press("Escape");
+      await panel.waitFor({ state: "hidden" });
+    } finally {
+      await page.close();
+    }
+  });
+
+test("A single model panel handles an empty draft and its first choice", async () => {
+  const page = await browser.newPage({ viewport: { width: 820, height: 550 } });
+  page.setDefaultTimeout(6000);
+  try {
+    await page.goto(origin + "fixture?single&empty");
+    const trigger = page.getByTestId("chat-model-select-trigger");
+    await trigger.click();
+    const panel = page.getByTestId("composer-model-panel");
+    const first = panel.getByRole("option").first();
+    await first.waitFor();
+    const id = await panel.getAttribute("id");
+    assert.equal(await panel.getByRole("option", { selected: true }).count(), 0);
+    assert.equal(await panel.getByRole("slider").count(), 0);
+    assert.equal(await trigger.innerText(), "Select model");
+    await first.click();
+    await panel.getByRole("slider").waitFor();
+    assert.equal(await panel.getAttribute("id"), id);
+    assert.equal(await first.getAttribute("aria-selected"), "true");
+    assert.match(await trigger.innerText(), /Claude Opus/);
+    assert.equal(await page.getByRole("dialog").count(), 1);
+  } finally {
+    await page.close();
+  }
+});

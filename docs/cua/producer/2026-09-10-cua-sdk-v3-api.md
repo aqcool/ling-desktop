@@ -207,7 +207,7 @@ browser 半边（`browsers` / `getBrowser` / `createBrowserTab` / `getTab` /
 
 ### 2.3 语义规则（不只是签名）
 
-模型可见语义按 `apps/zcode-cli/packages/zcode-cua-plugin/docs/computer-use.md` 定义，不做随意化改动：
+模型可见语义按 `tools/zcode-cli/packages/zcode-cua-plugin/docs/computer-use.md` 定义，不做随意化改动：
 
 - **观察方法自动展示结果**，动作方法不展示。`{emit:false}` 关闭。
 - **绑定即观察**：`cua.getApp(...)` 返回前展示该 app 的**全量** AX 树。
@@ -371,7 +371,7 @@ request_access  stop_computer_control
 ```
 
 `cua.computer` 的角色是暴露**平台特定的底层 computer API**（语义见
-`apps/zcode-cli/packages/zcode-cua-plugin/docs/computer-use.md`）。
+`tools/zcode-cli/packages/zcode-cua-plugin/docs/computer-use.md`）。
 模型文档提一句、不展开。
 
 住在这里的 ZCode 独有能力：**窗口寻址**（`list_windows` + `app_ref.window_id`，§4.1）、
@@ -731,7 +731,7 @@ Helper 侧原生实现（macOS NSPasteboard、Windows / Linux 各自剪贴板 AP
 
 ### 7.5 surface 门禁
 
-`apps/zcode-cli/packages/zcode-cua-plugin/tests/sdk.node-test.mjs` 对模型可见面做
+`tools/zcode-cli/packages/zcode-cua-plugin/tests/sdk.node-test.mjs` 对模型可见面做
 surface 精确断言：
 
 1. `Target` 的 12 个交互面成员**存在且位置参数同名同序**；

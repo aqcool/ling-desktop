@@ -251,7 +251,7 @@ manifest、desktop 构建脚本/配置、根 lockfile、Git HEAD 及 E2E build �
 `ZCODE_E2E_FORCE_DESKTOP_BUILD=1` 可强制失效，不能复用仅靠文件存在判断的旧产物。
 
 缓存正确性补充（2026-07-17）：fingerprint 必须描述最终 bundle 的完整语义，不能只靠
-Git HEAD 和一份手写源码目录清单。默认输入从 `@zcode/desktop` 沿
+Git HEAD 和一份手写源码目录清单。默认输入从 `@ling/desktop` 沿
 `pnpm-workspace.yaml` 的 workspace 依赖图递归收集各 package manifest 与 `src`，因此
 `@zcode/server` 等被 tsup 内联的依赖与后续新增 workspace 依赖都会自动进入 key；根目录
 `.env`、`.env.local`、`.env.production`、`.env.production.local` 也作为 Vite/tsup
@@ -278,7 +278,7 @@ rename；任何构建/校验失败都不提交 stamp，`finally` 必须释放锁
 ```text
 runner A: acquire lock -> recheck miss -> clean/build -> validate -> atomic stamp -> unlock
 runner B: wait lock ------------------------------------> acquire -> recheck hit -> unlock
-                            shared packages/desktop/out 只允许一个 writer
+                            shared apps/desktop/out 只允许一个 writer
 ```
 
 第十二轮 desktop build 命中内容指纹缓存，但父墙钟为 `1,129,936 ms`；54 个正式
@@ -594,7 +594,7 @@ DWU-02 退出屏障失败，后两项因已删除的 WebDriver 会话及缺失 r
 记录了 Host/Agent 清理完成和准备退出，未记录屏障的底层 cause，不能确定残留进程。
 后续未改退出逻辑的 Windows run `ci-conversation-windows-343996-1150746-1-1` 六项全部通过。
 诊断修复的工程回归 33/33、本机 macOS 重启 spec 4/4 通过，证据
-`packages/desktop/.e2e-artifacts/desktop-e2e-20261118-123906-763`；这只证明诊断信息保留和
+`apps/desktop/.e2e-artifacts/desktop-e2e-20261118-123906-763`；这只证明诊断信息保留和
 现有路径可运行，不证明 Windows 间歇性退出失败的根因已消除。
 
 ## 历史实施与验证顺序
@@ -609,7 +609,7 @@ DWU-02 退出屏障失败，后两项因已删除的 WebDriver 会话及缺失 r
 4. 历史中间阶段将 Windows 非 targeted 默认改为 4 shard，补 runner 纯单测，再跑完整全量；
    后续实验曾继续提高到 10/4/2 资源分级，当前已改为默认 1、显式参数选择并行数。
 5. 若完整墙钟仍高于首次基线 50%，按 P2 顺序回到归因与方案设计。
-6. 最终执行 `pnpm --filter @zcode/desktop typecheck:e2e`、`pnpm typecheck`、
+6. 最终执行 `pnpm --filter @ling/desktop typecheck:e2e`、`pnpm typecheck`、
    `pnpm lint`，并检查没有 E2E Electron/host/agent/Chromedriver 遗留进程。
 
 ## 验收门槛

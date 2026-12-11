@@ -13,12 +13,12 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   FileDownIcon,
-  LoaderCircle,
   MousePointer2Icon,
   ZoomInIcon,
   ZoomOutIcon,
 } from "lucide-react";
-import { Button } from "@/components/ui/button.js";
+import { LoadingIcon } from "@/components/ui/spinner.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
 import { PopoverAnchor } from "@/components/ui/popover.js";
 import { toast } from "@/components/ui/toast.js";
@@ -283,7 +283,7 @@ function RenderedPage({
               ].join(":");
               const selected = isSamePresentationElement(selectedElement, element);
               const elementButton = (
-                <button
+                <ActionButton
                   key={elementKey}
                   type="button"
                   aria-pressed={selected}
@@ -381,7 +381,7 @@ function PptxThumbnail({
 
   const scale = width > 0 ? width / document.pageSize.width : 0;
   return (
-    <button
+    <ActionButton
       ref={buttonRef}
       type="button"
       aria-current={selected ? "page" : undefined}
@@ -410,7 +410,7 @@ function PptxThumbnail({
         ) : null}
       </div>
       <span className="tabular-nums">{pageIndex + 1}</span>
-    </button>
+    </ActionButton>
   );
 }
 
@@ -945,7 +945,7 @@ export function PptxPreviewViewer({
                 disabled={exportingPdf}
                 onClick={() => void handleExportPdf()}
               >
-                {exportingPdf ? <LoaderCircle className="animate-spin" /> : <FileDownIcon />}
+                {exportingPdf ? <LoadingIcon /> : <FileDownIcon />}
               </Button>
             </>
           ) : null}

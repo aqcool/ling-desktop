@@ -16,7 +16,6 @@ import {
   FileDown,
   ImageDown,
   Globe,
-  LoaderCircle,
   MonitorSmartphone,
   MousePointerClick,
   RefreshCw,
@@ -24,6 +23,7 @@ import {
   TriangleAlertIcon,
   X,
 } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import {
   TID_BROWSER_ADDRESS_INPUT,
   TID_BROWSER_BACK_BUTTON,
@@ -44,7 +44,7 @@ import {
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import type { BrowserVisitRecord } from "@/store/browserRecentVisitsStore.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -110,12 +110,7 @@ export function BrowserToolbar({
   const addressBarRef = useRef<HTMLDivElement>(null);
   const isAddressCompact = useIsAddressBarCompact(addressBarRef);
   return (
-    <form
-      onSubmit={(event) =>
-        onSubmit(event)
-      }
-      className="flex items-center h-12 px-3 gap-2"
-    >
+    <form onSubmit={(event) => onSubmit(event)} className="flex items-center h-12 px-3 gap-2">
       <BrowserIconButton
         icon={<ChevronLeft className="h-4 w-4" />}
         title={formatMessage({ id: "browser.back" })}
@@ -352,7 +347,7 @@ export function BrowserEmptyState({
     <div className="absolute inset-0 z-10 flex items-center justify-center bg-background px-6">
       <div className="flex max-w-sm flex-col pb-10 items-center text-center">
         {isGuestStarting ? (
-          <LoaderCircle className="mb-6 size-16 animate-spin text-foreground opacity-30" />
+          <LoadingIcon className="mb-6 size-16 text-foreground opacity-30" />
         ) : (
           <Globe className="mb-6 size-16 text-foreground opacity-30" />
         )}
@@ -399,7 +394,7 @@ function BrowserRecentVisits({
         <ul className="divide-y divide-border">
           {visits.map((visit) => (
             <li key={visit.url} className="flex min-w-0 items-center gap-1">
-              <button
+              <ActionButton
                 type="button"
                 data-browser-recent-url={visit.url}
                 title={visit.url}
@@ -434,7 +429,7 @@ function BrowserRecentVisits({
                     {visit.url}
                   </span>
                 </span>
-              </button>
+              </ActionButton>
               {onRemove ? (
                 <ControlHintTooltip title={formatMessage({ id: "browser.recentVisits.remove" })}>
                   <Button

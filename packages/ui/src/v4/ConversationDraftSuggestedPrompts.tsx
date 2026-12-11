@@ -1,3 +1,5 @@
+import { SuggestionDeck } from "@/components/kokonutui/ai-suggestions.js";
+import AISuggestion from "@/components/kokonutui/ai-suggestions.js";
 import { useState } from "react";
 import {
   AlertDialog,
@@ -12,10 +14,11 @@ import {
 /* New task 草稿页推荐提示词入口。
    推荐配置来自 Client Scenes 的 draft-suggestion scene。 */
 import type { CSSProperties } from "react";
-import { X, Check, Info, LoaderCircle, SquareCode, TriangleAlert } from "lucide-react";
+import { X, Check, Info, SquareCode, TriangleAlert } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ClientSceneLucideIcon } from "@/components/ClientSceneLucideIcon.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -67,10 +70,7 @@ function DraftSuggestedPluginActionPopoverContent({
   const reducedMotion = useReducedMotion();
   const statusIcon =
     state.phase === "progress" ? (
-      <LoaderCircle
-        aria-hidden="true"
-        className="size-4 shrink-0 animate-spin text-foreground-subtle motion-reduce:animate-none"
-      />
+      <LoadingIcon aria-hidden="true" className="size-4 shrink-0 text-foreground-subtle" />
     ) : state.phase === "success" ? (
       <Check
         aria-hidden="true"
@@ -188,6 +188,9 @@ export function ConversationDraftSuggestedPrompts({
 
   if (items.length === 0) return null;
 
+  const prompts = Object.fromEntries(
+    items.map((item) => [item.id, resolveDraftSuggestedPromptText(item.prompt, locale)]),
+  );
   if (layout === "list") {
     return (
       <div
@@ -241,111 +244,112 @@ export function ConversationDraftSuggestedPrompts({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        <ul className="m-0 flex list-none flex-col p-0">
-          {items.map((item) => (
-            <Popover
-              key={item.id}
-              open={pluginActionPopover?.anchorItemId === item.id}
-              modal={false}
-            >
-              <li>
-                <PopoverAnchor asChild>
-                  <button
-                    type="button"
-                    data-draft-suggested-prompt={item.id}
-                    disabled={!onSelect || disabled}
-                    onClick={() => onSelect?.(item)}
-                    className="flex w-full items-center gap-3 rounded-xl p-3 text-left text-ui-base text-foreground hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused disabled:opacity-50"
-                  >
-                    <span className="flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface p-px">
-                      <img
-                        src={item.iconUrl}
-                        alt=""
-                        draggable={false}
-                        className={cn(
-                          "shrink-0 rounded-sm object-contain",
-                          // GitHub 素材自带白色方形底，再缩小一圈以露出与其他图标一致的外层留白。
-                          item.iconUrl?.includes("/github/icon.png") ? "size-4.5" : "size-full",
-                        )}
-                      />
-                    </span>
-                    <span className="min-w-0 flex-1 break-words">
-                      {resolveDraftSuggestedPromptText(item.label, locale)}
-                    </span>
-                  </button>
-                </PopoverAnchor>
-                {pluginActionPopover?.anchorItemId === item.id ? (
-                  <DraftSuggestedPluginActionPopoverContent state={pluginActionPopover} />
-                ) : null}
-              </li>
-            </Popover>
-          ))}
-        </ul>
+        <SuggestionDeck prompts={prompts}>
+          <ul className="m-0 flex list-none flex-col p-0">
+            {items.map((item) => (
+              <Popover
+                key={item.id}
+                open={pluginActionPopover?.anchorItemId === item.id}
+                modal={false}
+              >
+                <li>
+                  <PopoverAnchor asChild>
+                    <ActionButton
+                      type="button"
+                      data-draft-suggested-prompt={item.id}
+                      disabled={!onSelect || disabled}
+                      onClick={() => onSelect?.(item)}
+                      className="flex w-full items-center gap-3 rounded-xl p-3 text-left text-ui-base text-foreground hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused disabled:opacity-50"
+                    >
+                      <span className="flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface p-px">
+                        <img
+                          src={item.iconUrl}
+                          alt=""
+                          draggable={false}
+                          className={cn(
+                            "shrink-0 rounded-sm object-contain",
+                            // GitHub 素材自带白色方形底，再缩小一圈以露出与其他图标一致的外层留白。
+                            item.iconUrl?.includes("/github/icon.png") ? "size-4.5" : "size-full",
+                          )}
+                        />
+                      </span>
+                      <span className="min-w-0 flex-1 break-words">
+                        {resolveDraftSuggestedPromptText(item.label, locale)}
+                      </span>
+                    </ActionButton>
+                  </PopoverAnchor>
+                  {pluginActionPopover?.anchorItemId === item.id ? (
+                    <DraftSuggestedPluginActionPopoverContent state={pluginActionPopover} />
+                  ) : null}
+                </li>
+              </Popover>
+            ))}
+          </ul>
+        </SuggestionDeck>
       </div>
     );
   }
 
   return (
-    <div
-      data-v4-draft-suggested-prompts="true"
-      className={cn(
-        "w-full min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-        className,
-      )}
-    >
+    <SuggestionDeck prompts={prompts}>
       <div
-        data-v4-draft-suggested-prompts-group="true"
-        className="mx-auto flex w-max items-center gap-4"
+        data-v4-draft-suggested-prompts="true"
+        className={cn(
+          "w-full min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          className,
+        )}
       >
-        {items.map((item, index) => {
-          const label = resolveDraftSuggestedPromptText(item.label, locale);
-          const isPopoverAnchor = pluginActionPopover?.anchorItemId === item.id;
-          return (
-            <Popover key={item.id} open={isPopoverAnchor} modal={false}>
-              {/* 只在 Popover 打开时才包 Root/Anchor 会重挂按钮并重播 waterfall，
+        <div
+          data-v4-draft-suggested-prompts-group="true"
+          className="mx-auto flex w-max items-center gap-4"
+        >
+          {items.map((item, index) => {
+            const label = resolveDraftSuggestedPromptText(item.label, locale);
+            const isPopoverAnchor = pluginActionPopover?.anchorItemId === item.id;
+            return (
+              <Popover key={item.id} open={isPopoverAnchor} modal={false}>
+                {/* 只在 Popover 打开时才包 Root/Anchor 会重挂按钮并重播 waterfall，
                   Radix 因而连续测量到带 translateY 的锚点。所有推荐项从首次渲染起保持同一结构。 */}
-              <PopoverAnchor
-                asChild
-                data-slot="button"
-                data-draft-suggested-plugin-popover-anchor={isPopoverAnchor ? "true" : undefined}
-              >
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  data-draft-suggested-prompt={item.id}
-                  aria-label={label}
-                  title={label}
-                  disabled={!onSelect || disabled}
-                  onClick={onSelect ? () => onSelect(item) : undefined}
-                  className="zcode-draft-prompt-waterfall h-8 min-w-0 justify-start gap-1.5 overflow-hidden rounded-lg px-3 text-left text-ui-caption font-normal leading-4.5 text-foreground"
-                  style={
-                    {
-                      "--zcode-draft-prompt-waterfall-delay": `${index * 65}ms`,
-                    } as CSSProperties
-                  }
+                <PopoverAnchor
+                  asChild
+                  data-slot="button"
+                  data-draft-suggested-plugin-popover-anchor={isPopoverAnchor ? "true" : undefined}
                 >
-                  <span
-                    data-draft-suggested-prompt-icon="true"
-                    className="flex size-4 shrink-0 items-center justify-center text-foreground opacity-70 transition-opacity group-hover/button:opacity-100 motion-reduce:transition-none"
+                  <AISuggestion
+                    data-draft-suggested-prompt={item.id}
+                    aria-label={label}
+                    title={label}
+                    disabled={!onSelect || disabled}
+                    onClick={onSelect ? () => onSelect(item) : undefined}
+                    className="zcode-draft-prompt-waterfall"
+                    style={
+                      {
+                        "--zcode-draft-prompt-waterfall-delay": `${index * 65}ms`,
+                      } as CSSProperties
+                    }
                   >
-                    <DraftSuggestedPromptIcon name={item.iconName} />
-                  </span>
-                  <span
-                    data-draft-suggested-prompt-text="true"
-                    className="min-w-0 max-w-64 truncate text-ui-base text-foreground opacity-70 transition-opacity group-hover/button:opacity-100 motion-reduce:transition-none"
-                  >
-                    {label}
-                  </span>
-                </Button>
-              </PopoverAnchor>
-              {isPopoverAnchor ? (
-                <DraftSuggestedPluginActionPopoverContent state={pluginActionPopover} />
-              ) : null}
-            </Popover>
-          );
-        })}
+                    <span
+                      data-draft-suggested-prompt-icon="true"
+                      className="flex size-4 shrink-0 items-center justify-center text-foreground opacity-70 transition-opacity group-hover/button:opacity-100 motion-reduce:transition-none"
+                    >
+                      <DraftSuggestedPromptIcon name={item.iconName} />
+                    </span>
+                    <span
+                      data-draft-suggested-prompt-text="true"
+                      className="min-w-0 max-w-64 truncate text-ui-base text-foreground opacity-70 transition-opacity group-hover/button:opacity-100 motion-reduce:transition-none"
+                    >
+                      {label}
+                    </span>
+                  </AISuggestion>
+                </PopoverAnchor>
+                {isPopoverAnchor ? (
+                  <DraftSuggestedPluginActionPopoverContent state={pluginActionPopover} />
+                ) : null}
+              </Popover>
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </SuggestionDeck>
   );
 }

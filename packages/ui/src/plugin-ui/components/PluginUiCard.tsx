@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import { TID_PLUGIN_UI_CARD } from "@zcode/shared/test-ids";
 import type { PluginSandboxHandle } from "@zcode/shared/mcp-apps";
@@ -62,14 +63,14 @@ export function PluginUiCard(props: PluginUiCardProps) {
         <div className="flex h-full flex-col items-center justify-center gap-2 px-3 py-2 text-ui-sm text-foreground-subtle">
           <span>{props.error ?? props.errorLabel}</span>
           {props.onRetry && props.retryLabel ? (
-            <button
+            <ActionButton
               type="button"
               className="rounded-md border border-border px-2 py-0.5 text-ui-sm text-foreground hover:bg-menu-hover"
               data-testid="plugin-ui-retry"
               onClick={props.onRetry}
             >
               {props.retryLabel}
-            </button>
+            </ActionButton>
           ) : null}
         </div>
       ) : null}

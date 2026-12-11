@@ -22,7 +22,7 @@ main: desktopHostProcess child.on("message") case BrowserExecuteRequest
 
 ## 2. Leg A：agent broker
 
-- 文件：`apps/zcode-cli/packages/bootstrap/src/zcode-protocol/browser-control-broker.ts`（新）。
+- 文件：`tools/zcode-cli/packages/bootstrap/src/zcode-protocol/browser-control-broker.ts`（新）。
   ```ts
   export function createProtocolBrowserControlBroker(
     context: ZCodeProtocolAgentServerContext,
@@ -52,7 +52,7 @@ main: desktopHostProcess child.on("message") case BrowserExecuteRequest
   - bridge 缺省（非桌面/远控无 main）→ 返回结构化 `{ok:false, error:{code:"backend_unavailable"}}`（不 throw，模型可读）。
 - `browserControlMainBridge` 作为 `createZCodeAgentService` 的可选依赖注入（`ZCodeAgentServiceDeps` 加字段），desktop host 装配时传入。
 
-### host↔main bridge（`packages/desktop/src/host/browserControlMainBridge.ts` 新，或并入 host/index.ts）
+### host↔main bridge（`apps/desktop/src/host/browserControlMainBridge.ts` 新，或并入 host/index.ts）
 - 仿 `createFullFeedbackLogArchiveViaMain`：`pendingBrowserExecute = Map<requestId,{resolve,reject,timer}>`；`execute(payload)` → `parentPort.postMessage({type:HostResponseTypes.BrowserExecuteRequest, requestId, payload})` + 超时（默认 30s，navigate/screenshot 可长）。
 - `requestId` 是 pending Promise 的 correlation key。Map 已存在同 ID 时必须立即返回
   `duplicate_request_id`，不得覆盖；该规则不按 session/scope 放宽，因为结果回包只携带裸 requestId。
@@ -62,7 +62,7 @@ main: desktopHostProcess child.on("message") case BrowserExecuteRequest
 
 ## 4. Leg C：main 接收（T4 占位，T5 实现 executor）
 
-- `packages/desktop/src/main/desktopHostProcess.ts` 的 `child.on("message")` 加 case `BrowserExecuteRequest`：
+- `apps/desktop/src/main/desktopHostProcess.ts` 的 `child.on("message")` 加 case `BrowserExecuteRequest`：
   - T4：调一个注入的 `browserCommandExecutor?.execute(sessionId, command)`；缺省返回 `{ok:false,error:{code:"backend_unavailable",message:"browser executor not ready"}}`。
   - `child.postMessage({type:HostMessageTypes.BrowserExecuteResult, requestId, ...})`。
   - T5 提供真正的 executor（WebContentsView+CDP）。

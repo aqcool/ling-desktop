@@ -40,3 +40,27 @@ sequenceDiagram
 ```
 
 验收覆盖无旧标记的首发和续聊、重新打开或恢复队列、原生工具结算、取消、分叉、Plan 只读、压缩以及 UI 插件能加载和使用原宿主接口。迁移和旧历史读取保留已有工作区键与会话 ID。
+
+## 独立 Pi 进程
+
+本地桌面通过 Electron Node 启动独立的 `pi.cjs`。开发、桌面打包和 E2E 从同一个入口构建，不解析独立 CLI 的命令、配置文件或入口，也不从用户目录回退到历史 Agent。入口缺失时报告缺失并停止启动。服务端和独立命令行仍使用自己的启动方式。
+
+`packages/runtime` 拥有 Pi SDK 会话、扩展、模型请求和工具生命周期。工作区进程在创建时注入此执行器。存储准备 Worker 必须在关闭数据库、发完就绪帧后以成功状态退出。Host 同时确认就绪帧和退出码，再启动会话。共享的 V4 传输、命令准入、权限交互、历史记录与投影由 `packages/runtime/workspace` 提供。桌面构建不包含独立 CLI 的主循环和内置工具注册表。内置插件及其离线资源从 `plugins` 构建，保留 UI 插件的注册、沙箱、授权、宿主 API 和原有界面。插件提交仍走同一会话队列。
+
+```mermaid
+sequenceDiagram
+  participant U as UI 与 UI 插件
+  participant H as 窗口 Host
+  participant W as 工作区进程
+  participant P as Pi SDK
+  H->>W: 按 workspaceKey 启动 pi.cjs，等待存储就绪
+  U->>H: 提交会话命令
+  H->>W: V4 stdio，原命令 ID 与工作区身份
+  W->>W: CommandInbox 串行准入，复用命令回执
+  W->>P: 在当前 owner 和 lease 下恢复分支并执行
+  P-->>W: 模型流、工具终态、原生分支记录
+  W-->>H: 拒绝过期 run，持久化并发布 V4 投影
+  H-->>U: desktop-continuous 更新
+```
+
+验收在没有 `tools/zcode-cli` 源码和构建产物的环境中完成桌面构建、首发、续聊、原生工具执行与 UI 插件启动。检查构建依赖图中没有 CLI、TUI、旧模型循环和旧工具注册入口。存储准备与正常执行使用同一版本的进程，原会话和索引不做迁移。

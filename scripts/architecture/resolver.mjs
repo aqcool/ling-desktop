@@ -20,7 +20,15 @@ import { parseConfigFileTextToJson } from "typescript";
 
 export const SOURCE_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"];
 
-const DEFAULT_WORKSPACE_GLOBS = ["packages/*", "apps/*", "apps/*/packages/*"];
+const DEFAULT_WORKSPACE_GLOBS = [
+  "apps/*",
+  "packages/*",
+  "packages/runtime/*",
+  "plugins/*",
+  "tools/zcode-cli",
+  "tools/zcode-cli/packages/*",
+  "tools/zcode-cli/tools/*",
+];
 const EXPORT_CONDITION_ORDER = ["import", "default", "node", "require", "types"];
 
 async function readJsonLoose(file) {

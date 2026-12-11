@@ -18,7 +18,7 @@ test("PCD: newly created projects select only the active draft", { timeout: 120_
   const artifacts =
     process.env.ZCODE_E2E_ARTIFACT_DIR ??
     fileURLToPath(
-      new URL("../../../../../desktop/.e2e-artifacts/project-created-draft/", import.meta.url),
+      new URL("../../../../../../apps/desktop/.e2e-artifacts/project-created-draft/", import.meta.url),
     );
   await mkdir(artifacts, { recursive: true });
   const originalTheme = await page.locator("html").getAttribute("class");

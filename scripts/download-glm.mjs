@@ -185,11 +185,11 @@ export async function main() {
 
   const repoRoot = REPO_ROOT;
 
-  const localOutputDir = path.join(repoRoot, "packages/desktop/bundled-agents", platformKey, "glm");
+  const localOutputDir = path.join(repoRoot, "apps/desktop/bundled-agents", platformKey, "glm");
   const version = require(path.join(repoRoot, "package.json")).version;
   const remoteOutputDir = path.join(
     repoRoot,
-    "packages/desktop/mock-cdn/releases",
+    "apps/desktop/mock-cdn/releases",
     version,
     "glm",
     platformKey,

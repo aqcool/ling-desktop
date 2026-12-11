@@ -1,3 +1,4 @@
+import { RangeInput } from "@/components/ui/input.js";
 import type { CSSProperties, ReactNode } from "react";
 import type { BundledTheme } from "shiki";
 import { CodeBlock } from "@/components/ai-elements/code-block.js";
@@ -73,7 +74,7 @@ export function ThemePreviewCard({
   } as CSSProperties;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div>
           <div className="text-ui-base font-semibold text-foreground">{title}</div>
@@ -130,7 +131,7 @@ export function SettingsRow({
       data-settings-search-id={searchId}
       data-settings-search-highlighted={highlighted || undefined}
       className={cn(
-        "border-t border-border px-4 py-3 first:border-t-0",
+        "border-t border-border/70 px-4 py-3.5 first:border-t-0",
         highlighted && "bg-accent ring-1 ring-inset ring-input-border-focused",
       )}
     >
@@ -171,7 +172,7 @@ export function SettingsRow({
 
 export function SettingsGroupCard({ children }: { children: ReactNode }) {
   return (
-    <Card className="overflow-hidden rounded-xl border border-border bg-card py-0 shadow-none">
+    <Card className="overflow-hidden py-0">
       <CardContent className="space-y-0 px-0">{children}</CardContent>
     </Card>
   );
@@ -179,7 +180,7 @@ export function SettingsGroupCard({ children }: { children: ReactNode }) {
 
 export function SettingsBadge({ children }: { children: ReactNode }) {
   return (
-    <span className="rounded-md bg-surface px-2.5 py-1 text-ui-base font-medium text-foreground-subtle">
+    <span className="rounded-full bg-foreground/5 px-2.5 py-1 text-ui-sm font-medium text-foreground-subtle">
       {children}
     </span>
   );
@@ -204,14 +205,13 @@ export function SettingsRangeControl({
 }) {
   return (
     <div className="flex w-[280px] min-w-0 items-center gap-3">
-      <input
-        type="range"
+      <RangeInput
         min={min}
         max={max}
         step={step}
         value={value}
         onChange={(event) => onChange(Number(event.currentTarget.value))}
-        className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-secondary accent-primary"
+        className="h-1.5 flex-1"
       />
       <span
         className={cn(

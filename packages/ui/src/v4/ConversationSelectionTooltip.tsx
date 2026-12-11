@@ -103,6 +103,7 @@ export function ConversationSelectionTooltip({
   sideActionDisabled,
   commentEnabled = false,
   annotationWorkspaceKey,
+  rewrite,
   onAddToCurrentTask,
   onAskInSideChat,
 }: {
@@ -115,6 +116,7 @@ export function ConversationSelectionTooltip({
   commentEnabled?: boolean;
   /** 主 composer 引用作用域的 workspaceKey；提供时正文画注释标记，并可点编号编辑。 */
   annotationWorkspaceKey?: string;
+  rewrite?: (text: string, instruction: string) => Promise<string>;
   onAddToCurrentTask: (
     reference: ConversationSelectionReference,
   ) => ConversationSelectionAppendResult | undefined;
@@ -421,6 +423,8 @@ export function ConversationSelectionTooltip({
     overlay = (
       <SelectionCommentEditor
         mode="add"
+        rewrite={rewrite}
+        selectedText={commentDraft.reference.text}
         number={references.length + 1}
         center={commentDraft.anchor.center}
         top={commentDraft.anchor.top}
@@ -447,6 +451,8 @@ export function ConversationSelectionTooltip({
       <SelectionCommentEditor
         key={editing.id}
         mode="edit"
+        rewrite={rewrite}
+        selectedText={editing.text}
         number={references.indexOf(editing) + 1}
         numberVariant={annotationVariant(editing.comment)}
         center={commentDraft.anchor.center}

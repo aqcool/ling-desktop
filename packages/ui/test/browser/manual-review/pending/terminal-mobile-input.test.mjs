@@ -10,7 +10,7 @@ import { chromium } from "playwright-core";
 
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = "/packages/ui/test/browser/manual-review/pending/terminal-mobile-input.fixture.tsx";
-const artifacts = join(root, "packages/desktop/.e2e-artifacts/terminal-mobile-input");
+const artifacts = join(root, "apps/desktop/.e2e-artifacts/terminal-mobile-input");
 let server, browser, origin;
 before(async () => {
   await mkdir(artifacts, { recursive: true });

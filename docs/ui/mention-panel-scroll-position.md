@@ -13,7 +13,7 @@
 
 ## 验收
 
-`packages/desktop/test/e2e/ui-shell/composer/chat-input-mention-navigation.test.ts`
+`apps/desktop/test/e2e/ui-shell/composer/chat-input-mention-navigation.test.ts`
 中的 “keeps the wheel scroll position when candidates refresh” 用例：
 
 1. 工作区放 40 个同前缀文件，输入 `@前缀` 得到长列表。

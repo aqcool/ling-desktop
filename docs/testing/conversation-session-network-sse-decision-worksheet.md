@@ -7,8 +7,8 @@
 - 环境故障 catalog：[conversation-session-environment-fault-catalog.md](./conversation-session-environment-fault-catalog.md)
 - 决策 backlog：[conversation-session-decision-backlog.md](./conversation-session-decision-backlog.md)
 - SSE 录制回放协议：[e2e-sse-capture-replay.md](./e2e-sse-capture-replay.md)
-- replay server：`packages/desktop/test/e2e/helpers/upstream-replay-server.ts`
-- 网络断言 helper：`packages/desktop/test/e2e/helpers/conversation-session-network.ts`
+- replay server：`apps/desktop/test/e2e/helpers/upstream-replay-server.ts`
+- 网络断言 helper：`apps/desktop/test/e2e/helpers/conversation-session-network.ts`
 
 ## 当前基础设施边界
 

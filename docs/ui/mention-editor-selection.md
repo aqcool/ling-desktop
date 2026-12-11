@@ -43,8 +43,8 @@ Lexical state
 - 修改前：桌面原生 Cmd+A E2E 的 leading/trailing/only/adjacent 四项失败，纯文字和 middle 通过；节点单测明确显示 getTextContent 返回链接而非 label。
 - 修改后：7 个 focused 文件共 53 项通过（节点、序列化、剪贴板、试用预填、历史、触发词、slash payload）；其中图标异步失败保留文字与原生选区的单测再次独立通过。
 - Desktop macOS / Chromium 146：chat-input-mention-navigation 全部 10 项通过。artifact：`desktop-e2e-20260904072116235-p84305-52c75b5dcb36d31a`。最终复测重建 desktop，复用本任务已成功构建且源码未修改的 Agent 产物。
-- 截图：`packages/desktop/.e2e-artifacts/mention-selection/native-select-all.png`，截图复核确认文件图标与全选高亮正常。
-- `pnpm typecheck`、`pnpm --filter @zcode/desktop typecheck:e2e`、`pnpm lint`、conversation coverage audit 均通过；lint 为仓库现有 42 warnings / 0 errors，修改文件无新增告警。
+- 截图：`apps/desktop/.e2e-artifacts/mention-selection/native-select-all.png`，截图复核确认文件图标与全选高亮正常。
+- `pnpm typecheck`、`pnpm --filter @ling/desktop typecheck:e2e`、`pnpm lint`、conversation coverage audit 均通过；lint 为仓库现有 42 warnings / 0 errors，修改文件无新增告警。
 - 测试环境记录：typecheck 会 emit 到 out/host，不能与 Desktop bundle 构建并行，否则覆盖 Host bundle 导致启动失败。最终验证按顺序执行。首次纯文本 setup 使用异步 focus 导致全页选区，已改为真实点击并断言输入框焦点；没有放宽选区断言。
 - 待补平台证据：Windows/Linux Ctrl+A、手机 Web 触屏长按、WebKit、浅色主题及消息行内编辑的独立 E2E。共享实现和协议保持兼容，但不将本次 macOS 主输入框证据冒充这些场景已实测。
 
@@ -52,8 +52,8 @@ Lexical state
 
 按 2026-09-04 用户授权由 agent 执行复核：将已有 MSEL-01/02/03 的 8 项原生交互回归迁移为独立 `conversation-session-mention-selection`，不增加产品行为。原顶层 spec 保留 MSEL-05 相邻导航用例，避免重复执行。
 
-- Pending：`packages/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-mention-selection.test.ts`。
-- Canonical target：`packages/desktop/test/e2e/conversation-session/composer/conversation-session-mention-selection.test.ts`。
+- Pending：`apps/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-mention-selection.test.ts`。
+- Canonical target：`apps/desktop/test/e2e/conversation-session/composer/conversation-session-mention-selection.test.ts`。
 - Provider 合同：`providerRequestPolicy: none`，case-local fixture 与 requests 均为空；在每项用例后断言 provider 请求计数未增加。
 - 验证顺序：pending 显式 replay + 截图复核 → fixture check → promotion dry run/apply → formal 显式 common+case replay → default replay。
 - 本次不进行 Docker 验证或 admission；跨平台未实测项继续保留。
@@ -62,7 +62,7 @@ Lexical state
 
 - 用户授权 agent 复核本次用例；对 pending 截图检查文件图标、文字和原生全选高亮正常。
 - Pending 显式 common+case replay：8/8 通过，artifact `desktop-e2e-20260904073617029-p6123-ff5d77593b0c1dc3`；provider/runtime capture 的 records 均为 0。
-- Fixture check、promotion dry run、apply 与事务内 coverage audit 通过。正式 spec：`packages/desktop/test/e2e/conversation-session/composer/conversation-session-mention-selection.test.ts`。
+- Fixture check、promotion dry run、apply 与事务内 coverage audit 通过。正式 spec：`apps/desktop/test/e2e/conversation-session/composer/conversation-session-mention-selection.test.ts`。
 - Formal 显式 common+case replay：8/8 通过，artifact `desktop-e2e-20260904-073716-750`，证明不依赖 legacy provider fixture。
 - Default replay：两个 spec 共 10/10 通过，artifact `desktop-e2e-20260904-073755-068`，包含迁移后的 8 项与顶层保留的 2 项导航回归。
 - 本轮只迁移测试归属并增加无 provider 请求的硬断言，没有修改产品代码。未运行 Docker，也未做 Docker admission；不扩大此前跨平台覆盖结论。

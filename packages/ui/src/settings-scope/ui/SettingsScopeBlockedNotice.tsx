@@ -1,4 +1,6 @@
-import { LoaderCircle, WifiOff } from "lucide-react";
+import EmptyState from "@/components/kokonutui/empty-state.js";
+import { WifiOff } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import type { SettingsScopeDevice, SettingsScopeState } from "@/settings-scope/contract.js";
 
@@ -34,17 +36,13 @@ export function SettingsScopeBlockedNotice({
     device.kind === "local"
       ? intl.formatMessage({ id: "settings.scope.localDevice" })
       : device.name || intl.formatMessage({ id: "settings.machine.unknownRemote" });
-  const Icon = state === "offline" ? WifiOff : LoaderCircle;
+  const Icon = state === "offline" ? WifiOff : LoadingIcon;
   return (
-    <div
+    <EmptyState
+      icon={<Icon className="size-5" aria-hidden="true" />}
       data-testid="settings-scope-blocked"
       data-scope-blocked={state}
-      className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border px-4 py-8 text-center text-ui-base text-foreground-subtle"
     >
-      <Icon
-        className={state === "connecting" ? "size-4 animate-spin" : "size-4"}
-        aria-hidden="true"
-      />
       <span>
         {intl.formatMessage(
           {
@@ -56,6 +54,6 @@ export function SettingsScopeBlockedNotice({
           { device: name },
         )}
       </span>
-    </div>
+    </EmptyState>
   );
 }

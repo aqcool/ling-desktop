@@ -221,7 +221,7 @@ session runtime 都必须重新读取插件门控；禁用后新开对话不得�
 | Helper process/readiness | Host + Helper lifecycle | 是 | 只能影响 CUA tool readiness |
 | Broker transport facade | Host | 是 | Agent 连接契约保持不变 |
 | Agent process/runtime | Agent process manager | 否 | 仅 Agent 自身生命周期策略可修改 |
-| Session messages/active turn | Agent runtime/session store | 否 | Helper 不得清空或重建 |
+| Session messages/active turn | Agent packages/runtime/session store | 否 | Helper 不得清空或重建 |
 | Task index metadata | Host task index syncer | 否 | Helper ready 不得触发 Agent dispose |
 | CUA tool retry state | CUA broker client/facade | 是 | 只影响当前 CUA 请求 |
 | Desktop realtime | `desktop-continuous` attachment | 否 | 不插入 Helper 专用 replay 消息 |

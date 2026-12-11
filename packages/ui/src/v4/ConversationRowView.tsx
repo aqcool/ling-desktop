@@ -1,3 +1,6 @@
+import { ActionButton } from "@/components/ui/button.js";
+import HelpfulRating from "@/components/kokonutui/helpful-rating.js";
+import { Reply } from "@/components/kokonutui/ai-chat.js";
 import { GenUiMessageResponse } from "@/gen-ui/index.js";
 import { ConversationUserInputBubble } from "@/v4/ConversationUserInputBubble.js";
 import { expandTopicInputMessages } from "@/v4/topicInputMessages.js";
@@ -19,8 +22,6 @@ import {
   FileIcon,
   InfoIcon,
   PencilIcon,
-  ThumbsDownIcon,
-  ThumbsUpIcon,
   TrendingUpDownIcon,
   XIcon,
 } from "lucide-react";
@@ -44,7 +45,6 @@ import type {
   ConversationInputSource,
   ConversationRowTarget,
   HookInvocationRow,
-  ReasoningRow,
   SubagentRow,
   TimelineMarkerRow,
   ToolCallRow,
@@ -68,11 +68,7 @@ import {
 } from "@/ChatMediaAttachmentPreviewDialog.js";
 import type { PdfViewerRangeSource } from "@/components/ui/pdf-viewer.js";
 import { MessageAction, MessageActions } from "@/components/ai-elements/message.js";
-import {
-  Reasoning,
-  ReasoningContent,
-  ReasoningTrigger,
-} from "@/components/ai-elements/reasoning.js";
+import { ReasoningTimeline } from "@/components/kokonutui/ai-reasoning.js";
 import { cn } from "@/components/lib/utils.js";
 import { composerEditSessionKey, useComposerEditStore } from "@/composer-edit-mode/index.js";
 import { WorkflowToolSummary } from "@/v4/WorkflowToolSummary.js";
@@ -218,7 +214,7 @@ const SessionSourceHint = memo(function SessionSourceHint({ source }: { source: 
       data-source-session-id={source.sessionId}
     >
       {workspacePath ? (
-        <button
+        <ActionButton
           type="button"
           onClick={handleOpen}
           title={intl.formatMessage({ id: "conversation.fromSession.open" })}
@@ -226,7 +222,7 @@ const SessionSourceHint = memo(function SessionSourceHint({ source }: { source: 
           className="rounded-sm underline-offset-2 hover:text-foreground-subtle hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           {label}
-        </button>
+        </ActionButton>
       ) : (
         label
       )}
@@ -342,8 +338,6 @@ export interface ConversationRowViewProps {
   /** user 行的 edit 入口：进入底部 composer 编辑态，提交走 editUserQuery。 */
   onEdit?: UserInputEditHandler;
   editWorkspaceRewindAvailability?: EditWorkspaceRewindAvailability;
-  /** 嵌套在工具 Group 内时去掉 Reasoning 内容的重复左导线与缩进。 */
-  reasoningContentVariant?: "default" | "nested";
   /** renderer-only 提交状态；不写入协议 row，也不冒充已 drain 的历史事实。 */
   userInputStatus?: string;
   /**
@@ -483,6 +477,8 @@ const UserInputAttachmentList = memo(function UserInputAttachmentList({
     // 只丢弃读取结果不会停止底层分块传输，消息行卸载后仍可能拉取完整视频。
     // 预取生命周期必须通过 AbortSignal 贯穿 transport，及时释放文件 IO 与 IPC 资源。
     const controller = new AbortController();
+    const objectUrls = thumbnailObjectUrlsRef.current;
+    const urls = thumbnailUrlsRef.current;
     const mediaAttachments = attachments.flatMap((attachment, index) =>
       attachment.mime.startsWith("image/") || attachment.mime.startsWith("video/")
         ? [{ attachment, index }]
@@ -517,16 +513,16 @@ const UserInputAttachmentList = memo(function UserInputAttachmentList({
                   type: result.mediaType,
                 }),
               );
-          if (!isLocalUrl) thumbnailObjectUrlsRef.current.add(url);
+          if (!isLocalUrl) objectUrls.add(url);
           if (cancelled) {
             if (!isLocalUrl) {
-              thumbnailObjectUrlsRef.current.delete(url);
+              objectUrls.delete(url);
               URL.revokeObjectURL(url);
             }
             return;
           }
-          thumbnailUrlsRef.current.set(ref, url);
-          setThumbnailUrls(new Map(thumbnailUrlsRef.current));
+          urls.set(ref, url);
+          setThumbnailUrls(new Map(urls));
         } catch (error) {
           if (cancelled || controller.signal.aborted) return;
           if (!isVideo) setFailedRefs((current) => new Set(current).add(ref));
@@ -543,9 +539,9 @@ const UserInputAttachmentList = memo(function UserInputAttachmentList({
       cancelled = true;
       // Desktop local video 返回自定义协议 URL，不是 renderer 创建的 Blob；
       // 只释放本 effect 创建的 object URL，避免把本地媒体 URL 当成 Blob 生命周期管理。
-      for (const url of thumbnailObjectUrlsRef.current) URL.revokeObjectURL(url);
-      thumbnailObjectUrlsRef.current.clear();
-      thumbnailUrlsRef.current.clear();
+      for (const url of objectUrls) URL.revokeObjectURL(url);
+      objectUrls.clear();
+      urls.clear();
     };
   }, [attachmentIndices, attachmentKind, attachments, entityId, readAttachment, rowId, sessionId]);
 
@@ -1270,7 +1266,7 @@ const SingleUserInputRowView = memo(function SingleUserInputRowView({
         ) : null}
       </MessageActions>
       {editingInComposer ? (
-        <button
+        <ActionButton
           type="button"
           data-testid={testId(TID_V4_EDIT_IN_COMPOSER_HINT, String(row.rowId))}
           className="mt-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-ui-sm text-foreground-subtle hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused"
@@ -1278,7 +1274,7 @@ const SingleUserInputRowView = memo(function SingleUserInputRowView({
         >
           <PencilIcon className="size-3.5" aria-hidden />
           {intl.formatMessage({ id: "chat.composerEdit.inComposerHint" })}
-        </button>
+        </ActionButton>
       ) : null}
     </RowShell>
   );
@@ -1410,44 +1406,20 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
         tooltip={resolveTooltip(copyLabel)}
       />
       {entityId && onFeedbackChange ? (
-        <>
-          <MessageAction
-            aria-label={likeLabel}
-            aria-pressed={localFeedback === "like"}
-            label={likeLabel}
-            tooltip={resolveTooltip(likeLabel)}
-            data-testid={testId(TID_V4_FEEDBACK_LIKE, String(rowId))}
-            className={localFeedback === "like" ? "!bg-success/10" : undefined}
-            onClick={() => handleFeedback("like")}
-          >
-            <span
-              className={cn(
-                "relative inline-flex",
-                localFeedback === "like" && "zcode-reaction-burst",
-              )}
-            >
-              <ThumbsUpIcon className="size-3.5" />
-            </span>
-          </MessageAction>
-          <MessageAction
-            aria-label={dislikeLabel}
-            aria-pressed={localFeedback === "dislike"}
-            label={dislikeLabel}
-            tooltip={resolveTooltip(dislikeLabel)}
-            data-testid={testId(TID_V4_FEEDBACK_DISLIKE, String(rowId))}
-            className={localFeedback === "dislike" ? "!bg-warning/10" : undefined}
-            onClick={() => handleFeedback("dislike")}
-          >
-            <span
-              className={cn(
-                "relative inline-flex",
-                localFeedback === "dislike" && "zcode-reaction-burst",
-              )}
-            >
-              <ThumbsDownIcon className="size-3.5" />
-            </span>
-          </MessageAction>
-        </>
+        <HelpfulRating
+          value={localFeedback}
+          onChange={handleFeedback}
+          positive={{
+            label: likeLabel,
+            tooltip: resolveTooltip(likeLabel),
+            testId: testId(TID_V4_FEEDBACK_LIKE, String(rowId)),
+          }}
+          negative={{
+            label: dislikeLabel,
+            tooltip: resolveTooltip(dislikeLabel),
+            testId: testId(TID_V4_FEEDBACK_DISLIKE, String(rowId)),
+          }}
+        />
       ) : null}
       {onFork && entityId ? (
         forkToWorktree ? (
@@ -1538,7 +1510,7 @@ const AssistantTextRowView = memo(function AssistantTextRowView({
       {/* Bugfix：MessageResponse 只消费自身声明的 props，不会把 data-* 透传到真实 DOM，
           导致 assistant 正文虽然在 JSX 上标了 selectable，框选逻辑却永远找不到该区域。
           selectable 语义必须放在稳定的 DOM 包装层上，完成态和 streaming 共用同一路径。 */}
-      <div ref={textElement} data-conversation-selectable="true" className="w-full text-ui-base">
+      <Reply ref={textElement} streaming={streaming}>
         <GenUiMessageResponse
           completed={row.state === "complete"}
           messageKey={`${row.rowId}:${row.entityId ?? ""}`}
@@ -1558,7 +1530,7 @@ const AssistantTextRowView = memo(function AssistantTextRowView({
         >
           {visibleText}
         </GenUiMessageResponse>
-      </div>
+      </Reply>
       {codeCommentCardsEnabled && codeCommentCards && codeCommentCards.length > 0 ? (
         <div className="mt-3">
           <AssistantCodeCommentCards
@@ -1609,41 +1581,6 @@ const AssistantTextRowView = memo(function AssistantTextRowView({
           )}
         />
       ) : null}
-    </RowShell>
-  );
-});
-
-const ReasoningRowView = memo(function ReasoningRowView({
-  row,
-  contentVariant,
-}: {
-  row: ReasoningRow;
-  contentVariant?: "default" | "nested";
-}) {
-  const streaming = row.state === "streaming";
-  // 外观对齐旧 ThoughtBlock（旧版 chatMessageParts）：ai-elements Reasoning
-  // 折叠组件。交互调整原因：流式 reasoning 默认展开会持续挤压工具和正文空间；
-  // 现在 streaming/complete 都默认收起，只保留运行态文案，用户可手动展开。
-  // autoCollapseKey 仍保证状态边界不会覆盖已经发生过的用户交互。
-  const durationSeconds =
-    row.durationMs !== undefined ? Math.max(1, Math.ceil(row.durationMs / 1000)) : undefined;
-  if (streaming && row.text.length === 0) {
-    return null;
-  }
-  return (
-    <RowShell rowId={row.rowId}>
-      <Reasoning
-        className="w-full"
-        isStreaming={streaming}
-        autoCollapseKey={streaming ? null : row.state}
-        {...(durationSeconds !== undefined ? { duration: durationSeconds } : {})}
-      >
-        {/* Bug 原因：附件重构合并时误丢了 streamingText 接线，导致摘要组件仍在但永远收到空文本。 */}
-        <ReasoningTrigger streamingText={row.text} />
-        <div data-conversation-selectable="true">
-          <ReasoningContent variant={contentVariant}>{row.text}</ReasoningContent>
-        </div>
-      </Reasoning>
     </RowShell>
   );
 });
@@ -1907,7 +1844,6 @@ function ConversationRowViewImpl({
   assistantPreviewCardsAutoOpenKey,
   assistantCodeCommentCards,
   assistantCodeCommentProjectionEnabled,
-  reasoningContentVariant,
   userInputStatus,
 }: ConversationRowViewProps) {
   switch (row.kind) {
@@ -1942,7 +1878,7 @@ function ConversationRowViewImpl({
       // 关闭“显示思考过程”只隐藏每轮后续 reasoning；首条 reasoning
       // 是该轮最小必要思考提示，必须由 turn 全序派生的 rowId 保留下来。
       return isConversationReasoningRowVisible(row.rowId, context) ? (
-        <ReasoningRowView row={row} contentVariant={reasoningContentVariant} />
+        <ReasoningTimeline items={[{ kind: "row", row, key: String(row.rowId) }]} />
       ) : null;
     case "turnHeader":
       return <TurnHeaderRowView row={row} />;

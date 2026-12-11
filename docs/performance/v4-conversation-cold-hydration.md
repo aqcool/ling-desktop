@@ -484,7 +484,7 @@ activation、真实 SQLite 读取、transcript/event 合成及协议进程启动
 
 ### Persisted 2000-turn fixture
 
-fixture `sess_perf_large_20260714130421_2dee7a7b` 含 2000 turns、4000 messages、13339 parts、4000 tool parts 和 60 todos。基线 artifact 位于 `packages/desktop/.e2e-artifacts/large-task-2000-turns-20260714/`。
+fixture `sess_perf_large_20260714130421_2dee7a7b` 含 2000 turns、4000 messages、13339 parts、4000 tool parts 和 60 todos。基线 artifact 位于 `apps/desktop/.e2e-artifacts/large-task-2000-turns-20260714/`。
 
 | Implementation checkpoint                    | `subscribeConversationV4` | Observation                                                                                   |
 | -------------------------------------------- | -------------------------: | --------------------------------------------------------------------------------------------- |

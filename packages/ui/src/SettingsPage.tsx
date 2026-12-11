@@ -1,3 +1,4 @@
+import { SelectedTab, TabMotionGroup } from "@/components/kokonutui/smooth-tab.js";
 import { DataSyncSection } from "@/data-sync/index.js";
 import { getWorkspaceSourceServerId } from "@/conversation-workspace-target/sourceIdentity.js";
 /* oxlint-disable eslint(max-lines) */
@@ -33,7 +34,7 @@ import {
   TID_SETTINGS_USAGE_TAB,
   testId,
 } from "@zcode/shared/test-ids";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { toast } from "@/components/ui/toast.js";
 import { DesktopWindowFrame } from "@/DesktopWindowFrame.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -244,27 +245,28 @@ function SettingsSidebarButton({
 } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <ControlHintTooltip title={label} side="right" align="center">
-      <button
+      <ActionButton
         {...buttonProps}
         type={buttonProps.type ?? "button"}
         aria-label={label}
         className={cn(
-          "flex h-8 w-full items-center gap-2 rounded-xl px-2.5 text-left transition-colors",
+          "relative isolate flex h-8 w-full items-center gap-2 rounded-xl px-2.5 text-left transition-colors",
           "max-lg:mx-auto max-lg:size-10 max-lg:justify-center max-lg:px-0",
           "compact-web:mx-0 compact-web:h-8 compact-web:w-auto compact-web:shrink-0 compact-web:px-2.5",
           active
-            ? "bg-surface-hover text-foreground"
+            ? "font-medium text-foreground"
             : "text-remote-foreground-muted hover:bg-surface-hover hover:text-foreground",
           className,
         )}
       >
+        {active && <SelectedTab />}
         <span className="flex size-4 shrink-0 items-center justify-center text-current">
           <Icon className="size-4 text-foreground" />
         </span>
         <span className="min-w-0 flex-1 max-lg:sr-only compact-web:not-sr-only">
           {children ?? <span className="truncate text-ui-base text-foreground">{label}</span>}
         </span>
-      </button>
+      </ActionButton>
     </ControlHintTooltip>
   );
 }
@@ -1291,67 +1293,69 @@ export function SettingsPage({
                 />
               </div>
 
-              <nav
-                ref={settingsNavRef}
-                aria-label={intl.formatMessage({ id: "settings.navLabel" })}
-                className="flex-1 overflow-y-auto px-2 pb-3 compact-web:min-w-0 compact-web:overflow-x-auto compact-web:overflow-y-hidden compact-web:py-1.5"
-              >
-                <div className="space-y-4 compact-web:flex compact-web:items-center compact-web:gap-2 compact-web:space-y-0">
-                  {settingsSectionGroups.map((group, groupIndex) => {
-                    const groupLabel = intl.formatMessage({
-                      id: group.titleId,
-                    });
-                    const groupLabelId = `settings-sidebar-group-${group.id}`;
+              <TabMotionGroup>
+                <nav
+                  ref={settingsNavRef}
+                  aria-label={intl.formatMessage({ id: "settings.navLabel" })}
+                  className="flex-1 overflow-y-auto px-2 pb-3 compact-web:min-w-0 compact-web:overflow-x-auto compact-web:overflow-y-hidden compact-web:py-1.5"
+                >
+                  <div className="space-y-4 compact-web:flex compact-web:items-center compact-web:gap-2 compact-web:space-y-0">
+                    {settingsSectionGroups.map((group, groupIndex) => {
+                      const groupLabel = intl.formatMessage({
+                        id: group.titleId,
+                      });
+                      const groupLabelId = `settings-sidebar-group-${group.id}`;
 
-                    return (
-                      <div
-                        key={group.id}
-                        role="group"
-                        aria-labelledby={groupLabelId}
-                        className={cn(
-                          "space-y-1 compact-web:flex compact-web:shrink-0 compact-web:items-center compact-web:gap-1 compact-web:space-y-0",
-                          groupIndex > 0 &&
-                            "max-lg:border-t max-lg:border-border max-lg:pt-3 compact-web:border-t-0 compact-web:border-l compact-web:pt-0 compact-web:pl-2",
-                        )}
-                      >
+                      return (
                         <div
-                          id={groupLabelId}
-                          className="px-2.5 pb-1 text-ui-sm font-medium text-remote-foreground-muted max-lg:sr-only"
+                          key={group.id}
+                          role="group"
+                          aria-labelledby={groupLabelId}
+                          className={cn(
+                            "space-y-1 compact-web:flex compact-web:shrink-0 compact-web:items-center compact-web:gap-1 compact-web:space-y-0",
+                            groupIndex > 0 &&
+                              "max-lg:border-t max-lg:border-border max-lg:pt-3 compact-web:border-t-0 compact-web:border-l compact-web:pt-0 compact-web:pl-2",
+                          )}
                         >
-                          {groupLabel}
-                        </div>
-                        {group.sections
-                          .filter(({ id }) => isSettingsSectionAvailable(id, Boolean(isDesktop)))
-                          .map(({ id, icon: Icon, titleId }) => {
-                            const isActive = activeSection === id;
-                            const label = intl.formatMessage({ id: titleId });
+                          <div
+                            id={groupLabelId}
+                            className="px-2.5 pb-1 text-ui-sm font-medium text-remote-foreground-muted max-lg:sr-only"
+                          >
+                            {groupLabel}
+                          </div>
+                          {group.sections
+                            .filter(({ id }) => isSettingsSectionAvailable(id, Boolean(isDesktop)))
+                            .map(({ id, icon: Icon, titleId }) => {
+                              const isActive = activeSection === id;
+                              const label = intl.formatMessage({ id: titleId });
 
-                            return (
-                              <SettingsSidebarButton
-                                key={id}
-                                icon={Icon}
-                                label={label}
-                                active={isActive}
-                                aria-current={isActive ? "page" : undefined}
-                                data-testid={testId(TID_SETTINGS_SECTION_NAV, id)}
-                                data-settings-section-nav={id}
-                                onClick={() => {
-                                  navigateToSettingsSection(id);
-                                }}
-                              >
-                                <span className="flex min-w-0 flex-1 items-center gap-2">
-                                  <span className="truncate text-ui-base text-foreground">
-                                    {label}
+                              return (
+                                <SettingsSidebarButton
+                                  key={id}
+                                  icon={Icon}
+                                  label={label}
+                                  active={isActive}
+                                  aria-current={isActive ? "page" : undefined}
+                                  data-testid={testId(TID_SETTINGS_SECTION_NAV, id)}
+                                  data-settings-section-nav={id}
+                                  onClick={() => {
+                                    navigateToSettingsSection(id);
+                                  }}
+                                >
+                                  <span className="flex min-w-0 flex-1 items-center gap-2">
+                                    <span className="truncate text-ui-base text-foreground">
+                                      {label}
+                                    </span>
                                   </span>
-                                </span>
-                              </SettingsSidebarButton>
-                            );
-                          })}
-                      </div>
-                    );
-                  })}
-                </div>
-              </nav>
+                                </SettingsSidebarButton>
+                              );
+                            })}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </nav>
+              </TabMotionGroup>
 
               <div className="max-lg:hidden">
                 <WorkspaceSidebarFooter

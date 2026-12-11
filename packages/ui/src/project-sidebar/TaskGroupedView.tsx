@@ -1,3 +1,4 @@
+import EmptyState from "@/components/kokonutui/empty-state.js";
 import { buildTaskWorkspaceKey } from "@/lib/taskQueryCache.js";
 import { useComposerClientNamespace } from "@/hooks/useServices.js";
 import { readComposerWorkspaceScope } from "@/v4/composer/composerDraftStore.js";
@@ -504,9 +505,7 @@ export function TaskGroupedView({
             }
           />
           {drag.view.nodes.length === 0 && draftGroupId === undefined && !loading && (
-            <div className="px-3 py-2 text-ui-base text-foreground-subtle">
-              {intl.formatMessage({ id: "taskList.noTasks" })}
-            </div>
+            <EmptyState compact>{intl.formatMessage({ id: "taskList.noTasks" })}</EmptyState>
           )}
           {organization.error && (
             <p role="alert" className="px-3 text-ui-sm text-destructive">

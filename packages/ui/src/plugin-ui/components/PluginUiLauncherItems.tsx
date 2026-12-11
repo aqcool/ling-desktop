@@ -1,3 +1,4 @@
+import { tileClass } from "@/components/ui/card.js";
 import { documentViewerInstance } from "@/plugin-ui/contract.js";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
 import { toast } from "@/components/ui/toast.js";
@@ -11,7 +12,7 @@ import {
 import { isValidElement, useEffect, type ReactElement, type ReactNode } from "react";
 import { PluginStoreAvatar } from "@/settings/PluginStoreAvatar.js";
 import { PuzzleIcon, type LucideIcon } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button.js";
+import { ActionButton, buttonVariants } from "@/components/ui/button.js";
 import { Spinner } from "@/components/ui/spinner.js";
 import { cn } from "@/components/lib/utils.js";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu.js";
@@ -69,15 +70,15 @@ export function PluginUiLauncherItems(props: PluginUiLauncherItemsProps) {
         role="status"
         aria-label={label}
         data-testid="side-pane-ui-loading"
-        className="col-span-full grid min-w-0 grid-cols-1 gap-x-8 gap-y-1 @min-[36rem]/launcher:grid-cols-2"
+        className="col-span-full grid min-w-0 grid-cols-1 gap-3 @min-[36rem]/launcher:grid-cols-2"
       >
         {[0, 1, 2, 3, 4, 5, 6, 7].map((index) => (
           <div
             key={index}
             aria-hidden="true"
-            className="flex min-w-0 items-center gap-3 rounded-xl px-2 py-2.5 motion-safe:animate-pulse"
+            className="flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-card p-3 motion-safe:animate-pulse"
           >
-            <span className="size-12 shrink-0 rounded-xl bg-surface" />
+            <span className="size-10 shrink-0 rounded-xl bg-surface" />
             <span className="min-w-0 flex-1">
               <span
                 className={cn(
@@ -186,7 +187,7 @@ export function PluginUiLauncherItems(props: PluginUiLauncherItemsProps) {
             avatar={
               <PluginStoreAvatar
                 item={item}
-                className="size-12"
+                className="size-10"
                 fallbackIcon={<PuzzleIcon className="size-6" />}
               />
             }
@@ -248,7 +249,7 @@ export function SidePaneLauncherRow({
     <>
       {/* 应用插件复用市场图标来源；固定 PuzzleIcon 会忽略已发布的品牌图片。 */}
       {avatar ?? (
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-surface">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface ring-1 ring-inset ring-border">
           {isValidElement(Icon) ? (
             Icon
           ) : (
@@ -281,19 +282,19 @@ export function SidePaneLauncherRow({
         data-side-pane-open-tab-item={itemId}
         data-testid={testId}
         title={title}
-        className="flex w-full min-w-0 items-center gap-3 rounded-xl px-2 py-2.5 text-left"
+        className={tileClass(false)}
       >
         {content}
       </div>
     );
   }
   return (
-    <button
+    <ActionButton
       type="button"
       data-side-pane-open-tab-item={itemId}
       data-testid={testId}
       title={title}
-      className="flex w-full min-w-0 items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused"
+      className={tileClass(true)}
       onClick={onOpen}
       disabled={disabled}
       aria-busy={loading || undefined}
@@ -303,7 +304,7 @@ export function SidePaneLauncherRow({
         aria-hidden="true"
         className={cn(
           buttonVariants({ variant: "secondary", size: "sm" }),
-          "shrink-0 rounded-full",
+          "shrink-0 rounded-full bg-surface px-2.5 text-foreground-subtle",
         )}
       >
         {loading ? (
@@ -315,6 +316,6 @@ export function SidePaneLauncherRow({
         ) : null}
         {actionLabel ?? intl.formatMessage({ id: "settings.plugins.store.ui.open" })}
       </span>
-    </button>
+    </ActionButton>
   );
 }

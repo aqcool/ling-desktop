@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { CircleHelp, LoaderCircle } from "lucide-react";
+import { CircleHelp } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { ZCODE_AGENT_PROVIDER, type ZCodeConfigOption } from "@zcode/shared";
 import { ThoughtLevelCycleControl } from "@/chat-input-toolbar/ThoughtLevelCycleControl.js";
 import type { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -53,7 +54,7 @@ export function SubagentReasoningField({
         className="inline-flex h-8 items-center gap-1 rounded-lg border border-input-border bg-input px-2 py-1.5 text-ui-base text-foreground-subtle"
       >
         {loading ? (
-          <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+          <LoadingIcon className="size-4" aria-hidden="true" />
         ) : (
           <CircleHelp className="size-4" aria-hidden="true" />
         )}

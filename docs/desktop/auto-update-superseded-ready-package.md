@@ -43,7 +43,7 @@
 
 ### 退出意图回归入口
 
-`node packages/desktop/scripts/auto-update-install-reentry-smoke.mjs` 在隔离 userData 中运行真实 Electron、生产更新器模块和锁定的 electron-updater：
+`node apps/desktop/scripts/auto-update-install-reentry-smoke.mjs` 在隔离 userData 中运行真实 Electron、生产更新器模块和锁定的 electron-updater：
 
 - 默认 / `--pending-check` / `--preparing-download-failure`：Mac 异步安装交接、挂起检查及准备期重复命令。
 - `--native-install-error`：Mac staging 失败只恢复重启一次。

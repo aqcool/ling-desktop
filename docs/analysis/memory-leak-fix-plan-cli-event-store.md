@@ -1,6 +1,6 @@
 # 内存泄漏修复规划：CLI 内存 event store 的保留策略
 
-状态：**已实现**（spec 见 `apps/zcode-cli/docs/design/v2/session-event-store-retention.md`；用户已确认一 turn 滞后淘汰。本文保留为决策过程记录）
+状态：**已实现**（spec 见 `tools/zcode-cli/docs/design/v2/session-event-store-retention.md`；用户已确认一 turn 滞后淘汰。本文保留为决策过程记录）
 
 关联：审计报告 `docs/analysis/memory-leak-audit-2026-09-03.md`；观测能力 `docs/monitoring/memory-diagnostics-log.md`（已落地，`eventRows` 计数器就是本项的前后对照证据）。
 
@@ -109,7 +109,7 @@
 
 - 桌面端连本地 CLI 跑 >30 分钟流式长会话，看 `~/.zcode/cli/log` 里 `memory_sample` 的 `eventRows` 曲线：修复前随 token 线性上升，修复后在 turn 间回落。
 - V4 pane 与 legacy bot 流同时订阅、断网重连走 `afterSeq` 回放；rewind / fork / compact 后再回放。
-- 通过 `pnpm --filter @zcode/desktop test:e2e -- --spec <spec>` 运行覆盖 streaming / replay 的正式会话用例。
+- 通过 `pnpm --filter @ling/desktop test:e2e -- --spec <spec>` 运行覆盖 streaming / replay 的正式会话用例。
 
 ## 五、如何保证对其他模块修改的可测试性
 
@@ -123,7 +123,7 @@
 
 ## 六、交付顺序
 
-1. `docs`：本文转 spec 到 `apps/zcode-cli/docs/design/v2/session-event-store-retention.md`，同步更新 `docs/design/v2/session-idle-deactivation.md`（record 释放时 `deleteSession`）与 `docs/conversation-product-protocol.md`（legacy 回放行为变化）。
+1. `docs`：本文转 spec 到 `tools/zcode-cli/docs/design/v2/session-event-store-retention.md`，同步更新 `docs/design/v2/session-idle-deactivation.md`（record 释放时 `deleteSession`）与 `docs/conversation-product-protocol.md`（legacy 回放行为变化）。
 2. `refactor(cli): in-place event append, seq counter, deleteSession on release`（Phase 1 + 消费者改读计数器 + DI seam + 合同测试 + 删除测试替身）。
 3. `feat(cli): turn-window retention for transient session events`（Phase 2 + 新增集成/perf 用例 + getStats 扩展）。
 4. 并行小 MR：main `will-download` / `streamBatches`，renderer shiki / snapshot LRU。

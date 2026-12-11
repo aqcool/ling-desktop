@@ -1,4 +1,4 @@
-import { LoaderCircle } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -59,7 +59,7 @@ export function WindowsChromeImportConsentDialog({
               onConfirm();
             }}
           >
-            {importing ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
+            {importing ? <LoadingIcon className="size-4" aria-hidden="true" /> : null}
             {intl.formatMessage({ id: "settings.browser.import.adminConfirmAction" })}
           </AlertDialogAction>
         </AlertDialogFooter>

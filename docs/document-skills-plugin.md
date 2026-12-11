@@ -4,10 +4,10 @@
 
 | 插件          | Skill | 源码目录                                       |
 | ------------- | ----- | ---------------------------------------------- |
-| documents     | docx  | `apps/zcode-cli/packages/documents-plugin`     |
-| pdf           | pdf   | `apps/zcode-cli/packages/pdf-plugin`           |
-| presentations | pptx  | `apps/zcode-cli/packages/presentations-plugin` |
-| spreadsheets  | xlsx  | `apps/zcode-cli/packages/spreadsheets-plugin`  |
+| documents     | docx  | `tools/zcode-cli/packages/documents-plugin`     |
+| pdf           | pdf   | `tools/zcode-cli/packages/pdf-plugin`           |
+| presentations | pptx  | `tools/zcode-cli/packages/presentations-plugin` |
+| spreadsheets  | xlsx  | `tools/zcode-cli/packages/spreadsheets-plugin`  |
 
 ## 来源
 
@@ -15,7 +15,7 @@
 
 此前的生产内容来自插件主仓库，LibreOffice 增量最后一次导入自本地上游 commit `583d3759112d8350d93f58cb4848600da590d6b5`（TREE `970a9044e75d27355913f5cf01b1a43b8cfc70b6`）。来源及 63 项逐文件记录见 [08-source-import.json](issues/document-tool-preinstall/08-source-import.json)，仅作历史记录。
 
-查看器产物仍由本仓库 [office-runtime](../apps/zcode-cli/packages/office-runtime/CONTRACT.md) 构建，遵循 [内置查看面板规格](plugins/2026-10-15-office-viewer-builtin-panels-spec.md)。
+查看器产物仍由本仓库 [office-runtime](../tools/zcode-cli/packages/office-runtime/CONTRACT.md) 构建，遵循 [内置查看面板规格](plugins/2026-10-15-office-viewer-builtin-panels-spec.md)。
 
 非受管环境保留已有的程序发现与安装语义；系统程序不设最低版本门槛。
 

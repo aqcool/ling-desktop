@@ -138,9 +138,9 @@ jobs:
               export CUSTOM_DMGBUILD_PATH="$GITHUB_WORKSPACE/release-tools/.github/scripts/build-unsigned-intel-dmg.sh"
             fi
           fi
-          corepack pnpm --filter @zcode/desktop run bundle --os "$TARGET_OS" --arch "$TARGET_ARCH"
+          corepack pnpm --filter @ling/desktop run bundle --os "$TARGET_OS" --arch "$TARGET_ARCH"
           if [[ "$TARGET_OS" == mac && "$ZCODE_AUTO_UPDATE" == 1 ]]; then
-            image="packages/desktop/dist/LING-$RELEASE_VERSION-mac-$TARGET_ARCH.dmg"
+            image="apps/desktop/dist/LING-$RELEASE_VERSION-mac-$TARGET_ARCH.dmg"
             xcrun notarytool submit "$image" --apple-id "$APPLE_ID" \
               --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID" \
               --no-s3-acceleration --wait
@@ -161,7 +161,7 @@ jobs:
           if ($env:ZCODE_AUTO_UPDATE -eq "1" -and (-not $env:WIN_CSC_LINK -or -not $env:WIN_CSC_KEY_PASSWORD)) {
             throw "Missing LING_WIN_CSC_LINK or LING_WIN_CSC_KEY_PASSWORD"
           }
-          corepack pnpm --filter @zcode/desktop run bundle --os $env:TARGET_OS --arch $env:TARGET_ARCH
+          corepack pnpm --filter @ling/desktop run bundle --os $env:TARGET_OS --arch $env:TARGET_ARCH
       - name: Run packaged agent and collect installers
         run: node release-tools/.github/scripts/qualify-release.mjs
       - uses: actions/upload-artifact@v4

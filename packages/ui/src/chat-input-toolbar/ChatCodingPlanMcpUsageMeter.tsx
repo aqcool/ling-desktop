@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { InfoIcon } from "lucide-react";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { cn } from "@/components/lib/utils.js";
@@ -30,14 +31,14 @@ export function ChatCodingPlanMcpUsageMeter({
     <span className="flex min-w-0 items-center gap-1">
       <span className="min-w-0 truncate text-foreground-subtle">{label}</span>
       <ControlHintTooltip title={description} standalone>
-        <button
+        <ActionButton
           type="button"
           aria-label={description}
           className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-foreground-subtle transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           data-context-mcp-info="true"
         >
           <InfoIcon aria-hidden="true" className="size-3.5" />
-        </button>
+        </ActionButton>
       </ControlHintTooltip>
     </span>
   );

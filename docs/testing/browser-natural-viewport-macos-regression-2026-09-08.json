@@ -119,7 +119,7 @@
   "green": {
     "kind": "real Electron with model decisions replayed; production Node REPL -> Host/Main -> Chromium",
     "runId": "desktop-e2e-20260908-042444-192",
-    "artifacts": "packages/desktop/.e2e-artifacts/desktop-e2e-20260908-042444-192/zoom-coordinates",
+    "artifacts": "apps/desktop/.e2e-artifacts/desktop-e2e-20260908-042444-192/zoom-coordinates",
     "natural": {
       "before": {
         "dpr": 1.6528925895690918,

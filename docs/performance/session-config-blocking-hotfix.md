@@ -77,7 +77,7 @@ OffPeakCreate -> 现有审批 -> Host 灰度/套餐/模型 -> createTask -> 取�
 
 续发/恢复行的页面绑定 0 表示 Enter 前已打开该会话。基线有 8 个配置请求、0 个响应，
 最终发送后因工具列表没有 OffPeakCreate 而失败；修复三个阶段分别 6/6/10 请求、始终 0 响应。
-原始证据在工作区 `packages/desktop/.e2e-artifacts/scb-baseline/` 与 `scb-final/`，
+原始证据在工作区 `apps/desktop/.e2e-artifacts/scb-baseline/` 与 `scb-final/`，
 各自 `timing-reviewed.json` 保留关联 session id 与原始时间戳，runtime-logs 保留接纳日志。
 
 新增用例进一步要求 Enter 到 HTTP 小于现有单次配置超时 15 秒，不能以“等超时后最终成功”通过。

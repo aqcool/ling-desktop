@@ -49,7 +49,7 @@ SCT07 的显式项目过滤使用 `{{appControlTargetProjectRef}}`，只能取�
 独立 CLI 的进程 E2E 由 bootstrap 现有 Vitest 入口收集，定向执行：
 
 ```bash
-pnpm --dir apps/zcode-cli/packages/bootstrap exec vitest run tests/session-control/standalone-process.e2e.test.ts
+pnpm --dir tools/zcode-cli/packages/bootstrap exec vitest run tests/session-control/standalone-process.e2e.test.ts
 ```
 
 该用例启动生产 `packages/cli/src/main.ts` 子进程，本地受控 Provider 编排 ToolSearch 与实际工具调用；
@@ -59,7 +59,7 @@ pnpm --dir apps/zcode-cli/packages/bootstrap exec vitest run tests/session-contr
 SCT08 的独立 TUI 审批用例同样由 bootstrap Vitest 收集：
 
 ```bash
-pnpm --dir apps/zcode-cli/packages/bootstrap exec vitest run tests/session-control/standalone-tui-approval.e2e.test.ts
+pnpm --dir tools/zcode-cli/packages/bootstrap exec vitest run tests/session-control/standalone-tui-approval.e2e.test.ts
 ```
 
 它在伪终端中启动生产 `zcode tui`，用终端模拟器还原画面后再断言，按键经伪终端写入。
@@ -86,7 +86,7 @@ E2E 落地回答“怎么稳定测”：
 2. 运行 manual/capture，自动执行用户路径并留下 UI、network、log、session artifact。
 3. 人工 review 产品表现，确认 case 语义。
 4. 整理 provider replay fixture 和文件 fixture，形成正式测试合同。
-5. 从场景目录移除 `manual-review/pending`，保留 `packages/desktop/test/e2e/conversation-session/<scenario>/`。
+5. 从场景目录移除 `manual-review/pending`，保留 `apps/desktop/test/e2e/conversation-session/<scenario>/`。
 6. 跑本地 default replay。
 7. MR 与 GitLab Web pipeline 通过手动 optional job 跑正式目录下的 default replay。入口复用 `ZCODE_E2E_SPEC=./test/e2e/conversation-session/**/*.test.ts` 等递归 glob，配合 `ZCODE_E2E_EXCLUDE_SPEC=./test/e2e/**/manual-review/**/*.test.ts` 排除候选。分片与 MR 增量选择在展开后同样排除候选，场景目录不改变准入状态。
 
@@ -352,10 +352,10 @@ capture artifact 是证据，不是最终测试合同。正式 E2E 使用 case-l
 推荐目录：
 
 ```text
-packages/desktop/test/e2e/fixtures/upstream/common.json
-packages/desktop/test/e2e/fixtures/upstream/conversation-session/<case-name>.json
-packages/desktop/test/e2e/fixtures/fs/conversation-session/<case-name>/
-packages/desktop/test/e2e/fixtures/cases/conversation-session/<case-name>.json
+apps/desktop/test/e2e/fixtures/upstream/common.json
+apps/desktop/test/e2e/fixtures/upstream/conversation-session/<case-name>.json
+apps/desktop/test/e2e/fixtures/fs/conversation-session/<case-name>/
+apps/desktop/test/e2e/fixtures/cases/conversation-session/<case-name>.json
 ```
 
 - `upstream/common.json`：真正跨 case 复用的辅助响应，例如标题生成。
@@ -385,10 +385,10 @@ Bash relative path ───────────┘
 
 该合同保证 macOS、Linux 和 Windows Git Bash 下的 Node/spec、工具执行与 shell barrier 指向同一文件。新增或修改 conversation E2E 时，fixture contract check 之外还必须通过裸 `/tmp` 审计。
 
-**已知问题（2026-11-05）：隔离 HOME 挡不住仓库根目录的项目配置。** `.e2e-home-<runId>` 在 `packages/desktop/` 下，CLI 读项目配置时从 workspace 一直向上读到仓库根目录，所以开发者本地未提交的 `<repo>/.zcode/config.json` 会进入 E2E。
+**已知问题（2026-11-05）：隔离 HOME 挡不住仓库根目录的项目配置。** `.e2e-home-<runId>` 在 `apps/desktop/` 下，CLI 读项目配置时从 workspace 一直向上读到仓库根目录，所以开发者本地未提交的 `<repo>/.zcode/config.json` 会进入 E2E。
 
 ```text
-packages/desktop/.e2e-home-<runId>/ZCodeProject   E2E workspace
+apps/desktop/.e2e-home-<runId>/ZCodeProject   E2E workspace
         ↑ 项目配置向上发现
 <repo>/.zcode/config.json                         开发者本地修改也会生效
 ```
@@ -482,7 +482,7 @@ pending case 已有 case-local fixture 时，可以在转正前直接检查合�
 同时要求两个 fixture JSON 的 `spec` 指向 canonical formal target：
 
 ```bash
-pnpm --filter @zcode/desktop e2e:fixture:check -- \
+pnpm --filter @ling/desktop e2e:fixture:check -- \
   --spec ./test/e2e/conversation-session/<scenario>/manual-review/pending/<case>.test.ts
 ```
 
@@ -492,8 +492,8 @@ provider transport 切到 replay，但仍保留 `ZCODE_E2E_MANUAL_REVIEW=1` 的 
 避免把回放证据误当成真实 provider capture：
 
 ```bash
-E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json,packages/desktop/test/e2e/fixtures/upstream/conversation-session/<case>.json \
-  pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec \
+E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json,apps/desktop/test/e2e/fixtures/upstream/conversation-session/<case>.json \
+  pnpm --filter @ling/desktop exec wdio run wdio.conf.ts --spec \
   './test/e2e/conversation-session/<scenario>/manual-review/pending/<case>.test.ts'
 ```
 
@@ -512,7 +512,7 @@ E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/com
 review 已确认的 pending case 使用 promotion 工具做机械转正：
 
 ```bash
-pnpm --filter @zcode/desktop e2e:promote -- --spec ./test/e2e/conversation-session/<scenario>/manual-review/pending/<case>.test.ts --reviewed --apply
+pnpm --filter @ling/desktop e2e:promote -- --spec ./test/e2e/conversation-session/<scenario>/manual-review/pending/<case>.test.ts --reviewed --apply
 ```
 
 promotion 工具只做确定性脚手架：
@@ -532,12 +532,12 @@ formal audit，开发者必须在 pending 阶段根据人工 review 和请求分
 manifest 与 provider fixture 的 `spec` 都指向 canonical formal target；audit 未通过时不会完成转正。转正后再运行：
 
 ```bash
-pnpm --filter @zcode/desktop e2e:fixture:check -- --spec ./test/e2e/conversation-session/<scenario>/<case>.test.ts
+pnpm --filter @ling/desktop e2e:fixture:check -- --spec ./test/e2e/conversation-session/<scenario>/<case>.test.ts
 
-E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json,packages/desktop/test/e2e/fixtures/upstream/conversation-session/<case>.json \
-  pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/<scenario>/<case>.test.ts'
+E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json,apps/desktop/test/e2e/fixtures/upstream/conversation-session/<case>.json \
+  pnpm --filter @ling/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/<scenario>/<case>.test.ts'
 
-pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/<scenario>/<case>.test.ts'
+pnpm --filter @ling/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/<scenario>/<case>.test.ts'
 ```
 
 第一条 replay 命令显式只加载 common + case-local fixture，用来证明正式 case 不依赖 legacy `provider-basic.json` 的专用兜底。

@@ -739,7 +739,7 @@ export interface IZCodeAgentService {
   /**
    * 该 workspace 的 CLI 是否在 runtime/capabilities 中声明 extensionInputSource（只供 Host 进程内调用）。
    * 代扩展发消息前必须确认；false 时调用方报 unavailable，不去掉来源后发送
-   * （apps/zcode-cli/docs/design/v2/conversation-input-source.md §7）。
+   * （tools/zcode-cli/docs/design/v2/conversation-input-source.md §7）。
    */
   supportsExtensionInputSource?(target: ZCodeAgentWorkspaceTarget): Promise<boolean>;
   /**
@@ -1075,7 +1075,7 @@ export interface IZCodeAgentService {
     params: ZCodeAgentWorkspaceTarget,
   ): Event<ConversationTelemetryFact>;
   /**
-   * context 组成（apps/zcode-cli/docs/design/v2/model/context-composition.md §3.6）。
+   * context 组成（tools/zcode-cli/docs/design/v2/model/context-composition.md §3.6）。
    * existing-only：工作区没有运行中的 CLI、会话不在内存、旧 CLI（method-not-found）都返回 null，不启动 CLI。
    */
   getContextComposition?(

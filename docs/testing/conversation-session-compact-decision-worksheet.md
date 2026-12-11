@@ -107,7 +107,7 @@ request 次序以及 goal target terminal 状态。
 - 主路径 catalog：[conversation-session-case-catalog.md](../conversation-session-case-catalog.md)
 - 覆盖矩阵：[conversation-session-e2e-coverage-matrix.md](./conversation-session-e2e-coverage-matrix.md)
 - 决策 backlog：[conversation-session-decision-backlog.md](./conversation-session-decision-backlog.md)
-- compact 回放用例：`packages/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-compact*.test.ts`
+- compact 回放用例：`apps/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-compact*.test.ts`
 
 ## 当前缺口
 
@@ -195,7 +195,7 @@ request 次序以及 goal target terminal 状态。
 | Runtime/Log | task runtime 状态、compact failure trace、activeInputId 清理 |
 | Files | session timeline 中保留 compact started 和 failed marker |
 
-建议 spec：`packages/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-compact-failure.test.ts`。
+建议 spec：`apps/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-compact-failure.test.ts`。
 
 ## G11：自动 Compact 三次失败
 
@@ -224,7 +224,7 @@ request 次序以及 goal target terminal 状态。
 | Runtime/Log | retry count、circuit breaker、activeTurnKind 清理或切换 |
 | Files | timeline marker 和触发 pendingAction 的 user message 是否持久化 |
 
-建议 spec：`packages/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-compact-auto-failure.test.ts`。
+建议 spec：`apps/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-compact-auto-failure.test.ts`。
 
 ## G12：自动 Compact 被 Stop
 
@@ -253,7 +253,7 @@ request 次序以及 goal target terminal 状态。
 | Runtime/Log | activeInputId 清理；stopRequested 与 autoDrain 状态符合普通 stop 或新定义 |
 | Files | interrupted marker、user message、queue snapshot 是否持久化 |
 
-建议 spec：`packages/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-compact-auto-stop.test.ts`。
+建议 spec：`apps/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-compact-auto-stop.test.ts`。
 
 ## 回答模板
 

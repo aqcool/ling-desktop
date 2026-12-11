@@ -1,3 +1,4 @@
+import EmptyState from "@/components/kokonutui/empty-state.js";
 import { Fragment, memo, useCallback, useContext, useMemo, useState } from "react";
 import type { ProjectTask, ProjectSidebarProps } from "@/project-sidebar/contract.js";
 import { TaskGroupTaskMenu } from "@/project-sidebar/TaskGroupTaskMenu.js";
@@ -121,14 +122,11 @@ export function ProjectTaskRows({
   // 原因：逐行复用 TaskList 后，空数组不再挂载旧空态；列表 owner 统一展示一次。
   if (!tasks.length)
     return kind === "pinned" || !showEmptyState ? null : (
-      <div
-        className="px-8.5 py-2 text-ui-base text-foreground-subtlest"
-        data-testid="project-no-tasks"
-      >
+      <EmptyState compact data-testid="project-no-tasks">
         {intl.formatMessage({
           id: kind === "unread" ? "taskList.noUnreadTasks" : "taskList.noTasks",
         })}
-      </div>
+      </EmptyState>
     );
   return (
     <div

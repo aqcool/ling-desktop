@@ -1,3 +1,4 @@
+import AIVoice, { RecordingControls } from "@/components/kokonutui/ai-voice.js";
 import { memo, useEffect, useState } from "react";
 import { MicIcon } from "lucide-react";
 import {
@@ -65,20 +66,12 @@ const VoiceInputWaveform = memo(function VoiceInputWaveform(props: {
     };
   }, [active, subscribeLevel]);
   return (
-    <span
-      aria-hidden
+    <AIVoice
+      levels={levels}
       data-testid={TID_V4_COMPOSER_VOICE_WAVEFORM}
       data-voice-active-dots={levels.filter((level) => level > 0).length}
-      className="flex h-3.5 items-center gap-1 pr-1 pl-3"
-    >
-      {levels.map((level, index) => (
-        <span
-          key={index}
-          className="w-0.75 rounded-full bg-voice-input-wave transition-[height] duration-100 ease-out motion-reduce:transition-none"
-          style={{ height: `${3 + 11 * level}px` }}
-        />
-      ))}
-    </span>
+      className="pr-1 pl-3"
+    />
   );
 });
 
@@ -166,6 +159,7 @@ function MicrophonePermissionGuideContent(props: { guide: MicrophonePermissionGu
 export const VoiceInputButton = memo(function VoiceInputButton(props: {
   state: VoiceInputState;
   onToggle: () => void;
+  onDiscard: () => void;
   subscribeLevel: ComposerVoiceInput["subscribeLevel"];
   permissionGuide: MicrophonePermissionGuide;
   /** 当前生效的快捷键 label；未分配时为空串，不显示 */
@@ -200,40 +194,48 @@ export const VoiceInputButton = memo(function VoiceInputButton(props: {
           >
             <span className="min-w-0 overflow-hidden">
               {active ? (
-                <VoiceInputWaveform
-                  active={props.state === "recording"}
-                  subscribeLevel={props.subscribeLevel}
-                />
+                <RecordingControls
+                  discard={props.onDiscard}
+                  confirm={props.onToggle}
+                  confirmLabel={title}
+                  testId={TID_V4_COMPOSER_VOICE_INPUT}
+                  recording={props.state === "recording"}
+                >
+                  <VoiceInputWaveform
+                    active={props.state === "recording"}
+                    subscribeLevel={props.subscribeLevel}
+                  />
+                </RecordingControls>
               ) : null}
             </span>
           </span>
-          <ControlHintTooltip title={title} shortcut={props.shortcut || undefined}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-md"
-              data-testid={TID_V4_COMPOSER_VOICE_INPUT}
-              data-voice-state={props.state}
-              aria-label={title}
-              aria-pressed={active}
-              disabled={props.disabled}
-              // 识别中等待服务端结果，不响应点击；用 aria-disabled 保留 hover 提示。
-              aria-disabled={props.state === "finishing" || undefined}
-              // 按下按钮不抢走输入框焦点：语音文字写在原光标处，用户也能直接继续打字来停止语音输入。
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={props.state === "finishing" ? undefined : props.onToggle}
-              className="shrink-0 rounded-full"
-            >
-              {props.state === "idle" ? (
-                <MicIcon className="size-4" />
-              ) : props.state === "recording" ? (
-                <span className="size-2.5 rounded-[3px] bg-voice-input-wave" />
-              ) : (
-                <Spinner className="size-4" />
-              )}
-              <span className="sr-only">{title}</span>
-            </Button>
-          </ControlHintTooltip>
+          {props.state !== "recording" && (
+            <ControlHintTooltip title={title} shortcut={props.shortcut || undefined}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-md"
+                data-testid={TID_V4_COMPOSER_VOICE_INPUT}
+                data-voice-state={props.state}
+                aria-label={title}
+                aria-pressed={active}
+                disabled={props.disabled}
+                // 识别中等待服务端结果，不响应点击；用 aria-disabled 保留 hover 提示。
+                aria-disabled={props.state === "finishing" || undefined}
+                // 按下按钮不抢走输入框焦点：语音文字写在原光标处，用户也能直接继续打字来停止语音输入。
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={props.state === "finishing" ? undefined : props.onToggle}
+                className="shrink-0 rounded-full"
+              >
+                {props.state === "idle" ? (
+                  <MicIcon className="size-4" />
+                ) : (
+                  <Spinner className="size-4" />
+                )}
+                <span className="sr-only">{title}</span>
+              </Button>
+            </ControlHintTooltip>
+          )}
         </span>
       </PopoverAnchor>
       <MicrophonePermissionGuideContent guide={guide} />

@@ -10,7 +10,7 @@ import { chromium } from "playwright-core";
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry =
   "/packages/ui/test/browser/manual-review/pending/message-render-isolation.fixture.tsx";
-const artifacts = join(root, "packages/desktop/.e2e-artifacts/message-render-isolation");
+const artifacts = join(root, "apps/desktop/.e2e-artifacts/message-render-isolation");
 let server, browser, origin;
 before(async () => {
   await mkdir(artifacts, { recursive: true });
@@ -42,7 +42,7 @@ before(async () => {
       host: "127.0.0.1",
       port: 0,
       hmr: false,
-      watch: { ignored: ["**/packages/desktop/out/**", "**/.e2e-artifacts/**"] },
+      watch: { ignored: ["**/apps/desktop/out/**", "**/.e2e-artifacts/**"] },
     },
   });
   await server.listen();

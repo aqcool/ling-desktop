@@ -272,7 +272,7 @@ snapshot-proven locator -- count === 1 --> click once
 | BCP-219 red phase | API semantics 与 Node REPL 模型可见工具描述的同 cell 双查询断言按预期失败，证明旧 guidance 仍允许模型在半份 tab 证据上重新决策 |
 | BCP-223 red phase | `navigationWait` 缺少显式 `domcontentloaded` 调用时契约按预期失败，证明旧 guidance 缺少新 URL 的显式等待调用顺序 |
 | `pnpm exec vitest run tests/browser-manifest.test.ts tests/node-repl-tools.test.ts tests/node-repl-browser-injection.test.ts` | 3 files / 37 tests 通过；覆盖 Skill、API manifest、overview/workflow/playwright、effective/fallback docs、tool description 与现有 tab registry 注入兼容性 |
-| `pnpm exec vitest run packages/desktop/test/browserGuestManager.test.ts` | 1 file / 57 tests 通过；确认 stale-binding hint 明确限定为 action 前恢复，不与 action 后 popup 观察混用 |
+| `pnpm exec vitest run apps/desktop/test/browserGuestManager.test.ts` | 1 file / 57 tests 通过；确认 stale-binding hint 明确限定为 action 前恢复，不与 action 后 popup 观察混用 |
 | `pnpm --filter @zcode/browser-use-plugin test` | 6 files / 29 tests 通过 |
 | `@zcode/core typecheck` | 通过 |
 | `@zcode/browser-use-plugin build` | 通过 |

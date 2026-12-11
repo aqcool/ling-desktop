@@ -46,7 +46,7 @@ Registry 下架会话常驻 Provider
 
 ## 实现入口
 
-- CLI 判定与 V4 入口：`apps/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/commands/prompt-turn.ts`
+- CLI 判定与 V4 入口：`tools/zcode-cli/packages/bootstrap/src/zcode-protocol-v4/commands/prompt-turn.ts`
   （`resolveTurnModelAdmissionMessage` / `resolveModelUnavailableMessage`）、`commands/handlers/goal-compact.ts`（compact / goal）
 - 旧协议入口：`zcode-protocol/server-operations.ts` 的 `assertLegacyTurnModelAvailable`
 - Renderer：`packages/ui/src/v4/composer/composerSubmissionConfig.ts` 的 `resolveSessionModelUnavailable`、`SessionPane.tsx` 的 `composerError`、

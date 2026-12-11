@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { memo } from "react";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import type { PendingCommandEntry } from "@/v4/pendingCommandRegistry.js";
@@ -27,21 +28,21 @@ export const PendingCommandRecoveryBanner = memo(function PendingCommandRecovery
         {intl.formatMessage({ id: "chat.pendingCommand.discarded" })}
       </p>
       {hasReplayPayload && onResend ? (
-        <button
+        <ActionButton
           type="button"
           className="shrink-0 rounded-md bg-primary px-2.5 py-1 text-primary-foreground hover:bg-primary/80"
           onClick={onResend}
         >
           {intl.formatMessage({ id: "chat.pendingCommand.resend" })}
-        </button>
+        </ActionButton>
       ) : null}
-      <button
+      <ActionButton
         type="button"
         className="shrink-0 rounded-md px-2 py-1 text-foreground-subtle hover:bg-hover"
         onClick={onDismiss}
       >
         {intl.formatMessage({ id: "chat.pendingCommand.dismiss" })}
-      </button>
+      </ActionButton>
     </div>
   );
 });

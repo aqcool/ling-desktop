@@ -1,3 +1,4 @@
+import { SelectedTab } from "@/components/kokonutui/smooth-tab.js";
 import { ZCODE_AGENT_PROVIDER } from "@zcode/shared";
 import { useSubagents } from "@/hooks/useSubagents.js";
 import { SUBAGENT_WORKFLOW_COLOR } from "@/lib/subagentColors.js";
@@ -25,13 +26,13 @@ import {
   Workflow as WorkflowIcon,
   XIcon,
 } from "lucide-react";
-import developerToolsIcon from "@/assets/workspace-icons/bug.svg";
-import filesIcon from "@/assets/workspace-icons/folder-open.svg";
-import newTabIcon from "@/assets/workspace-icons/file.svg";
-import pluginMarketIcon from "@/assets/workspace-icons/blocks.svg";
-import reviewIcon from "@/assets/workspace-icons/file-diff.svg";
-import selectionChatIcon from "@/assets/workspace-icons/message-square.svg";
-import terminalIcon from "@/assets/workspace-icons/terminal.svg";
+import DeveloperToolsIcon from "kubai-icons-react/line/icons/bug";
+import FilesIcon from "kubai-icons-react/line/icons/folder-open";
+import NewTabIcon from "kubai-icons-react/line/icons/file";
+import PluginMarketIcon from "kubai-icons-react/line/icons/blocks";
+import ReviewIcon from "kubai-icons-react/line/icons/file-diff";
+import SelectionChatIcon from "kubai-icons-react/line/icons/message-square";
+import TerminalTabIcon from "kubai-icons-react/line/icons/terminal";
 import { cn } from "@/components/lib/utils.js";
 import {
   ContextMenu,
@@ -150,18 +151,19 @@ export function SortableSidePaneTabTrigger({
           onCloseTab(tab.id);
         }}
         className={cn(
-          "group relative inline-flex items-center gap-1 [corner-shape:superellipse(1.5)]",
+          "group relative isolate inline-flex items-center gap-1 [corner-shape:superellipse(1.5)]",
           "flex-[1_1_9.75rem] !h-7 min-w-15 max-w-39 justify-start overflow-hidden rounded-md border px-1.5 pr-2 text-ui-base font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring",
           "!border-transparent !bg-transparent text-foreground-subtle !rounded-lg",
           "hover:text-foreground",
           !isActive && "hover:!bg-hover",
           // TabsTrigger asChild 经过 ContextMenuTrigger 再包一层后，Radix 的 active 标记不会稳定落到真实 tab div。
           // 这里用受控的 isActive 同步补齐 data-active / data-state，保证 Tailwind 的 active variant 能命中。
-          "data-active:!bg-selected data-active:text-foreground data-active:shadow-[0_1px_2px_-1px_rgb(0_0_0/0.08)]",
+          "data-active:text-foreground data-active:!shadow-none",
           "cursor-default",
           isDragging && "cursor-grabbing shadow-md",
         )}
       >
+        {isActive && <SelectedTab />}
         <SidePaneTabItemContent
           tab={tab}
           title={title}
@@ -278,7 +280,7 @@ function isDiffPreviewTab(tab: WorkspaceSidePaneTab): boolean {
 
 export function SidePaneTabIcon({ tab }: { tab: WorkspaceSidePaneTab }) {
   if (tab.type === "file-manager") {
-    return <img src={filesIcon} alt="" className="size-4" draggable={false} />;
+    return <FilesIcon size={16} trigger="auto" />;
   }
   // plan-detail tab 由 switch-mode（ExitPlanMode）工具调用卡片打开，来源卡片
   // 用 NotepadTextIcon；tab 必须与来源一致，避免点击后图标跳变。不用 ListChecksIcon：
@@ -318,7 +320,7 @@ export function SidePaneTabIcon({ tab }: { tab: WorkspaceSidePaneTab }) {
     return <PackageIcon className="size-3.5" />;
   }
   if (tab.type === "selection-side-chat") {
-    return <img src={selectionChatIcon} alt="" className="size-4" draggable={false} />;
+    return <SelectionChatIcon size={16} trigger="auto" />;
   }
   if (tab.type === "subagent-session") {
     return <SubagentTabAvatar tab={tab} />;
@@ -338,7 +340,7 @@ export function SidePaneTabIcon({ tab }: { tab: WorkspaceSidePaneTab }) {
   }
 
   if (tab.type === "git") {
-    return <img src={reviewIcon} alt="" className="size-4" draggable={false} />;
+    return <ReviewIcon size={16} trigger="auto" />;
   }
 
   if (tab.type === "treemapping") {
@@ -354,18 +356,18 @@ export function SidePaneTabIcon({ tab }: { tab: WorkspaceSidePaneTab }) {
   }
 
   if (tab.type === "new-tab") {
-    return <img src={newTabIcon} alt="" className="size-4" draggable={false} />;
+    return <NewTabIcon size={16} trigger="auto" />;
   }
   if (tab.type === "plugin-market") {
-    return <img src={pluginMarketIcon} alt="" className="size-4" draggable={false} />;
+    return <PluginMarketIcon size={16} trigger="auto" />;
   }
 
   if (tab.type === "developer-tools") {
-    return <img src={developerToolsIcon} alt="" className="size-4" draggable={false} />;
+    return <DeveloperToolsIcon size={16} trigger="auto" />;
   }
 
   if (tab.type === "terminal" || tab.type === "bash-output") {
-    return <img src={terminalIcon} alt="" className="size-4" draggable={false} />;
+    return <TerminalTabIcon size={16} trigger="auto" />;
   }
 
   // 同 getSidePaneTabTitle——browser-use tab 无 source，若不在此拦截会 fallthrough

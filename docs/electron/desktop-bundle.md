@@ -5,7 +5,7 @@
 ## 桌面 stdio Agent 字节码试验
 
 `pnpm dev:desktop:bytecode` 复用普通 Dev 的完整构建，然后用当前安装的 Electron
-Node 模式预编译 `apps/zcode-cli/packages/cli/dist/zcode.cjs`，生成同目录的
+Node 模式预编译 `tools/zcode-cli/packages/cli/dist/zcode.cjs`，生成同目录的
 `zcode.bytecode.cjs` 加载器、`zcode.bytecode-<sha256>.jsc` 和
 `zcode.bytecode-runtime-<sha256>.cjs`。普通 `pnpm dev:desktop` 继续运行 JS，
 用于同一版本、同一工作负载下的 A/B 比较。仅重新生成字节码可执行
@@ -15,7 +15,7 @@ Node 模式预编译 `apps/zcode-cli/packages/cli/dist/zcode.cjs`，生成同目
 持有。Dev 启动器通过 `ZCODE_DESKTOP_AGENT_BYTECODE=1` 向 Host 传递选项；它只影响
 Electron 内的工作区 CLI bundle，不影响显式 Agent command、SSH/WSL 的原生 Agent
 或正式打包流程。该变量不是 CLI 的产品功能参数，完整约定见
-[Agent Server spec](../../apps/zcode-cli/docs/design/v2/zcode-protocol-agent-server.md)。
+[Agent Server spec](../../tools/zcode-cli/docs/design/v2/zcode-protocol-agent-server.md)。
 
 ```text
 Dev 构建 → 普通 zcode.cjs → 匹配的 Electron Node 编译 → 字节码 + 加载器
@@ -102,20 +102,20 @@ ZCODE_SKIP_PREPARE=1 ZCODE_SKIP_BUILD=1 pnpm bundle:desktop
 
 ## 生产产物安全收口
 
-- `packages/desktop/scripts/run-production-build.mjs` 必须为 `tsup` 和 `vite build` 显式注入
+- `apps/desktop/scripts/run-production-build.mjs` 必须为 `tsup` 和 `vite build` 显式注入
   `NODE_ENV=production`。
 - 生产构建开始前必须清理 `out/main`、`out/host`、`out/preload`、`out/renderer` 和 dev ready
   markers，但保留 `out/metadata`。原因是 tsup 不会自动删除旧 chunk，历史未压缩产物会被
   `electron-builder` 的 `out/**/*` 重新带入安装包。
-- `packages/desktop/tsup.config.ts` 在生产态必须对 `main`、`host`、`preload` 三组 Node 产物开启
+- `apps/desktop/tsup.config.ts` 在生产态必须对 `main`、`host`、`preload` 三组 Node 产物开启
   `minify`，关闭 `sourcemap`，并设置 `legalComments: "none"`，避免发布包保留源码注释或
   `sourceMappingURL=*.map` 入口。
-- `packages/desktop/electron-builder.config.js` 的 `afterPack` 需要继续清理最终资源里的 `*.map` 和
+- `apps/desktop/electron-builder.config.js` 的 `afterPack` 需要继续清理最终资源里的 `*.map` 和
   JS/CSS `sourceMappingURL` 注释。原因是 electron-builder 的 `files` 裁剪只能覆盖主包文件，
   afterPack 运行时依赖注入、`app.asar.unpacked` 和 `extraResources` 仍可能重新带入第三方
   sourcemap 尾注。
-- `packages/desktop/scripts/bundle.mjs` 的 `requiredRuntimeModules`（产物机械校验）必须是
-  `packages/desktop/electron-builder.config.js` 的 `REQUIRED_ASAR_RUNTIME_MODULES`（afterPack 注入）
+- `apps/desktop/scripts/bundle.mjs` 的 `requiredRuntimeModules`（产物机械校验）必须是
+  `apps/desktop/electron-builder.config.js` 的 `REQUIRED_ASAR_RUNTIME_MODULES`（afterPack 注入）
   的子集。原因是校验只判断模块在不在 app.asar 里，真正把依赖闭包补进产物的是 afterPack 注入；
   只加校验不加注入时，没有任何环节负责补齐该模块的子依赖，只能等打包末尾失败。
   注入名单按 `package.json` 依赖闭包递归展开，已在产物里的模块会被跳过，重复登记不会改变产物。

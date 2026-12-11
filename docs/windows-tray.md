@@ -9,7 +9,7 @@ Windows close-to-tray behavior is enabled by default. Users can disable `closeTo
 ## Runtime Behavior
 
 - On Windows, the tray is created after `app.whenReady()`. Linux creation follows the capability checks in [Linux close-to-tray](desktop/linux-close-to-tray.md).
-- The tray instance is held by `packages/desktop/src/main/desktopTray.ts` module state so Electron does not garbage collect it.
+- The tray instance is held by `apps/desktop/src/main/desktopTray.ts` module state so Electron does not garbage collect it.
 - Left-click and double-click call `primaryWindowCoordinator.ensurePrimaryWindow("tray-show-current-window")`, reusing the current window restore/create logic.
 - The context menu exposes Open ZCode, New Task, Open Workspace, Check for Updates (production only), About, Export Logs, and Quit. Export Logs replaces Clear All Data in the same position; the tray no longer exposes data deletion.
 - Task and workspace commands reuse `executeDesktopCommandForApp` and existing `DesktopCommandIds`; no new IPC protocol is introduced.
@@ -65,16 +65,16 @@ The shared settings schema is the source of truth for the default and migration 
 The pending case needs no model request. Run it separately with the shared replay fixture to avoid capture-mode credentials:
 
 ```bash
-E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json pnpm --filter @zcode/desktop test:e2e -- --spec ./test/e2e/feedback/logs/manual-review/pending/windows-tray-export-logs.test.ts
+E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json pnpm --filter @ling/desktop test:e2e -- --spec ./test/e2e/feedback/logs/manual-review/pending/windows-tray-export-logs.test.ts
 ```
 
-2026-10-09 validation: 53 related unit tests passed, including Windows/Linux menu dispatch; typecheck, E2E typecheck, lint (68 existing warnings), architecture and formatting checks passed. A fresh desktop build passed all 4 macOS Preview help-menu E2E cases and generated real ZIP archives. The Windows tray callback and Windows/Linux native notification-area interaction remain unverified on devices. Export replay evidence: `packages/desktop/.e2e-artifacts/desktop-e2e-20261009044422815-p40172-3ffb6e230eb79c0a/summary.json`.
+2026-10-09 validation: 53 related unit tests passed, including Windows/Linux menu dispatch; typecheck, E2E typecheck, lint (68 existing warnings), architecture and formatting checks passed. A fresh desktop build passed all 4 macOS Preview help-menu E2E cases and generated real ZIP archives. The Windows tray callback and Windows/Linux native notification-area interaction remain unverified on devices. Export replay evidence: `apps/desktop/.e2e-artifacts/desktop-e2e-20261009044422815-p40172-3ffb6e230eb79c0a/summary.json`.
 
 ## Resources
 
-Development reads the tray icon from `packages/desktop/build/icon.ico`.
+Development reads the tray icon from `apps/desktop/build/icon.ico`.
 
-Packaged builds copy the same ICO into Electron resources as `tray_icon.ico` through `packages/desktop/electron-builder.config.js`; main resolves it from `process.resourcesPath`.
+Packaged builds copy the same ICO into Electron resources as `tray_icon.ico` through `apps/desktop/electron-builder.config.js`; main resolves it from `process.resourcesPath`.
 
 ## Compatibility
 

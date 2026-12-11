@@ -231,7 +231,7 @@ renderer 在采集时统计本次录音的峰值电平。结束录音时按以�
 - Host（`createServiceLogger("voice-input")`）：
   - `info`：会话开始（attemptId、语言）、WS 握手成功（`socket open`：attemptId、是否经代理、耗时）、会话结束（结果类型、耗时、发送字节数、`audio_duration_ms`、服务端 `session_id`、`provider`）。
   - `warn`：可恢复失败，例如 ticket 请求失败（HTTP 状态、`error_code`、`logid`）、WS 错误事件（`code`、`retryable`）、`completed` 前断开（close code、`wasClean`、是否已握手成功 `opened`、是否经代理 `viaProxy`）。`opened=false` 表示握手失败（`stage: "handshake"`）；`opened=true` 且没有 `started` 表示握手后连接被断开（`stage: "socket"`）。
-  - `debug`：每个音频块、每次 `result` 的长度，以及 Host RPC 中间件对 `voice-input.sendAudio` 的逐次成功日志（`packages/desktop/src/host/rpcLogLevel.ts`）。`sendAudio` 失败、`start` / `finish` / `cancel` 仍按原级别记录。
+  - `debug`：每个音频块、每次 `result` 的长度，以及 Host RPC 中间件对 `voice-input.sendAudio` 的逐次成功日志（`apps/desktop/src/host/rpcLogLevel.ts`）。`sendAudio` 失败、`start` / `finish` / `cancel` 仍按原级别记录。
 - UI（`packages/ui/src/logger.ts` 的 `logger.lifecycle`，生产构建也会落盘；普通 `logger.*` 在生产构建是 no-op）：开始（attemptId、系统权限结果）、失败（分类、`getUserMedia` 错误名、阶段）、采集结束（峰值电平、时长、采集字节数）、取消与停止原因（Escape、发送、用户输入、语音文字被修改）、完成（文本长度）。每次录音只有几条。
 - 日志不记录识别文本、音频内容、ticket 和 JWT。
 
@@ -283,7 +283,7 @@ Renderer（packages/ui）                       Window Host（packages/services�
 
 ## 验收
 
-E2E：`packages/desktop/test/e2e/ui-shell/composer/composer-voice-input.test.ts`。麦克风使用 Chromium 假设备（wdio `--use-fake-device-for-media-stream`），zcode-server 由 `test/e2e/helpers/asr-mock-server.ts` 替身在 Electron 启动前接管。
+E2E：`apps/desktop/test/e2e/ui-shell/composer/composer-voice-input.test.ts`。麦克风使用 Chromium 假设备（wdio `--use-fake-device-for-media-stream`），zcode-server 由 `test/e2e/helpers/asr-mock-server.ts` 替身在 Electron 启动前接管。
 
 | 用例  | 覆盖                                                                                                                                       |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------ |

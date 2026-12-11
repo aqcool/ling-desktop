@@ -190,9 +190,9 @@ phase-1 §6.3.1 的短路（`resolveAuthorizationCodeOAuthConfig` 遇 `zcode_off
 
 | 职责 | 文件 |
 | --- | --- |
-| stdio 配置类型 | `apps/zcode-cli/packages/contracts/src/interfaces/mcp.port.ts`（`McpStdioServerConfig` 加 `auth?` / `official?`） |
-| Plugin loader 解析 | `apps/zcode-cli/packages/adapters/src/plugins/mcp.ts`（`officialAuth && type !== "http"` 改为只拒 `sse`；stdio 分支带上 auth + provenance） |
-| 身份头解析与注入 | `apps/zcode-cli/packages/adapters/src/mcp/index.ts`（`callTool` 的 `_meta` 注入点；`mcpRequestMeta` 扩参） |
+| stdio 配置类型 | `tools/zcode-cli/packages/contracts/src/interfaces/mcp.port.ts`（`McpStdioServerConfig` 加 `auth?` / `official?`） |
+| Plugin loader 解析 | `tools/zcode-cli/packages/adapters/src/plugins/mcp.ts`（`officialAuth && type !== "http"` 改为只拒 `sse`；stdio 分支带上 auth + provenance） |
+| 身份头解析与注入 | `tools/zcode-cli/packages/adapters/src/mcp/index.ts`（`callTool` 的 `_meta` 注入点；`mcpRequestMeta` 扩参） |
 | 凭证解析 / 身份头构造 | 复用 `packages/services/src/official-mcp/officialMcpCredentials.ts`，零改动 |
 | 信任判定 | 复用 `packages/shared/src/official-mcp-auth.ts`，零改动 |
 | host 二次校验 | 复用 `packages/services/src/zcode-agent/zcodeAgentService.ts`，零改动 |

@@ -35,4 +35,4 @@ sequenceDiagram
 
 夹具通过 Electron 原生键盘输入登记手势，再用 CDP 可信点击/Enter 命中嵌套 iframe（CDP 本身不触发 Electron `input-event`）。最终平台 opener 被记录器替换，验证请求路由与失败传播，不启动系统浏览器。自动化覆盖不等同于实际浏览器启动或各操作系统的人工输入验收。
 
-执行 `pnpm typecheck`、`pnpm lint`、架构门禁与 `node packages/desktop/scripts/gen-ui-e2e.mjs`。实际平台覆盖与无法运行的检查记录在提交说明中。
+执行 `pnpm typecheck`、`pnpm lint`、架构门禁与 `node apps/desktop/scripts/gen-ui-e2e.mjs`。实际平台覆盖与无法运行的检查记录在提交说明中。

@@ -20,7 +20,7 @@ pnpm exec wdio run wdio.conf.ts \
 manual review 模式强制使用真实 DeepSeek v4 flash capture 链路，不走 replay fixture。运行后产物在：
 
 ```text
-packages/desktop/.e2e-artifacts/<run-id>/manual-review/goal-run-cases/
+apps/desktop/.e2e-artifacts/<run-id>/manual-review/goal-run-cases/
 ```
 
 每个 case 会生成：
@@ -30,7 +30,7 @@ packages/desktop/.e2e-artifacts/<run-id>/manual-review/goal-run-cases/
 - `*.png`：关键步骤截图。
 - 顶层 DeepSeek capture 文件：`E2E_PROVIDER_CAPTURE_PATH` 指向的网络抓包。
 
-抓包代理默认把 CA 和 capture 文件放在 `packages/desktop/.e2e-network-capture/`。这个目录不能放进 `.e2e-home`，因为 WDIO 每个 session 启动前都会清空 `.e2e-home` 来保证测试隔离；如果 CA 被 reset 删除，agent 子进程读取 `httpProxyCaCertPath` 时会直接报 `ENOENT`。
+抓包代理默认把 CA 和 capture 文件放在 `apps/desktop/.e2e-network-capture/`。这个目录不能放进 `.e2e-home`，因为 WDIO 每个 session 启动前都会清空 `.e2e-home` 来保证测试隔离；如果 CA 被 reset 删除，agent 子进程读取 `httpProxyCaCertPath` 时会直接报 `ENOENT`。
 
 capture 模式只需要抓真实 DeepSeek provider 请求。默认 `NO_PROXY` 会绕过 `localhost`、`js.stripe.com`、`zcode.z.ai` 和 `cdn.zcode-ai.com`，避免 app 启动期 telemetry/CDN 请求进入 MITM 代理后产生无关证书告警。
 

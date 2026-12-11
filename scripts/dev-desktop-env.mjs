@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
-import { isRealComputerUseProducerInstalled } from "../packages/desktop/scripts/computer-use-producer.mjs";
+import { isRealComputerUseProducerInstalled } from "../apps/desktop/scripts/computer-use-producer.mjs";
 import { resolveDevDesktopWindowsCuaEnv } from "./dev-desktop-cua-env.mjs";
 import { withPinnedNodePath } from "./mise-toolchain-env.mjs";
 import { quoteArgsForWindowsShell } from "./spawn-command.mjs";
@@ -19,7 +19,7 @@ const pnpmCommand = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 // Computer Use Helper 只由真实 producer 提供；开源占位包下不构建 Helper、不注入 Helper 环境。
 // 见 docs/desktop/computer-use-producer-detection.md。
 const hasComputerUseProducer = isRealComputerUseProducerInstalled({
-  desktopPackageRoot: join(repoRoot, "packages", "desktop"),
+  desktopPackageRoot: join(repoRoot, "apps", "desktop"),
 });
 const computerUseDevEnv = hasComputerUseProducer ? await resolveComputerUseDevEnv() : {};
 
@@ -33,7 +33,7 @@ async function resolveComputerUseDevEnv() {
   }
   const sourceBuiltCuaHelperApp = join(
     repoRoot,
-    "packages",
+    "apps",
     "desktop",
     "dist-cua-helper",
     DEV_HELPER_APP_NAME,
@@ -108,17 +108,18 @@ try {
   // `dev` lifecycle directly, so pnpm will not run `pre-dev` automatically.
   // Preserve its runtime-asset preparation and stale `out` cleanup explicitly
   // before rebuilding bundles or starting Electron.
-  await run(pnpmCommand, ["--filter", "@zcode/desktop", "pre-dev"]);
+  await run(pnpmCommand, ["--filter", "@ling/desktop", "pre-dev"]);
   // On Windows, use "node" (resolved via PATHEXT) to avoid "C:\Program Files\..." space issues
   await run(process.platform === "win32" ? "node" : process.execPath, [
-    resolve(repoRoot, "scripts/build-desktop-agent-cli.mjs"),
+    resolve(repoRoot, "apps/desktop/scripts/prepare-agent-node-bundle.mjs"),
+    "--dev",
   ]);
   if (agentBytecode) {
     await run(process.platform === "win32" ? "node" : process.execPath, [
       resolve(repoRoot, "scripts/build-desktop-agent-bytecode.mjs"),
     ]);
   }
-  await run(pnpmCommand, ["--filter", "@zcode/desktop", "dev:runtime"]);
+  await run(pnpmCommand, ["--filter", "@ling/desktop", "dev:runtime"]);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exit(1);

@@ -18,24 +18,24 @@ describe("document Python command gate", () => {
     const root = await mkdtemp(join(tmpdir(), "document-python-gate-"));
     try {
       for (const plugin of ["documents", "pdf", "presentations", "spreadsheets"]) {
-        await mkdir(join(root, `${plugin}-plugin`, "skills"), { recursive: true });
-        await mkdir(join(root, `${plugin}-plugin`, "scripts"));
+        await mkdir(join(root, plugin, "skills"), { recursive: true });
+        await mkdir(join(root, plugin, "scripts"));
       }
-      const doc = join(root, "documents-plugin/skills/SKILL.md");
+      const doc = join(root, "documents/skills/SKILL.md");
       await writeFile(
         doc,
         `Use python3 and python-docx.\npython (default): Output format.\n\n\`\`\`python\nprint('hello')\n\`\`\`\n\n\`${selection} task.py\`\nUse the class from \`"$DOCX_SCRIPTS/document.py"\`.\n`,
       );
       await writeFile(
-        join(root, "documents-plugin/skills/table.md"),
+        join(root, "documents/skills/table.md"),
         '| Command |\n| --- |\n| `"$(command -v zcode-python \\|\\| command -v python3)" task.py` |\n',
       );
       await writeFile(
-        join(root, "documents-plugin/scripts/setup.ps1"),
+        join(root, "documents/scripts/setup.ps1"),
         "$Python = Get-Command zcode-python -ErrorAction SilentlyContinue\n",
       );
       await writeFile(
-        join(root, "documents-plugin/scripts/helper.py"),
+        join(root, "documents/scripts/helper.py"),
         '#!/usr/bin/env python3\nimport subprocess, sys\nsubprocess.run([sys.executable, "-m", "pip", "install", "example"])\n',
       );
       await expect(exec(process.execPath, [checker, root])).resolves.toMatchObject({ stderr: "" });
@@ -63,10 +63,10 @@ describe("document Python command gate", () => {
     const root = await mkdtemp(join(tmpdir(), "document-python-gate-"));
     try {
       for (const plugin of ["documents", "pdf", "presentations", "spreadsheets"]) {
-        await mkdir(join(root, `${plugin}-plugin`, "skills"), { recursive: true });
-        await mkdir(join(root, `${plugin}-plugin`, "scripts"));
+        await mkdir(join(root, plugin, "skills"), { recursive: true });
+        await mkdir(join(root, plugin, "scripts"));
       }
-      await writeFile(join(root, "documents-plugin/scripts", name), content);
+      await writeFile(join(root, "documents/scripts", name), content);
       await expect(exec(process.execPath, [checker, root])).rejects.toHaveProperty("code", 1);
     } finally {
       await rm(root, { recursive: true, force: true });

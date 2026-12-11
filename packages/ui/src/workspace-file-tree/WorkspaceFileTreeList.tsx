@@ -1,6 +1,7 @@
 import type { CSSProperties, KeyboardEvent, RefCallback } from "react";
 import type { VirtualItem } from "@tanstack/react-virtual";
-import { AlertCircle, Files, LoaderCircle } from "lucide-react";
+import { AlertCircle, Files } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import {
   areWorkspaceFilePathsEqual,
@@ -107,7 +108,7 @@ export function WorkspaceFileTreeList({
   if (showInitialLoading) {
     return (
       <WorkspaceFileTreeNotice
-        icon={<LoaderCircle className="size-4 animate-spin" />}
+        icon={<LoadingIcon className="size-4" />}
         title={intl.formatMessage({ id: "common.loading" })}
       />
     );

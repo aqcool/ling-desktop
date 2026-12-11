@@ -76,7 +76,7 @@
 - [packages/services/src/accessor.ts](../../packages/services/src/accessor.ts)
 - [packages/services/src/index.ts](../../packages/services/src/index.ts)
 - [packages/client/src/remoteServiceAccess.ts](../../packages/client/src/remoteServiceAccess.ts)
-- [packages/desktop/src/renderer/src/main.tsx](../../packages/desktop/src/renderer/src/main.tsx)
+- [apps/desktop/src/renderer/src/main.tsx](../../apps/desktop/src/renderer/src/main.tsx)
 
 ### 测试
 

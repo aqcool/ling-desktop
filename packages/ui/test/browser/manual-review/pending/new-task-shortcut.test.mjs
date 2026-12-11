@@ -23,7 +23,7 @@ test(
     const artifacts =
       process.env.ZCODE_E2E_ARTIFACT_DIR ??
       fileURLToPath(
-        new URL("../../../../../desktop/.e2e-artifacts/new-task-shortcut/", import.meta.url),
+        new URL("../../../../../../apps/desktop/.e2e-artifacts/new-task-shortcut/", import.meta.url),
       );
     await mkdir(artifacts, { recursive: true });
     const originalClass = await page.locator("html").getAttribute("class");

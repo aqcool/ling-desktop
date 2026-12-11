@@ -54,7 +54,7 @@ MCP 的 in-band `isError: true` 在 CLI 侧算**成功执行**：`turn-tools.ts:
 工具不进注册表，模型也就无从调用。
 
 ⇒ 服务端的权益错误码在这条路径上**永远到不了客户端**。而该失败分类目前只写进日志
-（`apps/zcode-cli/packages/adapters/src/mcp/index.ts:898`），没有进入 `McpServerStatus`，UI 取不到。
+（`tools/zcode-cli/packages/adapters/src/mcp/index.ts:898`），没有进入 `McpServerStatus`，UI 取不到。
 
 ### 2.4 MCP 路由不验套餐
 
@@ -186,10 +186,10 @@ zcode-plugins-test）的官方插件直接失效，而它也不是真实屏障�
 `parseOfficialMcpToolError` 的严格解析。若将来 stdio 确实要透传服务端的结构化失败，需要另设一条
 经宿主背书的通道，而不是放宽这里。
 
-- `apps/zcode-cli/packages/adapters/src/mcp/index.ts`：`normalizeMcpToolDescriptor` 调用处按
+- `tools/zcode-cli/packages/adapters/src/mcp/index.ts`：`normalizeMcpToolDescriptor` 调用处按
   `config.type === "http" && config.auth?.type === ZCODE_OFFICIAL_MCP_AUTH_TYPE` 传入 official；
   `descriptor.ts` 透传；
-- `apps/zcode-cli/packages/core/src/mcp/index.ts` 把标记带进 `mcpPresentation`；
+- `tools/zcode-cli/packages/core/src/mcp/index.ts` 把标记带进 `mcpPresentation`；
 - `core/src/tool/types.ts` 的 `mcpPresentation` 同步加字段。
 
 ### 6.3 结果级 display → v4 row
@@ -199,7 +199,7 @@ zcode-plugins-test）的官方插件直接失效，而它也不是真实屏障�
   追加 `unavailable: { code }`。`createToolResultDisplay` 把结果透传进去（`call-runner.ts` 已经
   拿 `output` 调它，无需改调用方）；
 - **两个 `.strict()` schema 同步加同一字段**，否则 row 会被校验拒掉：
-  `apps/zcode-cli/packages/contracts/src/tools/tool-result-metadata.ts`（`mcpToolResultDisplayPayloadSchema`）
+  `tools/zcode-cli/packages/contracts/src/tools/tool-result-metadata.ts`（`mcpToolResultDisplayPayloadSchema`）
   与 `packages/shared/src/zcode-protocol-v4/rows.ts`（`toolCallMcpDisplaySchema`）；两处的 code
   枚举都取自 §6.1 的单一声明；
 - `product-projection.ts` 已经把 `payload.result.display` 整体透传进 `toolCall` row，投影层零改动。
@@ -248,7 +248,7 @@ i18n key 已补 en-US / zh-CN 双份。
 
 - shared：`packages/shared/test/officialMcpToolError.test.ts` —— 正常解析、可选字段缺省、
   `internal_error` 与未知 code 不识别、非 JSON 文本不做文案兜底；
-- core：`apps/zcode-cli/packages/core/tests/tool-result-display.test.ts` —— 两种 code 的产出并过
+- core：`tools/zcode-cli/packages/core/tests/tool-result-display.test.ts` —— 两种 code 的产出并过
   strict schema、**非官方来源必须忽略**、未知 code / 非 JSON / 成功结果都不产出标识；
 - ui：`packages/ui/test/v4SessionQuotaBannerState.test.ts` —— 按 code 分流、不阻断输入、
   模型额度 kind 优先级更高、dismiss key 跟随 server 与 rowId、`resolveMcpUnavailableNotice`

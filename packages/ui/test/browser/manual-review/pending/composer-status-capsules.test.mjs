@@ -1,3 +1,4 @@
+import { measureStatusIsland } from "./composer-status-geometry.mjs";
 // ST01–ST12：胶囊布局、真实状态详情与控制回调的可重复浏览器场景。
 import { registerActivityHistoryCases, workflowQueryFixture } from "./activity-history-cases.mjs";
 import assert from "node:assert/strict";
@@ -12,7 +13,7 @@ import { chromium } from "playwright-core";
 
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = join(root, "composer-status-fixture.tsx");
-const artifacts = join(root, "packages/desktop/.e2e-artifacts/composer-status-capsules-browser");
+const artifacts = join(root, "apps/desktop/.e2e-artifacts/composer-status-capsules-browser");
 const fixture = `
 import { useState } from "react";
 import { AgentToolCallBlock } from "@/ToolCallBlocks/renderers/agent.js";
@@ -101,6 +102,7 @@ before(async () => {
   server = await createServer({
     root,
     configFile: false,
+    cacheDir: join(artifacts, "vite-cache"),
     plugins: [
       {
         name: "composer-status-fixture",
@@ -117,7 +119,7 @@ before(async () => {
             res.end(
               await vite.transformIndexHtml(
                 req.url,
-                '<html><head><meta name="viewport" content="width=device-width, initial-scale=1" /></head><body><div id="root"></div><script type="module" src="/composer-status-fixture.tsx"></script></body></html>',
+                '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1" /></head><body><div id="root"></div><script type="module" src="/composer-status-fixture.tsx"></script></body></html>',
               ),
             );
           });
@@ -138,6 +140,17 @@ before(async () => {
     optimizeDeps: {
       entries: [],
       include: [
+        "@pierre/diffs",
+        "@pierre/diffs/react",
+        "@streamdown/cjk",
+        "@streamdown/code",
+        "@streamdown/math",
+        "@streamdown/mermaid",
+        "cmdk",
+        "motion/react",
+        "remark-cjk-friendly-gfm-strikethrough",
+        "streamdown",
+        "zustand/react/shallow",
         "react",
         "react-dom/client",
         "react/jsx-runtime",
@@ -374,79 +387,27 @@ for (const width of [390, 600, 1200]) {
           await page.locator('[data-status-capsule="activity"]').waitFor();
           const result = await page
             .locator('[data-testid="composer-status-row"]')
-            .evaluate((row) => {
-              const probe = document.createElement("span");
-              probe.style.cssText =
-                "background:var(--color-input);border:0.5px solid var(--color-input-border);";
-              probe.className = "shadow-(--shadow-composer-soft)";
-              row.append(probe);
-              const probeStyle = getComputedStyle(probe);
-              const expected = {
-                background: probeStyle.backgroundColor,
-                borderColor: probeStyle.borderTopColor,
-                shadow: probeStyle.boxShadow,
-              };
-              probe.remove();
-              const rect = row.getBoundingClientRect();
-              return {
-                expected,
-                row: {
-                  left: rect.left,
-                  right: rect.right,
-                  width: rect.width,
-                  scrollWidth: row.scrollWidth,
-                },
-                items: [...row.querySelectorAll("[data-status-capsule]")].map((el) => {
-                  const box = el.getBoundingClientRect(),
-                    css = getComputedStyle(el),
-                    title = el.children[1],
-                    info = el.querySelector("[data-status-capsule-secondary]");
-                  const icon = el.children[0].querySelector("svg");
-                  const iconBox = icon?.getBoundingClientRect();
-                  return {
-                    id: el.dataset.statusCapsule,
-                    left: box.left,
-                    right: box.right,
-                    top: box.top,
-                    height: box.height,
-                    paddingLeft: css.paddingLeft,
-                    paddingRight: css.paddingRight,
-                    gap: css.columnGap,
-                    border: css.borderTopWidth,
-                    background: css.backgroundColor,
-                    borderColor: css.borderTopColor,
-                    shadow: css.boxShadow,
-                    titleFont: getComputedStyle(title).fontSize,
-                    titleWidth: title.getBoundingClientRect().width,
-                    secondary: info
-                      ? {
-                          left: info.getBoundingClientRect().left,
-                          right: info.getBoundingClientRect().right,
-                          font: getComputedStyle(info).fontSize,
-                          width: info.clientWidth,
-                          scrollWidth: info.scrollWidth,
-                        }
-                      : null,
-                    icon: iconBox ? { width: iconBox.width, height: iconBox.height } : null,
-                  };
-                }),
-              };
-            });
+            .evaluate(measureStatusIsland);
           await writeFile(join(artifacts, name + ".json"), JSON.stringify(result, null, 2));
           await page.screenshot({ path: join(artifacts, name + ".png") });
           assert.deepEqual(
             result.items.map((x) => x.id),
             ["goal", "todo", "git", "activity"],
           );
+          // 单岛只给外层设置一次边框、底色和投影，内部按钮共享表面。
+          assert.deepEqual(result.island, { ...result.expected, border: "0.5px" });
           for (const item of result.items) {
             assert.equal(item.height, 32, `${item.id} height`);
             assert.equal(item.paddingLeft, "8px");
             assert.equal(item.paddingRight, "10px");
             assert.equal(item.gap, width <= 640 ? "4px" : "6px");
             assert.equal(item.border, "0.5px");
-            assert.equal(item.background, result.expected.background);
-            assert.equal(item.borderColor, result.expected.borderColor);
-            assert.equal(item.shadow, result.expected.shadow);
+            assert.equal(item.background, "rgba(0, 0, 0, 0)");
+            assert.equal(item.borderColor, "rgba(0, 0, 0, 0)");
+            assert.ok(
+              item.shadow === "none" || !item.shadow.includes("rgb("),
+              "individual buttons have no visible shadow",
+            );
             assert.equal(item.titleFont, "14px");
             assert.equal(item.icon.width, 16);
             assert.equal(item.icon.height, 16);
@@ -499,8 +460,24 @@ for (const width of [390, 600, 1200]) {
             await panel.waitFor();
             assert.equal(await page.locator("[data-status-capsule-content]").count(), 1);
             assert.equal(await panel.getAttribute("data-align"), "center");
-            const box = await panel.boundingBox();
-            assert.ok(box.width <= 320.5 && box.x >= 0 && box.x + box.width <= width + 0.5);
+            const assertFits = (box) =>
+              assert.ok(
+                box.width <= 320.5 && box.x >= 0 && box.x + box.width <= width + 0.5,
+                JSON.stringify({ id, width, box }),
+              );
+            assertFits(await panel.boundingBox());
+            // 动画中的测量只能检查过渡帧，还要验证完成后的真实停靠位置。
+            // Radix 的初始过渡会被触发器变形取代，只等待实际生效的动画。
+            await page.waitForFunction(() => {
+              const node = document.querySelector("[data-status-capsule-content]");
+              return (
+                node &&
+                (matchMedia("(prefers-reduced-motion: reduce)").matches ||
+                  node.hasAttribute("data-kokonut-morph")) &&
+                node.getAnimations().every((animation) => animation.playState === "finished")
+              );
+            });
+            assertFits(await panel.boundingBox());
             await page.waitForFunction(() =>
               document
                 .querySelector("[data-status-capsule-content]")
@@ -539,6 +516,14 @@ test("Todo states and Git clearing follow supplied projections", async () => {
     assert.match(await todo.innerText(), /In progress/);
     await todo.click();
     assert.equal(await page.locator('[data-plan-status="inProgress"]').count(), 1);
+    assert.equal(await todo.locator("[data-todo-progress]").count(), 1);
+    const progress = page.locator('[data-status-section="plan"] [data-plan-segments]');
+    assert.equal(await progress.getAttribute("aria-valuemax"), "2");
+    assert.equal(await progress.locator(":scope > span").count(), 2);
+    assert.equal(
+      await page.locator('[data-plan-status="inProgress"] [data-todo-state="in_progress"]').count(),
+      1,
+    );
     await page.getByTestId("todo-complete").click();
     assert.match(await todo.innerText(), /Completed/);
     assert.equal(await todo.locator("[data-status-capsule-secondary]").innerText(), "2/2");

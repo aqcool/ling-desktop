@@ -1,3 +1,4 @@
+import { Keycap } from "@/components/kokonutui/command-button.js";
 import type { ComponentProps } from "react";
 import { cn } from "@/components/lib/utils.js";
 import { isAppleKeyboardPlatform } from "@/lib/keyboardShortcuts.js";
@@ -5,10 +6,9 @@ import { isAppleKeyboardPlatform } from "@/lib/keyboardShortcuts.js";
 export function ControlShortcutBadge({ className, style, ...props }: ComponentProps<"kbd">) {
   const apple = isAppleKeyboardPlatform();
   return (
-    <kbd
-      data-slot="kbd"
+    <Keycap
       className={cn(
-        "rounded-md h-4 inline-flex shrink-0 items-center bg-tooltip-tag px-1.5 text-ui-xs font-medium text-tooltip-tag-foreground",
+        "h-4 min-w-4 bg-tooltip-tag text-tooltip-tag-foreground",
         apple ? "tracking-normal" : "font-mono",
         className,
       )}

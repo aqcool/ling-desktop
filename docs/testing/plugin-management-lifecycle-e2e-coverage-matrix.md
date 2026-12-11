@@ -16,11 +16,11 @@
 
 用户已确认人工复核。除 `plugin-extension-sessions` 外，14 个文件均完成正式路径的独立夹具
 与默认回放，19/19 测试通过、零跳过。逐文件产物见[本轮转正清单](e2e-business-scenarios.md#2026-11-10-人工复核与转正回放)；
-默认产物为 `packages/desktop/.e2e-artifacts/promotion-1110-default`。审批用例移除 legacy fixture 后
+默认产物为 `apps/desktop/.e2e-artifacts/promotion-1110-default`。审批用例移除 legacy fixture 后
 以 `promotion-1110-explicit-11-final` 为独立回放证据。
 本轮未新增 Docker/三平台 CI admission；下方旧阶段的 pending 与共享夹具记录仅描述当时状态。
 
-`plugin-extension-sessions` 保留 pending：`packages/desktop/.e2e-artifacts/desktop-e2e-20261110-091822-523`
+`plugin-extension-sessions` 保留 pending：`apps/desktop/.e2e-artifacts/desktop-e2e-20261110-091822-523`
 中授权、读取和撤销探针已完成，但设置返回后的侧栏启动页不可见（`side pane launcher should be visible`）。
 撤销后的启动页授权行与审计字段断言未执行；测试入口与产品行为的责任边界尚未确认。
 
@@ -44,9 +44,9 @@
 
 ### 非官方市场风险确认（2026-10-29）
 
-- 浏览器候选：`packages/ui/test/browser/manual-review/pending/plugin-marketplace-risk.test.mjs`，8/8 通过。覆盖未勾选/撤销勾选、按钮/Enter、关闭重开、失败重试、提交中防重、中英文及深浅主题。日志与截图：`packages/desktop/.e2e-artifacts/marketplace-risk-20261029/browser/`。受控提交回调验证共享弹框，不代表真实手机 Host。
-- 桌面独立风险用例：`plugins/marketplace/plugin-localization-creator.test.ts` 的“非官方市场必须确认风险才能添加，关闭后重新确认”，1/1 通过；共享添加 helper 显式勾选。运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261029122013512-p41331-196fa3432633342b/`。通过 `ZCODE_E2E_MOCHA_GREP='非官方市场必须确认风险'` 选择此场景。
-- 同文件原有完整本地化用例仍在最后的窄屏商店布局断言失败：`clientWidth=269, scrollWidth=306, viewportWidth=390`。恢复基线 `024fde56b5` 的原始弹框、用例和 helper 后结果相同，基线产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261029121823423-p33643-11909677e38e9a71/`。该失败不计为通过，未修改商店布局或放宽断言。
+- 浏览器候选：`packages/ui/test/browser/manual-review/pending/plugin-marketplace-risk.test.mjs`，8/8 通过。覆盖未勾选/撤销勾选、按钮/Enter、关闭重开、失败重试、提交中防重、中英文及深浅主题。日志与截图：`apps/desktop/.e2e-artifacts/marketplace-risk-20261029/browser/`。受控提交回调验证共享弹框，不代表真实手机 Host。
+- 桌面独立风险用例：`plugins/marketplace/plugin-localization-creator.test.ts` 的“非官方市场必须确认风险才能添加，关闭后重新确认”，1/1 通过；共享添加 helper 显式勾选。运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261029122013512-p41331-196fa3432633342b/`。通过 `ZCODE_E2E_MOCHA_GREP='非官方市场必须确认风险'` 选择此场景。
+- 同文件原有完整本地化用例仍在最后的窄屏商店布局断言失败：`clientWidth=269, scrollWidth=306, viewportWidth=390`。恢复基线 `024fde56b5` 的原始弹框、用例和 helper 后结果相同，基线产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261029121823423-p33643-11909677e38e9a71/`。该失败不计为通过，未修改商店布局或放宽断言。
 - 本次不新增人工晋级或 Docker/CI 准入；实际手机远控及 Windows/Linux 待验。
 
 ### 全部更新回归（2026-10-27）
@@ -216,7 +216,7 @@ case-local replay 验证 Agent 工具执行 -> 官方目录 -> 确认卡片 -> �
 - 分类与模式排序浏览器回归 18/18 通过：当前分段搜索、默认展开、office 模式、缺包投影及官方文档顺序；保留失败刷新断言。
 - 暂未完成真实手机远控、Windows/Linux Electron 验证；窄视口结果不代替这些验证。
 - 静态验证：根目录与 CLI 各包 typecheck、root lint、architecture --changed 通过。Root lint 保留既有 warning，架构 0 违规。插件相关 UI 单测 224/224、额外 UI 打开和标签/启动凭据等定向集合通过；CLI bootstrap 生命周期与协议 64/64、目录解析 4/4 通过。
-- 截图位于 `packages/desktop/.e2e-artifacts/plugin-management/plm-ui-001/`：`real-ui-sandbox.png`、`side-pane-market.png`、`project-override.png`。沙箱图片使用确定性测试页面，不代表默认推荐插件。
+- 截图位于 `apps/desktop/.e2e-artifacts/plugin-management/plm-ui-001/`：`real-ui-sandbox.png`、`side-pane-market.png`、`project-override.png`。沙箱图片使用确定性测试页面，不代表默认推荐插件。
 - 插件目录仓库：239 项测试中 219 通过、20 跳过；27 个插件通过校验与发布构建，目录迁移前后所有 ZIP 的路径、字节数和 sha256 相同。尚未发布远端目录。
 
 ### Review 修复回归（2026-10-12）
@@ -298,21 +298,21 @@ runtime preferences 响应闸门控制 ready，断言等待期间无 error/guest
 1 项、managed-empty 1 项。通过真实 `session/resume` 恢复，显式 MCP 配置来自受控夹具；
 隔离 Agent bundle 仅移除首次打开的 `ensureReady` 等待时，同一用例失败并报
 `runtimeNotReady`。CLI 定向回归 67/67 通过，覆盖并发恢复、失败与失效实例。
-证据：`packages/desktop/.e2e-artifacts/plugin-session-ready-20261030/`。
+证据：`apps/desktop/.e2e-artifacts/plugin-session-ready-20261030/`。
 共享 Web/remote 不支持回退已验证；真实手机 Host 和实际第三方插件未复验。
 
 2026-10-30 人工确认转正，正式入口为 `plugins/runtime/plugin-ui-session-ready.test.ts`。复用
 `--session-ready-only` 的受控 Electron 场景；HOME、provider 和 MCP 配置独立，
 不依赖本机认证或默认内置插件。正式 fixture 合同检查通过；macOS 独立 fixture 回放
-1/1 通过，证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261030-110012-856/`。
+1/1 通过，证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261030-110012-856/`。
 默认回放同样 1/1 通过，证据
-`packages/desktop/.e2e-artifacts/desktop-e2e-20261030-110044-381/`。
+`apps/desktop/.e2e-artifacts/desktop-e2e-20261030-110044-381/`。
 Linux Docker 断网单例 1/1 通过，证据
-`packages/desktop/.e2e-artifacts/plugin-session-ready-linux-admission-v3-20261030/`，
+`apps/desktop/.e2e-artifacts/plugin-session-ready-linux-admission-v3-20261030/`，
 历史容器回放中该用例同样 1/1 通过，
-证据 `packages/desktop/.e2e-artifacts/plugin-session-ready-linux-preset-20261030/`。
+证据 `apps/desktop/.e2e-artifacts/plugin-session-ready-linux-preset-20261030/`。
 共享 managed 31 项、interaction 和 managed-empty 同样通过，
-证据 `packages/desktop/.e2e-artifacts/plugin-ready-promotion-managed-regression/`。
+证据 `apps/desktop/.e2e-artifacts/plugin-ready-promotion-managed-regression/`。
 现有 macOS/Windows CI 的插件 glob 可收集，
 但这些 job 仍为手动可选任务；本地通过不代表远端 CI 或原生 Windows 已运行。
 
@@ -326,7 +326,7 @@ React 面板等待连接后自动运行、无错误闪现和重复实例。2026-
 
 - 浏览器候选：`packages/ui/test/browser/manual-review/pending/plugin-concurrent-install.test.mjs`。真实 store 和安装按钮，390/1200px × 中英文 × 深浅主题共 8 组通过；旧实现 8 组均在第二次安装清掉第一次忙碌态处失败。日志和截图写入系统临时目录的 `zcode-plugin-concurrent-install/`。
 - 桌面正式用例：`plugins/installation/plugin-concurrent-install.test.ts`。macOS Electron + 真实 CLI，个人来源本地 HTTP 下载响应门验证两项同时安装中、第一项失败不清理第二项、两项失败后均可重试；运行 `desktop-e2e-20261015143344848-p62610-27dafbf8f737df99` 通过。截图位于 `.e2e-artifacts/plugin-management/plm-concurrent-install/both-pending.png`。
-- 离线执行：`ZCODE_E2E_MANUAL_REVIEW=1 E2E_PROVIDER_HTTP_MODE=replay E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json pnpm --filter @zcode/desktop test:e2e -- --spec './test/e2e/plugins/installation/plugin-concurrent-install.test.ts'`。
+- 离线执行：`ZCODE_E2E_MANUAL_REVIEW=1 E2E_PROVIDER_HTTP_MODE=replay E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json pnpm --filter @ling/desktop test:e2e -- --spec './test/e2e/plugins/installation/plugin-concurrent-install.test.ts'`。
 - PLM-DETAIL-DURING-INSTALL：同一桌面用例中，A 下载被响应门挂起、B 排在 A 后面时打开本地插件详情，组件区 30 秒内渲染技能，返回后两项仍为安装中。修复后运行 `desktop-e2e-20261019044431890-p93406-b0458048236a975f` 通过，截图 `.e2e-artifacts/plugin-management/plm-detail-during-install/detail-loaded.png`；还原 CLI 修复后运行 `desktop-e2e-20261019044633752-p3203-b44c097feed8ea0d` 在组件区等待处失败。
 - 新建右侧标签页骨架屏（list/overview 排队）：同一桌面用例在 A 下载挂起、B 排队时经桌面服务链路请求 `listPlugins` 与 `getPluginsOverview`，要求 10 秒内返回。修复后运行 `desktop-e2e-20261019062945458-p57938-d3a0c643c27817e2` 通过；只还原 transport 的 list/overview 立即派发后，运行 `desktop-e2e-20261019063058281-p64564-98a2c55f0e022488` 在该步失败（`plugins/list and plugins/overview waited for the install`）。现场证据：dev 日志 `listPlugins`/`getPluginsOverview` 耗时 14569 ms，在第二次安装结束 1.4 秒后才返回。
 - store 回归覆盖成功乱序、失败、同名操作及上下文切换隔离、来源校验与安装交叠。浏览器成功路径使用受控服务，不等于真实下载成功验证。手机真机/远控、Windows/Linux 未执行。浏览器用例 pending；桌面用例已转正，PLM-DETAIL-DURING-INSTALL 与 list/overview 两步经作者确认随之转正。
@@ -394,7 +394,7 @@ PLM-UI-001 项目覆盖与市场「打开」（2026-11-13）：右侧市场卡�
 
 ## PLM-MANIFEST-ISOLATION：外部清单兼容与列表隔离
 
-候选桌面入口：`packages/desktop/test/e2e/plugins/runtime/manual-review/pending/plugin-manifest-isolation.test.ts`。
+候选桌面入口：`apps/desktop/test/e2e/plugins/runtime/manual-review/pending/plugin-manifest-isolation.test.ts`。
 安装带未知 `userConfig.options` 的插件后，列表、其他插件安装和已安装能力仍可读取；
 停用再启用及刷新仍保持正常。损坏已知字段时只隔离该插件并返回带 pluginId 的诊断。
 浏览器候选入口：`packages/ui/test/browser/manual-review/pending/plugin-load-isolation.test.mjs`。
@@ -405,9 +405,9 @@ PLM-UI-001 项目覆盖与市场「打开」（2026-11-13）：右侧市场卡�
 桌面深浅主题已截图并录屏。CLI adapters/bootstrap 154 项通过，浏览器 12 个场景通过。
 未验证 Windows/Linux 桌面和真实手机远控连接；窄屏浏览器验收不代表真实远端验证。
 
-PLM-LC-021 默认安装启用增量：用户级禁用、当前工作区禁用、另一工作区禁用 → 跳过无写入 / 确认安装并启用当前工作区 → 自动重载一次、同会话调用 Skill。2026-11-04 macOS Desktop 1/1 通过，证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261104042250898-p45785-8b366e21e2bed63b`；仍为 manual-review/pending，未晋升 CI。
+PLM-LC-021 默认安装启用增量：用户级禁用、当前工作区禁用、另一工作区禁用 → 跳过无写入 / 确认安装并启用当前工作区 → 自动重载一次、同会话调用 Skill。2026-11-04 macOS Desktop 1/1 通过，证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261104042250898-p45785-8b366e21e2bed63b`；仍为 manual-review/pending，未晋升 CI。
 
-PLM-LC-021 多语言载荷增量：超大翻译表后的中文窄屏和英文卡片、跳过/安装/重载，2026-11-04 macOS Desktop 1/1 通过，证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261104035826613-p41163-a7c77319f5ea2824`；用例保持 manual-review/pending，未晋升 CI。CLI 定向检查覆盖每项及整表字节预算、支持语言回退、非法键和序列化事件回放。
+PLM-LC-021 多语言载荷增量：超大翻译表后的中文窄屏和英文卡片、跳过/安装/重载，2026-11-04 macOS Desktop 1/1 通过，证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261104035826613-p41163-a7c77319f5ea2824`；用例保持 manual-review/pending，未晋升 CI。CLI 定向检查覆盖每项及整表字节预算、支持语言回退、非法键和序列化事件回放。
 
 PLM-LC-021 设置增量：默认关闭、持久化、下一次输入按开关提供或隐藏插件搜索和推荐工具，2026-11-04 macOS Desktop 1/1 通过，运行 `desktop-e2e-20261104033807665-p58349-3fcf657995c2b204`；实际手机 relay 未运行。
 
@@ -415,15 +415,15 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 
 ### 2026-10-30 v3.17.2 移植验收
 
-`PLM-UI-001` 在 hotfix 基线移植后首次运行通过（1/1、0 skipped），macOS arm64 / Electron 44.7.0。证据目录：`packages/desktop/.e2e-artifacts/desktop-e2e-20261030044614273-p5180-8d87823b0b07505c`，包含录屏、草稿授权后与首发后关键帧。原草稿入口、审批、零正式任务、跨工作区返回、首发同 guest、完整视图及旧打开请求取消断言全部执行。CLI 138 项、浏览器 8 项及类型/lint/架构/fixture 检查通过；不将历史 App 单测或工程 affected 未选中结果算作本轮通过测试。桌面为中文深色，审批浏览器覆盖 390/1200px、深浅主题；真实手机、Windows/Linux 和长时回收未验证。
+`PLM-UI-001` 在 hotfix 基线移植后首次运行通过（1/1、0 skipped），macOS arm64 / Electron 44.7.0。证据目录：`apps/desktop/.e2e-artifacts/desktop-e2e-20261030044614273-p5180-8d87823b0b07505c`，包含录屏、草稿授权后与首发后关键帧。原草稿入口、审批、零正式任务、跨工作区返回、首发同 guest、完整视图及旧打开请求取消断言全部执行。CLI 138 项、浏览器 8 项及类型/lint/架构/fixture 检查通过；不将历史 App 单测或工程 affected 未选中结果算作本轮通过测试。桌面为中文深色，审批浏览器覆盖 390/1200px、深浅主题；真实手机、Windows/Linux 和长时回收未验证。
 
-2026-11-04 release/staging 合并回归：`PLM-UI-001` 在 macOS Electron 完整通过（1/1、0 skipped），工件为 `packages/desktop/.e2e-artifacts/desktop-e2e-20261104105833379-p99703-a8c78a339b020c64`。用例按现有审批交互显式选择完全访问，并只操作可见 workspace 的侧栏控件，保留原布局断言；覆盖草稿授权不落正式会话、授权后调用、首发同 guest、工作区切换、旧打开请求取消和插件生命周期。权限浏览器回归 23/23 通过，覆盖 390/1200px 与深浅主题。远端草稿 SSH E2E 本轮未执行，不将本地结果计作远端或实体手机验证。
+2026-11-04 release/staging 合并回归：`PLM-UI-001` 在 macOS Electron 完整通过（1/1、0 skipped），工件为 `apps/desktop/.e2e-artifacts/desktop-e2e-20261104105833379-p99703-a8c78a339b020c64`。用例按现有审批交互显式选择完全访问，并只操作可见 workspace 的侧栏控件，保留原布局断言；覆盖草稿授权不落正式会话、授权后调用、首发同 guest、工作区切换、旧打开请求取消和插件生命周期。权限浏览器回归 23/23 通过，覆盖 390/1200px 与深浅主题。远端草稿 SSH E2E 本轮未执行，不将本地结果计作远端或实体手机验证。
 
 ## PLM-EXT-2A：扩展进程基础设施与插槽（2026-11-05）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-host-runtime.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-2A。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-host-runtime.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-2A。
 
-启动页在窄屏收起后须按当前系统的真实快捷键展开：macOS 使用 `Meta+Alt+B`，Windows/Linux 使用 `Ctrl+Alt+B`；以可见性判定完成，不能把仍保留的 DOM 当作已展开。2026-11-10 Windows CI `ci-conversation-windows-334899-1114406-1-1` 在重启预算耗尽后的启动页等待失败：用例写死了 macOS 修饰键。修复后 `packages/desktop/.e2e-artifacts/local-docker-20261110120527-2f8651` 中本用例在 macOS 1/1 通过、零跳过，含深浅主题、中英文、窄屏、崩溃预算与重新加载；该结果不代表 Windows/Linux 桌面通过。后续 Windows `ci-conversation-windows-334947-1114689-1-1` 在 900px 时完整工具栏仍放得下，未满足收起前提；窄屏场景改为 500px，保留相同收起断言。窄屏也可能收起左侧栏，重新加载命令通过 `CmdOrCtrl+K` 打开 Command Center，不能点击仍保留但已隐藏的侧栏搜索 DOM。最终本地回放 `local-docker-20261110124718-ecccc5` 中本用例 1/1 通过、零跳过，覆盖 500px 收起、命令中心重新加载、退出收口和原有主题/语言组合；Windows 结果另由 MR CI 验证。
+启动页在窄屏收起后须按当前系统的真实快捷键展开：macOS 使用 `Meta+Alt+B`，Windows/Linux 使用 `Ctrl+Alt+B`；以可见性判定完成，不能把仍保留的 DOM 当作已展开。2026-11-10 Windows CI `ci-conversation-windows-334899-1114406-1-1` 在重启预算耗尽后的启动页等待失败：用例写死了 macOS 修饰键。修复后 `apps/desktop/.e2e-artifacts/local-docker-20261110120527-2f8651` 中本用例在 macOS 1/1 通过、零跳过，含深浅主题、中英文、窄屏、崩溃预算与重新加载；该结果不代表 Windows/Linux 桌面通过。后续 Windows `ci-conversation-windows-334947-1114689-1-1` 在 900px 时完整工具栏仍放得下，未满足收起前提；窄屏场景改为 500px，保留相同收起断言。窄屏也可能收起左侧栏，重新加载命令通过 `CmdOrCtrl+K` 打开 Command Center，不能点击仍保留但已隐藏的侧栏搜索 DOM。最终本地回放 `local-docker-20261110124718-ecccc5` 中本用例 1/1 通过、零跳过，覆盖 500px 收起、命令中心重新加载、退出收口和原有主题/语言组合；Windows 结果另由 MR CI 验证。
 
 | 子项                         | 状态    | 证据                                                                                                                                                                                                                                                                                                                                                                                       |
 | ---------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -436,13 +436,13 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 | g 主题与语言截图             | covered | `.e2e-artifacts/plugin-management/plm-ext-2a/` 下 slots（4 张）、composer-narrow、stopped（2 张）                                                                                                                                                                                                                                                                                          |
 | h 停止后的静态声明（P2a）    | covered | 预算耗尽后三条问题行都在；`open-panel` 行文字 `E2E 状态面板扩展已停止e2e-ext-status重新加载`；重新加载后 `static table ... (reload)`，行回到「打开」；stopped 截图里可见                                                                                                                                                                                                                   |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261104213237242-p57866-8a071c96625f58fc`（macOS，1/1 通过，`plm-ext-2a-evidence.json` 含日志摘录）。P2a（静态表、顶层 `slots`）复跑：`desktop-e2e-20261105030806135-p6545-e3da3c1ca56b8e71`（1/1 通过）。2c 收尾复跑：`desktop-e2e-20261105021047945-p75812-c08bec8de8fdb07c`（1/1 通过）。P2b 完成后复跑（门面拆分、`nav.primary`、`file.viewer` 都在）：`desktop-e2e-20261105055411951-p6495-ec5e78e09e2dd90b`（1/1 通过）。`composer-narrow` 截图拍到的是窗口变窄、侧栏收起后工具栏重新变宽的状态（插槽文字可见），断言只读到收起的过渡态；稳定的收起态见 PLM-EXT-2C 子项 g。 P4 H1–H4 之后复跑（监管器每次启动前读设置页的网络出口，扩展进程启动时打开环境代理；白名单不变）：`desktop-e2e-20261105112857168-p10104-f0813d0b56b3ea4a`（与 P2D、P2E 同一轮，3/3 通过）。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261104213237242-p57866-8a071c96625f58fc`（macOS，1/1 通过，`plm-ext-2a-evidence.json` 含日志摘录）。P2a（静态表、顶层 `slots`）复跑：`desktop-e2e-20261105030806135-p6545-e3da3c1ca56b8e71`（1/1 通过）。2c 收尾复跑：`desktop-e2e-20261105021047945-p75812-c08bec8de8fdb07c`（1/1 通过）。P2b 完成后复跑（门面拆分、`nav.primary`、`file.viewer` 都在）：`desktop-e2e-20261105055411951-p6495-ec5e78e09e2dd90b`（1/1 通过）。`composer-narrow` 截图拍到的是窗口变窄、侧栏收起后工具栏重新变宽的状态（插槽文字可见），断言只读到收起的过渡态；稳定的收起态见 PLM-EXT-2C 子项 g。 P4 H1–H4 之后复跑（监管器每次启动前读设置页的网络出口，扩展进程启动时打开环境代理；白名单不变）：`desktop-e2e-20261105112857168-p10104-f0813d0b56b3ea4a`（与 P2D、P2E 同一轮，3/3 通过）。
 
 未覆盖：Windows/Linux 桌面；Web 与手机远控不显示插槽只由代码结构保证（门面只在本机 Host 注册、手机白名单不含该频道），没有运行时验证；P2a 的两个插槽不接受 MCP App target，「扩展进程停止时 MCP App 条目照常」由 PLM-EXT-P2B 子项 h 验证。人工审核、正式晋升与 Docker 准入保持 pending。
 
 ## PLM-EXT-2B：扩展视图、context 组成与生成速率（2026-11-05）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-views.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-2B。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-views.json`，主请求命中已录制的 `upstream-slow-stream`。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-views.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-2B。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-views.json`，主请求命中已录制的 `upstream-slow-stream`。
 
 | 子项                                   | 状态    | 证据                                                                                                                                                                                                                           |
 | -------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -459,7 +459,7 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 | k 原由 PLM-EXT-2C 断言（2026-11-07）   | covered | `silent` 条目不在 DOM 里；草稿预演 `data-items=60`；final 悬停说明 `E2E_TPS final deepseek-v4-pro out=12 ttft=8024`；`providerContextTokens` 132 = 圆环「已用」132；四种主题与语言下页面 `data-theme` / `data-locale` 跟随宿主 |
 | l 原由 PLM-JARVIS-2 断言（2026-11-07） | covered | 关掉 gen 2 的视图标签后 `readViewPane` 为空；`E2E_VIEW_CLOSED instance=d5eb80c6-…`（gen=2）                                                                                                                                    |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261105005949936-p69555-6b2d61f61d14ca88`（macOS，1/1 通过，`plm-ext-2b-evidence.json` 含日志摘录）。视图、插槽、日志的读法抽到共用 helper `test/e2e/helpers/extension-host-views.ts` 后复跑：`desktop-e2e-20261105020738644-p72044-a918ee78d58948ab`（1/1 通过）。P2a 复跑：`desktop-e2e-20261105032339675-p76369-0ee8abc87ea231fa`（1/1 通过）。P2b 视图门面拆分（`IExtensionViewsService`）后复跑：`desktop-e2e-20261105050222904-p10097-57916de82e753f3d`（1/1 通过）；P2b 完成后复跑：`desktop-e2e-20261105055727875-p16223-26216867cb793fbd`（1/1 通过）。修复前的交接空档取证：`desktop-e2e-20261105023450754-p85419-f37b6e75780fb657`（带临时探针日志）。示例迁出后（2026-11-07，加 k、l）：`desktop-e2e-20261107070219215-p19676-3512d4725773a2a9`（1/1 通过）。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261105005949936-p69555-6b2d61f61d14ca88`（macOS，1/1 通过，`plm-ext-2b-evidence.json` 含日志摘录）。视图、插槽、日志的读法抽到共用 helper `test/e2e/helpers/extension-host-views.ts` 后复跑：`desktop-e2e-20261105020738644-p72044-a918ee78d58948ab`（1/1 通过）。P2a 复跑：`desktop-e2e-20261105032339675-p76369-0ee8abc87ea231fa`（1/1 通过）。P2b 视图门面拆分（`IExtensionViewsService`）后复跑：`desktop-e2e-20261105050222904-p10097-57916de82e753f3d`（1/1 通过）；P2b 完成后复跑：`desktop-e2e-20261105055727875-p16223-26216867cb793fbd`（1/1 通过）。修复前的交接空档取证：`desktop-e2e-20261105023450754-p85419-f37b6e75780fb657`（带临时探针日志）。示例迁出后（2026-11-07，加 k、l）：`desktop-e2e-20261107070219215-p19676-3512d4725773a2a9`（1/1 通过）。
 
 未覆盖：Windows/Linux 桌面；分屏多窗格的 workbench 报告与焦点；远程工作区（Renderer 不报告，数据泵不接）；Web 与手机远控没有扩展视图只由代码结构保证。主请求复用 `provider-basic.json` 的录制流，晋级前要复制成 case-local fixture。人工审核、正式晋升与 Docker 准入保持 pending。
 
@@ -467,7 +467,7 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 
 > 已删除（2026-11-07）：示例迁到市场仓库 `zcode-plugins` 的 `ui-plugins/context-inspector`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
 
-候选桌面入口：`packages/desktop/test/e2e/plugins/manual-review/pending/plugin-context-inspector.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-2C。用例先运行 `examples/plugins/context-inspector/build.mjs`，再把清单与 `dist/` 复制进隔离 HOME。replay 同 PLM-EXT-2B。
+候选桌面入口：`apps/desktop/test/e2e/plugins/manual-review/pending/plugin-context-inspector.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-2C。用例先运行 `examples/plugins/context-inspector/build.mjs`，再把清单与 `dist/` 复制进隔离 HOME。replay 同 PLM-EXT-2B。
 
 | 子项                         | 状态    | 证据                                                                                                                                                                                                                                                                                                                                                                                          |
 | ---------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -480,13 +480,13 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 | g 窄工具栏                   | covered | 侧栏开着、英文 1400px：只有 `extension` 档位收起（档位 1、3 未收起），截图前后都是收起态                                                                                                                                                                                                                                                                                                      |
 | h 总量与 App 圆环对齐        | covered | 2026-11-06 对齐后：请求后 `data-headline=provider`、`total` 132 = App 圆环「已用」132（CLI 的 `providerContextTokens`，input 120 + output 12）；`estimated` 31646，底部「估算 3.2万」/「Estimated 31.6K」；类别分摊到 input，之和 120；最后一行「最近一次回复」12。预演 `data-headline=estimate`，页面标「估算」。此前（方案 A）：`total` 120、圆环 132，差这次回复的 output                  |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261105020300892-p54965-fc1042b93cf42fd4`（macOS，1/1 通过，`plm-ext-2c-evidence.json`）。方案 A 之后（2026-11-06）：`desktop-e2e-20261106114939638-p77224-a1f3fe02cbc7e026`（1/1 通过，子项 h）。总量对齐圆环、只显示准确 tok/s 之后（2026-11-06）：`desktop-e2e-20261106133329305-p64514-f5e462c3ff807e66`（1/1 通过，子项 d、h）。P2a 复跑：`desktop-e2e-20261105031948744-p63868-17af0e213c1d20f3`（1/1 通过）。P2b 视图门面拆分后复跑：`desktop-e2e-20261105050651212-p24353-d2a74ccc1f59f826`（1/1 通过）；P2b 完成后复跑：`desktop-e2e-20261105060045844-p22592-b79bdba34fdb2044`（1/1 通过）。截图：`.e2e-artifacts/plugin-management/plm-ext-2c/` 下 draft-preview、view（4 张）、composer-narrow。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261105020300892-p54965-fc1042b93cf42fd4`（macOS，1/1 通过，`plm-ext-2c-evidence.json`）。方案 A 之后（2026-11-06）：`desktop-e2e-20261106114939638-p77224-a1f3fe02cbc7e026`（1/1 通过，子项 h）。总量对齐圆环、只显示准确 tok/s 之后（2026-11-06）：`desktop-e2e-20261106133329305-p64514-f5e462c3ff807e66`（1/1 通过，子项 d、h）。P2a 复跑：`desktop-e2e-20261105031948744-p63868-17af0e213c1d20f3`（1/1 通过）。P2b 视图门面拆分后复跑：`desktop-e2e-20261105050651212-p24353-d2a74ccc1f59f826`（1/1 通过）；P2b 完成后复跑：`desktop-e2e-20261105060045844-p22592-b79bdba34fdb2044`（1/1 通过）。截图：`.e2e-artifacts/plugin-management/plm-ext-2c/` 下 draft-preview、view（4 张）、composer-narrow。
 
 未覆盖：Windows/Linux 桌面；旧版 App 或 CLI 下的「当前版本不支持」状态（需要旧 CLI，只在页面层用模拟宿主看过渲染）；远程工作区的 `unavailable` 状态。主请求复用 `provider-basic.json` 的录制流，晋级前要复制成 case-local fixture。人工审核、正式晋升与 Docker 准入保持 pending。§15 第 4–10 项见 PLM-EXT-2A、PLM-EXT-2B。
 
 ## PLM-EXT-P2B：插件入口——主导航与文件查看器（2026-11-05）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-entries.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P2B。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-entries.json`，正式会话的请求命中 `plugin-extension-entries-1`。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-entries.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P2B。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-entries.json`，正式会话的请求命中 `plugin-extension-entries-1`。
 
 | 子项                              | 状态    | 证据                                                                                                                                                                                                                                                                                                                                                         |
 | --------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -500,13 +500,13 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 | g `.xlsx`                         | covered | 官方 spreadsheets 插件接管：激活的是它的 `plugin-ui` 页面标签，没有 `file viewer routed`（插件声明的查看器不接管）。在干净 worktree 里验证；开发机仓库根目录的本地 `.zcode/config.json` 若禁用了官方插件，会经项目配置发现进入 E2E 并让这一步失败（见 `conversation-session-e2e-development-workflow.md`「已知问题」）                                       |
 | i 扩展进程停止时打开文件          | covered | 再次连杀到 `gen=8 status=stopped`；`.e2eview` 留在文件管理标签内预览，没有 `file viewer routed`；点 view 条目重新加载后恢复                                                                                                                                                                                                                                  |
 
-运行产物：主导航部分 `packages/desktop/.e2e-artifacts/desktop-e2e-20261105054245441-p64585-a91485cc218636c4`（只有导航代码时，1/1 通过）；完整用例 `desktop-e2e-20261105055042354-p96810-201d80dc16f283f2`（macOS，2/2 通过，`plm-ext-p2b-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-p2b/` 下 nav（4 张）、nav-view、nav-surface-draft、nav-stopped（2 张）、file-view、file-surface。
+运行产物：主导航部分 `apps/desktop/.e2e-artifacts/desktop-e2e-20261105054245441-p64585-a91485cc218636c4`（只有导航代码时，1/1 通过）；完整用例 `desktop-e2e-20261105055042354-p96810-201d80dc16f283f2`（macOS，2/2 通过，`plm-ext-p2b-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-p2b/` 下 nav（4 张）、nav-view、nav-surface-draft、nav-stopped（2 张）、file-view、file-surface。
 
 未覆盖：Windows/Linux 桌面；Web 与手机远控不显示导航条目只由代码结构保证（扩展门面只在本机 Host 注册，`ProjectSidebarNavigation` 在手机远控时不挂插槽）；远程工作区与没有插件沙箱时的「不支持」提示、`listSurfaces` 找不到页面时的「不可用」提示没有运行时用例；多个插件声明同一扩展名（取插件 id 字典序第一个、记一次 `file viewer conflict`）、`open_document` 报错或 30 秒未就绪的回退没有运行时用例；文件经文件管理标签的导航打开，`handleOpenCodeViewer` 的其他入口（命令中心、文件链接）走同一个路由函数，没有单独跑。人工审核、正式晋升与 Docker 准入保持 pending。
 
 ## PLM-EXT-P2E：扩展日志控制台（2026-11-05）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-logs.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P2E。不发模型请求。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-logs.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P2E。不发模型请求。
 
 | 子项                       | 状态    | 证据                                                                                                                                                                                                                                                                                                                    |
 | -------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -521,13 +521,13 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 | i 杀掉扩展进程             | covered | `SIGKILL` 后 `run=2` 的 gen 1 行还在；`extension host exited code=9 intent=crash`、`status=restarting`、`restarting in 1000ms`（gen 1），`status=running`（gen 2），gen 2 的激活行到达；after-crash 截图                                                                                                                |
 | j 命令中心「打开扩展日志」 | covered | 关闭标签后从命令中心打开；Renderer 重新取快照 `{"entries":57,"lastSeq":57}`；显示的行 seq 都大于清空前，gen 2 的行都在                                                                                                                                                                                                  |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261105071752759-p86235-d61866a49de1da3f`（macOS，1/1 通过，`plm-ext-p2e-evidence.json`）。行改成悬挂缩进之前的一轮：`desktop-e2e-20261105070734204-p45565-ce692b7786da0d47`（1/1 通过，复制断言读到了上一轮留在剪贴板里的内容，之后先清空剪贴板再复制）。截图：`.e2e-artifacts/plugin-management/plm-ext-p2e/` 下 launcher、logs（4 张）、after-crash。PLM-EXT-2A 在 P2e 之后复跑（监管器的每行日志改经环形缓冲，日志文件格式不变）：`desktop-e2e-20261105071424225-p74187-182cf30a71d2f8a9`（1/1 通过）。 P4 H1–H4 之后复跑：`desktop-e2e-20261105112857168-p10104-f0813d0b56b3ea4a`（与 2A、P2D 同一轮，3/3 通过）。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261105071752759-p86235-d61866a49de1da3f`（macOS，1/1 通过，`plm-ext-p2e-evidence.json`）。行改成悬挂缩进之前的一轮：`desktop-e2e-20261105070734204-p45565-ce692b7786da0d47`（1/1 通过，复制断言读到了上一轮留在剪贴板里的内容，之后先清空剪贴板再复制）。截图：`.e2e-artifacts/plugin-management/plm-ext-p2e/` 下 launcher、logs（4 张）、after-crash。PLM-EXT-2A 在 P2e 之后复跑（监管器的每行日志改经环形缓冲，日志文件格式不变）：`desktop-e2e-20261105071424225-p74187-182cf30a71d2f8a9`（1/1 通过）。 P4 H1–H4 之后复跑：`desktop-e2e-20261105112857168-p10104-f0813d0b56b3ea4a`（与 2A、P2D 同一轮，3/3 通过）。
 
 未覆盖：Windows/Linux 桌面；Window Host 重连后的 `getLogs({ sinceSeq })` 补齐与环形缓冲挤出旧条目（2000 条）没有运行时用例；自动滚动开关只截了默认开的状态；Web 与手机远控不出现日志标签与入口只由代码结构保证。人工审核、正式晋升与 Docker 准入保持 pending。
 
 ## PLM-EXT-P3C：扩展经 `ctx.sessions.*` 写会话（2026-11-06）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-sessions-write.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P3C。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-sessions-write.json,<upstream>/plugin-management/plugin-extension-sessions-write.json`。手机：`web-remote-control-auth-gate-fixture.ts` 登记了本 spec（独立端口的本地 Web 前端）。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-sessions-write.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P3C。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-sessions-write.json,<upstream>/plugin-management/plugin-extension-sessions-write.json`。手机：`web-remote-control-auth-gate-fixture.ts` 登记了本 spec（独立端口的本地 Web 前端）。
 
 | 子项                             | 状态    | 证据                                                                                                                                                                                                 |
 | -------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -547,7 +547,7 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 | n 本轮失败（2026-11-07）         | covered | 夹具 `p3c-fail` 返回 400 后 `E2E_WRITES_WATCH … kind=rows turns=failed`                                                                                                                              |
 | o 宿主删除任务之后（2026-11-07） | covered | `deleteTask` 后 `sendToSession` → `error=forbidden`；这个会话的 `E2E_WRITES_WATCH … ended=` 没有出现                                                                                                 |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261105160838272-p38447-de2d336c92c4f948`（macOS，2/2 通过，`plm-ext-p3c-evidence.json`）；提交的最终版本（只改了注释）再跑一次：`desktop-e2e-20261105161843312-p63132-99a2669f572fca4b`，2/2 通过。截图：`.e2e-artifacts/plugin-management/plm-ext-p3c/`。加 m–o（2026-11-07）：`desktop-e2e-20261107072942349-p84639-b8d85e5a67ffad1d`（2/2 通过）。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261105160838272-p38447-de2d336c92c4f948`（macOS，2/2 通过，`plm-ext-p3c-evidence.json`）；提交的最终版本（只改了注释）再跑一次：`desktop-e2e-20261105161843312-p63132-99a2669f572fca4b`，2/2 通过。截图：`.e2e-artifacts/plugin-management/plm-ext-p3c/`。加 m–o（2026-11-07）：`desktop-e2e-20261107072942349-p84639-b8d85e5a67ffad1d`（2/2 通过）。
 
 P3c-1 之后复跑（macOS，replay）：PLM-EXT-P3A `desktop-e2e-20261105161238179-p47934-e8af738f81320932`、PLM-EXT-P3B `desktop-e2e-20261105161429413-p51643-2092136fa58de8ce`，都通过。
 
@@ -560,7 +560,7 @@ P3c-1 之后复跑（macOS，replay）：PLM-EXT-P3A `desktop-e2e-20261105161238
 
 > 已删除（2026-11-07）：示例迁到市场仓库 `zcode-plugins` 的 `ui-plugins/jarvis`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
 
-候选桌面入口：`packages/desktop/test/e2e/plugins/manual-review/pending/plugin-jarvis-core.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-JARVIS-1。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/provider-basic.json,<upstream>/plugin-management/plugin-jarvis-core.json`。
+候选桌面入口：`apps/desktop/test/e2e/plugins/manual-review/pending/plugin-jarvis-core.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-JARVIS-1。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/provider-basic.json,<upstream>/plugin-management/plugin-jarvis-core.json`。
 
 | 子项                     | 状态    | 证据                                                                                                                                                                                                                                                                 |
 | ------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -573,7 +573,7 @@ P3c-1 之后复跑（macOS，replay）：PLM-EXT-P3A `desktop-e2e-20261105161238
 | g 往上翻页               | covered | 导入 40 轮的会话：尾部窗口 40 条消息、没有第一轮；滚到顶后 `historyPages` 为 `["40", "74", "80"]`，读出第一轮，`hasMore` 为假                                                                                                                                        |
 | h 截图                   | covered | `needs-grant-zh-CN-zai-light`、`welcome-zh-CN-zai-light`、`first-reply-zh-CN-zai-light`、`first-reply-en-US-zai-dark`、`history-zh-CN-zai-light`                                                                                                                     |
 
-运行产物：改名后（2026-11-06）`packages/desktop/.e2e-artifacts/desktop-e2e-20261106115613656-p5519-2994dabc370dca6d`（macOS，1/1 通过，`plm-jarvis-1-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-jarvis-1/`。改名前用例叫 PLM-DOT-1：`desktop-e2e-20261105192801062-p27370-9d04fd4ef50c9965`（`plm-dot-1-evidence.json`）。
+运行产物：改名后（2026-11-06）`apps/desktop/.e2e-artifacts/desktop-e2e-20261106115613656-p5519-2994dabc370dca6d`（macOS，1/1 通过，`plm-jarvis-1-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-jarvis-1/`。改名前用例叫 PLM-DOT-1：`desktop-e2e-20261105192801062-p27370-9d04fd4ef50c9965`（`plm-dot-1-evidence.json`）。
 
 未覆盖：Windows/Linux 桌面；`stale` 补读、发送被拒。大脑被删、本轮失败与中断、审批卡片由 PLM-JARVIS-2 覆盖。人工审核、正式晋升与 Docker 准入保持 pending。
 
@@ -581,7 +581,7 @@ P3c-1 之后复跑（macOS，replay）：PLM-EXT-P3A `desktop-e2e-20261105161238
 
 > 已删除（2026-11-07）：示例迁到市场仓库 `zcode-plugins` 的 `ui-plugins/jarvis`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
 
-候选桌面入口：`packages/desktop/test/e2e/plugins/manual-review/pending/plugin-jarvis-tools.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-JARVIS-2。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/provider-basic.json,<upstream>/plugin-management/plugin-jarvis-tools.json`。
+候选桌面入口：`apps/desktop/test/e2e/plugins/manual-review/pending/plugin-jarvis-tools.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-JARVIS-2。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/provider-basic.json,<upstream>/plugin-management/plugin-jarvis-tools.json`。
 
 | 子项         | 状态    | 证据                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -596,13 +596,13 @@ P3c-1 之后复跑（macOS，replay）：PLM-EXT-P3A `desktop-e2e-20261105161238
 | g 大脑被删   | covered | `send failed (forbidden)` → `brain forgotten (forbidden)`，没有 `subscription ended`；`state.json` 清空；再发一次建新大脑（id 不同），回复 `E2E_JARVIS_NEW_BRAIN`；新大脑页面 `mode=guarded`（默认权限模式经 `createSession.mode`）                                                                                                                                                            |
 | h 截图       | covered | `approval`、`question`、`mode`、`error`、`digest`、`settings` 各有中文浅色、英文深色                                                                                                                                                                                                                                                                                                           |
 
-运行产物：改名与下拉宽度修复后（2026-11-06）`packages/desktop/.e2e-artifacts/desktop-e2e-20261106115307103-p85748-3ca1860c3026e633`（macOS，1/1 通过，`plm-jarvis-2-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-jarvis-2/`。改名前用例叫 PLM-DOT-2：`desktop-e2e-20261106100816704-p72581-5787be9d3ca6b87f`（`plm-dot-2-evidence.json`）。
+运行产物：改名与下拉宽度修复后（2026-11-06）`apps/desktop/.e2e-artifacts/desktop-e2e-20261106115307103-p85748-3ca1860c3026e633`（macOS，1/1 通过，`plm-jarvis-2-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-jarvis-2/`。改名前用例叫 PLM-DOT-2：`desktop-e2e-20261106100816704-p72581-5787be9d3ca6b87f`（`plm-dot-2-evidence.json`）。
 
 未覆盖：Windows/Linux 桌面；多选题、「其他回答」与「跳过」；在 Jarvis 里「拒绝」与「允许并切到完全访问」（插件一侧由 PLM-EXT-P3E 覆盖）；宿主输入框的模式在 Jarvis 切换后不跟着变（宿主的草稿模式只在首帧与授权、计划切换时跟随会话，是现有行为；已知限制见 [扩展进程](../plugins/extension-host.md) §17.12，用户决策以后单独做）；定时小结（到点、安静时段、启动时超期补发）；发送被拒的重试；`stale` 补读；通知 `disabled` 与 `rate-limited`（宿主行为由 PLM-EXT-JARVISHOST 覆盖）。人工审核、正式晋升与 Docker 准入保持 pending。
 
 ## PLM-EXT-P3C2：插件项目（2026-11-06）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-plugin-project.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P3C2。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-plugin-project.json,<upstream>/plugin-management/plugin-extension-plugin-project.json`。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-plugin-project.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P3C2。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-plugin-project.json,<upstream>/plugin-management/plugin-extension-plugin-project.json`。
 
 | 子项                   | 状态    | 证据                                                                                                                                                                   |
 | ---------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -613,13 +613,13 @@ P3c-1 之后复跑（macOS，replay）：PLM-EXT-P3A `desktop-e2e-20261105161238
 | e 日志                 | covered | 两行 `plugin project created plugin=e2e-ext-projects@inline project=…`，不含数据目录路径                                                                               |
 | f 截图                 | covered | `plugin-project-zh-CN-zai-light`、`plugin-project-en-US-zai-dark`                                                                                                      |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261105174558519-p55569-03e68c4c910cb3c1`（macOS，1/1 通过，`plm-ext-p3c2-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-p3c2/`。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261105174558519-p55569-03e68c4c910cb3c1`（macOS，1/1 通过，`plm-ext-p3c2-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-p3c2/`。
 
 未覆盖：Windows/Linux 桌面；旧 CLI 不报告 `dataPath` 时的 `unavailable`；改名后按目录找到、workspace 从项目目录去掉后新建、workspace 目录被删后重建。人工审核、正式晋升与 Docker 准入保持 pending。
 
 ## PLM-EXT-P3E：插件回答审批、提问与切换权限模式（2026-11-06）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-session-approvals.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P3E。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-session-approvals.json,<upstream>/plugin-management/plugin-extension-session-approvals.json`。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-session-approvals.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P3E。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-session-approvals.json,<upstream>/plugin-management/plugin-extension-session-approvals.json`。
 
 | 子项               | 状态    | 证据                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | ------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -636,7 +636,7 @@ P3c-1 之后复跑（macOS，replay）：PLM-EXT-P3A `desktop-e2e-20261105161238
 | j 审计             | covered | `auditAnswers` 的 `choice` 有 `allowOnce`、`deny`、`answer`（`interactionKind: userInput`）、`fullAccess`，一行 `result.stale`；`auditSwitches` 有 `guarded` 成功、`not-declared`、`yolo` 成功；不含问题、答案与提示词                                                                                                                                                                                                    |
 | k 截图             | covered | `reconsent-dialog-zh-CN-zai-light`、`host-panel-before-zh-CN-zai-light`、`full-access-dialog-zh-CN-zai-light`、`after-full-access-en-US-zai-dark`                                                                                                                                                                                                                                                                         |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261106094009533-p60802-b489253918550274`（macOS，1/1 通过，`plm-ext-p3e-evidence.json`）。加上子项 0（重新确认）之后：`desktop-e2e-20261106114646693-p70050-5d0d5e5cb9db6754`（1/1 通过）。截图：`.e2e-artifacts/plugin-management/plm-ext-p3e/`。示例迁出后（2026-11-07，d 的选项与 g 的切回 build）：`desktop-e2e-20261107070546508-p27724-60a4cc362c5fff2e`（1/1 通过）。加 b 的工具行状态（2026-11-07）：`desktop-e2e-20261107073143230-p88575-23430e831cba3fcc`（1/1 通过）。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261106094009533-p60802-b489253918550274`（macOS，1/1 通过，`plm-ext-p3e-evidence.json`）。加上子项 0（重新确认）之后：`desktop-e2e-20261106114646693-p70050-5d0d5e5cb9db6754`（1/1 通过）。截图：`.e2e-artifacts/plugin-management/plm-ext-p3e/`。示例迁出后（2026-11-07，d 的选项与 g 的切回 build）：`desktop-e2e-20261107070546508-p27724-60a4cc362c5fff2e`（1/1 通过）。加 b 的工具行状态（2026-11-07）：`desktop-e2e-20261107073143230-p88575-23430e831cba3fcc`（1/1 通过）。
 
 f 的时机：首跑（`desktop-e2e-20261106091604741-p7841-a9d94834325c4557`）在首轮开始前切换，CLI 在轮开始时按首条输入提交时的 `build` 改回（`applySubmissionExecutionState`），两次变化落在同一帧，插件只收到最终的 `build`。这是 CLI 的现有语义（§17.12），用例改成首轮做完再切换。
 
@@ -644,7 +644,7 @@ f 的时机：首跑（`desktop-e2e-20261106091604741-p7841-a9d94834325c4557`）
 
 ### 2026-11-06 插件 E2E 整轮复跑
 
-改动：已有 `sessions.write` 授权要重新确认（§17.12）、context-inspector 总量用服务商数字（§11 方案 A）、Jarvis 顶栏权限模式下拉不截断、dot 改名 Jarvis。分支 `feat/extension-session-approvals`，macOS，逐个用例顺序运行（`ZCODE_E2E_MANUAL_REVIEW=1`）。产物都在 `packages/desktop/.e2e-artifacts/` 下。
+改动：已有 `sessions.write` 授权要重新确认（§17.12）、context-inspector 总量用服务商数字（§11 方案 A）、Jarvis 顶栏权限模式下拉不截断、dot 改名 Jarvis。分支 `feat/extension-session-approvals`，macOS，逐个用例顺序运行（`ZCODE_E2E_MANUAL_REVIEW=1`）。产物都在 `apps/desktop/.e2e-artifacts/` 下。
 
 | 用例               | 入口                                         | 模型（replay 夹具或 dummy provider）                       | 结果     | 运行产物                                                                  |
 | ------------------ | -------------------------------------------- | ---------------------------------------------------------- | -------- | ------------------------------------------------------------------------- |
@@ -668,7 +668,7 @@ f 的时机：首跑（`desktop-e2e-20261106091604741-p7841-a9d94834325c4557`）
 
 ## PLM-EXT-JARVISHOST：Jarvis 要的宿主能力（2026-11-06）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-jarvis-host.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-JARVISHOST。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-jarvis-host.json`。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-jarvis-host.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-JARVISHOST。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-jarvis-host.json`。
 
 | 子项                                    | 状态    | 证据                                                                                                                                                                                                                                             |
 | --------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -683,13 +683,13 @@ f 的时机：首跑（`desktop-e2e-20261106091604741-p7841-a9d94834325c4557`）
 | i H6 重启后的数据（2026-11-07）         | covered | 重启前 `E2E_JARVISHOST_DATA previous=1 count=2`（杀进程那次激活），重启后 `previous=2 count=3`                                                                                                                                                   |
 | j H12 申请完全访问（2026-11-07）        | covered | 清单加 `sessions.fullAccess` 并重新加载后，`grants.request` 的对话框标题「允许「e2e-ext-jarvis-host」读取和操作会话？」，有「完全访问：…」一行；确认后 `granted=sessions.fullAccess,notifications`；`grants-request-full-access-zh-CN-zai-light` |
 
-运行产物：集成分支上的 `packages/desktop/.e2e-artifacts/desktop-e2e-20261105163831764-p13048-bf839ba7f3d46c8c`（H5 跨工作区之后，1/1 通过）与 P3c-1 合入后的复跑 `desktop-e2e-20261105165939536-p31668-1783b55531e5be13`（1/1 通过，`plm-ext-dothost-evidence.json`，改名前用例叫 PLM-EXT-DOTHOST）。改名后（2026-11-06）：`desktop-e2e-20261106115855131-p13801-870de5507ce77b66`（1/1 通过，`plm-ext-jarvishost-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-jarvishost/`。加 h–j 与 c 的第二个模型（2026-11-07）：`desktop-e2e-20261107073551376-p98448-c2e1709e06efa7d5`（2/2 通过）。
+运行产物：集成分支上的 `apps/desktop/.e2e-artifacts/desktop-e2e-20261105163831764-p13048-bf839ba7f3d46c8c`（H5 跨工作区之后，1/1 通过）与 P3c-1 合入后的复跑 `desktop-e2e-20261105165939536-p31668-1783b55531e5be13`（1/1 通过，`plm-ext-dothost-evidence.json`，改名前用例叫 PLM-EXT-DOTHOST）。改名后（2026-11-06）：`desktop-e2e-20261106115855131-p13801-870de5507ce77b66`（1/1 通过，`plm-ext-jarvishost-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-jarvishost/`。加 h–j 与 c 的第二个模型（2026-11-07）：`desktop-e2e-20261107073551376-p98448-c2e1709e06efa7d5`（2/2 通过）。
 
 未覆盖：Windows/Linux 桌面；H5 切到远程工作区与窗口重载后的恢复；H8 每天 20 条的上限、Window Host 重启后计数清零；测试机上不弹真实系统通知（Main 的 `Notification.show` 换成记录）。人工审核、正式晋升与 Docker 准入保持 pending。
 
 ## PLM-EXT-P3B：扩展的会话读连接与商店安装后的激活确认（2026-11-05）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-sessions-read.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P3B。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-sessions-read.json`，发送命中 `plugin-extension-sessions-read-1`（录制的回复是 `deepseek-e2e-ok`）。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-sessions-read.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P3B。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-sessions-read.json`，发送命中 `plugin-extension-sessions-read-1`（录制的回复是 `deepseek-e2e-ok`）。
 
 | 子项                                   | 状态    | 证据                                                                                                                                                                                                                                |
 | -------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -703,7 +703,7 @@ f 的时机：首跑（`desktop-e2e-20261106091604741-p7841-a9d94834325c4557`）
 | h 重新加载扩展后 reset（2026-11-07）   | covered | 「重新加载扩展」后这个会话的第一个行事件 `kind=reset rows=7 … marker=true reply=true events=1`                                                                                                                                      |
 | i 长历史的尾部窗口与翻页（2026-11-07） | covered | 导入 40 轮：`E2E_READS_HISTORY window=60 windowHasFirst=false pages=3 total=120 hasFirst=true hasMore=false`                                                                                                                        |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261105150202362-p55147-fd5d90347911d3cd`（macOS，2/2 通过，`plm-ext-p3b-evidence.json`；提交前的最终版本）。截图：`.e2e-artifacts/plugin-management/plm-ext-p3b/` 下 reads-view（中文浅色、英文深色）、activation-row 与 activation-dialog（中文浅色、英文深色）。加 h、i（2026-11-07）：`desktop-e2e-20261107073337292-p93433-d55781f28500ed7f`（2/2 通过）。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261105150202362-p55147-fd5d90347911d3cd`（macOS，2/2 通过，`plm-ext-p3b-evidence.json`；提交前的最终版本）。截图：`.e2e-artifacts/plugin-management/plm-ext-p3b/` 下 reads-view（中文浅色、英文深色）、activation-row 与 activation-dialog（中文浅色、英文深色）。加 h、i（2026-11-07）：`desktop-e2e-20261107073337292-p93433-d55781f28500ed7f`（2/2 通过）。
 
 P3b 之后复跑（macOS）：PLM-EXT-P3A（replay）`desktop-e2e-20261105144638891-p19363-c9d5afb2484d06de`、PLM-EXT-2A（dummy provider）`desktop-e2e-20261105144815629-p26344-55ac437605981d6e`，都通过。
 
@@ -715,7 +715,7 @@ P3b 之后复跑（macOS）：PLM-EXT-P3A（replay）`desktop-e2e-20261105144638
 
 ## PLM-EXT-STORE：商店按插件 API 版本挡住不兼容的扩展插件（2026-11-07）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-store-extension-compat.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-STORE。不调用模型；按插件用例的惯例带 replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-store-extension-compat.json`。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-store-extension-compat.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-STORE。不调用模型；按插件用例的惯例带 replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-store-extension-compat.json`。
 
 | 子项                 | 状态    | 证据                                                                                                                                                                                                                     |
 | -------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -728,9 +728,9 @@ P3b 之后复跑（macOS）：PLM-EXT-P3A（replay）`desktop-e2e-20261105144638
 | g 全部更新跳过       | covered | 「全部更新（1）」；执行后 plain 为 2.0.0，按钮消失；installed 仍为 1.0.0、`enabled: true`、`update-available`                                                                                                            |
 | h 语言与主题         | covered | 截图见下；英文「Requires newer ZCode」「Includes resident code」                                                                                                                                                         |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261107064956973-p98299-76b88c7f8460abc0`（macOS，1/1 通过）；updates 截图前改为先滚到本地市场的卡片，复跑 `desktop-e2e-20261107065302118-p4854-bb94d976f0d85a5d`（1/1 通过，`plm-ext-store-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-store/` 下 store-list、future-detail、compatible-detail（中文浅色、英文深色），updates、update-all（中文浅色），after-update-all（英文深色）。迁移 commit 之后再跑（2026-11-07）：`desktop-e2e-20261107074445681-p15206-d95fd261654312f4`（1/1 通过）。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261107064956973-p98299-76b88c7f8460abc0`（macOS，1/1 通过）；updates 截图前改为先滚到本地市场的卡片，复跑 `desktop-e2e-20261107065302118-p4854-bb94d976f0d85a5d`（1/1 通过，`plm-ext-store-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-store/` 下 store-list、future-detail、compatible-detail（中文浅色、英文深色），updates、update-all（中文浅色），after-update-all（英文深色）。迁移 commit 之后再跑（2026-11-07）：`desktop-e2e-20261107074445681-p15206-d95fd261654312f4`（1/1 通过）。
 
-CLI 一侧（2026-11-07）：`apps/zcode-cli/packages/bootstrap/tests/plugins-protocol.test.ts` 的 `plugins/overview extension summary`（不要求时线上没有这个键；要求时结果过 strict schema；安装结果不带）、`v4-extension-input-source.test.ts` 的能力位、adapters 的 `parseEntryExtensionSummary` 与合成清单剔除，都通过。
+CLI 一侧（2026-11-07）：`packages/runtime/workspace/tests/plugins-protocol.test.ts` 的 `plugins/overview extension summary`（不要求时线上没有这个键；要求时结果过 strict schema；安装结果不带）、`v4-extension-input-source.test.ts` 的能力位、adapters 的 `parseEntryExtensionSummary` 与合成清单剔除，都通过。
 
 未覆盖：Windows/Linux 桌面；手机 Web 没有插件商店；版本不同的 Desktop 与远端 Server、新 services 配旧 CLI 没有桌面运行时用例（§4.3 按分层分析与 CLI 协议测试）；远程设备 Scope 的商店。人工审核、正式晋升与 Docker 准入保持 pending。
 
@@ -811,7 +811,7 @@ CLI 一侧（2026-11-07）：`apps/zcode-cli/packages/bootstrap/tests/plugins-pr
 
 ## PLM-EXT-P3A：扩展的会话读权限、授权与审计（2026-11-05）
 
-候选桌面入口：`packages/desktop/test/e2e/plugins/extensions/manual-review/pending/plugin-extension-sessions.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P3A。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/provider-basic.json`，发送命中 `upstream-provider-basic`（录制的回复是 `deepseek-e2e-ok`）。
+候选桌面入口：`apps/desktop/test/e2e/plugins/extensions/manual-review/pending/plugin-extension-sessions.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P3A。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/provider-basic.json`，发送命中 `upstream-provider-basic`（录制的回复是 `deepseek-e2e-ok`）。
 
 | 子项                 | 状态    | 证据                                                                                                                                                                                                                 |
 | -------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -824,7 +824,7 @@ CLI 一侧（2026-11-07）：`apps/zcode-cli/packages/bootstrap/tests/plugins-pr
 | g 撤销后             | covered | `E2E_SESSIONS_LIST … reason=locale-zh-CN error=not-granted`；启动页又显示「需要授权」                                                                                                                                |
 | h 审计文件           | covered | 两行 `{ v: 1, gen: 1, pluginId, capability: "grants.grant" / "grants.revoke", grant: "sessions.read", outcome: "ok" }`；文件里没有提示词标记、`upstream-e2e-ok`、`deepseek-e2e-ok` 与隔离 HOME 路径                  |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261105103540444-p40365-3d7a0a888dc3e09a`（macOS，1/1 通过，`plm-ext-p3a-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-p3a/` 下 launcher-needs-consent（4 张与撤销后 1 张）、grant-dialog（中文浅色、英文深色）、enable-confirm（英文浅色、中文深色）、permissions-granted（2 张）、permissions-revoked。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261105103540444-p40365-3d7a0a888dc3e09a`（macOS，1/1 通过，`plm-ext-p3a-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-p3a/` 下 launcher-needs-consent（4 张与撤销后 1 张）、grant-dialog（中文浅色、英文深色）、enable-confirm（英文浅色、中文深色）、permissions-granted（2 张）、permissions-revoked。
 
 P3a 之后复跑（macOS）：PLM-EXT-2B、2C、P2B、P2C（replay）`desktop-e2e-20261105104059072-p60949-16309a48ca6687b6`，4/4 通过；PLM-EXT-2A、P2D、P2E（dummy provider）`desktop-e2e-20261105104932529-p2576-63716138ff94edfa`，3/3 通过。
 
@@ -836,7 +836,7 @@ P3a 之后复跑（macOS）：PLM-EXT-2B、2C、P2B、P2C（replay）`desktop-e2
 
 ## PLM-EXT-P2C：输入框 `@` 面板的插件分组（2026-11-05）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-mention.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P2C。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-mention.json`，两次发送分别命中本用例的两个主响应。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-mention.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P2C。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/plugin-extension-mention.json`，两次发送分别命中本用例的两个主响应。
 
 | 子项                      | 状态    | 证据                                                                                                                                                                                                                                          |
 | ------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -848,7 +848,7 @@ P3a 之后复跑（macOS）：PLM-EXT-2B、2C、P2B、P2C（replay）`desktop-e2
 | a4 选中候选项             | covered | 输入框 markdown 是 `E2E_MENTION_INSERT[qxjv#2] `，提及块显示「E2E qxjv #2」                                                                                                                                                                   |
 | a5 发送                   | covered | provider 请求（`/anthropic/v1/messages`）含 `E2E_MENTION_INSERT[qxjv#2] Reply with exactly \"upstream-e2e-ok\"…`；时间线有这条消息                                                                                                            |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261105073713167-p28185-d6774a720358e9f0`（macOS，2/2 通过，`plm-ext-p2c-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-p2c/` 下 mcp-mention-approval、mcp-mention-denied（2 张）、mcp-mention-items（2 张）、mention-pending、mention-items（4 张）、mention-chip、mention-sent。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261105073713167-p28185-d6774a720358e9f0`（macOS，2/2 通过，`plm-ext-p2c-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-p2c/` 下 mcp-mention-approval、mcp-mention-denied（2 张）、mcp-mention-items（2 张）、mention-pending、mention-items（4 张）、mention-chip、mention-sent。
 
 调试中发现并修掉的问题（都有运行时证据）：
 
@@ -860,7 +860,7 @@ P3a 之后复跑（macOS）：PLM-EXT-2B、2C、P2B、P2C（replay）`desktop-e2
 
 ## PLM-EXT-P2D：插件设置与扩展的 `settings` 能力（2026-11-05）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-settings.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P2D。不发模型请求。子项 h–k 是 P4 H1（`settings.update`，[扩展进程](../plugins/extension-host.md) §18.1、§18.4 GitLab 第 1 步），子项 l 是 P4 H4（图标）。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-settings.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-P2D。不发模型请求。子项 h–k 是 P4 H1（`settings.update`，[扩展进程](../plugins/extension-host.md) §18.1、§18.4 GitLab 第 1 步），子项 l 是 P4 H4（图标）。
 
 | 子项                                       | 状态    | 证据                                                                                                                                                                                                                                     |
 | ------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -872,13 +872,13 @@ P3a 之后复跑（macOS）：PLM-EXT-2B、2C、P2B、P2C（replay）`desktop-e2
 | l H4 图标                                  | covered | `icons`：启动页 `lucide lucide-log-in`、导航 `lucide lucide-git-merge`、标签 `lucide lucide-git-pull-request`；截图 settings-update-account-view 中文浅色、英文深色                                                                      |
 | m `settings.update` 写普通键（2026-11-07） | covered | `setRegion` 返回 `{"ok":true}`；`config.json` 的 `plugins.options` 是 `{ region: "ap-south" }`，`plugin-secrets.json` 里没有 `region`；`E2E_SETTINGS_CHANGED … region=ap-south keys=region`                                              |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261105102639765-p25236-1bb9c6300629f4f7`（macOS，1/1 通过，`plm-ext-p2d-evidence.json`，含 H1 与 H4）。截图：`.e2e-artifacts/plugin-management/plm-ext-p2d/` 下 settings-before、settings-saved（4 张）、settings-cleared、settings-update-account-view（中文浅色、英文深色）。只有 H1 的一轮：`desktop-e2e-20261105100746491-p19298-867cf4b1c629d25d`（1/1 通过）。加 H1 之前的基线：`desktop-e2e-20261105095626885-p78128-ff04b07e578a7c02`（1/1 通过）。 H2、H3 之后复跑：`desktop-e2e-20261105112857168-p10104-f0813d0b56b3ea4a`（与 2A、P2E 同一轮，3/3 通过）。加 m（2026-11-07）：`desktop-e2e-20261107073752557-p3324-3d1de8056f0c4271`（1/1 通过）。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261105102639765-p25236-1bb9c6300629f4f7`（macOS，1/1 通过，`plm-ext-p2d-evidence.json`，含 H1 与 H4）。截图：`.e2e-artifacts/plugin-management/plm-ext-p2d/` 下 settings-before、settings-saved（4 张）、settings-cleared、settings-update-account-view（中文浅色、英文深色）。只有 H1 的一轮：`desktop-e2e-20261105100746491-p19298-867cf4b1c629d25d`（1/1 通过）。加 H1 之前的基线：`desktop-e2e-20261105095626885-p78128-ff04b07e578a7c02`（1/1 通过）。 H2、H3 之后复跑：`desktop-e2e-20261105112857168-p10104-f0813d0b56b3ea4a`（与 2A、P2E 同一轮，3/3 通过）。加 m（2026-11-07）：`desktop-e2e-20261107073752557-p3324-3d1de8056f0c4271`（1/1 通过）。
 
 未覆盖：Windows/Linux 桌面；`settings.update` 的入参错误（同一个键既写又清、超长、空入参）只由协议 schema 约束，没有运行时用例；旧 CLI 只返回非敏感值没有运行时用例。人工审核、正式晋升与 Docker 准入保持 pending。
 
 ## PLM-EXT-H2：扩展开预填草稿（2026-11-05）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-start-draft.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-H2。不发模型请求。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-start-draft.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-H2。不发模型请求。
 
 | 子项           | 状态    | 证据                                                                                                                                                                                                                                                                     |
 | -------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -887,13 +887,13 @@ P3a 之后复跑（macOS）：PLM-EXT-2B、2C、P2B、P2C（replay）`desktop-e2
 | c 显式传工作区 | covered | `E2E_START_DRAFT ok click=2 workspace=explicit`；输入框是第二段预填文字；没有用户消息；任务数不变                                                                                                                                                                        |
 | d 截图         | covered | `.e2e-artifacts/plugin-management/plm-ext-h2/` 下 draft-prefilled-zh-CN-zai-light、draft-prefilled-en-US-zai-dark                                                                                                                                                        |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261105105206563-p15044-8317d5193f4d5e12`（macOS，1/1 通过，`plm-ext-h2-evidence.json`）。前一轮 `desktop-e2e-20261105104600794-p81075-6d2ee41208b9ff60` 也通过，但 fixture 的文字以 `#1` 结尾，`#` 是会话提及的触发符，截图里打开了提及面板；改成 `(click N)` 后重跑。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261105105206563-p15044-8317d5193f4d5e12`（macOS，1/1 通过，`plm-ext-h2-evidence.json`）。前一轮 `desktop-e2e-20261105104600794-p81075-6d2ee41208b9ff60` 也通过，但 fixture 的文字以 `#1` 结尾，`#` 是会话提及的触发符，截图里打开了提及面板；改成 `(click N)` 后重跑。
 
 未覆盖：Windows/Linux 桌面；当前工作区只读时回执失败、在设置页或插件市场之上调用时回到对话主视图、没有窗口时 `host-unavailable` 都没有运行时用例。人工审核、正式晋升与 Docker 准入保持 pending。
 
 ## PLM-EXT-H3：扩展进程的网络跟随设置页（2026-11-05）
 
-正式桌面入口：`packages/desktop/test/e2e/plugins/extensions/plugin-extension-network.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-H3。不发模型请求。这一轮 Main 环境里有 WDIO 上游抓包代理的代理、No Proxy 与 CA（`mainEnvNetwork` 三项都是 true）。
+正式桌面入口：`apps/desktop/test/e2e/plugins/extensions/plugin-extension-network.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-H3。不发模型请求。这一轮 Main 环境里有 WDIO 上游抓包代理的代理、No Proxy 与 CA（`mainEnvNetwork` 三项都是 true）。
 
 | 子项                      | 状态    | 证据                                                                                                                                                                                                                                               |
 | ------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -902,7 +902,7 @@ P3a 之后复跑（macOS）：PLM-EXT-2B、2C、P2B、P2C（replay）`desktop-e2
 | c 再填自定义证书          | covered | `gen=3 network proxy=settings noProxy=settings ca=settings`；`E2E_NETWORK_FETCH ok status=200 body={"version":"E2E_GITLAB_VERSION"}`；代理记录 `https GET gitlab.e2e.example.invalid/api/v4/version` complete 200；两张设置页截图                  |
 | d 日志不带地址            | covered | `networkLines` 六行都只有来源，没有代理地址与证书路径                                                                                                                                                                                              |
 
-运行产物：`packages/desktop/.e2e-artifacts/desktop-e2e-20261105112035319-p91114-7b64f257591cfa78`（macOS，1/1 通过，`plm-ext-h3-evidence.json`、`plm-ext-h3-network-capture.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-h3/` 下 network-settings-zh-CN-zai-light、network-settings-en-US-zai-dark（截图里留着前面保存时弹出的中文提示）。
+运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261105112035319-p91114-7b64f257591cfa78`（macOS，1/1 通过，`plm-ext-h3-evidence.json`、`plm-ext-h3-network-capture.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-h3/` 下 network-settings-zh-CN-zai-light、network-settings-en-US-zai-dark（截图里留着前面保存时弹出的中文提示）。
 
 调试中发现的事实（都有运行时证据）：
 
@@ -913,7 +913,7 @@ P3a 之后复跑（macOS）：PLM-EXT-2B、2C、P2B、P2C（replay）`desktop-e2
 
 ## PLM-DESIGN-001：默认关闭与选择元素安装引导（2026-11-09）
 
-候选 `packages/desktop/test/e2e/plugins/marketplace/manual-review/pending/plugin-design-builtin.test.ts`：覆盖默认未启用、取消提示、页面换路由时撤销提示、跳转指定 Design 详情、启用后在原 Browser 点选并生成元素引用、停用后卸下原页面运行时。macOS 本地通过：`desktop-e2e-20261109085801906-p1216-0c9ab783151fcee9`（1/1）。截图在 `.e2e-artifacts/plugin-management/plm-design-001/`：中文浅色提示、英文深色提示、Design 详情和启用后的点选。
+候选 `apps/desktop/test/e2e/plugins/marketplace/manual-review/pending/plugin-design-builtin.test.ts`：覆盖默认未启用、取消提示、页面换路由时撤销提示、跳转指定 Design 详情、启用后在原 Browser 点选并生成元素引用、停用后卸下原页面运行时。macOS 本地通过：`desktop-e2e-20261109085801906-p1216-0c9ab783151fcee9`（1/1）。截图在 `.e2e-artifacts/plugin-management/plm-design-001/`：中文浅色提示、英文深色提示、Design 详情和启用后的点选。
 
 CLI `plugins.test.ts` 验证默认关闭、显式启用/停用及对应技能根与 SessionStart hook 是否装载；与 `bundled-plugins-resilience.test.ts` 共 95 项通过。共享提示窗通过 1280px/390px × 中英文 × 深浅主题的 8 组浏览器布局验收；手机没有 IAB 入口，此处仅验证共享弹窗窄屏布局。
 

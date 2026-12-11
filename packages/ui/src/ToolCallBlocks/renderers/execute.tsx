@@ -1,3 +1,5 @@
+import { RunOutput } from "@/components/kokonutui/ai-code-run.js";
+import AITerminal from "@/components/kokonutui/ai-terminal.js";
 import { ExecuteCommand } from "@/ToolCallBlocks/renderers/ExecuteCommand.js";
 import {
   bashOutputDisplaySchema,
@@ -302,24 +304,32 @@ export function ExecuteToolCallBlock(context: ToolCallBlockRenderContext) {
   );
   const renderContent = useCallback(
     () => (
-      <div
+      <AITerminal
         data-testid="execute-detail"
-        className="space-y-3 mb-2 rounded-xl border border-border bg-panel px-4 py-3"
+        className="mb-2"
+        running={isRunning && !context.isPermissionPreview}
+        failed={Boolean(failureVisibleText)}
+        command={
+          <ExecuteCommand
+            key={contentParts.executionCommand}
+            command={contentParts.executionCommand}
+          />
+        }
       >
-        <div className="space-y-1">
-          <div className="flex items-start gap-2 font-sans text-ui-base text-foreground">
-            <ExecuteCommand
-              key={contentParts.executionCommand}
-              command={contentParts.executionCommand}
-            />
-          </div>
-        </div>
-
-        {context.isPermissionPreview ? null : outputPreview || failureVisibleText || resultText ? (
-          <ExecuteOutput
+        {context.isPermissionPreview ? null : isRunning ||
+          outputPreview ||
+          failureVisibleText ||
+          resultText ? (
+          <RunOutput
             text={outputPreview?.fullText ?? failureVisibleText ?? resultText ?? ""}
             running={isRunning}
-          />
+            failed={Boolean(failureVisibleText || errorText)}
+          >
+            <ExecuteOutput
+              text={outputPreview?.fullText ?? failureVisibleText ?? resultText ?? ""}
+              running={isRunning}
+            />
+          </RunOutput>
         ) : (
           !isRunning && (
             <div className="space-y-1">
@@ -331,12 +341,13 @@ export function ExecuteToolCallBlock(context: ToolCallBlockRenderContext) {
             </div>
           )
         )}
-      </div>
+      </AITerminal>
     ),
     [
       contentParts.executionCommand,
       context.isPermissionPreview,
       failureVisibleText,
+      errorText,
       intl,
       isRunning,
       resultText,

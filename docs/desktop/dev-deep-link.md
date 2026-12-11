@@ -24,7 +24,7 @@ Electron bundle 的 `Info.plist` 没有 `CFBundleURLTypes`，系统登记后得�
    - `CFBundleIdentifier=dev.zcode.app.development`；
    - `CFBundleName/CFBundleDisplayName=ZCode Dev`；
    - `CFBundleURLTypes` 中的 `zcode` scheme。
-3. 仍以 `packages/desktop` 目录作为 Electron 的开发入口启动副本，保留 Vite、HMR、
+3. 仍以 `apps/desktop` 目录作为 Electron 的开发入口启动副本，保留 Vite、HMR、
    `ELECTRON_RENDERER_URL`、`ZCODE_ENV` 和现有单实例锁语义。
 4. 现有 main process 继续调用 `registerDeepLinkProtocol`；由于当前进程已经来自带
    `zcode` 声明的 Dev bundle，LaunchServices 注册的是 Dev bundle，而不是 raw Electron。
@@ -36,7 +36,7 @@ Electron bundle 的 `Info.plist` 没有 `CFBundleURLTypes`，系统登记后得�
 pnpm dev:desktop:test
   -> dev.mjs 等待 main/host/preload/Vite 就绪
   -> 准备 ZCode Dev.app + Info.plist(zcode)
-  -> 从 Dev.app 启动 Electron packages/desktop
+  -> 从 Dev.app 启动 Electron apps/desktop
   -> main 注册 zcode 默认 handler
   -> 浏览器点击 zcode://share/import?code=...
   -> macOS open-url / second-instance

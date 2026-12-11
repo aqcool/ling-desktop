@@ -9,8 +9,8 @@ import {
   Undo2Icon,
 } from "lucide-react";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
-import { Button } from "@/components/ui/button.js";
-import { Input } from "@/components/ui/input.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
+import { RangeInput, Input } from "@/components/ui/input.js";
 import { cn } from "@/components/lib/utils.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import {
@@ -278,7 +278,7 @@ export function WhiteboardPane({
                 key={swatch}
                 title={intl.formatMessage({ id: "whiteboard.color" })}
               >
-                <button
+                <ActionButton
                   type="button"
                   aria-label={intl.formatMessage({ id: "whiteboard.color" })}
                   aria-pressed={color === swatch}
@@ -293,14 +293,13 @@ export function WhiteboardPane({
             ))}
           </div>
           <ControlHintTooltip title={intl.formatMessage({ id: "whiteboard.strokeWidth" })}>
-            <input
-              type="range"
+            <RangeInput
               min="2"
               max="18"
               value={strokeWidth}
               aria-label={intl.formatMessage({ id: "whiteboard.strokeWidth" })}
               onChange={(event) => setStrokeWidth(Number(event.target.value))}
-              className="hidden h-7 w-20 accent-primary md:block"
+              className="hidden h-1.5 w-20 md:block"
             />
           </ControlHintTooltip>
           <ControlHintTooltip title={intl.formatMessage({ id: "whiteboard.undo" })}>

@@ -70,7 +70,7 @@ Writer 方法是字段入口，Runtime 内的显式 Key 是输出映射。
 | 字段                             | 类型    | 含义与来源                                                           |
 | -------------------------------- | ------- | -------------------------------------------------------------------- |
 | `service.name`                   | string  | 默认 `zcode-cli-agent`，可由受控 OTEL 配置覆盖                       |
-| `service.version`                | string? | CLI bundle 实际内置版本，来自 `apps/zcode-cli/package.json` 构建注入 |
+| `service.version`                | string? | CLI bundle 实际内置版本，来自 `tools/zcode-cli/package.json` 构建注入 |
 | `service.instance.id`            | string  | 每个 CLI 进程随机实例 ID                                             |
 | `deployment.environment.name`    | string? | 产品环境                                                             |
 | `process.runtime.name`           | string  | `nodejs`                                                             |

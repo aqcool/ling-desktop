@@ -1,4 +1,4 @@
-import { LoaderCircle } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { type StorageCategoryId } from "@zcode/shared";
 import {
   TID_RESOURCE_MANAGER_STORAGE_CONFIRM_ACCEPT,
@@ -78,7 +78,7 @@ export function StorageCleanConfirmDialog({
               onConfirm();
             }}
           >
-            {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
+            {pending ? <LoadingIcon className="size-4" aria-hidden="true" /> : null}
             {intl.formatMessage({ id: "resourceManager.storage.clean" })}
           </AlertDialogAction>
         </AlertDialogFooter>

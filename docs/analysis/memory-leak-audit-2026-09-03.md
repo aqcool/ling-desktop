@@ -27,7 +27,7 @@
 
 ### CLI-H1 ✔ 生产 session 用内存 event store，逐 token 事件永久驻留，append 全量拷贝
 
-- `apps/zcode-cli/packages/adapters/src/storage/index.ts:26-60`：`eventsBySession: Map<SessionId, SessionEvent[]>`，`append` 做 `set(id, [...events, storedEvent])`，O(n) 拷贝；只有 `deleteSession` 能删，core/bootstrap 无任何调用方。
+- `tools/zcode-cli/packages/adapters/src/storage/index.ts:26-60`：`eventsBySession: Map<SessionId, SessionEvent[]>`，`append` 做 `set(id, [...events, storedEvent])`，O(n) 拷贝；只有 `deleteSession` 能删，core/bootstrap 无任何调用方。
 - `bootstrap/src/zcode-protocol/server-operations.ts:3493`、`bootstrap/src/app/create-app.ts:558`：每个协议 session record 都 `createInMemorySessionEventStore()`。
 - `core/src/runtime/methods/model-streaming-event.ts:11-12` → `events.ts:101`：每个 `ModelStreaming` delta 和 `ToolCallProgress` 都进 store；compact（`core/src/compact`、`core/src/context`）不引用 eventStore，不会裁剪。
 - 增长：每 token / 每 tool progress 一条，session 驻留期内只增不减；`[...events, x]` 制造 O(n²) 短命垃圾加剧 GC；`rebuildProjection()`（`message-persistence.ts:509`）在 turn 内多处全量 reduce 该数组。
@@ -52,13 +52,13 @@
 
 ### MAIN-H1 ✔ `will-download` 监听挂在进程级 defaultSession，关窗必漏
 
-- `packages/desktop/src/main/browserView/browserGuestManager.ts:2931-2932`、`:3651`、`:3661`。webview 未设 partition（文件内无 `partition`），`guest.session` 即 `defaultSession`。`detachGuest` 里 `if (!guestDestroyed) tab.downloadCleanup?.()`，guest 已销毁则跳过，随后 `finally` 把 `downloadCleanup` 置 undefined，再无机会清理。
+- `apps/desktop/src/main/browserView/browserGuestManager.ts:2931-2932`、`:3651`、`:3661`。webview 未设 partition（文件内无 `partition`），`guest.session` 即 `defaultSession`。`detachGuest` 里 `if (!guestDestroyed) tab.downloadCleanup?.()`，guest 已销毁则跳过，随后 `finally` 把 `downloadCleanup` 置 undefined，再无机会清理。
 - `index.ts:2388` `win.on("closed") → closeWindow()` 必然命中（窗口关闭时 guest 已随 embedder 销毁）。每关一个窗口泄漏 N 个闭包（N = tab 数），闭包持有 tab/owner/manager；>10 个触发 `MaxListenersExceededWarning`。
 - 修复：`setupDownloadTracking` 先 `const guestSession = guest.session`，cleanup 用该引用 `removeListener`，`detachGuest` 无条件调用。
 
 ### MAIN-H2 ✔ `TaskRealtimeBus.streamBatches` 非终态结束的 run 永不删除
 
-- `packages/desktop/src/main/taskRealtimeBus.ts:129`，delete 仅 `:508`、`:532` 两处且都要求 `event.terminal`；`releaseLease`（`:353`）/`releaseLeasesForHost`（`:369`）只 `flushBatch` 不删；`unregisterHost` 不碰。
+- `apps/desktop/src/main/taskRealtimeBus.ts:129`，delete 仅 `:508`、`:532` 两处且都要求 `event.terminal`；`releaseLease`（`:353`）/`releaseLeasesForHost`（`:369`）只 `flushBatch` 不删；`unregisterHost` 不碰。
 - host 侧 `host/index.ts:1297-1310` 在 `finally` 无条件 release lease，中断/取消/`sendPrompt` 抛错/远端断连均不产生终态事件。
 - 增长：每个非终态结束的 run 泄漏一个 `PendingStreamBatch`（replay 上限 60 批 / 512KB）；`registerHost` / `updateHostWorkspaceKeys`（`:739`）遍历全部残留 batch 向新 host 重放，开窗越多滚雪球。
 

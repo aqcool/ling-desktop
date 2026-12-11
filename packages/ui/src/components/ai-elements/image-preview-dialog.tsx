@@ -1,11 +1,13 @@
-"use client";
+import { measureLightbox } from "@/components/kokonutui/lightbox-grid.js";
+("use client");
 
+import { lightboxButton } from "@/components/kokonutui/lightbox-grid.js";
 import { ArrowLeftIcon, ArrowRightIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog.js";
-import { toast } from "@/components/ui/toast.js";
+import { promiseToast } from "@/components/ui/toast.js";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
@@ -29,6 +31,7 @@ export function ImagePreviewDialog({
   initialIndex,
   items,
   onActiveIndexChange,
+  origin,
   onOpenChange,
   open,
 }: {
@@ -36,11 +39,12 @@ export function ImagePreviewDialog({
   imageTestId?: string;
   initialIndex: number;
   items: readonly ImagePreviewDialogItem[];
+  origin?: React.RefObject<HTMLElement | null>;
   onActiveIndexChange?: (index: number) => void;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl, locale } = useZCodeIntl();
   const platform = useOptionalPlatform();
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -105,12 +109,19 @@ export function ImagePreviewDialog({
     if (!activeItem?.src || activeItemIsVideo || isDownloading) return null;
     setIsDownloading(true);
     try {
-      const result = await downloadImagePreview(activeItem, platform?.saveFile);
-      if (result.kind === "saved") {
-        toast(intl.formatMessage({ id: "markdownImage.downloadSucceeded" }));
-      } else if (result.kind === "started") {
-        toast(intl.formatMessage({ id: "markdownImage.downloadStarted" }));
-      }
+      const result = await promiseToast(
+        () => downloadImagePreview(activeItem, platform?.saveFile),
+        {
+          pending: locale.startsWith("zh") ? "正在保存图片…" : "Saving image…",
+          success: (outcome) =>
+            outcome.kind === "saved"
+              ? intl.formatMessage({ id: "markdownImage.downloadSucceeded" })
+              : outcome.kind === "started"
+                ? intl.formatMessage({ id: "markdownImage.downloadStarted" })
+                : null,
+          failure: intl.formatMessage({ id: "markdownImage.downloadFailed" }),
+        },
+      );
       return result.kind === "saved" ? result.path : null;
     } catch (error) {
       logger.warn("[ImagePreviewDialog] 图片下载失败", {
@@ -118,7 +129,6 @@ export function ImagePreviewDialog({
         src: sanitizeImageSourceForLog(activeItem.src),
         error: error instanceof Error ? error.message : String(error),
       });
-      toast(intl.formatMessage({ id: "markdownImage.downloadFailed" }));
       return null;
     } finally {
       setIsDownloading(false);
@@ -134,6 +144,17 @@ export function ImagePreviewDialog({
       }}
     >
       <DialogContent
+        onAnimationStart={(event) => {
+          const panel = event.currentTarget;
+          if (
+            event.target !== panel ||
+            panel.dataset.state !== "open" ||
+            panel.dataset.kokonutMorph ||
+            !origin?.current
+          )
+            return;
+          measureLightbox(panel, origin.current);
+        }}
         overlayClassName="bg-background/95 backdrop-blur-md"
         aria-describedby={undefined}
         // Radix modal 会禁用 body 指针事件；预览层需显式恢复命中并退出 Electron 拖拽区。
@@ -153,7 +174,7 @@ export function ImagePreviewDialog({
             <Button
               type="button"
               aria-label={intl.formatMessage({ id: "common.close" })}
-              className="rounded-full border border-border bg-popover text-foreground shadow-sm hover:bg-hover"
+              className={lightboxButton}
               size="icon-md"
               variant="ghost"
             >
@@ -167,7 +188,10 @@ export function ImagePreviewDialog({
             <Button
               type="button"
               aria-label={intl.formatMessage({ id: "markdownImage.previous" })}
-              className="pointer-events-auto absolute bottom-4 left-4 z-20 rounded-full border border-border bg-background text-foreground shadow-md [app-region:no-drag] hover:bg-background/80"
+              className={cn(
+                lightboxButton,
+                "pointer-events-auto absolute bottom-4 left-4 z-20 [app-region:no-drag]",
+              )}
               onClick={() => navigate(-1)}
               size="icon-md"
               variant="ghost"
@@ -178,7 +202,8 @@ export function ImagePreviewDialog({
               type="button"
               aria-label={intl.formatMessage({ id: "markdownImage.next" })}
               className={cn(
-                "pointer-events-auto absolute bottom-4 right-4 z-20 rounded-full border border-border bg-background text-foreground shadow-md [app-region:no-drag] hover:bg-background/80",
+                lightboxButton,
+                "pointer-events-auto absolute bottom-4 right-4 z-20 [app-region:no-drag]",
               )}
               onClick={() => navigate(1)}
               size="icon-md"

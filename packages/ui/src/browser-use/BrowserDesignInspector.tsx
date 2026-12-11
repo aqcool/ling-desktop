@@ -1,3 +1,5 @@
+import { Input } from "@/components/ui/input.js";
+import { NativeSelect } from "@/components/ui/select.js";
 import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { ArrowUpToLine, Blend, Scan, Type, X } from "lucide-react";
 import type { DesignTweakControl } from "@zcode/design-runtime";
@@ -99,7 +101,7 @@ function TextContentField({
     if (draft !== value) onCommit(draft);
   };
   return (
-    <input
+    <Input
       aria-label={label}
       className="h-7 w-full min-w-0 rounded-md border border-input-border bg-input px-2 text-ui-sm outline-none hover:border-input-border-hover focus:border-input-border-focused focus:bg-input-focused"
       data-design-draft={draft !== null}
@@ -230,7 +232,7 @@ function ElementProperties({
             />
           ) : null}
           <div className="grid grid-cols-2 gap-1.5">
-            <select
+            <NativeSelect
               aria-label={t("browser.design.edit.fontWeight")}
               className="h-7 min-w-0 rounded-md border border-input-border bg-input px-1.5 text-ui-sm hover:border-input-border-hover disabled:opacity-60"
               data-design-field="fontWeight"
@@ -243,7 +245,7 @@ function ElementProperties({
                   {t(`browser.design.edit.weight.${weight}`)}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
             <NumberField
               {...pxField("fontSize", px(values.fontSize))}
               label={t("browser.design.edit.fontSize")}

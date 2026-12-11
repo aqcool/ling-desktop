@@ -112,7 +112,7 @@ JSON-001 使用显式 responseJsonSchema，结构符合 Schema 是协议能力�
 
 ## 实现与验收
 
-用例库和执行器位于 `apps/zcode-cli/tools/provider-regression/`。上表用例均已接入选择流程；音频在产品尚无对应附件路径时明确未测；真实调用的验证范围见文末。
+用例库和执行器位于 `tools/zcode-cli/tools/provider-regression/`。上表用例均已接入选择流程；音频在产品尚无对应附件路径时明确未测；真实调用的验证范围见文末。
 
 验收重点：不同模型自动选对用例；每个公开档位都执行；新增模型无需复制用例；失败不中断整轮；报告能看清失败原因和未测内容。
 
@@ -122,14 +122,14 @@ JSON-001 使用显式 responseJsonSchema，结构符合 Schema 是协议能力�
 
 ## 使用方式
 
-仓库维护 `apps/zcode-cli/tools/provider-regression/examples/providers.example.json` 和 `test-list.json`。将 Provider 示例复制到私有目录，填入两个入口各自的 Key，将 `builtinFile` 指向要测试的内置 JSON（可使用相对 Provider 配置文件的路径）。需要可独立使用的容器母板时，把这份内置 JSON 一起放入私有目录。不要将填好 Key 的文件复制回仓库。
+仓库维护 `tools/zcode-cli/tools/provider-regression/examples/providers.example.json` 和 `test-list.json`。将 Provider 示例复制到私有目录，填入两个入口各自的 Key，将 `builtinFile` 指向要测试的内置 JSON（可使用相对 Provider 配置文件的路径）。需要可独立使用的容器母板时，把这份内置 JSON 一起放入私有目录。不要将填好 Key 的文件复制回仓库。
 
 OpenAI 另维护 `providers.openai.example.json` 和 `test-list.openai.json`，供 Luna/Terra 后续验证使用，本轮未实际调用。清单附带 `fixtures/color.png` 与 `fixtures/marker.pdf`，覆盖六个思考档位和其余六项用例，共 24 项；缺 Key 时为未测，`--dry-run` 只预览，不能作为真实通过证据。复制 Provider 文件后修正 `builtinFile` 路径；清单与素材可继续使用仓库中的原路径。准备与能力依据见[Terra 维护规格](./openai-terra.md)。
 
 从仓库根目录运行（路径换成自己的文件）：
 
 ```bash
-pnpm provider:regression --providers /private/providers.json --list apps/zcode-cli/tools/provider-regression/examples/test-list.json --output /private/reports/run-001
+pnpm provider:regression --providers /private/providers.json --list tools/zcode-cli/tools/provider-regression/examples/test-list.json --output /private/reports/run-001
 ```
 
 加 `--dry-run` 只列出匹配结果并生成预览报告，不发网络请求。路径按当前命令目录解析，`builtinFile` 相对于 Provider 配置文件解析。`--output` 指定报告根目录；省略时使用 Provider 配置所在目录的 `reports/`。每次自动创建唯一 run-id 子目录，生成 `report.json`，正常收尾时另存 `report.md`，不覆盖旧结果。正式运行若有失败、待复核或未测，退出码为 1；取消为 130；配置或保存错误为 2。
@@ -304,4 +304,4 @@ StepFun 3.7 Flash 的[官方模型仓库](https://github.com/stepfun-ai/Step-3.7
 | `packages/cli/tests/dwf-child-command.test.ts`：运行子命令、语法错误回传        | 两项失败；测试夹具只给 lowered，缺少运行身份，子进程初始化解析 undefined；未在本次供应商工作中修改该工作流合同 |
 | `packages/bootstrap/tests/dynamic-workflow-report-reads.test.ts`：65,536 条记录 | 该项达到 120000ms 超时，另四项通过；保留规模与超时断言，不把容器内耗时归因为 Provider                          |
 
-以上路径相对 `apps/zcode-cli/`，可在对应包执行其测试命令复核。按已确认的交付原则记录并继续提交，不宣称 CLI 全量通过；无新增桌面交互，本次未重跑桌面 E2E。真实模型的结果及局限沿用上面的单轮记录，收尾未重复发起计费测试。
+以上路径相对 `tools/zcode-cli/`，可在对应包执行其测试命令复核。按已确认的交付原则记录并继续提交，不宣称 CLI 全量通过；无新增桌面交互，本次未重跑桌面 E2E。真实模型的结果及局限沿用上面的单轮记录，收尾未重复发起计费测试。

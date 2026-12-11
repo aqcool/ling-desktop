@@ -39,7 +39,7 @@ function Progress({
     <ProgressPrimitive.Root
       data-slot="progress"
       className={cn(
-        "relative flex h-1 w-full items-center overflow-x-hidden rounded-md bg-muted",
+        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-foreground/[0.08]",
         className,
       )}
       {...props}
@@ -49,7 +49,9 @@ function Progress({
         className={cn(
           "h-full rounded-full",
           // left 动画需要定位；滚动阶段不沿用下载进度的宽度过渡。
-          indeterminate ? "absolute inset-y-0" : "transition-[width]",
+          indeterminate
+            ? "absolute inset-y-0"
+            : "motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out",
           normalizedSegments.length > 0 ? "flex overflow-hidden bg-transparent" : "bg-primary",
           (indeterminate || normalizedValue > 0) && indicatorClassName,
         )}

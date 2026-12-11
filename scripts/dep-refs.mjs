@@ -15,6 +15,8 @@ const EXCLUDE_GLOBS = [
 ];
 
 const DEFAULT_GLOBS = [
+  "packages/runtime/*/src/**/*.{ts,tsx,mts,cts}",
+  "plugins/*/src/**/*.{ts,tsx,mts,cts}",
   "packages/*/src/**/*.{ts,tsx,mts,cts}",
   "packages/*/test/**/*.{ts,tsx,mts,cts}",
   "apps/*/src/**/*.{ts,tsx,mts,cts}",

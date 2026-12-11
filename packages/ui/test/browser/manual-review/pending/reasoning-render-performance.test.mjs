@@ -15,7 +15,7 @@ const entry =
   "/packages/ui/test/browser/manual-review/pending/reasoning-render-performance.fixture.tsx";
 const artifacts =
   process.env.ZCODE_E2E_ARTIFACT_DIR ||
-  join(root, "packages/desktop/.e2e-artifacts/reasoning-render-performance");
+  join(root, "apps/desktop/.e2e-artifacts/reasoning-render-performance");
 let server, browser, origin;
 before(async () => {
   await mkdir(artifacts, { recursive: true });
@@ -195,10 +195,13 @@ for (const mobile of [false, true])
         }
         await trigger.click();
         await settle();
-        const thought = group.locator('[data-testid="chat-reasoning-trigger"]').first();
+        // 写入组是思考时间线的边界，折叠工具不应影响相邻思考的展开状态。
+        const timeline = page.locator("[data-kokonut-reasoning]").first();
+        assert.equal(await group.locator("[data-kokonut-reasoning]").count(), 0);
+        const thought = timeline.getByTestId("chat-reasoning-trigger");
         await thought.click();
         await settle();
-        await group.getByText(/E2E_XSG04_THOUGHT_0/).waitFor();
+        await timeline.getByText(/E2E_XSG04_THOUGHT_0/).waitFor();
         // 高度动画结束后，吸底滚动仍可能推进；截图等几何稳定，避免把中间帧误判为视觉变化。
         await page.waitForFunction(
           () => {
@@ -231,6 +234,7 @@ for (const mobile of [false, true])
         await settle();
         await page.evaluate(() => window.__reasoningPerf.step());
         await frames(page);
+        assert.equal(await thought.getAttribute("aria-expanded"), "true");
         assert.equal(await trigger.getAttribute("aria-expanded"), "true");
         assert.equal(
           await page.evaluate(
@@ -255,3 +259,83 @@ for (const mobile of [false, true])
       }
     });
   }
+
+for (const [width, theme] of [
+  [390, "dark"],
+  [1100, "light"],
+]) {
+  test(`Kokonut timeline ${width} ${theme}`, async () => {
+    const page = await browser.newPage({
+      viewport: { width, height: 790 },
+      reducedMotion: width === 390 ? "reduce" : "no-preference",
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.setDefaultTimeout(8000);
+    try {
+      const url = origin + "?timeline&groups=0&theme=" + theme + "&mobile=" + (width === 390);
+      await page.goto(url);
+      const root = page.locator("[data-kokonut-reasoning]");
+      const header = root.getByTestId("chat-reasoning-trigger");
+      await root.locator('[data-kind="thought"][data-state="live"]').waitFor();
+      assert.equal(await page.getByTestId("chat-loading").count(), 0);
+      assert.equal(await root.locator("linearGradient stop").count(), 3);
+      const shimmer = await root
+        .locator(".kokonut-reasoning-shimmer")
+        .evaluate((el) => getComputedStyle(el).animationName);
+      assert.equal(shimmer, width === 390 ? "none" : "kokonut-reasoning-sweep");
+      await page.evaluate(() => window.__reasoningPerf.step());
+      await page
+        .locator("[data-v4-user-input-bubble]")
+        .getByText(/restore a session|上次会话/)
+        .waitFor();
+      await root.getByText(/which branch is restored|回到哪条分支/).waitFor();
+      await page.waitForFunction(
+        () =>
+          Number(
+            document.querySelector("[data-elapsed-seconds]")?.getAttribute("data-elapsed-seconds"),
+          ) >= 1,
+      );
+      await page.evaluate(() => window.__reasoningPerf.lookup());
+      await root.getByText("Pi SDK session persistence", { exact: true }).waitFor();
+      await page.evaluate(() => window.__reasoningPerf.read());
+      await root.locator('[data-kind="read"][data-state="live"]').waitFor();
+      assert.equal(await root.locator("[data-reasoning-orbit]").count(), 2);
+      assert.equal(await root.locator("[data-reasoning-connector]").count(), 2);
+      assert.equal(await root.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), true);
+      await page.screenshot({ path: join(artifacts, "timeline-" + width + ".png") });
+      await page.evaluate(() => window.__reasoningPerf.finish());
+      await page
+        .locator('[data-kokonut-reply="complete"]')
+        .getByText(/active branch|当前分支恢复/)
+        .waitFor();
+      assert.equal(await page.locator("[data-reply-cursor]").count(), 0);
+      await root.locator('button[aria-expanded="false"]').waitFor();
+      await header.press("Enter");
+      await root.locator("[data-reasoning-source]").waitFor();
+      assert.equal(await root.locator("[data-reasoning-source]").count(), 1);
+      assert.equal(await root.locator("[data-reasoning-orbit]").count(), 0);
+      assert.deepEqual(
+        await root.locator("ol > li").evaluateAll((nodes) => nodes.map((n) => n.dataset.kind)),
+        ["thought", "search", "read"],
+      );
+      await page.waitForFunction(() => {
+        const content = document.querySelector("[data-reasoning-content]");
+        return content && content.clientHeight >= content.scrollHeight - 1;
+      });
+      await page.screenshot({ path: join(artifacts, "timeline-complete-" + width + ".png") });
+      await header.press("Space");
+      await root.getByTestId("chat-reasoning-content").waitFor({ state: "hidden" });
+      await page.reload();
+      await root.locator('[data-kind="thought"]').waitFor();
+      await page.evaluate(() => window.__reasoningPerf.finish(true));
+      await page
+        .locator('[data-kokonut-reasoning][data-state="done"] button[aria-expanded="false"]')
+        .waitFor();
+      assert.equal(await root.locator("[data-elapsed-seconds]").count(), 0);
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  });
+}

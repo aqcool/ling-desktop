@@ -1,3 +1,4 @@
+import AIDiffReview from "@/components/kokonutui/ai-diff-review.js";
 import { memo, useMemo } from "react";
 import type { BundledTheme } from "shiki";
 import {
@@ -49,7 +50,15 @@ export const EditInlineDiffContent = memo(function EditInlineDiffContent({
   /** 代码预览设置（store 耦合剥离）：由调用方传入，需保持引用稳定。 */
   codePreviewSettings?: CodePreviewSettings;
 }) {
-  const previewLines = useMemo(() => getPlainTextPatchPreviewLines(preview.patch), [preview.patch]);
+  const hunks = useMemo(() => {
+    const lines = getPlainTextPatchPreviewLines(preview.patch);
+    const sections = preview.patch.split(/^(?=@@ )/m).filter((s) => s.startsWith("@@ "));
+    // 超大补丁沿用原预览上限，避免按块切分绕过截断。
+    if (sections.length < 2 || sections.length > 60 || preview.patch.length > 180000)
+      return [lines];
+    const groups = sections.map(getPlainTextPatchPreviewLines);
+    return groups.flat().length === lines.length ? groups : [lines];
+  }, [preview.patch]);
   const highlightLanguage = useMemo(
     () => inferCodeLanguage(preview.path ?? preview.title, preview.patch),
     [preview.patch, preview.path, preview.title],
@@ -60,14 +69,8 @@ export const EditInlineDiffContent = memo(function EditInlineDiffContent({
   );
 
   return (
-    <div className="space-y-3">
-      <div
-        className="mb-2 max-h-60 overflow-auto rounded-xl border border-border bg-card"
-        data-inline-diff-preview
-      >
-        {/* 聊天内联 diff 展开时直接挂载 @pierre/diffs 会把高亮和 Shadow DOM 汇总渲染压到主线程，
-        导致点击展开后长时间掉帧。这里首帧只渲染轻量 hunk 文本，再在 effect 里异步补 Shiki token；
-        之前只保留纯文本会让 session 里的 diff 永久失去语法高亮。 */}
+    <AIDiffReview key={preview.patch} name={preview.path ?? preview.title} hunks={hunks}>
+      {(previewLines) => (
         <HighlightedLightweightDiffPreview
           className="h-full bg-card"
           codePreviewSettings={codePreviewSettings}
@@ -78,8 +81,8 @@ export const EditInlineDiffContent = memo(function EditInlineDiffContent({
           path={preview.path ?? preview.title}
           theme={highlightTheme}
         />
-      </div>
-    </div>
+      )}
+    </AIDiffReview>
   );
 });
 EditInlineDiffContent.displayName = "EditInlineDiffContent";

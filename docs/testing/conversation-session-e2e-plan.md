@@ -20,21 +20,21 @@ F09、G11、G12 的产品语义已于 2026-07-05 裁决，不再属于 undefined
 
 | 层                     | 用途                                 | 运行方式                                                                                                         |
 | ---------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| desktop capture        | 连接线上 DeepSeek，验证真实桌面链路  | `E2E_PROVIDER_HTTP_MODE=capture E2E_PROVIDER_API_KEY=... pnpm --filter @zcode/desktop test:e2e -- --spec <spec>` |
-| desktop replay         | 本地快速认证，使用已录制 SSE fixture | `pnpm --filter @zcode/desktop test:e2e -- --spec <spec>`                                                         |
+| desktop capture        | 连接线上 DeepSeek，验证真实桌面链路  | `E2E_PROVIDER_HTTP_MODE=capture E2E_PROVIDER_API_KEY=... pnpm --filter @ling/desktop test:e2e -- --spec <spec>` |
+| desktop replay         | 本地快速认证，使用已录制 SSE fixture | `pnpm --filter @ling/desktop test:e2e -- --spec <spec>`                                                         |
 
 桌面 E2E 由 WDIO 调度。每个正式用例通过本地 fixture 回放验收，也可由原生系统 CI 运行。
 
 ## Manual Review 流转
 
-conversation 主路径 spec 先统一放在 `packages/desktop/test/e2e/conversation-session/manual-review/pending/`。这些 case 用来自动执行复杂用户路径、生成 UI / network / log / session artifact，再由人确认产品预期；它们不参与默认 conversation 质量门禁。
+conversation 主路径 spec 先统一放在 `apps/desktop/test/e2e/conversation-session/manual-review/pending/`。这些 case 用来自动执行复杂用户路径、生成 UI / network / log / session artifact，再由人确认产品预期；它们不参与默认 conversation 质量门禁。
 
 流转规则：
 
 1. 新枚举或尚未人工确认的 case 进入 `manual-review/pending/`。
 2. 人工 review 时只要求 case 能跑到观察点并留下证据，不用把所有预期写死成断言。
 3. 产品预期确认后，补充确定性断言和需要的 `data-testid` / 协议 / 日志 / 抓包 / snapshot 校验。
-4. 断言稳定后，把 spec 移回 `packages/desktop/test/e2e/conversation-session/`，并同步更新 [conversation-session-e2e-coverage-matrix.md](./conversation-session-e2e-coverage-matrix.md)。
+4. 断言稳定后，把 spec 移回 `apps/desktop/test/e2e/conversation-session/`，并同步更新 [conversation-session-e2e-coverage-matrix.md](./conversation-session-e2e-coverage-matrix.md)。
 
 WDIO 默认全量 E2E 会排除 `manual-review`；显式传入 `manual-review` spec 或设置 `ZCODE_E2E_MANUAL_REVIEW=1` 时才运行这些人工 review case。`ZCODE_E2E_MANUAL_REVIEW=1` 且没有显式 `--spec` 时，默认只运行 `manual-review/**/*.test.ts`。
 

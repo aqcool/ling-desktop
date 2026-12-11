@@ -32,7 +32,7 @@ App modelProviderService + entitlement + family settings
 | 模块                                                                                       | 职责                                                                   |
 | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
 | `packages/ui/src/v4/composer/V4ComposerToolbar.tsx`                                        | 合并 V4 config、provider snapshot、family 设置和 entitlement，构造菜单 |
-| `packages/ui/src/ModelConfigSelect.tsx`                                                    | 纯展示、选择、锁定提示和“管理模型”入口                                 |
+| `packages/ui/src/components/kokonutui/ai-model-selector.tsx`                                                    | 纯展示、选择、锁定提示和“管理模型”入口                                 |
 | `packages/ui/src/lib/modelSelectionGroups.ts`                                              | provider/model 分组、排序和 runtime id 映射                            |
 | `packages/ui/src/chat-input-toolbar/modelSelection.ts`                                     | 存活的值归一化、family/Plan 可见性、不可用模型 fallback 纯函数         |
 | `packages/ui/src/v4/composer/useDraftConfigControl.ts`                                     | draft 水合、乐观回显、workspace default 和首发 config                  |

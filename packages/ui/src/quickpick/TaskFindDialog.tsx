@@ -1,3 +1,4 @@
+import { SearchField } from "@/components/ui/command.js";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDownIcon,
@@ -278,7 +279,7 @@ export function TaskFindDialog({
   const findContent = (
     <div className="flex h-9 items-center gap-1.5 py-0 pr-2 pl-2">
       <SearchIcon className="size-3.5 shrink-0 text-foreground" />
-      <input
+      <SearchField
         ref={inputRef}
         value={query}
         onChange={(event) => handleQueryChange(event.target.value)}

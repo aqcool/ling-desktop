@@ -1,3 +1,4 @@
+import { SearchField } from "@/components/ui/command.js";
 import { ComposerSubmissionPendingContext } from "@/project-sidebar/ComposerSubmissionPendingContext.js";
 import { ChatRemoteFolderSelection } from "@/project-sidebar/ChatRemoteFolderSelection.js";
 import { ProjectIdentityHoverCard } from "@/project-sidebar/ProjectIdentityHoverCard.js";
@@ -361,7 +362,7 @@ export function ProjectComposerMenu({
           onKeyDown={(event) => event.stopPropagation()}
         >
           <InputGroup className="h-8 border-0 !bg-transparent hover:border-input-border-hover ">
-            <input
+            <SearchField
               data-slot="command-input"
               value={workspaceSearchQuery}
               placeholder={intl.formatMessage({

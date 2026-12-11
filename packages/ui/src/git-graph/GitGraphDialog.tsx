@@ -15,7 +15,8 @@ import { useServices } from "@/hooks/useServices.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { getErrorMessage } from "@/lib/errorMessage.js";
 import { logger } from "@/logger.js";
-import { AlertCircleIcon, LoaderCircle, XIcon } from "lucide-react";
+import { AlertCircleIcon, XIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 
 interface GitGraphDialogProps {
   open: boolean;
@@ -198,7 +199,7 @@ export function GitGraphDialog({ open, workspacePath, onOpenChange }: GitGraphDi
         </DialogClose>
         {loading ? (
           <div className="flex h-full items-center justify-center bg-background text-foreground-subtle">
-            <LoaderCircle className="size-5 animate-spin" />
+            <LoadingIcon className="size-5" />
           </div>
         ) : errorMessage ? (
           <div className="flex h-full items-center justify-center bg-background p-6">

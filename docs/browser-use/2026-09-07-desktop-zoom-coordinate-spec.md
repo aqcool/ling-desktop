@@ -121,7 +121,7 @@ Main viewport 状态 -> prepare(request.viewport, viewportMode)
 
 2026-09-07 在 Windows 11 x64 / Electron 41.0.3、系统显示缩放 125% 上复现：100% 通过，110% 时 PNG 尺寸和点击断言通过，但 CDP 将较小 native raster 周期平铺，第三个按钮中心为白色。修复沿用已有 native capture + CSS 归一化路径，把 Desktop 放大也纳入选择条件，不增加截图重试或放宽像素断言。
 
-红灯证据：`packages/desktop/.e2e-artifacts/desktop-e2e-20260907150411437-p10372-00512ee1039753cb/zoom-coordinates/round-1.png`；新增 `surfaceScale=1` 单测在修复前返回 CDP 的 PNG，修复后读取 native PNG。每轮证据保存在 run artifact 的 `zoom-coordinates/`，包括 PNG、页面 viewport/DPR/trusted events 和 native 颜色、平台、Electron/Chromium、display scale 元数据。
+红灯证据：`apps/desktop/.e2e-artifacts/desktop-e2e-20260907150411437-p10372-00512ee1039753cb/zoom-coordinates/round-1.png`；新增 `surfaceScale=1` 单测在修复前返回 CDP 的 PNG，修复后读取 native PNG。每轮证据保存在 run artifact 的 `zoom-coordinates/`，包括 PNG、页面 viewport/DPR/trusted events 和 native 颜色、平台、Electron/Chromium、display scale 元数据。
 
 200% DPI + Desktop 110% 另复现原生 PNG 为 2747×1584（完整尺寸应为 2816×1584），归一后按钮 x=1000 变为约 1025。Chromium 根据宿主 viewport 逆变换并扩展 30% 计算 guest compositing rect，超出范围的内容不会进入 raster。独立 Electron 实验只将窗口宽度 960 DIP 改为 1000 DIP，PNG 宽即由 2721 恢复至 2816，高度不变，确认是可见范围裁剪。准备层宽高以 `100vw` / `100vh` 为上限，使 Fit 使用可见窗口内的画布；不通过改用户窗口大小、延时重试或非等比拉伸补偿坐标。
 
@@ -153,7 +153,7 @@ Windows 11 x64（10.0.26200）/ Electron 41.0.3 / Chromium 146.0.7680.80。以�
 | 150%             | Chromium forced device scale factor 1.5 | PASS | `desktop-e2e-20260907-153744-604` |
 | 200%             | Chromium forced device scale factor 2   | PASS | `desktop-e2e-20260907-153901-372` |
 
-逐轮平台信息、viewport、DPR、坐标误差和 PNG SHA-256 已提交至 [机器可读验证记录](../testing/browser-zoom-windows-regression-2026-09-07.json)。原始 PNG / JSON 在 `packages/desktop/.e2e-artifacts/<run ID>/zoom-coordinates/`。
+逐轮平台信息、viewport、DPR、坐标误差和 PNG SHA-256 已提交至 [机器可读验证记录](../testing/browser-zoom-windows-regression-2026-09-07.json)。原始 PNG / JSON 在 `apps/desktop/.e2e-artifacts/<run ID>/zoom-coordinates/`。
 
 本补丁验证：336 个相关单测、全量 `pnpm typecheck`、`pnpm lint`（43 个已有 warning、0 error）、E2E 类型检查和 case-local fixture check 通过。类型检查在临时隔离原有、无关的工作区改动后执行；这些改动不属于本次提交。
 
@@ -170,12 +170,12 @@ Windows 11 x64（10.0.26200）/ Electron 41.0.3 / Chromium 146.0.7680.80。以�
 ```powershell
 $env:ZCODE_E2E_MANUAL_REVIEW = '1'
 $env:E2E_PROVIDER_HTTP_MODE = 'replay'
-$fixtures = Join-Path (Get-Location).Path 'packages/desktop/test/e2e/fixtures/deepseek'
+$fixtures = Join-Path (Get-Location).Path 'apps/desktop/test/e2e/fixtures/deepseek'
 $env:E2E_PROVIDER_REPLAY_FIXTURE_PATH = "$fixtures/common.json,$fixtures/conversation-session/conversation-session-browser-zoom-coordinates.json"
-pnpm --filter @zcode/desktop test:e2e -- --spec './test/e2e/conversation-session/browser-use/conversation-session-browser-zoom-coordinates.test.ts'
+pnpm --filter @ling/desktop test:e2e -- --spec './test/e2e/conversation-session/browser-use/conversation-session-browser-zoom-coordinates.test.ts'
 ```
 
-DPI 扩展运行在同一 Windows 原生 Electron 上使用 `--force-device-scale-factor=1/1.5/2`，不代表三台不同物理 DPI 的机器。可在 `packages/desktop/.e2e-artifacts/browser-zoom-dpi.wdio.ts` 放置以下临时配置，再用 `pnpm --filter @zcode/desktop exec wdio run ./.e2e-artifacts/browser-zoom-dpi.wdio.ts --spec <上述 spec>` 执行：
+DPI 扩展运行在同一 Windows 原生 Electron 上使用 `--force-device-scale-factor=1/1.5/2`，不代表三台不同物理 DPI 的机器。可在 `apps/desktop/.e2e-artifacts/browser-zoom-dpi.wdio.ts` 放置以下临时配置，再用 `pnpm --filter @ling/desktop exec wdio run ./.e2e-artifacts/browser-zoom-dpi.wdio.ts --spec <上述 spec>` 执行：
 
 ```typescript
 import { config } from "../wdio.conf.js";

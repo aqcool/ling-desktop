@@ -35,7 +35,7 @@ import {
 } from "@zcode/shared";
 import {
   findZCodeAgentRuntimeBinary,
-  findZCodeAgentRuntimeNodeBundle,
+  findDesktopPiBundle,
 } from "../runtime-tools/providerRuntimeResolver.js";
 import { isEffectiveDevelopmentNodeEnv } from "#src/runtime-tools/nodeEnv.js";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
@@ -48,7 +48,7 @@ import type { RuntimeProcessLifecycleReporter } from "../process/runtimeProcessL
 import { buildAgentWorkspaceIdentityEnv } from "../runtime-tools/agentProxyEnv.js";
 
 export interface ZCodeAgentCommand {
-  /** 本地配套 CLI bundle 的存储专用 Worker 入口；远端/自定义命令不推断能力。 */
+  /** 桌面 Pi bundle 的存储专用 Worker 入口；远端/自定义命令不推断能力。 */
   storagePreparationEntry?: string;
   /** 本次部署的 Agent 支持迁移前的启动通知；旧自定义命令保持原协议。 */
   supportsStorageStartup?: boolean;
@@ -81,8 +81,6 @@ export interface ZCodeAgentProcessManagerOptions {
   useSharedTaskRuntime?: (workspace: RuntimeWorkspace) => Promise<boolean>;
 
   commandResolver?: ZCodeAgentCommandResolver;
-  /** 本地窗口 Host 的主对话进程使用 Pi。 */
-  desktopPi?: boolean;
   presentationSurface?: ZCodeAgentPresentationSurface;
   requestTimeoutMs?: number;
   processLifecycleReporter?: RuntimeProcessLifecycleReporter;
@@ -359,30 +357,16 @@ async function buildZCodeAgentSpawnPreflight(
 function resolveBundledWorkspaceZCodeAgentCommand(
   context: ZCodeAgentCommandResolverContext,
 ): ZCodeAgentCommand | null {
-  const distEntrypoint = findUpward("apps/zcode-cli/packages/cli/dist/zcode.cjs");
+  const distEntrypoint = findUpward("tools/zcode-cli/packages/cli/dist/zcode.cjs");
   if (distEntrypoint) {
-    const useBytecode =
-      process.versions.electron && process.env.ZCODE_DESKTOP_AGENT_BYTECODE === "1";
-    const entrypoint = useBytecode
-      ? join(dirname(distEntrypoint), "zcode.bytecode.cjs")
-      : distEntrypoint;
-    // 此同步 command resolver 沿用既有 existsSync 契约；显式试验不能静默回退成 JS。
-    if (useBytecode && !existsSync(entrypoint)) {
-      throw new Error("桌面 Agent 字节码入口缺失，请运行 pnpm build:desktop-agent:bytecode");
-    }
     return {
       command: process.execPath,
-      args: [entrypoint, "app-server", "--stdio"],
-      // Worker 与 Electron Node 子进程的 V8 snapshot 可不同；临时存储准备继续用 JS。
-      storagePreparationEntry: distEntrypoint,
+      args: [distEntrypoint, "app-server", "--stdio"],
       cwd: context.workspacePath,
-      // 桌面端 host 运行在 Electron utility process 中，process.execPath 指向 Electron Helper。
-      // 这里显式启用 Node 运行模式，避免内置 zcode-agent 被当成 Electron/Chromium 子进程启动并卡在 GPU 初始化。
-      env: { ELECTRON_RUN_AS_NODE: "1" },
     };
   }
 
-  const sourceEntrypoint = findUpward("apps/zcode-cli/packages/cli/src/main.ts");
+  const sourceEntrypoint = findUpward("tools/zcode-cli/packages/cli/src/main.ts");
   const tsxEntrypoint = findUpward("node_modules/.bin/tsx");
   if (!sourceEntrypoint || !tsxEntrypoint) {
     return null;
@@ -415,28 +399,30 @@ function resolveDeployedZCodeAgentBinaryCommand(
   };
 }
 
-function resolveElectronRuntimeZCodeAgentCommand(
+/** 所有本地通道使用同一份 Pi 入口。缺少桌面资源时禁止从项目目录启动 CLI。 */
+export function resolveDesktopPiCommand(
   context: ZCodeAgentCommandResolverContext,
-): ZCodeAgentCommand | null {
-  // 桌面打包态：host 跑在 Electron utility process 里，process.execPath 指向 Electron Helper，
-  // 它内置的 Node runtime 与 zcode-cli 目标版本一致（Electron 41 = Node 24.x）。
-  // 这里直接用 app 自带的 Electron Node 执行打进 resources/glm 的 zcode.cjs，
-  // 不再随包内置一份独立 Node 二进制（体积从 ~180MB 降到 ~16MB，且跨平台同一份 JS）。
-  // 用 process.versions.electron 作为闸门：远端 SSH/WSL host 由系统 Node 运行、没有 electron，
-  // 会跳过这里继续走原生二进制兜底，桌面/远端两条链路互不影响。
-  if (!process.versions.electron) {
-    return null;
-  }
-  const bundlePath = findZCodeAgentRuntimeNodeBundle();
-  if (!bundlePath) {
-    return null;
+): ZCodeAgentCommand {
+  const bundle = findDesktopPiBundle();
+  if (!bundle) throw new Error("桌面 Pi 入口缺失，请重新准备桌面运行时");
+  const entrypoint =
+    process.env.ZCODE_DESKTOP_AGENT_BYTECODE === "1"
+      ? join(dirname(bundle), "zcode.bytecode.cjs")
+      : bundle;
+  if (entrypoint !== bundle && !existsSync(entrypoint)) {
+    throw new Error("桌面 Pi 字节码入口缺失，请运行 pnpm build:desktop-agent:bytecode");
   }
   return {
     command: process.execPath,
-    args: [bundlePath, ...ZCODE_AGENT_RUNTIME.spawnArgs],
-    storagePreparationEntry: bundlePath,
+    args: [
+      entrypoint,
+      "--stdio",
+      ...(context.presentationSurface === "desktop" ? ["--surface", "desktop"] : []),
+    ],
+    supportsStorageStartup: true,
+    // Worker 与 Electron 子进程的 V8 snapshot 可能不同，准备存储始终使用 JS。
+    storagePreparationEntry: bundle,
     cwd: context.workspacePath,
-    // 关键：必须以纯 Node 模式启动，否则子进程会被当成 Electron/Chromium 子进程卡在 GPU 初始化。
     env: { ELECTRON_RUN_AS_NODE: "1" },
   };
 }
@@ -444,6 +430,7 @@ function resolveElectronRuntimeZCodeAgentCommand(
 export function resolveDefaultZCodeAgentCommand(
   context: ZCodeAgentCommandResolverContext,
 ): ZCodeAgentCommand | null {
+  if (process.versions.electron) return resolveDesktopPiCommand(context);
   const command = process.env.ZCODE_AGENT_SERVER_COMMAND?.trim();
   if (command) {
     return applyPresentationSurfaceToCommand(
@@ -456,11 +443,7 @@ export function resolveDefaultZCodeAgentCommand(
     );
   }
 
-  // 顺序：env 显式覆盖 → monorepo dev 源码/dist（dev 改源码立刻生效，不会被远端历史装的 native binary
-  // 抢先匹配）→ 桌面打包态 Electron Node runtime 跑 zcode.cjs → 已部署 native binary（远端 SSH 兜底）。
-  const bundled =
-    resolveBundledWorkspaceZCodeAgentCommand(context) ??
-    resolveElectronRuntimeZCodeAgentCommand(context);
+  const bundled = resolveBundledWorkspaceZCodeAgentCommand(context);
   return applyPresentationSurfaceToCommand(
     bundled
       ? { ...bundled, supportsStorageStartup: true }
@@ -576,7 +559,6 @@ export class ZCodeAgentProcessManager {
   }
 
   private readonly commandResolver: ZCodeAgentCommandResolver;
-  private readonly desktopPi: boolean;
   private readonly presentationSurface: ZCodeAgentProcessManagerOptions["presentationSurface"];
   private readonly requestTimeoutMs: number | undefined;
   private readonly processLifecycleReporter: RuntimeProcessLifecycleReporter | undefined;
@@ -601,7 +583,6 @@ export class ZCodeAgentProcessManager {
   constructor(options?: ZCodeAgentProcessManagerOptions) {
     this.useSharedTaskRuntime = options?.useSharedTaskRuntime;
     this.commandResolver = options?.commandResolver ?? resolveDefaultZCodeAgentCommand;
-    this.desktopPi = options?.desktopPi === true;
     this.presentationSurface = options?.presentationSurface;
     this.requestTimeoutMs = options?.requestTimeoutMs;
     this.processLifecycleReporter = options?.processLifecycleReporter;
@@ -1188,12 +1169,7 @@ export class ZCodeAgentProcessManager {
     if (admissionSignal.aborted) {
       throw admissionSignal.reason ?? new Error("ZCode agent process start was cancelled.");
     }
-    // 引擎随进程启动绑定，防止恢复、排队和插件发起的输入因缺少旧协议标记而落入旧循环。
-    const chatCommand =
-      this.desktopPi && !this.lane && !params.workspaceIdentity?.trim()
-        ? { ...command, args: [...(command.args ?? []), "--desktop-pi"] }
-        : command;
-    const effectiveCommand = wrapZCodeAgentCommandWithStdioTapDevProxy(chatCommand, workspaceKey);
+    const effectiveCommand = wrapZCodeAgentCommandWithStdioTapDevProxy(command, workspaceKey);
     log("ZCode agent command resolved", {
       workspaceKey,
       command: command.command,

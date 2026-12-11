@@ -11,7 +11,7 @@
 每次失败尝试写入：
 
 ```text
-packages/desktop/.e2e-artifacts/<run-id>/
+apps/desktop/.e2e-artifacts/<run-id>/
   summary.json
   summary.md
   runtime-logs/<worker-id>/{desktop,agent}/...

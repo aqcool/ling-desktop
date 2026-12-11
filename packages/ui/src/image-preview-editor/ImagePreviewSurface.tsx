@@ -7,7 +7,7 @@ import {
   type PointerEvent,
 } from "react";
 import { MinusIcon, PlusIcon, PencilIcon, ChevronRightIcon, MessageSquarePlus } from "lucide-react";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -444,14 +444,14 @@ export function ImagePreviewSurface({
             >
               <MinusIcon />
             </Button>
-            <button
+            <ActionButton
               type="button"
               title={intl.formatMessage({ id: "preview.image.resetZoom" })}
               onClick={() => setTransform({ scale: 1, offset: ZERO })}
               className="min-w-10 text-center text-ui-sm"
             >
               {Math.round(transform.scale * 100)}%
-            </button>
+            </ActionButton>
             <Button
               aria-label={intl.formatMessage({ id: "markdownImage.zoomIn" })}
               disabled={actionBusy || saving || transform.scale >= 3}

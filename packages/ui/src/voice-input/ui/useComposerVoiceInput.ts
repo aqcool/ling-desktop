@@ -338,5 +338,6 @@ export function useComposerVoiceInput(options: {
     return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [stopAttempt, state]);
 
-  return { available, state, toggle, settle, subscribeLevel, permissionGuide };
+  const discard = useCallback(() => stopAttempt("escape"), [stopAttempt]);
+  return { available, state, toggle, discard, settle, subscribeLevel, permissionGuide };
 }

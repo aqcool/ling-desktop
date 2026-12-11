@@ -22,7 +22,6 @@ import {
   FileWarning,
   Folder,
   ListTree,
-  LoaderCircle,
   Pencil,
   Plus,
   Power,
@@ -35,6 +34,7 @@ import {
   Unplug,
   Wrench,
 } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { resolveWorkspaceKey } from "@zcode/shared";
 import type {
   ConnectionProfile,
@@ -780,7 +780,7 @@ export function SourceServerManagementPanel({
       }
     >
       {busyOperations.has(`identity:${profile.profileId}`) ? (
-        <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+        <LoadingIcon className="size-3.5" aria-hidden="true" />
       ) : null}
       {intl.formatMessage({ id: "settings.source.identityChangeConfirm" })}
     </Button>
@@ -1003,7 +1003,7 @@ export function SourceServerManagementPanel({
           role="status"
           className="flex items-center gap-2 text-ui-base text-remote-foreground-muted"
         >
-          <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+          <LoadingIcon className="size-4" aria-hidden="true" />
           {intl.formatMessage({ id: "common.loading" })}
         </p>
       ) : null}
@@ -1321,7 +1321,7 @@ export function SourceServerManagementPanel({
                           }}
                         >
                           {actionBusy ? (
-                            <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+                            <LoadingIcon className="size-3.5" aria-hidden="true" />
                           ) : null}
                           {intl.formatMessage({
                             id:
@@ -1350,7 +1350,7 @@ export function SourceServerManagementPanel({
                           }
                         >
                           {busyOperations.has(`connect:${preferredProfile.profileId}`) ? (
-                            <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+                            <LoadingIcon className="size-3.5" aria-hidden="true" />
                           ) : null}
                           {intl.formatMessage({ id: "remote.action.connect" })}
                         </Button>

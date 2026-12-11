@@ -1,5 +1,5 @@
 import { ChevronRight, CircleAlert, Info, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Checkbox } from "@/components/ui/checkbox.js";
 import { cn } from "@/components/lib/utils.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -193,7 +193,7 @@ export function DataSyncProvidersOverviewRow(props: {
         checked={false}
         disabled
       />
-      <button
+      <ActionButton
         type="button"
         data-testid="remote-sync-overview-providers"
         onClick={props.onNavigate}
@@ -220,7 +220,7 @@ export function DataSyncProvidersOverviewRow(props: {
           </span>
           <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
         </span>
-      </button>
+      </ActionButton>
     </div>
   );
 }

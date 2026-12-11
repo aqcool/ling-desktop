@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { QueuedSummaryContent } from "@/ToolCallBlocks/QueuedSummaryContent.js";
 import { ConsecutiveSummaryGroup } from "@/ToolCallBlocks/ToolSummaryRow.js";
-import { Reasoning, ReasoningTrigger } from "@/components/ai-elements/reasoning.js";
+import { ReasoningTimeline } from "@/components/ai-elements/reasoning.js";
 import { SummaryGroupBoundaryContext } from "@/v4/conversationRowContext.js";
 import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
 import "@/styles.css";
@@ -37,7 +37,7 @@ Object.assign(window, {
     async burst() {
       for (let i = 1; i <= 200; i++) {
         update({
-          text: `${"stream ".repeat(i)}A token ${i}`,
+          text: `${"stream ".repeat(i * 3)}A token ${i}`,
           secondary: `secondary ${i}`,
           trailing: `+${i}`,
         });
@@ -46,12 +46,29 @@ Object.assign(window, {
     },
   },
 });
+const startedAt = Date.now();
 function Fixture() {
   const state = useSyncExternalStore(subscribe, getSnapshot);
   const thought = (
-    <Reasoning isStreaming={state.streaming}>
-      <ReasoningTrigger streamingText={state.text} />
-    </Reasoning>
+    <SummaryGroupBoundaryContext.Provider value={{ taskRunning: state.streaming, tailRowId: 2 }}>
+      <ReasoningTimeline
+        items={[
+          {
+            kind: "row",
+            key: "test",
+            row: {
+              kind: "reasoning",
+              rowId: 2,
+              createdAt: startedAt,
+              createdAtSeq: 2,
+              turnId: "stream",
+              state: state.streaming ? "streaming" : "complete",
+              text: state.text,
+            },
+          },
+        ]}
+      />
+    </SummaryGroupBoundaryContext.Provider>
   );
   return (
     <main className="min-h-screen bg-background p-4 text-ui-base text-foreground">
@@ -60,7 +77,14 @@ function Fixture() {
           {params.has("group") ? (
             <SummaryGroupBoundaryContext.Provider value={{ taskRunning: true, tailRowId: 2 }}>
               <ConsecutiveSummaryGroup
-                summary={thought}
+                summary={
+                  <QueuedSummaryContent
+                    contentKey={state.key}
+                    contentRefreshVersion={state.text}
+                    primaryText={<span data-group-preview>{state.text}</span>}
+                    enabled={state.streaming}
+                  />
+                }
                 contentKey={state.key}
                 refreshVersion={state.text}
                 statistics="Reasoning"

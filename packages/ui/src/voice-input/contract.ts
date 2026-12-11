@@ -31,6 +31,7 @@ export interface ComposerVoiceInput {
   available: boolean;
   state: VoiceInputState;
   toggle: () => void;
+  discard: () => void;
   /**
    * 与点击停止一致地结束当前识别：发送尾块和 finish，等待最终结果替换语音文字。
    * 返回的 Promise 在本次识别结束（完成、失败或取消）时 resolve；空闲时返回 undefined，调用方无需等待。

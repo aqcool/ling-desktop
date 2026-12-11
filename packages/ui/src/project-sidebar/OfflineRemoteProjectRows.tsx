@@ -1,8 +1,9 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { resolveWorkspaceKey } from "@zcode/shared";
 import type { WorkspaceTabState } from "@/store/tabStore.js";
 import { useRemoteProjectConnectionPresentation } from "@/project-sidebar/useRemoteProjectConnectionPresentation.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-import { RemoteConnectionStateIcon } from "@/remote-connection/RemoteConnectionStateIcon.js";
+import { RemoteConnectionStateIcon } from "@/remote-connection-flow/ui/RemoteConnectionStateIcon.js";
 import { cn } from "@/components/lib/utils.js";
 
 function OfflineRemoteProjectRow({
@@ -15,7 +16,7 @@ function OfflineRemoteProjectRow({
   const { intl } = useZCodeIntl();
   const { presentation, busy, deviceName } = useRemoteProjectConnectionPresentation(tab);
   return (
-    <button
+    <ActionButton
       type="button"
       data-offline-project={resolveWorkspaceKey(tab)}
       disabled={busy}
@@ -33,7 +34,7 @@ function OfflineRemoteProjectRow({
         {intl.formatMessage({ id: presentation.shortMessageId })}
         {!busy ? ` · ${intl.formatMessage({ id: "remote.action.connect" })}` : null}
       </span>
-    </button>
+    </ActionButton>
   );
 }
 

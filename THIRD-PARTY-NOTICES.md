@@ -964,8 +964,6 @@ Original copyright, license and NOTICE text is retained below. Identical text is
 
 - cookie@1.1.1 — MIT
 
-- core-js@3.51.0 — MIT
-
 - core-util-is@1.0.3 — MIT
 
 - cors@2.8.6 — MIT
@@ -1485,6 +1483,10 @@ Original copyright, license and NOTICE text is retained below. Identical text is
 - kleur@4.1.5 — MIT
 
 - koffi@2.15.6 — MIT
+
+- kubai-icons-react@0.23.1 — MIT
+
+- kubai-icons@0.23.1 — MIT
 
 - langium@4.2.2 — MIT
 
@@ -2190,8 +2192,6 @@ Original copyright, license and NOTICE text is retained below. Identical text is
 
 - typebox@1.3.27 — MIT
 
-- typescript@5.9.3 — Apache-2.0
-
 - typescript@6.0.2 — Apache-2.0
 
 - uc.micro@1.0.6 — MIT
@@ -2402,39 +2402,41 @@ The original import revisions of copied components are not recorded in the curre
 
 ## Copied source and assets
 
+- kokonutui (MIT): packages/ui/src/components/kokonutui/action-search-bar.tsx, packages/ui/src/components/kokonutui/agent-directory-row.tsx, packages/ui/src/components/kokonutui/ai-agent-lanes.tsx, packages/ui/src/components/kokonutui/ai-attachment.tsx, packages/ui/src/components/kokonutui/ai-chat.tsx, packages/ui/src/components/kokonutui/ai-checkpoint.tsx, packages/ui/src/components/kokonutui/ai-code-run.tsx, packages/ui/src/components/kokonutui/ai-composer.tsx, packages/ui/src/components/kokonutui/ai-context-meter.tsx, packages/ui/src/components/kokonutui/ai-diff-review.tsx, packages/ui/src/components/kokonutui/ai-file-tree.tsx, packages/ui/src/components/kokonutui/ai-inline-edit.tsx, packages/ui/src/components/kokonutui/ai-loading.tsx, packages/ui/src/components/kokonutui/ai-memory.tsx, packages/ui/src/components/kokonutui/ai-message-queue.tsx, packages/ui/src/components/kokonutui/ai-model-effort.tsx, packages/ui/src/components/kokonutui/ai-model-selector.tsx, packages/ui/src/components/kokonutui/ai-plan.tsx, packages/ui/src/components/kokonutui/ai-reasoning.tsx, packages/ui/src/components/kokonutui/ai-suggestions.tsx, packages/ui/src/components/kokonutui/ai-terminal.tsx, packages/ui/src/components/kokonutui/ai-text-loading.tsx, packages/ui/src/components/kokonutui/ai-todo.tsx, packages/ui/src/components/kokonutui/ai-tool-approval.tsx, packages/ui/src/components/kokonutui/ai-tool-calls.tsx, packages/ui/src/components/kokonutui/ai-upload.tsx, packages/ui/src/components/kokonutui/ai-voice.tsx, packages/ui/src/components/kokonutui/background-paths.tsx, packages/ui/src/components/kokonutui/bento-grid.tsx, packages/ui/src/components/kokonutui/command-button.tsx, packages/ui/src/components/kokonutui/empty-state.tsx, packages/ui/src/components/kokonutui/helpful-rating.tsx, packages/ui/src/components/kokonutui/inline-alert.tsx, packages/ui/src/components/kokonutui/lightbox-grid.tsx, packages/ui/src/components/kokonutui/loader.tsx, packages/ui/src/components/kokonutui/metric-card.tsx, packages/ui/src/components/kokonutui/metric-series.ts, packages/ui/src/components/kokonutui/morph-popover.tsx, packages/ui/src/components/kokonutui/promise-toast.tsx, packages/ui/src/components/kokonutui/save-status.tsx, packages/ui/src/components/kokonutui/scroll-index.tsx, packages/ui/src/components/kokonutui/smooth-tab.tsx, packages/ui/src/components/kokonutui/status-island.tsx, packages/ui/src/components/kokonutui/switch-button.tsx, packages/ui/src/components/kokonutui/toolbar.tsx, packages/ui/src/components/kokonutui/widget-cell.tsx, packages/ui/src/components/kokonutui/widget-grid-engine.ts. License reference: https://raw.githubusercontent.com/kokonut-labs/kokonutui/ade00ed01fb4e952d55b26e24762d9a2ec7e892c/LICENSE. Original import revision: not recorded.
+
 - shadcn (MIT): packages/ui/src/components/ui, packages/ui/src/styles.css. License reference: https://raw.githubusercontent.com/shadcn-ui/ui/a87a63b2ca25143d26c8bd0903e4e9bc77b3f824/LICENSE.md. Original import revision: not recorded.
 
 - ai-elements (Apache-2.0): packages/ui/src/components/ai-elements, .agents/skills/ai-elements. License reference: https://raw.githubusercontent.com/vercel/ai-elements/6a9d5b1822ffb10bba4bd97175f01edd7d8651cd/LICENSE. Original import revision: not recorded.
 
-- Fig autocomplete registry (MIT): apps/zcode-cli/packages/core/src/tool/handlers/generated/bash-command-registry.ts. License reference: https://raw.githubusercontent.com/withfig/autocomplete/aef52acff84c45edde61ae610cc2c964802b9a38/LICENSE. Original import revision: not recorded.
+- Fig autocomplete registry (MIT): packages/runtime/session/src/tool/handlers/generated/bash-command-registry.ts. License reference: https://raw.githubusercontent.com/withfig/autocomplete/aef52acff84c45edde61ae610cc2c964802b9a38/LICENSE. Original import revision: not recorded.
 
-- Material Icon Theme (MIT): packages/desktop/src/renderer/public/material-icons, packages/web/public/material-icons. License reference: https://raw.githubusercontent.com/material-extensions/vscode-material-icon-theme/cb1dfb6d9cb73b15681a93939983d75dbba7bf5b/LICENSE. Original import revision: not recorded.
+- Material Icon Theme (MIT): apps/desktop/src/renderer/public/material-icons. License reference: https://raw.githubusercontent.com/material-extensions/vscode-material-icon-theme/cb1dfb6d9cb73b15681a93939983d75dbba7bf5b/LICENSE. Original import revision: not recorded.
 
 - agent-browser skills (including dogfood) (Apache-2.0): .agents/skills/agent-browser, .agents/skills/dogfood. License reference: https://raw.githubusercontent.com/vercel-labs/agent-browser/99c732c18810494593ead9dd96ab6f5f0c78b729/LICENSE. Original import revision: not recorded.
 
 - Visual Studio Code IPC and common utilities (MIT): packages/rpc/src, packages/rpc/examples, packages/shared/src/zcode-protocol-v4/wire-codec.ts. License reference: https://raw.githubusercontent.com/microsoft/vscode/44825207bf4389c3bd17c92d3ec28cf784c324cc/LICENSE.txt. Original import revision: not recorded.
 
-- Superpowers skill description adaptations (MIT): packages/ui/src/lib/builtinSkillI18n.ts, apps/zcode-cli/packages/superpowers-plugin/LICENSE. License reference: https://raw.githubusercontent.com/obra/superpowers/f2cbfbefebbfef77321e4c9abc9e949826bea9d7/LICENSE. Original import revision: not recorded.
+- Superpowers skill description adaptations (MIT): packages/ui/src/lib/builtinSkillI18n.ts, tools/zcode-cli/packages/superpowers-plugin/LICENSE. License reference: https://raw.githubusercontent.com/obra/superpowers/f2cbfbefebbfef77321e4c9abc9e949826bea9d7/LICENSE. Original import revision: not recorded.
 
 - React Best Practices skill (MIT): .agents/skills/react-best-practices. License reference: https://github.com/vercel-labs/agent-skills/tree/063bee94c3f4df8453406c830b0a7df0f2860278. Original import revision: not recorded. Review required: Pinned upstream README and skill declare MIT, but a complete original copyright/license notice has not been obtained.
 
-- open-design design resources (Apache-2.0): apps/zcode-cli/packages/design-plugin/skills/design/design-resources. License reference: https://raw.githubusercontent.com/nexu-io/open-design/11b4750677177c6e7918abd9463224da6331cede/LICENSE. Original import revision: not recorded.
+- open-design design resources (Apache-2.0): plugins/design/skills/design/design-resources. License reference: https://raw.githubusercontent.com/nexu-io/open-design/11b4750677177c6e7918abd9463224da6331cede/LICENSE. Original import revision: not recorded.
 
-- html-ppt deck templates (MIT): apps/zcode-cli/packages/design-plugin/skills/design/design-resources/LICENSE-html-ppt, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-course-module, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-hermes-cyber-terminal, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-pitch-deck. License reference: https://raw.githubusercontent.com/nexu-io/open-design/11b4750677177c6e7918abd9463224da6331cede/design-templates/html-ppt/LICENSE. Original import revision: not recorded.
+- html-ppt deck templates (MIT): plugins/design/skills/design/design-resources/LICENSE-html-ppt, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-course-module, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-hermes-cyber-terminal, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-pitch-deck. License reference: https://raw.githubusercontent.com/nexu-io/open-design/11b4750677177c6e7918abd9463224da6331cede/design-templates/html-ppt/LICENSE. Original import revision: not recorded.
 
-- Zara Zhang html-ppt deck templates (MIT): apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-8-bit-orbit, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-biennale-yellow, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-block-frame, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-bold-poster, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-broadside, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-capsule, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-cartesian, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-coral, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-creative-mode, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-daisy-days, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-editorial-tri-tone, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-grove, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-mat, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-monochrome, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-neo-grid-bold, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-peoples-platform, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-pin-and-paper, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-pink-script, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-playful, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-raw-grid, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-retro-windows, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-retro-zine, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-sakura-chroma, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-signal, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-soft-editorial, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-stencil-tablet, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-studio, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-vellum. License reference: https://raw.githubusercontent.com/nexu-io/open-design/11b4750677177c6e7918abd9463224da6331cede/design-templates/html-ppt-zhangzara-vellum/LICENSE. Original import revision: not recorded.
+- Zara Zhang html-ppt deck templates (MIT): plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-8-bit-orbit, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-biennale-yellow, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-block-frame, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-bold-poster, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-broadside, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-capsule, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-cartesian, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-coral, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-creative-mode, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-daisy-days, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-editorial-tri-tone, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-grove, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-mat, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-monochrome, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-neo-grid-bold, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-peoples-platform, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-pin-and-paper, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-pink-script, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-playful, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-raw-grid, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-retro-windows, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-retro-zine, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-sakura-chroma, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-signal, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-soft-editorial, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-stencil-tablet, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-studio, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-zhangzara-vellum. License reference: https://raw.githubusercontent.com/nexu-io/open-design/11b4750677177c6e7918abd9463224da6331cede/design-templates/html-ppt-zhangzara-vellum/LICENSE. Original import revision: not recorded.
 
-- frontend-slides skill (MIT): apps/zcode-cli/packages/design-plugin/skills/design/design-resources/skills/frontend-slides. License reference: https://raw.githubusercontent.com/zarazhangrui/frontend-slides/1cc36e5a7555aab60d4b3e80cf7854edfeb7c4d2/LICENSE. Original import revision: not recorded.
+- frontend-slides skill (MIT): plugins/design/skills/design/design-resources/skills/frontend-slides. License reference: https://raw.githubusercontent.com/zarazhangrui/frontend-slides/1cc36e5a7555aab60d4b3e80cf7854edfeb7c4d2/LICENSE. Original import revision: not recorded.
 
-- gstack design skills (MIT): apps/zcode-cli/packages/design-plugin/skills/design/design-resources/skills/design-consultation, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/skills/design-review, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/skills/plan-design-review. License reference: https://raw.githubusercontent.com/garrytan/gstack/8bb6d652707615e6a13b20ab162bf00dad9c9392/LICENSE. Original import revision: not recorded.
+- gstack design skills (MIT): plugins/design/skills/design/design-resources/skills/design-consultation, plugins/design/skills/design/design-resources/skills/design-review, plugins/design/skills/design/design-resources/skills/plan-design-review. License reference: https://raw.githubusercontent.com/garrytan/gstack/8bb6d652707615e6a13b20ab162bf00dad9c9392/LICENSE. Original import revision: not recorded.
 
-- brand-guidelines skill (Apache-2.0): apps/zcode-cli/packages/design-plugin/skills/design/design-resources/skills/brand-guidelines. License reference: https://raw.githubusercontent.com/anthropics/skills/b9e19e6f44773509fbdd7001d77ff41a49a486c1/skills/brand-guidelines/LICENSE.txt. Original import revision: not recorded.
+- brand-guidelines skill (Apache-2.0): plugins/design/skills/design/design-resources/skills/brand-guidelines. License reference: https://raw.githubusercontent.com/anthropics/skills/b9e19e6f44773509fbdd7001d77ff41a49a486c1/skills/brand-guidelines/LICENSE.txt. Original import revision: not recorded.
 
-- frontend-design skill (Apache-2.0): apps/zcode-cli/packages/design-plugin/skills/design/design-resources/skills/frontend-design. License reference: https://raw.githubusercontent.com/anthropics/skills/5d25128289ff72bc9c7839ac3d245f4d57515447/skills/frontend-design/LICENSE.txt. Original import revision: not recorded.
+- frontend-design skill (Apache-2.0): plugins/design/skills/design/design-resources/skills/frontend-design. License reference: https://raw.githubusercontent.com/anthropics/skills/5d25128289ff72bc9c7839ac3d245f4d57515447/skills/frontend-design/LICENSE.txt. Original import revision: not recorded.
 
-- taste-skill (MIT): apps/zcode-cli/packages/design-plugin/skills/design/design-resources/skills/taste-skill, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/html-ppt-taste-brutalist, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/web-prototype-taste-brutalist, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/web-prototype-taste-editorial, apps/zcode-cli/packages/design-plugin/skills/design/design-resources/design-skeletons/web-prototype-taste-soft. License reference: https://raw.githubusercontent.com/Leonxlnx/taste-skill/3c7017d636c3a4aad378433ea6d0cfa6c921da4a/LICENSE. Original import revision: not recorded.
+- taste-skill (MIT): plugins/design/skills/design/design-resources/skills/taste-skill, plugins/design/skills/design/design-resources/design-skeletons/html-ppt-taste-brutalist, plugins/design/skills/design/design-resources/design-skeletons/web-prototype-taste-brutalist, plugins/design/skills/design/design-resources/design-skeletons/web-prototype-taste-editorial, plugins/design/skills/design/design-resources/design-skeletons/web-prototype-taste-soft. License reference: https://raw.githubusercontent.com/Leonxlnx/taste-skill/3c7017d636c3a4aad378433ea6d0cfa6c921da4a/LICENSE. Original import revision: not recorded.
 
-- openai-codex-imagegen-reference (Apache-2.0): apps/zcode-cli/packages/imagegen-plugin/skills/imagegen/references. License reference: https://github.com/openai/codex/tree/main/codex-rs/skills/src/assets/samples/imagegen. Original import revision: not recorded.
+- openai-codex-imagegen-reference (Apache-2.0): plugins/imagegen/skills/imagegen/references. License reference: https://github.com/openai/codex/tree/main/codex-rs/skills/src/assets/samples/imagegen. Original import revision: not recorded.
 
 Fig autocomplete source carries the repository's MIT license; the generated registry records npm @withfig/autocomplete@2.692.3 metadata as ISC. The original source MIT notice is retained below.
 
@@ -38088,36 +38090,6 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ````
 
-### Notice b87653fff2d44426ab5cd4723cee3b1364dc8d35a0acdf098c54689543123bf8
-
-- core-js@3.51.0: LICENSE
-
-
-
-````text
-Copyright (c) 2013–2025 Denis Pushkarev (zloirock.ru)
-Copyright (c) 2025–2026 CoreJS Company (core-js.io)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-
-````
-
 ### Notice 33b734d60042d0fe0c92dd1fc1e874193a1c899ec3e276a2eb935d2d0bf5b710
 
 - core-util-is@1.0.3: LICENSE
@@ -48642,6 +48614,39 @@ SOFTWARE.
 ## License
 
 Licensed under [MIT](./LICENSE.md)
+
+````
+
+### Notice 4aeaf0b30c6141ae681812b6816c57a450a42d67706e3f55d6723740d0151757
+
+- kubai-icons-react@0.23.1: LICENSE
+
+- kubai-icons@0.23.1: LICENSE
+
+
+
+````text
+MIT License
+
+Copyright (c) 2026 Kubai087 and the Kubai Icons contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ````
 
@@ -63040,8 +63045,6 @@ SPDX-License-Identifier: (MIT OR CC0-1.0)
 
 ### Notice a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47
 
-- typescript@5.9.3: LICENSE.txt
-
 - typescript@6.0.2: LICENSE.txt
 
 
@@ -66004,6 +66007,37 @@ SOFTWARE.
 [one]: #onevalue-rest
 
 [handler]: #function-handlervalue-rest
+
+````
+
+### Notice b2e018ad1fd564608cc1ee0c2ad675ce5202c8ed9f5f68e6d09e7b6bc881d5d2
+
+- kokonutui: https://raw.githubusercontent.com/kokonut-labs/kokonutui/ade00ed01fb4e952d55b26e24762d9a2ec7e892c/LICENSE
+
+
+
+````text
+MIT License
+
+Copyright (c) 2025 kokonutUI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ````
 

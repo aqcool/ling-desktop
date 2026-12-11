@@ -117,8 +117,8 @@ staging。两者校验通过后使用同一套 promotion：
 ## Hardened runtime entitlements（最小集）
 
 Helper 是独立的 TCC 授权主体（Accessibility / Screen Recording / 输入），不是普通 Electron
-renderer，entitlement 必须是最小集。已批准的集合**恰好**为（`packages/desktop/build/entitlements.helper.plist`，
-由 `packages/desktop/test/runtime-asset-scripts.test.ts` 的 release gate 断言，任何新增都会失败）：
+renderer，entitlement 必须是最小集。已批准的集合**恰好**为（`apps/desktop/build/entitlements.helper.plist`，
+由 `apps/desktop/test/runtime-asset-scripts.test.ts` 的 release gate 断言，任何新增都会失败）：
 
 - `com.apple.security.cs.allow-jit` —— Node SEA 内嵌 V8 在 hardened runtime（W^X）下 JIT 需要 `MAP_JIT`。
 - `com.apple.security.cs.allow-unsigned-executable-memory` —— V8 JIT 在部分 macOS/Node 组合下仍需要可写可执行内存；

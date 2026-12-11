@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { CollapsedChangeSummary } from "@/ToolCallBlocks/renderers.js";
 import { SummaryGroupBoundaryContext } from "@/v4/conversationRowContext.js";
 import { ConsecutiveSummaryGroup } from "@/ToolCallBlocks/ToolSummaryRow.js";
@@ -52,11 +53,7 @@ import type { ModelSelectionView } from "@zcode/services";
 import { resolveProviderLabel } from "@/lib/registryProviderView.js";
 import { formatModelChangeLabel } from "@/v4/composer/modelTriggerDisplay.js";
 import { MessageResponse, type MessageFileLinkTarget } from "@/components/ai-elements/message.js";
-import {
-  Reasoning,
-  ReasoningContent,
-  ReasoningTrigger,
-} from "@/components/ai-elements/reasoning.js";
+import { ReasoningTimeline } from "@/components/kokonutui/ai-reasoning.js";
 import {
   Collapsible,
   CollapsibleContent,
@@ -74,7 +71,7 @@ import {
   buildAssistantWorkRenderItems,
   groupConsecutiveAssistantSummaries,
   formatAssistantSummaryStatistics,
-  getAssistantSummaryTailRowId,
+  getAssistantSummaryTail,
   getActiveAssistantSummaryItem,
   getAssistantSummaryIconItem,
   getAssistantSummaryChangeFiles,
@@ -218,7 +215,7 @@ function MarkerDividerRow({
   if (onClick) {
     // 整行 <button>（对齐旧版 fork divider）：hover 变亮 + 文案下划线示意可点。
     return (
-      <button
+      <ActionButton
         type="button"
         data-row-id={rowId}
         data-row-kind="timelineMarker"
@@ -231,7 +228,7 @@ function MarkerDividerRow({
         className={`group/marker ${rowClassName} text-left transition-colors hover:text-[var(--color-foreground)]`}
       >
         {inner}
-      </button>
+      </ActionButton>
     );
   }
   return (
@@ -585,23 +582,7 @@ const AssistantTextPresentation = memo(function AssistantTextPresentation({
 });
 
 const ReasoningPresentation = memo(function ReasoningPresentation({ row }: { row: ReasoningRow }) {
-  const durationSeconds =
-    row.durationMs === undefined ? undefined : Math.max(1, Math.ceil(row.durationMs / 1000));
-  return (
-    <div data-conversation-share-row-kind="reasoning">
-      <Reasoning
-        className="w-full"
-        isStreaming={false}
-        autoCollapseKey={row.state}
-        {...(durationSeconds === undefined ? {} : { duration: durationSeconds })}
-      >
-        <ReasoningTrigger streamingText={row.text} />
-        <div data-conversation-selectable="true">
-          <ReasoningContent>{row.text}</ReasoningContent>
-        </div>
-      </Reasoning>
-    </div>
-  );
+  return <ReasoningTimeline items={[{ kind: "row", row, key: String(row.rowId) }]} readOnly />;
 });
 
 const ToolSnapshotContext = createContext<ReadonlyMap<number, ShareToolPresentationPayload>>(
@@ -742,13 +723,13 @@ const ArtifactPresentation = memo(function ArtifactPresentation({
             data-share-preview-button="true"
             className="flex h-7 shrink-0 items-center overflow-hidden rounded-lg border border-border bg-input transition-all hover:border-border-hover"
           >
-            <button
+            <ActionButton
               type="button"
               className="flex h-7 items-center gap-1 px-2 text-ui-sm text-foreground"
               onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
             >
               {previewLabel}
-            </button>
+            </ActionButton>
           </div>
         ) : previewSource && OpenAction ? (
           <OpenAction
@@ -885,6 +866,17 @@ function ReadonlyAssistantWorkItems({
       data-conversation-work-items
     >
       {groupConsecutiveAssistantSummaries(items).map((group) => {
+        if (group.reasoning) {
+          return (
+            <ReasoningTimeline
+              key={group.key}
+              items={group.items}
+              renderTool={renderItem}
+              readOnly
+              onOpenSource={onOpenExternalUrl}
+            />
+          );
+        }
         if (group.items.length < 2) return renderItem(group.items[0]!);
         const last = group.items.at(-1)!;
         const active = getActiveAssistantSummaryItem(group.items);
@@ -967,7 +959,7 @@ function ReadonlyHistoryStatus({
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-2">
       <CollapsibleTrigger asChild>
-        <button
+        <ActionButton
           type="button"
           data-conversation-share-history-trigger="true"
           data-history-open={String(open)}
@@ -980,7 +972,7 @@ function ReadonlyHistoryStatus({
               className={`size-4 shrink-0 text-foreground-subtlest opacity-70 transition-transform ${open ? "rotate-90" : "rotate-0"}`}
             />
           ) : null}
-        </button>
+        </ActionButton>
       </CollapsibleTrigger>
     </div>
   );
@@ -1119,9 +1111,9 @@ function ReadonlyTurn({
     <SummaryGroupBoundaryContext.Provider
       value={{
         taskRunning: unit.isRunning,
-        tailRowId: getAssistantSummaryTailRowId(unit.renderRows, {
+        tailRowId: getAssistantSummaryTail(unit.renderRows, {
           messageStreamShowReasoning: true,
-        }),
+        }).tailRowId,
       }}
     >
       <section

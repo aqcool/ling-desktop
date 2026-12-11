@@ -12,6 +12,14 @@
 @plugin "@tailwindcss/typography";
 @plugin "../lucide-colors.mjs";
 
+@layer base {
+  @supports (color: rgb(from red r g b / 1)) {
+    svg.kubai-line.lucide[stroke="currentColor"] [stroke="currentColor"] {
+      stroke: var(--lucide-stroke, currentColor);
+    }
+  }
+}
+
 /* Hero 可为任意图片/视频/iframe，不能用 App 主题推断关闭图标对比度。 */
 .cloud-content-dialog {
   --media-close-surface: rgb(0 0 0 / 50%);
@@ -634,13 +642,12 @@ body {
 }
 
 .theme-zai-light {
-  --shadow-composer-soft: 0 1px 3px rgb(0 0 0 / 4%), 0 6px 18px rgb(0 0 0 / 4%);
   --animated-gradient-text-strong: rgba(13, 13, 13, 1);
   --animated-gradient-text-soft: rgba(13, 13, 13, 0.22);
-  --color-background: #f8f8f8;
-  --color-background-win-alt: #ececee;
+  --color-background: #fefefe;
+  --color-background-win-alt: #f2f3f6;
   --color-background-alt: color-mix(in oklab, var(--color-background) 70%, transparent);
-  --color-brand: #000000;
+  --color-brand: #18191e;
   --color-trajectory-user: #2563eb;
   --color-trajectory-assistant: #0f766e;
   --color-trajectory-reasoning: #7c3aed;
@@ -652,28 +659,28 @@ body {
   --color-accent: #ebf4ff;
   --color-find-highlight: #fff4eb;
   --color-find-highlight-active: #ffb26b;
-  --color-border: rgba(13, 13, 13, 0.1);
-  --color-border-hover: rgba(13, 13, 13, 0.15);
-  --color-hover: rgba(13, 13, 13, 0.05);
-  --color-selected: rgba(13, 13, 13, 0.05);
+  --color-border: rgb(36 41 58 / 10%);
+  --color-border-hover: rgb(36 41 58 / 19%);
+  --color-hover: var(--color-surface-hover);
+  --color-selected: #e9eaf0;
   --color-header: #ffffff;
   --color-panel: #ffffff;
-  --color-sidebar: #f0f0f0;
-  --color-surface: rgba(13, 13, 13, 0.03);
-  --color-user-message-bubble: rgba(13, 13, 13, 0.05);
-  --color-surface-hover: rgba(13, 13, 13, 0.05);
+  --color-sidebar: #f5f6f8;
+  --color-surface: rgb(35 39 54 / 3.5%);
+  --color-user-message-bubble: #eff0f4;
+  --color-surface-hover: rgb(35 39 54 / 5.5%);
   --color-card: #ffffff;
   --color-card-selected: var(--color-input);
   --color-card-border: var(--color-border);
   --color-popover: #ffffff;
   --color-popover-foreground: var(--color-foreground);
-  --color-popover-header: #f8f8f8;
+  --color-popover-header: #f7f7f9;
   --color-popover-border: var(--color-border);
   --color-input: #ffffff;
   --color-input-focused: var(--color-input);
   --color-input-border: var(--color-border);
   --color-input-border-hover: var(--color-border-hover);
-  --color-input-border-focused: var(--color-border-hover);
+  --color-input-border-focused: rgb(70 74 99 / 36%);
   --color-terminal-bg: var(--color-background);
   --color-terminal-fg: var(--color-foreground);
   --color-terminal-cursor: #0d0d0d;
@@ -719,7 +726,7 @@ body {
   --color-tab-border: var(--color-border);
   --color-menu: #ffffff;
   --color-menu-hover: #f0f0f0;
-  --color-primary: #000000;
+  --color-primary: #18191e;
   --color-primary-foreground: #ffffff;
   --color-secondary: #e6e6e6;
   --color-interaction-ask-surface: #ebf4ff;
@@ -731,10 +738,10 @@ body {
   --color-success-surface-foreground: #166b32;
   --color-progress-surface: var(--color-blue-50);
   --color-progress-surface-foreground: var(--color-blue-700);
-  --color-foreground: var(--color-neutral-900);
-  --color-foreground-subtle: color-mix(in oklab, var(--color-neutral-900) 70%, transparent);
+  --color-foreground: #1c1d23;
+  --color-foreground-subtle: #60636e;
   --color-remote-foreground-muted: #595959;
-  --color-foreground-subtlest: color-mix(in oklab, var(--color-neutral-900) 40%, transparent);
+  --color-foreground-subtlest: #797d89;
   --lucide-subtlest-opacity: 0.4;
   --color-foreground-inverse: #ffffff;
   --color-success: #1e8a3e;
@@ -797,15 +804,17 @@ body {
   --color-plugin-node-foreground: #b87a1a;
   --color-plugin-paid-plan-badge: #ffe3c8;
   --color-plugin-paid-plan-badge-foreground: #4b280f;
+  --shadow-composer-soft: 0 2px 4px rgb(27 31 48 / 4%), 0 10px 28px -10px rgb(27 31 48 / 14%);
+  --color-workbench-path: #7673bb;
 }
 
 .theme-zai-dark {
   --animated-gradient-text-strong: rgba(255, 255, 255, 1);
   --animated-gradient-text-soft: rgba(255, 255, 255, 0.22);
-  --color-background: #161616;
-  --color-background-win-alt: #2b2b2b;
+  --color-background: #191a1e;
+  --color-background-win-alt: #131418;
   --color-background-alt: color-mix(in oklab, var(--color-background-win-alt) 60%, transparent);
-  --color-brand: #ffffff;
+  --color-brand: #f5f5f7;
   --color-trajectory-user: #60a5fa;
   --color-trajectory-assistant: #2dd4bf;
   --color-trajectory-reasoning: #a78bfa;
@@ -817,28 +826,28 @@ body {
   --color-accent: #001d3d;
   --color-find-highlight: #542500;
   --color-find-highlight-active: #ff8a30;
-  --color-border: rgba(255, 255, 255, 0.1);
-  --color-border-hover: rgba(255, 255, 255, 0.15);
-  --color-hover: rgba(255, 255, 255, 0.05);
-  --color-selected: rgba(255, 255, 255, 0.1);
-  --color-header: #202020;
-  --color-panel: #202020;
-  --color-sidebar: #161616;
-  --color-surface: rgba(255, 255, 255, 0.05);
-  --color-user-message-bubble: rgba(255, 255, 255, 0.08);
-  --color-surface-hover: rgba(255, 255, 255, 0.1);
-  --color-card: #2b2b2b;
+  --color-border: rgb(232 235 255 / 10%);
+  --color-border-hover: rgb(232 235 255 / 19%);
+  --color-hover: var(--color-surface-hover);
+  --color-selected: #32343e;
+  --color-header: #1f2025;
+  --color-panel: #1f2025;
+  --color-sidebar: #131418;
+  --color-surface: rgb(231 233 255 / 5%);
+  --color-user-message-bubble: #292b33;
+  --color-surface-hover: rgb(231 233 255 / 8%);
+  --color-card: #24252b;
   --color-card-selected: var(--color-input);
   --color-card-border: var(--color-border);
-  --color-popover: #2b2b2b;
+  --color-popover: #25262d;
   --color-popover-foreground: var(--color-foreground);
-  --color-popover-header: #202020;
+  --color-popover-header: #1f2025;
   --color-popover-border: var(--color-border);
-  --color-input: #2b2b2b;
+  --color-input: #25262d;
   --color-input-focused: var(--color-input);
   --color-input-border: var(--color-border);
   --color-input-border-hover: var(--color-border-hover);
-  --color-input-border-focused: var(--color-border-hover);
+  --color-input-border-focused: rgb(207 211 248 / 36%);
   --color-terminal-bg: var(--color-background);
   --color-terminal-fg: var(--color-foreground);
   --color-terminal-cursor: #f8f8f8;
@@ -882,9 +891,9 @@ body {
   --color-tab: #202020;
   --color-tab-active: #161616;
   --color-tab-border: var(--color-border);
-  --color-menu: #2b2b2b;
+  --color-menu: #25262d;
   --color-menu-hover: #363636;
-  --color-primary: #ffffff;
+  --color-primary: #f5f5f7;
   --color-primary-foreground: #000000;
   --color-secondary: #363636;
   --color-interaction-ask-surface: #001d3d;
@@ -896,10 +905,10 @@ body {
   --color-success-surface-foreground: #87d9a4;
   --color-progress-surface: rgba(70, 130, 240, 0.16);
   --color-progress-surface-foreground: var(--color-blue-300);
-  --color-foreground: var(--color-neutral-100);
-  --color-foreground-subtle: color-mix(in oklab, var(--color-neutral-300) 60%, transparent);
+  --color-foreground: #f1f1f4;
+  --color-foreground-subtle: #b2b4c0;
   --color-remote-foreground-muted: #b3b3b3;
-  --color-foreground-subtlest: color-mix(in oklab, var(--color-neutral-300) 30%, transparent);
+  --color-foreground-subtlest: #9092a0;
   --lucide-subtlest-opacity: 0.3;
   --color-foreground-inverse: #000000;
   --color-success: #46bf72;
@@ -963,6 +972,8 @@ body {
   --color-plugin-node-foreground: #efc58f;
   --color-plugin-paid-plan-badge: #5a341b;
   --color-plugin-paid-plan-badge-foreground: #ffd8b8;
+  --shadow-composer-soft: 0 2px 4px rgb(0 0 0 / 12%), 0 12px 32px -10px rgb(0 0 0 / 35%);
+  --color-workbench-path: #aaa5fa;
 }
 
 /*
@@ -1291,100 +1302,6 @@ body {
   [data-zcode-chat-loading-animate="true"],
   [data-zcode-collapsible-animate-close="true"][data-state="closed"],
   [data-zcode-collapsible-animate-close="true"][data-state="closed"] > * {
-    animation: none;
-  }
-}
-
-/* 点赞/点踩选中时的反馈动画：参考微信/X 的做法，只做图标回弹 + 细小粒子飞散两段，
-   粒子用 box-shadow 画在 ::after 上且跟随 currentColor，零额外 DOM、不引入新颜色。 */
-.zcode-reaction-burst {
-  position: relative;
-  display: inline-flex;
-}
-
-.zcode-reaction-burst > svg {
-  animation: zcode-reaction-pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.zcode-reaction-burst::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 3px;
-  height: 3px;
-  margin: -1.5px 0 0 -1.5px;
-  border-radius: 50%;
-  background: transparent;
-  opacity: 0;
-  pointer-events: none;
-  animation: zcode-reaction-particles 560ms cubic-bezier(0.16, 1, 0.3, 1) 60ms forwards;
-}
-
-.animate-zcode-alarm-ring {
-  animation: zcode-alarm-ring 600ms ease-in-out infinite;
-}
-
-@keyframes zcode-alarm-ring {
-  0%,
-  100% {
-    transform: rotate(-10deg);
-  }
-
-  50% {
-    transform: rotate(10deg);
-  }
-}
-
-@keyframes zcode-reaction-pop {
-  0% {
-    transform: scale(0);
-  }
-
-  45% {
-    transform: scale(1.3);
-  }
-
-  70% {
-    transform: scale(0.95);
-  }
-
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes zcode-reaction-particles {
-  0% {
-    opacity: 0;
-    box-shadow:
-      7.7px 2.1px 0 0,
-      2.1px 7.7px 0 0,
-      -5.7px 5.7px 0 0,
-      -7.7px -2.1px 0 0,
-      -2.1px -7.7px 0 0,
-      5.7px -5.7px 0 0;
-  }
-
-  20% {
-    opacity: 0.7;
-  }
-
-  100% {
-    opacity: 0;
-    box-shadow:
-      15.5px 4.1px 0 -1px,
-      4.1px 15.5px 0 -1px,
-      -11.3px 11.3px 0 -1px,
-      -15.5px -4.1px 0 -1px,
-      -4.1px -15.5px 0 -1px,
-      11.3px -11.3px 0 -1px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .zcode-reaction-burst > svg,
-  .zcode-reaction-burst::after {
     animation: none;
   }
 }
@@ -2425,29 +2342,46 @@ body {
   display: none;
 }
 
-/* 连续圆角下增大半径，保留不支持 corner-shape 的浏览器原有回退。 */
-@supports (corner-shape: squircle) {
-  [data-v4-user-input-bubble] {
-    corner-shape: squircle;
-    border-radius: 24px;
-  }
+/* 线条两端淡出，中央为问候标记留出净空。路径本身随容器伸缩，不影响标题测量。 */
+.kokonut-paths {
+  color: var(--color-workbench-path, currentColor);
+  mask-image:
+    linear-gradient(to right, transparent, #000 22%, #000 35%, transparent 46%, transparent 54%, #000 65%, #000 78%, transparent),
+    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  mask-composite: intersect;
+}
 
-  [data-composer-layout] {
-    corner-shape: squircle;
-    border-radius: 32px;
+@keyframes kokonut-paths-enter {
+  from { opacity: 0; transform: scaleX(0.9); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes kokonut-ai-wave {
+  50% { opacity: 0.35; }
+}
+
+@keyframes kokonut-reasoning-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kokonut-paths {
+    animation: kokonut-paths-enter 680ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  .kokonut-ai-wave {
+    animation: kokonut-ai-wave 1.6s ease-in-out infinite both;
+  }
+  .kokonut-reasoning-shimmer {
+    background: linear-gradient(90deg, var(--color-foreground) 38%, #2dd4bf 50%, var(--color-foreground) 62%) 100% 0 / 250% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: kokonut-reasoning-sweep 1.6s linear infinite;
   }
 }
 
-[data-v4-user-input-bubble] {
-  border-width: 0;
-  border-top-right-radius: 12px;
-  background-color: var(--color-user-message-bubble);
-}
-
-@supports (corner-shape: squircle) {
-  [data-v4-user-input-bubble] {
-    border-top-right-radius: 24px;
-  }
+@media (max-height: 440px) {
+  .kokonut-paths { display: none; }
 }
 
 /* thumb 伪元素需继承容器颜色；每个真实子元素重置透明，隔离嵌套滚动区。 */
@@ -2527,4 +2461,58 @@ body {
   > :is(.summary-hover-text, :has(.summary-hover-text)):not([data-consecutive-summary-group])
   + :is(.summary-hover-text, :has(.summary-hover-text)):not([data-consecutive-summary-group]) {
   padding-top: 0;
+}
+
+/* 在组件层提供反馈，允许工作区各控件用自己的工具类覆盖焦点环、过渡与布局。 */
+@layer components {
+  .kokonut-action:focus-visible {
+    outline: 2px solid var(--color-input-border-focused);
+    outline-offset: 2px;
+  }
+  .kokonut-action:enabled:active {
+    opacity: 0.8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kokonut-action {
+      transition: background-color 150ms ease-out, color 150ms ease-out, opacity 150ms ease-out;
+    }
+  }
+}
+
+/* 保持 Radix 的定位平移和退出生命周期。展开与收起使用不同动画名，关闭后再归还焦点。 */
+@keyframes kokonut-morph-open {
+  from {
+    transform: translate(var(--morph-x), var(--morph-y)) scale(var(--morph-sx), var(--morph-sy));
+    border-radius: var(--morph-radius);
+    opacity: 0.32;
+    filter: blur(3px);
+  }
+  to {
+    transform: none;
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes kokonut-morph-close {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--morph-x), var(--morph-y)) scale(var(--morph-sx), var(--morph-sy));
+    border-radius: var(--morph-radius);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-kokonut-morph][data-state] {
+    transform-origin: center;
+  }
+  [data-kokonut-morph][data-state="open"] {
+    /* 回弹越过终点会把碰撞检测后的面板再次推到视口外，变形过程应保持在两端之间。 */
+    animation: kokonut-morph-open 0.35s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  }
+  [data-kokonut-morph][data-state="closed"] {
+    animation: kokonut-morph-close 0.2s cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
 }

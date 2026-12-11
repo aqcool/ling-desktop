@@ -55,7 +55,7 @@ Electron Main
 事实：
 
 - Main 只管窗口、进程、广播中转、日志与远控调度，不持有业务状态（`docs/agents/runtime-boundaries.md`「进程归属」）。业务服务都在 Window Host。
-- Main 用 `utilityProcess.fork` 起 Window Host（`packages/desktop/src/main/desktopHostProcess.ts:267`），以 webContents id 为键（`desktopWindowLifecycle.ts:145,218`）。
+- Main 用 `utilityProcess.fork` 起 Window Host（`apps/desktop/src/main/desktopHostProcess.ts:267`），以 webContents id 为键（`desktopWindowLifecycle.ts:145,218`）。
 - cron scheduler 是现有唯一的 App 级常驻 utilityProcess（`main/desktopCronScheduler.ts:62`），数据库就绪后起一次（`main/index.ts:2275-2287`）。它要执行任务时，由 Main 转给 Window Host（`main/index.ts:724-727`）；没有 Window Host 时回执 transient，scheduler 退避重试（`desktopCronScheduler.ts:119-130`）。**扩展进程照抄它的进程管理、日志转发、退出收口和构建目标。**
 - 现有 utilityProcess 崩溃后都不自动重启（`desktopHostProcess.ts:710-728`、`desktopCronScheduler.ts:202-205`）。扩展进程的崩溃恢复是新机制，见 §12。
 
@@ -130,7 +130,7 @@ App 的能力几乎都在 Window Host。例外只有两类：Renderer 独有的�
 | 会话列表              | Window Host `TaskIndexRepo` + 同步器（`zcode-agent/zcodeTaskIndexSyncer.ts:445-459`） | ② 插件自己的连接作用域                     | P3    |
 | 会话正文              | CLI                                                                                   | ② 插件自己的连接作用域                     | P3    |
 | 会话写                | Window Host `AppControlService` → CLI（`app-control/execution.ts:131-145`）           | ① `AppControlService` 加插件绑定           | P3    |
-| 打开某个会话          | Window Host → Main → Renderer（`packages/desktop/src/app-control-navigation/`）       | ① 现有导航端口（`open_session` 已在用）    | P3    |
+| 打开某个会话          | Window Host → Main → Renderer（`apps/desktop/src/app-control-navigation/`）       | ① 现有导航端口（`open_session` 已在用）    | P3    |
 | 插件管理              | Window Host 薄服务 → CLI 管理面（`plugins/pluginManagementService.ts:39-211`）        | ① `IPluginManagementService`               | P5    |
 | 定时任务              | Window Host `AutomationService`（`session/automationService.ts:71`）                  | ① 同一服务                                 | P5    |
 | MCP 配置              | Main 与 Window Host 各一份等价实现                                                    | ① 只用 Window Host 的 `IMcpSyncService`    | P5    |
@@ -165,7 +165,7 @@ Window Host ──静态表───► Renderer    插槽条目、命令、视�
 | 模块 id                   | 根目录                                                                                                                                                                                                                               | 职责                                                                                                                                                                   | 层                           |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
 | `extension-host-protocol` | `packages/shared/src/extension-host/`                                                                                                                                                                                                | 清单 schema、插槽目录、贡献表 schema、能力表、`ExtensionContext` 接口、跨进程接口、控制消息、错误码。只放 schema、类型与纯函数                                         | domain                       |
-| `extension-host`          | `packages/desktop/src/extension-host/`、`packages/desktop/src/main/extensionHostSupervisor.ts`                                                                                                                                       | 扩展进程入口、注册表、`ctx` 运行时；Main 侧监管（崩溃预算、存活探测、环境变量白名单、重新加载）                                                                        | adapters                     |
+| `extension-host`          | `apps/desktop/src/extension-host/`、`apps/desktop/src/main/extensionHostSupervisor.ts`                                                                                                                                       | 扩展进程入口、注册表、`ctx` 运行时；Main 侧监管（崩溃预算、存活探测、环境变量白名单、重新加载）                                                                        | adapters                     |
 | `extensions-service`      | `packages/services/src/extensions/`                                                                                                                                                                                                  | Window Host 门面 `IExtensionsService` 与 `IExtensionViewsService`（§8）；插件访问 App 的唯一适配层：能力网关与三块后端（§3.5）；按代际连接扩展进程；扩展视图的沙箱登记 | app                          |
 | `extension-slots`         | `packages/ui/src/extension-slots/`                                                                                                                                                                                                   | Renderer：贡献表快照、插槽组件、扩展视图标签页、`workbench` 报告、执行 `views.open`                                                                                    | domain / app / adapters / ui |
 | `context-composition`     | `packages/shared/src/zcode-protocol-v4/context-composition/`、CLI 的 `core/src/runtime/context-composition/` 与 `bootstrap/src/zcode-protocol/context-composition/`、`packages/services/src/zcode-agent/contextCompositionClient.ts` | context 组成的线格式、CLI 生成与预演、修订号与协议处理、App 侧查询与通知。见 CLI spec                                                                                  | app                          |
@@ -197,7 +197,7 @@ Window Host ──静态表───► Renderer    插槽条目、命令、视�
 
 插件在 `plugin.json` 顶层加 `extension` 键。入口条目写在清单顶层 `slots`，条目用 `target` 指向打开对象，带扩展的插件与只有 MCP App 的插件写法相同（§16.2）。P1 的 `extension.contributes.slots` 已删除。
 
-事实：CLI 解析清单时用 `{...parsed}` 展开（`apps/zcode-cli/packages/adapters/src/plugins/index.ts:826-833`），未知顶层键原样保留，不报错。所以加 `extension` 不影响插件的其他组件，旧 CLI 也不会拒绝这个插件。
+事实：CLI 解析清单时用 `{...parsed}` 展开（`packages/runtime/adapters/src/plugins/index.ts:826-833`），未知顶层键原样保留，不报错。所以加 `extension` 不影响插件的其他组件，旧 CLI 也不会拒绝这个插件。
 
 ```jsonc
 {
@@ -513,7 +513,7 @@ Renderer                Window Host                 扩展进程
   │ ◄── viewNotification（resources/updated 等，按实例路由）
 ```
 
-- **沙箱**：复用现有插件沙箱（`packages/desktop/src/main/pluginSandbox/`）。新增 `contentKind: "extension"`，这一类登记时不填 `sessionId`。
+- **沙箱**：复用现有插件沙箱（`apps/desktop/src/main/pluginSandbox/`）。新增 `contentKind: "extension"`，这一类登记时不填 `sessionId`。
   - 事实：沙箱的 origin 和 partition 只由 `appIdentity` 派生（`pluginSandbox/registry.ts:150-162`）；`sessionId` 只进幂等键与记录，没有隔离或清理逻辑依赖它（同文件 `:60-82`）。所以去掉它不削弱隔离。
   - `appIdentity` 按插件派生：同一插件的视图共享存储，不同插件隔离。
 - **标签页**：新增侧栏标签类型 `extension-view`，工作区级。
@@ -540,9 +540,9 @@ Renderer                Window Host                 扩展进程
 
 ## 9. context 组成
 
-详细设计见 CLI spec：`apps/zcode-cli/docs/design/v2/model/context-composition.md`。要点：
+详细设计见 CLI spec：`tools/zcode-cli/docs/design/v2/model/context-composition.md`。要点：
 
-- 扩展现有的 `buildContextUsageSnapshot`（`apps/zcode-cli/packages/core/src/runtime/methods/context-usage.ts:119-253`），修掉它的漏算，不另建第二套分解。
+- 扩展现有的 `buildContextUsageSnapshot`（`packages/runtime/session/src/runtime/methods/context-usage.ts:119-253`），修掉它的漏算，不另建第二套分解。
 - 输入框用量圆环的线格式（`zcode-protocol-legacy-types.ts:499-514` 的 7 个类别枚举）**一字不改**。新增的细类别只出现在新的查询方法里。
 - 新增 v4 查询方法与变更通知（只带修订号）。修订号的唯一 owner 是 CLI 协议层的 tracker。
 - 草稿态返回首个请求的预演，没有副作用：不写历史、不让草稿变成持久会话、不发请求。
@@ -663,7 +663,7 @@ interface GenerationMetrics {
 - **存活探测**：Main 每 5 秒经 parentPort 发一次探测。连续 3 次（15 秒）没有回应，判为卡死：杀掉进程，计入崩溃预算。探测由扩展进程的事件循环回应，所以一个扩展写了死循环也能发现。所有构建行为相同（P1 不支持给扩展进程挂断点调试）。
 - **环境变量白名单**：扩展进程不继承 Window Host 的环境（里面有遥测凭据与 OAuth 配置，`main/desktopRuntimeEnv.ts:160-172`）。只传：`PATH`、`HOME`、`USERPROFILE`、`TMPDIR`、`TEMP`、`TMP`、`LANG`、`LC_ALL`、`LC_CTYPE`、`SystemRoot`、`windir`、`APPDATA`、`LOCALAPPDATA`、`NODE_ENV`，以及 `ZCODE_PROCESS_LABEL=extension-host`。白名单在监管器里一处定义。代理、No Proxy 与 `NODE_EXTRA_CA_CERTS` 不在白名单里，只由设置页注入（见下一条）。
   - 事实：系统在子进程启动时还会注入少量键，不来自 Window Host 的环境，也不含凭据。macOS 上实测为 `MACH_PORT_RENDEZVOUS_PEER_VALDATION`（Chromium 子进程启动器）与 `__CF_USER_TEXT_ENCODING`（CoreFoundation）。白名单约束的是 Main 传给扩展进程的环境，不清理这些系统键。
-- **网络跟随设置页**（P4 H3，§18.1）：监管器每次启动扩展进程前，经 Main 的设置服务读一次设置页的 HTTP 代理、No Proxy 与自定义证书（与 Window Host 读的是同一个 `~/.zcode/v2/setting.json`）。翻译方式与 CLI 给工具子进程的相同（`apps/zcode-cli/packages/adapters/src/network/subprocess-env.ts`）：
+- **网络跟随设置页**（P4 H3，§18.1）：监管器每次启动扩展进程前，经 Main 的设置服务读一次设置页的 HTTP 代理、No Proxy 与自定义证书（与 Window Host 读的是同一个 `~/.zcode/v2/setting.json`）。翻译方式与 CLI 给工具子进程的相同（`packages/runtime/adapters/src/network/subprocess-env.ts`）：
   - 代理：裸 `host:port` 补 `http://`，写 `HTTP_PROXY`、`HTTPS_PROXY` 与两个小写形式。No Proxy：按逗号拆开、去掉空项，写 `NO_PROXY`、`no_proxy`。证书路径写 `NODE_EXTRA_CA_CERTS`。
   - 只认设置页（用户决策，2026-11-05）：和 CLI 一样，代理、No Proxy 与证书只来自设置页；设置页留空就直连，不读 shell 环境里的同名变量。两种大小写都写（Node 的环境代理小写优先）；Windows 的变量名不分大小写，只写一份。读设置失败时记一条 warn，按留空处理（直连）。日志只记每项是否由设置页配置，不记地址与路径。
   - 扩展进程启动时、加载任何扩展之前调一次 `http.setGlobalProxyFromEnv()`（Electron 44 的 Node 24.21 提供，无需替代方案），全局 `fetch` 与 `http(s).request` 从此走环境代理并遵守 No Proxy。这是全局状态，只由宿主调。代理地址不合法时只记错误码，扩展照常加载，请求直连。`NODE_EXTRA_CA_CERTS` 由 Node 在进程启动时读取，utilityProcess 实测生效（Electron 44.7.0：自签 CA 的 https 请求在设置后成功，未设置时报 `UNABLE_TO_VERIFY_LEAF_SIGNATURE`；PLM-EXT-H3 里经 MITM 代理、环境里是另一个 CA 时报 `CERT_SIGNATURE_FAILURE`）。
@@ -714,7 +714,7 @@ interface GenerationMetrics {
 
 ## 15. 验收（P1）
 
-新增桌面 E2E，放 `packages/desktop/test/e2e/plugins/manual-review/pending/`，用隔离 HOME 和 `plugins.dirs` 加载插件。全部在桌面端真实跑通才算完成。
+新增桌面 E2E，放 `apps/desktop/test/e2e/plugins/manual-review/pending/`，用隔离 HOME 和 `plugins.dirs` 加载插件。全部在桌面端真实跑通才算完成。
 
 | 项   | 用例                                                                                            | 插件                                                                       |
 | ---- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -1007,7 +1007,7 @@ Renderer：selectSlotEntries(静态表, 快照, 扩展进程状态) → 插槽�
 ### 16.7 插件设置
 
 - 设置界面沿用现有的 `settings/PluginConfigControls.tsx`，不需要会话。
-- 敏感值的存储见 CLI spec「Sensitive Option Storage」（`apps/zcode-cli/docs/design/v2/plugin-compat.md`）。
+- 敏感值的存储见 CLI spec「Sensitive Option Storage」（`tools/zcode-cli/docs/design/v2/plugin-compat.md`）。
 - 能力表新增两行，都只作用于调用方自己的插件（网关注入插件 id，入参里没有插件 id）：
 
 | id                     | kind      | 后端    | 返回 / 事件                                         |
@@ -1266,7 +1266,7 @@ sessionsBackend.run（客户端绑定、来源注入、审计，与带 project �
 
 - `extensions-service` 每个代际懒建一个进程内连接作用域：`createZCodeAgentConnectionScope(agent, { connectionId: "extension-host:<gen>", clientMode: "web-remote-replayable" })`，并在进程内握手（`helloConversationV4` → `initializeConversationV4`）。先例：Bot 在进程内建作用域（`zcode-agent/zcodeTaskServiceAdapter.ts:252-262`）。
 - 复用 `web-remote-replayable`，不新增 clientMode：新取值要改 30 多处，且发给 CLI 的线格式是严格枚举，旧 CLI 会拒绝。日志靠 connectionId 前缀 `extension-host:` 区分插件与手机。
-- 会话列表来自 Window Host 控制器的投影（`packages/desktop/src/host/windowHostControllerService.ts` 的 `readTaskRows` / `subscribeTaskRows`），与桌面侧栏、手机同一份。
+- 会话列表来自 Window Host 控制器的投影（`apps/desktop/src/host/windowHostControllerService.ts` 的 `readTaskRows` / `subscribeTaskRows`），与桌面侧栏、手机同一份。
 - 会话正文：每个被订阅的会话在 Window Host 保留一份客户端镜像（`TopicWireFrameAssembler` + `applyConversationDeltas`），推给插件的是 apply 之后的整行。断档或 epoch 变化时强制快照重同步，对插件发 `reset`。
 - 镜像按 sessionId 在插件之间共享，按 (pluginId, sessionId) 计数，最后一个监听回收时退订。换代、Window Host 断开时 `scope.dispose()` 全部退订；扩展进程重连后自动重订阅，首个事件是 `reset`。
 - 上限：每插件 8 个会话订阅、全局 32 个，超出 `limit-exceeded`；每个镜像 8 MiB；单个事件 1 MiB，超出发 `stale`；`readRows` 每页 200 行；列表快照最多 1000 行，带 `truncated`。
@@ -1349,7 +1349,7 @@ sessionReads（每个连接一份，换代或断开时整体释放）
 
 ### 17.8 可见标识与审计
 
-- **插件发的消息**：`conversationInputSourceSchema` 加 `{ kind: "extension", pluginId }`（`zcode-protocol-v4/input-intent.ts`）；`createSession.firstInput` 加 `source`。CLI 在 `runtime/capabilities` 声明 `extensionInputSource: true`，App 用 `ZCodeAgent.supportsExtensionInputSource` 读取；不支持时 app-control 报 `unavailable`，不退化成不标。消息行复用「来自插件 X」的文案，桌面与手机都显示。CLI 契约见 [会话输入来源](../../apps/zcode-cli/docs/design/v2/conversation-input-source.md)。
+- **插件发的消息**：`conversationInputSourceSchema` 加 `{ kind: "extension", pluginId }`（`zcode-protocol-v4/input-intent.ts`）；`createSession.firstInput` 加 `source`。CLI 在 `runtime/capabilities` 声明 `extensionInputSource: true`，App 用 `ZCodeAgent.supportsExtensionInputSource` 读取；不支持时 app-control 报 `unavailable`，不退化成不标。消息行复用「来自插件 X」的文案，桌面与手机都显示。CLI 契约见 [会话输入来源](../../tools/zcode-cli/docs/design/v2/conversation-input-source.md)。
 - **插件建的会话**：放在插件项目里（§17.4），项目名就是标识。
 - **改名、置顶、归档、中断、打开**：进审计日志，插件详情页「最近操作」可见。
 - **审计日志**：`~/.zcode/v2/extensions/audit/<日期>.jsonl`，由 `extensions-service` 写，保留 30 天。写操作每次一行；读操作只记订阅的开始与结束（debug 级进普通日志）。字段：`v, ts, gen, pluginId, capability, grant, requestId, commandId, target{sourceServerId, sessionId, projectId}, outcome, errorCode, promptChars, durationMs`。不写提示词、标题、正文、路径、设置值、错误原文。pluginId 是扩展进程自报的，审计只用于归因（§7.3）。
@@ -1405,7 +1405,7 @@ sessionReads（每个连接一份，换代或断开时整体释放）
 - §7.3：任何扩展都能用已授予任一扩展的权限，归因也能被冒充。授权界面已写明。
 - facade 没有审批。目标会话开着免确认模式时，插件一条消息就能让 Agent 执行工具。授权界面已写明。
 - P3e（§17.12）之后，持有 `sessions.write` 的扩展能替用户回答插件项目里的审批；持有 `sessions.fullAccess` 的扩展能把这些会话切到完全访问。按 §7.3，任何已启用的扩展在技术上都能这样做。授权界面已写明；范围只到插件项目，用户平时工作的会话不受影响。
-- 新来源的兼容（P3c 已验证）：写入一侧靠能力位拦住（旧 CLI 对 `sendText.source` 报 `proto.invalidPayload`，对 `createSession.firstInput.source` 静默剥掉）。读取一侧默认没有运行中的版本偏斜（CLI 随包、远端默认同版本、手机页面按版本发布），只在装回旧 App 时出现：旧 CLI 退回不校验的旧种子，来源原样进入行；有逐行降级的旧 App 把这一行显示成占位行，更早的 App 整个会话 `contentRejected`。排队项不跨进程保留。没有新增协商机制。决策（用户）：不处理回退，后果与考虑过的缓解见 [会话输入来源 §8](../../apps/zcode-cli/docs/design/v2/conversation-input-source.md#8-兼容旧-app-读到新来源)。
+- 新来源的兼容（P3c 已验证）：写入一侧靠能力位拦住（旧 CLI 对 `sendText.source` 报 `proto.invalidPayload`，对 `createSession.firstInput.source` 静默剥掉）。读取一侧默认没有运行中的版本偏斜（CLI 随包、远端默认同版本、手机页面按版本发布），只在装回旧 App 时出现：旧 CLI 退回不校验的旧种子，来源原样进入行；有逐行降级的旧 App 把这一行显示成占位行，更早的 App 整个会话 `contentRejected`。排队项不跨进程保留。没有新增协商机制。决策（用户）：不处理回退，后果与考虑过的缓解见 [会话输入来源 §8](../../tools/zcode-cli/docs/design/v2/conversation-input-source.md#8-兼容旧-app-读到新来源)。
 - 订阅冷会话会拉起 CLI，镜像占 Window Host 内存。靠上限控制。
 - wait 最长 300 秒，跨 RPC 不能取消，只在换代时中止。
 
@@ -1451,7 +1451,7 @@ Window Host 会话镜像 ──► onDidChangeInteractions ──► 插件     
 - `answer` 是 v4 `resolveInteraction.answer`（`optionId?`、`freeText?`、`action?`、`content?`），原样转给 CLI。网关先按镜像里的当前交互检查：交互不在当前快照里 → 不发命令，返回 `{ status: "stale" }`（已被宿主或别的客户端回答、已撤销或已结束）；`kind` 不是这两种 → `forbidden`；`permission` 的 `optionId` 必须是该交互 `options` 或 `fullAccessOption` 里的 id，否则 `invalid-input`。
 - **先到先得**：网关检查与 CLI 收到命令之间，宿主也可能回答了同一个交互。CLI 对未命中的应答幂等收下（`interaction-background.ts`），所以这时插件拿到 `accepted`，但这次应答没有生效。哪一方的应答生效，以订阅里交互消失时的会话状态为准（工具行的结果、模式），插件不要用 `accepted` 判断「是我批准的」。
 - `setPermissionMode`：当前 `mode` 已经是目标值时返回 `{ status: "unchanged" }`，不发命令；否则发 `switchCollaborationMode`，返回 `accepted`，新模式经订阅到达。宿主切到完全访问时弹的风险确认（`mode.yoloConfirmation`）由授权对话框的「完全访问」一行代替，插件切换时不弹。
-  - 用户决策（2026-11-06）：保持现有语义——每条输入按提交时的模式开跑，`switchCollaborationMode` 不改写已提交、排队中的输入，CLI 不改。证据：轮开始时 CLI 再应用一次这条输入的模式（`apps/zcode-cli/packages/core/src/runtime/methods/turn.ts:480`「session_persistence」→ `applySubmissionExecutionState`）；改写排队输入模式的只有授权路径（审批里选「允许并切到完全访问」，`SessionModeChanged.permissionGrant`）。所以在一条输入已提交、它的轮还没开始时切换，轮一开始模式就回到提交时的值，订阅随之收到回退（两次变化在同一帧时只收到最终值）。首轮要用别的模式用 `createSession.mode`；运行中或空闲时切换只影响之后发的消息。
+  - 用户决策（2026-11-06）：保持现有语义——每条输入按提交时的模式开跑，`switchCollaborationMode` 不改写已提交、排队中的输入，CLI 不改。证据：轮开始时 CLI 再应用一次这条输入的模式（`packages/runtime/session/src/runtime/methods/turn.ts:480`「session_persistence」→ `applySubmissionExecutionState`）；改写排队输入模式的只有授权路径（审批里选「允许并切到完全访问」，`SessionModeChanged.permissionGrant`）。所以在一条输入已提交、它的轮还没开始时切换，轮一开始模式就回到提交时的值，订阅随之收到回退（两次变化在同一帧时只收到最终值）。首轮要用别的模式用 `createSession.mode`；运行中或空闲时切换只影响之后发的消息。
 - `createSession.mode`：只进端口、不进模型的工具面（与 §18.1 H10 的 `model` 相同，`withRequestIdentity` 的 port-only 字段）；会话类调用方带它报 `invalid_input`。新会话的首个提交按这个模式固定，缺省仍是 `build`。
 - **命令的路径**：回答与切换经扩展读连接作用域（§17.5）发 V4 命令，与手机同一个入口；信封的 `clientId` 是 `extension:<pluginId>`，`commandId` 由请求身份派生（插件传了 `requestId` 就用它，同一 `requestId` 重试是同一个命令）。没有订阅时，网关临时挂一个镜像取当前快照，用完释放（计入每插件 8 个会话的上限）。
 - **错误**：`forbidden`（不在插件项目、交互种类不开放）、`not-declared` / `not-granted`（完全访问）、`invalid-input`（选项不属于该交互）、`unavailable`（会话读不到、CLI 拒绝命令）、`cancelled` / `not-granted`（调用期间换代或撤销授权，同 §17.3）。CLI 的拒绝回执只记 `reasonCode` 进日志，扩展收到 `unavailable`。
@@ -1520,7 +1520,7 @@ Window Host 会话镜像 ──► onDidChangeInteractions ──► 插件     
   - 插件被禁用：静态表里没有这个视图，标签显示「不可用」，实例释放（与其他扩展视图相同）；标签照样跟着切换工作区，直到用户关掉。
   - 标签页的 `data-extension-view-scope` 为 `app`。E2E：打开 app 视图，切换焦点会话、切换工作区再切回，实例 id 都不变。
 - **H6 `ctx.extension.dataPath`**：
-  - 路径只有一个定义：CLI 发现插件时算出的 `PluginMetadata.dataPath`（`<CLI 插件存储根>/data/<净化后的插件 id>`，与 MCP server 的 `${ZCODE_PLUGIN_DATA}` 同一个值）。CLI 的 `plugins/list` 每项多一个可选字段 `dataPath`（CLI 规格见 [插件兼容 · Storage Layout](../../apps/zcode-cli/docs/design/v2/plugin-compat.md#storage-layout)）；App 不自己拼路径。
+  - 路径只有一个定义：CLI 发现插件时算出的 `PluginMetadata.dataPath`（`<CLI 插件存储根>/data/<净化后的插件 id>`，与 MCP server 的 `${ZCODE_PLUGIN_DATA}` 同一个值）。CLI 的 `plugins/list` 每项多一个可选字段 `dataPath`（CLI 规格见 [插件兼容 · Storage Layout](../../tools/zcode-cli/docs/design/v2/plugin-compat.md#storage-layout)）；App 不自己拼路径。
   - Window Host 读静态表时把它放进扩展声明（`extensionDeclarationSchema.dataPath`，只给扩展进程，不进推给 Renderer 的静态表）。
   - 扩展进程在调 `activate` 前 `mkdir -p` 这个目录，所以扩展拿到时目录已存在。声明里没有 `dataPath`（`plugins/list` 来自不报告它的旧 CLI）时激活失败，原因写明；建目录失败同样激活失败，日志只记错误码。
   - 插件卸载后由 CLI 按现有规则删除 `data` 目录（Storage Layout）；扩展进程不删。

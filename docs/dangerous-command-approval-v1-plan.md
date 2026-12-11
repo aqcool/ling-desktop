@@ -23,9 +23,9 @@
 本轮运行证据（2026-09-24）：
 
 - 识别测试先红：原实现 35 条中 24 条失败；本轮三个参数归属修复新增回归后，58 条中 14 条失败，再修复转绿。最终选定 core 14 suites / 512 tests、bootstrap 8 suites / 52 tests 通过。七类及本轮回归批准/拒绝均经过真实内存 broker 的 pending/resolve，检查迟到批准无效、handler 0/1 次和项目规则零写入；YOLO 对照不新增请求。
-- `node apps/zcode-cli/packages/core/tests/fixtures/guarded-deletion-oracle.mjs`：macOS Bash 12 项通过（含 BSD rm 四种尾部选项形文件名）；同脚本通过 SSH 在 Windows 测试机（连接示例：`dev@192.0.2.10`）上执行 CMD/Git Bash 验证，24 项通过，临时目录均清理。本轮 6 条 Windows 回归的实际执行命令同时送入 matcher 核对：CMD 粘连开关与 Git Bash Robocopy 绝对盘符路径命中，`/L` 不命中。不冒充 Windows Desktop E2E。Robocopy 的冒号值、XF/XD 列表与 L 语义同时核对 [Microsoft 文档](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy) 与原生命令结果。
+- `node tools/zcode-cli/packages/core/tests/fixtures/guarded-deletion-oracle.mjs`：macOS Bash 12 项通过（含 BSD rm 四种尾部选项形文件名）；同脚本通过 SSH 在 Windows 测试机（连接示例：`dev@192.0.2.10`）上执行 CMD/Git Bash 验证，24 项通过，临时目录均清理。本轮 6 条 Windows 回归的实际执行命令同时送入 matcher 核对：CMD 粘连开关与 Git Bash Robocopy 绝对盘符路径命中，`/L` 不命中。不冒充 Windows Desktop E2E。Robocopy 的冒号值、XF/XD 列表与 L 语义同时核对 [Microsoft 文档](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy) 与原生命令结果。
 - Desktop pending 5/5、正式 Guarded 16/16 通过，报告 `desktop-e2e-20260924091043202-p16067-b339773b57c600dd`。该次联跑的 Hook 用例因 pending 自动开启人工审核录屏，在收尾报 `spawn ffmpeg ENOENT`，不能记为整轮通过；不改代码，使用同一构建单独正式回放 Hook 1/1 通过，报告 `desktop-e2e-20260924091351270-p21173-3b35333ac8b83c4d`。新增 case-local fixture check 通过，不转正。
-- 根 typecheck、lint（213 warnings / 0 errors）、E2E/core typecheck、改动生产文件 CLI lint、架构检查通过。全 CLI 脚本因缺 turbo 无法直接运行；本次 `pnpm --dir apps/zcode-cli -r typecheck` 全包通过，先前 bootstrap 类型阻塞未再出现，未修改依赖。递归 CLI lint 和 core lint 仍因未修改文件 max-lines 失败。覆盖审计仍被未修改的 Highspeed fixture ledger 元数据不一致阻塞；功能图谱此前 4 条悬空边与 HEAD 一致，本轮不修改图谱。
+- 根 typecheck、lint（213 warnings / 0 errors）、E2E/core typecheck、改动生产文件 CLI lint、架构检查通过。全 CLI 脚本因缺 turbo 无法直接运行；本次 `pnpm --dir tools/zcode-cli -r typecheck` 全包通过，先前 bootstrap 类型阻塞未再出现，未修改依赖。递归 CLI lint 和 core lint 仍因未修改文件 max-lines 失败。覆盖审计仍被未修改的 Highspeed fixture ledger 元数据不一致阻塞；功能图谱此前 4 条悬空边与 HEAD 一致，本轮不修改图谱。
 - 后续 find 定向修复：新增 `-d/-x/-d -x` 三组回归先失败，修复后 matcher/command/approval 三组共 364 条通过，覆盖谓词参数、exec 载荷、未知 arity、Guarded 批准/拒绝/取消及 YOLO 对照。macOS 原生 oracle 15/15，新增三条实际 find 命令与 matcher 成对核对；Robocopy 裸 glob 仍为 unsupported。根与 CLI 包级全量类型检查、根 lint、修改文件 CLI lint、架构检查通过，CLI 全量 lint 仍受既有 max-lines 阻塞。本次不改审批/UI，未重跑 Desktop E2E 或 Windows 原生测试，不更新其历史证据。
 
 本轮不修以上范围外基线问题。全量门禁未通过，不宣称 production ready，不自动提交/推送；新增 E2E 待人工审核，Linux 原生执行及 Windows Desktop/手机 UI 未运行。状态与审批核心未修改。
@@ -381,11 +381,11 @@ DCA-V1-01/03..08 转为 guarded 合同；02 保持 PowerShell pruned；09..12 �
 ### 复现命令（2026-09-17 更新为正式路径）
 
 ```sh
-E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json,packages/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-guarded.json pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/task-management/conversation-session-guarded.test.ts'
-pnpm --filter @zcode/desktop e2e:fixture:check -- --spec './test/e2e/conversation-session/task-management/conversation-session-guarded.test.ts'
+E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json,apps/desktop/test/e2e/fixtures/upstream/conversation-session/conversation-session-guarded.json pnpm --filter @ling/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/task-management/conversation-session-guarded.test.ts'
+pnpm --filter @ling/desktop e2e:fixture:check -- --spec './test/e2e/conversation-session/task-management/conversation-session-guarded.test.ts'
 pnpm --filter @zcode/bootstrap exec vitest run --no-file-parallelism tests/guarded-interaction-lifecycle.test.ts tests/guarded-permission-options.test.ts tests/guarded-projection.test.ts tests/guarded-workflow.test.ts tests/automation-port.test.ts tests/v4-native-session-mgmt.test.ts tests/v4-native-model-config.test.ts tests/v4-native-interaction-background.test.ts tests/workflow-effective-selection.test.ts tests/session-selection-cold-resume.test.ts tests/v4-native-queue.test.ts
 pnpm typecheck
-pnpm --filter @zcode/desktop typecheck:e2e
+pnpm --filter @ling/desktop typecheck:e2e
 pnpm --filter @zcode/core --filter @zcode/bootstrap --filter @zcode/cli --filter @zcode/tui typecheck
 pnpm lint
 pnpm architecture:check --changed

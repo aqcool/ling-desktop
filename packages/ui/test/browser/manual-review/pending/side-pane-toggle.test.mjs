@@ -99,7 +99,7 @@ test(
         }
       }
       const artifacts = fileURLToPath(
-        new URL("../../../../../desktop/.e2e-artifacts/side-pane-toggle/", import.meta.url),
+        new URL("../../../../../../apps/desktop/.e2e-artifacts/side-pane-toggle/", import.meta.url),
       );
       await mkdir(artifacts, { recursive: true });
       await writeFile(`${artifacts}/samples.json`, JSON.stringify(evidence, null, 2));

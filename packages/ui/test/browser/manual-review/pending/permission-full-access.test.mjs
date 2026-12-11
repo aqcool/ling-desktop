@@ -10,7 +10,7 @@ import { chromium } from "playwright-core";
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = "/packages/ui/test/browser/manual-review/pending/permission-full-access.fixture.tsx";
 let server, browser, origin;
-const artifacts = join(root, "packages/desktop/.e2e-artifacts/permission-full-access-browser");
+const artifacts = join(root, "apps/desktop/.e2e-artifacts/permission-full-access-browser");
 before(async () => {
   await mkdir(artifacts, { recursive: true });
   server = await createServer({

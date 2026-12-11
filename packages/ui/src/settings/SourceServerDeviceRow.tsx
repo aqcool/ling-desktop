@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import type { ComponentType, ReactNode, Ref } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/components/lib/utils.js";
@@ -89,7 +90,7 @@ export function SourceServerDeviceRow({
             )}
           </span>
         ) : null}
-        <button
+        <ActionButton
           ref={toggleRef}
           type="button"
           data-source-server-toggle
@@ -135,7 +136,7 @@ export function SourceServerDeviceRow({
               {meta}
             </span>
           ) : null}
-        </button>
+        </ActionButton>
         {status}
         <div data-device-row-actions className="flex shrink-0 items-center gap-1">
           {actions}

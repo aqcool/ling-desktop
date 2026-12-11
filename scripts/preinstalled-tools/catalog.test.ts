@@ -31,7 +31,7 @@ describe("published built-in resource catalog", () => {
     const catalog = preinstalledToolsCatalogSchema.parse(
       JSON.parse(
         await readFile(
-          new URL("../../packages/desktop/src/preinstalled-tools/catalog.json", import.meta.url),
+          new URL("../../apps/desktop/src/preinstalled-tools/catalog.json", import.meta.url),
           "utf8",
         ),
       ),

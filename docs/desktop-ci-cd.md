@@ -19,7 +19,7 @@
 ## 流水线阶段
 
 - `test`：保留 E2E 与质量任务配置；App 单测 job 已退役，工程测试使用 `pnpm test:engineering`，push 自动执行受影响工程测试（当前质量 job 的启用状态以 CI rules 为准）
-- `build-app`：`build:desktop:app` 构建平台无关的 `packages/desktop/out/`，并通过 DAG `needs` 只等待 MR 人工确认；conversation E2E 在 `approve-mr` 阶段提供共享 macOS、Windows 与专用 macOS Runner 三个手动 optional 入口，失败不会阻塞后续 build job 调度。
+- `build-app`：`build:desktop:app` 构建平台无关的 `apps/desktop/out/`，并通过 DAG `needs` 只等待 MR 人工确认；conversation E2E 在 `approve-mr` 阶段提供共享 macOS、Windows 与专用 macOS Runner 三个手动 optional 入口，失败不会阻塞后续 build job 调度。
 - `build`：macOS / Windows / Linux runner 负责各自平台 runtime assets、签名与安装包生成；正式打包只执行资产准备、静态校验和产物构建，不运行 `test:native-search:e2e`、`test:sea-runtime-tools:e2e` 等行为 E2E，这些命令保留为独立验证入口；`build:cua-helper:arm64` 与 `build:cua-helper:x64` 在所有被 workflow 接纳的流水线中自动运行，同架构 macOS job 等待并消费本次流水线的 Helper artifact；macOS job 在收集产物后直接执行 DMG 公证；Windows 和 Linux 都按 x64 / arm64 两个并行 job 构建，Linux 同时产出 AppImage、deb、rpm 三种安装包；另有独立 `build:remote:assets` 只负责 Source Server descriptor 与四个平台 archive。
 - `notify`：构建成功时向飞书发送各平台产物通知；macOS 通知依赖对应的 `build:macos:*`，因此只在对应架构的打包与公证都成功后出现。每个平台另有失败通知 Job，在构建失败时发送同样的摘要并附 GitLab Job 地址，不展示下载地址。
 - `approve`：全部构建完成且 infra 编辑完六个平台日志后出现的人工门禁；人工确认后自动进入完整性检查
@@ -187,9 +187,9 @@ sockets are minted as random `broker-<hex>.sock` files; do not hard-code
 
 ## Runner 约束
 
-- `build:desktop:app` 需要带 `macos` tag 的 shell runner，产出 `packages/desktop/out/` artifacts 供平台打包 job 复用
+- `build:desktop:app` 需要带 `macos` tag 的 shell runner，产出 `apps/desktop/out/` artifacts 供平台打包 job 复用
 - `test:e2e:conversation-session:auto` 需要带 `macos` tag 的 shell runner，使用普通 fixture replay，不访问真实模型上游，也不启动 Docker，job 超时上限为 `timeout: 4h`（`:mac` 继承）；默认只跑已稳定的 conversation replay 子集，长时序 stop/compact held queue case 需要单独 replay 稳定后再进入自动门禁。
-- `test:e2e:conversation-session:auto:windows` 是 trigger job；子流水线中的 `test:e2e:conversation-session:auto:windows:shard` 需要同时带 `windows-e2e` 与 `e2e` tag 的 PowerShell runner pool，并通过 `parallel: 10` 将同一正式 replay 集合按历史 spec 耗时（`scripts/ci/select-e2e-weighted-shard.mjs`）切成十个 LPT 子集，每个约 40 个 spec；每个 shard job 的超时上限为 `timeout: 4h`。分桶前按与默认全量相同的环境准入（`packages/desktop/scripts/e2e-formal-spec-selection.mjs`）过滤：远端队列 spec 需要 `ZCODE_E2E_SSH_CONTAINER` 等远端 harness，未入队的 ssh-remote spec 需要 SSH 凭据；缺少时不进入任何分桶。分桶结果以显式文件交给 WDIO，WDIO 会把它当成定向运行而不再做这层门禁，所以准入必须在分桶脚本里完成。
+- `test:e2e:conversation-session:auto:windows` 是 trigger job；子流水线中的 `test:e2e:conversation-session:auto:windows:shard` 需要同时带 `windows-e2e` 与 `e2e` tag 的 PowerShell runner pool，并通过 `parallel: 10` 将同一正式 replay 集合按历史 spec 耗时（`scripts/ci/select-e2e-weighted-shard.mjs`）切成十个 LPT 子集，每个约 40 个 spec；每个 shard job 的超时上限为 `timeout: 4h`。分桶前按与默认全量相同的环境准入（`apps/desktop/scripts/e2e-formal-spec-selection.mjs`）过滤：远端队列 spec 需要 `ZCODE_E2E_SSH_CONTAINER` 等远端 harness，未入队的 ssh-remote spec 需要 SSH 凭据；缺少时不进入任何分桶。分桶结果以显式文件交给 WDIO，WDIO 会把它当成定向运行而不再做这层门禁，所以准入必须在分桶脚本里完成。
 - `test:e2e:conversation-session:auto:mac` 只匹配专用 macOS runner 的 tag（标签名见 `.gitlab/ci/20-test.yml`），复用 macOS Bash replay 合同并生成一个 job；它不会落到共享 `macos` runner，也不会参与构建/发布 job。
 - `build:macos:*` 需要带 `macos` tag 的 Apple Silicon shell runner，并预装 Node.js、corepack、pnpm、Xcode Command Line Tools、系统 `make` / `curl` / `tar` 与 Rosetta 2；arm64/x64 job 通常下载对应 native-search 预编译 sidecar，受信任流水线在共享 deps 缺少自产归档时才复用同一 runner 现场构建并发布 `bfs` / `ugrep`。自产 sidecar 固定 `MACOSX_DEPLOYMENT_TARGET=12.0`，Microsoft rg 可以使用更低 deployment target，但任何 sidecar 都不得高于 12.0；通过 Mach-O 依赖校验后再分别签名、打包并完成 DMG 公证
 - `build:remote:assets` 同样运行在 `macos` runner；其产物写入共享目录供 `release:upload:macos:arm64` 复用
@@ -267,7 +267,7 @@ rpm Requires 在 electron-builder 默认集（gtk3、nss、libnotify、libXScrnS
 ## 关键脚本
 
 - `scripts/assert-node-version.mjs`：确保 CI 上的 Node 版本符合仓库要求
-- `scripts/ci-collect-artifacts.mjs`：从 `packages/desktop/dist` 收集当前平台构建产物、更新元数据和 blockmap
+- `scripts/ci-collect-artifacts.mjs`：从 `apps/desktop/dist` 收集当前平台构建产物、更新元数据和 blockmap
 - `scripts/notarize-macos.sh`：由 `build:macos:*` 在产物收集后执行 DMG Developer ID 签名、公证、stapler 与 Gatekeeper 验收；正式 tag 发布缺少 Apple 凭据或签名身份时会失败，非正式链路仍可跳过并保留未公证产物命名供测试排查使用。
   - 公证后去掉 `.unnotarized` 后缀时，同步更新 `latest.yml` / `latest.yaml` 引用 DMG 的 size 与 sha512；通过符号链接路径执行脚本也必须更新，不能因入口路径形式不同而静默跳过。
 - `scripts/upload-oss.sh`：上传 Electron 版本化安装包并解析唯一的 `latest.yml` 生成发版元数据；不读取或上传 locale/legacy 更新清单，也不覆盖 stable feed。Electron 版本化路径为 `oss://<bucket>/<path-prefix>/$VERSION/<platform>-<arch>/`，例如 `.../3.3.3/macos-arm64/`；Source Server descriptor/archive 进入同一版本目录。当 `CDN_DOMAIN` / `OSS_BUCKET` 配置多值时，每组目标都会上传完整版本目录和 Source Server assets；release metadata 使用第一组 CDN 目标。
@@ -288,8 +288,8 @@ rpm Requires 在 electron-builder 默认集（gtk3、nss、libnotify、libXScrnS
 ## 排障重点
 
 - 如果 `prepare:desktop-runtime` 失败，先看下载日志里打印的 URL，通常是外网访问或上游发布资产变化
-- 如果 `build:remote:assets` 失败，优先检查 `packages/desktop/mock-cdn/releases/<version>/` 下是否存在 `node/<platform-arch>`，以及 runner 对上游二进制下载源的网络访问
+- 如果 `build:remote:assets` 失败，优先检查 `apps/desktop/mock-cdn/releases/<version>/` 下是否存在 `node/<platform-arch>`，以及 runner 对上游二进制下载源的网络访问
 - 如果 macOS 公证失败，先确认 `APPLE_*` 三个变量是否完整，以及 runner 上是否能执行 `xcrun notarytool`
 - 如果 upload 阶段报错缺少更新元数据，优先检查共享目录里是否存在对应平台目录下的 `latest.yml`
-- 如果某个平台没有产物，优先检查 `packages/desktop/dist` 下文件名是否仍符合 `ZCode-{version}-{os}-{arch}` 约定
+- 如果某个平台没有产物，优先检查 `apps/desktop/dist` 下文件名是否仍符合 `ZCode-{version}-{os}-{arch}` 约定
 - 如果共享目录里缺少文件，先确认 build job 的 `CI_ARTIFACT_OUTPUT_DIR` 是否指向 runner 实际挂载的共享路径

@@ -1,3 +1,4 @@
+import EmptyState from "@/components/kokonutui/empty-state.js";
 /* eslint-disable max-lines -- 外部 Agent 导入弹窗复用 skills/commands 的交互状态机，业务扫描与导入在服务层按类别分开 */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -5,11 +6,11 @@ import {
   CheckIcon,
   ChevronDown,
   ChevronRight,
-  LoaderCircle,
   MinusIcon,
   RefreshCw,
   XIcon,
 } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type {
   SettingsSyncAgentSummary,
   SettingsSyncCategory,
@@ -31,7 +32,7 @@ import type {
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { cn } from "@/components/lib/utils.js";
 import { Badge } from "@/components/ui/badge.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog.js";
 import {
   DropdownMenu,
@@ -635,7 +636,7 @@ function ExternalAgentImportDialog({
 
                 {loading ? (
                   <div className="flex h-full min-h-48 items-center justify-center gap-2 rounded-lg bg-surface px-4 py-10 text-ui-base text-foreground-subtle">
-                    <LoaderCircle className="size-4 animate-spin" />
+                    <LoadingIcon className="size-4" />
                     {intl.formatMessage({ id: `settings.${category}.import.scanning` })}
                   </div>
                 ) : step === "importing" ? (
@@ -666,9 +667,9 @@ function ExternalAgentImportDialog({
                     onToggleExpanded={importState.toggleExpanded}
                   />
                 ) : (
-                  <div className="rounded-lg border border-dashed border-border bg-surface px-4 py-10 text-center text-ui-base text-foreground-subtle">
+                  <EmptyState>
                     {intl.formatMessage({ id: `settings.${category}.import.empty` })}
-                  </div>
+                  </EmptyState>
                 )}
               </div>
             </div>
@@ -769,7 +770,7 @@ export function ExternalAgentImportSelectionPanel({
           ) : null}
           {state.loading ? (
             <div className="flex h-full min-h-48 items-center justify-center gap-2 rounded-lg bg-surface px-4 py-10 text-ui-base text-foreground-subtle">
-              <LoaderCircle className="size-4 animate-spin" />
+              <LoadingIcon className="size-4" />
               {intl.formatMessage({ id: `settings.${category}.import.scanning` })}
             </div>
           ) : state.discovery && state.discovery.agents.length > 0 ? (
@@ -785,9 +786,9 @@ export function ExternalAgentImportSelectionPanel({
               onToggleExpanded={state.toggleExpanded}
             />
           ) : (
-            <div className="rounded-lg border border-dashed border-border bg-surface px-4 py-10 text-center text-ui-base text-foreground-subtle">
+            <EmptyState>
               {intl.formatMessage({ id: `settings.${category}.import.empty` })}
-            </div>
+            </EmptyState>
           )}
         </div>
       </div>
@@ -1231,7 +1232,7 @@ function ImportSelectionList({
     <div className="flex w-full flex-col gap-1">
       {activeImportableResourceKeys.length > 0 ? (
         <div className="mb-1 flex min-w-0 items-center justify-between gap-2 px-2">
-          <button
+          <ActionButton
             type="button"
             role="checkbox"
             aria-checked={partiallyActiveSelected ? "mixed" : allActiveSelected}
@@ -1252,7 +1253,7 @@ function ImportSelectionList({
               ) : null}
             </span>
             <span className="shrink-0">{toggleAllLabel}</span>
-          </button>
+          </ActionButton>
           <div className="min-w-0 text-right text-ui-xs text-foreground-subtle">
             {intl.formatMessage(
               { id: `settings.${category}.import.selectionCount` },
@@ -1266,9 +1267,9 @@ function ImportSelectionList({
       ) : null}
       <div className="flex flex-col gap-1">
         {activeGroup?.rows.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border bg-card px-3 py-6 text-center text-ui-base text-foreground-subtle">
+          <EmptyState>
             {intl.formatMessage({ id: `settings.${category}.import.scopeEmpty` })}
-          </div>
+          </EmptyState>
         ) : null}
         {activeGroup?.rows.map(({ agent, sourceRoot }) => {
           const resourceCategory = getResourceCategory(agent, category);
@@ -1305,7 +1306,7 @@ function ImportSelectionList({
                   disabled ? "opacity-70" : "hover:bg-surface-hover/50",
                 )}
               >
-                <button
+                <ActionButton
                   type="button"
                   disabled={disabled}
                   aria-label={intl.formatMessage({
@@ -1330,8 +1331,8 @@ function ImportSelectionList({
                     {checked && !disabled ? <CheckIcon className="size-3.5" /> : null}
                     {partiallyChecked && !disabled ? <MinusIcon className="size-3.5" /> : null}
                   </span>
-                </button>
-                <button
+                </ActionButton>
+                <ActionButton
                   type="button"
                   onClick={() => onToggleExpanded(sourceKey)}
                   className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-1 text-left"
@@ -1350,7 +1351,7 @@ function ImportSelectionList({
                       )}
                     </span>
                   ) : null}
-                </button>
+                </ActionButton>
                 <Button
                   type="button"
                   variant="ghost"
@@ -1417,7 +1418,7 @@ function ResourceSelectionRow({
   const checked = selected.has(itemKey);
 
   return (
-    <button
+    <ActionButton
       type="button"
       onClick={() => onToggleSelection(itemKey)}
       className="flex w-full min-w-0 items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-surface-hover/50"
@@ -1441,6 +1442,6 @@ function ResourceSelectionRow({
           </Badge>
         ) : null}
       </span>
-    </button>
+    </ActionButton>
   );
 }

@@ -3,7 +3,7 @@ import {
   resolveModelProviderFamilyIdByProviderId,
 } from "@zcode/shared";
 import type { IntlInstance } from "@/i18n/IntlProvider.js";
-import type { ModelSelectGroup } from "@/ModelConfigSelect.js";
+import type { ModelSelectGroup } from "@/lib/modelSelectionGroups.js";
 
 export interface V4ModelTriggerDisplay {
   fullLabel: string;

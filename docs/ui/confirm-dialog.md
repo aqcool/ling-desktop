@@ -29,7 +29,7 @@
 浏览器验收入口：`node --test packages/ui/test/browser/manual-review/pending/update-confirmation.test.mjs`。
 使用真实 `ConfirmDialogHost`、主题与国际化，共 12 组通过；检查按钮横排、32px 高度、16px 侧边距、
 文字层级、默认确认框不变及 Enter/Escape 结算。截图位于
-`packages/desktop/.e2e-artifacts/update-confirmation-browser/`。不调用真实更新安装，不代表原生窗口或安装链验收。
+`apps/desktop/.e2e-artifacts/update-confirmation-browser/`。不调用真实更新安装，不代表原生窗口或安装链验收。
 
 ## 交互约束
 

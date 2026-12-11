@@ -4,9 +4,9 @@ import {
   CircleSlash2Icon,
   CircleXIcon,
   ClockAlertIcon,
-  LoaderCircle,
   ShieldAlertIcon,
 } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import {
   TID_V4_HOOK_DETAILS_CONTENT,
   TID_V4_HOOK_DETAILS_TRIGGER,
@@ -71,12 +71,7 @@ function hookDetailStatus(execution: HookExecutionProjection): HookDetailStatus 
 
 const HookStatusIcon = memo(function HookStatusIcon({ status }: { status: HookDetailStatus }) {
   if (status === "running") {
-    return (
-      <LoaderCircle
-        aria-hidden
-        className="size-3.5 shrink-0 animate-spin text-foreground-subtle motion-reduce:animate-none"
-      />
-    );
+    return <LoadingIcon aria-hidden className="size-3.5 shrink-0 text-foreground-subtle" />;
   }
   if (status === "blocked") {
     return <ShieldAlertIcon aria-hidden className="size-3.5 shrink-0 text-warning" />;

@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
-import { LoaderCircle, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { Button } from "@/components/ui/button.js";
 import {
   Dialog,
@@ -19,6 +20,7 @@ import type {
 import { ProviderModelInputModalityOptions } from "@/settings/model-provider-section/ProviderModelModalityOptions.js";
 import { BooleanModelOption } from "@/settings/model-provider-section/ProviderModelMetadataFields.js";
 import {
+  ModelEditorAdvanced,
   ModelSettingsGroup,
   ProviderModelReasoningSettings,
 } from "@/settings/model-provider-section/ProviderModelSettingsGroups.js";
@@ -36,8 +38,6 @@ import {
   ModelConfigHelp,
   ModelConfigInputLabel,
 } from "@/settings/model-provider-section/ModelConfigHelp.js";
-
-import { ModelEditorAdvanced } from "@/settings/model-provider-section/ModelEditorAdvanced.js";
 
 export function selectFocusedInputText(event: Pick<FocusEvent<HTMLInputElement>, "currentTarget">) {
   event.currentTarget.select();
@@ -254,7 +254,7 @@ export function ProviderModelMetadataDialog({
                       className="inline-flex shrink-0 items-center text-foreground-subtlest"
                       role="status"
                     >
-                      <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+                      <LoadingIcon className="size-3.5" aria-hidden="true" />
                       <span className="sr-only">
                         {intl.formatMessage({ id: "common.loading" })}
                       </span>

@@ -1,4 +1,5 @@
-import { ChevronRight, LoaderCircle } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { type StorageCategoryId } from "@zcode/shared";
 import {
   TID_RESOURCE_MANAGER_STORAGE_CATEGORY_CLEAN,
@@ -6,7 +7,7 @@ import {
   TID_RESOURCE_MANAGER_STORAGE_CATEGORY_SIZE,
   testId,
 } from "@zcode/shared/test-ids";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { formatBytes } from "@/resource-manager/resourceUsageView.js";
 import {
@@ -41,7 +42,7 @@ export function StorageCategoryList({
             key={category.id}
             className="flex items-center gap-3 border-t border-border px-4 py-3 first:border-t-0"
           >
-            <button
+            <ActionButton
               type="button"
               data-testid={testId(TID_RESOURCE_MANAGER_STORAGE_CATEGORY_ROW, category.id)}
               className="flex min-w-0 flex-1 items-center gap-3 text-left"
@@ -62,7 +63,7 @@ export function StorageCategoryList({
                   {formatBytes(category.bytes)}
                 </span>
               </span>
-            </button>
+            </ActionButton>
             {cleanable ? (
               <Button
                 type="button"
@@ -72,9 +73,7 @@ export function StorageCategoryList({
                 disabled={disabled}
                 onClick={() => onClean(category.id)}
               >
-                {cleaning ? (
-                  <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-                ) : null}
+                {cleaning ? <LoadingIcon className="size-4" aria-hidden="true" /> : null}
                 {intl.formatMessage({
                   id: cleaning
                     ? "resourceManager.storage.cleaning"
@@ -82,14 +81,14 @@ export function StorageCategoryList({
                 })}
               </Button>
             ) : null}
-            <button
+            <ActionButton
               type="button"
               className="flex size-8 shrink-0 items-center justify-center rounded-md text-foreground-subtlest hover:bg-surface-hover"
               aria-label={intl.formatMessage({ id: storageCategoryTitleId(category.id) })}
               onClick={() => onOpen(category.id)}
             >
               <ChevronRight className="size-4" aria-hidden="true" />
-            </button>
+            </ActionButton>
           </div>
         );
       })}

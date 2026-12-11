@@ -94,7 +94,7 @@ clear / 账号变化 -> 旧代次作废 -> 禁止继续重试或提交
 
 每次实际重试只记录固定事件 `project_token_request_retry`；Host 对应文案为“项目 Token 签发临时失败，准备重试”，与最终失败区分。不记录 URL、Token、响应体或异常原文。验收覆盖首签临时失败后成功、两次失败停止、有效 PAT 刷新不增加一次等待、429 的等待/超限/等待期间退出、非临时拒绝、Key 创建不重试、并发单飞、取消等待者及切账号的迟到失败/成功。桌面保留原登录并可自动恢复签发；不改变手机 replayable、桌面 continuous、模型选择或已输出 SSE 的处理。
 
-2026-10-28 定向验证（早于 2026-10-29 增加的 429 退避及有效 PAT 直接降级，只证明当时的范围）：CLI 4 文件共 68 项通过；真实本地 HTTP 的 Host/CLI 25 个场景通过，首次超时后成功约 15 秒，两次超时后在约 30 秒停止，401/403 各一次、Key 创建失败一次。Electron 原位置恢复与新增冷缓存 503 恢复两项通过，产物 `packages/desktop/.e2e-artifacts/desktop-e2e-20261028-144449-869`。未使用生产凭据，未验证真实平台、Windows/Linux 或实体手机。
+2026-10-28 定向验证（早于 2026-10-29 增加的 429 退避及有效 PAT 直接降级，只证明当时的范围）：CLI 4 文件共 68 项通过；真实本地 HTTP 的 Host/CLI 25 个场景通过，首次超时后成功约 15 秒，两次超时后在约 30 秒停止，401/403 各一次、Key 创建失败一次。Electron 原位置恢复与新增冷缓存 503 恢复两项通过，产物 `apps/desktop/.e2e-artifacts/desktop-e2e-20261028-144449-869`。未使用生产凭据，未验证真实平台、Windows/Linux 或实体手机。
 
 ### 网络与超时签发失败进入模型重试（2026-11-19）
 
@@ -263,8 +263,8 @@ ID 仅随请求期鉴权材料传递，不写入模型静态配置、不添加�
 
 Host 的真实 HTTP 响应必须先经过 `readApiJson` 的诊断响应头白名单，再由 `createAccountProjectTokenClient` 解析为相对等待量，最后交给共享 owner。响应头大小写由 Headers 处理，不得在白名单中丢弃 `retry-after`。
 
-MR 自动检查通过 `pnpm --filter @zcode/desktop test:project-token-retry-after-smoke` 执行该链路。修改响应头读取、Host adapter、共享 PAT owner、脚本或相关依赖/CI 配置时，`test:project-token-retry-after` 必须自动运行；正常模式必须通过，移除响应头的隔离变异必须在“60 秒不得提前重试”断言失败。仅运行解析器单测不能替代 Host 透传回归。该 job 不启动应用、不连接生产接口、不打包或部署；日志与结果按流水线 artifact 保留。
+MR 自动检查通过 `pnpm --filter @ling/desktop test:project-token-retry-after-smoke` 执行该链路。修改响应头读取、Host adapter、共享 PAT owner、脚本或相关依赖/CI 配置时，`test:project-token-retry-after` 必须自动运行；正常模式必须通过，移除响应头的隔离变异必须在“60 秒不得提前重试”断言失败。仅运行解析器单测不能替代 Host 透传回归。该 job 不启动应用、不连接生产接口、不打包或部署；日志与结果按流水线 artifact 保留。
 
-运行 `node packages/desktop/scripts/project-token-retry-after-smoke.mjs` 覆盖真实 HTTP 的 60 秒超预算（一次请求并保留 429）、1 秒、小数秒、HTTP 日期、非法及缺失响应头。变异命令加 `--omit-retry-after-header` 只改变隔离探针构建，应在超预算用例失败，证明该测试覆盖 Host 透传链路。另在隔离签名完整包验证实际 Host 的请求次数、时间间隔、日志与登录保留；使用合成凭据，不能视为生产账户验收。App 业务单测已退役，此处使用可重复运行时验收，不新增 shared/services 业务单测。
+运行 `node apps/desktop/scripts/project-token-retry-after-smoke.mjs` 覆盖真实 HTTP 的 60 秒超预算（一次请求并保留 429）、1 秒、小数秒、HTTP 日期、非法及缺失响应头。变异命令加 `--omit-retry-after-header` 只改变隔离探针构建，应在超预算用例失败，证明该测试覆盖 Host 透传链路。另在隔离签名完整包验证实际 Host 的请求次数、时间间隔、日志与登录保留；使用合成凭据，不能视为生产账户验收。App 业务单测已退役，此处使用可重复运行时验收，不新增 shared/services 业务单测。
 
 2026-11-02 新增验证：CLI 2 个文件 59 项通过，包含 9 个 Retry-After 解析边界；真实 HTTP 的 Host 透传链路 6 个场景通过，删除诊断头透传的变异探针按预期失败。签名完整包 3.17.111 的 5 个场景通过：1 秒等待、HTTP 日期、长等待不进入自动重试、有效旧 PAT 刷新失败降级、原 PAT 过期后重新签发；登录及独立凭据未改写，PAT 未持久化。长等待的单次 owner 调用在 HTTP 探针中只发 1 次；完整 App 启动有多个独立调用，本次观测共 5 次请求、0 个自动重试事件，不把它误写为全应用总共 1 次请求。本轮不引入全局限流冷却策略。使用隔离合成账号，不代表生产限流或原机网络验收。

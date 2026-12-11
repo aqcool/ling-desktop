@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { McpSource, ZCodeMcpServer } from "@zcode/shared";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
 import {
   Select,
@@ -371,14 +371,14 @@ export function McpServerForm({
           )}
 
           <div>
-            <button
+            <ActionButton
               type="button"
               className="flex items-center gap-1 text-ui-base text-foreground-subtle hover:text-foreground"
               onClick={() => setShowEnv((v) => !v)}
             >
               {showEnv ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
               {envToggleLabel}
-            </button>
+            </ActionButton>
             {showEnv && (
               <div className="mt-2 space-y-1.5">
                 <SettingsFormTextarea

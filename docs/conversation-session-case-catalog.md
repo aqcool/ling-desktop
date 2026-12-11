@@ -155,10 +155,10 @@ MRO04（accepted / formal）：固定回放建立已有会话，桌面打开终�
 侧栏迟到关闭回归（accepted / pending）：固定回放建立原任务，主进程关闭回执受控延迟时，经过真实登录入口重挂 App 并返回原任务，
 新增终端 B，再释放旧回执并再次重挂，B 的标签和历史仍保留；旧关闭继续释放指定资源。
 原有浏览器标签壳同步问题不纳入本次断言。
-对应候选：`packages/desktop/test/e2e/conversation-session/branching/manual-review/pending/conversation-session-side-pane-late-close.test.ts`。
+对应候选：`apps/desktop/test/e2e/conversation-session/branching/manual-review/pending/conversation-session-side-pane-late-close.test.ts`。
 仅外部账号与 relay 使用 loopback fixture，
 模型只用固定回放建立会话，不评价生成质量。Host RPC 补充输入、输出、resize、dispose、其他频道拒绝和桌面对照。
-本地正式入口：`packages/desktop/test/e2e/conversation-session/remote/mobile/conversation-session-web-remote-terminal.test.ts`；SSH 正式入口：`packages/desktop/test/e2e/conversation-session/remote/mobile/conversation-session-web-remote-terminal-ssh.test.ts`。
+本地正式入口：`apps/desktop/test/e2e/conversation-session/remote/mobile/conversation-session-web-remote-terminal.test.ts`；SSH 正式入口：`apps/desktop/test/e2e/conversation-session/remote/mobile/conversation-session-web-remote-terminal-ssh.test.ts`。
 规格见 [远控架构](web-remote-control/web-remote-control-architecture.md#启动调用边界与-office-xss-关系)。
 
 ## Gen UI 输入上下文分离（GUC，2026-10-20）
@@ -196,7 +196,7 @@ MP01–MP13 的前置、动作、断言与证据见[移动端事件推送规格]
 
 2026-11-10：PD13–PD16 已人工复核并转正，正式独立与默认 SSH 回放均通过；证据及平台边界见[本轮清单](testing/e2e-business-scenarios.md#2026-11-10-人工复核与转正回放)。
 
-PD13–PD16（2026-10-30，accepted / pending）：远端草稿在 projectId 就绪后才预热和首发；覆盖保留作用域的完整冷启动、只删除导航作用域后的冷启动与 Enter 拦截、显式项目新建后的真实首发、手机 shared-host 恢复及本地未归类首发。候选 `packages/desktop/test/e2e/conversation-session/remote/connection/conversation-session-remote-draft-prewarm.test.ts`；covered（候选未转正）：`packages/desktop/.e2e-artifacts/local-docker-20261030074146-15e10a` 完整通过，含真实 Provider 请求和 Host 项目归属断言。macOS Electron → SSH Linux arm64；手机为 Chrome 390px 触摸视口与真实 relay/Host，缺归属为受控 store 前置；不是实体手机或 Windows/Linux 桌面证据。缺失作用域不归因于升级。
+PD13–PD16（2026-10-30，accepted / pending）：远端草稿在 projectId 就绪后才预热和首发；覆盖保留作用域的完整冷启动、只删除导航作用域后的冷启动与 Enter 拦截、显式项目新建后的真实首发、手机 shared-host 恢复及本地未归类首发。候选 `apps/desktop/test/e2e/conversation-session/remote/connection/conversation-session-remote-draft-prewarm.test.ts`；covered（候选未转正）：`apps/desktop/.e2e-artifacts/local-docker-20261030074146-15e10a` 完整通过，含真实 Provider 请求和 Host 项目归属断言。macOS Electron → SSH Linux arm64；手机为 Chrome 390px 触摸视口与真实 relay/Host，缺归属为受控 store 前置；不是实体手机或 Windows/Linux 桌面证据。缺失作用域不归因于升级。
 
 PD01–PD12 的前置、动作、断言与证据要求见 [统一生命周期规格](ui/project-task-draft-lifecycle.md)。产品语义 accepted；自动化保持 manual-review/pending，运行证据见 coverage matrix 与规格的验证记录，不代表已转正或发布。覆盖项目/任务新建、同目录项目隔离、接纳后默认配置、目录复用、迟到回执、手机独立恢复及旧数据认领。
 
@@ -204,7 +204,7 @@ PD12 集成边界：新建项目交接正文与内存附件（同目录也交接
 
 ## 服务端草稿模型迁移（DMM，2026-11-13）
 
-DMM-01–DMM-13 的前置、动作与断言见[草稿模型迁移规格](chat/draft-model-migration.md#验收用例)。产品语义 accepted：官方 Provider（账号套餐与官方模板）的新建草稿和 Recent 按服务端规则迁移一次；气泡文案只来自规则的 `notice`，按本设备语言取（精确 → 同语种 → 英文 → 不弹），每台设备每个规则版本一次。候选 `packages/desktop/test/e2e/conversation-session/models/manual-review/pending/conversation-session-draft-model-migration.test.ts` 覆盖 DMM-01–08、DMM-11（规则在首发途中到达）与 DMM-12/13（无可用文案不弹、非法条目丢弃并回退英文、长文案布局），同目录 `conversation-session-draft-model-migration-account-plan.test.ts` 覆盖 DMM-09（账号套餐重映射），`conversation-session-draft-model-migration-mobile.test.ts` 覆盖 DMM-10（手机）；运行证据见 coverage matrix。
+DMM-01–DMM-13 的前置、动作与断言见[草稿模型迁移规格](chat/draft-model-migration.md#验收用例)。产品语义 accepted：官方 Provider（账号套餐与官方模板）的新建草稿和 Recent 按服务端规则迁移一次；气泡文案只来自规则的 `notice`，按本设备语言取（精确 → 同语种 → 英文 → 不弹），每台设备每个规则版本一次。候选 `apps/desktop/test/e2e/conversation-session/models/manual-review/pending/conversation-session-draft-model-migration.test.ts` 覆盖 DMM-01–08、DMM-11（规则在首发途中到达）与 DMM-12/13（无可用文案不弹、非法条目丢弃并回退英文、长文案布局），同目录 `conversation-session-draft-model-migration-account-plan.test.ts` 覆盖 DMM-09（账号套餐重映射），`conversation-session-draft-model-migration-mobile.test.ts` 覆盖 DMM-10（手机）；运行证据见 coverage matrix。
 
 ## 图片预览操作（PIA，2026-10-14）
 
@@ -226,7 +226,7 @@ DMM-01–DMM-13 的前置、动作与断言见[草稿模型迁移规格](chat/dr
 - mobile replayable：输入进入同一 Agent，历史组装由 Core/SQLite roundtrip 覆盖；本次不改变客户端交互或 replay 订阅，不扩展手机整机 E2E。
 - PDF、混合媒体、附件-only、文本、MCS 和旧 metadata 由 22 项 CLI 附件专项回归覆盖。
 - 本次修复覆盖普通首发与普通队列输入的历史组装；steer 组装改动已回退，附件 guide 不在该专项覆盖范围内。
-- pending spec：`packages/desktop/test/e2e/conversation-session/attachments/conversation-session-attachment-resume.test.ts`；验证状态见 coverage matrix。
+- pending spec：`apps/desktop/test/e2e/conversation-session/attachments/conversation-session-attachment-resume.test.ts`；验证状态见 coverage matrix。
 
 ## Composer 当前项目快捷编辑（2026-10-13 accepted）
 
@@ -279,13 +279,13 @@ GRP06/CR-01（accepted）：首发 accepted 后挂起组织登记，取消原 pa
 
 ## 远程视觉与无障碍（RDUX-A11Y，accepted）
 
-RDUX-HIDE-DEVICE（accepted；桌面 E2E 已转正，浏览器仍为候选）：默认关闭；远程设备设置中开启后，所有桌面项目行隐藏设备名（包括同名、置顶、离线和待处理），图标、状态、未读及完整身份详情保留。关闭恢复，重载与重建 store 保留偏好，两个桌面窗口同步且不回播；手机/Web 项目行及聊天项目菜单不隐藏。UT 验证公开 store 与项目行/设置 UI；浏览器候选 `packages/ui/test/browser/manual-review/pending/project-device-visibility.test.mjs` 验证真实组件交互、多窗口、重载与中英文/深浅/窄屏；桌面正式用例 `packages/desktop/test/e2e/conversation-session/projects/conversation-session-project-device-visibility.test.ts` 验证设置入口与重载持久化。未涉及 SSH 拨号、会话协议或数据迁移，不为这些组合重复连接用例。
+RDUX-HIDE-DEVICE（accepted；桌面 E2E 已转正，浏览器仍为候选）：默认关闭；远程设备设置中开启后，所有桌面项目行隐藏设备名（包括同名、置顶、离线和待处理），图标、状态、未读及完整身份详情保留。关闭恢复，重载与重建 store 保留偏好，两个桌面窗口同步且不回播；手机/Web 项目行及聊天项目菜单不隐藏。UT 验证公开 store 与项目行/设置 UI；浏览器候选 `packages/ui/test/browser/manual-review/pending/project-device-visibility.test.mjs` 验证真实组件交互、多窗口、重载与中英文/深浅/窄屏；桌面正式用例 `apps/desktop/test/e2e/conversation-session/projects/conversation-session-project-device-visibility.test.ts` 验证设置入口与重载持久化。未涉及 SSH 拨号、会话协议或数据迁移，不为这些组合重复连接用例。
 
-2026-10-24 验证：受影响单测 534 个规格、5667 条用例通过；浏览器候选 9/9 通过，包含中英文 × 深浅主题 × 390/1200px 布局、同名/置顶/离线/待更新项目、多窗口广播、刷新恢复、详情与手机隔离；截图在 `packages/desktop/.e2e-artifacts/project-device-visibility/`。macOS Desktop 候选 1/1 通过，run `desktop-e2e-20261024002055372-p97632-c28804c7ff42dc30`，验证真实设置入口、开关与刷新持久化；没有模型请求。pending 回放需指定 `E2E_PROVIDER_HTTP_MODE=replay E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json`。未实跑原生 Windows/Linux 或实体手机；候选保持 pending，不据此声明 SSH 连接覆盖。
+2026-10-24 验证：受影响单测 534 个规格、5667 条用例通过；浏览器候选 9/9 通过，包含中英文 × 深浅主题 × 390/1200px 布局、同名/置顶/离线/待更新项目、多窗口广播、刷新恢复、详情与手机隔离；截图在 `apps/desktop/.e2e-artifacts/project-device-visibility/`。macOS Desktop 候选 1/1 通过，run `desktop-e2e-20261024002055372-p97632-c28804c7ff42dc30`，验证真实设置入口、开关与刷新持久化；没有模型请求。pending 回放需指定 `E2E_PROVIDER_HTTP_MODE=replay E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json`。未实跑原生 Windows/Linux 或实体手机；候选保持 pending，不据此声明 SSH 连接覆盖。
 
-RDUX-HIDE-DEVICE-SSH（accepted / formal）：在本机新建的隔离 SSH 容器上使用真实 Electron、Host、远端 Server/CLI 和受控模型回放，以两个独立远端账号（两个 Source）创建两个远程项目与任务；项目同名并置顶后切换隐藏偏好，断言项目身份、任务历史、设备设置与完整详情保留。隐藏时通过项目菜单切换、选任务和续发，主动断开、容器停止/启动后重连原目录，并完整重启 Electron 后验证偏好及历史；关闭偏好恢复行内设备名。候选 `packages/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-project-device-visibility-ssh.test.ts`。既有 `conversation-session-ssh-remote-connection-p0.test.ts` 回归错误密码/正确密码连接，`conversation-session-remote-sidebar-menus.test.ts` 回归默认设备名、在线/离线详情、项目菜单、搜索与重连。本轮只新增验证，不改变产品行为；旧的受控浏览器证据不替代真实 SSH 证据。
+RDUX-HIDE-DEVICE-SSH（accepted / formal）：在本机新建的隔离 SSH 容器上使用真实 Electron、Host、远端 Server/CLI 和受控模型回放，以两个独立远端账号（两个 Source）创建两个远程项目与任务；项目同名并置顶后切换隐藏偏好，断言项目身份、任务历史、设备设置与完整详情保留。隐藏时通过项目菜单切换、选任务和续发，主动断开、容器停止/启动后重连原目录，并完整重启 Electron 后验证偏好及历史；关闭偏好恢复行内设备名。候选 `apps/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-project-device-visibility-ssh.test.ts`。既有 `conversation-session-ssh-remote-connection-p0.test.ts` 回归错误密码/正确密码连接，`conversation-session-remote-sidebar-menus.test.ts` 回归默认设备名、在线/离线详情、项目菜单、搜索与重连。本轮只新增验证，不改变产品行为；旧的受控浏览器证据不替代真实 SSH 证据。
 
-2026-10-24 真实 SSH 补验：macOS Desktop → 新建 Ubuntu 22.04 arm64 容器，源码基线 `208ff0d2711`（业务源码指纹 `6d2b521ff612`）。`local-docker-20261024002749-4228be` 的既有连接 P0、项目菜单用例 2/2 通过；`local-docker-20261024004332-e851c0` 的 RDUX-HIDE-DEVICE-SSH 1/1 全流程通过，真实双窗口、两个独立账号/Source 的同名项目、置顶、设备详情、草稿项目搜索、任务首发/续发及历史隔离、主动断开/重连、完整 Electron 冷重启和容器停启后恢复均有断言。模型响应为 case-local 回放；连接、远端 Server/CLI、项目和会话存储均走真实链路。工件位于 `packages/desktop/.e2e-artifacts/<run-id>/`，综合用例保存 `device-ssh-evidence.json` 和 8 张截图；两个完成批次的容器均已自动删除。
+2026-10-24 真实 SSH 补验：macOS Desktop → 新建 Ubuntu 22.04 arm64 容器，源码基线 `208ff0d2711`（业务源码指纹 `6d2b521ff612`）。`local-docker-20261024002749-4228be` 的既有连接 P0、项目菜单用例 2/2 通过；`local-docker-20261024004332-e851c0` 的 RDUX-HIDE-DEVICE-SSH 1/1 全流程通过，真实双窗口、两个独立账号/Source 的同名项目、置顶、设备详情、草稿项目搜索、任务首发/续发及历史隔离、主动断开/重连、完整 Electron 冷重启和容器停启后恢复均有断言。模型响应为 case-local 回放；连接、远端 Server/CLI、项目和会话存储均走真实链路。工件位于 `apps/desktop/.e2e-artifacts/<run-id>/`，综合用例保存 `device-ssh-evidence.json` 和 8 张截图；两个完成批次的容器均已自动删除。
 
 观察与边界：同一 Source 的同名项目按既有规则自动编号；综合用例使用两个远端账号验证真正的跨 Source 同名。测试准备曾误用按目录 basename 校验项目名的 helper，已改为按 workspace identity 操作实际项目行，未改变产品命名或导航逻辑。`local-docker-20261024003926-6473b4` 还观察到一次开关启用前的首发输入框残留：任务已有回复且 idle，但正文未清空，严格断言失败；相同准备条件的后续运行未重现，根因未确认、产品未修复，保留失败截图与 runtime-logs。此次通过不等于已消除该偶发问题。原生 Windows/Linux、实体手机及跨机网络不在本机容器验证范围，候选继续保持 pending。
 
@@ -304,7 +304,7 @@ RDUX-BASELINE（accepted / pending）：侧栏项目行与聊天框项目列表�
 | RDUX-SIDEBAR-PENDING     | 真实 SSH 项目已连接；重打包本轮 release 使远端 SHA 不一致；设置页断开后再点“连接”，设备停在 `needs-upgrade`；回到项目行悬停详情，点底部入口                                                                                                                        | 项目行设备名后显示“需要更新”（warning 色），不显示“离线”；详情状态为“需要更新”，不出现“需要处理”；Host 投影带出 `upgradeTarget: server`；底部只有一个「更新远端」入口；点击后详情关闭，设置页进入“远程设备”并定位该设备卡，卡上有更新操作；不自动更新远端                              | `conversation-session/manual-review/pending/conversation-session-remote-sidebar-pending.test.ts`；2026-10-14 本机 Docker SSH 实跑通过（撤回 Host 投影修复时在 `upgradeTarget` 断言失败），保持 pending                                                                                           |
 | RDUX-SIDEBAR-READ-FAILED | 真实 SSH 连接两个项目并在线删除其中一个，再关闭保留项目的 tab；在远端把 `~/.zcode/cli/db/db.sqlite` 换成非 SQLite 文件，并断开远端 dev 的 SSH 会话让设备自动恢复（身份登记按物理连接缓存，换连接后侧栏重读才会重新登记），聚焦窗口触发侧栏重读；再恢复原文件并重读 | 设备保持 online，保留项目行显示“连接失败”（修复前一直“连接中”）；详情给出失败分类；点击“复制错误”后系统剪贴板包含本次数据库错误，本地项目仍可见；已删项目不以缓存行复现（VPR07）；恢复后状态文字消失、回到在线；故障注入要求原库存在，重复恢复或注入前失败的清理必须保留原库及 WAL/SHM | `conversation-session/remote/navigation/conversation-session-remote-project-read-failed.test.ts`；2026-10-20 本机 Docker SSH（linux/arm64）实跑通过；撤回两处 UI 修复对照失败（行内一直“连接中”，已删项目以缓存行复现），待人工复核；新增系统剪贴板、本地项目与合并后的 VPR07 已删项目断言待实测 |
 
-2026-09-29 实跑：`desktop-e2e-20260928191550395-p40953-3f34da887a24cf8d`，应用截图 16 张（中英 × 深浅 × 1400/900px × 在线/离线），逐张断言详情左边界位于项目整行右侧；设置卡聚焦和原目录重连均通过。另有五态真实组件与起始 HEAD 的行组件并排截图 8 张：`packages/desktop/.e2e-artifacts/rdux12-visual`。已登记服务器执行队列，本轮没有运行 Linux 全量队列。
+2026-09-29 实跑：`desktop-e2e-20260928191550395-p40953-3f34da887a24cf8d`，应用截图 16 张（中英 × 深浅 × 1400/900px × 在线/离线），逐张断言详情左边界位于项目整行右侧；设置卡聚焦和原目录重连均通过。另有五态真实组件与起始 HEAD 的行组件并排截图 8 张：`apps/desktop/.e2e-artifacts/rdux12-visual`。已登记服务器执行队列，本轮没有运行 Linux 全量队列。
 
 五态图标/短文案、400ms 悬停、点击/键盘关闭、设备同名区分和操作分发由组件测试覆盖。截图仅声明桌面视觉证据；手机沿用现有 replayable 回归，不改远控恢复链路。新例不自动转正。
 
@@ -330,7 +330,7 @@ RDUX-BASELINE（accepted / pending）：侧栏项目行与聊天框项目列表�
 
 Issue 02：真实 SSH 未占用端口 5 秒内出现“无法连接到主机”；反馈预填只含脱敏的可见连接日志，不默认附带全量诊断。首装/失败/重试完整链路的所有用户日志均不含配置、绝对路径、凭据或设备标识，安装确认记录为 info。
 
-验证：`packages/desktop/test/e2e/conversation-session/remote/connection/conversation-session-remote-connection-log-contract.test.ts`（pending，未人工转正）；已有 `conversation-session-ssh-remote-connection-p0.test.ts` 增强日志断言。2026-09-27 与 SSH-P0-CONN-01/02 一起实跑 2/2 通过；1400/480px 深浅主题已核对，手机 replayable 未实跑。
+验证：`apps/desktop/test/e2e/conversation-session/remote/connection/conversation-session-remote-connection-log-contract.test.ts`（pending，未人工转正）；已有 `conversation-session-ssh-remote-connection-p0.test.ts` 增强日志断言。2026-09-27 与 SSH-P0-CONN-01/02 一起实跑 2/2 通过；1400/480px 深浅主题已核对，手机 replayable 未实跑。
 
 ## 远端安装进度（RDUX-16，accepted）
 
@@ -341,9 +341,9 @@ Issue 02：真实 SSH 未占用端口 5 秒内出现“无法连接到主机”�
 - HF01：不含旧标题交接意图的持久会话 + 可控 resume hook 屏障；打开后历史与草稿可见，初始化期间不显示提示条，发送/执行不可用，释放屏障后原草稿可发。证据：V4 协议时序 + Desktop E2E。
 - HF02：初始化失败；历史/草稿/滚动保留，输入框上方重试；重复点击及双连接只启动一次新尝试。证据：gateway/resume 单测 + UI E2E。
 - HF03：分页、快速切换、warm/live child、compact 修复、远端 identity、continuous/replayable 与旧能力组合。复用现有 cold-resume/transport 回归，补足初始化窗口断言。
-- HF04（accepted，本地回放已验证，保留 pending）：旧 Host 自定义标题尚未交给 CLI；迁移命令先启动 resume hook，随后打开历史仍立即可读、草稿可编辑、发送禁用；释放后标题交接落盘、意图位清除且只激活一次。独立隔离 HOME 的迁移用例，避免污染 HF01/HF02。spec：`packages/desktop/test/e2e/conversation-session/history/manual-review/pending/conversation-session-history-first-migration.test.ts`。
+- HF04（accepted，本地回放已验证，保留 pending）：旧 Host 自定义标题尚未交给 CLI；迁移命令先启动 resume hook，随后打开历史仍立即可读、草稿可编辑、发送禁用；释放后标题交接落盘、意图位清除且只激活一次。独立隔离 HOME 的迁移用例，避免污染 HF01/HF02。spec：`apps/desktop/test/e2e/conversation-session/history/manual-review/pending/conversation-session-history-first-migration.test.ts`。
 - 剪枝：附件/工作流详情及 App 提前加载不在本轮；不新增全局缓存、队列或初始化 phase。
-- 2026-11-09：HF01/HF02 默认回放 2/2 通过（`packages/desktop/.e2e-artifacts/desktop-e2e-20261109-070653-444`）；HF04 独立 common + case-local 回放 1/1 通过（`packages/desktop/.e2e-artifacts/desktop-e2e-20261109-070812-207`）。均为 macOS Electron，无自动重试；HF04 保留 manual-review/pending，不自动转正或加入 CI。CLI 148 项通过，含 desktop-continuous / web-remote-replayable、旧客户端、WSL 身份与 worktree 回归；不代表实体手机或 Windows/Linux 原生 E2E。
+- 2026-11-09：HF01/HF02 默认回放 2/2 通过（`apps/desktop/.e2e-artifacts/desktop-e2e-20261109-070653-444`）；HF04 独立 common + case-local 回放 1/1 通过（`apps/desktop/.e2e-artifacts/desktop-e2e-20261109-070812-207`）。均为 macOS Electron，无自动重试；HF04 保留 manual-review/pending，不自动转正或加入 CI。CLI 148 项通过，含 desktop-continuous / web-remote-replayable、旧客户端、WSL 身份与 worktree 回归；不代表实体手机或 Windows/Linux 原生 E2E。
 
 SHR22 补充验收：用户／项目自定义 profile 只支持 agents 根目录直接文件。服务与独立 CLI 测试覆盖初始化、热更新、重扫和插件递归发现不变；现有双 Host Desktop 用例加入深层用户文件，核对初始化及后续父轮实际 provider 请求不包含该定义，不新增 fixture 或 CI 准入。
 
@@ -385,8 +385,8 @@ RECORD 通过 Runtime 公开配置覆盖 streaming on/off，并断言实际 HTTP
 
 验证：相关单测 615 项通过，包含真实 SQLite/fork/rewind、媒体归属、流式断流、产品投影、
 桌面 continuous/手机 replayable 单测。macOS WDIO 的 TS02/TS10/TS11/动态目录共 18 项通过：
-`packages/desktop/.e2e-artifacts/desktop-e2e-20260924-101847-008/summary.md`；
-Desktop 默认 Off/冷恢复另 1 项通过：`packages/desktop/.e2e-artifacts/desktop-e2e-20260924-101549-046/summary.md`。
+`apps/desktop/.e2e-artifacts/desktop-e2e-20260924-101847-008/summary.md`；
+Desktop 默认 Off/冷恢复另 1 项通过：`apps/desktop/.e2e-artifacts/desktop-e2e-20260924-101549-046/summary.md`。
 CLI/根目录类型检查、E2E 类型检查、root/core lint 和架构检查通过；lint 保留既有警告。
 CLI 顶层脚本缺少 turbo 可执行文件，类型检查改用各包脚本；lint 验证修改所在 core 包。
 修改的代码与 ToolSearch spec 格式通过；全仓 fmt:check 仍被既有文档/嵌套工作树 HTML 语法阻断，
@@ -429,9 +429,9 @@ TS10-LOCAL/TS10-TUI 检查 Local 入口名称 `LocalToolSearch`、最终 descrip
 | TS10-ADMISSION | deferred/常驻/alwaysLoad/原生/控制/作用域外；直接和包装执行对照                                                  | 同一执行链；拒绝无目标副作用；普通调用不增加发现门槛                                             | 单测                          |
 
 本次边界归一化回归：Core/Adapter/Bootstrap 去重后 43 文件、678 项通过；真实 SQLite 覆盖原始参数隔离、fork/rewind、中断和终态重存，协议覆盖 continuous/replayable 的目标身份。
-Local CLI/PTY E2E 5/5，报告 `packages/desktop/.e2e-artifacts/desktop-e2e-20260923083224384-p82053-9fe19005d39623fa/summary.md`。
+Local CLI/PTY E2E 5/5，报告 `apps/desktop/.e2e-artifacts/desktop-e2e-20260923083224384-p82053-9fe19005d39623fa/summary.md`。
 新增 completed 断言曾发现旧 good fixture 的 activeForm 非法，已改为当前 priority 参数并补工具结果成功断言；原先仅断言存在 result 的通过记录不代表成功执行。
-Desktop 默认 Off/冷恢复通过，报告 `packages/desktop/.e2e-artifacts/desktop-e2e-20260923082900087-p78208-c6f3fa5bd67ce86b/summary.md`（该批 Local 的失败已由上述复跑收口）。
+Desktop 默认 Off/冷恢复通过，报告 `apps/desktop/.e2e-artifacts/desktop-e2e-20260923082900087-p78208-c6f3fa5bd67ce86b/summary.md`（该批 Local 的失败已由上述复跑收口）。
 `conversation-session-toolsearch-local.test.ts` 已按用户确认转正，fixture/manifest 检查通过。
 Windows/Linux、手机真机 relay、Desktop Local 包装审批 UI 本次未运行；手机只验证协议投影。全量检查限制详见 ToolSearch spec。
 
@@ -439,7 +439,7 @@ Windows/Linux、手机真机 relay、Desktop Local 包装审批 UI 本次未运�
 
 ## ToolSearch 请求与恢复边界（TS01–TS09）
 
-方案来源：`apps/zcode-cli/docs/design/v2/tool/19-tool-search.md`；语义已 accepted；本次及此前 8 个 ToolSearch spec 已经人工确认并转入正式目录。
+方案来源：`tools/zcode-cli/docs/design/v2/tool/19-tool-search.md`；语义已 accepted；本次及此前 8 个 ToolSearch spec 已经人工确认并转入正式目录。
 
 | ID   | Setup / Action                                    | 断言与自动化入口                                                                                                                        |
 | ---- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -486,7 +486,7 @@ TS08 的手机 shared-host / replayable UI 需要独立远控连接环境；不�
 
 2026-09-18 后续补测 accepted：真实 PTY 的 TUI force/resume/continue/默认策略恢复，以及 Windows 原生进程验证。动态目录、增量尾部连续 compact、alwaysLoad 转换若使用 Runtime 注册接口驱动，单列为 Runtime/Adapter HTTP 集成验证；不宣称产品具有 MCP 热更新入口。复杂场景使用本地受控 provider 即可，完整验收合同见覆盖矩阵“后续补测合同”。
 
-用例路径简称均指 `packages/desktop/test/e2e/conversation-session/conversation-session-<简称>.test.ts`。本轮只扩展 E2E 与 fixture，不修改产品 Runtime、数据库、协议或客户端交付边界。
+用例路径简称均指 `apps/desktop/test/e2e/conversation-session/conversation-session-<简称>.test.ts`。本轮只扩展 E2E 与 fixture，不修改产品 Runtime、数据库、协议或客户端交付边界。
 
 剩余功能验证边界：手机 shared-host/replayable UI 尚缺测试登录与配对环境。TUI force/resume/continue 已有真实 PTY 用例；动态目录、增量尾部连续 compact、运行中 deferred/alwaysLoad 转换已有独立 Runtime/HTTP 集成场景，streaming on/off 均覆盖，不宣称为 MCP 热更新产品 E2E。Windows 参数流中断验证进程终止后的冷恢复，不把 child.kill("SIGINT") 等同于 Windows 控制台的优雅取消。Windows Electron GUI、Linux 及手机实机均未运行。
 
@@ -835,7 +835,7 @@ transport 代表路径固定为：
 - stream 在提交 content block 前失败、随后 non-stream fallback 成功：由
   `conversation-session-compact-stream-fallback.test.ts` 证明桌面到 provider 的两段请求顺序；
 - OpenAI Responses non-stream JSON 缺字段兼容：由
-  `apps/zcode-cli/e2e/compact-microcompact/case-openai-responses-compact.mjs` 补充 provider 专项证据。
+  `tools/zcode-cli/e2e/compact-microcompact/case-openai-responses-compact.mjs` 补充 provider 专项证据。
 
 request setup 非 404、abort、context exceeded、media too large、content block 已提交后失败等 fallback
 gate 由 core 单测覆盖；HTTP 404 setup 与 HTTP 200 SSE body error 的代表 fallback 路径由 provider/adapter
@@ -1312,7 +1312,7 @@ Composer 代表覆盖普通账号同模型/同档位对应、失效只改变有�
 | I73 | desktop local V4 普通会话，provider 首次以正常 EOF 收口但 `finish=other`，text/reasoning/tool/usage 全为 0；第二次请求返回正常文本 | 用户发送普通文本 | emptyModelCompletionRetryOnce | 空 completion 不把首个 start/finish 投影到 UI；adapter 只物理重试 1 次，第二次成功后 assistant 正常可见并回到 idle，provider 请求证据严格为 first-empty → second-success 两次。非流式 `generateText` 同一判定由 adapter focused test 覆盖；桌面协议默认 `modelStreaming=on`，不伪造无 UI 入口的非流式桌面流程；明确 `model_context_window_exceeded` 的空 SSE 先归一为超窗失败，随后严格执行超窗 → compact → 恢复三次请求，不追加 Continue；保留非零 usage，验证失败请求、compact、恢复请求分别记账且 turn 汇总不重不漏。 | accepted |
 | I74 | 同一 workspace 的新草稿初始 build，用户切为 yolo | 首发接纳且仍 running 时点击 New Task，再首发 Write 工具 | newDraftInheritsAcceptedComposerMode | 新 Root 在内存显示 yolo 与上次模型，未输入文字时不保存草稿；新 Session 的 Write 无权限等待并写入 case-owned 文件。只切菜单、预热、失败、重复 ACK 不更新 Recent；旧 ACK 不覆盖较新 accepted 选择 | accepted |
 | I75 | Session A/B 已有提交配置；Root 有未发送文字且已选择 plan；Recent 为最近 accepted 的 yolo | 在 A 输入未发送文字并修改 mode，切换 Root/B/A，刷新 Renderer | composerRecentSeedsOnlyNewScopes | Root 保留 plan，A 保留新 mode，B 保留原 mode；Recent 只用于缺少持久 Root 的初始化，Snapshot 不覆盖已初始化 Draft；workspaceIdentity 隔离及旧 Recent/非法叶子读取由 focused 单测覆盖 | accepted |
-| I76 | desktop local Anthropic Messages 与 openai-compatible chat-completions；provider 一次响应按固定形态返回签名思考、文字、纯空白文字、空文字、Read、Write 和服务端工具的排列（共 20 种形态，含 `max_tokens` 自动续写），另有停止前已完成四个块的受控流、没有工具的两段文字回复、只有思考和空白的回复、tool_calls 之后继续输出 content 的 chat-completions 流，以及改写成改动前存储格式的旧消息 | 用户依次发送普通文本；中途点击停止；对两段文字回复点赞；完成后 `reloadSession` 完整重启 Desktop/Host/CLI 并重开 task，再续发普通文本；打开任务搜索；用手机 `/remote` 打开同一 task；旧消息在应用退出期间改写存储后重启续发 | assistantBlockOrderSurvivesColdResume | live 时间线按流顺序显示每个文字块和工具卡片（包括流结束后才执行的 Write 和服务端工具），冷恢复后行序和行距不变。续发请求里每条 assistant 的块顺序符合 [Assistant 内容块顺序](../apps/zcode-cli/docs/design/v2/model/assistant-block-order.md) 的逐块合并规则：文字不合并，工具后面还有非工具块时工具后移，"思考 → tool_use → 思考" 保持原顺序，空白文字按位置删除，空文字不进入请求，只有思考和空白的回复不进入请求（和只有思考的回复一样删除，前后两条 user 都保留）。全部思考签名原样带回；冷恢复前后的续发请求只在末尾追加（去掉 `cache_control` 后逐字节相同）；同一会话的相邻主请求都只在末尾追加，没有例外：续写提示按隐藏记录写入历史，之后的请求原样保留它。停止后已完成的块保留且顺序不变；反馈落在消息最后一个文字行并在冷恢复后保留；任务搜索能用第一段文字找到 task；手机 `/remote` 行顺序与桌面相同；chat-completions 在工具后继续的文字 live 与冷恢复都单独成行，续发请求相同。旧消息按旧布局 `[全部思考, 一段文字, 全部 tool_use]` 发送，之后追加新消息和冷恢复都不改变旧消息的字节。工具写库顺序与 `declarationIndex` 不一致的旧数据、非流式编号、签名修复由 adapter/core 单测覆盖 | accepted |
+| I76 | desktop local Anthropic Messages 与 openai-compatible chat-completions；provider 一次响应按固定形态返回签名思考、文字、纯空白文字、空文字、Read、Write 和服务端工具的排列（共 20 种形态，含 `max_tokens` 自动续写），另有停止前已完成四个块的受控流、没有工具的两段文字回复、只有思考和空白的回复、tool_calls 之后继续输出 content 的 chat-completions 流，以及改写成改动前存储格式的旧消息 | 用户依次发送普通文本；中途点击停止；对两段文字回复点赞；完成后 `reloadSession` 完整重启 Desktop/Host/CLI 并重开 task，再续发普通文本；打开任务搜索；用手机 `/remote` 打开同一 task；旧消息在应用退出期间改写存储后重启续发 | assistantBlockOrderSurvivesColdResume | live 时间线按流顺序显示每个文字块和工具卡片（包括流结束后才执行的 Write 和服务端工具），冷恢复后行序和行距不变。续发请求里每条 assistant 的块顺序符合 [Assistant 内容块顺序](../tools/zcode-cli/docs/design/v2/model/assistant-block-order.md) 的逐块合并规则：文字不合并，工具后面还有非工具块时工具后移，"思考 → tool_use → 思考" 保持原顺序，空白文字按位置删除，空文字不进入请求，只有思考和空白的回复不进入请求（和只有思考的回复一样删除，前后两条 user 都保留）。全部思考签名原样带回；冷恢复前后的续发请求只在末尾追加（去掉 `cache_control` 后逐字节相同）；同一会话的相邻主请求都只在末尾追加，没有例外：续写提示按隐藏记录写入历史，之后的请求原样保留它。停止后已完成的块保留且顺序不变；反馈落在消息最后一个文字行并在冷恢复后保留；任务搜索能用第一段文字找到 task；手机 `/remote` 行顺序与桌面相同；chat-completions 在工具后继续的文字 live 与冷恢复都单独成行，续发请求相同。旧消息按旧布局 `[全部思考, 一段文字, 全部 tool_use]` 发送，之后追加新消息和冷恢复都不改变旧消息的字节。工具写库顺序与 `declarationIndex` 不一致的旧数据、非流式编号、签名修复由 adapter/core 单测覆盖 | accepted |
 | I77 | 已有 active session 绑定自定义 Provider A 的 `glm-5.2`；Provider A 随后从 Personal Config 删除并经设置页刷新 Registry（模拟体验套餐到期 / 切账号后会话常驻 Provider 下架） | 回到该会话，输入正文并尝试发送；再从模型菜单改选仍可用的 Provider B 同名模型后发送 | sessionModelUnavailableReselect | 工具栏退回「选择模型」占位且 Composer 显示「当前使用的模型已不可用」横幅，发送按钮禁用、不产生新请求；关闭横幅后同一选择的普通刷新不重新弹出；重选后横幅消失、发送恢复并真实完成一轮；改选后的 Provider 再下架时横幅必须重新出现（关闭只绑定被关闭的选择）；CLI 侧 sendText / compact / goal / 旧协议 session/send 对同一失效选择统一以 `modelUnavailable` 在接纳前拒绝，不再出现 Registry 内部文案的 TurnError。spec：`docs/chat/session-model-unavailable-admission.md` | accepted |
 
 I56/I61 于 2026-10-18 经用户确认按显式选择契约更新：禁用不静默 fallback、不自动提升 Recent；只有用户明确改选并提交后更新后续草稿选择。旧自动 fallback/toast 描述不再作为本组验收依据。
@@ -1661,9 +1661,9 @@ protocol/focused evidence 覆盖，不做笛卡尔积。
 下列 2026-07-22 的 unknown 清账证据仅代表旧合同，不能用于当前待确认语义。
 
 两条 pending 代表已于 2026-07-22 完成 fixture check 与真实 Electron strict replay：PV4-25U
-artifact 为 `packages/desktop/.e2e-artifacts/desktop-e2e-20260722-142638-426/summary.md`，
+artifact 为 `apps/desktop/.e2e-artifacts/desktop-e2e-20260722-142638-426/summary.md`，
 PV4-25Q artifact 为
-`packages/desktop/.e2e-artifacts/desktop-e2e-20260722-142733-851/summary.md`；均为 1/1 passed，
+`apps/desktop/.e2e-artifacts/desktop-e2e-20260722-142733-851/summary.md`；均为 1/1 passed，
 当前等待人工 review 后 promotion。
 
 本轮 E2E 代表样本继续复用已确认语义：`PV4-06 × C07`
@@ -1714,9 +1714,9 @@ attachment 使用 `web-remote-replayable` 会话恢复，但当前没有独立 b
 
 2026-10-26 立即发送改为普通用户消息：M06k 的直接抢占和 M07a/M07m 的手动队列立即发送在 Core 停止旧执行后，与空闲时发送一样以普通 user 消息开新一轮，不带中途提示；中途提示只属于 guide。M06k 覆盖首个输出前和工具结果后的抢占，M07a 覆盖 text-only 输出后的抢占，MCS 开关两种能力结果相同。工具结果后抢占时，新消息是独立的 user 文本，不并入已发出的 tool_result，新请求只在上一次请求后追加内容。全文单次出现与原始 UI 气泡为验收点；附件和自动 drain 不变，由 CLI 单测固定。此处不改变调度与端侧 continuous/replayable 边界。
 
-2026-10-29 立即发送时前台子代理转后台（M07n）：立即发送仍是停止旧轮 + 普通 user 消息开新轮；唯一变化是运行中的前台 Agent 子代理不再随旧轮取消，而是转入后台，原轮 Agent 结果为成功的 `async_launched`，完成后以 task notification 回到会话。Stop、编辑重试等其他停止照旧取消前台子代理；启动阶段的子代理照旧取消；闲时任务允许后台，其中的前台子代理同样转后台，闲时运行等它结束才完成；子代理已完成、失败或闲置超时、runner 正在收尾（通常几毫秒）时也照旧取消，原轮 Agent 结果是取消文字，立即发送不等收尾写入。CLI 单测固定这些分支、已结束任务照旧取消、闲时运行中转后台、审批中子代理转后台（V4 投影里审批仍待处理），以及转后台与子代理完成或失败同时发生时以 registry 为准；桌面 E2E 覆盖队列立即发送的主路径，以及完成后的冷恢复（重启应用回到原会话，Agent 卡片与两轮回复不变，没有运行中的子代理）。M06k 的 Cmd/Ctrl+Enter 直接抢占走同一停止入口，不单独加 E2E。规格见 `apps/zcode-cli/docs/design/v2/loop/turn-steering.md` 的“前台子代理转后台”。
+2026-10-29 立即发送时前台子代理转后台（M07n）：立即发送仍是停止旧轮 + 普通 user 消息开新轮；唯一变化是运行中的前台 Agent 子代理不再随旧轮取消，而是转入后台，原轮 Agent 结果为成功的 `async_launched`，完成后以 task notification 回到会话。Stop、编辑重试等其他停止照旧取消前台子代理；启动阶段的子代理照旧取消；闲时任务允许后台，其中的前台子代理同样转后台，闲时运行等它结束才完成；子代理已完成、失败或闲置超时、runner 正在收尾（通常几毫秒）时也照旧取消，原轮 Agent 结果是取消文字，立即发送不等收尾写入。CLI 单测固定这些分支、已结束任务照旧取消、闲时运行中转后台、审批中子代理转后台（V4 投影里审批仍待处理），以及转后台与子代理完成或失败同时发生时以 registry 为准；桌面 E2E 覆盖队列立即发送的主路径，以及完成后的冷恢复（重启应用回到原会话，Agent 卡片与两轮回复不变，没有运行中的子代理）。M06k 的 Cmd/Ctrl+Enter 直接抢占走同一停止入口，不单独加 E2E。规格见 `tools/zcode-cli/docs/design/v2/loop/turn-steering.md` 的“前台子代理转后台”。
 
-2026-11-05 token 预算提醒：工具结果后抢占时，新一轮的预算提醒（15000000）按提醒的投影规则落在被停止请求的末尾：MCS 关时并进同一个 tool_result、排在原提醒之后；MCS 开时与原提醒用 `\n\n` 合进同一条 system 消息，这条消息移到新 prompt 之后。所以被停止请求的最后一个 tool_result（或 system 消息）会变；新消息仍是独立的 user 文本，去掉预算提醒后其余内容只追加。规格见 [Total-tokens reminder](../apps/zcode-cli/docs/design/v2/loop/meta-user-context.md)。2026-11-12 起提醒默认关闭：请求里没有预算提醒，被停止请求的 messages 按原样是新请求的前缀，新消息只追加。
+2026-11-05 token 预算提醒：工具结果后抢占时，新一轮的预算提醒（15000000）按提醒的投影规则落在被停止请求的末尾：MCS 关时并进同一个 tool_result、排在原提醒之后；MCS 开时与原提醒用 `\n\n` 合进同一条 system 消息，这条消息移到新 prompt 之后。所以被停止请求的最后一个 tool_result（或 system 消息）会变；新消息仍是独立的 user 文本，去掉预算提醒后其余内容只追加。规格见 [Total-tokens reminder](../tools/zcode-cli/docs/design/v2/loop/meta-user-context.md)。2026-11-12 起提醒默认关闭：请求里没有预算提醒，被停止请求的 messages 按原样是新请求的前缀，新消息只追加。
 
 这里的 steer 不表示改写已经发给 provider 的 in-flight 请求。交互行为有两种：`queue` 模式下，用户在同一个 running session 里继续输入的是“未来意图”，普通文本、`/goal` 和 `/compact` 经 CLI 串行 admission 进入同一个权威 `CommandInbox` FIFO；`guide` 模式下，普通文本进入 agent-side turn steering：完整 tool result batch 后内联注入；若当前 model step 正常 text-only 收口，则在 assistant 后追加 `user` role 并沿同一 active turn 续发下一次 provider request。已有普通 queue 仍只表达未来 product turn，不阻塞显式 guide，也不因 guide 改变相对顺序。只有 stop/interrupted 等无法继续当前 turn 的终态才把同一 guide intent 回退权威 queue。两种模式都必须保留完整 `ConversationInputIntent`，不能出现 UI 已清空但 queue/guided row/transcript/显式失败都没有权威记录的状态。
 
@@ -1850,7 +1850,7 @@ O19 的 E2E 剪枝：只覆盖两个真实可达的 tool execution error：TaskO
 BDO01–BDO06 复用已经确认的 Bash 直写、5 GiB 软阈值和根退出结算合同，具体 setup/action/
 assertions 与覆盖率口径见 [Bash 直接文件输出 E2E](./testing/bash-direct-output-e2e-coverage.md)。
 状态为 accepted；2026-09-08 用户 review 后授权转正，正式 spec 为
-`packages/desktop/test/e2e/conversation-session/tools/conversation-session-bash-direct-output.test.ts`。
+`apps/desktop/test/e2e/conversation-session/tools/conversation-session-bash-direct-output.test.ts`。
 只增加本地 Desktop 的确定性代表，不扩展手机恢复、平台杀树或磁盘耗尽的产品语义。
 BDO07 按用户补充要求验证同一前台 Bash 的三段实时输出：每段都先确认文件和展开预览
 已更新、进程仍存活且工具尚未返回，再放行下一段；展开态连续刷新，收起不渲染输出，再展开显示最新值。
@@ -2136,7 +2136,7 @@ Plan mode 只在进入前的模式之上收紧，不新增放行（规则见 [Pl
 
 ## CCH. Custom Command Shell Hand-off / 自定义命令 `!` 块转交
 
-自定义命令正文里的 `` !`cmd` `` 与 ` ```! ` 块在 CLI 解析阶段只改写文本，不执行（规则见 [custom-commands.md](../apps/zcode-cli/docs/design/v2/custom-commands.md)「Dynamic expansion」）。每个块变成一段转交说明加 `bash` 代码块：说明写明这一步来自哪个命令文件及其 `scope/source`、不是来自 ZCode；插件变量换成真实值，会话 ID 与工作区目录变量保持原文，由 Bash 工具注入的环境变量展开（[04-bash.md](../apps/zcode-cli/docs/design/v2/tool/04-bash.md)）。命令只能经模型的 `Bash` 调用执行，走正常权限流程，用户能看到这次工具调用。该组只覆盖桌面本地 `desktop-continuous` 的项目命令；识别规则、插件变量替换、无法解析时只留说明、参数不被改写由 contracts 单测覆盖，插件命令由 bootstrap 单测覆盖，TUI 路径由 CLI 单测覆盖，Bash 环境变量由 core 单测覆盖。
+自定义命令正文里的 `` !`cmd` `` 与 ` ```! ` 块在 CLI 解析阶段只改写文本，不执行（规则见 [custom-commands.md](../tools/zcode-cli/docs/design/v2/custom-commands.md)「Dynamic expansion」）。每个块变成一段转交说明加 `bash` 代码块：说明写明这一步来自哪个命令文件及其 `scope/source`、不是来自 ZCode；插件变量换成真实值，会话 ID 与工作区目录变量保持原文，由 Bash 工具注入的环境变量展开（[04-bash.md](../tools/zcode-cli/docs/design/v2/tool/04-bash.md)）。命令只能经模型的 `Bash` 调用执行，走正常权限流程，用户能看到这次工具调用。该组只覆盖桌面本地 `desktop-continuous` 的项目命令；识别规则、插件变量替换、无法解析时只留说明、参数不被改写由 contracts 单测覆盖，插件命令由 bootstrap 单测覆盖，TUI 路径由 CLI 单测覆盖，Bash 环境变量由 core 单测覆盖。
 
 | ID    | 前置状态                                                                                                                                            | 用户/系统事件                                                                     | 规则命中                                                                     | 期望结果                                                                                                                                                                     | Review   |
 | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
@@ -2400,7 +2400,7 @@ user message 的附件渲染投影不在 native picker E2E 里重复点击发送
 
 2026-07-22 用户要求继续按最近 bugfix 队列补充多个 E2E。T06W 只取 desktop local、draft、单个
 ready 文本附件的 attachment-only 首发；该附件会拆成 prompt-attachment reminder，从而验证 provider
-wire 序列化边界补出的固定 `(no content)`；该值沿用当前 [CLI 附件规格](../apps/zcode-cli/docs/design/v2/message-attachments.md)，避免空格被 Provider trim。UI 可见正文、session 事实、标题种子和 user row 仍保持空正文。
+wire 序列化边界补出的固定 `(no content)`；该值沿用当前 [CLI 附件规格](../tools/zcode-cli/docs/design/v2/message-attachments.md)，避免空格被 Provider trim。UI 可见正文、session 事实、标题种子和 user row 仍保持空正文。
 T11 只取 Excel HTML + TSV + 合成 PNG 的多表示剪贴板代表，验证短表格文本由编辑器默认插入且 PNG
 不成为附件。长文本转附件、真正截图、图片复制和 `.xlsx` 文件继续由 focused tests 覆盖，不与
 provider、queue、fork、remote、主题或语言叉乘。
@@ -2424,8 +2424,8 @@ T11:  clipboard(text/plain=TSV, text/html=Excel table, files=[synthetic PNG])
 下列 2026-07-22 的 unknown 清账证据仅代表旧合同，不能用于当前待确认语义。
 
 两条 pending 代表已于 2026-07-22 完成 fixture check 与真实 Electron strict replay：T06W
-artifact 为 `packages/desktop/.e2e-artifacts/desktop-e2e-20260722-144518-813/summary.md`，T11
-artifact 为 `packages/desktop/.e2e-artifacts/desktop-e2e-20260722-144548-301/summary.md`；均为
+artifact 为 `apps/desktop/.e2e-artifacts/desktop-e2e-20260722-144518-813/summary.md`，T11
+artifact 为 `apps/desktop/.e2e-artifacts/desktop-e2e-20260722-144548-301/summary.md`；均为
 1/1 passed，当前等待人工 review 后 promotion。
 
 | ID   | 前置状态                                                                                                                              | 用户/系统事件                                                               | 规则命中                                     | 期望结果                                                                                                                                                                                                                                                                                                                                                 | Review   |
@@ -2513,7 +2513,7 @@ pending spec 中覆盖 live、switch 和 cold resume。provider family、video �
 追加一条 mixed-media 代表：同一历史包含 PNG+MP4，media-capable 首轮固定两个
 provider block 与两个 path，切换 text-only 后固定两个 omitted 与原 path；unknown capability、inline
 cold rebuild 和 provider family 继续由 focused tests 证明。pending spec 为
-`packages/desktop/test/e2e/conversation-session/attachments/conversation-session-mixed-media-path-strip.test.ts`。
+`apps/desktop/test/e2e/conversation-session/attachments/conversation-session-mixed-media-path-strip.test.ts`。
 
 VI06/VI07 的状态组合已按用户确认剪枝：Desktop local 增加 authorized local-source query；手机 Web
 与 SSH/WSL/Docker 保持 shared-host chunk query，不与 provider、模型能力、theme 或 locale 做笛卡尔积；
@@ -3103,7 +3103,7 @@ HookRun* runtime fact
 | HK05 | workspace 存在 enabled + untrusted Hook，首个自然事件已被软门禁跳过                                                                                                                                                                          | 用户从 composer 权限右侧 Hook 图标浮层进入 Hooks 设置                                    | untrustedHookUsesInlinePersistentTrustOnly                                                                                        | 对话不阻塞；Hooks 行只在配置开关左侧显示“信任”，不显示 configured/trust/effective 状态徽章，也不存在 Allow once、Trust all 或 Keep blocked                                                                                                                                                                                                                                                                                                                                      | accepted |
 | HK06 | 同一 immutable review generation 有多条 untrusted Hook                                                                                                                                                                                       | 用户点击其中一行“信任”                                                                   | exactPersistentTrustKeepsRemainingReviewable                                                                                      | 只对该 `workspaceIdentity + hookDeclarationDigest` 原子落盘；该行按钮刷新后消失，配置开关不变；其他未信任项由下一 generation 继续显示按钮。关闭、断连或 deadline 到期均不改变 Trust                                                                                                                                                                                                                                                                                             | accepted |
 | HK07 | 当前 task 的 SessionStart 因未信任已被跳过，之后用户建立持久 Trust；或已信任声明发生 digest 变化                                                                                                                                             | 当前 task 再发 prompt；随后创建新 task；或刷新变更后的 Hook                              | trustAffectsFutureNaturalEventsOnly + changedDeclarationRequiresTrust                                                             | 当前 task 不补跑历史 SessionStart；下一新 task 的自然 SessionStart 才可按 Trust 执行。语义变更生成新 digest 后旧记录不授权新声明，“信任”按钮重新出现                                                                                                                                                                                                                                                                                                                            | accepted |
-| HK16 | 桌面本地新 session；user config（隔离 E2E HOME 的 `.zcode/cli/config.json`）配置 `PermissionRequest` matcher `Write` 的同步 command hook：启动即记录 started，随后阻塞 120s 不产出决定；provider 使用 case-local replay 在默认模式触发 Write | 用户发送 `E2E_PERMISSION_HOOK_RACE`；确认窗出现且 hook trace 已 started 后，用户点击批准 | permissionResponderRaceFirstWins + brokerChannelRegisteredBeforeHookSettles                                                       | 确认窗在 hook 阻塞期间即可应答：批准立即收口（弹窗消除），Write 按原输入执行、tool_result 回灌、60s 内出终态文本；hook 是败者（trace 仅 started 一次、无决定记录），事故场景（应答被 resolveInteraction 静默丢弃、turn 挂起至 hook 超时）不再复现。abort 传播与败者收尾细节由 core `permission-responder-race.test.ts` 覆盖，桌面 e2e 不断言 aborted 信号（Windows 无信号语义）。spec：`apps/zcode-cli/docs/design/v2/permission-responder-race.md`                             | accepted |
+| HK16 | 桌面本地新 session；user config（隔离 E2E HOME 的 `.zcode/cli/config.json`）配置 `PermissionRequest` matcher `Write` 的同步 command hook：启动即记录 started，随后阻塞 120s 不产出决定；provider 使用 case-local replay 在默认模式触发 Write | 用户发送 `E2E_PERMISSION_HOOK_RACE`；确认窗出现且 hook trace 已 started 后，用户点击批准 | permissionResponderRaceFirstWins + brokerChannelRegisteredBeforeHookSettles                                                       | 确认窗在 hook 阻塞期间即可应答：批准立即收口（弹窗消除），Write 按原输入执行、tool_result 回灌、60s 内出终态文本；hook 是败者（trace 仅 started 一次、无决定记录），事故场景（应答被 resolveInteraction 静默丢弃、turn 挂起至 hook 超时）不再复现。abort 传播与败者收尾细节由 core `permission-responder-race.test.ts` 覆盖，桌面 e2e 不断言 aborted 信号（Windows 无信号语义）。spec：`tools/zcode-cli/docs/design/v2/permission-responder-race.md`                             | accepted |
 
 | HK08 | completed turn 实际执行 user/project/plugin Hook，且 action bar 位于正文、文件 summary 与 browser turn-end 之后、连续 turnTailBoundary 之前 | hover/focus Anchor（每轮恰好一个，普通操作栏与独立 Hook 栏互斥）；随后点击或键盘激活 | hookTurnFooterSummary | hover/focus 只显示“钩子”短提示；点击打开紧凑详情。每个实际 execution 按 CLI row / hookIndex 权威顺序逐条显示 event、来源与终态耗时，相同 Hook 允许重复且不显示次数；不显示 runtime、脚本文件名、tool 名或命令衍生名称。耗时使用紧凑 `Nms` / `N.NNs`，运行中不显示未完成耗时；成功态不重复显示图标/“已完成”，异常才在耗时后显示状态；`project` 产品文案为“工作区” / “Workspace”。Desktop action bar 继续 hover/focus 显示，手机 action bar 常显；两端均仅在本轮存在 `didExecute=true` 时渲染 Anchor，无实际 Hook 的 turn DOM 完全没有入口 | accepted |
 | HK09 | 同一 invocation 同时包含 admission-only blocked、terminal-only completed/failed 与已经收到 `HookRunStarted` 的 execution；另有全部 non-started 代表 | turn 收口并派生 footer | onlyExecutedHooksArePresented | `didExecute=true` 只能由同一 hookRunId 已观察到 Started 得出；详情只统计实际 started execution，实际执行后主动 block 显示“已阻止”。全部 admission/terminal-only 时不显示 Anchor，不生成空 assistant work 容器 | accepted |
@@ -3208,7 +3208,7 @@ projectWorkspaceTabs = project only
 | CWP20 | Desktop 聊天菜单打开设备管理分类表单                                                                                                                | 单击/双击可见类型分段，切换另一类型后再次双击，取消返回聊天后重开                                | remoteKindDoubleClickOpensSettings         | 分段保持可见，选中态与 SSH / Docker / Windows WSL / 开发态 Server 对应字段一致；全程零表单提交，不建立连接或进入目录；保留平台展示门禁                                                                                                                                                                                                                              | accepted |
 
 CWP13–16/19 的 accepted/missing 是历史登记，不再表示待实现的产品合同；本次不移动 spec、不转正。
-原代表 `packages/desktop/test/e2e/conversation-session/remote/configuration/conversation-session-ssh-remote-project-conversation-scope.test.ts`
+原代表 `apps/desktop/test/e2e/conversation-session/remote/configuration/conversation-session-ssh-remote-project-conversation-scope.test.ts`
 于 2026-08-28 真实 SSH Electron 回放 1 passing，artifact 为
 `desktop-e2e-20260828023242575-p87386-071a9e0ea38732ee`，仍 pending。
 该结果只证明当时 connect-and-chat 语义，不能替代当前项目导航验收；完整前置与断言见
@@ -3766,7 +3766,7 @@ AP03 以 WSL 真实运行时作为 host path 不可见的代表；SSH/Docker 复
 runtime-preference 协议下发布尔开关外，Desktop 还可经本地 Host 按需读取当前本地 profile 的
 只读 Project Memory 快照；Web Remote / Mobile 不调用 catalog。Host/Renderer 不复制、持久化
 或修改正文。完整行为以
-`apps/zcode-cli/docs/design/v2/memory/README.md` 为准。本组所说的 Main Memory prompt 指 `# Memory`
+`tools/zcode-cli/docs/design/v2/memory/README.md` 为准。本组所说的 Main Memory prompt 指 `# Memory`
 段；默认 prompt 总会发送的 `# Memory, notes and feedback` 段与 Memory 开关无关，不算 Memory 注入。
 
 | ID    | 前置状态                                                                                                                | 用户/系统事件                                                                                                                                                                                                                                                                                                                    | 规则命中                                                                                  | 期望结果                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Review   |
@@ -4247,8 +4247,8 @@ Todo139 补充 accepted 用例：SHARE30 在 Root／Recent／公共默认三种�
 
 | Case | 状态                                                | Setup → Action → Assertion                                                           | 入口                                                                                                   |
 | ---- | --------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| VP01 | partial：首窗两库 ledger E2E 通过（仍 pending）     | 首个窗口可用 → 只读隔离 HOME 两库 ledger → app v3 与 CLI 0020 均已完成；无须创建会话 | `packages/desktop/test/e2e/conversation-session/projects/conversation-session-virtual-project.test.ts` |
-| VP04 | partial：空 roots CRUD/恢复 E2E 已通过              | 空项目 → 新建/编辑多 roots/软删/同集恢复 → 名称、主要目录、roots 与恢复 ID 一致      | `packages/desktop/test/e2e/conversation-session/projects/conversation-session-virtual-project.test.ts` |
+| VP01 | partial：首窗两库 ledger E2E 通过（仍 pending）     | 首个窗口可用 → 只读隔离 HOME 两库 ledger → app v3 与 CLI 0020 均已完成；无须创建会话 | `apps/desktop/test/e2e/conversation-session/projects/conversation-session-virtual-project.test.ts` |
+| VP04 | partial：空 roots CRUD/恢复 E2E 已通过              | 空项目 → 新建/编辑多 roots/软删/同集恢复 → 名称、主要目录、roots 与恢复 ID 一致      | `apps/desktop/test/e2e/conversation-session/projects/conversation-session-virtual-project.test.ts` |
 | VP05 | pending：未发送草稿复用 cwd，按当前生命周期重新验证 | 同 cwd 双项目与未归类任务 → 创建/移动/重启 → cwd 不变，明确归属保留，NULL 不重新归类 | 同上 + storage contract                                                                                |
 | VP06 | planned                                             | 双 root 项目 → create/resume/cold subscribe → 附加目录可用且配置仍按 cwd             | CLI/Host focused + 待补 GUI                                                                            |
 | VP08 | partial：桌面离线移除/重载 E2E 已通过               | 删除本机远端入口 → 迟到刷新/重连 → 不复活、不改远端事实                              | storage + pending virtual-project E2E；真重连/手机待补                                                 |
@@ -4269,13 +4269,13 @@ VP12 实测：`desktop-e2e-20260910234135216-p700-9ed05502a4283931` 八例通过
 
 MRO01（accepted / pending，2026-10-13）：手机已有本地任务时点击另一个远程项目任务 → 等待 bridge 时留在列表；结构化失败展示 message、不展示 `[object Object]` 或旧本地聊天；重试成功后以完整远程身份打开目标任务；同 workspace 再打开不新建 bridge。spec：`docs/web-remote-control/mobile-task-home-design.md`；候选：`packages/web/test/e2e/remote-control/projects/manual-review/pending/remote-task-open.mjs`。真实 Web 入口、受控桌面 RPC/relay，深浅主题与中英文；服务集成回归覆盖真实存储与身份适配器、错误身份/目录拒绝。未计入 formal / Docker 或真实 SSH、真机覆盖。
 
-MRO02（accepted / pending，2026-10-13）：宽屏与窄屏 Web 从本机切入远端任务及刷新后，仍显示窗口本机项目、置顶与已添加远端入口，未添加远端项目不出现；窗口项目修改同步，工作区原 project/broadcast 查询保持 Source 语义。错误能力声明必须失败，旧 bridge 回包与事件不得污染新目录。候选 `packages/web/test/e2e/remote-control/projects/manual-review/pending/remote-project-directory.mjs`；shared/schema、Host RPC、Client 能力和 UI owner 定向测试补充非 UI 证据。真实远端闭环由 `packages/desktop/test/e2e/conversation-session/remote/mobile/manual-review/pending/conversation-session-web-remote-project-directory.test.ts` 使用隔离 Electron、loopback relay 与独立 SSH 容器验证：建本机/置顶/保留远端及未保留项目，经真实 bridge 导航和 reload 后检查 UI 集合、Host 目录及源服务身份。不以受控桥接替代；本项不修改 Root 重挂载、账号归属和未读规则。 Header 补充回归（2026-10-14）：远控打开任务后连接状态和设备名正确；宽窄屏、深浅主题、中英文共 8 组受控 bridge 浏览器回归通过，宽屏另验刷新后 Header，窄屏刷新后验目录；未重跑真实 SSH。 Header 断言分别等待连接状态和设备名就绪；bridge 登记早于目录读取完成时，不以占位名称判失败，名称未达到预期仍须超时失败。
+MRO02（accepted / pending，2026-10-13）：宽屏与窄屏 Web 从本机切入远端任务及刷新后，仍显示窗口本机项目、置顶与已添加远端入口，未添加远端项目不出现；窗口项目修改同步，工作区原 project/broadcast 查询保持 Source 语义。错误能力声明必须失败，旧 bridge 回包与事件不得污染新目录。候选 `packages/web/test/e2e/remote-control/projects/manual-review/pending/remote-project-directory.mjs`；shared/schema、Host RPC、Client 能力和 UI owner 定向测试补充非 UI 证据。真实远端闭环由 `apps/desktop/test/e2e/conversation-session/remote/mobile/manual-review/pending/conversation-session-web-remote-project-directory.test.ts` 使用隔离 Electron、loopback relay 与独立 SSH 容器验证：建本机/置顶/保留远端及未保留项目，经真实 bridge 导航和 reload 后检查 UI 集合、Host 目录及源服务身份。不以受控桥接替代；本项不修改 Root 重挂载、账号归属和未读规则。 Header 补充回归（2026-10-14）：远控打开任务后连接状态和设备名正确；宽窄屏、深浅主题、中英文共 8 组受控 bridge 浏览器回归通过，宽屏另验刷新后 Header，窄屏刷新后验目录；未重跑真实 SSH。 Header 断言分别等待连接状态和设备名就绪；bridge 登记早于目录读取完成时，不以占位名称判失败，名称未达到预期仍须超时失败。
 
 MRO02 追加回归（accepted / pending）：目录就绪期间丢失首个能力请求，恢复后由 pending bridge 重放并正常打开；不延长原恢复期限。
 
 MRO02 验证（2026-10-13）：受控 Web 1024/390px × 中英文 × 深浅主题 8/8，通过真实 RPC、项目服务和隔离 SQLite 验证目录集合、窗口变化、项目置顶与 Source 查询隔离（`.tmp/remote-project-directory-summary.json`）。真实 Electron + Chrome 1440/390px + 独立 Linux SSH 容器用例 1/1 PASS，运行 `r3-server-wrc-directory-20261013-p2d`，同时断言窗口目录与 Source 实际项目集合。新 Source 的首次引导经真实 Escape 退出作为用例前置；先前两轮停在引导遮挡，不计通过。仍为 pending，不计实体手机、Windows/WSL 或 formal/Docker 准入；无模型请求。
 
-MRO03（accepted / formal，2026-10-13）：桌面查看其它任务、Web/手机前台实际显示 T，T 完成后不写未读；退首页、后台或断线时完成则写未读，返回前台/重连重新声明后按权威 marker 清除。宽窄屏覆盖草稿晋升，同路径不同 Source 由定向时序测试覆盖。单一 desktop writer 的定向时序测试证明：写入途中查看、写入已回包后查看、慢读取期间离开再完成保留新 marker、过期 owner/bridge 不提交、重复有效查看不擦除手动未读。E2E 使用隔离桌面、loopback relay 与 case-local 受控回放，断言 UI、状态事件和持久 marker；无真实模型额度，不修改 sidebar 生命周期或 Controller gap 恢复。本地正式入口 `packages/desktop/test/e2e/conversation-session/remote/mobile/conversation-session-web-remote-unread.test.ts`，SSH 正式入口 `packages/desktop/test/e2e/conversation-session/remote/mobile/conversation-session-web-remote-unread-ssh.test.ts`，Web reporter 与协议/schema测试补充事件/前台边界；独立 SSH 入口验证真实 SSH Source 的前台完成保持已读、离开后完成置未读、返回后清除的核心闭环，使用独立容器与受控回放，不将 MRO02 的目录导航当成远端未读覆盖。
+MRO03（accepted / formal，2026-10-13）：桌面查看其它任务、Web/手机前台实际显示 T，T 完成后不写未读；退首页、后台或断线时完成则写未读，返回前台/重连重新声明后按权威 marker 清除。宽窄屏覆盖草稿晋升，同路径不同 Source 由定向时序测试覆盖。单一 desktop writer 的定向时序测试证明：写入途中查看、写入已回包后查看、慢读取期间离开再完成保留新 marker、过期 owner/bridge 不提交、重复有效查看不擦除手动未读。E2E 使用隔离桌面、loopback relay 与 case-local 受控回放，断言 UI、状态事件和持久 marker；无真实模型额度，不修改 sidebar 生命周期或 Controller gap 恢复。本地正式入口 `apps/desktop/test/e2e/conversation-session/remote/mobile/conversation-session-web-remote-unread.test.ts`，SSH 正式入口 `apps/desktop/test/e2e/conversation-session/remote/mobile/conversation-session-web-remote-unread-ssh.test.ts`，Web reporter 与协议/schema测试补充事件/前台边界；独立 SSH 入口验证真实 SSH Source 的前台完成保持已读、离开后完成置未读、返回后清除的核心闭环，使用独立容器与受控回放，不将 MRO02 的目录导航当成远端未读覆盖。
 
 MRO03 入口适配（2026-11-10）：远控主导航隐藏插件市场；宽屏通过「新建任务」进入空草稿，窄屏返回任务首页，以实际查看上报为空确认已离开原任务。随后仍断言完成写入未读、回看清除，不用已移除的插件市场入口代替离开行为。
 
@@ -4291,11 +4291,11 @@ MRO03 验证（2026-10-14）：最新构建运行 `r3-server-wrc-unread-20261013
 
 VP13（pending）：390px 手机通过实际 relay/shared-host 配对本地桌面 → 显示同一虚拟项目（含未开 tab 的 root）→ 项目新建草稿进入新 cwd 且保留 projectId → 返回首页全局新建分配另一个未归类 cwd → 桌面 tab 与 Host 数不因手机导航增加。远端无 tab Source admission/失效由独立回归验证，真实 URL/SSH 手机执行仍另列待补。项目/provider/mention 交接由 Root 回归覆盖，不以纯草稿 GUI 声称 CLI 已执行。
 
-VP13 实测：`packages/desktop/test/e2e/conversation-session/projects/conversation-session-virtual-project-mobile.test.ts`，运行 `desktop-e2e-20260911004852556-p11949-7e2838ab53de5f5b` 1 pass；本地 390px 手机、实际 relay/shared-host、项目/全局草稿、桌面 tab/Host 数均已断言。仍为 pending，不计 formal gate；远端手机执行与冷恢复另列待补。
+VP13 实测：`apps/desktop/test/e2e/conversation-session/projects/conversation-session-virtual-project-mobile.test.ts`，运行 `desktop-e2e-20260911004852556-p11949-7e2838ab53de5f5b` 1 pass；本地 390px 手机、实际 relay/shared-host、项目/全局草稿、桌面 tab/Host 数均已断言。仍为 pending，不计 formal gate；远端手机执行与冷恢复另列待补。
 
 VP13 扩展（已实测，仍 pending）：项目草稿用 case-local synthetic provider 完成一轮，手机切到全局新目录后从项目树重开该既有任务，断言原 taskId/cwd 与回复均保留；该目录从未成为桌面 tab。新增 fixture/manifest 只验证持久化任务与导航，不评估模型生成质量，不等价于冷进程恢复。
 
-VP13 / VP19 回归（2026-10-12 macOS Desktop + Chrome 手机视口 1/1 PASS，仍 pending）：手机通过既有共享 Host 读取已登记的离线远端设备，下拉保留名称与状态、已有项目入口可达；设备选择不拨号，且不开放新增远程设备。夹具只通过原 Host 项目服务登记已有设备，服务端不向手机暴露 Source 管理频道。 本轮账号与外部 relay 使用既有 case-local loopback fixture；Main、Host、手机 renderer、真实 WebSocket 转发及应用 RPC 保持真实，不将此证据计作线上登录或线上 relay 验收。 证据 `packages/desktop/.e2e-artifacts/r3-server-review-20261012-mobile-r3/`；包含项目创建、任务持久化、草稿重载和返回任务，不代表实机手机。
+VP13 / VP19 回归（2026-10-12 macOS Desktop + Chrome 手机视口 1/1 PASS，仍 pending）：手机通过既有共享 Host 读取已登记的离线远端设备，下拉保留名称与状态、已有项目入口可达；设备选择不拨号，且不开放新增远程设备。夹具只通过原 Host 项目服务登记已有设备，服务端不向手机暴露 Source 管理频道。 本轮账号与外部 relay 使用既有 case-local loopback fixture；Main、Host、手机 renderer、真实 WebSocket 转发及应用 RPC 保持真实，不将此证据计作线上登录或线上 relay 验收。 证据 `apps/desktop/.e2e-artifacts/r3-server-review-20261012-mobile-r3/`；包含项目创建、任务持久化、草稿重载和返回任务，不代表实机手机。
 
 VP14（pending）：桌面创建双 root 项目，从项目新建草稿，`@same.ts` 显示两个不同 root 的文件并分别保留相对/绝对 canonical 链接；完成一轮后切到全局草稿，`#` 显示原项目标题和真实任务候选。case-local synthetic 回复仅用于持久化与候选导航，不评估生成质量。跨 Host 排除、迟到结果与每组独立搜索由 provider 回归补充，真实远端多目录提及仍待补。
 
@@ -4331,11 +4331,11 @@ VP20 / RDUX-IDENTITY-01 通用项目详情（2026-11-03）：侧栏与聊天项�
 
 VP20 / RDUX-IDENTITY-01 关闭时序补充（2026-11-06，accepted）：侧栏和 composer 快速扫过多行后无迟到浮层；离开后下一帧不再展示详情。保留跨 4px 间隙进入详情、选中文字后离开关闭、键盘聚焦/失焦/Escape、触屏选择；浏览器候选 `project-hover-lifecycle.test.mjs` 覆盖本地/远端、宽窄屏与深浅主题，桌面既有 VP20 增加立即关闭断言。
 
-E2E 更新到 packages/desktop/test/e2e/conversation-session/projects/conversation-session-virtual-project.test.ts，沿用 case-local replay fixture；新增 UI 检查不请求模型。第 62 轮 `desktop-e2e-20260911042339326-p86585-46199afefdcc6fd0` 桌面主文件 9/9 通过，包含新建/编辑、Host 目录选择、分区折叠、远端执行与冷恢复及 1200/390px 明暗主题布局。相关单测 29 文件 / 129 项通过，含 VP21。第 60 轮其余桌面/引用/Bot 通过，手机 VP13 在 relay TLS 握手失败，新增手机创建/选目录断言尚未执行；保持 pending，不自动晋升。
+E2E 更新到 apps/desktop/test/e2e/conversation-session/projects/conversation-session-virtual-project.test.ts，沿用 case-local replay fixture；新增 UI 检查不请求模型。第 62 轮 `desktop-e2e-20260911042339326-p86585-46199afefdcc6fd0` 桌面主文件 9/9 通过，包含新建/编辑、Host 目录选择、分区折叠、远端执行与冷恢复及 1200/390px 明暗主题布局。相关单测 29 文件 / 129 项通过，含 VP21。第 60 轮其余桌面/引用/Bot 通过，手机 VP13 在 relay TLS 握手失败，新增手机创建/选目录断言尚未执行；保持 pending，不自动晋升。
 
 VP20 项目行验收补充：无独立箭头，单 root Folder/FolderOpen、多 root Folders/FoldersOpen 随折叠切换；hover 三按钮（Ellipsis/ListTree/MessageCirclePlus）和右键功能并存。验证下拉/右键打开编辑器后的指针恢复，单/多 root 文件树选择与新建任务、空 root 禁用、远端身份不回落本机。主文件 `desktop-e2e-20260911045528228-p14085-79b286cd69402942` 10/10 通过，新增项目行用例验证多 root 实际读取、返回后保持折叠，URL Source 用例验证未打开远端 root 的实际读取；单 root/空 root/手机 shared-host 路由由单测覆盖。沿用 pending 与 case-local fixture，新增 UI 检查不请求模型；本轮未验证实际手机查看文件。
 
-VP-WIDTH-01（accepted/pending）：修复长标题及走马灯副本反向撑开 Grid 分区造成的“显示更多”闪动/偏右。独立用例 `packages/desktop/test/e2e/conversation-session/task-management/conversation-session-sidebar-width-stability.test.ts` 验证静止宽度、居中、两分区分页及明暗主题/窄分区；隔离 HOME 合成索引，无模型请求。边界见 `docs/superpowers/specs/2026-09-11-project-sidebar-width-stability.md`。 验证：修复前溢出 686px；修复后 `desktop-e2e-20260911045425289-p13513-f9e2908aae9f6465` 通过，四组布局采样均无溢出/宽度跳变，居中误差小于 0.004px，两区 20→25 分页通过。保持 pending。
+VP-WIDTH-01（accepted/pending）：修复长标题及走马灯副本反向撑开 Grid 分区造成的“显示更多”闪动/偏右。独立用例 `apps/desktop/test/e2e/conversation-session/task-management/conversation-session-sidebar-width-stability.test.ts` 验证静止宽度、居中、两分区分页及明暗主题/窄分区；隔离 HOME 合成索引，无模型请求。边界见 `docs/superpowers/specs/2026-09-11-project-sidebar-width-stability.md`。 验证：修复前溢出 686px；修复后 `desktop-e2e-20260911045425289-p13513-f9e2908aae9f6465` 通过，四组布局采样均无溢出/宽度跳变，居中误差小于 0.004px，两区 20→25 分页通过。保持 pending。
 
 VP22（accepted/pending，2026-09-11）：编辑器零 root 空态与有 root 列表/末行添加切换；目录名、主要标记与设为主要按钮；选择 B 后保存重开仍为 B，新任务 cwd 为 B；移除主要回落首项、取消不写入。编辑器删除复用 Host 软删除，目录/既有任务不删，远端携原 hostId，失败保留弹窗。沿用主文件与 case-local replay；增补明暗主题和 390px 列表布局，不把布局检查计作实际手机远控验证。`desktop-e2e-20260911051449253-p26668-5ffc16408305af4f` 主文件 11/11 通过，含 VP22 真实保存/重开/新任务 cwd/删除后文件与 roots 保留；组件和服务相关单测 19 文件 / 63 项通过。仍为 pending。
 
@@ -4375,7 +4375,7 @@ VP30（accepted/pending，2026-09-11）：输入框项目选择器与侧栏同�
 
 VP30 验证：6 个单测文件 / 54 项通过；桌面 E2E `desktop-e2e-20260911064219714-p80661-11b105212443f5cb` 1/1 通过，包含完整候选、搜索、自定义名称、零 root 进入草稿、改名/删除同步、1200/390px 明暗主题及底部入口可见性。保持 pending；远端 Host 参数与禁用态有单测，未复测真实手机/SSH/WSL GUI。`pnpm typecheck`、desktop `typecheck:e2e`、fixture check、lint（48 个既有警告、0 error）、architecture（baseline 0 / new 0）通过。
 
-VP30 搜索点击回归（2026-11-11）：菜单 `no-drag` 计算样式、点击聚焦和筛选断言通过，运行 `packages/desktop/.e2e-artifacts/desktop-e2e-20261111-063949-271` 1/1 PASS；1200/390px、Zai Light/Dark 布局通过。WebDriver 点击不等同于原生鼠标命中，标题栏重叠处的原生点击和实机手机仍待人工验收。
+VP30 搜索点击回归（2026-11-11）：菜单 `no-drag` 计算样式、点击聚焦和筛选断言通过，运行 `apps/desktop/.e2e-artifacts/desktop-e2e-20261111-063949-271` 1/1 PASS；1200/390px、Zai Light/Dark 布局通过。WebDriver 点击不等同于原生鼠标命中，标题栏重叠处的原生点击和实机手机仍待人工验收。
 
 ARM01–ARM05（accepted/pending，2026-09-11）：设置/数据与统计新增归档管理，虚拟项目与 Host 隔离分组、搜索/时间排序/项目筛选、单项与组/筛选结果批量取消归档/删除、确认取消与部分失败、明暗/窄屏。spec `docs/superpowers/specs/2026-09-11-archive-management.md`；pending `conversation-session-archive-management.test.ts`。复用 Host/CLI 既有命令，真实远端/手机链路待验。
 
@@ -4389,15 +4389,15 @@ ARM 回放准备：停止 Electron/Host 后播种 CLI 历史与 Host 组织态�
 
 ARM 验证：验证：相关单测 12 文件 / 67 项通过；最终 Electron `desktop-e2e-20260911073549408-p8673-2d528e9e7a8486a5` 3/3 通过，包含真实创建/更新时间反向排序、虚拟项目筛选、取消归档回写、删除确认取消、CLI time_deleted 与 Host cli_deleted、重新打开后的持久化结果、搜索范围批量删除、分组取消归档，以及 1200/390px 明暗截图和溢出检查。root typecheck、E2E typecheck、fixture check、lint（48 个既有 warnings / 0 errors）与架构门禁（baseline 0 / new 0）通过。真实手机配对/远端 Host/Windows/Linux 未运行，不能以窄屏截图替代。 保持 pending，未晋升 formal。
 
-PJM01–PJM06（accepted/pending，2026-10-24）：设置 › 数据与统计新增「项目管理」页（归档管理之前），侧栏项目更多菜单末尾「管理项目…」（桌面端）直达。PJM01 两个入口与页头说明；PJM02 建议卡片「复核」预选全部疑似不再使用的候选（文件夹不存在 / 没有会话 / 超过 90 天），置顶与活跃项目不入选，取消一项；PJM03 确认对话框按设备拆分，确认后本机项目软删除、会话归属不变、侧栏同步；PJM04 toast 撤销只恢复本批；PJM05「已移除的项目」默认收起，恢复目录缺失的项目；PJM06 中英文、明暗、1200/390px 不横向溢出。spec `docs/superpowers/specs/2026-10-24-project-management.md`；pending `manual-review/pending/conversation-session-project-management.test.ts`，停止 Host 后播种 tasks-index 与 CLI 库，不请求模型。远程项目「只从本机移除」与撤销重新登记入口的原 UI 单测（`retired:packages/ui/test/projectManagement.test.ts`）已退役，独立断言待补；真实 SSH/WSL 待验；手机共享 Host 链路见 PJM09。2026-11-02 macOS 回放通过，证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261102072543389-p405-86d835c273376265`；保留 pending，未转正或加入 CI。
+PJM01–PJM06（accepted/pending，2026-10-24）：设置 › 数据与统计新增「项目管理」页（归档管理之前），侧栏项目更多菜单末尾「管理项目…」（桌面端）直达。PJM01 两个入口与页头说明；PJM02 建议卡片「复核」预选全部疑似不再使用的候选（文件夹不存在 / 没有会话 / 超过 90 天），置顶与活跃项目不入选，取消一项；PJM03 确认对话框按设备拆分，确认后本机项目软删除、会话归属不变、侧栏同步；PJM04 toast 撤销只恢复本批；PJM05「已移除的项目」默认收起，恢复目录缺失的项目；PJM06 中英文、明暗、1200/390px 不横向溢出。spec `docs/superpowers/specs/2026-10-24-project-management.md`；pending `manual-review/pending/conversation-session-project-management.test.ts`，停止 Host 后播种 tasks-index 与 CLI 库，不请求模型。远程项目「只从本机移除」与撤销重新登记入口的原 UI 单测（`retired:packages/ui/test/projectManagement.test.ts`）已退役，独立断言待补；真实 SSH/WSL 待验；手机共享 Host 链路见 PJM09。2026-11-02 macOS 回放通过，证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261102072543389-p405-86d835c273376265`；保留 pending，未转正或加入 CI。
 
-PJM08（accepted/pending，2026-11-02）：项目管理行菜单复用首页编辑器；取消不保存，保存名称与主目录后列表/侧栏同步，同 cwd 的其他项目与已有会话 cwd/归属不变；PJM06 扩充中英文、深浅主题、1200/390px 菜单与编辑器可达/布局。沿用同一 pending spec，PJM09 验证 Chrome 触屏视口经真实 WebSocket/RPC 编辑同一 Host 项目并同步桌面；外部账号/relay 使用 loopback fixture。2026-11-02 PJM01–PJM09 共 9 项通过（covered，仍在 pending 路径），证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261102072543389-p405-86d835c273376265`；桌面 1200/390px 中英文深浅主题及 Chrome 390px 触屏共享 Host 验证通过。真实远程 Host、Windows/Linux 桌面和实体手机未验证。
+PJM08（accepted/pending，2026-11-02）：项目管理行菜单复用首页编辑器；取消不保存，保存名称与主目录后列表/侧栏同步，同 cwd 的其他项目与已有会话 cwd/归属不变；PJM06 扩充中英文、深浅主题、1200/390px 菜单与编辑器可达/布局。沿用同一 pending spec，PJM09 验证 Chrome 触屏视口经真实 WebSocket/RPC 编辑同一 Host 项目并同步桌面；外部账号/relay 使用 loopback fixture。2026-11-02 PJM01–PJM09 共 9 项通过（covered，仍在 pending 路径），证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261102072543389-p405-86d835c273376265`；桌面 1200/390px 中英文深浅主题及 Chrome 390px 触屏共享 Host 验证通过。真实远程 Host、Windows/Linux 桌面和实体手机未验证。
 
-PJM07（pending，2026-10-24）：确认对话框勾选「同时删除它们的 ZCode 数据」，打开即测量、默认不勾选，输入「删除」后才可确认；确认后会话行、`cli/artifacts/<sid>` 与任务索引行删除，项目行因无引用而删除、不进入「已移除的项目」，结果 toast 不带撤销。运行中会话保留的 CLI 边界由 `apps/zcode-cli/packages/bootstrap/tests/session-data.test.ts` 保留；services 共享目录扣除与 UI 测量失败隐藏选项的独立断言随 App 单测退役，仍待补。2026-11-02 macOS 回放通过，证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261102072543389-p405-86d835c273376265`；保留 pending，未转正或加入 CI。
+PJM07（pending，2026-10-24）：确认对话框勾选「同时删除它们的 ZCode 数据」，打开即测量、默认不勾选，输入「删除」后才可确认；确认后会话行、`cli/artifacts/<sid>` 与任务索引行删除，项目行因无引用而删除、不进入「已移除的项目」，结果 toast 不带撤销。运行中会话保留的 CLI 边界由 `tools/zcode-cli/packages/bootstrap/tests/session-data.test.ts` 保留；services 共享目录扣除与 UI 测量失败隐藏选项的独立断言随 App 单测退役，仍待补。2026-11-02 macOS 回放通过，证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261102072543389-p405-86d835c273376265`；保留 pending，未转正或加入 CI。
 
 ### 当前任务标题与自动归档收尾（AMT，2026-09-11）
 
-合同见 virtual-project-design 的“当前任务元数据与自动归档收尾”。pending case：`packages/desktop/test/e2e/conversation-session/task-management/conversation-session-active-task-metadata.test.ts`，只创建隔离 HOME 历史 fixture，不请求模型；不晋升 formal。
+合同见 virtual-project-design 的“当前任务元数据与自动归档收尾”。pending case：`apps/desktop/test/e2e/conversation-session/task-management/conversation-session-active-task-metadata.test.ts`，只创建隔离 HOME 历史 fixture，不请求模型；不晋升 formal。
 
 | Case  | 设置 → 动作 → 断言                                                                                                                                                                            | 状态                                             |
 | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -4446,7 +4446,7 @@ VP-ROOT-03（2026-10-28，accepted）：顶部新建与 Cmd/Ctrl+N 继承当前�
 
 文件入口验证：先在旧实现复现文件按钮仍 enabled，再经 Electron `desktop-e2e-20260915121259373-p30942-2a8fa604a96f2ecb` 1/1 通过，覆盖单/双 root、右键、真实历史、恢复、明暗及 390px 文件提示。16 项相关单测、typecheck、typecheck:e2e、fixture check、lint（47 个既有 warnings / 0 errors）通过，HEAD 增量架构检查 0 违规；默认全分支仍被既有 `resolveConversationWorkspaceTarget.ts` unmanaged-new-file 阻挡。未实测手机 shared-host、远端服务器与 Windows/Linux GUI，保持 pending。
 
-真实双 root 项目 → 移走主目录并 focus 刷新 → 标题置灰但可展开历史，行内/右键新建禁用且提示“该项目主文件夹已被删除或移动”；编辑入口与空项目可用，重载保留失效态；恢复主目录、移除附加目录后新建恢复。明暗主题 hover 留图。实现规格：`docs/project-primary-root-availability.md`。候选：`packages/desktop/test/e2e/conversation-session/projects/conversation-session-project-missing-primary-root.test.ts`，无模型请求；Host 单测补充普通文件、创建复检、远端状态透传。实际手机 shared-host 与跨系统验证待执行，窄布局不计手机链路覆盖。
+真实双 root 项目 → 移走主目录并 focus 刷新 → 标题置灰但可展开历史，行内/右键新建禁用且提示“该项目主文件夹已被删除或移动”；编辑入口与空项目可用，重载保留失效态；恢复主目录、移除附加目录后新建恢复。明暗主题 hover 留图。实现规格：`docs/project-primary-root-availability.md`。候选：`apps/desktop/test/e2e/conversation-session/projects/conversation-session-project-missing-primary-root.test.ts`，无模型请求；Host 单测补充普通文件、创建复检、远端状态透传。实际手机 shared-host 与跨系统验证待执行，窄布局不计手机链路覆盖。
 
 VP-ROOT-01 验证：Electron `desktop-e2e-20260915040304005-p4617-a7c863e28870130c` 1/1 通过，含明暗/390px 截图、键盘禁用语义和恢复后新建；3 个相关单测文件 16 项通过，root typecheck、desktop typecheck:e2e、lint 通过（48 个既有 warnings / 0 errors）。HEAD 增量架构检查 0 违规；默认全分支检查仍被既有 `packages/ui/src/root/resolveConversationWorkspaceTarget.ts` unmanaged-new-file 阻挡。真实手机 shared-host、远端服务器及 Windows/Linux GUI 未运行。保持 pending，未晋升 formal。
 
@@ -4462,7 +4462,7 @@ VP-ROOT-01 Windows 暂时跳过（2026-11-04）：Agent 进程以项目主目录
 
 真实本地项目与隔离历史 → 完整退出后移走目录 → 重启并打开同一历史：底部 `role=status` 提示可见、没有输入框和发送按钮、历史仍在、原目录不被重建。目录移回后侧栏刷新仍保持只读提示；完整重启后提示消失、输入框恢复。正常会话和无项目启动草稿无提示。Zai Light / Zai Dark、中英文、1200px / 390px 验证布局和完整文案；390px 收起桌面侧栏，窄屏不计实际手机 shared-host 覆盖。
 
-候选：`packages/desktop/test/e2e/conversation-session/projects/manual-review/pending/conversation-session-workspace-readonly-notice.test.ts`。无模型请求，使用两库历史夹具、真实文件移动与完整进程重启。旧界面红测 `desktop-e2e-20261028032129895-p69313-8bf13c6c3f77e8a3` 在提示不存在处失败；实现后 macOS Electron case-local replay `desktop-e2e-20261028033117579-p96364-e0a673d37c1207e1` 1/1 通过（构建源码证据 fresh-stable），包含八组主题/语言/宽度截图与布局边界断言、目录恢复后再次重启。基于最新 staging `bdcc1a838e` 提取后，macOS 回放 `desktop-e2e-20261028040655383-p96082-57334fd382348266` 再次 1/1 通过（fresh-stable）；窄屏设置改为先收起侧栏再缩窄，避免 resize 自动收起与 toggle 交错。未实测手机 shared-host、Windows/Linux；保持 pending，未晋升 formal 或加入 Docker。
+候选：`apps/desktop/test/e2e/conversation-session/projects/manual-review/pending/conversation-session-workspace-readonly-notice.test.ts`。无模型请求，使用两库历史夹具、真实文件移动与完整进程重启。旧界面红测 `desktop-e2e-20261028032129895-p69313-8bf13c6c3f77e8a3` 在提示不存在处失败；实现后 macOS Electron case-local replay `desktop-e2e-20261028033117579-p96364-e0a673d37c1207e1` 1/1 通过（构建源码证据 fresh-stable），包含八组主题/语言/宽度截图与布局边界断言、目录恢复后再次重启。基于最新 staging `bdcc1a838e` 提取后，macOS 回放 `desktop-e2e-20261028040655383-p96082-57334fd382348266` 再次 1/1 通过（fresh-stable）；窄屏设置改为先收起侧栏再缩窄，避免 resize 自动收起与 toggle 交错。未实测手机 shared-host、Windows/Linux；保持 pending，未晋升 formal 或加入 Docker。
 
 ## SCB：3.12.2 配置等待隔离
 
@@ -4496,7 +4496,7 @@ GLOBALDB-27/28（2026-09-15）：27 先完成启动，再终止同窗口 Host、
 
 ## 2026-09-15：Todo 146 静默启动
 
-SILENTDB-01～08 场景已按用户确认语义接纳，定义见 `docs/working-memory/provider-refactor/steps/todo-146-silent-database-startup.md`。启动 E2E 沿用 `packages/desktop/test/e2e/conversation-session/runtime/conversation-session-database-startup.test.ts`，状态 pending。GLOBALDB-01/27 无待迁移等锁时改为验证无文字 Logo 与 Root 不挂载；旧库确有待迁移才显示等待文字。新增已完成账本重启无文字、刷新保留静默、释放锁后进入且账本未变的断言。不继承旧 GUI 通过证据。
+SILENTDB-01～08 场景已按用户确认语义接纳，定义见 `docs/working-memory/provider-refactor/steps/todo-146-silent-database-startup.md`。启动 E2E 沿用 `apps/desktop/test/e2e/conversation-session/runtime/conversation-session-database-startup.test.ts`，状态 pending。GLOBALDB-01/27 无待迁移等锁时改为验证无文字 Logo 与 Root 不挂载；旧库确有待迁移才显示等待文字。新增已完成账本重启无文字、刷新保留静默、释放锁后进入且账本未变的断言。不继承旧 GUI 通过证据。
 
 ### 2026-09-11 来源提示对齐增量
 
@@ -4547,7 +4547,7 @@ message，有无 summary 时 child 正文相同。E2E 用空白 summary 验证�
 `subagent-respond-to-coordinator` 7/7、`background-notification-batch` 2/2、
 `background` 26/26，合计 40/40 通过；MCS 与非 MCS 均实际捕获 provider request body，
 并执行上述全文、角色、包装、顺序、唯一性、tool-result 批次及 metadata 不泄漏断言。
-证据见 `packages/desktop/.e2e-artifacts/runtime-input-e2e-20260911/`。
+证据见 `apps/desktop/.e2e-artifacts/runtime-input-e2e-20260911/`。
 
 同轮 `pnpm audit:conversation-session-coverage` 仍返回非零，但失败项与独立 HEAD
 逐项一致，属于本次改动之外的仓库基线：v4 attachment-layout 的 manifest/fixture
@@ -4557,7 +4557,7 @@ message，有无 summary 时 child 正文相同。E2E 用空白 summary 验证�
 全绿。当前证据仅覆盖 macOS Electron desktop-continuous，不扩展为手机真机、Windows
 或 Linux 验证。
 
-VP-MORE-01（accepted/pending，2026-09-15）：侧栏“显示更多”与任务标题、空态同字号，与“暂无任务”同默认颜色，hover/键盘聚焦提亮。候选 `packages/desktop/test/e2e/conversation-session/task-management/conversation-session-sidebar-show-more-typography.test.ts` 覆盖明暗主题、1200/390px、14/18px 界面字号与 5→6 分页，无 provider 请求；窄屏不代表手机远控实机。spec：`docs/ui/sidebar-show-more-typography.md`。
+VP-MORE-01（accepted/pending，2026-09-15）：侧栏“显示更多”与任务标题、空态同字号，与“暂无任务”同默认颜色，hover/键盘聚焦提亮。候选 `apps/desktop/test/e2e/conversation-session/task-management/conversation-session-sidebar-show-more-typography.test.ts` 覆盖明暗主题、1200/390px、14/18px 界面字号与 5→6 分页，无 provider 请求；窄屏不代表手机远控实机。spec：`docs/ui/sidebar-show-more-typography.md`。
 
 ## 草稿首发可见性（FSV，2026-09-15）
 
@@ -4604,7 +4604,7 @@ SSH 代表完整 Electron E2E；WSL/Docker 复用同一 adapter/backend 合同�
 | ----------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | R3A-DEV-06-desktop-authority  | 隔离 Desktop profile + SSH Source，远程项目激活 | 设置桌面硬件加速/浏览器策略，修改 Source 自动归档；本机 picker 选空数据目录保存并立即冷重启 | 桌面字段只落本机；自动归档只落 Source；本机 canary 被复制，Source 指针不变；新 Main 使用本机新配置   | accepted                                                                                                                                                                                                       |
 | R3A-DEV-06-authority-contract | 分离本机/Source 服务                            | 调用真实设置页的 Shell、托盘、网络、数据目录回调及失败路径                                  | 读写同端、失败无成功反馈、不回落另一端；终端 Profile/归档保留目标 Environment                        | accepted（focused contract）                                                                                                                                                                                   |
-| R3A-DEV-06-hooks-local-scope  | 远端项目 A 激活，本机项目在目录中               | Hooks 设置选本机项目 scope 新建并保存；再选远端项目 A scope 新建并保存                      | 本机 scope 只写本机 `.zcode/config.json`，远端无该钩子、无 EACCES；远端 scope 只写远端 A，本机不含它 | accepted；`packages/desktop/test/e2e/conversation-session/remote/configuration/conversation-session-r3-hooks-local-scope.test.ts`，2026-10-15 本地 Docker SSH 目标 PASS（`fixverify-20261015-160011`），未转正 |
+| R3A-DEV-06-hooks-local-scope  | 远端项目 A 激活，本机项目在目录中               | Hooks 设置选本机项目 scope 新建并保存；再选远端项目 A scope 新建并保存                      | 本机 scope 只写本机 `.zcode/config.json`，远端无该钩子、无 EACCES；远端 scope 只写远端 A，本机不含它 | accepted；`apps/desktop/test/e2e/conversation-session/remote/configuration/conversation-session-r3-hooks-local-scope.test.ts`，2026-10-15 本地 Docker SSH 目标 PASS（`fixverify-20261015-160011`），未转正 |
 
 ## RPN. 平铺项目导航与远程项目优先
 
@@ -4633,13 +4633,13 @@ SSH 代表完整 Electron E2E；WSL/Docker 复用同一 adapter/backend 合同�
 
 RPN-16 回归（2026-09-16）：`remoteWorkspacePreparation.test.ts` 覆盖真实目录删除后的手动/自动恢复、恢复目录后重试与取消；`serverRemoteConnection.test.ts` 覆盖真实 File RPC 的 ENOENT 与共享连接存活；`remoteWorkspaceDirectoryRecovery.test.ts` 覆盖失败发起项目与两个 sibling 的隔离。185 条相关测试通过。本地项目导航 E2E 重跑 1/1 通过，run `desktop-e2e-20260916150456883-p88284-c3ee928bcbf4fc2e`；它只证明导航/离线条目保留，不能替代真实 SSH 三项目删除场景或手机 E2E。
 
-本地 E2E：`packages/desktop/test/e2e/conversation-session/projects/conversation-session-rpn-project-navigation.test.ts`；run `desktop-e2e-20260916060143354-p74119-7eab82eb8a75775c` 通过。未执行人工转正或 Docker 准入；本地 fixture 不等于真实远端验证。
+本地 E2E：`apps/desktop/test/e2e/conversation-session/projects/conversation-session-rpn-project-navigation.test.ts`；run `desktop-e2e-20260916060143354-p74119-7eab82eb8a75775c` 通过。未执行人工转正或 Docker 准入；本地 fixture 不等于真实远端验证。
 
 2026-09-16 连接意图修复：RPN-05/06/08 补充真实表单组件回归，覆盖跨设备凭据清理、明确新建/改选线路取消旧目录、原目录跨安装重试保留、已有下载方式回填与收起保留。上述 pending E2E 已补设备 A → B 密码清空及新旧线路下载方式断言，run `desktop-e2e-20260916065031134-p97183-32bff41d1e35e7a9` 通过；成功连接后的目录绑定仍为组件边界验证，未扩大真实 transport / 手机验证范围。
 
 ## 通用 / 编程界面模式 M1
 
-范围与 MODE-01～07 用例见 [模式验证矩阵](testing/general-coding-mode-verification.md)。新增桌面用例位于 `packages/desktop/test/e2e/ui-shell/navigation/general-coding-mode.test.ts`，覆盖设置偏好、入口隐藏和已有面板保留；已人工验收并转为 ui-shell 正式用例，尚未加入 Docker preset。对话展示由组件单测补充，验证状态以该矩阵为准。
+范围与 MODE-01～07 用例见 [模式验证矩阵](testing/general-coding-mode-verification.md)。新增桌面用例位于 `apps/desktop/test/e2e/ui-shell/navigation/general-coding-mode.test.ts`，覆盖设置偏好、入口隐藏和已有面板保留；已人工验收并转为 ui-shell 正式用例，尚未加入 Docker preset。对话展示由组件单测补充，验证状态以该矩阵为准。
 
 ## TTFT01 — 本地发送阶段遥测
 
@@ -4711,7 +4711,7 @@ Memory MEM08 埋点补充（2026-09-17）：现有 Desktop Memory 用例同时�
 
 | Case              | 前置 / 操作 / 断言                                                                                                                                                       | 证据                                                                                                                                                                                                                           |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| RDUX-08-01        | SSH 项目草稿 → 设置设备卡主动断开并返回 → 横幅、占位、草稿可见且不能发送                                                                                                 | `packages/desktop/test/e2e/conversation-session/remote/connection/conversation-session-ssh-disconnect-experience.test.ts`，真实 SSH PASS（`r3-server-rdux08-visual-20260928-04`）；未转正                                      |
+| RDUX-08-01        | SSH 项目草稿 → 设置设备卡主动断开并返回 → 横幅、占位、草稿可见且不能发送                                                                                                 | `apps/desktop/test/e2e/conversation-session/remote/connection/conversation-session-ssh-disconnect-experience.test.ts`，真实 SSH PASS（`r3-server-rdux08-visual-20260928-04`）；未转正                                      |
 | RDUX-08-02        | 已保存完整凭据 → 项目行重连 → 全过程无向导、恢复同一项目、草稿不自动发送且无排队                                                                                         | 同上，真实 SSH PASS；未转正                                                                                                                                                                                                    |
 | RDUX-08-03        | 设置页重连 → 关闭向导并留在设备管理 → 无新增项目、设备保持连接，返回后原草稿保留                                                                                         | 同上，真实 SSH PASS；未转正                                                                                                                                                                                                    |
 | RDUX-08-04        | 普通失败查看 / 缺凭据 / 安装 / 升级 / 身份等待 → 连接步骤、日志、保留原目录                                                                                              | `remoteProjectReconnectIntent`、`sshDialogFlow` 单测；SSH 凭据路径沿用 SSH-P0-CONN-06                                                                                                                                          |
@@ -4735,7 +4735,7 @@ RDUX-MOBILE-DRAFT 复用 RDUX-08-07 已定义的“保持当前聊天 owner”�
 | 未挂回与终态未连接 | 关闭启动自动重连并重启 → 原 B 页签横幅/占位，无远端 pane；再次连接时连接占位先于内容，随后进入 B 草稿；点击原任务后显示历史                                                                           | pending；real SSH E2E PASS                                                                                                                                                                                                                           |
 | 目标会话不存在     | 冷启动不消费持久化会话选择；已删除任务不会被自动打开；运行期间目标查空的回退由独立会话删除覆盖                                                                                                        | pending；real SSH E2E PASS                                                                                                                                                                                                                           |
 | 手机恢复边界       | 桌面 pane 恢复不读写手机 replayable 选择；回归现有手机远控测试                                                                                                                                        | pending；真实 relay + SSH E2E PASS                                                                                                                                                                                                                   |
-| 横幅重连经向导恢复 | A 已有会话 → 链路被对端重置（ECONNRESET）至在线恢复预算耗尽 → 会话横幅显示“无法连接到主机”而非安装预检失败 → 恢复链路，点横幅“重新连接”再点向导“重试” → 不点击任务即回到 A 原会话                     | pending；`packages/desktop/test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-banner-reconnect.test.ts`；2026-10-15 本地 Docker SSH 目标 + macOS Electron PASS（`fixverify-20261015-155653`），不据此宣称转正或 CI 准入 |
+| 横幅重连经向导恢复 | A 已有会话 → 链路被对端重置（ECONNRESET）至在线恢复预算耗尽 → 会话横幅显示“无法连接到主机”而非安装预检失败 → 恢复链路，点横幅“重新连接”再点向导“重试” → 不点击任务即回到 A 原会话                     | pending；`apps/desktop/test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-banner-reconnect.test.ts`；2026-10-15 本地 Docker SSH 目标 + macOS Electron PASS（`fixverify-20261015-155653`），不据此宣称转正或 CI 准入 |
 | 横幅：握手前断开   | 接上一行，A 已重新上线 → 链路被对端正常关闭（FIN，ssh2 报 Connection lost before handshake，无系统错误码）至在线恢复预算耗尽 → 会话横幅显示“自动恢复已停止”的处理说明，不显示“设备环境不满足安装要求” | pending；同一 spec 第二条用例；2026-10-15 本地 Docker SSH 目标 + macOS Electron PASS（`fixverify-probe-20261015-165129`），修复前代码同用例 FAIL（显示安装预检失败），不据此宣称转正或 CI 准入                                                       |
 
 本地证据：冷启动/重连 `r3-server-rdux09-cold-20260928-03`；混合 open set 与原远程焦点 `r3-server-rdux09-mixed-20260928-01`。均为隔离 Linux Docker SSH 目标 + macOS Electron，不据此宣称人工转正或 CI 准入。
@@ -4748,7 +4748,7 @@ RDUX-09 手机联动证据：`r3-server-rdux09-mobile-20260928-01`，Chrome 手�
 
 | Case       | Setup / Action / Assertions                                                                                                                                                                            | 自动化                                                                                                                           |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| RDUX-10-01 | 隔离 SSH 首装目标 + 设置分类表单的 config Host → 只填写目标 / 输入密码 / 显式添加 / 安装确认 → 留在设置并定位设备；不再固定旧三屏点击数量                                                              | `packages/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-ssh-remote-three-screen.test.ts`，Pending |
+| RDUX-10-01 | 隔离 SSH 首装目标 + 设置分类表单的 config Host → 只填写目标 / 输入密码 / 显式添加 / 安装确认 → 留在设置并定位设备；不再固定旧三屏点击数量                                                              | `apps/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-ssh-remote-three-screen.test.ts`，Pending |
 | RDUX-10-02 | 旧统一列表最近目录路径由 RDUX15 项目流程替代；当前候选改验设置内同一 SSH Profile 的离线添加重连不产生重复设备                                                                                          | 同上，Pending                                                                                                                    |
 | RDUX-10-03 | 独立 TCP 目标 pending → 从设置收起后返回项目区，后台不弹窗 → 返回远程设备设置查看同一进度与失败 → 查看不重复拨号；再次收起并显式取消旧操作后，新入口进入分类表单，连接完成留在设置；关闭后新建表单为空 | 同上，Pending                                                                                                                    |
 | RDUX-10-04 | 设置分类表单、完成设备卡、收起失败卡片；浅色/深色 × 1440/900px；新表单另由 RDUX15 覆盖中英文和窄窗口                                                                                                   | 同上，Pending；手机 `/remote` 沿现有回归边界                                                                                     |
@@ -4761,17 +4761,17 @@ RDUX-09 手机联动证据：`r3-server-rdux09-mobile-20260928-01`，Chrome 手�
 
 | Case       | Setup / Action / Assertions                                                                                                                                                                                            | 自动化                                                                                                                                  |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| RDUX-11-01 | 独立用户首装 → 阶段内安装确认显示发布版本、远端 home 下的实际安装位置和真实包大小；第一阶段无遮挡；设置连接完成后定位设备；目录边界提示由项目流程覆盖                                                                  | `packages/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-ssh-remote-three-screen.test.ts`，Pending        |
+| RDUX-11-01 | 独立用户首装 → 阶段内安装确认显示发布版本、远端 home 下的实际安装位置和真实包大小；第一阶段无遮挡；设置连接完成后定位设备；目录边界提示由项目流程覆盖                                                                  | `apps/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-ssh-remote-three-screen.test.ts`，Pending        |
 | RDUX-11-02 | 错误密码 → 当前连接阶段内补密码 → 原目标成功；错误详情与日志可见，不回到配置表单                                                                                                                                       | `conversation-session-ssh-remote-connection-p0.test.ts`，沿用 SSH-P0-CONN-01/02                                                         |
-| RDUX-11-03 | TCP 拒绝连接 → 分类原因、重试与返回配置；日志自动展开                                                                                                                                                                  | `packages/desktop/test/e2e/conversation-session/remote/connection/conversation-session-remote-connection-log-contract.test.ts`，Pending |
+| RDUX-11-03 | TCP 拒绝连接 → 分类原因、重试与返回配置；日志自动展开                                                                                                                                                                  | `apps/desktop/test/e2e/conversation-session/remote/connection/conversation-session-remote-connection-log-contract.test.ts`，Pending |
 | RDUX-11-04 | 目录显示完整路径与名称保存反馈；首次介绍点击「知道了」才写新标记 1，第二项目及重启不重复；最近/远端 chip 导航和读取失败由向导 DOM 回归覆盖；连接/目录屏浅色深色 × 1440/900px 截图                                      | 三屏 pending spec + `remoteConnectionDirectoryNavigation.test.ts`                                                                       |
-| RDUX-11-05 | 2FA 主机（keyboard-interactive 先问密码再问动态口令）+ 正确密码 → 连接中屏显示“服务器要求额外验证”与改用私钥说明；不显示密码输入框，不提示“检查用户名、密码或私钥”                                                     | `packages/desktop/test/e2e/conversation-session/remote/installation/conversation-session-ssh-unsupported-target-errors.test.ts`，formal |
+| RDUX-11-05 | 2FA 主机（keyboard-interactive 先问密码再问动态口令）+ 正确密码 → 连接中屏显示“服务器要求额外验证”与改用私钥说明；不显示密码输入框，不提示“检查用户名、密码或私钥”                                                     | `apps/desktop/test/e2e/conversation-session/remote/installation/conversation-session-ssh-unsupported-target-errors.test.ts`，formal |
 | RDUX-11-06 | 已撤销（2026-10-20）：旧 glibc / musl 改为只在连接日志警告并继续安装或连接，不再显示“设备的系统版本不受支持”；警告路径由 R3A-BLD-09 old-glibc 子用例（`conversation-session-r3-install-environment.test.ts`）覆盖      | retired                                                                                                                                 |
 | RDUX-11-07 | 登录 shell 模拟中文 Windows PowerShell（`/bin/sh` 找不到，GBK 报错并带英文 `CommandNotFoundException` 特征）→ 显示“不支持该设备的系统”与改用 WSL 说明；原因不是乱码；RDUX-11-05～09 错误屏浅色/深色 × 1440/900px 截图  | 同上，Pending                                                                                                                           |
 | RDUX-11-08 | 登录 shell 只输出 GBK 报错（如中文 cmd 的“系统找不到指定的路径。”）并非零退出 → 显示预检失败并保留原始 stderr 诊断；不显示“不支持该设备的系统”，乱码不作为 Windows 证据                                                | 同上，Pending                                                                                                                           |
 | RDUX-11-09 | 同一轮 keyboard-interactive 里重复问 `Password:` 的主机（用例内启动的 ssh2 模拟服务端，非 OpenSSH）+ 错误密码 → 显示“SSH 认证失败”，连接中屏就地出现密码输入框；不显示“服务器要求额外验证”，提示轮数不作为二次验证证据 | 同上，Pending                                                                                                                           |
 | RDUX-11-10 | `uname -m` 被包装成 riscv64 的 Linux 主机（真实 OpenSSH）→ 确认安装后显示“不支持该设备的系统”，不显示下载失败；详细信息保留完整原因（“…只提供 Linux、macOS 的 x64 与 arm64 版本”），不出现 `[redacted-path]`           | 同上，Pending                                                                                                                           |
-| RDUX-11-11 | 真实 SSH 容器的探测输出为空、缺少 PLATFORM / ARCH / ROOT / INSTALLED / END、INSTALLED 非法或 uname 失败 → 显示预检失败与具体原因；不显示系统不支持，不进入安装确认                                                     | `packages/desktop/test/e2e/conversation-session/remote/installation/conversation-session-ssh-probe-validation.test.ts`，formal          |
+| RDUX-11-11 | 真实 SSH 容器的探测输出为空、缺少 PLATFORM / ARCH / ROOT / INSTALLED / END、INSTALLED 非法或 uname 失败 → 显示预检失败与具体原因；不显示系统不支持，不进入安装确认                                                     | `apps/desktop/test/e2e/conversation-session/remote/installation/conversation-session-ssh-probe-validation.test.ts`，formal          |
 | RDUX-11-12 | 正常首装及项目绑定 → 主动断开 → 已有设备的 INSTALLED 输出丢失 → 连接失败但 Source 身份、已安装状态和项目历史不变 → 恢复输出后同一 Source 重连成功且不重装                                                              | 同上，Pending                                                                                                                           |
 
 2026-10-27 探测校验（ZCT-2114700808714715136，RDUX-11-11/12）验证：
@@ -4780,15 +4780,15 @@ RDUX-09 手机联动证据：`r3-server-rdux09-mobile-20260928-01`，Chrome 手�
 - 路径 A：macOS Desktop → 本机新建 Linux Docker 容器，`uname -m=aarch64`。运行 `node harness/remote/run-local-docker.mjs`，依次传入 `conversation-session-ssh-probe-validation.test.ts`（pending）、`conversation-session-ssh-remote-p0.test.ts`、`conversation-session-ssh-remote-connection-p0.test.ts`、`conversation-session-r3-docker-transport.test.ts`（pending）的仓库完整路径；设置 `ZCODE_E2E_MANUAL_REVIEW_HOLD_MS=1`，新探测用例的框架外层预算与用例的 15 分钟预算对齐。
 - `local-docker-20261027034645-ee2f6f`：8 类无效探测、双 SSH workspace 的 4 次发送、错误密码纠正、Docker 数字 UID 首装共 4 条用例 PASS。该批次保留一次正常首装的 daemon `starting` 就绪超时，以及 Docker 用例缺少目标变量的前置失败，不能称为整批通过。前者未修改产品超时；后者让既有用例兼容本机 runner 的 `ZCODE_E2E_SSH_CONTAINER`（显式 `R3_DOCKER_TARGET` 仍优先）。
 - 定向复验沿用同一 runner：`ZCODE_E2E_MOCHA_GREP='RDUX-11-12|R3A-TRN-01 独立'` 的 `local-docker-20261027042207-cf96c9` 验证 Docker 安装、Provisioning、首发与断开重连 PASS；`ZCODE_E2E_MOCHA_GREP='RDUX-11-12'` 的最终 `local-docker-20261027044409-9d32e8` 为 1/1 PASS、退出 0。已有 Source 经 `online → failed(remote-preflight-failed) → online`，内存及持久化安装状态始终为 `installed`，Profile 绑定、项目历史及 `current.json` 保持；恢复走原错误面板的“重试”，没有重新安装。中间运行的弹窗遮挡、错误地按可选 `sourceServerId` 定位瞬态状态等用例缺陷也保留原始记录；最终按契约用 `profileId` 定位状态，持久身份另行断言。
-- 最终为 6 条不同用例分批全部 PASS；各批次证据位于 `packages/desktop/.e2e-artifacts/<runId>/summary.json`，最终批次另有 `probe-validation.json` 与 `combined-verification.json`。新增用例保持 Pending，未转正或加入 CI。全仓类型检查、E2E 类型检查、lint（0 errors）、架构、fixture 校验和覆盖率审计通过；受影响工程测试选择器未命中测试。另有同实现的 21 项隔离模块边界检查通过，不能替代上述真实 SSH / Docker 证据。
+- 最终为 6 条不同用例分批全部 PASS；各批次证据位于 `apps/desktop/.e2e-artifacts/<runId>/summary.json`，最终批次另有 `probe-validation.json` 与 `combined-verification.json`。新增用例保持 Pending，未转正或加入 CI。全仓类型检查、E2E 类型检查、lint（0 errors）、架构、fixture 校验和覆盖率审计通过；受影响工程测试选择器未命中测试。另有同实现的 21 项隔离模块边界检查通过，不能替代上述真实 SSH / Docker 证据。
 - 未覆盖 Windows 开发机、WSL、真实跨机网络、VPN、live 模型账号及用户原服务器；本修复不声明已确认该用户“旧版可连接”的上游原因。
 
 本票沿用已确认的向导 UI / Source Server 服务 / SSH E2E 边界。桌面 continuous 与手机 replayable 不改变 owner 或恢复协议；新只读任务清单不写入远端持久化 status 格式，旧远端不支持时明确显示清单不可用。
 
 2026-09-29 RDUX-11 最终真实 SSH 证据：`desktop-e2e-20260928171512189-p86116-9ec1bbe80ceb67aa`，上述 4 个 spec 通过，首装 4 次点击/1 次输入。安装和目录两屏包含浅色/深色 × 1440/900px 截图；Pending 状态不变。只读安装信息及任务清单的范围扩展已于同日经用户确认，父规格同步完成。
 
-RDUX-11-05～07 来自 3.14/3.15 远程反馈复核（2026-10-18）的 A1/A8/二次验证修复，目标为本机隔离 Docker sshd：2FA 用 pam_google_authenticator，glibc 用 ubuntu:18.04，Windows shell 与只有乱码的 shell 用替换登录 shell 的模拟（不是真实 Windows OpenSSH）。由环境变量 `ZCODE_E2E_SSH_SECOND_FACTOR_TARGET`、`ZCODE_E2E_SSH_WINDOWS_SHELL_TARGET`、`ZCODE_E2E_SSH_GARBLED_SHELL_TARGET`（格式 `user:password@host:port`）提供。2026-10-18 复核后 RDUX-11-07 改为带 PowerShell 英文特征的模拟，新增 RDUX-11-08：stderr 只有乱码时不能推断 Windows（POSIX 启动脚本、`wsl.exe` UTF-16LE 提示同样会产生），只有本地编码报错的真实 Windows 主机也显示预检失败，这是已知取舍。RDUX-11-09 的目标由用例在测试进程内启动的 ssh2 模拟服务端提供（同一轮 keyboard-interactive 连续 3 次问 `Password:`），不需要环境变量；OpenSSH + Linux-PAM 的 `pam_get_authtok` 会复用已缓存的密码，叠加两个 `pam_unix` 也只问一次，造不出该场景。2026-10-19 本机 macOS Electron（replay，`E2E_PROVIDER_REPLAY_FIXTURE_PATH=…/upstream/common.json`）实跑 RDUX-11-05～08 1/1 PASS：目标均由 `zcode-ssh-linux:arm64` 派生（2FA 装 `libpam-google-authenticator`；PowerShell/乱码两个用户的登录 shell 换成用 `iconv -t GBK` 输出报错并 `exit 1` 的脚本），glibc 仍用 ubuntu:18.04；16 张截图人工检查，RDUX-11-08 显示“远端环境检查失败”，详细信息与连接日志保留原始乱码，artifact `packages/desktop/.e2e-artifacts/ssh-unsupported-target-errors-r2-20261019/`。同日 RDUX-11-05～09 再跑 2/2 PASS（artifact `packages/desktop/.e2e-artifacts/ssh-unsupported-target-errors-r1-20261019/`）：RDUX-11-09 错误密码时模拟服务端发出 3 轮 `Password:`，连接中屏显示“SSH 认证失败”并就地出现密码框；补正确密码后认证通过并进入安装确认；RDUX-11-05（真实 OpenSSH + pam_google_authenticator，提示 `Verification code:`）仍显示“服务器要求额外验证”。20 张截图人工检查无溢出。2026-10-18 本机 macOS Electron 实跑 1/1 PASS（replay 模式，无模型请求），三类错误屏 × 浅色/深色 × 1440/900px 共 12 张截图人工检查无溢出；保留 Pending，未转正或 CI 准入。 2026-10-20 合并 staging 后 RDUX-11-06 撤销（旧 glibc / musl 只警告不拦截），用例删除该项，不再需要 `ZCODE_E2E_SSH_OLD_GLIBC_TARGET`；上述 2026-10-18/19 的 PASS 记录含 RDUX-11-06，属撤销前证据。 2026-10-22 新增 RDUX-11-10：目标由 `zcode-remote-ssh:test` 派生，`/usr/local/bin/uname` 对 `-m` 输出 riscv64，由 `ZCODE_E2E_SSH_RISCV64_TARGET` 提供。安装确认的预览吞掉发行包解析失败，用户点“安装并继续”后才显示错误，这是现有行为。修复前 `local-docker-20261021155643-0ce5c4` 失败，详细信息只剩“…只提供 Linux [redacted-path]”；修复后 RDUX-11-05～10 全量 2/2 PASS（`local-docker-20261021161301-793a44`），RDUX-11-10 错误屏浅色/深色 × 1440/900px 截图人工检查，原因完整。
-R3A-UI-04 / RDUX-11-04 回归（2026-10-12 macOS 真实 SSH 1/1 PASS，仍 pending）：设备添加成功返回项目草稿，不提前显示或消费持续运行说明；首次显式打开项目的远端目录浏览才显示提示并写原已读版本。关闭提示、第二个项目和应用重启不重复；本地目录不消费远端提示。对应 `conversation-session-r3-boundary-ack.test.ts`，证据 `packages/desktop/.e2e-artifacts/r3-server-review-20261012-boundary/`。
+RDUX-11-05～07 来自 3.14/3.15 远程反馈复核（2026-10-18）的 A1/A8/二次验证修复，目标为本机隔离 Docker sshd：2FA 用 pam_google_authenticator，glibc 用 ubuntu:18.04，Windows shell 与只有乱码的 shell 用替换登录 shell 的模拟（不是真实 Windows OpenSSH）。由环境变量 `ZCODE_E2E_SSH_SECOND_FACTOR_TARGET`、`ZCODE_E2E_SSH_WINDOWS_SHELL_TARGET`、`ZCODE_E2E_SSH_GARBLED_SHELL_TARGET`（格式 `user:password@host:port`）提供。2026-10-18 复核后 RDUX-11-07 改为带 PowerShell 英文特征的模拟，新增 RDUX-11-08：stderr 只有乱码时不能推断 Windows（POSIX 启动脚本、`wsl.exe` UTF-16LE 提示同样会产生），只有本地编码报错的真实 Windows 主机也显示预检失败，这是已知取舍。RDUX-11-09 的目标由用例在测试进程内启动的 ssh2 模拟服务端提供（同一轮 keyboard-interactive 连续 3 次问 `Password:`），不需要环境变量；OpenSSH + Linux-PAM 的 `pam_get_authtok` 会复用已缓存的密码，叠加两个 `pam_unix` 也只问一次，造不出该场景。2026-10-19 本机 macOS Electron（replay，`E2E_PROVIDER_REPLAY_FIXTURE_PATH=…/upstream/common.json`）实跑 RDUX-11-05～08 1/1 PASS：目标均由 `zcode-ssh-linux:arm64` 派生（2FA 装 `libpam-google-authenticator`；PowerShell/乱码两个用户的登录 shell 换成用 `iconv -t GBK` 输出报错并 `exit 1` 的脚本），glibc 仍用 ubuntu:18.04；16 张截图人工检查，RDUX-11-08 显示“远端环境检查失败”，详细信息与连接日志保留原始乱码，artifact `apps/desktop/.e2e-artifacts/ssh-unsupported-target-errors-r2-20261019/`。同日 RDUX-11-05～09 再跑 2/2 PASS（artifact `apps/desktop/.e2e-artifacts/ssh-unsupported-target-errors-r1-20261019/`）：RDUX-11-09 错误密码时模拟服务端发出 3 轮 `Password:`，连接中屏显示“SSH 认证失败”并就地出现密码框；补正确密码后认证通过并进入安装确认；RDUX-11-05（真实 OpenSSH + pam_google_authenticator，提示 `Verification code:`）仍显示“服务器要求额外验证”。20 张截图人工检查无溢出。2026-10-18 本机 macOS Electron 实跑 1/1 PASS（replay 模式，无模型请求），三类错误屏 × 浅色/深色 × 1440/900px 共 12 张截图人工检查无溢出；保留 Pending，未转正或 CI 准入。 2026-10-20 合并 staging 后 RDUX-11-06 撤销（旧 glibc / musl 只警告不拦截），用例删除该项，不再需要 `ZCODE_E2E_SSH_OLD_GLIBC_TARGET`；上述 2026-10-18/19 的 PASS 记录含 RDUX-11-06，属撤销前证据。 2026-10-22 新增 RDUX-11-10：目标由 `zcode-remote-ssh:test` 派生，`/usr/local/bin/uname` 对 `-m` 输出 riscv64，由 `ZCODE_E2E_SSH_RISCV64_TARGET` 提供。安装确认的预览吞掉发行包解析失败，用户点“安装并继续”后才显示错误，这是现有行为。修复前 `local-docker-20261021155643-0ce5c4` 失败，详细信息只剩“…只提供 Linux [redacted-path]”；修复后 RDUX-11-05～10 全量 2/2 PASS（`local-docker-20261021161301-793a44`），RDUX-11-10 错误屏浅色/深色 × 1440/900px 截图人工检查，原因完整。
+R3A-UI-04 / RDUX-11-04 回归（2026-10-12 macOS 真实 SSH 1/1 PASS，仍 pending）：设备添加成功返回项目草稿，不提前显示或消费持续运行说明；首次显式打开项目的远端目录浏览才显示提示并写原已读版本。关闭提示、第二个项目和应用重启不重复；本地目录不消费远端提示。对应 `conversation-session-r3-boundary-ack.test.ts`，证据 `apps/desktop/.e2e-artifacts/r3-server-review-20261012-boundary/`。
 
 ### RDUX-13 设置设备卡与更新（accepted）
 
@@ -4796,7 +4796,7 @@ RDUX-13-LOG-01（2026-11-11）：同次操作连续下载进度在设备更新�
 
 | 用例       | 设置、动作与断言                                                                                                                                                                                                                      | 证据入口                                                                                                                                                                                                                     |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RDUX-13-01 | 真实 SSH 成功后设备行展开显示连接、项目；在线缺少草稿缓存、断线后残留其他项目缓存时，点击最近项目直接打开原项目并校正草稿范围，项目 ID 与入口数不变，不出现创建弹窗；更多菜单含设备信息                                               | `packages/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-remote-device-cards.test.ts`                                                                                                          |
+| RDUX-13-01 | 真实 SSH 成功后设备行展开显示连接、项目；在线缺少草稿缓存、断线后残留其他项目缓存时，点击最近项目直接打开原项目并校正草稿范围，项目 ID 与入口数不变，不出现创建弹窗；更多菜单含设备信息                                               | `apps/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-remote-device-cards.test.ts`                                                                                                          |
 | RDUX-13-02 | 未占用端口连接失败 → 无新增设备卡 → 默认折叠未完成区域 → 展开；再加 IPv6（`::1`）失败线路：无预留，读目录与 `connectHost` 正常 → 清理全部成功，预留释放                                                                               | 同上                                                                                                                                                                                                                         |
 | RDUX-13-03 | 浅色/深色 × 1440/900/480px，设备列表（展开、高亮）与未完成列表截图                                                                                                                                                                    | 同上；480px 是桌面窄屏，手机不开放设备管理                                                                                                                                                                                   |
 | RDUX-13-04 | 同设备跨连接/重连/重启去重；稍后仅本次运行；可选更新不弹 toast；强制更新任务清单                                                                                                                                                      | 独立断言待补；历史单测：`retired:packages/ui/test/sourceServerUpdateNotifications.test.ts`、`retired:packages/ui/test/sourceServerUpdatePreferences.test.ts`、`retired:packages/ui/test/sourceServerManagementPanel.test.ts` |
@@ -4983,17 +4983,17 @@ RPN-06 追加回归：默认 Profile 不受备用线路旧失败影响；绑定�
 
 | Case                  | 范围                                                                                                                                                                | 自动化入口                                                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| RDUX15-10/18/20/21/22 | 设置新增 SSH、普通 Profile 重连、同 SSH Source 在线复用、Docker 独立环境添加、Esc 取消；安装确认沿用真实链路；不打开目录、不新增项目/聊天；中英文、深浅主题和窄窗口 | `packages/desktop/test/e2e/conversation-session/runtime/conversation-session-settings-connection-completion.test.ts` |
+| RDUX15-10/18/20/21/22 | 设置新增 SSH、普通 Profile 重连、同 SSH Source 在线复用、Docker 独立环境添加、Esc 取消；安装确认沿用真实链路；不打开目录、不新增项目/聊天；中英文、深浅主题和窄窗口 | `apps/desktop/test/e2e/conversation-session/runtime/conversation-session-settings-connection-completion.test.ts` |
 
 时序及迟到结果、原项目安装/升级完成意图由 `packages/ui/test/remoteConnectionFlowRecovery.test.ts` 回归。真实 WSL、Windows/Linux 和手机 relay 未在本票当前运行环境验证。
 
-2026-10-12：macOS 原生 SSH/Docker 2/2 通过，证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261012101254815-p39412-0d279d20ad5c072b/`；既有缺凭据回填专项 1/1 通过，证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261012101356498-p39966-214ee0d1c7e9b02c/`。仍为 pending，未人工转正或加入 CI。WSL、手机按用户要求列为 TODO，未执行 Windows/Linux 桌面 E2E。
+2026-10-12：macOS 原生 SSH/Docker 2/2 通过，证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261012101254815-p39412-0d279d20ad5c072b/`；既有缺凭据回填专项 1/1 通过，证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261012101356498-p39966-214ee0d1c7e9b02c/`。仍为 pending，未人工转正或加入 CI。WSL、手机按用户要求列为 TODO，未执行 Windows/Linux 桌面 E2E。
 
 ### RDUX15 分类添加远程设备（accepted，pending）
 
 | Case               | 验证切入点                                                                                                                        | 候选用例                                                                                                             |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| RDUX15-04/05/23/24 | 真实设置新建直达默认 SSH；真实 SSH config 与 Docker 发现只填写，显式提交；SSH/Docker 手填与完成；中英文、深浅主题、480px 窗口表单 | `packages/desktop/test/e2e/conversation-session/runtime/conversation-session-settings-connection-completion.test.ts` |
+| RDUX15-04/05/23/24 | 真实设置新建直达默认 SSH；真实 SSH config 与 Docker 发现只填写，显式提交；SSH/Docker 手填与完成；中英文、深浅主题、480px 窗口表单 | `apps/desktop/test/e2e/conversation-session/runtime/conversation-session-settings-connection-completion.test.ts` |
 
 候选沿用 #16 的独立完成检查及 case-local fixture，不代表 formal/CI 准入。Windows WSL 与手机真实环境按本轮用户要求保留 TODO，不以 macOS 类型门禁或 SSH/Docker 结果替代。发现失败、迟到响应与目标凭据隔离由 `remoteConnectionFlowRecovery.test.ts` 的公开 UI/flow 接口验证。
 
@@ -5001,7 +5001,7 @@ RPN-06 追加回归：默认 Profile 不受备用线路旧失败影响；绑定�
 
 | Case     | 范围                                                                                                                                                                        | 自动化入口                                                                                                           |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| RDUX27-1 | 已保存 SSH 线路主机改为 `.invalid`，真实 `ENOTFOUND` 给出「修改主机」；从该入口打开编辑弹窗后清空用户名并保存，错误显示在用户名下方，焦点落在用户名，不被主机的入口提示抢走 | `packages/desktop/test/e2e/conversation-session/runtime/conversation-session-settings-connection-completion.test.ts` |
+| RDUX27-1 | 已保存 SSH 线路主机改为 `.invalid`，真实 `ENOTFOUND` 给出「修改主机」；从该入口打开编辑弹窗后清空用户名并保存，错误显示在用户名下方，焦点落在用户名，不被主机的入口提示抢走 | `apps/desktop/test/e2e/conversation-session/runtime/conversation-session-settings-connection-completion.test.ts` |
 
 2026-10-14：macOS Desktop → 隔离 Linux arm64 SSH 容器，整份 spec 3/3 通过；把聚焦选择器临时改回修复前写法时该 case 失败（焦点落在主机）。仍为 pending。Docker 空容器下拉文案依赖本机 Docker 状态，由 `packages/ui/test/remoteNewConnectionForm.test.ts` 覆盖。
 
@@ -5009,7 +5009,7 @@ RPN-06 追加回归：默认 Profile 不受备用线路旧失败影响；绑定�
 
 | 场景                     | 覆盖                                                                                                                                     | candidate                                                                                                       |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| RDUX15-01/06/07/08/09/17 | 真实侧栏加号、零/多目录、换设备确认、Source 已识别无项目成员、在线浏览、离线目录/已有项目连接期间保持原页签、中文/英文、深浅主题及窄窗口 | `packages/desktop/test/e2e/conversation-session/projects/conversation-session-project-device-selection.test.ts` |
+| RDUX15-01/06/07/08/09/17 | 真实侧栏加号、零/多目录、换设备确认、Source 已识别无项目成员、在线浏览、离线目录/已有项目连接期间保持原页签、中文/英文、深浅主题及窄窗口 | `apps/desktop/test/e2e/conversation-session/projects/conversation-session-project-device-selection.test.ts` |
 
 WSL、手机实机验证按用户决定留 TODO；本票不以 macOS SSH 运行替代。
 
@@ -5027,7 +5027,7 @@ WSL、手机实机验证按用户决定留 TODO；本票不以 macOS SSH 运行�
 
 | 场景            | 覆盖                                                                                                         | candidate                                                                                                               |
 | --------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| RDUX15-15/16/20 | 原项目身份、同目录双项目、历史任务归属、重复添加和取消后列表迟到；只读兼容由 UI/服务合同覆盖，真实旧远端待验 | `packages/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-existing-remote-project.test.ts` |
+| RDUX15-15/16/20 | 原项目身份、同目录双项目、历史任务归属、重复添加和取消后列表迟到；只读兼容由 UI/服务合同覆盖，真实旧远端待验 | `apps/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-existing-remote-project.test.ts` |
 
 2026-10-12：已有远程项目 E2E 在合入 #20 后通过（`desktop-e2e-20261012110913073-p90850-7427869e2d36d636`）。核对原 projectId、taskId 与归属，同目录双项目、重复入口幂等、草稿返回与取消迟到；离线连接后继续列表。8 组中英/深浅/宽窄截图与逐行内容边界断言通过。旧端兼容使用 legacy 服务/UI fixture；旧二进制、WSL、手机未实跑；仍为 pending。
 
@@ -5063,14 +5063,14 @@ WSL、手机实机验证按用户决定留 TODO；本票不以 macOS SSH 运行�
 
 #### #24 多项目明确选择候选
 
-- `packages/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-chat-remote-project-choice.test.ts`：真实聊天菜单与 SSH 连接，同目录两个长名称项目分别选择和真实发送；精确目录排除父／子目录及软删项；保留两项目任务身份；顶层 Escape 恢复原草稿；候选在选择前被删除时错误、保持禁发；中英文、深浅主题与窄窗列表。
+- `apps/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-chat-remote-project-choice.test.ts`：真实聊天菜单与 SSH 连接，同目录两个长名称项目分别选择和真实发送；精确目录排除父／子目录及软删项；保留两项目任务身份；顶层 Escape 恢复原草稿；候选在选择前被删除时错误、保持禁发；中英文、深浅主题与窄窗列表。
 - `packages/ui/test/chatRemoteFolderChoice.test.ts`：已有 UI／服务端口复验取消、请求过期、Host membership 换代、双击、候选重读与只读能力；重读后仅剩一个候选也不替换用户原选择。
 - GREEN `desktop-e2e-20261014053401905-p70011-e4130be481e13bf0`：macOS Desktop → Linux arm64 SSH，1/1 通过，身份结果与中英／深浅主题／窄窗截图已核对。UI 端口 9 tests 通过；完整检查与未运行平台见 #24。候选保持 pending，不自动转正或加入容器套件。
 
 ### #23 实施与验证（2026-10-14）
 
-- 候选 `packages/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-chat-remote-folder.test.ts`：真实聊天菜单、SSH 连接与在线复用、无项目／远程项目草稿取消、必选目录、按钮／Enter／form 提交禁发、无效长路径错误、唯一项目首发、再次选目录保留项目和历史任务身份、不重复登记入口。
-- 更新 `packages/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-chat-device-return.test.ts`：本地项目草稿的连接失败重试、连接前后取消、正文／附件／原任务归属，以及中英 × 深浅主题 × 1440／480px 的目录弹窗与焦点。
+- 候选 `apps/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-chat-remote-folder.test.ts`：真实聊天菜单、SSH 连接与在线复用、无项目／远程项目草稿取消、必选目录、按钮／Enter／form 提交禁发、无效长路径错误、唯一项目首发、再次选目录保留项目和历史任务身份、不重复登记入口。
+- 更新 `apps/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-chat-device-return.test.ts`：本地项目草稿的连接失败重试、连接前后取消、正文／附件／原任务归属，以及中英 × 深浅主题 × 1440／480px 的目录弹窗与焦点。
 - 真实 RED `desktop-e2e-20261014044755117-p28723-fd57f544f073042f`：`old-local-submission.json` 证明旧流程在连接后向本地无项目任务提交了该条消息。GREEN `desktop-e2e-20261014050039448-p42395-acef074fec4b900a`：两候选 2/2 通过，远程首发的 Host／项目／任务／cwd／identity 见 `remote-first-submission.json`；代表截图已审阅。
 - UI／服务端口回归覆盖不同 Host、父目录、前缀及已删除项目不误匹配；列表错误与准备失败不解除门禁；取消后迟到结果、Store 提交到 React 渲染前的旧请求失效；attachment 绑定前复验成员与项目，失败仅释放独占资源。旧远端只读目录浏览继续经远端文件服务，Windows 路径规则由远端平台确定。
 - 实机范围：macOS 客户端 → Linux arm64 的真实 SSH。Docker 在本轮作为独占 SSH fixture，不算 Docker 传输验收；WSL／Windows／Linux 客户端与物理手机未执行。共享 Web／手机壳层能力门禁保留 UI 回归，集成后的共享手机回归由母任务记录。
@@ -5078,7 +5078,7 @@ WSL、手机实机验证按用户决定留 TODO；本票不以 macOS SSH 运行�
 
 ### #26 后台显式继续实施与验证（2026-10-14）
 
-- 更新 `packages/desktop/test/e2e/conversation-session/background/conversation-session-background-connection.test.ts` 与 case-local fixture：后台完成仅提示且不锁原草稿，显式继续必选目录，取消保留正文／附件与在线 Source，过期草稿继续失效；确认唯一项目后真实首发，核对 Host／项目／task／cwd／identity、原本地任务不新增、远端项目不重复及本机入口唯一。
+- 更新 `apps/desktop/test/e2e/conversation-session/background/conversation-session-background-connection.test.ts` 与 case-local fixture：后台完成仅提示且不锁原草稿，显式继续必选目录，取消保留正文／附件与在线 Source，过期草稿继续失效；确认唯一项目后真实首发，核对 Host／项目／task／cwd／identity、原本地任务不新增、远端项目不重复及本机入口唯一。
 - 原设置／项目表单／已有项目目录来源与后台认证失败保持回归；真实 SSH、Docker 均执行。运行 `desktop-e2e-20261014054619416-p77568-1b2f973228b64db0` 1/1 PASS，`background-remote-first-submission.json` 与 7 张提示／目录／中英深浅窄窗／Docker 截图已核对。此前失败分别是 fixture 归档 hash、旧前置未处理介绍、重复附加已保留文件，详见 ticket #26，不能记作整批全绿。
 - UI／flow 端口验证后台提交门禁、成员移除／换代与异步校验后草稿失效；目录继续继承原成员资格。沿用已有 Source 离线、迟到失败、重复继续及共享 attachment 回归。根／E2E 类型、lint、架构、fixture 与官方受影响 UT（环境修复后定向复跑）通过。
 - 本轮为 macOS Desktop + Linux arm64 目标；Windows／Linux Desktop、WSL、实体手机未执行。共享 Web／手机回归由母任务记录，候选仍 pending，未获 formal／CI 准入。
@@ -5089,7 +5089,7 @@ WSL、手机实机验证按用户决定留 TODO；本票不以 macOS SSH 运行�
 
 | ID           | 验证范围                                                                                            | 当前候选                                                                                                           |
 | ------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| RDUX15-04/14 | 真实聊天项目菜单 → 设置分类添加；取消／成功返回保留文字、附件与项目；显式继续才预选实际设备创建项目 | `packages/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-chat-device-return.test.ts` |
+| RDUX15-04/14 | 真实聊天项目菜单 → 设置分类添加；取消／成功返回保留文字、附件与项目；显式继续才预选实际设备创建项目 | `apps/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-chat-device-return.test.ts` |
 
 WSL、真实手机验证按用户要求暂缓，保留 TODO；本票 Desktop 结果在 ticket 记录，pending 不表示 formal 准入。
 
@@ -5099,13 +5099,13 @@ WSL、真实手机验证按用户要求暂缓，保留 TODO；本票 Desktop 结
 
 | 场景               | 覆盖                                                                                                                                                                                           | candidate                                                                                                      |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| RDUX15-19/20/23/24 | 设置、项目草稿与目录、已有项目、聊天发起后转后台；真实 SSH/Docker；完成不导航，显式继续保持原意图；普通设置入口在连接中和完成后恢复同一流程；失败/待安装继续、取消与过期动作由 UI 时序共同验证 | `packages/desktop/test/e2e/conversation-session/background/conversation-session-background-connection.test.ts` |
+| RDUX15-19/20/23/24 | 设置、项目草稿与目录、已有项目、聊天发起后转后台；真实 SSH/Docker；完成不导航，显式继续保持原意图；普通设置入口在连接中和完成后恢复同一流程；失败/待安装继续、取消与过期动作由 UI 时序共同验证 | `apps/desktop/test/e2e/conversation-session/background/conversation-session-background-connection.test.ts` |
 
 WSL、真实手机按用户决定保留 TODO。候选运行证据只代表实际执行范围，未转正或加入 CI。
 
 2026-10-12：#22 后台候选 macOS 原生 SSH/Docker 1/1 PASS（`desktop-e2e-20261012113752972-p61904-ed5d187f22de48de`），包括四来源与目录/列表后续、安装等待、认证失败、显式继续、取消、草稿和身份保持；中英/两主题/宽窄截图已检查。#19/#20/#21 前台回归三项通过，原项目 handoff 单独重跑通过；范围与各 run 的部分失败详见 ticket #22。仍为 pending；WSL、真实手机留 TODO，不扩大为实机或CI准入结论。
 
-2026-10-12 审查修复复验：后台候选在 macOS Desktop + 独立 Linux SSH/Docker 环境 1/1 PASS，补验设置普通入口恢复同一在途／完成操作，证据 `packages/desktop/.e2e-artifacts/r3-server-review-20261012-background/`。旧三屏候选的设置进度卡、查看不重拨和显式取消后新建 1/1 PASS，证据 `packages/desktop/.e2e-artifacts/r3-server-review-20261012-threescreen-r4/`。候选状态仍为 pending；五份新增远程候选已补入远程全量回归清单，未转正或加入正式 CI。
+2026-10-12 审查修复复验：后台候选在 macOS Desktop + 独立 Linux SSH/Docker 环境 1/1 PASS，补验设置普通入口恢复同一在途／完成操作，证据 `apps/desktop/.e2e-artifacts/r3-server-review-20261012-background/`。旧三屏候选的设置进度卡、查看不重拨和显式取消后新建 1/1 PASS，证据 `apps/desktop/.e2e-artifacts/r3-server-review-20261012-threescreen-r4/`。候选状态仍为 pending；五份新增远程候选已补入远程全量回归清单，未转正或加入正式 CI。
 
 Composer 连接展示失败回归：CTP-31 在同 Provider/模型的两团队切换中，目标 revision 的展示刷新失败但独立同步成功，失败后不再发送目录事件；保留旧目录同时发布有归属的失败回执，菜单解除锁并可重试。用例与 spec 见 `docs/testing/coding-plan-team-e2e-cases.md`，不增加超时。
 
@@ -5143,13 +5143,13 @@ SHARE-TOOLS01 补充 accepted：Write/Diff 等工具的图片正文缺少公开�
 - RDUX-IDENTITY-01：紧凑单行默认保留远程设备名（桌面可按 RDUX-HIDE-DEVICE 隐藏）；同名/同 ID 跨 Host 可区分，按设备名搜索；项目菜单和侧栏远程项目行显示完整连接地址与目录；侧栏会话行（项目内、置顶区、最近更新）hover/focus 显示任务卡（任务 cwd、最近活动、分支、变更统计；远程任务仅设备徽标），不显示项目身份详情中的地址、连接类型、状态详情或设置入口，原有会话操作保留。离线仍可悬停，浮层无关闭按钮，移出行及浮层、失焦或 Escape 自动关闭，点击不锁定。项目菜单有、无滚动条时，在线/离线详情与菜单外边缘保持 4px 且不重叠，边缘命中详情本身，文字可选且菜单仍可操作。覆盖中英文、深浅主题、长名称和窄屏。`conversation-session-remote-sidebar-menus.test.ts`、`conversation-session-project-device-selection.test.ts` 与组件回归。2026-10-14 收窄会话 hover 范围，旧任务详情通过记录仅代表旧合同；macOS Desktop + 独立 Linux SSH 容器 `task-hover-20261014-r2` 2/2 PASS，手机 shared-host 与其他桌面平台未重跑，保持 pending。 2026-11-10 会话行任务卡恢复：远程任务行显示任务 cwd/活动/分支和设备徽标，不显示地址/连接类型/状态详情/设置入口；远程未连接不发 RPC，显示原始路径并隐藏分支。守卫用例改为断言 `task-row-details` 出现且 `remote-identity-details` 不出现。
 - R3A-UI-04 / RDUX-11：恢复原版介绍页，首次主动连接后或显式使用已连接设备时展示，只有「知道了」才写已读版本 3。未设置/旧版本 2 补看一次，已确认 3、第二项目与重启不重复；后台完成不弹窗，继续时确认；取消/替换入口的迟到结果不得记已读或导航。`conversation-session-r3-boundary-ack.test.ts` 与连接 flow、项目表单、settings schema 回归。此前目录提示展示即已读的记录仅代表旧合同。
 
-验证记录：macOS 原生 Desktop + 独立 Linux SSH 容器，`r3-server-ui-identity-20261013-r6` 的侧栏与项目设备选择 3/3 PASS；验证在线/离线完整身份、任务标题归属、鼠标跨入浮层与移出关闭、Escape 和行尾菜单可点击，并检查中英文、深浅主题、1400/900px 的 16 张身份截图。`r3-server-ui-identity-20261013-r5` 的首次介绍、手机 shared-host 和项目菜单 3/3 PASS；手机为 Chrome 390px + loopback 账号/relay fixture，真实应用 RPC 与 shared-host 导航，不代表线上 relay 或实机手机。证据位于 `packages/desktop/.e2e-artifacts/<runId>/`。未执行真实 WSL、Windows/Linux 桌面；既有 SSH/Docker/WSL 状态与身份规则未改。
+验证记录：macOS 原生 Desktop + 独立 Linux SSH 容器，`r3-server-ui-identity-20261013-r6` 的侧栏与项目设备选择 3/3 PASS；验证在线/离线完整身份、任务标题归属、鼠标跨入浮层与移出关闭、Escape 和行尾菜单可点击，并检查中英文、深浅主题、1400/900px 的 16 张身份截图。`r3-server-ui-identity-20261013-r5` 的首次介绍、手机 shared-host 和项目菜单 3/3 PASS；手机为 Chrome 390px + loopback 账号/relay fixture，真实应用 RPC 与 shared-host 导航，不代表线上 relay 或实机手机。证据位于 `apps/desktop/.e2e-artifacts/<runId>/`。未执行真实 WSL、Windows/Linux 桌面；既有 SSH/Docker/WSL 状态与身份规则未改。
 
 类型检查、E2E 类型检查、lint（209 条既有 warning，0 error）、格式、fixture 与架构检查通过。受影响批次选择 1828 个 Vitest 文件：初次 1821 文件通过、7 文件失败；其中两个本次引入的 UI 接线问题已修正并定向通过。其余五个进程测试文件出现启动/退出短时限波动，修复前 shared 模块对照也复现；串行与逐用例独立进程复验覆盖全部失败项，保持服务代码和断言不变，最终均通过。Node 检查 35/35 PASS。本记录不把初次批次记作全绿，也不新增全量测试或自动转正。
 
 2026-10-13 提交审查回归：首次真实连接完成时，关闭确认占用对话框，取消关闭后必须继续同一介绍；介绍确认后的设置保存跨过收起时，保持后台结果，只有显式继续才返回项目草稿。第二项目及冷重启等待采用严格模式，任何重复介绍都直接失败，不能由通用 helper 自动确认后误报通过。`conversation-session-r3-boundary-ack.test.ts` 保持 pending；设置读取期间收起另由真实连接 flow 组件回归覆盖。macOS Desktop + 本机隔离 Linux SSH 容器实跑通过：`r3-server-review-boundary-20261013-r3` 的首次介绍 1/1 PASS；`r3-server-review-boundary-20261013-r2` 的身份侧栏 1/1 PASS，包含双击选择完整路径后移出关闭。首轮 boundary 因测试屏障误拦首装确认响应失败，已按 IPC 的 success 契约修正，保留失败记录；不把该批次记成全绿。截图已检查；未执行手机真机、Windows/Linux Desktop 或 WSL。
 
-2026-10-13 项目菜单遮挡回归：`remote-identity-occlusion-20261013-green-8` 的真实 SSH 1/1 PASS，滚动列表中的在线/离线项目覆盖中英、深浅、1400/900px 共 16 组；断言详情与菜单不重叠、六个边缘采样点命中详情、详情在视口内，移入后保持完整显示、移出后关闭。离线项目从本地草稿查看，后台重连保留原远端身份且不夺走本地活动页。`remote-identity-occlusion-20261013-mobile-final` 的手机 shared-host 与共享菜单 2/2 PASS，后者含 390px 深浅布局。截图已检查，证据保存在 `packages/desktop/.e2e-artifacts/<runId>/`。修复前重叠面积为 3024px²；修复中发现窄窗超出视口与菜单内部焦点回收关闭详情，均已修正。早期失败与测试前置调整记录保留，最终结果以上述两轮为准。类型、lint、架构、格式、fixture 与受影响单测通过；仍 pending，未执行 Windows/Linux Desktop、WSL 或实体手机。
+2026-10-13 项目菜单遮挡回归：`remote-identity-occlusion-20261013-green-8` 的真实 SSH 1/1 PASS，滚动列表中的在线/离线项目覆盖中英、深浅、1400/900px 共 16 组；断言详情与菜单不重叠、六个边缘采样点命中详情、详情在视口内，移入后保持完整显示、移出后关闭。离线项目从本地草稿查看，后台重连保留原远端身份且不夺走本地活动页。`remote-identity-occlusion-20261013-mobile-final` 的手机 shared-host 与共享菜单 2/2 PASS，后者含 390px 深浅布局。截图已检查，证据保存在 `apps/desktop/.e2e-artifacts/<runId>/`。修复前重叠面积为 3024px²；修复中发现窄窗超出视口与菜单内部焦点回收关闭详情，均已修正。早期失败与测试前置调整记录保留，最终结果以上述两轮为准。类型、lint、架构、格式、fixture 与受影响单测通过；仍 pending，未执行 Windows/Linux Desktop、WSL 或实体手机。
 
 ## WSL 默认身份升级回归
 
@@ -5187,12 +5187,12 @@ SHARE-TOOLS01 补充 accepted：Write/Diff 等工具的图片正文缺少公开�
 - R3A-UI-04 / RDUX-11 当前合同：只有明确确认才写 `remoteBoundaryIntroAcknowledgedVersion: 1`；旧字段保持 2 且不再判断已读。未设置/旧 2 补看一次，新 1 与已迁移的旧 3 不重复。前述版本 3 记录为修复前证据。
 - 设置回归：冻结旧版字段合同校验新版设置；已保存的 3 在读取时迁移并落盘，保留账号选择、设备、历史与偏好；重复读取和并发更新不丢设置。完整旧版模块隔离探针验证回滚后的读写。
 - `conversation-session-r3-boundary-ack.test.ts` 更新确认前、确认后、重启断言及 RPC 保存屏障，并确认旧字段未扩展。桌面真实 SSH 与手机 shared-host 定向复验；仍为 pending，不转正。
-- 运行证据：`cr01-boundary-mobile-20261013` 的首次介绍 1/1 PASS（49.2s），覆盖确认占用、后台保存、第二项目、冷重启与凭据保留；同批手机 case 因未指定专用前缀的隔离 HOME 在前置检查失败。补齐入口环境后，`cr01-mobile-20261013-r2` 手机 shared-host 1/1 PASS（35.4s），测试断言未改。截图已检查；macOS Desktop + 独立 Linux arm64 SSH 容器，手机为 Chrome 390px 与 loopback 账号/relay fixture，不代表实体手机或线上 relay。未运行 Windows/Linux Desktop 与 WSL。证据位于 `packages/desktop/.e2e-artifacts/<runId>/`。
+- 运行证据：`cr01-boundary-mobile-20261013` 的首次介绍 1/1 PASS（49.2s），覆盖确认占用、后台保存、第二项目、冷重启与凭据保留；同批手机 case 因未指定专用前缀的隔离 HOME 在前置检查失败。补齐入口环境后，`cr01-mobile-20261013-r2` 手机 shared-host 1/1 PASS（35.4s），测试断言未改。截图已检查；macOS Desktop + 独立 Linux arm64 SSH 容器，手机为 Chrome 390px 与 loopback 账号/relay fixture，不代表实体手机或线上 relay。未运行 Windows/Linux Desktop 与 WSL。证据位于 `apps/desktop/.e2e-artifacts/<runId>/`。
 - 验证：先运行新增回归，修复前 9 条按预期失败，修复后定向 267 条通过；`pnpm test:unit:affected --base 4052618e153722853a366a6a7a6e9b5021131927` 选中并通过 1424 个文件、16141 条，6 条跳过。类型、E2E 类型、lint（209 条既有 warning、0 error）、架构、格式及 fixture 检查通过。使用 `e147c3b79a` 的实际旧 schema 和 SettingService，在隔离文件中验证缺失/2/3 三种原标记：修复版保存后旧版读取与普通偏好写入均保留原设置，证据为上述桌面 artifact 中的 `rollback-module-report.json`。
 
 ### RDUX21 #25：零匹配创建候选
 
-- 新增 `packages/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-chat-remote-folder-create.test.ts`，从真实聊天菜单连接 SSH，确认无匹配目录，验证默认名称、固定单 root、嵌套信任 Escape、创建后远端首发及再次连接复用项目。对应 RDUX21-07/08/14；英文浅色宽窗与中文深色窄窗检查确认按钮与完整长路径。
+- 新增 `apps/desktop/test/e2e/conversation-session/remote/navigation/conversation-session-chat-remote-folder-create.test.ts`，从真实聊天菜单连接 SSH，确认无匹配目录，验证默认名称、固定单 root、嵌套信任 Escape、创建后远端首发及再次连接复用项目。对应 RDUX21-07/08/14；英文浅色宽窗与中文深色窄窗检查确认按钮与完整长路径。
 - `chatRemoteFolderCreation.test.ts` 使用既有 UI／服务端口补 RDUX21-10/16/17/21：恢复或继续新建、保存失败、目录权限失败、只读能力限制、登记重试同 ID，以及保存／查询迟到后的 owner 和 membership 失效。
 - 本轮 macOS → Linux arm64 SSH 创建候选 1/1 PASS：`desktop-e2e-20261014055401059-p80988-2f9ef70df764ec75`。已审阅英文浅色宽窗和中文深色窄窗截图；UI／服务端口与相邻分派回归 52 条通过。Windows/WSL、Docker 创建和实体手机未执行。候选仍为 pending，未运行平台不继承历史 PASS，不自动转正或获得 CI 准入。
 
@@ -5244,7 +5244,7 @@ SHARE34 选择面板补充：1024×768 且侧栏展开时，两个面板不得�
 
 裁剪：颜色/语言/字号档位复跑作为同一行为的视觉证据，不扩大分母；无限轮次数按空/运行/单轮/同轮多query/长列表等价类取代表；formal-proof 当前聚焦 compact/fork/goal/队列，不把分享矩阵伪装为该枚举器证明。公开发布及真实系统剪贴板仍需单独端到端证据。新增候选保持 pending，人工转正和 CI 准入另行处理。
 
-SHARE34 转正（2026-09-23，用户确认）：Desktop spec 已迁入 `packages/desktop/test/e2e/conversation-session/sharing/conversation-session-share-popover.test.ts`。浏览器组件候选继续保留原路径；转正不包含 SHARE18/28 的真实发布/SSH 链路，也不表示 Docker preset 已准入。
+SHARE34 转正（2026-09-23，用户确认）：Desktop spec 已迁入 `apps/desktop/test/e2e/conversation-session/sharing/conversation-session-share-popover.test.ts`。浏览器组件候选继续保留原路径；转正不包含 SHARE18/28 的真实发布/SSH 链路，也不表示 Docker preset 已准入。
 
 SHARE34 / CR-01 回归：编辑选择时从预检问题浮层执行「取消选择此轮」，同一 product turn 的所有 query 仅从 pending 移除；确认后生效，取消恢复 confirmed 并保留披露确认。配置阶段直接移除才重置披露，发布中不得移除。沿用子项 07 的范围事务，不扩大 24 项分母。
 
@@ -5267,7 +5267,7 @@ SPT07（accepted/pending，2026-11-03）：44 项目，桌面/手机布局与深
 
 SPT07 补充（2026-11-04）：展开/收起不触发顶部导航、任务列表标题和 session 标题的额外 render；真实标题、远端设备目录与导航选中态变化仍更新。复用同一候选入口，包含完整 Dev App 的项目展开回放；保持 pending，不扩大真实手机传输覆盖。
 
-SPT08（accepted/pending，2026-11-04）：44 项目，桌面/手机布局与深浅主题；草稿进入会话、同工作区 A/B 连续切换，纯选择变化时项目内容零更新，仅原/新选中行更新；首次清除 unreadAt 只更新所属项目。其他 workspace 的同名 task 不变，列表 DOM 不重挂载。导航 chrome 更新不传播文件回调，真实文件回调变化仍生效。浏览器入口复用 `new-task-rendering.test.mjs`；完整 App 入口为 `packages/desktop/test/e2e/conversation-session/task-management/manual-review/pending/conversation-session-sidebar-selection-rendering.test.ts`，通过实际 Host/session 链路与 case-local provider 回放验证选择、未读清除和文件入口。规格见 [UI Render Stability](performance/ui-render-stability.md)。
+SPT08（accepted/pending，2026-11-04）：44 项目，桌面/手机布局与深浅主题；草稿进入会话、同工作区 A/B 连续切换，纯选择变化时项目内容零更新，仅原/新选中行更新；首次清除 unreadAt 只更新所属项目。其他 workspace 的同名 task 不变，列表 DOM 不重挂载。导航 chrome 更新不传播文件回调，真实文件回调变化仍生效。浏览器入口复用 `new-task-rendering.test.mjs`；完整 App 入口为 `apps/desktop/test/e2e/conversation-session/task-management/manual-review/pending/conversation-session-sidebar-selection-rendering.test.ts`，通过实际 Host/session 链路与 case-local provider 回放验证选择、未读清除和文件入口。规格见 [UI Render Stability](performance/ui-render-stability.md)。
 
 SPT08 新建补充（accepted/pending）：已有会话点击新建或 Cmd/Ctrl+N 后，清空活动会话和草稿预热完成两个阶段均不更新无关项目内容；只取消原行选中，列表 DOM 身份保持。覆盖历史 workspace 首次新建补全 workspacePurpose 的路径。完整 Dev App 使用至少 40 项目的真实目录与预热链路验证，不以仅显示空白草稿作为预热完成证据。
 
@@ -5280,7 +5280,7 @@ Accepted：手机 `/remote` 的项目行禁用排序拖动，保留折叠与纵�
 
 ### 文字草稿持久化（2026-10-14）
 
-TD01–TD08 均 accepted，详见 [规则与用例](ui/composer-text-draft-persistence.md)。TD02/03/04 扩展 `packages/desktop/test/e2e/conversation-session/composer/conversation-session-composer-recent-mode.test.ts`：连续提交 A→B 后真实 New Task、空正文不留记录、有文字恢复与删空。I75 的配置隔离以有文字草稿为前置，空页面配置不再跨刷新保留。
+TD01–TD08 均 accepted，详见 [规则与用例](ui/composer-text-draft-persistence.md)。TD02/03/04 扩展 `apps/desktop/test/e2e/conversation-session/composer/conversation-session-composer-recent-mode.test.ts`：连续提交 A→B 后真实 New Task、空正文不留记录、有文字恢复与删空。I75 的配置隔离以有文字草稿为前置，空页面配置不再跨刷新保留。
 
 ### Composer 状态简化（CS01–08、CS10）
 
@@ -5353,7 +5353,7 @@ SPR04/SPR05 使用同一 runner，设置 `ZCODE_RETENTION_SAME_WORKSPACE=1`，fi
 按源码位置与 SharedFunctionInfo 校验真实回调族。编辑/队列锁、附件和桌面/手机行为沿用原用例回归；
 不修改 CLI、传输协议或缓存时限。引用生命周期规格见 [Composer 编辑态](ui/composer-edit-mode.md#renderer-引用生命周期)。
 
-SPR01 已于 2026-10-19 经用户人工复核。staging `52cd1bc1d3` 的生产构建仍暴露模型轨迹 E2E store，前置断言失败，继续保留 `test/e2e/conversation-session/runtime/manual-review/pending/conversation-session-snapshot-retention.test.ts`，未转正。使用 `pnpm --filter @zcode/desktop test:e2e:retention` 连接隔离生产 Electron；开始前断言未暴露 E2E store bridge，避免误连普通 E2E 构建后污染堆对象统计；包括前置断言失败在内，均须释放 CDP 连接，使失败报告正常结束。不进入 WDIO 或 Docker preset，无模型请求。SPR02 沿用 SessionPane 组件回归与 lease owner 单测。共享 UI 引用边界适用于 desktop continuous / mobile replayable；本项不改变 Host、协议或身份路由，真实手机传输验证单独记录。
+SPR01 已于 2026-10-19 经用户人工复核。staging `52cd1bc1d3` 的生产构建仍暴露模型轨迹 E2E store，前置断言失败，继续保留 `test/e2e/conversation-session/runtime/manual-review/pending/conversation-session-snapshot-retention.test.ts`，未转正。使用 `pnpm --filter @ling/desktop test:e2e:retention` 连接隔离生产 Electron；开始前断言未暴露 E2E store bridge，避免误连普通 E2E 构建后污染堆对象统计；包括前置断言失败在内，均须释放 CDP 连接，使失败报告正常结束。不进入 WDIO 或 Docker preset，无模型请求。SPR02 沿用 SessionPane 组件回归与 lease owner 单测。共享 UI 引用边界适用于 desktop continuous / mobile replayable；本项不改变 Host、协议或身份路由，真实手机传输验证单独记录。
 
 VP-ROOT-01 的零 root 对照从冷态持久项目准备；PCD01 创建后自动选中会调用 prepareSession 并补齐目录，不能再把该项目当作零 root 对照。VP14 创建成功按 PCD01 验证选中新项目，取消仍保持原草稿。PLAN151-01 tooltip 使用当前“取消下一次提交的计划模式”，仍验证仅影响下一次提交标记而不改权限或触发模型。
 
@@ -5380,7 +5380,7 @@ YC06 视觉验收包含桌面 448px 宽度上限、两端 text-ui-lg 标题、�
 规格见 [侧栏悬停提示](ui/sidebar-tooltips.md)。SBT01–04 为 accepted，候选保持 pending。
 
 - 浏览器：`packages/ui/test/browser/manual-review/pending/sidebar-tooltips.test.mjs`，真实侧栏组件，桌面/手机布局、中英文及深浅主题；受控服务数据，不覆盖远程传输。
-- Desktop：`packages/desktop/test/e2e/ui-shell/navigation/sidebar-tooltips.test.ts`，完整应用的项目行、分区、搜索/筛选、底部及文件树入口。
+- Desktop：`apps/desktop/test/e2e/ui-shell/navigation/sidebar-tooltips.test.ts`，完整应用的项目行、分区、搜索/筛选、底部及文件树入口。
 
 验证（2026-10-16）：浏览器 Tooltip 12 项及 SPT03 性能回归 4 项通过，包含桌面/手机布局、中英文、深浅主题、触屏点击和键盘 focus；新增分组操作断言复测通过。macOS 完整桌面 E2E 通过，12 个入口实测 304–309ms，覆盖相邻提示切换、提前移出、文件树菜单和清空搜索。受影响单测 285 文件 / 3671 项、typecheck、E2E typecheck、lint、架构及改动代码格式检查通过。候选保持 pending；未覆盖 Windows/Linux 整机或真实手机远控传输。
 
@@ -5434,7 +5434,7 @@ VP05 按 [草稿目录生命周期](./ui/project-task-draft-lifecycle.md) 更新
 
 历史记录：验证（2026-10-17，DSYNC-04-03）：同一 runner 上，修复前源码单独运行 DSYNC-04-03 失败（子技能先导入，父技能行报 `target path already exists`，停在「推送」）；修复后与 DSYNC-04-01/02 同批通过，单独运行也通过；rebase 到 DSYNC-04-04 的修复之后与 DSYNC-04-01/02/04 同批通过。保持 pending。
 
-验证（2026-11-05）：本机 Docker 远端 runner 的真实 SSH 回归 3/3 通过，覆盖 DSYNC-04-01/02、04-03、04-04；新增最小化、切换设置分类、从设备入口恢复的断言已执行。工件：`packages/desktop/.e2e-artifacts/local-docker-20261105101358-a35619`。窄窗口最小化按钮避让由下列浏览器截图验收，Windows/Linux 桌面整机未实跑。
+验证（2026-11-05）：本机 Docker 远端 runner 的真实 SSH 回归 3/3 通过，覆盖 DSYNC-04-01/02、04-03、04-04；新增最小化、切换设置分类、从设备入口恢复的断言已执行。工件：`apps/desktop/.e2e-artifacts/local-docker-20261105101358-a35619`。窄窗口最小化按钮避让由下列浏览器截图验收，Windows/Linux 桌面整机未实跑。
 
 ## 数据同步：最小化与后台推送（DSYNC-MIN，2026-11-05，pending）
 
@@ -5449,13 +5449,13 @@ VP05 按 [草稿目录生命周期](./ui/project-task-draft-lifecycle.md) 更新
 | DSYNC-MIN-05 | 子智能体失败后插件仍在同步：各分类/概览/提供商页显示当前分类进度，推送按钮不显示「再次同步」；最小化恢复保留提示，整批完成后恢复重试；中英文、深浅主题、宽窄窗口                        | 同上，pending；浏览器 8 个组合已通过                                                  |
 | DSYNC-MIN-06 | 推送中最小化 → 卸载发起入口 → 重新挂载该入口 → 完成 → 新挂载的入口页刷新一次，导入及结果各一次                                                                                          | 同上，pending                                                                         |
 
-验证（2026-11-05）：DSYNC-MIN 浏览器验收 11/11 通过，含中英文 × 深浅主题 × 1440/480 宽度截图；证据：`packages/desktop/.e2e-artifacts/data-sync-minimize-browser/run.log` 与同目录截图、console 日志。仅证明浏览器中的 UI/状态合同，仍为 pending 人工审核。
+验证（2026-11-05）：DSYNC-MIN 浏览器验收 11/11 通过，含中英文 × 深浅主题 × 1440/480 宽度截图；证据：`apps/desktop/.e2e-artifacts/data-sync-minimize-browser/run.log` 与同目录截图、console 日志。仅证明浏览器中的 UI/状态合同，仍为 pending 人工审核。
 
-2026-11-05 补充（DSYNC-MIN-05）：修复前因缺少全局进度提示失败；修复后新增 8 个组合通过，连同既有最小化用例共 19/19 通过。证据 `packages/desktop/.e2e-artifacts/data-sync-minimize-browser/sibling-before.log`、`sibling-after.log`、`sibling-*.png`。整批结束后失败分类可重试，进行中保持禁用并显示当前同步分类。
+2026-11-05 补充（DSYNC-MIN-05）：修复前因缺少全局进度提示失败；修复后新增 8 个组合通过，连同既有最小化用例共 19/19 通过。证据 `apps/desktop/.e2e-artifacts/data-sync-minimize-browser/sibling-before.log`、`sibling-after.log`、`sibling-*.png`。整批结束后失败分类可重试，进行中保持禁用并显示当前同步分类。
 
-本次真实 SSH 桌面回归 3/3 通过（DSYNC-04-01/02、04-03、04-04），工件：`packages/desktop/.e2e-artifacts/local-docker-20261105104306-0e7d06`。Windows/Linux 桌面整机未实跑；手机 Web 不开放此同步入口。
+本次真实 SSH 桌面回归 3/3 通过（DSYNC-04-01/02、04-03、04-04），工件：`apps/desktop/.e2e-artifacts/local-docker-20261105104306-0e7d06`。Windows/Linux 桌面整机未实跑；手机 Web 不开放此同步入口。
 
-2026-11-05 补充（设置页刷新，DSYNC-MIN-06 / DSYNC-04-05）：修复前 DSYNC-MIN-06 等不到新挂载入口的刷新事件；本机 Docker 远端 runner 上 DSYNC-04-01~04 通过，DSYNC-04-05 在最后一步失败（容器内已写入新技能，技能设置页列表没有刷新），工件 `packages/desktop/.e2e-artifacts/local-docker-20261105111911-2c060f`。修复后浏览器验收 20/20 通过，证据 `packages/desktop/.e2e-artifacts/data-sync-minimize-browser/remount-before.log`、`remount-after.log`。修复后同一 runner（linux/arm64 容器）DSYNC-04-01~05 共 4/4 通过、R1-SSH-P0-01 通过，工件 `packages/desktop/.e2e-artifacts/local-docker-20261105112852-a01073`；同批 DSYNC-14-01 因三个 spec 共用容器、远端项目重名被命名为「r3-workspace-a (3)」，侧栏选择器找不到原名而失败，新容器单独重跑通过，工件 `packages/desktop/.e2e-artifacts/local-docker-20261105113817-5b75f7`。保持 pending。
+2026-11-05 补充（设置页刷新，DSYNC-MIN-06 / DSYNC-04-05）：修复前 DSYNC-MIN-06 等不到新挂载入口的刷新事件；本机 Docker 远端 runner 上 DSYNC-04-01~04 通过，DSYNC-04-05 在最后一步失败（容器内已写入新技能，技能设置页列表没有刷新），工件 `apps/desktop/.e2e-artifacts/local-docker-20261105111911-2c060f`。修复后浏览器验收 20/20 通过，证据 `apps/desktop/.e2e-artifacts/data-sync-minimize-browser/remount-before.log`、`remount-after.log`。修复后同一 runner（linux/arm64 容器）DSYNC-04-01~05 共 4/4 通过、R1-SSH-P0-01 通过，工件 `apps/desktop/.e2e-artifacts/local-docker-20261105112852-a01073`；同批 DSYNC-14-01 因三个 spec 共用容器、远端项目重名被命名为「r3-workspace-a (3)」，侧栏选择器找不到原名而失败，新容器单独重跑通过，工件 `apps/desktop/.e2e-artifacts/local-docker-20261105113817-5b75f7`。保持 pending。
 
 ## 数据同步：推送 inline 插件（DSYNC-07，2026-10-16，formal）
 
@@ -5497,7 +5497,7 @@ VP05 按 [草稿目录生命周期](./ui/project-task-draft-lifecycle.md) 更新
 
 历史记录：验证（2026-10-17，DSYNC-09-02）：macOS（Apple Silicon）本机 Docker 远端 runner（linux/arm64 容器、test 远端包）DSYNC-09-01/02 通过 2 次（第 2 次在 rebase 到集成分支最新提交后）。把 `packages/ui/src/data-sync/app/categories.ts` 临时退回修复前再跑一次：DSYNC-09-01 通过，DSYNC-09-02 失败（「已打开的远程项目 / 建议没有 09-01 推送的子智能体」），证明该用例能发现推送后远程项目斜杠建议缓存不刷新的问题。子智能体候选只在 / 面板，@ 面板没有子智能体分类，所以用例用 / 断言。保持 pending。
 
-历史记录：验证（2026-11-02，DSYNC-09-03，票 20）：macOS（Apple Silicon）本机 Docker 远端 runner（linux/arm64 容器，远端包重新构建）DSYNC-09-01/02/03 通过，工件 `packages/desktop/.e2e-artifacts/local-docker-20261102081334-c79be1`。09-03 覆盖推送、差异行显示远端模型、列表加载后远端变化返回冲突、覆盖后其他字段保留、本机继承默认不列出且不清除远端。保持 pending。
+历史记录：验证（2026-11-02，DSYNC-09-03，票 20）：macOS（Apple Silicon）本机 Docker 远端 runner（linux/arm64 容器，远端包重新构建）DSYNC-09-01/02/03 通过，工件 `apps/desktop/.e2e-artifacts/local-docker-20261102081334-c79be1`。09-03 覆盖推送、差异行显示远端模型、列表加载后远端变化返回冲突、覆盖后其他字段保留、本机继承默认不列出且不清除远端。保持 pending。
 
 历史记录：验证（2026-11-02，DSYNC-09-04 / 09-05，票 20）：macOS（Apple Silicon）本机 Docker 远端 runner（linux/arm64 容器）。HEAD 上 DSYNC-09-01～04 通过（`local-docker-20261102084120-27960e`），DSYNC-09-05 通过（`local-docker-20261102083632-bc3757`，推送前 Explore 子请求为父会话模型，推送后同一 task 下一轮为推送的模型）。把本次业务源码切回 `8ac9fccc501` 跑同一批用例：09-01/02 通过，09-03/04/05 失败（「Explore 覆盖没有显示为『推送』」，`local-docker-20261102092008-9efa85`、`local-docker-20261102092548-39de70`），证明用例能发现该功能缺失。09-04 首版按字节断言冲突后远端文件不变，失败原因是现有状态文件迁移按固定顺序（Explore、general-purpose）重排 `builtInModelSelectionOverrides` 并重写文件，内容不变；改为按内容断言，损坏文件仍按字节断言。保持 pending。
 
@@ -5586,7 +5586,7 @@ VP05 按 [草稿目录生命周期](./ui/project-task-draft-lifecycle.md) 更新
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | DSYNC-13-01 | 打开该设备上的项目（lane 注册，首次下发成功）→ 容器内 `~/.zcode/v2` 只读 → 本机设置页新建一个自定义模型提供商（personal-config 下发失败）→ 数据同步弹窗概览中模型提供商勾选框不可用 → 分类页状态为失败并显示「重试」，列表含该提供商名称与端点，API Key 只显示掩码 → 恢复可写后点「重试」→ 状态变为「已自动同步」、「重试」消失，容器内 `provider_config.json` 含该提供商 | `conversation-session/remote/data-sync/conversation-session-remote-data-sync-provider-retry.test.ts`，formal |
 
-lane 最近结果的记录与按 sourceServerId 查询、无 lane 返回「无 lane」、重试与自动触发并发时合并为一次尾随同步、多线路 lane 的合并由 `packages/desktop/test/providerProvisioningEnvironmentCoordinator.test.ts` 覆盖；Main 把已连接后的失败带阶段码交给 lane、重试以 `user-retry` 下发由 `desktopRemoteSessions.test.ts` 覆盖；Host ↔ Main 请求与 schema 由 `desktopHostProcess.test.ts`、`packages/services/test/hostProviderProvisioningStatus.test.ts`、`packages/shared/test/windowHostControlProtocol.test.ts` 覆盖；成功 / 失败 / 进行中 / 无 lane 四种展示、重试出现条件、Key 掩码与概览行不可勾选由 `packages/ui/test/dataSyncDialogProviders.test.ts` 覆盖。
+lane 最近结果的记录与按 sourceServerId 查询、无 lane 返回「无 lane」、重试与自动触发并发时合并为一次尾随同步、多线路 lane 的合并由 `apps/desktop/test/providerProvisioningEnvironmentCoordinator.test.ts` 覆盖；Main 把已连接后的失败带阶段码交给 lane、重试以 `user-retry` 下发由 `desktopRemoteSessions.test.ts` 覆盖；Host ↔ Main 请求与 schema 由 `desktopHostProcess.test.ts`、`packages/services/test/hostProviderProvisioningStatus.test.ts`、`packages/shared/test/windowHostControlProtocol.test.ts` 覆盖；成功 / 失败 / 进行中 / 无 lane 四种展示、重试出现条件、Key 掩码与概览行不可勾选由 `packages/ui/test/dataSyncDialogProviders.test.ts` 覆盖。
 
 历史记录：验证（2026-10-17）：macOS（Apple Silicon）本机 Docker 远端 runner（linux/arm64 容器、test 远端包）DSYNC-13-01 连续 3 次通过（每次远端包都重新构建，第 3 次在 rebase 到 DSYNC-11 之后）；Main 日志显示 `personal-config` 下发以 `target-write-failed` 失败、`user-retry` 下发 `applied`。保持 pending；未覆盖 WSL/Docker 传输、Windows/Linux 桌面整机和服务器队列。
 
@@ -5791,7 +5791,7 @@ MRO04-06（2026-10-24，accepted / pending）对应 [挂起保留连接的可靠
 
 MRO04-07（2026-10-24，accepted / pending）对应 [挂起保留连接的可靠帧](web-remote-control/relay-v2-pairing.md#手机首次进入与恢复05) 的「重复 INTERNAL 结果相同」。loopback relay 在桌面断开时发 DEVICE_OFFLINE 并关闭手机 socket，走不到 INTERNAL 路径；因此在手机侧线级按 hub 契约注入（桌面不在时每条 data 回 INTERNAL、不关闭 socket）。桌面与 relay 的真实连接不变；握手与配对查询照常转发，只把回包改为 waiting，保证 relay 侧会话始终已认证。回前台只保持 10 秒，使恢复仍落在 15 秒 recover 窗口内，按原 workspace/task 恢复；修复前后的区分靠首次偏离：修复前第二个 INTERNAL 在后台关闭原 socket，回前台首次探测落在新 socket。修复前的失败页不作为本用例断言：真实 App 中 15 秒 recover 超时后的后台重连和 bridge 降级触发的恢复都会重新计 30 秒 waiting，失败页时间不固定；保持更久还会触发原有的导航丢失（见[覆盖矩阵](testing/conversation-session-e2e-coverage-matrix.md) MRO04-07 长窗口观察）。真实 hub 是否对每个 ACK 回 INTERNAL 需生产 relay 实测确认，本用例不代表该事实。
 
-候选：`packages/desktop/test/e2e/conversation-session/remote/mobile/manual-review/pending/conversation-session-web-remote-recovery.test.ts`。采用隔离 Electron、真实 Web、loopback relay 与 case-local 受控回放；使用原生 visibility helper，禁止以伪造 visibility getter/event 代替真实后台。Host 身份隔离、任务不存在与远端 session 换代由定向边界测试补充。本次登记不代表已运行、人工审核或 formal/CI 准入；生产 relay 实机证据另记录具体构建和场景。
+候选：`apps/desktop/test/e2e/conversation-session/remote/mobile/manual-review/pending/conversation-session-web-remote-recovery.test.ts`。采用隔离 Electron、真实 Web、loopback relay 与 case-local 受控回放；使用原生 visibility helper，禁止以伪造 visibility getter/event 代替真实后台。Host 身份隔离、任务不存在与远端 session 换代由定向边界测试补充。本次登记不代表已运行、人工审核或 formal/CI 准入；生产 relay 实机证据另记录具体构建和场景。
 
 ## 工作区 MCP 手动信任（WMT，2026-10-23）
 
@@ -5849,7 +5849,7 @@ Accepted。规格见 [虚拟项目 G4 / §3.8](superpowers/specs/2026-09-09-virt
 - 动作：读取工作区展示，继续编辑并新建会话；释放锁后在同一进程再次查询，随后重启 Agent。
 - 断言：三秒软预算后空插件能力、显示降级提示、输入可用；同进程不因锁释放重新扫描，重启才恢复；独立 owner 的降级状态不互相继承（CLI 验证）。共享慢磁盘仍可能使不同进程分别超时。
 - 管理查询回归：插件已安装并准备完成后，持有 seed 锁，再通过 UI 配置操作触发失效和刷新；市场展示查询错误、保留已安装快照，不出现误导的安装按钮，安装记录保持原样。
-- CLI 覆盖：共享截止时间、迟到结果、失效不解除降级与目录替换收尾。桌面候选路径：`packages/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-plugin-startup-budget.test.ts`。2026-10-28 本地回放通过：macOS 桌面 1280px 中文浅色、480px 英文深色；真实手机 Web 390px 中文深色，经过隔离 relay、Main、Host 和共享 UI，覆盖降级后晚接入及输入。桌面与手机截图、完整录屏已采集；未验证 Windows、真实手机硬件及真实公网 relay。
+- CLI 覆盖：共享截止时间、迟到结果、失效不解除降级与目录替换收尾。桌面候选路径：`apps/desktop/test/e2e/conversation-session/manual-review/pending/conversation-session-plugin-startup-budget.test.ts`。2026-10-28 本地回放通过：macOS 桌面 1280px 中文浅色、480px 英文深色；真实手机 Web 390px 中文深色，经过隔离 relay、Main、Host 和共享 UI，覆盖降级后晚接入及输入。桌面与手机截图、完整录屏已采集；未验证 Windows、真实手机硬件及真实公网 relay。
 
 ### CFG：请求校验配置读取恢复
 
@@ -5959,7 +5959,7 @@ SLR09 已实跑通过：`desktop-e2e-20261028044310791-p116682-50c5abe8b4f1cc6f`
 | CST04 | 暂挂首发，切到新草稿并输入，再释放旧发送             | 旧接纳不修改新草稿；回到原任务无已发送正文残留                                       |
 | CST05 | 实际手机 Web 配对后新建草稿，Enter 换行，再点击发送  | Enter 不发送；按钮首发完成后正文清空，placeholder 不闪回新任务；深浅主题仍可继续输入 |
 
-候选：`packages/desktop/test/e2e/conversation-session/composer/manual-review/pending/conversation-session-composer-settlement.test.ts`。
+候选：`apps/desktop/test/e2e/conversation-session/composer/manual-review/pending/conversation-session-composer-settlement.test.ts`。
 既有 A01/PD08 继续验证预热创建单飞；R3A-B-07 继续验证 ACK 丢失与卸载重挂。
 
 ## LibreOffice 无目标回退（LOP-17/30，2026-10-28）
@@ -6117,7 +6117,7 @@ Candidate: `conversation-session/manual-review/pending/conversation-session-prei
 ### 远控侧栏主导航边界（2026-10-29）
 
 - RSNAV01（accepted / pending）：390/1024px、深浅主题、中英文，home-only 与 workspace bridge 的首次连接、切换设备和刷新后，自动化及插件市场入口均不存在；设备切换、新建任务保留。复用 `packages/web/test/e2e/remote-control/projects/manual-review/pending/remote-device-switch.mjs`。
-- SNAV01（accepted / formal）：工作流启用时，桌面深浅主题和中英文均显示工作流及插件市场入口，点击后目标导航保持选中，新建任务保留。用例 `packages/desktop/test/e2e/ui-shell/navigation/sidebar-primary-navigation.test.ts`。
+- SNAV01（accepted / formal）：工作流启用时，桌面深浅主题和中英文均显示工作流及插件市场入口，点击后目标导航保持选中，新建任务保留。用例 `apps/desktop/test/e2e/ui-shell/navigation/sidebar-primary-navigation.test.ts`。
 
 规格：`docs/web-remote-control/mobile-task-home-design.md`。本组不扩大远控能力，不改变桌面导航或 continuous/replayable 边界；不计入 formal / Docker 准入。
 
@@ -6153,7 +6153,7 @@ SSV01/02/04 使用真实 Electron、Host 与 CLI；SSV03/05 同时保留 Electro
 - accepted：子代理通知有内容，父 Agent 唤醒后返回空正文；保留状态和标题，无折叠按钮、箭头或空内容区。点击状态不改变高度或滚动位置。
 - accepted：后台结果有可见工具历史和最终正文；展开/收起正常，内容隐藏前后不产生额外 20px 高度跳变，正文始终可见。
 - accepted：刷新恢复、桌面 480px / 1280px、手机 Web 390px、深浅主题沿用相同行为；通知原文仍为 model-only。
-- covered / pending-review：`packages/desktop/test/e2e/conversation-session/background/manual-review/pending/conversation-session-background-history-layout.test.ts`。macOS Electron 与手机 Web 回归 2/2 通过，证据：`packages/desktop/.e2e-artifacts/desktop-e2e-20261102-060326-836/`。候选未转正，不计入 formal/CI；Windows/Linux 与手机实机未验证。
+- covered / pending-review：`apps/desktop/test/e2e/conversation-session/background/manual-review/pending/conversation-session-background-history-layout.test.ts`。macOS Electron 与手机 Web 回归 2/2 通过，证据：`apps/desktop/.e2e-artifacts/desktop-e2e-20261102-060326-836/`。候选未转正，不计入 formal/CI；Windows/Linux 与手机实机未验证。
 
 ## XSG01 跨类型连续摘要（accepted，首版预览）
 
@@ -6288,7 +6288,7 @@ XSG02 Bash description：独立行、进行中组头与组内子项优先展示�
 
 ## 指令文件增量公告（IFD，2026-11-02 accepted / formal）
 
-规格：[指令公告](../apps/zcode-cli/docs/design/v2/loop/meta-user-context.md)、[prompt 快照](../apps/zcode-cli/docs/design/v2/loop/prompt-snapshot.md)、[compaction](../apps/zcode-cli/docs/design/v2/rewind-compact.md)。
+规格：[指令公告](../tools/zcode-cli/docs/design/v2/loop/meta-user-context.md)、[prompt 快照](../tools/zcode-cli/docs/design/v2/loop/prompt-snapshot.md)、[compaction](../tools/zcode-cli/docs/design/v2/rewind-compact.md)。
 
 已发出的指令公告（`AGENTS.md` 与 `MEMORY.md` 索引）不改写；文件变化只在末尾追加增量。断言都读取上游请求体，比较时去掉 `cache_control`。工作区初始化为独立 git 仓库，指令查找不越过工作区。
 
@@ -6303,7 +6303,7 @@ XSG02 Bash description：独立行、进行中组头与组内子项优先展示�
 
 ## Agent 回复语言（RL，2026-11-11 accepted / formal）
 
-规格：[Agent 回复语言](i18n/agent-reply-language.md)、[输入附件](../apps/zcode-cli/docs/design/v2/loop/meta-user-context.md)、[compaction](../apps/zcode-cli/docs/design/v2/rewind-compact.md)。
+规格：[Agent 回复语言](i18n/agent-reply-language.md)、[输入附件](../tools/zcode-cli/docs/design/v2/loop/meta-user-context.md)、[compaction](../tools/zcode-cli/docs/design/v2/rewind-compact.md)。
 
 回复语言是 设置 › 行为与工具 里的自由文本设置（默认留空），由 Main 持有并推送给每个窗口的 Host，只经 `language` 输入附件到达模型，值变化才公告；system 前缀不变。断言都读取上游请求体，比较时去掉 `cache_control`。全组按两个变体各跑一遍：non-MCS 模型（公告在 user 侧 `<system-reminder>`）与 MCS 模型（公告在 `role: system` 消息），每个变体都断言公告所在的角色和请求实际使用的模型。设置值用用户输入的原文（`简体中文`、`日本語`、`Deutsch`），证明正文直接用用户输入，不经语言名映射。
 
@@ -6341,7 +6341,7 @@ IPE05/IPE06：图库导航位于底角，与侧边工具栏分离；390/1100px�
 
 ## token 预算提醒（TT，2026-11-05 accepted；2026-11-12 改为验证默认关闭）
 
-规格：[Total-tokens reminder](../apps/zcode-cli/docs/design/v2/loop/meta-user-context.md)、[system 末尾的预算行](../apps/zcode-cli/docs/design/v2/loop/system-prompt-contract.md)、[prompt 快照](../apps/zcode-cli/docs/design/v2/loop/prompt-snapshot.md)、[compaction](../apps/zcode-cli/docs/design/v2/rewind-compact.md)。
+规格：[Total-tokens reminder](../tools/zcode-cli/docs/design/v2/loop/meta-user-context.md)、[system 末尾的预算行](../tools/zcode-cli/docs/design/v2/loop/system-prompt-contract.md)、[prompt 快照](../tools/zcode-cli/docs/design/v2/loop/prompt-snapshot.md)、[compaction](../tools/zcode-cli/docs/design/v2/rewind-compact.md)。
 
 token 预算提醒默认关闭；CLI 参数 `--total-tokens-reminder on|off` 或 App 设置「Token 预算提醒」在创建 runtime 时决定是否打开（设置开关见下方 TT11–TT13）。TT01–TT10 验证默认关闭：关闭时 system 没有预算行，各收集点都不追加倒数提醒。用例沿用原来覆盖各收集点的流程，断言改为“哪里都没有”。「没有提醒」指 system 与 messages 里都没有 `<total_tokens>`。
 
@@ -6374,7 +6374,7 @@ spec 位于 `conversation-session/goals/manual-review/pending/conversation-sessi
 
 ## 子智能体总在后台运行（AAB，2026-11-18 pending）
 
-规格：[07-subagent.md](../apps/zcode-cli/docs/design/v2/tool/07-subagent.md)「ZCode 当前实现」、[Subagent 兼容](subagent-compatibility.md)「后台任务与权限」。
+规格：[07-subagent.md](../tools/zcode-cli/docs/design/v2/tool/07-subagent.md)「ZCode 当前实现」、[Subagent 兼容](subagent-compatibility.md)「后台任务与权限」。
 
 设置页「Agent 能力 → 行为与工具」的「子智能体总在后台运行」开关缺省开启，只在创建 runtime 时读取（与 TT11–TT13 相同）。开启时 Agent 输入没有 `run_in_background`，每次调用都在后台启动，遗留的 `run_in_background` 被丢掉；关闭时回到可选 `run_in_background`、省略即前台的形态。其他 E2E 的回放按关闭形态录制，`wdio.conf.ts` 为它们写入 `agentAlwaysBackgroundEnabled: false`；本用例不写这个键，保留产品缺省。
 
@@ -6387,7 +6387,7 @@ spec 位于 `conversation-session/subagents/manual-review/pending/conversation-s
 
 ## 静默提醒（STR，2026-11-15 accepted）
 
-规格：[Silent-turn reminder](../apps/zcode-cli/docs/design/v2/loop/meta-user-context.md)。
+规格：[Silent-turn reminder](../tools/zcode-cli/docs/design/v2/loop/meta-user-context.md)。
 
 主会话一段静默（没有可见文字、AskUserQuestion、ExitPlanMode，也没有新的用户轮次）里，最近一次提醒之后至少有一次静默响应、且距锚点满 60 秒时，下一个请求带一次提醒。锚点是最近一次提醒与本段起点中较新的一个。每段不设上限，所有模型相同。
 
@@ -6439,7 +6439,7 @@ RDUX-05（原清单 87）的返回动作只验收退出设置页并回到原远�
 - 浏览器候选：`packages/ui/test/browser/manual-review/pending/composer-status-capsules.test.mjs`，验证真实组件的互斥浮层、顺序、主题／视口、Todo 与活动展示。
 - 2026-11-10 增补真实五类内容的几何验收与投影更新场景。窄屏重叠已留证并修复；桌面真实 Todo 完成后发送隐藏、后台单项停止已观察通过。Goal 工具缺失；解锁后已验证当时 Plan 详情及暂存 Diff，二进制文件展示仍待定位。用户已停止后续测试，实体手机远控未执行，后续样式版本未重跑；完整结果见状态栏 spec 的“本轮验收证据与边界”，整体保持 partial。
 - 桌面会话入口、Git 操作、阻塞交互和手机 replayable 链路仍需运行时验收；未运行前不得标记 covered。
-- 状态：partial / manual-review pending。2026-11-09 浏览器候选 12/12 通过，证据 `packages/desktop/.e2e-artifacts/composer-status-capsules-browser`；真实桌面已检查 Goal／Todo／Plan／Git／错误详情。控制命令的宿主端到端、手机 replayable 重连及全部 ST 边界未覆盖，不自动转正或加入 CI。
+- 状态：partial / manual-review pending。2026-11-09 浏览器候选 12/12 通过，证据 `apps/desktop/.e2e-artifacts/composer-status-capsules-browser`；真实桌面已检查 Goal／Todo／Plan／Git／错误详情。控制命令的宿主端到端、手机 replayable 重连及全部 ST 边界未覆盖，不自动转正或加入 CI。
 
 ### 状态栏与横幅互斥（待运行时验收）
 
@@ -6470,15 +6470,15 @@ RDUX-05（原清单 87）的返回动作只验收退出设置页并回到原远�
 
 桌面通过证据（2026-11-10，真实工具执行、显式 common + case-local Provider replay）：
 
-- **B**：`packages/desktop/.e2e-artifacts/desktop-e2e-20261110084503574-p50605-a4584c9284ae03ea`（`summary.json`、`test-results.ndjson`、runtime/network 日志及 Activity 截图）。
-- **S**：`packages/desktop/.e2e-artifacts/desktop-e2e-20261110084355679-p46965-fa51e187286b5691`（`summary.json`、`test-results.ndjson`、runtime/network 日志及 Activity 截图）。
-- **W**：`packages/desktop/.e2e-artifacts/desktop-e2e-20261110084507123-p50881-76d2f790f0e41c74`（`summary.json`、`test-results.ndjson`、runtime/network 日志及 Activity 截图）。
+- **B**：`apps/desktop/.e2e-artifacts/desktop-e2e-20261110084503574-p50605-a4584c9284ae03ea`（`summary.json`、`test-results.ndjson`、runtime/network 日志及 Activity 截图）。
+- **S**：`apps/desktop/.e2e-artifacts/desktop-e2e-20261110084355679-p46965-fa51e187286b5691`（`summary.json`、`test-results.ndjson`、runtime/network 日志及 Activity 截图）。
+- **W**：`apps/desktop/.e2e-artifacts/desktop-e2e-20261110084507123-p50881-76d2f790f0e41c74`（`summary.json`、`test-results.ndjson`、runtime/network 日志及 Activity 截图）。
 
 正式入口：
 
-- B：`packages/desktop/test/e2e/conversation-session/background/conversation-session-activity-retention.test.ts`。
-- S：`packages/desktop/test/e2e/conversation-session/subagents/conversation-session-activity-subagent-retention.test.ts`。
-- W：`packages/desktop/test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-activity-retention.test.ts`。
+- B：`apps/desktop/test/e2e/conversation-session/background/conversation-session-activity-retention.test.ts`。
+- S：`apps/desktop/test/e2e/conversation-session/subagents/conversation-session-activity-subagent-retention.test.ts`。
+- W：`apps/desktop/test/e2e/conversation-session/workflows/conversation-session-dynamic-workflow-gray-always-on-activity-retention.test.ts`。
 
 ACT09 分工：B 覆盖 renderer 刷新及新草稿／原会话切换；S 覆盖 Electron／Host／Agent 全进程重启，清除前后各一次。ACT10 的 S 使用真实 SendMessage 恢复同一个 child，受控释放模型响应后核对新结果通知。ACT07 在 RPC 发出前阻断一次传输并返回传输错误，不伪造 Agent 接纳 ACK，也不改 renderer store。
 
@@ -6488,9 +6488,9 @@ ACT09 分工：B 覆盖 renderer 刷新及新草稿／原会话切换；S 覆盖
 
 | 用例 | 正式独立夹具回放（通过）                                                                | 正式默认回放（通过）                                                                    |
 | ---- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| B    | `packages/desktop/.e2e-artifacts/desktop-e2e-20261110085903166-p56366-a07d7e6ae95cb1ba` | `packages/desktop/.e2e-artifacts/desktop-e2e-20261110090028963-p59269-37f15aaa89b09d69` |
-| S    | `packages/desktop/.e2e-artifacts/desktop-e2e-20261110085858612-p56230-cf3fe378bfa543b4` | `packages/desktop/.e2e-artifacts/desktop-e2e-20261110090024729-p59110-7017fb8bd86301eb` |
-| W    | `packages/desktop/.e2e-artifacts/desktop-e2e-20261110085906546-p56481-6906e9501c0973b7` | `packages/desktop/.e2e-artifacts/desktop-e2e-20261110090024729-p59112-6053f9190a0ca175` |
+| B    | `apps/desktop/.e2e-artifacts/desktop-e2e-20261110085903166-p56366-a07d7e6ae95cb1ba` | `apps/desktop/.e2e-artifacts/desktop-e2e-20261110090028963-p59269-37f15aaa89b09d69` |
+| S    | `apps/desktop/.e2e-artifacts/desktop-e2e-20261110085858612-p56230-cf3fe378bfa543b4` | `apps/desktop/.e2e-artifacts/desktop-e2e-20261110090024729-p59110-7017fb8bd86301eb` |
+| W    | `apps/desktop/.e2e-artifacts/desktop-e2e-20261110085906546-p56481-6906e9501c0973b7` | `apps/desktop/.e2e-artifacts/desktop-e2e-20261110090024729-p59112-6053f9190a0ca175` |
 
 转正 dry run、三次事务覆盖审计、正式 fixture 校验、E2E 类型检查、根类型检查、Lint 和架构检查通过。仅移动用例并更新文档，业务实现与 fixture 内容不变。Lint 保留存量警告；按用户要求不执行 Docker，也不登记 Docker 准入。
 
@@ -6498,10 +6498,10 @@ ACT09 分工：B 覆盖 renderer 刷新及新草稿／原会话切换；S 覆盖
 
 | 编号     | 场景与断言                                                                                       | 结果与证据                                                                                                                                                                                                   |
 | -------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ACT-11   | 连续两次成功输入后旧 Subagent 不复活；同 child 恢复及进程重启                                    | covered：`conversation-session-activity-subagent-retention.test.ts`，`packages/desktop/.e2e-artifacts/desktop-e2e-20261110102400282-p37545-9aa37aec33b7b083`（该用例通过；同轮队列视口驱动失败由下一轮修正） |
-| QUEUE-11 | 两项队列进入权限／问答等待仍可见；900px 桌面视口中删除按钮可点击且处于视口内；恢复后被删项不执行 | covered：`conversation-session-queue-operations.test.ts`，`packages/desktop/.e2e-artifacts/desktop-e2e-20261110102900012-p42117-9225f5b6df680658`，3/3                                                       |
+| ACT-11   | 连续两次成功输入后旧 Subagent 不复活；同 child 恢复及进程重启                                    | covered：`conversation-session-activity-subagent-retention.test.ts`，`apps/desktop/.e2e-artifacts/desktop-e2e-20261110102400282-p37545-9aa37aec33b7b083`（该用例通过；同轮队列视口驱动失败由下一轮修正） |
+| QUEUE-11 | 两项队列进入权限／问答等待仍可见；900px 桌面视口中删除按钮可点击且处于视口内；恢复后被删项不执行 | covered：`conversation-session-queue-operations.test.ts`，`apps/desktop/.e2e-artifacts/desktop-e2e-20261110102900012-p42117-9225f5b6df680658`，3/3                                                       |
 
-修复前真实桌面权限和问答两个用例均因队列不可见失败：`packages/desktop/.e2e-artifacts/desktop-e2e-20261110102236020-p34035-ad8a4b2b2d891110`。CLI 三种终态回归修复前失败、修复后相关 288 项通过。手机远控未执行；桌面 390px 裁切截图不作为手机通过证据。不运行 Docker。
+修复前真实桌面权限和问答两个用例均因队列不可见失败：`apps/desktop/.e2e-artifacts/desktop-e2e-20261110102236020-p34035-ad8a4b2b2d891110`。CLI 三种终态回归修复前失败、修复后相关 288 项通过。手机远控未执行；桌面 390px 裁切截图不作为手机通过证据。不运行 Docker。
 
 ## 状态胶囊 E2E 入口迁移（CR-01，accepted）
 
@@ -6534,11 +6534,11 @@ DWU-03 / DWU-04 独立完成通知验收前置（accepted）：主轮已结束�
 
 ### 会话状态胶囊常驻修订（2026-11-13）
 
-已确认 Goal、Todo 和 Activity 为 session 级常驻状态，后续成功输入不清除。既有 activity-retention 三类用例改为断言跨输入与刷新保留；Goal/Todo 投影回归覆盖新内容替换及冷恢复。此前发送清除的验收证据不适用于新规则；Activity 三类桌面回放通过：Subagent／Workflow 证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261113-082400-552`（该轮终端断言失败，后续修正），终端证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261113-082757-520`。Goal/Todo 跨输入与冷恢复由 CLI 投影回归覆盖，未作真实模型端到端验收；手机仅浏览器触摸视口，未作实机验收。
+已确认 Goal、Todo 和 Activity 为 session 级常驻状态，后续成功输入不清除。既有 activity-retention 三类用例改为断言跨输入与刷新保留；Goal/Todo 投影回归覆盖新内容替换及冷恢复。此前发送清除的验收证据不适用于新规则；Activity 三类桌面回放通过：Subagent／Workflow 证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261113-082400-552`（该轮终端断言失败，后续修正），终端证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261113-082757-520`。Goal/Todo 跨输入与冷恢复由 CLI 投影回归覆盖，未作真实模型端到端验收；手机仅浏览器触摸视口，未作实机验收。
 
 ### Activity 阶段切换修订（2026-11-13）
 
-沿用三类 activity-retention 用例：本轮结束显示明细且无目录；下一条成功输入收起结束明细，有目录则保留中性胶囊，无目录则隐藏。刷新／重启保持阶段，恢复执行重新显示结果，Goal/Todo 不受影响。本轮桌面通过：终端／Subagent 证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261113-084740-671`（该轮 Workflow 仍用旧目录时机断言而失败）；Workflow 断言迁移后通过，证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261113-085159-611`。浏览器 67 项和 CLI 289 项通过。手机实机未执行。
+沿用三类 activity-retention 用例：本轮结束显示明细且无目录；下一条成功输入收起结束明细，有目录则保留中性胶囊，无目录则隐藏。刷新／重启保持阶段，恢复执行重新显示结果，Goal/Todo 不受影响。本轮桌面通过：终端／Subagent 证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261113-084740-671`（该轮 Workflow 仍用旧目录时机断言而失败）；Workflow 断言迁移后通过，证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261113-085159-611`。浏览器 67 项和 CLI 289 项通过。手机实机未执行。
 
 Activity 历史入口共存回归（2026-11-13）：在已有 Workflow retention 用例中，先成功发送收起已结束 child／终端，再让仍运行的 Workflow 完成；子智能体目录仍可见，Workflow 本轮明细仍可打开，下一条成功输入后两类目录均可达。浏览器另覆盖本轮终端结果与上一轮双目录共存。浏览器 72 项通过；桌面 Workflow 回归通过，证据 `desktop-e2e-20261113-091404-466`。手机实机未执行。
 
@@ -6548,21 +6548,21 @@ CR-01 验证：CLI 投影与 publisher 回归 345 项、浏览器 78 项、桌�
 
 Activity 独立头像徽标验收：真实组件浏览器 86 项通过，包含三头像完成徽标逐个可见、混合完成/运行/等待状态、独立 Subagent 三类结果及深浅主题；截图在 `composer-status-capsules-browser/all-actor-badges-{light,dark}.png`。类型、lint、架构及格式检查通过；手机为浏览器触摸视口，未作实机验收。
 
-TN11（accepted，2026-11-13）：保留全宽正文，900/1000/1152px 深浅主题下验证轮次导航不截获行首链接、文本拖选，导航鼠标/键盘跳转和 hover 保留；390px 继续隐藏导航。真实 Timeline 浏览器候选 `conversation-navigator-hit.cases.mjs`，浏览器 8/8 通过，证据 `packages/desktop/.e2e-artifacts/conversation-timeline-resize/navigator-hit-*.json` 与同名截图；修复前 `before-nav-fix/` 记录 x=26 命中导航而非 x=24 起始链接。未将浏览器触摸视口计为手机真机验收。
+TN11（accepted，2026-11-13）：保留全宽正文，900/1000/1152px 深浅主题下验证轮次导航不截获行首链接、文本拖选，导航鼠标/键盘跳转和 hover 保留；390px 继续隐藏导航。真实 Timeline 浏览器候选 `conversation-navigator-hit.cases.mjs`，浏览器 8/8 通过，证据 `apps/desktop/.e2e-artifacts/conversation-timeline-resize/navigator-hit-*.json` 与同名截图；修复前 `before-nav-fix/` 记录 x=26 命中导航而非 x=24 起始链接。未将浏览器触摸视口计为手机真机验收。
 
-冷 seed 测试修订验证（2026-11-13）：生产 schema 校验 success/failed/cancelled，CLI 31/31、真实胶囊组件浏览器 86/86 通过；逐项断言 completed/failed/stopped 明细与每个头像徽标，旧结果在输入边界后仅保留目录。浏览器证据目录 `packages/desktop/.e2e-artifacts/composer-status-capsules-browser/`。
+冷 seed 测试修订验证（2026-11-13）：生产 schema 校验 success/failed/cancelled，CLI 31/31、真实胶囊组件浏览器 86/86 通过；逐项断言 completed/failed/stopped 明细与每个头像徽标，旧结果在输入边界后仅保留目录。浏览器证据目录 `apps/desktop/.e2e-artifacts/composer-status-capsules-browser/`。
 
-导航桌面回归：原 TN01–TN03 的旧 64px composer 留白断言与全宽布局冲突，首次运行 `desktop-e2e-20261113-103141-252` 在此失败；改为导航 24px 命中区与 pane 864px 显示门槛后，真实 Electron 预览、鼠标跳转及收窄/恢复 1/1 通过，证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261113-103343-579/`。
+导航桌面回归：原 TN01–TN03 的旧 64px composer 留白断言与全宽布局冲突，首次运行 `desktop-e2e-20261113-103141-252` 在此失败；改为导航 24px 命中区与 pane 864px 显示门槛后，真实 Electron 预览、鼠标跳转及收窄/恢复 1/1 通过，证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261113-103343-579/`。
 
 ### 胶囊导航关闭回归（2026-11-13，accepted）
 
-BGV04 增加子会话打开后台输出后所有 Activity 浮层关闭的断言；浏览器候选覆盖桌面／窄屏、深浅主题下后台／Subagent／Workflow／目录／Git 导航关闭，控制操作仍保留面板。工作流目录首查显示 loading，成功空列表与失败不可用分离。验证：真实组件浏览器全量 91 项首跑通过 87 项；4 项旧用例依赖导航后浮层保留，更新操作步骤后与加载状态、Workflow 导航共 6 项重跑通过。桌面／390px 深浅主题导航断言通过，未计为手机实机验收。Computer Use 确认子会话后台导航不再残留浮层，12 行输出完整。BGV04 两项真实 Electron E2E 通过，覆盖会话隔离、子会话冷恢复及最终输出，证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261113-111649-348/`；浏览器证据 `packages/desktop/.e2e-artifacts/composer-status-capsules-browser/`。
+BGV04 增加子会话打开后台输出后所有 Activity 浮层关闭的断言；浏览器候选覆盖桌面／窄屏、深浅主题下后台／Subagent／Workflow／目录／Git 导航关闭，控制操作仍保留面板。工作流目录首查显示 loading，成功空列表与失败不可用分离。验证：真实组件浏览器全量 91 项首跑通过 87 项；4 项旧用例依赖导航后浮层保留，更新操作步骤后与加载状态、Workflow 导航共 6 项重跑通过。桌面／390px 深浅主题导航断言通过，未计为手机实机验收。Computer Use 确认子会话后台导航不再残留浮层，12 行输出完整。BGV04 两项真实 Electron E2E 通过，覆盖会话隔离、子会话冷恢复及最终输出，证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261113-111649-348/`；浏览器证据 `apps/desktop/.e2e-artifacts/composer-status-capsules-browser/`。
 
 ### 对话索引与 Activity 精简文案回归
 
-TN01–TN03 正式 Desktop E2E 检查导航距所属 conversation pane 左边缘 12px、命中区 24px，以及 hover 后各横线左端一致且不越出命中区。此前 Activity 后台任务与 Workflow 正式 E2E 检查成功结束时胶囊无次要完成文案（该期望已由下方状态数量规则替代）、展开列表仍保留完成结果；停止和失败继续显示对应状态。本轮 macOS Electron 报告为 3 个 spec、3 个 `it`，全部通过：turn-navigator 1/1；activity-retention 1/1（同一个 `it` 内依次完成 DONE、STOP、FAIL 三个场景及其断言，不是三个独立测试）；workflow 1/1。证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261118-024330-900/`；Windows/Linux 与手机实机未执行。
+TN01–TN03 正式 Desktop E2E 检查导航距所属 conversation pane 左边缘 12px、命中区 24px，以及 hover 后各横线左端一致且不越出命中区。此前 Activity 后台任务与 Workflow 正式 E2E 检查成功结束时胶囊无次要完成文案（该期望已由下方状态数量规则替代）、展开列表仍保留完成结果；停止和失败继续显示对应状态。本轮 macOS Electron 报告为 3 个 spec、3 个 `it`，全部通过：turn-navigator 1/1；activity-retention 1/1（同一个 `it` 内依次完成 DONE、STOP、FAIL 三个场景及其断言，不是三个独立测试）；workflow 1/1。证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261118-024330-900/`；Windows/Linux 与手机实机未执行。
 
-评审补充：导航改为显式 `v4-session-pane-workspace-main` 坐标基准，不依赖 nav 父元素。正式 TN01–TN03 在宽窗、820px 窄窗隐藏和恢复宽窗后通过（1 个 spec、1 个 `it`），证据 `packages/desktop/.e2e-artifacts/desktop-e2e-20261118-025332-902/`。真实双 pane 分屏尚未回放，不将窗口收窄等同于分屏验收。
+评审补充：导航改为显式 `v4-session-pane-workspace-main` 坐标基准，不依赖 nav 父元素。正式 TN01–TN03 在宽窗、820px 窄窗隐藏和恢复宽窗后通过（1 个 spec、1 个 `it`），证据 `apps/desktop/.e2e-artifacts/desktop-e2e-20261118-025332-902/`。真实双 pane 分屏尚未回放，不将窗口收窄等同于分屏验收。
 
 历史 CR-01 语言确定性（原状态文案断言已由本轮 CR-01 数量回归替代，以下运行仅证明当时行为）：后台 Activity 正式用例在准备完成后通过 `pinE2ELocale("en-US")` 固定界面语言，等待真实语言设置生效，再执行 DONE、STOP、FAIL。STOP／FAIL 精确断言胶囊次要文案 `Stopped`／`Failed`，不再用只接受中英文的正则匹配整个胶囊。此处验证状态展示，不承担多语言译文覆盖；当时成功仍无次要文案，列表结果及刷新断言保留。验证：默认入口 `desktop-e2e-20261118-030904-752` 和隔离 Electron 日文宿主语言模拟 `desktop-e2e-20261118-031010-358` 各 1 spec／1 it 通过，均完整执行 DONE、STOP、FAIL；后者先用既有 Electron mock 机制返回 `ja-JP`，刷新后确认 renderer 为日文，再运行正式用例固定英文，不等同于真实日文操作系统验收。日志及三个场景截图保存在对应本地产物目录，未上传归档。较早日文探针 `desktop-e2e-20261118-030742-625` 在 DONE 后重新打开 Activity 面板超时，后续默认入口和日文重跑均通过；该偶发失败根因未确认，未将其标为已修复。
 
@@ -6586,10 +6586,10 @@ TN01–TN03 正式 Desktop E2E 检查导航距所属 conversation pane 左边缘
 
 接纳：空 runtime registry、有成功 run 的持久 journal，history-first 的 initializing 首帧为 null；初始化失败及重连仍为 null 且保留正文，重试 ready 后准确为 1，桌面／手机两种 delivery profile 均覆盖。新建空投影保持 0。未知数量下的成功＋停止显示已完成且无数字，仅停止保留停止摘要，失败优先显示失败数量；宽窄视口与深浅主题交叉验证。
 
-Activity 头像回归（2026-11-18）：停止／异常 Workflow 的本轮完成 actor 保留完成头像，下一轮不复活；三个等待 actor 不挤掉运行中的独立代理。真实组件浏览器完整 123/123，补强父 run 动态切换、父级文案与完成徽标独立断言后定向 4/4，覆盖 390/1200 与深浅主题。截图 `composer-status-capsules-browser/completed-actors-{stopped,errored}-{390,1200}-{light,dark}.png` 和 `running-before-waiting-{390,1200}-{light,dark}.png`。最新构建 macOS Electron 三份活动保留／Workflow 恢复 spec 共 6/6，通过目录 `packages/desktop/.e2e-artifacts/desktop-e2e-20261118-135259-304`。CLI 投影 324/324、冷恢复 125/125，含预览外计数双 profile 增量／重连与回滚、万级历史 Bash 不扫描、真实 child 阻塞／解除；根与 CLI 类型、Lint、架构检查通过。未新增手机实机或真实远控重连验收。
+Activity 头像回归（2026-11-18）：停止／异常 Workflow 的本轮完成 actor 保留完成头像，下一轮不复活；三个等待 actor 不挤掉运行中的独立代理。真实组件浏览器完整 123/123，补强父 run 动态切换、父级文案与完成徽标独立断言后定向 4/4，覆盖 390/1200 与深浅主题。截图 `composer-status-capsules-browser/completed-actors-{stopped,errored}-{390,1200}-{light,dark}.png` 和 `running-before-waiting-{390,1200}-{light,dark}.png`。最新构建 macOS Electron 三份活动保留／Workflow 恢复 spec 共 6/6，通过目录 `apps/desktop/.e2e-artifacts/desktop-e2e-20261118-135259-304`。CLI 投影 324/324、冷恢复 125/125，含预览外计数双 profile 增量／重连与回滚、万级历史 Bash 不扫描、真实 child 阻塞／解除；根与 CLI 类型、Lint、架构检查通过。未新增手机实机或真实远控重连验收。
 
 ### Activity 回退来源回归（2026-11-19）
 
-ACT11：真实 Subagent 完成后发送新轮次，全进程重启后编辑最新轮次；完成总数保留，再次重启后一致。沿用正式 `subagents/conversation-session-activity-subagent-retention.test.ts`，macOS 真实链路通过（`packages/desktop/.e2e-artifacts/desktop-e2e-20261118-160401-662`，ACT11 随 Subagent 用例完成，另有 4 个 Workflow 恢复 case 通过）。无投影行旧 child、新 child 同时撤销、多来源与连续回退由 CLI 查询／投影回归覆盖，不把普通桌面路径记作无行历史场景的执行证据。
+ACT11：真实 Subagent 完成后发送新轮次，全进程重启后编辑最新轮次；完成总数保留，再次重启后一致。沿用正式 `subagents/conversation-session-activity-subagent-retention.test.ts`，macOS 真实链路通过（`apps/desktop/.e2e-artifacts/desktop-e2e-20261118-160401-662`，ACT11 随 Subagent 用例完成，另有 4 个 Workflow 恢复 case 通过）。无投影行旧 child、新 child 同时撤销、多来源与连续回退由 CLI 查询／投影回归覆盖，不把普通桌面路径记作无行历史场景的执行证据。
 
 ACT11 完成屏障补强：编辑请求使用独立 marker 与受控流，先证明旧响应已存在但新响应未结算，再放行并等待本轮独立响应和非 streaming 状态，之后核对在线／重启计数。补强已通过独立夹具回放 `desktop-e2e-20261118-161830-867` 与默认回放 `desktop-e2e-20261118-162043-380`（均 1/1）；上轮普通完成等待不能证明此屏障。

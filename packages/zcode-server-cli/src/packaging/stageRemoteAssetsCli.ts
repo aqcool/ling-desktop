@@ -55,7 +55,7 @@ async function main(): Promise<void> {
   const { version } = JSON.parse(await readFile(join(repoRoot, "package.json"), "utf8")) as {
     version: string;
   };
-  const versionReleaseDir = join(repoRoot, "packages/desktop/mock-cdn/releases", version);
+  const versionReleaseDir = join(repoRoot, "apps/desktop/mock-cdn/releases", version);
   await beginSourceServerRemoteReleaseGeneration({ versionReleaseDir });
   await run("pnpm", ["--filter", "@zcode/server-cli", "build"], repoRoot, env);
   for (const [index, target] of targets.entries()) {

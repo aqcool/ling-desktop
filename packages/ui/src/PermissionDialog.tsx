@@ -1,3 +1,5 @@
+import { HoldToAllow } from "@/components/kokonutui/ai-tool-approval.js";
+import AIToolApproval from "@/components/kokonutui/ai-tool-approval.js";
 import { modeTriggerColor } from "@/chat-input-toolbar/display-help.js";
 import { useYoloModeConfirmation } from "@/hooks/useConfirmDialog.js";
 import { useToolPresentationHostCapabilities } from "@/hooks/useToolPresentationHostCapabilities.js";
@@ -33,7 +35,7 @@ import {
   PERMISSION_FULL_ACCESS_OPTION_ID,
   PERMISSION_GUARDED_OPTION_ID,
 } from "@zcode/shared/zcode-protocol-v4";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import { Textarea } from "@/components/ui/textarea.js";
 import { isImeComposingKeyEvent } from "@/lib/imeComposition.js";
@@ -74,7 +76,8 @@ import { isSaveWorkflowToolCall } from "@/lib/workflowToolNames.js";
 import { useZCodeStoreWithDefault } from "@/store/StoreProvider.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
 import { useZCodeIntl } from "./i18n/IntlProvider.js";
-import { ChevronDownIcon, Info, LoaderCircle, WrenchIcon } from "lucide-react";
+import { ChevronDownIcon, Info, WrenchIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 
 const MCP_PERMISSION_TOOL_ICON = <WrenchIcon className="size-4 shrink-0 text-foreground-subtle" />;
 
@@ -611,6 +614,7 @@ export function PermissionDialog({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [feedback, setFeedback] = useState("");
+  const focusHold = useRef<string | null>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const feedbackInputRef = useRef<HTMLTextAreaElement | null>(null);
   const feedbackCompositionActiveRef = useRef(false);
@@ -651,7 +655,16 @@ export function PermissionDialog({
     // 回调执行时再次确认焦点状态，避免打断用户输入。
     const frameId = requestAnimationFrame(() => {
       if (!feedbackInputFocusedRef.current) {
-        if (isFeedbackSelected) feedbackInputRef.current?.focus();
+        // 快捷键可能先切换选项，等新按钮挂载后再交接焦点，避免把长按指向上一次选择。
+        const hold = rootRef.current?.querySelector<HTMLElement>("[data-hold-approval]");
+        const pending = focusHold.current;
+        focusHold.current = null;
+        if (
+          hold &&
+          (hold === document.activeElement || pending === request.requestId + ":" + selectedIndex)
+        )
+          hold.focus();
+        else if (isFeedbackSelected) feedbackInputRef.current?.focus();
         else optionRefs.current[selectedIndex]?.focus();
       }
     });
@@ -675,10 +688,30 @@ export function PermissionDialog({
     [selectableCount],
   );
 
+  const requiresHold = useCallback(
+    (option: ZCodePermissionOption) =>
+      (blockKind === "execute" ||
+        blockKind === "edit" ||
+        getMcpPermissionReason(toolCall) === "High risk tools require explicit approval") &&
+      getPermissionOptionDisplayKind(option.kind).startsWith("allow"),
+    [blockKind, toolCall],
+  );
+  const holdOption = orderedOptions[selectedIndex];
   const respondWithOption = useCallback(
-    (option: ZCodePermissionOption) => {
+    (option: ZCodePermissionOption, held = false) => {
       // 所选子代理模型已不可用：放行要等用户换一个，与「配置」弹层的 Apply 同一条规则。
       if (responding || isOptionBlocked(option)) return;
+      // 数字快捷键、回车和点选必须走同一确认路径，避免绕过长按。
+      if (!held && requiresHold(option)) {
+        const index = orderedOptions.indexOf(option);
+        if (index === selectedIndex)
+          rootRef.current?.querySelector<HTMLElement>("[data-hold-approval]")?.focus();
+        else {
+          focusHold.current = request.requestId + ":" + index;
+          setSelectedIndex(index);
+        }
+        return;
+      }
       const selectedKind = getPermissionOptionDisplayKind(option.kind);
       // 通用确认窗里 Deny 顺带把反馈行草稿作为拒绝理由发出；工作流确认窗的草稿属于 Refine，
       // 点 Deny 就是普通拒绝——否则一段修改意见会以普通拒绝理由的身份发出，
@@ -705,6 +738,9 @@ export function PermissionDialog({
       targetMode,
       feedback,
       isOptionBlocked,
+      requiresHold,
+      selectedIndex,
+      orderedOptions,
       onRespond,
       refineOption,
       request.requestId,
@@ -888,365 +924,362 @@ export function PermissionDialog({
   // 滚动区（选项随内容滚动），够高才切到「选项以上滚、选项钉底」；两种高度下都只有一个滚动容器。
   const bounded = shouldUseSaveWorkflowBlock;
   return (
-    <div ref={rootRef} className="w-full shrink-0 relative z-1">
+    <AIToolApproval bounded={bounded} ref={rootRef} className="relative z-1 shrink-0">
       <div
         className={cn(
-          "w-full rounded-2xl border border-border bg-popover shadow-xs",
-          bounded
-            ? "max-h-[min(72dvh,42rem)] overflow-y-auto overscroll-contain [@media(min-height:36rem)]:flex [@media(min-height:36rem)]:flex-col [@media(min-height:36rem)]:overflow-hidden"
-            : "overflow-hidden",
+          "flex flex-col gap-3 p-3",
+          bounded && "[@media(min-height:36rem)]:min-h-0 [@media(min-height:36rem)]:flex-1",
         )}
-        {...(bounded ? { "data-permission-dialog-bounded": "true" } : {})}
       >
         <div
           className={cn(
-            "flex flex-col gap-3 p-3",
-            bounded && "[@media(min-height:36rem)]:min-h-0 [@media(min-height:36rem)]:flex-1",
+            "space-y-4",
+            bounded &&
+              "-mx-3 -mt-3 border-b border-border p-3 [@media(min-height:36rem)]:min-h-0 [@media(min-height:36rem)]:overflow-y-auto [@media(min-height:36rem)]:overscroll-contain",
           )}
+          {...(bounded ? { "data-permission-dialog-scroll": "true" } : {})}
         >
-          <div
-            className={cn(
-              "space-y-4",
-              bounded &&
-                "-mx-3 -mt-3 border-b border-border p-3 [@media(min-height:36rem)]:min-h-0 [@media(min-height:36rem)]:overflow-y-auto [@media(min-height:36rem)]:overscroll-contain",
-            )}
-            {...(bounded ? { "data-permission-dialog-scroll": "true" } : {})}
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-ui-base font-medium leading-tight text-foreground-subtle">
-                {intl.formatMessage({ id: "chat.permission.title" })}
-              </p>
-              <InteractionRequestOriginBadge origin={request.origin} />
-            </div>
-            {!shouldUseSwitchModePlaceholder &&
-            !shouldUseWorkflowBlock &&
-            !shouldUseSaveWorkflowBlock &&
-            displayReason ? (
-              <p className="text-ui-base leading-5 text-foreground">{displayReason}</p>
-            ) : null}
-            {shouldUseSwitchModePlaceholder ? (
-              <div className="flex items-center gap-2 text-ui-base text-foreground">
-                <LoaderCircle className="size-4 shrink-0 animate-spin text-foreground-subtle" />
-                <span className="animated-gradient-text font-medium">
-                  {intl.formatMessage({
-                    id: "chat.permission.switchMode.placeholder",
-                  })}
-                </span>
-              </div>
-            ) : (
-              // 审批直接使用 renderer，绕过 ToolCallBlock 时也必须提供宿主展示能力。
-              <ToolPresentationCapabilitiesProvider value={presentationCapabilities}>
-                <PermissionBlock {...blockContext} />
-              </ToolPresentationCapabilitiesProvider>
-            )}
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-ui-base font-medium leading-tight text-foreground-subtle">
+              {intl.formatMessage({ id: "chat.permission.title" })}
+            </p>
+            <InteractionRequestOriginBadge origin={request.origin} />
           </div>
-
-          {/* 反馈行曾被外层 gap-3 隔开；用同一 4px 视觉分组，保留 listbox 的权限选项边界。 */}
-          <div className="shrink-0 space-y-1">
-            <div
-              role="listbox"
-              aria-label={intl.formatMessage({ id: "chat.permission.title" })}
-              className="space-y-1"
-            >
-              {orderedOptions.map((option, index) => {
-                const isSelected = index === selectedIndex;
-                const officialCuaProjectPermission = isOfficialCuaProjectPermission(option);
-                const labelMessageId = officialCuaProjectPermission
-                  ? "chat.permission.cua.allowForProject"
-                  : option.name.trim().toLowerCase() === "always allow in this project" &&
-                      preview.scope === "command"
-                    ? "chat.permission.allowCommand"
-                    : getOptionLabelMessageId(option.kind);
-                const nameMessageIds = getProviderOptionNameMessageIds(provider, option.name);
-                const baseDescriptionMessageId = officialCuaProjectPermission
-                  ? "chat.permission.cua.allowForProject.description"
-                  : labelMessageId === "chat.permission.allowCommand"
-                    ? "chat.permission.allowCommand.description"
-                    : (nameMessageIds?.description ??
-                      getOptionDescriptionMessageId(option.kind, preview.scope));
-                // 工作流确认窗改过设置：放行的两项改口说「按调整后的设置」（docs/dynamic-workflow/launch.md
-                // 「The options」）。
-                const descriptionMessageId =
-                  workflowSettingsContent === undefined
-                    ? baseDescriptionMessageId
-                    : workflowAdjustedOptionDescriptionId(baseDescriptionMessageId);
-                const blocked = isOptionBlocked(option);
-                const fallbackLabel = labelMessageId
-                  ? intl.formatMessage({ id: labelMessageId })
-                  : null;
-                const knownNameLabel = nameMessageIds
-                  ? intl.formatMessage({ id: nameMessageIds.label })
-                  : null;
-                // ZCode Agent 协议里 option.name 才是给用户看的真实选项文案，kind 只表示按钮语义。
-                // 之前这里一律按 kind 本地化，像 switch_mode 这类不同语义但同属 allow_always 的选项，
-                // 会被错误压成两条一模一样的“始终允许”。
-                const preferOptionName = shouldPreferPermissionOptionName(option);
-                const label =
-                  (labelMessageId === "chat.permission.allowCommand"
-                    ? fallbackLabel
-                    : knownNameLabel) ??
-                  (preferOptionName ? option.name : (fallbackLabel ?? option.name));
-                const description =
-                  (preferOptionName && !knownNameLabel) || !descriptionMessageId
-                    ? null
-                    : intl.formatMessage({ id: descriptionMessageId });
-                const ruleScopes =
-                  getPermissionOptionDisplayKind(option.kind) === "allowAlways"
-                    ? readPermissionRuleScopes(option)
-                    : [];
-
-                const switchRow =
-                  modeSwitch !== undefined && option.optionId === PERMISSION_FULL_ACCESS_OPTION_ID;
-                const indexLabel = (
-                  <span
-                    className={cn(
-                      "w-5 shrink-0 text-ui-base font-medium self-center",
-                      isSelected ? "text-foreground" : "text-foreground-subtlest",
-                    )}
-                  >
-                    {index + 1}.
-                  </span>
-                );
-                const button = (
-                  <button
-                    key={option.optionId}
-                    data-testid={switchRow ? "permission-allow-switch" : undefined}
-                    // exact rule 按产品语义不展示后，E2E 不能再靠可见规则文本猜 option；
-                    // 暴露规范化语义供无障碍自动化稳定选择，不泄露原始命令内容。
-                    data-permission-option-kind={getPermissionOptionDisplayKind(option.kind)}
-                    ref={(node) => {
-                      optionRefs.current[index] = node;
-                    }}
-                    type="button"
-                    role="option"
-                    aria-label={switchRow ? switchLabel(modeLabel(targetMode)) : label}
-                    aria-selected={isSelected}
-                    {...(blocked ? { "aria-disabled": true } : {})}
-                    tabIndex={isSelected ? 0 : -1}
-                    onClick={() => {
-                      if (isSelected || switchRow) {
-                        respondWithOption(option);
-                      } else {
-                        setSelectedIndex(index);
-                      }
-                    }}
-                    onFocus={() => setSelectedIndex(index)}
-                    onKeyDown={handleOptionKeyDown}
-                    className={cn(
-                      switchRow
-                        ? "inline-flex items-center gap-1 text-left text-ui-base font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-xl"
-                        : "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left outline-none transition-colors focus-visible:bg-selected",
-                      !switchRow && (isSelected ? "bg-selected" : "hover:bg-hover"),
-                      blocked && "cursor-not-allowed",
-                      blocked && !switchRow && "opacity-50",
-                    )}
-                  >
-                    {switchRow ? (
-                      canPickMode ? (
-                        intl.formatMessage({ id: "chat.permission.switchAction" })
-                      ) : (
-                        <>
-                          {switchBeforeMode}
-                          <span
-                            className={cn(
-                              "inline-flex items-center gap-1",
-                              modeTriggerColor(targetMode),
-                            )}
-                          >
-                            <TargetIcon className="size-4" />
-                            {modeLabel(targetMode)}
-                          </span>
-                          {switchAfterMode}
-                        </>
-                      )
-                    ) : (
-                      <>
-                        {indexLabel}
-                        <span className="min-w-0 flex flex-1 flex-col">
-                          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-                            <span className="inline-flex items-center gap-1 text-ui-base font-medium text-foreground">
-                              {label}
-                            </span>
-                            {ruleScopes.length > 0 ? (
-                              <InlinePermissionPrefixScopes scopes={ruleScopes} />
-                            ) : description ? (
-                              <span className="text-ui-base leading-4 text-foreground-subtle">
-                                {description}
-                              </span>
-                            ) : null}
-                          </span>
-                        </span>
-                      </>
-                    )}
-                  </button>
-                );
-                if (!switchRow) return button;
-                // Bugfix: 模式菜单是独立按钮，不能嵌进提交按钮。旧实现的提交 button 只包住「3. 允许，并切换为」，
-                // 外层 div 和它各画一层 bg-selected，叠出一块更亮的胶囊，hover 也只亮半行；说明另起一行。
-                // 现在背景只由外层画，提交按钮用 after 覆盖整行作为点击区，菜单抬到覆盖层之上；
-                // 序号、文案和说明沿用其他选项的两列布局，窄屏换行时说明与文案左对齐。
-                return (
-                  <div
-                    key={option.optionId}
-                    className={cn(
-                      "relative flex w-full items-center gap-3 rounded-xl px-3 py-2 transition-colors",
-                      isSelected ? "bg-selected" : "hover:bg-hover",
-                      blocked && "opacity-50",
-                    )}
-                  >
-                    {indexLabel}
-                    <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span className="inline-flex items-center gap-1">
-                        {button}
-                        {canPickMode && (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                disabled={responding}
-                                data-testid="permission-target-picker"
-                                data-mode={targetMode}
-                                aria-label={intl.formatMessage({ id: "chat.toolbar.mode.label" })}
-                                onKeyDown={(event) => {
-                                  if (event.key === "Tab") {
-                                    event.preventDefault();
-                                    optionRefs.current[event.shiftKey ? index : index + 1]?.focus();
-                                  }
-                                }}
-                                className={cn(
-                                  "relative z-1 h-7 gap-1 rounded-lg px-2 text-ui-base",
-                                  modeTriggerColor(targetMode),
-                                )}
-                              >
-                                <TargetIcon className="size-4" />
-                                {modeLabel(targetMode)}
-                                <ChevronDownIcon className="size-3.5" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent side="top" align="start">
-                              <DropdownMenuRadioGroup
-                                value={targetMode}
-                                onValueChange={(value) => {
-                                  if (value === "guarded" || value === "yolo") {
-                                    setPickedMode(value);
-                                    // 菜单只选目标；底部确认键应提交本行，而不是先前高亮的允许一次。
-                                    setSelectedIndex(index);
-                                  }
-                                }}
-                              >
-                                {(["guarded", "yolo"] as const).map((mode) => {
-                                  const Icon = resolveModeOptionIcon(mode);
-                                  return (
-                                    <DropdownMenuRadioItem
-                                      key={mode}
-                                      value={mode}
-                                      data-testid={`permission-target-${mode}`}
-                                    >
-                                      <span
-                                        className={cn(
-                                          "inline-flex items-center gap-1",
-                                          modeTriggerColor(mode),
-                                        )}
-                                      >
-                                        <Icon className="size-4" />
-                                        {modeLabel(mode)}
-                                      </span>
-                                    </DropdownMenuRadioItem>
-                                  );
-                                })}
-                              </DropdownMenuRadioGroup>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        )}
-                      </span>
-                      <span className="text-ui-base leading-4 text-foreground-subtle">
-                        {intl.formatMessage({ id: "chat.permission.switchProjectHint" })}
-                      </span>
-                    </span>
-                  </div>
-                );
-              })}
+          {!shouldUseSwitchModePlaceholder &&
+          !shouldUseWorkflowBlock &&
+          !shouldUseSaveWorkflowBlock &&
+          displayReason ? (
+            <p className="text-ui-base leading-5 text-foreground">{displayReason}</p>
+          ) : null}
+          {shouldUseSwitchModePlaceholder ? (
+            <div className="flex items-center gap-2 text-ui-base text-foreground">
+              <LoadingIcon className="size-4 shrink-0 text-foreground-subtle" />
+              <span className="animated-gradient-text font-medium">
+                {intl.formatMessage({
+                  id: "chat.permission.switchMode.placeholder",
+                })}
+              </span>
             </div>
+          ) : (
+            // 审批直接使用 renderer，绕过 ToolCallBlock 时也必须提供宿主展示能力。
+            <ToolPresentationCapabilitiesProvider value={presentationCapabilities}>
+              <PermissionBlock {...blockContext} />
+            </ToolPresentationCapabilitiesProvider>
+          )}
+        </div>
 
-            {feedbackOption ? (
-              <div
-                onClick={(event) => {
-                  if (event.target !== feedbackInputRef.current) {
-                    feedbackInputRef.current?.focus();
-                  }
-                }}
-                className={cn(
-                  "flex w-full cursor-text items-center gap-3 rounded-xl px-3 py-2 transition-colors",
-                  isFeedbackSelected ? "bg-selected" : "hover:bg-hover",
-                )}
-              >
+        {/* 反馈行曾被外层 gap-3 隔开；用同一 4px 视觉分组，保留 listbox 的权限选项边界。 */}
+        <div className="shrink-0 space-y-1">
+          <div
+            role="listbox"
+            aria-label={intl.formatMessage({ id: "chat.permission.title" })}
+            className="space-y-1"
+          >
+            {orderedOptions.map((option, index) => {
+              const isSelected = index === selectedIndex;
+              const officialCuaProjectPermission = isOfficialCuaProjectPermission(option);
+              const labelMessageId = officialCuaProjectPermission
+                ? "chat.permission.cua.allowForProject"
+                : option.name.trim().toLowerCase() === "always allow in this project" &&
+                    preview.scope === "command"
+                  ? "chat.permission.allowCommand"
+                  : getOptionLabelMessageId(option.kind);
+              const nameMessageIds = getProviderOptionNameMessageIds(provider, option.name);
+              const baseDescriptionMessageId = officialCuaProjectPermission
+                ? "chat.permission.cua.allowForProject.description"
+                : labelMessageId === "chat.permission.allowCommand"
+                  ? "chat.permission.allowCommand.description"
+                  : (nameMessageIds?.description ??
+                    getOptionDescriptionMessageId(option.kind, preview.scope));
+              // 工作流确认窗改过设置：放行的两项改口说「按调整后的设置」（docs/dynamic-workflow/launch.md
+              // 「The options」）。
+              const descriptionMessageId =
+                workflowSettingsContent === undefined
+                  ? baseDescriptionMessageId
+                  : workflowAdjustedOptionDescriptionId(baseDescriptionMessageId);
+              const blocked = isOptionBlocked(option);
+              const fallbackLabel = labelMessageId
+                ? intl.formatMessage({ id: labelMessageId })
+                : null;
+              const knownNameLabel = nameMessageIds
+                ? intl.formatMessage({ id: nameMessageIds.label })
+                : null;
+              // ZCode Agent 协议里 option.name 才是给用户看的真实选项文案，kind 只表示按钮语义。
+              // 之前这里一律按 kind 本地化，像 switch_mode 这类不同语义但同属 allow_always 的选项，
+              // 会被错误压成两条一模一样的“始终允许”。
+              const preferOptionName = shouldPreferPermissionOptionName(option);
+              const label =
+                (labelMessageId === "chat.permission.allowCommand"
+                  ? fallbackLabel
+                  : knownNameLabel) ??
+                (preferOptionName ? option.name : (fallbackLabel ?? option.name));
+              const description =
+                (preferOptionName && !knownNameLabel) || !descriptionMessageId
+                  ? null
+                  : intl.formatMessage({ id: descriptionMessageId });
+              const ruleScopes =
+                getPermissionOptionDisplayKind(option.kind) === "allowAlways"
+                  ? readPermissionRuleScopes(option)
+                  : [];
+
+              const switchRow =
+                modeSwitch !== undefined && option.optionId === PERMISSION_FULL_ACCESS_OPTION_ID;
+              const indexLabel = (
                 <span
                   className={cn(
-                    // 匹配 textarea 的首行行高和 1px 边框；手机输入行高不同，但序号字号不变。
-                    "mt-px w-5 shrink-0 self-start text-ui-base font-medium md:leading-relaxed",
-                    avoidIosInputFocusZoom ? "leading-6" : "leading-5",
-                    isFeedbackSelected ? "text-foreground" : "text-foreground-subtlest",
+                    "w-5 shrink-0 text-ui-base font-medium self-center",
+                    isSelected ? "text-foreground" : "text-foreground-subtlest",
                   )}
                 >
-                  {feedbackIndex + 1}.
+                  {index + 1}.
                 </span>
-                <Textarea
-                  ref={feedbackInputRef}
-                  rows={1}
-                  wrap="soft"
-                  value={feedback}
-                  maxLength={MAX_PERMISSION_FEEDBACK_CHARS}
-                  // Refine 行的文案按稳定 optionId 本地化：协议里的 name 是服务端英文兜底。
-                  aria-label={intl.formatMessage({
-                    id: refineOption
-                      ? "chat.permission.workflow.refine"
-                      : "chat.permission.feedback.ariaLabel",
-                  })}
-                  placeholder={intl.formatMessage({
-                    id: refineOption
-                      ? "chat.permission.workflow.refine.placeholder"
-                      : "chat.permission.feedback.placeholder",
-                  })}
-                  data-permission-feedback-option={feedbackOption.optionId}
-                  onFocus={() => {
-                    feedbackInputFocusedRef.current = true;
-                    setSelectedIndex(feedbackIndex);
+              );
+              const button = (
+                <ActionButton
+                  key={option.optionId}
+                  data-testid={switchRow ? "permission-allow-switch" : undefined}
+                  // exact rule 按产品语义不展示后，E2E 不能再靠可见规则文本猜 option；
+                  // 暴露规范化语义供无障碍自动化稳定选择，不泄露原始命令内容。
+                  data-permission-option-kind={getPermissionOptionDisplayKind(option.kind)}
+                  ref={(node) => {
+                    optionRefs.current[index] = node;
                   }}
-                  onBlur={() => {
-                    feedbackInputFocusedRef.current = false;
+                  type="button"
+                  role="option"
+                  aria-label={switchRow ? switchLabel(modeLabel(targetMode)) : label}
+                  aria-selected={isSelected}
+                  {...(blocked ? { "aria-disabled": true } : {})}
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={() => {
+                    if (isSelected || switchRow) {
+                      respondWithOption(option);
+                    } else {
+                      setSelectedIndex(index);
+                    }
                   }}
-                  onChange={(event) => {
-                    setFeedback(event.target.value);
-                  }}
-                  onCompositionStart={() => {
-                    feedbackCompositionActiveRef.current = true;
-                  }}
-                  onCompositionEnd={() => {
-                    feedbackCompositionActiveRef.current = false;
-                  }}
-                  onKeyDown={handleFeedbackKeyDown}
+                  onFocus={() => setSelectedIndex(index)}
+                  onKeyDown={handleOptionKeyDown}
                   className={cn(
-                    // Bugfix: 拒绝反馈自动换行，但限制为 5 行并在输入框内滚动，避免窄屏遮住权限选项和确认按钮。
-                    "h-auto !min-h-5 max-h-[5lh] min-w-0 max-w-full overflow-y-auto rounded-none border-transparent bg-transparent !px-0 !py-0 font-medium shadow-none hover:border-transparent focus-visible:border-transparent focus-visible:bg-transparent focus-visible:ring-0",
-                    resolveMobileInputTextSizeClassName({ avoidIosInputFocusZoom }),
+                    switchRow
+                      ? "inline-flex items-center gap-1 text-left text-ui-base font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-xl"
+                      : "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left outline-none transition-colors focus-visible:bg-selected",
+                    !switchRow && (isSelected ? "bg-selected" : "hover:bg-hover"),
+                    blocked && "cursor-not-allowed",
+                    blocked && !switchRow && "opacity-50",
                   )}
-                />
-              </div>
-            ) : null}
+                >
+                  {switchRow ? (
+                    canPickMode ? (
+                      intl.formatMessage({ id: "chat.permission.switchAction" })
+                    ) : (
+                      <>
+                        {switchBeforeMode}
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1",
+                            modeTriggerColor(targetMode),
+                          )}
+                        >
+                          <TargetIcon className="size-4" />
+                          {modeLabel(targetMode)}
+                        </span>
+                        {switchAfterMode}
+                      </>
+                    )
+                  ) : (
+                    <>
+                      {indexLabel}
+                      <span className="min-w-0 flex flex-1 flex-col">
+                        <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+                          <span className="inline-flex items-center gap-1 text-ui-base font-medium text-foreground">
+                            {label}
+                          </span>
+                          {ruleScopes.length > 0 ? (
+                            <InlinePermissionPrefixScopes scopes={ruleScopes} />
+                          ) : description ? (
+                            <span className="text-ui-base leading-4 text-foreground-subtle">
+                              {description}
+                            </span>
+                          ) : null}
+                        </span>
+                      </span>
+                    </>
+                  )}
+                </ActionButton>
+              );
+              if (!switchRow) return button;
+              // Bugfix: 模式菜单是独立按钮，不能嵌进提交按钮。旧实现的提交 button 只包住「3. 允许，并切换为」，
+              // 外层 div 和它各画一层 bg-selected，叠出一块更亮的胶囊，hover 也只亮半行；说明另起一行。
+              // 现在背景只由外层画，提交按钮用 after 覆盖整行作为点击区，菜单抬到覆盖层之上；
+              // 序号、文案和说明沿用其他选项的两列布局，窄屏换行时说明与文案左对齐。
+              return (
+                <div
+                  key={option.optionId}
+                  className={cn(
+                    "relative flex w-full items-center gap-3 rounded-xl px-3 py-2 transition-colors",
+                    isSelected ? "bg-selected" : "hover:bg-hover",
+                    blocked && "opacity-50",
+                  )}
+                >
+                  {indexLabel}
+                  <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="inline-flex items-center gap-1">
+                      {button}
+                      {canPickMode && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              disabled={responding}
+                              data-testid="permission-target-picker"
+                              data-mode={targetMode}
+                              aria-label={intl.formatMessage({ id: "chat.toolbar.mode.label" })}
+                              onKeyDown={(event) => {
+                                if (event.key === "Tab") {
+                                  event.preventDefault();
+                                  optionRefs.current[event.shiftKey ? index : index + 1]?.focus();
+                                }
+                              }}
+                              className={cn(
+                                "relative z-1 h-7 gap-1 rounded-lg px-2 text-ui-base",
+                                modeTriggerColor(targetMode),
+                              )}
+                            >
+                              <TargetIcon className="size-4" />
+                              {modeLabel(targetMode)}
+                              <ChevronDownIcon className="size-3.5" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent side="top" align="start">
+                            <DropdownMenuRadioGroup
+                              value={targetMode}
+                              onValueChange={(value) => {
+                                if (value === "guarded" || value === "yolo") {
+                                  setPickedMode(value);
+                                  // 菜单只选目标；底部确认键应提交本行，而不是先前高亮的允许一次。
+                                  setSelectedIndex(index);
+                                }
+                              }}
+                            >
+                              {(["guarded", "yolo"] as const).map((mode) => {
+                                const Icon = resolveModeOptionIcon(mode);
+                                return (
+                                  <DropdownMenuRadioItem
+                                    key={mode}
+                                    value={mode}
+                                    data-testid={`permission-target-${mode}`}
+                                  >
+                                    <span
+                                      className={cn(
+                                        "inline-flex items-center gap-1",
+                                        modeTriggerColor(mode),
+                                      )}
+                                    >
+                                      <Icon className="size-4" />
+                                      {modeLabel(mode)}
+                                    </span>
+                                  </DropdownMenuRadioItem>
+                                );
+                              })}
+                            </DropdownMenuRadioGroup>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </span>
+                    <span className="text-ui-base leading-4 text-foreground-subtle">
+                      {intl.formatMessage({ id: "chat.permission.switchProjectHint" })}
+                    </span>
+                  </span>
+                </div>
+              );
+            })}
           </div>
 
-          {responseError ? (
-            <p role="alert" className="shrink-0 text-ui-base text-destructive">
-              {responseError}
-            </p>
+          {feedbackOption ? (
+            <div
+              onClick={(event) => {
+                if (event.target !== feedbackInputRef.current) {
+                  feedbackInputRef.current?.focus();
+                }
+              }}
+              className={cn(
+                "flex w-full cursor-text items-center gap-3 rounded-xl px-3 py-2 transition-colors",
+                isFeedbackSelected ? "bg-selected" : "hover:bg-hover",
+              )}
+            >
+              <span
+                className={cn(
+                  // 匹配 textarea 的首行行高和 1px 边框；手机输入行高不同，但序号字号不变。
+                  "mt-px w-5 shrink-0 self-start text-ui-base font-medium md:leading-relaxed",
+                  avoidIosInputFocusZoom ? "leading-6" : "leading-5",
+                  isFeedbackSelected ? "text-foreground" : "text-foreground-subtlest",
+                )}
+              >
+                {feedbackIndex + 1}.
+              </span>
+              <Textarea
+                ref={feedbackInputRef}
+                rows={1}
+                wrap="soft"
+                value={feedback}
+                maxLength={MAX_PERMISSION_FEEDBACK_CHARS}
+                // Refine 行的文案按稳定 optionId 本地化：协议里的 name 是服务端英文兜底。
+                aria-label={intl.formatMessage({
+                  id: refineOption
+                    ? "chat.permission.workflow.refine"
+                    : "chat.permission.feedback.ariaLabel",
+                })}
+                placeholder={intl.formatMessage({
+                  id: refineOption
+                    ? "chat.permission.workflow.refine.placeholder"
+                    : "chat.permission.feedback.placeholder",
+                })}
+                data-permission-feedback-option={feedbackOption.optionId}
+                onFocus={() => {
+                  feedbackInputFocusedRef.current = true;
+                  setSelectedIndex(feedbackIndex);
+                }}
+                onBlur={() => {
+                  feedbackInputFocusedRef.current = false;
+                }}
+                onChange={(event) => {
+                  setFeedback(event.target.value);
+                }}
+                onCompositionStart={() => {
+                  feedbackCompositionActiveRef.current = true;
+                }}
+                onCompositionEnd={() => {
+                  feedbackCompositionActiveRef.current = false;
+                }}
+                onKeyDown={handleFeedbackKeyDown}
+                className={cn(
+                  // Bugfix: 拒绝反馈自动换行，但限制为 5 行并在输入框内滚动，避免窄屏遮住权限选项和确认按钮。
+                  "h-auto !min-h-5 max-h-[5lh] min-w-0 max-w-full overflow-y-auto rounded-none border-transparent bg-transparent !px-0 !py-0 font-medium shadow-none hover:border-transparent focus-visible:border-transparent focus-visible:bg-transparent focus-visible:ring-0",
+                  resolveMobileInputTextSizeClassName({ avoidIosInputFocusZoom }),
+                )}
+              />
+            </div>
           ) : null}
-          <div className="flex shrink-0 items-center justify-between gap-2 px-1">
-            <p className="flex gap-2 text-ui-base items-center text-foreground-subtle">
-              <Info className="text-foreground size-4 shrink-0" />
-              {intl.formatMessage({ id: "chat.permission.keyboardHint" })}
-            </p>
+        </div>
+
+        {responseError ? (
+          <p role="alert" className="shrink-0 text-ui-base text-destructive">
+            {responseError}
+          </p>
+        ) : null}
+        <div className="flex shrink-0 items-center justify-between gap-2 px-1">
+          <p className="flex gap-2 text-ui-base items-center text-foreground-subtle">
+            <Info className="text-foreground size-4 shrink-0" />
+            {intl.formatMessage({ id: "chat.permission.keyboardHint" })}
+          </p>
+          {holdOption && requiresHold(holdOption) && !responding && !isOptionBlocked(holdOption) ? (
+            <HoldToAllow
+              key={request.requestId + ":" + holdOption.optionId}
+              onConfirm={() => respondWithOption(holdOption, true)}
+            />
+          ) : (
             <Button
               type="button"
               aria-label={intl.formatMessage({ id: "common.confirm" })}
@@ -1263,9 +1296,9 @@ export function PermissionDialog({
             >
               {intl.formatMessage({ id: "common.confirm" })}
             </Button>
-          </div>
+          )}
         </div>
       </div>
-    </div>
+    </AIToolApproval>
   );
 }

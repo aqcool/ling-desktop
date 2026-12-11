@@ -1,6 +1,8 @@
 /* eslint-disable max-lines -- Treemapping 需要在同一视图里组合活动树、矩形布局和详情区；等交互稳定后再拆分子组件。 */
+import { ActionButton } from "@/components/ui/button.js";
 import { useCallback, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { FolderIcon, LoaderCircle } from "lucide-react";
+import { FolderIcon } from "lucide-react";
+import EmptyState from "@/components/kokonutui/empty-state.js";
 import { cn } from "@/components/lib/utils.js";
 import {
   FileDisplayInline,
@@ -388,7 +390,7 @@ export function TreemappingPane({
 
       <div className="min-h-0 flex-1 overflow-auto p-3">
         {summary.files === 0 ? (
-          <EmptyState runningWithoutPathCount={model.runningWithoutPathCount} />
+          <TreeEmptyState runningWithoutPathCount={model.runningWithoutPathCount} />
         ) : (
           <DirectoryBox
             node={tree}
@@ -503,13 +505,10 @@ function DiffCount({
   );
 }
 
-function EmptyState({ runningWithoutPathCount }: { runningWithoutPathCount: number }) {
+function TreeEmptyState({ runningWithoutPathCount }: { runningWithoutPathCount: number }) {
   const { intl } = useZCodeIntl();
   return (
-    <div className="flex h-full min-h-0 w-full flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border px-4 text-center">
-      {runningWithoutPathCount > 0 ? (
-        <LoaderCircle className="size-4 animate-spin text-foreground-subtle" />
-      ) : null}
+    <EmptyState className="h-full min-h-0 w-full flex-1" loading={runningWithoutPathCount > 0}>
       <div className="text-ui-base font-medium">
         {intl.formatMessage({ id: "treemapping.empty.title" })}
       </div>
@@ -521,7 +520,7 @@ function EmptyState({ runningWithoutPathCount }: { runningWithoutPathCount: numb
             )
           : intl.formatMessage({ id: "treemapping.empty.description" })}
       </div>
-    </div>
+    </EmptyState>
   );
 }
 
@@ -632,7 +631,7 @@ function FileBox({
   };
 
   return (
-    <button
+    <ActionButton
       type="button"
       title={`${node.path} · +${node.added}/-${node.removed} · ${node.views} views`}
       aria-pressed={selected}
@@ -691,6 +690,6 @@ function FileBox({
           </span>
         </span>
       </span>
-    </button>
+    </ActionButton>
   );
 }

@@ -10,7 +10,7 @@ import { chromium } from "playwright-core";
 import {
   observeSessionDebug,
   readSessionDebug,
-} from "../../../../../../apps/zcode-cli/packages/bootstrap/src/zcode-protocol/session-debug.ts";
+} from "../../../../../runtime/workspace/src/zcode-protocol/session-debug.ts";
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = "/packages/ui/test/browser/manual-review/pending/developer-tools.fixture.tsx";
 const record = { app: { sessionId: "session-1" } };
@@ -39,7 +39,7 @@ observeSessionDebug(record, {
   },
 });
 let server, browser, origin;
-const artifacts = join(root, "packages/desktop/.e2e-artifacts/developer-tools-browser");
+const artifacts = join(root, "apps/desktop/.e2e-artifacts/developer-tools-browser");
 before(async () => {
   await mkdir(artifacts, { recursive: true });
   server = await createServer({

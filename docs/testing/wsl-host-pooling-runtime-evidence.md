@@ -12,7 +12,7 @@
 - 启动变量：`ZCODE_DEV_REMOTE_ASSET_USE_CDN=1`，并用
   `ZCODE_REMOTE_ASSET_CDN_BASE_URL` 指向上述内网根。
 
-本次验证使用当前分支重新构建的 `packages/desktop/out`，renderer 的 Chromium 参数包含
+本次验证使用当前分支重新构建的 `apps/desktop/out`，renderer 的 Chromium 参数包含
 `--app-path="E:\GitProject\z-code\z-code\packages\desktop"`。没有使用已安装的旧版 ZCode。
 
 ## 自动化验证

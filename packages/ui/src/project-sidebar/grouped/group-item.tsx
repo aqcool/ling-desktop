@@ -1,3 +1,4 @@
+import { InlineInput } from "@/components/ui/input.js";
 import { SidebarNativeTooltip, ControlHintTooltip } from "@/ControlHintTooltip.js";
 import type { ProjectTask as ZCodeTaskMeta } from "@/project-sidebar/contract.js";
 import type {
@@ -11,7 +12,7 @@ import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { CRON_DEFAULT_GROUP_ID, OFF_PEAK_DEFAULT_GROUP_ID } from "@zcode/shared";
 import { ChevronDownIcon, ChevronRightIcon, MessageCirclePlus } from "lucide-react";
 import { cn } from "@/components/lib/utils.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -538,7 +539,7 @@ export function GroupItem({
               modal={false}
             >
               <DropdownMenuTrigger asChild>
-                <button
+                <ActionButton
                   type="button"
                   className="flex size-5 shrink-0 items-center justify-center rounded-full hover:bg-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-input-border-focused"
                   data-testid="task-group-color-trigger"
@@ -549,7 +550,7 @@ export function GroupItem({
                   onTouchStart={(event) => event.stopPropagation()}
                 >
                   <TaskGroupColorMark color={node.group.color} />
-                </button>
+                </ActionButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="start"
@@ -585,7 +586,7 @@ export function GroupItem({
                   style={titleEditorWidth ? { width: `${titleEditorWidth}px` } : undefined}
                 >
                   <span className="sr-only">{intl.formatMessage({ id: "taskGroup.rename" })}</span>
-                  <button
+                  <ActionButton
                     ref={titleMeasureButtonRef}
                     type="button"
                     tabIndex={-1}
@@ -596,8 +597,8 @@ export function GroupItem({
                     style={{ whiteSpace: "pre" }}
                   >
                     {titleEditorText}
-                  </button>
-                  <input
+                  </ActionButton>
+                  <InlineInput
                     data-testid="task-group-title-input"
                     ref={titleInputRef}
                     autoFocus
@@ -625,14 +626,14 @@ export function GroupItem({
                 </label>
               ) : (
                 <SidebarNativeTooltip>
-                  <button
+                  <ActionButton
                     type="button"
                     className={TASK_GROUP_TITLE_CLASS}
                     title={displayTitle}
                     aria-label={displayTitle}
                   >
                     {displayTitle}
-                  </button>
+                  </ActionButton>
                 </SidebarNativeTooltip>
               )}
               {visualCollapsed ? (

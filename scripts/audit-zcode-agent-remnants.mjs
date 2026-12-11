@@ -25,8 +25,9 @@ const textExtensions = new Set([
 ]);
 
 const defaultRoots = [
+  "apps/desktop",
   "packages",
-  "apps/zcode-cli/packages",
+  "tools/zcode-cli/packages",
   "scripts",
 ];
 
@@ -53,9 +54,9 @@ const categoryRules = [
     category: "runtime-blocker",
     patterns: [
       /^packages\/shared\/src\/zcode-agent-runtime\.ts$/u,
-      /^packages\/desktop\/scripts\/ensure-local-runtime-assets\.mjs$/u,
-      /^packages\/desktop\/electron-builder\.config\.js$/u,
-      /^packages\/desktop\/wdio\.conf\.ts$/u,
+      /^apps\/desktop\/scripts\/ensure-local-runtime-assets\.mjs$/u,
+      /^apps\/desktop\/electron-builder\.config\.js$/u,
+      /^apps\/desktop\/wdio\.conf\.ts$/u,
       /^packages\/server\/src\/remote\/zcodeAgentDeploy\.ts$/u,
       /^scripts\/(?:download-glm|sign-macos-runtime-binaries)\.(?:mjs|sh)$/u,
       /^packages\/services\/src\/providers\/(?:claude|codex|gemini)/u,
@@ -74,8 +75,8 @@ const categoryRules = [
       /^packages\/services\/src\/bots\/botRemoteWorkspaceBridge\.ts$/u,
       /^packages\/services\/src\/bots\//u,
       /^packages\/client\/src\/remoteServiceAccess\.ts$/u,
-      /^packages\/desktop\/src\/host\/index\.ts$/u,
-      /^packages\/desktop\/src\/(?:host|main)\/(?:desktopHostProcess|desktopRemoteSessions|externalProcessMetrics|processMonitorWindow|taskRealtimeBus|remoteWorkspaceServiceCollection)\.ts$/u,
+      /^apps\/desktop\/src\/host\/index\.ts$/u,
+      /^apps\/desktop\/src\/(?:host|main)\/(?:desktopHostProcess|desktopRemoteSessions|externalProcessMetrics|processMonitorWindow|taskRealtimeBus|remoteWorkspaceServiceCollection)\.ts$/u,
       /^packages\/server\/src\/remote\/(?:connect|remoteAssetCdn|remoteAssetInstaller)\.ts$/u,
       /^packages\/ui\/src\/hooks\/useLegacyTaskService\.ts$/u,
     ],
@@ -112,13 +113,13 @@ const categoryRules = [
     category: "product-decision",
     patterns: [
       /^packages\/services\/src\/(?:commands|memory|plugins|skills)\//u,
-      /^packages\/desktop\/src\/main\/(?:exportLogs|mcpUserDirectory\/.+)\.ts$/u,
+      /^apps\/desktop\/src\/main\/(?:exportLogs|mcpUserDirectory\/.+)\.ts$/u,
       /^packages\/services\/src\/(?:feedback|hooks|model-provider|output-style|providers|settings-sync|subagents|workflow)\//u,
       /^packages\/services\/src\/(?:index|node)\.ts$/u,
       /^packages\/ui\/src\/settings\/(?:commands|mcp|model-provider|Skills)/u,
       /^packages\/ui\/src\/lib\/skillSourceFilter\.ts$/u,
-      /^apps\/zcode-cli\/packages\/(?:adapters|bootstrap|cli|contracts|core)\/src\//u,
-      /^apps\/zcode-cli\/packages\/cli\/scripts\//u,
+      /^tools\/zcode-cli\/packages\/(?:adapters|bootstrap|cli|contracts|core)\/src\//u,
+      /^tools\/zcode-cli\/packages\/cli\/scripts\//u,
       /^packages\/shared\/src\/(?:command-types|model-provider-types|plugin-marketplaces|settings-sync|zcode-protocol\/index)\.ts$/u,
     ],
   },

@@ -5,15 +5,15 @@ import {
   CircleAlert,
   CircleCheck,
   CircleX,
-  LoaderCircle,
   ShieldCheck,
   X,
   MessagesSquare,
   ChevronRight,
 } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { Input } from "@/components/ui/input.js";
 import { Checkbox } from "@/components/ui/checkbox.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -331,7 +331,7 @@ function ConversationShareConfirmationDockImpl({
                   : failed
                     ? CircleX
                     : active
-                      ? LoaderCircle
+                      ? LoadingIcon
                       : phase === "checking"
                         ? ShieldCheck
                         : Circle;
@@ -379,9 +379,9 @@ function ConversationShareConfirmationDockImpl({
                   >
                     <span className="flex size-5 shrink-0 items-center justify-center">
                       <PhaseIcon
+                        {...(PhaseIcon === LoadingIcon ? { spinning: compactProgress } : {})}
                         className={cn(
                           "size-4",
-                          compactProgress && active && "animate-spin motion-reduce:animate-none",
                           completed
                             ? "text-success"
                             : failed
@@ -450,8 +450,8 @@ function ConversationShareConfirmationDockImpl({
                     className="w-full justify-start gap-2 border-input-border bg-input pl-3 pr-2 font-normal hover:border-input-border-hover"
                   >
                     {preflightChecking ? (
-                      <LoaderCircle
-                        className="size-4 shrink-0 animate-spin text-foreground-subtle"
+                      <LoadingIcon
+                        className="size-4 shrink-0 text-foreground-subtle"
                         aria-hidden="true"
                       />
                     ) : (
@@ -565,7 +565,7 @@ function ConversationShareConfirmationDockImpl({
                       </span>
                       <Popover>
                         <PopoverTrigger asChild>
-                          <button
+                          <ActionButton
                             type="button"
                             data-testid="conversation-share-disclosure-scope-trigger"
                             className="inline-flex shrink-0 items-center text-ui-sm leading-5 text-foreground-subtle underline underline-offset-2 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
@@ -573,7 +573,7 @@ function ConversationShareConfirmationDockImpl({
                             {intl.formatMessage({
                               id: "conversationShare.disclosure.scope.trigger",
                             })}
-                          </button>
+                          </ActionButton>
                         </PopoverTrigger>
                         <PopoverContent
                           side="top"
@@ -771,14 +771,14 @@ function ConversationShareConfirmationDockImpl({
                 </Popover>
               </p>
               {onDismissError ? (
-                <button
+                <ActionButton
                   type="button"
                   data-testid="conversation-share-error-dismiss"
                   className="shrink-0 text-ui-sm leading-6 text-foreground-subtle underline underline-offset-2"
                   onClick={onDismissError}
                 >
                   {intl.formatMessage({ id: "common.close" })}
-                </button>
+                </ActionButton>
               ) : null}
             </div>
             {error.messageId ? null : (
@@ -803,7 +803,7 @@ function ConversationShareConfirmationDockImpl({
                     >
                       <p className="leading-5">{intl.formatMessage({ id: messageId }, values)}</p>
                       {issue.productTurnId !== undefined && onDeselectTurn ? (
-                        <button
+                        <ActionButton
                           type="button"
                           data-testid="conversation-share-issue-deselect"
                           className="w-fit text-ui-sm font-medium text-foreground underline underline-offset-2"
@@ -812,7 +812,7 @@ function ConversationShareConfirmationDockImpl({
                           {intl.formatMessage({
                             id: "conversationShare.issue.deselectTurn",
                           })}
-                        </button>
+                        </ActionButton>
                       ) : null}
                     </li>
                   );
@@ -844,13 +844,13 @@ function ConversationShareConfirmationDockImpl({
                 )}
               </p>
               {onDismissWarnings ? (
-                <button
+                <ActionButton
                   type="button"
                   className="shrink-0 text-ui-sm text-foreground-subtle underline underline-offset-2"
                   onClick={onDismissWarnings}
                 >
                   {intl.formatMessage({ id: "common.close" })}
-                </button>
+                </ActionButton>
               ) : null}
             </div>
             <ul className="grid gap-1.5">

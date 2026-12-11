@@ -74,9 +74,9 @@ OS 采样 → Host 分类 → Main 合并与总计 → UI 四组小计
 本轮验证（2026-11-06）：
 
 - macOS 桌面：资源管理器两例通过，四组展示及中英文、640/1200px、Zai Light/Dark 截图在
-  `packages/desktop/.e2e-artifacts/desktop-e2e-20261106124135492-p16677-ea39ec4b7c7a7d20`。
+  `apps/desktop/.e2e-artifacts/desktop-e2e-20261106124135492-p16677-ea39ec4b7c7a7d20`。
 - 真实后台 Bash：定向 `BGV01` 通过，包含任务进程读数、独立折叠、Agent 分类、总量及退出移除；
-  证据在 `packages/desktop/.e2e-artifacts/desktop-e2e-20261106124345420-p26153-139649c7017a716b`。同目录保存真实 OS
+  证据在 `apps/desktop/.e2e-artifacts/desktop-e2e-20261106124345420-p26153-139649c7017a716b`。同目录保存真实 OS
   进程树采样脚本与结果，覆盖 Bash/Node 后代、两类插件树、Host 直接子进程共 8 个 PID。
 - 类型检查、E2E 类型检查、Lint（存量警告保留，本次资源管理器文件无 Hooks 诊断）、
   架构检查、61 项架构工程检查、受影响工程检查（346 通过 / 1 跳过）通过。
@@ -171,7 +171,7 @@ interface ResourceUsageSnapshot {
 - `createProcessResourceSampler()`：保存上一轮各 pid 的 `cpuTimeMs` 与时间戳，输出整机口径 `cpuPercent`；pid 消失后基线自动淘汰。
 - `attributeHostProcessTree()`（纯函数）：输入进程表、Host pid、Agent 列表（pid/workspacePath/provider）、各 Agent 的 MCP 子进程映射，输出 `HostResourceUsageProcess[]`。
 
-Host 入口 `packages/desktop/src/host/hostResourceUsage.ts` 把上述三者与 `IZCodeAgentService.collectLocalRuntimeChildProcesses()` 串起来，收到请求后回帖结果。
+Host 入口 `apps/desktop/src/host/hostResourceUsage.ts` 把上述三者与 `IZCodeAgentService.collectLocalRuntimeChildProcesses()` 串起来，收到请求后回帖结果。
 
 ## 架构治理决策记录
 
@@ -217,7 +217,7 @@ contracts/spec:   packages/shared protocol.ts / channels.ts / validation.ts / zc
 | `services/src/process/processResourceSampler.ts`                                                        | 跨平台进程表读取、CPU 差分、进程树归属                                                                     |
 | `services/src/zcode-agent/zcodeAgentService.ts`                                                         | `collectLocalRuntimeChildProcesses()`                                                                      |
 | `shared/src/protocol.ts` / `channels.ts` / `validation.ts` / `zcode-protocol/index.ts`                  | 类型、IPC 通道、host 消息 schema、CLI 协议                                                                 |
-| `apps/zcode-cli/.../mcp/telemetry.ts` / `zcode-protocol/server.ts`                                      | `listProcesses()` 与 `process/childProcesses` 处理                                                         |
+| `tools/zcode-cli/.../mcp/telemetry.ts` / `zcode-protocol/server.ts`                                      | `listProcesses()` 与 `process/childProcesses` 处理                                                         |
 
 ## UI 细节
 

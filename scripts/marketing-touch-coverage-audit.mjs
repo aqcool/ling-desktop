@@ -58,10 +58,10 @@ export function isBusinessSource(file) {
 }
 
 function expectedDomains(file) {
-  if (file.startsWith("packages/ui/") || file.startsWith("packages/desktop/src/renderer/"))
+  if (file.startsWith("packages/ui/") || file.startsWith("apps/desktop/src/renderer/"))
     return ["renderer"];
   if (file.startsWith("packages/services/")) return ["host"];
-  if (file.startsWith("packages/desktop/src/main/")) return ["main"];
+  if (file.startsWith("apps/desktop/src/main/")) return ["main"];
   // shared/client 等可在多个域使用；未定义归属不能自动判错或合并。
   return null;
 }
@@ -131,7 +131,7 @@ export async function audit(baseRef, headRef, runDirectory) {
       ["host", "main"].map(async (domain) => [
         domain,
         await loadGeneratedLineEvidence(
-          join(repoRoot, "packages/desktop/out"),
+          join(repoRoot, "apps/desktop/out"),
           domain,
           sourceEvidence,
         ),

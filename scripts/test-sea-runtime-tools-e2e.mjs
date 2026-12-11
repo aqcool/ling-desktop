@@ -23,11 +23,11 @@ import {
 import {
   hostTarget,
   outputBinaryName,
-} from "../apps/zcode-cli/packages/cli/scripts/sea-targets.mjs";
+} from "../tools/zcode-cli/packages/cli/scripts/sea-targets.mjs";
 import { resolveSpawnRuntimeOptions } from "./spawn-command.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const cliWorkspace = join(repoRoot, "apps", "zcode-cli");
+const cliWorkspace = join(repoRoot, "tools", "zcode-cli");
 const cliPackageRoot = join(cliWorkspace, "packages", "cli");
 
 function execute(command, args, { cwd = repoRoot, env = process.env, stdio = "inherit" } = {}) {
@@ -58,7 +58,7 @@ function runtimeToolFixtures(releasePlan) {
     const binaryName = releasePlan.platform === "win32" ? `${baseBinaryName}.exe` : baseBinaryName;
     const sourcePath = join(
       repoRoot,
-      "packages",
+      "apps",
       "desktop",
       "bundled-tools",
       releasePlan.platformKey,

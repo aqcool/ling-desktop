@@ -155,7 +155,7 @@ async function loadLegacyHooksFromLocation(
  * 对 trust store 损坏显式检测并以 `blocked_untrusted` 硬拦截——用户看到一条审核入口
  * 但无论怎样审批，Runtime 都不会放行。此为展示/运行时分歧（两侧均 fail-closed）。
  *
- * 手写的局部字段校验（isRecord + digest 正则）与 runtime/adapters
+ * 手写的局部字段校验（isRecord + digest 正则）与 packages/runtime/adapters
  * 使用的完整 strict schema 结论不一致——"JSON 合法但结构非法"（缺 schemaVersion、
  * 非法 decision、非法时间戳、未知字段等）的文件会被本层当作部分可信，runtime 却判
  * corrupt 全部阻断，UI 展示"已信任"而 Hook 永不执行。信任存储是权限边界，所有消费
@@ -208,7 +208,7 @@ async function readPersistentWorkspaceHookTrustDigests(
     return { digests: new Set<string>(), corrupt: true };
   }
 
-  // JSON 语法错误与 schema 校验失败统一判 corrupt（与 runtime/adapters 同判）。
+  // JSON 语法错误与 schema 校验失败统一判 corrupt（与 packages/runtime/adapters 同判）。
   const parsedStore = parseWorkspaceHookTrustStoreContent(content);
   if (parsedStore.status === "invalid") {
     logger.warn(

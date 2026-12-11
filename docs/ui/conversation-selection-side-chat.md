@@ -116,7 +116,7 @@ Side Pane 启动页 / 顶部 + 菜单 / 主 composer `/side`、`/btw`
 
 | State / fact                       | Authority                            | Renderer state                                 | Persistence                    |
 | ---------------------------------- | ------------------------------------ | ---------------------------------------------- | ------------------------------ |
-| child conversation 与工具/权限状态 | CLI runtime/session store            | V4 projection                                  | SQLite hidden child            |
+| child conversation 与工具/权限状态 | CLI packages/runtime/session store            | V4 projection                                  | SQLite hidden child            |
 | 当前窗口 parent → children/active  | renderer Side Pane registry          | tab 按 child 唯一，`activeTabId` 决定划词目标  | 不持久化                       |
 | composer 草稿与待发送引用          | 对应 composer                        | session/tab scoped state                       | 不持久化                       |
 | 已发送引用 chip                    | CLI session user message             | `# userselect:` 文本数组                       | 随 user message 持久化         |
@@ -369,7 +369,7 @@ wire (MCS / non-MCS): user [<system-reminder>boundary</system-reminder>, questio
 ```
 
 ```bash
-pnpm --filter @zcode/desktop test:e2e -- --spec './test/e2e/conversation-session/branching/conversation-session-side-chat-reminder.test.ts'
+pnpm --filter @ling/desktop test:e2e -- --spec './test/e2e/conversation-session/branching/conversation-session-side-chat-reminder.test.ts'
 ```
 
 正式回归仅保留 UI、持久化和 provider 请求断言；运行报告与网络证据由共享 E2E runner
@@ -471,7 +471,7 @@ composer/parser tests 覆盖，不与每类结构化上下文做笛卡尔积。
 - SSC01/02/05/07/08/09/13/14/15/17/18/20/22/25/26/27/28/29/30/31 先进入 conversation-session
   `manual-review/pending`，使用稳定 `E2E_SSC_*` marker。
 - SSC03/04/06/10/11/12/16/19/21/23/24/32 以组件、协议、service/core focused tests 为主；SSC19 中父历史
-  时间线标记的隐藏由 `apps/zcode-cli/packages/bootstrap/tests/selection-side-chat-sqlite-fork.test.ts`
+  时间线标记的隐藏由 `tools/zcode-cli/packages/bootstrap/tests/selection-side-chat-sqlite-fork.test.ts`
   用真实复制与冷恢复覆盖；SSC22 另用
   Side Pane 可见性 focused test 覆盖共享渲染分支；SSC28/29/30/31 的建议构建、参数解析与命令幂等细节另由单测/协议测试覆盖。
 - provider fixture 使用 case-local `fast-text`；SSC13 permission 使用已有交互 fixture，SSC07 使用
@@ -508,4 +508,4 @@ E2E 验证空 timeline、独立 composer 与续发。压测同时报告核心复
 
 2026-11-04 本地 macOS 默认 replay：既有 `conversation-session-selection-side-chat.test.ts` 完整通过。
 用例显式固定 `zh-CN` 后校验中文 tab 标题。证据保存在
-`packages/desktop/.e2e-artifacts/desktop-e2e-20261104114322431-p31920-acbcdd89ba461c1a`；未验证其它 OS 实机。
+`apps/desktop/.e2e-artifacts/desktop-e2e-20261104114322431-p31920-acbcdd89ba461c1a`；未验证其它 OS 实机。

@@ -33,7 +33,7 @@ export const ProjectSidebarNavigation = memo(function ProjectSidebarNavigation({
   return (
     <div
       data-testid="sidebar-primary-navigation"
-      className={`flex flex-col gap-1 px-2 py-3 ${props.isWebRemoteControl && !deviceNavigation ? "max-md:pt-11" : ""}`}
+      className={`flex flex-col gap-1.5 px-3 py-3 ${props.isWebRemoteControl && !deviceNavigation ? "max-md:pt-11" : ""}`}
     >
       {/* Relay V2 远控：当前电脑是项目与任务的上一级，放在导航首行；手机端占用原顶部留白。 */}
       {deviceNavigation ? <WebRemoteControlDeviceHeader navigation={deviceNavigation} /> : null}
@@ -43,7 +43,7 @@ export const ProjectSidebarNavigation = memo(function ProjectSidebarNavigation({
         <Button
           variant="ghost"
           size="lg"
-          className={`w-full justify-start gap-2 ${props.pluginStoreActive ? "bg-selected text-foreground" : ""}`}
+          className={`w-full justify-start gap-2 rounded-xl px-3 ${props.pluginStoreActive ? "bg-selected text-foreground" : ""}`}
           aria-pressed={props.pluginStoreActive ?? false}
           data-testid="plugin-store-sidebar-open"
           onClick={() => props.onOpenPluginStore?.()}

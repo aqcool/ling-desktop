@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { FileTextIcon, GlobeIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { MessageFileLinkTarget } from "@/components/ai-elements/message.js";
@@ -314,7 +315,7 @@ function AssistantPreviewCardRow({
           {/* 卡片主体（空白、图标、文件名）与"打开"主按钮执行同一应用内预览动作：
               铺满卡片的透明按钮承载整卡点击，右侧打开/下拉控件 relative z-10 置于其上层，
               一次点击只会命中其中一个目标，不会触发两次预览。 */}
-          <button
+          <ActionButton
             type="button"
             className="absolute inset-0 cursor-pointer rounded-xl disabled:pointer-events-none disabled:cursor-default"
             aria-label={intl.formatMessage(

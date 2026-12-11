@@ -14,7 +14,7 @@
   不用任务名称代替页面动作标题。
 - 字段 label 使用 `text-ui-base font-medium text-foreground-subtle`。
 - 普通字段使用现有 `Input` / `Textarea` / `Select` 组件和 `size="lg"`。
-- Subagent 表单的 Model picker 虽复用工具栏 `ModelConfigSelect`，其 trigger 必须使用
+- Subagent 表单的 Model picker 虽复用工具栏 `AIModelSelector`，其 trigger 必须使用
   `bg-clip-border` 覆盖 Button 基础 `bg-clip-padding`，保持与普通 Select 相同的输入背景边界。
 - 多行字段统一使用设置页共享 Textarea，直接在 textarea 根节点应用
   `rounded-lg border border-input-border bg-input px-2 py-2`，不增加仅用于视觉样式的容器。

@@ -31,7 +31,7 @@ hooks 从可执行配置中剥离（一律忽略）；本 MR 在此之上建立�
 ├─ Shared ─────────────────────────────────────────────────────────┤
 │ v4 协议投影 workspaceHookAdmission/review · discovery · store     │  30 files
 │ 文件 schema（单源权威，contracts re-export）                      │
-├─ Bootstrap（apps/zcode-cli）─────────────────────────────────────┤
+├─ Bootstrap（tools/zcode-cli）─────────────────────────────────────┤
 │ app 装配 · review controller/supervisor · pretrust RPC ·         │  46 files
 │ CLI status/grant/revoke · v4 commands handlers                   │
 ├─ Core ───────────────────────────────────────────────────────────┤
@@ -56,7 +56,7 @@ hooks 从可执行配置中剥离（一律忽略）；本 MR 在此之上建立�
 | **core** | 31 files +3,480−358 | 信任域三件套（types/domain/records）；`evaluateWorkspaceHookEntry`（`effectiveRunnable = admitted && configuredEnabled && policy != deny`）；per-workspace coordinator（security revision、policy 订阅）；runtime admission（pending 上报 `{pendingCount,bundleDigest,workspaceIdentity}`）；runner 软门禁发 `HookRunBlocked`（reasonCode `workspace_hooks_pending_trust`，不阻塞 turn） |
 | **shared** | 30 files +2,625−55 | v4 协议：`zcode-protocol-v4/workspace-hook-review`（decision/target/payload）、snapshot/delta 增量字段 `workspaceHookAdmission`（additive, default null）；discovery 对齐；**store 文件 schema 单源** `workspace-hook-trust-store-file.ts`（CR-01 修复的落点） |
 | **ui** | 27 files +2,524−103 | `HooksSection`/`HooksList` 行内信任交互（未信任行：[信任]按钮 + 锁定关闭 Switch，无状态徽章/无批量动作）；`useWorkspaceHookInlineTrust`（RPC 必须路由到 target workspace 的 host，防越界）；`WorkspaceHookPendingBanner`（[去审核]/[忽略]，忽略为 renderer 本地 dismiss）；review store；reasonCode→i18n 映射 |
-| **services** | 18 files +1,575−240 | `hooksService` 读 workspace 配置 + trust store（v2 终态：完整 strict schema，与 runtime/adapters 同判；异步 ENOENT 区分）；workspace hook 设置模型（discovery→UI 行）；trust store corrupt 上报 `trustStoreCorrupt` |
+| **services** | 18 files +1,575−240 | `hooksService` 读 workspace 配置 + trust store（v2 终态：完整 strict schema，与 packages/runtime/adapters 同判；异步 ENOENT 区分）；workspace hook 设置模型（discovery→UI 行）；trust store corrupt 上报 `trustStoreCorrupt` |
 | **adapters** | 11 files +1,432−83 | 文件 trust store：原子写（temp+fsync+rename，Windows EPERM/EBUSY 有界重试）、文件锁+stale 清理、corrupt 改名恢复（`*.corrupt-<ts>`）、revoke 空数组拒绝、compact |
 | **contracts** | 6 files +724−2 | digest schema v1、review timeout、`WorkspaceHookTrustState`/admission class/reasonCode 枚举、effective state schema、bundle snapshot schema、review flow state、store 文件 schema（现为 shared re-export）、policy schema |
 | **cli** | 9 files +610−20 | `zcode hooks trust status|review|grant|revoke` 命令（--workspace/--hook-digest/--all-current/--bundle-digest/--json）；human 输出含 pending 的 grant 指引与 corrupt 的恢复指引 |

@@ -10,7 +10,7 @@ import { chromium } from "playwright-core";
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = "/packages/ui/test/browser/manual-review/pending/tool-summary-spacing.fixture.tsx";
 let server, browser, origin;
-const artifacts = join(root, "packages/desktop/.e2e-artifacts/tool-summary-spacing-browser");
+const artifacts = join(root, "apps/desktop/.e2e-artifacts/tool-summary-spacing-browser");
 before(async () => {
   await mkdir(artifacts, { recursive: true });
   server = await createServer({
@@ -98,15 +98,28 @@ for (const theme of ["light", "dark"]) {
         );
         for (const label of await completedChildren.all()) await assertShimmer(label, false);
         await page.getByRole("button", { name: "Next summary", exact: true }).click();
-        assert.equal(await trigger.getAttribute("aria-expanded"), "true");
-        await trigger.click();
-        assert.equal(await stats.count(), 0);
+        // 只读分享中的思考将前面的查阅合入时间线，不播放实时动画，也不重复工具组。
+        const timeline = page.locator("[data-kokonut-reasoning]");
+        const thought = timeline.getByTestId("chat-reasoning-trigger");
+        await thought.waitFor();
+        assert.equal(await group.count(), 0);
+        assert.equal(await thought.getAttribute("aria-expanded"), "false");
+        await thought.click();
+        assert.deepEqual(
+          await timeline
+            .locator("ol > li")
+            .evaluateAll((nodes) => nodes.map((node) => node.dataset.kind)),
+          ["read", "read", "thought"],
+        );
+        assert.equal(
+          await timeline
+            .locator("[data-reasoning-orbit], [data-elapsed-seconds], [data-reasoning-source]")
+            .count(),
+          0,
+        );
         await page.getByRole("button", { name: "Tool done", exact: true }).click();
-        assert.equal(await stats.count(), 0);
-        assert.equal(await group.getAttribute("data-group-running"), "true");
-        const thoughtLabel = trigger.locator("[data-reasoning-label] .font-normal").first();
-        await thoughtLabel.waitFor();
-        await assertShimmer(thoughtLabel, true);
+        assert.equal(await thought.getAttribute("aria-expanded"), "true");
+        await timeline.getByText("检查文件后继续执行构建").waitFor();
         await page.getByRole("button", { name: "Text boundary", exact: true }).click();
         await page.waitForFunction(
           () =>
@@ -211,7 +224,8 @@ for (const width of [390, 1200])
           assert.equal(metrics.whiteSpace, "nowrap");
           assert.equal(metrics.overflow, "ellipsis");
           assert.ok(metrics.height <= metrics.lineHeight + 1);
-          assert.ok(metrics.title?.includes("Explored"));
+          assert.ok(metrics.title?.includes("Ran"));
+          assert.ok(!metrics.title.includes("Explored"));
         };
         await measure();
         await assertSingleLine();
@@ -238,7 +252,8 @@ for (const width of [390, 1200])
             padding: style.paddingLeft,
           };
         });
-        assert.deepEqual(guide, { border: "1px", margin: "8px", padding: "16px" });
+        // 组头有 8px 内边距，导线对准图标中心，子项文字仍须与统计文字对齐。
+        assert.deepEqual(guide, { border: "1px", margin: "16px", padding: "16px" });
         const headerX = await first
           .locator("[data-summary-group-statistics]")
           .evaluate((el) => el.getBoundingClientRect().left);
@@ -256,11 +271,13 @@ for (const width of [390, 1200])
           ),
         );
         assert.equal(await first.locator("[data-summary-group-icon]").isVisible(), true);
-        await childList.locator('[data-testid="chat-reasoning-trigger"]').click();
-        const thoughtBody = childList.locator("[data-reasoning-scroll-mask]");
+        const timeline = page.locator("[data-kokonut-reasoning]");
+        assert.equal(await childList.locator("[data-kokonut-reasoning]").count(), 0);
+        await timeline.getByTestId("chat-reasoning-trigger").click();
+        const thoughtBody = timeline.locator("[data-reasoning-scroll-mask]");
         await thoughtBody.waitFor();
         // 截图与几何验收等待真实展开动画，避免只截到内容高度为零的首帧。
-        await first.evaluate(async (el) => {
+        await timeline.evaluate(async (el) => {
           await Promise.all(
             el
               .getAnimations({ subtree: true })
@@ -284,10 +301,11 @@ for (const width of [390, 1200])
           },
           { border: "0px", margin: "0px", padding: "0px" },
         );
-        assert.ok(Math.abs(thoughtLayout.x - headerX) < 0.1);
+        const timelineLeft = await timeline.evaluate((el) => el.getBoundingClientRect().left);
+        assert.ok(Math.abs(thoughtLayout.x - timelineLeft - 32) < 1);
         assert.equal(
           await thoughtBody.evaluate((el) => getComputedStyle(el.parentElement).paddingTop),
-          "4px",
+          "2px",
         );
         await page.screenshot({ path: join(artifacts, `boundary-${width}-${theme}.png`) });
       } finally {
@@ -315,7 +333,7 @@ for (const width of [390, 1200])
         for (const [before, after] of pairs) {
           const previous = await page.locator(`[data-example="${before}"]`).boundingBox();
           const next = await page
-            .locator(`[data-example="${after}"] .summary-hover-text`)
+            .locator(`[data-example="${after}"] :is(.summary-hover-text, [data-kokonut-reasoning])`)
             .first()
             .boundingBox();
           assert.ok(
@@ -351,17 +369,23 @@ for (const width of [390, 1200])
           );
         });
         const thinking = page.locator("[data-reasoning-scroll-mask]");
-        // 独立思考保留自身导线与缩进，分组样式不能泄漏到外部。
+        // 导线和缩进归时间线节点，正文不应再叠一层旧工具组的竖线。
         assert.deepEqual(
           await thinking.evaluate((el) => {
             const style = getComputedStyle(el);
-            return [style.borderLeftWidth, style.marginLeft, style.paddingLeft];
+            return [
+              style.borderLeftWidth,
+              style.marginLeft,
+              style.paddingLeft,
+              el.getBoundingClientRect().left -
+                el.closest('[data-kind="thought"]').getBoundingClientRect().left,
+            ];
           }),
-          ["1px", "8px", "14px"],
+          ["0px", "0px", "0px", 32],
         );
         assert.equal(
           await thinking.evaluate((el) => getComputedStyle(el.parentElement).paddingTop),
-          "12px",
+          "2px",
         );
         const atBottom = async (locator) => {
           await page.waitForFunction(
@@ -458,12 +482,20 @@ for (const theme of ["light", "dark"])
         await group.getByText("Session detail preserved", { exact: true }).waitFor();
         for (let i = 0; i < 4; i++)
           await page.getByRole("button", { name: "Next summary", exact: true }).click();
-        assert.equal(await page.locator("[data-consecutive-summary-group]").count(), 1);
+        const groups = page.locator("[data-consecutive-summary-group]");
+        assert.equal(await groups.count(), 2);
+        assert.equal(await page.locator("[data-kokonut-reasoning]").count(), 1);
         assert.equal(await trigger.getAttribute("aria-expanded"), "true");
-        const stats = group.locator("[data-summary-group-statistics]");
+        assert.match(
+          await group.locator("[data-summary-group-statistics]").innerText(),
+          locale === "en-US" ? /^Ran 2 commands$/ : /^已执行 2 命令$/,
+        );
+        const current = groups.nth(1);
+        await current.locator("[data-summary-group-trigger]").click();
+        const stats = current.locator("[data-summary-group-statistics]");
         assert.match(
           await stats.innerText(),
-          locale === "en-US" ? /^Run 5 commands$/ : /^执行 5 命令$/,
+          locale === "en-US" ? /^Run 3 commands$/ : /^执行 3 命令$/,
         );
 
         assert.equal(
@@ -473,18 +505,18 @@ for (const theme of ["light", "dark"])
           0,
         );
         await page.getByRole("button", { name: "Next summary", exact: true }).click();
-        assert.equal(await group.getAttribute("data-group-running"), "false");
+        assert.equal(await current.getAttribute("data-group-running"), "false");
         assert.match(
           await stats.innerText(),
-          locale === "en-US" ? /^Ran 5 commands$/ : /^已执行 5 命令$/,
+          locale === "en-US" ? /^Ran 3 commands$/ : /^已执行 3 命令$/,
         );
         for (let i = 0; i < 2; i++)
           await page.getByRole("button", { name: "Next summary", exact: true }).click();
-        assert.equal(await page.locator("[data-consecutive-summary-group]").count(), 2);
+        assert.equal(await groups.count(), 3);
         await page.getByRole("button", { name: "Finish", exact: true }).click();
         const sessionOnlyStats = page
           .locator("[data-consecutive-summary-group]")
-          .nth(1)
+          .nth(2)
           .locator("[data-summary-group-statistics]");
         assert.match(
           await sessionOnlyStats.innerText(),

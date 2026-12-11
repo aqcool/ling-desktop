@@ -1,3 +1,5 @@
+import { AILoadingState } from "@/components/kokonutui/ai-loading.js";
+import { ReasoningTimeline } from "@/components/kokonutui/ai-reasoning.js";
 import { buildEditCodeViewerSource } from "@/ToolCallBlocks/renderers/edit.js";
 import { CollapsedChangeSummary } from "@/ToolCallBlocks/renderers.js";
 import { SummaryGroupBoundaryContext } from "@/v4/conversationRowContext.js";
@@ -28,7 +30,7 @@ import {
   testId,
 } from "@zcode/shared/test-ids";
 import type { ApiRetryState, ConversationRowTarget } from "@zcode/shared/zcode-protocol-v4";
-import { ChatLoading } from "@/components/ai-elements/chat-loading.js";
+import { ChatLoading } from "@/components/kokonutui/ai-text-loading.js";
 import { ChatApiRetryStatus } from "@/chat-input-toolbar/display.js";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
@@ -66,8 +68,9 @@ import { shouldShowTurnChatLoading } from "@/v4/chatLoadingVisibility.js";
 import {
   buildAssistantWorkRenderItems,
   groupConsecutiveAssistantSummaries,
+  isReasoningChain,
   formatAssistantSummaryStatistics,
-  getAssistantSummaryTailRowId,
+  getAssistantSummaryTail,
   getActiveAssistantSummaryItem,
   getAssistantSummaryIconItem,
   getAssistantSummaryChangeFiles,
@@ -207,7 +210,8 @@ function TurnChatLoadingSlot({
       retryStatus.attempt >= MIN_VISIBLE_API_RETRY_ATTEMPT)
       ? retryStatus
       : null;
-  if (!visibleRetryStatus && !eligible) return null;
+  const { reasoningActive } = useContext(SummaryGroupBoundaryContext);
+  if (!visibleRetryStatus && (!eligible || reasoningActive)) return null;
   return (
     <div data-zcode-chat-loading-slot="true" className="min-h-5">
       {visibleRetryStatus ? (
@@ -269,9 +273,9 @@ function ConversationAssistantWorkContent({
   const summaryBoundary = useContext(SummaryGroupBoundaryContext);
   const groups = useMemo(() => groupConsecutiveAssistantSummaries(items), [items]);
   const groupKeys = useContinuousGroupKeys(groups, (group) => ({
-    kind: "summary",
+    kind: group.reasoning ? "reasoning" : "summary",
     rowIds: group.items.map((item) => item.row.rowId),
-    key: group.items.length < 2 ? group.items[0]!.key : undefined,
+    key: !group.reasoning && group.items.length < 2 ? group.items[0]!.key : undefined,
   }));
   // 身份对账会在 render 中安排同轮重渲染；展示派生必须复用，否则每个流式更新
   // 都会两次遍历历史组、构造统计与子项。key 和展开状态仍由原身份对账/分组持有。
@@ -291,6 +295,16 @@ function ConversationAssistantWorkContent({
     return (
       <div className="flex flex-col gap-1" data-conversation-work-items>
         {groups.map((group, index) => {
+          if (group.reasoning) {
+            return (
+              <ReasoningTimeline
+                key={groupKeys[index]}
+                items={group.items}
+                renderTool={renderItem}
+                onOpenSource={context.onOpenBrowserUrl}
+              />
+            );
+          }
           if (group.items.length < 2) return renderItem(group.items[0]!);
           const last = group.items.at(-1)!;
           const active = getActiveAssistantSummaryItem(group.items);
@@ -340,6 +354,39 @@ function ConversationAssistantWorkContent({
               statisticsIcon={iconItem ? renderItem(iconItem) : undefined}
               summary={renderItem(current)}
             >
+              <AILoadingState
+                className="justify-start"
+                steps={group.items.flatMap(({ row }) =>
+                  row.kind === "toolCall"
+                    ? [
+                        {
+                          id: row.toolCallId,
+                          label: row.toolName,
+                          startedAt: row.startedAt,
+                          endedAt: row.endedAt,
+                          status:
+                            row.status === "pendingApproval"
+                              ? ("pending" as const)
+                              : row.status === "running" || row.status === "inputStreaming"
+                                ? ("running" as const)
+                                : row.status === "success"
+                                  ? ("done" as const)
+                                  : ("error" as const),
+                          detail: (
+                            row.output?.text ||
+                            row.outputPreview?.text ||
+                            row.progress?.previewLine ||
+                            row.progress?.message ||
+                            row.error?.message
+                          )
+                            ?.slice(-1200)
+                            .split("\n")
+                            .slice(-3),
+                        },
+                      ]
+                    : [],
+                )}
+              />
               {group.items.map(renderItem)}
             </ConsecutiveSummaryGroup>
           );
@@ -653,8 +700,22 @@ function ConversationWorkSegmentFlow({
 
   // 恢复外层收纳时曾覆盖 staging 的去重条件，导致 Working 标题与 ChatLoading 同时显示。
   // 整轮运行中只保留加载提示，过程内容展开；内部工具分组仍独立管理自己的收纳。
+  // 只有思考与查阅时，保留一个可直接展开的标题。其他过程仍由工作段管理收纳。
+  const timelineOnly =
+    !highspeed &&
+    isReasoningChain(segment.assistantHistoryRows) &&
+    segment.assistantHistoryRows.some(
+      (row) =>
+        row.kind === "reasoning" &&
+        (context.messageStreamShowReasoning ||
+          context.messageStreamFirstReasoningRowId === row.rowId) &&
+        row.text.length > 0,
+    );
   const shouldShowHistoryStatus =
-    !turnRunning && segment.workStatus !== undefined && segment.workStatus.state !== "running";
+    !timelineOnly &&
+    !turnRunning &&
+    segment.workStatus !== undefined &&
+    segment.workStatus.state !== "running";
   const firstAssistantFlowItemIndex = segment.flowItems.findIndex(
     (item) => item.kind !== "userInput",
   );
@@ -693,7 +754,7 @@ function ConversationWorkSegmentFlow({
               rows={item.rows}
               context={context}
               assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
-              historyContainer={{ chunkKey, open }}
+              historyContainer={timelineOnly ? undefined : { chunkKey, open }}
             />
           );
         } else if (item.kind === "assistantText") {
@@ -1363,13 +1424,17 @@ function ConversationTurnGroupImpl({
   // 之前这里是 inline 对象字面量，每个流式帧（桌面 30ms 一帧）都换新身份，
   // 导致当前轮内每个已完成的工具卡都跟着重渲染摘要行，而它们的 props 其实一个都没变。
   // tailRowId 是 rowId 原始值、taskRunning 是布尔，语义不变时 value 身份就不变。
-  const summaryTailRowId = useMemo(
-    () => getAssistantSummaryTailRowId(unit.renderRows, assistantRowContext),
+  const { tailRowId: summaryTailRowId, reasoningActive } = useMemo(
+    () => getAssistantSummaryTail(unit.renderRows, assistantRowContext),
     [unit.renderRows, assistantRowContext],
   );
   const summaryGroupBoundary = useMemo(
-    () => ({ taskRunning: unit.isRunning, tailRowId: summaryTailRowId }),
-    [unit.isRunning, summaryTailRowId],
+    () => ({
+      taskRunning: unit.isRunning,
+      tailRowId: summaryTailRowId,
+      reasoningActive: unit.isRunning && reasoningActive,
+    }),
+    [unit.isRunning, summaryTailRowId, reasoningActive],
   );
 
   return (

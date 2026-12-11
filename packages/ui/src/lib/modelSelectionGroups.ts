@@ -6,9 +6,28 @@ import {
   type ZCodeProvider,
 } from "@zcode/shared";
 import type { ModelSelectionView } from "@zcode/services";
-import type { ModelSelectGroup } from "@/ModelConfigSelect.js";
+import type { ProviderConfigObject } from "@zcode/provider";
 import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
 import { shouldShowModelVisionBadge } from "@/lib/modelVisionBadge.js";
+
+export interface ModelSelectGroupItem {
+  key: string;
+  value: string;
+  name: string;
+  badgeLabel?: string;
+  lockedReason?: string;
+  supportsVisionInput?: boolean;
+  description?: string;
+  contextWindow?: number;
+}
+
+export interface ModelSelectGroup {
+  key: string;
+  label: string;
+  labelBadge?: string;
+  logo?: ProviderConfigObject["logo"];
+  items: ModelSelectGroupItem[];
+}
 
 export interface ModelProviderGroupLabelOptions {
   apiKeyLabel?: string;
@@ -77,13 +96,13 @@ export function buildRegistryModelSelectGroups(
         label: accountPresentation?.label || provider.providerName?.trim() || provider.providerId,
         ...(provider.config.logo ? { logo: provider.config.logo } : {}),
         ...(labelBadge ? { labelBadge } : {}),
-        ...(accountPresentation ? { directItems: true } : {}),
         items: provider.models.map(({ modelId, config }) => ({
           key: `registry-provider:${provider.providerId}:${modelId}`,
           value: encodeCustomModelValue(provider.providerId, modelId),
           name: subscriptionVendor
             ? formatSubscriptionModelName(modelId, subscriptionVendor)
             : modelId,
+          contextWindow: config.properties?.contextWindow,
           ...(shouldShowModelVisionBadge(
             modelId,
             config.properties?.inputFormat?.supportsImage,

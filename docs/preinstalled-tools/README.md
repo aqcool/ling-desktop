@@ -11,7 +11,7 @@ Status: ready-for-agent
 | [Poppler](poppler.md)                                                              | pdftoppm 等命令、安装时改写路径、字体配置               |
 | [Pandoc](pandoc.md)                                                                | 官方二进制、各平台版本                                  |
 | [qpdf](qpdf.md)                                                                    | conda-forge 来源                                        |
-| [Agent 侧入口](../../apps/zcode-cli/docs/design/v2/preinstalled-document-tools.md) | `ZCODE_PREINSTALLED_TOOLS_AVAILABLE`、PATH 与 Bash 快照 |
+| [Agent 侧入口](../../tools/zcode-cli/docs/design/v2/preinstalled-document-tools.md) | `ZCODE_PREINSTALLED_TOOLS_AVAILABLE`、PATH 与 Bash 快照 |
 | [文档类官方插件](../document-skills-plugin.md)                                     | 插件来源与依赖边界                                      |
 | [法务确认](../issues/preinstalled-tools/01-license-review.md)                      | 资源进入正式 catalog 前的待办                           |
 
@@ -293,7 +293,7 @@ catalog 不写完整地址。下载地址由 Main 把 `archive.path` 拼到有�
 - 桌面 Local Host 启动本机 Agent 时，把 `<发布根>/bin` 加到 Agent PATH 的最前面，并注入 `ZCODE_PREINSTALLED_TOOLS_AVAILABLE=1`。路径由数据根和发布身份按固定规则算出，不依赖 catalog，也不等待预装进程。
 - 本机桌面总会注入。当前平台没有资源时，插件仍可能提示“帮助 → 预装工具”，对话框里显示“当前版本暂未提供此工具”。
 - 远端工作区（SSH、WSL、Docker）、Web 服务端和独立 CLI 不注入。Agent 进程管理在 spawn 边界只采用执行端 Host 给出的值，不继承 shell 或部署命令中的同名值。
-- Agent 侧的细节见 [Agent 侧入口](../../apps/zcode-cli/docs/design/v2/preinstalled-document-tools.md)。
+- Agent 侧的细节见 [Agent 侧入口](../../tools/zcode-cli/docs/design/v2/preinstalled-document-tools.md)。
 
 ### 入口文件
 
@@ -330,7 +330,7 @@ catalog 不写完整地址。下载地址由 Main 把 `archive.path` 拼到有�
 
 ### 已知风险，需要实测
 
-- Windows Git Bash 的登录 profile 会改变 PATH 顺序（已实测），CLI 在快照和退回路径中恢复 `<bin>` 的最前位置，见 [Agent 侧入口](../../apps/zcode-cli/docs/design/v2/preinstalled-document-tools.md)。
+- Windows Git Bash 的登录 profile 会改变 PATH 顺序（已实测），CLI 在快照和退回路径中恢复 `<bin>` 的最前位置，见 [Agent 侧入口](../../tools/zcode-cli/docs/design/v2/preinstalled-document-tools.md)。
 - 其他 shell 在 Bash 快照创建失败时，命令退回 `-c -l` 执行，rc 文件可能改变顺序（推断）。
 - Windows 原来的 `.cmd` 入口在真机上有两个问题：不经 shell 的调用方找不到入口；运行中删除入口时调用方得到退出码 1。经用户确认改用 shim，原因与实测见 [Windows 入口 shim](windows-entry-shim.md#为什么改)。shim 的参数透传、退出码、撤下与结束进程树，按该文的验收表在 Windows 真机上验证。
 

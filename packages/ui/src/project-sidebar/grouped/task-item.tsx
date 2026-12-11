@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import type { ProjectTask as ZCodeTaskMeta } from "@/project-sidebar/contract.js";
 import { memo } from "react";
 import { useDroppable } from "@dnd-kit/core";
@@ -25,7 +26,7 @@ export function EmptyGroupDropZone({
     },
   });
   return (
-    <button
+    <ActionButton
       ref={droppable.setNodeRef}
       type="button"
       data-grouped-empty-drop-zone-id={groupId}
@@ -44,7 +45,7 @@ export function EmptyGroupDropZone({
     >
       <MessageCirclePlus aria-hidden="true" className="size-3.5 shrink-0" />
       <span className="min-w-0">{intl.formatMessage({ id: "taskGroup.emptyDropZoneAction" })}</span>
-    </button>
+    </ActionButton>
   );
 }
 

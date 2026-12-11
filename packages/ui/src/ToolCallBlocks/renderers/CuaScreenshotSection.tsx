@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { ImageIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -37,7 +38,7 @@ export function CuaScreenshotSection({ screenshot }: { screenshot: CuaScreenshot
       {screenshot.dataUrl ? (
         <Dialog>
           <DialogTrigger asChild>
-            <button
+            <ActionButton
               type="button"
               className="block w-full overflow-hidden rounded-lg border border-border bg-surface outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
@@ -46,7 +47,7 @@ export function CuaScreenshotSection({ screenshot }: { screenshot: CuaScreenshot
                 alt={intl.formatMessage({ id: "chat.toolCall.cua.details.openScreenshot" })}
                 className="max-h-96 w-full object-contain"
               />
-            </button>
+            </ActionButton>
           </DialogTrigger>
           <DialogContent className="rounded-xl max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] overflow-auto p-3">
             <DialogTitle className="sr-only">{intl.formatMessage({ id: titleId })}</DialogTitle>

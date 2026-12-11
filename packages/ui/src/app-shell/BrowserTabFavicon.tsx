@@ -1,9 +1,7 @@
 import { useState } from "react";
-import browserIcon from "@/assets/workspace-icons/globe.svg";
+import BrowserIcon from "kubai-icons-react/line/icons/globe";
 
-const browserFallbackIcon = (
-  <img src={browserIcon} alt="" className="size-4" draggable={false} />
-);
+const browserFallbackIcon = <BrowserIcon size={16} trigger="auto" />;
 
 function BrowserTabFaviconImage({ faviconUrl }: { faviconUrl: string }) {
   const [hasFailed, setHasFailed] = useState(false);

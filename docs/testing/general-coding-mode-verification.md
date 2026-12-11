@@ -3,7 +3,7 @@
 ## 界面模式切换埋点验收（2026-10-28）
 
 契约见[业务埋点](../monitoring/business-monitoring.md#界面模式切换-ui_mode_switch2026-10-28)。
-沿用正式用例 `packages/desktop/test/e2e/ui-shell/navigation/general-coding-mode.test.ts` 的 MODE-01，
+沿用正式用例 `apps/desktop/test/e2e/ui-shell/navigation/general-coding-mode.test.ts` 的 MODE-01，
 通过真实 UI 操作并在最终 `/event/report` 传输边界核对字段；MODE-02/03 继续验证面板及 PTY 保留。
 
 | 场景 | 预期与证据 | 当前状态 |
@@ -19,7 +19,7 @@
 
 本轮 macOS 桌面、中文、深色主题 E2E 通过 2/2，运行标识为
 `desktop-e2e-20261028091729374-p35453-b6ac858286a53e69`，证据位于
-`packages/desktop/.e2e-artifacts/<运行标识>/summary.md`。Windows、Linux、浅色主题未运行。
+`apps/desktop/.e2e-artifacts/<运行标识>/summary.md`。Windows、Linux、浅色主题未运行。
 根类型检查、E2E 类型检查、lint 和架构检查通过；受影响工程测试选择结果为 0 项。
 
 ## Feature Summary
@@ -111,7 +111,7 @@
 - 移除思考过滤前的定向单测：8 个文件、121 条全部通过（与关联单测有重叠，不叠加计数）。涵盖偏好归一、持久化、广播无回声、面板 owner、运行/完成/失败工具展示、思考围栏、回复代码容器/复制/换行入口、Git 投影、编辑器过滤及 Dev home 隔离。
 - 独立 Electron：本页 pending spec 2/2 通过。实际创建审查、侧边终端及底部终端，切换模式后验证 tab id/选中项不变、已有 PTY 输出独立标记、关闭有效；同时验证设置页/头像菜单/刷新偏好。
 - `pnpm lint`：0 errors，41 warnings；未在本次新增文件发现 lint warning。
-- `pnpm typecheck`、`pnpm --filter @zcode/desktop typecheck:e2e`、`pnpm architecture:check --changed`：通过，架构新增违规 0。
+- `pnpm typecheck`、`pnpm --filter @ling/desktop typecheck:e2e`、`pnpm architecture:check --changed`：通过，架构新增违规 0。
 - `pnpm verify:pre-push`：通过；由于还未创建 commit，其 affected 阶段比较 `origin/staging..HEAD` 为空并跳过。上面的工作树关联单测负责验证当前未提交代码，真正 push 时仍须再次经过 hook。
 - 改动文件格式检查：44 个文件通过；三个既有大型 catalog/matrix 在 HEAD 上也存在格式问题，仅追加本次覆盖索引，未重排其全部历史表格。`git diff --check` 通过。
 - 基线检查：开工时已快进至本轮获取的 staging；最终 `--no-fetch` 检查同步。最终在线 fetch 因 `git.example.invalid:443` 连接超时失败，提交/推送前应再刷新远端。
@@ -147,13 +147,13 @@
 ```bash
 ZCODE_E2E_MANUAL_REVIEW=1 \
 ZCODE_BUILTIN_PROVIDER_CONFIG_FILE="$PWD/packages/provider-node/resources/zcode-builtin.json" \
-  mise exec -- pnpm --filter @zcode/desktop test:e2e -- \
+  mise exec -- pnpm --filter @ling/desktop test:e2e -- \
   --spec './test/e2e/ui-shell/manual-review/pending/general-coding-mode.test.ts'
 ```
 
 本轮先完成完整 E2E 构建，后续只修改测试时使用框架的 `ZCODE_E2E_SKIP_BUILD=1 ZCODE_E2E_SKIP_AGENT_BUILD=1` 复用构建。显式 provider config 防止测试启动回到无法完成的远端配置初始化；不改变模型响应，也不发送对话请求。
 
-Electron 通过报告：`packages/desktop/.e2e-artifacts/desktop-e2e-20260910161155755-p86485-1e1dbe00b0b94651/summary.md`。
+Electron 通过报告：`apps/desktop/.e2e-artifacts/desktop-e2e-20260910161155755-p86485-1e1dbe00b0b94651/summary.md`。
 
 本地结果位于 `.cache/concise-professional/`：`prep-related.log`、`mode-unit-final.log`、`mode-e2e.log`、`prep-lint.log`、`prep-typecheck.log`、`prep-e2e-typecheck.log`、`prep-prepush.log`。日志为本地验证产物，不纳入提交。
 
@@ -169,13 +169,13 @@ Windows/Linux 原生运行、实际手机远控、其他语言/主题、Docker r
 - `pnpm typecheck`、`pnpm lint`（42 warnings、0 errors）、架构检查（0 violations）和 `git diff --check` 通过。
 - 首轮关联单测：418 个文件通过、4163 条通过、3 条跳过；两个远控测试文件因本机 Electron 可执行文件缺失而加载失败。E2E 启动流程完成 Electron 安装后，两个文件定向复跑 74/74 通过。
 - 当前 Electron 模式用例 2/2 通过。复验修复了测试自身的两处交互假设：xterm 隐藏 textarea 不可直接点击；Radix 菜单退出动画结束前点击会误触浏览器入口。改为等待菜单卸载、点击可见终端并校验焦点，不修改产品实现或增加固定 sleep。
-- 通过报告：`packages/desktop/.e2e-artifacts/desktop-e2e-20260914125059185-p5323-92d9bc8a33e5b101/summary.md`；截图：`packages/desktop/.e2e-artifacts/general-coding-mode/general-mode-pty.png`。均为本地验证产物，截图随 MR 附件交付。
+- 通过报告：`apps/desktop/.e2e-artifacts/desktop-e2e-20260914125059185-p5323-92d9bc8a33e5b101/summary.md`；截图：`apps/desktop/.e2e-artifacts/general-coding-mode/general-mode-pty.png`。均为本地验证产物，截图随 MR 附件交付。
 - 覆盖 macOS、中文、默认深色主题；手机远控、Windows/Linux、其他语言/主题的端到端组合仍未验证。推送时继续执行完整 pre-push hook，不跳过门禁。
 
 ### UI Shell 用例转正
 
-用户已确认验收，将同一文件内 MODE-01 与 MODE-02/03 两个测试转正到 `packages/desktop/test/e2e/ui-shell/navigation/general-coding-mode.test.ts`，修正 helper 相对路径并同步目录与矩阵引用。上文 pending 路径和状态保留为历史验证记录。
+用户已确认验收，将同一文件内 MODE-01 与 MODE-02/03 两个测试转正到 `apps/desktop/test/e2e/ui-shell/navigation/general-coding-mode.test.ts`，修正 helper 相对路径并同步目录与矩阵引用。上文 pending 路径和状态保留为历史验证记录。
 
 现有 `e2e:promote` 脚本仅支持 conversation-session，dry run 拒绝 ui-shell 路径；本次按原领域直接迁移，不改脚本或挪入错误领域。用例只操作 UI 与本地 PTY，不发送模型请求，因此没有 case-local 模型响应 fixture。正式路径的运行不使用 `ZCODE_E2E_MANUAL_REVIEW`。Docker preset admission 尚未执行，不声明 Docker CI 覆盖。
 
-转正验证：macOS 正式路径 2/2 通过（未开启 manual-review），报告 `packages/desktop/.e2e-artifacts/desktop-e2e-20260914135304096-p28302-df659cf52d0d2fbd/summary.md`。typecheck、desktop typecheck:e2e、lint、架构检查通过。额外执行 conversation coverage audit 失败；将全部本轮修改临时恢复到 HEAD 后复跑，审计输出完全相同，确认为既有统计/生成文档漂移，本次未新增审计失败。
+转正验证：macOS 正式路径 2/2 通过（未开启 manual-review），报告 `apps/desktop/.e2e-artifacts/desktop-e2e-20260914135304096-p28302-df659cf52d0d2fbd/summary.md`。typecheck、desktop typecheck:e2e、lint、架构检查通过。额外执行 conversation coverage audit 失败；将全部本轮修改临时恢复到 HEAD 后复跑，审计输出完全相同，确认为既有统计/生成文档漂移，本次未新增审计失败。

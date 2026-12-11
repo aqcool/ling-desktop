@@ -105,7 +105,7 @@ spec 通过 admission 不会自动把 coverage 状态提升为 `covered`，pendi
 
 可复用 inspector 位于
 `scripts/lib/conversation-session-formal-admission.mjs`。它只把
-`packages/desktop/test/e2e/conversation-session/*.test.ts` 的 direct-root spec 送入
+`apps/desktop/test/e2e/conversation-session/*.test.ts` 的 direct-root spec 送入
 formal 门禁；`manual-review/**` 递归统计为 pending，但其中的 legacy helper 不会让
 formal 门禁失败：
 

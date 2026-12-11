@@ -1,3 +1,4 @@
+import AIFileTreeRow from "@/components/kokonutui/ai-file-tree.js";
 import { SidebarNativeTooltip, ControlHintTooltip } from "@/ControlHintTooltip.js";
 /* eslint-disable max-lines -- 文件树行集中维护拖拽、打开方式、Git 状态与上下文菜单交互。 */
 import type { EditorInfo, OpenInEditorRemoteTarget } from "@zcode/shared";
@@ -8,10 +9,10 @@ import {
   CopyIcon,
   FolderOpenIcon,
   GlobeIcon,
-  LoaderCircle,
   MessageSquarePlusIcon,
   PanelRightIcon,
 } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { TID_WORKSPACE_FILE_TREE_ROW, testId } from "@zcode/shared/test-ids";
 import { cn } from "@/components/lib/utils.js";
 import {
@@ -241,21 +242,13 @@ export function WorkspaceFileTreeRowView({
   };
   const rowElement = (
     <SidebarNativeTooltip>
-      <div
-        role="treeitem"
+      <AIFileTreeRow
+        loading={row.loading}
+        selected={selected}
+        deleted={isDeletedFile}
         data-testid={testId(TID_WORKSPACE_FILE_TREE_ROW, row.path)}
         aria-expanded={isDirectory ? row.expanded : undefined}
-        tabIndex={0}
-        draggable={!isDeletedFile}
-        className={cn(
-          "group/file-tree-row relative flex h-7 w-full min-w-0 items-center gap-1.5 rounded-lg border pr-2 py-1 text-left text-ui-base text-foreground outline-none transition-[background-color,border-color,box-shadow]",
-          isDeletedFile ? "cursor-default" : "cursor-pointer",
-          "pl-[calc(var(--workspace-file-tree-depth)*0.75rem+0.5rem)]",
-          selected
-            ? "border-input-border-focused bg-transparent hover:bg-surface-hover"
-            : "border-transparent hover:bg-surface-hover",
-          "focus-visible:border-border-hover",
-        )}
+        className="pl-[calc(var(--workspace-file-tree-depth)*0.75rem+0.5rem)]"
         title={relativePath}
         onClick={handleRowClick}
         onContextMenu={() => onSelect(row.path)}
@@ -356,11 +349,11 @@ export function WorkspaceFileTreeRowView({
           </ControlHintTooltip>
         ) : null}
         {row.loading ? (
-          <LoaderCircle className="ml-2 size-3 shrink-0 animate-spin text-foreground-subtlest" />
+          <LoadingIcon className="ml-2 size-3 shrink-0 text-foreground-subtlest" />
         ) : row.error ? (
           <AlertCircle className="ml-2 size-3 shrink-0 text-warning" />
         ) : null}
-      </div>
+      </AIFileTreeRow>
     </SidebarNativeTooltip>
   );
   // 普通远程路径不能交给本机文件管理器，但 WSL Explorer 会在 main 边界

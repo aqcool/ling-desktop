@@ -55,14 +55,14 @@ directories`）为了堵住「打开仓库即执行插件 Hook、启动插件 MC
 - **声明摘要（v1）**：sha256，输入为插件根键，以及下列文件的原文（换行统一为 `\n`，缺失记为 null）：
   manifest、`hooks/hooks.json`、`.mcp.json`、manifest `hooks` / `mcpServers` 里以路径引用的文件。
   内联在 manifest 里的 Hook/MCP 声明随 manifest 原文覆盖；以嵌套数组引用的文件与 MCP 加载一样递归展开。文件按路径的码点顺序排列，不受系统语言设置影响。实现集中在
-  `apps/zcode-cli/packages/adapters/src/plugins/workspace-plugin-declaration/`，启动发现、打开会话的实时
+  `packages/runtime/adapters/src/plugins/workspace-plugin-declaration/`，启动发现、打开会话的实时
   目录和信任写入共用。
 - **一次信任放行全部组件**：插件自带的 Hook 不再按项目 Hook 规则逐条信任。
 
 ## 4. 准入位置
 
 - 启动发现与 `plugins/list` 共用 `NodePluginAdapter.discoverPlugins`。bootstrap 在构造请求时调用
-  `resolveWorkspacePluginDiscovery`（`apps/zcode-cli/packages/bootstrap/src/workspace-plugin-trust/`）读入候选与本工作区的信任记录；发现时摘要与 manifest 读自同一批
+  `resolveWorkspacePluginDiscovery`（`packages/runtime/workspace/src/workspace-plugin-trust/`）读入候选与本工作区的信任记录；发现时摘要与 manifest 读自同一批
   发现材料，材料在本次发现中途变化时整体重建，准入判定的声明就是随后被解析执行的声明。
 - 打开会话里的 MCP 配置与技能实时目录只沿用会话启动时已准入的项目插件（来自启动发现结果的
   `workspaceTrust.state === "trusted"`），每次重读都重算摘要；会话中途声明变了就撤下该插件的 MCP

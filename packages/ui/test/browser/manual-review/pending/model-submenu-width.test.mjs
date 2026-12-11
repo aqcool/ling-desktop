@@ -60,17 +60,14 @@ const artifacts = join(tmpdir(), "zcode-model-submenu-width");
 for (const width of [390, 1200]) {
   for (const theme of ["light", "dark"]) {
     for (const name of ["short", "long", "extreme"]) {
-      test(`model submenu ${width}/${theme}/${name}`, async () => {
+      test(`model selector ${width}/${theme}/${name}`, async () => {
         const page = await browser.newPage({ viewport: { width, height: 700 } });
         const errors = [];
         page.on("pageerror", (error) => errors.push(error.message));
         try {
           await page.goto(`${origin}fixture?theme=${theme}&name=${name}`);
           await page.getByRole("button", { name: "Models", exact: true }).click();
-          const provider = page.locator("[data-model-provider-key=custom]");
-          await provider.focus();
-          await page.keyboard.press("ArrowRight");
-          const menu = page.locator('[data-slot="dropdown-menu-sub-content"]');
+          const menu = page.getByTestId("composer-model-panel");
           await menu.waitFor();
           await menu.evaluate(async (element) => {
             await Promise.allSettled(
@@ -79,7 +76,7 @@ for (const width of [390, 1200]) {
           });
           // Radix 在内容测量后更新碰撞位置；等待定位与入场动画完成再检查几何边界。
           await page.waitForFunction(() => {
-            const element = document.querySelector('[data-slot="dropdown-menu-sub-content"]');
+            const element = document.querySelector('[data-ai-model-selector="panel"]');
             if (!element) return false;
             const rect = element.getBoundingClientRect();
             return (
@@ -90,7 +87,7 @@ for (const width of [390, 1200]) {
           });
           const label = menu.locator("span[title]").filter({ hasText: "GLM" }).last();
           const metrics = await label.evaluate((element) => {
-            const menu = element.closest('[data-slot="dropdown-menu-sub-content"]');
+            const menu = element.closest('[data-ai-model-selector="panel"]');
             const rect = menu.getBoundingClientRect();
             return {
               width: rect.width,
@@ -109,7 +106,7 @@ for (const width of [390, 1200]) {
           }
           await mkdir(artifacts, { recursive: true });
           await page.screenshot({ path: join(artifacts, `${width}-${theme}-${name}.png`) });
-          await menu.getByRole("menuitemradio").last().click();
+          await menu.getByRole("option").last().click();
           await page.getByTestId("selected").filter({ hasText: "vision" }).waitFor();
           assert.deepEqual(errors, []);
         } finally {

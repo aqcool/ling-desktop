@@ -45,7 +45,7 @@ Z.AI Coding Plan 复用同一组 `/api/biz` 业务接口协议，host 切换到 
 - 不通过配置改变卡片布局、信息顺序或交互。
 
 可发布的完整响应示例见
-[`packages/desktop/test/e2e/fixtures/coding-plan-client-configs.json`](../packages/desktop/test/e2e/fixtures/coding-plan-client-configs.json)。
+[`apps/desktop/test/e2e/fixtures/coding-plan-client-configs.json`](../apps/desktop/test/e2e/fixtures/coding-plan-client-configs.json)。
 
 配置字段有意对齐 `/product/info` 的展示字段，同时价格字段只采用 `batch-preview` 同名字段快照，不采用 `salePrice` / `originalPrice` 等商品详情价格，避免把商品详情接口的非实时金额当作真实应付价格。
 

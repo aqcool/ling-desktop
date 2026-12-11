@@ -33,14 +33,14 @@ MCP 身份；运行时仍使用现有命名空间 `plugin:<pluginName>:<mcpKey>`
 
 | 当前事实 | 代码位置 | 本阶段结论 |
 | --- | --- | --- |
-| MCP runtime config 已支持 `stdio`、`http`、`sse`，HTTP 当前只有 `headers` / `oauth` | `apps/zcode-cli/packages/contracts/src/interfaces/mcp.port.ts` | 只扩展 HTTP config 的官方鉴权声明，不新增新的 MCP transport |
-| Plugin loader 会把 `.mcp.json` 的 MCP key 投影为 `plugin:<pluginName>:<mcpKey>`，但当前会丢弃未知 `auth` 字段 | `apps/zcode-cli/packages/adapters/src/plugins/mcp.ts` | 在 Plugin 解析边界严格解析 `zcode_official`，同时保留宿主生成的 provenance |
-| Streamable HTTP transport 通过 `createMcpTransportFetch(...)` 发请求，静态 header 进入 `requestInit` | `apps/zcode-cli/packages/adapters/src/mcp/index.ts`、`network.ts` | 敏感身份头必须由动态 fetch wrapper 注入，不能写回 config 或长期放在 `requestInit` |
+| MCP runtime config 已支持 `stdio`、`http`、`sse`，HTTP 当前只有 `headers` / `oauth` | `tools/zcode-cli/packages/contracts/src/interfaces/mcp.port.ts` | 只扩展 HTTP config 的官方鉴权声明，不新增新的 MCP transport |
+| Plugin loader 会把 `.mcp.json` 的 MCP key 投影为 `plugin:<pluginName>:<mcpKey>`，但当前会丢弃未知 `auth` 字段 | `tools/zcode-cli/packages/adapters/src/plugins/mcp.ts` | 在 Plugin 解析边界严格解析 `zcode_official`，同时保留宿主生成的 provenance |
+| Streamable HTTP transport 通过 `createMcpTransportFetch(...)` 发请求，静态 header 进入 `requestInit` | `tools/zcode-cli/packages/adapters/src/mcp/index.ts`、`network.ts` | 敏感身份头必须由动态 fetch wrapper 注入，不能写回 config 或长期放在 `requestInit` |
 | **`http`/`sse` MCP 在没有 `oauth` 字段且静态 `headers` 无 `authorization` 时，默认被赋予 `{type:"authorization_code"}`**，进而创建 OAuth session、起 localhost 回调 server 并把 `authProvider` 交给 transport | `adapters/src/mcp/index.ts` 的 `resolveAuthorizationCodeOAuthConfig` / `hasAuthorizationHeader`；transport 构造见同文件 HTTP 分支 | `zcode_official` 必须显式退出该默认路径（§6.3）。本方案禁止静态 `authorization` 且不配 `oauth`，若不显式关闭，官方 MCP 必然落入隐式 OAuth |
 | SDK 在有 `authProvider` 时把 401/403 转成 OAuth 重授权流程，并经 `onAuthorizationRequired` 把 authorizationUrl 写入 MCP record status | `@modelcontextprotocol/sdk` client `streamableHttp` 的 401/403 分支；`adapters/src/mcp/oauth.ts` 的 `redirectToAuthorization`；`adapters/src/mcp/index.ts` 的 `createAuthorizationCodeOAuthOptions` | 与"无 UI 自动鉴权"目标冲突。`zcode_official` 需自有 401/403 语义（§6.3），不得触发授权 URL 或浏览器 |
 | SDK 组装请求头时 `requestInit.headers` 优先级高于 `authProvider` 写入的 `Authorization`，且能覆盖 `mcp-session-id` / `mcp-protocol-version` | SDK client `streamableHttp` 的 `_commonHeaders()` | 保留头黑名单需覆盖协议头，且身份头注入必须发生在最后一棒的 fetch wrapper（§6.3） |
 | 当前选中 Coding Plan 的 JWT、API Key、Team organization/project 已能被解析成同一份凭证快照 | `packages/services/src/session/offPeakRuntimeModel.ts` | **作为逻辑参考，不复用、不修改**（§6.1.1）。官方 MCP 另写一套等价实现，避免与 Off-Peak 耦合 |
-| 官方 Plugin 的内置身份、版本及打包根由 Bootstrap 清单管理 | `apps/zcode-cli/packages/bootstrap/src/app/official-plugin-definitions.ts` | 该清单**不参与**官方 MCP 授权（§5.1 已移除映射表）；Plugin 声明的 URL 仍不被信任，但校验依据是运行时解析的 ZCode API origin |
+| 官方 Plugin 的内置身份、版本及打包根由 Bootstrap 清单管理 | `tools/zcode-cli/packages/bootstrap/src/app/official-plugin-definitions.ts` | 该清单**不参与**官方 MCP 授权（§5.1 已移除映射表）；Plugin 声明的 URL 仍不被信任，但校验依据是运行时解析的 ZCode API origin |
 
 本次扫描使用当前工作区静态代码与 `rg` 证据；当前环境未提供 codegraph 索引，因此没有把
 未验证的间接可达关系当成产品事实。
@@ -681,7 +681,7 @@ fake Plugin 使用测试 fixture，不加入 `OFFICIAL_PLUGIN_DEFINITIONS`、SEA
 remote prebuild 清单。建议目录：
 
 ```text
-apps/zcode-cli/packages/bootstrap/tests/fixtures/zcode-official-http-mcp/
+tools/zcode-cli/packages/bootstrap/tests/fixtures/zcode-official-http-mcp/
   .zcode-plugin/plugin.json
   .mcp.json
 ```
@@ -900,13 +900,13 @@ canonical HTTPS Origin **不再是待锁定项**：官方 MCP 必须与 ZCode AP
 | 凭证解析 + 身份头构造 + in-flight 去重（§6.1 / §6.2.1） | `packages/services/src/official-mcp/officialMcpCredentials.ts` |
 | host 侧反向请求处理（§7.2） | `packages/services/src/zcode-agent/zcodeAgentService.ts` |
 | 装配（host 为唯一身份权威） | `packages/services/src/node.ts` |
-| 配置合同与端口类型（§4.2 / §7.1） | `apps/zcode-cli/packages/contracts/src/interfaces/mcp.port.ts` |
-| Plugin 严格解析 + provenance（§4.2） | `apps/zcode-cli/packages/adapters/src/plugins/mcp.ts` |
-| 动态注入 + Origin 校验 + 失败分类（§6.3.2 / §6.3.3） | `apps/zcode-cli/packages/adapters/src/mcp/official-auth.ts` |
-| OAuth 短路（§6.3.1） | `apps/zcode-cli/packages/adapters/src/mcp/index.ts` 的 `resolveAuthorizationCodeOAuthConfig` / `createOfficialAuthFetch` |
+| 配置合同与端口类型（§4.2 / §7.1） | `tools/zcode-cli/packages/contracts/src/interfaces/mcp.port.ts` |
+| Plugin 严格解析 + provenance（§4.2） | `tools/zcode-cli/packages/adapters/src/plugins/mcp.ts` |
+| 动态注入 + Origin 校验 + 失败分类（§6.3.2 / §6.3.3） | `tools/zcode-cli/packages/adapters/src/mcp/official-auth.ts` |
+| OAuth 短路（§6.3.1） | `tools/zcode-cli/packages/adapters/src/mcp/index.ts` 的 `resolveAuthorizationCodeOAuthConfig` / `createOfficialAuthFetch` |
 | 可信 Origin registry（§5.1） | `packages/shared/src/official-mcp-auth.ts` |
-| Agent 侧 auth port（§7.1） | `apps/zcode-cli/packages/bootstrap/src/zcode-protocol/official-mcp-auth-port.ts` |
-| 运行时装配 | `apps/zcode-cli/packages/bootstrap/src/zcode-protocol-entrypoint.ts` |
+| Agent 侧 auth port（§7.1） | `tools/zcode-cli/packages/bootstrap/src/zcode-protocol/official-mcp-auth-port.ts` |
+| 运行时装配 | `tools/zcode-cli/packages/bootstrap/src/zcode-protocol-entrypoint.ts` |
 
 用例落位：`plugin-official-mcp-auth.test.ts`（解析）、`packages/shared/test/officialMcpTrust.test.ts`（信任）、
 `mcp-official-auth.test.ts`（注入与分类）、`mcp-official-auth-integration.test.ts`（fake 端到端）、

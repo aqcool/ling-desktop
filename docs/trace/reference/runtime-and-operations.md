@@ -532,7 +532,7 @@ packages/core/tests/tool-agent-telemetry.test.ts
 packages/bootstrap/tests/telemetry-bootstrap.test.ts
 ```
 
-路径均相对于 `apps/zcode-cli/`。
+路径均相对于 `tools/zcode-cli/`。
 
 ## 9. ARMS 查询、大盘与统计口径
 

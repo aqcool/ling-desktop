@@ -3,7 +3,7 @@
  *
  * 判定为纯逻辑（无 store / 协议依赖，仅消费 config 目录选项与回调）。
  * 绑定处的回调只修改 Composer：
- * - Ctrl+M        → 打开模型菜单（openRequestKey 递增，ModelConfigSelect 消费）
+ * - Ctrl+M        → 通过输入栏的面板状态打开 AI Model Selector
  * - Ctrl+Shift+M  → 循环下一次 Submission 的模式
  * - Ctrl+T        → 循环下一次 Submission 的思考深度
  *

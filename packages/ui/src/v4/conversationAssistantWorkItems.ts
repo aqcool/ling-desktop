@@ -111,7 +111,8 @@ export function buildAssistantWorkRenderItems(
   const visibleRows = rows.filter(
     (row) =>
       (row.kind !== "reasoning" ||
-        ((row.state !== "streaming" || row.text.length > 0) &&
+        // 空思考没有可展示的步骤，不能占用时间线或遮掉真实的加载提示。
+        (row.text.length > 0 &&
           isConversationReasoningRowVisible(row.rowId, reasoningVisibility))) &&
       (row.kind !== "toolCall" ||
         reasoningVisibility.messageStreamShowTodos === true ||
@@ -166,16 +167,54 @@ function resolveAssistantSummaryToolCategory(row: ToolCallRow): AssistantSummary
   return null;
 }
 
+// 只沿同一段里的可见思考和只读查阅连线。变更、命令、审批和插件卡不应藏进思考折叠层。
+export function reasoningKind(row: AssistantWorkRow) {
+  if (row.kind === "reasoning") return "thought";
+  if (row.kind !== "toolCall" || row.status === "pendingApproval") return null;
+  if (getAssistantSummaryToolCategory(row) !== "explore") return null;
+  const family = resolveToolCallIdentity(toolCallRowToLegacyNode(row).toolCall).family;
+  return family === "file-read" || family === "web-fetch" ? "read" : "search";
+}
+
+export function isReasoningChain(rows: readonly AssistantWorkRow[]) {
+  return rows.some((r) => r.kind === "reasoning") && rows.every((r) => reasoningKind(r) !== null);
+}
+
 /** 正文、Workflow、Subagent 与未归类工具是边界；不重新拼接真实工具关系。 */
 export function groupConsecutiveAssistantSummaries(
   items: readonly ConversationAssistantWorkRenderItem[],
 ) {
-  const groups: { key: string; items: ConversationAssistantWorkRenderItem[] }[] = [];
+  const groups: {
+    key: string;
+    items: ConversationAssistantWorkRenderItem[];
+    reasoning?: boolean;
+  }[] = [];
   let current: (typeof groups)[number] | undefined;
-  for (const item of items) {
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i]!;
+    if (reasoningKind(item.row)) {
+      let end = i + 1;
+      let thought = item.row.kind === "reasoning";
+      while (end < items.length && reasoningKind(items[end]!.row)) {
+        if (items[end]!.row.kind === "reasoning") thought = true;
+        end++;
+      }
+      const run = items.slice(i, end);
+      i = end - 1;
+      if (thought) {
+        groups.push({ key: item.key, items: run, reasoning: true });
+        current = undefined;
+      } else {
+        if (!current) {
+          current = { key: item.key, items: [] };
+          groups.push(current);
+        }
+        current.items.push(...run);
+      }
+      continue;
+    }
     const summary =
-      item.kind !== "agentToolCall" &&
-      (item.row.kind === "reasoning" || getAssistantSummaryToolCategory(item.row) !== null);
+      item.kind !== "agentToolCall" && getAssistantSummaryToolCategory(item.row) !== null;
     if (!summary) {
       groups.push({ key: item.key, items: [item] });
       current = undefined;
@@ -272,15 +311,24 @@ export function formatAssistantSummaryStatistics(
 }
 
 /** 整轮可见尾项决定可追加的组；不能把 history/正文的展示拆分当成独立生命周期。 */
-export function getAssistantSummaryTailRowId(
+export function getAssistantSummaryTail(
   rows: readonly ConversationRow[],
   visibility: ConversationReasoningVisibility & { messageStreamShowTodos?: boolean },
-): number | undefined {
-  if (rows.at(-1)?.kind === "userInput") return undefined;
-  const workRows = rows.filter(
-    (row): row is AssistantWorkRow => row.kind !== "turnHeader" && row.kind !== "userInput",
-  );
-  return buildAssistantWorkRenderItems(workRows, visibility).at(-1)?.row.rowId;
+) {
+  // 新用户输入切断前一段，即便下一行仍然是查阅，也不能把进度归到旧思考。
+  const start = rows.findLastIndex((r) => r.kind === "userInput") + 1;
+  const workRows = rows
+    .slice(start)
+    .filter((r): r is AssistantWorkRow => r.kind !== "turnHeader" && r.kind !== "userInput");
+  const items = buildAssistantWorkRenderItems(workRows, visibility);
+  const tailRowId = items.at(-1)?.row.rowId;
+  for (let i = items.length - 1; i >= 0; i--) {
+    const row = items[i]!.row;
+    if (!reasoningKind(row)) break;
+    if (row.kind === "reasoning")
+      return { tailRowId, reasoningActive: row.state !== "interrupted" };
+  }
+  return { tailRowId, reasoningActive: false };
 }
 
 /** 活动摘要与结构闭合分别派生，不能把暂时没有活动项误判为闭合。 */

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { LoaderCircle, MoreHorizontal, Trash2 } from "lucide-react";
+import { MoreHorizontal, Trash2 } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { Button } from "@/components/ui/button.js";
 import {
   DropdownMenu,
@@ -119,11 +120,7 @@ export function DeleteAllArchivedTasksButton({
             aria-busy={busy}
             className="shrink-0 text-foreground-subtle hover:text-foreground max-md:size-8"
           >
-            {busy ? (
-              <LoaderCircle className="size-3.5 animate-spin" />
-            ) : (
-              <MoreHorizontal className="size-3.5" />
-            )}
+            {busy ? <LoadingIcon className="size-3.5" /> : <MoreHorizontal className="size-3.5" />}
           </Button>
         </DropdownMenuTrigger>
       </ControlHintTooltip>

@@ -1,7 +1,7 @@
 # 内置插件图标
 
 内置插件的商店信息定义在
-`apps/zcode-cli/packages/bootstrap/src/app/official-plugin-definitions.ts`。每个
+`tools/zcode-cli/packages/bootstrap/src/app/official-plugin-definitions.ts`。每个
 `listing.icon` 使用官方插件资源 CDN：
 
 ```

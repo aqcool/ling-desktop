@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { HardDrive } from "lucide-react";
 import { type StorageVolumeGroup } from "@zcode/shared";
 import {
@@ -116,7 +117,7 @@ export function StorageDiskCard({
     selected && selectable && "bg-card-selected border-brand",
   );
   return selectable ? (
-    <button
+    <ActionButton
       type="button"
       data-testid={testId(TID_RESOURCE_MANAGER_STORAGE_DISK_CARD, String(index))}
       data-selected={selected ? "true" : "false"}
@@ -124,7 +125,7 @@ export function StorageDiskCard({
       onClick={onSelect}
     >
       {body}
-    </button>
+    </ActionButton>
   ) : (
     <div
       data-testid={testId(TID_RESOURCE_MANAGER_STORAGE_DISK_CARD, String(index))}

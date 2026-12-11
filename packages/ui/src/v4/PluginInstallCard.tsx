@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LoaderCircle } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { resolveLocalizedText } from "@zcode/shared";
 import type { PluginInstallRequestPayload } from "@zcode/shared/zcode-protocol-v4";
 import { Button } from "@/components/ui/button.js";
@@ -81,7 +81,7 @@ export function PluginInstallCard({
           disabled={submitting}
           onClick={() => void act("install")}
         >
-          {submitting ? <LoaderCircle className="animate-spin" /> : null}
+          {submitting ? <LoadingIcon /> : null}
           <span className="truncate">
             {intl.formatMessage({
               id:

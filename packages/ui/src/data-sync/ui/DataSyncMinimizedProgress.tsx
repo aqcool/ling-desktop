@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { Minus, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 
@@ -21,7 +21,7 @@ export function DataSyncMinimizedProgress(props: {
         ? "remoteSync.minimized.finished"
         : "remoteSync.minimized.restore";
   return createPortal(
-    <button
+    <ActionButton
       type="button"
       data-testid="remote-sync-minimized"
       onClick={props.onRestore}
@@ -39,7 +39,7 @@ export function DataSyncMinimizedProgress(props: {
           {intl.formatMessage({ id: status })}
         </span>
       </span>
-    </button>,
+    </ActionButton>,
     document.body,
   );
 }

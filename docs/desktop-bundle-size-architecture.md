@@ -7,11 +7,11 @@
 
 ## 目录约定
 
-- `packages/desktop/bundled-agents/<platform>/`
+- `apps/desktop/bundled-agents/<platform>/`
   - 当前目标平台的最小运行时目录
   - 当前产品路径只要求 `glm/`
   - 同目录下会生成 `*-<platform>.tgz` 归档，便于审计和后续远程分发复用
-- `packages/desktop/mock-cdn/`
+- `apps/desktop/mock-cdn/`
   - 开发态 remote 资源入口
   - 统一按 `releases/<version>/...` 保存 `source-server-release.json` 与四个平台 Source Server archive
 
@@ -45,7 +45,7 @@
 - 未设置 `ZCODE_REMOTE_ASSET_CDN_BASE_URL` 时，仍按上面的地区分流规则生成“主 CDN + 备选 CDN”候选列表
 - 可配合 `ZCODE_REMOTE_ASSET_CDN_BASE_URL` 指向自定义 CDN 基址
 - 可设置 `ZCODE_REMOTE_ASSET_CACHE_DIR` 覆盖 remote cache 目录；例如 dev 启动时指向正式版 `~/Library/Application Support/ZCode/remote-assets-cache`，只复用 remote 资源缓存，不切换 Electron `userData`
-- 上述 remote asset 环境变量可从 shell 传入，也可写在仓库根目录或 `packages/desktop` 下的 `.env.local`；shell 环境变量优先级更高
+- 上述 remote asset 环境变量可从 shell 传入，也可写在仓库根目录或 `apps/desktop` 下的 `.env.local`；shell 环境变量优先级更高
 - 若要一键启动“desktop dev + 生产态 remote SSH 下载/cache 链路”，使用 `pnpm dev:desktop:remote-prod`
 
 ## Source Server 准备链路
@@ -57,8 +57,8 @@
 
 桌面侧与 remote 侧共用同一份编译后的 `zcode.cjs`，不再按平台下载内嵌 Node 的原生 `zcode-agent`：
 
-- `scripts/build-desktop-agent-cli.mjs` 构建 `apps/zcode-cli/packages/cli/dist/zcode.cjs`，并构建、校验 node-repl-host、Browser Use client 和模拟器等 Dev 必需的官方插件 runtime。`pnpm dev:desktop` 在 `pre-dev` 后执行该脚本，开发态 resolver 优先直接使用 workspace 内的 bundle；`stage:remote-assets` 也通过它取得 Agent bundle。
-- 桌面打包的 `prepare:agent-bundle` 将 `zcode.cjs` 和官方插件 seed 资源写入 `packages/desktop/bundled-agents/<platform>/glm/`，再由 electron-builder 复制到安装包。
+- `scripts/build-desktop-agent-cli.mjs` 构建 `tools/zcode-cli/packages/cli/dist/zcode.cjs`，并构建、校验 node-repl-host、Browser Use client 和模拟器等 Dev 必需的官方插件 runtime。`pnpm dev:desktop` 在 `pre-dev` 后执行该脚本，开发态 resolver 优先直接使用 workspace 内的 bundle；`stage:remote-assets` 也通过它取得 Agent bundle。
+- 桌面打包的 `prepare:agent-bundle` 将 `zcode.cjs` 和官方插件 seed 资源写入 `apps/desktop/bundled-agents/<platform>/glm/`，再由 electron-builder 复制到安装包。
 - `scripts/download-glm.mjs` 与 desktop `prepare:glm` 仅保留为手动兼容兜底，不进入默认 Dev、桌面打包或 remote 资产准备链路。
 
 ## 哪些资源禁止进入安装包
@@ -83,7 +83,7 @@
 
 ## 审计
 
-`packages/desktop/scripts/audit-bundle-size.mjs` 会在 macOS bundle 后自动执行，校验：
+`apps/desktop/scripts/audit-bundle-size.mjs` 会在 macOS bundle 后自动执行，校验：
 
 - `.app` 总大小
 - `Resources/*` 目录体积

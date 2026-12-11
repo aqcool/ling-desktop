@@ -64,22 +64,22 @@ async function addFormalCase(root, caseName, specSource = "it('runs', async () =
   };
   await writeText(
     root,
-    `packages/desktop/test/e2e/conversation-session/${caseName}.test.ts`,
+    `apps/desktop/test/e2e/conversation-session/${caseName}.test.ts`,
     specSource,
   );
-  await writeJson(root, "packages/desktop/test/e2e/fixtures/upstream/common.json", {
+  await writeJson(root, "apps/desktop/test/e2e/fixtures/upstream/common.json", {
     version: 1,
     fixtures: [],
   });
   await writeJson(
     root,
-    `packages/desktop/test/e2e/fixtures/upstream/conversation-session/${caseName}.json`,
+    `apps/desktop/test/e2e/fixtures/upstream/conversation-session/${caseName}.json`,
     // 准入新增身份校验后，合法夹具也须携带归属，避免无关拒绝掩盖本场景断言。
     { version: 1, caseName, spec: defaultManifest.spec, fixtures: [providerEntry(defaultRequest)] },
   );
   await writeJson(
     root,
-    `packages/desktop/test/e2e/fixtures/cases/conversation-session/${caseName}.json`,
+    `apps/desktop/test/e2e/fixtures/cases/conversation-session/${caseName}.json`,
     defaultManifest,
   );
   return { defaultManifest, defaultRequest };
@@ -95,11 +95,11 @@ test("rejects provider and static file symlinks that escape trusted roots", asyn
   const root = await makeRoot();
   const provider = await addFormalCase(root, "provider-symlink-escape");
   await writeJson(root, "outside-provider.json", { version: 1, fixtures: [] });
-  const providerLink = "packages/desktop/test/e2e/fixtures/upstream/provider-link.json";
+  const providerLink = "apps/desktop/test/e2e/fixtures/upstream/provider-link.json";
   await symlink(join(root, "outside-provider.json"), join(root, providerLink));
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/provider-symlink-escape.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/provider-symlink-escape.json",
     {
       ...provider.defaultManifest,
       providerFixtures: [
@@ -111,12 +111,12 @@ test("rejects provider and static file symlinks that escape trusted roots", asyn
 
   const staticFile = await addFormalCase(root, "static-symlink-escape");
   await writeText(root, "outside-static.txt", "outside\n");
-  const staticLink = "packages/desktop/test/e2e/fixtures/fs/static-link.txt";
+  const staticLink = "apps/desktop/test/e2e/fixtures/fs/static-link.txt";
   await mkdir(dirname(join(root, staticLink)), { recursive: true });
   await symlink(join(root, "outside-static.txt"), join(root, staticLink));
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/static-symlink-escape.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/static-symlink-escape.json",
     {
       ...staticFile.defaultManifest,
       fileFixtures: ["./test/e2e/fixtures/fs/static-link.txt"],
@@ -134,7 +134,7 @@ test("requires providerRequestPolicy none for an empty case-local contract", asy
   const implicit = await addFormalCase(root, "implicit-empty-contract");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/upstream/conversation-session/implicit-empty-contract.json",
+    "apps/desktop/test/e2e/fixtures/upstream/conversation-session/implicit-empty-contract.json",
     {
       version: 1,
       caseName: "implicit-empty-contract",
@@ -144,14 +144,14 @@ test("requires providerRequestPolicy none for an empty case-local contract", asy
   );
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/implicit-empty-contract.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/implicit-empty-contract.json",
     { ...implicit.defaultManifest, requests: [] },
   );
 
   const explicit = await addFormalCase(root, "explicit-empty-contract");
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/upstream/conversation-session/explicit-empty-contract.json",
+    "apps/desktop/test/e2e/fixtures/upstream/conversation-session/explicit-empty-contract.json",
     {
       version: 1,
       caseName: "explicit-empty-contract",
@@ -161,7 +161,7 @@ test("requires providerRequestPolicy none for an empty case-local contract", asy
   );
   await writeJson(
     root,
-    "packages/desktop/test/e2e/fixtures/cases/conversation-session/explicit-empty-contract.json",
+    "apps/desktop/test/e2e/fixtures/cases/conversation-session/explicit-empty-contract.json",
     {
       ...explicit.defaultManifest,
       providerRequestPolicy: "none",
@@ -189,7 +189,7 @@ test("admits explicit external-live contracts without claiming no provider reque
     const { defaultManifest } = await addFormalCase(root, name);
     await writeJson(
       root,
-      `packages/desktop/test/e2e/fixtures/upstream/conversation-session/${name}.json`,
+      `apps/desktop/test/e2e/fixtures/upstream/conversation-session/${name}.json`,
       {
         version: 1,
         caseName: name,
@@ -199,7 +199,7 @@ test("admits explicit external-live contracts without claiming no provider reque
     );
     await writeJson(
       root,
-      `packages/desktop/test/e2e/fixtures/cases/conversation-session/${name}.json`,
+      `apps/desktop/test/e2e/fixtures/cases/conversation-session/${name}.json`,
       {
         ...defaultManifest,
         providerRequestPolicy: "external-live",
@@ -215,10 +215,10 @@ test("admits explicit external-live contracts without claiming no provider reque
   assert.ok(codes(result, "live-no-reason").includes("INVALID_EXTERNAL_LIVE_CONTRACT"));
   assert.ok(codes(result, "live-denies-requests").includes("INVALID_EXTERNAL_LIVE_CONTRACT"));
   assert.ok(codes(result, "live-replay-ledger").includes("INVALID_EXTERNAL_LIVE_CONTRACT"));
-  const checker = join(root, "packages/desktop/scripts/check-e2e-fixtures.mjs");
+  const checker = join(root, "apps/desktop/scripts/check-e2e-fixtures.mjs");
   await mkdir(dirname(checker), { recursive: true });
   await copyFile(
-    new URL("../../packages/desktop/scripts/check-e2e-fixtures.mjs", import.meta.url),
+    new URL("../../apps/desktop/scripts/check-e2e-fixtures.mjs", import.meta.url),
     checker,
   );
   const exec = promisify(execFile);
@@ -231,7 +231,7 @@ test("admits explicit external-live contracts without claiming no provider reque
     const run = () =>
       exec(
         process.execPath,
-        [checker, "--spec", `./packages/desktop/test/e2e/conversation-session/${name}.test.ts`],
+        [checker, "--spec", `./apps/desktop/test/e2e/conversation-session/${name}.test.ts`],
         { cwd: root },
       );
     if (name === "live-valid") await run();

@@ -1,7 +1,8 @@
 import type { UsageEntitlementSubscriptionDetail } from "@zcode/shared";
-import { LoaderCircle, RefreshCwIcon } from "lucide-react";
+import { RefreshCwIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { useEffect, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 
 export function CodingPlanStatusMeta({
@@ -159,7 +160,7 @@ export function StartPlanStatusMeta({
             onClick={onRefresh}
           >
             {refreshing ? (
-              <LoaderCircle className="size-3 animate-spin" aria-hidden="true" />
+              <LoadingIcon className="size-3" aria-hidden="true" />
             ) : (
               <RefreshCwIcon className="size-3" aria-hidden="true" />
             )}
@@ -276,14 +277,14 @@ function CodingPlanMetaAction({
   onClick: () => void;
 }) {
   return (
-    <button
+    <ActionButton
       type="button"
       className="text-ui-base font-medium text-brand underline-offset-2 hover:text-brand/80 hover:underline disabled:pointer-events-none disabled:opacity-50"
       disabled={loading}
       onClick={onClick}
     >
       {label}
-    </button>
+    </ActionButton>
   );
 }
 

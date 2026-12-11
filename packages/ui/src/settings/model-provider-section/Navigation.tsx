@@ -1,4 +1,5 @@
 /* eslint-disable max-lines -- 设置页 provider 导航同时承载分组、卡片化预置入口和拖拽排序，当前先集中维护交互边界。 */
+import { ActionButton } from "@/components/ui/button.js";
 import {
   closestCenter,
   DndContext,
@@ -17,7 +18,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { LoaderCircle } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { ProviderStatusIndicator } from "./ProviderStatusIndicator.js";
 
 import {
@@ -99,7 +100,7 @@ function ModelProviderNavigationButton({
 
   return (
     <ControlHintTooltip title={label} side="right">
-      <button
+      <ActionButton
         type="button"
         disabled={isLoadingItem}
         aria-label={label}
@@ -119,7 +120,7 @@ function ModelProviderNavigationButton({
         } disabled:cursor-not-allowed disabled:opacity-60`}
       >
         {isLoadingItem ? (
-          <LoaderCircle className="size-4 shrink-0 animate-spin text-foreground-subtlest" />
+          <LoadingIcon className="size-4 shrink-0 text-foreground-subtlest" />
         ) : showIcon ? (
           <span className="shrink-0 text-current">{renderModelProviderNavIcon(item)}</span>
         ) : null}
@@ -131,7 +132,7 @@ function ModelProviderNavigationButton({
             provider={item.type === "preset" ? item.statusProvider : item.provider}
           />
         ) : null}
-      </button>
+      </ActionButton>
     </ControlHintTooltip>
   );
 }
@@ -394,7 +395,7 @@ export function ModelProviderSectionNavigation({
                 presetLoading,
                 customLoading,
               }) ? (
-                <LoaderCircle className="size-3 animate-spin text-foreground-subtlest" />
+                <LoadingIcon className="size-3 text-foreground-subtlest" />
               ) : null}
 
               {group.id === "preset" ? (

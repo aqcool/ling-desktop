@@ -138,7 +138,7 @@ async function verifyAsset(mirror, asset, timeoutMs) {
 }
 
 export function resolveVerifyMirror(env = process.env) {
-  // 与 packages/desktop/scripts/bundle.mjs 的默认镜像同源：优先显式 mirror 变量，
+  // 与 apps/desktop/scripts/bundle.mjs 的默认镜像同源：优先显式 mirror 变量，
   // 否则按内网 deps base URL 推导；未配置内网源时（开源构建）明确失败，
   // 因为官方 GitHub 源在此网络环境下不可达，预检没有意义。
   const explicit =

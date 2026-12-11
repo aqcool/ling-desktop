@@ -1,7 +1,7 @@
 "use client";
 
 import { createMermaidPlugin, type MermaidConfig } from "@streamdown/mermaid";
-import { LoaderCircle } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type { HTMLAttributes } from "react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { cn } from "@/components/lib/utils.js";
@@ -322,7 +322,7 @@ export function MermaidBlock({
       <div className="max-h-[420px] overflow-auto p-3 text-foreground">
         {renderState.status === "loading" ? (
           <div className="flex min-h-28 items-center justify-center gap-2 text-foreground-subtle text-ui-base">
-            <LoaderCircle className="size-4 animate-spin" />
+            <LoadingIcon className="size-4" />
             <span>{intl.formatMessage({ id: "codeBlock.mermaid.loading" })}</span>
           </div>
         ) : null}

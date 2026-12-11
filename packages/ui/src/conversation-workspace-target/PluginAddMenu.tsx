@@ -1,4 +1,5 @@
-import { ChevronDown, LoaderCircle, Plus, Sparkles } from "lucide-react";
+import { ChevronDown, Plus, Sparkles } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type { CreateTaskRequest } from "@/app-shell/types.js";
 import { Button } from "@/components/ui/button.js";
 import {
@@ -32,9 +33,7 @@ export function PluginAddMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button type="button" variant={variant} size={size} data-testid={testId}>
-          {creator.busy ? (
-            <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
-          ) : null}
+          {creator.busy ? <LoadingIcon className="size-3.5" aria-hidden="true" /> : null}
           {intl.formatMessage({ id: "pluginCreator.add" })}
           <ChevronDown className="size-3.5" aria-hidden="true" />
         </Button>

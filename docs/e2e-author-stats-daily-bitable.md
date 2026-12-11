@@ -8,7 +8,7 @@
 node .agents/skills/e2e-author-stats/scripts/count-e2e-authors.mjs --json
 ```
 
-默认范围为 `all`：已追踪的 `packages/desktop/test/e2e/**/*.test.ts`，包含
+默认范围为 `all`：已追踪的 `apps/desktop/test/e2e/**/*.test.ts`，包含
 `conversation-session/manual-review/pending`。每个 `it(...)` / `test(...)` 声明算一条，
 包括 `.skip`；作者是首次新增所在 spec 文件的 Git 作者，不是最后修改该 case 的作者。
 

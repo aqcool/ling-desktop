@@ -196,7 +196,7 @@ pnpm --filter @zcode/e2e-report build:node
 
 E2E_PROVIDER_HTTP_MODE=replay \
 ZCODE_E2E_SPEC='./test/e2e/conversation-session/**/*.test.ts,./test/e2e/workspace/files/workspace-file-tree-refresh.test.ts' \
-pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts
+pnpm --filter @ling/desktop exec wdio run wdio.conf.ts
 ```
 
 `ZCODE_E2E_SPEC` 只作为环境变量交给 `wdio.conf.ts` 解析。CI 不再把同一个 glob追加到 WDIO CLI `--spec`，避免出现两套 spec 过滤入口，让 job 只跑到 `onPrepare` / 构建阶段却没有稳定调度 worker。
@@ -207,7 +207,7 @@ pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts
 
 Windows 分片 job 使用 GitLab `parallel` 生成十个独立 job。十个 job 不再使用 WDIO native
 连续切片；启动 WDIO 前先展开同一份 formal glob，读取
-`packages/desktop/test/e2e/conversation-ci-spec-duration-weights.json`，按历史 worker 耗时使用确定性 LPT
+`apps/desktop/test/e2e/conversation-ci-spec-duration-weights.json`，按历史 worker 耗时使用确定性 LPT
 分配到十个桶，再由 `CI_NODE_INDEX` 选择当前桶并写回显式 `ZCODE_E2E_SPEC`。这样同时
 平衡长 spec、单 spec 多 case 和新 spec fallback，不会因为文件名顺序让第一个 shard
 长期承载 background/goal 等重型集合。每个 job 的 summary 只校验自己选中的显式子集；
@@ -249,7 +249,7 @@ CI 工具启动路径，不改变 pnpm store、workspace、E2E HOME、artifact �
 
 ## SSH remote 用例准入
 
-默认正式集合按 `packages/desktop/scripts/e2e-formal-spec-selection.mjs` 的唯一规则准入：
+默认正式集合按 `apps/desktop/scripts/e2e-formal-spec-selection.mjs` 的唯一规则准入：
 
 | 用例                                                    | 准入条件                             |
 | ------------------------------------------------------- | ------------------------------------ |
@@ -270,7 +270,7 @@ CI 工具启动路径，不改变 pnpm store、workspace、E2E HOME、artifact �
 Windows 上会阻塞 CLI 8–15 秒，首发用例的“输入框清空”等待因此超时（根因见
 [官方插件首次 seed 同步阻塞](../issues/official-plugin-seed/01-sync-seed-blocks-cli-event-loop.md)）。
 
-- `onPrepare` 构建完成后，用 E2E 实际启动的 `apps/zcode-cli/packages/cli/dist/zcode.cjs` 在
+- `onPrepare` 构建完成后，用 E2E 实际启动的 `tools/zcode-cli/packages/cli/dist/zcode.cjs` 在
   `.e2e-cache/<runId>/official-plugin-cache-home` 执行一次 `plugin list`，生成模板缓存。
 - `resetE2EHome` 在写入各 spec fixture 之前，把模板的 `.zcode/cli/plugins/cache/zcode-plugins-official`
   拷入新 HOME。CLI 的 seed marker 校验命中后不再重写，只刷新 runtime manifest 与 marketplace。
@@ -284,7 +284,7 @@ Windows 上会阻塞 CLI 8–15 秒，首发用例的“输入框清空”等待
 - Windows 上 renderer 放在 `.e2e-cache/shared/renderer/<目录签名>`（签名 = 相对路径 + 大小 + 修改时间），每个运行目录的 `renderer` 是指向它的 junction；`main` 等小目录照常复制，用例往 `main` 写的启动文件（如 `subagent-e2e.mjs`）仍然各自一份。递归删除运行目录只删 junction，不删共享快照。macOS 维持写时复制。
 - 快照先建在临时目录，写入完成标记后原子改名；多个进程同时建时只留一份，没有完成标记的残留不会被使用。每类只保留最近 3 份，正被使用、删不掉的跳过。
 - 现场构建、源码证据（`ZCODE_E2E_SOURCE_EVIDENCE=1`，它要逐文件校验运行目录）、正式包、或设置 `ZCODE_E2E_SHARED_STAGE=0` 时，维持按 runId 各备一份。
-- 实现：`packages/desktop/test/e2e/helpers/e2e-shared-stage-cache.ts`；测试：`packages/desktop/test/e2eSharedStageCache.test.ts`。
+- 实现：`apps/desktop/test/e2e/helpers/e2e-shared-stage-cache.ts`；测试：`apps/desktop/test/e2eSharedStageCache.test.ts`。
 
 ## Windows runtime host 自动准备
 
@@ -356,7 +356,7 @@ worker：read*SSHRuntimeConfig → staged descriptor 不存在 → 失败（判�
 
 ## Artifact
 
-每次手动运行固定写入 `packages/desktop/.e2e-artifacts/<run-id>/`，并作为 GitLab job artifact 保留。核心文件包括：
+每次手动运行固定写入 `apps/desktop/.e2e-artifacts/<run-id>/`，并作为 GitLab job artifact 保留。核心文件包括：
 
 - `summary.md`
 - `summary.json`

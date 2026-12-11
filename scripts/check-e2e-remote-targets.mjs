@@ -1,7 +1,7 @@
 import { access, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { extractRemoteTargetSpecs } from "../packages/desktop/scripts/r3-remote-spec-inventory.mjs";
+import { extractRemoteTargetSpecs } from "../apps/desktop/scripts/r3-remote-spec-inventory.mjs";
 
 export async function checkRemoteTargetSpecs(root = process.cwd()) {
   try {
@@ -13,7 +13,7 @@ export async function checkRemoteTargetSpecs(root = process.cwd()) {
   }
   const queue = await readFile(resolve(root, "harness/remote/run-all-remote.sh"), "utf8");
   const actual = JSON.parse(
-    await readFile(resolve(root, "packages/desktop/scripts/e2e-remote-target-specs.json"), "utf8"),
+    await readFile(resolve(root, "apps/desktop/scripts/e2e-remote-target-specs.json"), "utf8"),
   );
   // readFile 和带 query 的 raw import 都可能被 affected 漏选，因此独立接入推送门禁。
   if (JSON.stringify(actual) !== JSON.stringify(extractRemoteTargetSpecs(queue)))

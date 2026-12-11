@@ -1,5 +1,7 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { useEffect, useState } from "react";
-import { Check, Copy, LoaderCircle } from "lucide-react";
+import { Check, Copy } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { buildRemoteHostWorkspaceIdentity, parseRemoteWorkspaceIdentity } from "@zcode/shared";
 import type { RemoteProjectHost } from "@/project-sidebar/contract.js";
 import { cn } from "@/components/lib/utils.js";
@@ -100,10 +102,7 @@ export function RemoteConnectionProgressSection({
         className="mt-3 rounded-lg bg-progress-surface px-2.5 py-2"
       >
         <div className="flex items-center gap-2 font-medium text-progress-surface-foreground">
-          <LoaderCircle
-            aria-hidden="true"
-            className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none"
-          />
+          <LoadingIcon aria-hidden="true" className="size-3.5 shrink-0" />
           <span className="min-w-0 break-words">
             {msg(progress.titleId)}
             {progress.percent === undefined ? null : ` ${progress.percent}%`}
@@ -157,7 +156,7 @@ export function RemoteConnectionProgressSection({
     >
       <div className="break-words font-medium">{msg(reason.titleId, reason.values)}</div>
       <div className="mt-0.5 break-words">{msg(reason.reasonId, reason.values)}</div>
-      <button
+      <ActionButton
         type="button"
         data-testid="remote-connection-copy-error"
         className="mt-1.5 inline-flex items-center gap-1 hover:underline"
@@ -177,7 +176,7 @@ export function RemoteConnectionProgressSection({
           <Copy aria-hidden="true" className="size-3.5" />
         )}
         {msg(copiedError === error ? "remote.progress.copied" : "remote.progress.copyError")}
-      </button>
+      </ActionButton>
     </div>
   );
 }

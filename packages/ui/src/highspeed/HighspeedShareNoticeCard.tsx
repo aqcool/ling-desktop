@@ -6,7 +6,7 @@ import shareCardLightBackgroundUrl from "@/assets/highspeed/share-card-light.svg
 import shareDialogNoiseUrl from "@/assets/highspeed/share-dialog-noise.png";
 import shareDialogNoiseLightUrl from "@/assets/highspeed/share-dialog-noise-light.png";
 import zaiLogoUrl from "@/assets/highspeed/zai-logo.png";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { ZCodeWordmarkLogo } from "@/components/ui/ZCodeAboutLogo.js";
 import {
   Dialog,
@@ -307,7 +307,7 @@ export function HighspeedShareDialog({
               <span className="highspeed-share-dialog__chart-marker" />
             </div>
             <div className="highspeed-share-dialog__actions">
-              <button
+              <ActionButton
                 type="button"
                 className="highspeed-share-dialog__url"
                 onClick={copyText}
@@ -316,14 +316,14 @@ export function HighspeedShareDialog({
               >
                 <span>{shareText}</span>
                 <CopyIcon aria-hidden="true" />
-              </button>
-              <button
+              </ActionButton>
+              <ActionButton
                 type="button"
                 className="highspeed-share-dialog__download"
                 onClick={copyImage}
               >
                 {intl.formatMessage({ id: "globalNotice.highspeed.copyImage" })}
-              </button>
+              </ActionButton>
             </div>
           </div>
         </motion.section>

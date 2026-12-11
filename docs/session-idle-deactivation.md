@@ -3,7 +3,7 @@
 状态：**已确认，按本 spec 实现**
 
 运行实例的统一状态、查询和变更接口见
-[Session runtime 生命周期](../apps/zcode-cli/docs/design/v2/session-runtime-lifecycle.md)。
+[Session runtime 生命周期](../tools/zcode-cli/docs/design/v2/session-runtime-lifecycle.md)。
 本文中的 protected/idle/LRU 分类只表达回收策略，不是第二套生命周期状态。
 
 ## 问题

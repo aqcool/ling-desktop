@@ -76,7 +76,7 @@ runtime projection 与下游 skill/command/MCP adapter 是否能完整兼容。
 
 插件 manifest `skills` 支持字符串或路径数组。显式声明时只使用声明路径，空数组
 表示不加载技能；只有未声明字段时才使用默认 `skills/`。路径可以指向单技能或
-技能集合，由共享扫描规则（`apps/zcode-cli/packages/adapters/src/skills/scan.ts`）处理：
+技能集合，由共享扫描规则（`tools/zcode-cli/packages/adapters/src/skills/scan.ts`）处理：
 
 - 技能根自身有可加载的 `SKILL.md` 时，只加载自身，不再枚举子目录；需要其中其他
   技能时必须另行声明路径。用户级、项目级技能扫描不受本规则影响；

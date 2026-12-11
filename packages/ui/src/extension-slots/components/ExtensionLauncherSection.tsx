@@ -82,7 +82,7 @@ export function ExtensionLauncherSection(props: ExtensionLauncherSectionProps) {
         <h2 className="pb-2 pl-2 text-ui-lg font-semibold text-foreground">
           {intl.formatMessage({ id: "extensions.launcher.title" })}
         </h2>
-        <div className="mt-2 grid min-w-0 grid-cols-1 gap-x-8 gap-y-1 @min-[36rem]/launcher:grid-cols-2">
+        <div className="mt-2 grid min-w-0 grid-cols-1 gap-3 @min-[36rem]/launcher:grid-cols-2">
           {model.stopped ? (
             <SidePaneLauncherRow
               itemId="extensions-stopped"

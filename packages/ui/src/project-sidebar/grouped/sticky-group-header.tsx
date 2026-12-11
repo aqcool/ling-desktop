@@ -6,7 +6,7 @@ import type {
 
 import { ChevronDownIcon, ChevronRightIcon, MessageCirclePlus } from "lucide-react";
 import { cn } from "@/components/lib/utils.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -117,7 +117,7 @@ export function StickyGroupHeader({
           >
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
-                <button
+                <ActionButton
                   type="button"
                   className="flex size-5 shrink-0 items-center justify-center rounded-full hover:bg-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-input-border-focused"
                   aria-label={intl.formatMessage({ id: "taskGroup.color" })}
@@ -127,7 +127,7 @@ export function StickyGroupHeader({
                   onTouchStart={(event) => event.stopPropagation()}
                 >
                   <TaskGroupColorMark color={node.group.color} />
-                </button>
+                </ActionButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="start"

@@ -68,8 +68,8 @@ renderer 继续沿用现有 pendingUrl 和 guest 接管回执，不增加导航�
 
 ## 验收
 
-正式 E2E：`packages/desktop/test/e2e/browser/files/browser-local-html-preview.test.ts`。
-既有回归：`packages/desktop/test/e2e/browser/files/browser-open-external-file-url.test.ts`。
+正式 E2E：`apps/desktop/test/e2e/browser/files/browser-local-html-preview.test.ts`。
+既有回归：`apps/desktop/test/e2e/browser/files/browser-open-external-file-url.test.ts`。
 
 | 场景                | 必须断言                                                        | 证据         |
 | ------------------- | --------------------------------------------------------------- | ------------ |
@@ -91,12 +91,12 @@ renderer 继续沿用现有 pendingUrl 和 guest 接管回执，不增加导航�
 - 独立 Electron 场景另外验证了默认 session 的 module/fetch 未受影响、模拟目录外内容未到达 loopback 收集端，以及不同 controller 的签名不能互用。
 - 2026-11-10 已人工复核并转正，独立及默认回放均通过；证据见[转正清单](../testing/e2e-business-scenarios.md#2026-11-10-人工复核与转正回放)。未新增 Docker/三平台 CI 准入。
 
-完整桌面安全及外部打开 E2E：`packages/desktop/.e2e-artifacts/desktop-e2e-20261028143115506-p90003-1da21085337a8236`，2 个 spec 均通过。
+完整桌面安全及外部打开 E2E：`apps/desktop/.e2e-artifacts/desktop-e2e-20261028143115506-p90003-1da21085337a8236`，2 个 spec 均通过。
 
 可重复运行安全用例（仅使用本地 fixture，不调用模型）：
 
 ```bash
-pnpm --filter @zcode/desktop test:e2e -- --spec './test/e2e/browser/files/browser-local-html-preview.test.ts'
+pnpm --filter @ling/desktop test:e2e -- --spec './test/e2e/browser/files/browser-local-html-preview.test.ts'
 ```
 
 ### 验证记录（2026-11-16，ZP-20261105-09 硬链接绕过修复）

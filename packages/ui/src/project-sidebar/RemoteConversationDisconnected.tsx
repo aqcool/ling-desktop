@@ -1,3 +1,4 @@
+import { Textarea } from "@/components/ui/textarea.js";
 import { useState } from "react";
 import { Button } from "@/components/ui/button.js";
 import {
@@ -10,7 +11,7 @@ import {
 import { cn } from "@/components/lib/utils.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { useRemoteProjectConnectionPresentation } from "@/project-sidebar/useRemoteProjectConnectionPresentation.js";
-import { RemoteConnectionStateIcon } from "@/remote-connection/RemoteConnectionStateIcon.js";
+import { RemoteConnectionStateIcon } from "@/remote-connection-flow/ui/RemoteConnectionStateIcon.js";
 import { RemoteProjectConnectionDetails } from "@/WorkspaceSidebar/RemoteProjectConnectionDetails.js";
 import {
   readV4ComposerDraft,
@@ -125,7 +126,7 @@ export function RemoteConversationDisconnected(scope: Scope) {
         {intl.formatMessage({ id: "remote.conversation.placeholder" })}
       </div>
       <div className="m-3 rounded-xl border border-input-border bg-input p-3">
-        <textarea
+        <Textarea
           readOnly
           value={draft?.text ?? ""}
           placeholder={reason}

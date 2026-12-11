@@ -8,7 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { CheckCircle2Icon, CircleAlertIcon, LoaderCircle, XIcon } from "lucide-react";
+import { CheckCircle2Icon, CircleAlertIcon, XIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 
@@ -121,7 +122,7 @@ export function ProviderDetailFeedbackBoundary({ children }: { children: ReactNo
               )}
             >
               {item.state === "pending" ? (
-                <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+                <LoadingIcon className="size-4 shrink-0" aria-hidden="true" />
               ) : item.state === "success" ? (
                 <CheckCircle2Icon className="size-4 shrink-0 text-success" aria-hidden="true" />
               ) : (

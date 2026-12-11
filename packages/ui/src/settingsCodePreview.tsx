@@ -1,16 +1,11 @@
+import SwitchButton from "@/components/kokonutui/switch-button.js";
 import type { Theme } from "@/useTheme.js";
 import { useState } from "react";
 import { resolveTheme } from "@/useTheme.js";
 import { Card, CardContent } from "@/components/ui/card.js";
 import { Input } from "@/components/ui/input.js";
 import { Switch } from "@/components/ui/switch.js";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select.js";
+import { Select, SelectContent, SelectItem } from "@/components/ui/select.js";
 import {
   getThemeOptionLabel,
   SettingsRow,
@@ -101,6 +96,7 @@ export function AppearanceSectionContent({
 }) {
   const { intl } = useZCodeIntl();
   const activePreviewMode = resolveTheme(theme);
+  const themeChoice = theme === "dark" ? "zai-dark" : theme === "light" ? "zai-light" : theme;
 
   return (
     <>
@@ -124,10 +120,17 @@ export function AppearanceSectionContent({
                 id: "settings.themeModeDescription",
               })}
               control={
-                <Select value={theme} onValueChange={(value) => setTheme(value as Theme)}>
-                  <SelectTrigger size="lg" className="w-[260px] min-w-0 justify-between">
-                    <SelectValue />
-                  </SelectTrigger>
+                <Select value={themeChoice} onValueChange={(value) => setTheme(value as Theme)}>
+                  <SwitchButton
+                    mode={
+                      themeChoice === "system"
+                        ? "system"
+                        : themeChoice === "zai-dark"
+                          ? "dark"
+                          : "light"
+                    }
+                    label={intl.formatMessage({ id: `settings.themeMode.${themeChoice}` })}
+                  />
                   <SelectContent>
                     {THEME_MODES.map(({ mode, icon: Icon }) => (
                       <SelectItem key={mode} value={mode}>

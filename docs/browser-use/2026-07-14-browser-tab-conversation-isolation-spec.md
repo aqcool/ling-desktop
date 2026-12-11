@@ -62,7 +62,7 @@ user tab 只有在 guest 存活且当前 URL 为非空、非精确 `about:blank`
 - `closeSession({ closeTabs: true })` 真正关闭该 session 名下的全部 tab：仍受控的，以及此前经
   finalize / deliverable 释放回该 session user-tab 集合的。其它 session 的 tab 不受影响。它只给永远不会
   再回来认领的 session 用——dwf 子代理的 sessionId 不是任何对话，保留的 view 无人可见、无人可认领，
-  只会一直挂着 guest（`apps/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md`「Subagent sessions」）。
+  只会一直挂着 guest（`tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md`「Subagent sessions」）。
 - 任务被归档或永久删除后，真正关闭以该 taskId 为属主 sessionId 的全部 tab：用户打开的 Browser tab
   和 browser-use tab 都包括。触发源是任务事实流，不是命令入口：Window Host Controller 收到当前 source
   的 `workspace_task_list_changed`（reason 为 `task_archived` / `task_deleted` 且带 taskId）时，经
@@ -111,7 +111,7 @@ A active：resolve active tab from registry[A] + ensureResident[A] + side pane e
 - `packages/shared` 的 platform channel 为 `BrowserViewAttachGuest` 增加可选 `sessionId`，保持旧 renderer
   wire 兼容。
 - `packages/ui` 只通过 `IPlatformService.browserViewAttachGuest` 上报 tab ownership，不直接访问 Repo/main。
-- `packages/desktop` main 从发送方绑定 `windowId`，并把 renderer 提供的 `workspaceKey + sessionId` 交给
+- `apps/desktop` main 从发送方绑定 `windowId`，并把 renderer 提供的 `workspaceKey + sessionId` 交给
   `BrowserGuestManager`；renderer 不能伪造 windowId。
 - 本变更不修改 ZCode protocol 的 agent stdio BrowserCommand，不新增 main/relay 业务状态，也不改变
   desktop `continuous` 与手机 `replayable` 消息流。

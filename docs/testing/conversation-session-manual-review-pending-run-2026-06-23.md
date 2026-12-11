@@ -1,8 +1,8 @@
 # Conversation Session Manual Review Pending Run - 2026-06-23
 
-本记录用于承接 `packages/desktop/test/e2e/conversation-session/manual-review/pending/`
+本记录用于承接 `apps/desktop/test/e2e/conversation-session/manual-review/pending/`
 逐条 review 迁移：先跑 pending spec，整文件通过且断言语义适合默认验收的 spec 才移回
-`packages/desktop/test/e2e/conversation-session/`。
+`apps/desktop/test/e2e/conversation-session/`。
 
 本文是 2026-06-23 至 2026-06-24 的历史运行记录，不表示这些 spec 当前仍处于 formal admitted 状态。后续 V4 迁移已把包括 `conversation-session-turn-steer-probe.test.ts` 在内的历史 conversation spec 重新降级到 `manual-review/pending`；当前物理路径和 formal gate 状态以 [conversation-session-e2e-coverage-matrix.md](./conversation-session-e2e-coverage-matrix.md) 为准。下文“转为默认 conversation E2E”只描述当时的晋升与复跑结果。
 
@@ -11,61 +11,61 @@
 单跑：
 
 ```bash
-ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/manual-review/pending/conversation-session-compact-auto.test.ts'
+ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @ling/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/manual-review/pending/conversation-session-compact-auto.test.ts'
 ```
 
-- Summary: `packages/desktop/.e2e-artifacts/desktop-e2e-20260623-153459-510/summary.md`
+- Summary: `apps/desktop/.e2e-artifacts/desktop-e2e-20260623-153459-510/summary.md`
 
 批量顺序跑：
 
 ```bash
-ZCODE_E2E_MANUAL_REVIEW=1 ZCODE_E2E_SPEC='<remaining pending specs>' pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts
+ZCODE_E2E_MANUAL_REVIEW=1 ZCODE_E2E_SPEC='<remaining pending specs>' pnpm --filter @ling/desktop exec wdio run wdio.conf.ts
 ```
 
-- Summary: `packages/desktop/.e2e-artifacts/desktop-e2e-20260623-154027-061/summary.md`
+- Summary: `apps/desktop/.e2e-artifacts/desktop-e2e-20260623-154027-061/summary.md`
 - Wrapper log: `tmp/manual-review-run-20260623154025/wdio.log`
 
 补跑后发现的 pending spec：
 
 ```bash
-ZCODE_E2E_MANUAL_REVIEW=1 ZCODE_E2E_SPEC='./test/e2e/conversation-session/manual-review/pending/conversation-session-running-send-now.test.ts' pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts
+ZCODE_E2E_MANUAL_REVIEW=1 ZCODE_E2E_SPEC='./test/e2e/conversation-session/manual-review/pending/conversation-session-running-send-now.test.ts' pnpm --filter @ling/desktop exec wdio run wdio.conf.ts
 ```
 
-- Summary: `packages/desktop/.e2e-artifacts/desktop-e2e-20260623-160950-505/summary.md`
+- Summary: `apps/desktop/.e2e-artifacts/desktop-e2e-20260623-160950-505/summary.md`
 
 人工干扰后复跑确认的 pending spec：
 
 ```bash
-ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/context/conversation-session-compact-interrupted.test.ts'
+ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @ling/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/context/conversation-session-compact-interrupted.test.ts'
 ```
 
-- Summary: `packages/desktop/.e2e-artifacts/desktop-e2e-20260623-163701-534/summary.md`
+- Summary: `apps/desktop/.e2e-artifacts/desktop-e2e-20260623-163701-534/summary.md`
 
 剥离 auto compact retry 后复跑确认的 pending spec：
 
 ```bash
-ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/manual-review/pending/conversation-session-compact-auto.test.ts'
+ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @ling/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/manual-review/pending/conversation-session-compact-auto.test.ts'
 ```
 
-- Summary: `packages/desktop/.e2e-artifacts/desktop-e2e-20260624-042921-602/summary.md`
+- Summary: `apps/desktop/.e2e-artifacts/desktop-e2e-20260624-042921-602/summary.md`
 
 补充 compact running toast 断言并转正的 edit spec：
 
 ```bash
-ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/editing/manual-review/pending/conversation-session-edit.test.ts'
+ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @ling/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/editing/manual-review/pending/conversation-session-edit.test.ts'
 ```
 
-- Manual summary: `packages/desktop/.e2e-artifacts/desktop-e2e-20260624-064810-462/summary.md`
+- Manual summary: `apps/desktop/.e2e-artifacts/desktop-e2e-20260624-064810-462/summary.md`
 - Manual result: 2 passed。已确认 `held queue + compacting 中重复 /compact`
   场景通过：重复 `/compact` 会弹运行中不能压缩 toast，不入队、不新增 compact 请求、
   不作为普通 user message 展示。
 - 默认路径复跑：
 
 ```bash
-pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/editing/manual-review/pending/conversation-session-edit.test.ts'
+pnpm --filter @ling/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/editing/manual-review/pending/conversation-session-edit.test.ts'
 ```
 
-- Default summary: `packages/desktop/.e2e-artifacts/desktop-e2e-20260624-070956-672/summary.md`
+- Default summary: `apps/desktop/.e2e-artifacts/desktop-e2e-20260624-070956-672/summary.md`
 - Default result: 2 passed。已移出 `manual-review/pending`，转为默认 conversation E2E。
 - Capture note: D10 的 stop 中断窗口依赖慢流 replay fixture；真实 DeepSeek capture
   在首个可见 delta 出现时可能已经 completed，不能作为稳定 stop gate。转正时补了
@@ -75,10 +75,10 @@ pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conve
 Turn steer 探针转正后默认路径复跑：
 
 ```bash
-pnpm --filter @zcode/desktop test:e2e -- --spec './test/e2e/conversation-session/execution/conversation-session-turn-steer-probe.test.ts'
+pnpm --filter @ling/desktop test:e2e -- --spec './test/e2e/conversation-session/execution/conversation-session-turn-steer-probe.test.ts'
 ```
 
-- Summary: `packages/desktop/.e2e-artifacts/desktop-e2e-20260624-070258-617/summary.md`
+- Summary: `apps/desktop/.e2e-artifacts/desktop-e2e-20260624-070258-617/summary.md`
 - Result: 3 passed。已移出 `manual-review/pending`，转为默认 conversation E2E。该 spec
   明确切回 `queue` 交互行为覆盖 M01-M05；`guide` 模式继续由
   `conversation-session-running-guide-steer.test.ts` 覆盖。
@@ -94,7 +94,7 @@ pnpm --filter @zcode/core exec vitest run tests/runtime-compact.test.ts -t "retr
 ## 已迁移
 
 以下 spec 整文件通过，且迁移到默认路径后复跑仍通过，已移到
-`packages/desktop/test/e2e/conversation-session/` 并回写覆盖矩阵路径。
+`apps/desktop/test/e2e/conversation-session/` 并回写覆盖矩阵路径。
 
 | Spec                                                   | 结果                                                               |
 | ------------------------------------------------------ | ------------------------------------------------------------------ |
@@ -114,7 +114,7 @@ pnpm --filter @zcode/core exec vitest run tests/runtime-compact.test.ts -t "retr
 
 | Spec                                                       | 原因                                                                                                                                                                                       |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `conversation-session-compact-auto.test.ts`                | 2026-06-24 复跑通过。G01 已剥离为首次 compact 成功主路径，G08-G10 retry 覆盖改由 `apps/zcode-cli/packages/core/tests/runtime-compact.test.ts` 承担；尚未执行默认路径迁移和默认 gate 复跑。 |
+| `conversation-session-compact-auto.test.ts`                | 2026-06-24 复跑通过。G01 已剥离为首次 compact 成功主路径，G08-G10 retry 覆盖改由 `packages/runtime/session/tests/runtime-compact.test.ts` 承担；尚未执行默认路径迁移和默认 gate 复跑。 |
 | `conversation-session-compact-timeline-projection.test.ts` | pending 路径下通过，但移到默认路径复跑时两个测试都直接失败：spec 内仍要求 `ZCODE_E2E_MANUAL_REVIEW=1`。需要先去掉 manual-only 依赖或补默认 replay 口径后再迁移。                           |
 | `conversation-session-compact-interrupted.test.ts`         | 2026-06-24 复跑通过，确认前一次失败来自人工干扰；尚未执行默认路径迁移和默认 gate 复跑。                                                                                                    |
 | `conversation-session-model-switch-auto-compact.test.ts`   | pending 路径下通过，但移到默认路径复跑时 N06 捕获不到 auto compact 完成后的完整请求。需要先补默认 replay/capture 口径后再迁移。                                                            |

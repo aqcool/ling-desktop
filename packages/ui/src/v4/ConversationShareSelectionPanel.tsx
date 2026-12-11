@@ -3,7 +3,7 @@ import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { LocateFixed } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/components/lib/utils.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Checkbox } from "@/components/ui/checkbox.js";
 import { ScrollArea } from "@/components/ui/scroll-area.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -275,7 +275,7 @@ function ConversationShareSelectionPanelImpl({
                             />
                           </label>
                         </div>
-                        <button
+                        <ActionButton
                           type="button"
                           disabled={item.isRunning}
                           aria-label={item.userPreview}
@@ -301,7 +301,7 @@ function ConversationShareSelectionPanelImpl({
                           >
                             {item.assistantPreview}
                           </span>
-                        </button>
+                        </ActionButton>
                         <ControlHintTooltip
                           title={intl.formatMessage({ id: "conversationShare.range.locate" })}
                           side="right"

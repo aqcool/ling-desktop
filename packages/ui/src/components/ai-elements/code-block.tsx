@@ -6,6 +6,7 @@
  */
 "use client";
 
+import AICodeRun, { CodeRunHeader } from "@/components/kokonutui/ai-code-run.js";
 import { Button } from "../ui/button.js";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select.js";
 import { cn } from "../lib/utils.js";
@@ -152,11 +153,8 @@ export const CodeBlockContainer = ({
   style,
   ...props
 }: HTMLAttributes<HTMLDivElement> & { language: string }) => (
-  <div
-    className={cn(
-      "group relative w-full overflow-hidden rounded-xl bg-background text-foreground",
-      className,
-    )}
+  <AICodeRun
+    className={className}
     data-language={language}
     style={{
       containIntrinsicSize: "auto 200px",
@@ -188,13 +186,7 @@ export const CodeBlockHeader = ({
   );
 
   return (
-    <div
-      className={cn(
-        "flex items-center justify-between gap-3 px-3 py-2 text-ui-base text-muted-foreground",
-        className,
-      )}
-      {...props}
-    >
+    <CodeRunHeader className={className} {...props}>
       {children ?? (
         <>
           {renderingMermaid ? null : (
@@ -217,7 +209,7 @@ export const CodeBlockHeader = ({
           </CodeBlockActions>
         </>
       )}
-    </div>
+    </CodeRunHeader>
   );
 };
 

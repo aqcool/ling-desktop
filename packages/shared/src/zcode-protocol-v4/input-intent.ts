@@ -14,7 +14,7 @@ import { sharedContextRefSchema } from "./shared-context-ref.js";
 /**
  * 输入的结构化来源：插件、交互视图、会话或扩展代发时带上，落库后由卡片显示来源。
  * 缺省即用户亲自输入；会话与扩展来源由 Host 注入，不从正文推断，模型与工具不能设置。
- * 契约：apps/zcode-cli/docs/design/v2/conversation-input-source.md。
+ * 契约：tools/zcode-cli/docs/design/v2/conversation-input-source.md。
  */
 const pluginUiInputSourceSchema = z
   .object({

@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "lib": ["es2025"],
+    "noEmit": true,
+    "types": ["node", "electron"]
+  },
+  "include": ["src/main/desktopRemoteSessions.ts"],
+  "references": [
+    { "path": "../../packages/rpc" },
+    { "path": "../../packages/shared" },
+    { "path": "../../packages/services" },
+    { "path": "../../packages/client" }
+  ]
+}

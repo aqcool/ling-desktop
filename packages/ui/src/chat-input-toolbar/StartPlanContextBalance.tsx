@@ -1,4 +1,4 @@
-import { LoaderCircle } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type { UsageEntitlementSnapshot, UsageQuotaLimit } from "@zcode/shared";
 import { cn } from "@/components/lib/utils.js";
 import type { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -133,7 +133,7 @@ export function ChatStartPlanBalancePanel({
           {config.loading || config.refreshing === true ? (
             // 静默 access 刷新有缓存快照时不会把 entitlement.loading 置 true，
             // spinner 还要跟随 hover 触发的本次 promise（refreshing），与 Coding Plan 段语义一致。
-            <LoaderCircle className="size-3.5 shrink-0 animate-spin text-foreground-subtle" />
+            <LoadingIcon className="size-3.5 shrink-0 text-foreground-subtle" />
           ) : null}
         </div>
       </div>

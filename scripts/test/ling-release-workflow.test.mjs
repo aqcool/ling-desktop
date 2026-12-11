@@ -47,7 +47,7 @@ printf '%s\\n%s\\n' "$*" "\${CUSTOM_DMGBUILD_PATH:-}" > "$PROBE_OUTPUT"
       },
     });
     const [command, dmgBuilder] = (await readFile(output, "utf8")).split("\n");
-    expect(command).toBe(`pnpm --filter @zcode/desktop run bundle --os mac --arch ${arch}`);
+    expect(command).toBe(`pnpm --filter @ling/desktop run bundle --os mac --arch ${arch}`);
     expect(dmgBuilder).toBe(
       arch === "x64" ? join(root, "release-tools/.github/scripts/build-unsigned-intel-dmg.sh") : "",
     );

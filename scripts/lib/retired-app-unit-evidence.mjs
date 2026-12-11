@@ -22,8 +22,9 @@ export function inspectRetiredAppUnitEvidence(markdown, { engineeringTests = new
   const rows = markdown.split(/\r?\n/u);
   const aliases = new Map();
   const isAppUnit = (path) =>
-    path.startsWith("packages/") &&
+    (path.startsWith("packages/") || path.startsWith("apps/desktop/")) &&
     !path.startsWith("packages/zcode-cua/") &&
+    !path.startsWith("packages/runtime/") &&
     !/\/test\/(?:e2e|browser)\//u.test(path) &&
     !engineeringTests.has(path);
   for (const line of rows) {

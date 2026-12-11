@@ -13,7 +13,7 @@
  * 三件套不能全部门控在 config!==null 上——草稿态会整体不渲染。
  */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlarmClockIcon, Zap } from "lucide-react";
+import { AlarmClockIcon } from "lucide-react";
 import { cn } from "@/components/lib/utils.js";
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
@@ -35,12 +35,10 @@ import type {
   SessionPhase,
   SessionUsageState,
 } from "@zcode/shared/zcode-protocol-v4";
-import {
-  ModelConfigSelect,
-  type ModelConfigSelectGuide,
-  type ModelSelectGroup,
-} from "@/ModelConfigSelect.js";
-import type { ComposerModelOptions } from "@/chat-input-toolbar/ComposerModelMenu.js";
+import AIModelSelector, {
+  type ModelGuide,
+  type AIModelSelectorProps,
+} from "@/components/kokonutui/ai-model-selector.js";
 import { Button } from "@/components/ui/button.js";
 import { HighspeedModelIndicator } from "@/highspeed/HighspeedModelIndicator.js";
 import { formatHighspeedRemainingTime } from "@/highspeed/highspeedTime.js";
@@ -96,7 +94,10 @@ import { useShortcutCommandLabel } from "@/shortcuts/useShortcutBindings.js";
 import { logger } from "@/logger.js";
 import { useCodingPlanEntitlements } from "@/settings/model-provider-section/useCodingPlanEntitlements.js";
 import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
-import { buildRegistryModelSelectGroups } from "@/lib/modelSelectionGroups.js";
+import {
+  buildRegistryModelSelectGroups,
+  type ModelSelectGroup,
+} from "@/lib/modelSelectionGroups.js";
 import {
   buildCodingPlanUsageSources,
   type CodingPlanUsageSource,
@@ -391,8 +392,6 @@ export interface V4ComposerToolbarProps {
   provider?: ZCodeProvider;
   /** 当前工具条是否运行在 Web 远控壳中。 */
   isWebRemoteControl?: boolean;
-  /** 当前视口是否为手机输入布局。 */
-  isMobileViewport?: boolean;
   /** 草稿态（sessionId=null），仅区分新任务呈现，不改变选择来源。 */
   draftMode?: boolean;
   /** 当前 scope 的 Composer 选择；新任务与已有会话都只显示这份状态。 */
@@ -437,7 +436,7 @@ export interface V4ComposerToolbarProps {
   ) => Promise<void> | void;
   onSendCompressionCommand?: (command: string) => void;
   /** 模型按钮上的一次性引导气泡；设置页覆盖工作区时不显示。 */
-  modelGuide?: ModelConfigSelectGuide | null;
+  modelGuide?: ModelGuide | null;
 }
 
 /** 模型 / 思考深度 / context usage 簇（渲染在发送键左侧，与旧 UI 同位）。 */
@@ -451,7 +450,6 @@ function V4ComposerModelControlsImpl({
   sessionId,
   provider,
   isWebRemoteControl = false,
-  isMobileViewport = false,
   draftMode = false,
   draftConfig,
   usage,
@@ -502,10 +500,7 @@ function V4ComposerModelControlsImpl({
   const isWorkspaceVisible = useTabStore(
     (state) => !state.tabs.some((tab) => tab.id === state.activeTabId && isSettingsTab(tab)),
   );
-  const modelTriggerRef = useRef<HTMLSpanElement | null>(null);
   const thoughtTriggerRef = useRef<HTMLSpanElement | null>(null);
-  // Ctrl+M 热键：递增 openRequestKey 请求 ModelConfigSelect 打开菜单（旧 handleOpenModelMenuShortcut 语义）。
-  const [modelMenuOpenRequestKey, setModelMenuOpenRequestKey] = useState(0);
   const [recoveryPending, setRecoveryPending] = useState(false);
   // 独立档位下拉沿用选中关闭；合并模型面板不能因 ACK 等待收起，否则选模和滑杆都会中断。
   useEffect(() => {
@@ -513,15 +508,15 @@ function V4ComposerModelControlsImpl({
       onConfigPickerOpenChange("thought", false);
     }
   }, [modelSelectionPending, onConfigPickerOpenChange]);
-  const handleOpenModelMenuShortcut = useCallback(() => {
-    setModelMenuOpenRequestKey((current) => current + 1);
-  }, []);
   const handleModelPickerOpenChange = useCallback(
     (open: boolean) => {
       onConfigPickerOpenChange("model", open);
     },
     [onConfigPickerOpenChange],
   );
+  const handleOpenModelMenuShortcut = useCallback(() => {
+    handleModelPickerOpenChange(true);
+  }, [handleModelPickerOpenChange]);
   const handleThoughtPickerOpenChange = useCallback(
     (open: boolean) => {
       onConfigPickerOpenChange("thought", open);
@@ -1135,6 +1130,7 @@ function V4ComposerModelControlsImpl({
     return {
       used: contextWindow.usedTokens,
       size: contextWindow.maxTokens,
+      autoCompactThresholdTokens: contextWindow.autoCompactThresholdTokens,
       ...(contextWindow.cache ? { cache: contextWindow.cache } : {}),
       ...(contextWindow.breakdown ? { breakdown: contextWindow.breakdown } : {}),
     };
@@ -1168,25 +1164,23 @@ function V4ComposerModelControlsImpl({
   );
   const selectConnection = connectionSwitch.select;
   // 原因：内联对象会在无关渲染时使 memo 选择器失效；按展示事实和回调缓存选项。
-  const composerOptions = useMemo<ComposerModelOptions>(
+  const modelControls = useMemo<Pick<AIModelSelectorProps, "provider" | "effort" | "fast">>(
     () => ({
-      providerMenu: {
-        groups: planGroups,
+      provider: {
         selectedKey: selectedPlanKey,
-        pending: connectionSwitch.pending || modelSelectionPending,
         // 团队目录查询不是用户的连接切换操作，不能把登录错误挂到 API 菜单。
         error: connectionSwitch.error,
-        onSelect: (group) => {
+        onSelect: (group, modelValue) => {
           // 原因：展示失败时设置可能已成功；已选连接仍须允许重试，不能被同 key 短路。
           if (group.key === selectedPlanKey && !connectionSwitch.error) return;
           if (group.connection) {
-            void selectConnection(group.connection, selectedPlanKey);
+            void selectConnection(group.connection, selectedPlanKey, modelValue);
           } else {
             const model = chooseConnectionModel(
               group.items,
               decodeCustomModelValue(normalizedModelValue)?.modelName,
             );
-            const providerId = decodeCustomModelValue(model?.value ?? "")?.providerId;
+            const providerId = decodeCustomModelValue(modelValue ?? model?.value ?? "")?.providerId;
             // 原因：普通 API 原先绕过连接切换 owner，缺少 loading 且会暴露旧目录。
             if (providerId)
               void selectConnection(
@@ -1198,22 +1192,21 @@ function V4ComposerModelControlsImpl({
                   items: group.items,
                 },
                 selectedPlanKey,
+                modelValue,
               );
           }
         },
       },
-      providerLabel: intl.formatMessage({ id: "chat.toolbar.combined.provider" }),
-      modelsLabel: intl.formatMessage({ id: "chat.toolbar.combined.models" }),
-      effortLabel: intl.formatMessage({ id: "chat.toolbar.combined.effort" }),
-      effortShortcutLabel: thoughtShortcutLabel,
-      selectModelLabel: intl.formatMessage({ id: "chat.toolbar.combined.selectModel" }),
-      levels:
-        thoughtOption?.options?.map((entry) => ({
-          value: entry.value,
-          label: getThoughtLevelLabel(intl, displayProvider, thoughtOption, entry),
-        })) ?? [],
-      value: String(thoughtOption?.currentValue ?? ""),
-      onValueChange: handleThoughtValueChange,
+      effort: {
+        shortcut: thoughtShortcutLabel,
+        levels:
+          thoughtOption?.options?.map((entry) => ({
+            value: entry.value,
+            label: getThoughtLevelLabel(intl, displayProvider, thoughtOption, entry),
+          })) ?? [],
+        value: String(thoughtOption?.currentValue ?? ""),
+        onChange: handleThoughtValueChange,
+      },
       ...(supportsFast || fastSelected
         ? {
             fast: {
@@ -1235,10 +1228,7 @@ function V4ComposerModelControlsImpl({
         : {}),
     }),
     [
-      planGroups,
       selectedPlanKey,
-      connectionSwitch.pending,
-      modelSelectionPending,
       connectionSwitch.error,
       selectConnection,
       normalizedModelValue,
@@ -1254,21 +1244,14 @@ function V4ComposerModelControlsImpl({
       handleFastChange,
     ],
   );
-  const isModelOptionLocked = useCallback(() => false, []);
 
   // 键盘热键（旧 useToolbarShortcutBindings）：Ctrl+M 打开模型菜单、Ctrl+T 循环思考深度。
   // 模式循环（Ctrl+Shift+M）由 V4ComposerModeSwitch 单独绑定（modeOption 在彼处）。
   // 模型留空是正常的待选择状态，包括已有会话；不能因为没有已选模型隐藏重选入口。
   // 有可选组时正常显示；无组但有「管理模型」入口时也显示，避免用户零模型入口。
   const modelMenuVisible = modelSelectGroups.length > 0 || showManageModelsAction;
-  // 配置恢复不是用户改选：未知时不显示“选择模型”，首次恢复不播放新旧标签滚动。
+  // 已有会话恢复前不显示临时模型。
   const sessionConfigPending = sessionId !== null && draftConfig?.mode === undefined;
-  // Bug 根因：手机端固定宽度的二级菜单没有消费 Radix 测得的当前方向可用宽度，
-  // 共享 min-w-32 还会阻止极窄空间继续收缩。保持二级交互，同时把窗口边缘作为硬上限。
-  const providerSubmenuClassName =
-    isWebRemoteControl && isMobileViewport
-      ? "w-40 min-w-0 max-w-(--radix-dropdown-menu-content-available-width)"
-      : undefined;
   useToolbarShortcutBindings({
     hasAnyOption: Boolean(modelOption) || Boolean(thoughtOption),
     toolbarDisabled:
@@ -1316,19 +1299,6 @@ function V4ComposerModelControlsImpl({
         data-usage-max={usage?.contextWindow?.maxTokens ?? ""}
         className="hidden"
       />
-      {/* Highspeed 卡激活即锁定模型；不能等动效交接完成才隐藏，否则 usage 圈圈会短暂闪现。 */}
-      {!modelLocked ? (
-        <ChatContextUsage
-          codingPlanUsageRemaining={codingPlanUsageRemaining}
-          taskUsage={taskUsage}
-          startPlanBalance={contextStartPlanBalance}
-          selectedProvider={displayProvider}
-          intl={intl}
-          locale={locale}
-          onSendCompressionCommand={onSendCompressionCommand}
-          compressionDisabled={disabled || recoveryPending}
-        />
-      ) : null}
       {/* 加速轮的模型由本次卡决定，选型菜单此时不可用，所以指示器优先于选型加载态。 */}
       {highspeedPresented && highspeedModel ? (
         <HighspeedModelIndicator
@@ -1356,45 +1326,22 @@ function V4ComposerModelControlsImpl({
                 : "chat.toolbar.model.targetMissing",
           })}
         </span>
-      ) : modelMenuVisible &&
-        !providerSourcesLoading &&
-        planGroups.length === 0 &&
-        !connectionSwitch.pending ? (
-        // 空配置是正常状态；直接复用 Provider 设置入口，不展开无名称、无模型的菜单。
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-7 px-2 text-ui-sm"
-          data-testid="chat-model-select-trigger"
-          onClick={handleOpenModelProviderSettings}
-        >
-          {manageModelsLabel}
-        </Button>
       ) : modelMenuVisible ? (
-        <ModelConfigSelect
+        <AIModelSelector
           key={JSON.stringify([
             workspaceIdentity?.trim() || workspacePath,
             sessionId,
             sessionConfigPending,
           ])}
-          modelGroups={modelSelectGroups}
-          contentAlign="center"
-          normalizedValue={normalizedModelValue}
-          triggerLabel={
+          groups={planGroups}
+          value={normalizedModelValue}
+          label={
             sessionConfigPending && !effectiveConfig?.model ? "" : modelTriggerDisplay.modelLabel
           }
-          composerOptions={composerOptions}
-          showManageModelsAction={showManageModelsAction}
-          manageModelsLabel={manageModelsLabel}
-          onManageModels={handleOpenModelProviderSettings}
-          lockReasonMessage={intl.formatMessage({
-            id: modelLocked
-              ? "chat.highspeed.modelLocked"
-              : "chat.toolbar.modelSwitch.lockedByRunningTask",
-          })}
-          isItemLocked={isModelOptionLocked}
-          onValueChange={handleModelValueChange}
+          {...modelControls}
+          onManageModels={showManageModelsAction ? handleOpenModelProviderSettings : undefined}
+          guide={isWorkspaceVisible ? modelGuide : null}
+          onChange={handleModelValueChange}
           pending={modelSelectionPending || connectionSwitch.pending}
           disabled={
             disabled ||
@@ -1404,28 +1351,36 @@ function V4ComposerModelControlsImpl({
             (modelSelectionState.status !== "ready" &&
               !(modelSelectionState.status === "loading" && modelSelectionState.catalog))
           }
-          tooltipTitle={
+          accessibleLabel={
             fastSelected && supportsFast
               ? `${modelTriggerDisplay.fullLabel} · Fast`
               : modelTriggerDisplay.fullLabel
           }
-          triggerIcon={
-            fastSelected && supportsFast ? (
-              <Zap className="size-3.5 shrink-0 fill-current text-foreground" aria-hidden="true" />
-            ) : undefined
-          }
-          shortcutLabel={modelShortcutLabel}
-          triggerRef={modelTriggerRef}
+          shortcut={modelShortcutLabel}
           open={!modelLocked && activeConfigPicker === "model"}
           onOpenChange={handleModelPickerOpenChange}
-          openRequestKey={modelMenuOpenRequestKey}
-          labelVisibilityClassName="hidden @sm/composer:inline-flex"
-          indicatorClassName="block group-data-[composer-model-icon=true]/toolbar:hidden"
-          triggerLabelClassName="block min-w-0 text-left group-data-[composer-model-icon=true]/toolbar:hidden [&>span]:max-w-full [&>span>span]:block [&>span>span]:truncate"
-          triggerClassName="composer-model-trigger group-data-[composer-model-icon=true]/toolbar:px-1.5 group-data-[composer-model-icon=true]/toolbar:justify-center"
-          triggerIconClassName="hidden group-data-[composer-model-icon=true]/toolbar:inline-flex"
+          className="composer-model-trigger group-data-[composer-model-icon=true]/toolbar:px-1.5 group-data-[composer-model-icon=true]/toolbar:justify-center"
           focusSelectorOnClose={V4_COMPOSER_INPUT_SELECTOR}
-          providerSubmenuClassName={providerSubmenuClassName}
+        />
+      ) : null}
+      {/* Highspeed 卡激活即锁定模型；不能等动效交接完成才隐藏，否则 usage 圈圈会短暂闪现。 */}
+      {!modelLocked ? (
+        <ChatContextUsage
+          key={sessionId}
+          codingPlanUsageRemaining={codingPlanUsageRemaining}
+          taskUsage={taskUsage}
+          startPlanBalance={contextStartPlanBalance}
+          selectedProvider={displayProvider}
+          intl={intl}
+          locale={locale}
+          onSendCompressionCommand={onSendCompressionCommand}
+          compressionDisabled={
+            disabled ||
+            recoveryPending ||
+            !sessionId ||
+            modelSelectionPending ||
+            connectionSwitch.pending
+          }
         />
       ) : null}
       {highspeedPresented && highspeedExpiresAt !== undefined ? (

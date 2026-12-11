@@ -1,5 +1,8 @@
+import { AlertSteps } from "@/components/kokonutui/inline-alert.js";
+import { CheckpointFile } from "@/components/kokonutui/ai-checkpoint.js";
 import type { ReactNode } from "react";
-import { LoaderCircle, Undo2Icon } from "lucide-react";
+import { Undo2Icon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import {
   TID_V4_EDIT_WORKSPACE_CONFLICT_CONVERSATION_ONLY,
   TID_V4_EDIT_WORKSPACE_CONFLICT_DIALOG,
@@ -62,10 +65,7 @@ function PreviewFileList({
   return (
     <div className="grid gap-1">
       {files.map((file) => (
-        <div
-          key={`${type}:${file.path}`}
-          className="flex items-center justify-between gap-3 rounded-md border border-border bg-input/30 px-2 py-1.5"
-        >
+        <CheckpointFile kind={type} key={`${type}:${file.path}`}>
           <span className="min-w-0 truncate font-mono text-ui-xs text-foreground">{file.path}</span>
           <span className="shrink-0 text-ui-xs text-foreground-subtle">
             {"reason" in file
@@ -75,7 +75,7 @@ function PreviewFileList({
                   { count: String(file.operationCount) },
                 )}
           </span>
-        </div>
+        </CheckpointFile>
       ))}
     </div>
   );
@@ -94,6 +94,7 @@ export function ConversationFileRewindDialog({
   onConversationOnly,
 }: ConversationFileRewindDialogProps) {
   const { intl } = useZCodeIntl();
+  const zh = useZCodeIntl().locale.startsWith("zh");
   const safeCount = preview?.safeFiles.length ?? 0;
   const unsafeCount = preview?.unsafeFiles.length ?? 0;
   const ignoredCount = preview?.ignoredFiles.length ?? 0;
@@ -123,9 +124,40 @@ export function ConversationFileRewindDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="grid max-h-[50vh] gap-3 overflow-y-auto pr-1">
+          <AlertSteps
+            checks={[
+              {
+                id: "preview",
+                label: zh ? "检查变更" : "Check changes",
+                state: previewLoading
+                  ? "pending"
+                  : preview
+                    ? "passed"
+                    : error
+                      ? "failed"
+                      : "waiting",
+              },
+              {
+                id: "safety",
+                label: zh ? "检查冲突" : "Check conflicts",
+                state: !preview || previewLoading ? "waiting" : unsafeCount ? "failed" : "passed",
+              },
+              {
+                id: "apply",
+                label: applying
+                  ? zh
+                    ? "正在回退"
+                    : "Reverting"
+                  : zh
+                    ? "确认回退"
+                    : "Confirm revert",
+                state: applying ? "pending" : error && preview ? "failed" : "waiting",
+              },
+            ]}
+          />
           {previewLoading ? (
             <div className="flex items-center gap-2 text-ui-base text-foreground-subtle">
-              <LoaderCircle className="size-3.5 animate-spin" />
+              <LoadingIcon className="size-3.5" />
               {intl.formatMessage({ id: "chat.changeSummary.rewindDialog.loading" })}
             </div>
           ) : preview ? (
@@ -191,7 +223,7 @@ export function ConversationFileRewindDialog({
                 data-testid={TID_V4_EDIT_WORKSPACE_CONFLICT_CONVERSATION_ONLY}
                 onClick={onConversationOnly}
               >
-                {applying ? <LoaderCircle className="animate-spin" /> : null}
+                {applying ? <LoadingIcon /> : null}
                 {intl.formatMessage({ id: "chat.edit.workspaceConflict.conversationOnly" })}
               </Button>
             </>
@@ -209,7 +241,7 @@ export function ConversationFileRewindDialog({
                 disabled={!preview?.canApply || applying || previewLoading || applyLocked}
                 onClick={onApply}
               >
-                {applying ? <LoaderCircle className="animate-spin" /> : <Undo2Icon />}
+                {applying ? <LoadingIcon /> : <Undo2Icon />}
                 {intl.formatMessage({ id: "chat.changeSummary.rewindDialog.confirm" })}
               </Button>
             </FileRewindLockedHint>

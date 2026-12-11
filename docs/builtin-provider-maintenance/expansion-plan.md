@@ -158,7 +158,7 @@ sequenceDiagram
     P-->>A: 完成回答
 ```
 
-当前[执行适配器](../../apps/zcode-cli/packages/adapters/src/model/model-execution.ts)装配 Responses、Messages、Chat 三条路径；[请求补丁](../../apps/zcode-cli/packages/adapters/src/model/model-option-map-fetch.ts)在 SDK 生成请求后应用。应使用这条真实链路验证，不能以独立 HTTP 示例通过代替产品兼容性。
+当前[执行适配器](../../tools/zcode-cli/packages/adapters/src/model/model-execution.ts)装配 Responses、Messages、Chat 三条路径；[请求补丁](../../tools/zcode-cli/packages/adapters/src/model/model-option-map-fetch.ts)在 SDK 生成请求后应用。应使用这条真实链路验证，不能以独立 HTTP 示例通过代替产品兼容性。
 
 ## 拆分实施与人工协作
 

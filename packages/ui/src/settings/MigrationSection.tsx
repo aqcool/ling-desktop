@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { LoaderCircle, RefreshCcw, TriangleAlert } from "lucide-react";
+import { RefreshCcw, TriangleAlert } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { Button } from "@/components/ui/button.js";
 import {
   Card,
@@ -93,7 +94,7 @@ export function MigrationSection({
               }}
             >
               {isScanning ? (
-                <LoaderCircle className="size-3.5 animate-spin" />
+                <LoadingIcon className="size-3.5" />
               ) : (
                 <RefreshCcw className="size-3.5" />
               )}

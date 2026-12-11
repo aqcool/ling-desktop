@@ -10,7 +10,7 @@ import { chromium } from "playwright-core";
 
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = "/packages/ui/test/browser/manual-review/pending/update-confirmation.fixture.tsx";
-const artifacts = join(root, "packages/desktop/.e2e-artifacts/update-confirmation-browser");
+const artifacts = join(root, "apps/desktop/.e2e-artifacts/update-confirmation-browser");
 let server, browser, origin;
 
 before(async () => {

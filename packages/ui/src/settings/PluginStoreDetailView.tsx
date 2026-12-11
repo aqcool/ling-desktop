@@ -6,7 +6,6 @@ import {
   Bot,
   ChevronRight,
   ExternalLink,
-  LoaderCircle,
   MessagesSquare,
   RefreshCw,
   Server,
@@ -16,13 +15,14 @@ import {
   Maximize2,
   RotateCcw,
 } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type { ZCodePluginComponentKind, ZCodePluginsDescribeResult } from "@zcode/shared";
 import {
   EXTENSION_GRANTS,
   normalizeGrants,
   type ExtensionGrant,
 } from "@zcode/shared/extension-host";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog.js";
 import { resolvePluginUiSurfaceTitle } from "@/plugin-ui/index.js";
 import { ExtensionPermissionsSection } from "@/extension-slots/index.js";
@@ -235,7 +235,7 @@ export function PluginStoreDetailView({
           className="flex items-center gap-2 py-2 text-ui-base text-foreground-subtle"
           data-testid="plugin-store-components-loading"
         >
-          <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+          <LoadingIcon className="size-3.5" aria-hidden="true" />
           <span>
             {intl.formatMessage({ id: "settings.plugins.marketplace.componentsLoading" })}
           </span>
@@ -321,7 +321,7 @@ function HeroSection({
   const prompts = examplePrompts.map((prompt) => {
     const documentIcon = resolveExamplePromptDocumentIcon(prompt);
     return (
-      <button
+      <ActionButton
         key={prompt}
         type="button"
         data-testid="plugin-store-example-prompt"
@@ -344,7 +344,7 @@ function HeroSection({
         >
           <ArrowRight className="size-4" />
         </span>
-      </button>
+      </ActionButton>
     );
   });
 
@@ -527,7 +527,7 @@ function InfoSection({
           <div key={row.key} className="grid grid-cols-[8rem_minmax(0,1fr)] items-baseline gap-3">
             <dt className="text-ui-base text-foreground-subtle">{row.label}</dt>
             <dd className="min-w-0">
-              <button
+              <ActionButton
                 type="button"
                 title={row.url}
                 aria-label={`${row.label}: ${row.url}`}
@@ -535,7 +535,7 @@ function InfoSection({
                 onClick={() => platform?.openExternal(row.url)}
               >
                 <ExternalLink className="size-3.5" aria-hidden="true" />
-              </button>
+              </ActionButton>
             </dd>
           </div>
         ))}

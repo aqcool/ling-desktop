@@ -4,8 +4,8 @@ Status: implemented. This document describes what the model and the user see whe
 workflow is written: the facade the script is written against, the `/workflow` command and
 the authoring skill, the prompts a subagent receives, the artifact channel, `world.run`, and
 the snippet tool. The analyzer that checks the script is in
-`apps/zcode-cli/packages/dynamic-workflow/docs/analysis.md`; what happens after the script
-is accepted is in `apps/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md`; the
+`tools/zcode-cli/packages/dynamic-workflow/docs/analysis.md`; what happens after the script
+is accepted is in `tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md`; the
 tools that submit and confirm a run are in `docs/dynamic-workflow/launch.md`.
 
 ## The authoring surface
@@ -261,7 +261,7 @@ budget. The budget is not part of a subagent's cache identity, so that amend kee
 subagent's finished work, and the new budget applies from its next live ask.
 
 The budget bounds one tool's resource use; it is not a cap on how many tool calls a subagent
-makes, and no other tool is counted (`apps/zcode-cli/docs/design/v2/loop/model-anomaly-fallbacks.md`
+makes, and no other tool is counted (`tools/zcode-cli/docs/design/v2/loop/model-anomaly-fallbacks.md`
 keeps that rule for every agent loop). Interactive sessions and `Agent` subagents have no
 `WebSearch` budget.
 
@@ -616,7 +616,7 @@ affected.
 
 Keep `run.id` and `run.resumedFrom` out of ask instructions, personas and `files` / `world`
 arguments. Those are cache keys ("How the engine consumes the cache" in
-`apps/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md`), and an amendment mints
+`tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md`), and an amendment mints
 a new id: an ask that quotes the id misses the cache on every amendment and runs again. A
 resume is not affected, because its id does not change.
 
@@ -680,7 +680,7 @@ teaching material now have the same lifetime.
 | Asset                     | Where it lives                                                                                       | How it ships                      |
 | ------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------- |
 | `/workflow`               | `bootstrap/src/builtin-workflow-command.ts`, expanded by `builtin-prompt-command.ts` next to `/init` | compiled into the CLI             |
-| `dynamic-workflows` skill | `apps/zcode-cli/packages/bundled-skills/skills/dynamic-workflows/`                                   | the **bundled skill pack**, below |
+| `dynamic-workflows` skill | `tools/zcode-cli/packages/bundled-skills/skills/dynamic-workflows/`                                   | the **bundled skill pack**, below |
 
 The bundled skill pack (`bootstrap/src/app/bundled-skills.ts`) is a skill root with
 `source: "bundled"` and `scope: "system"`, injected next to the plugin skill roots wherever
@@ -697,7 +697,7 @@ How the pack reaches each runtime:
 
 - Development and the Electron desktop resolve `packages/bundled-skills` on disk next to the
   CLI entry, through the same candidate-directory walk official plugins use, and read it in
-  place; nothing is copied. `packages/desktop/scripts/prepare-agent-node-bundle.mjs` stages
+  place; nothing is copied. `apps/desktop/scripts/prepare-agent-node-bundle.mjs` stages
   it beside `resources/glm/zcode.cjs`.
 - ZCode Server releases (headless Server and SSH / WSL / Docker Source Server) use
   `stageRelease` to stage the pack's `README.md` and `skills/` from `bundledSkillsDir` at
@@ -969,7 +969,7 @@ The desktop context, the dynamic-behaviour section and the session guidance are 
 (they address a conversation with a user; the one rule worth keeping, "report outcomes
 faithfully", moved into the contract). The `# Finishing work` and
 `# Memory, notes and feedback` sections are skipped too (see
-`apps/zcode-cli/docs/design/v2/loop/system-prompt-contract.md`). Memory, skills, user
+`tools/zcode-cli/docs/design/v2/loop/system-prompt-contract.md`). Memory, skills, user
 instructions and project instructions follow as they do for any session. The child runtime strips any system prompt
 inherited from the parent session so a parent with a custom prompt cannot leak it in.
 
@@ -1439,7 +1439,7 @@ already cumulative; a cache hit adds nothing, since its cost is inside the inher
 resumed run continues its own count. In both cases the engine re-emits the carried total right
 after `run-started`, so a card never shows zero for a run that has already cost something.
 The predecessor keeps its own figure; it is the successor that reports the whole
-(`apps/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md`, "Usage across the lineage").
+(`tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md`, "Usage across the lineage").
 
 ## Alternatives not taken
 

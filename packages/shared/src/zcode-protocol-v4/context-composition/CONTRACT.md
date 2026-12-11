@@ -1,6 +1,6 @@
 # context-composition
 
-让 App 外的消费方（第一个是扩展进程）读到「当前模型请求里各部分占多少」：类别、条目名和大小，不给正文。完整规格见 `apps/zcode-cli/docs/design/v2/model/context-composition.md`。
+让 App 外的消费方（第一个是扩展进程）读到「当前模型请求里各部分占多少」：类别、条目名和大小，不给正文。完整规格见 `tools/zcode-cli/docs/design/v2/model/context-composition.md`。
 
 本模块由四处组成：
 

@@ -1,5 +1,5 @@
 // App 侧插件宿主查询：plugins/readUserOptions 与 plugins/mentionItems（plugin-host-queries 模块）。
-// 规格：apps/zcode-cli/docs/design/v2/plugin-compat.md「App 读取扩展设置」「Composer Mention Items」；
+// 规格：tools/zcode-cli/docs/design/v2/plugin-compat.md「App 读取扩展设置」「Composer Mention Items」；
 // 总设计 docs/plugins/extension-host.md §16.6、§16.7。
 //
 // 不在模块顶层创建 logger：本文件经 zcodeAgent 可达 Renderer，createServiceLogger 读 process.pid 会白屏。

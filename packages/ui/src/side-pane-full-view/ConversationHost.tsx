@@ -19,12 +19,12 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   GripVerticalIcon,
-  LoaderCircle,
   Maximize2Icon,
   MessageCircleIcon,
   MinusIcon,
   XIcon,
 } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import {
   TID_SIDE_PANE_FULL_VIEW_ANSWER_BUBBLE,
   TID_SIDE_PANE_FULL_VIEW_ANSWER_BUBBLE_CLOSE,
@@ -41,7 +41,7 @@ import {
   TID_V4_COMPOSER_INPUT,
 } from "@zcode/shared/test-ids";
 import { cn } from "@/components/lib/utils.js";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -402,7 +402,7 @@ export function SidePaneFullViewConversationHost({
   }, [focusComposer, onFloatingChange]);
 
   const statusIcon = status.running ? (
-    <LoaderCircle className="size-4 animate-spin text-foreground-subtle" aria-hidden="true" />
+    <LoadingIcon className="size-4 text-foreground-subtle" aria-hidden="true" />
   ) : (
     <MessageCircleIcon className="size-4 text-foreground-subtle" aria-hidden="true" />
   );
@@ -443,14 +443,14 @@ export function SidePaneFullViewConversationHost({
               anchor.startsWith("top") ? "top-full mt-2" : "bottom-full mb-2",
             )}
           >
-            <button
+            <ActionButton
               type="button"
               aria-label={intl.formatMessage({ id: "sidePane.fullView.openAnswer" })}
               className="block w-full rounded-2xl border border-border bg-background px-4 py-3 text-left shadow-lg transition-colors hover:bg-hover"
               onClick={handleOpenAnswer}
             >
               <span className="line-clamp-2 text-ui-base text-foreground">{answerPreview}</span>
-            </button>
+            </ActionButton>
             <Button
               type="button"
               variant="outline"
@@ -515,10 +515,7 @@ export function SidePaneFullViewConversationHost({
                     title={statusLabel}
                     className="flex size-6 items-center justify-center"
                   >
-                    <LoaderCircle
-                      className="size-4 animate-spin text-foreground-subtle"
-                      aria-hidden="true"
-                    />
+                    <LoadingIcon className="size-4 text-foreground-subtle" aria-hidden="true" />
                   </span>
                 ) : null}
                 <div className="min-w-0 flex-1" />
@@ -563,7 +560,7 @@ export function SidePaneFullViewConversationHost({
           </div>
         ) : null}
         {isMinimized ? (
-          <button
+          <ActionButton
             type="button"
             data-testid={TID_SIDE_PANE_FULL_VIEW_BUBBLE}
             aria-label={intl.formatMessage({ id: "sidePane.fullView.restore" })}
@@ -581,7 +578,7 @@ export function SidePaneFullViewConversationHost({
             }}
           >
             {statusIcon}
-          </button>
+          </ActionButton>
         ) : null}
         <div
           data-side-pane-full-view-clip=""

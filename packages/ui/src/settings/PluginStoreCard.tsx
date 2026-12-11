@@ -1,7 +1,7 @@
+import { tileClass } from "@/components/ui/card.js";
 import {
   Crown,
   Download,
-  LoaderCircle,
   MoreHorizontal,
   Power,
   ShieldAlert,
@@ -9,6 +9,7 @@ import {
   TriangleAlert,
   Trash2,
 } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { Button } from "@/components/ui/button.js";
 import { Switch } from "@/components/ui/switch.js";
 import {
@@ -105,7 +106,7 @@ export function PluginStoreTrustButton({
       }}
     >
       {trusting ? (
-        <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+        <LoadingIcon className="size-3.5" aria-hidden="true" />
       ) : (
         <ShieldCheck className="size-3.5" aria-hidden="true" />
       )}
@@ -190,7 +191,7 @@ export function PluginStoreItemMenu({
           onClick={(event) => event.stopPropagation()}
         >
           {busy ? (
-            <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+            <LoadingIcon className="size-4" aria-hidden="true" />
           ) : (
             <MoreHorizontal className="size-4" aria-hidden="true" />
           )}
@@ -276,7 +277,7 @@ export function PluginStoreInstallButton({
         actions.onInstall(item);
       }}
     >
-      {installing ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : null}
+      {installing ? <LoadingIcon className="size-3.5" aria-hidden="true" /> : null}
       {installing
         ? intl.formatMessage({ id: "settings.plugins.marketplace.installing" })
         : intl.formatMessage({ id: "settings.plugins.store.install" })}
@@ -337,7 +338,7 @@ export function PluginStoreUpdateButton({
       }}
     >
       {updating ? (
-        <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+        <LoadingIcon className="size-3.5" aria-hidden="true" />
       ) : (
         <Download className="size-3.5" aria-hidden="true" />
       )}
@@ -373,7 +374,7 @@ export function PluginUpdateAllButton({
       onClick={() => onUpdateAll(pluginIds)}
     >
       {updating ? (
-        <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+        <LoadingIcon className="size-3.5" aria-hidden="true" />
       ) : (
         <Download className="size-3.5" aria-hidden="true" />
       )}
@@ -411,7 +412,7 @@ export function PluginStoreCard({
       tabIndex={0}
       data-testid="plugin-store-card"
       data-plugin-id={item.id}
-      className="group/card flex min-w-0 cursor-pointer items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused"
+      className={`group/card cursor-pointer ${tileClass(true)}`}
       onClick={open}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) return;
@@ -462,7 +463,7 @@ export function PluginStoreCard({
               />
             ) : null}
             {/* 启停中的加载提示只由「…」菜单按钮承担（isItemBusy 含 togglingPluginId）。
-                这里曾另放一个独立 LoaderCircle，点开关时卡片处于 hover/focus-within，菜单按钮显形，
+                这里曾另放一个独立 LoadingIcon，点开关时卡片处于 hover/focus-within，菜单按钮显形，
                 同一状态并排出现两个 spinner。开关自身保留 disabled + aria-busy。 */}
             {item.info && actions.onSetEnabled ? (
               <Switch

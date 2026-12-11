@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { useCallback } from "react";
 import { SUPPORTED_LOCALES, type Locale } from "@zcode/shared";
 import { TID_LOCALE_TOGGLE } from "@zcode/shared/test-ids";
@@ -25,7 +26,7 @@ export function LocaleSwitcher() {
   }, [locale, setLocale]);
 
   return (
-    <button
+    <ActionButton
       onClick={cycleLocale}
       data-testid={TID_LOCALE_TOGGLE}
       lang={locale}
@@ -33,6 +34,6 @@ export function LocaleSwitcher() {
       title={intl.formatMessage({ id: "locale.switchLanguage" })}
     >
       {LOCALE_LABELS[locale]}
-    </button>
+    </ActionButton>
   );
 }

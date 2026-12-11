@@ -4,7 +4,7 @@
 >
 > Telemetry Schema Version：6。
 >
-> 适用范围：`apps/zcode-cli` 内部的 Agent、模型、工具、命令和上下文压缩链路。
+> 适用范围：`tools/zcode-cli` 内部的 Agent、模型、工具、命令和上下文压缩链路。
 
 本文定义 CLI Agent Trace 的数据模型、链路拓扑、设计约束、接入方式、隐私边界和基本查询。
 完整字段、底层运行时和 OpenTelemetry 概念分别由专题参考展开。本文与专题参考及 TypeScript
@@ -480,14 +480,14 @@ Tests
 
 主要代码位置：
 
-- Contracts：`apps/zcode-cli/packages/contracts/src/telemetry/`；
-- Writer Runtime：`apps/zcode-cli/packages/telemetry/src/agent-trace-runtime.ts`；
-- Context 与终态基类：`apps/zcode-cli/packages/telemetry/src/agent-trace-support.ts`；
-- Model Status 到 Writer：`apps/zcode-cli/packages/telemetry/src/model-api-recorder.ts`；
-- Compatibility Adapter：`apps/zcode-cli/packages/telemetry/src/compatibility-adapters.ts`；
-- Metric：`apps/zcode-cli/packages/telemetry/src/agent-metrics.ts`；
-- OTLP Owner/Exporter：`apps/zcode-cli/packages/telemetry/src/otlp-exporter.ts`；
-- 业务 Facade：`apps/zcode-cli/packages/core/src/telemetry/runtime-telemetry.ts`。
+- Contracts：`tools/zcode-cli/packages/contracts/src/telemetry/`；
+- Writer Runtime：`tools/zcode-cli/packages/telemetry/src/agent-trace-runtime.ts`；
+- Context 与终态基类：`tools/zcode-cli/packages/telemetry/src/agent-trace-support.ts`；
+- Model Status 到 Writer：`tools/zcode-cli/packages/telemetry/src/model-api-recorder.ts`；
+- Compatibility Adapter：`tools/zcode-cli/packages/telemetry/src/compatibility-adapters.ts`；
+- Metric：`tools/zcode-cli/packages/telemetry/src/agent-metrics.ts`；
+- OTLP Owner/Exporter：`tools/zcode-cli/packages/telemetry/src/otlp-exporter.ts`；
+- 业务 Facade：`tools/zcode-cli/packages/core/src/telemetry/runtime-telemetry.ts`。
 
 维护规则：
 
@@ -503,7 +503,7 @@ Tests
 
 | 含义                     | 字段                             | 当前来源                               |
 | ------------------------ | -------------------------------- | -------------------------------------- |
-| CLI Telemetry 生产者版本 | `service.version`                | `apps/zcode-cli/package.json` 构建注入 |
+| CLI Telemetry 生产者版本 | `service.version`                | `tools/zcode-cli/package.json` 构建注入 |
 | Desktop/产品版本         | `zcode.product.version`          | 产品构建元数据；文档和代码不硬编码版本 |
 | 数据契约版本             | `zcode.telemetry.schema_version` | Contracts 常量，当前为 5               |
 | 精确构建身份             | `zcode.build.commit_id`          | 可信 CI/Git 构建元数据                 |

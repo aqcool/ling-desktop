@@ -1,4 +1,5 @@
-import { AlertTriangle, LoaderCircle, RefreshCw, Trash2 } from "lucide-react";
+import { AlertTriangle, RefreshCw, Trash2 } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type { ZCodePluginMarketplaceSummary } from "@zcode/shared";
 import { CLAUDE_OFFICIAL_PLUGIN_MARKETPLACE_ID } from "@zcode/shared";
 import { Button } from "@/components/ui/button.js";
@@ -151,7 +152,7 @@ export function PluginStoreSourcesDialog({
                       onClick={() => onRemoveMarketplace(marketplace.id)}
                     >
                       {removing ? (
-                        <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+                        <LoadingIcon className="size-3.5" aria-hidden="true" />
                       ) : (
                         <Trash2 className="size-3.5" aria-hidden="true" />
                       )}

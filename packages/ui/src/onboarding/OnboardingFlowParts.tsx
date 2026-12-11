@@ -1,5 +1,7 @@
-import { CheckIcon, FolderIcon, LoaderCircle } from "lucide-react";
-import { Button } from "@/components/ui/button.js";
+import EmptyState from "@/components/kokonutui/empty-state.js";
+import { CheckIcon, FolderIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Progress } from "@/components/ui/progress.js";
 import {
   Select,
@@ -134,7 +136,7 @@ export function OnboardingSessionsStep(props: {
             void props.migration.scan();
           }}
         >
-          {props.migration.isScanning ? <LoaderCircle className="size-4 animate-spin" /> : null}
+          {props.migration.isScanning ? <LoadingIcon className="size-4" /> : null}
           {intl.formatMessage({ id: "settings.migration.scan" })}
         </Button>
       </div>
@@ -182,7 +184,7 @@ export function OnboardingSessionsStep(props: {
               const checked = props.selectedWorkspacePaths.includes(workspace.workspacePath);
 
               return (
-                <button
+                <ActionButton
                   key={workspace.workspacePath}
                   type="button"
                   onClick={() => props.onToggleWorkspace(workspace.workspacePath)}
@@ -212,7 +214,7 @@ export function OnboardingSessionsStep(props: {
                       {workspace.workspacePath}
                     </div>
                   </div>
-                </button>
+                </ActionButton>
               );
             })}
           </div>
@@ -243,7 +245,7 @@ export function OnboardingAgentSettingsStep(props: {
           />
         ) : loading ? (
           <div className="flex items-center justify-center gap-2 py-8 text-ui-base text-foreground-subtle">
-            <LoaderCircle className="size-4 animate-spin" />
+            <LoadingIcon className="size-4" />
             <span>{intl.formatMessage({ id: "common.loading" })}</span>
           </div>
         ) : error ? (
@@ -251,9 +253,9 @@ export function OnboardingAgentSettingsStep(props: {
             {error}
           </div>
         ) : (
-          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border bg-background-alt px-4 py-8 text-center text-ui-base text-foreground-subtle">
+          <EmptyState className="flex-1">
             {intl.formatMessage({ id: "onboarding.agentSettings.empty" })}
-          </div>
+          </EmptyState>
         )}
       </div>
     </div>
@@ -296,7 +298,7 @@ export function OnboardingMigrationStep(props: {
         </div>
 
         <div className="flex gap-3">
-          <LoaderCircle className="size-5 animate-spin" />
+          <LoadingIcon className="size-5" />
           <div>
             <div className="text-ui-base font-medium text-foreground">
               {intl.formatMessage(

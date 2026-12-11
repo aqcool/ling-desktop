@@ -12,7 +12,7 @@ import { chromium } from "playwright-core";
 test("fallback details layout and interaction", { timeout: 240000 }, async () => {
   const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
   const entry = "/packages/ui/test/browser/manual-review/pending/fallback-details.fixture.tsx";
-  const artifacts = join(root, "packages/desktop/.e2e-artifacts/fallback-details");
+  const artifacts = join(root, "apps/desktop/.e2e-artifacts/fallback-details");
   await mkdir(artifacts, { recursive: true });
   const server = await createServer({
     root,

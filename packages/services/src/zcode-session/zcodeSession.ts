@@ -164,7 +164,7 @@ export interface IZCodeSessionService {
   ): Promise<void>;
   // M5 删波次 2：onDynamicSessionEvent（旧 session/subscribe 词表的 renderer 订阅面）
   // 已删除——v4 UI 走 agentService 的 conversation/sessions-index 帧通道，
-  // 该方法在 renderer 侧已无任何调用者（grep packages/ui packages/desktop 为零）。
+  // 该方法在 renderer 侧已无任何调用者（grep packages/ui apps/desktop 为零）。
 }
 
 export const IZCodeSessionService = createServiceDescriptor<IZCodeSessionService>(

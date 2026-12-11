@@ -136,14 +136,14 @@ widget state 的最新值仍由 Desktop Host 管理；某次输入的模型上�
 3. App 改独立传参，CLI 旧读取兼容接好后删除旧生产/剥离调用。复查所有显式映射，不用各出口过滤补救遗漏。
 4. 新 Desktop E2E 放 `conversation-session/manual-review/pending/`，按“发送与可见出口”“队列/guide”“冷恢复/手机”分组。页面 fixture 用真实 `window.zcode.setWidgetState`；既有 `gen-ui-e2e.mjs` 只能证明沙箱/bridge，不能代替完整 App → CLI → provider 验证。
 5. 用 case-local provider fixture 和 `controlled-stream` 明确屏障，等待状态或事件再放行，不用 sleep 制造时序。主请求、标题旁路都登记；保存 DOM/截图、命令与 canonical input、最终 HTTP 请求三层证据。测试不得往 UI store 注入“已经过滤”的结果冒充成功。
-6. 执行根 `pnpm typecheck`、`pnpm lint`、`pnpm architecture:check --changed`；`pnpm test:engineering:affected --base <实施起点> --dry-run` 后运行实际选择范围。CLI 单独运行 `pnpm --dir apps/zcode-cli typecheck`、`lint` 及受影响 Core/Bootstrap/Storage 包与调用方测试。使用已定稿的 pending E2E 跑桌面及手机链路。
+6. 执行根 `pnpm typecheck`、`pnpm lint`、`pnpm architecture:check --changed`；`pnpm test:engineering:affected --base <实施起点> --dry-run` 后运行实际选择范围。CLI 单独运行 `pnpm --dir tools/zcode-cli typecheck`、`lint` 及受影响 Core/Bootstrap/Storage 包与调用方测试。使用已定稿的 pending E2E 跑桌面及手机链路。
 7. 完成覆盖矩阵审计、fixture 校验、diff 自检，必要检查通过后再按仓库规则提交。pending E2E 不自动转正；真实 SSH 传输、macOS/Windows/Linux 实机覆盖和环境阻塞按实际执行证据报告。
 
 ## 验证记录
 
 先补失败测试，再接入生产路径。定向回归覆盖字段接纳、queue/guide 元数据往返、引导 reminder、旧尾块解码、新格式字面标签、私有状态隔离、MCS 顺序、SQLite 冷恢复、retry/rewind 后仅保留一份状态、旧 Host/CLI 拒绝带状态输入，以及历史/索引 snapshot 共用解码。
 
-E2E 候选：`packages/desktop/test/e2e/conversation-session/sharing/manual-review/pending/conversation-session-gen-ui-context.test.ts`。真实页面按钮保存状态 → 运行中排队 → 页面再变化 → 放行队列 → 捕获模型请求 → 重启恢复；同例连接实际 Web 手机视口，检查队列 delta、刷新后 snapshot 和完成历史。夹具仅替换外部模型/relay，不写 UI 会话 store。
+E2E 候选：`apps/desktop/test/e2e/conversation-session/sharing/manual-review/pending/conversation-session-gen-ui-context.test.ts`。真实页面按钮保存状态 → 运行中排队 → 页面再变化 → 放行队列 → 捕获模型请求 → 重启恢复；同例连接实际 Web 手机视口，检查队列 delta、刷新后 snapshot 和完成历史。夹具仅替换外部模型/relay，不写 UI 会话 store。
 
 CLI 定向回归 235 项通过。桌面/手机 E2E `desktop-e2e-20261020111709815-p82403-f4e763c93003e5b0` 1/1 通过，无跳过或重试；五个模型/标题请求均为 200。出队请求只含入队快照，冷恢复保留每次输入各一份状态，所有请求均无私有状态。桌面及手机队列的 DOM/属性与截图均只有用户正文。
 

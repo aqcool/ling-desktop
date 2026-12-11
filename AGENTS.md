@@ -18,7 +18,7 @@
 | Lint             | `pnpm lint` / `pnpm lint:fix`                             |
 | 格式检查         | `pnpm fmt:check`                                          |
 | 桌面开发         | `pnpm dev:desktop`                                        |
-| Web 开发         | `pnpm dev:web`                                            |
+| 服务端开发       | `pnpm dev:server`                                            |
 | 提交前检查       | `pnpm verify:pre-push`（工作区、Lint、schema 与架构检查） |
 | 架构检查         | `pnpm architecture:check --changed`                       |
 | 模块阅读包       | `pnpm architecture:context <module-id>`                   |
@@ -29,12 +29,16 @@ App 业务单测已退役，不新增或恢复 App 业务单测 test/spec 或 `c
 
 测试入口以目标包当前的 `package.json` 和实际测试文件为准，不假定存在统一的单测或 E2E 命令。
 
-- `packages/desktop`：Electron main、host、renderer。
-- `packages/web`、`packages/server`：Web 客户端与服务端。
+- `apps/desktop`：Electron main、host、renderer。
+- `packages/server`：服务端。
 - `packages/ui`：共享 React 组件、hooks 与 Zustand store。
 - `packages/services`：业务服务；`packages/rpc`：RPC 框架。
 - `packages/shared`：共享协议与类型；`packages/client`：Agent 客户端 SDK。
-- `apps/zcode-cli`：Agent CLI 与运行时。
+- `packages/runtime`：桌面 Pi SDK 会话、模型执行、工具与扩展。
+- `packages/runtime/workspace/src/desktop.ts`：桌面 Pi 进程入口。共享协议、存储与会话协调位于 `packages/runtime/`。
+- `plugins/`：桌面插件及其配套资源。公开 SDK 位于 `packages/plugin-api`。
+- `apps/mobile`、`plugins/mobile-link`、`packages/protocol`、`extensions/`、`skills/` 仅预留，见[工程目录规格](docs/specs/workspace-layout.md)。
+- `tools/zcode-cli`：独立 CLI、TUI 和远程入口。桌面本地构建和启动不得依赖这个目录。
 - `CONTEXT.md`：插件商店领域词汇；修改相关 UI 前阅读。
 - `DESIGN.md`：UI 设计规范；修改 UI 前阅读。
 
@@ -66,7 +70,7 @@ App 业务单测已退役，不新增或恢复 App 业务单测 test/spec 或 `c
 - 每个窗口使用一个 window-scoped Local Host；本地 workspace 共享该 Host。远程 workspace 由窗口内的连接注册表管理，不另建 Desktop Remote Host。
 - Desktop 的 `desktop-continuous` 实时链路与普通 Web 的 `web-remote-replayable` 恢复链路必须明确区分。修改 stream、snapshot、queue 或重连时，同时验证两种语义。
 - 外部 relay 与 Main 只做鉴权、配对、心跳、转发及 attachment 调度，不保存任务队列、快照等业务状态。
-- 已接受的 busy/running 输入由 CLI/runtime `CommandInbox` 串行 admission；Renderer 只保留未提交草稿与 pending optimistic overlay，Host owner/lease 负责路由。
+- 已接受的 busy/running 输入由运行时 `CommandInbox` 串行 admission；Renderer 只保留未提交草稿与 pending optimistic overlay，Host owner/lease 负责路由。
 - 保留 owner/lease、跨 Host 路由和 stale run 防护，不能仅根据单一路径删除边界判断。
 
 ## Workspace Identity

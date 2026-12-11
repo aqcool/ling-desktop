@@ -44,5 +44,5 @@ CLI 原始变更轨迹、持久化数据、撤销预检和 apply 不修改。混
 | 390px / 桌面、深浅主题、手机 compact 模式         | 过滤语义一致，普通文件仍可展开查看             |
 
 单测覆盖卡片候选、摘要异步投影及轮尾接线；现有
-`node packages/desktop/scripts/gen-ui-e2e.mjs` 使用真实 Electron、Gen UI 沙箱与文件摘要
+`node apps/desktop/scripts/gen-ui-e2e.mjs` 使用真实 Electron、Gen UI 沙箱与文件摘要
 组件验证显示和展开行为。夹具不代表真实 SSH 或手机网络恢复验证。

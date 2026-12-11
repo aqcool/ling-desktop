@@ -203,7 +203,7 @@ DataSyncDialog（Renderer）
 - 用该发布包的真实导入函数回放两个内置智能体请求，均返回 `subagent is missing from the sync payload`；以当前实现导入相同形状的数据可成功。不是重试能修复的文件传输失败。
 - 连接门禁 `evaluateSourceServerCompatibility` 只比较产品版本与最低兼容版本。同为 `3.17.2` 时可连接且不提示更新，不能识别同号构建的能力差异。此例是较新的桌面构建连接较旧的正式版远端包，不可仅凭相同版本号断言两端合同一致。
 - 处理边界：需为桌面与远端提供匹配的构建，或另行设计能力协商后才开放新增同步项。重新下载同一 CDN 归档不会增加支持。本次只修正同步进度展示，不修改发布资产、版本门禁或远端安装。
-- 复现与归档取证在 `packages/desktop/.e2e-artifacts/sync-stall-diagnosis/`：`overseas-release.json`、`published-server-core.js`、`published-import-replay.mjs`、`published-import-results.json`、`compatibility-gate.json`。
+- 复现与归档取证在 `apps/desktop/.e2e-artifacts/sync-stall-diagnosis/`：`overseas-release.json`、`published-server-core.js`、`published-import-replay.mjs`、`published-import-results.json`、`compatibility-gate.json`。
 
 ### 行状态与默认选择
 
@@ -493,14 +493,14 @@ DataSyncDialog（Renderer）
   - 命令、钩子、技能的设置服务；
   - 迁移导入（`packages/services/src/settings-sync/settingsSyncService.ts`，写入 MCP 和 `plugins.dirs`）。
     文件损坏时该项导入失败，迁移结果沿用现有的失败显示。插件目录已经放入时随之删除，修好配置后可以重试。
-  - 主进程 MCP 设置页（`packages/desktop/src/main/mcpUserDirectory/index.ts`：新增 / 修改 / 删除、启用开关、历史覆盖清理、历史 `enable` 迁移）。文件损坏或根节点不是对象时拒绝写入，字节不变；写入权限 0600。启用开关和历史覆盖清理在没有对应 server 或覆盖项时不写文件。
+  - 主进程 MCP 设置页（`apps/desktop/src/main/mcpUserDirectory/index.ts`：新增 / 修改 / 删除、启用开关、历史覆盖清理、历史 `enable` 迁移）。文件损坏或根节点不是对象时拒绝写入，字节不变；写入权限 0600。启用开关和历史覆盖清理在没有对应 server 或覆盖项时不写文件。
   - MCP 数据同步导入（`packages/services/src/data-sync/mcpDataSync.ts`）。文件损坏时本批所有项标为失败。
 - 不新增跨进程锁。`config.json` 的多个写入方各自做到「写前重读 + 只改自己的字段 + 原子替换」。
-- 已知限制：这只能防止半截文件和「损坏当空对象」，不能防止并发写入互相覆盖。读取与替换之间没有锁，两个写入方同时执行时，后替换的一方会覆盖前一方刚写入的字段（例如技能开关或 MCP 配置丢失）。同一进程内的并发调用同样如此。写入方分布在桌面主进程（MCP 设置页）、Host（命令、钩子、技能、迁移导入、数据同步导入）和 CLI 自身（`apps/zcode-cli/packages/adapters/src/config/file-config.adapter.ts`），所以只在 `updateJsonObjectFile` 内加锁也不能覆盖全部写入方。根治需要 App 与 CLI 共用一套 `config.json` 锁协议，另建 issue。每次写入的窗口只有毫秒级，需要两个写入方几乎同时执行才会触发。这个竞态在本功能之前就存在，本功能新增的数据同步导入写入方使触发机会略有增加。
+- 已知限制：这只能防止半截文件和「损坏当空对象」，不能防止并发写入互相覆盖。读取与替换之间没有锁，两个写入方同时执行时，后替换的一方会覆盖前一方刚写入的字段（例如技能开关或 MCP 配置丢失）。同一进程内的并发调用同样如此。写入方分布在桌面主进程（MCP 设置页）、Host（命令、钩子、技能、迁移导入、数据同步导入）和 CLI 自身（`tools/zcode-cli/packages/adapters/src/config/file-config.adapter.ts`），所以只在 `updateJsonObjectFile` 内加锁也不能覆盖全部写入方。根治需要 App 与 CLI 共用一套 `config.json` 锁协议，另建 issue。每次写入的窗口只有毫秒级，需要两个写入方几乎同时执行才会触发。这个竞态在本功能之前就存在，本功能新增的数据同步导入写入方使触发机会略有增加。
 
 ### 手机与 Web 边界
 
-- 手机端没有同步 UI；只在 UI 层隐藏不够，导入方法在 RPC 层仍然可调用。白名单在 `packages/desktop/src/host/windowHostAttachmentRpcPolicy.ts`。
+- 手机端没有同步 UI；只在 UI 层隐藏不够，导入方法在 RPC 层仍然可调用。白名单在 `apps/desktop/src/host/windowHostAttachmentRpcPolicy.ts`。
 - 手机远控 attachment 的 RPC 白名单移除技能、插件同步通道。新增的同步通道不加入手机白名单。手机调用这些通道时，沿用未暴露通道的现有超时错误，不改全局机制。
 - MCP 同步通道保留在手机白名单，但按方法放行。原因：这个通道里混有手机 MCP 设置页在用的配置方法。手机只放行 `loadMcpFromUserDirectory`、`saveMcpToUserDirectory`、`listWorkspaceMcpServerStatuses`。其他方法（包括以后新增的方法）返回 `feature_disabled` 错误。
 - 桌面 `desktop-continuous` attachment 可以调用这三个通道的全部方法。

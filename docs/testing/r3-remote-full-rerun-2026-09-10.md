@@ -91,9 +91,9 @@ soak 批次结案:soak-reconnect 50 轮全绿;soak-dual 56 轮(5 分钟定案轮
 
 修正合同见 `r3-remote-automation-case-matrix.md` 的 BLD-04/06 补充：按每台远端架构选包，注入后 finally 恢复，保留严格失败及安装对账断言。新增实跑发现 B 首装后仍在线，会复用会话而跳过安装包校验；测试已补通过设备菜单断开并等待同一 identity 离线的前置条件。断开后显式切回本地草稿。**2026-09-11 14:42:13–14:43:49（北京时间）完整 GUI E2E PASS**，test body 66.984s，历史 49 case 结果仍保留原始记录。
 
-验证：新增 fixture 回归与真实 resolver 单测 14/14 通过；当前修改的聚焦 TypeScript 检查、architecture:check（0 violation）、oxfmt、lint（0 errors；59 个现有 warnings）通过。`pnpm typecheck` 与 `pnpm --filter @zcode/desktop typecheck:e2e` 已执行，但被现有 `r3-docker-transport.test.ts:72–74` 和 `r3-live-zapi.test.ts:61–64` 的 7 处 ProviderAccessConfig/nullability 类型错误阻塞；本次不修改这两个文件。
+验证：新增 fixture 回归与真实 resolver 单测 14/14 通过；当前修改的聚焦 TypeScript 检查、architecture:check（0 violation）、oxfmt、lint（0 errors；59 个现有 warnings）通过。`pnpm typecheck` 与 `pnpm --filter @ling/desktop typecheck:e2e` 已执行，但被现有 `r3-docker-transport.test.ts:72–74` 和 `r3-live-zapi.test.ts:61–64` 的 7 处 ProviderAccessConfig/nullability 类型错误阻塞；本次不修改这两个文件。
 
-完整新证据：`packages/desktop/.e2e-artifacts/r3-install-faults-fix-final-20260911/cases/r3-install-faults/` 的 result.json、test-results.ndjson（末条 passed=true）、install-faults.json、install-cancel.json。四种 A 故障全部 error/none/null；B 故障明确报错且 SHA 不变；取消后 none/null；所有 Host 对账为单一 Local Host。最后恢复包后的安装 SHA 与 A 对应 descriptor 一致，项目打开成功。
+完整新证据：`apps/desktop/.e2e-artifacts/r3-install-faults-fix-final-20260911/cases/r3-install-faults/` 的 result.json、test-results.ndjson（末条 passed=true）、install-faults.json、install-cancel.json。四种 A 故障全部 error/none/null；B 故障明确报错且 SHA 不变；取消后 none/null；所有 Host 对账为单一 Local Host。最后恢复包后的安装 SHA 与 A 对应 descriptor 一致，项目打开成功。
 
 验证范围：macOS arm64 Desktop → 两个 Linux arm64 容器；x64/Darwin 选包归一化经单测覆盖，未声明这些平台的真实 GUI 验证。验证基于当前工作区（包括既有 E2E helper 修改）。本次只修测试与文档，不改变产品 remote/session 状态逻辑。
 
@@ -123,7 +123,7 @@ soak 批次结案:soak-reconnect 50 轮全绿;soak-dual 56 轮(5 分钟定案轮
 `pnpm typecheck` 和 Desktop `typecheck:e2e` 均执行，仍被已有的 `r3-docker-transport.test.ts:72–74`
 和 `r3-live-zapi.test.ts:61–64` 共 7 处 ProviderAccessConfig/nullability 错误阻塞，本次未改这两个文件。
 
-最终证据：`packages/desktop/.e2e-artifacts/r3-settings-scopes-fix-final-20260911/`，包含
+最终证据：`apps/desktop/.e2e-artifacts/r3-settings-scopes-fix-final-20260911/`，包含
 `verification.md`、各检查日志及 `cases/r3-settings-scopes/` 的 `result.json`、`settings-scopes.json`
 和 `test-results.ndjson`。原失败容器和历史报告未覆盖。未实跑 Windows/Linux Desktop、手机端
 及全部主题组合；此次 UI 修改不涉及样式或文案，跨端继续消费既有服务注入。
@@ -138,11 +138,11 @@ soak 批次结案:soak-reconnect 50 轮全绿;soak-dual 56 轮(5 分钟定案轮
 
 完整 GUI 首轮已通过项目/conversation 恢复及最新配置同步，随后暴露被旧故障遮挡的测试前置缺陷：B-05 在任务 A 的 Composer 切到临时 Provider 后才新建草稿，随后删除该 Provider，导致 A 续发选择失效。取证轮 `resumedModelConfig` 的 provider/model/thought 为空。测试改为先新建 B-05 草稿再切模，最终显式验证 A 仍持有原模型与思考档位。另将删除完成判据限定到供应商导航：全页残留名称不能推翻已经成功的删除 RPC 与远端文件对账。所有业务断言保留。
 
-**2026-09-11 16:14:13–16:15:45（北京时间）完整 GUI PASS**。facts：initialContainsSeeded、onlineSave、b05ExistingAgentRefresh、deletePropagated、offlineEditsNotSyncedWhileOffline、afterReconnectHasBothOfflineEdits 全部通过；project/conversation 均恢复且 session 不同，原任务选择为 lifecycle model/disabled，并成功完成续发。证据：`packages/desktop/.e2e-artifacts/r3-provisioning-fix-verified-20260911/cases/r3-provisioning-gui/`。首次修复验证重新构建当前 Desktop 源码，后续仅调整 E2E 时复用同一构建；历史失败产物保留于独立目录，原 49 case results.json 未覆盖。
+**2026-09-11 16:14:13–16:15:45（北京时间）完整 GUI PASS**。facts：initialContainsSeeded、onlineSave、b05ExistingAgentRefresh、deletePropagated、offlineEditsNotSyncedWhileOffline、afterReconnectHasBothOfflineEdits 全部通过；project/conversation 均恢复且 session 不同，原任务选择为 lifecycle model/disabled，并成功完成续发。证据：`apps/desktop/.e2e-artifacts/r3-provisioning-fix-verified-20260911/cases/r3-provisioning-gui/`。首次修复验证重新构建当前 Desktop 源码，后续仅调整 E2E 时复用同一构建；历史失败产物保留于独立目录，原 49 case results.json 未覆盖。
 
-验证：Host/Main 与新增生命周期测试的聚焦类型检查通过；Lint 0 errors（59 个原有 warnings）、architecture 0 violations。`pnpm typecheck` 与 `pnpm --filter @zcode/desktop typecheck:e2e` 已执行，仍受原有 r3-docker-transport:72–74、r3-live-zapi:61–64 共 7 处类型错误阻塞。未在 Windows/WSL 真机重跑；手机边界由 shared-host/relay 聚焦测试覆盖，未执行手机 GUI。
+验证：Host/Main 与新增生命周期测试的聚焦类型检查通过；Lint 0 errors（59 个原有 warnings）、architecture 0 violations。`pnpm typecheck` 与 `pnpm --filter @ling/desktop typecheck:e2e` 已执行，仍受原有 r3-docker-transport:72–74、r3-live-zapi:61–64 共 7 处类型错误阻塞。未在 Windows/WSL 真机重跑；手机边界由 shared-host/relay 聚焦测试覆盖，未执行手机 GUI。
 
-自动恢复补测：`r3-transport-loss` 在同一修复构建上 PASS，覆盖运行中断开后的 A/B 同组 session 换代、远端任务继续，以及 permission 阻塞跨断连恢复后完成、哨兵只执行一次。该用例前后 permissionDialogId 采样均为 null，不能据此证明请求 ID 连续性。证据：`packages/desktop/.e2e-artifacts/r3-provisioning-fix-verified-20260911/cases/r3-transport-loss/`。
+自动恢复补测：`r3-transport-loss` 在同一修复构建上 PASS，覆盖运行中断开后的 A/B 同组 session 换代、远端任务继续，以及 permission 阻塞跨断连恢复后完成、哨兵只执行一次。该用例前后 permissionDialogId 采样均为 null，不能据此证明请求 ID 连续性。证据：`apps/desktop/.e2e-artifacts/r3-provisioning-fix-verified-20260911/cases/r3-transport-loss/`。
 
 ## ssh-remote-project-conversation-scope 复核及测试修正（2026-09-11）
 
@@ -152,6 +152,6 @@ soak 批次结案:soak-reconnect 50 轮全绿;soak-dual 56 轮(5 分钟定案轮
 
 **2026-09-11 16:31:12–16:32:14（北京时间）完整 GUI E2E PASS**，test body 26.505s、无重试。全新 Linux arm64 容器、独立 home，基于 `9267b534287a1248a32dfb03feeea0e9d3cf9fff` 工作区重新构建 Desktop。run.log:4324 记录内嵌安装按钮，7600 记录向导关闭；随后 project 与新 conversation attachment 分别完成 bind，原独立 remoteSessionId、当前激活 tab、Window Host 不变断言全部通过。
 
-新证据在 `packages/desktop/.e2e-artifacts/r3-project-conversation-fix-20260911/` 的 verification.md 和 `cases/ssh-remote-project-conversation-scope/` 下的 result.json、test-results.ndjson、run.log。原始失败日志、容器及 49 case results.json 保留。历史应用 bundle 已清理且 manifest 未记录 SHA，本次通过仅证明上述当前工作区；历史失败阶段以保留的原始脚本和堆栈核对。
+新证据在 `apps/desktop/.e2e-artifacts/r3-project-conversation-fix-20260911/` 的 verification.md 和 `cases/ssh-remote-project-conversation-scope/` 下的 result.json、test-results.ndjson、run.log。原始失败日志、容器及 49 case results.json 保留。历史应用 bundle 已清理且 manifest 未记录 SHA，本次通过仅证明上述当前工作区；历史失败阶段以保留的原始脚本和堆栈核对。
 
 验证：fixture check、聚焦 E2E 类型检查、oxfmt、architecture（0 violation）、lint（0 errors、59 个既有 warnings）通过。`pnpm typecheck` 与 Desktop `typecheck:e2e` 已执行，仍被未改动的 r3-docker-transport:72–74、r3-live-zapi:61–64 共 7 处已有类型错误阻塞。未实跑 Windows/Linux Desktop 或手机 GUI；本次只修测试前置，desktop-continuous 与手机 shared-host/replayable 的产品实现不变。

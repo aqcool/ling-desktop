@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { useEffect, useRef, useState, type ReactElement, type PointerEvent } from "react";
 import { HoverCard as HoverCardPrimitive } from "radix-ui";
 import { ChevronRight, Settings } from "lucide-react";
@@ -202,7 +203,7 @@ export function ProjectIdentityHoverCard({
             </dd>
           </dl>
           {presentation?.status === "pending" && onOpenDeviceSettings ? (
-            <button
+            <ActionButton
               type="button"
               data-testid="remote-identity-device-settings"
               className={cn(
@@ -219,7 +220,7 @@ export function ProjectIdentityHoverCard({
                 {msg(presentation.actionMessageId)}
               </span>
               <ChevronRight aria-hidden="true" className="size-3.5" />
-            </button>
+            </ActionButton>
           ) : null}
         </div>
       </HoverCardContent>

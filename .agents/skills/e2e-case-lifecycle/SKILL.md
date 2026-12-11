@@ -35,20 +35,20 @@ When asked what to test:
 
 Do not claim coverage from a path that merely passes through a state; each covered case needs setup, action, and assertion.
 
-A matrix row may say `covered` only when it cites the artifact of a run in which that case passed, for example `packages/desktop/.e2e-artifacts/desktop-e2e-<run-id>`. A new assertion that never ran does not count: if an earlier step or a known baseline failure stops the case first, keep the row `partial` or `failing`, write `blocked by <baseline id or symptom>`, and list the assertions that did not run. Update the row again when a passing run exists.
+A matrix row may say `covered` only when it cites the artifact of a run in which that case passed, for example `apps/desktop/.e2e-artifacts/desktop-e2e-<run-id>`. A new assertion that never ran does not count: if an earlier step or a known baseline failure stops the case first, keep the row `partial` or `failing`, write `blocked by <baseline id or symptom>`, and list the assertions that did not run. Update the row again when a passing run exists.
 
 ## Manual Review Case
 
 For a new candidate case:
 
-1. Put the spec under the domain's `manual-review/pending/` directory. For conversation-session this is `packages/desktop/test/e2e/conversation-session/<scenario>/manual-review/pending/`.
+1. Put the spec under the domain's `manual-review/pending/` directory. For conversation-session this is `apps/desktop/test/e2e/conversation-session/<scenario>/manual-review/pending/`.
 2. Use stable `E2E_*` markers in user prompts and provider matchers.
-3. Prefer existing helpers in `packages/desktop/test/e2e/helpers/`.
+3. Prefer existing helpers in `apps/desktop/test/e2e/helpers/`.
 4. Use `buildReadonlyToolPrompt(...)` for high/medium priority completed-history setup unless timing makes tool history counterproductive.
 5. Run manual/capture with:
 
 ```bash
-ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @zcode/desktop test:e2e -- --spec './test/e2e/conversation-session/<scenario>/manual-review/pending/<case>.test.ts'
+ZCODE_E2E_MANUAL_REVIEW=1 pnpm --filter @ling/desktop test:e2e -- --spec './test/e2e/conversation-session/<scenario>/manual-review/pending/<case>.test.ts'
 ```
 
 Manual/capture artifacts are review evidence, not the final test contract.
@@ -68,13 +68,13 @@ the normal evidence path.
 After the user confirms human review, run the promotion dry run first:
 
 ```bash
-pnpm --filter @zcode/desktop e2e:promote -- --spec ./test/e2e/conversation-session/<scenario>/manual-review/pending/<case>.test.ts --reviewed
+pnpm --filter @ling/desktop e2e:promote -- --spec ./test/e2e/conversation-session/<scenario>/manual-review/pending/<case>.test.ts --reviewed
 ```
 
 Then apply:
 
 ```bash
-pnpm --filter @zcode/desktop e2e:promote -- --spec ./test/e2e/conversation-session/<scenario>/manual-review/pending/<case>.test.ts --reviewed --apply
+pnpm --filter @ling/desktop e2e:promote -- --spec ./test/e2e/conversation-session/<scenario>/manual-review/pending/<case>.test.ts --reviewed --apply
 ```
 
 The tool moves the spec, fixes common helper imports, creates fixture/manifest scaffolds, and updates the coverage matrix path. It does not decide request semantics.
@@ -90,10 +90,10 @@ spec is still pending instead of relying on post-promotion scaffolds.
 
 Use case-local data by default:
 
-- `packages/desktop/test/e2e/fixtures/upstream/common.json` for truly shared helper responses.
-- `packages/desktop/test/e2e/fixtures/upstream/<domain>/<case>.json` for case-specific provider responses.
-- `packages/desktop/test/e2e/fixtures/cases/<domain>/<case>.json` for manifest metadata.
-- `packages/desktop/test/e2e/fixtures/fs/<domain>/<case>/` for file-system fixtures.
+- `apps/desktop/test/e2e/fixtures/upstream/common.json` for truly shared helper responses.
+- `apps/desktop/test/e2e/fixtures/upstream/<domain>/<case>.json` for case-specific provider responses.
+- `apps/desktop/test/e2e/fixtures/cases/<domain>/<case>.json` for manifest metadata.
+- `apps/desktop/test/e2e/fixtures/fs/<domain>/<case>/` for file-system fixtures.
 
 Classify each request as `main`, `common`, `ignore`, or `synthetic`. Developers review uncertain classifications; tools handle mechanical checks. Do not add new case-specific responses to `provider-basic.json`.
 
@@ -113,7 +113,7 @@ After filling fixtures:
 For a pending case, validate the current spec against its canonical formal-target fixture metadata before promotion:
 
 ```bash
-pnpm --filter @zcode/desktop e2e:fixture:check -- --spec ./test/e2e/conversation-session/<scenario>/manual-review/pending/<case>.test.ts
+pnpm --filter @ling/desktop e2e:fixture:check -- --spec ./test/e2e/conversation-session/<scenario>/manual-review/pending/<case>.test.ts
 ```
 
 The `spec` field in both the case manifest and case-local provider fixture remains
@@ -124,26 +124,26 @@ manual-review run still captures the live provider path.
 After promotion:
 
 ```bash
-pnpm --filter @zcode/desktop e2e:fixture:check -- --spec ./test/e2e/conversation-session/<scenario>/<case>.test.ts
+pnpm --filter @ling/desktop e2e:fixture:check -- --spec ./test/e2e/conversation-session/<scenario>/<case>.test.ts
 ```
 
 Prove the case does not depend on legacy shared fixtures:
 
 ```bash
-E2E_PROVIDER_REPLAY_FIXTURE_PATH=packages/desktop/test/e2e/fixtures/upstream/common.json,packages/desktop/test/e2e/fixtures/upstream/conversation-session/<case>.json \
-  pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/<scenario>/<case>.test.ts'
+E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json,apps/desktop/test/e2e/fixtures/upstream/conversation-session/<case>.json \
+  pnpm --filter @ling/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/<scenario>/<case>.test.ts'
 ```
 
 Then run default replay:
 
 ```bash
-pnpm --filter @zcode/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/<scenario>/<case>.test.ts'
+pnpm --filter @ling/desktop exec wdio run wdio.conf.ts --spec './test/e2e/conversation-session/<scenario>/<case>.test.ts'
 ```
 
 For E2E code changes, run the following required code checks once for the final change. Documentation-only edits use the documentation checks in [AGENTS.md](../../../AGENTS.md):
 
 ```bash
-pnpm --filter @zcode/desktop typecheck:e2e
+pnpm --filter @ling/desktop typecheck:e2e
 pnpm typecheck
 pnpm lint
 ```

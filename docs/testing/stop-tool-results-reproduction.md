@@ -37,7 +37,7 @@ sequenceDiagram
 
 ```sh
 ZCODE_E2E_MANUAL_REVIEW=1 ZCODE_E2E_DEEPSEEK_CONTEXT_WINDOW=128000 \
-pnpm --filter @zcode/desktop test:e2e -- --spec \
+pnpm --filter @ling/desktop test:e2e -- --spec \
 './test/e2e/conversation-session/execution/conversation-session-stop-tool-results.test.ts'
 ```
 
@@ -90,7 +90,7 @@ sequenceDiagram
 
 对应 session：`sess_40468255-d05f-41ca-9550-deea4b93688f`。`database-locked-model-io.jsonl` 保存的失败请求尾部是 `user → assistant(tool-call Bash) → user`，中间确实没有对应 tool-result。该组 capture 只有首轮合法工具声明，未注入任何缺结果错误；无锁对照的三次请求全部命中工具 / 首轮完成 / 续聊 fixture。
 
-证据目录：`packages/desktop/.e2e-artifacts/desktop-e2e-20260924070659985-p94983-c3e14a5ec032c9c8/`。`summary.md` 为正式运行报告，`conversation-session-stop-tool-results/` 内按组保存日志、请求、截图与 model-io。
+证据目录：`apps/desktop/.e2e-artifacts/desktop-e2e-20260924070659985-p94983-c3e14a5ec032c9c8/`。`summary.md` 为正式运行报告，`conversation-session-stop-tool-results/` 内按组保存日志、请求、截图与 model-io。
 
 ## 根因边界
 
@@ -171,7 +171,7 @@ CLI 全量 lint 未通过：85 项 `max-lines` 错误，逐项确认报错文件
 分别为 289 / 283 行。全仓 conversation coverage audit 仍被既有 `conversation-session-highspeed-card`
 两项 manifest / fixture `syntheticReason` 不一致阻断，相关文件未修改。
 
-证据目录：`packages/desktop/.e2e-artifacts/desktop-e2e-20260924081102510-p55865-08e6cb00c4a7ad50/`。
+证据目录：`apps/desktop/.e2e-artifacts/desktop-e2e-20260924081102510-p55865-08e6cb00c4a7ad50/`。
 `summary.md` 是正式运行报告；`conversation-session-stop-tool-results/` 保存四组运行时日志、真实请求、截图、
 model-io；`verification/` 保存 Core 红绿回归、类型/lint/架构/fixture 检查记录及 lint 基线比对。
 

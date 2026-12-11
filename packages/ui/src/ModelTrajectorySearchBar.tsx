@@ -1,3 +1,4 @@
+import { SearchField } from "@/components/ui/command.js";
 import { ArrowDownIcon, ArrowUpIcon, SearchIcon, XIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button.js";
@@ -37,7 +38,7 @@ export function ModelTrajectorySearchBar({
       className="mt-2 flex h-8 min-w-0 items-center gap-1.5 rounded-lg border border-input-border bg-input px-2"
     >
       <SearchIcon className="size-3.5 shrink-0 text-foreground-subtle" aria-hidden="true" />
-      <input
+      <SearchField
         ref={inputRef}
         type="search"
         value={query}

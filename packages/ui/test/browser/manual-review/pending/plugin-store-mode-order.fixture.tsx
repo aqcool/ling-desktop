@@ -121,13 +121,19 @@ const items =
       })
     : defaultItems;
 let requests = 0;
+// 推荐列表和插件排序共用 Host 快照，独立请求会让第二个消费者绕过首个响应的释放信号。
+let snapshot: Promise<{ pluginStoreOrder: unknown }> | undefined;
+async function readSnapshot() {
+  requests++;
+  const response = await fetch("/order");
+  if (!response.ok) throw new Error("offline");
+  return { pluginStoreOrder: await response.json() };
+}
 const services = {
   clientConfigService: {
-    getSnapshot: async () => {
-      requests += 1;
-      const response = await fetch("/order");
-      if (!response.ok) throw new Error("offline");
-      return { pluginStoreOrder: await response.json() };
+    getSnapshot: ({ forceRefresh = false } = {}) => {
+      if (!snapshot || forceRefresh) snapshot = readSnapshot();
+      return snapshot;
     },
   },
 } as unknown as IServiceAccessor;

@@ -1,4 +1,7 @@
-import { createLucideIcon } from "lucide-react";
+import { createLucideIcon, type LucideIcon } from "lucide-react";
+import type { KubaiIconComponent } from "kubai-icons-react";
+import { createElement, forwardRef } from "react";
+import { cn } from "@/components/lib/utils.js";
 
 /**
  * Lucide 图标默认线宽的唯一来源。
@@ -6,6 +9,45 @@ import { createLucideIcon } from "lucide-react";
  * 避免两个入口各写一份导致同一组件的图标粗细不一致。
  */
 export const DEFAULT_LUCIDE_STROKE_WIDTH = 1.5;
+
+export function createWorkspaceIcon(Original: LucideIcon, Kubai: KubaiIconComponent): LucideIcon {
+  const name = Original.displayName;
+  const iconClass = name?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+  const numberedIconClass = iconClass?.replace(/([a-z])(\d)/g, "$1-$2");
+  const Icon: LucideIcon = forwardRef(function WorkspaceIcon(props, ref) {
+    const { absoluteStrokeWidth, children, className, strokeWidth, ...svgProps } = props;
+    // 自定义填充、描边和画布依赖原 SVG 几何，继续由原组件绘制。
+    if (
+      absoluteStrokeWidth ||
+      children ||
+      typeof strokeWidth === "string" ||
+      svgProps.viewBox ||
+      (svgProps.fill && svgProps.fill !== "none") ||
+      (svgProps.stroke && svgProps.stroke !== "currentColor") ||
+      /\bfill-/.test(className ?? "")
+    ) {
+      return createElement(Original, { ...props, ref });
+    }
+
+    const labelled = svgProps["aria-label"] || svgProps["aria-labelledby"] || svgProps.role;
+    return createElement(Kubai, {
+      stroke: "currentColor",
+      ...svgProps,
+      "aria-hidden": svgProps["aria-hidden"] ?? !labelled,
+      ref,
+      className: cn(
+        "lucide",
+        iconClass && `lucide-${iconClass}`,
+        numberedIconClass !== iconClass && `lucide-${numberedIconClass}`,
+        className,
+      ),
+      strokeWidth,
+      trigger: "auto",
+    });
+  });
+  Icon.displayName = name;
+  return Icon;
+}
 
 // 用户提供的窗口图形使用 Lucide 渲染，去掉白底并继承主题前景色及全局线宽。
 export const WindowMaximizeIcon = createLucideIcon("WindowMaximize", [

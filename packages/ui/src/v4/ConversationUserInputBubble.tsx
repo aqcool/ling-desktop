@@ -1,3 +1,4 @@
+import AIChat from "@/components/kokonutui/ai-chat.js";
 import type { ImageFilePreviewContext } from "@/hooks/useImageFilePreview.js";
 import type { ChannelContentPart } from "@zcode/shared";
 import { ChannelMentionContent } from "@/v4/ChannelMentionContent.js";
@@ -25,10 +26,7 @@ export function ConversationUserInputBubble({
 }) {
   if (!text.trim() && epilogue === undefined) return null;
   return (
-    <div
-      data-v4-user-input-bubble="true"
-      className="flex max-w-full flex-col gap-2 rounded-xl rounded-tr-xs border border-border bg-surface px-4 py-3 text-ui-base text-foreground @min-[624px]/conversation:max-w-xl"
-    >
+    <AIChat>
       {text.trim() ? (
         <ConversationUserInputBody contentText={text} rowId={rowId}>
           {contentParts?.some((part) => part.type === "channelMention") ? (
@@ -44,6 +42,6 @@ export function ConversationUserInputBubble({
         </ConversationUserInputBody>
       ) : null}
       {epilogue === undefined ? null : <ConversationUserInputEpilogue text={epilogue} />}
-    </div>
+    </AIChat>
   );
 }

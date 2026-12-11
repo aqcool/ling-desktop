@@ -183,7 +183,7 @@ Adapter 编码基础请求
   → 最终 HTTP Body
 ```
 
-Map 使用受限 CEL，输入是对应选项值，输出是 JSON Merge Patch；无 IO、环境读取或动态代码。`{}` 不修改请求，Patch 中的 `null` 删除字段。`values` 按低到高排列，`none/disabled` 等原始值不全局改名。每个合法值都要验证最终请求，不能只测表达式能编译；Map 也不能替代 Adapter 对媒体、流式工具调用和响应的支持。实现见 [Option Maps](../../packages/model-option-map/src/option-maps.ts)和[请求应用点](../../apps/zcode-cli/packages/adapters/src/model/model-option-map-fetch.ts)。
+Map 使用受限 CEL，输入是对应选项值，输出是 JSON Merge Patch；无 IO、环境读取或动态代码。`{}` 不修改请求，Patch 中的 `null` 删除字段。`values` 按低到高排列，`none/disabled` 等原始值不全局改名。每个合法值都要验证最终请求，不能只测表达式能编译；Map 也不能替代 Adapter 对媒体、流式工具调用和响应的支持。实现见 [Option Maps](../../packages/model-option-map/src/option-maps.ts)和[请求应用点](../../tools/zcode-cli/packages/adapters/src/model/model-option-map-fetch.ts)。
 
 ## 正式与测试配置
 

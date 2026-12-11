@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import type { ZCodeTaskMeta } from "@zcode/shared";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import {
   Command,
   CommandDialog,
@@ -346,7 +346,7 @@ export function TaskSearchDialog({
                 return (
                   <Fragment key={result.key}>
                     {showTaskHeader && searchSnippet ? (
-                      <button
+                      <ActionButton
                         type="button"
                         className="mt-1 flex min-w-0 w-full cursor-default items-center gap-2 rounded-md px-2.5 pb-0.5 pt-1 text-left outline-hidden first:mt-0 hover:bg-menu-hover focus-visible:bg-menu-hover"
                         onClick={() => selectTaskHeader(task)}
@@ -360,7 +360,7 @@ export function TaskSearchDialog({
                         <span className="max-w-12 shrink-0 truncate font-sans text-ui-xs leading-none tracking-normal text-foreground-subtlest">
                           {formatTaskRelativeTime(task.updatedAt, intl)}
                         </span>
-                      </button>
+                      </ActionButton>
                     ) : null}
                     <CommandItem
                       value={`${title} ${workspaceLabel} ${searchSnippet ?? ""}`}

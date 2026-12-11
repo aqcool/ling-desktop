@@ -86,7 +86,7 @@
 
 ## 验证
 
-- E2E：`packages/desktop/test/e2e/conversation-session/task-management/manual-review/pending/conversation-session-task-row-hover-details.test.ts`（pending）。覆盖按项目行与按分组行悬停、卡片字段、移出关闭。
+- E2E：`apps/desktop/test/e2e/conversation-session/task-management/manual-review/pending/conversation-session-task-row-hover-details.test.ts`（pending）。覆盖按项目行与按分组行悬停、卡片字段、移出关闭。
 - 远程守卫：`conversation-session-project-device-selection.test.ts` 在远程会话行 hover 时断言 `task-row-details` 出现，且 `remote-identity-details` 不出现。
 - 桌面与手机远控分别验证：桌面悬停出现卡片，手机远控/触屏不出现且单击仍打开会话。
 - 卡片内右键验证系统原生“复制”菜单可用。

@@ -1,7 +1,8 @@
 import type { UIEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import type { CodingPlanResetType } from "@zcode/shared";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, LoaderCircle } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { Button } from "@/components/ui/button.js";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -474,10 +475,7 @@ export function CodingPlanQuotaResetDialog({
                                     {intl.formatMessage({ id: "codingPlan.quotaReset.completed" })}
                                   </>
                                 ) : effectiveProcessing ? (
-                                  <LoaderCircle
-                                    className="size-3.5 animate-spin motion-reduce:animate-none"
-                                    aria-hidden="true"
-                                  />
+                                  <LoadingIcon className="size-3.5" aria-hidden="true" />
                                 ) : (
                                   intl.formatMessage({ id: "codingPlan.quotaReset.reset" })
                                 )}

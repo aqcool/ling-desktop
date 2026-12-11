@@ -68,7 +68,7 @@ async function downloadFile(url: string, destinationPath: string): Promise<void>
  * 3. 从 Node dist 镜像（见 resolveNodeDistBase）下载 tar.xz 并解出 bin/node 后写入自有缓存。
  */
 async function ensureNodeBinary(repoRoot: string, target: ServerTarget): Promise<string> {
-  const mockCdnReleasesDir = join(repoRoot, "packages/desktop/mock-cdn/releases");
+  const mockCdnReleasesDir = join(repoRoot, "apps/desktop/mock-cdn/releases");
   if (await pathExists(mockCdnReleasesDir)) {
     for (const entry of (await readdir(mockCdnReleasesDir)).sort().reverse()) {
       for (const binaryName of target.startsWith("win32-") ? ["node.exe", "node"] : ["node"]) {
@@ -138,17 +138,17 @@ async function ensureNodeBinary(repoRoot: string, target: ServerTarget): Promise
 }
 
 async function ensureAgentBundle(repoRoot: string, skipBuild: boolean): Promise<string> {
-  const bundlePath = join(repoRoot, "apps/zcode-cli/packages/cli/dist/zcode.cjs");
+  const bundlePath = join(repoRoot, "tools/zcode-cli/packages/cli/dist/zcode.cjs");
   if (skipBuild) {
     if (await pathExists(bundlePath)) return bundlePath;
     throw new Error(`Agent bundle missing: ${bundlePath} (remove --skip-agent-build to build it)`);
   }
   // Bug 原因：第一目标过去只按 bundle 是否存在决定构建，bootstrap 会把上一代 dist
   // 复制进所有平台 archive。只有本轮第一目标真实构建后，后续目标才允许 skipBuild 复用。
-  log("building current agent bundle via scripts/build-desktop-agent-cli.mjs");
+  log("building current agent bundle via scripts/build-server-agent.mjs");
   await runCommand(
     process.execPath,
-    [join(repoRoot, "scripts/build-desktop-agent-cli.mjs")],
+    [join(repoRoot, "scripts/build-server-agent.mjs")],
     repoRoot,
   );
   if (!(await pathExists(bundlePath))) {
@@ -193,7 +193,7 @@ async function resolveNativeToolsDir(repoRoot: string, target: ServerTarget): Pr
 
 async function resolveWorkspacePackageDirs(repoRoot: string): Promise<Map<string, string>> {
   const map = new Map<string, string>();
-  for (const root of [join(repoRoot, "apps/zcode-cli/packages"), join(repoRoot, "packages")]) {
+  for (const root of ["tools/zcode-cli/packages", "packages/runtime", "plugins", "packages"].map(dir=>join(repoRoot,dir))) {
     if (!(await pathExists(root))) continue;
     for (const entry of await readdir(root, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
@@ -257,7 +257,7 @@ async function main(): Promise<void> {
   ]);
   const [nativeToolsDir, officialPluginsDir, workspacePackageDirs] = await Promise.all([
     resolveNativeToolsDir(repoRoot, target),
-    Promise.resolve(join(repoRoot, "apps/zcode-cli/packages")),
+    Promise.resolve(join(repoRoot, "plugins")),
     resolveWorkspacePackageDirs(repoRoot),
   ]);
 
@@ -266,7 +266,7 @@ async function main(): Promise<void> {
     appVersion,
     distDir,
     agentBundlePath,
-    bundledSkillsDir: join(repoRoot, "apps/zcode-cli/packages/bundled-skills"),
+    bundledSkillsDir: join(repoRoot, "tools/zcode-cli/packages/bundled-skills"),
     nodeBinaryPath,
     notices: {
       thirdParty: thirdParty.toString("utf8"),

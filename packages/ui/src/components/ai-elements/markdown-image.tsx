@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/ui/button.js";
 import type { FileMediaPreview } from "@zcode/shared";
 import { decodeMarkdownArtifactImageSource } from "@zcode/shared";
 import { ImageIcon, ImageOffIcon } from "lucide-react";
@@ -11,11 +12,10 @@ import {
   sanitizeImageSourceForLog,
   type ImagePreviewDialogItem,
 } from "@/components/ai-elements/image-preview-dialog.js";
-import {
-  ImageThumbnailGallery,
+import LightboxGrid, {
   imageThumbnailClassName,
   imageThumbnailTriggerClassName,
-} from "@/components/ai-elements/image-thumbnail-gallery.js";
+} from "@/components/kokonutui/lightbox-grid.js";
 import { cn } from "@/components/lib/utils.js";
 import { useOptionalServices } from "@/hooks/useServices.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -115,9 +115,9 @@ export function MarkdownImageParagraph({
 
   if (isImageGallery) {
     return (
-      <ImageThumbnailGallery data-markdown-image-gallery="">
+      <LightboxGrid data-markdown-image-gallery="">
         {meaningfulChildren}
-      </ImageThumbnailGallery>
+      </LightboxGrid>
     );
   }
 
@@ -323,7 +323,7 @@ export function MarkdownImage({
 
   return (
     <>
-      <button
+      <ActionButton
         ref={previewTriggerRef}
         type="button"
         aria-label={intl.formatMessage({ id: "chat.attachments.preview.open" })}
@@ -379,8 +379,9 @@ export function MarkdownImage({
           src={displaySrc ?? undefined}
           {...props}
         />
-      </button>
+      </ActionButton>
       <ImagePreviewDialog
+        origin={previewTriggerRef}
         initialIndex={previewIndex}
         items={previewItems}
         onOpenChange={handlePreviewOpenChange}

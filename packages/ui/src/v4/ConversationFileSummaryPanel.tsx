@@ -1,5 +1,9 @@
+import { ChangedFileTree } from "@/components/kokonutui/ai-file-tree.js";
+import AICheckpoint, { checkpointSurface } from "@/components/kokonutui/ai-checkpoint.js";
+import { DiffStats } from "@/components/kokonutui/ai-diff-review.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronRightIcon, LoaderCircle, Undo2Icon } from "lucide-react";
+import { ChevronRightIcon, Undo2Icon } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import type {
   CommandAck,
   ConversationRowTarget,
@@ -8,7 +12,7 @@ import type {
   V4ConversationFileRewindPreviewResult,
 } from "@zcode/shared/zcode-protocol-v4";
 import { TID_V4_FILE_SUMMARY_UNDO_LOCKED } from "@zcode/shared/test-ids";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import {
   Collapsible,
@@ -78,7 +82,7 @@ export function ConversationFileSummaryPanel({
   context,
   assistantText = "",
 }: ConversationFileSummaryPanelProps) {
-  const { intl } = useZCodeIntl();
+  const { intl, locale } = useZCodeIntl();
   const genUiSources = useMemo(() => collectGenUiSourcePaths(assistantText), [assistantText]);
   const filtersSources = genUiSources.length > 0;
   const [open, setOpen] = useState(false);
@@ -143,6 +147,7 @@ export function ConversationFileSummaryPanel({
     () => (header.entityId ? { rowId: header.rowId, entityId: header.entityId } : null),
     [header.entityId, header.rowId],
   );
+  const [treeView, setTreeView] = useState(true);
   const needsDetails = open || filtersSources;
 
   useEffect(() => {
@@ -244,14 +249,15 @@ export function ConversationFileSummaryPanel({
 
   return (
     <>
-      <Collapsible
-        open={open}
-        onOpenChange={setOpen}
-        className="overflow-hidden rounded-xl border border-border bg-card shadow-none"
-      >
-        <div className="flex h-10 items-center justify-between gap-3 px-2 transition-colors hover:bg-hover">
+      <Collapsible open={open} onOpenChange={setOpen} className={checkpointSurface}>
+        <AICheckpoint
+          turnId={header.turnId}
+          timestamp={header.createdAt}
+          reverted={isReverted}
+          pending={previewLoading || applying}
+        >
           <CollapsibleTrigger asChild>
-            <button
+            <ActionButton
               type="button"
               className="flex h-full min-w-0 flex-1 items-center gap-2 px-1 text-left text-ui-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused"
               aria-label={intl.formatMessage({
@@ -266,17 +272,31 @@ export function ConversationFileSummaryPanel({
                 )}
               />
               <span className="min-w-0 truncate font-medium">{filesChangedLabel}</span>
-              <span className="shrink-0 tabular-nums">
-                <span className="text-diff-added">+{summary.additions}</span>{" "}
-                <span className="text-diff-removed">-{summary.deletions}</span>
-              </span>
+              <DiffStats additions={summary.additions} deletions={summary.deletions} />
               {isReverted ? (
                 <span className="shrink-0 rounded-sm bg-input px-1.5 py-0.5 text-ui-xs text-foreground-subtle">
                   {intl.formatMessage({ id: "chat.changeSummary.reverted" })}
                 </span>
               ) : null}
-            </button>
+            </ActionButton>
           </CollapsibleTrigger>
+          {open && items.length > 0 && (
+            <Button
+              size="sm"
+              variant="ghost"
+              type="button"
+              aria-pressed={treeView}
+              onClick={() => setTreeView((v) => !v)}
+            >
+              {treeView
+                ? locale.startsWith("zh")
+                  ? "列表"
+                  : "List"
+                : locale.startsWith("zh")
+                  ? "文件树"
+                  : "Tree"}
+            </Button>
+          )}
           <FileRewindLockedHint
             locked={rewindLocked}
             triggerTestId={TID_V4_FILE_SUMMARY_UNDO_LOCKED}
@@ -289,20 +309,16 @@ export function ConversationFileSummaryPanel({
               onClick={handlePreviewRewind}
               title={intl.formatMessage({ id: "chat.changeSummary.rewind" })}
             >
-              {previewLoading || applying ? (
-                <LoaderCircle className="animate-spin" />
-              ) : (
-                <Undo2Icon />
-              )}
+              {previewLoading || applying ? <LoadingIcon /> : <Undo2Icon />}
               <span>{intl.formatMessage({ id: "chat.changeSummary.rewind" })}</span>
             </Button>
           </FileRewindLockedHint>
-        </div>
+        </AICheckpoint>
         <CollapsibleContent>
           <div className="grid w-full border-t border-border">
             {loadingDetails ? (
               <div className="flex h-8 items-center gap-2 px-2 text-ui-base text-foreground-subtle">
-                <LoaderCircle className="size-3.5 animate-spin" />
+                <LoadingIcon className="size-3.5" />
                 {intl.formatMessage({
                   id: "chat.changeSummary.rewindDialog.loading",
                 })}
@@ -313,6 +329,23 @@ export function ConversationFileSummaryPanel({
                   id: "chat.changeSummary.diffUnavailable",
                 })}
               </div>
+            ) : treeView && items.length ? (
+              <ChangedFileTree
+                className="max-w-full"
+                files={items.map((item) => ({
+                  path: toWorkspaceRelativePath(context.workspacePath, item.path),
+                  status: "modified" as const,
+                  additions: item.additions ?? 0,
+                  deletions: item.deletions ?? 0,
+                }))}
+                onSelect={(path) => {
+                  const item = items.find(
+                    (candidate) =>
+                      toWorkspaceRelativePath(context.workspacePath, candidate.path) === path,
+                  );
+                  if (item) openDiff(item, context);
+                }}
+              />
             ) : (
               items.map((item) => {
                 const relativePath = toWorkspaceRelativePath(context.workspacePath, item.path);
@@ -358,14 +391,7 @@ export function ConversationFileSummaryPanel({
                         </div>
                         {/* 修复原因：writeCount 是撤销预检使用的操作轨迹，摘要行已经用 +/- 表达最终结果；
                             在这里展示会把内部操作次数误当成变更指标，因此只在撤销弹窗保留。 */}
-                        <span className="flex shrink-0 items-center gap-2 tabular-nums text-ui-base">
-                          {item.additions > 0 ? (
-                            <span className="text-diff-added">+{item.additions}</span>
-                          ) : null}
-                          {item.deletions > 0 ? (
-                            <span className="text-diff-removed">-{item.deletions}</span>
-                          ) : null}
-                        </span>
+                        <DiffStats additions={item.additions} deletions={item.deletions} hideZero />
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         <Button

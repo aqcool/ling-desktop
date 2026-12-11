@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Clock, Ellipsis, FolderMinus, FolderX, Pencil, Pin } from "lucide-react";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Checkbox } from "@/components/ui/checkbox.js";
 import {
   DropdownMenu,
@@ -109,7 +109,7 @@ function MoreRootsTag({ roots }: { roots: VirtualProject["roots"] }) {
   return (
     <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger asChild>
-        <button
+        <ActionButton
           type="button"
           data-testid="project-management-more-roots"
           aria-label={formatCountMessage(intl, "projectManagement.moreRoots", roots.length)}
@@ -122,7 +122,7 @@ function MoreRootsTag({ roots }: { roots: VirtualProject["roots"] }) {
           }}
         >
           +{roots.length}
-        </button>
+        </ActionButton>
       </TooltipTrigger>
       <TooltipContent side="bottom" align="start" sideOffset={6}>
         <span className="flex min-w-0 flex-col gap-0.5 font-mono">

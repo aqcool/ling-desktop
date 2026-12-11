@@ -1,9 +1,10 @@
 /* eslint-disable max-lines -- TaskList 同时承接 workspace 列表渲染、行内操作和外部数据源兼容，先集中收口避免 UI 结构漂移。 */
+import EmptyState from "@/components/kokonutui/empty-state.js";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Settings2 } from "lucide-react";
 import type { ZCodeTaskMeta } from "@zcode/shared";
 import { TID_TASK_LIST, TID_TASK_EMPTY, TID_TASK_SETTINGS_BUTTON } from "@zcode/shared/test-ids";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu.js";
 import { toast } from "@/components/ui/toast.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -453,12 +454,9 @@ export const TaskList = memo(function TaskList({
             <TaskListLoadingHint />
           ) : visibleSourceTasks.length === 0 ? (
             showEmptyState ? (
-              <div
-                data-testid={TID_TASK_EMPTY}
-                className="px-8.5 py-2 text-ui-base text-foreground-subtlest"
-              >
+              <EmptyState compact data-testid={TID_TASK_EMPTY}>
                 {intl.formatMessage({ id: "taskList.noTasks" })}
-              </div>
+              </EmptyState>
             ) : null
           ) : (
             <ContextMenu
@@ -493,14 +491,14 @@ export const TaskList = memo(function TaskList({
         </div>
         {hasMore && onShowMore ? (
           <div className="pl-8.5">
-            <button
+            <ActionButton
               type="button"
               data-task-list-show-more="true"
               className="rounded-sm bg-transparent p-0 text-ui-sm text-foreground-subtle outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
               onClick={onShowMore}
             >
               {intl.formatMessage({ id: "taskList.showMore" })}
-            </button>
+            </ActionButton>
           </div>
         ) : null}
       </div>

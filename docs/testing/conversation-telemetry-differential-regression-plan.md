@@ -203,7 +203,7 @@ payload。这里的“已验证”不等于 formal E2E 晋升：新差分 spec �
 事件缺失/重复、消息关联错误、第二轮累计第一轮 step 仍失败。顶层报文和 ARMS 外壳仍严格检查。
 双版本 comparator 的 key set 比较保持不变；下面的归一化白名单只适用于双版本差分。
 
-本例字段合同维护在 `packages/desktop/test/e2e/fixtures/telemetry/agent-step-message-scope-fields.json`：
+本例字段合同维护在 `apps/desktop/test/e2e/fixtures/telemetry/agent-step-message-scope-fields.json`：
 `required` 是必填集合，`optional` 是既有可选字段，`additions` 是已核实的新增字段及 Git 依据。
 自动归并只写 additions，不把观察到一次的字段提升为必填，也不删除或放宽原有合同。
 
@@ -239,9 +239,9 @@ payload。这里的“已验证”不等于 formal E2E 晋升：新差分 spec �
 也可使用已保存的本轮 capture 独立执行维护：
 
 ```bash
-pnpm --filter @zcode/desktop e2e:telemetry:fields --capture <capture.json> --artifact-dir <report-directory>
+pnpm --filter @ling/desktop e2e:telemetry:fields --capture <capture.json> --artifact-dir <report-directory>
 # 只查看依据和建议，不更新合同
-pnpm --filter @zcode/desktop e2e:telemetry:fields --capture <capture.json> --artifact-dir <report-directory> --no-sync
+pnpm --filter @ling/desktop e2e:telemetry:fields --capture <capture.json> --artifact-dir <report-directory> --no-sync
 ```
 
 独立命令的输入使用本例 `ZCODE_TELEMETRY_PARITY_CAPTURE_PATH` 生成的
@@ -300,7 +300,7 @@ ID 不删除，按首次出现映射为 `SESSION_1`、`MESSAGE_1`、`TOOL_1` 等
 ### 差分产物
 
 ```text
-packages/desktop/.e2e-artifacts/telemetry-parity/<run-id>/<case-id>/
+apps/desktop/.e2e-artifacts/telemetry-parity/<run-id>/<case-id>/
 ├── legacy/capture.raw.json
 ├── legacy/arms-final.raw.jsonl
 ├── current/capture.raw.json

@@ -44,7 +44,7 @@ test("会话控制核心拒绝环境 IO 与宿主实现依赖", async () => {
       "react",
       "@zcode/services",
       "@zcode/shared/zcode-protocol-v4",
-      "@zcode/core",
+      "@zcode/session-runtime",
       "../../../../services/src/node.js",
     ]) {
       const diagnostics = await lint(

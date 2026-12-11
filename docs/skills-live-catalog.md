@@ -88,7 +88,7 @@ sequenceDiagram
 - 当前目录按显示名排序，指纹不在已发集合里的行进入本次公告。没有新行时不追加。
 - 删除的 skill 不发通知；模型调用它时 `Skill` tool 返回 `Unknown skill: <name>`（端口抛 `SkillNotFoundError`，
   message 仍是 `Skill not found: <name>`；目录里有编辑距离不超过 2 的名称时加 `. Did you mean <other>?`，
-  规则见 `apps/zcode-cli/docs/design/v2/tool/00-tool-change-chain.md`「工具错误的包装与文字」）。删除后用相同内容恢复，不重发。
+  规则见 `tools/zcode-cli/docs/design/v2/tool/00-tool-change-chain.md`「工具错误的包装与文字」）。删除后用相同内容恢复，不重发。
 - 内容变化（描述、`when_to_use`、别名、路径、限定名）产生新指纹，在同一头部下重发这一行。
 - 本次公告超过 `skills.metadataBudget` 时，本次所有行降级为名称加路径，与现有规则相同。
 - 工具表里没有 `Skill` 时不发列表，主会话和 subagent 规则相同。改动前 subagent 不检查工具表，总带列表；现在 `tools` 里没有 `Skill` 的自定义 subagent 收不到列表（Explore 带 `Skill`，不受影响）。

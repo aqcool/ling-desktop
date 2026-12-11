@@ -27,7 +27,7 @@ import {
   testId,
 } from "@zcode/shared/test-ids";
 import type { ModelSelectionView } from "@zcode/services";
-import { Button } from "@/components/ui/button.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
 import {
   Select,
@@ -40,11 +40,8 @@ import { Switch } from "@/components/ui/switch.js";
 import { SettingsSearchInput } from "@/settings/SettingsSearchInput.js";
 import { SettingsFormActions } from "@/settings/SettingsFormActions.js";
 import { toast } from "@/components/ui/toast.js";
-import {
-  ModelConfigSelect,
-  type ModelSelectFooterAction,
-  type ModelSelectGroup,
-} from "@/ModelConfigSelect.js";
+import type { ModelSelectGroup } from "@/lib/modelSelectionGroups.js";
+import AIModelSelector, { type ModelAction } from "@/components/kokonutui/ai-model-selector.js";
 import { cn } from "@/components/lib/utils.js";
 import { logger } from "@/logger.js";
 import { settingsResourceRowInteraction } from "@/settings/settingsResourceRowInteraction.js";
@@ -90,7 +87,6 @@ import type { StorePluginItem } from "@/settings/pluginStoreListing.js";
 import { usePluginManagementStore } from "@/store/pluginManagementStore.js";
 
 const AGENT_COLORS: AgentColor[] = [...SUBAGENT_COLORS];
-const MODEL_ITEM_NEVER_LOCKED = () => false;
 const INHERIT_MODEL_VALUE = "inherit";
 const TOOL_OPTIONS = [
   "Read",
@@ -416,7 +412,7 @@ function ToolCheckbox({
   onToggle: () => void;
 }) {
   return (
-    <button
+    <ActionButton
       type="button"
       role="checkbox"
       aria-checked={checked}
@@ -445,7 +441,7 @@ function ToolCheckbox({
       {RISKY_TOOLS.has(label) ? (
         <span className="size-1.5 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
       ) : null}
-    </button>
+    </ActionButton>
   );
 }
 
@@ -750,7 +746,7 @@ function SubagentModelOverrideControl({
     },
     [config.model, modelGroups, modelCatalogStatus, modelSelectionView, persistConfig],
   );
-  const footerActions = useMemo<ModelSelectFooterAction[]>(
+  const footerActions = useMemo<ModelAction[]>(
     () => [
       {
         key: "subagent-model:built-in-default",
@@ -770,24 +766,16 @@ function SubagentModelOverrideControl({
           data-model-current-value={value}
           className="inline-flex min-w-0"
         >
-          <ModelConfigSelect
-            modelGroups={modelGroups}
-            normalizedValue={value}
-            triggerLabel={triggerLabel}
-            showManageModelsAction={false}
-            lockReasonMessage=""
-            isItemLocked={MODEL_ITEM_NEVER_LOCKED}
-            onValueChange={handleValueChange}
-            footerActions={footerActions}
-            manageModelsLabel={intl.formatMessage({
-              id: "chat.toolbar.model.manageModels",
-            })}
-            contentSide="top"
-            contentAlign="end"
-            focusSelectorOnClose={null}
-            labelVisibilityClassName="inline-flex min-w-0"
-            triggerClassName="h-8 w-fit max-w-52 min-w-0 justify-between rounded-lg border border-input-border bg-input px-3 py-1.5 text-foreground hover:border-input-border-hover hover:bg-input focus-visible:border-input-border-focused focus-visible:bg-input-focused"
-            triggerLabelClassName="inline-flex min-w-0 truncate text-left"
+          <AIModelSelector
+            closeOnSelect
+            groups={modelGroups}
+            value={value}
+            label={triggerLabel}
+            onChange={handleValueChange}
+            actions={footerActions}
+            side="top"
+            align="end"
+            className="h-8 w-fit max-w-52 min-w-0 justify-between rounded-lg border border-input-border bg-input px-3 py-1.5 text-foreground hover:border-input-border-hover hover:bg-input focus-visible:border-input-border-focused focus-visible:bg-input-focused"
             disabled={disabled || pending}
           />
         </span>
@@ -893,7 +881,7 @@ function SubagentForm({
         model,
       })
     : intl.formatMessage({ id: "settings.subagents.model.select" });
-  const footerActions = useMemo<ModelSelectFooterAction[]>(
+  const footerActions = useMemo<ModelAction[]>(
     () => [
       {
         key: "subagent-model:inherit",
@@ -1104,7 +1092,7 @@ function SubagentForm({
               aria-hidden="true"
             />
             {AGENT_COLORS.map((option) => (
-              <button
+              <ActionButton
                 key={option}
                 type="button"
                 role="radio"
@@ -1123,7 +1111,7 @@ function SubagentForm({
                   idle
                   className="size-5"
                 />
-              </button>
+              </ActionButton>
             ))}
           </div>
         </div>
@@ -1132,26 +1120,18 @@ function SubagentForm({
             {intl.formatMessage({ id: "settings.subagents.form.model.label" })}
           </FormFieldLabel>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <ModelConfigSelect
-              modelGroups={modelSelectGroups}
-              normalizedValue={model}
-              triggerLabel={modelTriggerLabel}
-              showManageModelsAction={Boolean(onManageModels)}
-              lockReasonMessage=""
-              isItemLocked={MODEL_ITEM_NEVER_LOCKED}
-              onValueChange={handleModelChange}
-              footerActions={footerActions}
-              manageModelsLabel={intl.formatMessage({
-                id: "chat.toolbar.model.manageModels",
-              })}
+            <AIModelSelector
+              closeOnSelect
+              groups={modelSelectGroups}
+              value={model}
+              label={modelTriggerLabel}
+              onChange={handleModelChange}
+              actions={footerActions}
               onManageModels={onManageModels}
               // 聊天工具栏的模型菜单默认向上弹；Subagents add/edit 表单位于设置页正文，
               // 菜单项应贴着按钮下方展开，避免覆盖上面的表单字段。
-              contentSide="bottom"
-              focusSelectorOnClose={null}
-              labelVisibilityClassName="inline-flex min-w-0"
-              triggerClassName="h-8 w-fit max-w-full min-w-0 justify-between rounded-lg border border-input-border bg-input bg-clip-border px-3 py-1.5 text-foreground hover:border-input-border-hover hover:bg-input focus-visible:border-input-border-focused focus-visible:bg-input-focused"
-              triggerLabelClassName="inline-flex min-w-0 truncate text-left"
+              side="bottom"
+              className="h-8 w-fit max-w-full min-w-0 justify-between rounded-lg border border-input-border bg-input bg-clip-border px-3 py-1.5 text-foreground hover:border-input-border-hover hover:bg-input focus-visible:border-input-border-focused focus-visible:bg-input-focused"
             />
             <SubagentReasoningField
               intl={intl}

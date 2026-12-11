@@ -66,4 +66,4 @@
 - UI 单测：`packages/ui/test/projectEditorLayout.test.ts` 覆盖字段顺序、5 种状态的圆点与文字、已有项目提示行、空态文案、返回按钮位置与焦点。
 - E2E：`project-device-selection`、`existing-remote-project`、`virtual-project-mobile`、`background-connection` 中受影响的选择器同步更新。2026-10-15 桌面 3 个用例在本地 SSH 容器通过；手机用例未运行。
 - 视觉：深浅两种主题、中英文、1440 / 480 窗口宽度，取自桌面 E2E 截图。
-- 2026-10-16 字段对调：布局单测 6/6 通过；真实 `ProjectEditor` 浏览器挂载在 390 / 1200px、Zai Light / Dark、中英文共 8 组通过，检查本地与远程布局、已有项目入口随设备移动、Tab 顺序和名称保留。截图与几何数据位于 `packages/desktop/.e2e-artifacts/project-editor-order/`；桌面 SSH 与手机远控 E2E 断言已同步，本轮未重跑完整链路。
+- 2026-10-16 字段对调：布局单测 6/6 通过；真实 `ProjectEditor` 浏览器挂载在 390 / 1200px、Zai Light / Dark、中英文共 8 组通过，检查本地与远程布局、已有项目入口随设备移动、Tab 顺序和名称保留。截图与几何数据位于 `apps/desktop/.e2e-artifacts/project-editor-order/`；桌面 SSH 与手机远控 E2E 断言已同步，本轮未重跑完整链路。

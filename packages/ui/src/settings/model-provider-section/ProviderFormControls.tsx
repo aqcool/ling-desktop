@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import type { ProviderSettingsFormModel } from "@/lib/providerSettingsFormTypes.js";
 import type { ModelConnectivityResult } from "@zcode/shared";
-import { LoaderCircle, Trash2, Unplug } from "lucide-react";
+import { Trash2, Unplug } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { Button } from "@/components/ui/button.js";
 import { ModelInputCapabilityBadge } from "@/components/ModelInputCapabilityBadge.js";
 import { Switch } from "@/components/ui/switch.js";
@@ -220,7 +221,7 @@ export function ModelRowInput({
   ]);
 
   const testIcon = isTesting ? (
-    <LoaderCircle className="size-3.5 text-foreground-subtle animate-spin" />
+    <LoadingIcon className="size-3.5 text-foreground-subtle" />
   ) : (
     <Unplug className="size-3.5 text-foreground-subtle" />
   );

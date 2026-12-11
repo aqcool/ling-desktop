@@ -67,7 +67,7 @@ effectiveOptions[pluginId] = {
 ```
 
 私有 Workspace 配置只覆盖用户保存的字段，其余字段继续继承 User 配置。存储与清除规则见
-[插件兼容规格](../../apps/zcode-cli/docs/design/v2/plugin-compat.md#sensitive-option-storage)。
+[插件兼容规格](../../tools/zcode-cli/docs/design/v2/plugin-compat.md#sensitive-option-storage)。
 
 ## 3. Persistence ownership
 

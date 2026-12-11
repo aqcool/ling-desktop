@@ -1,3 +1,4 @@
+import { ActionButton } from "@/components/ui/button.js";
 import { useMemo } from "react";
 import { CheckIcon, MinusIcon } from "lucide-react";
 import type { SettingsSyncCategory, SettingsSyncDiscoveryResult } from "@zcode/shared";
@@ -109,7 +110,7 @@ export function SettingsSyncSelectionStep(props: {
         return (
           <div key={category} className="flex w-full flex-col gap-1">
             <div className="flex w-full items-center gap-3 rounded-lg p-3 text-left transition-colors hover:bg-surface-hover/50">
-              <button
+              <ActionButton
                 type="button"
                 className="flex size-5 shrink-0 items-center justify-start"
                 disabled={total === 0}
@@ -138,7 +139,7 @@ export function SettingsSyncSelectionStep(props: {
                     <MinusIcon className="size-3.5" />
                   ) : null}
                 </div>
-              </button>
+              </ActionButton>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 text-ui-base">
                   <div className="text-ui-base font-medium leading-none text-foreground">
@@ -155,7 +156,7 @@ export function SettingsSyncSelectionStep(props: {
                 const key = getSelectionKey(agent.agent, category);
                 const checked = selected.has(key);
                 return (
-                  <button
+                  <ActionButton
                     key={key}
                     type="button"
                     onClick={() => props.onToggleSelection(key)}
@@ -182,7 +183,7 @@ export function SettingsSyncSelectionStep(props: {
                         </div>
                       </div>
                     </div>
-                  </button>
+                  </ActionButton>
                 );
               })}
             </div>

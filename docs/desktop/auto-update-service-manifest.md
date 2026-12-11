@@ -16,7 +16,7 @@ CA PEM 文件可以包含完整服务链或“根 CA + 服务端叶证书”。�
 
 名称约束按每一级 CA 分别施加：同一级 permittedSubtrees 内是候选集合，不同 CA 之间必须全部满足；任一级 excludedSubtrees 命中即拒绝。检查每张后代证书的所有 DNS/IP SAN，不能只检查用于本次连接的名字。自颁发中间证书沿用路径验证的例外，但最终叶证书不能跳过。此补充验证支持 ASCII DNS 名和 IPv4/IPv6 地址及掩码；带约束的通配符 SAN、其他名称类型的约束、非零 minimum 或显式 maximum 等未可靠支持的形式拒绝放行，不静默忽略。普通无名称约束的链保持原行为。
 
-回归入口 `node packages/desktop/scripts/auto-update-ca-constraints-smoke.mjs` 同时检查策略回调与实际 updater HTTPS。`--app <完整包可执行文件>` 在隔离数据目录中运行真实完整包，使用同组证书验证，不替换包内策略实现。
+回归入口 `node apps/desktop/scripts/auto-update-ca-constraints-smoke.mjs` 同时检查策略回调与实际 updater HTTPS。`--app <完整包可执行文件>` 在隔离数据目录中运行真实完整包，使用同组证书验证，不替换包内策略实现。
 该入口同时接入 `test:auto-update-source-security` 的 MR 自动 job，网络策略或回归脚本改动会触发；完整签名包验收仍单独记录，源码夹具不冒充完整包。
 
 2026-11-02 验证：旧完整包 3.17.112 可实际放行畸形 CA keyUsage、扩大后的名称约束及越界的第二个 SAN。修复后启用自动更新的 production 完整签名包 3.17.113，通过新增 18 个约束场景与原 34 个 TLS 场景；真实下载完整 ZIP 时，原生关闭和“后台下载”均不取消任务，重开读到当前进度，完成后可再次打开，实际只下载一次且不执行安装。源码窗口生命周期 E2E 另行通过。此为隔离合成证书和本地更新源，不代表生产网络、Apple 公证或其他操作系统验收。
@@ -33,7 +33,7 @@ CA PEM 文件可以包含完整服务链或“根 CA + 服务端叶证书”。�
 确认代理收到请求、字节数与校验一致；检查 no-proxy 可以直连本地服务器，
 断流后由用户重试可下载完成。该场景不承诺断点续传，也不代表原反馈已确认同一根因。
 在仓库根目录执行 `pnpm install --frozen-lockfile` 后，运行
-`node packages/desktop/scripts/auto-update-network-smoke.mjs`，证据保存在 `.e2e-artifacts`。
+`node apps/desktop/scripts/auto-update-network-smoke.mjs`，证据保存在 `.e2e-artifacts`。
 该入口直接使用的 `esbuild` 由 desktop 包声明为开发依赖，不能依赖其他包提升到根目录的副本。
 该回归入口按正式主进程的 ESM 格式构建，并保持 `electron-updater` 为外部依赖，
 同时覆盖 CommonJS 依赖的加载边界；不得用 CJS 打包将不兼容的命名导入转换掉。
@@ -64,7 +64,7 @@ Token 只用于 manifest 请求，不写入 URL、日志或 updater 全局请求
 下载不携带该 Token。凭据读取失败时，只记录固定、不含异常正文的 warn，继续发送不带
 Authorization 的 manifest 请求；不清理登录态。Token 内容不合法时也省略该头。
 
-回归入口 `node packages/desktop/scripts/auto-update-source-security-smoke.mjs` 使用隔离
+回归入口 `node apps/desktop/scripts/auto-update-source-security-smoke.mjs` 使用隔离
 Electron 和本地 HTTP 服务，检查未登录、登录、切账号、退出、非法字符、读取抛错及恢复后的
 请求头，并确认下载请求不携带登录 Token、降级日志不含异常正文；同一场景也随
 `--appimage`、`--nsis` 运行。
@@ -212,7 +212,7 @@ skippedElectronUpdateVersions?: Partial<Record<"stable" | "preview", string>>;
 
 自定义 CA 只增加信任锚。验证路径内的 critical 扩展必须能够解析，且属于当前链验证器、域名校验或显式用途校验支持的扩展；未知或未支持的 critical 扩展一律拒绝，未知非 critical 扩展不改变信任。叶证书未声明 keyUsage 时保持无此限制；声明后必须允许 digitalSignature，以支持当前 Chromium 的 TLS 握手中的服务端数字签名。仅 cRLSign、keyEncipherment 或 keyAgreement 不能作为服务端签名许可。保留 EKU、链签名、有效期、域名、密钥强度及 pathLen 检查。
 
-回归入口：`node packages/desktop/scripts/auto-update-network-smoke.mjs`，同时检查验证回调及真实 updater Session 的 HTTPS 请求，覆盖未知 critical／非 critical 扩展、未支持的 critical 扩展、有无 keyUsage 与有效／无效用途；最终在隔离签名完整包复验同一边界。
+回归入口：`node apps/desktop/scripts/auto-update-network-smoke.mjs`，同时检查验证回调及真实 updater Session 的 HTTPS 请求，覆盖未知 critical／非 critical 扩展、未支持的 critical 扩展、有无 keyUsage 与有效／无效用途；最终在隔离签名完整包复验同一边界。
 
 2026-11-02 验证：旧签名完整包 3.16.105 在真实 updater HTTPS 请求中错误接受未知和未支持的 critical 扩展；修复候选签名完整包 3.17.110 的 30 个场景全部通过。完整包覆盖上述拒绝路径、keyUsage、有效 CA 链、AKI／PSS 与既有安全边界；源码 Electron 回归另覆盖代理、直连和断流后重试。此结论为隔离 macOS 完整包验证，不包含 Windows／Linux 原机或公证分发验收。
 
@@ -248,6 +248,6 @@ pnpm dev:desktop:prod
 
 ## 普通更新窗口关闭回归
 
-候选 E2E：packages/desktop/test/e2e/ui-shell/updates/manual-review/pending/update-window-background-download.test.mjs，直接用 node --test 运行。采用真实 Electron 窗口、生产更新窗口函数、生产 updater owner 和生产 UI；仅替换宿主启动、网络下载源和原生安装动作，不连接用户账号或更新服务。
+候选 E2E：apps/desktop/test/e2e/ui-shell/updates/manual-review/pending/update-window-background-download.test.mjs，直接用 node --test 运行。采用真实 Electron 窗口、生产更新窗口函数、生产 updater owner 和生产 UI；仅替换宿主启动、网络下载源和原生安装动作，不连接用户账号或更新服务。
 
 验收包含：下载中系统关闭与“后台下载”、关闭后传输继续、现有入口重开同一进度、隐藏时完成/失败后重开、连续关闭重开、关闭后迟到的加载结果、监听回收、关闭不触发取消/安装、真正 app.quit 沿用退出准备，以及 Zai Light/Dark × 中/英界面。未在原生 Windows/Linux 跑过不得将其列为通过。候选测试不自动转正或加入正式套件。

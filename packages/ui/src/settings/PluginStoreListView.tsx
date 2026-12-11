@@ -1,3 +1,6 @@
+import { ActionButton } from "@/components/ui/button.js";
+import EmptyState from "@/components/kokonutui/empty-state.js";
+import BentoGrid from "@/components/kokonutui/bento-grid.js";
 import { useUiPluginRecommendations } from "@/plugin-ui/index.js";
 import { useIsOfficeMode } from "@/hooks/useInterfaceMode.js";
 /* eslint-disable max-lines -- 商店列表页把搜索/公开-社区-个人分段/Featured/分类折叠聚合成一个连贯浏览面，拆散反而难以维持 1:1 布局。 */
@@ -211,9 +214,9 @@ export function PluginStoreListView({
           )}
         >
           {searchResults.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border px-4 py-3 text-ui-base text-foreground-subtle">
+            <EmptyState>
               {intl.formatMessage({ id: "settings.plugins.store.searchEmpty" })}
-            </p>
+            </EmptyState>
           ) : (
             <CardGrid items={searchResults} actions={actions} locale={locale} />
           )}
@@ -221,12 +224,9 @@ export function PluginStoreListView({
       ) : segment !== "personal" ? (
         <>
           {segment === "community" && segmentItems.length === 0 && !loading ? (
-            <p
-              data-testid="plugin-store-community-empty"
-              className="py-8 text-center text-ui-base text-foreground-subtle"
-            >
+            <EmptyState data-testid="plugin-store-community-empty">
               {intl.formatMessage({ id: "settings.plugins.store.communityEmpty" })}
-            </p>
+            </EmptyState>
           ) : null}
           {loading ||
           categoryGroups.length > 0 ||
@@ -269,20 +269,20 @@ export function SegmentPill({
   testId: string;
 }) {
   return (
-    <button
+    <ActionButton
       type="button"
       data-testid={testId}
       aria-pressed={active}
       className={cn(
         "rounded-full px-3 py-1 text-ui-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused",
         active
-          ? "bg-selected text-foreground"
+          ? "bg-primary text-primary-foreground shadow-xs"
           : "text-foreground-subtle hover:bg-hover hover:text-foreground",
       )}
       onClick={onClick}
     >
       {label}
-    </button>
+    </ActionButton>
   );
 }
 
@@ -298,7 +298,7 @@ function StoreSection({
   return (
     <section className={className}>
       <div className="px-2 pb-2">
-        <h2 className="text-ui-lg font-medium text-foreground">{title}</h2>
+        <h2 className="text-ui-lg font-semibold tracking-tight text-foreground">{title}</h2>
       </div>
       <div aria-hidden="true" className="h-px bg-surface" />
       <div className="mt-2">{children}</div>
@@ -316,11 +316,14 @@ function CardGrid({
   locale: string;
 }) {
   return (
-    <div className="grid gap-x-6 gap-y-1 @min-[40rem]/plugin-store:grid-cols-2">
-      {items.map((item) => (
-        <PluginStoreCard key={item.id} item={item} actions={actions} locale={locale} />
-      ))}
-    </div>
+    <BentoGrid
+      items={items.map((item) => ({
+        id: item.id,
+        title: resolveItemDisplayName(item, locale),
+        defaultSpan: 3,
+        render: () => <PluginStoreCard item={item} actions={actions} locale={locale} />,
+      }))}
+    />
   );
 }
 
@@ -348,7 +351,7 @@ function CollapsibleCardGroup({
     <div>
       <CardGrid items={visible} actions={actions} locale={locale} />
       {hidden.length > 0 ? (
-        <button
+        <ActionButton
           type="button"
           data-testid="plugin-store-group-toggle"
           data-group-key={groupKey}
@@ -381,9 +384,9 @@ function CollapsibleCardGroup({
                   },
                 )}
           </span>
-        </button>
+        </ActionButton>
       ) : expanded && items.length > CATEGORY_VISIBLE_LIMIT ? (
-        <button
+        <ActionButton
           type="button"
           data-testid="plugin-store-group-toggle"
           data-group-key={groupKey}
@@ -391,7 +394,7 @@ function CollapsibleCardGroup({
           onClick={() => onToggle(groupKey)}
         >
           {intl.formatMessage({ id: "settings.plugins.store.showLess" })}
-        </button>
+        </ActionButton>
       ) : null}
     </div>
   );
@@ -420,7 +423,7 @@ function PublicSegment({
   const isEmpty = featuredItems.length === 0 && categoryGroups.length === 0;
   if (isEmpty) {
     return (
-      <p className="rounded-xl border border-dashed border-border px-4 py-3 text-ui-base text-foreground-subtle">
+      <EmptyState loading={loading}>
         {loading
           ? intl.formatMessage({
               id: "settings.plugins.marketplace.catalogLoading",
@@ -428,7 +431,7 @@ function PublicSegment({
           : intl.formatMessage({
               id: "settings.plugins.marketplacePlugins.empty",
             })}
-      </p>
+      </EmptyState>
     );
   }
   return (
@@ -483,9 +486,7 @@ function PersonalSegment({
   const { intl } = useZCodeIntl();
   if (groups.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-border px-4 py-3 text-ui-base text-foreground-subtle">
-        {intl.formatMessage({ id: "settings.plugins.store.personalEmpty" })}
-      </p>
+      <EmptyState>{intl.formatMessage({ id: "settings.plugins.store.personalEmpty" })}</EmptyState>
     );
   }
   return (

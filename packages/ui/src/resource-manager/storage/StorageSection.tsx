@@ -3,7 +3,8 @@
  * 数据来自 useStorageUsage（main 进程 StorageService 经 preload 桥的投影）；本组件只持有 UI 选择态：
  * 选中的磁盘、打开的类别明细、待确认的清理目标。
  */
-import { LoaderCircle, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
+import { LoadingIcon } from "@/components/ui/spinner.js";
 import { useCallback, useMemo, useState } from "react";
 import {
   groupStorageRootsByVolume,
@@ -155,7 +156,7 @@ export function StorageSection({
           data-state={status}
           className="flex items-center gap-1.5 text-ui-caption text-foreground-subtle"
         >
-          {scanning ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : null}
+          {scanning ? <LoadingIcon className="size-3.5" aria-hidden="true" /> : null}
           {scanning
             ? intl.formatMessage({ id: "resourceManager.storage.scanning" })
             : snapshot?.finishedAt

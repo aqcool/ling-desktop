@@ -1,3 +1,4 @@
+import { modalSurface } from "@/components/kokonutui/morph-popover.js";
 import * as React from "react";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { Dialog as DialogPrimitive } from "radix-ui";
@@ -37,7 +38,7 @@ function DialogOverlay({
       className={cn(
         // Linux 旧标题栏避让让模态遮罩从 48px 以下开始，窗口顶部仍保持高亮且 tooltip 可见。
         // renderer 自绘窗控位于同一窗口，模态态应与其它平台一致覆盖完整视口。
-        "fixed inset-0 isolate z-50 bg-black/60 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/30 dark:bg-black/55 duration-150 motion-reduce:animate-none supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className,
       )}
       {...props}
@@ -70,7 +71,8 @@ function DialogContent({
           // max-width（日文反馈窗口在 480px 窗口下内容 501px > 弹窗 446px），溢出部分被裁，
           // 聚焦时还会被浏览器横向滚动导致左侧被截。这里把列轨道固定为 minmax(0,1fr)，
           // 内容宽度永远不超过弹窗，由内部元素自行换行或截断。见 docs/ui/feedback-dialog-narrow-window-layout.md。
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] grid-cols-[minmax(0,1fr)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-popover-border bg-popover p-4 text-ui-base/relaxed text-foreground shadow-md duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 [app-region:no-drag]",
+          modalSurface,
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] grid-cols-[minmax(0,1fr)] -translate-x-1/2 -translate-y-1/2 gap-4 p-4 text-ui-base/relaxed text-foreground outline-none [app-region:no-drag]",
           className,
         )}
         {...props}
