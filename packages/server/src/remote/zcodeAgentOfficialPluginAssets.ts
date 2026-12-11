@@ -5,7 +5,6 @@ export const REMOTE_AGENT_OFFICIAL_PLUGIN_DIR_NAME = "packages";
 export const REMOTE_AGENT_OFFICIAL_PLUGIN_PACKAGE_NAMES = [
   "android-emulator-plugin",
   "browser-use-plugin",
-  "zcode-cua-plugin",
   "documents-plugin",
   "pdf-plugin",
   "presentations-plugin",
@@ -14,7 +13,6 @@ export const REMOTE_AGENT_OFFICIAL_PLUGIN_PACKAGE_NAMES = [
   "ios-simulator-plugin",
   "skill-creator-plugin",
   "plugin-creator-plugin",
-  "zcode-guide-plugin",
   "visualize-plugin",
   "design-plugin",
 ] as const;

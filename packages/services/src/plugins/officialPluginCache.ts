@@ -14,7 +14,6 @@ export const DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS: ReadonlySet<string> = new Set(
   // （见 @zcode/shared 的同名集合注释）；这份没有机械对照单测兜着，漏掉只会静默分叉。
   "node-repl-host@zcode-plugins-official",
   "skill-creator@zcode-plugins-official",
-  "zcode-guide@zcode-plugins-official",
 ]);
 
 export interface OfficialPluginCacheRoot {

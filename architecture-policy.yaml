@@ -2480,3 +2480,8 @@ exceptions:
       - packages/runtime/workspace/src/desktop.ts
       - packages/runtime/workspace/src/process/coverage.ts
     reason: Workspace runtime 重组拆出的入口与引擎装配文件，接管整个 workspace-runtime 目录另行处理。
+  - id: office-suggested-prompts-retire-zcode-guide
+    rule: unmanaged-new-file
+    paths:
+      - packages/ui/src/v4/officeSuggestedPrompts.ts
+    reason: 仅移除已退役的 zcode-guide 推荐卡片条目，不改变推荐池结构与模块边界。
