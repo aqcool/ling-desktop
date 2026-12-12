@@ -30,7 +30,6 @@ import {
   resolveConversationTurnWorkDurationMs,
   resolveConversationTurnWorkStatus,
 } from "@/v4/conversationTurnWorkSegments.js";
-import { markHighspeedOutputFooterUnits } from "@/highspeed/highspeedOutputFooter.js";
 
 export type { AssistantWorkRow, ConversationTurnFlowItem } from "@/v4/conversationTurnFlowItems.js";
 export type {
@@ -492,14 +491,9 @@ function buildRenderUnits(
     materialize(unit, index, units.length, options),
   );
   const keptUnits = materializedUnits.filter(shouldKeepRenderUnit);
-  const normalizedUnits = keptUnits.map((unit, index) =>
+  return keptUnits.map((unit, index) =>
     normalizeRenderUnitPosition(unit, index, keptUnits.length, options),
   );
-  return markHighspeedOutputFooterUnits(normalizedUnits, options.nowMs ?? Date.now());
-}
-
-function hasHighspeedCard(unit: ConversationTurnRenderUnit): boolean {
-  return unit.visibleUserInputs.some((row) => row.highspeed !== undefined);
 }
 
 /** 与 rows 分区对应的 render unit（spec：docs/ui/chat-virtual-scroll.md「每帧派生成本」）。 */
@@ -598,20 +592,13 @@ export function createConversationTurnRenderUnitsSelector() {
     return entry;
   };
 
-  // 卡级 footer 每次重新收口；仅当数值与其他派生字段都未变时复用上一份最终 unit。
   const reuseFinal = (
     unit: ConversationTurnRenderUnit,
     lookup: (key: string) => ConversationTurnRenderUnit | undefined,
   ): ConversationTurnRenderUnit => {
     const old = lookup(unit.key);
     if (!old || old === unit) return unit;
-    const target = unit.highspeedOutputFooterTarget;
-    const oldTarget = old.highspeedOutputFooterTarget;
-    return sameFields(unit, old, "highspeedOutputFooterTarget") &&
-      target?.cardId === oldTarget?.cardId &&
-      sameFields(target?.metrics, oldTarget?.metrics)
-      ? old
-      : unit;
+    return sameFields(unit, old) ? old : unit;
   };
 
   const isHistoryReusable = (
@@ -673,7 +660,7 @@ export function createConversationTurnRenderUnitsSelector() {
         ),
         resolver: currentOptions.pluginUiPinResolver,
         units,
-        cardIndexes: units.flatMap((unit, index) => (hasHighspeedCard(unit) ? [index] : [])),
+        cardIndexes: [],
       };
     }
 
@@ -725,34 +712,19 @@ export function createConversationTurnRenderUnitsSelector() {
       historyUnits = history.tailDropped.units;
     }
 
-    const cardIndexes = history.cardIndexes;
-    const marked = markHighspeedOutputFooterUnits(
-      [...cardIndexes.map((index) => historyUnits[index]!), ...tailUnits],
-      currentOptions.nowMs,
-    );
     const historyLookup = (key: string) =>
       previousHistoryFinalByKey.get(key) ?? previousTailFinalByKey.get(key);
-    const markedCards = cardIndexes.map((_, index) => reuseFinal(marked[index]!, historyLookup));
-    const previousFinal = historyFinal;
-    if (
-      previousFinal?.base !== historyUnits ||
-      cardIndexes.some((unitIndex, index) => previousFinal.units[unitIndex] !== markedCards[index])
-    ) {
+    if (historyFinal?.base !== historyUnits) {
       const units = historyUnits.map((unit) => reuseFinal(unit, historyLookup));
-      cardIndexes.forEach((unitIndex, index) => {
-        units[unitIndex] = markedCards[index]!;
-      });
       historyFinal = { base: historyUnits, units };
       historyFinalByKey = new Map(units.map((unit) => [unit.key, unit]));
     }
-    const tailFinal = marked
-      .slice(cardIndexes.length)
-      .map((unit) =>
-        reuseFinal(
-          unit,
-          (key) => previousTailFinalByKey.get(key) ?? previousHistoryFinalByKey.get(key),
-        ),
-      );
+    const tailFinal = tailUnits.map((unit) =>
+      reuseFinal(
+        unit,
+        (key) => previousTailFinalByKey.get(key) ?? previousHistoryFinalByKey.get(key),
+      ),
+    );
     tailFinalByKey = new Map(tailFinal.map((unit) => [unit.key, unit]));
     return { history: historyFinal!.units, tail: tailFinal };
   };

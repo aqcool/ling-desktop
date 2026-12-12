@@ -84,7 +84,6 @@
   "apps/desktop/test/electronBuilderSecurity.test.ts",
   "apps/desktop/test/ensureElectronRuntime.test.ts",
   "apps/desktop/test/genUiPresentationClipboard.test.ts",
-  "apps/desktop/test/highspeedE2EMockEnv.test.ts",
   "apps/desktop/test/macElectronLocales.test.ts",
   "apps/desktop/test/macosUpdateManifest.test.ts",
   "apps/desktop/test/mcpAppsHostRunner.test.ts",

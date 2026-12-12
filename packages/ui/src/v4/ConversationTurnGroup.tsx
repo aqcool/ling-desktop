@@ -47,15 +47,6 @@ import {
   type CronCreateAutomationSummary,
 } from "@/ToolCallBlocks/renderers/cron-create.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-import { HighspeedShareDialog } from "@/highspeed/HighspeedShareNoticeCard.js";
-import { isHighspeedShareEligible } from "@/highspeed/highspeedShare.js";
-import {
-  aggregateHighspeedCardMetrics,
-  getHighspeedTurnByCommandId,
-  getHighspeedTurnDependencies,
-  subscribeHighspeedTurns,
-  type HighspeedShareMetrics,
-} from "@/highspeed/highspeedTurnStore.js";
 import type { AssistantPreviewCard } from "@/lib/assistantPreviewCards.js";
 import { useAssistantCodeCommentFeatureEnabled } from "@/AssistantCodeCommentFeatureProvider.js";
 import {
@@ -1214,71 +1205,9 @@ function ConversationTurnGroupImpl({
   const isOfficeMode = useIsOfficeMode();
   const { intl } = useZCodeIntl();
   const visibleUserRows = useMemo(() => unit.visibleUserInputs, [unit.visibleUserInputs]);
-  const sourceCommandId = unit.header?.sourceCommandId ?? visibleUserRows[0]?.sourceCommandId;
-  const selectHighspeed = useShallow(getHighspeedTurnDependencies);
-  const highspeedState = useSyncExternalStore(
-    subscribeHighspeedTurns,
-    () => selectHighspeed(sourceCommandId),
-    () => selectHighspeed(sourceCommandId),
-  );
-  const highspeedTurn = getHighspeedTurnByCommandId(sourceCommandId);
-  // Bug 根因：历史标识过去只依赖 Renderer 内存；卡过期或冷恢复后记录不可用，
-  // 即使 transcript 已持久化 highspeed metadata，也会把 accelerated output 渲染成普通工时。
-  const isHighspeed = highspeedTurn !== null || visibleUserRows.some((row) => row.highspeed);
-  const highspeedExpiresAt = Math.max(
-    highspeedTurn?.card.expiresAt ?? Number.NEGATIVE_INFINITY,
-    ...visibleUserRows.flatMap((row) => (row.highspeed ? [row.highspeed.expiresAt] : [])),
-  );
-  // Bug 根因：紫色流光过去只看“本轮曾使用 Highspeed”，卡过期后 metadata 仍会保留，
-  // 导致 fallback 阶段仍在执行的 Tool 被永久染成紫色。运行态样式必须同时服从卡片有效期。
-  const showHighspeedAnimatedGradient = isHighspeed && unit.isRunning && highspeedExpiresAt > nowMs;
-  // 完成态统计即使因 replayable 事件先到，也必须等整轮停止生成后才能进入 UI。
-  const highspeedMeta = unit.isRunning
-    ? undefined
-    : visibleUserRows.find((row) => row.highspeed)?.highspeed;
-  const highspeedShareTarget = useMemo(() => {
-    let target: { cardId: string; metrics: HighspeedShareMetrics } | null = null;
-    if (
-      highspeedTurn?.metrics &&
-      highspeedTurn.metricsPersistedAt !== undefined &&
-      highspeedTurn.metrics.regularTps > 0 &&
-      highspeedTurn.metrics.highspeedTps !== undefined &&
-      highspeedTurn.metrics.highspeedTps > 0
-    ) {
-      target = {
-        cardId: highspeedTurn.card.cardId,
-        metrics: aggregateHighspeedCardMetrics(highspeedTurn.card.cardId),
-      };
-    } else if (unit.highspeedOutputFooterTarget) {
-      target = unit.highspeedOutputFooterTarget;
-    } else if (
-      highspeedMeta?.outputTokens !== undefined &&
-      highspeedMeta.outputTokens > 0 &&
-      highspeedMeta.highspeedTps !== undefined &&
-      highspeedMeta.highspeedTps > 0 &&
-      highspeedMeta.regularTps !== undefined &&
-      highspeedMeta.regularTps > 0
-    ) {
-      // Bug 原因：冷恢复后 Renderer 内存记录为空，但 transcript 已持久化完整分享统计；
-      // 只依赖 highspeedTurn 会让可见的历史分享按钮永久 disabled。
-      target = {
-        cardId: highspeedMeta.cardId,
-        metrics: {
-          outputTokens: highspeedMeta.outputTokens,
-          // 分享接口不要求 durationMs；缺失时仅让本地耗时降级为 0，不阻塞分享。
-          durationMs: highspeedMeta.durationMs ?? 0,
-          regularTps: highspeedMeta.regularTps,
-          highspeedTps: highspeedMeta.highspeedTps,
-          ...(highspeedMeta.savedDurationMs !== undefined
-            ? { savedDurationMs: highspeedMeta.savedDurationMs }
-            : {}),
-        },
-      };
-    }
-    // 卡片和历史标识继续保留，但不超过 1.2x 或缺少完整耗时数据时不提供分享入口。
-    return target && isHighspeedShareEligible(target.metrics) ? target : null;
-  }, [highspeedMeta, highspeedTurn, highspeedState, unit.highspeedOutputFooterTarget]);
-  const [highspeedShareDialogOpen, setHighspeedShareDialogOpen] = useState(false);
+  const isHighspeed = false;
+  const showHighspeedAnimatedGradient = false;
+  const highspeedMeta = undefined;
   const firstReasoningRowId = useMemo(
     () => unit.assistantWorkRows.find((row) => row.kind === "reasoning")?.rowId,
     [unit.assistantWorkRows],
@@ -1376,8 +1305,7 @@ function ConversationTurnGroupImpl({
   const canRetryLatestAssistant = latestAssistantTextRow?.actions?.canRetry === true;
   const canForkLatestAssistant = latestAssistantTextRow?.actions?.canFork === true;
   const backgroundResultTitle = resolveBackgroundResultTitle(unit);
-  const showHighspeedOutputFooter =
-    unit.showHighspeedOutputFooter === true && isHighspeed && !unit.timelineOnly && !unit.isRunning;
+  const showHighspeedOutputFooter = false;
   const hasAssistantWorkContent = unit.timelineOnly
     ? unit.assistantWorkRows.length > 0
     : unit.assistantWorkRows.length > 0 ||
@@ -1568,23 +1496,6 @@ function ConversationTurnGroupImpl({
                   <ConversationHookDetailsAction rows={unit.hookInvocations} turnId={unit.turnId} />
                 ) : null}
               </MessageActions>
-            ) : null}
-            {showHighspeedOutputFooter ? (
-              <HighspeedOutputFooter
-                generatedLabel={intl.formatMessage({ id: "chat.highspeed.generatedBy" })}
-                shareLabel={intl.formatMessage({ id: "chat.highspeed.viewAction" })}
-                shareAriaLabel={intl.formatMessage({ id: "chat.highspeed.share" })}
-                shareEnabled={highspeedShareTarget !== null}
-                sharePending={false}
-                onShare={() => setHighspeedShareDialogOpen(true)}
-              />
-            ) : null}
-            {highspeedShareTarget ? (
-              <HighspeedShareDialog
-                metrics={highspeedShareTarget.metrics}
-                open={highspeedShareDialogOpen}
-                onOpenChange={setHighspeedShareDialogOpen}
-              />
             ) : null}
             {unit.assistantTailRows.length > 0 ? (
               // turnTailBoundary 之前虽然从工作历史中拆出，却仍在 flow 内渲染，

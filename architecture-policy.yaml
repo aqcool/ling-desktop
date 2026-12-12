@@ -1995,10 +1995,6 @@ exceptions:
       - packages/ui/src/v4/composer/draftModelMigration.ts
       - packages/ui/src/v4/composer/newTaskDraft.ts
     reason: 服务端规则驱动的草稿模型迁移（docs/chat/draft-model-migration.md）。新增文件只含纯判定与本设备 localStorage 标记；newTaskDraft 仅额外返回 Recent 来源。草稿 owner 仍是 useDraftConfigControl，不新增模块、IO 通道或状态 owner；接管整个 ui 目录不在本次紧急上线范围内。
-  - id: highspeed-transcript-owner-existing-edit
-    rule: unmanaged-new-file
-    paths: [packages/ui/src/highspeed/highspeedTurnHydration.ts]
-    reason: 该文件已存在于集成基线；本次仅在既有 transcript 水合映射中保留稳定匿名 ownerKey，不新增模块、IO 或状态 owner。账号归属校验仍由 Host 执行，UI store 继续拥有临时查询占位。接管整个 UI 目录不在此变更范围，行为和验收见 docs/highspeed/highspeed-card-spec.md。
   - id: client-config-optional-authorization-existing-readers
     rule: unmanaged-new-file
     paths:

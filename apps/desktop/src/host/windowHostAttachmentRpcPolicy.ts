@@ -10,7 +10,6 @@ import {
   IWindowProjectChangesService,
   IMcpSyncService,
   IGenUiService,
-  IHighspeedCardService,
   createWindowProjectChangesService,
   type ServiceExposurePolicy,
   type ZCodeAgentV4ClientMode,
@@ -167,25 +166,6 @@ export function exposeWindowHostAttachmentServices(params: {
     },
   );
   if (params.clientMode === "web-remote-replayable") {
-    if (params.attachmentScope?.kind === "local") {
-      const highspeed = params.services.getOptional(IHighspeedCardService);
-      if (highspeed) {
-        // Bug 原因：手机未发布 Highspeed 频道，读卡超时后无法显示独立调档入口。
-        // 只给可信本地 attachment 发布现有方法；不扩大远端或未知 scope 的服务面。
-        // getCurrentOwnerKey 只返回匿名归属哈希；缺少它时共用的 SessionPane 拿不到归属，
-        // healthy 因缺少 ownerKey 永远不查询，手机端加速统计会消失。
-        params.server.registerChannel(
-          IHighspeedCardService.channelName,
-          ProxyChannel.fromService({
-            getSnapshot: highspeed.getSnapshot.bind(highspeed),
-            prepareTurn: highspeed.prepareTurn.bind(highspeed),
-            invalidateCard: highspeed.invalidateCard.bind(highspeed),
-            getCurrentOwnerKey: highspeed.getCurrentOwnerKey.bind(highspeed),
-            healthy: highspeed.healthy.bind(highspeed),
-          } satisfies IHighspeedCardService),
-        );
-      }
-    }
     const controllerServices =
       params.attachmentScope?.kind === "remote" ? params.windowServices! : params.services;
     if (params.attachmentScope?.kind === "remote") {
