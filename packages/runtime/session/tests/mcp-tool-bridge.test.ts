@@ -14,9 +14,9 @@ import {
   type ToolArtifactStorePort,
 } from "@ling/contracts";
 import {
-  resetCapturedZCodeCuaBrokerCredentialsForTest,
+  resetCapturedLingCuaBrokerCredentialsForTest,
   LING_CUA_OFFICIAL_MCP_NAMESPACE_NAME as LING_CUA_OFFICIAL_MCP_SERVER_NAME,
-  sanitizeZCodeRuntimeEnv,
+  sanitizeLingRuntimeEnv,
   LING_CUA_OFFICIAL_PLUGIN_ID,
   LING_CUA_PLUGIN_AUTHORITY_ENV_KEY,
   LING_PLUGIN_ID_ENV_KEY,
@@ -31,7 +31,7 @@ import { createToolExecutor } from "../src/tool/executor.js";
 import { createToolRegistry } from "../src/tool/registry.js";
 import type { ToolEntry, ToolExecutionContext } from "../src/tool/types.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
-import { OFFICIAL_CUA_FRAME_INTEGRITY_META_KEY } from "@ling/zcode-cua/frame-contract";
+import { OFFICIAL_CUA_FRAME_INTEGRITY_META_KEY } from "@ling/ling-cua/frame-contract";
 import { createTestSessionEventStore } from "./test-event-store.js";
 
 const TEST_PLUGIN_AUTHORITY = "test-plugin-authority";
@@ -73,7 +73,7 @@ function exactRasterInspector(width: number, height: number): ImageProcessorPort
 function cuaActionReceipt(overrides: Record<string, unknown> = {}): string {
   return JSON.stringify({
     action_receipt: {
-      schema_version: "zcode-cua-action-receipt-v1",
+      schema_version: "ling-cua-action-receipt-v1",
       action_sent: true,
       dispatch_status: "accepted",
       retry_action: false,
@@ -85,8 +85,8 @@ function cuaActionReceipt(overrides: Record<string, unknown> = {}): string {
 // computeOfficialCuaServerNames 只信任本进程私有捕获的 authority；测试必须走与生产同一条
 // capture 路径（sanitize 时捕获完整凭据组）来播种，绝不能直接改写内部状态。
 function seedCapturedBrokerCredentials(): void {
-  sanitizeZCodeRuntimeEnv({
-    LING_CUA_PERMISSION_BROKER_SOCKET: "/tmp/zcode-cua-test.sock",
+  sanitizeLingRuntimeEnv({
+    LING_CUA_PERMISSION_BROKER_SOCKET: "/tmp/ling-cua-test.sock",
     LING_CUA_PERMISSION_BROKER_TOKEN: "test-broker-token",
     [LING_CUA_PLUGIN_AUTHORITY_ENV_KEY]: TEST_PLUGIN_AUTHORITY,
   });
@@ -94,7 +94,7 @@ function seedCapturedBrokerCredentials(): void {
 
 describe("MCP tool bridge", () => {
   afterEach(() => {
-    resetCapturedZCodeCuaBrokerCredentialsForTest();
+    resetCapturedLingCuaBrokerCredentialsForTest();
   });
 
   it("marks only authority-verified official CUA entries with the project capability group", () => {
@@ -157,7 +157,7 @@ describe("MCP tool bridge", () => {
             toolName: "open_application",
             // adapter 会先按 namespaced serverName 生成这个内部描述符名；core 再把可信官方
             // CUA 投影成模型约定的 computer-use 主名，调用路由仍保留原 serverName。
-            name: "mcp__plugin_zcode-cua_computer-use__open_application",
+            name: "mcp__plugin_ling-cua_computer-use__open_application",
           },
         ],
       }),
@@ -169,7 +169,7 @@ describe("MCP tool bridge", () => {
           servers: {
             [LING_CUA_OFFICIAL_MCP_SERVER_NAME]: {
               type: "stdio",
-              command: "zcode-cua",
+              command: "ling-cua",
               env: {
                 [LING_PLUGIN_ID_ENV_KEY]: LING_CUA_OFFICIAL_PLUGIN_ID,
                 [LING_CUA_PLUGIN_AUTHORITY_ENV_KEY]: TEST_PLUGIN_AUTHORITY,
@@ -197,7 +197,7 @@ describe("MCP tool bridge", () => {
     expect(canonical).toBeDefined();
     expect(alias).toBe(canonical);
     expect(
-      runtime.getToolRegistry().get("mcp__plugin_zcode-cua_computer-use__open_application"),
+      runtime.getToolRegistry().get("mcp__plugin_ling-cua_computer-use__open_application"),
     ).toBeUndefined();
 
     await alias?.handler({ app: { name: "notepad.exe" } }, createToolContext());
@@ -221,7 +221,7 @@ describe("MCP tool bridge", () => {
           servers: {
             [LING_CUA_OFFICIAL_MCP_SERVER_NAME]: {
               type: "stdio",
-              command: "zcode-cua",
+              command: "ling-cua",
             },
           },
           trustedOfficialCuaServerNames: [LING_CUA_OFFICIAL_MCP_SERVER_NAME],
@@ -243,7 +243,7 @@ describe("MCP tool bridge", () => {
               {
                 serverName: LING_CUA_OFFICIAL_MCP_SERVER_NAME,
                 toolName: "open_application",
-                name: "mcp__plugin_zcode-cua_computer-use__open_application",
+                name: "mcp__plugin_ling-cua_computer-use__open_application",
               },
             ],
           }),
@@ -261,7 +261,7 @@ describe("MCP tool bridge", () => {
     expect(runtime.getToolRegistry().get("mcp__computer_use__open_application")).toBeUndefined();
     expect(runtime.getToolRegistry().get("mcp__computer-use__open_application")).toBeUndefined();
     expect(
-      runtime.getToolRegistry().get("mcp__plugin_zcode-cua_computer-use__open_application"),
+      runtime.getToolRegistry().get("mcp__plugin_ling-cua_computer-use__open_application"),
     ).toBeDefined();
   });
 
@@ -350,7 +350,7 @@ describe("MCP tool bridge", () => {
 
   it("keeps an existing namespaced deny rule effective after official CUA name projection", () => {
     const registry = createToolRegistry();
-    const namespacedName = "mcp__plugin_zcode-cua_computer-use__open_application";
+    const namespacedName = "mcp__plugin_ling-cua_computer-use__open_application";
 
     const registered = registerMcpTools(
       registry,
@@ -375,7 +375,7 @@ describe("MCP tool bridge", () => {
 
   it("keeps an existing namespaced allow rule effective after official CUA name projection", () => {
     const registry = createToolRegistry();
-    const namespacedName = "mcp__plugin_zcode-cua_computer-use__open_application";
+    const namespacedName = "mcp__plugin_ling-cua_computer-use__open_application";
 
     const registered = registerMcpTools(
       registry,
@@ -629,22 +629,22 @@ describe("MCP tool bridge", () => {
       mcpPort,
       [
         {
-          serverName: "zcode-cua",
+          serverName: "ling-cua",
           toolName: "get_app_state",
           inputSchema: { type: "object", properties: {} },
         },
         {
-          serverName: "zcode-cua",
+          serverName: "ling-cua",
           toolName: "left_click",
           inputSchema: { type: "object", properties: {} },
         },
       ],
-      { disallowedTools: ["mcp__zcode-cua__left_click"] },
+      { disallowedTools: ["mcp__ling-cua__left_click"] },
     );
 
-    expect(registered).toEqual(["mcp__zcode-cua__get_app_state"]);
-    expect(registry.has("mcp__zcode-cua__get_app_state")).toBe(true);
-    expect(registry.has("mcp__zcode-cua__left_click")).toBe(false);
+    expect(registered).toEqual(["mcp__ling-cua__get_app_state"]);
+    expect(registry.has("mcp__ling-cua__get_app_state")).toBe(true);
+    expect(registry.has("mcp__ling-cua__left_click")).toBe(false);
   });
 
   it("requires a user title for CUA app observation and strips it before MCP dispatch", async () => {
@@ -764,7 +764,7 @@ describe("MCP tool bridge", () => {
     expect(schema).not.toHaveProperty("required");
   });
 
-  it.each(["computer-use", "zcode-cua"])(
+  it.each(["computer-use", "ling-cua"])(
     "recognizes the %s CUA server identity for the title contract",
     (serverName) => {
       const registry = createToolRegistry();
@@ -1252,7 +1252,7 @@ describe("MCP tool bridge", () => {
         artifactWrites.push(request.content);
         return {
           id: "explicit-browser-shot",
-          uri: "zcode-artifact://session/explicit-browser-shot",
+          uri: "ling-artifact://session/explicit-browser-shot",
           path: "/tmp/explicit-browser-shot.png",
           bytes: request.content.byteLength,
           contentType: request.contentType,
@@ -1339,7 +1339,7 @@ describe("MCP tool bridge", () => {
         request: Parameters<NonNullable<ToolArtifactStorePort["writeToolResultBinaryArtifact"]>>[0],
       ) => ({
         id: "unexpected",
-        uri: "zcode-artifact://session/unexpected",
+        uri: "ling-artifact://session/unexpected",
         path: "/tmp/unexpected.png",
         bytes: request.content.byteLength,
         contentType: request.contentType,
@@ -1493,7 +1493,7 @@ describe("MCP tool bridge", () => {
         });
         return {
           id: "artifact-large-image",
-          uri: "zcode-artifact://session/artifact-large-image",
+          uri: "ling-artifact://session/artifact-large-image",
           path: "/tmp/mcp-image.png",
           bytes: content.byteLength,
           contentType: request.contentType,
@@ -1549,7 +1549,7 @@ describe("MCP tool bridge", () => {
         });
         return {
           id: "artifact-large-image",
-          uri: "zcode-artifact://session/artifact-large-image",
+          uri: "ling-artifact://session/artifact-large-image",
           path: "/tmp/mcp-image.json",
           bytes: Buffer.byteLength(request.content, "utf8"),
           contentType: request.contentType ?? "application/json",

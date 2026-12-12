@@ -39,7 +39,7 @@ describe("会话区 Background Guide Steer E2E", () => {
     this.timeout(BACKGROUND_GUIDE_STEER_TIMEOUT_MS);
 
     await prepareV4ConversationE2E();
-    expect((await readSettings()).zcodeInteractionBehavior).toBe("guide");
+    expect((await readSettings()).lingInteractionBehavior).toBe("guide");
     await startNewV4Draft();
 
     const runId = Date.now();

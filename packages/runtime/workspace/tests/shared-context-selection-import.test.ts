@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SessionStorePort } from "@ling/contracts";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import { createSessionRecordForV4, closeSession } from "../src/zcode-protocol/server-operations.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+import { LingProtocolAgentServer } from "../src/ling-protocol/server.js";
+import { createSessionRecordForV4, closeSession } from "../src/ling-protocol/server-operations.js";
+import type { LingProtocolAgentServerContext } from "../src/ling-protocol/server-types.js";
+import { createFakeApp } from "./helpers/fake-ling-app.js";
 
 describe("分享上下文导入与当前选择合同", () => {
   it.each(["", "account:zai-individual-coding-plan/GLM-5.3"])(
@@ -13,14 +13,14 @@ describe("分享上下文导入与当前选择合同", () => {
         NonNullable<SessionStorePort["commitSharedContextImportBundle"]>
       >(async () => {});
       const resume = vi.fn(async () => undefined);
-      const server = new ZCodeProtocolAgentServer({
+      const server = new LingProtocolAgentServer({
         sessionStore: {
           commitSharedContextImportBundle,
           getSession: async () => null,
         } as unknown as SessionStorePort,
-        createZCodeApp: (options) => createFakeApp(options, { getModel: () => model, resume }),
+        createLingApp: (options) => createFakeApp(options, { getModel: () => model, resume }),
       });
-      const context = (server as unknown as { context: ZCodeProtocolAgentServerContext }).context;
+      const context = (server as unknown as { context: LingProtocolAgentServerContext }).context;
       const sessionId = "shared-context-model-test";
       try {
         await expect(

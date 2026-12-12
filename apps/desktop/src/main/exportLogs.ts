@@ -27,21 +27,21 @@ import {
 import { createAboutSnapshot, formatAboutDetail, readBuildMetadata } from "./about.js";
 import { logger } from "./logger.js";
 
-function getZCodeDataDir() {
+function getLingDataDir() {
   return getAppConfigDir();
 }
 
-function getZCodeCliDir() {
+function getLingCliDir() {
   return join(homedir(), ".ling", "cli");
 }
 
-function getZCodeCliLogDir() {
-  return join(getZCodeCliDir(), "log");
+function getLingCliLogDir() {
+  return join(getLingCliDir(), "log");
 }
 
 /**
  * Computer Use Helper 的运行目录。macOS 上 Helper 由 LaunchServices 启动，stderr 被系统丢弃，
- * 所以它把生命周期与后台输入诊断 tee 到 `<socket>.exit.log`（见 zcode-cua
+ * 所以它把生命周期与后台输入诊断 tee 到 `<socket>.exit.log`（见 ling-cua
  * helperExitLogPathFor）。同目录下还有 `.tokens` broker 凭据，收集时必须按文件名白名单。
  */
 function getCuaHelperRunDir() {
@@ -75,7 +75,7 @@ interface LogArchiveSkippedFileEntry {
 
 interface ExportLogsDependencies {
   now?: () => Date;
-  getZCodeDataDir?: () => string;
+  getLingDataDir?: () => string;
   getExportLogStageDir?: () => string;
   getExportLogDir?: () => string;
   createLogArchiveArtifacts?: (
@@ -170,7 +170,7 @@ const SENSITIVE_KEY_NAME_REGEX = new RegExp(`(?:${SENSITIVE_KEY_SUBSTRING_PATTER
 // 因此这里只放行明确的 LLM token 计数/预算字段，以及 author/authority 这类含 "auth" 的普通词。
 // 敏感键下的数字也会被脱敏，计数键必须逐个列进来：前缀只由“计数用词”组成（不含 access/session/
 // refresh/id/read/write 单独出现），覆盖各家 provider 的用量字段（cache_read_input_tokens、
-// ephemeral_5m_input_tokens、*_tokens_details、max_completion_tokens、*TokenCount）和 ZCode 内部的
+// ephemeral_5m_input_tokens、*_tokens_details、max_completion_tokens、*TokenCount）和 Ling 内部的
 // camelCase 计数（cacheReadTokens、maxOutputTokens）。buildSnapshot 是快照耗时，误中了 "dsn" 子串。
 // 下面的 "_" 是键名分隔符占位，组装完整个正则后统一换成“可选的 _ 或 -”（兼容 camelCase）。
 const TOKEN_COUNT_KEY_PREFIX_PATTERN = [
@@ -1049,7 +1049,7 @@ function shouldApplyLogExportRetention(archivePath: string): boolean {
   const normalizedArchivePath = normalizeArchivePath(archivePath);
   if (
     normalizedArchivePath.startsWith("logs/") ||
-    normalizedArchivePath.startsWith(".zcode/cli/log/")
+    normalizedArchivePath.startsWith(".ling/cli/log/")
   ) {
     return true;
   }
@@ -1245,19 +1245,19 @@ export async function createLogArchiveArtifacts(
 
   await collectLogArchiveFilesFromDirectory(sourceDir, "", visitedDirs, files);
 
-  const zcodeCliLogDir = getZCodeCliLogDir();
-  // GLM / zcode-cli 的运行日志写在 ~/.ling/cli/log，不在应用主数据目录 ~/.ling/v2 下。
+  const lingCliLogDir = getLingCliLogDir();
+  // GLM / ling-cli 的运行日志写在 ~/.ling/cli/log，不在应用主数据目录 ~/.ling/v2 下。
   // 如果导出日志只扫描 v2，定位 agent CLI 启动、协议或崩溃问题时会缺少最关键的原生侧日志。
   await collectLogArchiveFilesFromDirectory(
-    zcodeCliLogDir,
+    lingCliLogDir,
     posix.join(".ling", "cli", "log"),
     visitedDirs,
     files,
   );
 
-  const zcodeCliDir = getZCodeCliDir();
+  const lingCliDir = getLingCliDir();
   await collectLogArchiveFilesByName(
-    join(zcodeCliDir, CLI_MEMORY_DIAGNOSTIC_DIRECTORY),
+    join(lingCliDir, CLI_MEMORY_DIAGNOSTIC_DIRECTORY),
     posix.join(".ling", "cli", CLI_MEMORY_DIAGNOSTIC_DIRECTORY),
     (name) => CLI_MEMORY_FILE_PATTERN.test(name),
     files,
@@ -1266,12 +1266,12 @@ export async function createLogArchiveArtifacts(
   // config.json 是当前生效配置；rollout 是 model-io 调用轨迹，
   // 二者都不在 ~/.ling/cli/log 下，需要额外收集才能完整还原现场。
   await collectLogArchiveFile(
-    join(zcodeCliDir, "config.json"),
+    join(lingCliDir, "config.json"),
     posix.join(".ling", "cli", "config.json"),
     files,
   );
   await collectLogArchiveFilesFromDirectory(
-    join(zcodeCliDir, "rollout"),
+    join(lingCliDir, "rollout"),
     posix.join(".ling", "cli", "rollout"),
     visitedDirs,
     files,
@@ -1433,7 +1433,7 @@ export async function exportLogs(
 ): Promise<{ success: boolean; path?: string; error?: string }> {
   try {
     const now = dependencies.now ?? (() => new Date());
-    const getSourceDir = dependencies.getZCodeDataDir ?? getZCodeDataDir;
+    const getSourceDir = dependencies.getLingDataDir ?? getLingDataDir;
     const buildArtifacts = dependencies.createLogArchiveArtifacts ?? createLogArchiveArtifacts;
     const writeZip = dependencies.writeLogArchiveZip ?? writeLogArchiveZip;
     const writeDirectory = dependencies.writeLogArchiveDirectory ?? writeLogArchiveDirectory;
@@ -1448,7 +1448,7 @@ export async function exportLogs(
 
     const sourceDir = getSourceDir();
     const timestamp = formatTimestamp(now());
-    const exportBaseName = `zcode-logs-${timestamp}`;
+    const exportBaseName = `ling-logs-${timestamp}`;
     const outputRootDir = getOutputRootDir();
     await mkdir(outputRootDir, { recursive: true });
     const outputDir = await mkdtemp(join(outputRootDir, `${exportBaseName}-`));

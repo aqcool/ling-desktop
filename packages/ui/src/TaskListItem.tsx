@@ -13,7 +13,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { isCronTask, isOffPeakTask, type ZCodeTaskMeta } from "@ling/shared";
+import { isCronTask, isOffPeakTask, type LingTaskMeta } from "@ling/shared";
 import {
   TID_TASK_ARCHIVE,
   TID_TASK_ITEM,
@@ -68,7 +68,7 @@ type TaskListItemIntl = {
 interface TaskListItemProps {
   workspacePath: string;
   remoteSessionId?: string;
-  task: ZCodeTaskMeta;
+  task: LingTaskMeta;
   isPinned: boolean;
   isArchived?: boolean;
   isActive: boolean;
@@ -105,11 +105,11 @@ function areJsonFieldsEqual(left: unknown, right: unknown) {
   return JSON.stringify(left ?? null) === JSON.stringify(right ?? null);
 }
 
-function getTaskAutomationIdentity(task: ZCodeTaskMeta): string | undefined {
-  return task.cronAutomationId ?? (task as ZCodeTaskMeta & { automationId?: string }).automationId;
+function getTaskAutomationIdentity(task: LingTaskMeta): string | undefined {
+  return task.cronAutomationId ?? (task as LingTaskMeta & { automationId?: string }).automationId;
 }
 
-function areTaskListItemTaskFieldsEqual(left: ZCodeTaskMeta, right: ZCodeTaskMeta) {
+function areTaskListItemTaskFieldsEqual(left: LingTaskMeta, right: LingTaskMeta) {
   if (left === right) {
     return true;
   }
@@ -321,7 +321,7 @@ export const MemoTaskItem = memo(function TaskListItem({
       // 原因：此行同时可复制到分屏、移动到项目；只允许 copy 会让浏览器拒绝项目的 move/drop。
       event.dataTransfer.effectAllowed = "copyMove";
       const payload = {
-        kind: "zcode/session" as const,
+        kind: "ling/session" as const,
         workspacePath,
         ...(task.workspaceIdentity?.trim() ? { workspaceIdentity: task.workspaceIdentity } : {}),
         ...(remoteSessionId ? { remoteSessionId } : {}),
@@ -883,7 +883,7 @@ export function TaskListItemContextMenuContent({
   organizationActions?: React.ReactNode;
   workspacePath: string;
   remoteSessionId?: string;
-  task: ZCodeTaskMeta;
+  task: LingTaskMeta;
   isPinned: boolean;
   isArchived?: boolean;
   intl: TaskListItemIntl;

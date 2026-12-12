@@ -15,7 +15,7 @@ const options = parseMcpAppsHostOptions(process.argv.slice(2));
 const { modes } = options;
 const output = options.outputDir
   ? resolve(options.outputDir)
-  : await mkdtemp(join(tmpdir(), "zcode-mcp-host-e2e-"));
+  : await mkdtemp(join(tmpdir(), "ling-mcp-host-e2e-"));
 await mkdir(output, { recursive: true });
 process.stdout.write(`[mcp-apps-host-e2e] artifacts: ${output}\n`);
 const fixture = join(desktop, "scripts/mcp-apps-host-fixture");
@@ -23,7 +23,7 @@ const showcaseServer = process.env.LING_SHOWCASE_SERVER;
 if (process.argv.includes("--showcase-only")) {
   if (!showcaseServer)
     throw new Error(
-      "Set LING_SHOWCASE_SERVER to the built Showcase dist/server.mjs from zcode-plugins",
+      "Set LING_SHOWCASE_SERVER to the built Showcase dist/server.mjs from ling-plugins",
     );
   await access(showcaseServer);
 }

@@ -1,4 +1,4 @@
-import type { ZCodePluginMarketplaceSummary } from "@ling/shared";
+import type { LingPluginMarketplaceSummary } from "@ling/shared";
 import { DEFAULT_MARKETPLACE_ID } from "@/settings/recommendedPlugins.js";
 
 // 官方插件在 agent 侧的 source 取值；其余取值（如 inline 本地目录）一律按「内置」处理。
@@ -12,7 +12,7 @@ const MARKETPLACE_INSTALLED_SOURCE = "cache";
  */
 export function resolveMarketplaceDisplayName(
   marketplaceId: string,
-  marketplaces: readonly ZCodePluginMarketplaceSummary[],
+  marketplaces: readonly LingPluginMarketplaceSummary[],
   claudeCodePluginsLabel: string,
 ): string {
   if (marketplaceId === DEFAULT_MARKETPLACE_ID) {
@@ -30,7 +30,7 @@ export function resolveMarketplaceDisplayName(
 export function resolvePluginSourceLabel(input: {
   source: string;
   marketplace: string;
-  marketplaces: readonly ZCodePluginMarketplaceSummary[];
+  marketplaces: readonly LingPluginMarketplaceSummary[];
   builtinLabel: string;
   claudeCodePluginsLabel: string;
   formatFromMarketplace: (marketplaceName: string) => string;

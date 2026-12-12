@@ -169,7 +169,7 @@ async function waitForToolBlock() {
 }
 
 async function ensureQueueInteractionBehavior() {
-  if ((await readSettings()).zcodeInteractionBehavior === "queue") {
+  if ((await readSettings()).lingInteractionBehavior === "queue") {
     return;
   }
 
@@ -189,7 +189,7 @@ async function ensureQueueInteractionBehavior() {
   await clickInteractionBehaviorSelect();
   await clickInteractionBehaviorQueueOption();
 
-  await browser.waitUntil(async () => (await readSettings()).zcodeInteractionBehavior === "queue", {
+  await browser.waitUntil(async () => (await readSettings()).lingInteractionBehavior === "queue", {
     timeout: 15000,
     timeoutMsg: "turn steer: 交互行为没有保存为 queue",
   });

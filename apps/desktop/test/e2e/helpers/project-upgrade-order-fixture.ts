@@ -40,8 +40,8 @@ export function seedLegacyProviderTasks(db: DatabaseSync, workspacePath: string)
 
 /** 先写旧版数据，再让真实建窗前迁移建立 position；不能在启动后伪造迁移结果。 */
 export async function seedProjectUpgradeOrderFixture(home: string, settingsFile: string) {
-  const workspace = join(home, "ZCodeProject");
-  const root = join(workspace, ".zcode-e2e", "project-upgrade-order");
+  const workspace = join(home, "LingProject");
+  const root = join(workspace, ".ling-e2e", "project-upgrade-order");
   const defaultPath = join(home, ".ling", "workspace", "default");
   await mkdir(defaultPath, { recursive: true });
   const paths = [

@@ -1,12 +1,12 @@
 import { expect, it, vi } from "vitest";
 // 大型工厂模块在准备阶段加载，避免转换开销占用端口行为用例的超时预算。
-import { createWorkspaceZCodeApp } from "../src/zcode-protocol/workspace-model-runtime.js";
+import { createWorkspaceLingApp } from "../src/ling-protocol/workspace-model-runtime.js";
 import {
   ProtocolRequestError,
-  type ZCodeProtocolAgentServerContext,
-} from "../src/zcode-protocol/server-types.js";
-import type { ZCodeAppOptions } from "../src/app/types.js";
-import { LING_REPLY_LANGUAGE_REQUEST_TIMEOUT_MS, zcodeProtocolMethods } from "@ling/shared";
+  type LingProtocolAgentServerContext,
+} from "../src/ling-protocol/server-types.js";
+import type { LingAppOptions } from "../src/app/types.js";
+import { LING_REPLY_LANGUAGE_REQUEST_TIMEOUT_MS, lingProtocolMethods } from "@ling/shared";
 
 const workspace = {
   workspacePath: "/work",
@@ -16,17 +16,17 @@ const workspace = {
 const input = { sessionId: "session", traceContext: { traceId: "test-trace" } };
 
 async function readerWith(requestClient: ReturnType<typeof vi.fn>) {
-  const createZCodeApp = vi.fn(async (_options: Omit<ZCodeAppOptions, "providerRegistry">) => ({}));
-  await createWorkspaceZCodeApp(
+  const createLingApp = vi.fn(async (_options: Omit<LingAppOptions, "providerRegistry">) => ({}));
+  await createWorkspaceLingApp(
     {
-      deps: { createZCodeApp },
+      deps: { createLingApp },
       requestClient,
       notify: vi.fn(),
-    } as unknown as ZCodeProtocolAgentServerContext,
+    } as unknown as LingProtocolAgentServerContext,
     workspace,
     {},
   );
-  return createZCodeApp.mock.calls[0]![0].readReplyLanguage!;
+  return createLingApp.mock.calls[0]![0].readReplyLanguage!;
 }
 
 it("reads the Host reply language with a dedicated bounded request", async () => {
@@ -35,7 +35,7 @@ it("reads the Host reply language with a dedicated bounded request", async () =>
   const controller = new AbortController();
   await expect(read({ ...input, signal: controller.signal })).resolves.toBe("Português (Brasil)");
   expect(requestClient).toHaveBeenCalledWith(
-    zcodeProtocolMethods.sessionReadReplyLanguage,
+    lingProtocolMethods.sessionReadReplyLanguage,
     { sessionId: "session" },
     expect.anything(),
     expect.objectContaining({

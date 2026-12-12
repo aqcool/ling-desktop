@@ -34,7 +34,7 @@ export function createBundledMcpRuntimeConfig(input: {
     cwd: input.cwd,
     env: {
       ...input.env,
-      // 桌面打包态 process.execPath 是 ZCode Helper；缺少 Node 模式会误进 Electron main。
+      // 桌面打包态 process.execPath 是 Ling Helper；缺少 Node 模式会误进 Electron main。
       ELECTRON_RUN_AS_NODE: "1",
     },
     timeoutMs: input.timeoutMs,
@@ -52,7 +52,7 @@ interface OfficialRuntimeManifestInput {
 export async function writeOfficialPluginRuntimeManifest(
   input: OfficialRuntimeManifestInput,
 ): Promise<void> {
-  const manifestPath = join(input.rootPath, ".zcode-plugin", "plugin.json");
+  const manifestPath = join(input.rootPath, ".ling-plugin", "plugin.json");
   const currentContents = await readFile(manifestPath, "utf8");
   // 缓存里的入口可能已被旧客户端覆盖，必须从内置原始 manifest 重新生成。
   const manifest = JSON.parse(input.sourceManifestContents ?? currentContents) as Record<
@@ -61,13 +61,13 @@ export async function writeOfficialPluginRuntimeManifest(
   >;
   // skill-only / command-only 类型的 official plugin 不带 mcpServers，直接跳过 rewrite。
   // 之前这里无脑 asRecord(manifest.mcpServers) 会对 undefined 抛错，
-  // 把 seed 流程整个阻断，连带 listZCodeSkills 拉不出 plugin skill。
+  // 把 seed 流程整个阻断，连带 listLingSkills 拉不出 plugin skill。
   if (manifest.mcpServers === undefined) return;
   const mcpServers = asRecord(manifest.mcpServers);
   const hostPrefixArgs = officialPluginHostPrefixArgs();
   if (!hostPrefixArgs) return;
 
-  // 保留对其他历史 official plugin MCP 的通用重写；zcode-cua 当前是 skill/SDK-only，
+  // 保留对其他历史 official plugin MCP 的通用重写；ling-cua 当前是 skill/SDK-only，
   // 不会进入这个分支，也不会生成独立的 CUA MCP server。
   for (const [serverKey, serverRaw] of Object.entries(mcpServers)) {
     const mcpServer = asRecord(serverRaw);
@@ -93,7 +93,7 @@ export async function writeOfficialPluginRuntimeManifest(
     ];
     mcpServer.env = {
       ...mcpServerEnv,
-      // 桌面打包态的 process.execPath 是 ZCode Helper。
+      // 桌面打包态的 process.execPath 是 Ling Helper。
       // 官方插件 MCP server 缺少 Node 模式 env 时会误进 Electron main，触发 deep-link 注册等桌面副作用。
       ELECTRON_RUN_AS_NODE: "1",
       // 权威写入插件身份（pluginName@marketplace，来自本地 plugin registry，manifest/user env 不可覆盖）。

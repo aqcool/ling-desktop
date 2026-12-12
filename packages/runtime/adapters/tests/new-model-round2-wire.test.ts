@@ -6,21 +6,21 @@ import {
   createRegistryModelConfig,
   createRegistryProviderConfig,
   parseProviderConfig,
-  parseZCodeBuiltinModelConfigRules,
+  parseLingBuiltinModelConfigRules,
 } from "@ling/provider";
 import { PiModelAdapter } from "../src/model/runner.js";
 import { PiModelExecution } from "../src/model/model-execution.js";
 
 type Api = "anthropic-messages" | "openai-chat-completions" | "openai-responses";
-let rules: ReturnType<typeof parseZCodeBuiltinModelConfigRules>;
+let rules: ReturnType<typeof parseLingBuiltinModelConfigRules>;
 beforeAll(async () => {
   const release = JSON.parse(
     await readFile(
-      new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+      new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
       "utf8",
     ),
   );
-  rules = parseZCodeBuiltinModelConfigRules(release.config.modelConfigRules);
+  rules = parseLingBuiltinModelConfigRules(release.config.modelConfigRules);
 });
 afterEach(() => vi.unstubAllGlobals());
 const image: ModelMessageContentBlock = {

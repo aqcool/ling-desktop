@@ -1,4 +1,4 @@
-// Session 常驻池验收网（spec: tools/zcode-cli/docs/design/v2/session-idle-deactivation.md）：
+// Session 常驻池验收网（spec: tools/ling-cli/docs/design/v2/session-idle-deactivation.md）：
 // 单个 app-server 以 idle TTL 主动回收长期空闲 runtime，并用 high/low water LRU
 // 限制突发 resident 数量；运行、后台 work、订阅和协议操作必须优先保活。
 //
@@ -7,14 +7,14 @@
 //   fresh facts 二次校验、waitForDeactivation 闸门和失败隔离。
 // - 执行面单元（stub context）：内存摘除在同一同步片完成（unsubscribe → gateway 去激活 →
 //   sessions.delete），app.close 后置异步；重复调用幂等。
-// - 集成（真 sqlite + ZCodeProtocolAgentServer + binder）：subscribe → unsubscribe →
+// - 集成（真 sqlite + LingProtocolAgentServer + binder）：subscribe → unsubscribe →
 //   容量 rebalance 去激活 → sessions-index 订阅者收不到 session.removed → 再订阅冷恢复出完整
 //   snapshot；再激活闸门在 app.close 收尾完成前挂住并发 subscribe。
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createProtocolBrowserControlBroker } from "../src/zcode-protocol/browser-control-broker.js";
+import { createProtocolBrowserControlBroker } from "../src/ling-protocol/browser-control-broker.js";
 import { createSqliteSessionStore } from "@ling/adapters/storage";
 import type {
   MessageId,
@@ -25,7 +25,7 @@ import type {
   SessionId,
   WorkspaceId,
 } from "@ling/contracts";
-import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@ling/shared";
+import { lingProtocolMethods, type LingProtocolMessage } from "@ling/shared";
 import {
   V4_METHODS,
   conversationTopic,
@@ -36,28 +36,28 @@ import {
   v4ConversationSubscribeResultSchema,
   v4SessionsIndexSubscribeResultSchema,
   V4_NOTIFICATIONS,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import {
   SessionResidentPool,
   type SessionDeactivationDecision,
   type SessionResidencyFacts,
   type SessionResidentPoolOptions,
   type SessionResidentPoolHost,
-} from "../src/zcode-protocol/session-resident-pool.js";
+} from "../src/ling-protocol/session-resident-pool.js";
 import {
   acquireSessionResidencyFinalization,
   deactivateSessionRecord,
   getSessionLifecycle,
   runWithSessionResidencyFinalization,
-} from "../src/zcode-protocol/session-residency.js";
+} from "../src/ling-protocol/session-residency.js";
 import type {
-  ZCodeProtocolAgentDependencies,
-  ZCodeProtocolAgentServerContext,
-  ZCodeProtocolSessionRecord,
-} from "../src/zcode-protocol/server-types.js";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
-import type { ZCodeApp } from "../src/app/types.js";
+  LingProtocolAgentDependencies,
+  LingProtocolAgentServerContext,
+  LingProtocolSessionRecord,
+} from "../src/ling-protocol/server-types.js";
+import { LingProtocolAgentServer } from "../src/ling-protocol/server.js";
+import { createFakeApp } from "./helpers/fake-ling-app.js";
+import type { LingApp } from "../src/app/types.js";
 
 // ── 常驻池单元（fake host）──────────────────────────────────────────────────
 
@@ -341,7 +341,7 @@ describe("SessionResidentPool", () => {
   });
 
   it("protocol finalization lease 支持嵌套且 release 幂等", () => {
-    const record: Pick<ZCodeProtocolSessionRecord, "residencyFinalizationCount"> = {};
+    const record: Pick<LingProtocolSessionRecord, "residencyFinalizationCount"> = {};
     const releaseFirst = acquireSessionResidencyFinalization(record);
     const releaseSecond = acquireSessionResidencyFinalization(record);
 
@@ -354,7 +354,7 @@ describe("SessionResidentPool", () => {
   });
 
   it("protocol finalization runner 在同步抛错与异步 reject 后都释放 lease", async () => {
-    const record: Pick<ZCodeProtocolSessionRecord, "residencyFinalizationCount"> = {};
+    const record: Pick<LingProtocolSessionRecord, "residencyFinalizationCount"> = {};
 
     await expect(
       runWithSessionResidencyFinalization(record, () => {
@@ -517,8 +517,8 @@ describe("SessionResidentPool", () => {
 // ── 执行面单元（stub context）───────────────────────────────────────────────
 
 interface ExecutorHarness {
-  context: ZCodeProtocolAgentServerContext;
-  record: ZCodeProtocolSessionRecord;
+  context: LingProtocolAgentServerContext;
+  record: LingProtocolSessionRecord;
   calls: string[];
   releaseClose(): void;
 }
@@ -548,7 +548,7 @@ function makeExecutorHarness(sessionId: string): ExecutorHarness {
       calls.push("unsubscribe");
     },
     updatedAt: 0,
-  } as unknown as ZCodeProtocolSessionRecord;
+  } as unknown as LingProtocolSessionRecord;
   const context = {
     notify: () => {},
     sessions: new Map([[sessionId, record]]),
@@ -558,7 +558,7 @@ function makeExecutorHarness(sessionId: string): ExecutorHarness {
         calls.push(`gateway.deactivateSession:${id}`);
       },
     },
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as LingProtocolAgentServerContext;
   return { context, record, calls, releaseClose: () => releaseClose() };
 }
 
@@ -593,7 +593,7 @@ describe("deactivateSessionRecord（执行面）", () => {
       if (ok) await deactivation;
       else await expect(deactivation).rejects.toThrow();
       expect(requestClient).toHaveBeenLastCalledWith(
-        zcodeProtocolMethods.interactionBrowserExecute,
+        lingProtocolMethods.interactionBrowserExecute,
         expect.objectContaining({
           sessionId,
           workspaceKey: "/repo",
@@ -687,7 +687,7 @@ const WORKSPACE_PATH = "/workspace/idle-deactivation";
 const SESSION_ID = "sess_idle_deactivate" as SessionId;
 type TestSessionStore = Awaited<ReturnType<typeof createSqliteSessionStore>>;
 
-async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodeProtocolMessage) {
+async function requestResult(server: LingProtocolAgentServer, message: LingProtocolMessage) {
   const response = await server.handleMessage(message);
   if (!response || !("result" in response)) {
     throw new Error(`Expected protocol success response: ${JSON.stringify(response)}`);
@@ -709,7 +709,7 @@ async function saveTextMessage(
     sessionID: sessionId,
     role,
     time: role === "assistant" ? { created, completed: created } : { created },
-    agent: "zcode-agent",
+    agent: "ling-agent",
     ...(role === "assistant"
       ? {
           parentID: parentMessageId,
@@ -767,24 +767,24 @@ async function seedPersistedSession(dbPath: string): Promise<void> {
 }
 
 interface IntegrationHarness {
-  server: ZCodeProtocolAgentServer;
+  server: LingProtocolAgentServer;
   store: TestSessionStore;
-  createdApps: ZCodeApp[];
-  sessions: Map<string, ZCodeProtocolSessionRecord>;
+  createdApps: LingApp[];
+  sessions: Map<string, LingProtocolSessionRecord>;
 }
 
 async function bootServer(
   dbPath: string,
   options: {
-    appOverrides?: Partial<ZCodeApp>;
-    onApp?: (app: ZCodeApp) => void;
+    appOverrides?: Partial<LingApp>;
+    onApp?: (app: LingApp) => void;
     poolOptions?: SessionResidentPoolOptions;
   } = {},
 ): Promise<IntegrationHarness> {
   const store = await createSqliteSessionStore({ dbPath });
-  const createdApps: ZCodeApp[] = [];
-  const server = new ZCodeProtocolAgentServer({
-    createZCodeApp: (appOptions) => {
+  const createdApps: LingApp[] = [];
+  const server = new LingProtocolAgentServer({
+    createLingApp: (appOptions) => {
       const app = createFakeApp(appOptions, options.appOverrides ?? {});
       createdApps.push(app);
       options.onApp?.(app);
@@ -798,7 +798,7 @@ async function bootServer(
     },
     sessionStore: store,
   });
-  const sessions = (server as unknown as { context: ZCodeProtocolAgentServerContext }).context
+  const sessions = (server as unknown as { context: LingProtocolAgentServerContext }).context
     .sessions;
   return { server, store, createdApps, sessions };
 }
@@ -806,7 +806,7 @@ async function bootServer(
 // subscribe response 严格 ACK-only；initial snapshot 走 request-scoped post-response
 // outbox（response line 之后的 owned notification），此处解析出来一并返回。
 async function subscribeConversation(
-  server: ZCodeProtocolAgentServer,
+  server: LingProtocolAgentServer,
   requestId: string,
   connectionId: string,
 ) {
@@ -834,7 +834,7 @@ describe("session resident pool（集成：真 sqlite + server + binder）", () 
   let tempRoot: string;
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-idle-deactivation-"));
+    tempRoot = await mkdtemp(join(tmpdir(), "ling-session-idle-deactivation-"));
   });
 
   afterEach(async () => {
@@ -859,7 +859,7 @@ describe("session resident pool（集成：真 sqlite + server + binder）", () 
       if (
         "id" in message &&
         "method" in message &&
-        message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+        message.method === lingProtocolMethods.sessionRequestRuntimePreferences
       ) {
         void server.handleMessage({
           id: message.id,
@@ -1006,19 +1006,19 @@ describe("session resident pool（集成：真 sqlite + server + binder）", () 
 // ── server 装配层配置回退 ──────────────────────────────────────────────────
 
 describe("SessionResidentPool 配置回退", () => {
-  function makeServer(deps: Partial<ZCodeProtocolAgentDependencies>) {
-    return new ZCodeProtocolAgentServer({
-      createZCodeApp: (appOptions) => createFakeApp(appOptions, {}),
+  function makeServer(deps: Partial<LingProtocolAgentDependencies>) {
+    return new LingProtocolAgentServer({
+      createLingApp: (appOptions) => createFakeApp(appOptions, {}),
       cwd: WORKSPACE_PATH,
       ...deps,
     });
   }
 
-  function contextOf(server: ZCodeProtocolAgentServer) {
-    return (server as unknown as { context: ZCodeProtocolAgentServerContext }).context;
+  function contextOf(server: LingProtocolAgentServer) {
+    return (server as unknown as { context: LingProtocolAgentServerContext }).context;
   }
 
-  function addIdleResident(context: ZCodeProtocolAgentServerContext, sessionId: string) {
+  function addIdleResident(context: LingProtocolAgentServerContext, sessionId: string) {
     context.sessions.set(sessionId, {
       app: {
         close: async () => {},
@@ -1027,7 +1027,7 @@ describe("SessionResidentPool 配置回退", () => {
       legacyStreamSubscribed: false,
       persistence: "immediate",
       updatedAt: 0,
-    } as unknown as ZCodeProtocolSessionRecord);
+    } as unknown as LingProtocolSessionRecord);
   }
 
   it("legacy sessionResidentTargetCount 只表达 low-water，不塌掉迟滞窗口", () => {
@@ -1077,7 +1077,7 @@ describe("session lifecycle protocol", () => {
       const requests: unknown[] = [];
       await requestResult(harness.server, {
         id: "capabilities",
-        method: zcodeProtocolMethods.runtimeCapabilities,
+        method: lingProtocolMethods.runtimeCapabilities,
         params: {
           hostCapabilities: { sessionDirectorySource: true, sessionWorkspaceRouting: true },
         },
@@ -1107,10 +1107,10 @@ describe("session lifecycle protocol", () => {
         },
       });
       for (const method of [
-        zcodeProtocolMethods.sessionLifecycleRestart,
-        zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        lingProtocolMethods.sessionLifecycleRestart,
+        lingProtocolMethods.sessionLifecycleEnsureReady,
       ]) {
-        if (method === zcodeProtocolMethods.sessionLifecycleEnsureReady)
+        if (method === lingProtocolMethods.sessionLifecycleEnsureReady)
           await call(harness, "session/lifecycle/stop");
         await requestResult(harness.server, {
           id: method,
@@ -1124,7 +1124,7 @@ describe("session lifecycle protocol", () => {
       const count = harness.createdApps.length;
       const rejected = await harness.server.handleMessage({
         id: "wrong-workspace",
-        method: zcodeProtocolMethods.sessionLifecycleRestart,
+        method: lingProtocolMethods.sessionLifecycleRestart,
         params: {
           sessionId: SESSION_ID,
           workspace: { workspacePath: "/other", workspaceKey: "/other" },
@@ -1137,8 +1137,8 @@ describe("session lifecycle protocol", () => {
   );
 
   it.each([
-    zcodeProtocolMethods.sessionLifecycleEnsureReady,
-    zcodeProtocolMethods.sessionLifecycleRestart,
+    lingProtocolMethods.sessionLifecycleEnsureReady,
+    lingProtocolMethods.sessionLifecycleRestart,
   ])("rejects identity-only changes before touching a ready runtime (%s)", async (method) => {
     const sessionId = "sess_remote_identity_guard" as SessionId;
     const identity = `remote:ssh:host-a.example:22:dev:${WORKSPACE_PATH}`;
@@ -1161,13 +1161,13 @@ describe("session lifecycle protocol", () => {
     });
     await requestResult(harness.server, {
       id: "start-remote",
-      method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+      method: lingProtocolMethods.sessionLifecycleEnsureReady,
       params: { sessionId, workspace },
     });
     const record = harness.sessions.get(sessionId)!;
     const close = vi.spyOn(record.app, "close");
     const state = await getSessionLifecycle(
-      (harness.server as unknown as { context: ZCodeProtocolAgentServerContext }).context,
+      (harness.server as unknown as { context: LingProtocolAgentServerContext }).context,
     ).getState(sessionId);
     const appsBefore = harness.createdApps.length;
     for (const workspaceIdentity of [
@@ -1186,7 +1186,7 @@ describe("session lifecycle protocol", () => {
       expect(
         await requestResult(harness.server, {
           id: "state",
-          method: zcodeProtocolMethods.sessionLifecycleGetState,
+          method: lingProtocolMethods.sessionLifecycleGetState,
           params: { sessionId },
         }),
       ).toMatchObject({ state: "ready", generation: state.generation });
@@ -1197,13 +1197,13 @@ describe("session lifecycle protocol", () => {
       params: { sessionId, workspace },
     });
     expect(close).toHaveBeenCalledTimes(
-      method === zcodeProtocolMethods.sessionLifecycleRestart ? 1 : 0,
+      method === lingProtocolMethods.sessionLifecycleRestart ? 1 : 0,
     );
   });
 
   it("settles the inbox after goal pause failure and preserves the failed stage", async () => {
     await call(harness, "session/lifecycle/ensureReady");
-    const context = (harness.server as unknown as { context: ZCodeProtocolAgentServerContext })
+    const context = (harness.server as unknown as { context: LingProtocolAgentServerContext })
       .context;
     const record = harness.sessions.get(SESSION_ID)!;
     record.app.readTarget = vi.fn().mockResolvedValue({ status: "active" });

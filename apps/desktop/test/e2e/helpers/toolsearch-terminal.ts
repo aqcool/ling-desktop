@@ -11,7 +11,7 @@ let tuiBuild: Promise<void> | undefined;
 
 /**
  * 构建 CLI `tui` 子命令加载的 `@ling/tui` dist；同一 worker 只构建一次。
- * 修复原因：`zcode.cjs` 把 `@ling/tui` 作为外部模块，从其 `dist/index.js` 加载；desktop agent
+ * 修复原因：`ling.cjs` 把 `@ling/tui` 作为外部模块，从其 `dist/index.js` 加载；desktop agent
  * 构建（scripts/build-desktop-pi.mjs）不产出该 dist，干净的 Windows CI 工作区里 TUI 启动即报
  * `Cannot find module …/@ling/tui/dist/index.js`（PTY 捕获为证），用例只表现为"TUI 未完成首帧
  * 终端绘制"。本地残留旧 dist 时也会跑到过期 TUI，因此每次运行都重新构建。

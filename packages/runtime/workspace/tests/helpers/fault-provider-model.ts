@@ -1,5 +1,5 @@
 /**
- * 把假 provider 服务器接成一条**真**的模型链（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）：
+ * 把假 provider 服务器接成一条**真**的模型链（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）：
  * 真 `ProviderRegistry`（一个 api-key provider 指向假服务器）→ 真 `PiModelAdapter`（真 fetch、
  * 极小的重试底延迟）→ 真 `ApiProviderModelRuntime.modelFactory`。矩阵与自测都从这里拿模型，
  * 于是 3008 事故走过的那条 HTTP 解析路径（fetch 包装 → 业务码 → runner → driver）一段不少。

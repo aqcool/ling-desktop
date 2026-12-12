@@ -7,7 +7,7 @@ import {
   enablePrivateFileKeyFallback,
   type CredentialStoreResetEvent,
 } from "@ling/shared/credential-security";
-import { createSharedZCodeCredentialStore } from "../src/auth/shared-credentials.js";
+import { createSharedLingCredentialStore } from "../src/auth/shared-credentials.js";
 
 // 默认路径（不注入 KeyStore）才会创建原生条目对象；用 mock 替换原生模块。
 // 回退开关与密钥缓存是进程级的：本文件独立运行（vitest 按文件隔离），模拟 Desktop Main。
@@ -48,18 +48,18 @@ describe("Desktop reset when the native system store cannot be opened", () => {
     backend.constructorError = new Error(
       "Platform failure: DBus error: org.freedesktop.secrets was not provided by any .service files",
     );
-    const dir = await mkdtemp(join(tmpdir(), "zcode-desktop-native-open-"));
+    const dir = await mkdtemp(join(tmpdir(), "ling-desktop-native-open-"));
     dirs.push(dir);
     const file = join(dir, "credentials.json");
     await writeFile(join(dir, "credential-source"), "os\n");
     await writeFile(file, JSON.stringify({ token: `enc:v2:os:${"a".repeat(24)}:x.y.z` }));
-    const store = createSharedZCodeCredentialStore({
+    const store = createSharedLingCredentialStore({
       filePath: file,
       cipher: createSystemCredentialCipher({ filePath: file, env: {} }),
     });
     const reset = new Promise<CredentialStoreResetEvent>((resolve) => resetWaiters.push(resolve));
 
-    const failure = await errorOf(store.save("zcodejwttoken", "after-reset"));
+    const failure = await errorOf(store.save("lingjwttoken", "after-reset"));
     expect(failure).toMatchObject({
       code: "CREDENTIAL_SECURE_STORAGE_UNAVAILABLE",
       diagnostic: { stage: "read" },
@@ -67,8 +67,8 @@ describe("Desktop reset when the native system store cannot be opened", () => {
     expect(await reset).toMatchObject({ status: "reset", diagnostic: { stage: "read" } });
 
     // 重置后目录未绑定，再次创建条目对象失败时走私有文件回退。
-    await store.save("zcodejwttoken", "after-reset");
-    expect(JSON.parse(await readFile(file, "utf8")).zcodejwttoken).toMatch(/^enc:v2:env:/);
-    expect(await store.load("zcodejwttoken")).toBe("after-reset");
+    await store.save("lingjwttoken", "after-reset");
+    expect(JSON.parse(await readFile(file, "utf8")).lingjwttoken).toMatch(/^enc:v2:env:/);
+    expect(await store.load("lingjwttoken")).toBe("after-reset");
   });
 });

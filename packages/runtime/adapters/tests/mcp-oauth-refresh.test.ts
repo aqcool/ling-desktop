@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  createSharedZCodeCredentialStore,
-  type SharedZCodeCredentialStore,
+  createSharedLingCredentialStore,
+  type SharedLingCredentialStore,
 } from "../src/auth/shared-credentials.js";
 import {
   loadCanonicalCredentials,
@@ -97,7 +97,7 @@ async function startFakeAuthorizationServer(
 }
 
 interface SeededCredentials {
-  credentialStore: SharedZCodeCredentialStore;
+  credentialStore: SharedLingCredentialStore;
   keyPrefix: string;
   mcpUrl: string;
 }
@@ -109,9 +109,9 @@ async function seedCredentials(input: {
   legacyWithoutTimestamps?: boolean;
   secret: string;
 }): Promise<SeededCredentials> {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-mcp-oauth-refresh-"));
+  const directory = await mkdtemp(join(tmpdir(), "ling-mcp-oauth-refresh-"));
   temporaryDirectories.push(directory);
-  const credentialStore = createSharedZCodeCredentialStore({
+  const credentialStore = createSharedLingCredentialStore({
     env: { LING_CREDENTIAL_SECRET: input.secret },
     filePath: join(directory, "credentials.json"),
   });
@@ -353,9 +353,9 @@ describe("MCP OAuth refresh single-flight", () => {
     const authServer = await startFakeAuthorizationServer({
       respond: () => ({ status: 200, payload: {} }),
     });
-    const directory = await mkdtemp(join(tmpdir(), "zcode-mcp-oauth-no-refresh-"));
+    const directory = await mkdtemp(join(tmpdir(), "ling-mcp-oauth-no-refresh-"));
     temporaryDirectories.push(directory);
-    const credentialStore = createSharedZCodeCredentialStore({
+    const credentialStore = createSharedLingCredentialStore({
       env: { LING_CREDENTIAL_SECRET: "refresh-none-secret" },
       filePath: join(directory, "credentials.json"),
     });

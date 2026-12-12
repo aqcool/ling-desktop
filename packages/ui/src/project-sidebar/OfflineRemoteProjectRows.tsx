@@ -2,7 +2,7 @@ import { ActionButton } from "@/components/ui/button.js";
 import { resolveWorkspaceKey } from "@ling/shared";
 import type { WorkspaceTabState } from "@/store/tabStore.js";
 import { useRemoteProjectConnectionPresentation } from "@/project-sidebar/useRemoteProjectConnectionPresentation.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { RemoteConnectionStateIcon } from "@/remote-connection-flow/ui/RemoteConnectionStateIcon.js";
 import { cn } from "@/components/lib/utils.js";
 
@@ -13,7 +13,7 @@ function OfflineRemoteProjectRow({
   tab: WorkspaceTabState;
   onReconnect: (workspaceKey: string) => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const { presentation, busy, deviceName } = useRemoteProjectConnectionPresentation(tab);
   return (
     <ActionButton

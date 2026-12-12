@@ -105,11 +105,11 @@ async function assertLogExport(label: string, pendingLabel: string) {
       { timeout: 30_000, timeoutMsg: "点击导出日志后未生成归档并请求系统定位" },
     );
     const archivePath = String(reveal.mock.calls[0]?.[0]);
-    expect(archivePath).toMatch(/zcode-logs-[^/\\]+\.zip$/);
+    expect(archivePath).toMatch(/ling-logs-[^/\\]+\.zip$/);
     const archive = await readFile(archivePath);
     expect(archive.subarray(0, 4).toString("hex")).toBe("504b0304");
     await browser.waitUntil(
-      async () => !(await $("#zcode-toast-host").getText()).includes(pendingLabel),
+      async () => !(await $("#ling-toast-host").getText()).includes(pendingLabel),
       { timeout: 10_000, timeoutMsg: "日志导出完成后提示未关闭" },
     );
   } finally {
@@ -162,7 +162,7 @@ describe(`问号菜单应用入口（${expectedFlavor}）`, () => {
     await seedSettings({
       locale: "en-US",
       localePreference: "en-US",
-      zcodeEndpointOrigin: helpConfig.origin,
+      lingEndpointOrigin: helpConfig.origin,
     });
     await browser.refresh();
     await enterWorkspace();
@@ -191,7 +191,7 @@ describe(`问号菜单应用入口（${expectedFlavor}）`, () => {
       ["Product docs", "User community", "Report an issue", "Request a feature"],
       ["Export logs", "Usage stats", "Resource manager", "Check for updates", "About LING"],
     );
-    await browser.saveScreenshot(join(tmpdir(), "zcode-help-export-en-light.png"));
+    await browser.saveScreenshot(join(tmpdir(), "ling-help-export-en-light.png"));
     await assertLogExport("Export logs", "Exporting logs...");
     await openMenu();
     await $('[role="menuitem"]*=About LING').click();
@@ -288,7 +288,7 @@ describe(`问号菜单应用入口（${expectedFlavor}）`, () => {
       await openMenu();
       await $('[role="menuitem"]*=Check for updates').click();
       await browser.waitUntil(
-        async () => (await $("#zcode-toast-host").getText()).includes("Update check failed"),
+        async () => (await $("#ling-toast-host").getText()).includes("Update check failed"),
         { timeout: 10_000, timeoutMsg: "损坏的安装包没有被拒绝" },
       );
       await handoff.update();
@@ -334,7 +334,7 @@ describe(`问号菜单应用入口（${expectedFlavor}）`, () => {
       ["产品文档", "用户社群", "问题上报", "给产品提需求"],
       ["导出日志", "使用统计", "资源管理器", "检查更新", "关于 LING"],
     );
-    await browser.saveScreenshot(join(tmpdir(), "zcode-help-export-zh-dark.png"));
+    await browser.saveScreenshot(join(tmpdir(), "ling-help-export-zh-dark.png"));
     await assertLogExport("导出日志", "正在导出日志中");
     await openMenu();
     await $('[role="menuitem"]*=关于 LING').click();

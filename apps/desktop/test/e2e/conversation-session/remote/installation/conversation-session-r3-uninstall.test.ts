@@ -169,10 +169,10 @@ describe(`${CASE_MARKER}: ${variant}，卸载重装与独立环境替换`, () =>
           container,
           "bash",
           "-lc",
-          '"$HOME/.ling/server/bin/zcode" uninstall --server-root "$HOME/.ling/server" --json',
+          '"$HOME/.ling/server/bin/ling" uninstall --server-root "$HOME/.ling/server" --json',
         ],
         {
-          prompts: ["Type DELETE to uninstall ZCode Server: ", "Type DELETE again to confirm: "],
+          prompts: ["Type DELETE to uninstall Ling Server: ", "Type DELETE again to confirm: "],
           answer: "DELETE",
           timeoutMs: 120_000,
         },
@@ -294,12 +294,12 @@ describe(`${CASE_MARKER}: ${variant}，卸载重装与独立环境替换`, () =>
     // 身份变化只由真正独立的数据环境触发。完整封存旧数据，不能只删 UUID 却共享历史库。
     const replaced = await runSSHCommand(
       config,
-      'test ! -e "$HOME/r3-uninstall-preserved-data" && mv "$HOME/.zcode" "$HOME/r3-uninstall-preserved-data"',
+      'test ! -e "$HOME/r3-uninstall-preserved-data" && mv "$HOME/.ling" "$HOME/r3-uninstall-preserved-data"',
     );
     expect(replaced.code).toBe(0);
     facts.originalDataArchived = true;
     // 同一线路安装到空环境，检测到不同身份后必须等待确认；取消不改绑原连接。
-    await openWorkspaceDraftFromSidebar(resolve(getE2EAppDataPaths().homeDir, "ZCodeProject"));
+    await openWorkspaceDraftFromSidebar(resolve(getE2EAppDataPaths().homeDir, "LingProject"));
     await openSSHRemoteDialog(CASE_MARKER);
     await fillSSHPasswordSettings(config);
     await clickLastEnabledSSHDialogButton(CASE_MARKER);

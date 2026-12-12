@@ -232,7 +232,7 @@ async function runSleepCall(actor: "main session" | "subagent") {
       mode: "yolo",
       workingDirectory: "/workspace/project",
       subagents: {
-        // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「ZCode 当前实现」）。
+        // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「Ling 当前实现」）。
         alwaysBackground: false,
         profiles: [
           {

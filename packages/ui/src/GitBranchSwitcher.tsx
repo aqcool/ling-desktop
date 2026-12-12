@@ -27,7 +27,7 @@ import {
 } from "@/git-branch-switcher/GitBranchDialogs.js";
 import { GitGraphDialog } from "@/git-graph/GitGraphDialog.js";
 import { useGitBranchSwitcher } from "@/hooks/useGitBranchSwitcher.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import {
   matchesGitBranchSearch,
   resolveGitBranchTriggerLabel,
@@ -152,7 +152,7 @@ function GitBranchSwitcherView({
   avoidPopoverCollisions = true,
   showFooterActions = true,
 }: GitBranchSwitcherProps & { controller: BranchController; mode: "all" | "trigger" | "dialogs" }) {
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useLingIntl();
   const numberFormatter = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const commandListRef = useRef<HTMLDivElement | null>(null);
   const {

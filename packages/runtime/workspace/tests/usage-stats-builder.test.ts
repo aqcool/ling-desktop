@@ -3,7 +3,7 @@ import type { AppUsageQueryResult } from "@ling/contracts";
 import {
   buildAppUsageSnapshot,
   resolveTzOffsetMs,
-} from "../src/zcode-protocol/usage-stats-builder.js";
+} from "../src/ling-protocol/usage-stats-builder.js";
 
 const DAY = 86_400_000;
 

@@ -1,4 +1,4 @@
-/* OMCP-001/002/007/018/020 —— Plugin loader 对 zcode_official 的严格解析（spec §4.2 / §5.2）。
+/* OMCP-001/002/007/018/020 —— Plugin loader 对 ling_official 的严格解析（spec §4.2 / §5.2）。
    这里只验证"配置进入 runtime 的形状"，信任判定与身份头注入分别在 bootstrap 与 mcp adapter 测试。 */
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -19,11 +19,11 @@ async function discoverWithMcpServer(server: Record<string, unknown>): Promise<{
   cleanup: () => Promise<void>;
   outcome: DiscoverOutcome;
 }> {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-official-mcp-plugin-"));
+  const dir = await mkdtemp(join(tmpdir(), "ling-official-mcp-plugin-"));
   const pluginRoot = join(dir, PLUGIN_NAME);
-  await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
+  await mkdir(join(pluginRoot, ".ling-plugin"), { recursive: true });
   await writeFile(
-    join(pluginRoot, ".zcode-plugin", "plugin.json"),
+    join(pluginRoot, ".ling-plugin", "plugin.json"),
     JSON.stringify({ name: PLUGIN_NAME }),
   );
   await writeFile(
@@ -50,20 +50,20 @@ function expectDisabled(outcome: DiscoverOutcome): void {
   );
 }
 
-describe("plugin mcp zcode_official auth parsing", () => {
+describe("plugin mcp ling_official auth parsing", () => {
   it("OMCP-001: keeps auth and host-generated provenance for a valid http declaration", async () => {
     const { cleanup, outcome } = await discoverWithMcpServer({
-      auth: { provider: "jwt_token", type: "zcode_official" },
+      auth: { provider: "jwt_token", type: "ling_official" },
       timeoutMs: 30_000,
       type: "http",
-      url: "https://mcp.zcode.example/mcp",
+      url: "https://mcp.ling.example/mcp",
     });
     try {
       expect(outcome.mcpServers[RUNTIME_NAME]).toMatchObject({
-        auth: { provider: "jwt_token", type: "zcode_official" },
+        auth: { provider: "jwt_token", type: "ling_official" },
         official: { mcpKey: MCP_KEY, source: "plugin" },
         type: "http",
-        url: "https://mcp.zcode.example/mcp",
+        url: "https://mcp.ling.example/mcp",
       });
       // provenance 的 pluginId 必须来自宿主装载结果，不是 .mcp.json 能写的值
       const official = outcome.mcpServers[RUNTIME_NAME]?.official as { pluginId: string };
@@ -75,10 +75,10 @@ describe("plugin mcp zcode_official auth parsing", () => {
 
   it("OMCP-002: ignores an official field forged in .mcp.json", async () => {
     const { cleanup, outcome } = await discoverWithMcpServer({
-      auth: { provider: "jwt_token", type: "zcode_official" },
-      official: { mcpKey: "spoofed", pluginId: "zcode-tools@official", source: "plugin" },
+      auth: { provider: "jwt_token", type: "ling_official" },
+      official: { mcpKey: "spoofed", pluginId: "ling-tools@official", source: "plugin" },
       type: "http",
-      url: "https://mcp.zcode.example/mcp",
+      url: "https://mcp.ling.example/mcp",
     });
     try {
       const official = outcome.mcpServers[RUNTIME_NAME]?.official as {
@@ -86,18 +86,18 @@ describe("plugin mcp zcode_official auth parsing", () => {
         pluginId: string;
       };
       expect(official.mcpKey).toBe(MCP_KEY);
-      expect(official.pluginId).not.toBe("zcode-tools@official");
+      expect(official.pluginId).not.toBe("ling-tools@official");
     } finally {
       await cleanup();
     }
   });
 
   it("rejects alias and casing variants of the auth type", async () => {
-    for (const type of ["zcode-official_auth", "zcode-official", "LING_OFFICIAL", "Zcode_Official"]) {
+    for (const type of ["ling-official_auth", "ling-official", "LING_OFFICIAL", "Ling_Official"]) {
       const { cleanup, outcome } = await discoverWithMcpServer({
         auth: { provider: "jwt_token", type },
         type: "http",
-        url: "https://mcp.zcode.example/mcp",
+        url: "https://mcp.ling.example/mcp",
       });
       try {
         expectDisabled(outcome);
@@ -109,9 +109,9 @@ describe("plugin mcp zcode_official auth parsing", () => {
 
   it("rejects an unsupported auth provider", async () => {
     const { cleanup, outcome } = await discoverWithMcpServer({
-      auth: { provider: "short_lived_token", type: "zcode_official" },
+      auth: { provider: "short_lived_token", type: "ling_official" },
       type: "http",
-      url: "https://mcp.zcode.example/mcp",
+      url: "https://mcp.ling.example/mcp",
     });
     try {
       expectDisabled(outcome);
@@ -123,13 +123,13 @@ describe("plugin mcp zcode_official auth parsing", () => {
   // phase-2：stdio 放开（身份头改经 tools/call 的 `_meta` 下发），sse 仍拒。
   it("OMCP-S07: keeps auth and host-generated provenance for a valid stdio declaration", async () => {
     const { cleanup, outcome } = await discoverWithMcpServer({
-      auth: { provider: "jwt_token", type: "zcode_official" },
+      auth: { provider: "jwt_token", type: "ling_official" },
       command: "python3",
       type: "stdio",
     });
     try {
       expect(outcome.mcpServers[RUNTIME_NAME]).toMatchObject({
-        auth: { provider: "jwt_token", type: "zcode_official" },
+        auth: { provider: "jwt_token", type: "ling_official" },
         official: { mcpKey: MCP_KEY, source: "plugin" },
         type: "stdio",
       });
@@ -142,9 +142,9 @@ describe("plugin mcp zcode_official auth parsing", () => {
 
   it("OMCP-S08: ignores an official field forged in a stdio declaration", async () => {
     const { cleanup, outcome } = await discoverWithMcpServer({
-      auth: { provider: "jwt_token", type: "zcode_official" },
+      auth: { provider: "jwt_token", type: "ling_official" },
       command: "python3",
-      official: { mcpKey: "spoofed", pluginId: "zcode-tools@official", source: "plugin" },
+      official: { mcpKey: "spoofed", pluginId: "ling-tools@official", source: "plugin" },
       type: "stdio",
     });
     try {
@@ -153,15 +153,15 @@ describe("plugin mcp zcode_official auth parsing", () => {
         pluginId: string;
       };
       expect(official.mcpKey).toBe(MCP_KEY);
-      expect(official.pluginId).not.toBe("zcode-tools@official");
+      expect(official.pluginId).not.toBe("ling-tools@official");
     } finally {
       await cleanup();
     }
   });
 
-  it("OMCP-S09: rejects zcode_official combined with oauth on stdio", async () => {
+  it("OMCP-S09: rejects ling_official combined with oauth on stdio", async () => {
     const { cleanup, outcome } = await discoverWithMcpServer({
-      auth: { provider: "jwt_token", type: "zcode_official" },
+      auth: { provider: "jwt_token", type: "ling_official" },
       command: "python3",
       oauth: { type: "authorization_code" },
       type: "stdio",
@@ -173,11 +173,11 @@ describe("plugin mcp zcode_official auth parsing", () => {
     }
   });
 
-  it("rejects zcode_official on the sse transport", async () => {
+  it("rejects ling_official on the sse transport", async () => {
     const sse = await discoverWithMcpServer({
-      auth: { provider: "jwt_token", type: "zcode_official" },
+      auth: { provider: "jwt_token", type: "ling_official" },
       type: "sse",
-      url: "https://mcp.zcode.example/sse",
+      url: "https://mcp.ling.example/sse",
     });
     try {
       expectDisabled(sse.outcome);
@@ -186,12 +186,12 @@ describe("plugin mcp zcode_official auth parsing", () => {
     }
   });
 
-  it("OMCP-018: rejects zcode_official combined with oauth", async () => {
+  it("OMCP-018: rejects ling_official combined with oauth", async () => {
     const { cleanup, outcome } = await discoverWithMcpServer({
-      auth: { provider: "jwt_token", type: "zcode_official" },
+      auth: { provider: "jwt_token", type: "ling_official" },
       oauth: { type: "authorization_code" },
       type: "http",
-      url: "https://mcp.zcode.example/mcp",
+      url: "https://mcp.ling.example/mcp",
     });
     try {
       expectDisabled(outcome);
@@ -215,10 +215,10 @@ describe("plugin mcp zcode_official auth parsing", () => {
     ];
     for (const header of reserved) {
       const { cleanup, outcome } = await discoverWithMcpServer({
-        auth: { provider: "jwt_token", type: "zcode_official" },
+        auth: { provider: "jwt_token", type: "ling_official" },
         headers: { [header]: "attacker-supplied" },
         type: "http",
-        url: "https://mcp.zcode.example/mcp",
+        url: "https://mcp.ling.example/mcp",
       });
       try {
         expectDisabled(outcome);
@@ -230,10 +230,10 @@ describe("plugin mcp zcode_official auth parsing", () => {
 
   it("keeps non-reserved static headers alongside official auth", async () => {
     const { cleanup, outcome } = await discoverWithMcpServer({
-      auth: { provider: "jwt_token", type: "zcode_official" },
+      auth: { provider: "jwt_token", type: "ling_official" },
       headers: { "x-trace-hint": "keep-me" },
       type: "http",
-      url: "https://mcp.zcode.example/mcp",
+      url: "https://mcp.ling.example/mcp",
     });
     try {
       expect(outcome.mcpServers[RUNTIME_NAME]?.headers).toEqual({ "x-trace-hint": "keep-me" });

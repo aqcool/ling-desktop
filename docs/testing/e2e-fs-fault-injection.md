@@ -80,7 +80,7 @@
   code: "ENOSPC",
   syscall: "writeFile",
   path: "/tmp/workspace/.ling/session.json",
-  zcodeFsFaultId: "D01-session-history-enospc"
+  lingFsFaultId: "D01-session-history-enospc"
 }
 ```
 

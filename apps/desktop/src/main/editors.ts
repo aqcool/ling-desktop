@@ -20,7 +20,7 @@ import { promisify } from "node:util";
 import { join, win32 as pathWin32 } from "node:path";
 import { app, nativeImage } from "electron";
 import type { EditorInfo } from "@ling/shared";
-import { getZCodeDataRootDir } from "@ling/services/node";
+import { getLingDataRootDir } from "@ling/services/node";
 import { logger } from "./logger.js";
 import {
   getFileApplicationDefs,
@@ -533,7 +533,7 @@ function loadNativeImageFromIcnsViaSips(
   appPath: string,
   icnsPath: string,
 ): Electron.NativeImage | null {
-  const tempRootDir = join(getZCodeDataRootDir(), "editor-icon");
+  const tempRootDir = join(getLingDataRootDir(), "editor-icon");
   mkdirSync(tempRootDir, { recursive: true });
   const tempDirPath = mkdtempSync(join(tempRootDir, "icon-"));
   const tempPngPath = join(tempDirPath, "icon.png");

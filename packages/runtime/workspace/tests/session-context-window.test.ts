@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { resolveSessionModelContextWindow } from "../src/zcode-protocol/workspace-model-runtime.js";
+import { resolveSessionModelContextWindow } from "../src/ling-protocol/workspace-model-runtime.js";
 import type {
-  ZCodeProtocolAgentServerContext,
-  ZCodeProtocolSessionRecord,
-} from "../src/zcode-protocol/server-types.js";
+  LingProtocolAgentServerContext,
+  LingProtocolSessionRecord,
+} from "../src/ling-protocol/server-types.js";
 
 describe("恢复容量身份边界", () => {
   it("Runtime 当前选择优先，清除恢复候选后不能复活", () => {
@@ -14,8 +14,8 @@ describe("恢复容量身份边界", () => {
     const record = {
       app: { runtime: { getSessionModelSelection }, getModelOption },
       restoredModelSelection: old,
-    } as unknown as ZCodeProtocolSessionRecord;
-    const context = {} as ZCodeProtocolAgentServerContext;
+    } as unknown as LingProtocolSessionRecord;
+    const context = {} as LingProtocolAgentServerContext;
     expect(resolveSessionModelContextWindow(context, record)).toBe(1_000_000);
     expect(getModelOption).toHaveBeenLastCalledWith(current);
     getSessionModelSelection.mockReturnValue(undefined);
@@ -33,9 +33,9 @@ describe("恢复容量身份边界", () => {
         runtime: { getSessionModelSelection: () => ({ providerId: "p", modelId: "m" }) },
         getModelOption: () => ({ contextWindow }),
       },
-    } as unknown as ZCodeProtocolSessionRecord;
+    } as unknown as LingProtocolSessionRecord;
     expect(
-      resolveSessionModelContextWindow({} as ZCodeProtocolAgentServerContext, record),
+      resolveSessionModelContextWindow({} as LingProtocolAgentServerContext, record),
     ).toBeUndefined();
   });
 });

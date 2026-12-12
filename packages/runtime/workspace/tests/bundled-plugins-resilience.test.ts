@@ -51,7 +51,7 @@ vi.mock("node:fs/promises", async (importOriginal) => {
       if (
         faults.watchedSourceRoot &&
         path.startsWith(faults.watchedSourceRoot + sep) &&
-        !path.endsWith(join(".zcode-plugin", "plugin.json"))
+        !path.endsWith(join(".ling-plugin", "plugin.json"))
       )
         faults.sourcePayloadReads.push(path);
       return actual.readFile(...args);
@@ -78,7 +78,7 @@ vi.mock("../src/app/official-plugin-cache-fs.js", async (importOriginal) => {
       const files = await actual.collectOfficialPluginSourceFiles(...args);
       // 模拟入口检查通过后，目录枚举前 manifest 消失；不能提交残缺版本 marker。
       return faults.omitSeedManifest && args[0] === faults.watchedSourceRoot
-        ? files.filter((file) => file.path !== ".zcode-plugin/plugin.json")
+        ? files.filter((file) => file.path !== ".ling-plugin/plugin.json")
         : files;
     },
     async readOfficialPluginFileFacts(paths: readonly string[]) {
@@ -201,13 +201,13 @@ import {
   resolveOfficialPluginRoots,
 } from "../src/app/bundled-plugins.js";
 import { OFFICIAL_PLUGIN_DEFINITIONS } from "../src/app/official-plugin-definitions.js";
-import { resolveZCodePlugins } from "../src/plugins.js";
+import { resolveLingPlugins } from "../src/plugins.js";
 
-const OFFICIAL_CACHE_ROOT = join("cache", "zcode-plugins-official");
+const OFFICIAL_CACHE_ROOT = join("cache", "ling-plugins-official");
 const BROWSER_CACHE_SUFFIX = join(OFFICIAL_CACHE_ROOT, "browser-use", "0.5.2");
 const ANDROID_CACHE_SUFFIX = join(OFFICIAL_CACHE_ROOT, "android-emulator", "0.1.3");
 const SKILL_CREATOR_CACHE_SUFFIX = join(OFFICIAL_CACHE_ROOT, "skill-creator", "0.1.0");
-const ANDROID_MANIFEST_SUFFIX = join(ANDROID_CACHE_SUFFIX, ".zcode-plugin", "plugin.json");
+const ANDROID_MANIFEST_SUFFIX = join(ANDROID_CACHE_SUFFIX, ".ling-plugin", "plugin.json");
 const CUA_DEFINITION = OFFICIAL_PLUGIN_DEFINITIONS.find(({ name }) => name === "computer-use");
 if (!CUA_DEFINITION) throw new Error("computer-use official plugin definition is missing");
 const CUA_CACHE_SUFFIX = join(OFFICIAL_CACHE_ROOT, CUA_DEFINITION.name, CUA_DEFINITION.version);
@@ -247,14 +247,14 @@ describe("bundled official plugin cache resilience", () => {
   it.each([false, true])("keeps SEA payload hash validation (corrupt: %s)", async (corrupt) => {
     const storageRoot = await createStorageRoot(cleanups);
     const payloads: Record<string, string> = {
-      ".zcode-plugin/plugin.json": JSON.stringify({ name: "skill-creator", version: "0.1.0" }),
+      ".ling-plugin/plugin.json": JSON.stringify({ name: "skill-creator", version: "0.1.0" }),
       "skills/demo/SKILL.md": "# original SEA skill",
     };
     const files = Object.entries(payloads).map(([path, text]) => ({
       path,
       sha256: createHash("sha256").update(text).digest("hex"),
     }));
-    const prefix = "zcode-official-plugins/zcode-plugins-official/skill-creator/0.1.0/";
+    const prefix = "ling-official-plugins/ling-plugins-official/skill-creator/0.1.0/";
     const getBuiltinModule = process.getBuiltinModule.bind(process);
     const builtin = vi.spyOn(process, "getBuiltinModule").mockImplementation((id) => {
       if (id !== "node:sea") return getBuiltinModule(id);
@@ -265,7 +265,7 @@ describe("bundled official plugin cache resilience", () => {
             version: 1,
             plugins: [
               {
-                marketplace: "zcode-plugins-official",
+                marketplace: "ling-plugins-official",
                 name: "skill-creator",
                 version: "0.1.0",
                 files,
@@ -284,7 +284,7 @@ describe("bundled official plugin cache resilience", () => {
       if (corrupt)
         await expect(prepared).rejects.toMatchObject({ code: "LING_PLUGIN_SOURCES_CHANGED" });
       else await prepared;
-      const marker = join(storageRoot, SKILL_CREATOR_CACHE_SUFFIX, ".zcode-plugin-seed.json");
+      const marker = join(storageRoot, SKILL_CREATOR_CACHE_SUFFIX, ".ling-plugin-seed.json");
       expect(existsSync(marker)).toBe(!corrupt);
       if (!corrupt)
         expect(JSON.parse(await readFile(marker, "utf8")).hash).toMatch(/^[a-f0-9]{64}$/);
@@ -296,7 +296,7 @@ describe("bundled official plugin cache resilience", () => {
   it("shares a startup deadline and keeps timeout degradation until a new owner", async () => {
     vi.useFakeTimers();
     const preparation = createOfficialPluginPreparation({ startupTimeoutMs: 3_000 });
-    const late = Promise.withResolvers<Awaited<ReturnType<typeof resolveZCodePlugins>>>();
+    const late = Promise.withResolvers<Awaited<ReturnType<typeof resolveLingPlugins>>>();
     const success = {
       commandRoots: [],
       diagnostics: [],
@@ -348,13 +348,13 @@ describe("bundled official plugin cache resilience", () => {
       pluginPreparation: preparation,
       pluginDiscovery: { discoverPlugins },
     };
-    const first = resolveZCodePlugins(options);
+    const first = resolveLingPlugins(options);
     await vi.advanceTimersByTimeAsync(3_000);
     expect((await first).diagnostics).toEqual([
       expect.objectContaining({ code: "plugin_startup_timeout" }),
     ]);
     seed.reject(new Error("late seed failure"));
-    await resolveZCodePlugins(options);
+    await resolveLingPlugins(options);
     expect(prepare).toHaveBeenCalledOnce();
     expect(discoverPlugins).not.toHaveBeenCalled();
     await preparation.dispose();
@@ -364,7 +364,7 @@ describe("bundled official plugin cache resilience", () => {
     const storageRoot = await createStorageRoot(cleanups);
     await resolveOfficialPluginRoots({ storageRoot });
     const targetRoot = join(storageRoot, BROWSER_CACHE_SUFFIX);
-    await writeFile(join(targetRoot, ".zcode-plugin-seed.json"), "{}");
+    await writeFile(join(targetRoot, ".ling-plugin-seed.json"), "{}");
     vi.useFakeTimers();
     const moved = Promise.withResolvers<void>();
     const release = Promise.withResolvers<void>();
@@ -394,7 +394,7 @@ describe("bundled official plugin cache resilience", () => {
       release.resolve();
       await preparation.dispose();
     }
-    expect(existsSync(join(targetRoot, ".zcode-plugin", "plugin.json"))).toBe(true);
+    expect(existsSync(join(targetRoot, ".ling-plugin", "plugin.json"))).toBe(true);
     expect(existsSync(`${targetRoot}.seed-lock`)).toBe(false);
     await expectNoSeedBackups(targetRoot);
   }, 15_000);
@@ -404,7 +404,7 @@ describe("bundled official plugin cache resilience", () => {
     const fixture = await createVersionedSource(storageRoot);
     await resolveOfficialPluginRoots({ storageRoot });
     const targetRoot = join(storageRoot, SKILL_CREATOR_CACHE_SUFFIX);
-    const markerPath = join(targetRoot, ".zcode-plugin-seed.json");
+    const markerPath = join(targetRoot, ".ling-plugin-seed.json");
     const marker = JSON.parse(await readFile(markerPath, "utf8"));
     await writeFile(markerPath, JSON.stringify({ ...marker, hash: "legacy-content-hash" }));
     await writeFile(fixture.payload, "same version, changed source");
@@ -428,7 +428,7 @@ describe("bundled official plugin cache resilience", () => {
     const mutable = definition as { buildIdentityPath?: string };
     const identityPath = join(fixture.root, "dist", "build-identity.json");
     const targetRoot = join(storageRoot, SKILL_CREATOR_CACHE_SUFFIX);
-    const markerPath = join(targetRoot, ".zcode-plugin-seed.json");
+    const markerPath = join(targetRoot, ".ling-plugin-seed.json");
     const cachedPayload = () => readFile(join(targetRoot, "skills", "demo", "SKILL.md"), "utf8");
     mutable.buildIdentityPath = "dist/build-identity.json";
     try {
@@ -475,7 +475,7 @@ describe("bundled official plugin cache resilience", () => {
       await createVersionedSource(storageRoot);
       await resolveOfficialPluginRoots({ storageRoot });
       const targetRoot = join(storageRoot, SKILL_CREATOR_CACHE_SUFFIX);
-      const markerPath = join(targetRoot, ".zcode-plugin-seed.json");
+      const markerPath = join(targetRoot, ".ling-plugin-seed.json");
       const marker = JSON.parse(await readFile(markerPath, "utf8"));
       const staleMarker = JSON.stringify({ ...marker, pluginVersion: "0.0.0" });
       await writeFile(markerPath, staleMarker);
@@ -512,7 +512,7 @@ describe("bundled official plugin cache resilience", () => {
     const fixture = await createVersionedSource(storageRoot);
     await resolveOfficialPluginRoots({ storageRoot });
     const targetRoot = join(storageRoot, SKILL_CREATOR_CACHE_SUFFIX);
-    const markerPath = join(targetRoot, ".zcode-plugin-seed.json");
+    const markerPath = join(targetRoot, ".ling-plugin-seed.json");
     const marker = JSON.parse(await readFile(markerPath, "utf8"));
     await writeFile(markerPath, JSON.stringify({ ...marker, pluginVersion: "0.0.0" }));
     for (const removeMarker of [false, true]) {
@@ -542,7 +542,7 @@ describe("bundled official plugin cache resilience", () => {
     try {
       definition.version = "0.1.1";
       await writeFile(
-        join(fixture.root, ".zcode-plugin", "plugin.json"),
+        join(fixture.root, ".ling-plugin", "plugin.json"),
         JSON.stringify({ name: definition.name, version: definition.version }),
       );
       await writeFile(fixture.payload, "new version");
@@ -582,7 +582,7 @@ describe("bundled official plugin cache resilience", () => {
       code: "LING_PLUGIN_SOURCES_CHANGED",
     });
     expect(
-      existsSync(join(storageRoot, SKILL_CREATOR_CACHE_SUFFIX, ".zcode-plugin-seed.json")),
+      existsSync(join(storageRoot, SKILL_CREATOR_CACHE_SUFFIX, ".ling-plugin-seed.json")),
     ).toBe(false);
   });
 
@@ -601,7 +601,7 @@ describe("bundled official plugin cache resilience", () => {
       await resolveOfficialPluginRoots({ storageRoot, preparation });
       expect(faults.seedLockTargets.length).toBeGreaterThan(0);
       faults.seedLockTargets = [];
-      await rm(join(storageRoot, BROWSER_CACHE_SUFFIX, ".zcode-plugin-seed.json"));
+      await rm(join(storageRoot, BROWSER_CACHE_SUFFIX, ".ling-plugin-seed.json"));
       await resolveOfficialPluginRoots({ storageRoot, preparation });
       expect(faults.seedLockTargets.length).toBeGreaterThan(0);
       faults.seedLockTargets = [];
@@ -622,8 +622,8 @@ describe("bundled official plugin cache resilience", () => {
       const storageRoot = await createStorageRoot(cleanups);
       const preparation = createOfficialPluginPreparation();
       const targetRoot = join(storageRoot, BROWSER_CACHE_SUFFIX);
-      const markerPath = join(targetRoot, ".zcode-plugin-seed.json");
-      const manifestPath = join(targetRoot, ".zcode-plugin", "plugin.json");
+      const markerPath = join(targetRoot, ".ling-plugin-seed.json");
+      const manifestPath = join(targetRoot, ".ling-plugin", "plugin.json");
       try {
         await resolveOfficialPluginRoots({ storageRoot, preparation });
         const originalManifest = await readFile(manifestPath, "utf8");
@@ -712,7 +712,7 @@ describe("bundled official plugin cache resilience", () => {
         degraded: true,
         errorCode: "EPERM",
         operation: "seed_plugin",
-        pluginId: "browser-use@zcode-plugins-official",
+        pluginId: "browser-use@ling-plugins-official",
       }),
     );
   });
@@ -724,7 +724,7 @@ describe("bundled official plugin cache resilience", () => {
 
     await expect(
       (async () =>
-        await resolveZCodePlugins({
+        await resolveLingPlugins({
           logger,
           pluginStorageRoot: storageRoot,
           skipUserConfig: true,
@@ -737,7 +737,7 @@ describe("bundled official plugin cache resilience", () => {
       expect.objectContaining({
         degraded: true,
         errorCode: "EPERM",
-        pluginId: "browser-use@zcode-plugins-official",
+        pluginId: "browser-use@ling-plugins-official",
       }),
     );
   });
@@ -746,7 +746,7 @@ describe("bundled official plugin cache resilience", () => {
     const storageRoot = await createStorageRoot(cleanups);
     await resolveOfficialPluginRoots({ storageRoot });
     const browserRoot = join(storageRoot, BROWSER_CACHE_SUFFIX);
-    const markerPath = join(browserRoot, ".zcode-plugin-seed.json");
+    const markerPath = join(browserRoot, ".ling-plugin-seed.json");
     const staleMarker = `${await readFile(markerPath, "utf8")}\n`;
     await writeFile(
       markerPath,
@@ -766,7 +766,7 @@ describe("bundled official plugin cache resilience", () => {
       expect.objectContaining({
         errorCode: "EPERM",
         operation: "seed_plugin",
-        pluginId: "browser-use@zcode-plugins-official",
+        pluginId: "browser-use@ling-plugins-official",
       }),
     );
   });
@@ -813,12 +813,12 @@ describe("bundled official plugin cache resilience", () => {
     // 未构建 dist 的旧 checkout）；其余插件继续从真实 monorepo 源解析。
     const entrypointRoot = join(storageRoot, "stale-entrypoint");
     const incompletePluginRoot = join(entrypointRoot, "packages", "browser-use-plugin");
-    await mkdir(join(incompletePluginRoot, ".zcode-plugin"), { recursive: true });
+    await mkdir(join(incompletePluginRoot, ".ling-plugin"), { recursive: true });
     await writeFile(
-      join(incompletePluginRoot, ".zcode-plugin", "plugin.json"),
+      join(incompletePluginRoot, ".ling-plugin", "plugin.json"),
       JSON.stringify({ name: "browser-use", version: "0.5.2" }),
     );
-    process.argv[1] = join(entrypointRoot, "zcode.cjs");
+    process.argv[1] = join(entrypointRoot, "ling.cjs");
     const logger = createLogger();
 
     let roots: string[] = [];
@@ -834,7 +834,7 @@ describe("bundled official plugin cache resilience", () => {
     expect(existsSync(join(storageRoot, SKILL_CREATOR_CACHE_SUFFIX))).toBe(true);
     const marketplace = JSON.parse(
       await readFile(
-        join(storageRoot, "marketplaces", "zcode-plugins-official", "marketplace.json"),
+        join(storageRoot, "marketplaces", "ling-plugins-official", "marketplace.json"),
         "utf8",
       ),
     ) as { plugins: Array<{ name: string }> };
@@ -848,7 +848,7 @@ describe("bundled official plugin cache resilience", () => {
         // 它自己必需的运行时资产是 browser-client。
         missingSeedPaths: expect.arrayContaining(["scripts/browser-client.mjs"]),
         operation: "seed_plugin",
-        pluginId: "browser-use@zcode-plugins-official",
+        pluginId: "browser-use@ling-plugins-official",
       }),
     );
   });
@@ -858,18 +858,18 @@ describe("bundled official plugin cache resilience", () => {
     // 全新安装：storageRoot 从未 seed 过，也没有任何旧版本缓存可回退。
     const entrypointRoot = join(storageRoot, "fresh-install-entrypoint");
     const incompletePluginRoot = join(entrypointRoot, "packages", "browser-use-plugin");
-    await mkdir(join(incompletePluginRoot, ".zcode-plugin"), { recursive: true });
+    await mkdir(join(incompletePluginRoot, ".ling-plugin"), { recursive: true });
     await writeFile(
-      join(incompletePluginRoot, ".zcode-plugin", "plugin.json"),
+      join(incompletePluginRoot, ".ling-plugin", "plugin.json"),
       JSON.stringify({ name: "browser-use", version: "0.5.2" }),
     );
-    process.argv[1] = join(entrypointRoot, "zcode.cjs");
+    process.argv[1] = join(entrypointRoot, "ling.cjs");
     const logger = createLogger();
 
-    let outcome!: ReturnType<typeof resolveZCodePlugins>;
+    let outcome!: ReturnType<typeof resolveLingPlugins>;
     await expect(
       (async () => {
-        outcome = await resolveZCodePlugins({
+        outcome = await resolveLingPlugins({
           logger,
           pluginStorageRoot: storageRoot,
           skipUserConfig: true,
@@ -882,7 +882,7 @@ describe("bundled official plugin cache resilience", () => {
     // 其余 defaultEnabled 插件与会话引导不受影响。
     expect(existsSync(join(storageRoot, BROWSER_CACHE_SUFFIX))).toBe(false);
     expect(
-      outcome.plugins.find((plugin) => plugin.id === "browser-use@zcode-plugins-official"),
+      outcome.plugins.find((plugin) => plugin.id === "browser-use@ling-plugins-official"),
     ).toBeUndefined();
     const rootNotFound = outcome.diagnostics.filter(
       (diagnostic) => diagnostic.code === "plugin_root_not_found",
@@ -894,7 +894,7 @@ describe("bundled official plugin cache resilience", () => {
       }),
     ]);
     const documentSkills = outcome.plugins.find(
-      (plugin) => plugin.id === "documents@zcode-plugins-official",
+      (plugin) => plugin.id === "documents@ling-plugins-official",
     );
     expect(documentSkills?.enabled).toBe(true);
     expect(logger.warn).toHaveBeenCalledWith(
@@ -902,7 +902,7 @@ describe("bundled official plugin cache resilience", () => {
       expect.objectContaining({
         errorCode: "LING_PLUGIN_SEED_INCOMPLETE",
         operation: "seed_plugin",
-        pluginId: "browser-use@zcode-plugins-official",
+        pluginId: "browser-use@ling-plugins-official",
       }),
     );
   });
@@ -938,7 +938,7 @@ describe("bundled official plugin cache resilience", () => {
         degraded: true,
         errorCode: "LING_PLUGIN_SEED_LOCK_TIMEOUT",
         operation: "seed_plugin",
-        pluginId: "browser-use@zcode-plugins-official",
+        pluginId: "browser-use@ling-plugins-official",
       }),
     );
   });
@@ -983,7 +983,7 @@ describe("bundled official plugin cache resilience", () => {
     const logger = createLogger();
     faults.seedLockHeldTargetSuffixes = [BROWSER_CACHE_SUFFIX];
 
-    const outcome = await resolveZCodePlugins({
+    const outcome = await resolveLingPlugins({
       logger,
       pluginStorageRoot: storageRoot,
       skipUserConfig: true,
@@ -995,14 +995,14 @@ describe("bundled official plugin cache resilience", () => {
       expect.objectContaining({
         errorCode: "LING_PLUGIN_SEED_LOCK_TIMEOUT",
         operation: "seed_plugin",
-        pluginId: "browser-use@zcode-plugins-official",
+        pluginId: "browser-use@ling-plugins-official",
       }),
     );
     // 锁只保护 seed 写入，不保护读取：等锁超时不能让一份完整的当前缓存从 discovery 消失。
     // 该不变量依赖 bundled marketplace 分片在 seeding 循环之前写入且不按 seed 成败过滤；
     // 若未来把分片写入挪到循环之后，这条断言会失败。
     const browserPlugin = outcome.plugins.find(
-      (plugin) => plugin.id === "browser-use@zcode-plugins-official",
+      (plugin) => plugin.id === "browser-use@ling-plugins-official",
     );
     expect(browserPlugin?.rootPath).toBe(currentRoot);
     expect(browserPlugin?.enabled).toBe(true);
@@ -1011,7 +1011,7 @@ describe("bundled official plugin cache resilience", () => {
     ).toEqual([]);
   });
 
-  it("does not mix an old zcode-cua cache with the current consumer contract", async () => {
+  it("does not mix an old ling-cua cache with the current consumer contract", async () => {
     const storageRoot = await createStorageRoot(cleanups);
     await resolveOfficialPluginRoots({ storageRoot });
     const currentRoot = join(storageRoot, CUA_CACHE_SUFFIX);
@@ -1028,7 +1028,7 @@ describe("bundled official plugin cache resilience", () => {
     const storageRoot = await createStorageRoot(cleanups);
     await resolveOfficialPluginRoots({ storageRoot });
     const browserRoot = join(storageRoot, BROWSER_CACHE_SUFFIX);
-    const markerPath = join(browserRoot, ".zcode-plugin-seed.json");
+    const markerPath = join(browserRoot, ".ling-plugin-seed.json");
     const staleMarker = `${await readFile(markerPath, "utf8")}\n`;
     await writeFile(
       markerPath,
@@ -1052,7 +1052,7 @@ describe("bundled official plugin cache resilience", () => {
     const storageRoot = await createStorageRoot(cleanups);
     await resolveOfficialPluginRoots({ storageRoot });
     const browserRoot = join(storageRoot, BROWSER_CACHE_SUFFIX);
-    const markerPath = join(browserRoot, ".zcode-plugin-seed.json");
+    const markerPath = join(browserRoot, ".ling-plugin-seed.json");
     const staleMarker = `${await readFile(markerPath, "utf8")}\n`;
     await writeFile(
       markerPath,
@@ -1063,7 +1063,7 @@ describe("bundled official plugin cache resilience", () => {
 
     await expect(
       (async () =>
-        await resolveZCodePlugins({
+        await resolveLingPlugins({
           logger,
           pluginStorageRoot: storageRoot,
           skipUserConfig: true,
@@ -1073,13 +1073,13 @@ describe("bundled official plugin cache resilience", () => {
 
     // 镜像下层的旧缓存无法 rename 成 backup，但仍须被替换成当前内容，而不是每次启动都失败。
     expect(await readFile(markerPath, "utf8")).not.toContain('"pluginVersion": "stale-');
-    expect(existsSync(join(browserRoot, ".zcode-plugin", "plugin.json"))).toBe(true);
+    expect(existsSync(join(browserRoot, ".ling-plugin", "plugin.json"))).toBe(true);
     await expectNoSeedBackups(browserRoot);
     const siblings = await readdir(dirname(browserRoot));
     expect(siblings.filter((entry) => entry.includes(".tmp-"))).toEqual([]);
     expect(logger.warn).not.toHaveBeenCalledWith(
       "Official plugin cache operation degraded",
-      expect.objectContaining({ pluginId: "browser-use@zcode-plugins-official" }),
+      expect.objectContaining({ pluginId: "browser-use@ling-plugins-official" }),
     );
   });
 
@@ -1106,7 +1106,7 @@ describe("bundled official plugin cache resilience", () => {
         degraded: true,
         errorCode: "EXDEV",
         operation: "seed_plugin",
-        pluginId: "browser-use@zcode-plugins-official",
+        pluginId: "browser-use@ling-plugins-official",
       }),
     );
   });
@@ -1115,8 +1115,8 @@ describe("bundled official plugin cache resilience", () => {
     const storageRoot = await createStorageRoot(cleanups);
     await resolveOfficialPluginRoots({ storageRoot });
     const browserRoot = join(storageRoot, BROWSER_CACHE_SUFFIX);
-    const markerPath = join(browserRoot, ".zcode-plugin-seed.json");
-    const manifestPath = join(browserRoot, ".zcode-plugin", "plugin.json");
+    const markerPath = join(browserRoot, ".ling-plugin-seed.json");
+    const manifestPath = join(browserRoot, ".ling-plugin", "plugin.json");
     // marker 仍是当前版本，但 manifest 已丢失：走「当前缓存不可用 → 重新 seed」分支。
     await rm(manifestPath, { force: true });
     faults.crossDeviceBackupTargetSuffix = BROWSER_CACHE_SUFFIX;
@@ -1143,7 +1143,7 @@ describe("bundled official plugin cache resilience", () => {
     const storageRoot = await createStorageRoot(cleanups);
     await resolveOfficialPluginRoots({ storageRoot });
     const browserRoot = join(storageRoot, BROWSER_CACHE_SUFFIX);
-    const markerPath = join(browserRoot, ".zcode-plugin-seed.json");
+    const markerPath = join(browserRoot, ".ling-plugin-seed.json");
     const staleMarker = `${await readFile(markerPath, "utf8")}\n`;
     await writeFile(
       markerPath,
@@ -1179,7 +1179,7 @@ describe("bundled official plugin cache resilience", () => {
     const storageRoot = await createStorageRoot(cleanups);
     await resolveOfficialPluginRoots({ storageRoot });
     const logger = createLogger();
-    process.argv[1] = join(storageRoot, "different-zcode.cjs");
+    process.argv[1] = join(storageRoot, "different-ling.cjs");
     faults.runtimeManifestTargetSuffix = ANDROID_MANIFEST_SUFFIX;
 
     await expect(
@@ -1192,7 +1192,7 @@ describe("bundled official plugin cache resilience", () => {
       expect.objectContaining({
         degraded: true,
         operation: "seed_plugin",
-        pluginId: "android-emulator@zcode-plugins-official",
+        pluginId: "android-emulator@ling-plugins-official",
       }),
     );
   });
@@ -1201,7 +1201,7 @@ describe("bundled official plugin cache resilience", () => {
     const storageRoot = await createStorageRoot(cleanups);
     await resolveOfficialPluginRoots({ storageRoot });
     const logger = createLogger();
-    process.argv[1] = join(storageRoot, "different-zcode.cjs");
+    process.argv[1] = join(storageRoot, "different-ling.cjs");
     faults.runtimeManifestNotFoundTargetSuffix = ANDROID_MANIFEST_SUFFIX;
 
     await expect(
@@ -1215,7 +1215,7 @@ describe("bundled official plugin cache resilience", () => {
         degraded: true,
         errorCode: "ENOENT",
         operation: "seed_plugin",
-        pluginId: "android-emulator@zcode-plugins-official",
+        pluginId: "android-emulator@ling-plugins-official",
       }),
     );
   });
@@ -1231,14 +1231,14 @@ describe("bundled official plugin cache resilience", () => {
         await resolveOfficialPluginRoots({
           logger,
           storageRoot,
-          suppressedBuiltins: new Set(["skill-creator@zcode-plugins-official"]),
+          suppressedBuiltins: new Set(["skill-creator@ling-plugins-official"]),
         }))(),
     ).resolves.not.toBeInstanceOf(Error);
 
     expect(existsSync(join(storageRoot, SKILL_CREATOR_CACHE_SUFFIX))).toBe(true);
     const marketplace = JSON.parse(
       await readFile(
-        join(storageRoot, "marketplaces", "zcode-plugins-official", "marketplace.json"),
+        join(storageRoot, "marketplaces", "ling-plugins-official", "marketplace.json"),
         "utf8",
       ),
     ) as { plugins: Array<{ name: string }> };
@@ -1253,7 +1253,7 @@ describe("bundled official plugin cache resilience", () => {
 });
 
 async function createStorageRoot(cleanups: string[]): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-plugin-cache-resilience-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-plugin-cache-resilience-"));
   cleanups.push(root);
   return join(root, "plugins");
 }
@@ -1261,15 +1261,15 @@ async function createStorageRoot(cleanups: string[]): Promise<string> {
 async function createVersionedSource(storageRoot: string) {
   const entrypointRoot = join(storageRoot, "versioned-source");
   const root = join(entrypointRoot, "packages", "skill-creator-plugin");
-  await mkdir(join(root, ".zcode-plugin"), { recursive: true });
+  await mkdir(join(root, ".ling-plugin"), { recursive: true });
   await mkdir(join(root, "skills", "demo"), { recursive: true });
   await writeFile(
-    join(root, ".zcode-plugin", "plugin.json"),
+    join(root, ".ling-plugin", "plugin.json"),
     JSON.stringify({ name: "skill-creator", version: "0.1.0" }),
   );
   const payload = join(root, "skills", "demo", "SKILL.md");
   await writeFile(payload, "original source");
-  process.argv[1] = join(entrypointRoot, "zcode.cjs");
+  process.argv[1] = join(entrypointRoot, "ling.cjs");
   faults.watchedSourceRoot = root;
   return { root, payload };
 }
@@ -1294,7 +1294,7 @@ function createLogger(): Logger & { warn: ReturnType<typeof vi.fn> } {
 function exhaustedErrno(code: string): NodeJS.ErrnoException {
   return Object.assign(new Error(code), {
     code,
-    zcodeOfficialPluginCacheAttempts: 4,
+    lingOfficialPluginCacheAttempts: 4,
   });
 }
 

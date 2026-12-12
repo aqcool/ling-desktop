@@ -9,7 +9,7 @@ import {
   type ModelRequest,
   type SessionEvent,
 } from "@ling/contracts";
-import { applyConversationDeltas } from "@ling/shared/zcode-protocol-v4";
+import { applyConversationDeltas } from "@ling/shared/ling-protocol-v4";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import type { AgentRuntimeInternal } from "../../session/src/runtime/internal.js";
 import { createToolRegistry } from "../../session/src/tool/registry.js";
@@ -17,8 +17,8 @@ import { toolSearchToolEntry } from "../../session/src/tool/handlers/tool-search
 import { createTestAgentRuntime } from "../../session/tests/test-agent-runtime.js";
 import { createTestModelFactory } from "../../session/tests/test-runtime-model.js";
 import { createTestSessionEventStore } from "../../session/tests/test-event-store.js";
-import { ConversationTopicPublisher, ProductProjection } from "../src/zcode-protocol-v4/index.js";
-import { synthesizeEventsFromMessages } from "../src/zcode-protocol-v4/transcript-hydration.js";
+import { ConversationTopicPublisher, ProductProjection } from "../src/ling-protocol-v4/index.js";
+import { synthesizeEventsFromMessages } from "../src/ling-protocol-v4/transcript-hydration.js";
 
 const TARGET = "DeferredMutation";
 const CALL_ID = "interrupted-call";

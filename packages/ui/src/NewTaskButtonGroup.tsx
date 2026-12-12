@@ -1,7 +1,7 @@
 import { TID_TASK_NEW_BUTTON } from "@ling/shared/test-ids";
 import NewTaskIcon from "kubai-icons-react/line/icons/message-square-plus";
 import CommandButton, { Keycap } from "@/components/kokonutui/command-button.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { useShortcutCommandLabel } from "@/shortcuts/useShortcutBindings.js";
 
 export function NewTaskButtonGroup({
@@ -11,7 +11,7 @@ export function NewTaskButtonGroup({
   onCreateTask: () => void;
   disabled?: boolean;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const newTaskShortcutLabel = useShortcutCommandLabel("newTask");
   return (
     <CommandButton

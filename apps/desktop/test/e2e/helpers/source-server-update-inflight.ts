@@ -56,9 +56,9 @@ export async function connectDuringNextSourceUpdate(input: {
         probe.updatingSeen = true;
         const bridge = (
           window as unknown as {
-            zcode: { connectRemote(target: unknown, requestId: string): Promise<unknown> };
+            ling: { connectRemote(target: unknown, requestId: string): Promise<unknown> };
           }
-        ).zcode;
+        ).ling;
         void bridge.connectRemote(target, `e2e-update-inflight-${Date.now()}`).then(
           (result) => {
             probe.connectResult = result;

@@ -18,7 +18,7 @@ process.env.LING_DESKTOP_HOME_DIR = home;
 const { createHttpServer } = await import("@ling/server");
 const { createStdioServer } = await import("@ling/server/stdio");
 const { createCoreHttpServer } =
-  await import("../../../../../../packages/zcode-server-cli/src/server-core/http.js");
+  await import("../../../../../../packages/ling-server-cli/src/server-core/http.js");
 const { exposeWindowHostAttachmentServices } =
   await import("../../../../src/host/windowHostAttachmentRpcPolicy.js");
 const { ServiceCollection, ICredentialService } = await import("@ling/services");
@@ -121,7 +121,7 @@ try {
     const sockets: WebSocket[] = [];
     try {
       const ordinary = await connect(`${base.replace("http:", "ws:")}/ws${auth}`, {
-        "x-zcode-client-mode": "desktop-continuous",
+        "x-ling-client-mode": "desktop-continuous",
       });
       sockets.push(ordinary.ws);
       const direct = await check(ordinary.credential);

@@ -6,7 +6,7 @@ import {
 import { resolvePath, type ConfigResult } from "@ling/adapters/config";
 import { discoverWorkspaceHookConfigPathsAsync } from "@ling/shared/workspace-hook-discovery";
 import type { Logger, PluginLoadOutcome, SkillRoot } from "@ling/contracts";
-import type { ZCodeAppOptions } from "./types.js";
+import type { LingAppOptions } from "./types.js";
 import { getPluginStorageRoot } from "./paths.js";
 import {
   DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS,
@@ -19,7 +19,7 @@ import { collectDynamicWorkflowDisabledSkillPaths } from "./dynamic-workflow-gat
  * 配置文件路径与 MCP 配置源同一份：两者监听同一组提交点，同一路径在进程内共用系统句柄。
  */
 export async function createAppSkillPort(input: {
-  options: ZCodeAppOptions;
+  options: LingAppOptions;
   configResult: ConfigResult;
   pluginOutcome: PluginLoadOutcome;
   bundledSkillRoots: readonly SkillRoot[];

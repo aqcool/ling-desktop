@@ -2,20 +2,20 @@ import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import {
-  materializeZCodeBuiltinProviderConfig,
-  NodeZCodeBuiltinProviderConfigSource,
+  materializeLingBuiltinProviderConfig,
+  NodeLingBuiltinProviderConfigSource,
   PERSONAL_PROVIDER_CONFIG_FILE_NAME,
-  resolveZCodeBuiltinCachePaths,
-  resolveZCodeBuiltinClientPlatform,
+  resolveLingBuiltinCachePaths,
+  resolveLingBuiltinClientPlatform,
   LING_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE_ENV,
   LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
   LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
-  type ZCodeBuiltinRefreshEvent,
+  type LingBuiltinRefreshEvent,
 } from "@ling/provider-node";
 import { LING_ENV, LING_VERSION } from "@ling/shared";
 type CliEnv = NodeJS.ProcessEnv;
 
-export const SEA_LING_BUILTIN_PROVIDER_CONFIG_ASSET_KEY = "zcode-provider/zcode-builtin.json";
+export const SEA_LING_BUILTIN_PROVIDER_CONFIG_ASSET_KEY = "ling-provider/ling-builtin.json";
 
 export function createCliProviderRefreshReporter(
   stderr: Pick<NodeJS.WriteStream, "write"> = process.stderr,
@@ -26,7 +26,7 @@ export function createCliProviderRefreshReporter(
         `models.dev 目录刷新失败: ${error instanceof Error ? error.message : "unknown error"}\n`,
       );
     },
-    onBuiltinRefreshResult(event: ZCodeBuiltinRefreshEvent) {
+    onBuiltinRefreshResult(event: LingBuiltinRefreshEvent) {
       // TTL 检查不是生产事件；成功更新才默认留痕，不能输出目录内容。
       if (event.result === "updated" || process.env.NODE_ENV !== "production") {
         stderr.write(
@@ -55,19 +55,19 @@ export async function prepareCliProviderRuntimeEnv(
 ): Promise<Record<string, string>> {
   if (!requiresProviderRuntime(options.argv)) return {};
 
-  const explicitZCodeBuiltin = options.env[LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]?.trim();
+  const explicitLingBuiltin = options.env[LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]?.trim();
   const explicitPersonal = options.env[LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]?.trim();
   const dataBaseDir = options.dataBaseDir ?? options.env.LING_DATA_BASE_DIR?.trim() ?? homedir();
-  if (explicitZCodeBuiltin && explicitPersonal) {
+  if (explicitLingBuiltin && explicitPersonal) {
     return {
-      [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: explicitZCodeBuiltin,
+      [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: explicitLingBuiltin,
       [LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: explicitPersonal,
     };
   }
 
-  const zcodeBuiltinFilePath =
-    explicitZCodeBuiltin ??
-    (await resolveBundledZCodeBuiltinProviderConfig({
+  const lingBuiltinFilePath =
+    explicitLingBuiltin ??
+    (await resolveBundledLingBuiltinProviderConfig({
       dataBaseDir,
       entrypoint: options.entrypoint ?? process.argv[1],
       sea: options.sea ?? getSeaProviderConfigAssets(),
@@ -75,15 +75,15 @@ export async function prepareCliProviderRuntimeEnv(
   const personalFilePath =
     explicitPersonal ?? join(dataBaseDir, ".ling", "v2", PERSONAL_PROVIDER_CONFIG_FILE_NAME);
   const appVersion = options.appVersion ?? LING_VERSION;
-  const platform = options.platform ?? resolveZCodeBuiltinClientPlatform();
-  const cachePaths = resolveZCodeBuiltinCachePaths({
+  const platform = options.platform ?? resolveLingBuiltinClientPlatform();
+  const cachePaths = resolveLingBuiltinCachePaths({
     environmentConfigRoot: join(dataBaseDir, ".ling", "v2"),
     modelsDevEnvironment: LING_ENV,
     platform,
     appVersion,
   });
-  const source = new NodeZCodeBuiltinProviderConfigSource({
-    bundledFilePath: zcodeBuiltinFilePath,
+  const source = new NodeLingBuiltinProviderConfigSource({
+    bundledFilePath: lingBuiltinFilePath,
     activeFilePath: cachePaths.activeFilePath,
     watch: false,
     modelsDevCache: true,
@@ -97,7 +97,7 @@ export async function prepareCliProviderRuntimeEnv(
 
   return {
     [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: cachePaths.activeFilePath,
-    [LING_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE_ENV]: zcodeBuiltinFilePath,
+    [LING_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE_ENV]: lingBuiltinFilePath,
     [LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: personalFilePath,
   };
 }
@@ -129,30 +129,30 @@ function requiresProviderRuntime(argv: readonly string[]): boolean {
   );
 }
 
-async function resolveBundledZCodeBuiltinProviderConfig(input: {
+async function resolveBundledLingBuiltinProviderConfig(input: {
   readonly dataBaseDir: string;
   readonly entrypoint: string | undefined;
   readonly sea: SeaProviderConfigAssets | undefined;
 }): Promise<string> {
   if (input.sea?.isSea()) {
     const content = input.sea.getAsset(SEA_LING_BUILTIN_PROVIDER_CONFIG_ASSET_KEY, "utf8");
-    return materializeZCodeBuiltinProviderConfig({
+    return materializeLingBuiltinProviderConfig({
       environmentConfigRoot: join(input.dataBaseDir, ".ling", "v2"),
       content,
     });
   }
 
   const entrypoint = input.entrypoint?.trim();
-  if (!entrypoint) throw new Error("无法定位 CLI ZCode Built-in Provider Config：缺少入口路径");
+  if (!entrypoint) throw new Error("无法定位 CLI Ling Built-in Provider Config：缺少入口路径");
   // 全局 bin 可以是软链接，随包配置必须相对真实入口定位。
   const entryDirectory = dirname(realpathSync(resolve(entrypoint)));
   const candidates = [
-    join(entryDirectory, "provider", "zcode-builtin.json"),
-    resolve(entryDirectory, "../../../../../packages/provider-node/resources/zcode-builtin.json"),
+    join(entryDirectory, "provider", "ling-builtin.json"),
+    resolve(entryDirectory, "../../../../../packages/provider-node/resources/ling-builtin.json"),
   ];
   const candidate = candidates.find((filePath) => existsSync(filePath));
   if (candidate) return candidate;
-  throw new Error(`无法定位 CLI ZCode Built-in Provider Config：${candidates.join(", ")}`);
+  throw new Error(`无法定位 CLI Ling Built-in Provider Config：${candidates.join(", ")}`);
 }
 
 function getSeaProviderConfigAssets(): SeaProviderConfigAssets | undefined {

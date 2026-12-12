@@ -8,7 +8,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { Check, Pause, Play, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
@@ -134,7 +134,7 @@ const TOOL_ZH: Record<ToolKind, string> = {
   write: "写入",
 };
 function useToolNames() {
-  return useZCodeIntl().locale.startsWith("zh") ? TOOL_ZH : TOOL_NAME;
+  return useLingIntl().locale.startsWith("zh") ? TOOL_ZH : TOOL_NAME;
 }
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
@@ -148,7 +148,7 @@ export function AIAgentLanes({
   elapsed,
   className,
 }: AIAgentLanesProps) {
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   const live = elapsed !== undefined;
   const lanes = useMemo(() => placeLanes(lanesProp, elapsed), [lanesProp, elapsed]);
   const total = Math.max(
@@ -618,7 +618,7 @@ function Scrubber({
   total: number;
   onScrub: (t: number) => void;
 }) {
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   const TICK = Math.max(2, Math.ceil(total / 12));
   const ticks = Array.from({ length: Math.floor(total / TICK) + 1 }, (_, i) => i * TICK);
   return (

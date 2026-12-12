@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { TID_V4_GOAL_BANNER } from "@ling/shared/test-ids";
-import type { GoalState } from "@ling/shared/zcode-protocol-v4";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import type { GoalState } from "@ling/shared/ling-protocol-v4";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 
 export interface ConversationGoalBannerProps {
   goal: GoalState;
@@ -12,7 +12,7 @@ export interface ConversationGoalBannerProps {
  * memo：goal 不变时不随 SessionPane 其他状态重渲染。
  */
 function ConversationGoalBannerImpl({ goal }: ConversationGoalBannerProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   return (
     <div
       data-testid={TID_V4_GOAL_BANNER}

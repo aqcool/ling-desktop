@@ -42,7 +42,7 @@ test("historical labels, planned E2E and retained CLI CUA browser engineering ev
     `| M06o | partial | \`retired:${unit}\` + \`${e2e}\` | remaining E2E |`,
     `| \`LONG\` | \`${e2e}\`（planned） |`,
     "`packages/runtime/session/tests/read-tool-contract.test.ts`",
-    "`packages/zcode-cua/test/example.test.ts`",
+    "`packages/ling-cua/test/example.test.ts`",
     "`packages/ui/test/browser/manual-review/pending/example.test.mjs`",
     "`apps/desktop/test/fixture.test.ts`",
   ].join("\n");
@@ -67,7 +67,7 @@ test("retirement cannot relabel protected CLI CUA browser E2E or engineering evi
   for (const path of [
     e2e,
     "packages/runtime/session/tests/read-tool-contract.test.ts",
-    "packages/zcode-cua/test/example.test.ts",
+    "packages/ling-cua/test/example.test.ts",
     "packages/ui/test/browser/example.test.mjs",
     "apps/desktop/test/fixture.test.ts",
   ]) {

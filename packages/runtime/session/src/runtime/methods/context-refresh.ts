@@ -286,7 +286,7 @@ async function resolveCurrentEnvironment(
 }
 
 /**
- * context builder 加了 Desktop 段（zcode_desktop，且不是 custom system prompt、workflow 子代理、subagent）时，
+ * context builder 加了 Desktop 段（ling_desktop，且不是 custom system prompt、workflow 子代理、subagent）时，
  * 环境公告带 Desktop 段与会话的 Gen UI 输出目录；否则都不带。
  * 目录按 sessionId 取（默认当前会话）；fork 时传子会话 id，给子会话写入环境更新（buildChildEnvironmentUpdate）。
  * fork 到另一个 cwd 时再传子会话的 workspace 路径（即它的 cwd），目录与子会话自己的公告用同一个键。

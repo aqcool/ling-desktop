@@ -10,7 +10,7 @@ import {
   appControlProtocol,
 } from "@ling/shared";
 import type { AppControlAction } from "@ling/shared";
-import type { ZCodeProtocolTrace } from "@ling/shared";
+import type { LingProtocolTrace } from "@ling/shared";
 import type { AppSessionControlBinding, AppSessionControlBindingOptions } from "./contract.js";
 export type { AppSessionControlBinding, AppSessionControlBindingOptions } from "./contract.js";
 
@@ -59,7 +59,7 @@ export function createAppSessionControlBinding(
       ...(trusted.turnId ? { turnId: trusted.turnId } : {}),
       input,
     });
-    const trace: ZCodeProtocolTrace | undefined = trusted.traceId
+    const trace: LingProtocolTrace | undefined = trusted.traceId
       ? { traceId: trusted.traceId }
       : undefined;
     const cancel = () => {

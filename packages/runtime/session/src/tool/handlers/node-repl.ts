@@ -13,7 +13,7 @@ import type { ToolEntry, ToolExecutionContext, ToolHandler } from "../types.js";
 import { formatJsModelContent } from "./node-repl-model-content.js";
 
 /**
- * 每个 zcode session 一个持久 NodeReplSession，跨多次 js 调用保持内存状态（globalThis）。
+ * 每个 ling session 一个持久 NodeReplSession，跨多次 js 调用保持内存状态（globalThis）。
  * key = context.sessionId。
  *
  * browser-use：只有官方 browser-use 插件启用时，runtime-tooling 才会把 browserControlPort
@@ -126,8 +126,8 @@ function buildInjectedGlobals(
             const includeOpenTabs = result.ok && isBrowserSurfaceSideEffect(command);
 
             onBrowserResponseMeta({
-              "zcode/browserUse": true,
-              "zcode/toolSurface": {
+              "ling/browserUse": true,
+              "ling/toolSurface": {
                 kind: "browserUse",
                 backend: meta.backendType,
                 browserId: meta.browserId,
@@ -137,7 +137,7 @@ function buildInjectedGlobals(
               browser_use: meta.currentUrl ? { url: meta.currentUrl } : {},
               ...(result.ok && meta.tabId && isAutoScreenshotTriggerCommand(command)
                 ? {
-                    "zcode/browserTurnScreenshot": {
+                    "ling/browserTurnScreenshot": {
                       browserGeneration: meta.browserGeneration,
                       browserId: meta.browserId,
                       tabId: meta.tabId,

@@ -1,5 +1,5 @@
 import type { ModelToolReferenceContentBlock } from "../tools/tool-search.js";
-import { zcodeProviderRuntimeHeadersErrorCode } from "@ling/shared";
+import { lingProviderRuntimeHeadersErrorCode } from "@ling/shared";
 // ============================================================
 // Model Protocol - provider-neutral model contracts
 // ============================================================
@@ -117,7 +117,7 @@ export const ModelErrorCode = {
   InvalidModelResponse: "invalid_model_response",
   ModelRequestFailed: "model_request_failed",
   ModelRequestAuthMissing: "model_request_auth_missing",
-  ModelRequestVerificationConfigNetwork: zcodeProviderRuntimeHeadersErrorCode.configNetwork,
+  ModelRequestVerificationConfigNetwork: lingProviderRuntimeHeadersErrorCode.configNetwork,
   ModelRequestCancelled: "model_request_cancelled",
   ModelRequestTimeout: "model_request_timeout",
   ModelRateLimited: "model_rate_limited",
@@ -463,7 +463,7 @@ export function modelMessageContentToText(content: ModelMessageContent): string 
 
 /**
  * blockIndex 是否合法（非负整数）。库、runtime、请求投影判定"有序"都用它，三层结论才一致。
- * 见 tools/zcode-cli/docs/design/v2/model/assistant-block-order.md。
+ * 见 tools/ling-cli/docs/design/v2/model/assistant-block-order.md。
  */
 export function isBlockIndex(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) >= 0;

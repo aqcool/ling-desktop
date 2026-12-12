@@ -25,8 +25,8 @@ import type {
   ConversationDelta,
   ConversationRow,
   ConversationRowTarget,
-} from "@ling/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+} from "@ling/shared/ling-protocol-v4";
+import { ProductProjection } from "../src/ling-protocol-v4/index.js";
 
 const BASE_TIMESTAMP_MS = 1_700_000_000_000;
 const USAGE = { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 };
@@ -310,7 +310,7 @@ describe("fork / 文件撤销的 session 锁走 availability", () => {
           type: "command",
           displayName: "SessionStart · startup",
           displayCommand: "echo project",
-          sourcePath: ".zcode/config.json",
+          sourcePath: ".ling/config.json",
           resolvedTimeoutMs: 60_000,
           resolvedMaxOutputBytes: 32_768,
           executionMode: "foreground",

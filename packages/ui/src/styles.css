@@ -172,10 +172,10 @@ body {
 
 /*
  * 中日韩汉字共用码位，字形由字体决定：--font-mono 为中文在 monospace 前写死了 SC 字体，
- * 日文/韩文界面会因此显示中文字形（如「直」「骨」）。<html lang> 由 ZCodeIntlProvider 跟随界面语言写入，
+ * 日文/韩文界面会因此显示中文字形（如「直」「骨」）。<html lang> 由 LingIntlProvider 跟随界面语言写入，
  * 这里按 lang 把对应语言的字体排到 SC 前面；无衬线正文走 system-ui，浏览器会按 lang 自动选日/韩字形。
- * 日文界面例外：汉字先交给下方的 ZCode Han JP / SC 字体，再回到 system-ui，
- * 见下方「ZCode Han」规则与 docs/ui/ja-locale-han-font-pairing.md。
+ * 日文界面例外：汉字先交给下方的 Ling Han JP / SC 字体，再回到 system-ui，
+ * 见下方「Ling Han」规则与 docs/ui/ja-locale-han-font-pairing.md。
  */
 :root:lang(ja) {
   --font-mono:
@@ -201,7 +201,7 @@ body {
  * 自动失效并回到原有回退。见 docs/ui/ja-locale-han-font-pairing.md。
  */
 @font-face {
-  font-family: "ZCode Han JP";
+  font-family: "Ling Han JP";
   font-weight: 400;
   src: local("HiraginoSans-W3"), local("Hiragino Sans W3");
   unicode-range:
@@ -209,7 +209,7 @@ body {
 }
 
 @font-face {
-  font-family: "ZCode Han JP";
+  font-family: "Ling Han JP";
   font-weight: 700;
   src: local("HiraginoSans-W6"), local("Hiragino Sans W6");
   unicode-range:
@@ -217,7 +217,7 @@ body {
 }
 
 @font-face {
-  font-family: "ZCode Han SC";
+  font-family: "Ling Han SC";
   font-weight: 400;
   src: local("HiraginoSansGB-W3"), local("Hiragino Sans GB W3");
   unicode-range:
@@ -225,7 +225,7 @@ body {
 }
 
 @font-face {
-  font-family: "ZCode Han SC";
+  font-family: "Ling Han SC";
   font-weight: 700;
   src: local("HiraginoSansGB-W6"), local("Hiragino Sans GB W6");
   unicode-range:
@@ -234,7 +234,7 @@ body {
 
 :root:lang(ja) {
   --font-sans:
-    "ZCode Han JP", "ZCode Han SC", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Ling Han JP", "Ling Han SC", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --default-font-family: var(--font-sans);
 }
@@ -1025,11 +1025,11 @@ body {
  * 会命中上面的全局滚动条样式，在幻灯片内部露出滚动条。幻灯片内容不存在用户滚动交互，
  * 这里整体隐藏渲染表面内部的原生滚动条。
  */
-[data-zcode-pptx-render-surface] * {
+[data-ling-pptx-render-surface] * {
   scrollbar-width: none;
 }
 
-[data-zcode-pptx-render-surface] *::-webkit-scrollbar {
+[data-ling-pptx-render-surface] *::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
@@ -1118,7 +1118,7 @@ body {
   }
 }
 
-@keyframes zcode-turn-navigator-enter {
+@keyframes ling-turn-navigator-enter {
   from {
     opacity: 0;
     transform: translateX(-6px);
@@ -1131,12 +1131,12 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .zcode-turn-navigator-enter {
-    animation: zcode-turn-navigator-enter 180ms ease-out;
+  .ling-turn-navigator-enter {
+    animation: ling-turn-navigator-enter 180ms ease-out;
   }
 }
 
-@keyframes zcode-stream-text-in {
+@keyframes ling-stream-text-in {
   0% {
     opacity: 0;
   }
@@ -1146,7 +1146,7 @@ body {
   }
 }
 
-@keyframes zcode-draft-prompt-waterfall {
+@keyframes ling-draft-prompt-waterfall {
   from {
     opacity: 0;
     clip-path: inset(0 0 100% 0);
@@ -1160,13 +1160,13 @@ body {
   }
 }
 
-.zcode-draft-prompt-waterfall {
-  animation: zcode-draft-prompt-waterfall 260ms cubic-bezier(0.22, 1, 0.36, 1)
-    var(--zcode-draft-prompt-waterfall-delay, 0ms) both;
+.ling-draft-prompt-waterfall {
+  animation: ling-draft-prompt-waterfall 260ms cubic-bezier(0.22, 1, 0.36, 1)
+    var(--ling-draft-prompt-waterfall-delay, 0ms) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zcode-draft-prompt-waterfall {
+  .ling-draft-prompt-waterfall {
     animation: none;
   }
 }
@@ -1206,27 +1206,27 @@ body {
    逐词浮现要靠尾部好几帧的词处在不同透明度，形成渐隐的尾巴才看得出来，所以逐词单独用
    300ms + ease-out（低于 90% 不透明的约 7 帧）；整块入场是一次性的，保留原来的急起曲线。 */
 :root {
-  --zcode-reveal-duration: 300ms;
-  --zcode-reveal-ease: ease-out;
-  --zcode-enter-duration: 260ms;
-  --zcode-enter-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ling-reveal-duration: 300ms;
+  --ling-reveal-ease: ease-out;
+  --ling-enter-duration: 260ms;
+  --ling-enter-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* 逐字 / 逐词浮现。只动 opacity：文本从第一帧起就占满最终位置，高度恒定，
    不触发 ResizeObserver，也就不会撞进虚拟滚动测高和底部跟随。
    刻意不加 will-change：每个单元一个 span，提升合成层反而拖垮长消息。
-   排期写在 --zcode-reveal-delay 上（跨帧的浮现时钟，见 message.tsx 的 planRevealSchedule）。
+   排期写在 --ling-reveal-delay 上（跨帧的浮现时钟，见 message.tsx 的 planRevealSchedule）。
    Bugfix：最初用 @keyframes 绑在新词上，但词在下一帧（30ms）就从 new 变成 settled，
    选择器不再命中，动画被立即移除，淡入只播了一帧。transition 只要 transition-property
    仍含 opacity 就会跑完，所以 settled 也保留同一条 transition；@starting-style 只作用于
    元素首次挂载，new 只决定挂载时是否从透明开始。 */
-[data-zcode-reveal] {
-  transition: opacity var(--zcode-reveal-duration) var(--zcode-reveal-ease)
-    var(--zcode-reveal-delay, 0ms);
+[data-ling-reveal] {
+  transition: opacity var(--ling-reveal-duration) var(--ling-reveal-ease)
+    var(--ling-reveal-delay, 0ms);
 }
 
 @starting-style {
-  [data-zcode-reveal="new"] {
+  [data-ling-reveal="new"] {
     opacity: 0;
   }
 }
@@ -1236,41 +1236,41 @@ body {
    这里沿用正文同一套 transition + @starting-style：属性从 new 变成 settled 时过渡不被取消
    （Electron 44.7 / Chrome 152 探针实测）。unlayered 的 @starting-style 能盖过 Tailwind 分层的
    marker:text-foreground-subtlest，颜色从透明插值到它，中间不会先变黑。
-   延迟用单独的变量名：li 上的值不能被里面 settled 的字继承。时长与正文共用 --zcode-reveal-duration。 */
-[data-zcode-reveal-marker]::marker {
-  transition: color var(--zcode-reveal-duration) var(--zcode-reveal-ease)
-    var(--zcode-reveal-marker-delay, 0ms);
+   延迟用单独的变量名：li 上的值不能被里面 settled 的字继承。时长与正文共用 --ling-reveal-duration。 */
+[data-ling-reveal-marker]::marker {
+  transition: color var(--ling-reveal-duration) var(--ling-reveal-ease)
+    var(--ling-reveal-marker-delay, 0ms);
 }
 
 @starting-style {
-  [data-zcode-reveal-marker="new"]::marker {
+  [data-ling-reveal-marker="new"]::marker {
     color: transparent;
   }
 }
 
-[data-zcode-stream-animate="true"] {
-  animation: zcode-stream-text-in var(--zcode-enter-duration) var(--zcode-enter-ease)
-    var(--zcode-stream-animation-delay, 0ms) both;
+[data-ling-stream-animate="true"] {
+  animation: ling-stream-text-in var(--ling-enter-duration) var(--ling-enter-ease)
+    var(--ling-stream-animation-delay, 0ms) both;
   will-change: opacity;
 }
 
-[data-zcode-chat-loading-animate="true"] {
-  animation: zcode-stream-text-in var(--zcode-enter-duration) var(--zcode-enter-ease) both;
+[data-ling-chat-loading-animate="true"] {
+  animation: ling-stream-text-in var(--ling-enter-duration) var(--ling-enter-ease) both;
   will-change: opacity;
 }
 
 /* Bugfix: Radix Collapsible 在测量 closed 高度时会写入 inline animation-name:none。
    assistant 历史区自动结束收起需要在延迟卸载期间继续播放高度动画，
    所以这里用 !important 覆盖 Radix 的 inline style，只作用于显式标记的收起窗口。 */
-[data-zcode-collapsible-animate-close="true"][data-state="closed"] {
-  animation: zcode-collapsible-up 300ms ease-in-out forwards !important;
+[data-ling-collapsible-animate-close="true"][data-state="closed"] {
+  animation: ling-collapsible-up 300ms ease-in-out forwards !important;
 }
 
-[data-zcode-collapsible-animate-close="true"][data-state="closed"] > * {
-  animation: zcode-collapsible-fade-out 300ms ease-in-out forwards !important;
+[data-ling-collapsible-animate-close="true"][data-state="closed"] > * {
+  animation: ling-collapsible-fade-out 300ms ease-in-out forwards !important;
 }
 
-@keyframes zcode-collapsible-up {
+@keyframes ling-collapsible-up {
   from {
     height: var(--radix-collapsible-content-height);
   }
@@ -1280,7 +1280,7 @@ body {
   }
 }
 
-@keyframes zcode-collapsible-fade-out {
+@keyframes ling-collapsible-fade-out {
   from {
     opacity: 1;
   }
@@ -1291,15 +1291,15 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-zcode-reveal],
-  [data-zcode-reveal-marker]::marker {
+  [data-ling-reveal],
+  [data-ling-reveal-marker]::marker {
     transition: none;
   }
 
-  [data-zcode-stream-animate="true"],
-  [data-zcode-chat-loading-animate="true"],
-  [data-zcode-collapsible-animate-close="true"][data-state="closed"],
-  [data-zcode-collapsible-animate-close="true"][data-state="closed"] > * {
+  [data-ling-stream-animate="true"],
+  [data-ling-chat-loading-animate="true"],
+  [data-ling-collapsible-animate-close="true"][data-state="closed"],
+  [data-ling-collapsible-animate-close="true"][data-state="closed"] > * {
     animation: none;
   }
 }
@@ -1317,24 +1317,24 @@ body {
   }
 }
 
-@keyframes zcode-task-interaction-countdown {
+@keyframes ling-task-interaction-countdown {
   from {
-    transform: scaleX(var(--zcode-interaction-progress, 1));
+    transform: scaleX(var(--ling-interaction-progress, 1));
   }
   to {
     transform: scaleX(0);
   }
 }
 
-.zcode-task-interaction-countdown-fill {
-  animation: zcode-task-interaction-countdown var(--zcode-interaction-remaining-ms, 240000ms) linear
+.ling-task-interaction-countdown-fill {
+  animation: ling-task-interaction-countdown var(--ling-interaction-remaining-ms, 240000ms) linear
     forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zcode-task-interaction-countdown-fill {
+  .ling-task-interaction-countdown-fill {
     animation: none;
-    transform: scaleX(var(--zcode-interaction-progress, 1));
+    transform: scaleX(var(--ling-interaction-progress, 1));
   }
 }
 
@@ -1342,12 +1342,12 @@ body {
   animation: workspace-remote-connecting-breathe 1.8s ease-in-out infinite;
 }
 
-.zcode-update-charge-progress [data-slot="progress-indicator"] {
+.ling-update-charge-progress [data-slot="progress-indicator"] {
   position: relative;
   overflow: hidden;
 }
 
-.zcode-update-charge-progress [data-slot="progress-indicator"]::after {
+.ling-update-charge-progress [data-slot="progress-indicator"]::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -1360,11 +1360,11 @@ body {
     color-mix(in oklab, var(--color-primary-foreground) 62%, transparent),
     transparent
   );
-  animation: zcode-update-charge-sweep 1.15s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation: ling-update-charge-sweep 1.15s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   transform: translateX(-120%);
 }
 
-@keyframes zcode-update-charge-sweep {
+@keyframes ling-update-charge-sweep {
   0% {
     opacity: 0.35;
     transform: translateX(-120%);
@@ -1381,7 +1381,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zcode-update-charge-progress [data-slot="progress-indicator"]::after {
+  .ling-update-charge-progress [data-slot="progress-indicator"]::after {
     animation: none;
     opacity: 0.2;
     transform: none;
@@ -2383,7 +2383,7 @@ body {
 }
 
 /* thumb 伪元素需继承容器颜色；每个真实子元素重置透明，隔离嵌套滚动区。 */
-@property --zcode-scrollbar-thumb {
+@property --ling-scrollbar-thumb {
   syntax: "<color>";
   inherits: true;
   initial-value: transparent;
@@ -2391,7 +2391,7 @@ body {
 :is([data-project-sidebar-panel], [data-workspace-conversation-frame], [data-workspace-side-frame]),
 :is([data-project-sidebar-panel], [data-workspace-conversation-frame], [data-workspace-side-frame])
   * {
-  --zcode-scrollbar-thumb: transparent;
+  --ling-scrollbar-thumb: transparent;
   scrollbar-color: auto;
 }
 :is(
@@ -2401,10 +2401,10 @@ body {
 )::-webkit-scrollbar-thumb,
 :is([data-project-sidebar-panel], [data-workspace-conversation-frame], [data-workspace-side-frame])
   *::-webkit-scrollbar-thumb {
-  background-color: var(--zcode-scrollbar-thumb);
+  background-color: var(--ling-scrollbar-thumb);
 }
 [data-scrollbar-active] {
-  --zcode-scrollbar-thumb: var(--color-border);
+  --ling-scrollbar-thumb: var(--color-border);
 }
 
 /* 只在滑块本身悬停/拖动时增强反馈，不改变轨道与内容尺寸。 */
@@ -2435,10 +2435,10 @@ body {
 }
 
 [data-scrollbar-active][data-scrollbar-hover] {
-  --zcode-scrollbar-thumb: color-mix(in oklab, var(--color-foreground) 30%, transparent);
+  --ling-scrollbar-thumb: color-mix(in oklab, var(--color-foreground) 30%, transparent);
 }
 [data-scrollbar-active][data-scrollbar-dragging] {
-  --zcode-scrollbar-thumb: color-mix(in oklab, var(--color-foreground) 45%, transparent);
+  --ling-scrollbar-thumb: color-mix(in oklab, var(--color-foreground) 45%, transparent);
 }
 /* 文字填充与图标分别控制，避免箭头和身份头像随摘要文字变色；扫光保留自身透明填充。 */
 @media (hover: hover) {

@@ -1,4 +1,4 @@
-import type { ZCodeCommand, ZCodeSlashCommand } from "@ling/shared";
+import type { LingCommand, LingSlashCommand } from "@ling/shared";
 
 function normalizeSlashCommandName(name: string): string {
   return name.trim().replace(/^\/+/, "");
@@ -8,7 +8,7 @@ function slashCommandKey(name: string): string {
   return normalizeSlashCommandName(name).toLowerCase();
 }
 
-function commandToSlashCommand(command: ZCodeCommand): ZCodeSlashCommand | null {
+function commandToSlashCommand(command: LingCommand): LingSlashCommand | null {
   if (!command.enabled) {
     return null;
   }
@@ -27,14 +27,14 @@ function commandToSlashCommand(command: ZCodeCommand): ZCodeSlashCommand | null 
 }
 
 export function mergeSlashCommandsAfterCommandRefresh(
-  currentSlashCommands: readonly ZCodeSlashCommand[],
-  refreshedCommands: readonly ZCodeCommand[],
-): ZCodeSlashCommand[] {
+  currentSlashCommands: readonly LingSlashCommand[],
+  refreshedCommands: readonly LingCommand[],
+): LingSlashCommand[] {
   const preservedCommands = currentSlashCommands.filter((command) => command.source !== "custom");
   const preservedNames = new Set(
     preservedCommands.map((command) => slashCommandKey(command.name)).filter(Boolean),
   );
-  const customCommands: ZCodeSlashCommand[] = [];
+  const customCommands: LingSlashCommand[] = [];
   const seenCustomNames = new Set<string>();
 
   for (const command of refreshedCommands) {

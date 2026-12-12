@@ -1,8 +1,8 @@
-import type { ZCodeRuntimeEnv } from "./runtimeEnv.js";
+import type { LingRuntimeEnv } from "./runtimeEnv.js";
 
-export type ZCodeEnv = "test" | "production";
-/** 安装包身份：决定应用名、app id、Electron 数据目录与更新策略；与后端环境 `ZCodeEnv` 是两个轴。 */
-export type ZCodeProductFlavor = "production" | "preview";
+export type LingEnv = "test" | "production";
+/** 安装包身份：决定应用名、app id、Electron 数据目录与更新策略；与后端环境 `LingEnv` 是两个轴。 */
+export type LingProductFlavor = "production" | "preview";
 export type ArmsRumEnv = "local" | "prod";
 
 // 非构建环境（如 e2e 测试的 mocha）下 define 不存在，用 typeof 检查 + fallback 避免 ReferenceError
@@ -10,11 +10,11 @@ declare const __LING_ENV__: string;
 declare const __LING_PRODUCT_FLAVOR__: string;
 declare const __LING_AUTO_UPDATE_ENABLED__: boolean;
 
-export function normalizeZCodeEnv(value: string | undefined): ZCodeEnv {
+export function normalizeLingEnv(value: string | undefined): LingEnv {
   return value?.trim().toLowerCase() === "production" ? "production" : "test";
 }
 
-export const LING_ENV = normalizeZCodeEnv(
+export const LING_ENV = normalizeLingEnv(
   typeof __LING_ENV__ !== "undefined" ? __LING_ENV__ : undefined,
 );
 
@@ -23,18 +23,18 @@ export const LING_ENV = normalizeZCodeEnv(
  * 桌面构建通过 `LING_PREVIEW_IDENTITY=1` 显式注入 preview，得到连接生产后端的 Preview 包；
  * 未注入 define 的 bundle（web、CLI、测试）沿用旧的单轴语义。
  */
-export function normalizeZCodeProductFlavor(
+export function normalizeLingProductFlavor(
   value: string | undefined,
-  zcodeEnv: ZCodeEnv,
-): ZCodeProductFlavor {
+  lingEnv: LingEnv,
+): LingProductFlavor {
   const normalized = value?.trim().toLowerCase();
   if (normalized === "production" || normalized === "preview") {
     return normalized;
   }
-  return zcodeEnv === "production" ? "production" : "preview";
+  return lingEnv === "production" ? "production" : "preview";
 }
 
-export const LING_PRODUCT_FLAVOR = normalizeZCodeProductFlavor(
+export const LING_PRODUCT_FLAVOR = normalizeLingProductFlavor(
   typeof __LING_PRODUCT_FLAVOR__ !== "undefined" ? __LING_PRODUCT_FLAVOR__ : undefined,
   LING_ENV,
 );
@@ -43,7 +43,7 @@ export const LING_BUILD_COMMIT_ID_ENV = "LING_BUILD_COMMIT_ID" as const;
 /**
  * Desktop 启动 Agent 子进程时写入的当前界面语言（BCP-47），供 Agent 模型请求的 X-Client-Language。
  * Agent 进程 Intl 只代表系统语言（Dock 启动无 LANG 时回退 en-US），所以由 Host 在 spawn 时显式下发；
- * 规则见 tools/zcode-cli/docs/design/v2/model/README.md。
+ * 规则见 tools/ling-cli/docs/design/v2/model/README.md。
  */
 export const LING_CLIENT_LANGUAGE_ENV = "LING_CLIENT_LANGUAGE" as const;
 
@@ -58,6 +58,6 @@ export const LING_AUTO_UPDATE_ENABLED: boolean =
   typeof __LING_AUTO_UPDATE_ENABLED__ !== "undefined" ? __LING_AUTO_UPDATE_ENABLED__ : false;
 
 /** 将本地运行态与编译期 LING_ENV 映射为 ARMS 控制台识别的上报环境标签 */
-export function mapZCodeEnvToArmsRumEnv(runtimeEnv: ZCodeRuntimeEnv): ArmsRumEnv {
+export function mapLingEnvToArmsRumEnv(runtimeEnv: LingRuntimeEnv): ArmsRumEnv {
   return runtimeEnv !== "development" && LING_ENV === "production" ? "prod" : "local";
 }

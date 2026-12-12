@@ -2,14 +2,14 @@ import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ContextMeterBar } from "@/components/kokonutui/ai-context-meter.js";
 import { ChatContextUsage } from "@/chat-input-toolbar/contextUsage.js";
-import { ZCodeIntlProvider, useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { LingIntlProvider, useLingIntl } from "@/i18n/IntlProvider.js";
 import "@/styles.css";
 
 const params = new URLSearchParams(location.search);
 const dark = params.has("dark");
 document.documentElement.className = dark ? "dark theme-zai-dark" : "light theme-zai-light";
 function Fixture() {
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useLingIntl();
   const [result, setResult] = useState("");
   const [used, setUsed] = useState(125000);
   return (
@@ -53,7 +53,7 @@ function Fixture() {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  <ZCodeIntlProvider initialLocale={params.has("zh") ? "zh-CN" : "en-US"}>
+  <LingIntlProvider initialLocale={params.has("zh") ? "zh-CN" : "en-US"}>
     <Fixture />
-  </ZCodeIntlProvider>,
+  </LingIntlProvider>,
 );

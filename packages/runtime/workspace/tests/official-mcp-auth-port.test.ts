@@ -5,15 +5,15 @@
  * 同路径、不同 identity 的远端 workspace 在这里如果丢掉 identity，审计上下文就无法区分。
  */
 import { describe, expect, it, vi } from "vitest";
-import { zcodeProtocolMethods } from "@ling/shared";
+import { lingProtocolMethods } from "@ling/shared";
 import {
   createOfficialMcpAuthHeadersPort,
   type OfficialMcpAuthRequestContext,
-} from "../src/zcode-protocol/official-mcp-auth-port.js";
+} from "../src/ling-protocol/official-mcp-auth-port.js";
 
 const OK = { headers: { Authorization: "Bearer jwt" }, ok: true as const };
 
-/** 与 zcode-protocol-entrypoint.ts 相同的构造口径：workspaceKey = 会话 key || identity?.trim() || path。 */
+/** 与 ling-protocol-entrypoint.ts 相同的构造口径：workspaceKey = 会话 key || identity?.trim() || path。 */
 function entrypointResolveWorkspace(fallbackCwd: string) {
   return ({
     workspaceIdentity,
@@ -51,8 +51,8 @@ function createHarness(
 
 const BASE_REQUEST = {
   mcpKey: "image-search",
-  pluginId: "zcode-tools@zcode-plugins-official",
-  targetOrigin: "https://mcp.zcode.example",
+  pluginId: "ling-tools@ling-plugins-official",
+  targetOrigin: "https://mcp.ling.example",
 };
 
 describe("official mcp auth headers port", () => {
@@ -98,11 +98,11 @@ describe("official mcp auth headers port", () => {
     const { port, requestClient } = createHarness();
     await port.resolveHeaders({ ...BASE_REQUEST, workspacePath: "/repo" });
     expect(requestClient).toHaveBeenCalledWith(
-      zcodeProtocolMethods.interactionRequestOfficialMcpAuthHeaders,
+      lingProtocolMethods.interactionRequestOfficialMcpAuthHeaders,
       expect.objectContaining({
         mcpKey: "image-search",
-        pluginId: "zcode-tools@zcode-plugins-official",
-        targetOrigin: "https://mcp.zcode.example",
+        pluginId: "ling-tools@ling-plugins-official",
+        targetOrigin: "https://mcp.ling.example",
       }),
       expect.anything(),
       expect.anything(),

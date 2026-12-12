@@ -105,7 +105,7 @@ describe("Windows E2E shard runner", () => {
       LING_E2E_SSH_HOST: "ssh.example.test",
       LING_E2E_SSH_USERNAME: "root",
       LING_E2E_SSH_PASSWORD: "secret-from-test-env",
-      LING_E2E_SSH_CONTAINER: "zcode-r3-server-example",
+      LING_E2E_SSH_CONTAINER: "ling-r3-server-example",
     });
     expect(harnessSpecs).toContain(
       "./test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-connection-p0.test.ts",

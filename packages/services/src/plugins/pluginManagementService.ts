@@ -1,8 +1,8 @@
 // 设置页插件管理薄服务实现——plugins/* 旧协议词的唯一 host 侧消费点。
-// 插件安装/市场/启停的事实源在 zcode-cli 进程（读写 ~/.ling 插件目录并热更新
+// 插件安装/市场/启停的事实源在 ling-cli 进程（读写 ~/.ling 插件目录并热更新
 // 运行态），host 无副本，故实现保持 agent 协议往返；收敛价值在 UI 层不再直触
-// IZCodeAgentService，词表消费面从 UI 散点收拢到本文件一处。
-import type { IZCodeAgentService } from "../zcode-agent/zcodeAgent.js";
+// ILingAgentService，词表消费面从 UI 散点收拢到本文件一处。
+import type { ILingAgentService } from "../ling-agent/lingAgent.js";
 import type { IPluginManagementService } from "./pluginManagement.js";
 
 /** 插件管理变更成功的信号（Window Host 侧）。 */
@@ -20,8 +20,8 @@ export interface PluginManagementServiceDependencies {
    * settings.onDidChange（§16.7）。dryRun 不触发。
    */
   onMutationSucceeded?: (event: PluginMutationSucceededEvent) => void;
-  zcodeAgentService: Pick<
-    IZCodeAgentService,
+  lingAgentService: Pick<
+    ILingAgentService,
     | "listPlugins"
     | "getPluginReferenceCatalog"
     | "resolveSuggestedPluginReference"
@@ -47,9 +47,9 @@ export interface PluginManagementServiceDependencies {
 export function createPluginManagementService(
   dependencies: PluginManagementServiceDependencies,
 ): IPluginManagementService {
-  const agent = dependencies.zcodeAgentService;
+  const agent = dependencies.lingAgentService;
   type Params =
-    import("../zcode-agent/zcodeAgentPluginParams.js").ZCodeAgentPluginMutationTarget & {
+    import("../ling-agent/lingAgentPluginParams.js").LingAgentPluginMutationTarget & {
       pluginId?: string;
       pluginName?: string;
       marketplace?: string;

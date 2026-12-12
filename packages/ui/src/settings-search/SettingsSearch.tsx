@@ -10,7 +10,7 @@ import {
   DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import enUS from "@/i18n/locales/en-US.js";
 import type { SettingsSearchResult } from "@/settings-search/contract.js";
 import {
@@ -35,7 +35,7 @@ export function SettingsSearch({
   availability: SettingsSearchAvailability;
   onSelect: (result: SettingsSearchResult) => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const visible: SettingsSearchAvailability = availability;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");

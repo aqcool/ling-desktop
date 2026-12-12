@@ -34,7 +34,7 @@ async function fixture() {
     `#!/bin/sh\nprintf '%s|%s\\n' ${quote(source)} "$*" >> ${quote(calls)}\nprintf 'Python 3.12.0\\n'\nexit "\${FAKE_PYTHON_EXIT:-0}"\n`;
   await writeFile(join(bin, "python3"), interpreter("system"), { mode: 0o755 });
   const installEntry = () =>
-    writeFile(join(bin, "zcode-python"), interpreter("managed"), { mode: 0o755 });
+    writeFile(join(bin, "ling-python"), interpreter("managed"), { mode: 0o755 });
   const env = { ...process.env, PATH: [bin, "/usr/bin", "/bin"].join(delimiter) };
   return { root, bin, calls, env, installEntry };
 }
@@ -138,7 +138,7 @@ describe.skipIf(process.platform === "win32")("document plugin Python entry sele
       try {
         const skill = join(pluginsDir, `${plugin.name}/skills/${plugin.skill}`);
         const document = await readFile(join(skill, "SKILL.md"), "utf8");
-        const command = /`([^`\n]*zcode_libreoffice\.py[^`\n]*\bcheck)`/.exec(document)?.[1];
+        const command = /`([^`\n]*ling_libreoffice\.py[^`\n]*\bcheck)`/.exec(document)?.[1];
         expect(command).toBeTruthy();
         const run = (extra: Record<string, string> = {}) =>
           exec("/bin/bash", ["--noprofile", "--norc", "-c", command!], {

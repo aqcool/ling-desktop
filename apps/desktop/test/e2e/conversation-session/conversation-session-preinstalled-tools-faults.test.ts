@@ -127,7 +127,7 @@ describe("预装工具下载故障与网络策略（待审核）", () => {
       await $('[data-testid="preinstalled-tools-retry"]').waitForDisplayed();
       // 固定发布点仍保留旧完整记录；失败不能发布本次资源或撤销旧入口。
       expect(JSON.parse(await readFile(originalRecordPath, "utf8"))).toEqual(original);
-      expect(await readPreinstalledEntryDefinition(join(root, "bin"), "zcode-soffice")).toContain(
+      expect(await readPreinstalledEntryDefinition(join(root, "bin"), "ling-soffice")).toContain(
         original.installationDir,
       );
       expect(await readdir(join(root, "tools", "libreoffice", "staging"))).toEqual([]);

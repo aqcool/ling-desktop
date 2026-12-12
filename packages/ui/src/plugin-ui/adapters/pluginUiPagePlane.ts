@@ -266,7 +266,7 @@ export function createPluginUiPagePlane(events: {
       unmount();
       handleId = handle.sandboxId;
       frame = document.createElement("webview");
-      frame.setAttribute("data-zcode-retained-sandbox", "");
+      frame.setAttribute("data-ling-retained-sandbox", "");
       frame.setAttribute("src", handle.shellUrl);
       frame.setAttribute("partition", handle.partition);
       frame.setAttribute("data-testid", "plugin-ui-webview");

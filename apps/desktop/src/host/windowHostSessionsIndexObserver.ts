@@ -1,5 +1,5 @@
 import type { IDisposable } from "@ling/rpc";
-import { LING_AGENT_RUNTIME_UNAVAILABLE_CODE, type IZCodeAgentService } from "@ling/services";
+import { LING_AGENT_RUNTIME_UNAVAILABLE_CODE, type ILingAgentService } from "@ling/services";
 import {
   PROTOCOL_V4_LIMITS,
   sessionsIndexTopic,
@@ -8,21 +8,21 @@ import {
   type SessionsIndexTopicFrame,
   type SessionsIndexTopicWireCandidate,
   type SessionSummary,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 
 const SUBSCRIBER_SCOPE = "window-controller";
 const MAX_STAGED_WIRES = 1_024;
 const MAX_STAGED_BYTES = 32 * 1024 * 1024;
 
 type SessionsIndexAgentService = Pick<
-  IZCodeAgentService,
+  ILingAgentService,
   | "subscribeSessionsIndexV4"
   | "resyncSessionsIndexV4"
   | "unsubscribeSessionsIndexV4"
   | "onDynamicSessionsIndexFrame"
   | "onAgentRuntimeRestarted"
 > &
-  Partial<Pick<IZCodeAgentService, "onAgentRuntimeLifecycle">>;
+  Partial<Pick<ILingAgentService, "onAgentRuntimeLifecycle">>;
 
 export interface WindowHostSessionsIndexObserver {
   start(): Promise<void>;

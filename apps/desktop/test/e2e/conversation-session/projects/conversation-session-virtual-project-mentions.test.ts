@@ -37,7 +37,7 @@ describe("虚拟项目 Composer 候选", () => {
       !home ||
       // 修复原因：Windows CI 单 WDIO job 使用默认 `.e2e-home`（无 runId 后缀），旧前缀
       // `.e2e-home-` 把隔离 HOME 误判为日常目录；改用 isE2EHomeDirName，只接受 `.e2e-home` 与 `.e2e-home-*` 两种布局。
-      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("zcode-virtual-project-e2e-"))
+      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("ling-virtual-project-e2e-"))
     )
       throw new Error("隔离 HOME required");
     const roots = [join(home, "E2E_VP14_A"), join(home, "E2E_VP14_B")];
@@ -174,9 +174,9 @@ describe("虚拟项目 Composer 候选", () => {
         (testId) =>
           (
             document.querySelector(`[data-testid="${testId}"]`) as HTMLElement & {
-              __zcodeLexicalInputE2E?: { getText(): string };
+              __lingLexicalInputE2E?: { getText(): string };
             }
-          )?.__zcodeLexicalInputE2E?.getText(),
+          )?.__lingLexicalInputE2E?.getText(),
         TID_V4_COMPOSER_INPUT,
       );
     await panel
@@ -212,11 +212,11 @@ describe("虚拟项目 Composer 候选", () => {
     const taskId = await browser.execute(() => {
       const state = (
         window as Window & {
-          __zcodeSessionStoreE2E?: {
+          __lingSessionStoreE2E?: {
             getState(): { workspaces: Record<string, { activeTaskId?: string | null }> };
           };
         }
-      ).__zcodeSessionStoreE2E?.getState();
+      ).__lingSessionStoreE2E?.getState();
       return (
         Object.values(state?.workspaces ?? {}).find((workspace) => workspace.activeTaskId)
           ?.activeTaskId ?? null

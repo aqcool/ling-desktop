@@ -38,11 +38,11 @@ import {
   type WorkflowDefinition,
 } from "@ling/contracts";
 import { collectDisabledPaths } from "../skill-command-overrides.js";
-import type { PrepareUserExecutionBoundary, ZCodeAppOptions } from "./types.js";
+import type { PrepareUserExecutionBoundary, LingAppOptions } from "./types.js";
 import { createWorkflowMethods, type WorkflowFacade } from "./workflow-methods.js";
 
 interface CreateWorkflowFacadeDeps {
-  appOptions: ZCodeAppOptions;
+  appOptions: LingAppOptions;
   appVersion: string;
   artifactStore?: ToolArtifactStorePort;
   cliStorageRoot: string;
@@ -285,7 +285,7 @@ async function createWorkflowChildRuntime(
     {
       ...deps.runtimeConfig,
       mcp: childMcp.config,
-      agentName: options.workflowKind === "expert" ? "zcode-expert" : "zcode-workflow",
+      agentName: options.workflowKind === "expert" ? "ling-expert" : "ling-workflow",
       // workflow child 不在 Guarded 合同内；只隔离父任务模式，不继承审批。
       mode: "yolo",
       modelSelection: deps.runtime.getSessionModelSelection(),
@@ -346,7 +346,7 @@ async function createWorkflowChildRuntime(
       // 客户端找不到的 session 上、response 永不回来。
       ...deps.runtime.createChildClientPorts({
         agentId: options.childSessionId,
-        agentType: options.workflowKind === "expert" ? "zcode-expert" : "zcode-workflow",
+        agentType: options.workflowKind === "expert" ? "ling-expert" : "ling-workflow",
         childSessionId: options.childSessionId,
         description: `${options.workflowKind} workflow agent`,
         ...(options.childTraceContext.turnId === undefined

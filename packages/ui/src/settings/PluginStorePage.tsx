@@ -23,7 +23,7 @@ import type { DraftPluginUiOpenRequest } from "@/plugin-ui/contract.js";
 import type { CreateTaskRequest } from "@/app-shell/types.js";
 import { useServices } from "@/hooks/useServices.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
 import { Spinner } from "@/components/ui/spinner.js";
@@ -70,7 +70,7 @@ export function PluginStorePage({
 }: PluginStorePageProps) {
   const { piPackagesService } = useServices();
   const platform = usePlatform();
-  const { locale } = useZCodeIntl();
+  const { locale } = useLingIntl();
   const zh = locale.startsWith("zh");
 
   const [tab, setTab] = useState<StoreTab>("explore");

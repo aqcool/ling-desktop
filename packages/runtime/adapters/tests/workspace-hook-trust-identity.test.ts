@@ -29,7 +29,7 @@ afterEach(async () => {
 async function git(cwd: string, ...args: string[]): Promise<void> {
   await execFileAsync(
     "git",
-    ["-c", "user.name=ZCode Test", "-c", "user.email=test@example.com", ...args],
+    ["-c", "user.name=Ling Test", "-c", "user.email=test@example.com", ...args],
     { cwd },
   );
 }
@@ -37,7 +37,7 @@ async function git(cwd: string, ...args: string[]): Promise<void> {
 /** 源仓库提交一条 workspace Hook，再按受管布局创建 detached worktree。 */
 async function managedWorktreeFixture() {
   // macOS 临时目录 /var 是 /private/var 的软链；resolver 按 realpath 判定，fixture 也用 realpath。
-  const root = await realpath(await mkdtemp(join(tmpdir(), "zcode-hook-trust-identity-")));
+  const root = await realpath(await mkdtemp(join(tmpdir(), "ling-hook-trust-identity-")));
   roots.push(root);
   const source = join(root, "projects", REPO);
   const dataBaseDir = join(root, "data");

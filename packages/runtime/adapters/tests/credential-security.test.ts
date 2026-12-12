@@ -10,14 +10,14 @@ import {
   createLegacyCredentialCipher,
   migrateCredentialRecord,
 } from "@ling/shared/credential-security";
-import { createSharedZCodeCredentialStore } from "../src/auth/shared-credentials.js";
+import { createSharedLingCredentialStore } from "../src/auth/shared-credentials.js";
 
 const dirs: string[] = [];
 afterEach(async () => {
   await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 async function setup() {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-secure-credentials-"));
+  const dir = await mkdtemp(join(tmpdir(), "ling-secure-credentials-"));
   dirs.push(dir);
   const file = join(dir, "credentials.json");
   let saved: string | null = null;
@@ -51,13 +51,13 @@ describe("system credential security", () => {
       await writeFile(fixture.file, JSON.stringify({ token: old.encrypt("old-file-identity") }));
       const env = explicit ? { LING_CREDENTIAL_SECRET_FILE: path } : {};
       const cipher = await createLegacyServerCredentialCipher({ filePath: fixture.file, env });
-      const candidate = createSharedZCodeCredentialStore({ filePath: fixture.file, cipher });
+      const candidate = createSharedLingCredentialStore({ filePath: fixture.file, cipher });
       expect(await candidate.load("token")).toBe("old-file-identity");
       await candidate.save("token", "still-readable-by-old-owner");
       expect(old.decrypt(JSON.parse(await readFile(fixture.file, "utf8")).token)).toBe(
         "still-readable-by-old-owner",
       );
-      const current = createSharedZCodeCredentialStore({
+      const current = createSharedLingCredentialStore({
         filePath: fixture.file,
         cipher: await createServerCredentialCipher({ filePath: fixture.file, env }),
       });
@@ -78,13 +78,13 @@ describe("system credential security", () => {
     await writeFile(fixture.file, JSON.stringify({ token: legacy.encrypt("before-update") }));
     await prepareServerCredentialStorage(options);
     const cipher = await createLegacyServerCredentialCipher(options);
-    const candidate = createSharedZCodeCredentialStore({ filePath: fixture.file, cipher });
+    const candidate = createSharedLingCredentialStore({ filePath: fixture.file, cipher });
     expect(await candidate.load("token")).toBe("before-update");
     await candidate.save("token", "candidate-update");
     expect(legacy.decrypt(JSON.parse(await readFile(fixture.file, "utf8")).token)).toBe(
       "candidate-update",
     );
-    const modern = createSharedZCodeCredentialStore({
+    const modern = createSharedLingCredentialStore({
       filePath: fixture.file,
       cipher: await createServerCredentialCipher(options),
     });
@@ -107,14 +107,14 @@ describe("system credential security", () => {
     );
     // 另一程序迟到放入文件时，也不能改变已经固定的 OS 来源。
     await writeFile(join(fixture.file, "..", "credential-secret"), "x".repeat(40), { mode: 0o600 });
-    const store = createSharedZCodeCredentialStore({ filePath: fixture.file, cipher: first });
+    const store = createSharedLingCredentialStore({ filePath: fixture.file, cipher: first });
     await store.save("token", "os-before-first-write");
     const reopened = await createServerCredentialCipher({
       ...options,
       keyStore: { ...fixture.keyStore },
     });
     expect(
-      await createSharedZCodeCredentialStore({ filePath: fixture.file, cipher: reopened }).load(
+      await createSharedLingCredentialStore({ filePath: fixture.file, cipher: reopened }).load(
         "token",
       ),
     ).toBe("os-before-first-write");
@@ -124,15 +124,15 @@ describe("system credential security", () => {
     const fixture = await setup();
     await prepareServerCredentialStorage({ filePath: fixture.file, env: {} });
     const cipher = await createServerCredentialCipher({ filePath: fixture.file, env: {} });
-    await createSharedZCodeCredentialStore({ filePath: fixture.file, cipher }).save(
+    await createSharedLingCredentialStore({ filePath: fixture.file, cipher }).save(
       "token",
       "shared-remote-value",
     );
-    const cli = createSharedZCodeCredentialStore({ filePath: fixture.file, env: {} });
+    const cli = createSharedLingCredentialStore({ filePath: fixture.file, env: {} });
     expect(await cli.load("token")).toBe("shared-remote-value");
     // 新 KeyStore 模拟冷进程，不能复用 Server 的进程内缓存来掩盖默认文件发现缺口。
     let systemReads = 0;
-    const cold = createSharedZCodeCredentialStore({
+    const cold = createSharedLingCredentialStore({
       filePath: fixture.file,
       cipher: createSystemCredentialCipher({
         filePath: fixture.file,
@@ -152,13 +152,13 @@ describe("system credential security", () => {
     expect(systemReads).toBe(0);
     await cli.save("token", "cli-updated-value");
     expect(
-      await createSharedZCodeCredentialStore({ filePath: fixture.file, cipher }).load("token"),
+      await createSharedLingCredentialStore({ filePath: fixture.file, cipher }).load("token"),
     ).toBe("cli-updated-value");
   });
   it("prepares one private remote key concurrently and migrates fallback v1 without losing identity", async () => {
     const fixture = await setup();
     const legacy = createLegacyCredentialCipher({});
-    const original = { zcodejwttoken: "old-token", "oauth:session_revision": "old-revision" };
+    const original = { lingjwttoken: "old-token", "oauth:session_revision": "old-revision" };
     await writeFile(
       fixture.file,
       JSON.stringify(
@@ -182,7 +182,7 @@ describe("system credential security", () => {
       },
     };
     const cipher = await createServerCredentialCipher({ ...options, keyStore });
-    const store = createSharedZCodeCredentialStore({ filePath: fixture.file, cipher });
+    const store = createSharedLingCredentialStore({ filePath: fixture.file, cipher });
     for (const [key, value] of Object.entries(original)) expect(await store.load(key)).toBe(value);
     const migrated = JSON.parse(await readFile(fixture.file, "utf8"));
     expect(Object.values(migrated).every((value) => String(value).startsWith("enc:v2:env:"))).toBe(
@@ -190,11 +190,11 @@ describe("system credential security", () => {
     );
     await prepareServerCredentialStorage(options);
     expect(await readFile(secretPath, "utf8")).toBe(secret);
-    const reopened = createSharedZCodeCredentialStore({
+    const reopened = createSharedLingCredentialStore({
       filePath: fixture.file,
       cipher: await createServerCredentialCipher({ ...options, keyStore }),
     });
-    expect(await reopened.load("zcodejwttoken")).toBe(original.zcodejwttoken);
+    expect(await reopened.load("lingjwttoken")).toBe(original.lingjwttoken);
     expect(await readdir(join(fixture.file, ".."))).toEqual(
       expect.arrayContaining(["credentials.json", "credential-secret"]),
     );
@@ -238,7 +238,7 @@ describe("system credential security", () => {
       },
     };
     const first = await createServerCredentialCipher({ filePath: fixture.file, env: {}, keyStore });
-    const store = createSharedZCodeCredentialStore({ filePath: fixture.file, cipher: first });
+    const store = createSharedLingCredentialStore({ filePath: fixture.file, cipher: first });
     await store.updateMany({ "oauth:session_revision": "server-session", token: "server-token" });
     const second = await createServerCredentialCipher({
       filePath: fixture.file,
@@ -246,7 +246,7 @@ describe("system credential security", () => {
       keyStore,
     });
     expect(
-      await createSharedZCodeCredentialStore({ filePath: fixture.file, cipher: second }).load(
+      await createSharedLingCredentialStore({ filePath: fixture.file, cipher: second }).load(
         "token",
       ),
     ).toBe("server-token");
@@ -295,11 +295,11 @@ describe("system credential security", () => {
         });
         await writeFile(fixture.file, JSON.stringify({ token: old.encrypt("legacy-value") }));
         const env = { LING_CREDENTIAL_SECRET: secret };
-        const store = createSharedZCodeCredentialStore({ filePath: fixture.file, env });
+        const store = createSharedLingCredentialStore({ filePath: fixture.file, env });
         expect(await store.load("token"), `${source}/${secret.length}`).toBe("legacy-value");
         expect(JSON.parse(await readFile(fixture.file, "utf8")).token).toMatch(/^enc:v2:env:/);
         expect(
-          await createSharedZCodeCredentialStore({ filePath: fixture.file, env }).load("token"),
+          await createSharedLingCredentialStore({ filePath: fixture.file, env }).load("token"),
         ).toBe("legacy-value");
       }
     }
@@ -311,13 +311,13 @@ describe("system credential security", () => {
     const env = { LING_CREDENTIAL_SECRET_FILE: secretPath };
     const cipher = createSystemCredentialCipher({ filePath: fixture.file, env });
     await cipher.initialize();
-    const store = createSharedZCodeCredentialStore({ filePath: fixture.file, cipher });
+    const store = createSharedLingCredentialStore({ filePath: fixture.file, cipher });
     await store.updateMany({
       "oauth:session_revision": "headless-revision",
       token: "headless-value",
     });
     expect(
-      await createSharedZCodeCredentialStore({ filePath: fixture.file, env }).load("token"),
+      await createSharedLingCredentialStore({ filePath: fixture.file, env }).load("token"),
     ).toBe("headless-value");
     expect(JSON.parse(await readFile(fixture.file, "utf8")).token).toMatch(/^enc:v2:env:/);
   });
@@ -395,7 +395,7 @@ describe("system credential security", () => {
       },
     };
     const cipher = createSystemCredentialCipher({ filePath: fixture.file, env: {}, keyStore });
-    const raw = { zcodejwttoken: "legacy-token" };
+    const raw = { lingjwttoken: "legacy-token" };
     await writeFile(fixture.file, JSON.stringify(raw));
     await expect(migrateCredentialRecord(raw, cipher)).rejects.toHaveProperty(
       "code",
@@ -442,21 +442,21 @@ describe("system credential security", () => {
     await writeFile(
       fixture.file,
       JSON.stringify({
-        zcodejwttoken: legacy.encrypt("old-token"),
+        lingjwttoken: legacy.encrypt("old-token"),
         "oauth:active_provider": "zai",
         unused: "enc:v1:broken",
       }),
     );
-    const store = createSharedZCodeCredentialStore({ filePath: fixture.file, cipher });
-    const snapshot = await store.loadMany(["zcodejwttoken", "oauth:active_provider"]);
-    expect(snapshot.zcodejwttoken).toBe("old-token");
+    const store = createSharedLingCredentialStore({ filePath: fixture.file, cipher });
+    const snapshot = await store.loadMany(["lingjwttoken", "oauth:active_provider"]);
+    expect(snapshot.lingjwttoken).toBe("old-token");
     const disk = JSON.parse(await readFile(fixture.file, "utf8"));
-    expect(disk.zcodejwttoken).toMatch(/^enc:v2:env:/);
+    expect(disk.lingjwttoken).toMatch(/^enc:v2:env:/);
     expect(disk.unused).toBe("enc:v1:broken");
     if (process.platform !== "win32") expect((await stat(fixture.file)).mode & 0o777).toBe(0o600);
-    await store.save("zcodejwttoken", "new-token");
-    expect(await store.updateMany({ zcodejwttoken: null }, { expected: snapshot })).toBe(false);
-    expect(await store.load("zcodejwttoken")).toBe("new-token");
+    await store.save("lingjwttoken", "new-token");
+    expect(await store.updateMany({ lingjwttoken: null }, { expected: snapshot })).toBe(false);
+    expect(await store.load("lingjwttoken")).toBe("new-token");
   });
   it("refuses new writes after the system key was lost", async () => {
     const fixture = await setup();
@@ -466,7 +466,7 @@ describe("system credential security", () => {
       keyStore: fixture.keyStore,
     });
     const token = await first.encrypt("old");
-    await writeFile(fixture.file, JSON.stringify({ zcodejwttoken: token }));
+    await writeFile(fixture.file, JSON.stringify({ lingjwttoken: token }));
     fixture.forget();
     const next = createSystemCredentialCipher({
       filePath: fixture.file,
@@ -478,7 +478,7 @@ describe("system credential security", () => {
       "CREDENTIAL_SECURE_STORAGE_UNAVAILABLE",
     );
     expect(fixture.writes()).toBe(1);
-    expect(JSON.parse(await readFile(fixture.file, "utf8")).zcodejwttoken).toBe(token);
+    expect(JSON.parse(await readFile(fixture.file, "utf8")).lingjwttoken).toBe(token);
   });
   it("rejects authentication-tag tampering and reads an empty legacy value", async () => {
     const fixture = await setup();

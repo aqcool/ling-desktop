@@ -2,12 +2,12 @@
 // 验证自旧 server-operations compactSession/goalSession 搬运的状态机 barrier 在原生层保真：
 // compact 去重幂等、active /goal 入队、重复 set 收敛 replace、goal 续跑的锁生命周期。
 import { describe, expect, it, vi } from "vitest";
-import type { CommandEnvelope } from "@ling/shared/zcode-protocol-v4";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
+import type { CommandEnvelope } from "@ling/shared/ling-protocol-v4";
+import { V4CommandExecutor } from "../src/ling-protocol-v4/commands/executor.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/ling-protocol-v4/commands/types.js";
 
 function makeApp(overrides: Record<string, unknown> = {}) {
   return {

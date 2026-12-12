@@ -4,15 +4,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { createSharedZCodeCredentialStore } from "@ling/adapters/auth";
+import { createSharedLingCredentialStore } from "@ling/adapters/auth";
 import { PiModelAdapter } from "@ling/adapters/model";
 import { createSqliteSessionStore } from "@ling/adapters/storage";
-import { createZCodeApp } from "../src/app/create-app.js";
+import { createLingApp } from "../src/app/create-app.js";
 import { startProcessProviderRegistryRuntime } from "../src/app/process-provider-registry-runtime.js";
 
 const OUTPUT_BUDGET = 24_000;
 const builtinPath = fileURLToPath(
-  new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+  new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
 );
 
 describe("CLI 旧输出上限从首次导入到请求", () => {
@@ -52,7 +52,7 @@ describe("CLI 旧输出上限从首次导入到请求", () => {
       const options = {
         standalone: {
           legacyCliUserConfigFilePath: legacyPath,
-          credentialStore: createSharedZCodeCredentialStore({
+          credentialStore: createSharedLingCredentialStore({
             baseDir: join(directory, "credentials"),
             env,
           }),
@@ -85,7 +85,7 @@ describe("CLI 旧输出上限从首次导入到请求", () => {
           expect(config?.optionSpecs.maxOutputTokens.max).toBe(OUTPUT_BUDGET);
           expect(config?.optionSpecs.maxOutputTokens.map).toContain(field);
           expect(await readFile(legacyPath, "utf8")).toBe(original);
-          const app = await createZCodeApp({
+          const app = await createLingApp({
             env,
             providerRegistry: processRuntime.runtime.registryService,
             configuredDefaultModelSelection: processRuntime.configuredDefaultModelSelection,

@@ -85,7 +85,7 @@ function browserScreenshotIndexResult(
 /**
  * images 中哪些下标是真实浏览器截图：按 mimeType + 字节逐个匹配，同一张截图只能认领一次。
  * node-repl-host 主线程用它把账本里记下的截图对应到 cell 输出的图片上
- * （tools/zcode-cli/docs/design/v2/tool/20-node-repl-call-ledger.md「结果组装」）。
+ * （tools/ling-cli/docs/design/v2/tool/20-node-repl-call-ledger.md「结果组装」）。
  */
 export function matchBrowserScreenshotImageIndices(
   images: readonly NodeReplImage[],
@@ -338,9 +338,9 @@ export class NodeReplSession {
   /** browser-client transport 在同一次 js run 内把 backend meta 合并进工具结果。 */
   mergeResponseMeta(meta: Record<string, unknown>): void {
     if (!this.currentSink) return;
-    const currentSurface = this.currentSink.responseMeta["zcode/toolSurface"];
-    const nextSurface = meta["zcode/toolSurface"];
-    // 工具结果需保留同一 cell 内最后一次成功 side-effect 的 openTabIds/sessionEnded。ZCode 不做
+    const currentSurface = this.currentSink.responseMeta["ling/toolSurface"];
+    const nextSurface = meta["ling/toolSurface"];
+    // 工具结果需保留同一 cell 内最后一次成功 side-effect 的 openTabIds/sessionEnded。Ling 不做
     // 自动 preview，但同一 cell 后续 title/url/domSnapshot 读取不能把先前动作 meta 覆盖掉。
     if (
       currentSurface &&
@@ -352,7 +352,7 @@ export class NodeReplSession {
     ) {
       this.setResponseMeta({
         ...meta,
-        "zcode/toolSurface": {
+        "ling/toolSurface": {
           ...(currentSurface as Record<string, unknown>),
           ...(nextSurface as Record<string, unknown>),
         },

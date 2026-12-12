@@ -10,17 +10,17 @@ import {
   SESSION_ENTRY_MODEL_SELECTION,
 } from "@ling/contracts";
 import {
-  zcodeProtocolMethods,
-  zcodeSessionForkResultSchema,
-  zcodeSessionStateSnapshotSchema,
+  lingProtocolMethods,
+  lingSessionForkResultSchema,
+  lingSessionStateSnapshotSchema,
 } from "@ling/shared";
 import {
   V4_METHODS,
   conversationTopic,
   routedTopicWireFrameSchema,
   conversationTopicFrameSchema,
-} from "@ling/shared/zcode-protocol-v4";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
+} from "@ling/shared/ling-protocol-v4";
+import { LingProtocolAgentServer } from "../src/ling-protocol/server.js";
 import {
   createRegistryBackedTestApp,
   createTestProviderRegistry,
@@ -36,10 +36,10 @@ describe("真实 Protocol/App/SQLite 的未绑定创建", () => {
     const apps: Awaited<ReturnType<typeof createRegistryBackedTestApp>>[] = [];
     // 未绑定创建必须明确使用空候选；公共测试 helper 会额外 seed 默认模型。
     let registry = new ProviderRegistry([]);
-    const server = new ZCodeProtocolAgentServer({
+    const server = new LingProtocolAgentServer({
       cwd: process.cwd(),
       sessionStore: store,
-      createZCodeApp: async (options) => {
+      createLingApp: async (options) => {
         const app = await createRegistryBackedTestApp({
           ...options,
           env: {},
@@ -55,7 +55,7 @@ describe("真实 Protocol/App/SQLite 的未绑定创建", () => {
       if (answerReplyLanguageRequest(server, message)) return;
       if (
         "id" in message &&
-        message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+        message.method === lingProtocolMethods.sessionRequestRuntimePreferences
       ) {
         void server.handleMessage({
           id: message.id,
@@ -102,7 +102,7 @@ describe("真实 Protocol/App/SQLite 的未绑定创建", () => {
       const importedId = createSessionId("unbound-import-create");
       const imported = await server.handleMessage({
         id: "import",
-        method: zcodeProtocolMethods.sessionCreate,
+        method: lingProtocolMethods.sessionCreate,
         params: {
           sessionId: importedId,
           workspace: { workspacePath: process.cwd(), workspaceKey: process.cwd() },
@@ -162,10 +162,10 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
       }));
       const apps: Awaited<ReturnType<typeof createRegistryBackedTestApp>>[] = [];
-      const server = new ZCodeProtocolAgentServer({
+      const server = new LingProtocolAgentServer({
         cwd: process.cwd(),
         sessionStore: store,
-        createZCodeApp: async (options) => {
+        createLingApp: async (options) => {
           const app = await createRegistryBackedTestApp({
             ...options,
             env: {},
@@ -182,7 +182,7 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         if (answerReplyLanguageRequest(server, message)) return;
         if (
           "id" in message &&
-          message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+          message.method === lingProtocolMethods.sessionRequestRuntimePreferences
         )
           void server.handleMessage({
             id: message.id,
@@ -292,7 +292,7 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         id: messageID,
         sessionID,
         role: "user",
-        agent: "zcode-agent",
+        agent: "ling-agent",
         time: { created: 1 },
         modelSelection: complete,
       });
@@ -319,10 +319,10 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         });
       const apps: Awaited<ReturnType<typeof createRegistryBackedTestApp>>[] = [];
       const legacyProviderResolveRequests: unknown[] = [];
-      const server = new ZCodeProtocolAgentServer({
+      const server = new LingProtocolAgentServer({
         cwd: process.cwd(),
         sessionStore: store,
-        createZCodeApp: async (options) => {
+        createLingApp: async (options) => {
           const app = await createRegistryBackedTestApp({
             ...options,
             env: {},
@@ -340,7 +340,7 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
       server.setNotificationSink((message) => {
         if (answerReplyLanguageRequest(server, message)) return;
         if (!("id" in message)) return;
-        if (message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences) {
+        if (message.method === lingProtocolMethods.sessionRequestRuntimePreferences) {
           void server.handleMessage({
             id: message.id,
             result: { nativeSearchEnhancementsEnabled: false, memoryEnabled: false },
@@ -383,12 +383,12 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         // 订阅成功不代表其他读取入口安全：未绑定会话还必须能生成严格协议快照。
         const read = await server.handleMessage({
           id: "read-unbound",
-          method: zcodeProtocolMethods.sessionRead,
+          method: lingProtocolMethods.sessionRead,
           params: { sessionId: sessionID },
         });
         expect(read).toHaveProperty("result");
         if (!read || !("result" in read)) throw new Error("Expected session/read result");
-        const snapshot = zcodeSessionStateSnapshotSchema.parse(read.result);
+        const snapshot = lingSessionStateSnapshotSchema.parse(read.result);
         expect(snapshot.session.model).toBeUndefined();
         expect(snapshot.settings.model.current).toBeUndefined();
         expect(snapshot.settings.model.lastUsed).toBeUndefined();
@@ -403,12 +403,12 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         ).toEqual(expectedStored);
         const forked = await server.handleMessage({
           id: "fork-unbound",
-          method: zcodeProtocolMethods.sessionFork,
+          method: lingProtocolMethods.sessionFork,
           params: { sessionId: sessionID, target: { kind: "message", messageId: messageID } },
         });
         expect(forked, JSON.stringify(forked)).toHaveProperty("result");
         if (!forked || !("result" in forked)) throw new Error("Expected fork result");
-        const forkSnapshot = zcodeSessionForkResultSchema.parse(forked.result).snapshot;
+        const forkSnapshot = lingSessionForkResultSchema.parse(forked.result).snapshot;
         expect(forkSnapshot.settings.model.current).toBeUndefined();
         expect(forkSnapshot.session.parentSessionId).toBe(sessionID);
       } finally {

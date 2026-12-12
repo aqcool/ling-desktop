@@ -67,7 +67,7 @@ describe("内置 Office 预览安全边界", () => {
   it("OPS01：PPTX 气泡 tooltip 把 HTML 系列名显示为文本", async () => {
     await clickFile(join(ROOT, "tooltip.pptx"));
     const chart = $(
-      '[data-zcode-pptx-render-surface="true"].pointer-events-auto [_echarts_instance_]',
+      '[data-ling-pptx-render-surface="true"].pointer-events-auto [_echarts_instance_]',
     );
     await chart.waitForDisplayed({ timeout: 30000 });
     // 夹具只有一个蓝色气泡；从真实 Canvas 像素定位，避免 fit 缩放后固定坐标漏掉气泡。
@@ -76,7 +76,7 @@ describe("内置 Office 预览安全边界", () => {
       async () => {
         bubble = await browser.execute(() => {
           const canvas = document.querySelector<HTMLCanvasElement>(
-            '[data-zcode-pptx-render-surface="true"].pointer-events-auto [_echarts_instance_] canvas',
+            '[data-ling-pptx-render-surface="true"].pointer-events-auto [_echarts_instance_] canvas',
           );
           if (!canvas) return null;
           const pixels = canvas

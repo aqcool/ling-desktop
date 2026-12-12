@@ -9,11 +9,11 @@ export const WEB_REMOTE_CONTROL_FIXTURE_CREDENTIALS = {
   "oauth:active_provider": "zai",
   "oauth:zai:access_token": "mock-token",
   "oauth:zai:user_info": JSON.stringify({
-    id: "zcode-e2e-user",
-    username: "ZCode E2E",
-    displayName: "ZCode E2E",
+    id: "ling-e2e-user",
+    username: "Ling E2E",
+    displayName: "Ling E2E",
   }),
-  zcodejwttoken: "mock-token",
+  lingjwttoken: "mock-token",
 };
 
 /** 单窗口真实 OAuth owner → RPC → renderer → Main 回归，只替换外部 relay。 */
@@ -33,8 +33,8 @@ export async function prepareWebRemoteControlSessionEventsFixture(options: {
   let extraClientConfigs: Record<string, unknown> = {};
   const relay = await createFakeRelayV2({
     users: {
-      "mock-token": "zcode-e2e-user",
-      ...(options.regionalDesktop ? { "mobile-own-token": "zcode-e2e-user" } : {}),
+      "mock-token": "ling-e2e-user",
+      ...(options.regionalDesktop ? { "mobile-own-token": "ling-e2e-user" } : {}),
       ...options.additionalRelayUsers,
     },
     onHttp: (call) => {
@@ -55,7 +55,7 @@ export async function prepareWebRemoteControlSessionEventsFixture(options: {
           body: {
             code: 0,
             data: {
-              user: { user_id: "zcode-e2e-user", name: "ZCode E2E" },
+              user: { user_id: "ling-e2e-user", name: "Ling E2E" },
               bigmodel: { customer_id: "associated-customer", access_token: "linked-refreshed" },
             },
           },
@@ -183,13 +183,13 @@ export async function prepareWebRemoteControlSessionEventsFixture(options: {
         "oauth:active_provider": "zai_cn",
         "oauth:session_revision": "cn-mobile-initial",
         "oauth:zai_cn:access_token": "cn-upstream-not-relay",
-        "oauth:zai_cn:user_info": JSON.stringify({ user_id: "zcode-e2e-user", name: "ZCode E2E" }),
+        "oauth:zai_cn:user_info": JSON.stringify({ user_id: "ling-e2e-user", name: "Ling E2E" }),
         "oauth:linked_bigmodel": JSON.stringify({
-          userId: "zcode-e2e-user",
+          userId: "ling-e2e-user",
           customerId: "associated-customer",
           accessToken: "linked-before",
         }),
-        zcodejwttoken: "mock-token",
+        lingjwttoken: "mock-token",
       }
     : WEB_REMOTE_CONTROL_FIXTURE_CREDENTIALS;
   await writeFile(options.credentialsFile, JSON.stringify(desktopCredentials), { mode: 0o600 });
@@ -198,7 +198,7 @@ export async function prepareWebRemoteControlSessionEventsFixture(options: {
     options.settingsFile,
     JSON.stringify({
       ...settings,
-      zcodeEndpointOrigin: relay.httpUrl,
+      lingEndpointOrigin: relay.httpUrl,
       webRemoteControlLastEnabledContext: options.mobilePush
         ? undefined
         : { workspacePath: options.lastEnabledWorkspacePath ?? options.workspacePath },

@@ -24,32 +24,32 @@ import {
   OFFICIAL_PLUGIN_DEFINITIONS,
 } from "../src/app/official-plugin-definitions.js";
 import { createPluginFacadeForApp } from "../src/app/plugin-facade.js";
-import type { ZCodeAppOptions } from "../src/app/types.js";
+import type { LingAppOptions } from "../src/app/types.js";
 import {
-  configureZCodePlugin,
-  describeZCodePlugin,
+  configureLingPlugin,
+  describeLingPlugin,
   enrichCachedClaudeMarketplaceIconsForOverview,
-  getZCodePluginsOverview,
-  installZCodeMarketplacePlugin,
-  listZCodePlugins,
-  resolveZCodePlugins,
-  resetZCodePluginConfig,
+  getLingPluginsOverview,
+  installLingMarketplacePlugin,
+  listLingPlugins,
+  resolveLingPlugins,
+  resetLingPluginConfig,
   resolveMarketplaceRefreshTargetIds,
   restoreBuiltinPlugin,
-  setZCodePluginEnabled,
-  uninstallZCodeMarketplacePlugin,
-  updateZCodePluginMarketplace,
-  validateZCodePlugin,
+  setLingPluginEnabled,
+  uninstallLingMarketplacePlugin,
+  updateLingPluginMarketplace,
+  validateLingPlugin,
   isWorkspacePluginConfigPath,
 } from "../src/plugins.js";
 import { StartupTimer } from "../src/startup-logging.js";
 
-const IOS_SIMULATOR_PLUGIN_ID = "ios-simulator@zcode-plugins-official";
+const IOS_SIMULATOR_PLUGIN_ID = "ios-simulator@ling-plugins-official";
 
 it("Settings 默认启用集合与 CLI 的官方插件声明一致", () => {
   expect([...DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS].sort()).toEqual(
     OFFICIAL_PLUGIN_DEFINITIONS.filter((definition) => definition.defaultEnabled)
-      .map((definition) => `${definition.name}@zcode-plugins-official`)
+      .map((definition) => `${definition.name}@ling-plugins-official`)
       .sort(),
   );
 });
@@ -61,7 +61,7 @@ it("computer-use 默认不启用（电脑控制需用户在设置页显式开启
   const cua = OFFICIAL_PLUGIN_DEFINITIONS.find((definition) => definition.name === "computer-use");
   expect(cua).toBeDefined();
   expect(cua?.defaultEnabled ?? false).toBe(false);
-  expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("computer-use@zcode-plugins-official")).toBe(
+  expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("computer-use@ling-plugins-official")).toBe(
     false,
   );
 });
@@ -69,15 +69,15 @@ it("design 默认关闭，等待用户安装或启用", () => {
   const design = OFFICIAL_PLUGIN_DEFINITIONS.find((definition) => definition.name === "design");
   expect(design).toBeDefined();
   expect(design?.defaultEnabled ?? false).toBe(false);
-  expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("design@zcode-plugins-official")).toBe(false);
+  expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("design@ling-plugins-official")).toBe(false);
 });
 
-const ANDROID_EMULATOR_PLUGIN_ID = "android-emulator@zcode-plugins-official";
+const ANDROID_EMULATOR_PLUGIN_ID = "android-emulator@ling-plugins-official";
 const IOS_SIMULATOR_MCP_ID = "plugin:ios-simulator:ios-simulator";
 const ANDROID_EMULATOR_MCP_ID = "plugin:android-emulator:android-emulator";
-const BROWSER_USE_PLUGIN_ID = "browser-use@zcode-plugins-official";
-const DOCUMENTS_PLUGIN_ID = "documents@zcode-plugins-official";
-const SKILL_CREATOR_PLUGIN_ID = "skill-creator@zcode-plugins-official";
+const BROWSER_USE_PLUGIN_ID = "browser-use@ling-plugins-official";
+const DOCUMENTS_PLUGIN_ID = "documents@ling-plugins-official";
+const SKILL_CREATOR_PLUGIN_ID = "skill-creator@ling-plugins-official";
 
 function createNoopStartupTimer(): StartupTimer {
   const noop = () => {};
@@ -92,19 +92,19 @@ function createNoopStartupTimer(): StartupTimer {
 }
 const OFFICIAL_PLUGIN_CACHE_PATH = join(
   "cache",
-  "zcode-plugins-official",
+  "ling-plugins-official",
   "ios-simulator",
   "0.1.0",
 );
 const OFFICIAL_ANDROID_PLUGIN_CACHE_PATH = join(
   "cache",
-  "zcode-plugins-official",
+  "ling-plugins-official",
   "android-emulator",
   "0.1.3",
 );
 const OFFICIAL_SKILL_CREATOR_PLUGIN_CACHE_PATH = join(
   "cache",
-  "zcode-plugins-official",
+  "ling-plugins-official",
   "skill-creator",
   "0.1.0",
 );
@@ -115,9 +115,9 @@ const BUNDLED_ANDROID_PLUGIN_DIST_PATH = fileURLToPath(
   new URL("../../../../plugins/android-emulator/dist/mcp/server.js", import.meta.url),
 );
 
-describe("ZCode plugins", () => {
+describe("Ling plugins", () => {
   it("uses the existing Runtime identity for shared startup and facade discovery", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-runtime-plugin-scope-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-runtime-plugin-scope-"));
     const discoverPlugins = vi.fn(async (_request: PluginDiscoverRequest) => ({
       commandRoots: [],
       diagnostics: [],
@@ -155,7 +155,7 @@ describe("ZCode plugins", () => {
       });
       const facade = createPluginFacadeForApp({
         configResult,
-        options: options as ZCodeAppOptions,
+        options: options as LingAppOptions,
         workingDirectory: root,
       });
       await facade.listPlugins();
@@ -173,7 +173,7 @@ describe("ZCode plugins", () => {
   });
 
   it("starts cached Claude icon migration without blocking overview callers", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-icon-migration-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-icon-migration-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(pluginStorageRoot, "marketplaces", "claude-plugins-official");
     try {
@@ -216,7 +216,7 @@ describe("ZCode plugins", () => {
           await readFile(join(marketplaceRoot, "marketplace.json"), "utf8"),
         ) as { plugins: Array<{ icon?: string }> };
         expect(saved.plugins[0]?.icon).toBe(
-          "https://cdn-zcode.z.ai/zcode/official-plugin/assets/figma/icon.png",
+          "https://cdn-ling.z.ai/ling/official-plugin/assets/figma/icon.png",
         );
       });
     } finally {
@@ -236,7 +236,7 @@ describe("ZCode plugins", () => {
         version: string;
       };
       const pluginManifest = JSON.parse(
-        await readFile(join(packageRoot, ".zcode-plugin", "plugin.json"), "utf8"),
+        await readFile(join(packageRoot, ".ling-plugin", "plugin.json"), "utf8"),
       ) as { version: string };
 
       expect(
@@ -268,13 +268,13 @@ describe("ZCode plugins", () => {
       expect(plugin?.version, name).toBe(version);
       expect(plugin?.requiredSeedPaths, name).toEqual(
         expect.arrayContaining([
-          "scripts/zcode_libreoffice.py",
+          "scripts/ling_libreoffice.py",
           "scripts/libreoffice-profile/user/registrymodifications.xcu",
           "scripts/libreoffice-profile/user/basic/script.xlc",
           "scripts/libreoffice-profile/user/basic/dialog.xlc",
           "scripts/libreoffice-profile/user/basic/Standard/script.xlb",
           "scripts/libreoffice-profile/user/basic/Standard/dialog.xlb",
-          "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
+          "scripts/libreoffice-profile/user/basic/Standard/Ling.xba",
         ]),
       );
     }
@@ -288,7 +288,7 @@ describe("ZCode plugins", () => {
       const plugin = OFFICIAL_PLUGIN_DEFINITIONS.find((item) => item.name === name);
       const packageRoot = join(packagesRoot, name);
       const pluginManifest = JSON.parse(
-        await readFile(join(packageRoot, ".zcode-plugin", "plugin.json"), "utf8"),
+        await readFile(join(packageRoot, ".ling-plugin", "plugin.json"), "utf8"),
       ) as { agents?: unknown };
       expect(plugin?.defaultEnabled, name).toBe(true);
       expect(pluginManifest.agents, name).toBeUndefined();
@@ -308,7 +308,7 @@ describe("ZCode plugins", () => {
       if (plugin.name === "computer-use") continue;
       const packageRoot = join(packagesRoot, plugin.name === "browser-use" ? "browser" : plugin.name);
       const pluginManifest = JSON.parse(
-        await readFile(join(packageRoot, ".zcode-plugin", "plugin.json"), "utf8"),
+        await readFile(join(packageRoot, ".ling-plugin", "plugin.json"), "utf8"),
       ) as { ui?: { surfaces?: unknown[] } };
       // 卸载后的可恢复条目没有运行时信息，商店只能靠定义里的 componentTypes 归入「UI 插件」。
       expect(plugin.componentTypes?.includes("ui") ?? false, plugin.name).toBe(
@@ -332,7 +332,7 @@ describe("ZCode plugins", () => {
   it.each([undefined, true, false])(
     "resolves design default and explicit preference: %s",
     async (enabled) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-design-default-"));
+      const root = await mkdtemp(join(tmpdir(), "ling-design-default-"));
       try {
         const userConfigPath = join(root, "config.json");
         await writeFile(
@@ -340,29 +340,29 @@ describe("ZCode plugins", () => {
           JSON.stringify({
             plugins: {
               enabledPlugins:
-                enabled === undefined ? {} : { "design@zcode-plugins-official": enabled },
+                enabled === undefined ? {} : { "design@ling-plugins-official": enabled },
             },
           }),
         );
-        const outcome = await resolveZCodePlugins({
+        const outcome = await resolveLingPlugins({
           env: {},
           pluginStorageRoot: join(root, "plugins"),
           userConfigPath,
           workingDirectory: root,
         });
         const design = outcome.plugins.find(
-          (plugin) => plugin.id === "design@zcode-plugins-official",
+          (plugin) => plugin.id === "design@ling-plugins-official",
         );
         expect(design).toBeDefined();
         expect(design?.enabled).toBe(enabled === true);
         expect(
           outcome.skillRoots.some(
-            (skillRoot) => skillRoot.pluginId === "design@zcode-plugins-official",
+            (skillRoot) => skillRoot.pluginId === "design@ling-plugins-official",
           ),
         ).toBe(enabled === true);
         expect(
           outcome.hooks.SessionStart?.some((matcher) =>
-            matcher.hooks.some((hook) => hook.plugin?.id === "design@zcode-plugins-official"),
+            matcher.hooks.some((hook) => hook.plugin?.id === "design@ling-plugins-official"),
           ) ?? false,
         ).toBe(enabled === true);
       } finally {
@@ -372,16 +372,16 @@ describe("ZCode plugins", () => {
   );
 
   it("can disable one document plugin without disabling the other formats or search", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-document-toggle-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-document-toggle-"));
     try {
       const userConfigPath = join(root, "config.json");
       await writeFile(
         userConfigPath,
         JSON.stringify({
-          plugins: { enabledPlugins: { "documents@zcode-plugins-official": false } },
+          plugins: { enabledPlugins: { "documents@ling-plugins-official": false } },
         }),
       );
-      const outcome = await resolveZCodePlugins({
+      const outcome = await resolveLingPlugins({
         env: {},
         pluginStorageRoot: join(root, "plugins"),
         userConfigPath,
@@ -396,7 +396,7 @@ describe("ZCode plugins", () => {
   });
 
   it("keeps same-name marketplace listings isolated by stable plugin id", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-listing-id-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-plugin-listing-id-"));
     const pluginStorageRoot = join(root, "plugins");
 
     try {
@@ -423,14 +423,14 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const outcome = await listZCodePlugins({
+      const outcome = await listLingPlugins({
         env: {},
         pluginStorageRoot,
         skipUserConfig: true,
         workingDirectory: root,
       });
 
-      expect(outcome.pluginListingsById?.["computer-use@zcode-plugins-official"]).toMatchObject({
+      expect(outcome.pluginListingsById?.["computer-use@ling-plugins-official"]).toMatchObject({
         displayName: "Computer Use",
       });
       expect(outcome.pluginListingsById?.["computer-use@custom-marketplace"]).toMatchObject({
@@ -442,7 +442,7 @@ describe("ZCode plugins", () => {
   });
 
   it("keeps the catalog and immutable cache for suppressed built-ins", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-suppressed-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-suppressed-"));
 
     try {
       const pluginStorageRoot = join(root, "plugins");
@@ -464,7 +464,7 @@ describe("ZCode plugins", () => {
       // Synthetic marketplace.json 保留被抑制插件，避免详情请求变成 plugin_not_found。
       const manifest = JSON.parse(
         await readFile(
-          join(pluginStorageRoot, "marketplaces", "zcode-plugins-official", "marketplace.json"),
+          join(pluginStorageRoot, "marketplaces", "ling-plugins-official", "marketplace.json"),
           "utf8",
         ),
       );
@@ -479,7 +479,7 @@ describe("ZCode plugins", () => {
   });
 
   it("marks update-available when a newer version exists in the manifest", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-update-detect-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-update-detect-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "demo");
@@ -510,7 +510,7 @@ describe("ZCode plugins", () => {
       );
       await writeTestFile(join(pluginRoot, "skills", "demo", "SKILL.md"), "# demo");
 
-      await installZCodeMarketplacePlugin({
+      await installLingMarketplacePlugin({
         marketplace: "lazy-market",
         pluginName: "demo",
         pluginStorageRoot,
@@ -535,7 +535,7 @@ describe("ZCode plugins", () => {
       }
       await writeFile(manifestPath, JSON.stringify(manifest));
 
-      const overview = await getZCodePluginsOverview({
+      const overview = await getLingPluginsOverview({
         pluginStorageRoot,
         userConfigPath: configPath,
         workingDirectory: root,
@@ -552,7 +552,7 @@ describe("ZCode plugins", () => {
   // compare installed record.source.sha vs manifest entry.source.sha, not entry.version.
   // (docs/plugin-marketplace-update-detection-handoff.md)
   it("marks update-available via source.sha when the manifest entry has no version", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-update-sha-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-update-sha-"));
     const pluginStorageRoot = join(root, "plugins");
     const configPath = join(root, "config.json");
 
@@ -608,7 +608,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const overview = await getZCodePluginsOverview({
+      const overview = await getLingPluginsOverview({
         pluginStorageRoot,
         userConfigPath: configPath,
         workingDirectory: root,
@@ -622,7 +622,7 @@ describe("ZCode plugins", () => {
   });
 
   it("marks update-available via zip source sha256 when the manifest entry has no version", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-update-zip-sha-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-update-zip-sha-"));
     const pluginStorageRoot = join(root, "plugins");
     const configPath = join(root, "config.json");
 
@@ -676,7 +676,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const overview = await getZCodePluginsOverview({
+      const overview = await getLingPluginsOverview({
         pluginStorageRoot,
         userConfigPath: configPath,
         workingDirectory: root,
@@ -690,7 +690,7 @@ describe("ZCode plugins", () => {
   });
 
   it("lists suppressed official plugins as restorable built-ins", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-restorable-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-restorable-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
 
@@ -705,7 +705,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const overview = await getZCodePluginsOverview({
+      const overview = await getLingPluginsOverview({
         pluginStorageRoot,
         userConfigPath,
         workingDirectory: root,
@@ -717,17 +717,17 @@ describe("ZCode plugins", () => {
   });
 
   it("keeps the ui component type on a suppressed bundled document plugin", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-restorable-ui-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-restorable-ui-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
-    const documentsId = "documents@zcode-plugins-official";
+    const documentsId = "documents@ling-plugins-official";
 
     try {
       await writeFile(
         userConfigPath,
         JSON.stringify({ plugins: { enabled: true, suppressedBuiltins: [documentsId] } }),
       );
-      const overview = await getZCodePluginsOverview({
+      const overview = await getLingPluginsOverview({
         pluginStorageRoot,
         userConfigPath,
         workingDirectory: root,
@@ -744,12 +744,12 @@ describe("ZCode plugins", () => {
     }
   });
 
-  it("includes the merged ZCode official marketplace and Claude marketplace for empty storage", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-default-marketplace-"));
+  it("includes the merged Ling official marketplace and Claude marketplace for empty storage", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-default-marketplace-"));
 
     try {
       const pluginStorageRoot = join(root, "plugins");
-      const overview = await getZCodePluginsOverview({
+      const overview = await getLingPluginsOverview({
         env: {},
         pluginStorageRoot,
         skipUserConfig: true,
@@ -759,13 +759,13 @@ describe("ZCode plugins", () => {
       expect(overview.marketplaces).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            id: "zcode-plugins-official",
+            id: "ling-plugins-official",
             isOfficial: true,
-            name: "zcode-plugins-official",
+            name: "ling-plugins-official",
             pluginCount: 15,
             source: {
               source: "url",
-              url: "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json",
+              url: "https://cdn-ling.z.ai/ling/official-plugin/marketplace.json",
             },
           }),
           expect.objectContaining({
@@ -785,7 +785,7 @@ describe("ZCode plugins", () => {
       ).toMatchObject({
         marketplaces: [
           expect.objectContaining({
-            id: "zcode-plugins-official",
+            id: "ling-plugins-official",
           }),
           expect.objectContaining({
             id: "claude-plugins-official",
@@ -798,7 +798,7 @@ describe("ZCode plugins", () => {
   });
 
   it("installs from a known marketplace by lazy-loading its missing manifest", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-lazy-marketplace-install-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-lazy-marketplace-install-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "hello");
@@ -850,7 +850,7 @@ describe("ZCode plugins", () => {
       await writeTestFile(join(pluginRoot, "agents", "judge.md"), "---\nname: judge\n---\n");
 
       const configPath = join(root, "config.json");
-      const result = await installZCodeMarketplacePlugin({
+      const result = await installLingMarketplacePlugin({
         marketplace: "lazy-market",
         pluginName: "hello",
         pluginStorageRoot,
@@ -866,7 +866,7 @@ describe("ZCode plugins", () => {
         // 安装即默认启用：新装插件应直接 enabled，无需再手动开。
         enabled: true,
       });
-      const overview = await getZCodePluginsOverview({
+      const overview = await getLingPluginsOverview({
         pluginStorageRoot,
         userConfigPath: configPath,
         workingDirectory: root,
@@ -894,14 +894,14 @@ describe("ZCode plugins", () => {
   });
 
   it("两个独立 CLI 同时安装到同一个 Host 时，缓存、安装记录和默认启用项均保留", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-processes-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-processes-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
     const names = ["first", "second"];
     const archives = names.map((name) =>
       createStoredZip([
         {
-          path: `${name}/.zcode-plugin/plugin.json`,
+          path: `${name}/.ling-plugin/plugin.json`,
           content: JSON.stringify({ name, version: "1.0.0" }),
         },
       ]),
@@ -943,10 +943,10 @@ describe("ZCode plugins", () => {
           "tsx",
           "--input-type=module",
           "-e",
-          `const { installZCodeMarketplacePlugin } = await import(process.argv[1]);
+          `const { installLingMarketplacePlugin } = await import(process.argv[1]);
           const options = JSON.parse(process.argv[2]);
           process.stdout.write("ready\\n");
-          const result = await installZCodeMarketplacePlugin(options);
+          const result = await installLingMarketplacePlugin(options);
           if (result.installedPlugins.length !== 1) throw new Error(JSON.stringify(result));`,
           new URL("../src/plugins.ts", import.meta.url).href,
           JSON.stringify({
@@ -983,7 +983,7 @@ describe("ZCode plugins", () => {
       for (const record of state.plugins) {
         expect(
           JSON.parse(
-            await readFile(join(record.installPath, ".zcode-plugin", "plugin.json"), "utf8"),
+            await readFile(join(record.installPath, ".ling-plugin", "plugin.json"), "utf8"),
           ).name,
         ).toBe(record.name);
       }
@@ -1000,7 +1000,7 @@ describe("ZCode plugins", () => {
   }, 30_000);
 
   it("installs and enables a marketplace plugin from a zip URL source through the facade", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-zip-marketplace-install-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-zip-marketplace-install-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "marketplace");
     const configPath = join(root, "config.json");
@@ -1056,7 +1056,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const result = await installZCodeMarketplacePlugin({
+      const result = await installLingMarketplacePlugin({
         marketplace: "zip-lazy-market",
         pluginName: "hello-zip",
         pluginStorageRoot,
@@ -1079,7 +1079,7 @@ describe("ZCode plugins", () => {
         existsSync(join(result.installedPlugins[0]?.installPath ?? "", "agents", "judge.md")),
       ).toBe(true);
 
-      const overviewResult = await getZCodePluginsOverview({
+      const overviewResult = await getLingPluginsOverview({
         pluginStorageRoot,
         userConfigPath: configPath,
         workingDirectory: root,
@@ -1098,7 +1098,7 @@ describe("ZCode plugins", () => {
   });
 
   it.each(["user", "workspace"] as const)("preserves an explicit %s disable when installing a plugin", async (scope) => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-reinstall-disabled-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-reinstall-disabled-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "hello");
@@ -1136,7 +1136,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const result = await installZCodeMarketplacePlugin({
+      const result = await installLingMarketplacePlugin({
         marketplace: "lazy-market",
         pluginName: "hello",
         pluginStorageRoot,
@@ -1146,7 +1146,7 @@ describe("ZCode plugins", () => {
 
       expect(result.installedPlugins[0]?.id).toBe("hello@lazy-market");
       if (scope === "user") expect(result.installedPlugins[0]?.enabled).toBe(false);
-      const { plugins } = await resolveZCodePlugins({
+      const { plugins } = await resolveLingPlugins({
         pluginStorageRoot, projectConfigPath, userConfigPath: configPath, workingDirectory: root,
       });
       expect(plugins.find((plugin) => plugin.id === "hello@lazy-market")?.enabled).toBe(false);
@@ -1160,7 +1160,7 @@ describe("ZCode plugins", () => {
   });
 
   it("thoroughly uninstalls a plugin and prunes its user config footprint", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-uninstall-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-uninstall-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "hello");
@@ -1189,7 +1189,7 @@ describe("ZCode plugins", () => {
       );
       await writeTestFile(join(pluginRoot, "skills", "hello", "SKILL.md"), "# hello");
 
-      const installed = await installZCodeMarketplacePlugin({
+      const installed = await installLingMarketplacePlugin({
         marketplace: "lazy-market",
         pluginName: "hello",
         pluginStorageRoot,
@@ -1216,7 +1216,7 @@ describe("ZCode plugins", () => {
       await mkdir(dataDir, { recursive: true });
       await writeTestFile(join(dataDir, "generated-commands", "demo.md"), "# demo");
 
-      const removed = await uninstallZCodeMarketplacePlugin({
+      const removed = await uninstallLingMarketplacePlugin({
         pluginId: "hello@lazy-market",
         pluginStorageRoot,
         userConfigPath: configPath,
@@ -1244,21 +1244,21 @@ describe("ZCode plugins", () => {
   });
 
   it("treats an installed official-CDN cache entry as marketplace-owned during uninstall", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-uninstall-official-cdn-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-uninstall-official-cdn-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
-    const pluginId = "example-plugin@zcode-plugins-official";
+    const pluginId = "example-plugin@ling-plugins-official";
     const installPath = join(
       pluginStorageRoot,
       "cache",
-      "zcode-plugins-official",
+      "ling-plugins-official",
       "example-plugin",
       "0.2.0",
     );
 
     try {
       await writeTestFile(
-        join(installPath, ".zcode-plugin", "plugin.json"),
+        join(installPath, ".ling-plugin", "plugin.json"),
         JSON.stringify({
           name: "example-plugin",
           version: "0.2.0",
@@ -1274,7 +1274,7 @@ describe("ZCode plugins", () => {
             {
               id: pluginId,
               name: "example-plugin",
-              marketplace: "zcode-plugins-official",
+              marketplace: "ling-plugins-official",
               version: "0.2.0",
               installPath,
               installedAt: "2026-07-15T00:00:00.000Z",
@@ -1294,7 +1294,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const removed = await uninstallZCodeMarketplacePlugin({
+      const removed = await uninstallLingMarketplacePlugin({
         pluginId,
         pluginStorageRoot,
         userConfigPath,
@@ -1317,21 +1317,21 @@ describe("ZCode plugins", () => {
   });
 
   it("clears stale built-in suppression while removing an installed marketplace record", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-uninstall-stale-suppression-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-uninstall-stale-suppression-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
-    const pluginId = "example-plugin@zcode-plugins-official";
+    const pluginId = "example-plugin@ling-plugins-official";
     const installPath = join(
       pluginStorageRoot,
       "cache",
-      "zcode-plugins-official",
+      "ling-plugins-official",
       "example-plugin",
       "0.2.0",
     );
 
     try {
       await writeTestFile(
-        join(installPath, ".zcode-plugin", "plugin.json"),
+        join(installPath, ".ling-plugin", "plugin.json"),
         JSON.stringify({ name: "example-plugin", version: "0.2.0" }),
       );
       await writeTestFile(
@@ -1342,7 +1342,7 @@ describe("ZCode plugins", () => {
             {
               id: pluginId,
               name: "example-plugin",
-              marketplace: "zcode-plugins-official",
+              marketplace: "ling-plugins-official",
               version: "0.2.0",
               installPath,
               installedAt: "2026-07-15T00:00:00.000Z",
@@ -1357,7 +1357,7 @@ describe("ZCode plugins", () => {
         JSON.stringify({ plugins: { suppressedBuiltins: [pluginId] } }),
       );
 
-      await uninstallZCodeMarketplacePlugin({
+      await uninstallLingMarketplacePlugin({
         pluginId,
         pluginStorageRoot,
         userConfigPath,
@@ -1376,7 +1376,7 @@ describe("ZCode plugins", () => {
   });
 
   it("uninstalls a built-in by suppressing it and purging config", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-uninstall-builtin-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-uninstall-builtin-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
 
@@ -1393,7 +1393,7 @@ describe("ZCode plugins", () => {
       );
 
       // Seed first so its cache exists.
-      await resolveZCodePlugins({
+      await resolveLingPlugins({
         pluginStorageRoot,
         userConfigPath,
         workingDirectory: root,
@@ -1401,7 +1401,7 @@ describe("ZCode plugins", () => {
       const cacheDir = join(pluginStorageRoot, OFFICIAL_SKILL_CREATOR_PLUGIN_CACHE_PATH);
       await stat(cacheDir);
 
-      const removed = await uninstallZCodeMarketplacePlugin({
+      const removed = await uninstallLingMarketplacePlugin({
         pluginId: SKILL_CREATOR_PLUGIN_ID,
         pluginStorageRoot,
         userConfigPath,
@@ -1415,7 +1415,7 @@ describe("ZCode plugins", () => {
       expect(config.plugins.options?.[SKILL_CREATOR_PLUGIN_ID]).toBeUndefined();
 
       // Re-resolve: Runtime stays gone, but Catalog/cache remain readable for detail/restore.
-      const outcome = await resolveZCodePlugins({
+      const outcome = await resolveLingPlugins({
         pluginStorageRoot,
         userConfigPath,
         workingDirectory: root,
@@ -1423,9 +1423,9 @@ describe("ZCode plugins", () => {
       expect(outcome.plugins.find((p) => p.id === SKILL_CREATOR_PLUGIN_ID)).toBeUndefined();
       await expect(stat(cacheDir)).resolves.toBeDefined();
 
-      const detail = await describeZCodePlugin({
+      const detail = await describeLingPlugin({
         pluginName: "skill-creator",
-        marketplace: "zcode-plugins-official",
+        marketplace: "ling-plugins-official",
         pluginStorageRoot,
         userConfigPath,
         workingDirectory: root,
@@ -1437,7 +1437,7 @@ describe("ZCode plugins", () => {
 
       // Double-uninstall is idempotent: an already-suppressed built-in is not resolved,
       // so it falls through to the marketplace path and returns null without throwing.
-      const second = await uninstallZCodeMarketplacePlugin({
+      const second = await uninstallLingMarketplacePlugin({
         pluginId: SKILL_CREATOR_PLUGIN_ID,
         pluginStorageRoot,
         userConfigPath,
@@ -1454,7 +1454,7 @@ describe("ZCode plugins", () => {
   // suppressedBuiltins, so a built-in uninstalled via the facade re-appeared on the next
   // listPlugins() in the SAME process. The facade must also track suppressedBuiltins.
   it("keeps a built-in uninstalled within the same facade session", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-facade-uninstall-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-facade-uninstall-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
 
@@ -1467,7 +1467,7 @@ describe("ZCode plugins", () => {
       });
       const facade = createPluginFacadeForApp({
         configResult,
-        options: { env: {}, pluginStorageRoot } as ZCodeAppOptions,
+        options: { env: {}, pluginStorageRoot } as LingAppOptions,
         workingDirectory: root,
       });
 
@@ -1488,7 +1488,7 @@ describe("ZCode plugins", () => {
   it.each(["restore", "install", "prepare-failed"] as const)(
     "keeps suppression unchanged when %s cannot prepare plugins",
     async (entry) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-degraded-restore-"));
+      const root = await mkdtemp(join(tmpdir(), "ling-degraded-restore-"));
       const userConfigPath = join(root, "config.json");
       const before = JSON.stringify({
         plugins: { enabled: true, suppressedBuiltins: [SKILL_CREATOR_PLUGIN_ID] },
@@ -1511,21 +1511,21 @@ describe("ZCode plugins", () => {
           userConfigPath,
           workingDirectory: root,
         };
-        const catalog = join(options.pluginStorageRoot, "marketplaces", "zcode-plugins-official");
+        const catalog = join(options.pluginStorageRoot, "marketplaces", "ling-plugins-official");
         await mkdir(catalog, { recursive: true });
         await writeFile(
           join(catalog, "marketplace.json"),
           JSON.stringify({
-            name: "zcode-plugins-official",
+            name: "ling-plugins-official",
             plugins: [{ name: "skill-creator", source: "filesystem" }],
           }),
         );
         const restore =
           entry !== "install"
             ? restoreBuiltinPlugin({ ...options, pluginId: SKILL_CREATOR_PLUGIN_ID })
-            : installZCodeMarketplacePlugin({
+            : installLingMarketplacePlugin({
                 ...options,
-                marketplace: "zcode-plugins-official",
+                marketplace: "ling-plugins-official",
                 pluginName: "skill-creator",
               });
         await expect(restore).rejects.toMatchObject({ code: "LING_PLUGIN_STARTUP_TIMEOUT" });
@@ -1539,7 +1539,7 @@ describe("ZCode plugins", () => {
   );
 
   it("restores a suppressed built-in so it re-seeds on next resolve", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-restore-builtin-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-restore-builtin-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
 
@@ -1555,7 +1555,7 @@ describe("ZCode plugins", () => {
       );
 
       // Suppressed: not present.
-      let outcome = await resolveZCodePlugins({
+      let outcome = await resolveLingPlugins({
         pluginStorageRoot,
         userConfigPath,
         workingDirectory: root,
@@ -1572,7 +1572,7 @@ describe("ZCode plugins", () => {
       const config = JSON.parse(await readFile(userConfigPath, "utf8"));
       expect(config.plugins.suppressedBuiltins ?? []).not.toContain(SKILL_CREATOR_PLUGIN_ID);
 
-      outcome = await resolveZCodePlugins({
+      outcome = await resolveLingPlugins({
         pluginStorageRoot,
         userConfigPath,
         workingDirectory: root,
@@ -1584,7 +1584,7 @@ describe("ZCode plugins", () => {
   });
 
   it("routes a direct install of a suppressed bundled plugin to restore without creating a marketplace record", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-install-bundled-restore-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-install-bundled-restore-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
 
@@ -1600,14 +1600,14 @@ describe("ZCode plugins", () => {
       );
 
       // 先写入完整 Catalog/cache，模拟详情页仍可见但 Runtime 被抑制的状态。
-      await resolveZCodePlugins({
+      await resolveLingPlugins({
         pluginStorageRoot,
         userConfigPath,
         workingDirectory: root,
       });
 
-      const result = await installZCodeMarketplacePlugin({
-        marketplace: "zcode-plugins-official",
+      const result = await installLingMarketplacePlugin({
+        marketplace: "ling-plugins-official",
         pluginName: "skill-creator",
         pluginStorageRoot,
         userConfigPath,
@@ -1626,7 +1626,7 @@ describe("ZCode plugins", () => {
   });
 
   it("clears stale builtin suppression when an official CDN entry with the same id is installed", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-cdn-suppression-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-cdn-suppression-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "config.json");
     const cdnSourceRoot = join(root, "cdn-documents");
@@ -1641,9 +1641,9 @@ describe("ZCode plugins", () => {
           },
         }),
       );
-      await mkdir(join(cdnSourceRoot, ".zcode-plugin"), { recursive: true });
+      await mkdir(join(cdnSourceRoot, ".ling-plugin"), { recursive: true });
       await writeFile(
-        join(cdnSourceRoot, ".zcode-plugin", "plugin.json"),
+        join(cdnSourceRoot, ".ling-plugin", "plugin.json"),
         JSON.stringify({
           name: "documents",
           version: "1.0.0",
@@ -1658,7 +1658,7 @@ describe("ZCode plugins", () => {
         "# Document Skills\n",
       );
 
-      await resolveZCodePlugins({
+      await resolveLingPlugins({
         pluginStorageRoot,
         userConfigPath,
         workingDirectory: root,
@@ -1666,7 +1666,7 @@ describe("ZCode plugins", () => {
       const manifestPath = join(
         pluginStorageRoot,
         "marketplaces",
-        "zcode-plugins-official",
+        "ling-plugins-official",
         "marketplace.json",
       );
       const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as {
@@ -1678,8 +1678,8 @@ describe("ZCode plugins", () => {
       entry!.version = "1.0.0";
       await writeFile(manifestPath, JSON.stringify(manifest));
 
-      const result = await installZCodeMarketplacePlugin({
-        marketplace: "zcode-plugins-official",
+      const result = await installLingMarketplacePlugin({
+        marketplace: "ling-plugins-official",
         pluginName: "documents",
         pluginStorageRoot,
         userConfigPath,
@@ -1698,11 +1698,11 @@ describe("ZCode plugins", () => {
   });
 
   it("returns null when uninstalling a plugin that is not installed", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-uninstall-missing-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-uninstall-missing-"));
     const pluginStorageRoot = join(root, "plugins");
 
     try {
-      const removed = await uninstallZCodeMarketplacePlugin({
+      const removed = await uninstallLingMarketplacePlugin({
         pluginId: "missing@lazy-market",
         pluginStorageRoot,
         skipUserConfig: true,
@@ -1715,7 +1715,7 @@ describe("ZCode plugins", () => {
   });
 
   it("returns diagnostics when lazy marketplace refresh fails during validation", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-lazy-marketplace-offline-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-lazy-marketplace-offline-"));
     const pluginStorageRoot = join(root, "plugins");
 
     try {
@@ -1732,7 +1732,7 @@ describe("ZCode plugins", () => {
         },
       ]);
 
-      const diagnostics = await validateZCodePlugin({
+      const diagnostics = await validateLingPlugin({
         marketplace: "offline-market",
         pluginName: "hello",
         pluginStorageRoot,
@@ -1752,7 +1752,7 @@ describe("ZCode plugins", () => {
   });
 
   it("returns and persists marketplace refresh diagnostics while keeping the last snapshot", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-marketplace-refresh-failure-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-marketplace-refresh-failure-"));
     const pluginStorageRoot = join(root, "plugins");
     const snapshotRoot = join(pluginStorageRoot, "marketplaces", "offline-market");
 
@@ -1779,12 +1779,12 @@ describe("ZCode plugins", () => {
         },
       ]);
 
-      const update = await updateZCodePluginMarketplace({
+      const update = await updateLingPluginMarketplace({
         marketplace: "offline-market",
         pluginStorageRoot,
         workingDirectory: root,
       });
-      const overview = await getZCodePluginsOverview({
+      const overview = await getLingPluginsOverview({
         pluginStorageRoot,
         skipUserConfig: true,
         workingDirectory: root,
@@ -1821,7 +1821,7 @@ describe("ZCode plugins", () => {
   });
 
   it("returns plugin_git_unavailable for an install source that requires system Git", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-git-unavailable-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-plugin-git-unavailable-"));
     const pluginStorageRoot = join(root, "plugins");
     const snapshotRoot = join(pluginStorageRoot, "marketplaces", "private-market");
 
@@ -1853,7 +1853,7 @@ describe("ZCode plugins", () => {
       ]);
       vi.stubEnv("PATH", join(root, "no-system-git"));
 
-      const result = await installZCodeMarketplacePlugin({
+      const result = await installLingMarketplacePlugin({
         marketplace: "private-market",
         pluginName: "private-plugin",
         pluginStorageRoot,
@@ -1875,7 +1875,7 @@ describe("ZCode plugins", () => {
   });
 
   it("preserves hook executable mode when rebuilding an older filesystem version", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-mode-reseed-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-plugin-mode-reseed-"));
     const entryRoot = join(root, "resources", "glm");
     const pluginStorageRoot = join(root, "plugins");
     // 用仍登记的官方插件（skill-creator）做载体；文件全是 fixture 伪造的，
@@ -1885,9 +1885,9 @@ describe("ZCode plugins", () => {
     const originalEntrypoint = process.argv[1];
 
     try {
-      await writeTestFile(join(entryRoot, "zcode.cjs"), "");
+      await writeTestFile(join(entryRoot, "ling.cjs"), "");
       await writeTestFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".ling-plugin", "plugin.json"),
         JSON.stringify({
           name: "skill-creator",
           skills: "skills",
@@ -1902,14 +1902,14 @@ describe("ZCode plugins", () => {
       await writeTestFile(join(pluginRoot, "skills", "skill-creator", "SKILL.md"), "# skill");
 
       await writeTestFile(
-        join(targetRoot, ".zcode-plugin", "plugin.json"),
+        join(targetRoot, ".ling-plugin", "plugin.json"),
         JSON.stringify({ name: "skill-creator" }),
       );
       await writeTestFile(join(targetRoot, "hooks", "run-hook.cmd"), "#!/usr/bin/env bash\n");
       await writeTestFile(
-        join(targetRoot, ".zcode-plugin-seed.json"),
+        join(targetRoot, ".ling-plugin-seed.json"),
         JSON.stringify({
-          marketplace: "zcode-plugins-official",
+          marketplace: "ling-plugins-official",
           plugin: "skill-creator",
           pluginVersion: "0.0.0",
           source: "filesystem",
@@ -1918,7 +1918,7 @@ describe("ZCode plugins", () => {
       );
       expect((await stat(join(targetRoot, "hooks", "run-hook.cmd"))).mode & 0o111).toBe(0);
 
-      process.argv[1] = join(entryRoot, "zcode.cjs");
+      process.argv[1] = join(entryRoot, "ling.cjs");
       await resolveOfficialPluginRoots({ storageRoot: pluginStorageRoot });
 
       expect((await stat(join(targetRoot, "hooks", "run-hook.cmd"))).mode & 0o111).not.toBe(0);
@@ -1931,17 +1931,17 @@ describe("ZCode plugins", () => {
   it.each(["restore-legacy-sessions", "server-ops"])(
     "ignores retired %s even when cached and explicitly enabled",
     async (name) => {
-      const pluginId = name + "@zcode-plugins-official";
+      const pluginId = name + "@ling-plugins-official";
       expect(OFFICIAL_PLUGIN_DEFINITIONS.some((plugin) => plugin.name === name)).toBe(false);
-      const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-restore-plugin-enabled-"));
+      const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-restore-plugin-enabled-"));
       const configPath = join(root, "config.json");
       const pluginStorageRoot = join(root, "plugins");
-      const cachedRoot = join(pluginStorageRoot, "cache", "zcode-plugins-official", name, "0.1.0");
+      const cachedRoot = join(pluginStorageRoot, "cache", "ling-plugins-official", name, "0.1.0");
 
       try {
-        await mkdir(join(cachedRoot, ".zcode-plugin"), { recursive: true });
+        await mkdir(join(cachedRoot, ".ling-plugin"), { recursive: true });
         await writeFile(
-          join(cachedRoot, ".zcode-plugin", "plugin.json"),
+          join(cachedRoot, ".ling-plugin", "plugin.json"),
           JSON.stringify({ name, skills: "skills", commands: "commands" }),
         );
         await writeFile(
@@ -1955,7 +1955,7 @@ describe("ZCode plugins", () => {
           }),
         );
 
-        const outcome = await resolveZCodePlugins({
+        const outcome = await resolveLingPlugins({
           env: {},
           officialPluginRoots: [cachedRoot],
           pluginStorageRoot,
@@ -1970,7 +1970,7 @@ describe("ZCode plugins", () => {
   );
 
   it("projects bundled iOS simulator skills, commands, and MCP when enabled", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugins-enabled-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-plugins-enabled-"));
     const configPath = join(root, "config.json");
     const pluginStorageRoot = join(root, "plugins");
 
@@ -1986,7 +1986,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const outcome = await resolveZCodePlugins({
+      const outcome = await resolveLingPlugins({
         env: {},
         pluginStorageRoot,
         userConfigPath: configPath,
@@ -2019,7 +2019,7 @@ describe("ZCode plugins", () => {
       expect(server?.args?.at(-1)).toContain(
         join(
           "cache",
-          "zcode-plugins-official",
+          "ling-plugins-official",
           "ios-simulator",
           "0.1.0",
           "dist",
@@ -2029,11 +2029,11 @@ describe("ZCode plugins", () => {
       );
       await expect(
         readFile(
-          join(pluginStorageRoot, "marketplaces", "zcode-plugins-official", "marketplace.json"),
+          join(pluginStorageRoot, "marketplaces", "ling-plugins-official", "marketplace.json"),
           "utf8",
         ),
       ).resolves.toContain(IOS_SIMULATOR_PLUGIN_ID.split("@")[0] ?? "ios-simulator");
-      expect(existsSync(join(expectedRoot, ".zcode-plugin-seed.json"))).toBe(true);
+      expect(existsSync(join(expectedRoot, ".ling-plugin-seed.json"))).toBe(true);
       expect(existsSync(join(expectedRoot, "dist", "mcp", "server.js"))).toBe(
         existsSync(BUNDLED_PLUGIN_DIST_PATH),
       );
@@ -2051,7 +2051,7 @@ describe("ZCode plugins", () => {
   });
 
   it("projects bundled Android emulator skills, commands, and MCP when enabled", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugins-android-enabled-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-plugins-android-enabled-"));
     const configPath = join(root, "config.json");
     const pluginStorageRoot = join(root, "plugins");
 
@@ -2073,7 +2073,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const outcome = await resolveZCodePlugins({
+      const outcome = await resolveLingPlugins({
         env: {},
         pluginStorageRoot,
         userConfigPath: configPath,
@@ -2116,7 +2116,7 @@ describe("ZCode plugins", () => {
       expect(server?.args?.at(-1)).toContain(
         join(
           "cache",
-          "zcode-plugins-official",
+          "ling-plugins-official",
           "android-emulator",
           "0.1.3",
           "dist",
@@ -2124,7 +2124,7 @@ describe("ZCode plugins", () => {
           "server.js",
         ),
       );
-      expect(existsSync(join(expectedRoot, ".zcode-plugin-seed.json"))).toBe(true);
+      expect(existsSync(join(expectedRoot, ".ling-plugin-seed.json"))).toBe(true);
       expect(existsSync(join(expectedRoot, "dist", "mcp", "server.js"))).toBe(
         existsSync(BUNDLED_ANDROID_PLUGIN_DIST_PATH),
       );
@@ -2142,7 +2142,7 @@ describe("ZCode plugins", () => {
   });
 
   it("persists sensitive plugin options in the selected User or Workspace config", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-options-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-plugin-options-"));
     const userConfigPath = join(root, "user-config.json");
     const workspaceConfigPath = join(root, ".ling", "config.json");
     const pluginStorageRoot = join(root, "plugins");
@@ -2151,7 +2151,7 @@ describe("ZCode plugins", () => {
 
     try {
       await writeTestFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".ling-plugin", "plugin.json"),
         JSON.stringify({
           name: "secret-plugin",
           userConfig: {
@@ -2174,14 +2174,14 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      await configureZCodePlugin({
+      await configureLingPlugin({
         options: { region: "us-east-1" },
         pluginId,
         pluginStorageRoot,
         userConfigPath,
         workingDirectory: root,
       });
-      await configureZCodePlugin({
+      await configureLingPlugin({
         options: { token: "secret" },
         pluginId,
         pluginStorageRoot,
@@ -2206,14 +2206,14 @@ describe("ZCode plugins", () => {
       expect(reloadedConfig.config.plugins.dirs).toEqual([pluginRoot]);
       expect(
         (
-          await resolveZCodePlugins({
+          await resolveLingPlugins({
             configResult: reloadedConfig,
             pluginStorageRoot,
             workingDirectory: root,
           })
         ).plugins.map((plugin) => plugin.id),
       ).toContain(pluginId);
-      await configureZCodePlugin({
+      await configureLingPlugin({
         options: { region: "eu-west-1" },
         pluginId,
         pluginStorageRoot,
@@ -2222,7 +2222,7 @@ describe("ZCode plugins", () => {
         userConfigPath,
         workingDirectory: root,
       });
-      await setZCodePluginEnabled({
+      await setLingPluginEnabled({
         enabled: true,
         plugin: pluginId,
         pluginStorageRoot,
@@ -2231,7 +2231,7 @@ describe("ZCode plugins", () => {
         userConfigPath,
         workingDirectory: root,
       });
-      await configureZCodePlugin({
+      await configureLingPlugin({
         clearOptionKeys: ["token"],
         options: {},
         pluginId,
@@ -2267,7 +2267,7 @@ describe("ZCode plugins", () => {
   });
 
   it("writes Workspace enablement without mutating User config", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-scope-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-plugin-scope-"));
     const userConfigPath = join(root, "user-config.json");
     const workspaceConfigPath = join(root, ".ling", "config.json");
     const pluginStorageRoot = join(root, "plugins");
@@ -2276,12 +2276,12 @@ describe("ZCode plugins", () => {
 
     try {
       await writeTestFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".ling-plugin", "plugin.json"),
         JSON.stringify({ name: "workspace-plugin", userConfig: {} }),
       );
       await writeTestFile(userConfigPath, JSON.stringify({ plugins: { dirs: [pluginRoot] } }));
       await writeTestFile(
-        join(root, "zcode.json"),
+        join(root, "ling.json"),
         JSON.stringify({
           mcp: {
             servers: { keep: { type: "http", url: "https://example.test" } },
@@ -2289,7 +2289,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const result = await setZCodePluginEnabled({
+      const result = await setLingPluginEnabled({
         enabled: true,
         plugin: pluginId,
         pluginStorageRoot,
@@ -2305,7 +2305,7 @@ describe("ZCode plugins", () => {
       expect(JSON.parse(await readFile(workspaceConfigPath, "utf8"))).toEqual({
         plugins: { enabledPlugins: { [pluginId]: true } },
       });
-      expect(JSON.parse(await readFile(join(root, "zcode.json"), "utf8"))).toEqual({
+      expect(JSON.parse(await readFile(join(root, "ling.json"), "utf8"))).toEqual({
         mcp: {
           servers: { keep: { type: "http", url: "https://example.test" } },
         },
@@ -2316,7 +2316,7 @@ describe("ZCode plugins", () => {
   });
 
   it("writes nested Workspace plugin state to the Workspace-owned config", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-nested-plugin-scope-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-nested-plugin-scope-"));
     const repositoryRoot = join(root, "repository");
     const workspaceRoot = join(repositoryRoot, "packages", "app");
     const repositoryConfigPath = join(repositoryRoot, ".ling", "config.json");
@@ -2328,7 +2328,7 @@ describe("ZCode plugins", () => {
     try {
       await mkdir(join(repositoryRoot, ".git"), { recursive: true });
       await writeTestFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".ling-plugin", "plugin.json"),
         JSON.stringify({ name: "workspace-plugin", userConfig: {} }),
       );
       await writeTestFile(userConfigPath, JSON.stringify({ plugins: { dirs: [pluginRoot] } }));
@@ -2343,7 +2343,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      await setZCodePluginEnabled({
+      await setLingPluginEnabled({
         enabled: true,
         plugin: pluginId,
         pluginStorageRoot: join(root, "plugins"),
@@ -2374,7 +2374,7 @@ describe("ZCode plugins", () => {
   });
 
   it("resets Workspace plugin keys so effective config inherits User", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-plugin-reset-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-plugin-reset-"));
     const userConfigPath = join(root, "user-config.json");
     const workspaceConfigPath = join(root, ".ling", "config.json");
     const pluginId = "workspace-plugin@inline";
@@ -2398,7 +2398,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      await resetZCodePluginConfig({
+      await resetLingPluginConfig({
         pluginId,
         scope: "workspace",
         projectConfigPath: workspaceConfigPath,
@@ -2424,7 +2424,7 @@ describe("ZCode plugins", () => {
   });
 
   it("keeps Marketplace default enablement in User config for a legacy Workspace scope", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-user-marketplace-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-user-marketplace-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "user-marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "workspace-demo");
@@ -2469,7 +2469,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const beforeRefresh = await getZCodePluginsOverview({
+      const beforeRefresh = await getLingPluginsOverview({
         env: {},
         pluginStorageRoot,
         userConfigPath,
@@ -2493,7 +2493,7 @@ describe("ZCode plugins", () => {
       ) as { marketplaces: Array<{ id: string }> };
       expect(knownBeforeRefresh.marketplaces.some((item) => item.id === marketplaceId)).toBe(false);
 
-      const dryRun = await installZCodeMarketplacePlugin({
+      const dryRun = await installLingMarketplacePlugin({
         dryRun: true,
         env: {},
         marketplace: marketplaceId,
@@ -2505,7 +2505,7 @@ describe("ZCode plugins", () => {
       expect(dryRun.diagnostics).toEqual([]);
       expect(existsSync(join(pluginStorageRoot, "marketplaces", marketplaceId))).toBe(false);
 
-      const refreshed = await updateZCodePluginMarketplace({
+      const refreshed = await updateLingPluginMarketplace({
         env: {},
         marketplace: marketplaceId,
         pluginStorageRoot,
@@ -2520,7 +2520,7 @@ describe("ZCode plugins", () => {
         existsSync(join(pluginStorageRoot, "marketplaces", marketplaceId, "marketplace.json")),
       ).toBe(true);
 
-      const afterRefresh = await getZCodePluginsOverview({
+      const afterRefresh = await getLingPluginsOverview({
         env: {},
         pluginStorageRoot,
         userConfigPath,
@@ -2535,7 +2535,7 @@ describe("ZCode plugins", () => {
         ]),
       );
 
-      const installed = await installZCodeMarketplacePlugin({
+      const installed = await installLingMarketplacePlugin({
         env: {},
         marketplace: marketplaceId,
         pluginName,
@@ -2579,7 +2579,7 @@ describe("ZCode plugins", () => {
   });
 
   it("ignores Marketplace declarations from Workspace config", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-ignore-workspace-marketplace-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-ignore-workspace-marketplace-"));
     const marketplaceId = "workspace-market";
     try {
       await writeTestFile(
@@ -2603,7 +2603,7 @@ describe("ZCode plugins", () => {
         workingDirectory: root,
       });
       expect(configResult.config.plugins?.extraKnownMarketplaces?.[marketplaceId]).toBeUndefined();
-      const overview = await getZCodePluginsOverview({
+      const overview = await getLingPluginsOverview({
         env: {},
         pluginStorageRoot: join(root, "plugins"),
         userConfigPath: join(root, "user-config.json"),
@@ -2618,7 +2618,7 @@ describe("ZCode plugins", () => {
   });
 
   it("resolves User relative marketplace paths from the declaring config directory", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-user-marketplace-path-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-user-marketplace-path-"));
     const userConfigPath = join(root, "user", "config.json");
     const workspacePath = join(root, "workspace");
     try {
@@ -2635,7 +2635,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const overview = await getZCodePluginsOverview({
+      const overview = await getLingPluginsOverview({
         env: {},
         pluginStorageRoot: join(root, "plugins"),
         userConfigPath,
@@ -2659,7 +2659,7 @@ describe("ZCode plugins", () => {
   });
 
   it("keeps official marketplace projection when User declares a reserved id", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-reserved-marketplace-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-reserved-marketplace-"));
     const pluginStorageRoot = join(root, "plugins");
     const userConfigPath = join(root, "user-config.json");
     try {
@@ -2668,7 +2668,7 @@ describe("ZCode plugins", () => {
         JSON.stringify({
           plugins: {
             extraKnownMarketplaces: {
-              "zcode-plugins-official": {
+              "ling-plugins-official": {
                 source: { source: "directory", path: "./untrusted-official" },
               },
             },
@@ -2676,7 +2676,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const overview = await getZCodePluginsOverview({
+      const overview = await getLingPluginsOverview({
         env: {},
         pluginStorageRoot,
         userConfigPath,
@@ -2684,19 +2684,19 @@ describe("ZCode plugins", () => {
       });
 
       expect(
-        overview.marketplaces.find((marketplace) => marketplace.id === "zcode-plugins-official"),
+        overview.marketplaces.find((marketplace) => marketplace.id === "ling-plugins-official"),
       ).toMatchObject({
         pluginCount: 15,
         source: {
           source: "url",
-          url: "https://cdn-zcode.z.ai/zcode/official-plugin/marketplace.json",
+          url: "https://cdn-ling.z.ai/ling/official-plugin/marketplace.json",
         },
       });
       expect(overview.diagnostics).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
             code: "plugin_marketplace_declaration_reserved",
-            pluginId: "zcode-plugins-official",
+            pluginId: "ling-plugins-official",
             severity: "warning",
           }),
         ]),
@@ -2707,7 +2707,7 @@ describe("ZCode plugins", () => {
   });
 
   it("does not repoint an existing Host marketplace from a Workspace declaration", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-marketplace-repoint-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-marketplace-repoint-"));
     const pluginStorageRoot = join(root, "plugins");
     const originalSource = join(root, "original-marketplace");
     const workspaceSource = join(root, "workspace-marketplace");
@@ -2740,7 +2740,7 @@ describe("ZCode plugins", () => {
         }),
       );
 
-      const result = await updateZCodePluginMarketplace({
+      const result = await updateLingPluginMarketplace({
         env: {},
         marketplace: marketplaceId,
         pluginStorageRoot,
@@ -2757,7 +2757,7 @@ describe("ZCode plugins", () => {
           severity: "error",
         }),
       ]);
-      const installResult = await installZCodeMarketplacePlugin({
+      const installResult = await installLingMarketplacePlugin({
         env: {},
         marketplace: marketplaceId,
         pluginName: "demo",
@@ -2796,7 +2796,7 @@ describe("ZCode plugins", () => {
   });
 
   it("propagates cancellation while refreshing a declared marketplace", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-marketplace-refresh-abort-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-marketplace-refresh-abort-"));
     const pluginStorageRoot = join(root, "plugins");
     const marketplaceRoot = join(root, "workspace-marketplace");
     const userConfigPath = join(root, "user-config.json");
@@ -2824,7 +2824,7 @@ describe("ZCode plugins", () => {
       const controller = new AbortController();
       controller.abort();
 
-      const result = await updateZCodePluginMarketplace({
+      const result = await updateLingPluginMarketplace({
         abortSignal: controller.signal,
         env: {},
         marketplace: marketplaceId,
@@ -2843,8 +2843,8 @@ describe("ZCode plugins", () => {
   });
 
   it("matches Workspace config paths case-insensitively on Windows", () => {
-    expect(isWorkspacePluginConfigPath("C:\\repo\\.ZCODE\\CONFIG.JSON", "win32")).toBe(true);
-    expect(isWorkspacePluginConfigPath("C:\\repo\\zcode.json", "win32")).toBe(false);
+    expect(isWorkspacePluginConfigPath("C:\\repo\\.LING\\CONFIG.JSON", "win32")).toBe(true);
+    expect(isWorkspacePluginConfigPath("C:\\repo\\ling.json", "win32")).toBe(false);
   });
 
   // Regression for c0120fa: the app-startup discovery path must default-enable
@@ -2852,7 +2852,7 @@ describe("ZCode plugins", () => {
   // path does. Without forwarding the default-enabled set, `/skill skill-creator`
   // failed with "Skill not found" inside a session even though it was bundled.
   it("default-enables skill-creator through the app-startup plugin discovery path", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-startup-plugins-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-startup-plugins-"));
     const pluginStorageRoot = join(root, "plugins");
 
     try {
@@ -2865,7 +2865,7 @@ describe("ZCode plugins", () => {
         cliStorageRoot: join(root, "cli"),
         configResult,
         env: {},
-        options: { pluginStorageRoot } as ZCodeAppOptions,
+        options: { pluginStorageRoot } as LingAppOptions,
         startupTimer: createNoopStartupTimer(),
         workingDirectory: root,
       });

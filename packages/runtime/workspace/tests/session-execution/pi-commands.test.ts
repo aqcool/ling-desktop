@@ -29,7 +29,7 @@ it("restores native command state only along the selected branch and waits for e
         pi.appendEntry("demo",{value:"discard"});
         throw new Error("private failure");
       }});
-      pi.registerCommand("forge",{handler:async ()=>pi.appendEntry("zcode.message.v1",{})});
+      pi.registerCommand("forge",{handler:async ()=>pi.appendEntry("ling.message.v1",{})});
       pi.on("session_shutdown",()=>pi.appendEntry("closed","extension-private-state"));
     }`,
   );

@@ -1,7 +1,7 @@
 import EmptyState from "@/components/kokonutui/empty-state.js";
 import { WifiOff } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type { SettingsScopeDevice, SettingsScopeState } from "@/settings-scope/contract.js";
 
 export type SettingsScopeBlock = "offline" | "connecting";
@@ -31,7 +31,7 @@ export function SettingsScopeBlockedNotice({
   state: SettingsScopeBlock;
   device: SettingsScopeDevice;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const name =
     device.kind === "local"
       ? intl.formatMessage({ id: "settings.scope.localDevice" })

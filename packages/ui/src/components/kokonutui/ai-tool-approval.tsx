@@ -10,7 +10,7 @@
 
 import { type ComponentProps, useEffect, useState, useRef, useId } from "react";
 import { cn } from "../lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronRight } from "lucide-react";
 
@@ -89,7 +89,7 @@ export function HoldToAllow({ onConfirm }: { onConfirm: () => void }) {
       if (timer.current) clearTimeout(timer.current);
     };
   }, []);
-  const label = useZCodeIntl().locale.startsWith("zh") ? "按住以允许" : "Hold to allow";
+  const label = useLingIntl().locale.startsWith("zh") ? "按住以允许" : "Hold to allow";
   return (
     <button
       aria-label={label}
@@ -140,7 +140,7 @@ export function HoldToAllow({ onConfirm }: { onConfirm: () => void }) {
 }
 
 export function ToolTrace({ active, lines }: { active: boolean; lines: string[] }) {
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   const [expanded, setExpanded] = useState(false);
   const id = useId();
   return (

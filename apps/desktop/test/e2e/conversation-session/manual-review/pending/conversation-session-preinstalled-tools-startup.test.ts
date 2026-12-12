@@ -58,7 +58,7 @@ describe("预装初始化失败恢复（待审核）", () => {
     await waitStatus("failed");
     const pid = await browser.electron.execute(
       (electron) =>
-        electron.app.getAppMetrics().find((metric) => metric.name === "zcode-preinstalled-tools")
+        electron.app.getAppMetrics().find((metric) => metric.name === "ling-preinstalled-tools")
           ?.pid,
     );
     expect(pid).toBeDefined();
@@ -73,7 +73,7 @@ describe("预装初始化失败恢复（待审核）", () => {
       available: string;
     };
     expect(first.exists).toBe(false);
-    expect(first.entryPath).toContain(join("bin", "zcode-soffice"));
+    expect(first.entryPath).toContain(join("bin", "ling-soffice"));
     expect(await readFile(oldRecord, "utf8")).toBe("readable-old-target");
     expect(await readFile(legacy, "utf8")).toBe("readable-legacy-target");
     const sessionId = (await getV4PaneSnapshot()).sessionId;
@@ -86,7 +86,7 @@ describe("预装初始化失败恢复（待审核）", () => {
     expect(
       await browser.electron.execute(
         (electron) =>
-          electron.app.getAppMetrics().find((metric) => metric.name === "zcode-preinstalled-tools")
+          electron.app.getAppMetrics().find((metric) => metric.name === "ling-preinstalled-tools")
             ?.pid,
       ),
     ).toBe(pid);

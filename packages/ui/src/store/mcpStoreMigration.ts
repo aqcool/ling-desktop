@@ -16,15 +16,15 @@ interface CommonMcpMigrationResult extends MigrateLegacyResult {
   changed: boolean;
 }
 
-function isZCodeAgentUserServer(server: NativeMcpServerRecord): boolean {
+function isLingAgentUserServer(server: NativeMcpServerRecord): boolean {
   return (
-    server.source === "zcodeagentmcp" &&
+    server.source === "lingagentmcp" &&
     server.scope === "user" &&
-    (!server.location || server.location.source === "zcode")
+    (!server.location || server.location.source === "ling")
   );
 }
 
-export async function importLegacyCommonServersToZCodeAgent(
+export async function importLegacyCommonServersToLingAgent(
   platform: McpPlatformService | null,
   legacyServers: Record<string, McpServerConfig>,
   nativeServers: NativeMcpServerRecord[],
@@ -44,7 +44,7 @@ export async function importLegacyCommonServersToZCodeAgent(
   }
 
   const existingNames = new Set(
-    nativeServers.filter(isZCodeAgentUserServer).map((server) => server.name),
+    nativeServers.filter(isLingAgentUserServer).map((server) => server.name),
   );
   let importedCount = 0;
   let skippedCount = 0;
@@ -58,7 +58,7 @@ export async function importLegacyCommonServersToZCodeAgent(
     try {
       const persisted = await persistCliMcpToUserDirectory(platform, {
         action: "upsert",
-        source: "zcodeagentmcp",
+        source: "lingagentmcp",
         name,
         config,
       });
@@ -98,7 +98,7 @@ export async function importLegacyCommonServersToZCodeAgent(
   };
 }
 
-export async function migrateStoredCommonMcpToZCodeAgent(
+export async function migrateStoredCommonMcpToLingAgent(
   platform: McpPlatformService | null,
   nativeServers: NativeMcpServerRecord[],
   workspacePath?: string,
@@ -109,14 +109,14 @@ export async function migrateStoredCommonMcpToZCodeAgent(
   }
 
   // 旧通用 MCP 保存在 localStorage，不迁移就直接去掉 common 读取会让用户配置从设置页和运行时消失。
-  const migration = await importLegacyCommonServersToZCodeAgent(
+  const migration = await importLegacyCommonServersToLingAgent(
     platform,
     legacyServers,
     nativeServers,
-    "localStorage:zcode-mcp-config",
+    "localStorage:ling-mcp-config",
   );
   if (migration.completed) {
-    // 只有确认写入 zcode agent 目录后才清理旧数据，避免 Web 端没有 desktop bridge 时丢配置。
+    // 只有确认写入 ling agent 目录后才清理旧数据，避免 Web 端没有 desktop bridge 时丢配置。
     clearLegacyCommonMcpServers();
   }
   if (!migration.changed) {
@@ -124,7 +124,7 @@ export async function migrateStoredCommonMcpToZCodeAgent(
   }
 
   logger.info(
-    `[mcpStore] migrated ${migration.importedCount} legacy common MCP servers to zcode agent config`,
+    `[mcpStore] migrated ${migration.importedCount} legacy common MCP servers to ling agent config`,
   );
   return fetchNativeMcpServers(platform, { workspacePath });
 }

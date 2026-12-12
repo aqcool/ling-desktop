@@ -18,7 +18,7 @@ export const WORKSPACE_HOOK_EVENT_NAMES = [
 ] as const;
 
 export type WorkspaceHookEventName = (typeof WORKSPACE_HOOK_EVENT_NAMES)[number];
-export type WorkspaceHookConfigFileKind = "zcode.json" | ".zcode/config.json" | "explicit";
+export type WorkspaceHookConfigFileKind = "ling.json" | ".ling/config.json" | "explicit";
 
 const positiveNumberSchema = z.number().finite().positive();
 
@@ -182,7 +182,7 @@ export function resolveWorkspaceHookConfiguredGates(input: {
  */
 function buildWorkspaceHookCandidatePaths(directories: readonly string[]): string[] {
   return directories.flatMap((directory) => [
-    join(directory, "zcode.json"),
+    join(directory, "ling.json"),
     join(directory, ".ling", "config.json"),
   ]);
 }
@@ -245,9 +245,9 @@ export function createWorkspaceHookSourceInput(input: {
     discoveryOrder: input.discoveryOrder,
     configFileKind: explicitProjectConfig
       ? "explicit"
-      : basename(canonicalPath) === "zcode.json"
-        ? "zcode.json"
-        : ".zcode/config.json",
+      : basename(canonicalPath) === "ling.json"
+        ? "ling.json"
+        : ".ling/config.json",
     explicitProjectConfig,
     editable:
       !explicitProjectConfig &&

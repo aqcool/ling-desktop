@@ -56,7 +56,7 @@ async function openRow() {
 }
 async function launch(name: string) {
   names.push(name);
-  // 合并适配：全局新任务落到独立聊天目录，Bash fixture 必须从 ZCodeProject 发起。
+  // 合并适配：全局新任务落到独立聊天目录，Bash fixture 必须从 LingProject 发起。
   await startDraftFromProject(DEFAULT_WORKSPACE);
 
   // 项目新草稿恢复 build；显式选择 yolo，避免把模式切换动画中的旧文案当成已选中。
@@ -136,7 +136,7 @@ async function expectTaskProcessResources(pid: number, running: boolean) {
     const snapshot = await readResourceUsageSnapshot();
     expect(snapshot).not.toBeNull();
     if (!snapshot) throw new Error("资源管理器快照缺失");
-    const agents = snapshot.processes.filter((row) => row.name.startsWith("zcode-agent-"));
+    const agents = snapshot.processes.filter((row) => row.name.startsWith("ling-agent-"));
     expect(agents.length).toBeGreaterThan(0);
     expect(agents.every((row) => row.category === "base")).toBe(true);
     expect(new Set(snapshot.processes.map((row) => row.pid)).size).toBe(snapshot.processes.length);
@@ -280,7 +280,7 @@ describe("后台 Bash 实时输出详情", () => {
         ).join("\n");
         // 成功日志曾随每秒轮询持续落盘；先确认真实 RPC 日志存在，再验证该查询被 debug 门控。
         expect(logs).toContain("[rpc:call]");
-        expect(logs).not.toContain("[rpc:call] zcode-agent.backgroundBashOutputV4 OK");
+        expect(logs).not.toContain("[rpc:call] ling-agent.backgroundBashOutputV4 OK");
       }
     });
   }
@@ -444,7 +444,7 @@ describe("后台 Bash 实时输出详情", () => {
   it("BGV04: 子会话冷恢复后仍能读取原后台 Bash，完成后保留最终输出", async function () {
     this.timeout(360000);
     names.push("CHILD");
-    // 合并适配：全局新任务落到独立聊天目录，Bash fixture 必须从 ZCodeProject 发起。
+    // 合并适配：全局新任务落到独立聊天目录，Bash fixture 必须从 LingProject 发起。
     await startDraftFromProject(DEFAULT_WORKSPACE);
 
     await switchV4Mode("yolo");

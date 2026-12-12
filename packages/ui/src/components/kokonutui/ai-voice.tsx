@@ -10,7 +10,7 @@
 
 import { type ComponentProps, useState, useEffect } from "react";
 import { cn } from "../lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { motion } from "motion/react";
 import { X, Check } from "lucide-react";
 
@@ -51,7 +51,7 @@ export function RecordingControls({
   testId?: string;
   children: React.ReactNode;
 }) {
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
     if (!recording) return;

@@ -1,13 +1,13 @@
 import {
   DEFAULT_LING_ENDPOINT_ORIGIN,
   LING_VERSION,
-  buildZCodeEndpointUrls,
+  buildLingEndpointUrls,
   getForceUpdateMinimalVersionFromConfig,
   resolveForceUpdateRequirement,
-  resolveOptionalZCodeAuthorization,
+  resolveOptionalLingAuthorization,
   type ForceUpdateRequirement,
   type Locale,
-  type ZCodeJwtTokenResolver,
+  type LingJwtTokenResolver,
 } from "@ling/shared";
 import { requestForceAutoUpdate, type ForceAutoUpdateState } from "./autoUpdater.js";
 import { showForceUpdatePrompt } from "./forceUpdatePrompt.js";
@@ -40,7 +40,7 @@ export interface ForceUpdateGuardOptions {
   logger: ForceUpdateGuardLogger;
   endpointOrigin?: string;
   fetchRemoteConfig?: () => Promise<unknown>;
-  resolveZcodeJwtToken?: ZCodeJwtTokenResolver;
+  resolveLingJwtToken?: LingJwtTokenResolver;
   requestAutoUpdate?: (
     onStateChange?: (state: ForceAutoUpdateState) => void,
   ) => (() => void) | void;
@@ -51,7 +51,7 @@ export function resolveForceUpdateClientConfigUrl(
   endpointOrigin = DEFAULT_LING_ENDPOINT_ORIGIN,
 ): string {
   const url = new URL(
-    `${buildZCodeEndpointUrls(endpointOrigin).origin}${LING_CLIENT_CONFIG_API_PATH}`,
+    `${buildLingEndpointUrls(endpointOrigin).origin}${LING_CLIENT_CONFIG_API_PATH}`,
   );
   url.searchParams.set("app_version", LING_VERSION);
   url.searchParams.set("platform", `${process.platform}-${process.arch}`);
@@ -71,7 +71,7 @@ function getForceUpdateMinimalVersionFromClientConfig(config: unknown): string |
   };
   if (typeof envelope.code === "number" && envelope.code !== 0) {
     // /client/configs 与服务层一样只有 code=0 才可信，避免错误 envelope 携带旧 data 时误触发启动强更。
-    throw new Error(`ZCode client config failed: ${envelope.code}`);
+    throw new Error(`Ling client config failed: ${envelope.code}`);
   }
   return getForceUpdateMinimalVersionFromConfig(envelope.data?.configs);
 }
@@ -79,14 +79,14 @@ function getForceUpdateMinimalVersionFromClientConfig(config: unknown): string |
 async function fetchRemoteForceUpdateConfig(
   endpointOrigin?: string,
   fetchRemoteConfig?: () => Promise<unknown>,
-  resolveZcodeJwtToken?: ZCodeJwtTokenResolver,
+  resolveLingJwtToken?: LingJwtTokenResolver,
 ): Promise<unknown> {
   if (fetchRemoteConfig) {
     return fetchRemoteConfig();
   }
 
   const { net } = await import("electron");
-  const authorization = await resolveOptionalZCodeAuthorization(resolveZcodeJwtToken);
+  const authorization = await resolveOptionalLingAuthorization(resolveLingJwtToken);
   return new Promise<unknown>((resolve, reject) => {
     let request: ReturnType<typeof net.request>;
     let timer: ReturnType<typeof setTimeout>;
@@ -162,7 +162,7 @@ export async function resolveDesktopForceUpdateRequirement(options: {
   logger: ForceUpdateGuardLogger;
   endpointOrigin?: string;
   fetchRemoteConfig?: () => Promise<unknown>;
-  resolveZcodeJwtToken?: ZCodeJwtTokenResolver;
+  resolveLingJwtToken?: LingJwtTokenResolver;
 }): Promise<ForceUpdateRequirement | null> {
   const resolveFromConfig = (config: unknown) =>
     resolveForceUpdateRequirement({
@@ -179,7 +179,7 @@ export async function resolveDesktopForceUpdateRequirement(options: {
     const remoteConfig = await fetchRemoteForceUpdateConfig(
       options.endpointOrigin,
       options.fetchRemoteConfig,
-      options.resolveZcodeJwtToken,
+      options.resolveLingJwtToken,
     );
     const remoteRequirement = resolveFromConfig(remoteConfig);
     if (remoteRequirement) {
@@ -198,7 +198,7 @@ export function resolveForceUpdateDownloadUrl(
   locale: Locale,
   endpointOrigin = DEFAULT_LING_ENDPOINT_ORIGIN,
 ): string {
-  const origin = buildZCodeEndpointUrls(endpointOrigin).origin;
+  const origin = buildLingEndpointUrls(endpointOrigin).origin;
   return locale === "zh-CN" ? `${origin}/cn` : `${origin}/en`;
 }
 

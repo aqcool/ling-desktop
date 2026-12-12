@@ -35,7 +35,7 @@ export function parseProviderConfigMap(input: unknown): ProviderConfigMap {
   return createProviderRules(z.array(providerConfigRuleSchema).parse(input));
 }
 
-export function parseZCodeBuiltinProviderConfigMap(input: unknown): ProviderConfigMap {
+export function parseLingBuiltinProviderConfigMap(input: unknown): ProviderConfigMap {
   return createProviderRules(z.array(builtinProviderConfigRuleSchema).parse(input));
 }
 
@@ -43,7 +43,7 @@ export function parseProviderTemplateMap(input: unknown): ProviderTemplateMap {
   return createTemplateRules(z.array(providerTemplateConfigRuleSchema).parse(input));
 }
 
-export function parseZCodeBuiltinProviderConfigRules(input: unknown): {
+export function parseLingBuiltinProviderConfigRules(input: unknown): {
   providers: ProviderConfigMap;
   providerTemplates: ProviderTemplateMap;
 } {
@@ -77,7 +77,7 @@ export function parseModelConfig(input: unknown): ModelConfig {
   return createModelConfig(modelConfigDataSchema.parse(input));
 }
 
-export function parseZCodeBuiltinModelConfigRules(input: unknown): ModelConfigRules {
+export function parseLingBuiltinModelConfigRules(input: unknown): ModelConfigRules {
   const parsed = builtinModelConfigRulesSchema.parse(input);
   return new ModelConfigRules([
     ...parsed.modelRules.map((rule) => ({

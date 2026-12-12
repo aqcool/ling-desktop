@@ -32,7 +32,7 @@ const skillOutcome: SkillLoadOutcome = {
       directory: "/workspace/.ling/skills/demo-skill",
       rootPath: "/workspace/.ling/skills",
       scope: "project",
-      source: "zcode",
+      source: "ling",
       safeToAutoLoad: true,
       frontmatterKeys: ["name", "description"],
       policy: { allowImplicitInvocation: true },
@@ -128,7 +128,7 @@ describe("Skill integration", () => {
       ...skillOutcome.skills[0]!,
       name: "pptx",
       pluginName: "document-skills",
-      pluginId: "document-skills@zcode-plugins-official",
+      pluginId: "document-skills@ling-plugins-official",
       qualifiedName: "document-skills:pptx",
       source: "plugin" as const,
     };
@@ -159,7 +159,7 @@ describe("Skill integration", () => {
       {
         name: "pptx",
         qualifiedName: "document-skills:pptx",
-        pluginId: "document-skills@zcode-plugins-official",
+        pluginId: "document-skills@ling-plugins-official",
         source: "plugin",
       },
     ]);

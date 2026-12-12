@@ -115,8 +115,8 @@ async function waitForFixtureGuest(expected: boolean, timeoutMsg: string): Promi
 
 function ageTask(taskId: string, ageMs: number): void {
   const updatedAt = Date.now() - ageMs;
-  const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"));
-  const cli = new DatabaseSync(join(home, ".zcode/cli/db/db.sqlite"));
+  const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
+  const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
   try {
     db.prepare("UPDATE tasks SET cli_updated_at=? WHERE task_id=?").run(updatedAt, taskId);
     cli.prepare("UPDATE session SET time_updated=? WHERE id=?").run(updatedAt, taskId);
@@ -127,7 +127,7 @@ function ageTask(taskId: string, ageMs: number): void {
 }
 
 function readArchived(taskId: string): number | undefined {
-  const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"), { readOnly: true });
+  const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"), { readOnly: true });
   try {
     return (
       db.prepare("SELECT archived FROM tasks WHERE task_id=?").get(taskId) as

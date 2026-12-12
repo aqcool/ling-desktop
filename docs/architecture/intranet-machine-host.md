@@ -17,7 +17,7 @@
 - `packages/shared/src/intranetDefaults.ts`：内网探测默认 host 和 probe URL
 - `scripts/intranetDefaults.mjs`：脚本侧 deps base URL 默认 host
 - `scripts/download-glm.sh`：Shell 下载脚本默认 host
-- `tools/zcode-cli/packages/cli/scripts/upload-sea-smb.mjs`：SMB URL 提示默认 host
+- `tools/ling-cli/packages/cli/scripts/upload-sea-smb.mjs`：SMB URL 提示默认 host
 - 发布通知脚本：通过同一个 host 组装内网制品 URL 或远程发送地址
 
 ## 使用示例

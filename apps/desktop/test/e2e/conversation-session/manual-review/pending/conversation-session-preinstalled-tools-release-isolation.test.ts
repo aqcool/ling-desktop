@@ -29,7 +29,7 @@ describe("预装工具发布身份隔离（待审核，仅 macOS）", () => {
       }));
       expect(primary.packaged).toBe(false);
       const artifact = join(process.env.LING_E2E_ARTIFACT_DIR!, "lop27-preview");
-      const productName = "ZCode LOP27 Preview";
+      const productName = "Ling LOP27 Preview";
       const previewApp = join(artifact, "packaged", "mac-arm64", `${productName}.app`);
       const userData = join(artifact, "user-data");
       const infoPath = join(artifact, "startup.json");
@@ -40,7 +40,7 @@ describe("预装工具发布身份隔离（待审核，仅 macOS）", () => {
       await writeFile(
         join(appRoot, "package.json"),
         JSON.stringify({
-          name: "zcode-preinstall-preview-fixture",
+          name: "ling-preinstall-preview-fixture",
           version: "3.16.3",
           type: "module",
           main: "entry.mjs",
@@ -71,7 +71,7 @@ await import(${JSON.stringify(mainEntry)});
       await writeFile(
         configPath,
         JSON.stringify({
-          appId: "com.example.zcode.lop27.preview",
+          appId: "com.example.ling.lop27.preview",
           productName,
           electronVersion: primary.electronVersion,
           // 夹具只检查中英文双发布身份；全量语言包曾触发数百次无关资源签名。
@@ -202,7 +202,7 @@ await import(${JSON.stringify(mainEntry)});
           .find((item) => item.url().includes("renderer/index.html"))!;
         await page.waitForFunction(() =>
           Boolean(
-            (window as typeof window & { zcode?: { getPreinstalledToolsState?: unknown } }).zcode
+            (window as typeof window & { ling?: { getPreinstalledToolsState?: unknown } }).ling
               ?.getPreinstalledToolsState,
           ),
         );
@@ -215,9 +215,9 @@ await import(${JSON.stringify(mainEntry)});
         const before = await page.evaluate(async () =>
           (
             window as typeof window & {
-              zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+              ling: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
             }
-          ).zcode.getPreinstalledToolsState(),
+          ).ling.getPreinstalledToolsState(),
         );
         expect(before.tools.find((tool) => tool.toolId === "libreoffice")?.status).toBe(
           "preparing",
@@ -225,9 +225,9 @@ await import(${JSON.stringify(mainEntry)});
         const own = await browser.execute(async () =>
           (
             window as typeof window & {
-              zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+              ling: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
             }
-          ).zcode.getPreinstalledToolsState(),
+          ).ling.getPreinstalledToolsState(),
         );
         expect(own.tools.find((tool) => tool.toolId === "libreoffice")?.status).toBe("preparing");
         await fetch(`${fixtureUrl()}/release`);
@@ -237,9 +237,9 @@ await import(${JSON.stringify(mainEntry)});
             (
               await (
                 window as typeof window & {
-                  zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+                  ling: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
                 }
-              ).zcode.getPreinstalledToolsState()
+              ).ling.getPreinstalledToolsState()
             ).tools.find((tool) => tool.toolId === "libreoffice")?.status === "ready",
         );
         await browser.waitUntil(
@@ -248,9 +248,9 @@ await import(${JSON.stringify(mainEntry)});
               await browser.execute(async () =>
                 (
                   window as typeof window & {
-                    zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+                    ling: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
                   }
-                ).zcode.getPreinstalledToolsState(),
+                ).ling.getPreinstalledToolsState(),
               )
             ).tools.find((tool) => tool.toolId === "libreoffice")?.status === "ready",
           { timeout: 30000 },
@@ -268,9 +268,9 @@ await import(${JSON.stringify(mainEntry)});
         const previewReady = await page.evaluate(async () =>
           (
             window as typeof window & {
-              zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+              ling: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
             }
-          ).zcode.getPreinstalledToolsState(),
+          ).ling.getPreinstalledToolsState(),
         );
         expect(
           previewReady.tools.find((tool) => tool.toolId === "libreoffice")?.installed,

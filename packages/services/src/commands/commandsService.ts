@@ -17,7 +17,7 @@ import {
   type SettingsDirectoryLocation,
   type SettingsDirectorySource,
   type UserCommand,
-  type ZCodeCommand,
+  type LingCommand,
 } from "@ling/shared";
 import { DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS, isRetiredOfficialPlugin } from "@ling/shared";
 import type { ICommandsService } from "./commands.js";
@@ -45,14 +45,14 @@ const DEFAULT_COMMAND_AGENT_SOURCE: CommandAgentSource = LING_COMMAND_AGENT_SOUR
 const COMMAND_AGENT_SOURCE_ORDER: readonly CommandAgentSource[] = LING_COMMAND_AGENT_SOURCES;
 const ENABLE_OVERRIDE_KEY = "enable";
 const HOME_PREFIX = "~/";
-const LING_OFFICIAL_PLUGIN_MARKETPLACE = "zcode-plugins-official";
+const LING_OFFICIAL_PLUGIN_MARKETPLACE = "ling-plugins-official";
 const LING_INLINE_PLUGIN_MARKETPLACE = "inline";
-const LING_PLUGIN_MANIFEST_PATH = join(".zcode-plugin", "plugin.json");
+const LING_PLUGIN_MANIFEST_PATH = join(".ling-plugin", "plugin.json");
 const CLAUDE_PLUGIN_MANIFEST_PATH = join(".claude-plugin", "plugin.json");
 const CODEX_PLUGIN_MANIFEST_PATH = join(".codex-plugin", "plugin.json");
 const LING_COMMAND_DESCRIPTOR: CommandAgentSourceDescriptor = {
-  agentSource: "zcodeAgent",
-  directorySource: "zcode",
+  agentSource: "lingAgent",
+  directorySource: "ling",
   userDirectorySegments: [".ling", "commands"],
   workspaceDirectorySegments: [".ling", "commands"],
   fileExtension: ".md",
@@ -62,7 +62,7 @@ const LING_COMMAND_DESCRIPTOR: CommandAgentSourceDescriptor = {
 };
 
 const COMMAND_AGENT_SOURCE_DESCRIPTORS: Record<CommandAgentSource, CommandAgentSourceDescriptor> = {
-  zcodeAgent: LING_COMMAND_DESCRIPTOR,
+  lingAgent: LING_COMMAND_DESCRIPTOR,
 };
 
 const COMMAND_DIRECTORY_SOURCE_DESCRIPTORS: readonly CommandAgentSourceDescriptor[] = [
@@ -544,8 +544,8 @@ export function createCommandsService(_options?: CommandsServiceOptions): IComma
     const agentSources = getCommandAgentSources(params.agentSource);
     const enabledOverrides = await readCommandEnabledOverridesFromUserConfig();
 
-    // ZCode Agent 需要先合并所有 workspace 目录，再合并所有 user 目录；
-    // 按每个目录交错读取 project/user 会让 user .zcode 抢在 workspace .agents 前面。
+    // Ling Agent 需要先合并所有 workspace 目录，再合并所有 user 目录；
+    // 按每个目录交错读取 project/user 会让 user .ling 抢在 workspace .agents 前面。
     for (const agentSource of agentSources) {
       const descriptors =
         agentSource === LING_COMMAND_AGENT_SOURCE
@@ -581,7 +581,7 @@ export function createCommandsService(_options?: CommandsServiceOptions): IComma
         : [];
 
     return {
-      commands: [...dedupedUserCommands, ...pluginCommands] as ZCodeCommand[],
+      commands: [...dedupedUserCommands, ...pluginCommands] as LingCommand[],
       userCommands: dedupedUserCommands,
       pluginCommands,
       capability: { userScopeAvailable: true },
@@ -1014,8 +1014,8 @@ async function discoverCommandsFromDirectorySources(params: {
       scope: params.scope,
       ...(params.projectPath ? { projectPath: params.projectPath } : {}),
     });
-    // `.zcode` 是强优先级来源；只要读到有效命令，同 scope 的 `.agents` 就不再参与。
-    if (descriptor.directorySource === "zcode" && discoveredCount > 0) {
+    // `.ling` 是强优先级来源；只要读到有效命令，同 scope 的 `.agents` 就不再参与。
+    if (descriptor.directorySource === "ling" && discoveredCount > 0) {
       break;
     }
   }

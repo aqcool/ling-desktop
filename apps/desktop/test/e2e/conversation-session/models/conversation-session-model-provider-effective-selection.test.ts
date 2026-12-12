@@ -182,7 +182,7 @@ describe("SR87 当前有效选择与原意图", () => {
         text: document.body.innerText.slice(-5000),
         drafts: Object.fromEntries(
           Object.entries(localStorage).filter(([key]) =>
-            key.startsWith("zcode-v4-composer-drafts:v1:"),
+            key.startsWith("ling-v4-composer-drafts:v1:"),
           ),
         ),
       }));
@@ -309,11 +309,11 @@ async function seedLegacyDisabledPlanModel() {
 async function currentDraftStorageKey() {
   return browser.execute((workspace) => {
     const raw = localStorage.getItem(
-      `zcode-composer-workspace-scope:v1:${JSON.stringify(["desktop", workspace])}`,
+      `ling-composer-workspace-scope:v1:${JSON.stringify(["desktop", workspace])}`,
     );
     if (!raw) throw new Error("草稿缺少 workspace 到项目 scope 的映射");
     const intent = JSON.parse(raw);
-    return `zcode-v4-composer-project-drafts:v1:${JSON.stringify([
+    return `ling-v4-composer-project-drafts:v1:${JSON.stringify([
       intent.clientNamespace,
       intent.hostId,
       intent.projectId,

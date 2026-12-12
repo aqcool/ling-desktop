@@ -13,8 +13,8 @@ import {
   grantWorkspaceHookTrust,
   inspectWorkspaceHookTrust,
 } from "../src/workspace-hook-trust-cli.js";
-import { grantWorkspaceHookTrustForProtocol } from "../src/zcode-protocol/workspace-hook-trust.js";
-import { notifyWorkspaceHookTrustGrantSessions } from "../src/zcode-protocol/server.js";
+import { grantWorkspaceHookTrustForProtocol } from "../src/ling-protocol/workspace-hook-trust.js";
+import { notifyWorkspaceHookTrustGrantSessions } from "../src/ling-protocol/server.js";
 
 const execFileAsync = promisify(execFile);
 const roots: string[] = [];
@@ -29,14 +29,14 @@ afterEach(async () => {
 async function git(cwd: string, ...args: string[]): Promise<void> {
   await execFileAsync(
     "git",
-    ["-c", "user.name=ZCode Test", "-c", "user.email=test@example.com", ...args],
+    ["-c", "user.name=Ling Test", "-c", "user.email=test@example.com", ...args],
     { cwd },
   );
 }
 
 async function fixture() {
   // resolver 按 realpath 判定；macOS 临时目录是软链，fixture 统一用 realpath。
-  const root = await realpath(await mkdtemp(join(tmpdir(), "zcode-hook-trust-worktree-")));
+  const root = await realpath(await mkdtemp(join(tmpdir(), "ling-hook-trust-worktree-")));
   roots.push(root);
   const source = join(root, "projects", REPO);
   const dataBaseDir = join(root, "data");

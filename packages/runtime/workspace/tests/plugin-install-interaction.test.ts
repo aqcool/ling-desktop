@@ -12,15 +12,15 @@ import {
   boundPluginLocalizedText,
   filterConversationDeltasForProfile,
   DELIVERY_PROFILES,
-} from "@ling/shared/zcode-protocol-v4";
-import { confirmPluginInstall } from "../src/zcode-protocol/plugin-install-interaction.js";
-import { V4InteractionRegistry } from "../src/zcode-protocol-v4/interaction-registry.js";
-import { ConversationTopicPublisher } from "../src/zcode-protocol-v4/conversation-topic-publisher.js";
-import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+} from "@ling/shared/ling-protocol-v4";
+import { confirmPluginInstall } from "../src/ling-protocol/plugin-install-interaction.js";
+import { V4InteractionRegistry } from "../src/ling-protocol-v4/interaction-registry.js";
+import { ConversationTopicPublisher } from "../src/ling-protocol-v4/conversation-topic-publisher.js";
+import { ProductProjection } from "../src/ling-protocol-v4/product-projection.js";
+import type { LingProtocolAgentServerContext } from "../src/ling-protocol/server-types.js";
 
 const plugin = {
-  pluginId: "mail@zcode-plugins-official",
+  pluginId: "mail@ling-plugins-official",
   name: "mail",
   installed: false,
   enabled: false,
@@ -54,7 +54,7 @@ function setup() {
     projection,
     events,
     emitEvent,
-    server: { v4Interactions: registry } as ZCodeProtocolAgentServerContext,
+    server: { v4Interactions: registry } as LingProtocolAgentServerContext,
   };
 }
 describe("plugin installation interaction", () => {

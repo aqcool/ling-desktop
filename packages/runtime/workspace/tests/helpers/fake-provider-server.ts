@@ -1,5 +1,5 @@
 /**
- * 假 provider 服务器（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）。
+ * 假 provider 服务器（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）。
  *
  * 一台进程内 `node:http` 服务器，同时会说 Anthropic Messages 与 OpenAI chat completions 两种
  * wire（帧在 fake-provider-wire.ts）；前面挂一层与格式无关的**故障程序**（按到达序号 / 在飞数 /

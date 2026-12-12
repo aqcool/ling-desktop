@@ -5,12 +5,12 @@ import type {
   PlanState,
   RunningSubagentSummary,
   WorkflowRunState,
-} from "@ling/shared/zcode-protocol-v4";
-import type { SessionWorkflowPhaseSummary } from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
+import type { SessionWorkflowPhaseSummary } from "@ling/shared/ling-protocol-v4";
 import {
   deriveSessionWorkflowPhases,
   workflowRunStepCounts,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 
 export interface ConversationStatusPanelGitModel {
   branchName: string | null;

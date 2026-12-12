@@ -5,11 +5,11 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSessionId } from "@ling/contracts";
-import { zcodeMessageWithPartsSchema } from "@ling/shared";
+import { lingMessageWithPartsSchema } from "@ling/shared";
 import { SQLITE_MIGRATIONS } from "../../adapters/src/storage/session-store/migrations.js";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import { mapMessageWithParts as oldMap } from "../../adapters/tests/fixtures/staging-backup-model-readers.mjs";
-import { mapMessageWithParts } from "../src/zcode-protocol/message-mapper.js";
+import { mapMessageWithParts } from "../src/ling-protocol/message-mapper.js";
 
 const migrationId = "0020_provider_model_selection";
 const sessionID = createSessionId("rollback-readable-session");
@@ -20,7 +20,7 @@ describe("DB109：配置可失效，回滚和再升级的内容读取不可报�
   let db: DatabaseSync;
   let store: Awaited<ReturnType<typeof createSqliteSessionStore>> | undefined;
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), "zcode-readability-"));
+    root = await mkdtemp(join(tmpdir(), "ling-readability-"));
     path = join(root, "session.sqlite");
     db = new DatabaseSync(path);
     db.exec(
@@ -64,7 +64,7 @@ describe("DB109：配置可失效，回滚和再升级的内容读取不可报�
   async function readCurrent() {
     const messages = await store!.messages({ sessionID });
     return messages.map((message) =>
-      zcodeMessageWithPartsSchema.parse(mapMessageWithParts(message)),
+      lingMessageWithPartsSchema.parse(mapMessageWithParts(message)),
     );
   }
 

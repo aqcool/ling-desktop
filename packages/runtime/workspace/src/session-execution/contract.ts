@@ -1,4 +1,4 @@
-import type { CommandPayloadMap } from "@ling/shared/zcode-protocol-v4";
+import type { CommandPayloadMap } from "@ling/shared/ling-protocol-v4";
 import type { SendInputOptions } from "../app/types.js";
 
 /** 原 session record 拥有计数；租约不创建第二个运行态或调度锁。 */

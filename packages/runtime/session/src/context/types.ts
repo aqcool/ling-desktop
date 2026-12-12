@@ -48,13 +48,13 @@ export type ContextSource =
   | "finishing_work" // 收尾：不在欠着工作时停下
   | "memory_notes" // 记忆保存与笔记的取舍规则
   | "total_tokens" // 固定的 token 预算行
-  | "desktop_context"; // ZCode Desktop 渲染与交互协议
+  | "desktop_context"; // Ling Desktop 渲染与交互协议
 
 export type ContextInjectionTarget = "system" | "meta_user";
 
 export type ContextCacheHint = "stable" | "dynamic";
 
-export type PresentationSurface = "terminal" | "zcode_desktop";
+export type PresentationSurface = "terminal" | "ling_desktop";
 
 // -----------------------------------------------
 // Context Section

@@ -412,7 +412,7 @@ describe(`${CASE_MARKER}: 远端 Source 在线时设置 scope 与子智能体落
       timeoutMsg: `${CASE_MARKER}: 设置页返回按钮没有出现`,
     });
 
-    // 打开远端 project a → Subagents 选中项目 scope 新建 → 远端项目 .zcode/agents。
+    // 打开远端 project a → Subagents 选中项目 scope 新建 → 远端项目 .ling/agents。
     await openSSHSourceDirectory(config, CASE_MARKER);
     expect(await waitForSSHDirectoryStep(CASE_MARKER)).toBe("directory");
     await selectSSHRemoteDirectory(workspaceA, CASE_MARKER);
@@ -448,7 +448,7 @@ describe(`${CASE_MARKER}: 远端 Source 在线时设置 scope 与子智能体落
     await browser.pause(3_000);
     const remoteProjectFile = await runSSHCommand(
       config,
-      `test -f "${workspaceA}/.ling/agents/${AGENT_NAME_PROJECT}.md" && echo FOUND || echo MISSING; find "$HOME/.zcode" "${workspaceA}" -name "${AGENT_NAME_PROJECT}.md" 2>/dev/null`,
+      `test -f "${workspaceA}/.ling/agents/${AGENT_NAME_PROJECT}.md" && echo FOUND || echo MISSING; find "$HOME/.ling" "${workspaceA}" -name "${AGENT_NAME_PROJECT}.md" 2>/dev/null`,
     );
     facts.remoteProjectAgentFile = remoteProjectFile.stdout.trim().split("\n");
     facts.localProjectAgentFileExists = await localFileExists(

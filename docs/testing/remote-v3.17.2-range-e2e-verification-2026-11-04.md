@@ -13,8 +13,8 @@
 ## 环境
 
 - 开发机：macOS arm64，Docker 29.4（OrbStack）。
-- 路径 A：`node harness/remote/run-local-docker.mjs <spec...>`。容器镜像 `zcode-remote-ssh:test`，`uname -m` 为 `aarch64`。
-  old-glibc 用例使用 `zcode-remote-ssh:glibc227`（ubuntu 18.04，glibc 2.27）。
+- 路径 A：`node harness/remote/run-local-docker.mjs <spec...>`。容器镜像 `ling-remote-ssh:test`，`uname -m` 为 `aarch64`。
+  old-glibc 用例使用 `ling-remote-ssh:glibc227`（ubuntu 18.04，glibc 2.27）。
 - 本地 UI 与 AUTH 用例使用 `node scripts/run-windows-e2e-shards.mjs --spec <spec>`，即 `pnpm test:e2e` 的入口。
 - 工件：`apps/desktop/.e2e-artifacts/<runId>/summary.json`。
 - 改动生效的证据中，“改动前失败”部分沿用各提交记录的复现 runId，本轮只重跑改动后的版本。
@@ -45,7 +45,7 @@
 
 ### release 清理探针（`0bab7b0298f`）
 
-在手动容器里以 `dev` 运行 `zcode update --from-archive`：A→B→C 离线更新，在 C 上启动 daemon，再在线更新到 D，最后重装 D。
+在手动容器里以 `dev` 运行 `ling update --from-archive`：A→B→C 离线更新，在 C 上启动 daemon，再在线更新到 D，最后重装 D。
 
 - 修复后（3.17.1 包）：每次更新后 `releases/` 只剩 current 和 previous。重装同一 release 不清理。在线 handoff 后 daemon 仍为 `ready`。
 - 修复前（3.16.3 包）：同样流程，`releases/` 增长到 4 个。
@@ -85,7 +85,7 @@
    - 原因：r3-mobile 的宽匹配 `E2E_R3_MOBILE_` 也会命中 `E2E_R3_MOBILE_PERMISSION_*` 请求，同一次运行时 R3A-MOB-01 与 R3A-MOB-04 都失败。
    - 修改：在 title/main 两条宽匹配中排除 permission 标记。修改后两份 spec 同一次运行 3/3 通过。
 4. **RDUX-16 不认本机 runner 的容器名**（`conversation-session-remote-install-progress.test.ts`）
-   - 原因：容器名正则漏掉了 `zcode-local-remote-`，用例第一行断言就失败。
+   - 原因：容器名正则漏掉了 `ling-local-remote-`，用例第一行断言就失败。
    - 修改：补上这个前缀。修改后通过。
 5. **RDUX15 三处不稳定**（`conversation-session-background-connection.test.ts`、`wdio.conf.ts`）
    - 原因一：点项目行“新建任务”后，鼠标停留触发项目悬停卡片，卡片盖住 composer 的项目选择器，导致点击被拦截。

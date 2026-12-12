@@ -1,5 +1,5 @@
-import type { ToolProgress } from "@ling/shared/zcode-protocol-v4";
-import { toolProgressSchema } from "@ling/shared/zcode-protocol-v4";
+import type { ToolProgress } from "@ling/shared/ling-protocol-v4";
+import { toolProgressSchema } from "@ling/shared/ling-protocol-v4";
 
 export const TID_TOOL_CALL_PROGRESS = "tool-call-progress";
 

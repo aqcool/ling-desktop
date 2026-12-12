@@ -9,7 +9,7 @@ import { DEFAULT_WORKSPACE, waitForWorkspaceApp } from "#e2e/helpers/desktop-app
 import { openMobilePairingPage, seedMobileFixtureLogin } from "#e2e/helpers/mobile-pairing";
 import { callHandoffHost, installHandoffRpcProbe } from "#e2e/helpers/remote-project-handoff-probe";
 
-const ORDER_KEY = "zcode-project-sidebar-preferences";
+const ORDER_KEY = "ling-project-sidebar-preferences";
 const PROJECTS = '[data-testid="project-section"] [data-project-id]';
 
 function readProjectOrder() {

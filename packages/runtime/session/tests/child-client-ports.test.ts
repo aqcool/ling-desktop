@@ -11,7 +11,7 @@ import { deriveChildClientPorts } from "../src/runtime/helpers/child-client-port
 import { createRefreshRuntimeHeadersBeforeModelAttempt } from "../src/runtime/methods/model-runtime-headers.js";
 
 /**
- * docs/zcode-protocol-model-backed-control-requests.md「反向请求的会话路由与终止保证」契约 2。
+ * docs/ling-protocol-model-backed-control-requests.md「反向请求的会话路由与终止保证」契约 2。
  *
  * 回归背景（2026-09-09）：dwf actor 与 legacy workflow child 曾把 workspace 级端口原样塞进
  * runtime deps，于是子 runtime 带着自己的 `sess_dwf-…` 去问桌面；桌面找不到 session，

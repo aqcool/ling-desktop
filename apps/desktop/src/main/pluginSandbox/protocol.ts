@@ -12,7 +12,7 @@ import { createGenUiVendorResources, type GenUiVendorResources } from "./genUiVe
 /** 打包产物在 out/renderer 下的文件名（vite input 名 `plugin-sandbox`）。 */
 export const PLUGIN_SANDBOX_SHELL_HTML_FILE = "plugin-sandbox.html";
 /** 注入插件 HTML 顶部的 `window.ling` 别名脚本；同源加载，避免依赖 inline nonce。 */
-export const PLUGIN_SANDBOX_ALIAS_SCRIPT_PATH = "/__zcode__/alias.js";
+export const PLUGIN_SANDBOX_ALIAS_SCRIPT_PATH = "/__ling__/alias.js";
 export const PLUGIN_SANDBOX_ALIAS_SCRIPT_FILE = "plugin-sandbox-alias.js";
 
 export interface PluginSandboxSchemeRegistrar {
@@ -238,8 +238,8 @@ export function createPluginSandboxProtocolHandler(options: {
       return notFound();
     }
 
-    if (record.contentKind === "gen-ui" && target.pathname.startsWith("/__zcode__/vendor/")) {
-      const file = target.pathname.slice("/__zcode__/vendor/".length);
+    if (record.contentKind === "gen-ui" && target.pathname.startsWith("/__ling__/vendor/")) {
+      const file = target.pathname.slice("/__ling__/vendor/".length);
       try {
         if (!(await vendorResources.hasFile(file))) return notFound();
         return serveAsset(join(options.assets.aliasDir, "vendor"), file, {
@@ -249,7 +249,7 @@ export function createPluginSandboxProtocolHandler(options: {
         return new Response(null, { status: 500 });
       }
     }
-    if (record.contentKind === "gen-ui" && target.pathname === "/__zcode__/gen-ui.js") {
+    if (record.contentKind === "gen-ui" && target.pathname === "/__ling__/gen-ui.js") {
       return serveAsset(options.assets.aliasDir, "gen-ui.js", {
         "Content-Security-Policy": record.cspHeader,
       });
@@ -269,7 +269,7 @@ export function createPluginSandboxProtocolHandler(options: {
         record.contentKind === "gen-ui"
           ? record.html.replace(
               "__LING_GEN_UI_RUNTIME__",
-              `/instance/${record.sandboxId}/__zcode__/gen-ui.js`,
+              `/instance/${record.sandboxId}/__ling__/gen-ui.js`,
             )
           : injectPluginSandboxAliasScript(themed, record.sandboxId);
       if (record.contentKind === "gen-ui") {
@@ -298,7 +298,7 @@ export function createPluginSandboxProtocolHandler(options: {
             html.slice(0, index) +
             decode(kit).replace("<!--__INLINE_VISUALIZATION_FRAGMENT__-->", "") +
             // 标签切换的短暂溢出可能在撑高后残留空滚动条；只隐藏根滚动条，不裁切内容或禁用作者滚动区。
-            '<style id="zcode-gen-ui-document-scrollbar">html,body{scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important}</style>' +
+            '<style id="ling-gen-ui-document-scrollbar">html,body{scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important}</style>' +
             html.slice(index + marker.length);
         } catch {
           // 资源缺失不能返回半成品文档，否则页面看似加载成功但交互静默失效。

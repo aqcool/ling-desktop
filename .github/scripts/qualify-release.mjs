@@ -42,7 +42,7 @@ const extensions =
   updateEnabled && os === "mac" ? [...installerExtensions, ".zip"] : installerExtensions;
 const executable = join(dist, appPath, executablePath);
 const resources = join(dist, appPath, resourcesPath);
-const agent = join(resources, "glm", "zcode.cjs");
+const agent = join(resources, "glm", "ling.cjs");
 const env = { ...process.env, ELECTRON_RUN_AS_NODE: "1" };
 const run = (args) =>
   execFileSync(executable, args, {

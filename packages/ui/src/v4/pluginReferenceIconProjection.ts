@@ -1,6 +1,6 @@
 import { resolvePluginIconSource } from "@/lib/pluginIconSource.js";
-import type { ZCodePluginReferenceCatalogEntry } from "@ling/shared";
-import type { ConversationRowsPartition } from "@ling/shared/zcode-protocol-v4";
+import type { LingPluginReferenceCatalogEntry } from "@ling/shared";
+import type { ConversationRowsPartition } from "@ling/shared/ling-protocol-v4";
 import { memoizeByRows, type ConversationStoreStatus } from "@/v4/conversationProjectionStore.js";
 
 export function isSessionPluginCatalogReady(
@@ -44,7 +44,7 @@ export function hasPluginReferenceRowsInPartition(partition: ConversationRowsPar
  */
 export function buildSessionPluginIconMap(
   authority: "session" | "workspace" | null,
-  entries: readonly ZCodePluginReferenceCatalogEntry[],
+  entries: readonly LingPluginReferenceCatalogEntry[],
 ): ReadonlyMap<string, string> {
   if (authority !== "session") {
     return new Map();

@@ -843,7 +843,7 @@ P0-10 已满足当前目标中的“详细描述、实际验证、promotion 转�
   - 结论：补充的 adapter 单测先复现了 `openaiCompatible.extra_body` 没有进入 OpenAI-compatible SDK provider namespace 的问题；修复后证明 GLM-5.2 的请求级 providerOptions 会同时保留 `openaiCompatible` 并复制到 SDK 实际读取的 provider namespace。
 - `pnpm --filter @ling/adapters build && pnpm --filter @ling/cli build`
   - 结果：通过。
-  - 结论：桌面 E2E 使用 `tools/zcode-cli/packages/cli/dist/zcode.cjs`，必须重建 agent bundle 后 formal replay 才能验证最新 adapter 行为。
+  - 结论：桌面 E2E 使用 `tools/ling-cli/packages/cli/dist/ling.cjs`，必须重建 agent bundle 后 formal replay 才能验证最新 adapter 行为。
 - `pnpm --filter @ling/desktop typecheck:e2e`
   - 结果：通过。
 - `pnpm --filter @ling/desktop e2e:fixture:check -- --spec ./test/e2e/conversation-session/models/conversation-session-glm52-reasoning-request-shape.test.ts`
@@ -1213,7 +1213,7 @@ queue、fork、重启、remote、主题或 locale 叉乘；I64 只跑 desktop lo
 
 用户在桌面端本地默认 workspace 中新增一个 case-local custom OpenRouter provider，模型 ID 固定为
 `nvidia/nemotron-3-ultra-550b-a55b:free`，随后从聊天工具栏按 provider 身份选择该模型并首次发送普通
-文本。`:` 是模型 ID 的一部分；只有 `$` 才能表达 ZCode configOptions variant 分隔语义。
+文本。`:` 是模型 ID 的一部分；只有 `$` 才能表达 Ling configOptions variant 分隔语义。
 
 ### 验证条目
 

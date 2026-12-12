@@ -4,7 +4,7 @@ import { readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
-const HELPER_APP_NAME = "ZCodeHelper.app";
+const HELPER_APP_NAME = "LingHelper.app";
 import { runCommand, runCommandAndReadStdout } from "../../scripts/spawn-command.mjs";
 import { loadBuiltinProviderConfig } from "../../scripts/builtin-provider-config.mjs";
 import { noticesFileName, stageElectronNotices } from "../../scripts/third-party-notices.mjs";
@@ -76,9 +76,9 @@ const workspaceRoot = resolve(import.meta.dirname, "../..");
 const desktopPackageRoot = import.meta.dirname;
 // Computer Use Helper（macOS .app、Windows runtime）只随真实 producer 打包；开源占位包下跳过随包资源与校验。
 const shouldPackageComputerUseHelper = isRealComputerUseProducerInstalled({ desktopPackageRoot });
-const HELPER_FILENAME = "zcode-browser-import-helper.exe";
+const HELPER_FILENAME = "ling-browser-import-helper.exe";
 // 预装工具的 Windows 入口 shim 会被复制到用户的预装 bin 目录，由 Agent 直接运行，必须与 App 同一签名。
-const PREINSTALLED_ENTRY_SHIM = "preinstalled-entry-shim/zcode-preinstalled-entry-shim.exe";
+const PREINSTALLED_ENTRY_SHIM = "preinstalled-entry-shim/ling-preinstalled-entry-shim.exe";
 const BROWSER_IMPORT_HELPER = `browser-import/${HELPER_FILENAME}`;
 const runtimeModuleLookupRoots = [
   desktopPackageRoot,
@@ -163,7 +163,7 @@ const PACMAN_RUNTIME_DEPENDENCIES = [
   "xdg-utils",
 ];
 
-const WINDOWS_INSTALL_MANIFEST_NAME = ".zcode-install-manifest";
+const WINDOWS_INSTALL_MANIFEST_NAME = ".ling-install-manifest";
 
 async function writeWindowsInstallManifest(context) {
   if (context.electronPlatformName !== "win32") return;
@@ -211,7 +211,7 @@ function assertPackagedMacElectronLocales(context) {
   if (missing.length > 0) {
     // 语言包名对不上时 electron-builder 会静默删光所有 lproj，3.16.2 就因此丢了视频菜单文案。
     throw new Error(
-      `Packaged ZCode is missing Electron locales: ${missing.map((l) => `${l}.lproj`).join(", ")} in ${resourcesDir}`,
+      `Packaged Ling is missing Electron locales: ${missing.map((l) => `${l}.lproj`).join(", ")} in ${resourcesDir}`,
     );
   }
 }
@@ -227,7 +227,7 @@ function assertPackagedCuaHelper(context) {
     HELPER_APP_NAME,
   );
   if (!existsSync(appPath)) {
-    throw new Error(`Packaged ZCode is missing bundled Computer Use Helper: ${appPath}`);
+    throw new Error(`Packaged Ling is missing bundled Computer Use Helper: ${appPath}`);
   }
 }
 const shouldEnableWindowsVsign =
@@ -244,7 +244,7 @@ if (
   !macSigningIdentity
 ) {
   throw new Error(
-    "ZCode Preview macOS packaging requires APPLE_SIGNING_IDENTITY or CSC_NAME when LING_ENABLE_MAC_SIGN=1",
+    "Ling Preview macOS packaging requires APPLE_SIGNING_IDENTITY or CSC_NAME when LING_ENABLE_MAC_SIGN=1",
   );
 }
 
@@ -327,7 +327,7 @@ async function runTimedAsync(label, fn) {
 
 function resolveAppAsarPath(context) {
   if (context.electronPlatformName === "darwin") {
-    const appName = `${context.packager?.appInfo?.productFilename ?? "ZCode"}.app`;
+    const appName = `${context.packager?.appInfo?.productFilename ?? "Ling"}.app`;
     return resolve(context.appOutDir, appName, "Contents", "Resources", "app.asar");
   }
 
@@ -336,7 +336,7 @@ function resolveAppAsarPath(context) {
 
 function resolvePackagedResourcesDir(context) {
   if (context.electronPlatformName === "darwin") {
-    const appName = `${context.packager?.appInfo?.productFilename ?? "ZCode"}.app`;
+    const appName = `${context.packager?.appInfo?.productFilename ?? "Ling"}.app`;
     return resolve(context.appOutDir, appName, "Contents", "Resources");
   }
 
@@ -407,7 +407,7 @@ async function injectHoistedRuntimeModulesIntoAsar(context) {
   // CI 会把 TMPDIR 指到项目内 .tmp，GitLab get_sources/clean 可能在脚本启动前清掉该目录。
   // afterPack 里重写 app.asar 同样依赖 mkdtempSync，必须自己兜底创建父目录，避免后续签名阶段只看到 .app 消失。
   mkdirSync(tmpdir(), { recursive: true });
-  const stagingDir = mkdtempSync(resolve(tmpdir(), "zcode-app-asar-"));
+  const stagingDir = mkdtempSync(resolve(tmpdir(), "ling-app-asar-"));
   try {
     runTimedSync("afterPack:asar-extract", () =>
       runAsarCommand(["extract", appAsarPath, stagingDir]),
@@ -514,11 +514,11 @@ function assertPackagedCuaSharp(context) {
       }),
     ],
     [
-      "packages/zcode-cua-plugin",
+      "packages/ling-cua-plugin",
       verifyStagedSharp({
         resourcesDir: resolvePackagedResourcesDir(context),
         targetPlatform,
-        pluginRelativePath: "packages/zcode-cua-plugin",
+        pluginRelativePath: "packages/ling-cua-plugin",
       }),
     ],
   ].flatMap(([pluginPath, pluginProblems]) =>
@@ -551,8 +551,8 @@ function assertSignedWindowsHelper(context, relativeHelperPath) {
     `${context.packager.appInfo.productFilename}.exe`,
   );
   const script = [
-    "$helper=Microsoft.PowerShell.Security\\Get-AuthenticodeSignature -LiteralPath $zcodeArg0;",
-    "$app=Microsoft.PowerShell.Security\\Get-AuthenticodeSignature -LiteralPath $zcodeArg1;",
+    "$helper=Microsoft.PowerShell.Security\\Get-AuthenticodeSignature -LiteralPath $lingArg0;",
+    "$app=Microsoft.PowerShell.Security\\Get-AuthenticodeSignature -LiteralPath $lingArg1;",
     "if($helper.Status -ne 'Valid' -or $app.Status -ne 'Valid'){",
     "[Console]::Error.WriteLine(('Authenticode status invalid: helper={0} ({1}); app={2} ({3})' -f $helper.Status,$helper.StatusMessage,$app.Status,$app.StatusMessage));",
     "exit 23};",
@@ -597,7 +597,7 @@ export function installerProcessHelperDefineLine(appOutDir) {
     "resources",
     "tools",
     "runtime-host",
-    "zcode-installer-process-helper.exe",
+    "ling-installer-process-helper.exe",
   );
   // NSIS 的 File 指令只认反斜杠绝对路径；引号字符串中 $ 与 " 需转义，属防御性处理。
   const escaped = helperPath.replaceAll("$", "$$").replaceAll('"', '$\\"');
@@ -610,14 +610,14 @@ async function writeInstallerProcessHelperDefine(context, archName) {
     "resources",
     "tools",
     "runtime-host",
-    "zcode-installer-process-helper.exe",
+    "ling-installer-process-helper.exe",
   );
   if (!existsSync(helperPath)) {
     throw new Error(`Installer process helper missing after pack: ${helperPath}`);
   }
   mkdirSync(join(desktopPackageRoot, "build", "generated"), { recursive: true });
   await writeFile(
-    join(desktopPackageRoot, "build", "generated", `zcode-process-helper-${archName}.nsh`),
+    join(desktopPackageRoot, "build", "generated", `ling-process-helper-${archName}.nsh`),
     installerProcessHelperDefineLine(context.appOutDir),
     "utf8",
   );
@@ -630,11 +630,11 @@ export default {
   // CI 环境下若这些字段缺失会在产物阶段直接失败。这里统一在构建配置补齐，避免依赖外部注入。
   extraMetadata: {
     version: buildMetadata.appVersion,
-    zcodeProductFlavor: desktopProductIdentity.flavor,
+    lingProductFlavor: desktopProductIdentity.flavor,
     homepage: "https://ling.app",
     author: {
-      name: "ZCode",
-      email: "dev@zcode.z.ai",
+      name: "Ling",
+      email: "dev@ling.z.ai",
     },
   },
   // macOS 签名阶段会对 Electron Framework 下每个语言包逐个 codesign。
@@ -778,8 +778,8 @@ export default {
         context,
         actualWindowsTarget?.arch ?? targetPlatform.arch,
       );
-      signWindowsHelper(context, "tools/runtime-host/zcode-runtime-host.exe");
-      signWindowsHelper(context, "tools/runtime-host/zcode-installer-process-helper.exe");
+      signWindowsHelper(context, "tools/runtime-host/ling-runtime-host.exe");
+      signWindowsHelper(context, "tools/runtime-host/ling-installer-process-helper.exe");
     }
     if (shouldPackageWindowsBrowserImportHelper) {
       runTimedSync("afterPack:signWindowsBrowserImportHelper", () =>
@@ -799,8 +799,8 @@ export default {
   },
   afterSign: async (context) => {
     if (context.electronPlatformName === "win32") {
-      assertSignedWindowsHelper(context, "tools/runtime-host/zcode-runtime-host.exe");
-      assertSignedWindowsHelper(context, "tools/runtime-host/zcode-installer-process-helper.exe");
+      assertSignedWindowsHelper(context, "tools/runtime-host/ling-runtime-host.exe");
+      assertSignedWindowsHelper(context, "tools/runtime-host/ling-installer-process-helper.exe");
       runTimedSync("afterSign:assertSignedPreinstalledEntryShim", () =>
         assertSignedWindowsHelper(context, PREINSTALLED_ENTRY_SHIM),
       );
@@ -823,12 +823,12 @@ export default {
     ...(targetPlatform.os === "win32"
       ? [
           {
-            from: `bundled-tools/${targetPlatform.key}/runtime-host/zcode-runtime-host.exe`,
-            to: "tools/runtime-host/zcode-runtime-host.exe",
+            from: `bundled-tools/${targetPlatform.key}/runtime-host/ling-runtime-host.exe`,
+            to: "tools/runtime-host/ling-runtime-host.exe",
           },
           {
-            from: `bundled-tools/${targetPlatform.key}/runtime-host/zcode-installer-process-helper.exe`,
-            to: "tools/runtime-host/zcode-installer-process-helper.exe",
+            from: `bundled-tools/${targetPlatform.key}/runtime-host/ling-installer-process-helper.exe`,
+            to: "tools/runtime-host/ling-installer-process-helper.exe",
           },
         ]
       : []),
@@ -847,8 +847,8 @@ export default {
             // CUA 权限浮窗的吸附数据源（CGWindowListCopyWindowInfo，不需要任何 TCC 权限）。
             // 主进程按 process.resourcesPath 解析；缺失时 watcher fail-open，浮窗仍可用
             // 只是不吸附，所以这里不做存在性断言。
-            from: "resources/macos-window-bounds/zcode-window-bounds",
-            to: "macos-window-bounds/zcode-window-bounds",
+            from: "resources/macos-window-bounds/ling-window-bounds",
+            to: "macos-window-bounds/ling-window-bounds",
           },
         ]
       : []),
@@ -859,10 +859,10 @@ export default {
       to: "config/default.json",
     },
     {
-      // Provider Registry 的 ZCode Built-in Config 是静态 Provider/Model 事实的唯一内置来源。
+      // Provider Registry 的 Ling Built-in Config 是静态 Provider/Model 事实的唯一内置来源。
       // 显式随包发布，避免正式 Host 回退到旧 Catalog/Preset hardcode。
       from: builtinProviderConfig.sourcePath,
-      to: "config/provider/zcode-builtin.json",
+      to: "config/provider/ling-builtin.json",
     },
     {
       // 应用图标：打包后放入 resources 目录，主进程通过 process.resourcesPath 加载
@@ -897,7 +897,7 @@ export default {
       ? [
           {
             // 预装工具入口 shim；Main 按 process.resourcesPath 解析后交给预装进程。
-            from: `bundled-tools/${targetPlatform.key}/preinstalled-entry-shim/zcode-preinstalled-entry-shim.exe`,
+            from: `bundled-tools/${targetPlatform.key}/preinstalled-entry-shim/ling-preinstalled-entry-shim.exe`,
             to: PREINSTALLED_ENTRY_SHIM,
           },
         ]
@@ -948,9 +948,9 @@ export default {
   protocols: [
     {
       // 协议处理器的展示名之前使用小写 scheme，打包产物里的协议描述无法体现产品名。
-      // 展示名跟随安装包身份；scheme 仍保持 zcode，因此两个应用中最后注册者会成为默认 handler。
+      // 展示名跟随安装包身份；scheme 仍保持 ling，因此两个应用中最后注册者会成为默认 handler。
       name: desktopProductIdentity.productName,
-      schemes: ["zcode"],
+      schemes: ["ling"],
     },
   ],
   mac: {
@@ -1021,12 +1021,12 @@ export default {
     target: ["AppImage", "deb", "rpm", "pacman"],
     artifactName: buildDesktopArtifactName("linux"),
     // desktop 包名是 scoped package（@ling/desktop），electron-builder 默认会把
-    // Linux executable/Icon 推成 @zcodedesktop。部分桌面环境无法按这个 icon name 命中
-    // hicolor 图标，最终回退成系统齿轮。这里固定成稳定的小写名称，让 Icon=zcode
-    // 与 /usr/share/icons/hicolor/*/apps/zcode.png 保持一致。
+    // Linux executable/Icon 推成 @lingdesktop。部分桌面环境无法按这个 icon name 命中
+    // hicolor 图标，最终回退成系统齿轮。这里固定成稳定的小写名称，让 Icon=ling
+    // 与 /usr/share/icons/hicolor/*/apps/ling.png 保持一致。
     executableName: desktopProductIdentity.linuxExecutableName,
     category: "Development",
-    maintainer: "ZCode <dev@zcode.z.ai>",
+    maintainer: "Ling <dev@ling.z.ai>",
   },
   deb: {
     // 生产版与 Preview 必须是两个 dpkg package；只改可执行名仍会让安装器把另一版本当成升级替换。

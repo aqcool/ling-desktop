@@ -9,9 +9,9 @@ let workspace: string;
 let plugin: string;
 
 beforeEach(async () => {
-  workspace = await mkdtemp(join(tmpdir(), "zcode-workspace-plugin-declaration-"));
+  workspace = await mkdtemp(join(tmpdir(), "ling-workspace-plugin-declaration-"));
   plugin = join(workspace, "plugins", "demo");
-  await mkdir(join(plugin, ".zcode-plugin"), { recursive: true });
+  await mkdir(join(plugin, ".ling-plugin"), { recursive: true });
   await mkdir(join(plugin, "mcp"), { recursive: true });
 });
 afterEach(() => rm(workspace, { recursive: true, force: true }));
@@ -24,7 +24,7 @@ async function digest(): Promise<string | undefined> {
 it("covers MCP declaration files referenced through nested arrays", async () => {
   // !3742 CR-01：MCP 加载递归展开嵌套数组；摘要曾只看一层，嵌套引用的文件改了也不回到待信任。
   await writeFile(
-    join(plugin, ".zcode-plugin", "plugin.json"),
+    join(plugin, ".ling-plugin", "plugin.json"),
     JSON.stringify({ name: "demo", mcpServers: [["./mcp/servers.json"]] }),
   );
   await writeFile(
@@ -42,7 +42,7 @@ it("covers MCP declaration files referenced through nested arrays", async () => 
 it("keeps the digest independent of the process locale", async () => {
   // !3742 SG-03：文件按码点排序，不能依赖 localeCompare 的语言规则。
   await writeFile(
-    join(plugin, ".zcode-plugin", "plugin.json"),
+    join(plugin, ".ling-plugin", "plugin.json"),
     JSON.stringify({ name: "demo", mcpServers: ["./mcp/B.json", "./mcp/a.json"] }),
   );
   await writeFile(join(plugin, "mcp", "B.json"), "{}");

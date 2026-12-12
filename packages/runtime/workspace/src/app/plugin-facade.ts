@@ -2,24 +2,24 @@ import type { ConfigResult } from "@ling/adapters/config";
 import type { PluginLoadOutcome } from "@ling/contracts";
 import { LING_OFFICIAL_PLUGIN_MARKETPLACE } from "@ling/contracts";
 import {
-  listZCodePlugins,
-  setZCodePluginEnabled,
-  uninstallZCodeMarketplacePlugin,
+  listLingPlugins,
+  setLingPluginEnabled,
+  uninstallLingMarketplacePlugin,
 } from "../plugins.js";
 import type {
-  ZCodeApp,
-  ZCodeAppOptions,
-  ZCodePluginSetResult,
-  ZCodePluginUninstallResult,
+  LingApp,
+  LingAppOptions,
+  LingPluginSetResult,
+  LingPluginUninstallResult,
 } from "./types.js";
 
-type PluginFacade = Pick<ZCodeApp, "listPlugins" | "setPluginEnabled" | "uninstallPlugin">;
+type PluginFacade = Pick<LingApp, "listPlugins" | "setPluginEnabled" | "uninstallPlugin">;
 
 interface CreatePluginFacadeOptions {
   workspaceIdentity?: string;
   remoteSessionId?: string;
-  pluginPreparation?: ZCodeAppOptions["pluginPreparation"];
-  pluginDiscovery?: ZCodeAppOptions["pluginDiscovery"];
+  pluginPreparation?: LingAppOptions["pluginPreparation"];
+  pluginDiscovery?: LingAppOptions["pluginDiscovery"];
   configResult: ConfigResult;
   env?: NodeJS.ProcessEnv;
   officialPluginRoots?: string[];
@@ -45,9 +45,9 @@ function createPluginFacade(options: CreatePluginFacadeOptions): PluginFacade {
   });
 
   return {
-    listPlugins: async (): Promise<PluginLoadOutcome> => listZCodePlugins(commonOptions()),
-    setPluginEnabled: async (plugin: string, enabled: boolean): Promise<ZCodePluginSetResult> => {
-      const result = await setZCodePluginEnabled({
+    listPlugins: async (): Promise<PluginLoadOutcome> => listLingPlugins(commonOptions()),
+    setPluginEnabled: async (plugin: string, enabled: boolean): Promise<LingPluginSetResult> => {
+      const result = await setLingPluginEnabled({
         ...commonOptions(),
         enabled,
         plugin,
@@ -58,8 +58,8 @@ function createPluginFacade(options: CreatePluginFacadeOptions): PluginFacade {
       };
       return result;
     },
-    uninstallPlugin: async (plugin: string): Promise<ZCodePluginUninstallResult> => {
-      const removed = await uninstallZCodeMarketplacePlugin({
+    uninstallPlugin: async (plugin: string): Promise<LingPluginUninstallResult> => {
+      const removed = await uninstallLingMarketplacePlugin({
         ...commonOptions(),
         pluginId: plugin,
       });
@@ -83,7 +83,7 @@ function createPluginFacade(options: CreatePluginFacadeOptions): PluginFacade {
 
 export function createPluginFacadeForApp(input: {
   configResult: ConfigResult;
-  options: ZCodeAppOptions;
+  options: LingAppOptions;
   workingDirectory: string;
 }): PluginFacade {
   return createPluginFacade({

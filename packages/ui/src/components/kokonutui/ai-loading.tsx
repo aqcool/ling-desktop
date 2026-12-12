@@ -8,7 +8,7 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { ToolTrace } from "./ai-tool-approval.js";
 import { type ComponentProps, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/components/lib/utils.js";
@@ -358,7 +358,7 @@ export function AILoadingState({ steps, collapseWhenDone = true, className }: AI
   const isDone = steps.length > 0 && steps.every((step) => step.status === "done");
   const isActive = Boolean(running);
   const seconds = useElapsed(isActive, steps);
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
 
   // Open while working; folds away once everything is done, until the user
   // opens it again.

@@ -7,7 +7,7 @@ import {
   testId,
 } from "@ling/shared/test-ids";
 import { cn } from "@/components/lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { formatBytes } from "@/resource-manager/resourceUsageView.js";
 import { storageCategoryTitleId, type StorageLegendItem } from "./storageCategoryPresentation.js";
 
@@ -26,7 +26,7 @@ export function StorageDiskCard({
   selectable: boolean;
   onSelect: () => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const label =
     group.volume?.mountPoint ?? intl.formatMessage({ id: "resourceManager.storage.disk" });
   const body = (

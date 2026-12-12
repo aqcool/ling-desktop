@@ -23,8 +23,8 @@ import {
   type SendToSessionResult,
   type SessionSummary,
 } from "@ling/session-control/contracts";
-import type { ZCodeApp } from "../app/types.js";
-import { resolveStableForkTargetFromTranscript } from "../zcode-protocol-v4/stable-fork-target.js";
+import type { LingApp } from "../app/types.js";
+import { resolveStableForkTargetFromTranscript } from "../ling-protocol-v4/stable-fork-target.js";
 import {
   isTranscriptVisibleMessage,
   projectActiveSessionMessages,
@@ -56,7 +56,7 @@ const ROOT_ACTIONS = [
 ] as const;
 
 type Root = {
-  app: ZCodeApp;
+  app: LingApp;
   owned: boolean;
   verified: boolean;
   signal: AbortController;
@@ -230,7 +230,7 @@ export function createCliSessionControlRuntime(
   function commandId(ctx: CliTrustedContext, requestId: string): string {
     return `cli-control-${digest([ctx.callerId, ctx.rootSession, requestId])}`;
   }
-  function attach(app: ZCodeApp, owned: boolean, verified = true): Root {
+  function attach(app: LingApp, owned: boolean, verified = true): Root {
     if (roots.has(app.sessionId)) {
       const existing = roots.get(app.sessionId)!;
       if (existing.app !== app)
@@ -330,7 +330,7 @@ export function createCliSessionControlRuntime(
       abortSignal: root.signal.signal,
       traceContext: trace(ctx, root.app.sessionId),
     };
-    const watch = (completion: ReturnType<ZCodeApp["submitPrompt"]>): void => {
+    const watch = (completion: ReturnType<LingApp["submitPrompt"]>): void => {
       track(
         root,
         completion.then(
@@ -516,7 +516,7 @@ export function createCliSessionControlRuntime(
             validate(ctx, grant);
             reserveRoot();
             const sessionId = createSessionId();
-            let app: ZCodeApp | undefined;
+            let app: LingApp | undefined;
             try {
               app = await options.createRootApp({
                 sessionId,

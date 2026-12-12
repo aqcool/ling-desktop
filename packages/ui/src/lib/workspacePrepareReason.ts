@@ -1,4 +1,4 @@
-import type { ZCodeProvider } from "@ling/shared";
+import type { LingProvider } from "@ling/shared";
 
 type DraftWorkspacePrepareReason = "mount" | "select-provider";
 type WorkspacePrepareReason =
@@ -7,9 +7,9 @@ type WorkspacePrepareReason =
   | "first-send";
 
 interface ResolveDraftWorkspacePrepareReasonOptions {
-  previousDraftProvider: ZCodeProvider | null;
-  previousTaskProvider: ZCodeProvider | null;
-  selectedProvider: ZCodeProvider;
+  previousDraftProvider: LingProvider | null;
+  previousTaskProvider: LingProvider | null;
+  selectedProvider: LingProvider;
   returningFromTask: boolean;
 }
 

@@ -30,20 +30,20 @@ describe("Python 真实预装资源（待审核）", () => {
       await readFile(join(release, "tools/python/installation.json"), "utf8"),
     );
     const result = await exec(
-      join(release, "bin/zcode-python"),
+      join(release, "bin/ling-python"),
       ["-c", "import sys; print(sys.prefix)"],
       { timeout: 30000 },
     );
     expect(result.stdout.trim()).toBe(join(record.installationDir, "overlay"));
     const additionalPackage = join(
       record.installationDir,
-      "overlay/lib/python3.12/site-packages/zcode_delete_probe",
+      "overlay/lib/python3.12/site-packages/ling_delete_probe",
     );
     await mkdir(additionalPackage, { recursive: true });
     await writeFile(join(additionalPackage, "__init__.py"), "VALUE = 'delete-probe'\n");
     const imported = await exec(
-      join(release, "bin/zcode-python"),
-      ["-c", "import zcode_delete_probe; print(zcode_delete_probe.VALUE)"],
+      join(release, "bin/ling-python"),
+      ["-c", "import ling_delete_probe; print(ling_delete_probe.VALUE)"],
       { timeout: 30000 },
     );
     expect(imported.stdout.trim()).toBe("delete-probe");
@@ -76,6 +76,6 @@ describe("Python 真实预装资源（待审核）", () => {
     await card.$('[data-testid="preinstalled-tools-download"]').waitForEnabled({ timeout: 30000 });
     await expect(stat(additionalPackage)).rejects.toHaveProperty("code", "ENOENT");
     await expect(stat(record.installationDir)).rejects.toHaveProperty("code", "ENOENT");
-    await expect(stat(join(release, "bin/zcode-python"))).rejects.toHaveProperty("code", "ENOENT");
+    await expect(stat(join(release, "bin/ling-python"))).rejects.toHaveProperty("code", "ENOENT");
   });
 });

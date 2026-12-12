@@ -1,11 +1,11 @@
-// 修订号 tracker（spec §4 第 4 类）：tools/zcode-cli/docs/design/v2/model/context-composition.md §3.4。
+// 修订号 tracker（spec §4 第 4 类）：tools/ling-cli/docs/design/v2/model/context-composition.md §3.4。
 import { describe, expect, it } from "vitest";
-import { V4_NOTIFICATIONS } from "@ling/shared/zcode-protocol-v4";
+import { V4_NOTIFICATIONS } from "@ling/shared/ling-protocol-v4";
 import {
   ContextCompositionRevisionTracker,
   getContextCompositionTracker,
   subscribeSessionContextComposition,
-} from "../../src/zcode-protocol/context-composition/index.js";
+} from "../../src/ling-protocol/context-composition/index.js";
 
 const flushMicrotasks = () => new Promise<void>((resolve) => setImmediate(resolve));
 

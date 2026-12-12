@@ -1,8 +1,8 @@
 import type { AppSessionControl, AppSessionTrustedContext } from "@ling/session-control/contracts";
-import type { ZCodeProtocolAgentServerContext } from "../zcode-protocol/server-types.js";
+import type { LingProtocolAgentServerContext } from "../ling-protocol/server-types.js";
 
 export interface AppSessionControlBindingOptions {
-  requestClient: ZCodeProtocolAgentServerContext["requestClient"];
+  requestClient: LingProtocolAgentServerContext["requestClient"];
   sessionId: string;
   workspacePath: string;
   workspaceIdentity?: string;

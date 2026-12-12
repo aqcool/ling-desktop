@@ -1,10 +1,10 @@
 import { expect, it, vi } from "vitest";
 // 大型工厂模块在准备阶段加载，避免转换开销占用端口行为用例的超时预算。
-import { createWorkspaceZCodeApp } from "../src/zcode-protocol/workspace-model-runtime.js";
-import { createProviderRuntimeHeadersPort } from "../src/zcode-protocol/provider-runtime-headers.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
-import type { ZCodeAppOptions } from "../src/app/types.js";
-import type { ZCodeProviderRuntimeHeadersRequestParams } from "@ling/shared";
+import { createWorkspaceLingApp } from "../src/ling-protocol/workspace-model-runtime.js";
+import { createProviderRuntimeHeadersPort } from "../src/ling-protocol/provider-runtime-headers.js";
+import type { LingProtocolAgentServerContext } from "../src/ling-protocol/server-types.js";
+import type { LingAppOptions } from "../src/app/types.js";
+import type { LingProviderRuntimeHeadersRequestParams } from "@ling/shared";
 const workspace = {
   workspacePath: "/work",
   workspaceIdentity: "ssh:host:/work",
@@ -13,22 +13,22 @@ const workspace = {
 it("真实工厂同样装配唯一请求端口，完整账号事实透传而不写旧 ModelRef", async () => {
   const requestAuth = { apiKey: "team-key", headers: { "X-Team": "team-a" } };
   const requestClient = vi.fn(
-    async (_method: string, _params: ZCodeProviderRuntimeHeadersRequestParams) => ({
+    async (_method: string, _params: LingProviderRuntimeHeadersRequestParams) => ({
       headersApplied: true,
       requestAuth,
     }),
   );
-  const createZCodeApp = vi.fn(async (_options: Omit<ZCodeAppOptions, "providerRegistry">) => ({}));
-  await createWorkspaceZCodeApp(
+  const createLingApp = vi.fn(async (_options: Omit<LingAppOptions, "providerRegistry">) => ({}));
+  await createWorkspaceLingApp(
     {
-      deps: { createZCodeApp },
+      deps: { createLingApp },
       requestClient,
       notify: vi.fn(),
-    } as unknown as ZCodeProtocolAgentServerContext,
+    } as unknown as LingProtocolAgentServerContext,
     workspace,
     {},
   );
-  const port = createZCodeApp.mock.calls[0]![0].providerRuntimeHeadersPort!;
+  const port = createLingApp.mock.calls[0]![0].providerRuntimeHeadersPort!;
   const input = {
     sessionId: "session",
     providerId: "account:zai-team-coding-plan",
@@ -74,7 +74,7 @@ it("取消 runtime headers 反向 RPC 后向 Host 发送同一请求的专用取
       }),
   );
   const port = createProviderRuntimeHeadersPort(
-    { requestClient, notify } as unknown as ZCodeProtocolAgentServerContext,
+    { requestClient, notify } as unknown as LingProtocolAgentServerContext,
     workspace,
   );
   const pending = port.refreshBeforeModelRequest({
@@ -109,7 +109,7 @@ it("成功或普通错误不发送取消，保留原始响应和失败原因", a
     .mockResolvedValueOnce(response)
     .mockRejectedValueOnce(new Error("network-failure"));
   const port = createProviderRuntimeHeadersPort(
-    { requestClient, notify } as unknown as ZCodeProtocolAgentServerContext,
+    { requestClient, notify } as unknown as LingProtocolAgentServerContext,
     workspace,
   );
   const input = {
@@ -126,13 +126,13 @@ it("成功或普通错误不发送取消，保留原始响应和失败原因", a
 
 // 使用真实 RPC pending/timeout/response 实现，避免 mock 自己制造超时掩盖未配置时限。
 it("无人应答在总时限后失败并取消，迟到响应失效且下一请求可以成功", async () => {
-  const { ZCodeProtocolAgentServer } = await import("../src/zcode-protocol/server.js");
+  const { LingProtocolAgentServer } = await import("../src/ling-protocol/server.js");
   vi.useFakeTimers();
   try {
-    const server = new ZCodeProtocolAgentServer({ createZCodeApp: vi.fn() });
+    const server = new LingProtocolAgentServer({ createLingApp: vi.fn() });
     const sink = vi.fn();
     server.setNotificationSink(sink);
-    const context = (server as unknown as { context: ZCodeProtocolAgentServerContext }).context;
+    const context = (server as unknown as { context: LingProtocolAgentServerContext }).context;
     const port = createProviderRuntimeHeadersPort(context, workspace);
     const input = {
       traceContext: { traceId: "timeout-trace" },
@@ -181,15 +181,15 @@ it("无人应答在总时限后失败并取消，迟到响应失效且下一请�
 });
 
 it("闲时 scope 经过执行投影和私有反向 RPC 保留，SSH workspace 身份不变", async () => {
-  const { createModelExecutionContext } = await import("../src/zcode-protocol/model-execution.js");
+  const { createModelExecutionContext } = await import("../src/ling-protocol/model-execution.js");
   const {
-    zcodeSessionSendParamsSchema,
-    zcodeProviderRuntimeHeadersRequestParamsSchema,
-    zcodeProviderRuntimeHeadersResponseSchema,
+    lingSessionSendParamsSchema,
+    lingProviderRuntimeHeadersRequestParamsSchema,
+    lingProviderRuntimeHeadersResponseSchema,
   } = await import("@ling/shared");
   const accountScope = "a".repeat(64);
   const execution = createModelExecutionContext(
-    zcodeSessionSendParamsSchema.parse({
+    lingSessionSendParamsSchema.parse({
       sessionId: "session",
       content: "continue",
       modelSelection: { providerId: "idle", modelId: "glm" },
@@ -206,18 +206,18 @@ it("闲时 scope 经过执行投影和私有反向 RPC 保留，SSH workspace �
   });
   expect(auth?.accountScope).toBe(accountScope);
   const requestClient = vi.fn(async (_method, params) => {
-    expect(zcodeProviderRuntimeHeadersRequestParamsSchema.parse(params)).toMatchObject({
+    expect(lingProviderRuntimeHeadersRequestParamsSchema.parse(params)).toMatchObject({
       expectedAccountScope: accountScope,
       rejectedProjectTokenFingerprint: "b".repeat(64),
       workspace,
     });
-    return zcodeProviderRuntimeHeadersResponseSchema.parse({
+    return lingProviderRuntimeHeadersResponseSchema.parse({
       headersApplied: true,
       requestAuth: { apiKey: "fresh-pat", accountScope },
     });
   });
   const port = createProviderRuntimeHeadersPort(
-    { requestClient, notify: vi.fn() } as unknown as ZCodeProtocolAgentServerContext,
+    { requestClient, notify: vi.fn() } as unknown as LingProtocolAgentServerContext,
     workspace,
   );
   await expect(

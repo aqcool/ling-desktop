@@ -1,5 +1,5 @@
 const MODEL_AUTH_HEADER_NAMES = new Set(["authorization", "x-api-key"]);
-const RETIRED_MODEL_HEADER_NAMES = new Set(["x-zcode-query-source", "x-zcode-session-features"]);
+const RETIRED_MODEL_HEADER_NAMES = new Set(["x-ling-query-source", "x-ling-session-features"]);
 
 export function withoutRetiredModelHeaders(
   headers: Readonly<Record<string, string>> | undefined,

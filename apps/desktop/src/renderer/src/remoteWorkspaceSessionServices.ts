@@ -26,12 +26,12 @@ export function buildRemoteWorkspaceSessionServices(
     // 远端附件必须由当前 workspace host 上传并改写路径；沿用本地服务会把
     // 桌面机的绝对路径原样传给 SSH/WSL/Docker 中的 CLI，导致附件无法读取。
     promptAttachmentTransferService: remoteServices.promptAttachmentTransferService,
-    // MCP / 插件状态检查走 zcodeAgentService 的控制面 app-server。
+    // MCP / 插件状态检查走 lingAgentService 的控制面 app-server。
     // SSH 远端如果沿用本机 base service，会把远端 MCP 配置拿到本机 app-server 里检查，
     // 其 PATH / cwd 都不是远端环境，导致同步后仍显示 `spawn npx ENOENT`。
-    zcodeAgentService: remoteServices.zcodeAgentService,
-    zcodeTaskService: remoteServices.zcodeTaskService,
-    zcodeSessionService: remoteServices.zcodeSessionService,
+    lingAgentService: remoteServices.lingAgentService,
+    lingTaskService: remoteServices.lingTaskService,
+    lingSessionService: remoteServices.lingSessionService,
     fileWatcherService: remoteServices.fileWatcherService,
     // Provider/Model 事实属于目标 Environment；不能因 merge 先展开 baseServices 而回落到本地。
     modelSelectionService: remoteServices.modelSelectionService,
@@ -66,7 +66,7 @@ export function buildServerRemoteWorkspaceSessionServices(
   baseServices: IServiceAccessor,
   remoteServices: IServiceAccessor,
 ): IServiceAccessor {
-  // Server remote 连接的是完整运行中的 ZCode server；workspace/runtime/model-provider
+  // Server remote 连接的是完整运行中的 Ling server；workspace/runtime/model-provider
   // 等状态以 server 为准，本地 renderer 只保留窗口与 UI shell 状态。
   return withLocalOnlyAccountServices(baseServices, remoteServices);
 }

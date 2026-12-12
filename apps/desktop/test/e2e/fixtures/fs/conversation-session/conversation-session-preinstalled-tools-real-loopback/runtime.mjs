@@ -11,15 +11,15 @@ export const config = JSON.parse(await readFile(join(directory, "config.json"), 
 export const isWindows = process.platform === "win32";
 // Windows 上 Agent 的 Bash 是 Git Bash；裸 bash 可能解析到 WSL，必须用测试传入的绝对路径。
 export const bash = config.bash ?? "/bin/bash";
-export const agentCommand = /(?:zcode-cli|agent-cli|zcode-agent|[\\/]cli[\\/]dist[\\/])/;
+export const agentCommand = /(?:ling-cli|agent-cli|ling-agent|[\\/]cli[\\/]dist[\\/])/;
 export const docs = join(directory, "中文 空格");
 export const tools = ["python", "qpdf", "pandoc", "poppler", "libreoffice"];
 export const entries = {
-  python: ["zcode-python"],
+  python: ["ling-python"],
   qpdf: ["qpdf"],
   pandoc: ["pandoc"],
   poppler: ["pdftoppm", "pdftotext", "pdfimages", "pdfinfo"],
-  libreoffice: ["zcode-soffice"],
+  libreoffice: ["ling-soffice"],
 };
 export const hash = async (path) =>
   createHash("sha256")
@@ -80,13 +80,13 @@ export async function selected(name) {
   return (await execute(bash, ["-c", 'cygpath -w "$1"', "probe", found])).stdout.trim();
 }
 export async function plugin(name) {
-  const cache = join(config.storageRoot, "cli/plugins/cache/zcode-plugins-official", name);
+  const cache = join(config.storageRoot, "cli/plugins/cache/ling-plugins-official", name);
   const versions = await readdir(cache);
   assert.equal(versions.length, 1);
   const root = join(cache, versions[0]);
-  const metadata = JSON.parse(await readFile(join(root, ".zcode-plugin/plugin.json"), "utf8"));
+  const metadata = JSON.parse(await readFile(join(root, ".ling-plugin/plugin.json"), "utf8"));
   assert.equal(metadata.version, versions[0]);
-  assert.equal(await hash(join(root, "scripts/zcode_libreoffice.py")), config.helperSha256);
+  assert.equal(await hash(join(root, "scripts/ling_libreoffice.py")), config.helperSha256);
   return root;
 }
 export async function tree(root) {

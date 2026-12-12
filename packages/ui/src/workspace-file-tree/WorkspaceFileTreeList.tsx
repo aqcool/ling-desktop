@@ -2,7 +2,7 @@ import type { CSSProperties, KeyboardEvent, RefCallback } from "react";
 import type { VirtualItem } from "@tanstack/react-virtual";
 import { AlertCircle, Files } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import {
   areWorkspaceFilePathsEqual,
   getWorkspaceDirectoryGitStatuses,
@@ -95,7 +95,7 @@ export function WorkspaceFileTreeList({
   onOpenBrowserUrl?: (url: string) => void;
   onKeyDown: (event: KeyboardEvent<HTMLDivElement>, row: WorkspaceFileTreeRow) => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   if (rootError) {
     return (
       <WorkspaceFileTreeNotice

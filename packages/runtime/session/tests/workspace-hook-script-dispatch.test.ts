@@ -39,7 +39,7 @@ function snapshot(state: WorkspaceHookScriptState): WorkspaceHookBundleSnapshot 
         canonicalPath: "/workspace/.ling/config.json",
         baseDir: "/workspace",
         discoveryOrder: 0,
-        configFileKind: ".zcode/config.json",
+        configFileKind: ".ling/config.json",
         explicitProjectConfig: false,
         editable: true,
         hooksRoot: { enabled: true },
@@ -52,13 +52,13 @@ function snapshot(state: WorkspaceHookScriptState): WorkspaceHookBundleSnapshot 
         matcherIndex: 0,
         hookIndex: 0,
         sourceFileIndex: 0,
-        sourceRelativePath: ".zcode/config.json",
+        sourceRelativePath: ".ling/config.json",
         matcher: null,
         type: "command",
-        command: "bash .zcode/hook.sh",
+        command: "bash .ling/hook.sh",
         resolvedTimeoutMs: 60_000,
         resolvedMaxOutputBytes: 32_768,
-        scriptEntry: { path: ".zcode/hook.sh", state },
+        scriptEntry: { path: ".ling/hook.sh", state },
         sourceRootEnabled: true,
         declarationEnabled: true,
         runtimeHooksEnabled: true,
@@ -171,8 +171,8 @@ describe("Workspace Hook 入口脚本派发前复核（D24）", () => {
       recorded: { kind: "file", sha256: TRUSTED_SHA },
       current: { kind: "file", sha256: TRUSTED_SHA },
     });
-    expect(result.reads).toEqual([{ cwd: "/workspace/sub", path: ".zcode/hook.sh" }]);
-    expect(result.commands).toEqual(["bash .zcode/hook.sh"]);
+    expect(result.reads).toEqual([{ cwd: "/workspace/sub", path: ".ling/hook.sh" }]);
+    expect(result.commands).toEqual(["bash .ling/hook.sh"]);
     expect(result.events[0]?.type).toBe(SessionEventType.HookRunStarted);
   });
 
@@ -420,7 +420,7 @@ describe("发现阶段入口不可用（D24）", () => {
   function guardSnapshot(
     state: WorkspaceHookScriptState,
     digest: string,
-    command = "bash .zcode/hook.sh",
+    command = "bash .ling/hook.sh",
     onError?: "deny",
   ): WorkspaceHookBundleSnapshot {
     const base = snapshot(state);

@@ -2278,18 +2278,18 @@ describe("runtime context announcements", () => {
     );
   });
 
-  it("announces the ZCode Desktop part and the Gen UI directory in the environment, not in the system prompt", async () => {
+  it("announces the Ling Desktop part and the Gen UI directory in the environment, not in the system prompt", async () => {
     const environmentEntries = (value: ReturnType<typeof createTestAgentRuntime>) =>
       contextEntries(value).filter((entry) => entry.metadata?.source === "environment");
     const desktopConfig = (genUiOutputRoot: string): Partial<AgentRuntimeConfig> => ({
       ...config,
-      presentationSurface: "zcode_desktop",
+      presentationSurface: "ling_desktop",
       genUiOutputRoot,
     });
     const directoryOf = (value: ReturnType<typeof createTestAgentRuntime>) =>
       resolveGenUiOutputDirectory(value as unknown as AgentRuntimeInternal)!;
     const noLongerDesktop =
-      "The ZCode Desktop Context above no longer applies: this session is not shown in ZCode Desktop.";
+      "The Ling Desktop Context above no longer applies: this session is not shown in Ling Desktop.";
     // 不用 MCS：环境公告留在 user 侧，system 消息只有前缀。
     const system = (request: ModelRequest) =>
       request.messages.filter((message) => message.role === "system");
@@ -2303,7 +2303,7 @@ describe("runtime context announcements", () => {
     // 修复原因：Desktop 段与目录原来写在 system 里；system 由 prompt 快照冻结，fork 后子会话继续发送父会话的目录，
     // 灰度翻转或换到 terminal 恢复时也继续发送旧的 Desktop 段。现在两者都随环境公告发送。
     const systemText = JSON.stringify(system(requests[0]!));
-    expect(systemText).not.toContain("ZCode Desktop Context");
+    expect(systemText).not.toContain("Ling Desktop Context");
     expect(systemText).not.toContain(directory);
     const [full] = environmentEntries(runtime);
     expect(full!.content).toContain(

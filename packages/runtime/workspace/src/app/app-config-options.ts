@@ -1,13 +1,13 @@
 import type { ConfigResult } from "@ling/adapters/config";
 import { detectLocale, resolveLocale } from "@ling/i18n";
 import type { RuntimeConfigPatch, SupportedLocale, UiLocale } from "@ling/contracts";
-import type { ZCodeAppOptions } from "./types.js";
+import type { LingAppOptions } from "./types.js";
 
 export function isMessageEnabled(env: NodeJS.ProcessEnv): boolean {
   return env.LING_MESSAGE_ENABLED === "1" || env.LING_MESSAGE_ENABLED === "true";
 }
 
-export function createConfigCliOverrides(options: ZCodeAppOptions): RuntimeConfigPatch | undefined {
+export function createConfigCliOverrides(options: LingAppOptions): RuntimeConfigPatch | undefined {
   const overrides: RuntimeConfigPatch = {};
   const permission: NonNullable<RuntimeConfigPatch["permission"]> = {};
 
@@ -36,7 +36,7 @@ export function createConfigCliOverrides(options: ZCodeAppOptions): RuntimeConfi
 
 export function resolveEffectiveConfigResult(
   configResult: ConfigResult,
-  options: ZCodeAppOptions,
+  options: LingAppOptions,
 ): ConfigResult {
   const requestedLocale = configResult.config.ui.locale;
   const effectiveLocale = resolveEffectiveLocale(requestedLocale, options);
@@ -59,13 +59,13 @@ export function resolveEffectiveConfigResult(
 
 export function resolveEffectiveLocale(
   requestedLocale: UiLocale,
-  options: ZCodeAppOptions,
+  options: LingAppOptions,
 ): SupportedLocale {
   const detectedLocale = requestedLocale === "auto" ? detectAppLocale(options) : undefined;
   return resolveLocale(requestedLocale, detectedLocale);
 }
 
-function detectAppLocale(options: ZCodeAppOptions): SupportedLocale | undefined {
+function detectAppLocale(options: LingAppOptions): SupportedLocale | undefined {
   if (options.uiDetectedLocale !== undefined) {
     return detectLocale({
       intlLocale: options.uiDetectedLocale,

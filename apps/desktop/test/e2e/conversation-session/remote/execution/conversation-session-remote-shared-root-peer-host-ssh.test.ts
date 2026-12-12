@@ -29,15 +29,15 @@ import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 const MARKER = "E2E_REMOTE_SHARED_ROOT_PEER_HOST_SSH";
 const DEV: RemoteAccount = { user: "dev", home: "/home/dev" };
 const SERVER_ROOT = '"$HOME/.ling/server"';
-const SERVER_BIN = '"$HOME/.ling/server/bin/zcode"';
-const PEER_UNIT = "zcode-peer-host.service";
+const SERVER_BIN = '"$HOME/.ling/server/bin/ling"';
+const PEER_UNIT = "ling-peer-host.service";
 // 与产品 unit 相同的 ExecStart 和 Restart=on-failure，只多一层命名空间。unit 写进共享 home 的 ~/.config，
 // 与真实共享 home 下另一台主机的 user manager 读到的位置相同。
 const PEER_UNIT_CONTENT = [
   "[Unit]",
-  "Description=ZCode Server on a peer host sharing this home",
+  "Description=Ling Server on a peer host sharing this home",
   "[Service]",
-  `ExecStart=/usr/bin/unshare --user --map-root-user --pid --fork --kill-child --mount-proc ${DEV.home}/.ling/server/bin/zcode serve --supervisor --service-entry --server-root ${DEV.home}/.ling/server`,
+  `ExecStart=/usr/bin/unshare --user --map-root-user --pid --fork --kill-child --mount-proc ${DEV.home}/.ling/server/bin/ling serve --supervisor --service-entry --server-root ${DEV.home}/.ling/server`,
   "Restart=on-failure",
   "",
 ].join("\n");
@@ -125,12 +125,12 @@ describe(`${MARKER}: 共享 home 的另一台主机接管锁后不互相重启`,
         .at(-1) ?? "{}",
     ) as Record<string, unknown>;
     const before = await readRemoteDaemonFiles(container, DEV);
-    const localBefore = await readUnit(container, "com.zhipu.zcode.server.*.service");
+    const localBefore = await readUnit(container, "com.zhipu.ling.server.*.service");
     const localUnit = localBefore.Id ?? "";
     facts.before = { served, files: before, localUnit: localBefore };
     expect(served).toMatchObject({ state: "ready", serviceRegistered: true });
     expect(localBefore.ActiveState).toBe("active");
-    expect(localUnit).toMatch(/^com\.zhipu\.zcode\.server\..+\.service$/);
+    expect(localUnit).toMatch(/^com\.zhipu\.ling\.server\..+\.service$/);
     const localSupervisorPid = Number(localBefore.MainPID);
     const localCorePid = before.status?.pid as number;
     expect(await isRemotePidAlive(container, DEV, localCorePid)).toBe(true);

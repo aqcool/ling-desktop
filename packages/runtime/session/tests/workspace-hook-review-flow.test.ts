@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { WorkspaceHookReviewRequestPayload } from "@ling/shared/zcode-protocol-v4";
+import type { WorkspaceHookReviewRequestPayload } from "@ling/shared/ling-protocol-v4";
 import {
   WorkspaceHookReviewFlowRegistry,
   type WorkspaceHookReviewTarget,
@@ -22,7 +22,7 @@ function request(generation = 1): WorkspaceHookReviewRequestPayload {
     sourceFiles: [
       {
         path: "/workspace/.ling/config.json",
-        displayPath: ".zcode/config.json",
+        displayPath: ".ling/config.json",
         editable: true,
       },
     ],
@@ -35,7 +35,7 @@ function request(generation = 1): WorkspaceHookReviewRequestPayload {
         type: "command",
         displayName: "SessionStart · startup",
         displayCommand: "echo project",
-        sourcePath: ".zcode/config.json",
+        sourcePath: ".ling/config.json",
         resolvedTimeoutMs: 60_000,
         resolvedMaxOutputBytes: 32_768,
         executionMode: "foreground",

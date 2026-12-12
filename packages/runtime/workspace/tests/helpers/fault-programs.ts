@@ -1,5 +1,5 @@
 /**
- * 预制故障程序（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）。
+ * 预制故障程序（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）。
  *
  * 全是纯函数：只看到达序号、在飞数、对话进度，不引入随机。矩阵行名（B1–B17）与这里的
  * 程序一一对应；翻转类行为（B15/B16）不在这里——测试直接 `server.setProgram(healthy())`。

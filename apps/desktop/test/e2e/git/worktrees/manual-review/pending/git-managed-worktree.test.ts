@@ -31,7 +31,7 @@ const execGit = promisify(execFile);
 const TEST_TIMEOUT_MS = 180_000;
 // E2E 的 LING_DATA_BASE_DIR 即 DEFAULT_WORKSPACE 的父目录；受管根目录与 Host 同一规则推导。
 const MANAGED_ROOT = join(dirname(DEFAULT_WORKSPACE), ".ling", "worktrees");
-const BASELINE_FILE = join(".zcode-e2e", "managed-worktree", "baseline.md");
+const BASELINE_FILE = join(".ling-e2e", "managed-worktree", "baseline.md");
 const WORKTREE_MENU_ACTION = "worktrees";
 
 async function git(cwd: string, ...args: string[]): Promise<string> {
@@ -42,8 +42,8 @@ async function git(cwd: string, ...args: string[]): Promise<string> {
 async function prepareSourceRepository(): Promise<string> {
   await mkdir(dirname(join(DEFAULT_WORKSPACE, BASELINE_FILE)), { recursive: true });
   await execGit("git", ["init", "-q", "-b", "main"], { cwd: DEFAULT_WORKSPACE });
-  await git(DEFAULT_WORKSPACE, "config", "user.email", "zcode-e2e@example.invalid");
-  await git(DEFAULT_WORKSPACE, "config", "user.name", "ZCode E2E");
+  await git(DEFAULT_WORKSPACE, "config", "user.email", "ling-e2e@example.invalid");
+  await git(DEFAULT_WORKSPACE, "config", "user.name", "Ling E2E");
   await writeFile(join(DEFAULT_WORKSPACE, BASELINE_FILE), "baseline\n", "utf8");
   await git(DEFAULT_WORKSPACE, "add", BASELINE_FILE);
   await git(DEFAULT_WORKSPACE, "commit", "-qm", "test: managed worktree baseline");

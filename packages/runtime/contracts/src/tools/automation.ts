@@ -250,7 +250,7 @@ export const CronDeleteInputJsonSchema = toToolJsonSchema(CronDeleteInputSchema)
 
 /**
  * 自定义重复规则的 contract 层镜像 schema。
- * 与 @ling/shared 的 ZCodeAutomationScheduleRule 结构同步（镜像来自 contracts 使用 zod 3 的时期；两边现在是
+ * 与 @ling/shared 的 LingAutomationScheduleRule 结构同步（镜像来自 contracts 使用 zod 3 的时期；两边现在是
  * 同一个 zod 4，改为直接复用会改动 tools 段字节，留作后续）。
  * cronExpr 保留为兼容展示，调度以本字段为权威；会话侧长间隔 carrier 归一化后由本字段承载。
  */

@@ -26,7 +26,7 @@ export async function createToolSearchCliFixture(
 ) {
   const responses = await loadToolSearchResponses(caseName);
   const repoRoot = resolve(process.cwd(), "../..");
-  const root = await mkdtemp(join(tmpdir(), "zcode-toolsearch-process-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-toolsearch-process-"));
   const workspace = join(root, "workspace");
   const configPath = join(root, ".ling", "cli", "config.json");
   const personalPath = join(root, "provider.json");
@@ -98,12 +98,12 @@ export async function createToolSearchCliFixture(
     "cli",
     "plugins",
     "cache",
-    "zcode-plugins-official",
+    "ling-plugins-official",
   );
   if (process.env.LING_E2E_RUN_ID && existsSync(pluginCacheTemplate)) {
     await cp(
       pluginCacheTemplate,
-      join(root, "storage", "cli", "plugins", "cache", "zcode-plugins-official"),
+      join(root, "storage", "cli", "plugins", "cache", "ling-plugins-official"),
       {
         recursive: true,
       },
@@ -123,13 +123,13 @@ export async function createToolSearchCliFixture(
     ...(options.modelIo ? { LING_RUNTIME_ENV: "development" } : {}),
     LING_DATA_BASE_DIR: root,
     LING_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
-    LING_BUILTIN_PROVIDER_CONFIG_FILE: join(repoRoot, "packages/provider-node/resources/zcode-builtin.json"),
+    LING_BUILTIN_PROVIDER_CONFIG_FILE: join(repoRoot, "packages/provider-node/resources/ling-builtin.json"),
   };
   return {
     root,
     workspace,
     env,
-    cliPath: join(repoRoot, "tools/zcode-cli/packages/cli/dist/zcode.cjs"),
+    cliPath: join(repoRoot, "tools/ling-cli/packages/cli/dist/ling.cjs"),
     requests,
     select,
     reply,
@@ -145,7 +145,7 @@ export async function createToolSearchCliFixture(
       const child = spawn(
         process.execPath,
         [
-          join(repoRoot, "tools/zcode-cli/packages/cli/dist/zcode.cjs"),
+          join(repoRoot, "tools/ling-cli/packages/cli/dist/ling.cjs"),
           ...args,
           "--no-browser",
           "--output-format",

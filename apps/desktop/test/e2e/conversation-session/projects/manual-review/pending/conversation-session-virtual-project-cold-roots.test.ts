@@ -33,7 +33,7 @@ describe("虚拟项目多目录冷恢复", () => {
       !home ||
       // 修复原因：Windows CI 单 WDIO job 使用默认 `.e2e-home`（无 runId 后缀），旧前缀
       // `.e2e-home-` 把隔离 HOME 误判为日常目录；改用 isE2EHomeDirName，只接受 `.e2e-home` 与 `.e2e-home-*` 两种布局。
-      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("zcode-virtual-project-e2e-"))
+      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("ling-virtual-project-e2e-"))
     )
       throw new Error("隔离 HOME required");
     const roots = ["A", "B", "C"].map((name) => join(home, `E2E_VP16_${name}`));
@@ -69,11 +69,11 @@ describe("虚拟项目多目录冷恢复", () => {
       browser.execute((cwd) => {
         const store = (
           window as Window & {
-            __zcodeSessionStoreE2E?: {
+            __lingSessionStoreE2E?: {
               getState(): { getWorkspaceState(path: string): { activeTaskId: string | null } };
             };
           }
-        ).__zcodeSessionStoreE2E;
+        ).__lingSessionStoreE2E;
         return store?.getState().getWorkspaceState(cwd).activeTaskId ?? null;
       }, roots[0]!);
     const inspect = async (phase: string, expectedExtra: "B" | "C") => {

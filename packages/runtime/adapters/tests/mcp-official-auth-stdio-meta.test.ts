@@ -1,5 +1,5 @@
 /* OMCP-S01~S06 —— stdio 官方 MCP 的身份头随所有出站请求与通知的 `_meta` 下发
-   （phase-2 spec §6：docs/coding-plan/zcode-official-server-mcp-stdio-meta-phase-2-spec.md）。
+   （phase-2 spec §6：docs/coding-plan/ling-official-server-mcp-stdio-meta-phase-2-spec.md）。
 
    这里验证"注入点的行为"：命中/失败/不信任/无端口/非官方 server 五种形态下 `_meta` 的形状。
    凭证解析本身在 services 侧测试，配置解析在 plugin-official-mcp-auth.test.ts。 */
@@ -81,8 +81,8 @@ vi.mock("@modelcontextprotocol/client/stdio", () => ({
 
 import { createMcpAdapter } from "../src/mcp/index.js";
 
-const LING_ORIGIN = "https://zcode.example";
-const PLUGIN_ID = "video-agent-kit@zcode-plugins-official";
+const LING_ORIGIN = "https://ling.example";
+const PLUGIN_ID = "video-agent-kit@ling-plugins-official";
 const MCP_KEY = "video-edit";
 
 const IDENTITY_HEADERS = {
@@ -95,7 +95,7 @@ const IDENTITY_HEADERS = {
 
 function officialStdioConfig(): McpServerConfig {
   return {
-    auth: { provider: "jwt_token", type: "zcode_official" },
+    auth: { provider: "jwt_token", type: "ling_official" },
     command: "python3",
     official: { mcpKey: MCP_KEY, pluginId: PLUGIN_ID, source: "plugin" },
     type: "stdio",
@@ -129,7 +129,7 @@ describe("official stdio MCP auth via tools/call _meta", () => {
     const adapter = createMcpAdapter({
       officialMcpAuth: {
         authHeadersPort: { resolveHeaders },
-        resolveZCodeApiOrigin: () => LING_ORIGIN,
+        resolveLingApiOrigin: () => LING_ORIGIN,
         trustedOrigins: { isTrusted },
       },
       workingDirectory: "/repo",
@@ -173,7 +173,7 @@ describe("official stdio MCP auth via tools/call _meta", () => {
         authHeadersPort: {
           resolveHeaders: vi.fn(async () => ({ headers: IDENTITY_HEADERS, ok: true as const })),
         },
-        resolveZCodeApiOrigin: () => LING_ORIGIN,
+        resolveLingApiOrigin: () => LING_ORIGIN,
         trustedOrigins: { isTrusted: vi.fn(async () => ({ trusted: true })) },
       },
     });
@@ -188,7 +188,7 @@ describe("official stdio MCP auth via tools/call _meta", () => {
 
     const meta = lastWireMeta();
     expect(meta?.[OFFICIAL_MCP_AUTH_META_KEY]).toMatchObject({ ok: true });
-    expect(meta?.["com.zcode/request-context"]).toEqual({
+    expect(meta?.["com.ling/request-context"]).toEqual({
       session_id: "session-1",
       trace_id: "trace-1",
     });
@@ -205,7 +205,7 @@ describe("official stdio MCP auth via tools/call _meta", () => {
             reason: "official_auth_plan_required" as const,
           })),
         },
-        resolveZCodeApiOrigin: () => LING_ORIGIN,
+        resolveLingApiOrigin: () => LING_ORIGIN,
         trustedOrigins: { isTrusted: vi.fn(async () => ({ trusted: true })) },
       },
     });
@@ -230,7 +230,7 @@ describe("official stdio MCP auth via tools/call _meta", () => {
     const adapter = createMcpAdapter({
       officialMcpAuth: {
         authHeadersPort: { resolveHeaders },
-        resolveZCodeApiOrigin: () => "http://zcode.example",
+        resolveLingApiOrigin: () => "http://ling.example",
         trustedOrigins: {
           isTrusted: vi.fn(async () => ({ detail: "origin must be https", trusted: false })),
         },
@@ -256,7 +256,7 @@ describe("official stdio MCP auth via tools/call _meta", () => {
     const adapter = createMcpAdapter({
       officialMcpAuth: {
         authHeadersPort: { resolveHeaders },
-        resolveZCodeApiOrigin: () => {
+        resolveLingApiOrigin: () => {
           throw new Error("settings unavailable");
         },
         trustedOrigins: { isTrusted },
@@ -280,7 +280,7 @@ describe("official stdio MCP auth via tools/call _meta", () => {
     const adapter = createMcpAdapter({
       officialMcpAuth: {
         authHeadersPort: { resolveHeaders },
-        resolveZCodeApiOrigin: () => LING_ORIGIN,
+        resolveLingApiOrigin: () => LING_ORIGIN,
         trustedOrigins: {
           isTrusted: vi.fn(async () => {
             throw new Error("registry exploded");
@@ -323,7 +323,7 @@ describe("official stdio MCP auth via tools/call _meta", () => {
         authHeadersPort: {
           resolveHeaders: vi.fn(async () => ({ headers: IDENTITY_HEADERS, ok: true as const })),
         },
-        resolveZCodeApiOrigin: () => LING_ORIGIN,
+        resolveLingApiOrigin: () => LING_ORIGIN,
         trustedOrigins: { isTrusted: vi.fn(async () => ({ trusted: true })) },
       },
     });
@@ -339,13 +339,13 @@ describe("official stdio MCP auth via tools/call _meta", () => {
     const adapter = createMcpAdapter({
       officialMcpAuth: {
         authHeadersPort: { resolveHeaders },
-        resolveZCodeApiOrigin: () => LING_ORIGIN,
+        resolveLingApiOrigin: () => LING_ORIGIN,
         trustedOrigins: { isTrusted: vi.fn(async () => ({ trusted: true })) },
       },
     });
     // 只有 auth 字段、没有宿主生成的 provenance：不是 Plugin loader 的产出，一律不注入
     await adapter.connectServer("forged", {
-      auth: { provider: "jwt_token", type: "zcode_official" },
+      auth: { provider: "jwt_token", type: "ling_official" },
       command: "python3",
       type: "stdio",
     });

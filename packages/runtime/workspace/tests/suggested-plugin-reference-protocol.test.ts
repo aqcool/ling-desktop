@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   buildPluginReferenceCatalog: vi.fn(),
-  getZCodePluginsOverview: vi.fn(),
-  resolveZCodePlugins: vi.fn(),
-  updateZCodePluginMarketplace: vi.fn(),
+  getLingPluginsOverview: vi.fn(),
+  resolveLingPlugins: vi.fn(),
+  updateLingPluginMarketplace: vi.fn(),
 }));
 
 vi.mock("@ling/session-runtime", () => ({
@@ -13,23 +13,23 @@ vi.mock("@ling/session-runtime", () => ({
 
 vi.mock("../src/plugins.js", () => ({
   enrichCachedClaudeMarketplaceIconsForOverview: vi.fn(),
-  getZCodePluginsOverview: mocks.getZCodePluginsOverview,
-  resolveZCodePlugins: mocks.resolveZCodePlugins,
-  updateZCodePluginMarketplace: mocks.updateZCodePluginMarketplace,
+  getLingPluginsOverview: mocks.getLingPluginsOverview,
+  resolveLingPlugins: mocks.resolveLingPlugins,
+  updateLingPluginMarketplace: mocks.updateLingPluginMarketplace,
 }));
 
 import {
-  zcodePluginOperationStateSchema,
-  zcodePluginOperationProgressNotificationSchema,
-  zcodePluginsResolveSuggestedReferenceParamsSchema,
-  zcodePluginsResolveSuggestedReferenceResultSchema,
-  zcodeProtocolNotifications,
+  lingPluginOperationStateSchema,
+  lingPluginOperationProgressNotificationSchema,
+  lingPluginsResolveSuggestedReferenceParamsSchema,
+  lingPluginsResolveSuggestedReferenceResultSchema,
+  lingProtocolNotifications,
 } from "@ling/shared";
 import type { PluginReferenceCatalogEntry } from "@ling/contracts";
-import { resolveSuggestedPluginReference } from "../src/zcode-protocol/plugin-reference-catalog.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import { resolveSuggestedPluginReference } from "../src/ling-protocol/plugin-reference-catalog.js";
+import type { LingProtocolAgentServerContext } from "../src/ling-protocol/server-types.js";
 
-const STABLE_ID = "document-skills@zcode-plugins-official";
+const STABLE_ID = "document-skills@ling-plugins-official";
 const WORKSPACE = { workspacePath: "/workspace", workspaceKey: "ssh://host/workspace" };
 const DESKTOP_BOUNDARY = {
   operationId: "suggested-test",
@@ -38,8 +38,8 @@ const DESKTOP_BOUNDARY = {
 };
 const notify = vi.fn();
 
-function protocolContext(): ZCodeProtocolAgentServerContext {
-  return { notify } as unknown as ZCodeProtocolAgentServerContext;
+function protocolContext(): LingProtocolAgentServerContext {
+  return { notify } as unknown as LingProtocolAgentServerContext;
 }
 
 function catalogEntry(
@@ -48,7 +48,7 @@ function catalogEntry(
   return {
     pluginId: STABLE_ID,
     name: "document-skills",
-    marketplace: "zcode-plugins-official",
+    marketplace: "ling-plugins-official",
     enabled: true,
     conflictingPluginIds: [],
     skillQualifiedNames: ["document-skills:pdf"],
@@ -63,7 +63,7 @@ function overviewCandidate(overrides: Record<string, unknown> = {}) {
   return {
     id: STABLE_ID,
     name: "document-skills",
-    marketplace: "zcode-plugins-official",
+    marketplace: "ling-plugins-official",
     installed: false,
     listing: { displayName: "Document skills" },
     ...overrides,
@@ -77,12 +77,12 @@ describe("plugins/resolveSuggestedReference protocol", () => {
     entries = [];
     mocks.buildPluginReferenceCatalog.mockReset();
     mocks.buildPluginReferenceCatalog.mockImplementation(() => ({ plugins: entries }));
-    mocks.resolveZCodePlugins.mockReset();
-    mocks.resolveZCodePlugins.mockReturnValue({ diagnostics: [], plugins: [] });
-    mocks.updateZCodePluginMarketplace.mockReset();
-    mocks.updateZCodePluginMarketplace.mockResolvedValue({ diagnostics: [], marketplaces: [] });
-    mocks.getZCodePluginsOverview.mockReset();
-    mocks.getZCodePluginsOverview.mockReturnValue({
+    mocks.resolveLingPlugins.mockReset();
+    mocks.resolveLingPlugins.mockReturnValue({ diagnostics: [], plugins: [] });
+    mocks.updateLingPluginMarketplace.mockReset();
+    mocks.updateLingPluginMarketplace.mockResolvedValue({ diagnostics: [], marketplaces: [] });
+    mocks.getLingPluginsOverview.mockReset();
+    mocks.getLingPluginsOverview.mockReturnValue({
       availablePlugins: [],
       diagnostics: [],
       installedPlugins: [],
@@ -93,23 +93,23 @@ describe("plugins/resolveSuggestedReference protocol", () => {
   });
 
   it("registers a strict request/result contract with operation and delivery boundaries", () => {
-    expect(zcodePluginOperationStateSchema.parse("cancelling")).toBe("cancelling");
-    expect(zcodePluginOperationStateSchema.parse("cancelled")).toBe("cancelled");
+    expect(lingPluginOperationStateSchema.parse("cancelling")).toBe("cancelling");
+    expect(lingPluginOperationStateSchema.parse("cancelled")).toBe("cancelled");
     expect(
-      zcodePluginOperationProgressNotificationSchema.parse({
+      lingPluginOperationProgressNotificationSchema.parse({
         operationId: "suggested-1",
         state: "refreshing",
       }),
     ).toEqual({ operationId: "suggested-1", state: "refreshing" });
     expect(() =>
-      zcodePluginOperationProgressNotificationSchema.parse({
+      lingPluginOperationProgressNotificationSchema.parse({
         operationId: "suggested-1",
         state: "refreshing",
         unexpected: true,
       }),
     ).toThrow();
     expect(
-      zcodePluginsResolveSuggestedReferenceParamsSchema.parse({
+      lingPluginsResolveSuggestedReferenceParamsSchema.parse({
         workspace: WORKSPACE,
         stableId: STABLE_ID,
         operationId: "suggested-1",
@@ -124,7 +124,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
       deliveryKind: "web-remote-replayable",
     });
     expect(() =>
-      zcodePluginsResolveSuggestedReferenceParamsSchema.parse({
+      lingPluginsResolveSuggestedReferenceParamsSchema.parse({
         workspace: WORKSPACE,
         stableId: STABLE_ID,
         operationId: "suggested-missing-client-mode",
@@ -132,7 +132,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
       }),
     ).toThrow();
     expect(() =>
-      zcodePluginsResolveSuggestedReferenceParamsSchema.parse({
+      lingPluginsResolveSuggestedReferenceParamsSchema.parse({
         workspace: WORKSPACE,
         stableId: STABLE_ID,
         clientMode: "desktop-continuous",
@@ -140,24 +140,24 @@ describe("plugins/resolveSuggestedReference protocol", () => {
       }),
     ).toThrow();
     expect(() =>
-      zcodePluginsResolveSuggestedReferenceParamsSchema.parse({
+      lingPluginsResolveSuggestedReferenceParamsSchema.parse({
         workspace: WORKSPACE,
         stableId: STABLE_ID,
         unexpected: true,
       }),
     ).toThrow();
     expect(() =>
-      zcodePluginsResolveSuggestedReferenceResultSchema.parse({
+      lingPluginsResolveSuggestedReferenceResultSchema.parse({
         stableId: STABLE_ID,
         status: "missing",
         diagnostics: [],
       }),
     ).toThrow(/trusted install identity/);
     expect(
-      zcodePluginsResolveSuggestedReferenceResultSchema.parse({
+      lingPluginsResolveSuggestedReferenceResultSchema.parse({
         stableId: STABLE_ID,
         status: "ready",
-        marketplace: "zcode-plugins-official",
+        marketplace: "ling-plugins-official",
         pluginName: "document-skills",
         sourceTrust: "official",
         icon: "https://cdn.example/plugin.svg",
@@ -175,8 +175,8 @@ describe("plugins/resolveSuggestedReference protocol", () => {
 
     expect(result.status).toBe("unavailable");
     expect(result.diagnostics[0]?.code).toBe("plugin_suggested_reference_untrusted_source");
-    expect(mocks.updateZCodePluginMarketplace).not.toHaveBeenCalled();
-    expect(() => zcodePluginsResolveSuggestedReferenceResultSchema.parse(result)).not.toThrow();
+    expect(mocks.updateLingPluginMarketplace).not.toHaveBeenCalled();
+    expect(() => lingPluginsResolveSuggestedReferenceResultSchema.parse(result)).not.toThrow();
   });
 
   it.each([
@@ -186,7 +186,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
     "returns %s for an installed official plugin without refreshing",
     async (status, enabled) => {
       entries = [catalogEntry({ enabled })];
-      mocks.getZCodePluginsOverview.mockReturnValue({
+      mocks.getLingPluginsOverview.mockReturnValue({
         availablePlugins: [
           overviewCandidate({
             installed: true,
@@ -208,18 +208,18 @@ describe("plugins/resolveSuggestedReference protocol", () => {
       expect(result).toMatchObject({
         stableId: STABLE_ID,
         status,
-        marketplace: "zcode-plugins-official",
+        marketplace: "ling-plugins-official",
         pluginName: "document-skills",
         sourceTrust: "official",
         icon: "https://cdn.example/document-skills.svg",
       });
-      expect(mocks.updateZCodePluginMarketplace).not.toHaveBeenCalled();
+      expect(mocks.updateLingPluginMarketplace).not.toHaveBeenCalled();
       expect(notify).not.toHaveBeenCalled();
     },
   );
 
-  it("refreshes only zcode-plugins-official before exposing a missing candidate", async () => {
-    mocks.getZCodePluginsOverview.mockReturnValue({
+  it("refreshes only ling-plugins-official before exposing a missing candidate", async () => {
+    mocks.getLingPluginsOverview.mockReturnValue({
       availablePlugins: [
         overviewCandidate({ listing: { icon: "https://cdn.example/document-skills.svg" } }),
       ],
@@ -237,10 +237,10 @@ describe("plugins/resolveSuggestedReference protocol", () => {
       deliveryKind: "desktop-continuous",
     });
 
-    expect(mocks.updateZCodePluginMarketplace).toHaveBeenCalledOnce();
-    expect(mocks.updateZCodePluginMarketplace).toHaveBeenCalledWith(
+    expect(mocks.updateLingPluginMarketplace).toHaveBeenCalledOnce();
+    expect(mocks.updateLingPluginMarketplace).toHaveBeenCalledWith(
       expect.objectContaining({
-        marketplace: "zcode-plugins-official",
+        marketplace: "ling-plugins-official",
         workingDirectory: "/workspace",
       }),
     );
@@ -251,7 +251,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
     expect(result).toMatchObject({
       stableId: STABLE_ID,
       status: "missing",
-      marketplace: "zcode-plugins-official",
+      marketplace: "ling-plugins-official",
       pluginName: "document-skills",
       sourceTrust: "official",
       icon: "https://cdn.example/document-skills.svg",
@@ -260,7 +260,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
 
   it("emits refreshing after the first local miss and before marketplace refresh settles", async () => {
     let settleRefresh!: (value: { diagnostics: never[]; marketplaces: never[] }) => void;
-    mocks.updateZCodePluginMarketplace.mockReturnValue(
+    mocks.updateLingPluginMarketplace.mockReturnValue(
       new Promise((resolve) => {
         settleRefresh = resolve;
       }),
@@ -275,29 +275,29 @@ describe("plugins/resolveSuggestedReference protocol", () => {
 
     await vi.waitFor(() => {
       expect(notify).toHaveBeenCalledWith({
-        method: zcodeProtocolNotifications.pluginOperationProgress,
+        method: lingProtocolNotifications.pluginOperationProgress,
         params: { operationId: "suggested-progress", state: "refreshing" },
       });
     });
-    expect(mocks.updateZCodePluginMarketplace).toHaveBeenCalledOnce();
+    expect(mocks.updateLingPluginMarketplace).toHaveBeenCalledOnce();
 
     settleRefresh({ diagnostics: [], marketplaces: [] });
     await expect(pending).resolves.toMatchObject({ status: "unavailable" });
   });
 
   it("fails closed after a refresh failure even when an old snapshot still has a candidate", async () => {
-    mocks.updateZCodePluginMarketplace.mockResolvedValue({
+    mocks.updateLingPluginMarketplace.mockResolvedValue({
       diagnostics: [
         {
           code: "plugin_archive_fetch_failed",
           message: "offline",
-          pluginId: "zcode-plugins-official",
+          pluginId: "ling-plugins-official",
           severity: "error",
         },
       ],
       marketplaces: [],
     });
-    mocks.getZCodePluginsOverview.mockReturnValue({
+    mocks.getLingPluginsOverview.mockReturnValue({
       availablePlugins: [overviewCandidate()],
       diagnostics: [],
       installedPlugins: [],
@@ -313,13 +313,13 @@ describe("plugins/resolveSuggestedReference protocol", () => {
 
     expect(result.status).toBe("unavailable");
     expect(result.diagnostics[0]?.code).toBe("marketplace_refresh_failed");
-    expect(mocks.getZCodePluginsOverview).not.toHaveBeenCalled();
+    expect(mocks.getLingPluginsOverview).not.toHaveBeenCalled();
   });
 
   it("fails closed and aborts the official marketplace refresh at ten seconds", async () => {
     let refreshSignal: AbortSignal | undefined;
     const refreshStarted = Promise.withResolvers<void>();
-    mocks.updateZCodePluginMarketplace.mockImplementation(
+    mocks.updateLingPluginMarketplace.mockImplementation(
       (options: { abortSignal?: AbortSignal }) => {
         refreshSignal = options.abortSignal;
         refreshStarted.resolve();
@@ -347,7 +347,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
       expect(refreshSignal?.aborted).toBe(true);
       expect(result.status).toBe("unavailable");
       expect(result.diagnostics[0]?.code).toBe("marketplace_refresh_failed");
-      expect(mocks.getZCodePluginsOverview).not.toHaveBeenCalled();
+      expect(mocks.getLingPluginsOverview).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
     }
@@ -355,7 +355,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
 
   it("reports cancellation separately from marketplace refresh failure", async () => {
     const controller = new AbortController();
-    mocks.updateZCodePluginMarketplace.mockImplementation(async () => {
+    mocks.updateLingPluginMarketplace.mockImplementation(async () => {
       controller.abort();
       throw controller.signal.reason;
     });
@@ -371,7 +371,7 @@ describe("plugins/resolveSuggestedReference protocol", () => {
   });
 
   it("re-resolves installed state from the refreshed catalog", async () => {
-    mocks.updateZCodePluginMarketplace.mockImplementation(async () => {
+    mocks.updateLingPluginMarketplace.mockImplementation(async () => {
       entries = [catalogEntry()];
       return { diagnostics: [], marketplaces: [] };
     });
@@ -382,12 +382,12 @@ describe("plugins/resolveSuggestedReference protocol", () => {
       ...DESKTOP_BOUNDARY,
     });
 
-    expect(mocks.resolveZCodePlugins).toHaveBeenCalledTimes(2);
+    expect(mocks.resolveLingPlugins).toHaveBeenCalledTimes(2);
     expect(result.status).toBe("ready");
   });
 
   it("rejects a disappeared or identity-mismatched candidate after refresh", async () => {
-    mocks.getZCodePluginsOverview.mockReturnValue({
+    mocks.getLingPluginsOverview.mockReturnValue({
       availablePlugins: [overviewCandidate({ marketplace: "personal" })],
       diagnostics: [],
       installedPlugins: [],

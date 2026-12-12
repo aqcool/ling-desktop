@@ -1,4 +1,4 @@
-import type { IZCodeAgentService } from "@ling/services";
+import type { ILingAgentService } from "@ling/services";
 import type { TaskChatMessage as ChatMessage } from "@/lib/taskChatMessageTypes.js";
 import { shouldExposeE2EStoreBridge } from "@/lib/e2eStoreBridge.js";
 import type { TaskListE2EActions } from "@/lib/taskListE2EActions.js";
@@ -31,18 +31,18 @@ export interface TestActions extends TaskListE2EActions {
   setChatMessages: (messages: ChatMessage[]) => void;
   /** 获取当前 mock 消息数量 */
   getChatMessageCount: () => number;
-  /** E2E 通过真实 zcodeAgentService 拉取插件 overview */
-  getPluginsOverview: IZCodeAgentService["getPluginsOverview"];
-  /** E2E 通过真实 zcodeAgentService 添加 marketplace */
-  addPluginMarketplace: IZCodeAgentService["addPluginMarketplace"];
-  /** E2E 通过真实 zcodeAgentService 刷新 marketplace */
-  updatePluginMarketplace: IZCodeAgentService["updatePluginMarketplace"];
-  /** E2E 通过真实 zcodeAgentService 安装 marketplace plugin */
-  installPlugin: IZCodeAgentService["installPlugin"];
-  /** E2E 通过真实 zcodeAgentService 触发插件 discover */
-  listPlugins: IZCodeAgentService["listPlugins"];
-  /** E2E 通过真实 zcodeAgentService 查询 Workspace/Session Plugin catalog */
-  getPluginReferenceCatalog: IZCodeAgentService["getPluginReferenceCatalog"];
+  /** E2E 通过真实 lingAgentService 拉取插件 overview */
+  getPluginsOverview: ILingAgentService["getPluginsOverview"];
+  /** E2E 通过真实 lingAgentService 添加 marketplace */
+  addPluginMarketplace: ILingAgentService["addPluginMarketplace"];
+  /** E2E 通过真实 lingAgentService 刷新 marketplace */
+  updatePluginMarketplace: ILingAgentService["updatePluginMarketplace"];
+  /** E2E 通过真实 lingAgentService 安装 marketplace plugin */
+  installPlugin: ILingAgentService["installPlugin"];
+  /** E2E 通过真实 lingAgentService 触发插件 discover */
+  listPlugins: ILingAgentService["listPlugins"];
+  /** E2E 通过真实 lingAgentService 查询 Workspace/Session Plugin catalog */
+  getPluginReferenceCatalog: ILingAgentService["getPluginReferenceCatalog"];
 }
 
 declare global {

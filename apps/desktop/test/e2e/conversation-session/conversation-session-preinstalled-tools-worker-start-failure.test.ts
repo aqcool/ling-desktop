@@ -1,7 +1,7 @@
 import { pinE2ELocale } from "#e2e/helpers/desktop-app";
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 
-const START_FAILURE_TEXT = "预装工具未能启动。请重启 ZCode 后再试";
+const START_FAILURE_TEXT = "预装工具未能启动。请重启 Ling 后再试";
 
 async function openDialog() {
   await $('[data-testid="workspace-help-menu-trigger"]').click();
@@ -38,7 +38,7 @@ describe("预装进程初始化前退出（待审核）", () => {
     const workerPids = await browser.electron.execute((electron) =>
       electron.app
         .getAppMetrics()
-        .filter((metric) => metric.name === "zcode-preinstalled-tools")
+        .filter((metric) => metric.name === "ling-preinstalled-tools")
         .map((metric) => metric.pid),
     );
     expect(workerPids).toEqual([]);

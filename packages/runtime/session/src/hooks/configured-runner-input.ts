@@ -22,7 +22,7 @@ export async function createCompatibleHookStdin(input: HookInput): Promise<{
     permission_mode: input.mode,
     session_id: input.sessionId,
   };
-  const tempDir = await mkdtemp(join(tmpdir(), "zcode-hook-"));
+  const tempDir = await mkdtemp(join(tmpdir(), "ling-hook-"));
   const transcriptPath = join(tempDir, "transcript.jsonl");
   await writeFile(transcriptPath, formatTranscript(input), "utf8");
   compatible.transcript_path = transcriptPath;
@@ -30,7 +30,7 @@ export async function createCompatibleHookStdin(input: HookInput): Promise<{
 
   if ("toolName" in input) {
 
-    // 这里只补无损 alias，继续保留 ZCode camelCase 字段作为内部主契约。
+    // 这里只补无损 alias，继续保留 Ling camelCase 字段作为内部主契约。
     compatible.tool_name = input.toolName;
     compatible.tool_input = input.toolInput;
     compatible.tool_use_id = input.toolCallId;

@@ -47,8 +47,8 @@ import {
 import type {
   GitChangeSourceId,
   GitRepositorySummary,
-  ZCodeSessionRunningSubagent,
-  ZCodeTaskChangeSummary,
+  LingSessionRunningSubagent,
+  LingTaskChangeSummary,
 } from "@ling/shared";
 import type {
   BackgroundWorkSummary,
@@ -57,7 +57,7 @@ import type {
   GoalState,
   PlanState,
   WorkflowRunState,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import { cn } from "@/components/lib/utils.js";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
 import { GitStatusRepositoryContext } from "@/hooks/useGitRepository.js";
@@ -69,7 +69,7 @@ import { formatBackgroundTaskElapsedLabel } from "@/BackgroundTaskElapsedLabel.j
 import { GitActionMenu } from "@/GitActionMenu.js";
 import { HostedGitBranchSwitcher } from "@/GitBranchSwitcher.js";
 import { resolveGitBranchTriggerLabel } from "@/git-branch-switcher/display.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type {
   OpenSubagentDirectorySideTabRequest,
   OpenSubagentSideTabRequest,
@@ -314,7 +314,7 @@ export interface ConversationStatusPanelProps {
   gitDirtyFileCount?: number;
   gitWorktreeReviewSourceId?: GitChangeSourceId | null;
   gitWorktreeChangeSummary?: { added: number; removed: number } | null;
-  activeTaskChangeSummary?: ZCodeTaskChangeSummary | null;
+  activeTaskChangeSummary?: LingTaskChangeSummary | null;
   goal?: GoalState | null;
   plan?: PlanState | null;
   backgroundWorks?: readonly BackgroundWorkSummary[];
@@ -357,7 +357,7 @@ const EMPTY_WORKFLOW_RUNS: readonly WorkflowRunState[] = [];
 
 function formatDurationUnits(
   totalSeconds: number,
-  formatMessage: ReturnType<typeof useZCodeIntl>["intl"]["formatMessage"],
+  formatMessage: ReturnType<typeof useLingIntl>["intl"]["formatMessage"],
 ) {
   const seconds = Math.max(0, Math.floor(totalSeconds));
   const hours = Math.floor(seconds / 3600);
@@ -393,7 +393,7 @@ function GoalStatusSection({
   onPauseGoal?: () => void;
   onResumeGoal?: () => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const goal = model.goal;
   const isPausable =
     goal?.status === "active" || goal?.status === "verifying" || goal?.status === "notSatisfied";
@@ -539,7 +539,7 @@ function PlanStatusItemRows({ items }: { items: PlanState["items"] }) {
 }
 
 function PlanStatusSection({ model }: { model: ConversationStatusPanelModel }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const focusCurrent = useCallback((node: HTMLUListElement | null) => {
     node?.querySelector('[data-plan-status="inProgress"]')?.scrollIntoView({ block: "nearest" });
   }, []);
@@ -563,7 +563,7 @@ function RunningWorkCancelButton({
   workId: string;
   onCancel?: (workId: string) => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const handleClick = useCallback(
     (event: MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
@@ -599,7 +599,7 @@ export function buildRunningSubagentOpenRequest({
 }: {
   parentSessionId?: string;
   rootSessionId?: string;
-  subagent: ZCodeSessionRunningSubagent;
+  subagent: LingSessionRunningSubagent;
 }): OpenSubagentSideTabRequest | null {
   if (!parentSessionId) return null;
   return {
@@ -622,7 +622,7 @@ function RunningStatusItem({
   onCancelBackgroundWork?: (workId: string) => void;
   work: BackgroundWorkSummary;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
 
   return (
     <li
@@ -686,7 +686,7 @@ function WorkflowRunRow({
   run: ConversationStatusPanelWorkflowRun;
   actors?: WorkflowRunState["actors"];
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const openTarget = onOpenWorkflowRun ? workflowRunOpenTarget(run) : null;
   const displayName =
     workflowRunDisplayName(run) ??
@@ -771,7 +771,7 @@ function SubagentStatusSection({
   rootSessionId?: string;
   subagents: readonly ConversationStatusPanelRunningSubagent[];
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const [now, setNow] = useState(() => Date.now());
   const presentation = useToolPresentationCapabilities();
   const ordered = useMemo(
@@ -944,7 +944,7 @@ function EndedActivityItem({
   endedAt?: number;
   onOpen?: () => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   return (
     <li
       data-activity-result={result}
@@ -996,7 +996,7 @@ function EndedActivityItem({
 }
 
 function ConversationStatusPanelImpl(props: ConversationStatusPanelProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const presentation = useToolPresentationCapabilities();
   const capsuleContext = useContext(StatusCapsuleContext);
   const isOfficeMode = useIsOfficeMode();

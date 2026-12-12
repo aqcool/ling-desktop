@@ -8,8 +8,8 @@ import { InsufficientScopeError, SdkErrorCode, UnauthorizedError } from "@modelc
  * auth seam 上用同样的手法（`Symbol.for("mcp.authSeamEscape")`），并且 `markAuthSeamEscape()`
  * 是 identity-preserving 的，所以我们的品牌能原样穿过 SDK 冒泡到编排层。
  */
-const INTERACTIVE_REQUIRED_BRAND = Symbol.for("zcode.mcp.oauth.interactiveAuthorizationRequired");
-const TEMPORARY_REFRESH_FAILURE_BRAND = Symbol.for("zcode.mcp.oauth.temporaryRefreshFailure");
+const INTERACTIVE_REQUIRED_BRAND = Symbol.for("ling.mcp.oauth.interactiveAuthorizationRequired");
+const TEMPORARY_REFRESH_FAILURE_BRAND = Symbol.for("ling.mcp.oauth.temporaryRefreshFailure");
 
 export const MCP_OAUTH_INTERACTIVE_REQUIRED_ERROR_CODE = "MCP_OAUTH_INTERACTIVE_REQUIRED";
 export const MCP_OAUTH_TEMPORARY_REFRESH_FAILURE_ERROR_CODE =

@@ -20,9 +20,9 @@ export type { ConversationTransport, ConversationAttachmentReadParams } from "./
 export { TooltipProvider } from "./components/ui/tooltip.js";
 export { ServiceProvider } from "./hooks/useServices.js";
 export { PlatformProvider } from "./hooks/usePlatform.js";
-export { StoreProvider, useZCodeStore } from "./store/StoreProvider.js";
+export { StoreProvider, useLingStore } from "./store/StoreProvider.js";
 export { TabStoreProvider } from "./store/TabStoreProvider.js";
 export { DiffsWorkerPoolProvider } from "./root/DiffsWorkerPoolProvider.js";
-export { ZCodeIntlProvider, useZCodeIntl } from "./i18n/IntlProvider.js";
+export { LingIntlProvider, useLingIntl } from "./i18n/IntlProvider.js";
 export { Button } from "./components/ui/button.js";
 export { cn } from "./components/lib/utils.js";

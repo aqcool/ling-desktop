@@ -13,7 +13,7 @@
 import { isValidElement, type ComponentProps, type ReactNode } from "react";
 import { CodeXml, CircleAlert, ListChecks } from "lucide-react";
 import { cn } from "@/components/lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { CodeBlock } from "@/components/ai-elements/code-block.js";
 
 export type ToolPartState =
@@ -107,7 +107,7 @@ export type ToolInputProps = ComponentProps<"div"> & {
 };
 
 export function ToolInput({ input, ...props }: ToolInputProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   return (
     <ToolDetail
       kind="input"
@@ -125,7 +125,7 @@ export type ToolOutputProps = ComponentProps<"div"> & {
 };
 
 export function ToolOutput({ output, errorText, ...props }: ToolOutputProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   if (!(output || errorText)) {
     return null;
   }

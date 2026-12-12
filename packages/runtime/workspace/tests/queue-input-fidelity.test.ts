@@ -4,9 +4,9 @@ import {
   type SessionEvent,
   type TurnInputIntentMetadata,
 } from "@ling/contracts";
-import { queueItemSchema } from "@ling/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
-import { inputIntentMetadataFromQueueItem } from "../src/zcode-protocol-v4/commands/input-intent.js";
+import { queueItemSchema } from "@ling/shared/ling-protocol-v4";
+import { ProductProjection } from "../src/ling-protocol-v4/index.js";
+import { inputIntentMetadataFromQueueItem } from "../src/ling-protocol-v4/commands/input-intent.js";
 
 const intent: TurnInputIntentMetadata = {
   sourceCommandId: "source-command",

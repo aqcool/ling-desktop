@@ -10,7 +10,7 @@
 
 import { type ComponentProps, useState, useMemo, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/components/lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { motion, MotionConfig } from "motion/react";
 
 export default function AICodeRun({ className, ...props }: ComponentProps<"div">) {
@@ -191,7 +191,7 @@ export function RunOutput({
   failed: boolean;
   children: ReactNode;
 }) {
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   const bars = useMemo(() => (running || failed ? [] : outputBars(text)), [text, running, failed]);
   const [chart, setChart] = useState(false);
   const shown = chart && bars.length > 0;

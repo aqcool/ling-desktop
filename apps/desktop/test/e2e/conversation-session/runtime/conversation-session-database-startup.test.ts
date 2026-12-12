@@ -214,7 +214,7 @@ describe("global database migration startup gate", () => {
       const pid = await browser.electron.execute((electron) => {
         const hosts = electron.app
           .getAppMetrics()
-          .filter((metric) => metric.name?.startsWith("zcode-host"));
+          .filter((metric) => metric.name?.startsWith("ling-host"));
         if (hosts.length !== 1) throw new Error("此隔离用例必须只有一个窗口 Host");
         const pid = hosts[0]!.pid;
         process.kill(pid, "SIGKILL");
@@ -251,7 +251,7 @@ describe("global database migration startup gate", () => {
     await prepareV4ConversationE2E();
     await quitElectronAppGracefully();
     const paths = getE2EAppDataPaths();
-    const caseRoot = join(paths.workspace, ".zcode-e2e", "database-startup-invalid-project");
+    const caseRoot = join(paths.workspace, ".ling-e2e", "database-startup-invalid-project");
     const parent = join(caseRoot, "former-parent");
     const project = join(parent, "old-project");
     const settingsPath = join(paths.appDataDir, "setting.json");

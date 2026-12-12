@@ -50,19 +50,19 @@ export async function assertZodBundleIdentity(metafile, { workingDirectory, expe
 
 export function createZodDedupePlugin({ expectedV4Version }) {
   return {
-    name: "zcode-zod-dedupe",
+    name: "ling-zod-dedupe",
     setup(builder) {
       const packages = new Map();
       const cache = new Map();
       // hoisted 安装可能给多个消费者留下字节相同、路径不同的 Zod。
       // 必须先按原消费者解析版本和 exports，再归并安装根，不能把 v3 alias 成 v4。
       builder.onResolve({ filter: /^zod(?:\/|$)/ }, async (args) => {
-        if (args.pluginData?.zcodeZodResolving) return;
+        if (args.pluginData?.lingZodResolving) return;
         const resolved = await builder.resolve(args.path, {
           importer: args.importer,
           resolveDir: args.resolveDir,
           kind: args.kind,
-          pluginData: { zcodeZodResolving: true },
+          pluginData: { lingZodResolving: true },
         });
         if (resolved.errors.length || resolved.external) return resolved;
         const pkg = await readZodPackage(resolved.path, cache);

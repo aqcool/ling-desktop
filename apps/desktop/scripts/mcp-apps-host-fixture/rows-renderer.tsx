@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import type { ToolCallRow } from "@ling/shared/zcode-protocol-v4";
-import { ZCodeIntlProvider } from "../../../../packages/ui/src/i18n/IntlProvider.js";
+import type { ToolCallRow } from "@ling/shared/ling-protocol-v4";
+import { LingIntlProvider } from "../../../../packages/ui/src/i18n/IntlProvider.js";
 import { TabStoreProvider } from "../../../../packages/ui/src/store/TabStoreProvider.js";
 import { ConversationTimeline } from "../../../../packages/ui/src/v4/ConversationTimeline.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "../../../../packages/ui/src/lib/codePreviewSettings.js";
@@ -135,7 +135,7 @@ export function RowsFixture({ config, ready }: { config: any; ready: () => void 
     ready();
   }, [config, opens, tab, ready]);
   return (
-    <ZCodeIntlProvider initialLocale="en-US">
+    <LingIntlProvider initialLocale="en-US">
       <TabStoreProvider>
         <PluginUiWorkspaceProvider onOpenSidePane={open}>
           <PluginUiSessionProvider
@@ -168,6 +168,6 @@ export function RowsFixture({ config, ready }: { config: any; ready: () => void 
           </PluginUiSessionProvider>
         </PluginUiWorkspaceProvider>
       </TabStoreProvider>
-    </ZCodeIntlProvider>
+    </LingIntlProvider>
   );
 }

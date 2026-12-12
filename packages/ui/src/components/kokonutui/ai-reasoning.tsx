@@ -27,9 +27,9 @@ import {
   TID_V4_ROW,
   testId,
 } from "@ling/shared/test-ids";
-import type { ReasoningRow, ToolCallRow } from "@ling/shared/zcode-protocol-v4";
+import type { ReasoningRow, ToolCallRow } from "@ling/shared/ling-protocol-v4";
 import { cn } from "@/components/lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { useBottomFollowingScroll } from "@/mentions/components/scrollMask.js";
 import {
   reasoningKind,
@@ -571,7 +571,7 @@ export function ReasoningTimeline({
   onOpenSource?: (url: string) => void;
   readOnly?: boolean;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const { taskRunning, tailRowId } = useContext(SummaryGroupBoundaryContext);
   const tail = items.at(-1)?.row;
   if (!tail) return null;

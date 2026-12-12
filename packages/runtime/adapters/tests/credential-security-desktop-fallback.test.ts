@@ -10,7 +10,7 @@ import {
   type CredentialKeyStore,
   type CredentialStoreResetEvent,
 } from "@ling/shared/credential-security";
-import { createSharedZCodeCredentialStore } from "../src/auth/shared-credentials.js";
+import { createSharedLingCredentialStore } from "../src/auth/shared-credentials.js";
 
 // 回退开关是进程级的：本文件独立运行（vitest 按文件隔离），模拟开启回退的 Desktop Main
 // （macOS、Windows、Linux 相同）。未开启时的默认行为（Server/独立 CLI）由
@@ -42,7 +42,7 @@ function nextReset(): Promise<CredentialStoreResetEvent> {
 }
 
 async function setup() {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-desktop-key-fallback-"));
+  const dir = await mkdtemp(join(tmpdir(), "ling-desktop-key-fallback-"));
   dirs.push(dir);
   return {
     dir,
@@ -114,16 +114,16 @@ describe("Desktop private file key fallback", () => {
   it("saves a login without the OS store and reuses the private key without touching it", async () => {
     const fixture = await setup();
     const first = unavailableKeyStore();
-    const store = createSharedZCodeCredentialStore({
+    const store = createSharedLingCredentialStore({
       filePath: fixture.file,
       cipher: createSystemCredentialCipher({ filePath: fixture.file, env: {}, ...first }),
     });
     const before = fallbacks;
-    await store.save("zcodejwttoken", "fallback-login-token");
+    await store.save("lingjwttoken", "fallback-login-token");
     expect(fallbacks).toBe(before + 1);
     // 回退时带上系统库失败的阶段，便于排查；不含原生错误正文。
     expect(lastFallbackReason).toEqual({ stage: "read" });
-    expect(JSON.parse(await readFile(fixture.file, "utf8")).zcodejwttoken).toMatch(/^enc:v2:env:/);
+    expect(JSON.parse(await readFile(fixture.file, "utf8")).lingjwttoken).toMatch(/^enc:v2:env:/);
     // 修复原因：本文件由 Linux 专用扩展为全平台后，0600 断言在 Windows 上恒失败（stat 报 0666）。
     // Windows 没有 POSIX 权限位，私有文件依赖用户目录的 NTFS ACL（见凭据存储 spec），与同目录
     // credential-security.test.ts 一致，只在非 Windows 上断言权限。
@@ -133,11 +133,11 @@ describe("Desktop private file key fallback", () => {
     await expect(readFile(fixture.sourceFile, "utf8")).rejects.toHaveProperty("code", "ENOENT");
 
     const next = unavailableKeyStore();
-    const reopened = createSharedZCodeCredentialStore({
+    const reopened = createSharedLingCredentialStore({
       filePath: fixture.file,
       cipher: createSystemCredentialCipher({ filePath: fixture.file, env: {}, ...next }),
     });
-    expect(await reopened.load("zcodejwttoken")).toBe("fallback-login-token");
+    expect(await reopened.load("lingjwttoken")).toBe("fallback-login-token");
     expect(next.calls).toEqual({ get: 0, set: 0 });
     expect(fallbacks).toBe(before + 1);
   });
@@ -147,9 +147,9 @@ describe("Desktop private file key fallback", () => {
     const legacy = createLegacyCredentialCipher({});
     await writeFile(
       fixture.file,
-      JSON.stringify({ zcodejwttoken: legacy.encrypt("legacy-token"), plain: "plain-value" }),
+      JSON.stringify({ lingjwttoken: legacy.encrypt("legacy-token"), plain: "plain-value" }),
     );
-    const store = createSharedZCodeCredentialStore({
+    const store = createSharedLingCredentialStore({
       filePath: fixture.file,
       cipher: createSystemCredentialCipher({
         filePath: fixture.file,
@@ -157,12 +157,12 @@ describe("Desktop private file key fallback", () => {
         ...unavailableKeyStore(),
       }),
     });
-    expect(await store.loadMany(["zcodejwttoken", "plain"])).toEqual({
-      zcodejwttoken: "legacy-token",
+    expect(await store.loadMany(["lingjwttoken", "plain"])).toEqual({
+      lingjwttoken: "legacy-token",
       plain: "plain-value",
     });
     const raw = JSON.parse(await readFile(fixture.file, "utf8"));
-    expect(raw.zcodejwttoken).toMatch(/^enc:v2:env:/);
+    expect(raw.lingjwttoken).toMatch(/^enc:v2:env:/);
     expect(raw.plain).toMatch(/^enc:v2:env:/);
   });
 
@@ -272,12 +272,12 @@ describe("Desktop automatic reset of a bound credential store", () => {
       );
 
       // 同一进程无需重启：失败缓存已清除，重新登录走回退并只清空一次。
-      const store = createSharedZCodeCredentialStore({ filePath: fixture.file, cipher });
-      await store.save("zcodejwttoken", "after-reset");
-      expect(JSON.parse(await readFile(fixture.file, "utf8")).zcodejwttoken).toMatch(
+      const store = createSharedLingCredentialStore({ filePath: fixture.file, cipher });
+      await store.save("lingjwttoken", "after-reset");
+      expect(JSON.parse(await readFile(fixture.file, "utf8")).lingjwttoken).toMatch(
         /^enc:v2:env:/,
       );
-      const reopened = createSharedZCodeCredentialStore({
+      const reopened = createSharedLingCredentialStore({
         filePath: fixture.file,
         cipher: createSystemCredentialCipher({
           filePath: fixture.file,
@@ -285,7 +285,7 @@ describe("Desktop automatic reset of a bound credential store", () => {
           ...unavailableKeyStore(),
         }),
       });
-      expect(await reopened.load("zcodejwttoken")).toBe("after-reset");
+      expect(await reopened.load("lingjwttoken")).toBe("after-reset");
       expect(await backups(fixture, "credentials.json.key-unavailable-")).toHaveLength(1);
     },
   );
@@ -341,7 +341,7 @@ describe("Desktop automatic reset of a bound credential store", () => {
     const fixture = await setup();
     await writeFile(fixture.file, JSON.stringify({ plain: "plain-value" }));
     await writeFile(fixture.secretFile, "short", { mode: 0o600 });
-    const store = createSharedZCodeCredentialStore({
+    const store = createSharedLingCredentialStore({
       filePath: fixture.file,
       cipher: createSystemCredentialCipher({
         filePath: fixture.file,
@@ -424,7 +424,7 @@ describe("Desktop automatic reset of a bound credential store", () => {
 describe("new OS ciphertext requires an OS source marker", () => {
   it("rejects a stale cached OS key writing after the store was reset", async () => {
     const fixture = await setup();
-    const store = createSharedZCodeCredentialStore({
+    const store = createSharedLingCredentialStore({
       filePath: fixture.file,
       cipher: createSystemCredentialCipher({
         filePath: fixture.file,
@@ -448,7 +448,7 @@ describe("new OS ciphertext requires an OS source marker", () => {
     const fixture = await setup();
     const keychain = sharedKeychain();
     const storeOf = () =>
-      createSharedZCodeCredentialStore({
+      createSharedLingCredentialStore({
         filePath: fixture.file,
         cipher: createSystemCredentialCipher({
           filePath: fixture.file,
@@ -500,13 +500,13 @@ describe("new OS ciphertext requires an OS source marker", () => {
         return encrypted;
       },
     };
-    const writer = createSharedZCodeCredentialStore({ filePath: fixture.file, cipher: bridged });
+    const writer = createSharedLingCredentialStore({ filePath: fixture.file, cipher: bridged });
     await writer.save("old", "old-value");
     holdNextReply = true;
     const stale = errorCode(writer.save("new", "stale-value"));
     await held;
     keychain.remove();
-    const desktop = createSharedZCodeCredentialStore({
+    const desktop = createSharedLingCredentialStore({
       filePath: fixture.file,
       cipher: createSystemCredentialCipher({
         filePath: fixture.file,
@@ -529,7 +529,7 @@ describe("new OS ciphertext requires an OS source marker", () => {
   it("keeps existing OS ciphertext without a marker when another writer rewrites the record", async () => {
     const fixture = await setup();
     await writeFile(fixture.file, JSON.stringify({ legacy: OS_VALUE }));
-    const store = createSharedZCodeCredentialStore({
+    const store = createSharedLingCredentialStore({
       filePath: fixture.file,
       cipher: createSystemCredentialCipher({
         filePath: fixture.file,
@@ -545,7 +545,7 @@ describe("new OS ciphertext requires an OS source marker", () => {
   it("allows env ciphertext in a store pinned to the OS source", async () => {
     const fixture = await setup();
     await writeFile(fixture.sourceFile, "os\n");
-    const store = createSharedZCodeCredentialStore({
+    const store = createSharedLingCredentialStore({
       filePath: fixture.file,
       cipher: createSystemCredentialCipher({
         filePath: fixture.file,

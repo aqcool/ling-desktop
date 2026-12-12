@@ -52,7 +52,7 @@ function verifyBashEmbeddedSearch(plan) {
     "pnpm",
     [
       "--dir",
-      join(repoRoot, "tools/zcode-cli"),
+      join(repoRoot, "tools/ling-cli"),
       "exec",
       "vitest",
       "run",
@@ -146,7 +146,7 @@ async function main() {
     process.platform === "darwin" || process.platform === "linux" || process.platform === "win32",
     "this E2E must run on macOS, Linux, or Windows",
   );
-  const e2eRoot = mkdtempSync(join(tmpdir(), "zcode-native-search-e2e-"));
+  const e2eRoot = mkdtempSync(join(tmpdir(), "ling-native-search-e2e-"));
 
   try {
     const plan = await resolveNativeSearchPlan(join(e2eRoot, "runtime-tools"));

@@ -19,13 +19,13 @@ import { candidateBaseDirs } from "./bundled-plugins.js";
  * 它不是插件：不进官方市场目录、没有启停开关、不能卸载，也不出现在设置页与 `$` 引用面板。
  * 产品功能的工具由 runtime 注册，教模型使用这些工具的技能必须同样不可移除——
  * 2026-09-19 的「/workflow 消失」事故根因就是 dynamic-workflows 技能与命令都住在
- * 用户可卸载的 zcode-guide 插件里（docs/dynamic-workflow/authoring.md「The `/workflow` command and the skill」）。
+ * 用户可卸载的 ling-guide 插件里（docs/dynamic-workflow/authoring.md「The `/workflow` command and the skill」）。
  *
  * 三种运行形态解析到同一个 skills 目录：
  * - 开发态 / Electron 桌面：沿官方插件同款候选目录在入口旁找到 `packages/bundled-skills`，原地读取，不拷贝。
- * - SEA 二进制：资产内嵌在 `zcode-bundled-skills/` 前缀下，首启按内容 hash 解压到
+ * - SEA 二进制：资产内嵌在 `ling-bundled-skills/` 前缀下，首启按内容 hash 解压到
  *   `<cli storage>/bundled-skills/<hash>/`；目录名即内容身份，重复启动幂等，并发只会有一个赢家。
- * - 远端主机：prepare-prebuilds 把目录 stage 到远端 zcode.cjs 旁，与桌面同路。
+ * - 远端主机：prepare-prebuilds 把目录 stage 到远端 ling.cjs 旁，与桌面同路。
  */
 
 export const BUNDLED_SKILL_PACK_DIRECTORY_NAME = "bundled-skills";
@@ -47,9 +47,9 @@ const BUNDLED_SKILL_PACK_ROOT_CANDIDATES = [
   `../../${BUNDLED_SKILL_PACK_DIRECTORY_NAME}`,
 ] as const;
 
-export const SEA_BUNDLED_SKILL_ASSET_PREFIX = "zcode-bundled-skills/";
+export const SEA_BUNDLED_SKILL_ASSET_PREFIX = "ling-bundled-skills/";
 const SEA_BUNDLED_SKILL_MANIFEST_ASSET_KEY = `${SEA_BUNDLED_SKILL_ASSET_PREFIX}manifest.json`;
-const SEED_MARKER_FILE = ".zcode-bundled-skills-seed.json";
+const SEED_MARKER_FILE = ".ling-bundled-skills-seed.json";
 
 /**
  * 排在所有插件根之后（adapters 的插件根从 FIRST_PLUGIN_PRIORITY 起步进）：同名技能按发现顺序取先者，

@@ -13,7 +13,7 @@ const FAKE_HOME = await vi.hoisted(async () => {
     import("node:os"),
     import("node:path"),
   ]);
-  return await makeTemp(joinPath(osTmpdir(), "zcode-plugin-secrets-home-"));
+  return await makeTemp(joinPath(osTmpdir(), "ling-plugin-secrets-home-"));
 });
 vi.mock("node:os", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:os")>();
@@ -22,20 +22,20 @@ vi.mock("node:os", async (importOriginal) => {
 
 import { createConfig } from "@ling/adapters/config";
 import type { Logger } from "@ling/contracts";
-import { zcodePluginsListResultSchema } from "@ling/shared";
+import { lingPluginsListResultSchema } from "@ling/shared";
 import { resolveStartupPlugins } from "../src/app/startup-marks.js";
-import type { ZCodeAppOptions } from "../src/app/types.js";
+import type { LingAppOptions } from "../src/app/types.js";
 import {
-  configureZCodePlugin,
-  installZCodeMarketplacePlugin,
-  resetZCodePluginConfig,
-  resolveZCodePlugins,
-  uninstallZCodeMarketplacePlugin,
+  configureLingPlugin,
+  installLingMarketplacePlugin,
+  resetLingPluginConfig,
+  resolveLingPlugins,
+  uninstallLingMarketplacePlugin,
 } from "../src/plugins.js";
 import { StartupTimer } from "../src/startup-logging.js";
-import { configurePlugin, listPlugins } from "../src/zcode-protocol/plugins.js";
-import { readPluginUserOptions } from "../src/zcode-protocol/plugin-user-options.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import { configurePlugin, listPlugins } from "../src/ling-protocol/plugins.js";
+import { readPluginUserOptions } from "../src/ling-protocol/plugin-user-options.js";
+import type { LingProtocolAgentServerContext } from "../src/ling-protocol/server-types.js";
 
 const PLUGIN_NAME = "secret-plugin";
 const PLUGIN_ID = `${PLUGIN_NAME}@inline`;
@@ -69,7 +69,7 @@ describe("plugin sensitive option storage", () => {
       });
       await writeTestFile(configPath, repositoryConfig);
 
-      const before = await resolveZCodePlugins(fixture.userOptions());
+      const before = await resolveLingPlugins(fixture.userOptions());
       expect(authorizationHeader(before.mcpServers[API_SERVER])).toBe("Bearer user-secret");
       expect(before.plugins.find((plugin) => plugin.id === PLUGIN_ID)?.configuredOptions).toEqual({
         token: "user-secret",
@@ -78,7 +78,7 @@ describe("plugin sensitive option storage", () => {
       expect(await readFile(configPath, "utf8")).toBe(repositoryConfig);
       expect(existsSync(fixture.secretsPath)).toBe(false);
 
-      await configureZCodePlugin({
+      await configureLingPlugin({
         ...fixture.userOptions(),
         pluginId: PLUGIN_ID,
         scope: "workspace",
@@ -88,26 +88,26 @@ describe("plugin sensitive option storage", () => {
         [fixture.root]: { [PLUGIN_ID]: { region: "saved-region" } },
       });
       expect(JSON.parse(await readFile(configPath, "utf8")).plugins.options[PLUGIN_ID]).toEqual({});
-      const after = await resolveZCodePlugins(fixture.userOptions());
+      const after = await resolveLingPlugins(fixture.userOptions());
       expect(after.plugins.find((plugin) => plugin.id === PLUGIN_ID)?.configuredOptions).toEqual({
         token: "user-secret",
         region: "saved-region",
       });
       const otherRoot = join(fixture.root, "other-repository");
       await mkdir(join(otherRoot, ".git"), { recursive: true });
-      const other = await resolveZCodePlugins(fixture.userOptions(otherRoot));
+      const other = await resolveLingPlugins(fixture.userOptions(otherRoot));
       expect(
         other.plugins.find((plugin) => plugin.id === PLUGIN_ID)?.configuredOptions.region,
       ).toBe("user-region");
 
-      await configureZCodePlugin({
+      await configureLingPlugin({
         ...fixture.userOptions(),
         pluginId: PLUGIN_ID,
         scope: "workspace",
         options: {},
         clearOptionKeys: ["region"],
       });
-      const cleared = await resolveZCodePlugins(fixture.userOptions());
+      const cleared = await resolveLingPlugins(fixture.userOptions());
       expect(
         cleared.plugins.find((plugin) => plugin.id === PLUGIN_ID)?.configuredOptions.region,
       ).toBe("user-region");
@@ -116,7 +116,7 @@ describe("plugin sensitive option storage", () => {
 
   it("1. stores a configured sensitive key only in the private file", async () => {
     await withFixture(async (fixture) => {
-      await configureZCodePlugin({
+      await configureLingPlugin({
         ...fixture.userOptions(),
         options: { region: "eu", token: "s3cret-user" },
         pluginId: PLUGIN_ID,
@@ -140,7 +140,7 @@ describe("plugin sensitive option storage", () => {
     await withFixture(async (fixture) => {
       await fixture.writeUserConfig({ [PLUGIN_ID]: { token: "legacy-secret" } });
 
-      const before = await resolveZCodePlugins(fixture.userOptions());
+      const before = await resolveLingPlugins(fixture.userOptions());
       expect(authorizationHeader(before.mcpServers[API_SERVER])).toBe("Bearer legacy-secret");
       // 不在启动时迁移：只读解析不创建私有文件，也不改写 config.json。
       expect(existsSync(fixture.secretsPath)).toBe(false);
@@ -149,7 +149,7 @@ describe("plugin sensitive option storage", () => {
       });
 
       // 只保存普通键：UI 不回传敏感值，旧明文仍要在这次保存里迁走。
-      await configureZCodePlugin({
+      await configureLingPlugin({
         ...fixture.userOptions(),
         options: { region: "eu" },
         pluginId: PLUGIN_ID,
@@ -161,7 +161,7 @@ describe("plugin sensitive option storage", () => {
       const userConfigText = await readFile(fixture.userConfigPath, "utf8");
       expect(userConfigText).not.toContain("legacy-secret");
       expect(JSON.parse(userConfigText).plugins.options[PLUGIN_ID]).toEqual({ region: "eu" });
-      const after = await resolveZCodePlugins(fixture.userOptions());
+      const after = await resolveLingPlugins(fixture.userOptions());
       expect(authorizationHeader(after.mcpServers[API_SERVER])).toBe("Bearer legacy-secret");
     });
   });
@@ -186,7 +186,7 @@ describe("plugin sensitive option storage", () => {
           workingDirectory: fixture.root,
         }),
         env: {},
-        options: { pluginStorageRoot: fixture.pluginStorageRoot } as ZCodeAppOptions,
+        options: { pluginStorageRoot: fixture.pluginStorageRoot } as LingAppOptions,
         startupTimer: createNoopStartupTimer(),
         workingDirectory: fixture.root,
       });
@@ -207,13 +207,13 @@ describe("plugin sensitive option storage", () => {
       await mkdir(join(repositoryRoot, ".git"), { recursive: true });
       await mkdir(nestedRoot, { recursive: true });
 
-      await configureZCodePlugin({
+      await configureLingPlugin({
         ...fixture.userOptions(repositoryRoot),
         options: { token: "outer-secret" },
         pluginId: PLUGIN_ID,
         scope: "workspace",
       });
-      await configureZCodePlugin({
+      await configureLingPlugin({
         ...fixture.userOptions(nestedRoot),
         options: { token: "inner-secret" },
         pluginId: PLUGIN_ID,
@@ -233,20 +233,20 @@ describe("plugin sensitive option storage", () => {
         expect(JSON.parse(workspaceConfig).plugins.options[PLUGIN_ID]).toEqual({});
       }
 
-      const nested = await resolveZCodePlugins(fixture.userOptions(nestedRoot));
+      const nested = await resolveLingPlugins(fixture.userOptions(nestedRoot));
       expect(authorizationHeader(nested.mcpServers[API_SERVER])).toBe("Bearer inner-secret");
-      const outer = await resolveZCodePlugins(fixture.userOptions(repositoryRoot));
+      const outer = await resolveLingPlugins(fixture.userOptions(repositoryRoot));
       expect(authorizationHeader(outer.mcpServers[API_SERVER])).toBe("Bearer outer-secret");
 
       // 清掉最内层的值后回落到外层 workspace 的私有值。
-      await configureZCodePlugin({
+      await configureLingPlugin({
         ...fixture.userOptions(nestedRoot),
         clearOptionKeys: ["token"],
         options: {},
         pluginId: PLUGIN_ID,
         scope: "workspace",
       });
-      const fallback = await resolveZCodePlugins(fixture.userOptions(nestedRoot));
+      const fallback = await resolveLingPlugins(fixture.userOptions(nestedRoot));
       expect(authorizationHeader(fallback.mcpServers[API_SERVER])).toBe("Bearer outer-secret");
       expect((await readJson(fixture.secretsPath)).workspaces).toEqual({
         [repositoryRoot]: { [PLUGIN_ID]: { token: "outer-secret" } },
@@ -255,11 +255,11 @@ describe("plugin sensitive option storage", () => {
   });
 
   it("5. keeps plugins/list filtered and returns user values from plugins/readUserOptions", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-secrets-protocol-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-secrets-protocol-"));
     const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
     const secretsPath = join(FAKE_HOME, ".ling", "cli", SECRETS_FILE);
     const pluginRoot = join(root, PLUGIN_NAME);
-    const context = {} as ZCodeProtocolAgentServerContext;
+    const context = {} as LingProtocolAgentServerContext;
     const workspace = { workspacePath: root, workspaceKey: root };
     try {
       await writePluginManifest(pluginRoot);
@@ -274,7 +274,7 @@ describe("plugin sensitive option storage", () => {
       expect((await readJson(secretsPath)).user).toEqual({
         [PLUGIN_ID]: { token: "protocol-secret" },
       });
-      const listed = zcodePluginsListResultSchema.parse(
+      const listed = lingPluginsListResultSchema.parse(
         await listPlugins(context, { workspace, configScope: "user" }),
       );
       expect(JSON.stringify(listed)).not.toContain("protocol-secret");
@@ -297,12 +297,12 @@ describe("plugin sensitive option storage", () => {
 
   it("6. removes private entries on reset and on uninstall", async () => {
     await withFixture(async (fixture) => {
-      await configureZCodePlugin({
+      await configureLingPlugin({
         ...fixture.userOptions(),
         options: { token: "user-secret" },
         pluginId: PLUGIN_ID,
       });
-      await configureZCodePlugin({
+      await configureLingPlugin({
         ...fixture.userOptions(),
         options: { token: "workspace-secret" },
         pluginId: PLUGIN_ID,
@@ -310,7 +310,7 @@ describe("plugin sensitive option storage", () => {
       });
 
       // workspace「恢复继承」只删启用覆盖，与 config.json 同语义：workspace 私有值保留。
-      await resetZCodePluginConfig({
+      await resetLingPluginConfig({
         ...fixture.userOptions(),
         pluginId: PLUGIN_ID,
         scope: "workspace",
@@ -318,7 +318,7 @@ describe("plugin sensitive option storage", () => {
       expect((await readJson(fixture.secretsPath)).workspaces).toEqual({
         [fixture.root]: { [PLUGIN_ID]: { token: "workspace-secret" } },
       });
-      await resetZCodePluginConfig({ ...fixture.userOptions(), pluginId: PLUGIN_ID });
+      await resetLingPluginConfig({ ...fixture.userOptions(), pluginId: PLUGIN_ID });
       expect((await readJson(fixture.secretsPath)).user).toEqual({});
 
       const marketplacePluginId = "hello@lazy-market";
@@ -338,7 +338,7 @@ describe("plugin sensitive option storage", () => {
         }),
       );
 
-      const removed = await uninstallZCodeMarketplacePlugin({
+      const removed = await uninstallLingMarketplacePlugin({
         ...fixture.userOptions(),
         pluginId: marketplacePluginId,
       });
@@ -357,7 +357,7 @@ describe("plugin sensitive option storage", () => {
       const corrupt = '{"version":1,"user":{"secret-plugin@inline":{"token":"corrupt-secret"';
       await writeTestFile(fixture.secretsPath, corrupt);
 
-      const outcome = await resolveZCodePlugins(fixture.userOptions());
+      const outcome = await resolveLingPlugins(fixture.userOptions());
 
       const diagnostic = outcome.diagnostics.find(
         (item) => item.code === "plugin_secrets_unreadable",
@@ -376,7 +376,7 @@ describe("plugin sensitive option storage", () => {
       expect(await readFile(join(fixture.root, backups[0] ?? ""), "utf8")).toBe(corrupt);
 
       // 下一次保存把损坏文件替换成有效内容，备份留着。
-      await configureZCodePlugin({
+      await configureLingPlugin({
         ...fixture.userOptions(),
         options: { token: "fresh-secret" },
         pluginId: PLUGIN_ID,
@@ -387,7 +387,7 @@ describe("plugin sensitive option storage", () => {
         workspaces: {},
       });
       expect(existsSync(join(fixture.root, backups[0] ?? ""))).toBe(true);
-      const healed = await resolveZCodePlugins(fixture.userOptions());
+      const healed = await resolveLingPlugins(fixture.userOptions());
       expect(healed.diagnostics.some((item) => item.code === "plugin_secrets_unreadable")).toBe(
         false,
       );
@@ -410,7 +410,7 @@ interface Fixture {
 }
 
 async function withFixture(run: (fixture: Fixture) => Promise<void>): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-plugin-secrets-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-plugin-secrets-"));
   const pluginRoot = join(root, PLUGIN_NAME);
   const userConfigPath = join(root, "user-config.json");
   const writeUserConfig = async (options?: Record<string, Record<string, unknown>>) =>
@@ -442,7 +442,7 @@ async function withFixture(run: (fixture: Fixture) => Promise<void>): Promise<vo
 
 async function writePluginManifest(pluginRoot: string): Promise<void> {
   await writeTestFile(
-    join(pluginRoot, ".zcode-plugin", "plugin.json"),
+    join(pluginRoot, ".ling-plugin", "plugin.json"),
     JSON.stringify({
       name: PLUGIN_NAME,
       userConfig: {
@@ -491,7 +491,7 @@ async function installMarketplacePlugin(fixture: Fixture): Promise<void> {
     join(marketplaceRoot, "plugins", "hello", ".claude-plugin", "plugin.json"),
     JSON.stringify({ name: "hello", userConfig: { token: { sensitive: true } } }),
   );
-  await installZCodeMarketplacePlugin({
+  await installLingMarketplacePlugin({
     ...fixture.userOptions(),
     marketplace: "lazy-market",
     pluginName: "hello",

@@ -1,5 +1,5 @@
 import {
-  createZCodeApp,
+  createLingApp,
   startProcessProviderRegistryRuntime,
 } from "../../../../../../packages/runtime/workspace/dist/index.js";
 
@@ -9,7 +9,7 @@ const providers = await startProcessProviderRegistryRuntime(process.env);
 const options = JSON.parse(process.argv[3] ?? "{}");
 const recordingTool = "mcp__catalog__lookup";
 const recordedRequests = [];
-const app = await createZCodeApp({
+const app = await createLingApp({
   providerRegistry: providers.runtime.registryService,
   configuredDefaultModelSelection: providers.configuredDefaultModelSelection,
   env: process.env,

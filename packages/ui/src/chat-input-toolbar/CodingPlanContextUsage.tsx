@@ -8,7 +8,7 @@ import {
 import { cn } from "@/components/lib/utils.js";
 import { CodingPlanUsageHeaderAction } from "@/chat-input-toolbar/CodingPlanUsageHeaderAction.js";
 import { CodingPlanUsageNotice } from "@/chat-input-toolbar/CodingPlanUsageNotice.js";
-import type { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import type { useLingIntl } from "@/i18n/IntlProvider.js";
 import {
   findCodingPlanQuotaLimit,
   formatQuotaRemainingPercentage,
@@ -163,7 +163,7 @@ export function ChatCodingPlanUsageRemainingPanel({
   separated = false,
 }: {
   config: ChatCodingPlanUsageRemainingConfig;
-  intl: ReturnType<typeof useZCodeIntl>["intl"];
+  intl: ReturnType<typeof useLingIntl>["intl"];
   locale: string;
   separated?: boolean;
 }) {
@@ -329,9 +329,9 @@ export function ChatCodingPlanUsageRemainingPanel({
           <ChatCodingPlanMcpUsageMeter
             color={mcpQuotaMeter.color}
             description={intl.formatMessage({
-              id: "sidebar.usage.plan.zcodeMcpDescription",
+              id: "sidebar.usage.plan.lingMcpDescription",
             })}
-            label={intl.formatMessage({ id: "sidebar.usage.plan.zcodeMcp" })}
+            label={intl.formatMessage({ id: "sidebar.usage.plan.lingMcp" })}
             percentage={getQuotaRemainingPercentage(mcpQuotaMeter.limit)}
             primaryQuotaCount={primaryQuotaMeters.length}
             resetTime={mcpQuotaMeter.resetTime}

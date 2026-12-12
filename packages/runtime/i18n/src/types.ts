@@ -2,7 +2,7 @@ import type { SupportedLocale } from "@ling/contracts";
 
 export type { SupportedLocale, UiLocale } from "@ling/contracts";
 
-export interface ZCodeCopy {
+export interface LingCopy {
   cli: CliCopy;
   locale: SupportedLocale;
   tui: TuiCopy;

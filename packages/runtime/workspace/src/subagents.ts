@@ -17,14 +17,14 @@ import {
   type PluginSubagentModelSelectionOverrides,
 } from "@ling/shared";
 
-interface LoadZCodeAgentProfilesInput {
+interface LoadLingAgentProfilesInput {
   logger?: Logger;
   storageRoot: string;
   workingDirectory: string;
   additionalDirectories?: readonly string[];
 }
 
-interface LoadZCodeAgentProfilesResult {
+interface LoadLingAgentProfilesResult {
   builtInModelSelectionOverrides: BuiltInSubagentModelSelectionOverrides;
   pluginAgentModelSelectionOverrides: PluginSubagentModelSelectionOverrides;
   diagnostics: AgentProfileParseDiagnostic[];
@@ -47,9 +47,9 @@ interface ParsedPluginAgentProfile {
 
 const RESERVED_AGENT_NAMES = new Set(["general-purpose", "Explore"]);
 
-export async function loadZCodeAgentProfiles(
-  input: LoadZCodeAgentProfilesInput,
-): Promise<LoadZCodeAgentProfilesResult> {
+export async function loadLingAgentProfiles(
+  input: LoadLingAgentProfilesInput,
+): Promise<LoadLingAgentProfilesResult> {
   const migration = await migrateUserSubagentMarkdown(join(input.storageRoot, "agents"));
   await migrateSubagentStateFile(join(input.storageRoot, "v2", "agents-state.json"));
   const roots: Array<{ path: string; source: "user" | "project"; namespace?: string }> = [
@@ -133,7 +133,7 @@ export function loadPluginAgentTemplates(
 export function resolvePluginAgentProfiles(
   input: LoadPluginAgentProfilesInput,
   templates: ReturnType<typeof loadPluginAgentTemplates>,
-): LoadZCodeAgentProfilesResult {
+): LoadLingAgentProfilesResult {
   const diagnostics = [...templates.diagnostics];
   const parsedProfiles = templates.profiles;
   const reservedProfileNames = new Set([

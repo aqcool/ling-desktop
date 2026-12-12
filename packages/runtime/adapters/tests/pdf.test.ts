@@ -57,7 +57,7 @@ describe("Poppler PDF adapter", () => {
       timeoutMs: 120_000,
     });
     expect(dirname((requests[1]!.command as { args: string[] }).args.at(-1)!)).toMatch(
-      new RegExp(`^${escapeRegExp(tempRoot)}/zcode-read-pdf-`, "u"),
+      new RegExp(`^${escapeRegExp(tempRoot)}/ling-read-pdf-`, "u"),
     );
     expect(basename((requests[1]!.command as { args: string[] }).args.at(-1)!)).toBe("page");
   });
@@ -432,7 +432,7 @@ function stream(text: string) {
 }
 
 async function temporaryRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-pdf-adapter-test-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-pdf-adapter-test-"));
   roots.push(root);
   return root;
 }

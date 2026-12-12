@@ -1,5 +1,5 @@
 export type SettingsSyncAgent =
-  | "zcode"
+  | "ling"
   | "claudeCode"
   | "codexCli"
   | "openCode"

@@ -20,11 +20,11 @@ import {
 import { installGenUiTweakRuntime } from "./genUiTweakRuntime.js";
 
 const initial = JSON.parse(
-  document.getElementById("zcode-gen-ui-initial-state")?.textContent ?? "null",
+  document.getElementById("ling-gen-ui-initial-state")?.textContent ?? "null",
 ) as unknown;
 let state: GenUiWidgetState | null =
   initial === null ? null : genUiWidgetStateSchema.parse(initial);
-const app = new App({ name: "zcode-gen-ui", version: "1" }, {}, { autoResize: false });
+const app = new App({ name: "ling-gen-ui", version: "1" }, {}, { autoResize: false });
 
 function observeContentSize() {
   const body = document.body;
@@ -178,7 +178,7 @@ const api = Object.freeze({
     if (result.isError) throw new Error("External link was denied");
   },
 });
-Object.defineProperty(window, "zcode", { value: api, writable: false, configurable: false });
+Object.defineProperty(window, "ling", { value: api, writable: false, configurable: false });
 const openAnchor = (event: MouseEvent) => {
   if (event.defaultPrevented || (event.button !== 0 && event.button !== 1)) return;
   const anchor = event.composedPath().find((node) => node instanceof HTMLAnchorElement);

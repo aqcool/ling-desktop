@@ -32,7 +32,7 @@ async function screenshot(name: string) {
 async function preinstallPid() {
   return browser.electron.execute(
     (electron) =>
-      electron.app.getAppMetrics().find((metric) => metric.name === "zcode-preinstalled-tools")
+      electron.app.getAppMetrics().find((metric) => metric.name === "ling-preinstalled-tools")
         ?.pid ?? null,
   );
 }

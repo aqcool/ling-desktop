@@ -26,7 +26,7 @@ esac
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-GLM_RUNTIME_VERSION="$(node -e "const fs=require('fs');const source=fs.readFileSync('$REPO_ROOT/packages/shared/src/zcode-agent-runtime.ts','utf8');const match=source.match(/version:\\s*['\"]([^'\"]+)['\"]/);if(!match){throw new Error('Unable to parse ZCode Agent runtime version');}process.stdout.write(match[1]);")"
+GLM_RUNTIME_VERSION="$(node -e "const fs=require('fs');const source=fs.readFileSync('$REPO_ROOT/packages/shared/src/ling-agent-runtime.ts','utf8');const match=source.match(/version:\\s*['\"]([^'\"]+)['\"]/);if(!match){throw new Error('Unable to parse Ling Agent runtime version');}process.stdout.write(match[1]);")"
 LOCAL_PLATFORM="${LING_TARGET_OS:-$(uname -s | tr '[:upper:]' '[:lower:]')}"
 LOCAL_ARCH="${LING_TARGET_ARCH:-$(uname -m)}"
 
@@ -50,17 +50,17 @@ else
   OUTPUT_DIR="$REPO_ROOT/apps/desktop/mock-cdn/releases/$(node -p "require('$REPO_ROOT/package.json').version")/glm/$PLATFORM_KEY"
 fi
 
-BINARY_NAME="zcode-agent"
+BINARY_NAME="ling-agent"
 if [ "$PLATFORM" = "win32" ]; then
-  BINARY_NAME="zcode-agent.exe"
+  BINARY_NAME="ling-agent.exe"
 fi
 
-# Bugfix: GLM 二进制按 zcode-cli 版本发布，默认下载目录必须跟随 shared runtime 里的 glm.version。
-DOWNLOAD_BASE_URL="${GLM_BINARY_DOWNLOAD_BASE_URL:-http://${INTRANET_MACHINE_HOST}:12345/zcode/deps/zcode-cli-${GLM_RUNTIME_VERSION}}"
-# Bugfix：Windows 制品命名恢复为 zcode-windows-*.exe，避免继续请求错误文件名。
-DOWNLOAD_NAME="zcode-${PLATFORM}-${ARCH}"
+# Bugfix: GLM 二进制按 ling-cli 版本发布，默认下载目录必须跟随 shared runtime 里的 glm.version。
+DOWNLOAD_BASE_URL="${GLM_BINARY_DOWNLOAD_BASE_URL:-http://${INTRANET_MACHINE_HOST}:12345/ling/deps/ling-cli-${GLM_RUNTIME_VERSION}}"
+# Bugfix：Windows 制品命名恢复为 ling-windows-*.exe，避免继续请求错误文件名。
+DOWNLOAD_NAME="ling-${PLATFORM}-${ARCH}"
 if [ "$PLATFORM" = "win32" ]; then
-  DOWNLOAD_NAME="zcode-windows-${ARCH}.exe"
+  DOWNLOAD_NAME="ling-windows-${ARCH}.exe"
 fi
 DOWNLOAD_URL="${DOWNLOAD_BASE_URL}/${DOWNLOAD_NAME}"
 

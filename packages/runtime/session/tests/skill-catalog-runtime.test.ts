@@ -19,7 +19,7 @@ function skill(name: string): SkillMetadata {
     directory: `/workspace/.ling/skills/${name}`,
     rootPath: "/workspace/.ling/skills",
     scope: "project",
-    source: "zcode",
+    source: "ling",
     safeToAutoLoad: true,
     frontmatterKeys: ["name", "description"],
   };

@@ -39,8 +39,8 @@ import type {
   GitChangeSourceId,
   GitRepositorySummary,
   ModelSelection,
-  ZCodeProvider,
-  ZCodeTaskChangeSummary,
+  LingProvider,
+  LingTaskChangeSummary,
 } from "@ling/shared";
 import type {
   AttachmentRef,
@@ -52,8 +52,8 @@ import type {
   SessionErrorInfo,
   SessionModelTransition,
   V4ConversationFileChangesResult,
-} from "@ling/shared/zcode-protocol-v4";
-import { submissionModeSchema } from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
+import { submissionModeSchema } from "@ling/shared/ling-protocol-v4";
 import { logger } from "@/logger.js";
 import {
   PluginUiSessionProvider,
@@ -63,7 +63,7 @@ import {
 import { useExtensionWorkbenchPane } from "@/extension-slots/index.js";
 import { toast } from "@/components/ui/toast.js";
 import { cn } from "@/components/lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";
 import type { OpenAutomationsMain } from "@/lib/taskNavigationHistory.js";
@@ -81,9 +81,9 @@ import { useWorkflowRunJournalSummaries } from "@/hooks/useWorkflowRunJournalSum
 import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import { selectGenUiModelContext } from "@ling/shared/gen-ui";
 import { useWorkspaceHomePath } from "@/hooks/useWorkspaceHomePath.js";
-import { prepareWorkspaceWithZCodeSessionService } from "@/hooks/useWorkspacePrepare.js";
-import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
-import { parseModelPickerValue } from "@/lib/zcodeSessionProjection.js";
+import { prepareWorkspaceWithLingSessionService } from "@/hooks/useWorkspacePrepare.js";
+import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/lingCustomModelValue.js";
+import { parseModelPickerValue } from "@/lib/lingSessionProjection.js";
 import { prepareComposerRecentReceipt } from "@/lib/composerRecent.js";
 import { useComposerClientNamespace } from "@/hooks/useServices.js";
 import {
@@ -112,8 +112,8 @@ import { projectSessionConfigToTaskConfigOptions } from "@/v4/composer/sessionCo
 import { useDraftRuntimeRebuildGate } from "@/v4/composer/useDraftRuntimeRebuildGate.js";
 import { useDraftModelReadinessGate } from "@/v4/composer/useDraftModelReadinessGate.js";
 import { useSettings } from "@/hooks/useSettingService.js";
-import { useZCodeStoreWithDefault } from "@/store/StoreProvider.js";
-import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
+import { useLingStoreWithDefault } from "@/store/StoreProvider.js";
+import { useLingSessionStore } from "@/store/lingSessionStore.js";
 import {
   ConversationComposer,
   type ConversationComposerSendOptions,
@@ -216,7 +216,7 @@ import {
   hasChatLoadingBlockingActiveWork,
   hasChatLoadingBlockingInteraction,
 } from "@/v4/chatLoadingVisibility.js";
-import type { ZCodeUiError } from "@/lib/zcodeUiError.js";
+import type { LingUiError } from "@/lib/lingUiError.js";
 import {
   isModelNotInRegistryError,
   type ChatErrorBannerModelConfigTarget,
@@ -286,7 +286,7 @@ export interface SessionPaneProps {
   /** Prompt 模板埋点当前仅覆盖 Desktop；Web / 手机远控保留 UI 行为但不触发该事件。 */
   isDesktop?: boolean;
   compactForRemoteControl?: boolean;
-  provider?: ZCodeProvider;
+  provider?: LingProvider;
   onSessionCreated?: (sessionId: string, origin?: "draft-promotion") => void;
   /** deleteSession：删除当前会话后回到 draft（shell 起新草稿）。 */
   onSessionDeleted?: () => void;
@@ -319,7 +319,7 @@ export interface SessionPaneProps {
   gitDirtyFileCount?: number;
   gitWorktreeReviewSourceId?: GitChangeSourceId | null;
   gitWorktreeChangeSummary?: { added: number; removed: number } | null;
-  activeTaskChangeSummary?: ZCodeTaskChangeSummary | null;
+  activeTaskChangeSummary?: LingTaskChangeSummary | null;
   onRefreshGit?: () => void;
   onOpenGitReview?: (sourceId?: GitChangeSourceId) => void;
   onOpenBrowserUrl?: (url: string) => void;
@@ -376,7 +376,7 @@ const MAX_CONVERSATION_FILE_CHANGES_CACHE_ENTRIES = 20;
 function toComposerUiError(
   sessionId: string | null | undefined,
   error: SessionErrorInfo,
-): ZCodeUiError {
+): LingUiError {
   return {
     code: error.code,
     message: error.message,
@@ -576,24 +576,24 @@ export function SessionPane({
   } = useV4Conversation();
   const platform = useOptionalPlatform();
   const {
-    zcodeAgentService,
+    lingAgentService,
     oauthService,
     modelSelectionService,
     usageStatsService,
-    zcodeSessionService,
-    zcodeTaskService,
+    lingSessionService,
+    lingTaskService,
   } = useServices();
-  const { intl, locale, localeResolved } = useZCodeIntl();
+  const { intl, locale, localeResolved } = useLingIntl();
   const slashCommands = useSlashCommands(workspacePath, workspaceIdentity);
   const baseWorkspaceServices = useBaseWorkspaceServices();
   const composerClientNamespace = useComposerClientNamespace();
-  const composerProjectId = useZCodeSessionStore(
+  const composerProjectId = useLingSessionStore(
     (store) => store.getWorkspaceState(workspacePath, workspaceIdentity).draftProjectId,
   );
-  const draftWorktreeEnabled = useZCodeSessionStore((store) =>
+  const draftWorktreeEnabled = useLingSessionStore((store) =>
     Boolean(store.getWorkspaceState(workspacePath, workspaceIdentity).draftWorktree),
   );
-  const viewWorktreeCreation = useZCodeSessionStore((state) => state.viewWorktreeCreation);
+  const viewWorktreeCreation = useLingSessionStore((state) => state.viewWorktreeCreation);
   // worktree 被删除后，任务按"工作区目录失效"规则只读（docs/git/worktree.md §3.12）。
   const {
     cwd: sessionCwd,
@@ -610,7 +610,7 @@ export function SessionPane({
     () => resolveComposerScope(composerProjectId, workspaceIdentity, composerClientNamespace),
     [composerProjectId, workspaceIdentity, composerClientNamespace],
   );
-  const composerDraftGeneration = useZCodeSessionStore(
+  const composerDraftGeneration = useLingSessionStore(
     (store) => store.getWorkspaceState(workspacePath, workspaceIdentity).draftFocusVersion,
   );
   const pendingAtEntry = useMemo(() => {
@@ -720,7 +720,7 @@ export function SessionPane({
     [fileChanges, sessionId, snapshot?.logEpoch],
   );
   const [dismissedErrorKeys, setDismissedErrorKeys] = useState<readonly string[]>([]);
-  const [sendSubmissionError, setSendSubmissionError] = useState<ZCodeUiError | null>(null);
+  const [sendSubmissionError, setSendSubmissionError] = useState<LingUiError | null>(null);
   const [dropTargetController, handleDropTargetControllerChange] = useConversationDropTarget(
     onDropTargetControllerChange,
   );
@@ -797,7 +797,7 @@ export function SessionPane({
       generation: paneBindingRef.current.generation + 1,
     };
   }
-  const workspaceConfigOptions = useZCodeSessionStore(
+  const workspaceConfigOptions = useLingSessionStore(
     (store) => store.getWorkspaceState(workspacePath, workspaceIdentity).configOptions,
   );
   useEffect(() => {
@@ -813,7 +813,7 @@ export function SessionPane({
     // Bug 原因：V4 session 配置只存在 ConversationSnapshot，legacy task 配置桶一直为空；
     // 用户从 custom model 会话新建任务时，startDraft 只能继承 workspace 默认模型。
     // 这里仅把权威配置叠到完整目录并按 task 缓存，不改变 session 或 workspace 事实源。
-    useZCodeSessionStore
+    useLingSessionStore
       .getState()
       .setTaskConfigOptions(
         workspacePath,
@@ -860,19 +860,19 @@ export function SessionPane({
     // 生命周期边界，避免长时间 workbench 中 Set 随会话数增长。
     autoOpenedAssistantPptxKeysRef.current.clear();
   }, [sessionId, snapshot?.logEpoch, workspaceKey]);
-  const composerTextInsertRequest = useZCodeSessionStore(
+  const composerTextInsertRequest = useLingSessionStore(
     (store) => store.getWorkspaceState(workspacePath, workspaceIdentity).composerTextInsertRequest,
   );
-  const timelineBottomRequest = useZCodeSessionStore(
+  const timelineBottomRequest = useLingSessionStore(
     (store) => store.getWorkspaceState(workspacePath, workspaceIdentity).timelineBottomRequest,
   );
-  const draftRuntimeInvalidationVersion = useZCodeSessionStore(
+  const draftRuntimeInvalidationVersion = useLingSessionStore(
     (store) =>
       store.getWorkspaceState(workspacePath, workspaceIdentity).draftRuntimeInvalidationVersion,
   );
   const handleExternalTextInsertApplied = useCallback(
     (requestId: number) => {
-      useZCodeSessionStore
+      useLingSessionStore
         .getState()
         .clearComposerTextInsertRequest(workspacePath, requestId, workspaceIdentity);
     },
@@ -1063,7 +1063,7 @@ export function SessionPane({
     // Selection View。旧预热会话冻结了早期 fallback，即使最新 View 已包含当前账号连接，
     // Renderer 也会永久停在旧模型。未发送且无显式选择的草稿不是执行事实；View 更新时
     // 回收并按最新选择事实重建，已显式选择和正式会话仍保持冻结。
-    useZCodeSessionStore.getState().invalidateDraftRuntime(workspacePath, workspaceIdentity);
+    useLingSessionStore.getState().invalidateDraftRuntime(workspacePath, workspaceIdentity);
   }, [draftConfigRef, modelSelectionView?.revision, sessionId, workspaceIdentity, workspacePath]);
   const createSubmissionFromComposer = useMemo(
     () => createSubmissionConfigReader(draftConfigRef, modelSelectionView),
@@ -1181,8 +1181,8 @@ export function SessionPane({
 
   // 注入模式对齐 PermissionDialog：theme/codePreviewSettings 在宿主取 store，
   // 经稳定引用的 rowContext 下发给 memo 行组件（MessageResponse/ToolCallBlocks）。
-  const theme = useZCodeStoreWithDefault((state) => state.theme, "system");
-  const codePreviewSettings = useZCodeStoreWithDefault(
+  const theme = useLingStoreWithDefault((state) => state.theme, "system");
+  const codePreviewSettings = useLingStoreWithDefault(
     (state) => state.codePreviewSettings,
     DEFAULT_CODE_PREVIEW_SETTINGS,
   );
@@ -1280,7 +1280,7 @@ export function SessionPane({
         type === "createSession"
           ? creationProjectId !== undefined
             ? creationProjectId
-            : useZCodeSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
+            : useLingSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
                 .draftProjectId
           : undefined;
       // 必须早于第一次上行：transport error/renderer refresh 后仍有可查询线索。
@@ -1307,12 +1307,12 @@ export function SessionPane({
               taskGroupId:
                 creationTaskGroupId !== undefined
                   ? creationTaskGroupId
-                  : useZCodeSessionStore
+                  : useLingSessionStore
                       .getState()
                       .getWorkspaceState(workspacePath, workspaceIdentity).draftTaskGroupId,
               sessionCreateSource:
                 sessionCreateSource ??
-                useZCodeSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
+                useLingSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
                   .draftCreateSource,
             }
           : recentReceipt
@@ -1323,12 +1323,12 @@ export function SessionPane({
                       projectId: recentScope.projectId,
                       taskGroupId:
                         creationTaskGroupId ??
-                        useZCodeSessionStore
+                        useLingSessionStore
                           .getState()
                           .getWorkspaceState(workspacePath, workspaceIdentity).draftTaskGroupId,
                       sessionCreateSource:
                         sessionCreateSource ??
-                        useZCodeSessionStore
+                        useLingSessionStore
                           .getState()
                           .getWorkspaceState(workspacePath, workspaceIdentity).draftCreateSource,
                     }
@@ -1756,7 +1756,7 @@ export function SessionPane({
         let replacesChildSessionId: string | undefined;
         if (targetChildSessionId) {
           try {
-            await zcodeSessionService.readSession({
+            await lingSessionService.readSession({
               workspacePath,
               ...(workspaceIdentity ? { workspaceIdentity } : {}),
               sessionId: targetChildSessionId,
@@ -1834,7 +1834,7 @@ export function SessionPane({
       workspaceIdentity,
       workspaceKey,
       workspacePath,
-      zcodeSessionService,
+      lingSessionService,
     ],
   );
 
@@ -2115,7 +2115,7 @@ export function SessionPane({
   );
 
   /**
-   * 「让 ZCode 帮我提炼保存」那条用户消息的发送口（docs/dynamic-workflow/transcript-and-notifications.md
+   * 「让 Ling 帮我提炼保存」那条用户消息的发送口（docs/dynamic-workflow/transcript-and-notifications.md
    * 「The message the lead sends」）：与中枢的「提升为全局」同一条先例——GUI 写、自动发、用户不再确认。
    *
    * 经 ref 转一手而不是直接引 `handleSendText`：后者定义在本文件更下面，而 rowContext 的 memo
@@ -2126,7 +2126,7 @@ export function SessionPane({
     const send = sendTextRef.current;
     if (send === null) throw new Error("send path not mounted");
     const result = await send(text);
-    // 被挡下（会话忙着确认别的、队列暂停待确认）就不是「已交给 ZCode」：抛回弹层，让它留在原处。
+    // 被挡下（会话忙着确认别的、队列暂停待确认）就不是「已交给 Ling」：抛回弹层，让它留在原处。
     if (result !== "sent") throw new Error(`workflow save request not sent: ${result}`);
   }, []);
 
@@ -2365,7 +2365,7 @@ export function SessionPane({
       : null,
   );
   const openPluginUi = useOpenPluginUi();
-  const pluginUiOpenRequest = useZCodeSessionStore(
+  const pluginUiOpenRequest = useLingSessionStore(
     (store) => store.getWorkspaceState(workspacePath, workspaceIdentity).pluginUiOpenRequest,
   );
   useEffect(() => {
@@ -2377,7 +2377,7 @@ export function SessionPane({
       readOnly
     )
       return;
-    const store = useZCodeSessionStore.getState();
+    const store = useLingSessionStore.getState();
     // 请求归属原草稿代际；StrictMode 重放与配置变化不能让旧请求打开新会话。
     if (
       store.getWorkspaceState(workspacePath, workspaceIdentity).pluginUiOpenRequest !==
@@ -2677,7 +2677,7 @@ export function SessionPane({
   const readGroupedDraftId = useCallback(
     () =>
       String(
-        useZCodeSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
+        useLingSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
           .draftFocusVersion,
       ),
     [workspacePath, workspaceIdentity],
@@ -2783,12 +2783,12 @@ export function SessionPane({
       // （docs/git/worktree.md §8.1）。这里只交出命令，进度与结果都来自 Host 的创建记录。
       const draftWorktree =
         sessionId === null
-          ? useZCodeSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
+          ? useLingSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
               .draftWorktree
           : null;
       if (draftWorktree) {
         const service = baseWorkspaceServices.managedWorktreeService;
-        const projectId = useZCodeSessionStore
+        const projectId = useLingSessionStore
           .getState()
           .getWorkspaceState(workspacePath, workspaceIdentity).draftProjectId;
         if (!service || !projectId) return "blocked" as const;
@@ -2974,7 +2974,7 @@ export function SessionPane({
 
   const dispatchSendText = useCallback(
     (text: string, options?: ConversationComposerSendOptions) => {
-      const createSource = useZCodeSessionStore
+      const createSource = useLingSessionStore
         .getState()
         .getWorkspaceState(workspacePath, workspaceIdentity).draftCreateSource;
       const submissionOptions = {
@@ -2984,7 +2984,7 @@ export function SessionPane({
       };
       const taskGroupId =
         sessionId === null
-          ? useZCodeSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
+          ? useLingSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
               .draftTaskGroupId
           : undefined;
       // followupMode 仍通过 Session CAS 同步；模型和模式已封装进 Submission，不再
@@ -3827,7 +3827,7 @@ export function SessionPane({
         provider: modelSelection.providerId,
         model: modelSelection.modelId,
       });
-      const store = useZCodeSessionStore.getState();
+      const store = useLingSessionStore.getState();
       store.setModelSelectionResolution(
         workspacePath,
         {
@@ -3846,18 +3846,18 @@ export function SessionPane({
       });
 
       try {
-        await zcodeTaskService.restartWorkspaceProcess({
+        await lingTaskService.restartWorkspaceProcess({
           workspacePath,
           workspaceIdentity,
           provider: displayProvider,
           bumpRuntimeEpoch: true,
         });
 
-        const prepareResult = await prepareWorkspaceWithZCodeSessionService({
+        const prepareResult = await prepareWorkspaceWithLingSessionService({
           workspacePath,
           workspaceIdentity,
           provider: displayProvider,
-          zcodeSessionService,
+          lingSessionService,
         });
         handleDraftSelectModel(modelSelection.providerId, modelSelection.modelId);
         store.setConfigOptions(workspacePath, prepareResult.configOptions ?? [], workspaceIdentity);
@@ -3887,8 +3887,8 @@ export function SessionPane({
       showModelChangeNotice,
       workspaceIdentity,
       workspacePath,
-      zcodeSessionService,
-      zcodeTaskService,
+      lingSessionService,
+      lingTaskService,
     ],
   );
 
@@ -4022,7 +4022,7 @@ export function SessionPane({
       )
         return;
       try {
-        await zcodeTaskService.restartWorkspaceProcess({
+        await lingTaskService.restartWorkspaceProcess({
           workspacePath,
           workspaceIdentity,
           provider: provider ?? LING_AGENT_PROVIDER,
@@ -4039,7 +4039,7 @@ export function SessionPane({
     state.lifecycle?.state,
     confirmLifecycleRecovery,
     intl,
-    zcodeTaskService,
+    lingTaskService,
     workspacePath,
     workspaceIdentity,
     provider,
@@ -4149,7 +4149,7 @@ export function SessionPane({
     ? (state.editPresentation?.rows ?? timelineSnapshot.rows)
     : null;
   // worktree 创建视图盖在本会话上，直到时间线出现内容或订阅出错（docs/git/worktree.md §3.3）。
-  const finishWorktreeHandoff = useZCodeSessionStore((store) => store.finishWorktreeHandoff);
+  const finishWorktreeHandoff = useLingSessionStore((store) => store.finishWorktreeHandoff);
   const timelineHasRows = (timelineRows?.totalCount ?? 0) > 0;
   useEffect(() => {
     if (sessionId && (timelineHasRows || errored))
@@ -4235,7 +4235,7 @@ export function SessionPane({
   // Bug 根因：当前显示哪条错误与「关闭」归谁曾在两处分别判断——渲染按「未关闭」状态取横幅，关闭处理却按
   // 原始状态分支；用户关掉模型失效横幅后，后续投影错误横幅的关闭按钮会一直落到已关闭的那条上而失效。
   // 这里把显示与关闭动作在同一处派生，两者不可能再分叉。
-  const composerBanner = useMemo<{ error: ZCodeUiError; dismiss: () => void } | null>(() => {
+  const composerBanner = useMemo<{ error: LingUiError; dismiss: () => void } | null>(() => {
     if (draftModelReadinessError) {
       return { error: draftModelReadinessError, dismiss: dismissDraftModelReadinessError };
     }
@@ -4880,7 +4880,7 @@ export function SessionPane({
                               ? async (text, instruction) => {
                                   const selection = createSubmissionFromComposer()?.modelSelection;
                                   if (!selection) throw new Error("Missing model selection");
-                                  const result = await zcodeAgentService.generateWorkspaceText({
+                                  const result = await lingAgentService.generateWorkspaceText({
                                     workspacePath,
                                     workspaceIdentity,
                                     selection,

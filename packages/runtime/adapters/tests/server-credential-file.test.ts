@@ -24,7 +24,7 @@ afterEach(async () => {
 
 /** 模拟同机 Desktop 已把共享库固定为系统库来源的 HOME。 */
 async function setup(options: { pinOs?: boolean } = {}) {
-  const home = await mkdtemp(join(tmpdir(), "zcode-server-credential-file-"));
+  const home = await mkdtemp(join(tmpdir(), "ling-server-credential-file-"));
   dirs.push(home);
   const sharedDir = join(home, ".ling", "v2");
   await mkdir(sharedDir, { recursive: true });

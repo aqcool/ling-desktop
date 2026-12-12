@@ -55,7 +55,7 @@ function userMessage(id: MessageId, text: string, created: number): MessageWithP
       sessionID: SESSION_ID,
       role: "user",
       time: { created },
-      agent: "zcode-agent",
+      agent: "ling-agent",
       modelSelection: {
         modelId: "glm-4-air" as never,
         providerId: "glm" as never,
@@ -81,7 +81,7 @@ function compactSummaryMessage(id: MessageId, created: number): MessageWithParts
       sessionID: SESSION_ID,
       role: "user",
       time: { created },
-      agent: "zcode-agent",
+      agent: "ling-agent",
       modelSelection: {
         modelId: "glm-4-air" as never,
         providerId: "glm" as never,
@@ -130,7 +130,7 @@ function assistantMessage(
       role: "assistant",
       time: { created, completed: created + 1 },
       parentID: parentId,
-      agent: "zcode-agent",
+      agent: "ling-agent",
       cost: 0,
       mode: "build",
       modelId: "glm-4-air" as never,
@@ -250,7 +250,7 @@ describe("session fork history", () => {
     const runtime = {
       activeTurn: null,
       appendEvent: async (event: unknown) => parentEvents.push(event),
-      config: { agentName: "zcode-agent", mode: "build" },
+      config: { agentName: "ling-agent", mode: "build" },
       createEvent: (_type: unknown, payload: Record<string, unknown>) => ({ payload }),
       getSessionModelSelection: () => ({
         modelId: "glm-4-air",
@@ -439,7 +439,7 @@ describe("session fork history", () => {
       const runtime = {
         activeTurn: null,
         appendEvent: async () => undefined,
-        config: { agentName: "zcode-agent", mode: "build" },
+        config: { agentName: "ling-agent", mode: "build" },
         createEvent: () => ({ type: "session.forked" }),
         getSessionModelSelection: () => ({ modelId: "glm-4-air", providerId: "glm" }),
         rootTraceContext: { traceId: `trace_selection_side_chat_${status}` },
@@ -516,7 +516,7 @@ describe("session fork history", () => {
       parentSessionId: SESSION_ID,
     });
     const runtime = {
-      config: { agentName: "zcode-agent", mode: "build" },
+      config: { agentName: "ling-agent", mode: "build" },
       getSessionModelSelection: () => ({ modelId: "glm-4-air", providerId: "glm" }),
       sessionId: SESSION_ID,
       workingDirectory: "/workspace",
@@ -675,7 +675,7 @@ describe("session fork history", () => {
       const runtime = {
         appendEvent: async () => undefined,
         createEvent: (_type: unknown, payload: unknown) => ({ payload }),
-        config: { agentName: "zcode-agent", mode: "build" },
+        config: { agentName: "ling-agent", mode: "build" },
         getSessionModelSelection: () => ({ modelId: "glm-4-air", providerId: "glm" }),
         sessionId: SESSION_ID,
         rootTraceContext: { traceId: "trace-fork-guard" },
@@ -739,7 +739,7 @@ describe("session fork history", () => {
     // 停止后写的中断标记：只记 provider/model，不带 options。
     const marker = buildRuntimeReminderMessage(
       {
-        config: { agentName: "zcode-agent" },
+        config: { agentName: "ling-agent" },
         getSessionModelSelection: () => runtimeSelection,
         sessionId: SESSION_ID,
       } as never,
@@ -764,7 +764,7 @@ describe("session fork history", () => {
     } as SessionInfo;
     const runtime = {
       appendEvent: async () => undefined,
-      config: { agentName: "zcode-agent", mode: "build" },
+      config: { agentName: "ling-agent", mode: "build" },
       createEvent: (_type: unknown, payload: Record<string, unknown>) => ({ payload }),
       getSessionModelSelection: () => runtimeSelection,
       rootTraceContext: { traceId: "trace_marker_fork" },
@@ -850,7 +850,7 @@ describe("session fork history", () => {
     };
     const runtime = {
       appendEvent: async () => undefined,
-      config: { agentName: "zcode-agent", mode: "build" },
+      config: { agentName: "ling-agent", mode: "build" },
       createEvent: (_type: unknown, payload: Record<string, unknown>) => ({ payload }),
       getSessionModelSelection: () => ({
         modelId: "glm-4-air",
@@ -993,9 +993,9 @@ describe("session fork history", () => {
     const summary = compactSummaryMessage("msg_env_summary" as MessageId, 3);
     const assistant = assistantMessage("msg_env_assistant" as MessageId, user.info.id, "answer", 4);
     const config = {
-      agentName: "zcode-agent",
+      agentName: "ling-agent",
       mode: "build",
-      presentationSurface: "zcode_desktop",
+      presentationSurface: "ling_desktop",
       ...(options.genUi === false ? {} : { genUiOutputRoot: "/gen-ui" }),
       workspacePath: "/workspace",
     };
@@ -1229,7 +1229,7 @@ describe("session fork history", () => {
       null;
     const runtime = {
       appendEvent: async () => undefined,
-      config: { agentName: "zcode-agent", mode: "build" },
+      config: { agentName: "ling-agent", mode: "build" },
       createEvent: (_type: unknown, payload: Record<string, unknown>) => ({ payload }),
       // 加速是 `selectionScope=execution`，从不改写常驻 Selection：它就是用户的原模型。
       getSessionModelSelection: () => ({
@@ -1534,7 +1534,7 @@ describe("session fork history", () => {
     } as SessionInfo;
     const runtime = {
       appendEvent: async () => undefined,
-      config: { agentName: "zcode-agent", mode: "build" },
+      config: { agentName: "ling-agent", mode: "build" },
       createEvent: () => ({ type: "session.forked" }),
       getSessionModelSelection: () => ({ modelId: "glm-4-air", providerId: "glm" }),
       rootTraceContext: { traceId: "trace-golden" },
@@ -1963,7 +1963,7 @@ describe("session fork history", () => {
       appendEvent: async () => {
         throw new Error("parent event store unavailable");
       },
-      config: { agentName: "zcode-agent", mode: "build" },
+      config: { agentName: "ling-agent", mode: "build" },
       createEvent: () => ({ type: "session.forked" }),
       getSessionModelSelection: () => ({
         modelId: "glm-4-air",
@@ -2048,7 +2048,7 @@ describe("session fork history", () => {
     } as SessionInfo;
     const runtime = {
       appendEvent: async () => undefined,
-      config: { agentName: "zcode-agent", mode: "build" },
+      config: { agentName: "ling-agent", mode: "build" },
       createEvent: (_type: unknown, payload: Record<string, unknown>) => {
         eventPayloads.push(payload);
         return { payload };

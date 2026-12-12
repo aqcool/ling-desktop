@@ -3,7 +3,7 @@ import { connect } from "node:net";
 
 // 远端容器操作 helper：本机 Docker runner 与服务器 runner 都注入 LING_E2E_SSH_CONTAINER，
 // 用例用这些 helper 读写容器内文件、注入权限故障、模拟设备离线/恢复，不区分运行宿主。
-// 默认以 dev 用户执行（远端 zcode-server 的运行用户），这样权限故障对产品真实生效。
+// 默认以 dev 用户执行（远端 ling-server 的运行用户），这样权限故障对产品真实生效。
 
 export interface RemoteContainerExecOptions {
   /** 容器内用户，默认 dev；需要 root 时传 "0"。 */
@@ -122,7 +122,7 @@ export async function chmodRemoteContainerPath(
   ]);
 }
 
-/** 让设备离线：停止容器（sshd 与远端 zcode-server 一起停止，容器内文件保留）。 */
+/** 让设备离线：停止容器（sshd 与远端 ling-server 一起停止，容器内文件保留）。 */
 export async function takeRemoteDeviceOffline(container: string): Promise<void> {
   await runDocker(["stop", "--time", "2", container]);
 }

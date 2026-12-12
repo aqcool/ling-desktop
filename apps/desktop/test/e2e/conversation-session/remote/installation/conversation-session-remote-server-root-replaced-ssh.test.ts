@@ -28,7 +28,7 @@ import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 const MARKER = "E2E_REMOTE_SERVER_ROOT_REPLACED_SSH";
 const DEV: RemoteAccount = { user: "dev", home: "/home/dev" };
 const SERVER_ROOT = '"$HOME/.ling/server"';
-const SERVER_BIN = '"$HOME/.ling/server/bin/zcode"';
+const SERVER_BIN = '"$HOME/.ling/server/bin/ling"';
 // Core heartbeat 周期是 10 秒；等 1.5 个周期，旧实现此时已把旧快照写进新 root。
 const AFTER_HEARTBEAT_MS = 15_000;
 const desktopRoot = process.cwd();
@@ -51,7 +51,7 @@ async function devShell(container: string, script: string): Promise<string> {
 async function readUnit(container: string): Promise<Record<string, string>> {
   const output = await devShell(
     container,
-    "systemctl --user show 'com.zhipu.zcode.server.*.service' -p Id -p ActiveState -p MainPID -p NRestarts",
+    "systemctl --user show 'com.zhipu.ling.server.*.service' -p Id -p ActiveState -p MainPID -p NRestarts",
   );
   return Object.fromEntries(
     output

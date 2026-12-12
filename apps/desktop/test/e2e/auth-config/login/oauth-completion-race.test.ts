@@ -103,7 +103,7 @@ describe("OAuth 双路径完成竞态", () => {
     const authState = (values: Record<string, string>) =>
       Object.fromEntries(
         Object.entries(values).filter(
-          ([key]) => key.startsWith("oauth:") || key === "zcodejwttoken",
+          ([key]) => key.startsWith("oauth:") || key === "lingjwttoken",
         ),
       );
     expect(authState(await readCredentials())).toEqual(authState(before));
@@ -200,7 +200,7 @@ describe("OAuth 双路径完成竞态", () => {
     const authState = (values: Record<string, string>) =>
       Object.fromEntries(
         Object.entries(values).filter(
-          ([key]) => key.startsWith("oauth:") || key === "zcodejwttoken",
+          ([key]) => key.startsWith("oauth:") || key === "lingjwttoken",
         ),
       );
     await waitForTestIdByDom(TID_OAUTH_LOGIN_BUTTON);
@@ -449,7 +449,7 @@ describe("OAuth 双路径完成竞态", () => {
     for (const snapshot of credentialSnapshots) {
       if (!snapshot["oauth:zai:access_token"]) continue;
       expect(snapshot["oauth:active_provider"]).toBe("zai");
-      expect(snapshot["zcodejwttoken"]).toBe("e2e-race-jwt");
+      expect(snapshot["lingjwttoken"]).toBe("e2e-race-jwt");
       expect(snapshot["oauth:zai:user_info"]).toBeTruthy();
       expect(snapshot["oauth:bigmodel:access_token"]).toBeUndefined();
     }
@@ -523,7 +523,7 @@ describe("OAuth 双路径完成竞态", () => {
       }
     });
     expect(results).toEqual(["session", "duplicate"]);
-    expect((await readCredentials())["zcodejwttoken"]).toBe("cancelled-jwt");
+    expect((await readCredentials())["lingjwttoken"]).toBe("cancelled-jwt");
   });
 
   it("旧 flow 本地期限过期后，新 flow 由回调完成，后续查询不按旧期限报过期", async () => {
@@ -672,7 +672,7 @@ describe("OAuth 双路径完成竞态", () => {
               // 单入口已使用全球区渠道；验证主会话完成，不能继续等待旧 BigModel 专属槽位。
               const credentials = await readCredentials();
               return (
-                credentials["zcodejwttoken"] === "e2e-clock-jwt" &&
+                credentials["lingjwttoken"] === "e2e-clock-jwt" &&
                 credentials["oauth:active_provider"] === "zai"
               );
             },
@@ -775,7 +775,7 @@ describe("OAuth 双路径完成竞态", () => {
     expect(result).toMatchObject({
       kind: "session",
       provider: "zai_cn",
-      userInfo: { id: "e2e-cn-zcode-user" },
+      userInfo: { id: "e2e-cn-ling-user" },
     });
     const credentials = await readCredentials();
     expect(credentials["oauth:active_provider"]).toBe("zai_cn");
@@ -792,7 +792,7 @@ describe("OAuth 双路径完成竞态", () => {
     expect(credentials["oauth:zai:access_token"]).toBeUndefined();
     expect(credentials["oauth:bigmodel:access_token"]).toBeUndefined();
     expect(JSON.parse(credentials["oauth:linked_bigmodel"]!)).toEqual({
-      userId: "e2e-cn-zcode-user",
+      userId: "e2e-cn-ling-user",
       customerId: "e2e-linked-customer",
       accessToken: "e2e-linked-jwt-secret",
     });
@@ -818,7 +818,7 @@ describe("OAuth 双路径完成竞态", () => {
       expect(failed).toBe(true);
       expect(await readCredentials()).toEqual(credentials);
     }
-    // 只损坏附属凭据。恢复应清理该键，不得丢弃仍有效的 ZCode 身份。
+    // 只损坏附属凭据。恢复应清理该键，不得丢弃仍有效的 Ling 身份。
     const stored = JSON.parse(await readFile(getE2EAppDataPaths().credentialsFile, "utf8"));
     stored["oauth:linked_bigmodel"] = "enc:v1:broken-associated-token";
     await writeFile(getE2EAppDataPaths().credentialsFile, JSON.stringify(stored));
@@ -829,7 +829,7 @@ describe("OAuth 双路径完成竞态", () => {
     ).toBe("authenticated");
     const recovered = await readCredentials();
     expect(recovered["oauth:linked_bigmodel"]).toBeUndefined();
-    expect(recovered["zcodejwttoken"]).toBe(credentials["zcodejwttoken"]);
+    expect(recovered["lingjwttoken"]).toBe(credentials["lingjwttoken"]);
     const cancelledCallback = await browser.execute(async () => {
       const service = (window as any).__cnOAuth;
       await service.startOAuthWithPolling("zai_cn");
@@ -871,7 +871,7 @@ describe("OAuth 双路径完成竞态", () => {
     }, TID_LOGIN_TRIGGER);
     expect(projected).toMatchObject({
       loginProvider: "zai_cn",
-      userId: "e2e-cn-zcode-user",
+      userId: "e2e-cn-ling-user",
       families: ["bigmodel"],
     });
     expect(JSON.stringify(projected)).not.toContain("secret");
@@ -930,7 +930,7 @@ describe("OAuth 双路径完成竞态", () => {
 });
 
 describe("Global 主体恢复边界", () => {
-  it("Global显式恢复只补展示，不把上游sub写成ZCode主ID", async function () {
+  it("Global显式恢复只补展示，不把上游sub写成Ling主ID", async function () {
     this.timeout(90_000);
     const baseUrl = process.env.LING_E2E_OAUTH_RACE_URL!;
     await fetch(`${baseUrl}/__e2e/global-subject-probe?enabled=true`, { method: "POST" });
@@ -941,7 +941,7 @@ describe("Global 主体恢复边界", () => {
         "oauth:active_provider": "zai",
         "oauth:session_revision": "global-subject-original",
         "oauth:zai:access_token": "global-business-token",
-        zcodejwttoken: "global-primary-token",
+        lingjwttoken: "global-primary-token",
         "oauth:zai:user_info": JSON.stringify({
           user_id: "canonical-global-user",
           name: "Original Global Display",

@@ -8,8 +8,8 @@ import { createNodeExecutionAdapter } from "../../adapters/src/exec/node-executi
 import { createTestAgentRuntime } from "../../session/tests/test-agent-runtime.js";
 import { createTestModelFactory } from "../../session/tests/test-runtime-model.js";
 import { createTestSessionEventStore } from "../../session/tests/test-event-store.js";
-import { listSessions } from "../src/zcode-protocol/server-operations.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import { listSessions } from "../src/ling-protocol/server-operations.js";
+import type { LingProtocolAgentServerContext } from "../src/ling-protocol/server-types.js";
 
 it.each([false, true])(
   "Bash cd before Agent preserves durable workspace (remote=%s)",
@@ -113,7 +113,7 @@ it.each([false, true])(
           deps: { sessionStore: store },
           sessionDirectorySourceEnabled: true,
           sessions: new Map(),
-        } as ZCodeProtocolAgentServerContext,
+        } as LingProtocolAgentServerContext,
         { workspace, sessionIds: [child!.id] },
       );
       expect(result.sessions).toEqual([
@@ -143,7 +143,7 @@ it("keeps legacy paths readable and unchanged across resume, old-writer updates 
         deps: { sessionStore: store },
         sessionDirectorySourceEnabled: true,
         sessions: new Map(),
-      } as ZCodeProtocolAgentServerContext,
+      } as LingProtocolAgentServerContext,
       { sessionIds: [sessionId], workspace },
     );
   try {

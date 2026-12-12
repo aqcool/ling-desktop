@@ -4,7 +4,7 @@ import type { TraceContext } from "../tracing/tracer.js";
  * BrowserControlPort —— agent 侧浏览器控制端口。
  *
  * browser-client 库把 agent.browsers.* 的每个调用构造成 BrowserCommand，经此端口执行；
- * 实现（ProtocolBrowserControlBroker）把它翻译成 ZCode Protocol 的
+ * 实现（ProtocolBrowserControlBroker）把它翻译成 Ling Protocol 的
  * interaction/browserExecute 反向请求，由 app（host→main WebContentsView/CDP）执行。
  *
  * 类型说明：BrowserCommand/BrowserCommandResult 与 @ling/shared 的 browser-use 契约同构。
@@ -36,7 +36,7 @@ export interface BrowserBackendDescriptor {
   metadata?: Record<string, string>;
 }
 
-/** ZCode Protocol 使用包装结果；BrowserControlPort.list 会解包并直接返回 browsers。 */
+/** Ling Protocol 使用包装结果；BrowserControlPort.list 会解包并直接返回 browsers。 */
 export interface BrowserBackendListResult {
   browsers: BrowserBackendDescriptor[];
 }
@@ -563,7 +563,7 @@ export interface BrowserControlPort {
    * 登记结束后该子会话的请求与从未登记的一样被拒。
    *
    * 缺席表示实现不按客户端会话校验 sessionId（如 CLI headless CDP），子会话直接用本端口。
-   * 见 tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Subagent sessions」。
+   * 见 tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Subagent sessions」。
    */
   forChildSession?(input: {
     childSessionId: string;

@@ -1,4 +1,4 @@
-import type { Hook, ZCodeWorkspaceHookTrustGrantResult } from "@ling/shared";
+import type { Hook, LingWorkspaceHookTrustGrantResult } from "@ling/shared";
 import type { WorkspaceHookBundleSnapshotData } from "@ling/shared/workspace-hook-discovery";
 import { ServiceChannels } from "@ling/shared";
 import { createServiceDescriptor } from "../descriptors.js";
@@ -39,7 +39,7 @@ export interface IHooksService {
     workspacePath: string;
     bundleDigest: string;
     hookDeclarationDigest: string;
-  }): Promise<ZCodeWorkspaceHookTrustGrantResult>;
+  }): Promise<LingWorkspaceHookTrustGrantResult>;
 }
 
 export const IHooksService = createServiceDescriptor<IHooksService>(ServiceChannels.Hooks);

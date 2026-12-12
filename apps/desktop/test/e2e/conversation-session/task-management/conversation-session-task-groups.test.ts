@@ -103,9 +103,9 @@ describe("任务分组独立视图", () => {
   it("GRP02：旧分组偏好迁移，新选择在重载后优先", async function () {
     this.timeout(60_000);
     await browser.execute(() => {
-      localStorage.removeItem("zcode-project-sidebar-preferences");
+      localStorage.removeItem("ling-project-sidebar-preferences");
       localStorage.setItem(
-        "zcode-sidebar-task-preferences",
+        "ling-sidebar-task-preferences",
         JSON.stringify({ organizeBy: "grouped", sortBy: "updated" }),
       );
     });
@@ -254,22 +254,22 @@ describe("任务分组独立视图", () => {
       await browser.keys("Escape");
       await $('[data-testid="task-group-move-menu"]').waitForExist({ reverse: true });
     }
-    await callHandoffHost(ServiceChannels.ZCodeTask, "setTaskPinned", [
+    await callHandoffHost(ServiceChannels.LingTask, "setTaskPinned", [
       { ...target, pinned: true },
     ]);
     await browser.execute(() => window.dispatchEvent(new Event("focus")));
     await $('[data-testid="project-pinned-tasks"]').$(selector).waitForDisplayed();
     expect(await $$(`[data-testid="task-grouped-view"] ${selector}`)).toHaveLength(0);
-    await callHandoffHost(ServiceChannels.ZCodeTask, "setTaskPinned", [
+    await callHandoffHost(ServiceChannels.LingTask, "setTaskPinned", [
       { ...target, pinned: false },
     ]);
-    await callHandoffHost(ServiceChannels.ZCodeTask, "archiveTask", [target]);
+    await callHandoffHost(ServiceChannels.LingTask, "archiveTask", [target]);
     await browser.execute(() => window.dispatchEvent(new Event("focus")));
     await $(selector).waitForExist({ reverse: true });
     expect((await read()).members.some((m) => m.taskId === taskId && m.groupId === groupId)).toBe(
       true,
     );
-    await callHandoffHost(ServiceChannels.ZCodeTask, "unarchiveTask", [target]);
+    await callHandoffHost(ServiceChannels.LingTask, "unarchiveTask", [target]);
     await browser.execute(() => window.dispatchEvent(new Event("focus")));
     await $(selector).waitForDisplayed();
     await $('[data-testid="task-group-add"]').click();
@@ -505,7 +505,7 @@ describe("任务分组独立视图", () => {
     const home = process.env.LING_E2E_HOME_DIR;
     // 批量 runner 的 HOME 可能是 .e2e-home、带 runId 或显式根下的 shard 目录；仍只允许写入隔离 E2E HOME。
     if (!isIsolatedE2EHomeDir(home) || !cwd) throw new Error("隔离 HOME 和真实任务目录 required");
-    const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"));
+    const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
     try {
       db.exec("BEGIN IMMEDIATE");
       const task = db.prepare(

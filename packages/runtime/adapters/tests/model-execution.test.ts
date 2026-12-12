@@ -416,7 +416,7 @@ describe("AI SDK Provider execution", () => {
     } satisfies Partial<ProviderBusinessError>);
   });
 
-  it("turns HTTP 403 zcode-plan security verification failures into business errors", async () => {
+  it("turns HTTP 403 ling-plan security verification failures into business errors", async () => {
     const body = JSON.stringify({ code: 3007, msg: "security verify failed" });
     const fetchWithJsonContentType = createProviderBusinessErrorFetch({
       fetch: async () =>
@@ -647,7 +647,7 @@ describe("createAnthropicCompatFetch", () => {
     // 才能作为 provider 执行的调用和结果进入历史与界面。
     expect(text).not.toContain('"type":"server_tool_use"');
     expect(text).toContain(
-      '{"type":"mcp_tool_use","id":"call_image","name":"analyze_image","input":{},"server_name":"zcode-provider-builtin"}',
+      '{"type":"mcp_tool_use","id":"call_image","name":"analyze_image","input":{},"server_name":"ling-provider-builtin"}',
     );
     expect(text).toContain(
       '{"type":"mcp_tool_result","tool_use_id":"call_image","is_error":false,"content":[{"type":"text","text":"[\\"您尚未登录\\"]"}]}',
@@ -782,7 +782,7 @@ describe("createAnthropicCompatFetch", () => {
         id: "call_j",
         name: "analyze_image",
         input: { prompt: "p" },
-        server_name: "zcode-provider-builtin",
+        server_name: "ling-provider-builtin",
       },
       {
         type: "mcp_tool_result",

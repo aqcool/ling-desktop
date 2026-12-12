@@ -868,7 +868,7 @@ export function assistantBlockParts(parts: readonly MessagePart[]): AssistantBlo
  * 有序 assistant 消息：至少有一个块 part，且所有块 part 的 blockIndex 都合法（isBlockIndex）。
  * 不满足时整条消息按旧数据处理，不存在“部分有序”。要求至少一个块 part：没有块 part 的旧消息
  * 留在旧路径，空消息的处理不变。
- * 见 tools/zcode-cli/docs/design/v2/model/assistant-block-order.md。
+ * 见 tools/ling-cli/docs/design/v2/model/assistant-block-order.md。
  */
 export function hasOrderedAssistantBlocks(parts: readonly MessagePart[]): boolean {
   const blockParts = assistantBlockParts(parts);
@@ -1267,7 +1267,7 @@ export interface SessionStorePort {
   softDeleteSession?(sessionID: SessionId, timeDeleted?: number): Promise<void>;
   /** 每个根会话 → 根自身与附属后代（subagent / workflow / 侧边问答，不含 fork）；根不存在为空数组。 */
   listOwnedSessionTrees?(sessionIDs: SessionId[]): Promise<Map<SessionId, SessionId[]>>;
-  /** 每个目标会话 → part 中仍引用其附件（`zcode-artifact://<目标>/…`）的其他未删除会话；无引用的目标不出现。 */
+  /** 每个目标会话 → part 中仍引用其附件（`ling-artifact://<目标>/…`）的其他未删除会话；无引用的目标不出现。 */
   listArtifactReferrers?(sessionIDs: SessionId[]): Promise<Map<SessionId, SessionId[]>>;
   /** 彻底删除会话及附属后代的全部行；只用于用户确认的「删除数据」，已不存在的会话是空操作。 */
   purgeSessions?(sessionIDs: SessionId[]): Promise<void>;

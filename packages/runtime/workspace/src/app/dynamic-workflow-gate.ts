@@ -5,7 +5,7 @@ import { DYNAMIC_WORKFLOW_SKILL_NAME } from "./bundled-skills.js";
 /**
  * 动态工作流灰度门在 App 装配层的技能减法（docs/dynamic-workflow/launch.md「Gray release」）。
  * 工具面的减法在 core 的 registerBuiltInTools，`/` 目录与 `/workflow` 展开的减法分别在
- * zcode-protocol/slash-commands.ts 与 builtin-prompt-command.ts；这里只放需要 bootstrap 侧路径推导的技能剔除。
+ * ling-protocol/slash-commands.ts 与 builtin-prompt-command.ts；这里只放需要 bootstrap 侧路径推导的技能剔除。
  */
 
 const SKILL_MANIFEST_FILE_NAME = "SKILL.md";

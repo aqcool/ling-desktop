@@ -1,5 +1,5 @@
 import { requestSecurityClientConfig } from "./request-security-edition/index.js";
-/* eslint-disable max-lines -- E2E fixture server 需要集中维护 ZCode client config 与 BigModel 购买接口响应 */
+/* eslint-disable max-lines -- E2E fixture server 需要集中维护 Ling client config 与 BigModel 购买接口响应 */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";
@@ -416,7 +416,7 @@ async function handleRequest(
 
   if (
     request.method === "GET" &&
-    url.pathname === "/api/v1/zcode-plan/billing/preview" &&
+    url.pathname === "/api/v1/ling-plan/billing/preview" &&
     state.scenario === "manual-claim-experience"
   ) {
     sendJson(response, {
@@ -429,7 +429,7 @@ async function handleRequest(
           : [
               {
                 plan_id: "weekend-plan-e2e",
-                name: "ZCode Weekend Build",
+                name: "Ling Weekend Build",
                 description: "Deterministic manual claim fixture",
                 priority: 100,
                 entitlements: [
@@ -453,7 +453,7 @@ async function handleRequest(
 
   if (
     request.method === "POST" &&
-    url.pathname === "/api/v1/zcode-plan/billing/claim" &&
+    url.pathname === "/api/v1/ling-plan/billing/claim" &&
     state.scenario === "manual-claim-experience"
   ) {
     if (state.manualClaimShouldFail) {
@@ -536,7 +536,7 @@ async function handleRequest(
 
   if (
     request.method === "GET" &&
-    url.pathname === "/api/v1/zcode-plan/billing/balance" &&
+    url.pathname === "/api/v1/ling-plan/billing/balance" &&
     state.scenario === "personal-sold-out"
   ) {
     // 无套餐账号的 Start 也必须是可确认的“无套餐”；未处理时 Start 停在 unknown，
@@ -551,7 +551,7 @@ async function handleRequest(
 
   if (
     request.method === "GET" &&
-    url.pathname === "/api/v1/zcode-plan/billing/balance" &&
+    url.pathname === "/api/v1/ling-plan/billing/balance" &&
     (state.scenario === "manual-claim-experience" || state.scenario === "webview-refresh-provider")
   ) {
     // Bug 原因：领取 fixture 只 mock 了旧 quota 接口；当前 Start 可用性以
@@ -620,7 +620,7 @@ async function handleRequest(
           plans: [
             {
               plan_id: "weekend-plan-e2e",
-              name: "ZCode Weekend Build",
+              name: "Ling Weekend Build",
               status: "active",
               starts_at: nowSeconds,
               ends_at: nowSeconds + 86_400,
@@ -730,11 +730,11 @@ async function handleRequest(
       code: 200,
       data: !state.purchaseCompleted
         ? request.method === "GET"
-          ? [{ name: "zcode", apiKey: "bigmodel-personal-api-key" }]
-          : { name: "zcode", apiKey: "bigmodel-personal-api-key" }
+          ? [{ name: "ling", apiKey: "bigmodel-personal-api-key" }]
+          : { name: "ling", apiKey: "bigmodel-personal-api-key" }
         : request.method === "GET"
-          ? [{ name: "zcode", apiKey: "bigmodel-webview-refreshed-key" }]
-          : { name: "zcode", apiKey: "bigmodel-webview-refreshed-key" },
+          ? [{ name: "ling", apiKey: "bigmodel-webview-refreshed-key" }]
+          : { name: "ling", apiKey: "bigmodel-webview-refreshed-key" },
     });
     return;
   }
@@ -746,7 +746,7 @@ async function handleRequest(
     )
   ) {
     const body = await readJsonBody<{ clientType?: string }>(request);
-    if (body.clientType !== "zcode" || !request.headers.authorization?.startsWith("Bearer ")) {
+    if (body.clientType !== "ling" || !request.headers.authorization?.startsWith("Bearer ")) {
       sendJson(response, { code: 400, msg: "invalid_token_request" });
       return;
     }
@@ -921,7 +921,7 @@ function createCodingPlanUpgradeMockState(
 
 function buildManualClaimStartPlanBalance(claimed: boolean, newBucketReady: boolean) {
   const nowSeconds = Math.floor(Date.now() / 1_000);
-  const oldPlanId = "zcode-v3-start-plan";
+  const oldPlanId = "ling-v3-start-plan";
   const newPlanId = "weekend-plan-e2e";
   const oldPlan = {
     ends_at: nowSeconds + 4 * 86_400,
@@ -932,7 +932,7 @@ function buildManualClaimStartPlanBalance(claimed: boolean, newBucketReady: bool
         show_name: "GLM-5-Turbo",
       },
     ],
-    name: "ZCode V3 Start Plan",
+    name: "Ling V3 Start Plan",
     plan_id: oldPlanId,
     starts_at: nowSeconds - 86_400,
     status: "active",
@@ -958,7 +958,7 @@ function buildManualClaimStartPlanBalance(claimed: boolean, newBucketReady: bool
         show_name: "GLM-5.3-Flash",
       },
     ],
-    name: "ZCode Weekend Build",
+    name: "Ling Weekend Build",
     plan_id: newPlanId,
     starts_at: nowSeconds - 60,
     status: "active",

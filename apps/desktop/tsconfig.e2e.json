@@ -17,6 +17,6 @@
   "references": [
     { "path": "../../packages/shared" },
     { "path": "../../packages/ui" },
-    { "path": "../../packages/zcode-server-cli" }
+    { "path": "../../packages/ling-server-cli" }
   ]
 }

@@ -207,13 +207,13 @@ async function counts() {
   const workspaceScopes = await browser.execute(() => {
     const store = (
       window as Window & {
-        __zcodeTabStoreE2E?: {
+        __lingTabStoreE2E?: {
           getState(): {
             tabs: Array<{ type: string; workspacePath?: string; workspaceIdentity?: string }>;
           };
         };
       }
-    ).__zcodeTabStoreE2E;
+    ).__lingTabStoreE2E;
     if (!store) throw new Error("E2E tab store unavailable");
     return store
       .getState()
@@ -638,7 +638,7 @@ describe(`${marker}: 设置内连接独立完成`, () => {
     await card.$('[data-remote-connection-status="offline"]').waitForExist({ timeout: 30_000 });
 
     // 主机改成不可解析的 .invalid 域名，连接后由真实 ENOTFOUND 给出「修改主机」操作。
-    const missingHost = "zcode-e2e-missing.invalid";
+    const missingHost = "ling-e2e-missing.invalid";
     await selectRemoteDeviceMenuItem(cardSourceId, ["编辑", "Edit"], marker);
     await $(editConnectionDialog).waitForDisplayed();
     await replaceInputValue(

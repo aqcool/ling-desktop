@@ -246,7 +246,7 @@ export async function* streamPiRequest(
       if (!provider) throw new Error("Unsupported Pi model API");
       const target: Model<Api> = {
         api,
-        provider: "zcode-" + binding.providerId,
+        provider: "ling-" + binding.providerId,
         id: request.modelId,
         name: request.modelId,
         baseUrl: endpoint(api, request.baseUrl),

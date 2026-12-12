@@ -1,15 +1,15 @@
-import type { ZCodeSessionFile, ZCodeTaskMeta } from "@ling/shared";
-import { zcodeSessionFileSchema, zcodeTaskMetaSchema, zcodeTaskModeSchema } from "@ling/shared";
+import type { LingSessionFile, LingTaskMeta } from "@ling/shared";
+import { lingSessionFileSchema, lingTaskMetaSchema, lingTaskModeSchema } from "@ling/shared";
 
-export type LegacyTaskSessionFile = Omit<ZCodeSessionFile, "meta"> & {
-  meta: Omit<ZCodeTaskMeta, "mode"> & { mode?: ZCodeTaskMeta["mode"] };
+export type LegacyTaskSessionFile = Omit<LingSessionFile, "meta"> & {
+  meta: Omit<LingTaskMeta, "mode"> & { mode?: LingTaskMeta["mode"] };
 };
 
-const legacyTaskSessionFileSchema = zcodeSessionFileSchema.extend({
+const legacyTaskSessionFileSchema = lingSessionFileSchema.extend({
   // Claude 原生迁移会按清洗路径删除 meta.mode。
   // legacy snapshot 读取/写入仍要校验其它必需字段，但不能再强制把被过滤字段补回文件。
-  meta: zcodeTaskMetaSchema.extend({
-    mode: zcodeTaskModeSchema.optional(),
+  meta: lingTaskMetaSchema.extend({
+    mode: lingTaskModeSchema.optional(),
   }),
 });
 

@@ -153,7 +153,7 @@ describe("AgentRuntime tool loop", () => {
         async waitForBackgroundTask(taskId: string) {
           return {
             completedAt: new Date(),
-            outputPath: "/tmp/zcode-bash-output.log",
+            outputPath: "/tmp/ling-bash-output.log",
             result: {
               cancelled: false,
               completedAt: new Date(),
@@ -167,7 +167,7 @@ describe("AgentRuntime tool loop", () => {
                 truncated: false,
               },
               stdout: {
-                artifactPath: "/tmp/zcode-bash-output.log",
+                artifactPath: "/tmp/ling-bash-output.log",
                 bytes: 4,
                 text: "done",
                 truncated: false,
@@ -197,7 +197,7 @@ describe("AgentRuntime tool loop", () => {
       } as any,
       {
         backgroundTaskId: "exec_direct_wait",
-        persistedOutputPath: "/tmp/zcode-bash-output.log",
+        persistedOutputPath: "/tmp/ling-bash-output.log",
         status: "backgrounded",
       },
       {
@@ -227,7 +227,7 @@ describe("AgentRuntime tool loop", () => {
     expect(notifications[0].text).not.toContain("Use Read on the output file");
     expect(runtimeTaskRegistry.get("exec_direct_wait")).toMatchObject({
       isBackgrounded: true,
-      outputFile: "/tmp/zcode-bash-output.log",
+      outputFile: "/tmp/ling-bash-output.log",
       status: "completed",
       taskId: "exec_direct_wait",
       type: "local_bash",
@@ -490,7 +490,7 @@ describe("AgentRuntime tool loop", () => {
         async waitForBackgroundTask(taskId: string) {
           return {
             completedAt,
-            outputPath: "/tmp/zcode-bash-output.log",
+            outputPath: "/tmp/ling-bash-output.log",
             result: {
               cancelled: false,
               completedAt,
@@ -504,7 +504,7 @@ describe("AgentRuntime tool loop", () => {
                 truncated: false,
               },
               stdout: {
-                artifactPath: "/tmp/zcode-bash-output.log",
+                artifactPath: "/tmp/ling-bash-output.log",
                 bytes: 4,
                 text: "done",
                 truncated: false,
@@ -534,7 +534,7 @@ describe("AgentRuntime tool loop", () => {
       } as any,
       {
         backgroundTaskId: "exec_notify_before_event",
-        persistedOutputPath: "/tmp/zcode-bash-output.log",
+        persistedOutputPath: "/tmp/ling-bash-output.log",
         status: "backgrounded",
       },
       {
@@ -670,7 +670,7 @@ describe("AgentRuntime tool loop", () => {
       } as any,
       {
         backgroundTaskId: "exec_lost",
-        persistedOutputPath: "/tmp/zcode-bash-lost.log",
+        persistedOutputPath: "/tmp/ling-bash-lost.log",
         status: "backgrounded",
       },
       {
@@ -709,7 +709,7 @@ describe("AgentRuntime tool loop", () => {
     const notifications: any[] = [];
     const completedSnapshot = {
       completedAt,
-      outputPath: "/tmp/zcode-bash-output.log",
+      outputPath: "/tmp/ling-bash-output.log",
       result: {
         cancelled: false,
         completedAt,
@@ -723,7 +723,7 @@ describe("AgentRuntime tool loop", () => {
           truncated: false,
         },
         stdout: {
-          artifactPath: "/tmp/zcode-bash-output.log",
+          artifactPath: "/tmp/ling-bash-output.log",
           bytes: 5,
           text: "ready",
           truncated: false,
@@ -744,7 +744,7 @@ describe("AgentRuntime tool loop", () => {
       executionPort: {
         async getBackgroundTask(taskId: string) {
           return {
-            outputPath: "/tmp/zcode-bash-output.log",
+            outputPath: "/tmp/ling-bash-output.log",
             startedAt,
             status: "running" as const,
             stdoutBytes: 5,
@@ -773,7 +773,7 @@ describe("AgentRuntime tool loop", () => {
       } as any,
       {
         backgroundTaskId: "exec_direct_wait_updates",
-        persistedOutputPath: "/tmp/zcode-bash-output.log",
+        persistedOutputPath: "/tmp/ling-bash-output.log",
         status: "backgrounded",
       },
       {
@@ -810,7 +810,7 @@ describe("AgentRuntime tool loop", () => {
         async waitForBackgroundTask(taskId: string) {
           return {
             completedAt: new Date(),
-            outputPath: "/tmp/zcode-bash-output.log",
+            outputPath: "/tmp/ling-bash-output.log",
             result: {
               cancelled: true,
               completedAt: new Date(),
@@ -823,7 +823,7 @@ describe("AgentRuntime tool loop", () => {
                 truncated: false,
               },
               stdout: {
-                artifactPath: "/tmp/zcode-bash-output.log",
+                artifactPath: "/tmp/ling-bash-output.log",
                 bytes: 0,
                 text: "",
                 truncated: false,
@@ -852,7 +852,7 @@ describe("AgentRuntime tool loop", () => {
       } as any,
       {
         backgroundTaskId: "exec_stopped_notification",
-        persistedOutputPath: "/tmp/zcode-bash-output.log",
+        persistedOutputPath: "/tmp/ling-bash-output.log",
         status: "backgrounded",
       },
       {
@@ -889,7 +889,7 @@ describe("AgentRuntime tool loop", () => {
         async waitForBackgroundTask(taskId: string) {
           return {
             completedAt: new Date(),
-            outputPath: "/tmp/zcode-bash-output.log",
+            outputPath: "/tmp/ling-bash-output.log",
             result: {
               cancelled: false,
               completedAt: new Date(),
@@ -903,7 +903,7 @@ describe("AgentRuntime tool loop", () => {
                 truncated: false,
               },
               stdout: {
-                artifactPath: "/tmp/zcode-bash-output.log",
+                artifactPath: "/tmp/ling-bash-output.log",
                 bytes: 4,
                 text: "done",
                 truncated: false,
@@ -930,7 +930,7 @@ describe("AgentRuntime tool loop", () => {
     } as any;
     const output = {
       backgroundTaskId: "exec_direct_wait_retry",
-      persistedOutputPath: "/tmp/zcode-bash-output.log",
+      persistedOutputPath: "/tmp/ling-bash-output.log",
       status: "backgrounded",
     };
     const traceContext = {
@@ -1010,7 +1010,7 @@ describe("AgentRuntime tool loop", () => {
       {
         mode: "yolo",
         taskType: "subagent_child",
-        workingDirectory: "/tmp/zcode-sealed-subagent-bg-bash",
+        workingDirectory: "/tmp/ling-sealed-subagent-bg-bash",
       },
       {
         eventStore,
@@ -1128,7 +1128,7 @@ describe("AgentRuntime tool loop", () => {
       parentSessionId,
       {
         mode: "yolo",
-        workingDirectory: "/tmp/zcode-default-child-runtime-seal",
+        workingDirectory: "/tmp/ling-default-child-runtime-seal",
       },
       {
         eventStore,
@@ -1181,8 +1181,8 @@ describe("AgentRuntime tool loop", () => {
         turnId: childTurnId,
       },
       turnId: childTurnId,
-      workingDirectory: "/tmp/zcode-default-child-runtime-seal",
-      workspaceRoot: "/tmp/zcode-default-child-runtime-seal",
+      workingDirectory: "/tmp/ling-default-child-runtime-seal",
+      workspaceRoot: "/tmp/ling-default-child-runtime-seal",
     });
 
     expect(output).toMatchObject({
@@ -1241,7 +1241,7 @@ describe("AgentRuntime tool loop", () => {
           mode: "yolo",
           taskType: "subagent_child",
           subagents: { backgroundBashMaxMs: 10 },
-          workingDirectory: "/tmp/zcode-subagent-bash-timeout",
+          workingDirectory: "/tmp/ling-subagent-bash-timeout",
         },
         {
           eventStore,
@@ -1297,7 +1297,7 @@ describe("AgentRuntime tool loop", () => {
       {
         mode: "yolo",
         taskType: "subagent_child",
-        workingDirectory: "/tmp/zcode-child-cancel",
+        workingDirectory: "/tmp/ling-child-cancel",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -1599,7 +1599,7 @@ describe("AgentRuntime tool loop", () => {
     const sessionStore = new RecordingSessionStore();
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "yolo", workingDirectory: "/tmp/zcode-bg-notify" },
+      { mode: "yolo", workingDirectory: "/tmp/ling-bg-notify" },
       {
         eventStore,
         executionPort,
@@ -1692,7 +1692,7 @@ describe("AgentRuntime tool loop", () => {
     let modelCallCount = 0;
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "yolo", workingDirectory: "/tmp/zcode-bg-shutdown" },
+      { mode: "yolo", workingDirectory: "/tmp/ling-bg-shutdown" },
       {
         eventStore: createTestSessionEventStore(),
         modelFactory: createTestModelFactory({
@@ -1792,7 +1792,7 @@ describe("AgentRuntime tool loop", () => {
     };
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "yolo", workingDirectory: "/tmp/zcode-bg-idle-wake" },
+      { mode: "yolo", workingDirectory: "/tmp/ling-bg-idle-wake" },
       {
         eventStore,
         executionPort,
@@ -1905,7 +1905,7 @@ describe("AgentRuntime tool loop", () => {
     });
     runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "yolo", workingDirectory: "/tmp/zcode-active-loop-bg" },
+      { mode: "yolo", workingDirectory: "/tmp/ling-active-loop-bg" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -2592,8 +2592,8 @@ describe("AgentRuntime tool loop", () => {
   it("persists successful foreground Bash cwd across tool calls", async () => {
     const sessionId = createSessionId("runtime-bash-cwd-persistence");
     const eventStore = createTestSessionEventStore();
-    const initialCwd = "/tmp/zcode-runtime-initial";
-    const nextCwd = "/tmp/zcode-runtime-initial/next";
+    const initialCwd = "/tmp/ling-runtime-initial";
+    const nextCwd = "/tmp/ling-runtime-initial/next";
     const requests: Parameters<ExecutionPort["run"]>[0][] = [];
     const rootObservations: string[] = [];
     const registry = createToolRegistry();
@@ -2720,8 +2720,8 @@ describe("AgentRuntime tool loop", () => {
   it("resets Bash cwd to workspace root after a successful command leaves the workspace", async () => {
     const sessionId = createSessionId("runtime-bash-cwd-reset-reminder");
     const eventStore = createTestSessionEventStore();
-    const workspaceRoot = "/tmp/zcode-bash-root";
-    const outsideCwd = "/tmp/zcode-bash-outside";
+    const workspaceRoot = "/tmp/ling-bash-root";
+    const outsideCwd = "/tmp/ling-bash-outside";
     const requests: Parameters<ExecutionPort["run"]>[0][] = [];
     let secondRequestMessages: Array<{ content?: unknown }> = [];
     const now = new Date();
@@ -2817,8 +2817,8 @@ describe("AgentRuntime tool loop", () => {
     const sessionId = createSessionId("runtime-bash-cwd-stable-message-root");
     const eventStore = createTestSessionEventStore();
     const sessionStore = new RecordingSessionStore();
-    const initialCwd = "/tmp/zcode-runtime-root";
-    const nextCwd = "/tmp/zcode-runtime-root/subdir";
+    const initialCwd = "/tmp/ling-runtime-root";
+    const nextCwd = "/tmp/ling-runtime-root/subdir";
     const now = new Date();
     const executionPort: ExecutionPort = {
       async run() {
@@ -2900,7 +2900,7 @@ describe("AgentRuntime tool loop", () => {
       sessionId,
       {
         mode: "build",
-        workingDirectory: "/tmp/zcode-synthetic-notice-default-runtime-metadata",
+        workingDirectory: "/tmp/ling-synthetic-notice-default-runtime-metadata",
       },
       { sessionStore },
     );
@@ -3067,7 +3067,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -3201,7 +3201,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-loop" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-loop" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -3276,7 +3276,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-loop-prompt" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-loop-prompt" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -3358,7 +3358,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-loop-error" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-loop-error" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -3425,7 +3425,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-loop-plain" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-loop-plain" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -3472,7 +3472,7 @@ describe("AgentRuntime tool loop", () => {
       sessionId,
       {
         mode: "build",
-        workingDirectory: "/tmp/zcode-runtime-target-loop-manual",
+        workingDirectory: "/tmp/ling-runtime-target-loop-manual",
       },
       {
         eventStore,
@@ -3537,7 +3537,7 @@ describe("AgentRuntime tool loop", () => {
       sessionId,
       {
         mode: "build",
-        workingDirectory: "/tmp/zcode-runtime-target-loop-manual-queues",
+        workingDirectory: "/tmp/ling-runtime-target-loop-manual-queues",
       },
       {
         eventStore,
@@ -3616,7 +3616,7 @@ describe("AgentRuntime tool loop", () => {
       sessionId,
       {
         mode: "build",
-        workingDirectory: "/tmp/zcode-runtime-target-loop-queued-pause",
+        workingDirectory: "/tmp/ling-runtime-target-loop-queued-pause",
       },
       {
         eventStore,
@@ -3711,7 +3711,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-bg-defer" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-bg-defer" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -3765,7 +3765,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-registry-only-bash" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-registry-only-bash" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -3832,7 +3832,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-registry-stale" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-registry-stale" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -3893,7 +3893,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-bg-continue" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-bg-continue" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -3939,7 +3939,7 @@ describe("AgentRuntime tool loop", () => {
     const modelInputs: string[] = [];
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-gate" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-gate" },
       {
         eventStore,
         hookRunner: {
@@ -4027,7 +4027,7 @@ describe("AgentRuntime tool loop", () => {
       {
         maxOutputTokens: 131_072,
         mode: "build",
-        workingDirectory: "/tmp/zcode-runtime-target-verifier-queue",
+        workingDirectory: "/tmp/ling-runtime-target-verifier-queue",
       },
       {
         eventStore,
@@ -4168,7 +4168,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-notification-order" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-notification-order" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -4270,7 +4270,7 @@ describe("AgentRuntime tool loop", () => {
       sessionId,
       {
         mode: "build",
-        workingDirectory: "/tmp/zcode-runtime-target-notification-clear",
+        workingDirectory: "/tmp/ling-runtime-target-notification-clear",
       },
       {
         eventStore,
@@ -4328,7 +4328,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-notification-loop" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-notification-loop" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -4420,7 +4420,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-notification-yield" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-notification-yield" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -4527,7 +4527,7 @@ describe("AgentRuntime tool loop", () => {
       {
         mode: "build",
         targetCompletionVerification: { enabled: false },
-        workingDirectory: "/tmp/zcode-runtime-target-notification-disabled",
+        workingDirectory: "/tmp/ling-runtime-target-notification-disabled",
       },
       {
         eventStore,
@@ -4583,7 +4583,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-notification-no-goal" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-notification-no-goal" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -4650,7 +4650,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-bg-still-running" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-bg-still-running" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -4705,7 +4705,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-prompt-yield" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-prompt-yield" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -4774,7 +4774,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -4840,7 +4840,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-stop-order" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-stop-order" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -4967,7 +4967,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-goal-pause-before-scheduling" },
+      { mode: "build", workingDirectory: "/tmp/ling-goal-pause-before-scheduling" },
       {
         eventStore: baseEventStore,
         modelFactory: createTestModelFactory({
@@ -5099,7 +5099,7 @@ describe("AgentRuntime tool loop", () => {
       },
       handler: async () => ({
         content: "export const value = 2;\n",
-        filePath: "/tmp/zcode-goal-pause-checkpoint/src/checkpoint.ts",
+        filePath: "/tmp/ling-goal-pause-checkpoint/src/checkpoint.ts",
         originalFile: "export const value = 1;\n",
         structuredPatch: [
           {
@@ -5129,7 +5129,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "yolo", workingDirectory: "/tmp/zcode-goal-pause-checkpoint" },
+      { mode: "yolo", workingDirectory: "/tmp/ling-goal-pause-checkpoint" },
       {
         artifactStore,
         eventStore: baseEventStore,
@@ -5221,7 +5221,7 @@ describe("AgentRuntime tool loop", () => {
 
   it("keeps the Read truncation notice when Stop interrupts the checkpoint, live and after resume", async () => {
     const sessionId = createSessionId("runtime-read-notice-during-tool-checkpoint");
-    const workingDirectory = "/tmp/zcode-read-notice-checkpoint";
+    const workingDirectory = "/tmp/ling-read-notice-checkpoint";
     const sessionStore = new RecordingSessionStore();
     const eventStore = createTestSessionEventStore();
     const checkpointStarted = deferred();
@@ -5402,7 +5402,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-goal-pause-during-terminal" },
+      { mode: "build", workingDirectory: "/tmp/ling-goal-pause-during-terminal" },
       {
         eventStore: baseEventStore,
         modelFactory: createTestModelFactory({
@@ -5516,7 +5516,7 @@ describe("AgentRuntime tool loop", () => {
     let modelCallCount = 0;
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-goal-pause-order" },
+      { mode: "build", workingDirectory: "/tmp/ling-goal-pause-order" },
       {
         eventStore: baseEventStore,
         modelFactory: createTestModelFactory({
@@ -5628,7 +5628,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "plan", workingDirectory: "/tmp/zcode-runtime-target" },
+      { mode: "plan", workingDirectory: "/tmp/ling-runtime-target" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -5665,7 +5665,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -5918,7 +5918,7 @@ describe("AgentRuntime tool loop", () => {
       sessionId,
       {
         mode: "build",
-        workingDirectory: "/tmp/zcode-todo-current-turn-context",
+        workingDirectory: "/tmp/ling-todo-current-turn-context",
       },
       {
         eventStore,
@@ -5975,7 +5975,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-todo-reminder-cadence" },
+      { mode: "build", workingDirectory: "/tmp/ling-todo-reminder-cadence" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -6047,7 +6047,7 @@ describe("AgentRuntime tool loop", () => {
       {
         mode: "build",
         toolAllowlist: ["Read"],
-        workingDirectory: "/tmp/zcode-todo-reminder-tool-unavailable",
+        workingDirectory: "/tmp/ling-todo-reminder-tool-unavailable",
       },
       {
         eventStore,
@@ -6106,7 +6106,7 @@ describe("AgentRuntime tool loop", () => {
           name: "Learning",
           prompt: "Explain tradeoffs while solving the task.",
         },
-        workingDirectory: "/tmp/zcode-output-style-in-memory-history",
+        workingDirectory: "/tmp/ling-output-style-in-memory-history",
       },
       {
         eventStore,
@@ -6169,7 +6169,7 @@ describe("AgentRuntime tool loop", () => {
           name: "Learning",
           prompt: "Explain tradeoffs while solving the task.",
         },
-        workingDirectory: "/tmp/zcode-output-style-single-per-turn",
+        workingDirectory: "/tmp/ling-output-style-single-per-turn",
       },
       {
         eventStore,
@@ -6214,7 +6214,7 @@ describe("AgentRuntime tool loop", () => {
       sessionId,
       {
         mode: "build",
-        workingDirectory: "/tmp/zcode-todo-reminder-resume-marker",
+        workingDirectory: "/tmp/ling-todo-reminder-resume-marker",
       },
       {
         eventStore,
@@ -6241,7 +6241,7 @@ describe("AgentRuntime tool loop", () => {
       sessionId,
       {
         mode: "build",
-        workingDirectory: "/tmp/zcode-todo-reminder-resume-marker",
+        workingDirectory: "/tmp/ling-todo-reminder-resume-marker",
       },
       {
         eventStore,
@@ -6285,7 +6285,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -6388,7 +6388,7 @@ describe("AgentRuntime tool loop", () => {
     let modelCallCount = 0;
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target" },
       {
         eventStore: createTestSessionEventStore(),
         modelFactory: createTestModelFactory({
@@ -6457,7 +6457,7 @@ describe("AgentRuntime tool loop", () => {
       {
         mode: "build",
         modelSelection: createTestModelSelection(requestModel),
-        workingDirectory: "/tmp/zcode-runtime-target",
+        workingDirectory: "/tmp/ling-runtime-target",
       },
       {
         eventStore,
@@ -6530,7 +6530,7 @@ describe("AgentRuntime tool loop", () => {
           modelId: "GLM-5.2" as never,
           providerId: providerId as never,
         },
-        workingDirectory: "/tmp/zcode-runtime-target",
+        workingDirectory: "/tmp/ling-runtime-target",
       },
       {
         eventStore,
@@ -6630,7 +6630,7 @@ describe("AgentRuntime tool loop", () => {
           modelId: "gpt-5" as never,
           providerId: providerId as never,
         },
-        workingDirectory: "/tmp/zcode-runtime-target",
+        workingDirectory: "/tmp/ling-runtime-target",
       },
       {
         eventStore,
@@ -6708,7 +6708,7 @@ describe("AgentRuntime tool loop", () => {
       sessionId,
       {
         mode: "build",
-        workingDirectory: "/tmp/zcode-runtime-target",
+        workingDirectory: "/tmp/ling-runtime-target",
       },
       {
         eventStore,
@@ -6793,7 +6793,7 @@ describe("AgentRuntime tool loop", () => {
       {
         mode: "build",
         targetCompletionVerification: { enabled: false },
-        workingDirectory: "/tmp/zcode-runtime-target",
+        workingDirectory: "/tmp/ling-runtime-target",
       },
       {
         eventStore,
@@ -6854,7 +6854,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -6898,7 +6898,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -6966,7 +6966,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -7075,7 +7075,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -7167,7 +7167,7 @@ describe("AgentRuntime tool loop", () => {
 
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-runtime-target-replace-race" },
+      { mode: "build", workingDirectory: "/tmp/ling-runtime-target-replace-race" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -8352,9 +8352,9 @@ describe("AgentRuntime tool loop", () => {
             type: "file",
             mime: "video/mp4",
             filename: "clip.mp4",
-            url: "zcode-artifact://test/artifact-1",
+            url: "ling-artifact://test/artifact-1",
             metadata: {
-              artifactUri: "zcode-artifact://test/artifact-1",
+              artifactUri: "ling-artifact://test/artifact-1",
               recoverability: "provider_ready",
               sizeBytes: 10,
               storageKind: "artifact",
@@ -10346,7 +10346,7 @@ describe("AgentRuntime tool loop", () => {
     const createRuntime = () =>
       createTestAgentRuntime(
         sessionId,
-        { mode: "build", workingDirectory: "/tmp/zcode-edit-lock-resume" },
+        { mode: "build", workingDirectory: "/tmp/ling-edit-lock-resume" },
         {
           eventStore,
           sessionStore,
@@ -10590,7 +10590,7 @@ describe("AgentRuntime tool loop", () => {
 
     const firstRuntime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-steer-recover" },
+      { mode: "build", workingDirectory: "/tmp/ling-steer-recover" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -10633,7 +10633,7 @@ describe("AgentRuntime tool loop", () => {
     let capturedMessages: any[] = [];
     const secondRuntime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-steer-recover" },
+      { mode: "build", workingDirectory: "/tmp/ling-steer-recover" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -10679,7 +10679,7 @@ describe("AgentRuntime tool loop", () => {
 
     const firstRuntime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-todo-resume-context" },
+      { mode: "build", workingDirectory: "/tmp/ling-todo-resume-context" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -10719,7 +10719,7 @@ describe("AgentRuntime tool loop", () => {
     let capturedMessages: any[] = [];
     const secondRuntime = createTestAgentRuntime(
       sessionId,
-      { mode: "build", workingDirectory: "/tmp/zcode-todo-resume-context" },
+      { mode: "build", workingDirectory: "/tmp/ling-todo-resume-context" },
       {
         eventStore,
         modelFactory: createTestModelFactory({
@@ -12778,10 +12778,10 @@ describe("AgentRuntime tool loop", () => {
       scope: RewindScope.Workspace,
     });
     expect(checkpointEvents[0]?.payload).toMatchObject({
-      diffRef: "zcode-artifact://test/artifact-1",
+      diffRef: "ling-artifact://test/artifact-1",
       fileCount: 1,
       scope: RewindScope.Workspace,
-      snapshotRef: "zcode-artifact://test/artifact-1",
+      snapshotRef: "ling-artifact://test/artifact-1",
     });
     const checkpointPayload = checkpointEvents[0]!.payload as {
       messageId?: string;
@@ -12789,7 +12789,7 @@ describe("AgentRuntime tool loop", () => {
     expect(checkpointPayload.messageId).toMatch(/^msg_/);
     expect(artifactStore.requests).toHaveLength(1);
     expect(artifactStore.requests[0]).toMatchObject({
-      contentType: "application/vnd.zcode.workspace-checkpoint+json",
+      contentType: "application/vnd.ling.workspace-checkpoint+json",
       toolCallId: "write-like",
       toolName: "WriteLike",
     });
@@ -12828,7 +12828,7 @@ describe("AgentRuntime tool loop", () => {
       },
       handler: async () => ({
         content: "- 喜欢吃炸鸡\n",
-        filePath: "C:\\Users\\dev\\.zcode\\cli\\memories\\projects\\z-code\\memory\\MEMORY.md",
+        filePath: "C:\\Users\\dev\\.ling\\cli\\memories\\projects\\z-code\\memory\\MEMORY.md",
         originalFile: null,
         structuredPatch: [
           {
@@ -13098,7 +13098,7 @@ describe("AgentRuntime tool loop", () => {
           data: expect.objectContaining({
             payload: expect.objectContaining({
               scope: RewindScope.Workspace,
-              snapshotRef: "zcode-artifact://test/artifact-1",
+              snapshotRef: "ling-artifact://test/artifact-1",
             }),
           }),
         }),
@@ -13893,7 +13893,7 @@ describe("AgentRuntime tool loop", () => {
     ]);
 
     const laterCheckpointUri = fixture.artifactStore.requests
-      .map((_, index) => `zcode-artifact://test/artifact-${index + 1}`)
+      .map((_, index) => `ling-artifact://test/artifact-${index + 1}`)
       .at(-1)!;
     fixture.artifactStore.contents.delete(laterCheckpointUri);
     const sessionCountBefore = fixture.sessionStore.sessions.size;
@@ -15603,7 +15603,7 @@ class RecordingArtifactStore implements ToolArtifactStorePort {
   async writeToolResultArtifact(request: ToolArtifactWriteRequest) {
     this.requests.push(request);
     const id = `artifact-${this.requests.length}`;
-    const uri = `zcode-artifact://test/${id}`;
+    const uri = `ling-artifact://test/${id}`;
     this.contents.set(uri, {
       content: request.content,
       contentType: request.contentType ?? "application/json",

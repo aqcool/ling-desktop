@@ -5,7 +5,7 @@ import {
   useWorkspaceServicesResolution,
 } from "@/hooks/useWorkspaceServices.js";
 import { useSettings } from "@/hooks/useSettingService.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { persistProviderFamilyConnection } from "@/lib/providerFamilyConnectionTransition.js";
 import {
   chooseConnectionModel,
@@ -13,14 +13,14 @@ import {
   type ComposerConnection,
 } from "@/lib/composerPlanGroups.js";
 import { buildRegistryModelSelectGroups } from "@/lib/modelSelectionGroups.js";
-import { decodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
+import { decodeCustomModelValue } from "@/lib/lingCustomModelValue.js";
 import { logger } from "@/logger.js";
 import type { ModelSelectionView, ProviderSettingsView } from "@ling/services";
 import {
   parseRemoteWorkspaceIdentity,
   resolveModelProviderFamilySpecByProviderId,
   type ProviderFamilyConnectionSelection,
-  type ZCodeProvider,
+  type LingProvider,
 } from "@ling/shared";
 
 export function useComposerConnectionSwitch({
@@ -40,7 +40,7 @@ export function useComposerConnectionSwitch({
 }: {
   workspacePath: string;
   workspaceIdentity?: string;
-  agentProvider: ZCodeProvider;
+  agentProvider: LingProvider;
   normalizedValue: string;
   currentReasoningLevel?: string;
   onSelectModel: (value: string, reasoningLevel?: string) => void | Promise<void>;
@@ -59,7 +59,7 @@ export function useComposerConnectionSwitch({
     workspaceIdentity,
   );
   const { update, refresh: refreshSettings } = useSettings({ services: base });
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const workspaceKey = workspaceIdentity?.trim() || workspacePath;
   const token = useMemo(() => ({}), [target, base, workspaceKey, scopeId]);
   const owner = useRef({ token, mounted: true });

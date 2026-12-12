@@ -128,14 +128,14 @@ describe(`${MARKER}: 版本兼容策略`, () => {
       version,
       minimum,
     });
-    const fixtureRoot = `${config.workspacePaths[0]}/.zcode-e2e/version-policy`;
+    const fixtureRoot = `${config.workspacePaths[0]}/.ling-e2e/version-policy`;
     const remoteArchive = `${fixtureRoot}/version.tar.gz`;
     expect((await runSSHCommand(config, `mkdir -p '${fixtureRoot}'`)).code).toBe(0);
     await uploadSSHFixtureFile(config, archive, remoteArchive);
     // 构造旧远端属于降级，CLI 要求显式授权；授权后会写降级标记。
     const installed = await runSSHCommand(
       config,
-      `"$HOME/.ling/server/bin/zcode" update --from-archive '${remoteArchive}' --force${requiredOld ? " --allow-downgrade" : ""} --json`,
+      `"$HOME/.ling/server/bin/ling" update --from-archive '${remoteArchive}' --force${requiredOld ? " --allow-downgrade" : ""} --json`,
       { timeoutMs: 120_000 },
     );
     facts.syntheticInstallResult = {
@@ -348,7 +348,7 @@ describe(`${MARKER}: 版本兼容策略`, () => {
         expect(await $('[data-testid="ssh-dialog"]').isExisting()).toBe(false);
         // 未发 toast 时宿主可以不存在；只读实际文本，仍拒绝自动更新提示。
         const toastText = await browser.execute(
-          () => document.querySelector("#zcode-toast-host")?.textContent ?? "",
+          () => document.querySelector("#ling-toast-host")?.textContent ?? "",
         );
         expect(toastText).not.toMatch(/更新|update/iu);
         await clickTestIdByDom(TID_TASK_SETTINGS_BUTTON);

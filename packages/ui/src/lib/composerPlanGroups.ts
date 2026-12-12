@@ -3,7 +3,7 @@ import {
   resolveModelProviderFamilySpecByProviderId,
   type ProviderFamilyDomain,
   type ProviderFamilyConnectionSelection,
-  type ZCodeProvider,
+  type LingProvider,
 } from "@ling/shared";
 import {
   type ModelSelectGroup,
@@ -12,7 +12,7 @@ import {
   type ModelProviderGroupLabelOptions,
 } from "@/lib/modelSelectionGroups.js";
 import { formatTeamPlanDisplayName } from "@/lib/teamPlanDisplayName.js";
-import { decodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
+import { decodeCustomModelValue } from "@/lib/lingCustomModelValue.js";
 export interface ComposerConnection {
   key: string;
   label: string;
@@ -62,7 +62,7 @@ export function buildComposerPlanGroups(
   groups: readonly ModelSelectGroup[],
   products: readonly TeamProduct[],
   settingsView?: ProviderSettingsView | null,
-  agentProvider: ZCodeProvider = "glm",
+  agentProvider: LingProvider = "glm",
   labels: ModelProviderGroupLabelOptions = {},
   selections?: Partial<Record<ProviderFamilyDomain, ProviderFamilyConnectionSelection>>,
 ): ComposerPlanGroup[] {

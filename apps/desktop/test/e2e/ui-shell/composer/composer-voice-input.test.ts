@@ -49,7 +49,7 @@ import { getToastMessages, waitForToastContaining } from "#e2e/helpers/conversat
 // 规格：docs/chat/composer-voice-input.md。麦克风由 wdio appArgs 的 Chromium 假设备提供（持续正弦音）。
 
 type LexicalInputE2EElement = HTMLElement & {
-  __zcodeLexicalInputE2E?: {
+  __lingLexicalInputE2E?: {
     getText: () => string;
     focus: () => void;
     setText: (text: string) => void;
@@ -96,7 +96,7 @@ async function waitForVoiceState(state: string, timeoutMsg: string) {
 async function editorText(): Promise<string> {
   return browser.execute((id) => {
     const root = document.querySelector<LexicalInputE2EElement>(`[data-testid="${id}"]`);
-    return root?.__zcodeLexicalInputE2E?.getText() ?? "";
+    return root?.__lingLexicalInputE2E?.getText() ?? "";
   }, TID_V4_COMPOSER_INPUT);
 }
 
@@ -106,7 +106,7 @@ async function resetEditor() {
     (id, text) => {
       const bridge = document.querySelector<LexicalInputE2EElement>(
         `[data-testid="${id}"]`,
-      )?.__zcodeLexicalInputE2E;
+      )?.__lingLexicalInputE2E;
       bridge?.setText(text);
       bridge?.focus();
     },
@@ -606,7 +606,7 @@ describe("Composer 语音输入", () => {
     expect(await byId(TID_V4_COMPOSER_VOICE_PERMISSION_GUIDE).isDisplayed()).toBe(true);
   });
 
-  // 打包版会真实执行 tccutil 重置本机 ZCode 的麦克风记录，只在开发版 Electron 上跑（开发版跳过 tccutil）。
+  // 打包版会真实执行 tccutil 重置本机 Ling 的麦克风记录，只在开发版 Electron 上跑（开发版跳过 tccutil）。
   describe("macOS 重新授权", () => {
     before(function () {
       if (process.platform !== "darwin" || process.env.LING_E2E_PACKAGED_APP_PATH?.trim()) {
@@ -666,7 +666,7 @@ describe("Composer 语音输入", () => {
     await status.mockReturnValue("denied");
     await openPermissionGuide();
 
-    // 用户在系统设置里打开开关后回到 ZCode。
+    // 用户在系统设置里打开开关后回到 Ling。
     await status.mockReturnValue("granted");
     // 浮层的 focus 监听在 React effect 中挂上，比浮层出现晚一帧；重复发送 focus，直到浮层关闭。
     await browser.waitUntil(

@@ -541,7 +541,7 @@ async function writeSkillFile(homeDir: string): Promise<void> {
 async function writeInlinePlugin(homeDir: string): Promise<void> {
   const dir = join(homeDir, ".ling", "plugins", INLINE_PLUGIN);
   await writeText(
-    join(dir, ".zcode-plugin", "plugin.json"),
+    join(dir, ".ling-plugin", "plugin.json"),
     `${JSON.stringify(
       {
         name: INLINE_PLUGIN,

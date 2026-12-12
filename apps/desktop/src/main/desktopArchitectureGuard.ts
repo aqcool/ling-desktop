@@ -1,7 +1,7 @@
 import type { BrowserWindow, NativeImage } from "electron";
 import {
   DEFAULT_LING_ENDPOINT_ORIGIN,
-  buildZCodeEndpointUrls,
+  buildLingEndpointUrls,
   type Locale,
 } from "@ling/shared";
 
@@ -53,7 +53,7 @@ export function resolveArchitectureDownloadUrl(
   endpointOrigin = DEFAULT_LING_ENDPOINT_ORIGIN,
 ): string {
   // 与 changelog 等外链保持一致，按应用语言分流到官网下载页。
-  const origin = buildZCodeEndpointUrls(endpointOrigin).origin;
+  const origin = buildLingEndpointUrls(endpointOrigin).origin;
   return locale === "zh-CN" ? `${origin}/cn` : `${origin}/en`;
 }
 

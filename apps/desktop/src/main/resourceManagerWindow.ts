@@ -3,16 +3,16 @@ import type { UtilityProcess as ElectronUtilityProcess } from "electron";
 import os from "node:os";
 import { join } from "node:path";
 import {
-  formatZCodeAgentProcessName,
-  formatZCodeGpuProcessName,
-  formatZCodeHostProcessName,
-  formatZCodeMainProcessName,
-  formatZCodeRendererProcessName,
-  formatZCodeUtilityProcessName,
+  formatLingAgentProcessName,
+  formatLingGpuProcessName,
+  formatLingHostProcessName,
+  formatLingMainProcessName,
+  formatLingRendererProcessName,
+  formatLingUtilityProcessName,
   type HostResourceUsageProcess,
   type ResourceUsageProcess,
   type ResourceUsageSnapshot,
-  type ZCodeProvider,
+  type LingProvider,
 } from "@ling/shared";
 import { logger } from "./logger.js";
 import { configureNetworkCaptureHost, observeNetworkWindow } from "./resourceManagerNetwork.js";
@@ -112,7 +112,7 @@ const hostProcesses = new Map<string, ElectronUtilityProcess>();
 
 interface RegisteredAgentProcess {
   pid: number;
-  provider: ZCodeProvider;
+  provider: LingProvider;
   workspacePath: string;
   command: string;
   args: string[];
@@ -286,7 +286,7 @@ function collectElectronProcesses(): ResourceUsageProcess[] {
   push(
     baseProcess(
       process.pid,
-      formatZCodeMainProcessName(),
+      formatLingMainProcessName(),
       "main",
       mainMetrics.cpuPercent,
       mainMetrics.memoryBytes,
@@ -296,7 +296,7 @@ function collectElectronProcesses(): ResourceUsageProcess[] {
   for (const m of metrics) {
     if (m.type === "GPU") {
       const { cpuPercent, memoryBytes } = metricsOf(m.pid);
-      push(baseProcess(m.pid, formatZCodeGpuProcessName(), "gpu", cpuPercent, memoryBytes));
+      push(baseProcess(m.pid, formatLingGpuProcessName(), "gpu", cpuPercent, memoryBytes));
     }
   }
 
@@ -309,7 +309,7 @@ function collectElectronProcesses(): ResourceUsageProcess[] {
     push(
       baseProcess(
         rendererPid,
-        formatZCodeRendererProcessName(win.getTitle() || `Window ${win.id}`),
+        formatLingRendererProcessName(win.getTitle() || `Window ${win.id}`),
         "renderer",
         cpuPercent,
         memoryBytes,
@@ -346,7 +346,7 @@ function collectElectronProcesses(): ResourceUsageProcess[] {
     if (child.pid == null) continue;
     const { cpuPercent, memoryBytes } = metricsOf(child.pid);
     push(
-      baseProcess(child.pid, formatZCodeHostProcessName(label), "host", cpuPercent, memoryBytes),
+      baseProcess(child.pid, formatLingHostProcessName(label), "host", cpuPercent, memoryBytes),
     );
   }
 
@@ -357,8 +357,8 @@ function collectElectronProcesses(): ResourceUsageProcess[] {
       baseProcess(
         m.pid,
         m.type === "Utility"
-          ? formatZCodeUtilityProcessName(m.name || String(m.pid))
-          : formatZCodeUtilityProcessName(m.type, "process"),
+          ? formatLingUtilityProcessName(m.name || String(m.pid))
+          : formatLingUtilityProcessName(m.type, "process"),
         "utility",
         cpuPercent,
         memoryBytes,
@@ -388,7 +388,7 @@ function collectUnsampledAgentProcesses(sampledPids: Set<number>): ResourceUsage
       if (sampledPids.has(agent.pid)) continue;
       rows.push({
         pid: agent.pid,
-        name: formatZCodeAgentProcessName(agent.provider, agent.workspacePath),
+        name: formatLingAgentProcessName(agent.provider, agent.workspacePath),
         category: "base",
         groupKey: "cli",
         groupLabel: "cli",

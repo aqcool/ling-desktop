@@ -3,7 +3,7 @@ import type { Hook } from "@ling/shared";
 import type { IHooksService } from "@ling/services";
 import { toast } from "@/components/ui/toast.js";
 import { useServices } from "@/hooks/useServices.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
 import { useHooksStore } from "@/store/hooksStore.js";
 import {
@@ -31,7 +31,7 @@ export function useWorkspaceHookInlineTrust(input: {
    */
   hooksTarget?: { workspacePath: string; workspaceIdentity?: string };
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const contextServices = useServices();
   const loadWorkspacePath = input.hooksTarget?.workspacePath ?? input.workspacePath;
   const loadWorkspaceIdentity = input.hooksTarget

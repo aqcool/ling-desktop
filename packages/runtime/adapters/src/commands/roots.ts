@@ -15,7 +15,7 @@ export interface CustomCommandRootResolutionOptions {
   extraRoots?: string[];
   extraResolvedRoots?: CustomCommandRoot[];
   homeDirectory?: string;
-  includeZcodeCommands?: boolean;
+  includeLingCommands?: boolean;
 }
 
 export async function resolveDefaultCustomCommandRoots(
@@ -24,7 +24,7 @@ export async function resolveDefaultCustomCommandRoots(
 ): Promise<CustomCommandRoot[]> {
   const resolvedWorkingDirectory = resolve(workingDirectory);
   const roots: CustomCommandRoot[] = [];
-  const includeZcode = options.includeZcodeCommands ?? true;
+  const includeLing = options.includeLingCommands ?? true;
   const home = options.homeDirectory ?? homedir();
   let priority = 0;
   const nextPriority = () => {
@@ -37,19 +37,19 @@ export async function resolveDefaultCustomCommandRoots(
       root(
         resolveConfiguredRoot(extraRoot, resolvedWorkingDirectory, home),
         "project",
-        "zcode",
+        "ling",
         nextPriority(),
       ),
     );
   }
 
-  if (includeZcode) {
+  if (includeLing) {
     roots.push(...commandRootsForBase(home, "user", nextPriority));
   }
 
   const projectDirectories = await resolveProjectDirectories(resolvedWorkingDirectory);
   for (const directory of projectDirectories) {
-    if (includeZcode) {
+    if (includeLing) {
       roots.push(...commandRootsForBase(directory, "project", nextPriority));
     }
   }
@@ -109,10 +109,10 @@ function commandRootsForBase(
   scope: CustomCommandRoot["scope"],
   nextPriority: () => number,
 ): CustomCommandRoot[] {
-  // 合并而不是 fallback：兼容 `.agents` 命令和原生 `.zcode` 命令需要同时可见。
-  // 同一级别 `.zcode` 先扫描，命令同名时仍按“先到先赢”处理。
+  // 合并而不是 fallback：兼容 `.agents` 命令和原生 `.ling` 命令需要同时可见。
+  // 同一级别 `.ling` 先扫描，命令同名时仍按“先到先赢”处理。
   return [
-    root(join(baseDirectory, LING_DIR, COMMANDS_DIR), scope, "zcode", nextPriority()),
+    root(join(baseDirectory, LING_DIR, COMMANDS_DIR), scope, "ling", nextPriority()),
     root(join(baseDirectory, AGENTS_DIR, COMMANDS_DIR), scope, "agents", nextPriority()),
   ];
 }

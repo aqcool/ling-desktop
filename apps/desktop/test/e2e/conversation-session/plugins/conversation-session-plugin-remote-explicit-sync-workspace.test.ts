@@ -269,7 +269,7 @@ async function seedRemoteWorkspace(
   const command = [
     "set -eu",
     // 远端用户不一定是 root（服务器上是 dev），配置目录一律走 $HOME 展开。
-    `rm -rf -- "$HOME/.zcode" ${quoteShell(workspacePath)}`,
+    `rm -rf -- "$HOME/.ling" ${quoteShell(workspacePath)}`,
     `mkdir -p -- ${quoteShell(posix.join(workspacePath, ".ling"))}`,
     writeBase64Command(
       posix.join(workspacePath, ".ling", "config.json"),

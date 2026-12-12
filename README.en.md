@@ -11,22 +11,22 @@
   <a href="README.md">简体中文</a> | English
 </p>
 
-Ling is a Pi desktop client built on the ZCode UI and its plugin system. The React Native companion is planned.
+Ling is a Pi desktop client built on the Ling UI and its plugin system. The React Native companion is planned.
 
 ## Updates
 
-- **2026-11-23**: Updated to ZCode v4.0.0.
-- 2026-11-12: Updated to ZCode v3.18.2.
-- 2026-11-12: Updated to ZCode v3.18.1.
-- 2026-11-11: Updated to ZCode v3.18.0.
-- 2026-11-03: Updated to ZCode v3.17.2.
-- 2026-10-30: Updated to ZCode v3.17.1.
-- 2026-10-29: Updated to ZCode v3.17.0.
-- 2026-10-19: Updated to ZCode v3.16.2.
-- 2026-10-16: Updated to ZCode v3.16.1.
-- 2026-10-16: Updated to ZCode v3.15.4.
-- 2026-10-10: Updated to ZCode v3.15.1.
-- 2026-9-23: Updated to ZCode v3.14.3.
+- **2026-11-23**: Updated to Ling v4.0.0.
+- 2026-11-12: Updated to Ling v3.18.2.
+- 2026-11-12: Updated to Ling v3.18.1.
+- 2026-11-11: Updated to Ling v3.18.0.
+- 2026-11-03: Updated to Ling v3.17.2.
+- 2026-10-30: Updated to Ling v3.17.1.
+- 2026-10-29: Updated to Ling v3.17.0.
+- 2026-10-19: Updated to Ling v3.16.2.
+- 2026-10-16: Updated to Ling v3.16.1.
+- 2026-10-16: Updated to Ling v3.15.4.
+- 2026-10-10: Updated to Ling v3.15.1.
+- 2026-9-23: Updated to Ling v3.14.3.
 
 ## Setup
 
@@ -38,7 +38,7 @@ pnpm bootstrap
 
 `pnpm bootstrap` installs workspace dependencies, prepares local desktop runtime assets, and runs `build:bootstrap`.
 
-The [desktop app](apps/desktop/) builds its [Pi runtime](packages/runtime/) independently of the [standalone CLI](tools/zcode-cli/).
+The [desktop app](apps/desktop/) builds its [Pi runtime](packages/runtime/) independently of the [standalone CLI](tools/ling-cli/).
 
 Additional setup and build commands:
 
@@ -68,41 +68,41 @@ pnpm dev:desktop:test
 Set `LING_DATA_BASE_DIR` to use a separate development data directory. For example, on macOS / Linux:
 
 ```bash
-LING_DATA_BASE_DIR="$HOME/.zcode-dev-home" pnpm dev:desktop:test
+LING_DATA_BASE_DIR="$HOME/.ling-dev-home" pnpm dev:desktop:test
 ```
 
 ### Server development
 
 Run `pnpm dev:server` to start [the HTTP server](packages/server/). Desktop development uses `pnpm dev:desktop`.
 
-### ZCode CLI distribution
+### Ling CLI distribution
 
-The command-line distribution includes the TUI, Web client, and Agent behind one `zcode` command. With no arguments it starts the TUI; a leading `--web` starts Web mode; all other arguments go to the existing Agent CLI. Both modes run locally without Electron.
+The command-line distribution includes the TUI, Web client, and Agent behind one `ling` command. With no arguments it starts the TUI; a leading `--web` starts Web mode; all other arguments go to the existing Agent CLI. Both modes run locally without Electron.
 
 ```bash
 # Start the terminal UI by default
-zcode
+ling
 
 # Start the Web interface
-zcode --web
+ling --web
 
 # Set the project and port without opening a browser automatically
-zcode --web --workspace /path/to/project --port 3030 --no-open
+ling --web --workspace /path/to/project --port 3030 --no-open
 
 # Show CLI or Web options
-zcode --help
-zcode --web --help
+ling --help
+ling --web --help
 ```
 
 In Web mode, it uses the current directory as the workspace, listens on `127.0.0.1` without token authentication by default, selects an available port, and opens a browser. Use the URL printed in the terminal and press `Ctrl+C` to stop the service. For LAN access, use `--host 0.0.0.0`; listening on a non-local address generates an access token by default. Use the token-bearing URL printed in the terminal. Set a token with `--token`, or disable token authentication with `--no-token`.
 
 When starting the general Web service's HTTP entry directly, configure API/WebSocket authentication with `LING_SERVER_AUTH_TOKEN`. When creating the service programmatically, use the `authToken` option.
 
-See Packaging below for build instructions. `pnpm build:zcode` only creates the distribution; it does not replace an existing `zcode` on `PATH`. If the command still points to an older installation or another checkout, check it with `command -v zcode` on macOS / Linux or `where.exe zcode` on Windows.
+See Packaging below for build instructions. `pnpm build:ling` only creates the distribution; it does not replace an existing `ling` on `PATH`. If the command still points to an older installation or another checkout, check it with `command -v ling` on macOS / Linux or `where.exe ling` on Windows.
 
 ### CLI Source Development
 
-See the [CLI usage guide (Chinese)](tools/zcode-cli/docs/usage/README.md) for model configuration, non-interactive runs, tools and extensions, batch evaluation, and trajectory capture.
+See the [CLI usage guide (Chinese)](tools/ling-cli/docs/usage/README.md) for model configuration, non-interactive runs, tools and extensions, batch evaluation, and trajectory capture.
 
 Use the source entry when developing the TUI or Agent:
 
@@ -112,16 +112,16 @@ pnpm --filter @ling/cli dev
 
 # Build the CLI and its workspace dependencies
 pnpm --filter @ling/cli... build
-node tools/zcode-cli/packages/cli/dist/zcode.cjs --help
+node tools/ling-cli/packages/cli/dist/ling.cjs --help
 ```
 
-This entry runs the Agent CLI directly and does not handle the distribution's `--web` switch. Use the extracted `bin/zcode.mjs` shown below to test the unified command.
+This entry runs the Agent CLI directly and does not handle the distribution's `--web` switch. Use the extracted `bin/ling.mjs` shown below to test the unified command.
 
 ### UI Plugin development
 
 See the [UI Plugin guide](UI_PLUGIN.en.md) for the Excalidraw workflow, supported APIs, plugin installation and updates, and host debugging.
 
-**Plugin PRs in `zcode-plugins` must declare whether they affect a UI Plugin and list the plugin names in the PR template.** See the [required plugin-type declaration](UI_PLUGIN.en.md#declare-the-plugin-type-in-pull-requests).
+**Plugin PRs in `ling-plugins` must declare whether they affect a UI Plugin and list the plugin names in the PR template.** See the [required plugin-type declaration](UI_PLUGIN.en.md#declare-the-plugin-type-in-pull-requests).
 
 ## Configuration
 
@@ -129,7 +129,7 @@ Service URLs have built-in defaults. Set environment variables or use a local `.
 
 | Setting                              | Purpose                                                                                 |
 | ------------------------------------ | --------------------------------------------------------------------------------------- |
-| `LING_DATA_BASE_DIR`                | Base directory for application data, stored under its `.zcode/` subdirectory            |
+| `LING_DATA_BASE_DIR`                | Base directory for application data, stored under its `.ling/` subdirectory            |
 | `LING_SERVER_WORKSPACE`             | Workspace path for the Web backend                                                      |
 | `LING_BUILTIN_PROVIDER_CONFIG_FILE` | Path to a local provider configuration file; uses the built-in configuration when unset |
 | `LING_DIST_BASE_URL`                | Download base URL used by the CLI distribution installer                                |
@@ -153,47 +153,47 @@ pnpm bundle:desktop -- --help
 
 The default target is macOS arm64, and the default output directory is `apps/desktop/dist/`. `--os` accepts `mac`, `win`, or `linux`; `--arch` accepts `x64` or `arm64`. Packaging and signing require the tools and configuration for the target platform.
 
-### ZCode CLI distribution
+### Ling CLI distribution
 
-Run `pnpm build:zcode` to build the CLI/TUI, backend, and Web client, collect the TUI native libraries, workers, and runtime dependencies, then assemble the distribution. Running the distribution still requires Node.js; use the version specified in `mise.toml`.
+Run `pnpm build:ling` to build the CLI/TUI, backend, and Web client, collect the TUI native libraries, workers, and runtime dependencies, then assemble the distribution. Running the distribution still requires Node.js; use the version specified in `mise.toml`.
 
 Before packaging, set the download base URL with `LING_DIST_BASE_URL` in `.env`, `.env.local`, or the process environment, or pass it through `--base-url`. The URL below is a placeholder; replace it with your hosting URL when publishing:
 
 ```bash
-pnpm build:zcode --base-url https://downloads.example.com/zcode/
+pnpm build:ling --base-url https://downloads.example.com/ling/
 
 # When LING_DIST_BASE_URL is already configured
-pnpm build:zcode
+pnpm build:ling
 
 # Repackage existing Agent, backend, and Web build outputs
-pnpm build:zcode --skip-build
+pnpm build:ling --skip-build
 
 # Show options for the version, output directory, and more
-pnpm build:zcode --help
+pnpm build:ling --help
 ```
 
-The version defaults to the root `package.json` version. Output is written to `dist/zcode/`:
+The version defaults to the root `package.json` version. Output is written to `dist/ling/`:
 
-- `releases/<version>/zcode-<version>.tar.gz`: runtime package.
+- `releases/<version>/ling-<version>.tar.gz`: runtime package.
 - `releases/<version>/sha256.txt`: checksum file.
 - `latest.json` and `install.sh`: version index and installer.
 
-Upload the entire directory to the configured download base URL. The installer downloads the runtime package from that URL, installs it to `~/.ling/runtime` by default, and creates the `zcode` command in `~/.local/bin`. Override these directories with `LING_DIST_HOME` and `LING_DIST_BIN_DIR`, respectively.
+Upload the entire directory to the configured download base URL. The installer downloads the runtime package from that URL, installs it to `~/.ling/runtime` by default, and creates the `ling` command in `~/.local/bin`. Override these directories with `LING_DIST_HOME` and `LING_DIST_BIN_DIR`, respectively.
 
 Existing Lite users should switch to the new build command, environment variables, and installer. Installation does not remove old Lite directories or migrate/delete session data.
 
 To test a packaged build locally, extract and run it directly without uploading or installing it:
 
 ```bash
-zcode_version=$(node -p "require('./dist/zcode/latest.json').version")
-mkdir -p dist/zcode/debug
-tar -xzf "dist/zcode/releases/$zcode_version/zcode-$zcode_version.tar.gz" \
-  -C dist/zcode/debug
+ling_version=$(node -p "require('./dist/ling/latest.json').version")
+mkdir -p dist/ling/debug
+tar -xzf "dist/ling/releases/$ling_version/ling-$ling_version.tar.gz" \
+  -C dist/ling/debug
 # Start the TUI by default
-node dist/zcode/debug/zcode/bin/zcode.mjs
+node dist/ling/debug/ling/bin/ling.mjs
 
 # Start Web mode
-node dist/zcode/debug/zcode/bin/zcode.mjs --web \
+node dist/ling/debug/ling/bin/ling.mjs --web \
   --workspace "$PWD" --port 3030 --no-open
 ```
 
@@ -209,9 +209,9 @@ Open `http://127.0.0.1:3030` to validate the complete flow, with one backend ser
 | [`packages/services`](packages/services/) | Services and persistence |
 | [`packages/shared`](packages/shared/), [`packages/rpc`](packages/rpc/), [`packages/client`](packages/client/) | Desktop protocols, RPC and client SDK |
 | [`packages/provider`](packages/provider/), [`packages/provider-node`](packages/provider-node/) | Provider configuration and Node adapters |
-| [`packages/server`](packages/server/), [`packages/zcode-server-cli`](packages/zcode-server-cli/) | Server and standalone launcher |
+| [`packages/server`](packages/server/), [`packages/ling-server-cli`](packages/ling-server-cli/) | Server and standalone launcher |
 | [`packages/plugin-api`](packages/plugin-api/), [`plugins`](plugins/) | Desktop plugin SDK, plugins and shared assets |
-| [`tools/zcode-cli`](tools/zcode-cli/) | Standalone CLI, TUI and tooling |
+| [`tools/ling-cli`](tools/ling-cli/) | Standalone CLI, TUI and tooling |
 | [`scripts`](scripts/), [`docs`](docs/), [`third-party`](third-party/) | Engineering scripts, documentation and third-party notices |
 | [`apps/mobile`](apps/mobile/), [`plugins/mobile-link`](plugins/mobile-link/), [`packages/protocol`](packages/protocol/) | Reserved for React Native, phone connectivity and the cross-device protocol |
 | [`extensions`](extensions/), [`skills`](skills/) | Reserved for first-party Pi extensions and skills |

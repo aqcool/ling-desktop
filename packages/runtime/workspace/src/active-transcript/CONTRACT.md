@@ -8,4 +8,4 @@
 
 `isTranscriptVisibleMessage(message)` 复用产品投影策略，只保留真实用户输入、可见回复与时间线事件；运行时提醒、环境信息、中断标记等隐藏 user 消息不返回。
 
-调用方：ZCode 协议的 `session/messages`、`session/read` 与独立 CLI 的 `ReadSession`。协议读取保留原有完整消息形态，是否再按可见性过滤由调用方决定。
+调用方：Ling 协议的 `session/messages`、`session/read` 与独立 CLI 的 `ReadSession`。协议读取保留原有完整消息形态，是否再按可见性过滤由调用方决定。

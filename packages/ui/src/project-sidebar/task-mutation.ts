@@ -1,9 +1,9 @@
 import { parseRemoteWorkspaceIdentity } from "@ling/shared";
-import type { V4SessionDeletionPreviewBatchItem } from "@ling/shared/zcode-protocol-v4";
+import type { V4SessionDeletionPreviewBatchItem } from "@ling/shared/ling-protocol-v4";
 import { isArchivedTaskDeletionBatchUnsupported } from "@/project-sidebar/contract.js";
 import type {
   ProjectTaskRef,
-  IZCodeTaskService,
+  ILingTaskService,
   IWindowControllerService,
   WindowHostControllerMutation,
   WindowHostTaskAddress,
@@ -13,7 +13,7 @@ export type ProjectTaskMutation = Exclude<
   { kind: "open" | "resume" }
 >;
 interface ProjectTaskPorts {
-  service: IZCodeTaskService;
+  service: ILingTaskService;
   controller?: IWindowControllerService;
 }
 function taskAddress(task: ProjectTaskRef, remoteSessionId?: string | null): WindowHostTaskAddress {

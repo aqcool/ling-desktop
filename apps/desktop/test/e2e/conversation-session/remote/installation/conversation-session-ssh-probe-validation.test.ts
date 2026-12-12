@@ -29,7 +29,7 @@ import {
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 
 const MARKER = "E2E_SSH_PROBE_VALIDATION";
-const FIXTURE_ROOT = "/tmp/zcode-probe-validation";
+const FIXTURE_ROOT = "/tmp/ling-probe-validation";
 const artifactDir = resolve(
   process.env.LING_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/ssh-probe-validation",
 );

@@ -22,7 +22,7 @@ describe("草稿首发列表与详情同步", () => {
         await startNewV4Draft();
       }
       // 展开所属项目；折叠偏好不是本用例要改变的创建语义。
-      const project = $('[data-project-name="ZCodeProject"]');
+      const project = $('[data-project-name="LingProject"]');
       let expectedProjectId: string | null = null;
       if (scope === "project") {
         await project.waitForDisplayed();
@@ -115,7 +115,7 @@ describe("草稿首发列表与详情同步", () => {
           .every((frame) => frame.newRows === 0),
       ).toBe(true);
       const db = new DatabaseSync(
-        join(process.env.LING_E2E_HOME_DIR!, ".zcode/v2/tasks-index.sqlite"),
+        join(process.env.LING_E2E_HOME_DIR!, ".ling/v2/tasks-index.sqlite"),
         { readOnly: true },
       );
       try {

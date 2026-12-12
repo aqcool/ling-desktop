@@ -2,7 +2,7 @@
 // `hole-reached` → 一条模型可见的 run 中通知（留白）
 // ============================================================
 // docs/dynamic-workflow/transcript-and-notifications.md 的 `hole` 载荷与「What the model reads」；引擎侧
-// tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Holes」。
+// tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Holes」。
 //
 // 从 dynamic-workflow-run-progress.ts 拆出（400 行门），与那里的升级 / 停滞发射器同层、同三条纪律：
 // **每条 `hole-reached` 恰好一条通知**（这条自己不重发；一直没人补时由 dynamic-workflow-blocked-reminder.ts

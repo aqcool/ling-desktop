@@ -94,7 +94,7 @@ Desktop E2E 虽使用 production bundle，但必须因 `LING_ENV=test` 命中 30
 
 ### E2E 登录与安全校验 fixture 契约
 
-正式领取用例必须由 WDIO 启动凭据种子保留 fake `zcodejwttoken`。普通 E2E 会主动删除该字段，
+正式领取用例必须由 WDIO 启动凭据种子保留 fake `lingjwttoken`。普通 E2E 会主动删除该字段，
 避免 fake JWT 访问真实套餐接口；但本 spec 的 Coding Plan endpoint 已固定指向 shard-owned 本地 mock，
 且 `claimManualPlan` 在发出 HTTP 请求前会先读取该 JWT。不能依赖一次性的 legacy `auth_token` 迁移：
 同一 spec 使用 `reloadSession` 重建 Electron 后，迁移源可能已经被消费，导致服务层直接返回 401，
@@ -102,11 +102,11 @@ Desktop E2E 虽使用 production bundle，但必须因 `LING_ENV=test` 命中 30
 
 ```text
 WDIO startup credential seed
-  -> preserve fake zcodejwttoken for start-plan-manual-claim-experience
-  -> Electron reload restores authenticated ZCode session
+  -> preserve fake lingjwttoken for start-plan-manual-claim-experience
+  -> Electron reload restores authenticated Ling session
   -> deterministic verification success
   -> claimManualPlan reads JWT
-  -> POST local /api/v1/zcode-plan/billing/claim
+  -> POST local /api/v1/ling-plan/billing/claim
        |-- failure case: mock business code -> failure dialog
        `-- success case: code 0 -> success dialog + one verification header
 ```

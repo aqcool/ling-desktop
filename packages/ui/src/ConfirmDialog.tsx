@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CodeBlock, CodeBlockHeader } from "@/components/ai-elements/code-block.js";
-import { useZCodeStoreWithDefault } from "@/store/StoreProvider.js";
+import { useLingStoreWithDefault } from "@/store/StoreProvider.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
 import { resolveTheme, type Theme } from "@/useTheme.js";
 import { Checkbox } from "@/components/ui/checkbox.js";
@@ -26,7 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { useConfirmDialogStore } from "@/store/confirmDialogStore.js";
 import { cn } from "@/components/lib/utils.js";
 import {
@@ -36,9 +36,9 @@ import {
 import { SourceServerBoundaryDialogContent } from "@/remote/SourceServerBoundaryDialogContent.js";
 
 export function ConfirmDialogHost() {
-  const { intl } = useZCodeIntl();
-  const theme = useZCodeStoreWithDefault<Theme>((state) => state.theme, "system");
-  const codeSettings = useZCodeStoreWithDefault(
+  const { intl } = useLingIntl();
+  const theme = useLingStoreWithDefault<Theme>((state) => state.theme, "system");
+  const codeSettings = useLingStoreWithDefault(
     (state) => state.codePreviewSettings,
     DEFAULT_CODE_PREVIEW_SETTINGS,
   );

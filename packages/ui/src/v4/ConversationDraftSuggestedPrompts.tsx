@@ -21,7 +21,7 @@ import { ClientSceneLucideIcon } from "@/components/ClientSceneLucideIcon.js";
 import { ActionButton, Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import {
   resolveDraftSuggestedPromptText,
   type DraftSuggestedPromptItem,
@@ -183,7 +183,7 @@ export function ConversationDraftSuggestedPrompts({
   refreshDisabled = false,
   pluginActionPopover,
 }: ConversationDraftSuggestedPromptsProps) {
-  const { locale, intl } = useZCodeIntl();
+  const { locale, intl } = useLingIntl();
   const [confirmClose, setConfirmClose] = useState(false);
 
   if (items.length === 0) return null;
@@ -321,10 +321,10 @@ export function ConversationDraftSuggestedPrompts({
                     title={label}
                     disabled={!onSelect || disabled}
                     onClick={onSelect ? () => onSelect(item) : undefined}
-                    className="zcode-draft-prompt-waterfall"
+                    className="ling-draft-prompt-waterfall"
                     style={
                       {
-                        "--zcode-draft-prompt-waterfall-delay": `${index * 65}ms`,
+                        "--ling-draft-prompt-waterfall-delay": `${index * 65}ms`,
                       } as CSSProperties
                     }
                   >

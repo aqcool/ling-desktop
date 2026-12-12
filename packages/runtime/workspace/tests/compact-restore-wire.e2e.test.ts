@@ -18,7 +18,7 @@ import {
   ProviderConfig,
   ProviderRegistry,
 } from "@ling/provider";
-import { createZCodeApp } from "../src/app/create-app.js";
+import { createLingApp } from "../src/app/create-app.js";
 import { createRuntimePiModelExecutionConfig } from "../src/model-config.js";
 import { createModelAdapter } from "../src/model-factory.js";
 
@@ -35,7 +35,7 @@ type WireBody = {
   stream?: boolean;
 };
 type Reply = { content: Block[]; stop: "tool_use" | "end_turn" };
-type App = Awaited<ReturnType<typeof createZCodeApp>>;
+type App = Awaited<ReturnType<typeof createLingApp>>;
 
 interface Fixture {
   root: string;
@@ -238,7 +238,7 @@ describe.skipIf(process.platform === "win32")("compaction restore over the wire"
 });
 
 async function createFixture(options: { mcs: boolean }): Promise<Fixture> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-compact-wire-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-compact-wire-"));
   const workspace = join(root, "workspace");
   const storageDir = join(root, "storage");
   await mkdir(workspace, { recursive: true });
@@ -282,7 +282,7 @@ async function createFixture(options: { mcs: boolean }): Promise<Fixture> {
     appOptions: { resume?: boolean } = {},
   ) => {
     const sessionStore = await createSqliteSessionStore({ dbPath: join(root, "session.sqlite") });
-    const app = await createZCodeApp({
+    const app = await createLingApp({
       env,
       modelAdapter: createModelAdapter({
         env,

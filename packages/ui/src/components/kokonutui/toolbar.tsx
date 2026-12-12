@@ -15,7 +15,7 @@ import { GripVertical, Ellipsis, Check } from "lucide-react";
 import { useState, useRef } from "react";
 import { motion, useMotionValue, useReducedMotion, animate } from "motion/react";
 import { Popover } from "radix-ui";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 function rovingStep(key: string, vertical: boolean, i: number, n: number) {
   if (key === (vertical ? "ArrowDown" : "ArrowRight")) {
     return (i + 1) % n;
@@ -51,7 +51,7 @@ export default function Toolbar({
   );
 }
 function ToolDock({ className, children, onKeyDown, ...props }: ComponentProps<"div">) {
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   const reduced = useReducedMotion();
   const dock = useRef<HTMLDivElement | null>(null);
   const x = useMotionValue(0);

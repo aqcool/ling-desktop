@@ -57,7 +57,7 @@ describe("System credential storage", () => {
     // 仅创建/清理本用例散列目录名对应的临时条目，不修改系统默认钥匙串设置。
     // 链接由 beforeSession 在启动 Main 前准备，不能在首次访问失败后再补。
     const entry = new AsyncEntry(
-      "ZCode Credential Encryption",
+      "Ling Credential Encryption",
       createHash("sha256").update(file).digest("hex"),
       { linux: { store: "secret-service" } },
     );
@@ -85,7 +85,7 @@ describe("System credential storage", () => {
         await promisify(execFile)("/usr/bin/security", [
           "delete-generic-password",
           "-s",
-          "ZCode Credential Encryption",
+          "Ling Credential Encryption",
           "-a",
           createHash("sha256").update(file).digest("hex"),
         ]).catch((error: { code?: number }) => {

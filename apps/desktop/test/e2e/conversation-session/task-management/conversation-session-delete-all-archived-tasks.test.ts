@@ -10,7 +10,7 @@ const control = `${prefix}active`;
 // prefix0 的附件被保留的普通任务引用；prefix24 有待处理输入，本次无法删除。
 const sharedOwner = `${prefix}0`;
 const pendingTask = `${prefix}24`;
-const artifactDir = join(home, ".zcode/cli/artifacts", sharedOwner);
+const artifactDir = join(home, ".ling/cli/artifacts", sharedOwner);
 
 describe("TSL39：一键删除全部归档任务", () => {
   after(async () => {
@@ -27,8 +27,8 @@ describe("TSL39：一键删除全部归档任务", () => {
     // 在进程退出后准备两库完整历史，冷启读取；执行阶段只经真实 UI 发送删除。
     await restartIntoWorkspacePreservingProfile(DEFAULT_WORKSPACE, {
       afterElectronProcessExit: async () => {
-        const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"));
-        const cli = new DatabaseSync(join(home, ".zcode/cli/db/db.sqlite"));
+        const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
+        const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
         try {
           const project = db
             .prepare("SELECT project_id FROM project_roots WHERE root_path=? LIMIT 1")
@@ -82,7 +82,7 @@ describe("TSL39：一键删除全部归档任务", () => {
             )
             .run(
               control,
-              JSON.stringify({ type: "file", url: `zcode-artifact://${sharedOwner}/shared` }),
+              JSON.stringify({ type: "file", url: `ling-artifact://${sharedOwner}/shared` }),
             );
           await mkdir(artifactDir, { recursive: true });
           await writeFile(join(artifactDir, "shared.png"), "E2E_BULK_SHARED_ATTACHMENT");
@@ -105,8 +105,8 @@ describe("TSL39：一键删除全部归档任务", () => {
       cliRows: 26,
       cliDeleted: 0,
     });
-    const removedVisitKey = `zcode-browser-recent-visits:${JSON.stringify([DEFAULT_WORKSPACE, "", `${prefix}0`])}`;
-    const retainedVisitKey = `zcode-browser-recent-visits:${JSON.stringify([DEFAULT_WORKSPACE, "", control])}`;
+    const removedVisitKey = `ling-browser-recent-visits:${JSON.stringify([DEFAULT_WORKSPACE, "", `${prefix}0`])}`;
+    const retainedVisitKey = `ling-browser-recent-visits:${JSON.stringify([DEFAULT_WORKSPACE, "", control])}`;
     await browser.execute(
       (keys) => {
         const visit = JSON.stringify([
@@ -123,7 +123,7 @@ describe("TSL39：一键删除全部归档任务", () => {
       { removed: removedVisitKey, retained: retainedVisitKey },
     );
     // 第二批（第 20 项之后）里的一项有待处理输入，预检必须逐项列为无法删除。
-    const pendingDb = new DatabaseSync(join(home, ".zcode/cli/db/db.sqlite"));
+    const pendingDb = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
     try {
       pendingDb
         .prepare(
@@ -246,8 +246,8 @@ describe("TSL39：一键删除全部归档任务", () => {
 });
 
 function readCounts() {
-  const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"), { readOnly: true });
-  const cli = new DatabaseSync(join(home, ".zcode/cli/db/db.sqlite"), { readOnly: true });
+  const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"), { readOnly: true });
+  const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"), { readOnly: true });
   try {
     return {
       ...(db

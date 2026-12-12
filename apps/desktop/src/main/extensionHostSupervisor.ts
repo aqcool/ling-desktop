@@ -331,7 +331,7 @@ export function createExtensionHostSupervisor(
     const env = buildExtensionHostEnv(process.env, process.platform, network);
     log("info", `network ${describeNetworkSources(network)}`, { gen: myGen });
     const next = electronUtilityProcess.fork(extensionHostModulePath, [], {
-      serviceName: "zcode-extension-host",
+      serviceName: "ling-extension-host",
       execArgv: ["--no-warnings"],
       env,
       stdio: "pipe",

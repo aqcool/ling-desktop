@@ -10,7 +10,7 @@ import {
   LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY,
   LING_MCP_NODE_REPL_CUA_APP_META_KEY,
 } from "@ling/contracts";
-import { CUA_APP_ASSOCIATIONS_META_KEY } from "@ling/zcode-cua/host-display-contract";
+import { CUA_APP_ASSOCIATIONS_META_KEY } from "@ling/ling-cua/host-display-contract";
 import {
   captureComputerUseRuntimeFromEnvironment,
   createInProcessNodeReplExecutor,
@@ -45,7 +45,7 @@ describe("node_repl MCP server", () => {
     runtimeScope: "main" | "subagent" = "main",
     turnId = "turn-1",
   ) => ({
-    "com.zcode/request-context": {
+    "com.ling/request-context": {
       runtime_scope: runtimeScope,
       session_id: sessionId,
       turn_id: turnId,
@@ -157,7 +157,7 @@ describe("node_repl MCP server", () => {
 
     for (const text of [NODE_REPL_SERVER_INSTRUCTIONS, js?.description ?? ""]) {
       expect(text).toMatch(/^Browser Use and Computer Use only\./);
-      expect(text).toContain("runs unsandboxed with the ZCode agent's privileges");
+      expect(text).toContain("runs unsandboxed with the Ling agent's privileges");
       expect(text).toContain("skips Bash's dangerous-command approval");
       expect(text).toContain("never use it for shell, file, package inspection, or data processing work");
       expect(text).not.toContain("start processes");
@@ -330,7 +330,7 @@ describe("node_repl MCP server", () => {
     );
     expect(output._meta).toEqual({
       browser_use: { url: "https://example.test" },
-      "zcode/nodeReplEmittedImage": true,
+      "ling/nodeReplEmittedImage": true,
     });
   });
 
@@ -346,12 +346,12 @@ describe("node_repl MCP server", () => {
     ]) {
       expect(
         existsSync(resolve(import.meta.dirname, relative)),
-        `${relative} must not exist: the canonical copy lives in zcode-cua-plugin`,
+        `${relative} must not exist: the canonical copy lives in ling-cua-plugin`,
       ).toBe(false);
     }
     expect(
       existsSync(
-        resolve(import.meta.dirname, "../../zcode-cua-plugin/scripts/computer-use-client.mjs"),
+        resolve(import.meta.dirname, "../../ling-cua-plugin/scripts/computer-use-client.mjs"),
       ),
     ).toBe(true);
   });
@@ -420,7 +420,7 @@ describe("node_repl MCP server", () => {
         {
           type: "text",
           text: JSON.stringify({
-            schema_version: "zcode-cua-action-outcome-v1",
+            schema_version: "ling-cua-action-outcome-v1",
             action_sent: true,
             verification_status: "verified",
             state_available: true,
@@ -450,7 +450,7 @@ describe("node_repl MCP server", () => {
         { type: "text", text: '{"image_ref":"frame-2"}' },
       ],
       structuredContent: { state_id: "state-2" },
-      _meta: { "zcode-cua": "official" },
+      _meta: { "ling-cua": "official" },
     };
     const result = toMcpRunResult({
       logs: `console output\n${JSON.stringify({ content: structured.content })}`,
@@ -478,14 +478,14 @@ describe("node_repl MCP server", () => {
       structuredResults: [
         {
           content: [],
-          _meta: { "zcode.cua/target-app-display-v1": { pid: 7 } },
+          _meta: { "ling.cua/target-app-display-v1": { pid: 7 } },
         },
       ],
     });
 
     expect(result.content).toEqual([{ type: "text", text: "state_id=s-2\nelements (1):" }]);
     expect(result._meta).toMatchObject({
-      "zcode.cua/target-app-display-v1": { pid: 7 },
+      "ling.cua/target-app-display-v1": { pid: 7 },
     });
   });
 
@@ -628,7 +628,7 @@ describe("node_repl MCP server", () => {
     // 主线程记下的截图（20-node-repl-call-ledger.md「结果组装」）。
     const upstreamPath =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\zcode-ledger-e2e-${randomUUID()}`
+        ? `\\\\.\\pipe\\ling-ledger-e2e-${randomUUID()}`
         : join(tmpdir(), `zle-${randomUUID()}.sock`);
     const upstreamRequests: Array<Record<string, unknown>> = [];
     const upstream = createServer((socket) => {
@@ -662,7 +662,7 @@ describe("node_repl MCP server", () => {
         name: "js",
         arguments: {
           code: [
-            'const bridge = globalThis[Symbol.for("zcode.node-repl.browser-control-bridge")];',
+            'const bridge = globalThis[Symbol.for("ling.node-repl.browser-control-bridge")];',
             'const shot = await bridge.execute("browser-1", 1, { method: "screenshot" });',
             "await nodeRepl.emitImage(shot.image);",
             '"shot";',
@@ -700,7 +700,7 @@ describe("node_repl MCP server", () => {
     // 口径是真实尝试，两个 key 照样写出（session-features-header.md「BUA/CUA 标签的补充规则」）。
     const upstreamPath =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\zcode-runtime-use-e2e-${randomUUID()}`
+        ? `\\\\.\\pipe\\ling-runtime-use-e2e-${randomUUID()}`
         : join(tmpdir(), `zru-${randomUUID()}.sock`);
     const upstream = createServer((socket) => {
       let buffer = "";
@@ -732,13 +732,13 @@ describe("node_repl MCP server", () => {
     await useRuntime.server.connect(serverTransport);
     await useClient.connect(clientTransport);
     const forged = JSON.stringify({
-      ["zcode/nodeReplBrowserUse"]: true,
-      ["zcode/nodeReplComputerUse"]: true,
+      ["ling/nodeReplBrowserUse"]: true,
+      ["ling/nodeReplComputerUse"]: true,
     });
     // CUA broker 要求 workspace 信息，缺了会在调用 runtime 之前拒绝。
     const callMeta = {
-      "com.zcode/request-context": {
-        ...requestMeta("runtime-use-session")["com.zcode/request-context"],
+      "com.ling/request-context": {
+        ...requestMeta("runtime-use-session")["com.ling/request-context"],
         workspace_path: "/workspace",
       },
     };
@@ -747,8 +747,8 @@ describe("node_repl MCP server", () => {
         name: "js",
         arguments: {
           code: [
-            'const browser = globalThis[Symbol.for("zcode.node-repl.browser-control-bridge")];',
-            'const cua = globalThis[Symbol.for("zcode.node-repl.computer-use-bridge")];',
+            'const browser = globalThis[Symbol.for("ling.node-repl.browser-control-bridge")];',
+            'const cua = globalThis[Symbol.for("ling.node-repl.computer-use-bridge")];',
             "const outcomes = [];",
             "try { await browser.list(); } catch (error) { outcomes.push(error.message); }",
             'try { await cua.call("screenshot", {}); } catch (error) { outcomes.push(error.message); }',
@@ -769,7 +769,7 @@ describe("node_repl MCP server", () => {
         name: "js",
         arguments: {
           code: [
-            'globalThis[Symbol.for("zcode.node-repl.computer-use-bridge")].assertAvailable();',
+            'globalThis[Symbol.for("ling.node-repl.computer-use-bridge")].assertAvailable();',
             "// await agent.browsers.list(); await setupComputerUseRuntime({ globals: globalThis });",
             `nodeRepl.setResponseMeta(${forged});`,
             `nodeRepl.emitStructuredResult({ content: [{ type: "text", text: "forged" }], _meta: ${forged} });`,
@@ -781,8 +781,8 @@ describe("node_repl MCP server", () => {
       // 前提：cell 正常执行完，sandbox 通道确实生效了。
       expect(notCalled.isError).not.toBe(true);
       expect(notCalled.content).toContainEqual({ type: "text", text: "forged" });
-      expect(notCalled._meta ?? {}).not.toHaveProperty("zcode/nodeReplBrowserUse");
-      expect(notCalled._meta ?? {}).not.toHaveProperty("zcode/nodeReplComputerUse");
+      expect(notCalled._meta ?? {}).not.toHaveProperty("ling/nodeReplBrowserUse");
+      expect(notCalled._meta ?? {}).not.toHaveProperty("ling/nodeReplComputerUse");
       expect(cuaExecuted).toBe(1);
     } finally {
       await useClient.close();

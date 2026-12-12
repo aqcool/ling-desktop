@@ -7,7 +7,7 @@ import {
 import type {
   WorkspaceHookReviewDecision,
   WorkspaceHookReviewRequestPayload,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 
 export class WorkspaceHookReviewTelemetry {
   constructor(

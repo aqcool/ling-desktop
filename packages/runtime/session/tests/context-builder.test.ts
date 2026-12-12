@@ -125,12 +125,12 @@ describe("ContextBuilder meta user context", () => {
       false,
       false,
     ]);
-    expect(result.systemMessages[0]?.content).toBe("You are ZCode, an interactive agent");
+    expect(result.systemMessages[0]?.content).toBe("You are Ling, an interactive agent");
 
     const stableBody = String(result.systemMessages[1]?.content ?? "");
     expect(stableBody).toMatch(/^\n?You are an agent working with the user toward their goals/);
     expect(stableBody).not.toContain("# Agent Identity");
-    expect(stableBody).not.toContain("You are ZCode, an interactive agent");
+    expect(stableBody).not.toContain("You are Ling, an interactive agent");
     expect(stableBody).toContain("# Harness");
     const harnessBullets = stableBody.split("# Harness\n")[1]?.split("\n") ?? [];
     expect(harnessBullets).toHaveLength(5);
@@ -272,10 +272,10 @@ describe("ContextBuilder meta user context", () => {
     }
   });
 
-  it("keeps the ZCode Desktop Context as a runtime-announced section outside the system prompt", () => {
+  it("keeps the Ling Desktop Context as a runtime-announced section outside the system prompt", () => {
     const result = createContextBuilder({
       workingDirectory: "/workspace",
-      presentationSurface: "zcode_desktop",
+      presentationSurface: "ling_desktop",
       envInfo: {
         cwd: "/workspace",
         platform: "darwin",
@@ -292,14 +292,14 @@ describe("ContextBuilder meta user context", () => {
     // 修复原因：Desktop 段原来在 system 里；system 由 prompt 快照冻结，呈现面或灰度在两次启动之间变化时
     // 仍发旧的段。现在正文随环境公告发送，builder 只保留 section 作开关与用量统计。
     expect(desktopSections[0]).toMatchObject({
-      name: "ZCode Desktop Context",
+      name: "Ling Desktop Context",
       source: "desktop_context",
       injectionTarget: "meta_user",
       cacheHint: "dynamic",
     });
     expect(desktopSections[0]?.content).toBe(
       [
-        "# ZCode Desktop Context",
+        "# Ling Desktop Context",
         "",
         "### Files & URLs",
         "- Return local web URLs as Markdown links (e.g., [label](http://127.0.0.1:8080)).",
@@ -317,8 +317,8 @@ describe("ContextBuilder meta user context", () => {
       ].join("\n"),
     );
 
-    expect(JSON.stringify(result.systemMessages)).not.toContain("ZCode Desktop Context");
-    expect(JSON.stringify(result.metaUserAttachments)).not.toContain("ZCode Desktop Context");
+    expect(JSON.stringify(result.systemMessages)).not.toContain("Ling Desktop Context");
+    expect(JSON.stringify(result.metaUserAttachments)).not.toContain("Ling Desktop Context");
   });
 
   it("does not inject the Desktop context for the default terminal surface", () => {
@@ -352,7 +352,7 @@ describe("ContextBuilder meta user context", () => {
       cliPrefixPrompt: "legacy override",
     } as any).build();
 
-    expect(result.systemMessages[0]?.content).toBe("You are ZCode, an interactive agent");
+    expect(result.systemMessages[0]?.content).toBe("You are Ling, an interactive agent");
   });
 
   it("covers default body safety, runtime, and tool-guidance semantic anchors", () => {
@@ -424,7 +424,7 @@ describe("ContextBuilder meta user context", () => {
   it("uses customSystemPrompt as a custom prompt without default system sections", () => {
     const result = createContextBuilder({
       workingDirectory: "/workspace",
-      presentationSurface: "zcode_desktop",
+      presentationSurface: "ling_desktop",
       customSystemPrompt: "You are concise for this task.",
       envInfo: {
         cwd: "/workspace",
@@ -474,7 +474,7 @@ describe("ContextBuilder meta user context", () => {
     expect(result.metaUserAttachments.map((attachment) => attachment.source)).toEqual([
       "context_prefix",
     ]);
-    expect(result.systemMessages[0]?.content).toBe("You are ZCode, an interactive agent");
+    expect(result.systemMessages[0]?.content).toBe("You are Ling, an interactive agent");
     expect(result.systemMessages[1]?.content).toBe("\nYou are concise for this task.");
     expect(result.sections.some((section) => section.source === "env_info")).toBe(true);
     const meta = metaAttachment(result, "context_prefix");
@@ -691,7 +691,7 @@ describe("ContextBuilder meta user context", () => {
         isGitRepository: true,
         gitBranch: "feature/alignment",
         gitMainBranch: "main",
-        gitUser: "ZCode Tester <tester@example.com>",
+        gitUser: "Ling Tester <tester@example.com>",
         gitStatus: "dirty",
         gitStatusLines: [" M package.json"],
         recentCommits: ["abc123 test commit"],
@@ -734,7 +734,7 @@ describe("ContextBuilder meta user context", () => {
     expect(sessionContext).toContain("This is the git status at the start of the conversation");
     expect(sessionContext).toContain("Current branch: feature/alignment");
     expect(sessionContext).toContain("Main branch (you will usually use this for PRs): main");
-    expect(sessionContext).toContain("Git user: ZCode Tester <tester@example.com>");
+    expect(sessionContext).toContain("Git user: Ling Tester <tester@example.com>");
     expect(sessionContext).toContain("Status:\n M package.json");
     expect(sessionContext).toContain("Recent commits:\nabc123 test commit");
   });
@@ -902,10 +902,10 @@ describe("ContextBuilder meta user context", () => {
     const stableBody = result.systemMessages[1]?.content ?? "";
     const dynamicSystem = result.systemMessages[2]?.content ?? "";
     const meta = metaAttachment(result, "context_prefix");
-    expect(cliPrefix).toBe("You are ZCode, an interactive agent");
+    expect(cliPrefix).toBe("You are Ling, an interactive agent");
     expect(stableBody).not.toContain("# Agent Identity");
     expect(stableBody).toMatch(/^\n?You are an agent working with the user toward their goals/);
-    expect(stableBody).not.toContain("You are ZCode, an interactive agent");
+    expect(stableBody).not.toContain("You are Ling, an interactive agent");
     expect(stableBody).toContain("# Harness");
     expect(stableBody).not.toContain("# Session-specific guidance");
     expect(stableBody).not.toContain("# Environment");
@@ -1127,7 +1127,7 @@ describe("ContextBuilder meta user context", () => {
       "system",
     ]);
     expect(result.metaUserAttachments).toEqual([]);
-    expect(result.systemMessages[0]?.content).toBe("You are ZCode, an interactive agent");
+    expect(result.systemMessages[0]?.content).toBe("You are Ling, an interactive agent");
     expect(result.systemMessages[1]?.content).not.toContain("# Agent Identity");
     expect(result.systemMessages[1]?.content).toMatch(
       /^\n?You are an agent working with the user toward their goals/,
@@ -1207,7 +1207,7 @@ describe("ContextBuilder meta user context", () => {
             directory: "/workspace/.ling/skills/demo",
             rootPath: "/workspace/.ling/skills",
             scope: "project",
-            source: "zcode",
+            source: "ling",
             safeToAutoLoad: true,
             frontmatterKeys: [],
             policy: { allowImplicitInvocation: true },
@@ -1254,7 +1254,7 @@ describe("ContextBuilder meta user context", () => {
       },
       agentProfiles: [
         {
-          name: "zcode-reviewer",
+          name: "ling-reviewer",
           description: "检查实现边界。",
           source: "user",
           systemPrompt: "只输出中文。",
@@ -1272,7 +1272,7 @@ describe("ContextBuilder meta user context", () => {
       "subagents" as ContextMetaUserAttachmentSource,
     );
     expect(providerContextText).not.toContain("Available agent types");
-    expect(providerContextText).not.toContain("zcode-reviewer");
+    expect(providerContextText).not.toContain("ling-reviewer");
   });
 
   it("lists additional working directories after the repository bullet", () => {
@@ -1330,7 +1330,7 @@ describe("ContextBuilder meta user context", () => {
       isGitRepository: true,
       gitBranch: "main",
       gitMainBranch: "main",
-      gitUser: "ZCode Tester <tester@example.com>",
+      gitUser: "Ling Tester <tester@example.com>",
       gitStatus: "clean",
       gitStatusLines: [],
       recentCommits: ["abc123 test commit"],
@@ -1401,7 +1401,7 @@ describe("ContextBuilder meta user context", () => {
         "",
         "Recent commits:\ned2cac59d Merge branch 'feat/trajectory' of https://example.com/team/project into feat/trajectory\n07957b58c chore: update doc",
         "",
-        "ZCode attached this context automatically; it isn't part of the user's message. It describes the user's own account and workspace, so they don't need it reported back.",
+        "Ling attached this context automatically; it isn't part of the user's message. It describes the user's own account and workspace, so they don't need it reported back.",
       ].join("\n"),
     );
     expect(
@@ -1446,16 +1446,16 @@ describe("ContextBuilder meta user context", () => {
     expect(section?.content).not.toContain("Recent commits:\n(none)");
   });
 
-  it("renders the fixed ZCode CLI prefix and identity body without duplication", () => {
+  it("renders the fixed Ling CLI prefix and identity body without duplication", () => {
     const prefixSection = buildCliPrefixSection();
     const identitySection = buildIdentitySection();
 
-    expect(prefixSection.content).toBe("You are ZCode, an interactive agent");
+    expect(prefixSection.content).toBe("You are Ling, an interactive agent");
     expect(identitySection.content).toMatch(
       /^\n?You are an agent working with the user toward their goals/,
     );
     expect(identitySection.content).not.toContain("# Agent Identity");
-    expect(identitySection.content).not.toContain("You are ZCode, an interactive agent");
+    expect(identitySection.content).not.toContain("You are Ling, an interactive agent");
     expect(`${prefixSection.content}\n${identitySection.content}`).not.toContain("${");
     expect(`${prefixSection.content}\n${identitySection.content}`).not.toContain("an AI assistant");
   });
@@ -1518,7 +1518,7 @@ describe("ContextBuilder meta user context", () => {
           directory: "/workspace/.ling/skills/demo",
           rootPath: "/workspace/.ling/skills",
           scope: "project",
-          source: "zcode",
+          source: "ling",
           safeToAutoLoad: true,
           frontmatterKeys: [],
           policy: { allowImplicitInvocation: true },
@@ -1582,7 +1582,7 @@ describe("context builder — workflow actor identity", () => {
     const result = createContextBuilder({
       workingDirectory: "/workspace",
       envInfo,
-      presentationSurface: "zcode_desktop",
+      presentationSurface: "ling_desktop",
       guidanceToolNames: ["Skill", "Read"],
       workflowActor: { name: "reviewer", persona: "You are a strict reviewer." },
     }).build();
@@ -1614,7 +1614,7 @@ describe("context builder — workflow actor identity", () => {
     expect(text).not.toContain(EXPECTED_PRONOUNS_PROMPT);
     expect(text).not.toContain("For actions that are hard to reverse");
     expect(text).not.toContain("# Session-specific guidance");
-    expect(text).not.toContain("ZCode Desktop");
+    expect(text).not.toContain("Ling Desktop");
     // 后续段照常。
     expect(text).not.toContain("# Environment");
   });
@@ -1664,7 +1664,7 @@ describe("context builder — workflow actor identity", () => {
     ).toBe(true);
     expect(result.sections.map((section) => section.source)).not.toContain("cli_prefix");
     expect(result.systemMessages.map((m) => String(m.content)).join("\n")).not.toContain(
-      "You are ZCode, an interactive agent",
+      "You are Ling, an interactive agent",
     );
   });
 

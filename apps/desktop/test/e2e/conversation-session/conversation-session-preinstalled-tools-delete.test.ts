@@ -129,7 +129,7 @@ describe("预装工具删除与存储（待审核）", () => {
       const root = join(roots, release);
       const recordPath = await preinstalledFixtureRecordPath(root);
       const versions = join(root, "tools", "libreoffice", "versions");
-      const entry = preinstalledEntryPath(join(root, "bin"), "zcode-soffice");
+      const entry = preinstalledEntryPath(join(root, "bin"), "ling-soffice");
       expect((await stat(entry)).isFile()).toBe(true);
       let record = JSON.parse(await readFile(recordPath, "utf8"));
       const firstInstalledAt = record.installedAt;
@@ -231,7 +231,7 @@ describe("预装工具删除与存储（待审核）", () => {
       await writeFile(join(oldAfterPublish, "keep-until-app-start.txt"), "old");
       const workerBeforeCrash = await browser.electron.execute(
         (electron) =>
-          electron.app.getAppMetrics().find((item) => item.name === "zcode-preinstalled-tools")
+          electron.app.getAppMetrics().find((item) => item.name === "ling-preinstalled-tools")
             ?.pid,
       );
       expect(workerBeforeCrash).toBeDefined();
@@ -242,7 +242,7 @@ describe("预装工具删除与存储（待审核）", () => {
         async () => {
           const pid = await browser.electron.execute(
             (electron) =>
-              electron.app.getAppMetrics().find((item) => item.name === "zcode-preinstalled-tools")
+              electron.app.getAppMetrics().find((item) => item.name === "ling-preinstalled-tools")
                 ?.pid,
           );
           return Boolean(pid && pid !== workerBeforeCrash);
@@ -252,9 +252,9 @@ describe("预装工具删除与存储（待审核）", () => {
       await browser.execute(async () =>
         (
           window as typeof window & {
-            zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+            ling: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
           }
-        ).zcode.getPreinstalledToolsState(),
+        ).ling.getPreinstalledToolsState(),
       );
       expect((await stat(oldAfterPublish)).isDirectory()).toBe(true);
       const oldBusy = join(versions, "fixture-old-busy");

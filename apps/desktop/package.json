@@ -2,7 +2,7 @@
   "name": "@ling/desktop",
   "private": true,
   "description": "LING Desktop",
-  "author": "ZCode",
+  "author": "Ling",
   "type": "module",
   "main": "out/main/index.js",
   "imports": {

@@ -27,8 +27,8 @@
 
 - `PORT`（默认 `3850`）
 - `LING_INTRANET_PROBE_PATH`（默认 `/api/intranet/probe`）
-- `LING_INTRANET_PROBE_MARKER`（默认 `zcode-intranet`）
-- `LING_INTRANET_PROBE_TOKEN`（可选，配置后客户端需带 `x-zcode-intranet-token`）
+- `LING_INTRANET_PROBE_MARKER`（默认 `ling-intranet`）
+- `LING_INTRANET_PROBE_TOKEN`（可选，配置后客户端需带 `x-ling-intranet-token`）
 
 ## 客户端
 
@@ -40,7 +40,7 @@ const result = await services.systemService.probeIntranet({
     {
       kind: "service",
       url: "http://10.0.0.100:3850/api/intranet/probe",
-      expectedMarker: "zcode-intranet",
+      expectedMarker: "ling-intranet",
       // token: "可选",
     },
   ],

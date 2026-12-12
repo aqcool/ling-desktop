@@ -5,7 +5,7 @@ import {
   workspaceHookReviewRequestPayloadSchema,
   type WorkspaceHookReviewDecision,
   type WorkspaceHookReviewRequestPayload,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 
 export interface WorkspaceHookReviewTarget {
   sessionId: string;

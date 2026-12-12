@@ -418,7 +418,7 @@ export async function materializeCommandMetadataRoot(
     if (markdown === undefined) continue;
 
     // 市场清单支持 commands object mapping 和 inline content。
-    // ZCode 的 custom command loader 只扫描 markdown 根目录，因此把低风险命令内容
+    // Ling 的 custom command loader 只扫描 markdown 根目录，因此把低风险命令内容
     // materialize 到插件 data 目录；生成路径不在 plugin root 外暴露，也不执行命令本身。
     await writePluginTextIfChanged(
       join(generatedRoot, `${name}.md`),

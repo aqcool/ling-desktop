@@ -13,7 +13,7 @@ const DIGEST_A = "a".repeat(64);
 const DIGEST_B = "b".repeat(64);
 
 async function root(): Promise<string> {
-  const value = await mkdtemp(join(tmpdir(), "zcode-workspace-hook-store-"));
+  const value = await mkdtemp(join(tmpdir(), "ling-workspace-hook-store-"));
   roots.push(value);
   return value;
 }
@@ -31,7 +31,7 @@ function record(
     grantedAt,
     eventAtGrant: "SessionStart",
     displayCommandAtGrant: "echo trusted",
-    sourcePathAtGrant: ".zcode/config.json",
+    sourcePathAtGrant: ".ling/config.json",
     sourceDiscoveryOrderAtGrant: 0,
     matcherAtGrant: "startup",
     matcherIndexAtGrant: 0,

@@ -58,10 +58,10 @@ async function openFromChat(locale = "zh-CN", evidence?: string) {
 function readChatIdentity() {
   return browser.execute(() => {
     const windowState = window as Window & {
-      __zcodeTabStoreE2E?: {
+      __lingTabStoreE2E?: {
         getState(): { activeWorkspacePath: string | null; activeWorkspaceIdentity: string | null };
       };
-      __zcodeSessionStoreE2E?: {
+      __lingSessionStoreE2E?: {
         getState(): {
           workspaces: Record<
             string,
@@ -70,9 +70,9 @@ function readChatIdentity() {
         };
       };
     };
-    const tabs = windowState.__zcodeTabStoreE2E!.getState();
+    const tabs = windowState.__lingTabStoreE2E!.getState();
     const workspaceKey = tabs.activeWorkspaceIdentity?.trim() || tabs.activeWorkspacePath!;
-    const workspace = windowState.__zcodeSessionStoreE2E!.getState().workspaces[workspaceKey]!;
+    const workspace = windowState.__lingSessionStoreE2E!.getState().workspaces[workspaceKey]!;
     return {
       workspaceKey,
       workspacePath: tabs.activeWorkspacePath!,
@@ -98,7 +98,7 @@ async function readTaskIdentity(taskId: string) {
 async function createOriginalTask(target: Awaited<ReturnType<typeof readChatIdentity>>) {
   if (!target.projectId) throw new Error(`${marker}: project selection is not committed`);
   const result = await callHandoffHost<{ session: { sessionId: string } }>(
-    ServiceChannels.ZCodeAgent,
+    ServiceChannels.LingAgent,
     "createSession",
     [
       {
@@ -118,7 +118,7 @@ async function createOriginalTask(target: Awaited<ReturnType<typeof readChatIden
     ],
   );
   const taskId = result.session.sessionId;
-  await callHandoffHost(ServiceChannels.ZCodeTask, "resumeTask", [
+  await callHandoffHost(ServiceChannels.LingTask, "resumeTask", [
     { taskId, workspacePath: target.workspacePath },
   ]);
   const toggle = $(

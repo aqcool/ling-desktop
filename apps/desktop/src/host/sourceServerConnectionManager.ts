@@ -23,7 +23,7 @@ import {
   LING_COMPATIBILITY_MANIFEST,
   compareCompatibilityVersions,
   evaluateSourceServerCompatibility,
-  isPublicZCodeErrorCode,
+  isPublicLingErrorCode,
   normalizeRemoteConnectionError,
   stripRemoteTargetSecrets,
 } from "@ling/shared";
@@ -104,7 +104,7 @@ export class SourceServerUpgradeRequiredError extends Error {
         ? `Source Server ${currentVersion} release archive differs from the current development build and must be updated`
         : upgradeTarget === "server"
           ? `Source Server ${currentVersion} must be upgraded to at least ${minimumVersion}`
-          : `ZCode Desktop ${currentVersion} must be upgraded to at least ${minimumVersion}`,
+          : `Ling Desktop ${currentVersion} must be upgraded to at least ${minimumVersion}`,
     );
     this.name = "SourceServerUpgradeRequiredError";
   }
@@ -283,7 +283,7 @@ function describeLifecycleOperationFailure(
   const normalized = normalizeRemoteConnectionError(error);
   return {
     error: normalized.message,
-    ...(isPublicZCodeErrorCode(normalized.code) ? { errorCode: normalized.code } : {}),
+    ...(isPublicLingErrorCode(normalized.code) ? { errorCode: normalized.code } : {}),
     retryable: normalized.retryable ?? true,
   };
 }
@@ -739,7 +739,7 @@ export class SourceServerConnectionManager {
     try {
       context.signal?.throwIfAborted();
       const adapter = this.getAdapter(options.profile.transport);
-      // Bug 原因：已握手分支曾改走远端 `zcode update`，但正常安装链没有配置远端 release
+      // Bug 原因：已握手分支曾改走远端 `ling update`，但正常安装链没有配置远端 release
       // manifest URL，生产更新必然失败。所有 Profile 都由 Desktop 解析同一 archive 并经 Adapter 应用。
       const probe = await adapter.probe(options.target, context);
       context.signal?.throwIfAborted();
@@ -1650,7 +1650,7 @@ export class SourceServerConnectionManager {
       )
         throw error;
       const normalized = normalizeRemoteConnectionError(error);
-      const errorCode = isPublicZCodeErrorCode(normalized.code) ? normalized.code : undefined;
+      const errorCode = isPublicLingErrorCode(normalized.code) ? normalized.code : undefined;
       const retryable =
         error && typeof error === "object" && "retryable" in error
           ? (error as { retryable?: unknown }).retryable
@@ -1860,7 +1860,7 @@ export class SourceServerConnectionManager {
     const errorCode =
       normalized?.code &&
       normalized.code !== "remote-connection-unknown" &&
-      isPublicZCodeErrorCode(normalized.code)
+      isPublicLingErrorCode(normalized.code)
         ? normalized.code
         : REMOTE_RECOVERY_BUDGET_EXHAUSTED_ERROR_CODE;
     for (const profileId of this.profileIdsForSource(sourceServerId, input.profile.profileId)) {
@@ -1920,7 +1920,7 @@ export class SourceServerConnectionManager {
         sourceServerId,
         ...this.compatibilityByProfileId.get(input.profile.profileId),
         error: normalized.message,
-        ...(isPublicZCodeErrorCode(normalized.code) ? { errorCode: normalized.code } : {}),
+        ...(isPublicLingErrorCode(normalized.code) ? { errorCode: normalized.code } : {}),
         retryable: false,
       });
     }
@@ -1933,7 +1933,7 @@ export class SourceServerConnectionManager {
           state: "offline",
           sourceServerId,
           error: normalized.message,
-          ...(isPublicZCodeErrorCode(normalized.code) ? { errorCode: normalized.code } : {}),
+          ...(isPublicLingErrorCode(normalized.code) ? { errorCode: normalized.code } : {}),
           retryable: false,
         });
       }

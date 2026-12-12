@@ -10,7 +10,7 @@ import {
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { ModelTextResult } from "@ling/contracts";
-import { LING_RUNTIME_ENV_KEY, normalizeZCodeRuntimeEnv } from "@ling/shared";
+import { LING_RUNTIME_ENV_KEY, normalizeLingRuntimeEnv } from "@ling/shared";
 import { redactAnthropicRequestMetadata } from "./anthropic-request-metadata.js";
 import type { EnvRecord } from "./model-execution.js";
 import { sanitizeModelIODebugRecord } from "./runner-debug-redaction.js";
@@ -102,7 +102,7 @@ export function recordStreamTextDebug(input: {
 }
 
 function normalizeRuntimeEnv(env: EnvRecord): string | undefined {
-  return normalizeZCodeRuntimeEnv(env[LING_RUNTIME_ENV_KEY]);
+  return normalizeLingRuntimeEnv(env[LING_RUNTIME_ENV_KEY]);
 }
 
 function writeModelIODebugRecord(

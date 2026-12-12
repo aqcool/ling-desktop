@@ -39,7 +39,7 @@ it("compiles real UAC calls when the plugin directory follows the custom include
     throw new Error("electron-builder NSIS toolset 缺少 NSISDIR");
   }
   const compiler = makeNsis.path;
-  const temp = await mkdtemp(join(tmpdir(), "zcode-nsis-compile-"));
+  const temp = await mkdtemp(join(tmpdir(), "ling-nsis-compile-"));
   try {
     for (const uninstaller of [false, true]) {
       const output = join(temp, uninstaller ? "uninstaller.exe" : "installer.exe");
@@ -95,7 +95,7 @@ it("compiles real UAC calls when the plugin directory follows the custom include
     // CR-01 回归：普通 NSIS 没有 APP_DIR_*；不传测试专用 define 时，必须能从 afterPack
     // 生成的按架构 define 文件解析 helper，缺失时明确失败而不是静默打出无收口的安装包。
     const generatedDir = join(desktopDir, "build", "generated");
-    const generatedDefine = join(generatedDir, "zcode-process-helper-x64.nsh");
+    const generatedDefine = join(generatedDir, "ling-process-helper-x64.nsh");
     const officialDefineArgs = [
       "-V2",
       "-INPUTCHARSET",

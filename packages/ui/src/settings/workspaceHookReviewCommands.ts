@@ -2,7 +2,7 @@ import type {
   CommandPayloadMap,
   CommandType,
   WorkspaceHookReviewRequestPayload,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import type { Hook } from "@ling/shared";
 import {
   findWorkspaceHookCommandBinding,

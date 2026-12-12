@@ -17,7 +17,7 @@ import type {
   WorkspaceHookReviewDecision,
   WorkspaceHookReviewRequestPayload,
   WorkspaceHookTrustRevokeTarget,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import { WorkspaceHookMutationError } from "@ling/shared/workspace-hook-mutation";
 
 export type * from "./workspace-hook-review-types.js";

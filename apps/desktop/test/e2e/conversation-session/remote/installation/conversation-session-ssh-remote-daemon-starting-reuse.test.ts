@@ -58,10 +58,10 @@ async function preinstallRemoteRelease(container: string, appVersion: string): P
     desktopRoot,
     "mock-cdn/releases",
     appVersion,
-    `zcode-server-${target}.tar.gz`,
+    `ling-server-${target}.tar.gz`,
   );
-  await docker(["cp", archive, `${container}:/tmp/e2e-zcode-server.tar.gz`]);
-  await execInRemoteContainer(container, ["chown", "dev:dev", "/tmp/e2e-zcode-server.tar.gz"], {
+  await docker(["cp", archive, `${container}:/tmp/e2e-ling-server.tar.gz`]);
+  await execInRemoteContainer(container, ["chown", "dev:dev", "/tmp/e2e-ling-server.tar.gz"], {
     user: "0",
   });
   await shInContainer(
@@ -71,11 +71,11 @@ async function preinstallRemoteRelease(container: string, appVersion: string): P
       'b="$HOME/.ling/server/.e2e-bootstrap"',
       'rm -rf "$b"',
       'mkdir -p "$b"',
-      'tar -xzf /tmp/e2e-zcode-server.tar.gz -C "$b" --strip-components=1',
-      '"$b/bin/zcode" update --from-archive /tmp/e2e-zcode-server.tar.gz --server-root "$HOME/.ling/server" --json',
+      'tar -xzf /tmp/e2e-ling-server.tar.gz -C "$b" --strip-components=1',
+      '"$b/bin/ling" update --from-archive /tmp/e2e-ling-server.tar.gz --server-root "$HOME/.ling/server" --json',
       // update 会拉起 daemon；停掉后由本用例按需制造 starting 窗口。
-      '"$HOME/.ling/server/bin/zcode" stop --wait --server-root "$HOME/.ling/server" --json',
-      'rm -rf "$b" /tmp/e2e-zcode-server.tar.gz',
+      '"$HOME/.ling/server/bin/ling" stop --wait --server-root "$HOME/.ling/server" --json',
+      'rm -rf "$b" /tmp/e2e-ling-server.tar.gz',
     ].join("; "),
   );
 }
@@ -137,7 +137,7 @@ async function startDaemonInStartingWindow(container: string): Promise<number> {
     container,
     "sh",
     "-c",
-    `"$HOME/.ling/server/bin/zcode" serve --daemon --server-root "$HOME/.ling/server" > /tmp/e2e-background-serve.log 2>&1`,
+    `"$HOME/.ling/server/bin/ling" serve --daemon --server-root "$HOME/.ling/server" > /tmp/e2e-background-serve.log 2>&1`,
   ]);
   let snapshot: DaemonSnapshot = { lockPid: null, state: null };
   await browser.waitUntil(
@@ -173,7 +173,7 @@ describe(`${MARKER}: 远端 daemon 正在 starting 时连接，以及远端 agen
   it("R4 复用 starting 的 Supervisor 等到 ready 才连接；R9 远端模型请求报 App 版本", async function () {
     this.timeout(15 * 60_000);
     const appVersion = readPackageVersion(resolve(repoRoot, "package.json"));
-    const cliVersion = readPackageVersion(resolve(repoRoot, "tools/zcode-cli/package.json"));
+    const cliVersion = readPackageVersion(resolve(repoRoot, "tools/ling-cli/package.json"));
     facts.appVersion = appVersion;
     facts.cliVersion = cliVersion;
     const prepared = await prepareSSHLifecycle(MARKER, { tunnelUsername: "tunnel" });
@@ -234,13 +234,13 @@ describe(`${MARKER}: 远端 daemon 正在 starting 时连接，以及远端 agen
       .map((record) => ({
         platform: record.requestHeaders["x-platform"],
         userAgent: record.requestHeaders["user-agent"],
-        appVersion: record.requestHeaders["x-zcode-app-version"],
+        appVersion: record.requestHeaders["x-ling-app-version"],
       }));
     facts.remoteRequests = remoteRequests;
     expect(remoteRequests.length).toBeGreaterThan(0);
     for (const request of remoteRequests) {
       // AI SDK 会在产品标识后追加 ai-sdk/runtime 片段；断言首个产品标识是 App 版本。
-      expect(request.userAgent?.split(" ")[0]).toBe(`ZCode/${appVersion}`);
+      expect(request.userAgent?.split(" ")[0]).toBe(`Ling/${appVersion}`);
       expect(request.appVersion).toBe(appVersion);
     }
   });

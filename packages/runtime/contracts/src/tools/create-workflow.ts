@@ -13,7 +13,7 @@ import {
 export const CREATE_WORKFLOW_TOOL_NAME = "CreateWorkflow";
 
 /**
- * 教模型写工作流的内置技能名（tools/zcode-cli/packages/bundled-skills/skills/<name>/SKILL.md）。
+ * 教模型写工作流的内置技能名（tools/ling-cli/packages/bundled-skills/skills/<name>/SKILL.md）。
  * 四个创作工具（Create/Amend/Save/EvalWorkflowSnippet）的 resolveInput 以它为门：会话里没有
  * 加载过这份技能就拒绝提交脚本（docs/dynamic-workflow/authoring.md「The authoring surface」）。
  * 住在 contracts 里是因为 core 的门与 bootstrap 的技能包都读它，而两者不能互相 import。
@@ -40,7 +40,7 @@ export const CREATE_WORKFLOW_SOURCE_MISSING_ERROR = `No workflow source arrived.
 
 /** `args` 只属于 `path` 来源的违规说明（`saved` 有自己的 `saved.args`，内联脚本没有声明）。 */
 export const CREATE_WORKFLOW_ARGS_WITHOUT_PATH_ERROR =
-  "`args` belongs to the `path` source: it carries values for the arguments a script file declares in its `/* zcode-workflow` block. For a saved workflow pass `saved.args`; an inline `script` declares no arguments, so it takes none.";
+  "`args` belongs to the `path` source: it carries values for the arguments a script file declares in its `/* ling-workflow` block. For a saved workflow pass `saved.args`; an inline `script` declares no arguments, so it takes none.";
 
 /**
  * `saved` 来源。模型填 `name`，可选 `args` 与 `scope`（消歧用）；`path` 是 `resolveInput`
@@ -120,7 +120,7 @@ const CreateWorkflowModelInputSchema = z
     /**
      * 第三条来源：
      * 盘上的一个脚本文件。它是内联提交的**回程**——工具写下草稿、结果点名那个文件，模型下一次
-     * 只改一行再把同一个路径交回来。带 `/* zcode-workflow` 块的文件按保存定义解析（块剥掉、
+     * 只改一行再把同一个路径交回来。带 `/* ling-workflow` 块的文件按保存定义解析（块剥掉、
      * 正文当脚本、`args` 按块里的声明校验）。
      */
     path: z

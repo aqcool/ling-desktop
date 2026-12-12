@@ -3,20 +3,20 @@
 // 08-phasing M4 完成定义的 L2 层（命令 → core 调用 → 状态推进，不经旧协议代码）。
 import { SessionEventType, type SessionEvent } from "@ling/contracts";
 import { describe, expect, it, vi } from "vitest";
-import { V4InteractionRegistry } from "../src/zcode-protocol-v4/interaction-registry.js";
+import { V4InteractionRegistry } from "../src/ling-protocol-v4/interaction-registry.js";
 import {
   PERMISSION_FULL_ACCESS_OPTION_ID,
   type CommandEnvelope,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import { createInputFacade } from "../src/app/input-facade.js";
 import type { SendInputOptions } from "../src/app/types.js";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
-import { V4PromptRejectedError } from "../src/zcode-protocol-v4/commands/prompt-turn.js";
-import { V4InputAdmissionRejectedError } from "../src/zcode-protocol-v4/commands/input-admission.js";
+import { V4CommandExecutor } from "../src/ling-protocol-v4/commands/executor.js";
+import { V4PromptRejectedError } from "../src/ling-protocol-v4/commands/prompt-turn.js";
+import { V4InputAdmissionRejectedError } from "../src/ling-protocol-v4/commands/input-admission.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/ling-protocol-v4/commands/types.js";
 
 const ORDINARY_MODEL_SELECTION = {
   providerId: "builtin:bigmodel-coding-plan",
@@ -170,7 +170,7 @@ function workspaceHookReviewRequest(input: {
     sourceFiles: [
       {
         path: "/w/.ling/config.json",
-        displayPath: ".zcode/config.json",
+        displayPath: ".ling/config.json",
         editable: true,
       },
     ],
@@ -2043,7 +2043,7 @@ describe("v4 原生 stop", () => {
       activeForegroundExecutionId: "foreground-1",
       event: "v4.stop.foreground_execution_inspected",
       expectedForegroundExecutionId: "foreground-1",
-      module: "bootstrap.zcode_protocol_v4.commands",
+      module: "bootstrap.ling_protocol_v4.commands",
       runtimeStopKind: "stopped",
       sessionId: "s1",
     });
@@ -2071,7 +2071,7 @@ describe("v4 原生 stop", () => {
 describe("supports 分流", () => {
   it("协议命令全部原生（回落面清零）；未知命令不 supports", () => {
     const executor = new V4CommandExecutor(makeHost(makeRecord()));
-    // 与 packages/shared/src/zcode-protocol-v4/command.ts 的 payload map 同步维护。
+    // 与 packages/shared/src/ling-protocol-v4/command.ts 的 payload map 同步维护。
     const allCommands = [
       "createSession",
       "sendText",

@@ -456,7 +456,7 @@ function toPiProviderConfig(providerId: string, config: RegistryProviderConfig):
 
 /**
  * Responses 加密推理回传的请求选项，store 和 include 只在这里写，transform 和 SDK 读同一个对象。
- * - 根因：不发 store 时上游按 store=true 处理，不返回加密推理；zcode 没有 previousResponseId，
+ * - 根因：不发 store 时上游按 store=true 处理，不返回加密推理；ling 没有 previousResponseId，
  *   下一轮只能丢掉 reasoning，所有模型的推理在工具步之间断开。改为无状态，下一轮由 transform
  *   按 itemId 原样带回密文。
  * - include 必须自己发：SDK 只给名单内模型（o1/o3/o4-mini/gpt-5*）自动补，gpt-6 等新模型不在名单里。
@@ -543,7 +543,7 @@ export function createProviderBusinessErrorFetch(
       throw normalizeModelTlsFailure(error);
     }
 
-    // zcode-plan 安全校验拒绝（3007）等场景返回 HTTP 403 + JSON，但未必带
+    // ling-plan 安全校验拒绝（3007）等场景返回 HTTP 403 + JSON，但未必带
     // Content-Type: application/json。若只在启发式命中时才读 body，fetch 会把 403 原样交给
     // AI SDK，流式请求可能以空 completion 结束，core 最终误报 suspicious empty。
     if (!response.ok) {
@@ -646,7 +646,7 @@ async function detectProviderBusinessError(
   });
 }
 
-/** 从 HTTP JSON body 解析 zcode-plan 等业务错误（供 failure-classifier 在 APICallError 路径复用）。 */
+/** 从 HTTP JSON body 解析 ling-plan 等业务错误（供 failure-classifier 在 APICallError 路径复用）。 */
 export function readProviderBusinessFailureFromBody(body: unknown):
   | {
       providerCode?: ProviderCode;
@@ -667,7 +667,7 @@ export function readProviderBusinessFailureFromBody(body: unknown):
     toProviderCode(errorRecord?.providerCode) ??
     toProviderCode(record.error_code) ??
     toProviderCode(errorRecord?.error_code) ??
-    // 二次包装后的外层 code 是 ZCode 自己的 PROVIDER_BUSINESS_ERROR，
+    // 二次包装后的外层 code 是 Ling 自己的 PROVIDER_BUSINESS_ERROR，
     // 真实上游码在 providerCode；只有没有 providerCode 时才退回读取 code。
     toProviderCode(record.code) ??
     toProviderCode(errorRecord?.code);

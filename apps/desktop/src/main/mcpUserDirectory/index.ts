@@ -37,8 +37,8 @@ interface DirectoryMcpDescriptor {
 }
 
 const LING_MCP_DESCRIPTOR: DirectoryMcpDescriptor = {
-  source: "zcodeagentmcp",
-  directorySource: "zcode",
+  source: "lingagentmcp",
+  directorySource: "ling",
   userConfigDirSegments: [".ling", "cli"],
   workspaceConfigDirSegments: [".ling"],
   fileName: "config.json",
@@ -52,7 +52,7 @@ const ENABLED_KEY = "enabled";
 const LEGACY_ENABLE_KEY = "enable";
 
 const AGENTS_MCP_DESCRIPTOR: DirectoryMcpDescriptor = {
-  source: "zcodeagentmcp",
+  source: "lingagentmcp",
   directorySource: "agents",
   userConfigDirSegments: [".agents"],
   workspaceConfigDirSegments: [".agents"],
@@ -346,20 +346,20 @@ async function readDirectoryServersFromPreferredSources(
   scope: Exclude<McpScope, "common">,
   workspacePath?: string,
 ): Promise<NativeMcpServerRecord[]> {
-  const zcodeServers = await readDirectoryServersFromFile(
+  const lingServers = await readDirectoryServersFromFile(
     LING_MCP_DESCRIPTOR,
     scope,
     workspacePath,
   );
-  // `.zcode` 是强优先级来源；只要读到 MCP server，同 scope 的 `.agents` 就不再参与。
-  if (zcodeServers.length > 0) {
-    return zcodeServers;
+  // `.ling` 是强优先级来源；只要读到 MCP server，同 scope 的 `.agents` 就不再参与。
+  if (lingServers.length > 0) {
+    return lingServers;
   }
   return readDirectoryServersFromFile(AGENTS_MCP_DESCRIPTOR, scope, workspacePath);
 }
 
-/** 写前重读 `.zcode` 的 server map，只改 update 涉及的 server，其他字段原样保留。 */
-async function updateZCodeServersInFile(
+/** 写前重读 `.ling` 的 server map，只改 update 涉及的 server，其他字段原样保留。 */
+async function updateLingServersInFile(
   scope: Exclude<McpScope, "common">,
   workspacePath: string | undefined,
   update: (servers: Record<string, Record<string, unknown>>) => void,
@@ -378,7 +378,7 @@ export async function loadCliMcpFromUserDirectory(
 ): Promise<LoadCliMcpFromUserDirectoryResult> {
   const servers: NativeMcpServerRecord[] = [];
 
-  // 去掉其他 provider 后，ZCode Agent 只按目录约定读取；先 workspace，再 user。
+  // 去掉其他 provider 后，Ling Agent 只按目录约定读取；先 workspace，再 user。
   if (request?.workspacePath) {
     servers.push(
       ...(await readDirectoryServersFromPreferredSources("workspace", request.workspacePath)),
@@ -416,7 +416,7 @@ export async function saveCliMcpToUserDirectory(
   if (payload.action === "upsert" && !config) {
     throw new Error("Missing MCP config for upsert action");
   }
-  await updateZCodeServersInFile(scope, payload.projectPath, (servers) => {
+  await updateLingServersInFile(scope, payload.projectPath, (servers) => {
     if (config) {
       servers[payload.name] = config as Record<string, unknown>;
     } else {

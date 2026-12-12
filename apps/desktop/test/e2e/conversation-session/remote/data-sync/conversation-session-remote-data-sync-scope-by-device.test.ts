@@ -786,7 +786,7 @@ describe(`${CASE_MARKER}: 设置页 Scope 菜单按设备分组`, () => {
     const remoteUserKey = `source-user:${sourceServerId}`;
     const remoteConfigPath = `${REMOTE_HOME}/.ling/cli/config.json`;
 
-    // 两台设备各有一个用户钩子：两边的 hook ID 都从 hook-zcode-user-0 编号，旧表单带到本机保存会覆盖本机这条。
+    // 两台设备各有一个用户钩子：两边的 hook ID 都从 hook-ling-user-0 编号，旧表单带到本机保存会覆盖本机这条。
     if (await $(`[data-testid="${TID_SETTINGS_PAGE}"]`).isExisting()) {
       await clickTestIdByDom(TID_SETTINGS_BACK_BUTTON, { timeout: 15_000 });
     }

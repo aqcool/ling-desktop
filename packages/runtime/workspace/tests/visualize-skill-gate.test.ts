@@ -8,16 +8,16 @@ import type { Logger } from "@ling/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createWorkflowChildSkillPort } from "../src/app/script-workflow-child-runtime.js";
 import { resolveStartupPlugins } from "../src/app/startup-marks.js";
-import type { ZCodeApp, ZCodeAppOptions } from "../src/app/types.js";
-import { setZCodePluginEnabled } from "../src/plugins.js";
-import { inspectZCodeSkill, listZCodeSkills } from "../src/skills.js";
+import type { LingApp, LingAppOptions } from "../src/app/types.js";
+import { setLingPluginEnabled } from "../src/plugins.js";
+import { inspectLingSkill, listLingSkills } from "../src/skills.js";
 import { StartupTimer } from "../src/startup-logging.js";
-import { getSkillReferenceCatalog } from "../src/zcode-protocol/skill-reference-catalog.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
-import { createWorkspaceZCodeApp } from "../src/zcode-protocol/workspace-model-runtime.js";
+import { getSkillReferenceCatalog } from "../src/ling-protocol/skill-reference-catalog.js";
+import type { LingProtocolAgentServerContext } from "../src/ling-protocol/server-types.js";
+import { createWorkspaceLingApp } from "../src/ling-protocol/workspace-model-runtime.js";
 import { createRegistryBackedTestApp } from "./helpers/registry-backed-test-app.js";
 
-const VISUALIZE_PLUGIN_ID = "visualize@zcode-plugins-official";
+const VISUALIZE_PLUGIN_ID = "visualize@ling-plugins-official";
 const VISUALIZE_SKILL = "visualize:visualize";
 const logger = {
   debug() {},
@@ -31,7 +31,7 @@ describe("visualize protocol-only skill discovery", () => {
   let env: NodeJS.ProcessEnv;
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), "zcode-visualize-gate-"));
+    root = await mkdtemp(join(tmpdir(), "ling-visualize-gate-"));
     vi.stubEnv("HOME", root);
     vi.stubEnv("USERPROFILE", root);
     env = { LING_STORAGE_DIR: join(root, "storage") };
@@ -54,7 +54,7 @@ describe("visualize protocol-only skill discovery", () => {
       await writeFile(configPath, original);
       await chmod(directory, 0o555);
       try {
-        const result = await listZCodeSkills({
+        const result = await listLingSkills({
           env,
           skipUserConfig: true,
           includeVisualize: true,
@@ -83,18 +83,18 @@ describe("visualize protocol-only skill discovery", () => {
         }),
       );
       const options = { env, includeVisualize, userConfigPath, workingDirectory: root };
-      const outcome = await listZCodeSkills(options);
+      const outcome = await listLingSkills(options);
       expect(outcome.skills.some((skill) => skill.pluginId === VISUALIZE_PLUGIN_ID)).toBe(
         includeVisualize === true,
       );
       expect(outcome.skills.some((skill) => skill.name === "pdf")).toBe(true);
       for (const name of ["visualize", VISUALIZE_SKILL]) {
         if (includeVisualize) {
-          const result = await inspectZCodeSkill({ ...options, name });
+          const result = await inspectLingSkill({ ...options, name });
           expect(result.skill.metadata.pluginId).toBe(VISUALIZE_PLUGIN_ID);
           expect(result.skill.content).toContain("Inline HTML output contract");
         } else {
-          await expect(inspectZCodeSkill({ ...options, name })).rejects.toThrow("Skill not found:");
+          await expect(inspectLingSkill({ ...options, name })).rejects.toThrow("Skill not found:");
         }
       }
     },
@@ -109,7 +109,7 @@ describe("visualize protocol-only skill discovery", () => {
         workingDirectory: root,
         cliOverrides: { plugins: { enabledPlugins: { [VISUALIZE_PLUGIN_ID]: true } } },
       });
-      const appOptions = { includeVisualize } as ZCodeAppOptions;
+      const appOptions = { includeVisualize } as LingAppOptions;
       const plugins = await resolveStartupPlugins({
         cliStorageRoot: join(root, "storage", "cli"),
         configResult,
@@ -141,7 +141,7 @@ describe("visualize protocol-only skill discovery", () => {
       join(skillDir, "SKILL.md"),
       "---\nname: visualize\ndescription: Project visualization.\n---\nProject skill.",
     );
-    const result = await inspectZCodeSkill({
+    const result = await inspectLingSkill({
       env,
       skipUserConfig: true,
       workingDirectory: root,
@@ -163,9 +163,9 @@ describe("visualize protocol-only skill discovery", () => {
       userConfigPath: configPath,
       workingDirectory: root,
     };
-    const outcome = await listZCodeSkills(options);
+    const outcome = await listLingSkills(options);
     expect(outcome.skills.some((skill) => skill.pluginId === VISUALIZE_PLUGIN_ID)).toBe(false);
-    await expect(inspectZCodeSkill({ ...options, name: VISUALIZE_SKILL })).rejects.toThrow(
+    await expect(inspectLingSkill({ ...options, name: VISUALIZE_SKILL })).rejects.toThrow(
       "Skill not found:",
     );
   });
@@ -201,7 +201,7 @@ describe("visualize protocol-only skill discovery", () => {
     await writeFile(configPath, JSON.stringify({ plugins }));
     const sessionStore = await createSqliteSessionStore({ dbPath: ":memory:" });
     const requests: string[] = [];
-    let app: ZCodeApp | undefined;
+    let app: LingApp | undefined;
     try {
       app = await createRegistryBackedTestApp({
         env: { ...env, LING_GEN_UI_OUTPUT_ROOT: join(root, "visualizations") },
@@ -210,7 +210,7 @@ describe("visualize protocol-only skill discovery", () => {
         sessionStore,
         runtimeConfig: {
           workingDirectory: root,
-          presentationSurface: "zcode_desktop",
+          presentationSurface: "ling_desktop",
           mcp: { enabled: false },
         },
         modelExecutor: {
@@ -244,11 +244,11 @@ describe("visualize protocol-only skill discovery", () => {
     );
     const options = { env, includeVisualize: true, userConfigPath, workingDirectory: root };
     expect(
-      (await listZCodeSkills(options)).skills.some(
+      (await listLingSkills(options)).skills.some(
         (skill) => skill.pluginId === VISUALIZE_PLUGIN_ID,
       ),
     ).toBe(false);
-    await setZCodePluginEnabled({
+    await setLingPluginEnabled({
       ...options,
       plugin: VISUALIZE_PLUGIN_ID,
       enabled: true,
@@ -256,7 +256,7 @@ describe("visualize protocol-only skill discovery", () => {
     });
     for (let restart = 0; restart < 2; restart++) {
       expect(
-        (await listZCodeSkills(options)).skills.some(
+        (await listLingSkills(options)).skills.some(
           (skill) => skill.pluginId === VISUALIZE_PLUGIN_ID,
         ),
       ).toBe(true);
@@ -282,16 +282,16 @@ describe("visualize protocol-only skill discovery", () => {
           }),
         );
       }
-      const createZCodeApp = vi.fn(() => ({}) as ZCodeApp);
+      const createLingApp = vi.fn(() => ({}) as LingApp);
       const context = {
-        deps: { createZCodeApp, env },
+        deps: { createLingApp, env },
         sessions: new Map(),
-      } as unknown as ZCodeProtocolAgentServerContext;
+      } as unknown as LingProtocolAgentServerContext;
       const workspace = { workspacePath: root, workspaceKey: root };
-      await createWorkspaceZCodeApp(context, workspace, {
-        providerRuntimeHeadersPort: {} as ZCodeAppOptions["providerRuntimeHeadersPort"],
+      await createWorkspaceLingApp(context, workspace, {
+        providerRuntimeHeadersPort: {} as LingAppOptions["providerRuntimeHeadersPort"],
       });
-      expect(createZCodeApp).toHaveBeenCalledWith(
+      expect(createLingApp).toHaveBeenCalledWith(
         expect.objectContaining({ includeVisualize: true }),
       );
       const catalog = await getSkillReferenceCatalog(context, { workspace });

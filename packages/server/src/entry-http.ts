@@ -1,14 +1,14 @@
 import { createServerHostServices, getAppConfigDir } from "@ling/services/node";
 import {
-  materializeBundledZCodeBuiltinProviderConfig,
-  readBundledZCodeBuiltinProviderConfig,
-} from "./bundledZCodeBuiltinProviderConfig.js";
+  materializeBundledLingBuiltinProviderConfig,
+  readBundledLingBuiltinProviderConfig,
+} from "./bundledLingBuiltinProviderConfig.js";
 import { createHttpServer, resolveHttpServerId } from "./http.js";
 
 async function main(): Promise<void> {
-  const zcodeBuiltinProviderConfigFilePath = await materializeBundledZCodeBuiltinProviderConfig({
+  const lingBuiltinProviderConfigFilePath = await materializeBundledLingBuiltinProviderConfig({
     environmentConfigRoot: getAppConfigDir(),
-    content: readBundledZCodeBuiltinProviderConfig(),
+    content: readBundledLingBuiltinProviderConfig(),
   });
   const port = Number(process.env["PORT"]) || 3030;
   const host = process.env["LING_SERVER_HOST"]?.trim() || process.env["HOST"]?.trim() || undefined;
@@ -18,7 +18,7 @@ async function main(): Promise<void> {
   const { services, workspaceIdentityMapper, migrationFailedPathCount } =
     await createServerHostServices({
       sourceServerId: serverId,
-      zcodeBuiltinProviderConfigFilePath,
+      lingBuiltinProviderConfigFilePath,
       providerProvisioningTargetEnabled: Boolean(authToken),
     });
 
@@ -34,6 +34,6 @@ async function main(): Promise<void> {
 }
 
 void main().catch((error: unknown) => {
-  console.error("[zcode-server:http] startup failed", error);
+  console.error("[ling-server:http] startup failed", error);
   process.exitCode = 1;
 });

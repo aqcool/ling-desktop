@@ -4,7 +4,7 @@ import { join, basename, resolve } from "node:path";
 import {
   IProjectService,
   IProviderProvisioningTargetService,
-  IZCodeAgentService,
+  ILingAgentService,
   ISourceServerWorkspaceService,
 } from "@ling/services";
 import { createServerHostServices, disposeServiceResourcesAndWait } from "@ling/services/node";
@@ -12,7 +12,7 @@ import {
   buildServerRemoteWorkspaceIdentity,
   remoteHostIdFromWorkspaceIdentity,
 } from "@ling/shared";
-import { createCoreHttpServer } from "../../../../../../packages/zcode-server-cli/src/server-core/http.js";
+import { createCoreHttpServer } from "../../../../../../packages/ling-server-cli/src/server-core/http.js";
 
 const testHome = process.env.HOME;
 if (!testHome || basename(testHome) !== "url-server")
@@ -25,7 +25,7 @@ const { services, workspaceIdentityMapper, migrationFailedPathCount } =
   await createServerHostServices({
     sourceServerId: serverId,
     providerProvisioningTargetEnabled: true,
-    zcodeBuiltinProviderConfigFilePath: resolve("../../packages/provider-node/resources/zcode-builtin.json"),
+    lingBuiltinProviderConfigFilePath: resolve("../../packages/provider-node/resources/ling-builtin.json"),
   });
 // 仅观测真实服务入参，继续调用原实现，避免将模型回复成功误当作项目绑定成功。
 const provisioning = services.get(IProviderProvisioningTargetService);
@@ -36,7 +36,7 @@ provisioning.apply = async (envelope) => {
     process.stderr.write(`E2E_VP_PROVIDER_FAILURE ${result.errorMessage}\n`);
   return result;
 };
-const agentService = services.get(IZCodeAgentService);
+const agentService = services.get(ILingAgentService);
 const sendCommand = agentService.sendConversationCommandV4.bind(agentService);
 agentService.sendConversationCommandV4 = async (params) => {
   if (params.envelope.type === "createSession")

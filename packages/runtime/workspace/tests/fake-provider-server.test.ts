@@ -1,5 +1,5 @@
 /**
- * 假 provider 服务器的自测（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）：用**真**
+ * 假 provider 服务器的自测（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）：用**真**
  * `PiModelAdapter` 直连，不起 run。钉住的是矩阵赖以成立的几条事实——两种 wire 的成功帧
  * 被真 adapter 解析成同一个工具调用；各种判决经真实 fetch 包装 → 业务码 → 分类器之后落到
  * 预期的 reason / providerCode；`retry-after-ms` 真的被 runner 采用。

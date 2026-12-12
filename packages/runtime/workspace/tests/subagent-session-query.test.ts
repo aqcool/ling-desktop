@@ -15,14 +15,14 @@ import {
 } from "@ling/contracts";
 import type { SubagentRunMetadata } from "@ling/session-runtime";
 import { createSubagentObservation } from "../src/app/subagent-observation.js";
-import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
-import { listSessionSubagents } from "../src/zcode-protocol/server-operations.js";
+import { ProductProjection } from "../src/ling-protocol-v4/product-projection.js";
+import { listSessionSubagents } from "../src/ling-protocol/server-operations.js";
 import {
   collectSubagentParentMessageIds,
   loadPreviousRuntimeRunMetadata,
   paginateEndedSubagents,
   projectSessionSubagents,
-} from "../src/zcode-protocol/subagent-session-query.js";
+} from "../src/ling-protocol/subagent-session-query.js";
 
 function session(id: string, taskType: SessionInfo["taskType"] = "subagent_child"): SessionInfo {
   return {
@@ -99,7 +99,7 @@ function toolMessage(input: {
       modelID: "model" as never,
       providerID: "provider" as never,
       mode: "build",
-      agent: "zcode",
+      agent: "ling",
       path: { cwd: "/workspace", root: "/workspace" },
       cost: 0,
       tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
@@ -738,7 +738,7 @@ describe("previous runtime terminal facts from metadata.json", () => {
   const PARENT_ID = "parent";
   let outputRoot = "";
   beforeEach(async () => {
-    outputRoot = await mkdtemp(join(tmpdir(), "zcode-subagent-metadata-"));
+    outputRoot = await mkdtemp(join(tmpdir(), "ling-subagent-metadata-"));
   });
   afterEach(async () => {
     await rm(outputRoot, { recursive: true, force: true });

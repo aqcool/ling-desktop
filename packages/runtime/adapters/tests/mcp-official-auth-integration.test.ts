@@ -21,7 +21,7 @@ import type {
 import { createMcpAdapter } from "../src/mcp/index.js";
 import { createNodePluginAdapter } from "../src/plugins/index.js";
 
-const PLUGIN_NAME = "zcode-official-http-mcp";
+const PLUGIN_NAME = "ling-official-http-mcp";
 const MCP_KEY = "fake-official-search";
 const TOOL_NAME = "fake_search";
 
@@ -134,7 +134,7 @@ beforeEach(async () => {
   server = createFakeMcpServer();
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  tempDir = await mkdtemp(join(tmpdir(), "zcode-official-mcp-e2e-"));
+  tempDir = await mkdtemp(join(tmpdir(), "ling-official-mcp-e2e-"));
 });
 
 afterEach(async () => {
@@ -148,9 +148,9 @@ async function discoverFakeOfficialPlugin(): Promise<{
   runtimeName: string;
 }> {
   const pluginRoot = join(tempDir, PLUGIN_NAME);
-  await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
+  await mkdir(join(pluginRoot, ".ling-plugin"), { recursive: true });
   await writeFile(
-    join(pluginRoot, ".zcode-plugin", "plugin.json"),
+    join(pluginRoot, ".ling-plugin", "plugin.json"),
     JSON.stringify({ name: PLUGIN_NAME }),
   );
   await writeFile(
@@ -158,7 +158,7 @@ async function discoverFakeOfficialPlugin(): Promise<{
     JSON.stringify({
       mcpServers: {
         [MCP_KEY]: {
-          auth: { provider: "jwt_token", type: "zcode_official" },
+          auth: { provider: "jwt_token", type: "ling_official" },
           timeoutMs: 30_000,
           type: "http",
           url: "${LING_FAKE_OFFICIAL_MCP_URL}",
@@ -227,7 +227,7 @@ describe("official mcp end-to-end over a fake plugin and fake HTTP MCP", () => {
 
       const tools = await adapter.listTools();
       expect(tools.map((tool) => tool.toolName)).toContain(TOOL_NAME);
-      // SG-02：http 官方 MCP 的结果来自已校验 origin 的 ZCode 后端，因此可以给结果背书
+      // SG-02：http 官方 MCP 的结果来自已校验 origin 的 Ling 后端，因此可以给结果背书
       // （UI 据此显示额度耗尽 / 无套餐提示）。stdio 不置位，见 stdio-meta 用例。
       expect(tools[0]?.official).toBe(true);
 
@@ -496,7 +496,7 @@ describe("official mcp end-to-end over a fake plugin and fake HTTP MCP", () => {
       expect(result.isError).toBe(true);
       const expected = emittedRequestIds.find((entry) => entry.rpcMethod === "tools/call");
       expect(expected?.requestId).toBeTruthy();
-      expect(result._meta?.["zcode/officialMcpServerRequestId"]).toBe(expected?.requestId);
+      expect(result._meta?.["ling/officialMcpServerRequestId"]).toBe(expected?.requestId);
 
       // 生产日志级别是 Info，所以这条必须是 warn，不能只有 debug。
       const failure = logs.find((entry) => entry.context?.["event"] === "mcp.tool.call");
@@ -530,13 +530,13 @@ describe("official mcp end-to-end over a fake plugin and fake HTTP MCP", () => {
         toolName: TOOL_NAME,
         trace: { spanId: "span-ok", traceId: "trace-session-1" },
       });
-      expect(ok._meta?.["zcode/officialMcpServerRequestId"]).toBeUndefined();
+      expect(ok._meta?.["ling/officialMcpServerRequestId"]).toBeUndefined();
 
       // 无 span 可关联时宁缺不猜：绝不把"最近一次响应"的 id 贴上来。
       toolCallReturnsInBandError = true;
       const failed = await adapter.callTool({ serverName: runtimeName, toolName: TOOL_NAME });
       expect(failed.isError).toBe(true);
-      expect(failed._meta?.["zcode/officialMcpServerRequestId"]).toBeUndefined();
+      expect(failed._meta?.["ling/officialMcpServerRequestId"]).toBeUndefined();
     } finally {
       await adapter.close();
     }

@@ -1,10 +1,10 @@
 /*
- * Plugin `.mcp.json` 里 `auth: { type: "zcode_official" }` 的严格解析与 provenance 生成。
+ * Plugin `.mcp.json` 里 `auth: { type: "ling_official" }` 的严格解析与 provenance 生成。
  *
  * 单独成文件而不是留在 mcp.ts：官方鉴权的解析规则覆盖 http 与 stdio 两种传输方式，
  * 且与模板变量解析、传输层字段解析没有耦合——放一起只会让 mcp.ts 继续膨胀（它已到 max-lines 上限）。
  */
-import type { McpOfficialProvenance, ZCodeOfficialMcpAuthConfig } from "@ling/contracts";
+import type { McpOfficialProvenance, LingOfficialMcpAuthConfig } from "@ling/contracts";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -14,22 +14,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * 严格解析 `auth`。未声明返回 undefined（走普通 MCP 路径）；声明了但形状不合法一律抛错，
  * 不做宽容降级——降级会让"看起来配了官方鉴权、实际匿名请求"的配置静默上线。
  */
-export function parseZCodeOfficialAuth(
+export function parseLingOfficialAuth(
   value: unknown,
   mcpKey: string,
-): ZCodeOfficialMcpAuthConfig | undefined {
+): LingOfficialMcpAuthConfig | undefined {
   if (value === undefined) return undefined;
   if (!isRecord(value)) {
     throw new Error(`MCP server ${mcpKey}: auth must be an object`);
   }
-  // 精确值匹配，区分大小写；zcode-official、zcode_official_auth 等别名一律拒绝。
-  if (value.type !== "zcode_official") {
+  // 精确值匹配，区分大小写；ling-official、ling_official_auth 等别名一律拒绝。
+  if (value.type !== "ling_official") {
     throw new Error(`MCP server ${mcpKey}: unsupported auth type: ${String(value.type)}`);
   }
   if (value.provider !== "jwt_token") {
     throw new Error(`MCP server ${mcpKey}: unsupported auth provider: ${String(value.provider)}`);
   }
-  return { type: "zcode_official", provider: "jwt_token" };
+  return { type: "ling_official", provider: "jwt_token" };
 }
 
 /**

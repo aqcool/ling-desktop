@@ -32,12 +32,12 @@ const TARGET_MODEL = "e2e-dmm-model-b";
 // 较长的中文文案：390 宽的手机上必须换行，用来验证气泡不超出输入框、离屏幕边留出间距。
 const NOTICE_ZH_CN =
   "E2E 手机文案：新建任务的默认模型已按服务端规则切换为 e2e-dmm-model-b，可在模型菜单中改回原来的模型。";
-const NOTICE_KEY = "zcode-draft-model-migration-notice:v1";
+const NOTICE_KEY = "ling-draft-model-migration-notice:v1";
 const PROJECT_SELECTOR = '[data-testid="project-section"]';
 
 type MobileWindow = Window & {
-  __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
-  __zcodeSessionStoreE2E?: {
+  __lingTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
+  __lingSessionStoreE2E?: {
     getState(): {
       getWorkspaceState(path: string): { draftProjectId?: string | null };
     };
@@ -177,13 +177,13 @@ describe("草稿模型迁移：手机远控", () => {
       await page.waitForFunction(() => document.documentElement.lang === "zh-CN");
       const recentKey = await page.evaluate(() => {
         const target = window as MobileWindow;
-        const path = target.__zcodeTabStoreE2E!.getState().activeWorkspacePath!;
+        const path = target.__lingTabStoreE2E!.getState().activeWorkspacePath!;
         const projectId = target
-          .__zcodeSessionStoreE2E!.getState()
+          .__lingSessionStoreE2E!.getState()
           .getWorkspaceState(path).draftProjectId;
         // 手机命名空间来自配对参数；从已有键里取，避免测试侧复算设备身份。
         const existing = Object.keys(localStorage).find((key) =>
-          key.startsWith("zcode-composer-workspace-scope:v1:"),
+          key.startsWith("ling-composer-workspace-scope:v1:"),
         );
         const scope = existing
           ? (JSON.parse(localStorage.getItem(existing)!) as {
@@ -194,7 +194,7 @@ describe("草稿模型迁移：手机远控", () => {
         if (!scope?.clientNamespace.startsWith("mobile:")) {
           throw new Error(`手机草稿作用域未就绪: ${existing ?? "none"}`);
         }
-        return `zcode-composer-recent:v2:${JSON.stringify([scope.clientNamespace, scope.hostId, projectId ?? null])}`;
+        return `ling-composer-recent:v2:${JSON.stringify([scope.clientNamespace, scope.hostId, projectId ?? null])}`;
       });
       await page.evaluate(
         ({ key, providerId, modelId }) =>

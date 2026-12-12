@@ -10,7 +10,7 @@ import { writeWindowsUpdatePublisher } from "../scripts/windows-update-publisher
 const require = createRequire(import.meta.url);
 
 it("Windows 更新发布者来自已签名应用，并保留原更新配置", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-update-publisher-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-update-publisher-"));
   const configPath = join(root, "resources/app-update.yml");
   try {
     await mkdir(join(root, "resources"));
@@ -69,7 +69,7 @@ it.each([
   { status: 0, subject: "" },
   { status: 0, subject: null },
 ])("无效签名或缺少发布者时不生成可发布更新配置 %j", async (signature) => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-update-publisher-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-update-publisher-"));
   const configPath = join(root, "resources/app-update.yml");
   const original = "provider: generic\nurl: https://updates.example.com\n";
   try {
@@ -89,7 +89,7 @@ it.each([
 });
 
 it("签名读取错误或缺少更新配置时构建失败", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-update-publisher-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-update-publisher-"));
   try {
     await expect(
       writeWindowsUpdatePublisher({
@@ -165,7 +165,7 @@ it("显式开启 Developer ID 发布时保留证书签名与公证", async () =>
 it("macOS afterExtract 从 app Resources 保留 Electron 原始许可", async () => {
   vi.stubEnv("LING_TARGET_OS", "darwin");
   const { default: config } = await import("../electron-builder.config.js");
-  const root = await mkdtemp(join(tmpdir(), "zcode-electron-license-mac-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-electron-license-mac-"));
   const appName = "Electron.app";
   const resources = join(root, appName, "Contents", "Resources");
   try {
@@ -193,7 +193,7 @@ it("macOS afterExtract 从 app Resources 保留 Electron 原始许可", async ()
 it("Windows afterExtract 继续从 appOutDir 根目录保留 Electron 原始许可", async () => {
   vi.stubEnv("LING_TARGET_OS", "win32");
   const { default: config } = await import("../electron-builder.config.js");
-  const root = await mkdtemp(join(tmpdir(), "zcode-electron-license-win-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-electron-license-win-"));
   const resources = join(root, "resources");
   try {
     await mkdir(resources, { recursive: true });

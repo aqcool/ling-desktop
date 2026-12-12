@@ -13,7 +13,7 @@ import { spawnCancellableStep } from "./e2e-step-process.mjs";
 const exec = promisify(execFile);
 const desktopRoot = resolve(import.meta.dirname, "..");
 const sourceRoot = join(desktopRoot, "native/windows-preinstalled-entry-shim");
-const outputName = "zcode-preinstalled-entry-shim.exe";
+const outputName = "ling-preinstalled-entry-shim.exe";
 const BUILD_TIMEOUT_MS = 5 * 60_000;
 export const PREINSTALLED_ENTRY_SHIM_PROCESS_TIMEOUT_MS = 6 * 60_000;
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -129,7 +129,7 @@ async function runCmake(command, args, deadline) {
 
 async function build(outputDir, targetArch, source, deadline) {
   const command = await resolveCmake(deadline);
-  const work = await mkdtemp(join(tmpdir(), "zcode-preinstalled-entry-shim-"));
+  const work = await mkdtemp(join(tmpdir(), "ling-preinstalled-entry-shim-"));
   try {
     const buildDir = join(work, "build");
     const builtDir = join(work, "out");

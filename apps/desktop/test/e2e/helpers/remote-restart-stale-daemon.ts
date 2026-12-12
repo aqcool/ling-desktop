@@ -47,12 +47,12 @@ export async function installAndStartRemoteDaemon(
       "set -eu",
       ...(options.nodeOptions
         ? [
-            `"$HOME/.ling/server/bin/zcode" stop --wait --server-root "$HOME/.ling/server" --json >/dev/null`,
+            `"$HOME/.ling/server/bin/ling" stop --wait --server-root "$HOME/.ling/server" --json >/dev/null`,
           ]
         : []),
       // 直接预装绕过了 Desktop 的 ensureDaemon；未准备密钥会让 Core 在进入待测场景前退出。
       // 复用生产启动入口创建私有凭据密钥，不能写入任意测试密钥或绕过安全校验。
-      `${options.nodeOptions ? `NODE_OPTIONS='${options.nodeOptions}' ` : ""}LING_SERVER_SKIP_SERVICE_REGISTRATION=1 "$HOME/.ling/server/bin/zcode" serve --daemon --prepare-credentials --server-root "$HOME/.ling/server" --json >/dev/null`,
+      `${options.nodeOptions ? `NODE_OPTIONS='${options.nodeOptions}' ` : ""}LING_SERVER_SKIP_SERVICE_REGISTRATION=1 "$HOME/.ling/server/bin/ling" serve --daemon --prepare-credentials --server-root "$HOME/.ling/server" --json >/dev/null`,
     ].join("; "),
   );
 }
@@ -69,9 +69,9 @@ export async function installRemoteServerArchive(
     options.desktopRoot,
     "mock-cdn/releases",
     options.appVersion,
-    `zcode-server-${target}.tar.gz`,
+    `ling-server-${target}.tar.gz`,
   );
-  const remoteArchive = `/tmp/e2e-zcode-server-${account.user}.tar.gz`;
+  const remoteArchive = `/tmp/e2e-ling-server-${account.user}.tar.gz`;
   await execFileAsync("docker", ["cp", archive, `${container}:${remoteArchive}`], {
     maxBuffer: 16 * 1024 * 1024,
   });
@@ -89,7 +89,7 @@ export async function installRemoteServerArchive(
       `tar -xzf ${remoteArchive} -C "$b" --strip-components=1`,
       // WSL/Docker 的 daemon 不注册 OS service，与 Desktop 的 Docker transport 一致。
       // 仅安装的调用方也会直接启动 user service；与生产 update 一样先准备凭据存储。
-      `LING_SERVER_SKIP_SERVICE_REGISTRATION=1 "$b/bin/zcode" update --from-archive ${remoteArchive} --prepare-credentials --server-root "$HOME/.ling/server" --json >/dev/null`,
+      `LING_SERVER_SKIP_SERVICE_REGISTRATION=1 "$b/bin/ling" update --from-archive ${remoteArchive} --prepare-credentials --server-root "$HOME/.ling/server" --json >/dev/null`,
       `rm -rf "$b" ${remoteArchive}`,
     ].join("; "),
   );

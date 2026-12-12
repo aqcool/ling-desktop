@@ -1275,7 +1275,7 @@ const koKR: Record<string, string> = {
   "bots.setup.guide.webhook.bind.2":
     '페이로드에는 최소한 이 botId, 고정된 userId, `chatType: "private"`가 포함되어야 하며, text는 {command}(으)로 설정해야 합니다.',
   "bots.setup.guide.webhook.bind.3":
-    "봇이 시크릿을 사용하는 경우 `x-zcode-bot-secret`도 함께 보낸 다음, 바인딩에 성공하면 이곳으로 돌아오세요.",
+    "봇이 시크릿을 사용하는 경우 `x-ling-bot-secret`도 함께 보낸 다음, 바인딩에 성공하면 이곳으로 돌아오세요.",
   "bots.setup.footer.choose": "계속하려면 지원되는 봇을 선택하세요.",
   "bots.setup.footer.create": "바인딩 전에 연결 테스트를 통과해야 합니다.",
   "bots.setup.testSuccess": "연결 테스트 통과",
@@ -2385,7 +2385,7 @@ const koKR: Record<string, string> = {
   "titleBar.menu.help.exportLogs": "로그 내보내기",
   "titleBar.menu.help.toggleDevTools": "개발자 도구 전환",
   "titleBar.menu.help.resourceManager": "리소스 관리자",
-  "titleBar.menu.help.toggleZCodeStdioTap": "에이전트 stdio 트래픽 캡처",
+  "titleBar.menu.help.toggleLingStdioTap": "에이전트 stdio 트래픽 캡처",
   "titleBar.menu.help.clearAllData": "모든 데이터 지우기",
   // Directory browser
   "directoryBrowser.errorUnavailable":
@@ -3328,7 +3328,7 @@ const koKR: Record<string, string> = {
   "chat.previewCards.video": "동영상",
   "chat.previewCards.audio": "오디오",
   "chat.previewCards.openExternal": "브라우저에서 열기",
-  "chat.message.link.openInZCode": "LING에서 열기",
+  "chat.message.link.openInLing": "LING에서 열기",
   "chat.previewCards.previewInSidePane": "미리 보기",
   "chat.previewCards.openDefaultApp": "기본 앱으로 열기",
   "chat.previewCards.openWith": "연결 프로그램",
@@ -3625,11 +3625,11 @@ const koKR: Record<string, string> = {
   "settings.toolGroupingChanges": "파일 변경 그룹화",
   "settings.toolGroupingChangesDescription":
     "연속된 Write, Edit, ApplyPatch 호출을 변경 사항 섹션으로 묶습니다.",
-  "settings.zcodeInteractionBehavior": "상호 작용 방식",
-  "settings.zcodeInteractionBehaviorDescription":
+  "settings.lingInteractionBehavior": "상호 작용 방식",
+  "settings.lingInteractionBehaviorDescription":
     "LING가 실행 중일 때 후속 동작을 대기열에 추가하거나, 다음 도구 호출 후 실행되도록 안내합니다.",
-  "settings.zcodeInteractionBehavior.option.queue": "대기열",
-  "settings.zcodeInteractionBehavior.option.guide": "안내",
+  "settings.lingInteractionBehavior.option.queue": "대기열",
+  "settings.lingInteractionBehavior.option.guide": "안내",
   "settings.askUserQuestionAutoResolution": "질문 자동 계속",
   "settings.askUserQuestionAutoResolutionDescription":
     "켜면 에이전트의 질문에 5분 동안 답하지 않을 경우 자동으로 계속합니다. 끄면 현재 및 이후 질문이 응답을 기다립니다.",
@@ -3664,7 +3664,7 @@ const koKR: Record<string, string> = {
   "settings.taskAutoArchiveDays.option.30": "30일 후 보관",
   "settings.dataBaseDir": "데이터 저장 경로",
   "settings.dataBaseDirDescription":
-    "앱 데이터의 루트 디렉터리입니다(기본값: 사용자 홈 디렉터리). 기존 데이터가 새 위치로 복사됩니다. .zcode/v2 접미사는 변경할 수 없습니다.",
+    "앱 데이터의 루트 디렉터리입니다(기본값: 사용자 홈 디렉터리). 기존 데이터가 새 위치로 복사됩니다. .ling/v2 접미사는 변경할 수 없습니다.",
   "settings.dataBaseDirPlaceholder": "기본값: 사용자 홈 디렉터리",
   "settings.dataBaseDirBrowse": "폴더 선택",
   "settings.dataBaseDirSave": "저장",
@@ -4960,8 +4960,8 @@ const koKR: Record<string, string> = {
   "sidebar.usage.plan.weekly": "주간",
   "sidebar.usage.plan.toolCalls": "도구 호출",
   "sidebar.usage.plan.mcp": "LING MCP",
-  "sidebar.usage.plan.zcodeMcp": "LING MCP",
-  "sidebar.usage.plan.zcodeMcpDescription": "LING 내장 플러그인 MCP의 일일 통합 할당량",
+  "sidebar.usage.plan.lingMcp": "LING MCP",
+  "sidebar.usage.plan.lingMcpDescription": "LING 내장 플러그인 MCP의 일일 통합 할당량",
   "chat.planUsage.title": "플랜 사용량",
   "chat.planUsage.titleWithPlan": "{plan} 플랜 사용량",
   "chat.planUsage.providerFallback": "현재 공급자",
@@ -5664,7 +5664,7 @@ const koKR: Record<string, string> = {
   "settings.commands.description":
     "LING Agent의 .md 명령 파일을 관리합니다. 채팅에서 /command-name으로 명령을 호출할 수 있습니다.",
   "settings.commands.sourceFilterLabel": "출처 필터",
-  "settings.commands.source.zcodeAgent": "LING Agent",
+  "settings.commands.source.lingAgent": "LING Agent",
   "settings.commands.add": "새로 만들기",
   "settings.commands.addNew": "새 명령",
   "settings.commands.addDescription":
@@ -5819,7 +5819,7 @@ const koKR: Record<string, string> = {
   "settings.hooks.customJson": "사용자 지정 필드 JSON",
   "settings.hooks.customJsonObjectError": "사용자 지정 필드는 JSON 객체여야 합니다.",
   "settings.hooks.customJsonParseError": "사용자 지정 필드 JSON을 구문 분석하지 못했습니다.",
-  "settings.plugins.zcodeOnly": "LING Agent 전용",
+  "settings.plugins.lingOnly": "LING Agent 전용",
   "settingsSync.dialog.title": "설정 가져오기",
   "settingsSync.dialog.description": "없는 항목만 가져옵니다. 기존 설정은 자동으로 건너뜁니다.",
   "settingsSync.action.skip": "나중에",
@@ -5828,7 +5828,7 @@ const koKR: Record<string, string> = {
   "settingsSync.action.importSelected": "선택 항목 가져오기",
   "settingsSync.action.importing": "가져오는 중...",
   "settingsSync.action.finish": "LING 사용 시작",
-  "settingsSync.agent.zcode": "LING Agent",
+  "settingsSync.agent.ling": "LING Agent",
   "settingsSync.agent.claudeCode": "Claude Code",
   "settingsSync.agent.codexCli": "Codex CLI",
   "settingsSync.agent.openCode": "OpenCode",
@@ -6942,7 +6942,7 @@ const koKR: Record<string, string> = {
   // 「配置」弹层（docs/dynamic-workflow/presentation.md「The settings popover」）：改子代理模型与最大并发数，
   // 应用即一次 GUI 修订（新 run 接着跑，旧 run 停下，已完成的步骤作缓存带过去）。
   // 完成卡与 run 侧板上的「保存 / 再次运行」（docs/dynamic-workflow/transcript-and-notifications.md
-  // 「Saving the run, and running it again」）。两条路：交给 ZCode 提炼，或按原样直接写下去。
+  // 「Saving the run, and running it again」）。两条路：交给 Ling 提炼，或按原样直接写下去。
   "chat.toolCall.workflow.saveRun.action": "저장",
   "chat.toolCall.workflow.saveRun.runAgain": "다시 실행",
   "chat.toolCall.workflow.saveRun.starting": "시작 중…",
@@ -7573,51 +7573,51 @@ const koKR: Record<string, string> = {
   "planTool.panel.syncing": "계획 동기화 중…",
   "planTool.guidance.enterMode": "계획 모드에 진입했습니다",
   "chat.permission.switchMode.placeholder": "구현 계획",
-  // ZCode Agent
-  "zcode.unavailable": "AI 에이전트를 사용할 수 없습니다",
-  "zcode.initFailed": "AI 에이전트를 시작하지 못했습니다",
-  "zcode.error.TASK_OWNED_BY_OTHER_HOST": "이 작업은 이미 연결된 다른 보기에서 실행 중입니다.",
-  "zcode.error.STALE_TASK_OWNER_COMMAND": "이 작업은 이전 실행에 속하므로 무시되었습니다.",
-  "zcode.error.NO_ACTIVE_TASK_OWNER": "이 작업에 사용할 수 있는 활성 작업 소유자가 없습니다.",
-  "zcode.error.OWNER_COMMAND_FAILED": "작업 소유자가 이 작업을 완료할 수 없습니다.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
+  // Ling Agent
+  "ling.unavailable": "AI 에이전트를 사용할 수 없습니다",
+  "ling.initFailed": "AI 에이전트를 시작하지 못했습니다",
+  "ling.error.TASK_OWNED_BY_OTHER_HOST": "이 작업은 이미 연결된 다른 보기에서 실행 중입니다.",
+  "ling.error.STALE_TASK_OWNER_COMMAND": "이 작업은 이전 실행에 속하므로 무시되었습니다.",
+  "ling.error.NO_ACTIVE_TASK_OWNER": "이 작업에 사용할 수 있는 활성 작업 소유자가 없습니다.",
+  "ling.error.OWNER_COMMAND_FAILED": "작업 소유자가 이 작업을 완료할 수 없습니다.",
+  "ling.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
     "현재 첨부 파일이 한 번의 요청에 비해 너무 큽니다. 첨부 파일을 제거하거나 압축한 후 다시 시도하세요.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
+  "ling.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
     "현재 이미지 첨부 파일이 너무 큽니다. 이미지를 제거하거나 압축한 후 다시 시도하세요.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
+  "ling.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
     "현재 동영상 첨부 파일이 너무 큽니다. 동영상을 제거하거나 압축한 후 다시 시도하세요.",
-  "zcode.error.LING_RUNTIME_MODEL_UNAVAILABLE":
+  "ling.error.LING_RUNTIME_MODEL_UNAVAILABLE":
     "현재 모델을 더 이상 사용할 수 없습니다. 계속하려면 현재 모델 목록에서 사용 가능한 모델을 선택하세요.",
-  "zcode.error.LING_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
+  "ling.error.LING_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
     "현재 모델을 사용할 수 없습니다. 현재 계정이 프로젝트 구성원 목록에 추가되었는지 확인하세요.",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND":
+  "ling.error.CLAUDE_UNKNOWN_COMMAND":
     "Claude Code가 {command}을(를) 인식하지 못합니다. 명령 이름을 확인하거나, 이를 지원하는 에이전트/스킬로 전환한 후 다시 시도하세요.",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
+  "ling.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
     "Claude Code가 {command}(인수: {args})을(를) 인식하지 못합니다. 명령 이름을 확인하거나, 이를 지원하는 에이전트/스킬로 전환한 후 다시 시도하세요.",
-  "zcode.error.providerBusiness.1006": "로그인 세션이 만료되었습니다. 다시 로그인하세요.",
-  "zcode.error.providerBusiness.1005":
+  "ling.error.providerBusiness.1006": "로그인 세션이 만료되었습니다. 다시 로그인하세요.",
+  "ling.error.providerBusiness.1005":
     "오늘의 무료 플랜 할당량을 모두 사용했습니다. Coding Plan 구독이나 다른 모델로 전환하거나 할당량이 초기화될 때까지 기다리세요.",
-  "zcode.error.providerBusiness.3006":
+  "ling.error.providerBusiness.3006":
     "현재 모델은 이 플랜에 포함되어 있지 않습니다. 허용된 모델로 전환한 후 다시 시도하세요.",
-  "zcode.error.providerBusiness.3002":
+  "ling.error.providerBusiness.3002":
     "요청을 너무 빠르게 보내고 있습니다. 잠시 후 다시 시도하세요.",
-  "zcode.error.providerBusiness.3001":
+  "ling.error.providerBusiness.3001":
     "요청 매개변수가 올바르지 않습니다. 입력을 확인한 후 다시 시도하세요.",
-  "zcode.error.providerBusiness.3008":
+  "ling.error.providerBusiness.3008":
     "시스템이 혼잡합니다. 모델을 전환하거나, Coding Plan 구독으로 전환하거나, 잠시 후 다시 시도하세요.",
-  "zcode.error.providerBusiness.3009":
+  "ling.error.providerBusiness.3009":
     "시스템이 혼잡합니다. 모델을 전환하거나, Coding Plan 구독으로 전환하거나, 잠시 후 다시 시도하세요.",
-  "zcode.error.providerBusiness.3010":
+  "ling.error.providerBusiness.3010":
     "시스템이 혼잡합니다. 모델을 전환하거나, Coding Plan 구독으로 전환하거나, 잠시 후 다시 시도하세요.",
-  "zcode.error.providerBusiness.3102":
+  "ling.error.providerBusiness.3102":
     "이 작업이 대기열 맨 앞에 도달했을 때 기기가 오프라인 상태였습니다. 할당량은 반환되었습니다. 기기를 온라인 상태로 유지하고 새 유휴 시간 작업을 만드세요.",
-  "zcode.error.providerBusiness.3106":
+  "ling.error.providerBusiness.3106":
     "이번 실행이 1회 최대 실행 시간을 초과했습니다. 계속하려면 새 유휴 시간 작업을 만드세요.",
-  "zcode.error.offPeakTicketExpired":
+  "ling.error.offPeakTicketExpired":
     "이 유휴 시간 작업은 더 이상 계속할 수 없습니다. 새 유휴 시간 작업을 만드세요.",
-  "zcode.error.providerBusiness.2007":
+  "ling.error.providerBusiness.2007":
     "업스트림 서비스를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
-  "zcode.error.providerBusiness.429":
+  "ling.error.providerBusiness.429":
     "요청을 너무 빠르게 보내고 있습니다. 잠시 후 다시 시도하세요.",
   // Debug info bar
   "debugInfo.taskId": "작업 ID",

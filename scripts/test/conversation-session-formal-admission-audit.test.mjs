@@ -105,7 +105,7 @@ test("projects pending fixture metadata rejection into audit errors", async () =
 });
 
 test("actual audit CLI reports overridden formal rejection in JSON and text", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-formal-cli-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-formal-cli-"));
   const specPath = join(
     root,
     "apps/desktop/test/e2e/conversation-session/cli-rejected.test.ts",
@@ -135,7 +135,7 @@ test("actual audit CLI reports overridden formal rejection in JSON and text", as
 });
 
 test("ordinary audit CLI rejects the formal root override as test-only", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-formal-cli-untrusted-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-formal-cli-untrusted-"));
   const env = {
     ...process.env,
     NODE_ENV: "test",
@@ -173,7 +173,7 @@ test("current coverage audit stays consistent after App unit evidence retirement
   assert.ok(indexedSpecs.length > 0);
   for (const spec of indexedSpecs) {
     assert.ok(
-      spec.startsWith("apps/desktop/test/e2e/") || spec.startsWith("tools/zcode-cli/"),
+      spec.startsWith("apps/desktop/test/e2e/") || spec.startsWith("tools/ling-cli/"),
       `retired App unit evidence remains in the automation index: ${spec}`,
     );
     await readFile(join(REPO_ROOT, spec));

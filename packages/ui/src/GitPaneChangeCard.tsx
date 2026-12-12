@@ -14,7 +14,7 @@ import {
 import { getDiffFallbackMessageId, getGitPaneDiffPreviewPlan } from "@/GitPane/helpers.js";
 import { FileDisplayInline } from "@/lib/fileDisplay.js";
 import type { GitPaneFileChange } from "@/hooks/useGitRepository.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type { CodePreviewSettings } from "@/store/index.js";
 import type { ResolvedTheme } from "@/useTheme.js";
 import { LightweightDiffPreview } from "@/components/ui/lightweight-diff-preview.js";
@@ -53,7 +53,7 @@ export function GitPaneChangeCard({
   onRevealInFileManager: (change: GitPaneFileChange) => void;
   onRevealInFileTree?: (change: GitPaneFileChange) => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const diffPreviewPlan = useMemo(() => getGitPaneDiffPreviewPlan(diffState), [diffState]);
   const multiFileDiffFiles = useMemo(() => {
     if (diffState?.availability !== "patch" || diffState.afterContent === null) {

@@ -5,7 +5,7 @@ import LightboxGrid, {
   imageThumbnailClassName,
   imageThumbnailTriggerClassName,
 } from "@/components/kokonutui/lightbox-grid.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type { NodeReplDisplayModel } from "@/lib/nodeReplToolDisplay.js";
 
 export function NodeReplImageGrid({
@@ -15,7 +15,7 @@ export function NodeReplImageGrid({
   images: ReadonlyArray<NodeReplDisplayModel["images"][number]>;
   resultImageLabel: string;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const [previewIndex, setPreviewIndex] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(false);
   const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);

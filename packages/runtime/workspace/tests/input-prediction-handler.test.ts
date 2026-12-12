@@ -2,13 +2,13 @@
 import { describe, expect, it, vi } from "vitest";
 import type { MessageWithParts } from "@ling/contracts";
 import type { InputPredictionModelCall } from "@ling/session-runtime";
-import { V4_METHODS } from "@ling/shared/zcode-protocol-v4";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
+import { V4_METHODS } from "@ling/shared/ling-protocol-v4";
+import { LingProtocolAgentServer } from "../src/ling-protocol/server.js";
 import {
   ConversationInputPredictionHandler,
   collectInputPredictionTurns,
   type InputPredictionSessionMaterial,
-} from "../src/zcode-protocol/input-prediction-handler.js";
+} from "../src/ling-protocol/input-prediction-handler.js";
 
 const SHOW_RESPONSE = '{"candidates":[{"text":"提交代码","confidence":0.9}]}';
 
@@ -237,9 +237,9 @@ describe("collectInputPredictionTurns", () => {
 
 describe("server 分发 v4/conversation/inputPrediction", () => {
   it("会话不在本进程时回 suppress_no_context 并回显 requestId；非法参数回协议错误", async () => {
-    const server = new ZCodeProtocolAgentServer({
+    const server = new LingProtocolAgentServer({
       cwd: process.cwd(),
-      createZCodeApp: async () => {
+      createLingApp: async () => {
         throw new Error("不应为预测创建 app");
       },
     });

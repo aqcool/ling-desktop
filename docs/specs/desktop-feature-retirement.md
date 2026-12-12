@@ -2,7 +2,7 @@
 
 桌面端保留本地 Pi 会话、UI 插件宿主，以及暂留不推进的 SSH、WSL、Docker、Server 工作区连接。
 
-移除普通 Web 前端（`packages/web`）、只读会话分享（`packages/web-share`、`packages/share-ui`）、遗留 Android 工程（`packages/android`）以及与桌面核心无关的实验/辅助包（`packages/formal-proof`、`packages/stream-animate`）。移除手机远控及其配对、Relay 和移动端会话入口。移除聊天渠道 Bot 的设置、消息回调和主动投递。移除面向用户的定时自动化、手动触发和 Cron 模型工具。移除智谱闲时任务的入口、取票、任务认领与派发，以及 OffPeakCreate 和 OffPeakList 工具。移除 Computer Use（`packages/zcode-cua`）桌面操控模块及其入口。移除动态工作流与已保存工作流（Dynamic Workflow / Saved Workflows）的 UI、设置、侧栏、运行时入口与工具，不再在侧栏或设置中展示工作流入口。
+移除普通 Web 前端（`packages/web`）、只读会话分享（`packages/web-share`、`packages/share-ui`）、遗留 Android 工程（`packages/android`）以及与桌面核心无关的实验/辅助包（`packages/formal-proof`、`packages/stream-animate`）。移除手机远控及其配对、Relay 和移动端会话入口。移除聊天渠道 Bot 的设置、消息回调和主动投递。移除面向用户的定时自动化、手动触发和 Cron 模型工具。移除智谱闲时任务的入口、取票、任务认领与派发，以及 OffPeakCreate 和 OffPeakList 工具。移除 Computer Use（`packages/ling-cua`）桌面操控模块及其入口。移除动态工作流与已保存工作流（Dynamic Workflow / Saved Workflows）的 UI、设置、侧栏、运行时入口与工具，不再在侧栏或设置中展示工作流入口。
 
 旧会话、项目和任务数据库保留。升级不会清除已保存的设备、Bot、定时、闲时任务和历史工作流的数据。在新版本中，这些配置没有执行入口，定时任务不再被认领。历史会话可继续在桌面查看。
 
@@ -63,4 +63,4 @@ sequenceDiagram
   H-->>U: desktop-continuous 更新
 ```
 
-验收在没有 `tools/zcode-cli` 源码和构建产物的环境中完成桌面构建、首发、续聊、原生工具执行与 UI 插件启动。检查构建依赖图中没有 CLI、TUI、旧模型循环和旧工具注册入口。存储准备与正常执行使用同一版本的进程，原会话和索引不做迁移。
+验收在没有 `tools/ling-cli` 源码和构建产物的环境中完成桌面构建、首发、续聊、原生工具执行与 UI 插件启动。检查构建依赖图中没有 CLI、TUI、旧模型循环和旧工具注册入口。存储准备与正常执行使用同一版本的进程，原会话和索引不做迁移。

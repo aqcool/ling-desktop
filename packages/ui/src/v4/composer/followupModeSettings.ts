@@ -1,11 +1,11 @@
 import type { AppSettings } from "@ling/shared";
-import type { InputRouting, SessionConfigState } from "@ling/shared/zcode-protocol-v4";
+import type { InputRouting, SessionConfigState } from "@ling/shared/ling-protocol-v4";
 
 export function resolveAppFollowupMode(
   settings: AppSettings | null | undefined,
 ): SessionConfigState["followupMode"] | null {
   if (!settings) return null;
-  return settings.zcodeInteractionBehavior === "guide" ? "guide" : "queue";
+  return settings.lingInteractionBehavior === "guide" ? "guide" : "queue";
 }
 
 export function resolveOppositeFollowupDelivery(

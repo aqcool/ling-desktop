@@ -110,7 +110,7 @@ describe("Agent Runtime Model lifecycle", () => {
       {
         mode: "build",
         modelSelection: createTestModelSelection(modelSelection),
-        workingDirectory: "/tmp/zcode-adapter-fallback-is-forbidden",
+        workingDirectory: "/tmp/ling-adapter-fallback-is-forbidden",
       },
       {
         eventStore,
@@ -143,7 +143,7 @@ describe("Agent Runtime Model lifecycle", () => {
       {
         mode: "build",
         modelSelection: createTestModelSelection(createTestModelSelection("test/model-a")),
-        workingDirectory: "/tmp/zcode-submission-model-lifecycle",
+        workingDirectory: "/tmp/ling-submission-model-lifecycle",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -198,7 +198,7 @@ describe("Agent Runtime Model lifecycle", () => {
       {
         mode: "build",
         modelSelection: createTestModelSelection(createTestModelSelection("test/session-model")),
-        workingDirectory: "/tmp/zcode-temporary-execution-model-lifecycle",
+        workingDirectory: "/tmp/ling-temporary-execution-model-lifecycle",
       },
       {
         eventStore,
@@ -305,7 +305,7 @@ describe("Agent Runtime Model lifecycle", () => {
       {
         mode: "build",
         modelSelection: createTestModelSelection(createTestModelSelection("test/model-a")),
-        workingDirectory: "/tmp/zcode-model-lifecycle",
+        workingDirectory: "/tmp/ling-model-lifecycle",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -394,7 +394,7 @@ describe("Agent Runtime Model lifecycle", () => {
       {
         mode: "build",
         modelSelection: createTestModelSelection(createTestModelSelection("test/model-a")),
-        workingDirectory: "/tmp/zcode-model-context-before-capture",
+        workingDirectory: "/tmp/ling-model-context-before-capture",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -498,7 +498,7 @@ describe("Agent Runtime Model lifecycle", () => {
       {
         mode: "build",
         modelSelection: createTestModelSelection(createTestModelSelection("test/session-model")),
-        workingDirectory: "/tmp/zcode-execution-model-permission",
+        workingDirectory: "/tmp/ling-execution-model-permission",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -607,7 +607,7 @@ describe("Agent Runtime Model lifecycle", () => {
         compact: { enabled: true },
         mode: "build",
         modelSelection: createTestModelSelection(createTestModelSelection("test/model-a")),
-        workingDirectory: "/tmp/zcode-model-lifecycle-reactive",
+        workingDirectory: "/tmp/ling-model-lifecycle-reactive",
       },
       {
         eventStore: createTestSessionEventStore(),

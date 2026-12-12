@@ -31,7 +31,7 @@ const percentile = (values: number[], ratio: number) =>
 async function createLongHistory(history: string) {
   const id = -948001;
   const writer = new BufferWriter();
-  serialize(writer, [100, id, ServiceChannels.ZCodeAgent, "createSession"]);
+  serialize(writer, [100, id, ServiceChannels.LingAgent, "createSession"]);
   serialize(writer, [
     {
       workspacePath: DEFAULT_WORKSPACE,
@@ -198,7 +198,7 @@ describe("PERF04 long history streaming", () => {
     const history =
       "历史正文包含足够多的内容用于稳定复现。 History paragraph for streaming. ".repeat(65);
     const result = await createLongHistory(history);
-    await callHandoffHost(ServiceChannels.ZCodeTask, "resumeTask", [
+    await callHandoffHost(ServiceChannels.LingTask, "resumeTask", [
       { taskId: result.session.sessionId, workspacePath: DEFAULT_WORKSPACE },
     ]);
     await selectV4TaskById(result.session.sessionId);
@@ -300,7 +300,7 @@ describe("PERF04 long history streaming", () => {
       browser.execute(
         (expectedQuery, expectedCount, expectedIndex) => {
           const ranges = (CSS as unknown as { highlights: Map<string, Set<Range>> }).highlights.get(
-            "zcode-v4-conversation-find-active",
+            "ling-v4-conversation-find-active",
           );
           const range = ranges?.values().next().value;
           const timeline = document.querySelector<HTMLElement>('[data-testid="v4-timeline"]');
@@ -400,7 +400,7 @@ describe("PERF04 long history streaming", () => {
         const snapshot = await browser.execute(() => {
           const timeline = document.querySelector<HTMLElement>('[data-testid="v4-timeline"]');
           const ranges = (CSS as unknown as { highlights: Map<string, Set<Range>> }).highlights.get(
-            "zcode-v4-conversation-find-active",
+            "ling-v4-conversation-find-active",
           );
           const range = ranges?.values().next().value;
           return {
@@ -431,7 +431,7 @@ describe("PERF04 long history streaming", () => {
               )?.nextElementSibling?.textContent;
               const ranges = (
                 CSS as unknown as { highlights: Map<string, Set<Range>> }
-              ).highlights.get("zcode-v4-conversation-find-active");
+              ).highlights.get("ling-v4-conversation-find-active");
               return (
                 timeline?.textContent?.includes("E2E_FIND_MARKUP") &&
                 counter === `1/${expected}` &&

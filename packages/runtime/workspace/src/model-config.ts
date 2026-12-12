@@ -1,8 +1,8 @@
 import type { PiModelExecutionConfig, PiNetworkConfig, EnvRecord } from "@ling/adapters/model";
 import type { ProviderEndpointRoutingPort } from "@ling/contracts";
 import {
-  resolveRuntimeZCodeEnv,
-  resolveRuntimeZCodeEndpointOrigin,
+  resolveRuntimeLingEnv,
+  resolveRuntimeLingEndpointOrigin,
   LING_APP_VERSION_ENV,
   LING_CLIENT_LANGUAGE_ENV,
 } from "@ling/shared";
@@ -26,7 +26,7 @@ export function createRuntimePiModelExecutionConfig(
 ): PiModelExecutionConfig {
   const network = normalizePiNetworkConfig(options.network);
   return {
-    defaultHeaders: buildCliZCodeSourceHeaders(env, options),
+    defaultHeaders: buildCliLingSourceHeaders(env, options),
     env,
     ...(network ? { network } : {}),
     ...(options.endpointRoutingPort ? { endpointRoutingPort: options.endpointRoutingPort } : {}),
@@ -44,7 +44,7 @@ function normalizePiNetworkConfig(
   };
 }
 
-export function buildCliZCodeSourceHeaders(
+export function buildCliLingSourceHeaders(
   env: EnvRecord,
   options: Pick<RuntimeExecutionConfigOptions, "appVersion" | "sourceTitle"> = {},
 ): Record<string, string> {
@@ -53,14 +53,14 @@ export function buildCliZCodeSourceHeaders(
   const locale = resolveClientLanguageForHeaders(env);
   const timezone = normalizePrintableHeaderValue(Intl.DateTimeFormat().resolvedOptions().timeZone);
   return {
-    "HTTP-Referer": resolveRuntimeZCodeEndpointOrigin(env),
-    "User-Agent": `ZCode/${appVersion ?? "unknown"}`,
-    ...(appVersion ? { "X-ZCode-App-Version": appVersion } : {}),
+    "HTTP-Referer": resolveRuntimeLingEndpointOrigin(env),
+    "User-Agent": `Ling/${appVersion ?? "unknown"}`,
+    ...(appVersion ? { "X-Ling-App-Version": appVersion } : {}),
     "X-Title": `Z Code@${sourceTitle}`,
-    "X-Release-Channel": resolveRuntimeZCodeEnv(env),
+    "X-Release-Channel": resolveRuntimeLingEnv(env),
     "X-Client-Language": locale ?? "unknown",
     "X-Client-Timezone": timezone ?? "unknown",
-    "X-ZCode-Agent": "glm",
+    "X-Ling-Agent": "glm",
     ...createRuntimePlatformHeaders(),
   };
 }

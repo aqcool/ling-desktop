@@ -42,17 +42,17 @@ if (parsed.values.verify !== undefined) {
 
 const workspacePath = parsed.values.target
   ? resolve(parsed.values.target)
-  : await mkdtemp(join(tmpdir(), "zcode-workspace-hook-trust-uat-"));
+  : await mkdtemp(join(tmpdir(), "ling-workspace-hook-trust-uat-"));
 
 if (parsed.values.target) {
   await mkdir(workspacePath);
 }
 
-const zcodeDirectory = join(workspacePath, ".ling");
-const recorderPath = join(zcodeDirectory, "workspace-hook-trust-uat-recorder.mjs");
-const configPath = join(zcodeDirectory, "config.json");
+const lingDirectory = join(workspacePath, ".ling");
+const recorderPath = join(lingDirectory, "workspace-hook-trust-uat-recorder.mjs");
+const configPath = join(lingDirectory, "config.json");
 const evidencePath = join(workspacePath, ".workspace-hook-trust-uat", "executions.jsonl");
-await mkdir(zcodeDirectory, { recursive: true });
+await mkdir(lingDirectory, { recursive: true });
 
 const recorder = `import { appendFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -84,7 +84,7 @@ const config = {
               type: "process",
               command: "node",
               args: [
-                ".zcode/workspace-hook-trust-uat-recorder.mjs",
+                ".ling/workspace-hook-trust-uat-recorder.mjs",
                 "SessionStart",
                 "session-start-a",
               ],
@@ -96,7 +96,7 @@ const config = {
               type: "process",
               command: "node",
               args: [
-                ".zcode/workspace-hook-trust-uat-recorder.mjs",
+                ".ling/workspace-hook-trust-uat-recorder.mjs",
                 "SessionStart",
                 "session-start-b",
               ],
@@ -114,7 +114,7 @@ const config = {
               type: "process",
               command: "node",
               args: [
-                ".zcode/workspace-hook-trust-uat-recorder.mjs",
+                ".ling/workspace-hook-trust-uat-recorder.mjs",
                 "UserPromptSubmit",
                 "prompt-submit",
               ],
@@ -164,7 +164,7 @@ if (parsed.values.json) {
       `config:    ${configPath}`,
       `evidence:  ${evidencePath}`,
       "",
-      "Open the workspace in ZCode Desktop, then follow:",
+      "Open the workspace in Ling Desktop, then follow:",
       "docs/testing/workspace-hook-trust-manual-acceptance.md",
       "",
     ].join("\n"),

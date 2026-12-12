@@ -113,7 +113,7 @@ describe("C91-04 connectivity whitelist prompt", () => {
         expect(body.stream).toBe(true);
         expect(body.max_completion_tokens).toBe(256);
         expect(body.messages).toEqual([
-          { role: "system", content: "You are ZCode connectivity probe." },
+          { role: "system", content: "You are Ling connectivity probe." },
           { role: "user", content: "hi" },
         ]);
         expect(body.tools).toBeUndefined();

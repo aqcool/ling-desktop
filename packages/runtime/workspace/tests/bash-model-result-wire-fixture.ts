@@ -18,7 +18,7 @@ import {
   ProviderConfig,
   ProviderRegistry,
 } from "@ling/provider";
-import { createZCodeApp } from "../src/app/create-app.js";
+import { createLingApp } from "../src/app/create-app.js";
 import { createRuntimePiModelExecutionConfig } from "../src/model-config.js";
 import { createModelAdapter } from "../src/model-factory.js";
 
@@ -60,7 +60,7 @@ let fixture: Fixture | undefined;
 let previousStorageDir: string | undefined;
 
 export async function createFixture(options: { recordHooks?: boolean } = {}): Promise<Fixture> {
-  const root = await mkdtemp(join(tmpdir(), "zcode-bash-wire-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-bash-wire-"));
   const workspace = join(root, "workspace");
   const storageDir = join(root, "storage");
   await mkdir(workspace, { recursive: true });
@@ -118,7 +118,7 @@ export async function createFixture(options: { recordHooks?: boolean } = {}): Pr
     options: { resume?: boolean; until?: (body: WireBody) => boolean } = {},
   ) => {
     const sessionStore = await createSqliteSessionStore({ dbPath: join(root, "session.sqlite") });
-    const app = await createZCodeApp({
+    const app = await createLingApp({
       env,
       modelAdapter: createModelAdapter({
         env,
@@ -200,7 +200,7 @@ async function recordingHooks(root: string, log: string): Promise<HooksRuntimeCo
       ],
     },
   ];
-  // runtimeConfig 直接传给 createZCodeApp，不经过默认配置层：输出上限与超时要写全，否则 stdout 读不到。
+  // runtimeConfig 直接传给 createLingApp，不经过默认配置层：输出上限与超时要写全，否则 stdout 读不到。
   return {
     enabled: true,
     events: { PostToolUse: matcher(), PostToolUseFailure: matcher() },

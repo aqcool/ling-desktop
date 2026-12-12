@@ -17,7 +17,7 @@ describe("custom OpenAI Provider E2E seed", () => {
   });
 
   it("只写版本化 Personal Config，不再制造旧 Provider 事实来源", async () => {
-    const homeDir = await mkdtemp(join(tmpdir(), "zcode-provider-seed-"));
+    const homeDir = await mkdtemp(join(tmpdir(), "ling-provider-seed-"));
     const cliConfigFile = join(homeDir, ".ling", "cli", "config.json");
     await writeFileWithParents(
       cliConfigFile,
@@ -40,9 +40,9 @@ describe("custom OpenAI Provider E2E seed", () => {
     ) as { config: { modelConfigRules: unknown } };
     const personal = decodeProviderConfigFile(personalConfig);
     const resolved = new ProviderConfigResolver().resolve({
-      zcodeBuiltinProviders: new ProviderConfigMap(),
+      lingBuiltinProviders: new ProviderConfigMap(),
       accountProviders: new ProviderConfigMap(),
-      zcodeBuiltinModelRules: new ModelConfigRules(),
+      lingBuiltinModelRules: new ModelConfigRules(),
       personalProviders: personal.providers,
       personalModels: personal.models,
     });
@@ -118,7 +118,7 @@ describe("custom OpenAI Provider E2E seed", () => {
   });
 
   it("E2E 观察保留 Coding Plan API Key，而不把已保存凭据投影为空", async () => {
-    const homeDir = await mkdtemp(join(tmpdir(), "zcode-provider-key-read-"));
+    const homeDir = await mkdtemp(join(tmpdir(), "ling-provider-key-read-"));
     vi.stubEnv("LING_E2E_HOME_DIR", homeDir);
     await writeFileWithParents(
       join(homeDir, ".ling", "v2", "provider_config.json"),
@@ -151,7 +151,7 @@ describe("custom OpenAI Provider E2E seed", () => {
   });
 
   it("E2E 诊断不再读取旧 Provider Store", async () => {
-    const homeDir = await mkdtemp(join(tmpdir(), "zcode-provider-read-"));
+    const homeDir = await mkdtemp(join(tmpdir(), "ling-provider-read-"));
     await writeFileWithParents(
       join(homeDir, ".ling", "v2", "model-providers.json"),
       JSON.stringify([

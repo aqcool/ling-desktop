@@ -468,7 +468,7 @@ describe("background task control", () => {
   it("aborts a running background subagent and enqueues one stopped notification", async () => {
     const sessionId = createSessionId("background-control-agent-port");
     const turnId = createTurnId("turn_background_control_agent_port");
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-background-control-agent-port-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "ling-background-control-agent-port-"));
     const aborted = deferred();
     let abortObserved = false;
     const notifications: string[] = [];
@@ -544,7 +544,7 @@ describe("background task control", () => {
       expect(notifications).toHaveLength(1);
       expect(notifications[0]).toContain("<status>killed</status>");
       // TaskStop 传入的停止者进入通知；killed 通知不带 usage。
-      expect(notifications[0]).toContain('<summary>Agent "Stop me" was stopped by ZCode</summary>');
+      expect(notifications[0]).toContain('<summary>Agent "Stop me" was stopped by Ling</summary>');
       expect(notifications[0]).not.toContain("<usage>");
       // 终态随 originMeta 结构化下发；killed 不带 error。
       expect(notificationOriginMetas).toEqual([
@@ -572,7 +572,7 @@ describe("background task control", () => {
 
   // 停止者全链路：停止入口 → runtime.stopBackgroundTask → subagent stopTask → killed 通知 summary。
   it.each([
-    { initiator: "model", summary: "was stopped by ZCode" },
+    { initiator: "model", summary: "was stopped by Ling" },
     { initiator: "user", summary: "was stopped by user" },
   ])(
     "carries the $initiator stop initiator from the stop entry into the killed notification",
@@ -580,7 +580,7 @@ describe("background task control", () => {
       const sessionId = createSessionId(`background-control-agent-initiator-${initiator}`);
       const turnId = createTurnId(`turn_background_control_agent_initiator_${initiator}`);
       const outputRootDir = await mkdtemp(
-        join(tmpdir(), "zcode-background-control-agent-initiator-"),
+        join(tmpdir(), "ling-background-control-agent-initiator-"),
       );
       const aborted = deferred();
       const notifications: string[] = [];
@@ -662,7 +662,7 @@ describe("background task control", () => {
     const sessionId = createSessionId("background-control-agent-startup-failure");
     const turnId = createTurnId("turn_background_control_agent_startup_failure");
     const outputRootDir = await mkdtemp(
-      join(tmpdir(), "zcode-background-control-agent-startup-failure-"),
+      join(tmpdir(), "ling-background-control-agent-startup-failure-"),
     );
     const registry = new InMemoryRuntimeTaskRegistry();
     let runCalled = false;
@@ -714,7 +714,7 @@ describe("background task control", () => {
     const sessionId = createSessionId("background-control-agent-stop-finalize-failure");
     const turnId = createTurnId("turn_background_control_agent_stop_final_failure");
     const outputRootDir = await mkdtemp(
-      join(tmpdir(), "zcode-background-control-agent-stop-finalize-failure-"),
+      join(tmpdir(), "ling-background-control-agent-stop-finalize-failure-"),
     );
     const aborted = deferred();
     let abortObserved = false;
@@ -798,7 +798,7 @@ describe("background task control", () => {
     async ({ background, blockedArtifact }) => {
       const sessionId = createSessionId("agent-stop-artifact-failure");
       const turnId = createTurnId("turn_agent_stop_artifact_failure");
-      const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-agent-stop-artifact-failure-"));
+      const outputRootDir = await mkdtemp(join(tmpdir(), "ling-agent-stop-artifact-failure-"));
       const registry = new InMemoryRuntimeTaskRegistry();
       const events: SessionEvent[] = [];
       const notifications: string[] = [];
@@ -892,7 +892,7 @@ describe("background task control", () => {
     const sessionId = createSessionId("background-control-agent-resume");
     const turnId = createTurnId("turn_background_control_agent_resume");
     const childSessionId = createSessionId("subagent_agent_resume");
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-background-control-agent-resume-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "ling-background-control-agent-resume-"));
     const agentOutputDir = join(outputRootDir, sessionId, "agent_resume");
     const aborted = deferred();
     const parentEvents: SessionEvent[] = [];
@@ -1007,7 +1007,7 @@ describe("background task control", () => {
   it("rejects a stale execution token after SendMessage resumes the same taskId", async () => {
     const sessionId = createSessionId("background-control-agent-stale-stop");
     const turnId = createTurnId("turn_background_control_agent_stale_stop");
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-agent-stale-stop-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "ling-agent-stale-stop-"));
     const registry = new InMemoryRuntimeTaskRegistry();
     const notifications: string[] = [];
     const events: SessionEvent[] = [];
@@ -1091,7 +1091,7 @@ describe("background task control", () => {
   it("stops a foreground child without a background notification or failed overwrite", async () => {
     const sessionId = createSessionId("foreground-control-agent-stop");
     const turnId = createTurnId("turn_foreground_control_agent_stop");
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-foreground-control-agent-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "ling-foreground-control-agent-"));
     const registry = new InMemoryRuntimeTaskRegistry();
     const notifications: string[] = [];
     const events: SessionEvent[] = [];
@@ -1154,7 +1154,7 @@ describe("background task control", () => {
 
   it("lets the parent turn continue after a foreground Agent tool is stopped", async () => {
     const sessionId = createSessionId("foreground-stop-parent-continues");
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-foreground-stop-turn-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "ling-foreground-stop-turn-"));
     const registry = new InMemoryRuntimeTaskRegistry();
     const events: SessionEvent[] = [];
     let parentRequests = 0;
@@ -1183,7 +1183,7 @@ describe("background task control", () => {
           modelId: createModelId("parent-model"),
         },
         workingDirectory: outputRootDir,
-        // 这个用例停的是前台 Agent，关闭「Agent 总在后台」开关（07-subagent.md「ZCode 当前实现」）。
+        // 这个用例停的是前台 Agent，关闭「Agent 总在后台」开关（07-subagent.md「Ling 当前实现」）。
         subagents: { alwaysBackground: false },
       },
       {
@@ -1247,7 +1247,7 @@ describe("background task control", () => {
   it("keeps the first terminal decision when background completion races with stop", async () => {
     const sessionId = createSessionId("background-stop-completion-race");
     const turnId = createTurnId("turn_background_stop_completion_race");
-    const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-stop-completion-race-"));
+    const outputRootDir = await mkdtemp(join(tmpdir(), "ling-stop-completion-race-"));
     const releaseCompletion = deferred<{
       response: string;
       traceId: string;
@@ -2184,11 +2184,11 @@ describe("background task per-tool provider lookup", () => {
     });
 
     expect(text).toContain(
-      'The run\'s script is at .zcode/workflow-drafts/audit.dwf.ts. Edit that file in place, then call AmendWorkflow (run_id="dwfrun-1", path=".zcode/workflow-drafts/audit.dwf.ts")',
+      'The run\'s script is at .ling/workflow-drafts/audit.dwf.ts. Edit that file in place, then call AmendWorkflow (run_id="dwfrun-1", path=".ling/workflow-drafts/audit.dwf.ts")',
     );
     expect(text).not.toContain("Fix the script and submit it with AmendWorkflow");
     // 路径只进指引，不进 XML 块：用户面一概不显示它（spec 的「What the user sees」）。
-    expect(text.indexOf(".zcode/workflow-drafts")).toBeGreaterThan(
+    expect(text.indexOf(".ling/workflow-drafts")).toBeGreaterThan(
       text.indexOf("</task-notification>"),
     );
   });
@@ -2213,7 +2213,7 @@ describe("background task per-tool provider lookup", () => {
     });
 
     expect(text).toContain(
-      "Its script is at .zcode/workflow-drafts/audit.dwf.ts: edit that file and pass `path`.",
+      "Its script is at .ling/workflow-drafts/audit.dwf.ts: edit that file and pass `path`.",
     );
   });
 
@@ -2822,7 +2822,7 @@ describe("dynamic workflow background task registration", () => {
   });
 });
 
-// 停止分支记「谁停的」（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Cancel and resume」 2026-09-09）：只在 dwf 分支、
+// 停止分支记「谁停的」（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Cancel and resume」 2026-09-09）：只在 dwf 分支、
 // 只在调用方给了 initiator 时写；写在 port.cancel 之前。
 describe("dwf 停止分支记录 stopInitiator", () => {
   function dwfRuntime(

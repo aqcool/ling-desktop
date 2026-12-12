@@ -105,7 +105,7 @@ export async function prepareAccessToken401Fixture(options: {
         loginCompletions++;
         data = {
           status: "ready",
-          token: "e2e-distinct-zcode-jwt",
+          token: "e2e-distinct-ling-jwt",
           user: { user_id: "e2e-user", name: "Fixture User" },
           bigmodel: { access_token: "e2e-business-access-token" },
         };
@@ -127,7 +127,7 @@ export async function prepareAccessToken401Fixture(options: {
         };
       } else if (path.endsWith("/api_keys")) {
         if (request.method === "POST") keyCreateRequests++;
-        data = [{ apiKey: "key-e2e", name: "zcode-api-key" }];
+        data = [{ apiKey: "key-e2e", name: "ling-api-key" }];
       } else if (path.endsWith("/access_tokens")) {
         tokenRequests++;
         if (tokenRetryMode) {
@@ -166,7 +166,7 @@ export async function prepareAccessToken401Fixture(options: {
             },
           ],
         };
-      else if (path === "/api/v1/zcode-plan/billing/balance") data = { plans: [], balances: [] };
+      else if (path === "/api/v1/ling-plan/billing/balance") data = { plans: [], balances: [] };
       if (data !== undefined) {
         response.end(JSON.stringify({ code: 0, data }));
         return;
@@ -201,13 +201,13 @@ export async function prepareAccessToken401Fixture(options: {
       return;
     }
     if (
-      (sharedJwt && path === "/api/v1/zcode-plan/billing/balance") ||
+      (sharedJwt && path === "/api/v1/ling-plan/billing/balance") ||
       (!sharedJwt && path === "/api/biz/customer/getCustomerInfo")
     ) {
       // 只记录是否匹配合成登录凭据，避免 token 原文进入测试产物。
       if (
         request.headers.authorization?.replace(/^Bearer\s+/i, "") ===
-        (sharedJwt ? "e2e-distinct-zcode-jwt" : "e2e-business-access-token")
+        (sharedJwt ? "e2e-distinct-ling-jwt" : "e2e-business-access-token")
       )
         businessRequestCount++;
       if (rejected) {
@@ -238,7 +238,7 @@ export async function prepareAccessToken401Fixture(options: {
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("OAuth fixture 缺少监听端口");
   const baseUrl = `http://127.0.0.1:${address.port}`;
-  // 用独立 origin 模拟业务域与 ZCode API，避免来源头和端点改写影响业务核验回归。
+  // 用独立 origin 模拟业务域与 Ling API，避免来源头和端点改写影响业务核验回归。
   const controlServer = preserveSession
     ? createServer((_request, response) => {
         response.setHeader("content-type", "application/json");
@@ -284,10 +284,10 @@ export async function prepareAccessToken401Fixture(options: {
               id: "e2e-user",
               username: "Fixture User",
               displayName: "Fixture User",
-              ...(projectRecovery ? { rawProfile: { zcodeProfileSchemaVersion: 2 } } : {}),
+              ...(projectRecovery ? { rawProfile: { lingProfileSchemaVersion: 2 } } : {}),
             },
       ),
-      zcodejwttoken: "e2e-distinct-zcode-jwt",
+      lingjwttoken: "e2e-distinct-ling-jwt",
       "bot:e2e:credential": "e2e-independent-bot-token",
       ...(projectRecovery
         ? {

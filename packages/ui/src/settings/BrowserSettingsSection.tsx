@@ -17,8 +17,8 @@ import { Switch } from "@/components/ui/switch.js";
 import { toast } from "@/components/ui/toast.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useServices } from "@/hooks/useServices.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-import { invalidateDeferredDraftSessionForSkillChange } from "@/lib/zcodeDraftSkillInvalidation.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
+import { invalidateDeferredDraftSessionForSkillChange } from "@/lib/lingDraftSkillInvalidation.js";
 import { logger } from "@/logger.js";
 import { SettingsGroupCard, SettingsRow } from "@/settings/SettingsPageParts.js";
 import { FileTreeHtmlOpenSetting } from "@/settings/FileTreeHtmlOpenSetting.js";
@@ -27,7 +27,7 @@ import { useSkillStore } from "@/store/skillStore.js";
 import { clearBrowserRecentVisits } from "@/store/browserRecentVisitsStore.js";
 import { formatImportSummary } from "./browserImportSummary.js";
 
-const OFFICIAL_BROWSER_USE_PLUGIN_ID = "browser-use@zcode-plugins-official";
+const OFFICIAL_BROWSER_USE_PLUGIN_ID = "browser-use@ling-plugins-official";
 
 interface BrowserSettingsSectionProps {
   isDesktop: boolean;
@@ -79,7 +79,7 @@ export function BrowserSettingsSection({
   embeddedBrowserAllowInsecureCertificates = false,
   onEmbeddedBrowserAllowInsecureCertificatesChange = async () => {},
 }: BrowserSettingsSectionProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const platform = usePlatform();
   const { pluginManagementService, skillsService } = useServices();
   const browserUsePlugin = usePluginManagementStore((state) =>

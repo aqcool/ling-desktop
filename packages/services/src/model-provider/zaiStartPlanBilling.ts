@@ -1,15 +1,15 @@
 import type { ApiClient } from "@ling/shared";
 import {
-  buildRuntimeZCodeEndpointUrls,
+  buildRuntimeLingEndpointUrls,
   normalizeOfficialGlmModelId,
   LING_VERSION,
 } from "@ling/shared";
 import { readApiJson } from "../providers/api/apiJson.js";
 
 const REQUEST_TIMEOUT_MS = 15_000;
-const ZAI_START_PLAN_BALANCE_URL = buildRuntimeZCodeEndpointUrls(
+const ZAI_START_PLAN_BALANCE_URL = buildRuntimeLingEndpointUrls(
   process.env,
-).zcodePlanBillingBalanceUrl;
+).lingPlanBillingBalanceUrl;
 
 export interface ZaiStartPlanPlan {
   // user_plan_id 标识用户套餐实例；额度提醒用它关联同一实例的 entitlement 周期类型。

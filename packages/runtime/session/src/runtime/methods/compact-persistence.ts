@@ -327,7 +327,7 @@ export async function persistCompactSummary(
         body: summary,
         diffs: [],
       },
-      agent: this.config.agentName ?? "zcode-agent",
+      agent: this.config.agentName ?? "ling-agent",
       modelSelection: resolvePersistedReminderModel(this, options?.model),
       semantics: {
         origin: "agent_runtime",

@@ -433,7 +433,7 @@ export async function runDesktopSession(
       sessionManager.appendMessage(message);
   const initialEntryCount = sessionManager.getEntries().length;
   for (const entry of sessionManager.getBranch()) {
-    if (entry.type !== "custom" || entry.customType !== "zcode.message.v1") continue;
+    if (entry.type !== "custom" || entry.customType !== "ling.message.v1") continue;
     const record = traceRecord.safeParse(entry.data);
     if (record.success) nativeIds.set(record.data.native, record.data.record.info.id as MessageId);
   }
@@ -593,7 +593,7 @@ export async function runDesktopSession(
   };
   runtime.sendUserMessage = (content, options) => track(session.sendUserMessage(content, options));
   runtime.sendMessage = (message, options) => {
-    if (message.customType.startsWith("zcode.")) throw new Error("Reserved Pi extension entry");
+    if (message.customType.startsWith("ling.")) throw new Error("Reserved Pi extension entry");
     if (options?.deliverAs === "nextTurn") next.push(message);
     track(session.sendCustomMessage(message, options));
   };

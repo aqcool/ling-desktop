@@ -15,7 +15,7 @@
 
 ## 非目标
 
-- 不录制或回放 renderer IPC、ZCode Protocol event、UI store mutation。
+- 不录制或回放 renderer IPC、Ling Protocol event、UI store mutation。
 - 不把真实 API key 或鉴权 header 写入 artifact。
 - 不保证跨 provider 通用语义解析；本阶段只在 e2e 网络层保真 HTTP/SSE 响应节奏。
 

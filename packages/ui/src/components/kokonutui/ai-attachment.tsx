@@ -10,7 +10,7 @@
 
 import { type ComponentProps, useState } from "react";
 import { cn } from "../lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { motion, useReducedMotion } from "motion/react";
 
 export default function AIAttachment({
@@ -143,7 +143,7 @@ export function PageReferences({
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const reduce = useReducedMotion();
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   const start = Math.max(1, Math.min(current - 3, total - 6));
   return (
     <nav

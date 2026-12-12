@@ -1,5 +1,5 @@
 // I76：一次响应里交错的思考、文字和工具按流顺序保存，并按请求规则回放。
-// 规格见 tools/zcode-cli/docs/design/v2/model/assistant-block-order.md。
+// 规格见 tools/ling-cli/docs/design/v2/model/assistant-block-order.md。
 // 运行时指定 LING_E2E_UPSTREAM_CONTEXT_WINDOW=128000，避免待审默认小窗口插入自动压缩。
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";

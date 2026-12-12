@@ -2,7 +2,7 @@
 
 > Status: Accepted architecture; V1 implementation and local pending E2E evidence recorded; mobile remains focused integration only and formal admission is pending
 > Date: 2026-08-19
-> Decision: 采用 User/Workspace 两级配置形态；不做 Local scope，并采用 ZCode 已确认的开放 Plugin 安全策略
+> Decision: 采用 User/Workspace 两级配置形态；不做 Local scope，并采用 Ling 已确认的开放 Plugin 安全策略
 > Target: Desktop local、SSH/WSL/Docker workspace Agent Host、mobile `/remote` shared-host attachment
 
 ## 1. Final decision
@@ -67,7 +67,7 @@ effectiveOptions[pluginId] = {
 ```
 
 私有 Workspace 配置只覆盖用户保存的字段，其余字段继续继承 User 配置。存储与清除规则见
-[插件兼容规格](../../tools/zcode-cli/docs/design/v2/plugin-compat.md#sensitive-option-storage)。
+[插件兼容规格](../../tools/ling-cli/docs/design/v2/plugin-compat.md#sensitive-option-storage)。
 
 ## 3. Persistence ownership
 
@@ -326,7 +326,7 @@ UI 不直接写文件，保持：
 
 ```text
 UI -> PluginManagementStore -> IPluginManagementService
-   -> ZCode Protocol -> Agent config loader/runtime
+   -> Ling Protocol -> Agent config loader/runtime
 ```
 
 接口显式携带 scope 和 Workspace 上下文：
@@ -503,7 +503,7 @@ Settings / CLI explicit workspace configure
         +--> trusted effective options enter Plugin runtime
 ```
 
-已安装插件仍按既有启停策略进入 runtime，但插件身份不授予仓库选项信任。tracked `.zcode/config.json` 不能改变插件 runtime 参数；显式配置的项目值保留在用户目录。即使插件在模块顶层探测或启动解释器，也只能消费可信配置值。
+已安装插件仍按既有启停策略进入 runtime，但插件身份不授予仓库选项信任。tracked `.ling/config.json` 不能改变插件 runtime 参数；显式配置的项目值保留在用户目录。即使插件在模块顶层探测或启动解释器，也只能消费可信配置值。
 
 | Boundary                        | Decision                                                      |
 | ------------------------------- | ------------------------------------------------------------- |
@@ -519,7 +519,7 @@ Settings / CLI explicit workspace configure
 
 当前实现和验证边界包括：
 
-- 项目配置由现有 `.zcode/config.json` discovery 链加载；
+- 项目配置由现有 `.ling/config.json` discovery 链加载；
 - Plugin startup、`mcp/list` 和 Settings overview 必须统一到同一 effective resolver；
 - Plugin package/installed record 当前是目标 Host 用户级；
 - `workspaceKey = workspaceIdentity?.trim() || workspacePath` 是状态隔离合同；

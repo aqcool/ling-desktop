@@ -8,7 +8,7 @@ export function createManagedCdpDescriptor(
     id: browserId,
     generation,
     type: "cdp",
-    name: "ZCode Headless Chromium",
+    name: "Ling Headless Chromium",
     capabilities: {
       browser: [],
       tab: [],
@@ -25,7 +25,7 @@ export function createManagedCdpDescriptor(
       "DomCUAAPI.downloadMedia": false,
     },
     metadata: {
-      provider: "zcode-cli",
+      provider: "ling-cli",
       launchMode: "managed",
       headless: "true",
     },

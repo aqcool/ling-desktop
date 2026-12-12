@@ -15,9 +15,9 @@ describe("official plugin runtime manifest", () => {
   });
 
   it("does not rewrite an unchanged runtime manifest", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-runtime-manifest-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-runtime-manifest-"));
     cleanups.push(root);
-    const manifestPath = join(root, ".zcode-plugin", "plugin.json");
+    const manifestPath = join(root, ".ling-plugin", "plugin.json");
     await writeJson(manifestPath, {
       mcpServers: {
         "browser-use": {
@@ -27,7 +27,7 @@ describe("official plugin runtime manifest", () => {
       },
       name: "browser-use",
     });
-    process.argv[1] = join(root, "zcode.cjs");
+    process.argv[1] = join(root, "ling.cjs");
 
     await writeOfficialPluginRuntimeManifest({
       pluginName: "browser-use",
@@ -48,11 +48,11 @@ describe("official plugin runtime manifest", () => {
   });
 
   it("repairs cached entries from the seed and leaves HTTP servers untouched", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-entry-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-entry-"));
     cleanups.push(root);
-    const manifestPath = join(root, ".zcode-plugin", "plugin.json");
+    const manifestPath = join(root, ".ling-plugin", "plugin.json");
     await writeJson(manifestPath, { mcpServers: { pdf: { command: "node", args: ["wrong.js"] } } });
-    process.argv[1] = join(root, "zcode.cjs");
+    process.argv[1] = join(root, "ling.cjs");
     const remote = { type: "http", url: "https://example.com/mcp" };
     const sourceManifestContents = JSON.stringify({
       mcpServers: {
@@ -75,13 +75,13 @@ describe("official plugin runtime manifest", () => {
   });
 
   it("keeps invalid mcpServers structural errors fatal", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-runtime-invalid-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-runtime-invalid-"));
     cleanups.push(root);
-    await writeJson(join(root, ".zcode-plugin", "plugin.json"), {
+    await writeJson(join(root, ".ling-plugin", "plugin.json"), {
       mcpServers: "invalid",
       name: "browser-use",
     });
-    process.argv[1] = join(root, "zcode.cjs");
+    process.argv[1] = join(root, "ling.cjs");
 
     await expect(
       (async () =>

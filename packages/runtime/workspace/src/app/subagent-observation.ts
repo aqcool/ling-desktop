@@ -7,14 +7,14 @@ import {
 } from "@ling/contracts";
 import { resolvePath, type ConfigResult } from "@ling/adapters/config";
 import type { AgentRuntime } from "@ling/session-runtime";
-import type { ZCodeSessionSubagentsResult } from "@ling/shared";
+import type { LingSessionSubagentsResult } from "@ling/shared";
 import { projectSessionTranscript, type SessionTranscriptMessage } from "../session-transcript.js";
 import {
   collectSubagentChildSessionIds,
   loadPreviousRuntimeRunMetadata,
   paginateEndedSubagents,
   projectSessionSubagents,
-} from "../zcode-protocol/subagent-session-query.js";
+} from "../ling-protocol/subagent-session-query.js";
 import { getCliStorageRoot, getSubagentOutputRootDir } from "./paths.js";
 
 export interface SubagentTranscriptSnapshot {
@@ -38,7 +38,7 @@ export function createSubagentObservation(deps: ObservationDeps) {
   return {
     async readSubagents(
       input: { endedCursor?: string; endedLimit?: number } = {},
-    ): Promise<ZCodeSessionSubagentsResult> {
+    ): Promise<LingSessionSubagentsResult> {
       const eventStore = deps.runtime.getSessionEventStore();
       const parentSession = await deps.sessionStore.getSession(deps.sessionId);
       if (!parentSession)

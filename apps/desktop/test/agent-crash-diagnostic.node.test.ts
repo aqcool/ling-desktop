@@ -188,7 +188,7 @@ test("does not report Bearer tokens or later cookie segments", () => {
 // 真实链路：services 逐行收集 stderr 时先遮一遍，desktop main 上报前再遮一遍。
 const SERVICES_SOURCE = resolve(
   import.meta.dirname,
-  "../../../packages/services/src/zcode-agent/zcodeAgentProcessManager.ts",
+  "../../../packages/services/src/ling-agent/lingAgentProcessManager.ts",
 );
 
 function parseThroughServicesAndMain(stderrTail: string[]) {

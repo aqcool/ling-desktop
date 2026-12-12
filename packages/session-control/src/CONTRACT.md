@@ -1,6 +1,6 @@
 # Session control
 
-实现规格：[会话工具设计第 7 节](../../../docs/architecture/zcode-app-control-design.md#7-解耦架构与独立测试设计)。
+实现规格：[会话工具设计第 7 节](../../../docs/architecture/ling-app-control-design.md#7-解耦架构与独立测试设计)。
 
 公开入口为 `@ling/session-control/contracts`、`/cli`、`/app` 和仅测试的 `/testing`。工厂分别返回 CLI 8 个、App 12 个方法。调用形态始终为 `(trustedContext, input)`；模型输入不能提供身份、权限或 trace。CLI/App 用例不相互导入。
 

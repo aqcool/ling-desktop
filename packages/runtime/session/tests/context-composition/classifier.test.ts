@@ -1,5 +1,5 @@
 // Context 组成分类（spec §4 第 1、2、6 类）：
-// tools/zcode-cli/docs/design/v2/model/context-composition.md。
+// tools/ling-cli/docs/design/v2/model/context-composition.md。
 import { describe, expect, it } from "vitest";
 import {
   CONTEXT_COMPOSITION_CATEGORY_IDS,
@@ -8,8 +8,8 @@ import {
   contextCompositionCategorySchema,
   contextCompositionUsageSource,
   type ContextCompositionCategoryId,
-} from "@ling/shared/zcode-protocol-v4";
-import { zcodeContextUsageBreakdownSourceSchema } from "@ling/shared";
+} from "@ling/shared/ling-protocol-v4";
+import { lingContextUsageBreakdownSourceSchema } from "@ling/shared";
 import type { ModelToolContract } from "@ling/contracts";
 import {
   systemReminderAttachmentEntry,
@@ -213,7 +213,7 @@ describe("context composition classifier", () => {
       compact_summary: "messages",
       messages: "messages",
     };
-    const ringSources = new Set(zcodeContextUsageBreakdownSourceSchema.options);
+    const ringSources = new Set(lingContextUsageBreakdownSourceSchema.options);
     expect(ringSources.size).toBe(7);
     for (const id of CONTEXT_COMPOSITION_CATEGORY_IDS) {
       expect(contextCompositionUsageSource(id)).toBe(expected[id]);

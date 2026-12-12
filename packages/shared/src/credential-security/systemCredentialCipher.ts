@@ -34,7 +34,7 @@ const ALGORITHM = "aes-256-gcm";
 const KEY_BYTES = 32;
 const IV_BYTES = 12;
 const TAG_BYTES = 16;
-const SYSTEM_SERVICE = "ZCode Credential Encryption";
+const SYSTEM_SERVICE = "Ling Credential Encryption";
 // 系统密钥属于进程内的凭据目录，而不属于某个短命 cipher。
 // 成功与失败都共享：拒绝授权后，后台读请求不能再次触发系统弹窗。
 interface KeyMaterial {
@@ -181,7 +181,7 @@ function legacyKeyCandidates(env: Readonly<Record<string, string | undefined>>):
   } catch {
     /* 兼容旧版本的同一默认推导规则。 */
   }
-  const fallback = `zcode-credential-fallback:${platform()}:${homedir()}:${username}`;
+  const fallback = `ling-credential-fallback:${platform()}:${homedir()}:${username}`;
   const secret = env.LING_CREDENTIAL_SECRET;
   // 旧 Desktop 使用原字符串，旧 CLI 会 trim；不能让共用 decoder 破坏任一端升级。
   // GCM 认证决定正确历史密钥，绝不把解密失败的密文作为明文返回。
@@ -695,7 +695,7 @@ export async function createServerCredentialCipher(
     // 首句保留操作方法，确保 Supervisor 有界错误摘要和 Desktop 连接详情仍能展示。
     throw Object.assign(
       new Error(
-        `Remote credential storage unavailable. Restore or create the correct private (0600), 32–4096 byte credential-secret file in the remote ZCode config directory (${dirname(defaultFile)}), then reconnect. Or configure LING_CREDENTIAL_SECRET_FILE before starting the remote service. Existing encrypted data requires its original key.`,
+        `Remote credential storage unavailable. Restore or create the correct private (0600), 32–4096 byte credential-secret file in the remote Ling config directory (${dirname(defaultFile)}), then reconnect. Or configure LING_CREDENTIAL_SECRET_FILE before starting the remote service. Existing encrypted data requires its original key.`,
         { cause: error },
       ),
       { code: "CREDENTIAL_SECURE_STORAGE_UNAVAILABLE" },

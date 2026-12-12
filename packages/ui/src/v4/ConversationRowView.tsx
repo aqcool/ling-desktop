@@ -56,7 +56,7 @@ import type {
   TurnHeaderRow,
   UnreadableConversationRow,
   UserInputRow,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import { AssistantPreviewCards } from "@/AssistantPreviewCards.js";
 import { AssistantCodeCommentCards } from "@/AssistantCodeCommentCards.js";
 import { useAssistantCodeCommentFeatureEnabled } from "@/AssistantCodeCommentFeatureProvider.js";
@@ -85,8 +85,8 @@ import {
 } from "@/ToolCallBlocks/renderers/createWorkflowHoleInput.js";
 import { ToolCallBlock } from "@/ToolCallBlocks.js";
 import { resolveWorkflowRunOpenToolCallId } from "@/v4/workflowRunCardJoin.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-import { requestTaskNavigation } from "@/store/zcodeSessionStoreNavigation.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
+import { requestTaskNavigation } from "@/store/lingSessionStoreNavigation.js";
 import { useOptionalProjectDirectory } from "@/project-sidebar/ProjectDirectoryProvider.js";
 import type { ProjectTask } from "@/project-sidebar/contract.js";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
@@ -237,7 +237,7 @@ const ConversationTimelineMarkerDivider = memo(function ConversationTimelineMark
   modelSelectionView?: ModelSelectionView | null;
   onNavigateToRow?: (sessionId: string, rowId: number) => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const marker = row.marker;
   const view = useMemo((): {
     icon: React.ReactNode;
@@ -431,7 +431,7 @@ function findTaskById(tasks: readonly ProjectTask[], taskId: string): ProjectTas
  * 跳转需要的 workspacePath 与标题同源，猜路径会把「打不开」变成「打开了别的会话」。
  */
 const SessionSourceHint = memo(function SessionSourceHint({ source }: { source: SessionSource }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const directory = useOptionalProjectDirectory();
   const task = directory ? findTaskById(directory.tree.tasks, source.sessionId) : undefined;
   const workspacePath = task?.workspacePath;
@@ -478,14 +478,14 @@ const SessionSourceHint = memo(function SessionSourceHint({ source }: { source: 
  * rowId 与 turnId 都保留，所以它就停在原来那条消息的位置上，前后文不会错位。
  *
  * 用中性信息语义而不是 warning 色：会话本身没出错，只是这个 build 认不出其中一行——与
- * ConversationShareReadonlyTimeline 的「部分内容需要更新 ZCode 查看」是同一视觉语言。
+ * ConversationShareReadonlyTimeline 的「部分内容需要更新 Ling 查看」是同一视觉语言。
  */
 const UnreadableRowView = memo(function UnreadableRowView({
   row,
 }: {
   row: UnreadableConversationRow;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   return (
     <RowShell rowId={row.rowId} className="px-4 py-1">
       <div
@@ -632,7 +632,7 @@ const UserInputAttachmentList = memo(function UserInputAttachmentList({
   readAttachment?: NonNullable<ConversationRowRenderContext["readAttachment"]>;
   readAttachmentRange?: NonNullable<ConversationRowRenderContext["readAttachmentRange"]>;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const [previewIndex, setPreviewIndex] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [failedRefs, setFailedRefs] = useState<ReadonlySet<string>>(() => new Set());
@@ -1252,7 +1252,7 @@ const SingleUserInputRowView = memo(function SingleUserInputRowView({
   editWorkspaceRewindAvailability?: EditWorkspaceRewindAvailability;
   status?: string;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   // 引擎尾注折叠：正文只到 epilogueStart，
   // 之后的引擎文本折进气泡底部的披露。提示词上下文解析也只看正文——尾注里没有用户引用。
   const { body: bodyText, epilogue } = splitUserInputEpilogue(row.text, row.epilogueStart);
@@ -1574,7 +1574,7 @@ export const ConversationAssistantTextActions = memo(function ConversationAssist
   onFeedbackChange?: AssistantFeedbackHandler;
   className?: string;
 }) {
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useLingIntl();
   const platform = useOptionalPlatform();
   const [localFeedback, setLocalFeedback] = useState<AssistantMessageFeedback | null>(feedback);
   const copyLabel = intl.formatMessage({ id: "chat.message.copy" });
@@ -1748,7 +1748,7 @@ const AssistantTextRowView = memo(function AssistantTextRowView({
         <GenUiMessageResponse
           completed={row.state === "complete"}
           messageKey={`${row.rowId}:${row.entityId ?? ""}`}
-          renderZCodeFileCitations
+          renderLingFileCitations
           streaming={streaming}
           workspacePath={context.workspacePath}
           workspaceIdentity={context.workspaceIdentity}

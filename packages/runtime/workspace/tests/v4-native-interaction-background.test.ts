@@ -5,13 +5,13 @@
 // - broker race：v4 应答先到 → 悬空反向 RPC 被取消、返回映射结果；RPC 先到 → 登记注销；
 //   permission 的 allowAlways 映射必须携带 permissionUpdates（持久化规则不丢）。
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CommandEnvelope } from "@ling/shared/zcode-protocol-v4";
+import type { CommandEnvelope } from "@ling/shared/ling-protocol-v4";
 import {
   PROTOCOL_V4_LIMITS,
   WORKFLOW_ARTIFACT_LIMITS,
   WORKFLOW_RUN_EVENTS_PAGE_LIMITS,
   WORKFLOW_WORKSPACE_LIMITS,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import type {
   DynamicWorkflowRunArtifact,
   DynamicWorkflowRunArtifactItem,
@@ -24,17 +24,17 @@ import type {
   DynamicWorkflowRunWorkspaceNodeResult,
 } from "@ling/contracts";
 import { SessionEventType } from "@ling/contracts";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
-import { ConversationV4Gateway } from "../src/zcode-protocol-v4/v4-gateway.js";
-import { V4CapabilityUnsupportedError } from "../src/zcode-protocol-v4/commands/handlers/interaction-background.js";
-import { V4InteractionRegistry } from "../src/zcode-protocol-v4/interaction-registry.js";
-import { createProtocolInteractionBroker } from "../src/zcode-protocol/interaction-broker.js";
+import { V4CommandExecutor } from "../src/ling-protocol-v4/commands/executor.js";
+import { ConversationV4Gateway } from "../src/ling-protocol-v4/v4-gateway.js";
+import { V4CapabilityUnsupportedError } from "../src/ling-protocol-v4/commands/handlers/interaction-background.js";
+import { V4InteractionRegistry } from "../src/ling-protocol-v4/interaction-registry.js";
+import { createProtocolInteractionBroker } from "../src/ling-protocol/interaction-broker.js";
 import { PERMISSION_DENIED_BY_USER_CONTENT } from "../src/permission-options.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import type { LingProtocolAgentServerContext } from "../src/ling-protocol/server-types.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/ling-protocol-v4/commands/types.js";
 
 function envelope(type: string, payload: unknown): CommandEnvelope {
   return {
@@ -868,7 +868,7 @@ function makeBrokerContext(options?: {
     },
     requestClient,
     v4Interactions: registry,
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as LingProtocolAgentServerContext;
   return {
     broker: createProtocolInteractionBroker(context),
     registry,
@@ -1674,7 +1674,7 @@ describe("v4 conversation workflowRunEvents query", () => {
   });
 
   it("冷会话：先把宿主 record 拉起来再读 journal（否则事件日志在重启后恒空）", async () => {
-    // 与枚举 query 同一道前置，见 tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md
+    // 与枚举 query 同一道前置，见 tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md
     // 「journal 读面的冷会话前置」。这里是第二个调用点——两个都得带，漏一个就是
     // 「详情页打开了，日志却永远读不出来」。
     const calls: string[] = [];
@@ -1726,7 +1726,7 @@ describe("v4 conversation workflowRunEvents query", () => {
   });
 });
 
-// ── dwf run 枚举 query（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Cancel and resume」）──
+// ── dwf run 枚举 query（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Cancel and resume」）──
 // journal-backed 的重启后发现面：workflowRuns 投影是 memory-only，重启后为空，
 // 工具卡 join 与 Resume 按钮的可用性只能从这条 query 还原。
 describe("v4 conversation workflowRuns query", () => {
@@ -1779,7 +1779,7 @@ describe("v4 conversation workflowRuns query", () => {
     expect(Object.keys(result)).toEqual(["runs"]);
   });
 
-  // ── 冷会话前置（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Resume by replay」）──
+  // ── 冷会话前置（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Resume by replay」）──
   // Bug 根因：这条 query 经 sessionId 找宿主 record，而历史会话只由**订阅**路径激活；
   // renderer 里发现查询的 effect 声明在 lease/订阅 effect 之前，CLI 又严格串行处理请求，
   // 于是重启后打开历史会话时它必然先于订阅落地、必然拿到 sessionNotFound——工具卡的

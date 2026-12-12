@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import {
-  decodeZCodeBuiltinRelease,
+  decodeLingBuiltinRelease,
   NodePersonalProviderConfigRepository,
 } from "@ling/provider-node";
 import {
@@ -28,8 +28,8 @@ describe("Todo149 OpenCode Go 模板创建", () => {
     this.timeout(150_000);
     const builtinPath =
       process.env.LING_BUILTIN_PROVIDER_CONFIG_FILE?.trim() ||
-      resolve(process.cwd(), "../../packages/provider-node/resources/zcode-builtin.json");
-    const release = decodeZCodeBuiltinRelease(JSON.parse(await readFile(builtinPath, "utf8")));
+      resolve(process.cwd(), "../../packages/provider-node/resources/ling-builtin.json");
+    const release = decodeLingBuiltinRelease(JSON.parse(await readFile(builtinPath, "utf8")));
     const repository = new NodePersonalProviderConfigRepository({
       filePath: getE2EAppDataPaths().configFile,
       pollingIntervalMs: false,

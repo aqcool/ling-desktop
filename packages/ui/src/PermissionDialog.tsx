@@ -18,9 +18,9 @@ import {
 import {
   OFFICIAL_CUA_PERMISSION_RULE_TOOL_NAME,
   WORKFLOW_REFINE_PERMISSION_OPTION_ID,
-  type ZCodePermissionOption,
-  type ZCodePermissionRequest,
-  type ZCodeProvider,
+  type LingPermissionOption,
+  type LingPermissionRequest,
+  type LingProvider,
 } from "@ling/shared";
 import { resolveModeOptionIcon } from "@/chat-input-toolbar/display.js";
 import {
@@ -34,7 +34,7 @@ import {
   MAX_PERMISSION_FEEDBACK_CHARS,
   PERMISSION_FULL_ACCESS_OPTION_ID,
   PERMISSION_GUARDED_OPTION_ID,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import { ActionButton, Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import { Textarea } from "@/components/ui/textarea.js";
@@ -73,9 +73,9 @@ import {
   workflowAdjustedOptionDescriptionId,
 } from "@/permissionWorkflowSettings.js";
 import { isSaveWorkflowToolCall } from "@/lib/workflowToolNames.js";
-import { useZCodeStoreWithDefault } from "@/store/StoreProvider.js";
+import { useLingStoreWithDefault } from "@/store/StoreProvider.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
-import { useZCodeIntl } from "./i18n/IntlProvider.js";
+import { useLingIntl } from "./i18n/IntlProvider.js";
 import { ChevronDownIcon, Info, WrenchIcon } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
 
@@ -121,7 +121,7 @@ function formatPermissionRuleScope(content: string): PermissionRuleScope {
   return { display: `${visible}${suffix}`, truncated };
 }
 
-function readPermissionRuleScopes(option: ZCodePermissionOption): PermissionRuleScope[] {
+function readPermissionRuleScopes(option: LingPermissionOption): PermissionRuleScope[] {
   const scopes: PermissionRuleScope[] = [];
   for (const update of option.response?.permissionUpdates ?? []) {
     if (update.type !== "addRules" || update.behavior !== "allow") continue;
@@ -135,7 +135,7 @@ function readPermissionRuleScopes(option: ZCodePermissionOption): PermissionRule
   return scopes.slice(0, 5);
 }
 
-function isOfficialCuaProjectPermission(option: ZCodePermissionOption): boolean {
+function isOfficialCuaProjectPermission(option: LingPermissionOption): boolean {
   return (option.response?.permissionUpdates ?? []).some(
     (update) =>
       update.type === "addRules" &&
@@ -149,7 +149,7 @@ function isOfficialCuaProjectPermission(option: ZCodePermissionOption): boolean 
  * 该选项不渲染成按钮，而是作为反馈行的应答目标：用户在其他确认窗同一行编号输入行里写修改意见，
  * 提交时应答携带 freeText，CLI broker 据此把 deny 升级为带 workflow_refine_feedback 的用户反馈。
  */
-function isWorkflowRefineOption(option: ZCodePermissionOption): boolean {
+function isWorkflowRefineOption(option: LingPermissionOption): boolean {
   return option.optionId === WORKFLOW_REFINE_PERMISSION_OPTION_ID;
 }
 
@@ -191,10 +191,10 @@ function getOptionLabelMessageId(kind: string): string | null {
 }
 
 const PROVIDER_PERMISSION_OPTION_NAME_LABELS: Partial<
-  Record<ZCodeProvider, Record<string, string>>
+  Record<LingProvider, Record<string, string>>
 > = {
   glm: {
-    // GLM/ZCode Agent 通过 ZCode Agent 发来的项目级记忆授权文案是英文原文。
+    // GLM/Ling Agent 通过 Ling Agent 发来的项目级记忆授权文案是英文原文。
     // 这里把已知 provider-native 权限文案统一归一到 i18n，避免被当成自定义选项直出英文。
     "always allow in this project": "chat.permission.allowForProject",
   },
@@ -222,7 +222,7 @@ const GLOBAL_PERMISSION_OPTION_NAME_LABELS: Record<string, PermissionOptionNameM
 };
 
 function getProviderOptionNameMessageIds(
-  provider: ZCodeProvider | undefined,
+  provider: LingProvider | undefined,
   name: string,
 ): PermissionOptionNameMessageIds | null {
   const normalizedName = name.trim().replace(/\s+/g, " ").toLowerCase();
@@ -262,7 +262,7 @@ function readUserFacingPermissionReason(value: unknown): string | null {
   return reason && !NON_USER_FACING_PERMISSION_REASONS.has(reason) ? reason : null;
 }
 
-function getPermissionDisplayReason(request: ZCodePermissionRequest): string | null {
+function getPermissionDisplayReason(request: LingPermissionRequest): string | null {
   const rawInput = readRawToolCallInput(request.raw);
   const inputReason = isPlainRecord(rawInput)
     ? (readUserFacingPermissionReason(rawInput.description) ??
@@ -369,7 +369,7 @@ function getPermissionBlockInteraction(blockKind: PermissionBlockKind): Permissi
 }
 
 function buildPermissionToolCall(
-  request: ZCodePermissionRequest,
+  request: LingPermissionRequest,
   preview: ReturnType<typeof getPermissionRequestPreview>,
 ): TaskChatToolCall {
   const rawInput = readRawToolCallInput(request.raw);
@@ -491,7 +491,7 @@ export function PermissionDialog({
   committedMode,
   modeSwitch,
 }: {
-  request: ZCodePermissionRequest;
+  request: LingPermissionRequest;
   responding?: boolean;
   permissionMode?: string;
   committedMode?: "guarded" | "yolo";
@@ -503,7 +503,7 @@ export function PermissionDialog({
    */
   onRespond: (
     requestId: string,
-    option: ZCodePermissionOption,
+    option: LingPermissionOption,
     feedback?: string,
     content?: Record<string, unknown>,
   ) => void;
@@ -512,10 +512,10 @@ export function PermissionDialog({
   workspaceIdentity?: string;
   remoteSessionId?: string;
   workflowSessionModel?: { providerId: string; modelId: string };
-  provider?: ZCodeProvider;
+  provider?: LingProvider;
   isWebRemoteControl?: boolean;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const [pickedMode, setPickedMode] = useState<"guarded" | "yolo">("guarded");
   const canPickMode =
     !committedMode &&
@@ -554,8 +554,8 @@ export function PermissionDialog({
     isWebRemoteControl,
   });
   // M5②.5 store 耦合剥离：主题/代码预览设置在宿主处取 store，向下走 props/render context。
-  const theme = useZCodeStoreWithDefault((state) => state.theme, "system");
-  const codePreviewSettings = useZCodeStoreWithDefault(
+  const theme = useLingStoreWithDefault((state) => state.theme, "system");
+  const codePreviewSettings = useLingStoreWithDefault(
     (state) => state.codePreviewSettings,
     DEFAULT_CODE_PREVIEW_SETTINGS,
   );
@@ -607,7 +607,7 @@ export function PermissionDialog({
   const workflowSettings = usePermissionWorkflowSettings(request.requestId);
   const workflowSettingsContent = isWorkflowAsk ? workflowSettings.content : undefined;
   const isOptionBlocked = useCallback(
-    (option: ZCodePermissionOption) =>
+    (option: LingPermissionOption) =>
       isWorkflowAsk && workflowSettings.blocked && isWorkflowSettingsCarrier(option),
     [isWorkflowAsk, workflowSettings.blocked],
   );
@@ -689,7 +689,7 @@ export function PermissionDialog({
   );
 
   const requiresHold = useCallback(
-    (option: ZCodePermissionOption) =>
+    (option: LingPermissionOption) =>
       (blockKind === "execute" ||
         blockKind === "edit" ||
         getMcpPermissionReason(toolCall) === "High risk tools require explicit approval") &&
@@ -698,7 +698,7 @@ export function PermissionDialog({
   );
   const holdOption = orderedOptions[selectedIndex];
   const respondWithOption = useCallback(
-    (option: ZCodePermissionOption, held = false) => {
+    (option: LingPermissionOption, held = false) => {
       // 所选子代理模型已不可用：放行要等用户换一个，与「配置」弹层的 Apply 同一条规则。
       if (responding || isOptionBlocked(option)) return;
       // 数字快捷键、回车和点选必须走同一确认路径，避免绕过长按。
@@ -907,7 +907,7 @@ export function PermissionDialog({
               : blockKind === "execute"
                 ? ExecuteToolCallBlock
                 : FallbackToolCallBlock;
-  // 当前 ZCode Agent 的 ExitPlanMode 权限请求不再传 legacy switch_mode。
+  // 当前 Ling Agent 的 ExitPlanMode 权限请求不再传 legacy switch_mode。
   // 这里复用 tool identity，避免审批弹窗和聊天区的计划模式工具分流再次漂移。
   const shouldUseSwitchModePlaceholder = resolveToolCallIdentity(toolCall).family === "switch-mode";
   // 工作流确认窗自带本地化标题（「运行此工作流？」）和图主体，走独立块而不是通用预览块。
@@ -1004,7 +1004,7 @@ export function PermissionDialog({
               const knownNameLabel = nameMessageIds
                 ? intl.formatMessage({ id: nameMessageIds.label })
                 : null;
-              // ZCode Agent 协议里 option.name 才是给用户看的真实选项文案，kind 只表示按钮语义。
+              // Ling Agent 协议里 option.name 才是给用户看的真实选项文案，kind 只表示按钮语义。
               // 之前这里一律按 kind 本地化，像 switch_mode 这类不同语义但同属 allow_always 的选项，
               // 会被错误压成两条一模一样的“始终允许”。
               const preferOptionName = shouldPreferPermissionOptionName(option);

@@ -135,7 +135,7 @@ async function start() {
     getHostCapabilities: () => ({
       serverTools: {},
       serverResources: {},
-      experimental: { "zcode/widgetState": {} },
+      experimental: { "ling/widgetState": {} },
     }),
     onUpdateWidgetState: async (value) => {
       setPluginUiWidgetState("fixture", value);

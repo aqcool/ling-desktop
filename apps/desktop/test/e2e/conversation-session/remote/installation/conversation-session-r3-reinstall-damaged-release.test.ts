@@ -70,11 +70,11 @@ async function damageCurrentRelease(config: SSHConnectionConfig): Promise<string
     config,
     [
       'R="$HOME/.ling/server"',
-      '"$R/bin/zcode" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true',
+      '"$R/bin/ling" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true',
       'id=$(sed -n \'s/^[[:space:]]*"releaseId"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p\' "$R/current.json" | head -n 1)',
       ': > "$R/releases/$id/runtime/package.json"',
       // 直接执行一次与 Desktop 相同的启动命令，确认损坏能复现事故签名。
-      '"$R/bin/zcode" serve --daemon --json --server-root "$R" 2>&1 | grep -c ERR_INVALID_PACKAGE_CONFIG',
+      '"$R/bin/ling" serve --daemon --json --server-root "$R" 2>&1 | grep -c ERR_INVALID_PACKAGE_CONFIG',
     ].join("; "),
     { timeoutMs: 60_000 },
   );

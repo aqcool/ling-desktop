@@ -8,11 +8,11 @@ import type {
 } from "@ling/contracts";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import { createSelectionSideConversation } from "../../session/src/runtime/methods/session-fork.js";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+import { ProductProjection } from "../src/ling-protocol-v4/index.js";
 import {
   eventsCoverTranscript,
   synthesizeEventsFromMessages,
-} from "../src/zcode-protocol-v4/transcript-hydration.js";
+} from "../src/ling-protocol-v4/transcript-hydration.js";
 
 const parentId = "fork-sql-parent" as SessionId;
 const ids = ["user-first", "assistant-first", "user-next", "assistant-active"] as MessageId[];

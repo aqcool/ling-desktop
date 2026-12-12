@@ -58,7 +58,7 @@ export interface SubagentLaunchRequest extends SubagentRunRequest {
   /** 开关关闭时模型显式请求后台（run_in_background）。 */
   runInBackground?: boolean;
   /**
-   * Agent 总在后台运行（开关打开，07-subagent.md「ZCode 当前实现」）：不看 runInBackground 与 profile；
+   * Agent 总在后台运行（开关打开，07-subagent.md「Ling 当前实现」）：不看 runInBackground 与 profile；
    * 本次执行禁止后台时改为前台运行，不报错。
    */
   alwaysBackground?: boolean;
@@ -79,7 +79,7 @@ export interface SubagentStopOptions {
   expectedExecutionId?: string;
   /**
    * 谁在停：TaskStop 传 "model"，App 停止传 "user"，系统路径（rewind、闲时任务收尾）不传。
-   * 后台 agent 的 killed 通知据此写 "was stopped by ZCode" / "by user" / "was stopped"。
+   * 后台 agent 的 killed 通知据此写 "was stopped by Ling" / "by user" / "was stopped"。
    */
   initiator?: "user" | "model";
   signal?: AbortSignal;

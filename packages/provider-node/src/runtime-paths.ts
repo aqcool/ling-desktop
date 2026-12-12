@@ -5,7 +5,7 @@ export const LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV = "LING_PERSONAL_PROVIDER_CO
 export const PERSONAL_PROVIDER_CONFIG_FILE_NAME = "provider_config.json";
 
 export interface NodeProviderRuntimePaths {
-  readonly zcodeBuiltinFilePath: string;
+  readonly lingBuiltinFilePath: string;
   readonly personalFilePath: string;
 }
 
@@ -13,7 +13,7 @@ export function createNodeProviderRuntimePathEnv(
   paths: NodeProviderRuntimePaths,
 ): Record<string, string> {
   return {
-    [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: paths.zcodeBuiltinFilePath,
+    [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: paths.lingBuiltinFilePath,
     [LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: paths.personalFilePath,
   };
 }
@@ -21,11 +21,11 @@ export function createNodeProviderRuntimePathEnv(
 export function resolveNodeProviderRuntimePaths(
   env: Readonly<Record<string, string | undefined>>,
 ): NodeProviderRuntimePaths | null {
-  const zcodeBuiltinFilePath = env[LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]?.trim();
+  const lingBuiltinFilePath = env[LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]?.trim();
   const personalFilePath = env[LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]?.trim();
-  if (!zcodeBuiltinFilePath && !personalFilePath) return null;
-  if (!zcodeBuiltinFilePath || !personalFilePath) {
-    throw new Error("ZCode Built-in 与 Personal Provider Config 路径必须同时提供");
+  if (!lingBuiltinFilePath && !personalFilePath) return null;
+  if (!lingBuiltinFilePath || !personalFilePath) {
+    throw new Error("Ling Built-in 与 Personal Provider Config 路径必须同时提供");
   }
-  return Object.freeze({ zcodeBuiltinFilePath, personalFilePath });
+  return Object.freeze({ lingBuiltinFilePath, personalFilePath });
 }

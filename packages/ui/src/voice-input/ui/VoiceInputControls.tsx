@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/popover.js";
 import { Spinner } from "@/components/ui/spinner.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type {
   ComposerVoiceInput,
   MicrophonePermissionGuide,
@@ -77,11 +77,11 @@ const VoiceInputWaveform = memo(function VoiceInputWaveform(props: {
 
 /**
  * 麦克风权限引导浮层内容（docs/chat/composer-voice-input.md「权限引导浮层」）。
- * mac：打开系统设置 + 重新授权；重置后仍需重启时只提供重启 ZCode。Windows：只有打开系统设置。
+ * mac：打开系统设置 + 重新授权；重置后仍需重启时只提供重启 Ling。Windows：只有打开系统设置。
  */
 function MicrophonePermissionGuideContent(props: { guide: MicrophonePermissionGuide }) {
   const { guide } = props;
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const restart = guide.phase === "restart-required";
   const mac = guide.os === "mac";
   return (
@@ -167,7 +167,7 @@ export const VoiceInputButton = memo(function VoiceInputButton(props: {
   /** 输入框不可用时禁用（docs/chat/composer-voice-input.md「范围」） */
   disabled: boolean;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const title = intl.formatMessage({ id: TITLE_IDS[props.state] });
   const active = props.state !== "idle";
   const guide = props.permissionGuide;

@@ -5,14 +5,14 @@ import type { Logger, SkillContent, SkillDiagnostic, SkillLoadOutcome } from "@l
 import { resolveBundledSkillRoots } from "./app/bundled-skills.js";
 import { getCliStorageRoot } from "./app/paths.js";
 import { filterVisualizeSkillRoots } from "./app/visualize-skill-gate.js";
-import { resolveZCodePlugins, type ResolveZCodePluginsOptions } from "./plugins.js";
+import { resolveLingPlugins, type ResolveLingPluginsOptions } from "./plugins.js";
 import { collectDisabledPaths } from "./skill-command-overrides.js";
 
-export interface ListZCodeSkillsOptions {
+export interface ListLingSkillsOptions {
   workspaceIdentity?: string;
   remoteSessionId?: string;
-  pluginPreparation?: ResolveZCodePluginsOptions["pluginPreparation"];
-  pluginDiscovery?: ResolveZCodePluginsOptions["pluginDiscovery"];
+  pluginPreparation?: ResolveLingPluginsOptions["pluginPreparation"];
+  pluginDiscovery?: ResolveLingPluginsOptions["pluginDiscovery"];
   env?: NodeJS.ProcessEnv;
   /** 协议宿主草稿目录使用；CLI 命令缺省关闭。 */
   includeVisualize?: boolean;
@@ -23,17 +23,17 @@ export interface ListZCodeSkillsOptions {
   workingDirectory?: string;
 }
 
-export interface InspectZCodeSkillOptions extends ListZCodeSkillsOptions {
+export interface InspectLingSkillOptions extends ListLingSkillsOptions {
   name: string;
 }
 
-export interface ZCodeSkillInspection {
+export interface LingSkillInspection {
   diagnostics: SkillDiagnostic[];
   skill: SkillContent;
 }
 
-export async function listZCodeSkills(
-  options: ListZCodeSkillsOptions = {},
+export async function listLingSkills(
+  options: ListLingSkillsOptions = {},
 ): Promise<SkillLoadOutcome> {
   const discovery = await createSkillDiscovery(options);
   if (!discovery.enabled) {
@@ -49,9 +49,9 @@ export async function listZCodeSkills(
   });
 }
 
-export async function inspectZCodeSkill(
-  options: InspectZCodeSkillOptions,
-): Promise<ZCodeSkillInspection> {
+export async function inspectLingSkill(
+  options: InspectLingSkillOptions,
+): Promise<LingSkillInspection> {
   const discovery = await createSkillDiscovery(options);
   if (!discovery.enabled) {
     throw new Error("Skills are disabled.");
@@ -79,7 +79,7 @@ export async function inspectZCodeSkill(
   };
 }
 
-async function createSkillDiscovery(options: ListZCodeSkillsOptions): Promise<
+async function createSkillDiscovery(options: ListLingSkillsOptions): Promise<
   | {
       enabled: false;
       workingDirectory: string;
@@ -105,7 +105,7 @@ async function createSkillDiscovery(options: ListZCodeSkillsOptions): Promise<
       workingDirectory,
     };
   }
-  const pluginOutcome = await resolveZCodePlugins({
+  const pluginOutcome = await resolveLingPlugins({
     pluginPreparation: options.pluginPreparation,
     pluginDiscovery: options.pluginDiscovery,
     workspaceIdentity: options.workspaceIdentity,
@@ -119,7 +119,7 @@ async function createSkillDiscovery(options: ListZCodeSkillsOptions): Promise<
     workingDirectory,
   });
 
-  // 内置技能包与插件技能根并列注入：`zcode skills list`、引用目录与 runtime 看到同一份发现结果。
+  // 内置技能包与插件技能根并列注入：`ling skills list`、引用目录与 runtime 看到同一份发现结果。
   const bundledSkillRoots = resolveBundledSkillRoots({
     cliStorageRoot: getCliStorageRoot(resolvePath(configResult.config.storage.dir)),
     logger: options.logger,

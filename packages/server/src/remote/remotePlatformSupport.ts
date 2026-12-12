@@ -1,4 +1,4 @@
-import type { PublicZCodeErrorCode } from "@ling/shared";
+import type { PublicLingErrorCode } from "@ling/shared";
 import type { RemoteEnvironment } from "@ling/server/remote/backend.js";
 
 export const WINDOWS_NATIVE_REMOTE_UNSUPPORTED_MESSAGE =
@@ -10,7 +10,7 @@ export const WINDOWS_NATIVE_REMOTE_UNSUPPORTED_MESSAGE =
  */
 export function createUnsupportedRemotePlatformError(message: string): Error {
   return Object.assign(new Error(message), {
-    code: "remote-platform-unsupported" satisfies PublicZCodeErrorCode,
+    code: "remote-platform-unsupported" satisfies PublicLingErrorCode,
   });
 }
 

@@ -197,7 +197,7 @@ export async function createConfigWithPluginMigrations(
         const loggerFactory =
           options.loggerFactory ?? createNodeLoggerFactory({ env: options.env });
         loggerFactory
-          .createLogger("zcode")
+          .createLogger("ling")
           .child({ module: "adapters.config" })
           .warn("Visualize config migration deferred", {
             event: "config.visualize_migration.deferred",
@@ -542,7 +542,7 @@ function logConfigDiagnostics(input: {
   if (diagnostics.length === 0) return;
 
   const loggerFactory = input.loggerFactory ?? createNodeLoggerFactory({ env: input.env });
-  const logger = loggerFactory.createLogger("zcode").child({
+  const logger = loggerFactory.createLogger("ling").child({
     module: "adapters.config",
   });
 
@@ -603,7 +603,7 @@ function summarizeOptionalProjectConfig(files: ProjectConfigFile[]): OptionalPat
 const LING_DATA_BASE_DIR_ENV_KEY = "LING_DATA_BASE_DIR";
 
 /** 与 Host getDataBaseDir 同规则：LING_DATA_BASE_DIR 优先，空值回落 homedir。 */
-export function resolveZCodeDataBaseDir(
+export function resolveLingDataBaseDir(
   env: Record<string, string | undefined> = process.env,
 ): string {
   return env[LING_DATA_BASE_DIR_ENV_KEY]?.trim() || homedir();
@@ -636,7 +636,7 @@ export function resolveWorkspaceHookTrustIdentityForWorkspace(input: {
     {
       workspacePath: input.workspacePath,
       ...(input.workspaceIdentity ? { workspaceIdentity: input.workspaceIdentity } : {}),
-      dataBaseDir: resolveZCodeDataBaseDir(input.env),
+      dataBaseDir: resolveLingDataBaseDir(input.env),
     },
     nodeTrustIdentityFs,
   );
@@ -668,7 +668,7 @@ export async function classifyLocalSessionDirectory(input: {
     realpathOrNull(workspacePath),
   ]);
   if (realDirectory !== null && realDirectory === realWorkspace) return "same";
-  const dataBaseDir = resolveZCodeDataBaseDir(input.env);
+  const dataBaseDir = resolveLingDataBaseDir(input.env);
   if (realDirectory === null) {
     // 会话 cwd 落盘时就是 realpath；受管根目录本身可能经过软链，两种形态都认。
     const managedRoot = resolveManagedWorktreeRoot(dataBaseDir);

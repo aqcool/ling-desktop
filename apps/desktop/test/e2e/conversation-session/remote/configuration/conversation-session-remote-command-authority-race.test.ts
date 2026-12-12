@@ -159,7 +159,7 @@ describe("DSYNC-15-06：两个相同 home 远端的命令读取与写入隔离",
     this.timeout(15 * 60_000);
     firstContainer = readRemoteDockerContainer(MARKER);
     const configA = readSSHRuntimeConfig(MARKER);
-    secondContainer = `zcode-command-authority-${randomBytes(6).toString("hex")}`;
+    secondContainer = `ling-command-authority-${randomBytes(6).toString("hex")}`;
     facts.fixtureContainers = { first: firstContainer, second: secondContainer };
     await mkdir(artifactDir, { recursive: true });
     await writeFile(resolve(artifactDir, "facts.json"), JSON.stringify(facts, null, 2));
@@ -169,12 +169,12 @@ describe("DSYNC-15-06：两个相同 home 远端的命令读取与写入隔离",
       "--name",
       secondContainer,
       "--label",
-      "zcode.e2e.run=r3-server",
+      "ling.e2e.run=r3-server",
       "--label",
-      "zcode.e2e.runner=local-docker",
+      "ling.e2e.runner=local-docker",
       "-p",
       "127.0.0.1::22",
-      "zcode-remote-ssh:test",
+      "ling-remote-ssh:test",
     ]);
     // 两个临时目标共用 runner 生成的口令，确保其现有日志脱敏覆盖第二条真实 SSH 线路。
     const password = configA.password;

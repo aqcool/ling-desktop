@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 const exec = promisify(execFile);
 const repoRoot = resolve(import.meta.dirname, "../../..");
 const directories: string[] = [];
-const shimName = "zcode-preinstalled-entry-shim.exe";
+const shimName = "ling-preinstalled-entry-shim.exe";
 
 afterEach(async () => {
   await Promise.all(

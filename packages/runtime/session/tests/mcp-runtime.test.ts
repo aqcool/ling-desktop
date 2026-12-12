@@ -1,8 +1,8 @@
 import { createMockMcpPort, mcpStatus } from "./mcp-runtime-fixture.js";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  resetCapturedZCodeCuaBrokerCredentialsForTest,
-  sanitizeZCodeRuntimeEnv,
+  resetCapturedLingCuaBrokerCredentialsForTest,
+  sanitizeLingRuntimeEnv,
   LING_CUA_OFFICIAL_MCP_NAMESPACE_NAME,
   LING_CUA_OFFICIAL_PLUGIN_ID,
   LING_CUA_PLUGIN_AUTHORITY_ENV_KEY,
@@ -31,7 +31,7 @@ import { createTestModelFactory } from "./test-runtime-model.js";
 
 describe("AgentRuntime MCP integration", () => {
   afterEach(() => {
-    resetCapturedZCodeCuaBrokerCredentialsForTest();
+    resetCapturedLingCuaBrokerCredentialsForTest();
   });
 
   it.each(["tavily_search", "tavily_extract", "lookup_record"])(
@@ -394,8 +394,8 @@ describe("AgentRuntime MCP integration", () => {
     // 缓存命中走快照注册路径时，官方 CUA 的规范名投影 / 别名必须同样成立，
     // 且执行期 live 解析要按同一投影规则比对名称。
     const TEST_PLUGIN_AUTHORITY = "test-plugin-authority";
-    sanitizeZCodeRuntimeEnv({
-      LING_CUA_PERMISSION_BROKER_SOCKET: "/tmp/zcode-cua-test.sock",
+    sanitizeLingRuntimeEnv({
+      LING_CUA_PERMISSION_BROKER_SOCKET: "/tmp/ling-cua-test.sock",
       LING_CUA_PERMISSION_BROKER_TOKEN: "test-broker-token",
       [LING_CUA_PLUGIN_AUTHORITY_ENV_KEY]: TEST_PLUGIN_AUTHORITY,
     });
@@ -403,7 +403,7 @@ describe("AgentRuntime MCP integration", () => {
     const cuaTool = {
       serverName: LING_CUA_OFFICIAL_MCP_NAMESPACE_NAME,
       toolName: "open_application",
-      name: "mcp__plugin_zcode-cua_computer-use__open_application",
+      name: "mcp__plugin_ling-cua_computer-use__open_application",
       inputSchema: { type: "object", properties: {} } as const,
     };
     const snapshot: Record<string, McpServerToolSnapshot> = {
@@ -418,7 +418,7 @@ describe("AgentRuntime MCP integration", () => {
           servers: {
             [LING_CUA_OFFICIAL_MCP_NAMESPACE_NAME]: {
               type: "stdio",
-              command: "zcode-cua",
+              command: "ling-cua",
               env: {
                 [LING_PLUGIN_ID_ENV_KEY]: LING_CUA_OFFICIAL_PLUGIN_ID,
                 [LING_CUA_PLUGIN_AUTHORITY_ENV_KEY]: TEST_PLUGIN_AUTHORITY,
@@ -453,7 +453,7 @@ describe("AgentRuntime MCP integration", () => {
     const canonical = registry.get("mcp__computer-use__open_application");
     expect(canonical).toBeDefined();
     expect(registry.get("mcp__computer_use__open_application")).toBe(canonical);
-    expect(registry.get("mcp__plugin_zcode-cua_computer-use__open_application")).toBeUndefined();
+    expect(registry.get("mcp__plugin_ling-cua_computer-use__open_application")).toBeUndefined();
     expect((canonical as { permissionCapabilityGroup?: string }).permissionCapabilityGroup).toBe(
       "official_cua",
     );

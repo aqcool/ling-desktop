@@ -59,9 +59,9 @@ async function activeTabId() {
     () =>
       (
         window as Window & {
-          __zcodeTabStoreE2E?: { getState(): { activeTabId: string | null } };
+          __lingTabStoreE2E?: { getState(): { activeTabId: string | null } };
         }
-      ).__zcodeTabStoreE2E!.getState().activeTabId,
+      ).__lingTabStoreE2E!.getState().activeTabId,
   );
 }
 async function holdProjectConnection() {
@@ -585,7 +585,7 @@ async function createHistoryTask(
   // 空 createSession 是草稿，正式任务前置走公开历史导入，不发送模型请求。
   const call = remote ? callRemoteFixture : callHandoffHost;
   const snapshot = await call<{ session: { sessionId: string } }>(
-    ServiceChannels.ZCodeAgent,
+    ServiceChannels.LingAgent,
     "createSession",
     [
       {
@@ -603,7 +603,7 @@ async function createHistoryTask(
     ],
   );
   const taskId = snapshot.session.sessionId;
-  await call(ServiceChannels.ZCodeTask, "resumeTask", [
+  await call(ServiceChannels.LingTask, "resumeTask", [
     {
       taskId,
       workspacePath: target.workspacePath,

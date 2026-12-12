@@ -2,7 +2,7 @@
 // FillWorkflowHole Tool - 给一个正在等代码的留白补上函数体
 // ============================================================
 // docs/dynamic-workflow/launch.md「The `FillWorkflowHole` tool」；引擎侧见
-// tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Holes」，端口方法
+// tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Holes」，端口方法
 // `DynamicWorkflowRunPort.fillHole`（interfaces/dynamic-workflow-run.port.ts）。
 //
 // 与 AmendWorkflow 分成两个工具的理由：补全**什么都不启动**——run 保持它的 id、journal 与子代理，

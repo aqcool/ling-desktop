@@ -8,7 +8,7 @@ import {
 import type { OAuthProviderRuntimeConfig } from "../runtimeConfig.js";
 import {
   buildDesktopOAuthRedirectUriFromEnv,
-  buildZCodeApiUrlFromEnv,
+  buildLingApiUrlFromEnv,
   readBoolean,
   readEnv,
 } from "./configUtils.js";
@@ -36,7 +36,7 @@ export function createZaiProviderRuntimeConfig(env: NodeJS.ProcessEnv): OAuthPro
       readEnv(env, "ZAI_OAUTH_AUTHORIZE_URL") ??
       buildRuntimeZaiOAuthUrl(env, "/api/oauth/authorize"),
     tokenUrl:
-      readEnv(env, "ZAI_OAUTH_TOKEN_URL") ?? buildZCodeApiUrlFromEnv(env, "/api/v1/oauth/token"),
+      readEnv(env, "ZAI_OAUTH_TOKEN_URL") ?? buildLingApiUrlFromEnv(env, "/api/v1/oauth/token"),
     userinfoUrl: resolveZaiUserinfoUrl(env),
     businessLoginUrl:
       readEnv(env, "ZAI_BUSINESS_LOGIN_URL") ??
@@ -54,7 +54,7 @@ export function resolveZaiUserinfoUrl(env: NodeJS.ProcessEnv): string {
   );
 }
 
-/** 中国区授权信息由 ZCode init 提供，不猜测中国区业务端点或使用全球区换证。 */
+/** 中国区授权信息由 Ling init 提供，不猜测中国区业务端点或使用全球区换证。 */
 export function createZaiCnProviderRuntimeConfig(
   env: NodeJS.ProcessEnv,
 ): OAuthProviderRuntimeConfig {
@@ -63,6 +63,6 @@ export function createZaiCnProviderRuntimeConfig(
     id: ZAI_CN_PROVIDER_ID,
     displayName: "Z.ai (CN)",
     order: 2,
-    userinfoUrl: buildZCodeApiUrlFromEnv(env, "/api/v1/oauth/profile"),
+    userinfoUrl: buildLingApiUrlFromEnv(env, "/api/v1/oauth/profile"),
   };
 }

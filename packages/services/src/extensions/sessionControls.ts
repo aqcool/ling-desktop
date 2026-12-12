@@ -11,16 +11,16 @@ import {
   PERMISSION_FULL_ACCESS_OPTION_ID,
   type CommandAck,
   type PendingInteraction,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import type { AppSessionRef } from "@ling/session-control/contracts";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
-import type { IZCodeAgentService } from "#src/zcode-agent/zcodeAgent.js";
-import { withTrustedZCodeAgentV4Connection } from "#src/zcode-agent/zcodeAgentConnectionScope.js";
+import type { ILingAgentService } from "#src/ling-agent/lingAgent.js";
+import { withTrustedLingAgentV4Connection } from "#src/ling-agent/lingAgentConnectionScope.js";
 import {
   assertV4CommandAckOk,
   createHostCommandEnvelope,
   sendHostCasCommandV4,
-} from "#src/zcode-agent/zcodeV4HostCommand.js";
+} from "#src/ling-agent/lingV4HostCommand.js";
 import type { CapabilityCallContext } from "#src/extensions/capabilityTypes.js";
 import type { PluginProjects } from "#src/extensions/pluginProjects.js";
 import type { SessionInteractionsRead, SessionReads } from "#src/extensions/sessionReads.js";
@@ -40,7 +40,7 @@ import type { SessionAuditDetails, SessionsBackend } from "#src/extensions/sessi
 export type FullAccessState = "granted" | "not-declared" | "not-granted";
 
 export interface SessionControlsDeps {
-  agent: IZCodeAgentService | undefined;
+  agent: ILingAgentService | undefined;
   reads: SessionReads;
   sessions: SessionsBackend;
   pluginProjects: Pick<PluginProjects, "projectIds">;
@@ -163,7 +163,7 @@ export function createSessionControls(deps: SessionControlsDeps): SessionControl
           }
           details.choice = choiceOf(interaction, input.answer);
           const ack = await agentOf().sendConversationCommandV4(
-            withTrustedZCodeAgentV4Connection(
+            withTrustedLingAgentV4Connection(
               {
                 workspacePath: target.workspacePath,
                 ...(target.workspaceIdentity
@@ -216,7 +216,7 @@ export function createSessionControls(deps: SessionControlsDeps): SessionControl
             await sendHostCasCommandV4({
               send: (envelope) =>
                 agent.sendConversationCommandV4(
-                  withTrustedZCodeAgentV4Connection(
+                  withTrustedLingAgentV4Connection(
                     {
                       workspacePath: target.workspacePath,
                       ...(target.workspaceIdentity

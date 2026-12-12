@@ -59,8 +59,8 @@ const COPY_CONCURRENCY = 16;
 /** 写时复制优先（APFS / btrfs / xfs），不支持时由 Node 退回普通拷贝；EXCL 保证不覆盖已有文件。 */
 const COPY_MODE = fsConstants.COPYFILE_EXCL | fsConstants.COPYFILE_FICLONE;
 /** fork 带入改动时的临时补丁文件，写在 bucket 中（worktree 之外），应用后删除。 */
-const CARRY_STAGED_PATCH = ".zcode-carry-staged.patch";
-const CARRY_UNSTAGED_PATCH = ".zcode-carry-unstaged.patch";
+const CARRY_STAGED_PATCH = ".ling-carry-staged.patch";
+const CARRY_UNSTAGED_PATCH = ".ling-carry-unstaged.patch";
 
 class WorktreeCopyError extends Error {
   constructor(

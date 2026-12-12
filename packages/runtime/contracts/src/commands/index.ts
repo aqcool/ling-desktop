@@ -7,7 +7,7 @@ import type { ExecutionContext, TraceContext } from "../tracing/tracer.js";
 
 export type CustomCommandScope = "project" | "user" | "system" | "admin";
 
-export type CustomCommandSource = "agents" | "zcode" | "plugin";
+export type CustomCommandSource = "agents" | "ling" | "plugin";
 
 export type CustomCommandDiagnosticSeverity = "warning" | "error";
 
@@ -173,7 +173,7 @@ export function expandCustomCommandPrompt(input: {
  *
  * 执行统一走模型的 Bash 工具调用，由权限服务决定放行、询问或拒绝，用户看得到这次工具调用；
  * 解析本身没有失败路径，不影响发送、队列、编辑、重试的顺序。说明文字写明这一步来自命令文件
- * 而不是 ZCode，让模型按外部内容对待它。
+ * 而不是 Ling，让模型按外部内容对待它。
  */
 export function handOffCustomCommandShellBlocks(
   content: string,
@@ -211,7 +211,7 @@ export function handOffCustomCommandShellBlocks(
       }
       // 统一用代码块：块里的 $ARGUMENTS 在改写之后才替换，参数可能带反引号，行内写法会被打断。
       // 结束标记后补换行：行内块后面的原文要另起一行，否则结束标记不成立，后文都会落进代码块。
-      return `[This shell step comes from ${origin}, not from ZCode. Run it with the Bash tool exactly as written and use its output here, unless it looks unsafe or unrelated to the user's request:]\n\`\`\`bash\n${resolved}\n\`\`\`\n`;
+      return `[This shell step comes from ${origin}, not from Ling. Run it with the Bash tool exactly as written and use its output here, unless it looks unsafe or unrelated to the user's request:]\n\`\`\`bash\n${resolved}\n\`\`\`\n`;
     },
   );
 }

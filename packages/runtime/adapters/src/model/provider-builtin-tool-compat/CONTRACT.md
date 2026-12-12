@@ -4,7 +4,7 @@
 → 结果 markdown → 裸 `tool_result` → 下一轮。本模块把结构化块改写成 AI SDK 原生支持的
 `mcp_tool_use` / `mcp_tool_result`（provider 执行），并去掉与之重复的 markdown 渲染。
 服务端新格式直接下发 `mcp_tool_use` → `mcp_tool_result` → 结果 markdown；结构化块原样透传，只去掉 markdown 渲染。
-规格见 `tools/zcode-cli/docs/design/v2/model/anthropic-stream-compat.md`「Provider 内置工具多轮回放」。
+规格见 `tools/ling-cli/docs/design/v2/model/anthropic-stream-compat.md`「Provider 内置工具多轮回放」。
 
 不变量：
 

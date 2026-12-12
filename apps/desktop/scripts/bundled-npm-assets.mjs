@@ -1,5 +1,5 @@
 // 随包 npm：桌面 agent 跑在 Electron Node 上，用户机器没装 Node 时，stdio MCP 的 npm/npx
-// 回退到这里 stage 的 npm（规格：tools/zcode-cli/docs/design/v2/mcp-node-fallback.md）。
+// 回退到这里 stage 的 npm（规格：tools/ling-cli/docs/design/v2/mcp-node-fallback.md）。
 //
 // 为什么下载 registry tarball 而不是加 pnpm 依赖：仓库用 node-linker=hoisted，npm 包的
 // npm/npx bin 会被链接进根 node_modules/.bin，覆盖开发者自己的 npm（新 npm 还不支持仓库
@@ -41,7 +41,7 @@ const NPM_RUN_SCRIPT_HIDDEN_SPAWN_OPTIONS = `  const spawnOpts = {
     stdio,
     cwd: path,
     shell: scriptShell,
-    // ZCode 修改：外层隐藏参数不递归；Electron Node 的 npm 子 shell 需单独隐藏空白窗口。
+    // Ling 修改：外层隐藏参数不递归；Electron Node 的 npm 子 shell 需单独隐藏空白窗口。
     windowsHide: process.platform === 'win32' && process.versions.electron !== undefined,
   }`;
 // npm help 不受支持；去掉文档与 man 页省下约 3MB。
@@ -65,7 +65,7 @@ export async function stageBundledNpm({
   version = BUNDLED_NPM_VERSION,
 }) {
   const tarballPath = await ensureVerifiedTarball({ cacheDir, download, integrity, version });
-  const workDir = await mkdtemp(join(tmpdir(), "zcode-bundled-npm-"));
+  const workDir = await mkdtemp(join(tmpdir(), "ling-bundled-npm-"));
   try {
     extract({ archiveExt: "tgz", archivePath: tarballPath, cwd: workDir, extractDir: workDir });
     const packageRoot = join(workDir, NPM_TARBALL_PACKAGE_DIR);

@@ -2,15 +2,15 @@ import { isStartPlanModelProviderId } from "@ling/shared";
 import type { IUsageStatsService } from "@ling/services";
 import type {
   UsageEntitlementSnapshot,
-  ZCodeAccountAccess,
-  ZCodeProviderAccountAccess,
+  LingAccountAccess,
+  LingProviderAccountAccess,
 } from "@ling/shared";
 
 export interface UsageEntitlementRequestOptions {
   invalidateBalanceCache?: boolean;
   includeSubscription: boolean;
   preferredProviderId?: string;
-  accountAccess?: ZCodeProviderAccountAccess | ZCodeAccountAccess;
+  accountAccess?: LingProviderAccountAccess | LingAccountAccess;
   allowDisabledPreferredProvider: boolean;
   requirePreferredProvider: boolean;
   allowEnvApiKey?: boolean;

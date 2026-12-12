@@ -21,8 +21,8 @@ import { InMemoryWorkspaceHookPolicyProvider, createConfiguredHookRunner } from 
 import { buildRemoteWorkspaceIdentity } from "@ling/shared";
 import { createWorkspaceHookRuntimeSecurity } from "../src/app/workspace-hook-trust.js";
 import { grantWorkspaceHookTrust } from "../src/workspace-hook-trust-cli.js";
-import { grantWorkspaceHookTrustForProtocol } from "../src/zcode-protocol/workspace-hook-trust.js";
-import { notifyWorkspaceHookTrustGrantSessions } from "../src/zcode-protocol/server.js";
+import { grantWorkspaceHookTrustForProtocol } from "../src/ling-protocol/workspace-hook-trust.js";
+import { notifyWorkspaceHookTrustGrantSessions } from "../src/ling-protocol/server.js";
 
 const logger: Logger = {
   debug: () => undefined,
@@ -39,7 +39,7 @@ afterEach(async () => {
 });
 
 async function fixture(event: "SessionStart" | "PreToolUse", hook: Record<string, unknown>) {
-  const root = await mkdtemp(join(tmpdir(), "zcode-hook-trust-flow-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-hook-trust-flow-"));
   roots.push(root);
   const homeDir = join(root, "home");
   const workspace = join(root, "workspace");

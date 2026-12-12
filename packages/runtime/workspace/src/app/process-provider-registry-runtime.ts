@@ -13,11 +13,11 @@ import {
   resolveNodeProviderRuntimePaths,
   createModelsDevBuiltinRemote,
   LING_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE_ENV,
-  type ZCodeBuiltinRefreshEvent,
+  type LingBuiltinRefreshEvent,
 } from "@ling/provider-node";
 import {
-  createSharedZCodeCredentialStore,
-  type SharedZCodeCredentialStore,
+  createSharedLingCredentialStore,
+  type SharedLingCredentialStore,
 } from "@ling/adapters/auth";
 import { readLegacyCliPersonalProviderConfig } from "./legacy-cli-personal-provider-config-importer.js";
 import {
@@ -28,12 +28,12 @@ import {
 export interface ProcessProviderRegistryRuntimeOptions {
   /** Standalone Prompt CLI / TUI 自己拥有账号凭据与旧配置的一次性导入。 */
   readonly standalone?: {
-    readonly credentialStore?: SharedZCodeCredentialStore;
+    readonly credentialStore?: SharedLingCredentialStore;
     readonly legacyCliUserConfigFilePath?: string;
     readonly onAccountInitializationError?: (error: unknown) => void;
     readonly request?: typeof fetch;
     readonly onBuiltinRefreshError?: (error: unknown) => void;
-    readonly onBuiltinRefreshResult?: (event: ZCodeBuiltinRefreshEvent) => void;
+    readonly onBuiltinRefreshResult?: (event: LingBuiltinRefreshEvent) => void;
   };
 }
 
@@ -43,7 +43,7 @@ export async function startProcessProviderRegistryRuntime(
 ) {
   const paths = resolveNodeProviderRuntimePaths(env);
   if (!paths) {
-    throw new Error("缺少进程 Provider Registry 的 ZCode Built-in / Personal Config 路径");
+    throw new Error("缺少进程 Provider Registry 的 Ling Built-in / Personal Config 路径");
   }
 
   const accountSource = new MutableAccountProviderConfigSource();
@@ -52,7 +52,7 @@ export async function startProcessProviderRegistryRuntime(
   let subscriptionFastModels: Readonly<Record<string, readonly string[]>> = {};
   let subscriptionReasoningLevels: SubscriptionReasoningLevels = {};
   const credentialStore = options.standalone
-    ? (options.standalone.credentialStore ?? createSharedZCodeCredentialStore({ env: { ...env } }))
+    ? (options.standalone.credentialStore ?? createSharedLingCredentialStore({ env: { ...env } }))
     : undefined;
   let standaloneAccount: AccountProviderService | undefined;
   const bundledFile = options.standalone
@@ -62,18 +62,18 @@ export async function startProcessProviderRegistryRuntime(
     ...paths,
     ...(bundledFile
       ? {
-          zcodeBuiltinFilePath: bundledFile,
-          zcodeBuiltinActiveFilePath: paths.zcodeBuiltinFilePath,
+          lingBuiltinFilePath: bundledFile,
+          lingBuiltinActiveFilePath: paths.lingBuiltinFilePath,
           modelsDevCache: true,
-          zcodeBuiltinRemote: createModelsDevBuiltinRemote({
+          lingBuiltinRemote: createModelsDevBuiltinRemote({
             bundledFilePath: bundledFile,
-            activeFilePath: paths.zcodeBuiltinFilePath,
+            activeFilePath: paths.lingBuiltinFilePath,
             request: options.standalone?.request ?? globalThis.fetch,
             onRefreshResult: options.standalone?.onBuiltinRefreshResult,
           }),
         }
       : {}),
-    onZCodeBuiltinRefreshError: options.standalone?.onBuiltinRefreshError,
+    onLingBuiltinRefreshError: options.standalone?.onBuiltinRefreshError,
     accountSource,
     readSubscriptionAuthorizedProviderIds: () => subscriptionAuthorizedProviderIds,
     readSubscriptionFastModels: () => subscriptionFastModels,
@@ -122,12 +122,12 @@ export async function startProcessProviderRegistryRuntime(
       : {}),
   });
   const disposeRecovery = standaloneAccount
-    ? runtime.onDidCheckZCodeBuiltin(async () => {
+    ? runtime.onDidCheckLingBuiltin(async () => {
         const [config, account] = await Promise.all([
           runtime.configService.read(),
           standaloneAccount!.read(),
         ]);
-        if (config.zcodeBuiltinRevision !== account.basedOnZCodeBuiltinRevision)
+        if (config.lingBuiltinRevision !== account.basedOnLingBuiltinRevision)
           await standaloneAccount!.refresh("builtin-account-recovery");
       })
     : undefined;
@@ -207,14 +207,14 @@ export async function startProcessProviderRegistryRuntime(
 /** 把协议信封解析为进程 Registry 使用的第三层 Account Config Overlay。 */
 export function parseProcessAccountProviderConfigSnapshot(input: {
   readonly revision: string;
-  readonly basedOnZCodeBuiltinRevision: string;
+  readonly basedOnLingBuiltinRevision: string;
   readonly providers: unknown;
   readonly states?: AccountProviderStates;
 }): AccountProviderConfigSnapshot {
   const revision = input.revision.trim();
   if (!revision) throw new Error("Account Config revision 不能为空");
-  const basedOnZCodeBuiltinRevision = input.basedOnZCodeBuiltinRevision.trim();
-  if (!basedOnZCodeBuiltinRevision) {
+  const basedOnLingBuiltinRevision = input.basedOnLingBuiltinRevision.trim();
+  if (!basedOnLingBuiltinRevision) {
     throw new Error("Account Config Built-in revision 不能为空");
   }
   const providers = parseAccountProviderConfigMap(input.providers);
@@ -231,7 +231,7 @@ export function parseProcessAccountProviderConfigSnapshot(input: {
   }
   return Object.freeze({
     revision,
-    basedOnZCodeBuiltinRevision,
+    basedOnLingBuiltinRevision,
     providers,
     // 与 Overlay 属于同一快照；不能只更新 revision 却丢掉当前连接事实。
     ...(input.states ? { states: input.states } : {}),

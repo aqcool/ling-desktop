@@ -1,6 +1,6 @@
 # Repository dependencies
 
-This directory contains versioned third-party artifacts required by ZCode packaging.
+This directory contains versioned third-party artifacts required by Ling packaging.
 Keep the original archives in Git; extracted binaries and build caches belong in
 the existing ignored output directories.
 
@@ -54,7 +54,7 @@ From the repository root:
 pnpm --filter @ling/desktop prepare:native-search
 
 # Prepare a specific target, optionally into a separate staging directory.
-node scripts/prepare-native-search-tools.mjs --platform linux --arch x64 --output-dir /tmp/zcode-native-search
+node scripts/prepare-native-search-tools.mjs --platform linux --arch x64 --output-dir /tmp/ling-native-search
 
 # Package the CLI, including the prepared target tools.
 pnpm build:sea

@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useServices } from "@/hooks/useServices.js";
 import { useSubscriptionUsage } from "@/hooks/useSubscriptionUsage.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { formatQuotaResetTime } from "@/lib/codingPlanQuotaPresentation.js";
 
 const USAGE_URLS = {
@@ -32,7 +32,7 @@ export function SubscriptionOAuthSection({
   providerId: string;
   vendor: SubscriptionOAuthVendor;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const platform = usePlatform();
   const { providerSettingsService } = useServices();
   const [status, setStatus] = useState<SubscriptionOAuthLoginStatus | null>(null);
@@ -248,7 +248,7 @@ function GrokPlanBadge({ providerId }: { providerId: string }) {
 }
 
 function SubscriptionUsage({ providerId }: { providerId: string }) {
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useLingIntl();
   const { state, refresh } = useSubscriptionUsage(providerId);
   const refreshLabel = intl.formatMessage({ id: "common.refresh" });
   const loading = state.status === "loading";

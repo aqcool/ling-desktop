@@ -17,16 +17,16 @@ export function createLegacyTeamOrganizationResolver(dependencies: {
     family: ProviderFamilyDomain,
   ) => Promise<{
     accessToken: string;
-    zcodeJwtToken?: string | null;
+    lingJwtToken?: string | null;
     sessionRevision?: string | null;
     accountIdentity?: string;
-    zcodeUserId?: string;
+    lingUserId?: string;
   } | null>;
 }): (connection: LegacyTeamConnection) => Promise<string | null> {
   return async ({ family, projectId }) => {
     const tokens = await dependencies.loadOAuthTokenSet(family);
     const token = tokens?.accessToken.trim();
-    if (!token || (family === "bigmodel" && token === tokens?.zcodeJwtToken)) return null;
+    if (!token || (family === "bigmodel" && token === tokens?.lingJwtToken)) return null;
     const origin =
       family === "zai"
         ? resolveZaiBusinessBaseUrl(process.env)
@@ -47,10 +47,10 @@ export function createLegacyTeamOrganizationResolver(dependencies: {
     const latest = await dependencies.loadOAuthTokenSet(family);
     if (
       latest?.accessToken.trim() !== token ||
-      latest?.zcodeJwtToken !== tokens?.zcodeJwtToken ||
+      latest?.lingJwtToken !== tokens?.lingJwtToken ||
       latest?.sessionRevision !== tokens?.sessionRevision ||
       latest?.accountIdentity !== tokens?.accountIdentity ||
-      latest?.zcodeUserId !== tokens?.zcodeUserId
+      latest?.lingUserId !== tokens?.lingUserId
     )
       return null;
     const organizations = new Set(

@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { zcodeProtocolMethods } from "@ling/shared";
-import { createProtocolBrowserControlBroker } from "../src/zcode-protocol/browser-control-broker.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import { lingProtocolMethods } from "@ling/shared";
+import { createProtocolBrowserControlBroker } from "../src/ling-protocol/browser-control-broker.js";
+import type { LingProtocolAgentServerContext } from "../src/ling-protocol/server-types.js";
 
 const IAB_DESCRIPTOR = {
   id: "iab-runtime-1",
   generation: 1,
   type: "iab" as const,
-  name: "ZCode In-app Browser",
+  name: "Ling In-app Browser",
   capabilities: {
     browser: [{ id: "visibility", description: "Browser visibility control" }],
     tab: [{ id: "cdp", description: "Controlled CDP commands" }],
@@ -24,7 +24,7 @@ function createContext(
     workspaceKey?: string;
     workspacePath?: string;
   } = {},
-): ZCodeProtocolAgentServerContext {
+): LingProtocolAgentServerContext {
   const sessionId = options.sessionId ?? "sess-1";
   const workspacePath = options.workspacePath ?? "/repo";
   return {
@@ -43,7 +43,7 @@ function createContext(
         },
       ],
     ]),
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as LingProtocolAgentServerContext;
 }
 
 describe("createProtocolBrowserControlBroker", () => {
@@ -70,7 +70,7 @@ describe("createProtocolBrowserControlBroker", () => {
     expect(result).toEqual([IAB_DESCRIPTOR]);
     expect(requestClient).toHaveBeenCalledTimes(1);
     const [method, params, , requestOptions] = requestClient.mock.calls[0];
-    expect(method).toBe(zcodeProtocolMethods.interactionBrowserList);
+    expect(method).toBe(lingProtocolMethods.interactionBrowserList);
     expect(params).toMatchObject({
       sessionId: "sess-1",
       turnId: "turn-1",
@@ -107,7 +107,7 @@ describe("createProtocolBrowserControlBroker", () => {
     });
 
     const [method, params, , requestOptions] = requestClient.mock.calls[0];
-    expect(method).toBe(zcodeProtocolMethods.interactionBrowserExecute);
+    expect(method).toBe(lingProtocolMethods.interactionBrowserExecute);
     expect(params).toMatchObject({
       browserId: "iab-runtime-1",
       browserGeneration: 1,
@@ -155,7 +155,7 @@ describe("createProtocolBrowserControlBroker", () => {
     const context = {
       requestClient,
       sessions: new Map(),
-    } as unknown as ZCodeProtocolAgentServerContext;
+    } as unknown as LingProtocolAgentServerContext;
     const broker = createProtocolBrowserControlBroker(context);
 
     await expect(broker.list({ sessionId: "missing-session" })).rejects.toThrow(
@@ -656,7 +656,7 @@ describe("有 owner 确认的 browser control scope", () => {
     }));
     const context = createContext(
       vi.fn(async (method, params) => {
-        if (method === zcodeProtocolMethods.interactionBrowserList)
+        if (method === lingProtocolMethods.interactionBrowserList)
           return {
             browsers: [{ ...IAB_DESCRIPTOR, metadata: { controlScopes: "1" } }],
           };

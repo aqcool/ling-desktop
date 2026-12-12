@@ -11,7 +11,7 @@
 import type { ReactNode } from "react";
 import { FileCode2 } from "lucide-react";
 
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/components/lib/utils.js";
@@ -51,7 +51,7 @@ export default function AIDiffReview({
   hunks: string[][];
   children: (lines: string[]) => ReactNode;
 }) {
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   const [review, setReview] = useState<Record<number, "accepted" | "rejected">>({});
   const [folded, setFolded] = useState<Record<number, boolean>>({});
   return (

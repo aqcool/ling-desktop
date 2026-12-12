@@ -37,7 +37,7 @@ import { createTestModelFactory } from "./test-runtime-model.js";
 // 立即发送抢占前台 Agent：只有前台等待中（child 运行中）才转后台，结果经 task-notification 送回；
 // 启动阶段、收尾阶段（child 已出结果）、禁止后台、任务已结束和其他停止照旧取消。
 // 闲时运行允许后台，同样转后台。每个用例结束都关闭它建的 port / runtime。
-// 规格见 tools/zcode-cli/docs/design/v2/loop/turn-steering.md「前台子代理转后台」。
+// 规格见 tools/ling-cli/docs/design/v2/loop/turn-steering.md「前台子代理转后台」。
 
 const SEND_NOW_REASON = "v4 sendQueuedNow preempts active turn";
 const ASYNC_LAUNCHED_TEXT = "Async agent launched successfully";
@@ -684,7 +684,7 @@ describe("send-now preemption of foreground subagents", () => {
           modelSelection: createTestModelSelection("user/normal"),
           titleGeneration: { enabled: false },
           workingDirectory: "/workspace/project",
-          // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「ZCode 当前实现」）。
+          // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「Ling 当前实现」）。
           subagents: { alwaysBackground: false },
         },
         {
@@ -927,7 +927,7 @@ function createRuntimeHarness(options: RuntimeHarnessOptions) {
       },
       titleGeneration: { enabled: false },
       workingDirectory: "/workspace/project",
-      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「ZCode 当前实现」）。
+      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「Ling 当前实现」）。
       subagents: { alwaysBackground: false },
     },
     {
@@ -1055,8 +1055,8 @@ function createRunRequest(sessionId: SessionId, turnId: ReturnType<typeof create
       turnId,
     },
     turnId,
-    workingDirectory: "/tmp/zcode-subagent-send-now-background",
-    workspaceRoot: "/tmp/zcode-subagent-send-now-background",
+    workingDirectory: "/tmp/ling-subagent-send-now-background",
+    workspaceRoot: "/tmp/ling-subagent-send-now-background",
   };
 }
 

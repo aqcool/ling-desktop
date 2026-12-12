@@ -1,6 +1,6 @@
 import type { AppUsageRange } from "@ling/shared";
 import EmptyState from "@/components/kokonutui/empty-state.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { formatCompactTokenNumber } from "@/lib/tokenNumberFormat.js";
 
 export const RANGE_OPTIONS: AppUsageRange[] = ["7d", "30d"];
@@ -82,7 +82,7 @@ export function formatMonth(locale: string, dateKey: string): string {
 }
 
 export function resolveModelLabel(
-  intl: ReturnType<typeof useZCodeIntl>["intl"],
+  intl: ReturnType<typeof useLingIntl>["intl"],
   modelId: string | null,
 ): string {
   return modelId?.trim() || intl.formatMessage({ id: "settings.usage.unknownModel" });

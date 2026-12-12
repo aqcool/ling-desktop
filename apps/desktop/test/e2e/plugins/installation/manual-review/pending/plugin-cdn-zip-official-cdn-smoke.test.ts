@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ZCodePluginInfo } from "@ling/shared";
+import type { LingPluginInfo } from "@ling/shared";
 import { clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 import {
   capturePluginManualReview,
@@ -14,7 +14,7 @@ import {
   waitForPluginCard,
 } from "#e2e/helpers/plugin-management-lifecycle";
 
-const OFFICIAL_CDN_MARKETPLACE_ID = "zcode-plugins-official";
+const OFFICIAL_CDN_MARKETPLACE_ID = "ling-plugins-official";
 const OFFICIAL_CDN_PLUGIN_NAME = "example-plugin";
 const OFFICIAL_CDN_PLUGIN_ID = `${OFFICIAL_CDN_PLUGIN_NAME}@${OFFICIAL_CDN_MARKETPLACE_ID}`;
 const OFFICIAL_CDN_SMOKE_TIMEOUT_MS = 240000;
@@ -91,7 +91,7 @@ describe("PLM-LC-007b Desktop real official CDN ZIP smoke", () => {
   });
 });
 
-function componentNames(plugin: ZCodePluginInfo | undefined, kind: "command" | "skill"): string[] {
+function componentNames(plugin: LingPluginInfo | undefined, kind: "command" | "skill"): string[] {
   return (
     plugin?.components?.find((group) => group.kind === kind)?.items.map((item) => item.name) ?? []
   );

@@ -1,7 +1,7 @@
 import type { RequestVerificationReason } from "@ling/shared";
 import { traceContextToLogContext } from "../deps.js";
 import type { ModelRequestAuth } from "@ling/contracts";
-import type { ZCodeProviderAccountAccess } from "@ling/shared";
+import type { LingProviderAccountAccess } from "@ling/shared";
 import type { Model, TraceContext } from "../deps.js";
 import type { AgentRuntimeInternal } from "../internal.js";
 
@@ -14,7 +14,7 @@ export function createRefreshRuntimeHeadersBeforeModelAttempt(
   },
 ):
   | ((attemptInput: {
-      accountAccess?: ZCodeProviderAccountAccess;
+      accountAccess?: LingProviderAccountAccess;
       expectedAccountScope?: string;
       rejectedProjectTokenFingerprint?: string;
       attempt: number;

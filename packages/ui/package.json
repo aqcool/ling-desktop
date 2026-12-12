@@ -11,7 +11,7 @@
     "./select": "./src/components/ui/select.tsx",
     "./useTheme": "./src/useTheme.ts",
     "./oauth-provider-icon": "./src/lib/oauthProviderIcon.tsx",
-    "./app-logo": "./src/components/mobile-ui/ZCodeAppLogo.tsx",
+    "./app-logo": "./src/components/mobile-ui/LingAppLogo.tsx",
     "./bottom-sheet": "./src/components/mobile-ui/bottom-sheet.tsx",
     "./device-platform-icon": "./src/components/mobile-ui/DevicePlatformIcon.tsx",
     "./message": "./src/components/ai-elements/message.tsx",

@@ -197,7 +197,7 @@ describe(`${CASE}: App session lifecycle through actual tools`, () => {
 
     const projects = await action<{
       projects: Array<{ project: NonNullable<SessionRef["project"]> }>;
-    }>("projects", "Call ListProjects with query=ZCodeProject.");
+    }>("projects", "Call ListProjects with query=LingProject.");
     expect(projects.projects).toHaveLength(1);
     const created = await action<Creation>(
       "create",

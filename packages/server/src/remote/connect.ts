@@ -106,7 +106,7 @@ function throwIfRemoteConnectAborted(signal: AbortSignal | undefined): void {
 }
 
 /**
- * Connect to a remote zcode server via an IRemoteBackend.
+ * Connect to a remote ling server via an IRemoteBackend.
  *
  * Steps:
  * 1. detect() → { platform, arch }
@@ -205,7 +205,7 @@ async function connectRemoteUnchecked(
 
   // Forward stderr for debugging
   stream.stderr.on("data", (chunk: Buffer) => {
-    // 远端 zcode-server 的服务日志走 stderr，直接写 host stderr 时可能被结构化日志中继吞掉。
+    // 远端 ling-server 的服务日志走 stderr，直接写 host stderr 时可能被结构化日志中继吞掉。
     // 这里转成 host 的 console 日志，让 remote sqlite 初始化/锁冲突日志能稳定出现在连接日志面板和启动终端。
     console.log(`[remote] ${chunk.toString().trimEnd()}`);
   });
@@ -397,5 +397,5 @@ function buildRemoteServerCommand(
       );
     }
   }
-  return `${envParts.join(" ")} ~/.ling/server/node ~/.ling/server/zcode-server.cjs --prepare-credentials`;
+  return `${envParts.join(" ")} ~/.ling/server/node ~/.ling/server/ling-server.cjs --prepare-credentials`;
 }

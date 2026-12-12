@@ -79,7 +79,7 @@ async function runExploreChild(input: {
       ...(input.planEnabled ? { planEnabled: true } : {}),
       workingDirectory: "/workspace/explore-permission",
       bashShellSelection: { dialect: "posix", source: "auto-detected", display: { name: "bash" } },
-      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「ZCode 当前实现」）。
+      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「Ling 当前实现」）。
       subagents: { alwaysBackground: false },
     },
     {
@@ -228,7 +228,7 @@ describe("subagent plan reminder after compact", () => {
         mode: "build",
         planEnabled: true,
         subagents: {
-          outputRootDir: await mkdtemp(join(tmpdir(), "zcode-subagent-plan-compact-")),
+          outputRootDir: await mkdtemp(join(tmpdir(), "ling-subagent-plan-compact-")),
           profiles: [
             {
               name: "plan-reviewer",
@@ -345,7 +345,7 @@ describe("resumed subagent recomputes its mode from the parent", () => {
           display: { name: "bash" },
         },
         subagents: {
-          outputRootDir: await mkdtemp(join(tmpdir(), "zcode-subagent-resume-mode-")),
+          outputRootDir: await mkdtemp(join(tmpdir(), "ling-subagent-resume-mode-")),
           profiles: [
             {
               name: "fixture-child",
@@ -472,7 +472,7 @@ describe("resumed subagent recomputes its mode from the parent", () => {
           display: { name: "bash" },
         },
         subagents: {
-          outputRootDir: await mkdtemp(join(tmpdir(), "zcode-subagent-resume-plan-tool-")),
+          outputRootDir: await mkdtemp(join(tmpdir(), "ling-subagent-resume-plan-tool-")),
           profiles: [
             {
               name: "fixture-child",

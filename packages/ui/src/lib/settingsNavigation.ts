@@ -31,17 +31,17 @@ export type SettingsUsageTabTarget = "app" | "codingPlan";
 export type SettingsPluginTabTarget = "plugins" | "mcps" | "skills" | "commands";
 export type SettingsPluginNavigationOrigin = "plugin-store";
 
-const SETTINGS_SECTION_INTENT_KEY = "zcode-settings-section-intent",
-  SETTINGS_USAGE_TAB_INTENT_KEY = "zcode-settings-usage-tab-intent",
-  SETTINGS_PLUGIN_TAB_INTENT_KEY = "zcode-settings-plugin-tab-intent",
-  SETTINGS_PLUGIN_ORIGIN_INTENT_KEY = "zcode-settings-plugin-origin-intent",
-  SETTINGS_PLUGIN_SCOPE_KEY_INTENT_KEY = "zcode-settings-plugin-scope-key-intent";
-const SETTINGS_SOURCE_SERVER_ID_INTENT_KEY = "zcode-settings-source-server-id-intent";
-const SETTINGS_SOURCE_SERVER_DETAILS_INTENT_KEY = "zcode-settings-source-server-details-intent";
-const SETTINGS_MODEL_PROVIDER_ID_INTENT_KEY = "zcode-settings-model-provider-id-intent";
-const SETTINGS_HOOK_WORKSPACE_PATH_INTENT_KEY = "zcode-settings-hook-workspace-path-intent";
+const SETTINGS_SECTION_INTENT_KEY = "ling-settings-section-intent",
+  SETTINGS_USAGE_TAB_INTENT_KEY = "ling-settings-usage-tab-intent",
+  SETTINGS_PLUGIN_TAB_INTENT_KEY = "ling-settings-plugin-tab-intent",
+  SETTINGS_PLUGIN_ORIGIN_INTENT_KEY = "ling-settings-plugin-origin-intent",
+  SETTINGS_PLUGIN_SCOPE_KEY_INTENT_KEY = "ling-settings-plugin-scope-key-intent";
+const SETTINGS_SOURCE_SERVER_ID_INTENT_KEY = "ling-settings-source-server-id-intent";
+const SETTINGS_SOURCE_SERVER_DETAILS_INTENT_KEY = "ling-settings-source-server-details-intent";
+const SETTINGS_MODEL_PROVIDER_ID_INTENT_KEY = "ling-settings-model-provider-id-intent";
+const SETTINGS_HOOK_WORKSPACE_PATH_INTENT_KEY = "ling-settings-hook-workspace-path-intent";
 const SETTINGS_SECTION_INTENT_EVENT = "ling:settings-section-intent",
-  SETTINGS_LAST_SECTION_STORAGE_KEY = "zcode-settings-last-section";
+  SETTINGS_LAST_SECTION_STORAGE_KEY = "ling-settings-last-section";
 const HIDDEN_SETTINGS_SECTIONS = new Set<SettingsSectionId>([
   // 旧自动化设置 id 仅用于读取历史导航偏好。
   // 注意：hooks 已是正式设置页分区，不在此列。

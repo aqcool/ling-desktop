@@ -56,7 +56,7 @@ async function waitStatus(value: string, toolId = "qpdf") {
 async function preinstallPid() {
   return browser.electron.execute(
     (electron) =>
-      electron.app.getAppMetrics().find((metric) => metric.name === "zcode-preinstalled-tools")
+      electron.app.getAppMetrics().find((metric) => metric.name === "ling-preinstalled-tools")
         ?.pid ?? null,
   );
 }
@@ -165,7 +165,7 @@ describe("预装工具后台准备（待审核）", () => {
       stat(await preinstalledFixtureRecordPath(root, "libreoffice")),
     ).resolves.toBeDefined();
     await expect(
-      stat(preinstalledEntryPath(join(root, "bin"), "zcode-soffice")),
+      stat(preinstalledEntryPath(join(root, "bin"), "ling-soffice")),
     ).resolves.toBeDefined();
     await fetch(`${fixtureUrl()}/qpdf/hold`);
     await reloadElectronSessionPreservingBrowserProfile(browser, {

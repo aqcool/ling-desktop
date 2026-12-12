@@ -8,9 +8,9 @@ import { describe, expect, it } from "vitest";
 import type {
   WorkspaceConfigState,
   WorkspaceConfigTopicFrame,
-} from "@ling/shared/zcode-protocol-v4";
-import { workspaceConfigTopic } from "@ling/shared/zcode-protocol-v4";
-import { ConversationV4Gateway } from "../src/zcode-protocol-v4/index.js";
+} from "@ling/shared/ling-protocol-v4";
+import { workspaceConfigTopic } from "@ling/shared/ling-protocol-v4";
+import { ConversationV4Gateway } from "../src/ling-protocol-v4/index.js";
 
 const configA: WorkspaceConfigState = {
   configOptions: [

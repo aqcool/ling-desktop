@@ -46,8 +46,8 @@ import {
 
 const MAX_SYNC_TIMEOUT_MS = 120_000;
 const UNTRUSTED_SESSION_KEY = "__unscoped__";
-const WORKER_KIND = "zcode-node-repl-call";
-export const NODE_REPL_MCP_PROCESS_TITLE = "zcode-node-repl-mcp";
+const WORKER_KIND = "ling-node-repl-call";
+export const NODE_REPL_MCP_PROCESS_TITLE = "ling-node-repl-mcp";
 const pluginRoot = process.env.LING_PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT ?? process.cwd();
 const browserDocumentationRoot = resolve(pluginRoot, "docs");
 const jsInputSchema = z
@@ -154,7 +154,7 @@ export function createInProcessNodeReplExecutor(): NodeReplExecutor {
 export function createNodeReplMcpRuntime(
   input: {
     executeJs?: NodeReplExecutor;
-    /** ZCode 主进程浏览器 broker 的地址和 token；默认从环境变量读取（测试注入假 broker）。 */
+    /** Ling 主进程浏览器 broker 的地址和 token；默认从环境变量读取（测试注入假 broker）。 */
     browserBrokerUpstream?: NodeReplBrowserBrokerUpstream;
   } = {},
 ): NodeReplMcpRuntime {
@@ -325,8 +325,8 @@ function invalidParams(message: string): never {
 }
 
 function buildRequestMeta(meta: Record<string, unknown> | undefined): NodeReplRequestMeta {
-  const parsed = requestContextSchema.safeParse(meta?.["com.zcode/request-context"]);
-  // 安全边界：顶层 MCP _meta 是第三方可扩展字段，不能成为 ZCode session 路由凭据。
+  const parsed = requestContextSchema.safeParse(meta?.["com.ling/request-context"]);
+  // 安全边界：顶层 MCP _meta 是第三方可扩展字段，不能成为 Ling session 路由凭据。
   // 只有 host client 写入的命名空间会进入 Browser bridge；旧 client 的普通 JS 仍可执行。
   return parsed.success ? parsed.data : {};
 }

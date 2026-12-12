@@ -7,7 +7,7 @@ import {
   type SessionEvent,
 } from "@ling/contracts";
 import { uuidv7 } from "@ling/shared";
-import { ConversationTelemetryFactNormalizer } from "../src/zcode-protocol-v4/conversation-telemetry-facts.js";
+import { ConversationTelemetryFactNormalizer } from "../src/ling-protocol-v4/conversation-telemetry-facts.js";
 
 import {
   TestPiModelAdapter,

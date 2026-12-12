@@ -1,29 +1,29 @@
 /* eslint-disable max-lines -- Controller source 聚合、路由、订阅与生命周期属于同一个 Host 边界。 */
 import { Emitter, Event } from "@ling/rpc";
-import type { ZCodeTaskMeta } from "@ling/shared";
+import type { LingTaskMeta } from "@ling/shared";
 import type {
   ControllerSubscribeParams,
   V4SessionDeletionPreviewBatchItem,
   WindowHostControllerTaskRow,
   WindowHostTaskAddress,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import {
   CONTROLLER_TASKS_INDEX_TOPIC,
   matchesTaskListMembershipKind,
   windowHostTaskAddressSchema,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import type {
   IWindowControllerService,
   ProjectDisplayOrderKey,
-  IZCodeAgentService,
-  IZCodeTaskService,
+  ILingAgentService,
+  ILingTaskService,
   WindowHostControllerFrame,
   WindowHostControllerTaskListItem,
   WindowHostControllerTaskListResult,
   WindowHostTaskUnreadSignal,
   WindowHostTasksRemovedSignal,
-  ZCodeTaskListQuery,
-  ZCodeTaskListWorkspaceScope,
+  LingTaskListQuery,
+  LingTaskListWorkspaceScope,
 } from "@ling/services";
 import { isArchivedTaskDeletionBatchUnsupported } from "@ling/services";
 import {
@@ -40,8 +40,8 @@ import {
 
 export interface ResolvedWindowHostControllerSource {
   scope: WindowHostControllerSourceScope;
-  taskService?: IZCodeTaskService;
-  agentService?: IZCodeAgentService;
+  taskService?: ILingTaskService;
+  agentService?: ILingAgentService;
   sourceAvailability: "online" | "offline";
 }
 
@@ -49,14 +49,14 @@ function sourceKey(scope: WindowHostControllerSourceScope): string {
   return `${scope.kind}\0${scope.kind === "remote" ? (scope.sourceServerId ?? scope.remoteSessionId) : "local"}\0${scope.workspaceIdentity?.trim() || scope.workspacePath}`;
 }
 
-function taskKey(task: Pick<ZCodeTaskMeta, "taskId" | "workspacePath" | "workspaceIdentity">) {
+function taskKey(task: Pick<LingTaskMeta, "taskId" | "workspacePath" | "workspaceIdentity">) {
   return `${task.workspaceIdentity?.trim() || task.workspacePath}\0${task.taskId}`;
 }
 
 function normalizeTaskMeta(
-  meta: ZCodeTaskMeta,
+  meta: LingTaskMeta,
   scope: WindowHostControllerSourceScope,
-): ZCodeTaskMeta {
+): LingTaskMeta {
   return {
     ...meta,
     workspacePath: scope.workspacePath,
@@ -69,7 +69,7 @@ function normalizeTaskMeta(
 function compareItems(
   left: WindowHostControllerTaskListItem,
   right: WindowHostControllerTaskListItem,
-  sortBy: ZCodeTaskListQuery["sortBy"],
+  sortBy: LingTaskListQuery["sortBy"],
 ): number {
   const leftAt = sortBy === "created" ? left.createdAt : left.updatedAt;
   const rightAt = sortBy === "created" ? right.createdAt : right.updatedAt;
@@ -85,7 +85,7 @@ function mutationParams(address: WindowHostTaskAddress) {
 }
 
 function sessionOverlay(
-  summary: import("@ling/shared/zcode-protocol-v4").SessionSummary,
+  summary: import("@ling/shared/ling-protocol-v4").SessionSummary,
 ): WindowHostControllerSessionOverlay {
   const liveStatus: WindowHostControllerSessionOverlay["liveStatus"] =
     summary.pendingInteraction ||
@@ -133,7 +133,7 @@ function sessionOverlay(
   };
 }
 
-function liveStatusFromMeta(meta: ZCodeTaskMeta): WindowHostControllerTaskRow["liveStatus"] {
+function liveStatusFromMeta(meta: LingTaskMeta): WindowHostControllerTaskRow["liveStatus"] {
   if (meta.status === "completed") return "completed";
   if (meta.status === "error") return "error";
   return "idle";
@@ -145,8 +145,8 @@ function liveStatusFromMeta(meta: ZCodeTaskMeta): WindowHostControllerTaskRow["l
  */
 export function createWindowHostControllerRuntime(options: {
   createId: () => string;
-  readHostTaskList: IZCodeTaskService["listTaskList"];
-  resolveSource: (scope: ZCodeTaskListWorkspaceScope) => ResolvedWindowHostControllerSource | null;
+  readHostTaskList: ILingTaskService["listTaskList"];
+  resolveSource: (scope: LingTaskListWorkspaceScope) => ResolvedWindowHostControllerSource | null;
   onSourceError?: (
     scope: WindowHostControllerSourceScope,
     operation: "refresh" | "search",
@@ -159,18 +159,18 @@ export function createWindowHostControllerRuntime(options: {
   const tasksRemovedSignals = new Emitter<WindowHostTasksRemovedSignal>();
   const registeredScopes = new Map<string, WindowHostControllerSourceScope>();
   const sourceAvailability = new Map<string, "online" | "offline">();
-  const sourceTaskServices = new Map<string, IZCodeTaskService>();
-  const sourceSnapshotTaskServices = new Map<string, IZCodeTaskService>();
+  const sourceTaskServices = new Map<string, ILingTaskService>();
+  const sourceSnapshotTaskServices = new Map<string, ILingTaskService>();
   const sourceEventSubscriptions = new Map<string, { dispose(): void }>();
   const sourceRefreshFlights = new Map<
     string,
-    { taskService: IZCodeTaskService; promise: Promise<void> }
+    { taskService: ILingTaskService; promise: Promise<void> }
   >();
   const sourceRefreshGenerations = new Map<string, number>();
   const sourceLiveOverlays = new Map<string, WindowHostControllerSessionOverlay[]>();
   const sourceSessionObservers = new Map<
     string,
-    { agentService: IZCodeAgentService; observer: WindowHostSessionsIndexObserver }
+    { agentService: ILingAgentService; observer: WindowHostSessionsIndexObserver }
   >();
   const pendingReplacementByNextSourceKey = new Map<string, WindowHostControllerSourceScope>();
 
@@ -453,7 +453,7 @@ export function createWindowHostControllerRuntime(options: {
     const membershipByTaskKey = new Map<
       string,
       {
-        meta: ZCodeTaskMeta;
+        meta: LingTaskMeta;
         membership: { pinned: boolean; archived: boolean; active: boolean };
       }
     >();
@@ -608,7 +608,7 @@ export function createWindowHostControllerRuntime(options: {
   }
 
   function resolveQuerySources(
-    scopes: ZCodeTaskListWorkspaceScope[],
+    scopes: LingTaskListWorkspaceScope[],
   ): ResolvedWindowHostControllerSource[] {
     const resolved = new Map<string, ResolvedWindowHostControllerSource>();
     for (const scope of scopes) {
@@ -622,7 +622,7 @@ export function createWindowHostControllerRuntime(options: {
   }
 
   async function listTaskList(
-    query: ZCodeTaskListQuery,
+    query: LingTaskListQuery,
   ): Promise<WindowHostControllerTaskListResult> {
     if (query.workspaceScopes === "host") {
       // 已注册 source 也只覆盖打开过的工作区；全局历史必须直接交给持久化 owner。
@@ -854,7 +854,7 @@ export function createWindowHostControllerRuntime(options: {
           error: { code: (error instanceof Error && error.message) || "session-data.unavailable" },
         });
         const results: V4SessionDeletionPreviewBatchItem[] = [];
-        const groups = new Map<IZCodeTaskService, number[]>();
+        const groups = new Map<ILingTaskService, number[]>();
         for (const [index, address] of addresses.entries()) {
           try {
             const taskService = deletionSource(address).taskService!;

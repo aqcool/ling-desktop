@@ -8,7 +8,7 @@ import {
   ZhipuAccountAccessConfig,
   createAccountProviderConfigSnapshot,
 } from "@ling/provider";
-import { zcodeProviderUpdateAccountConfigParamsSchema } from "@ling/shared";
+import { lingProviderUpdateAccountConfigParamsSchema } from "@ling/shared";
 import {
   LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
   LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
@@ -17,8 +17,8 @@ import {
 } from "@ling/provider-node";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  createSharedZCodeCredentialStore,
-  type SharedZCodeCredentialStore,
+  createSharedLingCredentialStore,
+  type SharedLingCredentialStore,
 } from "@ling/adapters/auth";
 import {
   parseProcessAccountProviderConfigSnapshot,
@@ -46,7 +46,7 @@ describe("process provider registry runtime", () => {
     const bundled = join(root, "bundled.json");
     const active = join(root, "active.json");
     const original = await readFile(
-      new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+      new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
       "utf8",
     );
     await writeFile(bundled, original);
@@ -78,18 +78,18 @@ describe("process provider registry runtime", () => {
         standalone: {
           request,
           legacyCliUserConfigFilePath: join(root, "absent.json"),
-          credentialStore: createSharedZCodeCredentialStore({ baseDir: root, env: {} }),
+          credentialStore: createSharedLingCredentialStore({ baseDir: root, env: {} }),
         },
       });
     const runtime = await start();
     const inspect = (running: typeof runtime) => {
       const { config } = running.runtime.registryService.getSnapshot()!;
-      const model = config.zcodeBuiltinModelRules.resolve({
+      const model = config.lingBuiltinModelRules.resolve({
         providerId: "fixture",
         templateId: "openai",
         modelId: "gpt-fixture",
       });
-      return [config.zcodeBuiltinRevision, model.properties?.contextWindow];
+      return [config.lingBuiltinRevision, model.properties?.contextWindow];
     };
     try {
       await vi.waitFor(() => expect(inspect(runtime)[1]).toBe(456_000));
@@ -115,13 +115,13 @@ describe("process provider registry runtime", () => {
     const root = await temporaryDirectory();
     const builtin = JSON.parse(
       await readFile(
-        new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+        new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
         "utf8",
       ),
     );
     const filePath = join(root, "builtin.json");
     await writeFile(filePath, JSON.stringify(builtin));
-    const credentialStore = createSharedZCodeCredentialStore({
+    const credentialStore = createSharedLingCredentialStore({
       env: { LING_DATA_BASE_DIR: root },
     });
     const runtime = await startProcessProviderRegistryRuntime(
@@ -136,8 +136,8 @@ describe("process provider registry runtime", () => {
       await writeFile(filePath, JSON.stringify(builtin));
       await vi.waitFor(() => {
         const next = runtime.runtime.registryService.getSnapshot()!;
-        expect(next.config.zcodeBuiltinRevision).toMatch(`zcode-builtin:${builtin.revision}:`);
-        expect(next.account.basedOnZCodeBuiltinRevision).toBe(next.config.zcodeBuiltinRevision);
+        expect(next.config.lingBuiltinRevision).toMatch(`ling-builtin:${builtin.revision}:`);
+        expect(next.account.basedOnLingBuiltinRevision).toBe(next.config.lingBuiltinRevision);
       });
       expect(
         runtime.runtime.registryService.getProvider("account:bigmodel-individual-coding-plan"),
@@ -150,7 +150,7 @@ describe("process provider registry runtime", () => {
     const root = await temporaryDirectory();
     const runtime = await startProcessProviderRegistryRuntime({
       [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: fileURLToPath(
-        new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+        new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
       ),
       [LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: join(root, "personal.json"),
     });
@@ -172,7 +172,7 @@ describe("process provider registry runtime", () => {
     try {
       for (const current of [personal, team, personal]) {
         const snapshot = createAccountProviderConfigSnapshot(
-          runtime.snapshot.config.zcodeBuiltinRevision,
+          runtime.snapshot.config.lingBuiltinRevision,
           providers,
           {
             [personal]: {
@@ -184,7 +184,7 @@ describe("process provider registry runtime", () => {
           },
         );
         revisions.add(snapshot.revision);
-        const wire = zcodeProviderUpdateAccountConfigParamsSchema.parse(
+        const wire = lingProviderUpdateAccountConfigParamsSchema.parse(
           JSON.parse(
             JSON.stringify({
               ...snapshot,
@@ -216,7 +216,7 @@ describe("process provider registry runtime", () => {
     } as const;
     const parsed = parseProcessAccountProviderConfigSnapshot({
       revision: "account-1",
-      basedOnZCodeBuiltinRevision: "zcode-builtin:1",
+      basedOnLingBuiltinRevision: "ling-builtin:1",
       states,
       providers: {
         account: {
@@ -236,7 +236,7 @@ describe("process provider registry runtime", () => {
         builtinModelIds: ["model-a"],
       },
     });
-    expect(parsed.basedOnZCodeBuiltinRevision).toBe("zcode-builtin:1");
+    expect(parsed.basedOnLingBuiltinRevision).toBe("ling-builtin:1");
     expect(parsed.states).toEqual(states);
   });
 
@@ -244,7 +244,7 @@ describe("process provider registry runtime", () => {
     expect(() =>
       parseProcessAccountProviderConfigSnapshot({
         revision: "account-invalid",
-        basedOnZCodeBuiltinRevision: "zcode-builtin:1",
+        basedOnLingBuiltinRevision: "ling-builtin:1",
         providers: {
           api: {
             access: {
@@ -261,7 +261,7 @@ describe("process provider registry runtime", () => {
     expect(() =>
       parseProcessAccountProviderConfigSnapshot({
         revision: "account-invalid-static-field",
-        basedOnZCodeBuiltinRevision: "zcode-builtin:1",
+        basedOnLingBuiltinRevision: "ling-builtin:1",
         providers: {
           account: {
             access: { type: "zhipu-account", entitled: true },
@@ -280,15 +280,15 @@ describe("process provider registry runtime", () => {
 
   it("Personal 文件损坏时保留原文件并以内存空配置启动", async () => {
     const root = await temporaryDirectory();
-    const zcodeBuiltinFilePath = join(root, "zcode-builtin.json");
+    const lingBuiltinFilePath = join(root, "ling-builtin.json");
     const personalFilePath = join(root, "personal.json");
     await writeFile(
-      zcodeBuiltinFilePath,
-      JSON.stringify(zcodeBuiltinRelease({ providers: {}, templates: {}, models: [] })),
+      lingBuiltinFilePath,
+      JSON.stringify(lingBuiltinRelease({ providers: {}, templates: {}, models: [] })),
     );
     await writeFile(personalFilePath, "{not-json");
     const started = await startProcessProviderRegistryRuntime({
-      [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: zcodeBuiltinFilePath,
+      [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: lingBuiltinFilePath,
       [LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: personalFilePath,
     });
     try {
@@ -306,12 +306,12 @@ describe("process provider registry runtime", () => {
 
   it("从进程环境启动一份 Registry，并由调用方持有生命周期", async () => {
     const root = await temporaryDirectory();
-    const zcodeBuiltinFilePath = join(root, "zcode-builtin.json");
+    const lingBuiltinFilePath = join(root, "ling-builtin.json");
     const personalFilePath = join(root, "personal.json");
     await writeFile(
-      zcodeBuiltinFilePath,
+      lingBuiltinFilePath,
       JSON.stringify(
-        zcodeBuiltinRelease({
+        lingBuiltinRelease({
           providers: {
             account: {
               group: "zai-family",
@@ -328,7 +328,7 @@ describe("process provider registry runtime", () => {
             },
           },
           templates: {
-            "zcode-template": {
+            "ling-template": {
               access: { type: "api-key" },
               api: {
                 type: "anthropic-messages",
@@ -379,7 +379,7 @@ describe("process provider registry runtime", () => {
         personalRelease([
           {
             providerId: "personal-api",
-            templateId: "zcode-template",
+            templateId: "ling-template",
             config: {
               group: "standard-personal",
               access: { type: "api-key", apiKey: "secret" },
@@ -391,7 +391,7 @@ describe("process provider registry runtime", () => {
     );
 
     const started = await startProcessProviderRegistryRuntime({
-      [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: zcodeBuiltinFilePath,
+      [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: lingBuiltinFilePath,
       [LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: personalFilePath,
     });
 
@@ -400,7 +400,7 @@ describe("process provider registry runtime", () => {
     started?.accountSource.replace(
       {
         revision: "account-access-1",
-        basedOnZCodeBuiltinRevision: started!.snapshot.config.zcodeBuiltinRevision,
+        basedOnLingBuiltinRevision: started!.snapshot.config.lingBuiltinRevision,
         providers: new ProviderConfigMap([
           [
             "account",
@@ -422,7 +422,7 @@ describe("process provider registry runtime", () => {
     const beforeSwitch = await started.accountSource.read();
     const switched = parseProcessAccountProviderConfigSnapshot({
       revision: "account-access-2",
-      basedOnZCodeBuiltinRevision: beforeSwitch.basedOnZCodeBuiltinRevision,
+      basedOnLingBuiltinRevision: beforeSwitch.basedOnLingBuiltinRevision,
       providers: Object.fromEntries(
         [...beforeSwitch.providers.entries()].map(([id, config]) => [id, config.toJSON()]),
       ),
@@ -437,9 +437,9 @@ describe("process provider registry runtime", () => {
 
   it("Standalone 从账号凭据生成 Account Overlay，并在请求前返回当前 API Key", async () => {
     const root = await temporaryDirectory();
-    const zcodeBuiltinFilePath = join(root, "zcode-builtin.json");
+    const lingBuiltinFilePath = join(root, "ling-builtin.json");
     const personalFilePath = join(root, "personal.json");
-    const credentialStore = createSharedZCodeCredentialStore({
+    const credentialStore = createSharedLingCredentialStore({
       baseDir: join(root, "home"),
       env: { LING_CREDENTIAL_SECRET: "process-registry-test" },
     });
@@ -450,9 +450,9 @@ describe("process provider registry runtime", () => {
       accountIdentity,
     });
     await writeFile(
-      zcodeBuiltinFilePath,
+      lingBuiltinFilePath,
       JSON.stringify(
-        zcodeBuiltinRelease({
+        lingBuiltinRelease({
           providers: {
             [providerId]: {
               group: "zai-family",
@@ -514,7 +514,7 @@ describe("process provider registry runtime", () => {
 
     const started = await startProcessProviderRegistryRuntime(
       {
-        [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: zcodeBuiltinFilePath,
+        [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: lingBuiltinFilePath,
         [LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: personalFilePath,
       },
       { standalone: { credentialStore } },
@@ -575,12 +575,12 @@ describe("process provider registry runtime", () => {
 
   it("Standalone 首次账号凭据读取失败时仍以 fail-closed Account 启动 Personal API Provider", async () => {
     const root = await temporaryDirectory();
-    const zcodeBuiltinFilePath = join(root, "zcode-builtin.json");
+    const lingBuiltinFilePath = join(root, "ling-builtin.json");
     const personalFilePath = join(root, "personal.json");
     await writeFile(
-      zcodeBuiltinFilePath,
+      lingBuiltinFilePath,
       JSON.stringify(
-        zcodeBuiltinRelease({
+        lingBuiltinRelease({
           providers: {},
           templates: {
             api: {
@@ -589,7 +589,7 @@ describe("process provider registry runtime", () => {
               builtinModelIds: ["model-a"],
             },
           },
-          models: [completeZCodeBuiltinModelRule()],
+          models: [completeLingBuiltinModelRule()],
         }),
       ),
       "utf8",
@@ -616,11 +616,11 @@ describe("process provider registry runtime", () => {
       loadMany: vi.fn(async () => {
         throw accountError;
       }),
-    } as unknown as SharedZCodeCredentialStore;
+    } as unknown as SharedLingCredentialStore;
 
     const started = await startProcessProviderRegistryRuntime(
       {
-        [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: zcodeBuiltinFilePath,
+        [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: lingBuiltinFilePath,
         [LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: personalFilePath,
       },
       { standalone: { credentialStore, onAccountInitializationError } },
@@ -633,17 +633,17 @@ describe("process provider registry runtime", () => {
 
   it("只有显式开启 Standalone 导入时才迁移旧 CLI 用户 Provider", async () => {
     const root = await temporaryDirectory();
-    const zcodeBuiltinFilePath = join(root, "zcode-builtin.json");
+    const lingBuiltinFilePath = join(root, "ling-builtin.json");
     const personalFilePath = join(root, "personal.json");
     const legacyFilePath = join(root, "legacy-cli.json");
     await writeFile(
-      zcodeBuiltinFilePath,
+      lingBuiltinFilePath,
       JSON.stringify(
-        zcodeBuiltinRelease({
+        lingBuiltinRelease({
           providers: {},
           templates: {},
           // Personal Provider 仍由 Built-in 通用规则补齐静态模型事实；迁移器只搬运旧文件显式字段。
-          models: [completeZCodeBuiltinModelRule()],
+          models: [completeLingBuiltinModelRule()],
         }),
       ),
       "utf8",
@@ -670,7 +670,7 @@ describe("process provider registry runtime", () => {
       "utf8",
     );
     const env = {
-      [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: zcodeBuiltinFilePath,
+      [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: lingBuiltinFilePath,
       [LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: personalFilePath,
     };
 
@@ -752,12 +752,12 @@ describe("process provider registry runtime", () => {
 });
 
 async function temporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-process-provider-registry-"));
+  const directory = await mkdtemp(join(tmpdir(), "ling-process-provider-registry-"));
   temporaryDirectories.push(directory);
   return directory;
 }
 
-function completeZCodeBuiltinModelRule() {
+function completeLingBuiltinModelRule() {
   return {
     modelMatch: ".*",
     config: {
@@ -790,7 +790,7 @@ function completeZCodeBuiltinModelRule() {
   } as const;
 }
 
-function zcodeBuiltinRelease(input: {
+function lingBuiltinRelease(input: {
   readonly providers: object;
   readonly templates: object;
   readonly models: readonly unknown[];

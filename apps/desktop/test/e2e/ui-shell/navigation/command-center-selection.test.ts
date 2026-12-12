@@ -18,8 +18,8 @@ describe("Command Center 重名任务选中", () => {
         (row) => row.textContent,
       ),
       tabs: (
-        window as typeof window & { __zcodeTabStoreE2E?: { getState(): unknown } }
-      ).__zcodeTabStoreE2E?.getState(),
+        window as typeof window & { __lingTabStoreE2E?: { getState(): unknown } }
+      ).__lingTabStoreE2E?.getState(),
     }));
     await writeFile(
       join(process.env.LING_E2E_ARTIFACT_DIR!, "command-center-state.json"),
@@ -33,13 +33,13 @@ describe("Command Center 重名任务选中", () => {
     // 同时接受统一 runner 与旧手工入口的隔离 HOME，禁止写入日常用户目录。
     if (
       !home ||
-      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("zcode-command-center-"))
+      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("ling-command-center-"))
     ) {
       throw new Error("需要隔离 E2E HOME");
     }
     // 纯列表 fixture：在隔离索引准备重名任务，不恢复合成会话或发送模型请求。
     // node:sqlite 仅提供同步接口，短事务结束后立即关闭连接。
-    const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"));
+    const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
     try {
       const now = Date.now();
       const insert = db.prepare(`

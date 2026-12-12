@@ -221,7 +221,7 @@ export function createExploreSubagentPort(options: ExploreSubagentPortOptions): 
             ? { onChildSessionReady: launchOptions.onChildSessionReady }
             : {}),
         });
-      // Agent 总在后台运行（开关打开）：本次执行禁止后台时改为前台运行，不报错（07-subagent.md「ZCode 当前实现」）。
+      // Agent 总在后台运行（开关打开）：本次执行禁止后台时改为前台运行，不报错（07-subagent.md「Ling 当前实现」）。
       // 不能沿用下面的报错分支：总在后台时每个 Agent 调用都“请求后台”，禁止后台的执行里会全部失败。
       if (rawRequest.alwaysBackground === true) {
         return launchOptions?.modelOverride?.background === "deny"
@@ -1259,7 +1259,7 @@ async function sendMessageToLocalAgent(
     task = registry.get(request.to) ?? restored;
   }
   if (!task || task.type !== "local_agent") {
-    // 文字（2026-11-14，07-subagent.md）：ZCode 没有列出可联系对象的工具，第二行指向 Agent 结果里的 agentId。
+    // 文字（2026-11-14，07-subagent.md）：Ling 没有列出可联系对象的工具，第二行指向 Agent 结果里的 agentId。
     return createSendMessageFailure(
       request,
       `No agent named '${request.to}' is reachable.\nUse the agentId returned in the Agent result to message a local agent.`,
@@ -2575,7 +2575,7 @@ async function writeAgentOutputFiles(
 }
 
 function resolveAgentOutputRootDir(outputRootDir: string | undefined): string {
-  return outputRootDir ?? join(tmpdir(), "zcode-agents");
+  return outputRootDir ?? join(tmpdir(), "ling-agents");
 }
 
 export type SubagentRunMetadataStatus = "running" | "completed" | "failed" | "stopped";

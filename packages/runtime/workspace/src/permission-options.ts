@@ -1,5 +1,5 @@
 import type { PermissionOptionsPolicy, PermissionUpdate } from "@ling/contracts";
-import { OFFICIAL_CUA_PERMISSION_RULE_TOOL_NAME, type ZCodePermissionOption } from "@ling/shared";
+import { OFFICIAL_CUA_PERMISSION_RULE_TOOL_NAME, type LingPermissionOption } from "@ling/shared";
 
 const PROJECT_RULE_INPUT_KEYS = ["command", "url", "file_path", "path", "pattern"] as const;
 
@@ -37,14 +37,14 @@ interface PermissionOptionSource {
  */
 export function buildProtocolPermissionOptions(
   source: PermissionOptionSource,
-): ZCodePermissionOption[] {
+): LingPermissionOption[] {
   const permissionUpdates = source.suggestedPermissionUpdates?.length
     ? source.suggestedPermissionUpdates
     : defaultPermissionUpdates(source);
   const officialCuaProjectScope = permissionUpdates.some((update) =>
     update.rules.some((rule) => rule.toolName === OFFICIAL_CUA_PERMISSION_RULE_TOOL_NAME),
   );
-  const options: ZCodePermissionOption[] = [
+  const options: LingPermissionOption[] = [
     {
       kind: "allow_once",
       name: "Allow once",
@@ -56,7 +56,7 @@ export function buildProtocolPermissionOptions(
     },
     // 工具可以声明 no-always-allow：每次调用都是不同代码时，持久规则不是"记住这次决定"，
     // 而是把这道确认永久关掉。session-always-allow 则换成会话作用域的免确认：response 里
-    // **没有** permissionUpdates——wire 上 zcodePermissionUpdateSchema 是 strict，会话语义由
+    // **没有** permissionUpdates——wire 上 lingPermissionUpdateSchema 是 strict，会话语义由
     // broker 在应答侧合成为 sessionPermissionUpdates（纯内存，绝不落项目规则）。
     ...(source.optionsPolicy === "no-always-allow"
       ? []

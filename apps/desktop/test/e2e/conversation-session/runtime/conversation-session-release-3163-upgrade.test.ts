@@ -44,7 +44,7 @@ async function archiveHash(
   const digest = createHash("sha256");
   const archive = join(
     root,
-    `apps/desktop/mock-cdn/releases/${version}/zcode-server-linux-${targetArch}.tar.gz`,
+    `apps/desktop/mock-cdn/releases/${version}/ling-server-linux-${targetArch}.tar.gz`,
   );
   for await (const chunk of createReadStream(archive)) digest.update(chunk);
   return digest.digest("hex");

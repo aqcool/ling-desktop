@@ -27,7 +27,7 @@ export function createCwdCapturePlan(
 
   const cwdCaptureDir = tmpdir();
   mkdirSync(cwdCaptureDir, { recursive: true });
-  const cwdFilePath = join(cwdCaptureDir, `zcode-${crypto.randomUUID()}-cwd`);
+  const cwdFilePath = join(cwdCaptureDir, `ling-${crypto.randomUUID()}-cwd`);
 
   // 每次 Bash 仍启动新 shell；成功后只把最终 pwd -P 写回主进程，不能持久化 env/alias/function。
   // 默认 shell、hooks、background command 不走这个分支，避免改变其它执行面。
@@ -51,18 +51,18 @@ export function createCwdCapturePlan(
 function createPosixCwdCaptureCommand(command: string, cwdFilePath: string): string {
   return [
     command,
-    "__zcode_status=$?",
-    `if [ "$__zcode_status" -eq 0 ]; then pwd -P > ${shellQuote(cwdFilePath)}; fi`,
-    'exit "$__zcode_status"',
+    "__ling_status=$?",
+    `if [ "$__ling_status" -eq 0 ]; then pwd -P > ${shellQuote(cwdFilePath)}; fi`,
+    'exit "$__ling_status"',
   ].join("\n");
 }
 
 function createWindowsCmdCwdCaptureCommand(command: string, cwdFilePath: string): string {
   return [
     command,
-    'set "__zcode_status=%ERRORLEVEL%"',
-    `if "%__zcode_status%"=="0" cd > ${cmdQuote(cwdFilePath)}`,
-    "exit /b %__zcode_status%",
+    'set "__ling_status=%ERRORLEVEL%"',
+    `if "%__ling_status%"=="0" cd > ${cmdQuote(cwdFilePath)}`,
+    "exit /b %__ling_status%",
   ].join("\r\n");
 }
 

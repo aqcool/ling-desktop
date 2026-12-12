@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Logger } from "@ling/contracts";
-import type { SharedZCodeCredentialStore } from "@ling/adapters/auth";
+import type { SharedLingCredentialStore } from "@ling/adapters/auth";
 import { resolveProcessProviderEndpointRoutingPort } from "../src/provider-endpoint-routing.js";
 
 describe("resolveProcessProviderEndpointRoutingPort", () => {
   it("keeps injected credential owners separate while reusing one owner's port", () => {
-    const firstStore = { load: vi.fn(async () => null) } as unknown as SharedZCodeCredentialStore;
-    const secondStore = { load: vi.fn(async () => null) } as unknown as SharedZCodeCredentialStore;
-    const create = (credentialStore: SharedZCodeCredentialStore) =>
+    const firstStore = { load: vi.fn(async () => null) } as unknown as SharedLingCredentialStore;
+    const secondStore = { load: vi.fn(async () => null) } as unknown as SharedLingCredentialStore;
+    const create = (credentialStore: SharedLingCredentialStore) =>
       resolveProcessProviderEndpointRoutingPort({
         env: { LING_ENV: "production", LING_BASE_URL: "https://credential-owner.example.test" },
         logger,

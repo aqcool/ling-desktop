@@ -21,8 +21,8 @@ async function fixture() {
 }
 const paths = [
   "/workspace/.ling/agents/reviewer.md",
-  String.raw`D:\workspace\.zcode\agents\reviewer.md`,
-  String.raw`\\server\share\workspace\.zcode\agents\reviewer.md`,
+  String.raw`D:\workspace\.ling\agents\reviewer.md`,
+  String.raw`\\server\share\workspace\.ling\agents\reviewer.md`,
 ];
 const message = (path: string, pid = 42) =>
   [

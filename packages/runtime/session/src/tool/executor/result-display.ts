@@ -151,7 +151,7 @@ function boundJsonText(
  * JSON 文本（服务端 `ToolError.Error()`）。这里只读该标识，不解析普通错误文案。
  *
  * 仅在 `metadata.official` 为真时才会走到，而该标记只对 **http** 官方 MCP 置位——那种形态的
- * 响应来自已校验 origin 的 ZCode 后端。stdio 官方 MCP 与第三方 MCP 塞同样的 payload 一律忽略：
+ * 响应来自已校验 origin 的 Ling 后端。stdio 官方 MCP 与第三方 MCP 塞同样的 payload 一律忽略：
  * 它们的结果由插件进程自己产出，可以伪造一条 Coding Plan 提示误导用户去购买。
  */
 function readOfficialMcpUnavailable(
@@ -308,7 +308,7 @@ const MAX_CUA_INLINE_MEDIA_TOTAL_BYTES = 512 * 1024;
 
 function readCuaToolName(toolName: string): string | undefined {
   // 兼容两种 CUA 工具命名：直接的 `mcp__computer_use__<action>` 与 plugin
-  // 命名空间形式 `mcp__plugin_zcode-cua_computer-use__<action>`。
+  // 命名空间形式 `mcp__plugin_ling-cua_computer-use__<action>`。
   // 归一化（小写 + `-`→`_`）后：名字包含 `computer_use`，且 action 是最后一个 `__` 之后的子串。
   const normalized = toolName.trim().toLowerCase().replaceAll("-", "_");
   if (!normalized.includes("computer_use")) return undefined;
@@ -408,7 +408,7 @@ function safeJson(value: unknown): string {
 /**
  * 读取宿主写入的 CUA 目标应用身份。
  *
- * 只认 `zcode/nodeReplCuaApp`：producer 自己的 `zcode.cua/app-associations-v1` 也可能出现在
+ * 只认 `ling/nodeReplCuaApp`：producer 自己的 `ling.cua/app-associations-v1` 也可能出现在
  * `_meta` 里，但那个键经模型可写的 `nodeRepl.setResponseMeta` /
  * `nodeRepl.emitStructuredResult` 同样能到达，宿主已在 toMcpRunResult 里把它删掉。这里不做
  * 第二次兜底解析，避免把已经判定为不可信的来源重新接回展示面。

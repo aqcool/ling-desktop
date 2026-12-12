@@ -18,7 +18,7 @@ import { createTestSessionEventStore } from "./test-event-store.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
 
 // 前台 Agent 在 child 就绪前被停止：父会话的子代理事件必须成对，不能留下没有终态的运行中子代理。
-// 规格见 tools/zcode-cli/docs/design/v2/tool/07-subagent.md 执行流程第 11 步。
+// 规格见 tools/ling-cli/docs/design/v2/tool/07-subagent.md 执行流程第 11 步。
 
 const STOP_KINDS = [
   {
@@ -422,8 +422,8 @@ function createRunnerHarness(options: RunnerHarnessOptions) {
       turnId,
     },
     turnId,
-    workingDirectory: "/tmp/zcode-subagent-startup-stop",
-    workspaceRoot: "/tmp/zcode-subagent-startup-stop",
+    workingDirectory: "/tmp/ling-subagent-startup-stop",
+    workspaceRoot: "/tmp/ling-subagent-startup-stop",
   });
   return { agentId, emitted, log, parentToolCallId, port, request };
 }
@@ -464,7 +464,7 @@ function createRuntimeHarness() {
       },
       titleGeneration: { enabled: false },
       workingDirectory: "/workspace/project",
-      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「ZCode 当前实现」）。
+      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「Ling 当前实现」）。
       subagents: { alwaysBackground: false },
     },
     {

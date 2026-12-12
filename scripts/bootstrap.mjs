@@ -67,15 +67,15 @@ function resolveBootstrapWithRemoteEnv(baseEnv = process.env) {
 
   // 修复原因：默认 dev:desktop 使用生产账号；远程构建若沿用通用 test 默认值，
   // 会把生产凭据发往测试模型地址并返回 401。入口统一选择环境并传给所有构建子进程。
-  const zcodeEnv = baseEnv.LING_ENV?.trim().toLowerCase() || "production";
-  if (zcodeEnv !== "test" && zcodeEnv !== "production") {
-    throw new Error(`Invalid LING_ENV for bootstrap:with-remote: ${zcodeEnv}`);
+  const lingEnv = baseEnv.LING_ENV?.trim().toLowerCase() || "production";
+  if (lingEnv !== "test" && lingEnv !== "production") {
+    throw new Error(`Invalid LING_ENV for bootstrap:with-remote: ${lingEnv}`);
   }
 
   const pathEntries = [resolvePinnedNodeBin(), resolveUserPnpmBin()].filter(Boolean);
 
   return {
-    LING_ENV: zcodeEnv,
+    LING_ENV: lingEnv,
     // bootstrap:with-remote 是手动远程资源初始化入口，自动化等非 TTY 环境里
     // pnpm install 可能要求确认清理 node_modules。只在该入口禁用确认，不改变 CI/生产构建命令。
     HUSKY: "0",

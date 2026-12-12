@@ -1,5 +1,5 @@
 import { memo, useCallback, useState, useSyncExternalStore } from "react";
-import type { WorkspaceMcpAdmissionSnapshotState } from "@ling/shared/zcode-protocol-v4";
+import type { WorkspaceMcpAdmissionSnapshotState } from "@ling/shared/ling-protocol-v4";
 import { getWorkspaceKey } from "@/lib/workspaceKey.js";
 import {
   TID_V4_WORKSPACE_MCP_PENDING_TRIGGER,
@@ -16,7 +16,7 @@ import {
 import { Anchor, Cable } from "lucide-react";
 import { Button } from "@/components/ui/button.js";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import {
   setPendingSettingsSectionIntent,
   setPendingSettingsPluginIntent,
@@ -69,7 +69,7 @@ export const WorkspaceHookPendingIndicator = memo(function WorkspaceHookPendingI
   worktreeCwd,
   admission,
 }: WorkspaceHookPendingIndicatorProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const openSettingsTab = useOptionalTabStore((state) => state.openSettingsTab);
   const commandBindings = useWorkspaceHookReviewStore((state) => state.commandBindings);
   const [open, setOpen] = useState(false);
@@ -215,7 +215,7 @@ export const WorkspaceMcpPendingIndicator = memo(function WorkspaceMcpPendingInd
   workspaceIdentity?: string;
   admission: WorkspaceMcpAdmissionSnapshotState;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const openSettingsTab = useOptionalTabStore((state) => state.openSettingsTab);
   const [open, setOpen] = useState(false);
   const workspaceKey = getWorkspaceKey(workspacePath, workspaceIdentity);

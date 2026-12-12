@@ -29,14 +29,14 @@
 | Developer intent / capability | M1 通用与编程模式的展示差异与面板保留                                                                   |
 | Change layer                  | presentation、option-source、draft-default、validation、persistence                                     |
 | Operating mode                | implementation-handoff；按已确认的产品语义补齐收尾验证                                                  |
-| Primary seeds                 | `createZCodeStore`、`useIsGeneralMode`、`useAppPanels`、`ToolCallBlockComponent`、`ConversationRowView` |
+| Primary seeds                 | `createLingStore`、`useIsGeneralMode`、`useAppPanels`、`ToolCallBlockComponent`、`ConversationRowView` |
 | Out of scope                  | 模型提示词、产物管理、统一文件预览、设置按钮位移、修改 continuous/replayable 协议                       |
 
 ## UI Surface Matrix
 
 | 用户场景 / UI 入口      | 共享实现                                                 | 展示/权威 owner、默认与落点           | 校验 / 提交动作                     | 模式边界 / 隔离不变量                      |
 | ----------------------- | -------------------------------------------------------- | ------------------------------------- | ----------------------------------- | ------------------------------------------ |
-| 设置外观 / 头像菜单切换 | `settingsCodePreview` / `WorkspaceSidebarFooter`         | ZCodeStore；默认 coding；localStorage | setInterfaceMode / 现有广播         | Desktop/Web 共用；不改任务模式、模型或权限 |
+| 设置外观 / 头像菜单切换 | `settingsCodePreview` / `WorkspaceSidebarFooter`         | LingStore；默认 coding；localStorage | setInterfaceMode / 现有广播         | Desktop/Web 共用；不改任务模式、模型或权限 |
 | 查看命令与文件修改      | `ToolCallBlocks` 四个 renderer                           | 原始 tool 节点，只派生展示            | canToggle/forceOpen、标题与详情过滤 | 不删除原始结果；文件点击仍沿用既有预览     |
 | 思考 / 正式回答         | `ConversationRowView` / `MessageResponse`                | 原始 row；代码预览偏好                | 思考原文展示、forceCodeWrap         | 流式/完成均应用；不写回原文                |
 | 状态 Git 区 / 轮次汇总  | `conversationStatusPanelModel` / `ConversationTurnGroup` | 原始 Git 与任务投影                   | 隐藏 Git model / 汇总               | 不停止 Git 查询或改写仓库                  |
@@ -61,7 +61,7 @@
 
 ## State Owners And Commit Sinks
 
-详见 [功能 spec](../ui/general-coding-mode.md) 的状态图。ZCodeStore 拥有模式；useAppPanels/taskSidePaneMemory 拥有面板；TerminalSession 拥有 PTY；CLI/runtime 拥有原始任务数据。设置服务环境修复只改变显式 Dev home 下的配置位置。
+详见 [功能 spec](../ui/general-coding-mode.md) 的状态图。LingStore 拥有模式；useAppPanels/taskSidePaneMemory 拥有面板；TerminalSession 拥有 PTY；CLI/runtime 拥有原始任务数据。设置服务环境修复只改变显式 Dev home 下的配置位置。
 
 ## Must-Preserve Invariants
 
@@ -146,7 +146,7 @@
 
 ```bash
 LING_E2E_MANUAL_REVIEW=1 \
-LING_BUILTIN_PROVIDER_CONFIG_FILE="$PWD/packages/provider-node/resources/zcode-builtin.json" \
+LING_BUILTIN_PROVIDER_CONFIG_FILE="$PWD/packages/provider-node/resources/ling-builtin.json" \
   mise exec -- pnpm --filter @ling/desktop test:e2e -- \
   --spec './test/e2e/ui-shell/manual-review/pending/general-coding-mode.test.ts'
 ```

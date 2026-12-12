@@ -28,7 +28,7 @@ import type {
   PendingTurnAttachment,
   WorktreeCreationFact,
 } from "@ling/contracts";
-import type { ZCodeProviderAccountAccess } from "@ling/shared";
+import type { LingProviderAccountAccess } from "@ling/shared";
 import type { EffectiveModelSelectionResult } from "@ling/shared/model-selection";
 import type { RuntimeMessageEntry } from "../agent/message-history.js";
 import type { ProviderToolRound } from "./provider-tool-rounds/contract.js";
@@ -158,7 +158,7 @@ export interface AgentRuntimeConfig {
     enabled?: boolean;
     /**
      * Agent 工具总在后台运行（模型可见输入没有 run_in_background）。缺省 true；只有 false 回到旧形态：
-     * 可选 run_in_background，省略时前台。创建 runtime 时固定（07-subagent.md「ZCode 当前实现」）。
+     * 可选 run_in_background，省略时前台。创建 runtime 时固定（07-subagent.md「Ling 当前实现」）。
      */
     alwaysBackground?: boolean;
     // foreground subagent 没有任何 child 事件的最大静默时间；默认对齐模型流 idle timeout。
@@ -191,7 +191,7 @@ export interface AgentRuntimeConfig {
   runtimeFeatures?: {
     /**
      * 是否注册 node_repl 工具（js）。
-     * 由 bootstrap 根据 ZCode 官方插件启停推导，不由普通插件 manifest 自声明。
+     * 由 bootstrap 根据 Ling 官方插件启停推导，不由普通插件 manifest 自声明。
      */
     nodeRepl?: boolean;
     /**
@@ -239,7 +239,7 @@ export interface AgentRuntimeConfig {
   taskType?: SessionTaskType;
   /**
    * 动态工作流灰度门（docs/dynamic-workflow/launch.md「Gray release」）：Host 判定后经
-   * ZCode Protocol 下发，runtime 只消费。**缺席即开启**（进程内嵌入方靠这个极性）；
+   * Ling Protocol 下发，runtime 只消费。**缺席即开启**（进程内嵌入方靠这个极性）；
    * 独立 CLI 的 TUI 与 headless 按 --workflow-mode 显式传 true/false（缺省 disabled，DWG-04），
    * workflow_child 继承父配置。
    * false 会关闭十个工作流工具，不改变其他工具的注册策略。
@@ -272,7 +272,7 @@ export interface AgentRuntimeConfig {
     userInstructions?: ResolvedUserInstructions;
   };
   outputStyle?: OutputStylePromptConfig;
-  agentName?: string; // Default: "zcode-agent"
+  agentName?: string; // Default: "ling-agent"
   workingDirectory?: string; // Required for context builder
   /** 本次运行的附加目录，仅用于环境 prompt 展示，不参与配置发现或持久化。 */
   additionalDirectories?: readonly string[];
@@ -493,7 +493,7 @@ export type RuntimeModelFactory = (input: RuntimeModelFactoryInput) => Model;
 export interface ProviderRuntimeHeadersPort {
   shouldRefreshBeforeModelRequest?(input: { providerId: string; modelId: string }): boolean;
   refreshBeforeModelRequest(input: {
-    accountAccess?: ZCodeProviderAccountAccess;
+    accountAccess?: LingProviderAccountAccess;
     expectedAccountScope?: string;
     rejectedProjectTokenFingerprint?: string;
     abortSignal?: AbortSignal;

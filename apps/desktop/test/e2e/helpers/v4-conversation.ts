@@ -116,8 +116,8 @@ export async function pickV4ComposerFiles(paths: string[]) {
 interface PrepareV4ConversationE2EOptions {
   resetDraftBeforeProvider?: boolean;
   skipProvider?: boolean;
-  /** 跳过 ensureV4ShellReady 的 ZCodeProject 等待。已登录冷启（真实凭据 seed 后 reloadSession）
-   * 的 app 按 startupWorkspace 语义落在 conversation backing workspace，ZCodeProject 永远不出现；
+  /** 跳过 ensureV4ShellReady 的 LingProject 等待。已登录冷启（真实凭据 seed 后 reloadSession）
+   * 的 app 按 startupWorkspace 语义落在 conversation backing workspace，LingProject 永远不出现；
    * 调用方需自行等待 v4 shell 就绪（如侧栏新任务按钮）。见 ANALYSIS r3-rerun §46。 */
   skipShellReady?: boolean;
   /** 跳过职业引导时保留营销投放弹窗，供断言弹窗本身的营销用例使用。 */
@@ -211,11 +211,11 @@ export async function waitForV4WorkspacePresentationReady(
         (targetPath, caseInsensitive) => {
           const workspaces = (
             window as Window & {
-              __zcodeSessionStoreE2E?: {
+              __lingSessionStoreE2E?: {
                 getState(): { workspaces: Record<string, { slashCommands?: unknown[] }> };
               };
             }
-          ).__zcodeSessionStoreE2E?.getState().workspaces;
+          ).__lingSessionStoreE2E?.getState().workspaces;
           // Windows 路径大小写不敏感，store key 可能与夹具路径的盘符/目录大小写不同。
           const normalize = (path: string) => (caseInsensitive ? path.toLowerCase() : path);
           return Object.entries(workspaces ?? {}).some(
@@ -261,9 +261,9 @@ async function ensureV4PreparationDraft(options: PrepareV4ConversationE2EOptions
       const input = pane?.querySelector<HTMLElement>(`[data-testid="${inputId}"]`);
       const activePath = (
         window as Window & {
-          __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
+          __lingTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
         }
-      ).__zcodeTabStoreE2E?.getState().activeWorkspacePath;
+      ).__lingTabStoreE2E?.getState().activeWorkspacePath;
       return Boolean(
         pane?.dataset.sessionId === "draft" &&
         input?.getClientRects().length &&
@@ -471,7 +471,7 @@ export async function getV4ConversationState(): Promise<V4ConversationStateSnaps
 
 /**
  * v4 composer 输入（M5 起为 Lexical contenteditable）：写入走
- * setInputValueByTestIdDom 的 __zcodeLexicalInputE2E bridge 分支（驱动真实 editor state）。
+ * setInputValueByTestIdDom 的 __lingLexicalInputE2E bridge 分支（驱动真实 editor state）。
  */
 export async function sendV4Prompt(prompt: string) {
   const resendOnDraftRegeneration = consumeDraftRegenerationResend();
@@ -601,8 +601,8 @@ async function isDraftRegenerationSendFailure(since: number): Promise<boolean> {
             properties?: Record<string, unknown>;
           };
           const events =
-            (window as Window & { __zcodeArmsCustomEventsE2E?: SendFunnelEvent[] })
-              .__zcodeArmsCustomEventsE2E ?? [];
+            (window as Window & { __lingArmsCustomEventsE2E?: SendFunnelEvent[] })
+              .__lingArmsCustomEventsE2E ?? [];
           const click = events.find(
             (event) => event.name === "send_click" && (event.recordedAt ?? 0) >= sinceMs,
           );
@@ -661,7 +661,7 @@ export async function sendV4PromptAndWaitAccepted(
       (paneTestId, inputTestId, sendTestId, timelineTestId, marker) => {
         const pane = document.querySelector<HTMLElement>(`[data-testid="${paneTestId}"]`);
         const input = pane?.querySelector<
-          HTMLElement & { __zcodeLexicalInputE2E?: { getText: () => string } }
+          HTMLElement & { __lingLexicalInputE2E?: { getText: () => string } }
         >(`[data-testid="${inputTestId}"]`);
         const send = pane?.querySelector<HTMLButtonElement>(`[data-testid="${sendTestId}"]`);
         const timeline = pane?.querySelector<HTMLElement>(`[data-testid="${timelineTestId}"]`);
@@ -673,7 +673,7 @@ export async function sendV4PromptAndWaitAccepted(
             (row.innerText || row.textContent || "").includes(marker),
         );
         return {
-          composerText: input?.__zcodeLexicalInputE2E?.getText() ?? null,
+          composerText: input?.__lingLexicalInputE2E?.getText() ?? null,
           paneExists: Boolean(pane),
           sendDisabled: send?.disabled ?? null,
           sessionId: pane?.getAttribute("data-session-id") ?? null,
@@ -1194,13 +1194,13 @@ export function getLatestV4CommandAck(type: string): Promise<{
     const entries =
       (
         window as Window & {
-          __zcodeV4CommandAcksE2E?: Array<{
+          __lingV4CommandAcksE2E?: Array<{
             type: string;
             status: string;
             reasonCode?: string;
           }>;
         }
-      ).__zcodeV4CommandAcksE2E ?? [];
+      ).__lingV4CommandAcksE2E ?? [];
     return [...entries].reverse().find((entry) => entry.type === commandType) ?? null;
   }, type);
 }
@@ -1331,7 +1331,7 @@ export function getV4DraftThoughtState(workspacePath: string): Promise<{
   return browser.execute(
     (path, modelTestId) => {
       const e2eWindow = window as Window & {
-        __zcodeSessionStoreE2E?: {
+        __lingSessionStoreE2E?: {
           getState: () => {
             getWorkspaceState?: (workspacePath: string) => {
               configOptions?: Array<{
@@ -1344,7 +1344,7 @@ export function getV4DraftThoughtState(workspacePath: string): Promise<{
         };
       };
       const options =
-        e2eWindow.__zcodeSessionStoreE2E?.getState().getWorkspaceState?.(path).configOptions ?? [];
+        e2eWindow.__lingSessionStoreE2E?.getState().getWorkspaceState?.(path).configOptions ?? [];
       const model = options.find((option) => option.category === "model");
       const thought = options.find((option) => option.category === "thought_level");
       const v4Config = document.querySelector<HTMLElement>(`[data-testid="${modelTestId}"]`);
@@ -2128,7 +2128,7 @@ export async function waitForV4PaneById(
 /** pane 作用域内写 composer 文本并点发送（同 sendV4Prompt，但按 paneId 收口）。 */
 export async function sendV4PromptInPane(paneId: string, prompt: string) {
   const paneShellTestId = testId(TID_V4_PANE_SHELL, paneId);
-  // M5：composer 为 Lexical contenteditable——写入走编辑器挂载的 __zcodeLexicalInputE2E
+  // M5：composer 为 Lexical contenteditable——写入走编辑器挂载的 __lingLexicalInputE2E
   // bridge（驱动真实 editor state）；bridge.focus() 同时驱动 Focus 层 → composer 归属该 pane。
   await browser.waitUntil(
     async () =>
@@ -2139,13 +2139,13 @@ export async function sendV4PromptInPane(paneId: string, prompt: string) {
           if (!element) return false;
           const bridge = (
             element as HTMLElement & {
-              __zcodeLexicalInputE2E?: {
+              __lingLexicalInputE2E?: {
                 focus: () => void;
                 getText: () => string;
                 setText: (text: string) => void;
               };
             }
-          ).__zcodeLexicalInputE2E;
+          ).__lingLexicalInputE2E;
           if (!bridge) return false;
           bridge.focus();
           bridge.setText(nextValue);
@@ -2457,8 +2457,8 @@ export function getV4ComposerText(): Promise<string | null> {
   return browser.execute((inputTestId) => {
     const element = document.querySelector<HTMLElement>(`[data-testid="${inputTestId}"]`);
     const bridge = (
-      element as (HTMLElement & { __zcodeLexicalInputE2E?: { getText: () => string } }) | null
-    )?.__zcodeLexicalInputE2E;
+      element as (HTMLElement & { __lingLexicalInputE2E?: { getText: () => string } }) | null
+    )?.__lingLexicalInputE2E;
     return bridge ? bridge.getText() : null;
   }, TID_V4_COMPOSER_INPUT);
 }

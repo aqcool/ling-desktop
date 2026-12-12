@@ -1,8 +1,8 @@
-import type { ZCodePromptAttachment } from "@ling/shared";
+import type { LingPromptAttachment } from "@ling/shared";
 
 export function deriveSessionTitle(
   content: string,
-  attachments: readonly ZCodePromptAttachment[],
+  attachments: readonly LingPromptAttachment[],
 ): string {
   if (content.length > 0) {
     return content.slice(0, 50) + (content.length > 50 ? "..." : "");

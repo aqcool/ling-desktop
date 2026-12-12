@@ -88,12 +88,12 @@ export const PUBLIC_LING_ERROR_CODES = [
   SOURCE_SERVER_CONTROL_UNRESPONSIVE_ERROR_CODE,
 ] as const;
 
-export type PublicZCodeErrorCode = (typeof PUBLIC_LING_ERROR_CODES)[number];
+export type PublicLingErrorCode = (typeof PUBLIC_LING_ERROR_CODES)[number];
 
-export const publicZCodeErrorCodeSchema = z.enum(PUBLIC_LING_ERROR_CODES);
+export const publicLingErrorCodeSchema = z.enum(PUBLIC_LING_ERROR_CODES);
 
-const publicZCodeErrorCodeSet = new Set<string>(PUBLIC_LING_ERROR_CODES);
+const publicLingErrorCodeSet = new Set<string>(PUBLIC_LING_ERROR_CODES);
 
-export function isPublicZCodeErrorCode(value: unknown): value is PublicZCodeErrorCode {
-  return typeof value === "string" && publicZCodeErrorCodeSet.has(value);
+export function isPublicLingErrorCode(value: unknown): value is PublicLingErrorCode {
+  return typeof value === "string" && publicLingErrorCodeSet.has(value);
 }

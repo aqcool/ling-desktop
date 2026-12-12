@@ -7,7 +7,7 @@ import {
 } from "@ling/shared";
 import { useOptionalServices } from "@/hooks/useServices.js";
 import { isRemoteWorkspaceDisconnectedError } from "@/lib/remoteWorkspaceServiceError.js";
-import { useZCodeStoreWithDefault } from "@/store/StoreProvider.js";
+import { useLingStoreWithDefault } from "@/store/StoreProvider.js";
 import { logger } from "@/logger.js";
 import {
   resolveEnterpriseCodingPlanProductList,
@@ -99,7 +99,7 @@ export function useEnterpriseCodingPlanProducts({
 }) {
   const services = useOptionalServices();
   const service = services?.codingPlanSubscriptionService;
-  const authScope = useZCodeStoreWithDefault(
+  const authScope = useLingStoreWithDefault(
     (state) => (state.user ? state.user.id + ":" + state.authSessionSeq : "signed-out"),
     "unscoped",
   );

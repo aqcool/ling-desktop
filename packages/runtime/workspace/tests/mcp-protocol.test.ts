@@ -4,23 +4,23 @@ import { join } from "node:path";
 import type { McpPort } from "@ling/contracts";
 import { describe, expect, it, vi } from "vitest";
 import {
-  zcodeMcpListResultSchema,
-  zcodeMcpListParamsSchema,
-  zcodeProtocolMethods,
-  zcodeProtocolSessionMethodContracts,
+  lingMcpListResultSchema,
+  lingMcpListParamsSchema,
+  lingProtocolMethods,
+  lingProtocolSessionMethodContracts,
 } from "@ling/shared";
-import { listMcpServers } from "../src/zcode-protocol/mcp.js";
+import { listMcpServers } from "../src/ling-protocol/mcp.js";
 import { createMcpAdapter } from "@ling/adapters/mcp";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import type { LingProtocolAgentServerContext } from "../src/ling-protocol/server-types.js";
 
 describe("mcp protocol contracts", () => {
   it("registers mcp/list", () => {
-    expect(zcodeProtocolMethods.mcpList).toBe("mcp/list");
-    expect(zcodeProtocolSessionMethodContracts[zcodeProtocolMethods.mcpList]).toBeDefined();
+    expect(lingProtocolMethods.mcpList).toBe("mcp/list");
+    expect(lingProtocolSessionMethodContracts[lingProtocolMethods.mcpList]).toBeDefined();
   });
 
   it("parses an MCP status snapshot", () => {
-    const parsed = zcodeMcpListResultSchema.parse({
+    const parsed = lingMcpListResultSchema.parse({
       statuses: {
         filesystem: {
           status: "disconnected",
@@ -36,7 +36,7 @@ describe("mcp protocol contracts", () => {
 
   it("defaults mcp/list mode to connect and accepts status-only mode", () => {
     expect(
-      zcodeMcpListParamsSchema.parse({
+      lingMcpListParamsSchema.parse({
         workspace: {
           workspaceKey: "/tmp/project",
           workspacePath: "/tmp/project",
@@ -45,7 +45,7 @@ describe("mcp protocol contracts", () => {
     ).toBe("connect");
 
     expect(
-      zcodeMcpListParamsSchema.parse({
+      lingMcpListParamsSchema.parse({
         workspace: {
           workspaceKey: "/tmp/project",
           workspacePath: "/tmp/project",
@@ -57,7 +57,7 @@ describe("mcp protocol contracts", () => {
 
   it("rejects invalid MCP status values", () => {
     expect(() =>
-      zcodeMcpListResultSchema.parse({
+      lingMcpListResultSchema.parse({
         statuses: {
           broken: {
             status: "unknown",
@@ -71,7 +71,7 @@ describe("mcp protocol contracts", () => {
   });
 
   it("parses HTTP MCP OAuth client credentials in protocol params", () => {
-    const parsed = zcodeMcpListParamsSchema.parse({
+    const parsed = lingMcpListParamsSchema.parse({
       workspace: {
         workspaceKey: "/tmp/project",
         workspacePath: "/tmp/project",
@@ -84,7 +84,7 @@ describe("mcp protocol contracts", () => {
           headers: [],
           oauth: {
             type: "client_credentials",
-            clientId: "zcode-client",
+            clientId: "ling-client",
             clientSecret: "secret",
             scope: "mcp:tools",
           },
@@ -96,13 +96,13 @@ describe("mcp protocol contracts", () => {
       name: "protected",
       oauth: {
         type: "client_credentials",
-        clientId: "zcode-client",
+        clientId: "ling-client",
       },
     });
   });
 
   it("parses HTTP MCP OAuth authorization code in protocol params", () => {
-    const parsed = zcodeMcpListParamsSchema.parse({
+    const parsed = lingMcpListParamsSchema.parse({
       workspace: {
         workspaceKey: "/tmp/project",
         workspacePath: "/tmp/project",
@@ -115,7 +115,7 @@ describe("mcp protocol contracts", () => {
           headers: [],
           oauth: {
             type: "authorization_code",
-            clientName: "ZCode",
+            clientName: "Ling",
             redirectPath: "/oauth/callback/mcp/figma",
             scope: "mcp:connect",
           },
@@ -127,7 +127,7 @@ describe("mcp protocol contracts", () => {
       name: "figma",
       oauth: {
         type: "authorization_code",
-        clientName: "ZCode",
+        clientName: "Ling",
         redirectPath: "/oauth/callback/mcp/figma",
         scope: "mcp:connect",
       },
@@ -141,7 +141,7 @@ describe("mcp/list connection revalidation", () => {
   it.each([undefined, "404"])(
     "projects internal diagnostics out of strict status responses: %s",
     async (errorCode) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-mcp-status-projection-"));
+      const root = await mkdtemp(join(tmpdir(), "ling-mcp-status-projection-"));
       const adapter = createMcpAdapter();
       await adapter.connectServer("disabled", { type: "stdio", command: "node", enabled: false });
       const statuses = await adapter.status();
@@ -158,7 +158,7 @@ describe("mcp/list connection revalidation", () => {
             disconnectServer: async () => undefined,
           },
         },
-      } as unknown as ZCodeProtocolAgentServerContext;
+      } as unknown as LingProtocolAgentServerContext;
       try {
         for (const mode of ["connect", "status"] as const) {
           const result = await listMcpServers(context, {
@@ -203,7 +203,7 @@ describe("mcp/list connection revalidation", () => {
   );
 
   it("asks the pool to revalidate on the default connect mode and skips it for status mode", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-mcp-list-revalidate-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-mcp-list-revalidate-"));
     const previousStorageDir = process.env.LING_STORAGE_DIR;
     process.env.LING_STORAGE_DIR = join(root, "cli");
     const connectConfiguredServers = vi.fn(async () => ({ statuses: {}, tools: [] }));
@@ -219,7 +219,7 @@ describe("mcp/list connection revalidation", () => {
     } as unknown as McpPort;
     const context = {
       deps: { env: process.env, mcpPort },
-    } as unknown as ZCodeProtocolAgentServerContext;
+    } as unknown as LingProtocolAgentServerContext;
     const params = {
       mcpServers: [],
       workspace: { workspaceKey: root, workspacePath: root },
@@ -243,22 +243,22 @@ describe("mcp/list connection revalidation", () => {
   });
 });
 
-import { convertToZCodeAgentMcpServer, zcodeProtocolMcpServerSchema } from "@ling/shared";
-import { protocolMcpServersToRuntimeMcpConfig } from "../src/zcode-protocol/protocol-mcp-config.js";
+import { convertToLingAgentMcpServer, lingProtocolMcpServerSchema } from "@ling/shared";
+import { protocolMcpServersToRuntimeMcpConfig } from "../src/ling-protocol/protocol-mcp-config.js";
 
 it("preserves workspace provenance and cwd from Host DTO to runtime; rejects arbitrary runtime source", () => {
-  const dto = convertToZCodeAgentMcpServer(
+  const dto = convertToLingAgentMcpServer(
     "probe",
     { type: "stdio", command: "node", cwd: "tools", args: ["server.mjs"], env: { TEST: "1" } },
     "workspace",
   );
-  const parsed = zcodeProtocolMcpServerSchema.parse(dto);
+  const parsed = lingProtocolMcpServerSchema.parse(dto);
   expect(protocolMcpServersToRuntimeMcpConfig([parsed])?.servers.probe).toMatchObject({
     source: { kind: "workspace" },
     cwd: "tools",
     env: { TEST: "1" },
   });
-  expect(zcodeProtocolMcpServerSchema.safeParse({ ...dto, source: { kind: "user" } }).success).toBe(
+  expect(lingProtocolMcpServerSchema.safeParse({ ...dto, source: { kind: "user" } }).success).toBe(
     false,
   );
 });

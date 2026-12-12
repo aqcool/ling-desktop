@@ -1525,11 +1525,11 @@ describe("Team Plan 设置与使用统计 E2E", () => {
     await assertContextReminderHiddenInSettings("urgent");
     const alarmAnimation = await browser.execute(() => {
       const icon = document.querySelector<HTMLElement>(
-        '[data-context-reset-reminder="urgent"] .animate-zcode-alarm-ring',
+        '[data-context-reset-reminder="urgent"] .animate-ling-alarm-ring',
       );
       return icon ? window.getComputedStyle(icon).animationName : null;
     });
-    expect(alarmAnimation).toBe("zcode-alarm-ring");
+    expect(alarmAnimation).toBe("ling-alarm-ring");
   });
 
   it("QR-E2E-04: Composer Dialog 打开期间应保持 HoverCard 生命周期", async function () {
@@ -1612,11 +1612,11 @@ describe("Team Plan 设置与使用统计 E2E", () => {
         request.body.reset_type === "FIVE_HOUR",
       "五小时重置没有发送 reset_type=FIVE_HOUR",
     );
-    // 双 JWT 契约：Authorization 传 Bearer zcode JWT，X-Bigmodel-Authorization 直传 MaaS JWT。
+    // 双 JWT 契约：Authorization 传 Bearer ling JWT，X-Bigmodel-Authorization 直传 MaaS JWT。
     const useRequest = (await readMockRequests()).find((request) =>
       request.path.endsWith("/api/v1/coding-plan/reset/use"),
     );
-    expect(useRequest?.headers.authorization).toBe("Bearer e2e-zcode-jwt");
+    expect(useRequest?.headers.authorization).toBe("Bearer e2e-ling-jwt");
     expect(useRequest?.headers["x-bigmodel-authorization"]).toBe("e2e-bigmodel-oauth-token");
     // 时序约束：客户端 use 后的 status 确认重试窗口只有约 2.5 秒，confirm 前的每次检查
     // 必须是单次 execute 往返，不能逐按钮发 WebDriver 命令，否则慢机器上会先触发客户端
@@ -1841,12 +1841,12 @@ async function prepareScenario(
       id: "bigmodel-e2e-user",
       username: "bigmodel-e2e-user",
     }),
-    zcodejwttoken:
+    lingjwttoken:
       resetScenario === "none" &&
       !faultMode.startsWith("startBalance") &&
       faultMode !== "expiredTeam"
         ? ""
-        : "e2e-zcode-jwt",
+        : "e2e-ling-jwt",
   });
   if (linkedChinaLogin)
     await writeCredentials({
@@ -1864,7 +1864,7 @@ async function prepareScenario(
         customerId: "bigmodel-e2e-user",
         accessToken: "e2e-bigmodel-oauth-token",
       }),
-      zcodejwttoken: "e2e-cn-team-zcode-jwt",
+      lingjwttoken: "e2e-cn-team-ling-jwt",
     });
   if (loggedOut)
     await writeCredentials({
@@ -1873,7 +1873,7 @@ async function prepareScenario(
       "oauth:bigmodel:user_info": "",
       "oauth:zai:access_token": "",
       "oauth:zai:user_info": "",
-      zcodejwttoken: "",
+      lingjwttoken: "",
     });
   const connectionSelection = parseBigModelConnectionSelection(bigmodelSelectedKey);
   await writeSettings({
@@ -2796,7 +2796,7 @@ interface MockRequest {
 }
 
 type ReminderNavigationWindow = Window & {
-  __zcodeTabStoreE2E: {
+  __lingTabStoreE2E: {
     getState(): {
       activeTabId: string | null;
       openSettingsTab(): void;
@@ -2808,7 +2808,7 @@ type ReminderNavigationWindow = Window & {
 async function assertContextReminderHiddenInSettings(phase: "initial" | "urgent") {
   // 通过真实导航 store 切层，避免打开入口的 pointerdown 把提醒预先标已读，掩盖 Portal 泄漏。
   const workspaceTabId = await browser.execute(() => {
-    const store = (window as unknown as ReminderNavigationWindow).__zcodeTabStoreE2E;
+    const store = (window as unknown as ReminderNavigationWindow).__lingTabStoreE2E;
     const id = store.getState().activeTabId;
     store.getState().openSettingsTab();
     return id;
@@ -2826,7 +2826,7 @@ async function assertContextReminderHiddenInSettings(phase: "initial" | "urgent"
   );
   await browser.execute(
     (id) =>
-      (window as unknown as ReminderNavigationWindow).__zcodeTabStoreE2E
+      (window as unknown as ReminderNavigationWindow).__lingTabStoreE2E
         .getState()
         .activateTab(id!),
     workspaceTabId,

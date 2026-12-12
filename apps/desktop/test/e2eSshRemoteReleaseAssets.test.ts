@@ -13,10 +13,10 @@ const DESCRIPTOR_PATH = `${RELEASE_DIR}/source-server-release.json`;
 // 的实际产物一致：descriptor 最后原子写入，四个 archive 按 target 命名。
 const RELEASE_FILES = [
   "source-server-release.json",
-  "zcode-server-linux-x64.tar.gz",
-  "zcode-server-linux-arm64.tar.gz",
-  "zcode-server-darwin-x64.tar.gz",
-  "zcode-server-darwin-arm64.tar.gz",
+  "ling-server-linux-x64.tar.gz",
+  "ling-server-linux-arm64.tar.gz",
+  "ling-server-darwin-x64.tar.gz",
+  "ling-server-darwin-arm64.tar.gz",
 ];
 
 function normalize(path: string) {
@@ -31,10 +31,10 @@ function descriptor(targets: string[]) {
     archives: targets.map((target) => ({
       target,
       version: "3.12.0",
-      fileName: `zcode-server-${target}.tar.gz`,
+      fileName: `ling-server-${target}.tar.gz`,
       sha256: "a".repeat(64),
       sizeBytes: 1024,
-      urls: [`zcode-server-${target}.tar.gz`],
+      urls: [`ling-server-${target}.tar.gz`],
     })),
   });
 }
@@ -196,7 +196,7 @@ describe("ensureSshRemoteReleaseAssets（默认全平台判断）", () => {
     const prepareReleaseAssets = vi.fn();
     const release = createFakeRelease({
       "source-server-release.json": descriptor(ALL_TARGETS),
-      "zcode-server-linux-x64.tar.gz": "x64",
+      "ling-server-linux-x64.tar.gz": "x64",
     });
 
     await expect(
@@ -206,7 +206,7 @@ describe("ensureSshRemoteReleaseAssets（默认全平台判断）", () => {
         releaseDir: RELEASE_DIR,
       }),
     ).rejects.toThrow(
-      /prepare:remote-assets.*\/releases\/3\.12\.0.*zcode-server-linux-arm64\.tar\.gz, zcode-server-darwin-x64\.tar\.gz, zcode-server-darwin-arm64\.tar\.gz/u,
+      /prepare:remote-assets.*\/releases\/3\.12\.0.*ling-server-linux-arm64\.tar\.gz, ling-server-darwin-x64\.tar\.gz, ling-server-darwin-arm64\.tar\.gz/u,
     );
     expect(prepareReleaseAssets).toHaveBeenCalledOnce();
   });
@@ -226,7 +226,7 @@ describe("ensureSshRemoteReleaseAssets（all → linux → all 切换）", () =>
       const publish = (targets: readonly string[]) => () => {
         // 与发布器一致：只覆盖本轮目标的 archive，descriptor 只登记本轮目标。
         for (const target of targets)
-          release.table.set(`${RELEASE_DIR}/zcode-server-${target}.tar.gz`, "fresh");
+          release.table.set(`${RELEASE_DIR}/ling-server-${target}.tar.gz`, "fresh");
         release.table.set(DESCRIPTOR_PATH, descriptor([...targets]));
       };
 
@@ -238,7 +238,7 @@ describe("ensureSshRemoteReleaseAssets（all → linux → all 切换）", () =>
         scope: "linux",
         prepareReleaseAssets: publish(["linux-x64", "linux-arm64"]),
       });
-      expect(release.table.has(`${RELEASE_DIR}/zcode-server-darwin-x64.tar.gz`)).toBe(true);
+      expect(release.table.has(`${RELEASE_DIR}/ling-server-darwin-x64.tar.gz`)).toBe(true);
 
       // 2. 切回全平台：即使回执匹配（或本机不传提交），也必须重建。
       const prepareAll = vi.fn(publish(ALL_TARGETS));
@@ -297,8 +297,8 @@ describe("ensureSshRemoteReleaseAssets（声明只需 Linux）", () => {
   it("accepts a descriptor that lists only the two Linux targets", async () => {
     const release = createFakeRelease({
       "source-server-release.json": descriptor(["linux-x64", "linux-arm64"]),
-      "zcode-server-linux-x64.tar.gz": "x64",
-      "zcode-server-linux-arm64.tar.gz": "arm64",
+      "ling-server-linux-x64.tar.gz": "x64",
+      "ling-server-linux-arm64.tar.gz": "arm64",
     });
     const prepareReleaseAssets = vi.fn();
 
@@ -317,8 +317,8 @@ describe("ensureSshRemoteReleaseAssets（声明只需 Linux）", () => {
     // 磁盘上有 Linux 包但 descriptor 只列了 linux-x64：不能凭文件存在就复用。
     const release = createFakeRelease({
       "source-server-release.json": descriptor(["linux-x64"]),
-      "zcode-server-linux-x64.tar.gz": "x64",
-      "zcode-server-linux-arm64.tar.gz": "stale",
+      "ling-server-linux-x64.tar.gz": "x64",
+      "ling-server-linux-arm64.tar.gz": "stale",
     });
     const prepareReleaseAssets = vi.fn((_request: SshRemoteReleasePrepareRequest) => {
       release.table.set(DESCRIPTOR_PATH, descriptor(["linux-x64", "linux-arm64"]));
@@ -342,7 +342,7 @@ describe("ensureSshRemoteReleaseAssets（声明只需 Linux）", () => {
   it("does not require darwin archives and fails closed when a Linux archive is still missing", async () => {
     const release = createFakeRelease({
       "source-server-release.json": descriptor(["linux-x64", "linux-arm64"]),
-      "zcode-server-linux-x64.tar.gz": "x64",
+      "ling-server-linux-x64.tar.gz": "x64",
     });
     const prepareReleaseAssets = vi.fn();
 
@@ -353,7 +353,7 @@ describe("ensureSshRemoteReleaseAssets（声明只需 Linux）", () => {
         releaseDir: RELEASE_DIR,
         scope: "linux",
       }),
-    ).rejects.toThrow(/prepare:remote-assets:linux.*zcode-server-linux-arm64\.tar\.gz/u);
+    ).rejects.toThrow(/prepare:remote-assets:linux.*ling-server-linux-arm64\.tar\.gz/u);
     expect(prepareReleaseAssets).toHaveBeenCalledOnce();
     expect(prepareReleaseAssets.mock.calls[0]?.[0]?.script).toBe("prepare:remote-assets:linux");
   });
@@ -361,8 +361,8 @@ describe("ensureSshRemoteReleaseAssets（声明只需 Linux）", () => {
   it("treats an unreadable descriptor as incomplete", async () => {
     const release = createFakeRelease({
       "source-server-release.json": "{not json",
-      "zcode-server-linux-x64.tar.gz": "x64",
-      "zcode-server-linux-arm64.tar.gz": "arm64",
+      "ling-server-linux-x64.tar.gz": "x64",
+      "ling-server-linux-arm64.tar.gz": "arm64",
     });
     const prepareReleaseAssets = vi.fn(() => {
       release.table.set(DESCRIPTOR_PATH, descriptor(["linux-x64", "linux-arm64"]));
@@ -414,7 +414,7 @@ describe("wdio.conf.ts SSH remote assets wiring", () => {
     );
     expect(stageDesktopE2EAppOutput).not.toContain('"--skip-agent-build"');
     expect(stageDesktopE2EAppOutput).toContain("agentBundleBuiltThisRun");
-    expect(stageDesktopE2EAppOutput).not.toMatch(/@zcode\/desktop",\s*"prepare:remote-assets/u);
+    expect(stageDesktopE2EAppOutput).not.toMatch(/@ling\/desktop",\s*"prepare:remote-assets/u);
     // prepare 调用点必须带 timeoutMs：CI 上下载/构建挂死时让 onPrepare 可失败退出，
     // 而不是占住专用 runner 直到 job 全局超时。（本片段内仅 prepare 一处 pnpm 调用。）
     expect(stageDesktopE2EAppOutput).toContain("timeoutMs: ");
@@ -452,8 +452,8 @@ describe("wdio.conf.ts SSH remote assets wiring", () => {
       '"prepare:plugin-cache"',
     ])
       expect(source).toContain(phase);
-    expect(onPrepare.indexOf("prepareZCodeAgentServer()")).toBeGreaterThan(-1);
-    expect(onPrepare.indexOf("prepareZCodeAgentServer()")).toBeLessThan(
+    expect(onPrepare.indexOf("prepareLingAgentServer()")).toBeGreaterThan(-1);
+    expect(onPrepare.indexOf("prepareLingAgentServer()")).toBeLessThan(
       onPrepare.indexOf("prepareSshRemoteReleaseForRun("),
     );
   });

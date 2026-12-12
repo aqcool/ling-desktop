@@ -1,7 +1,7 @@
 # Session 生命周期 owner
 
 唯一拥有运行实例的生命周期和在途操作。公开接口见 contract.ts；产品语义见
-[生命周期规格](../../../../../tools/zcode-cli/docs/design/v2/session-runtime-lifecycle.md)。
+[生命周期规格](../../../../../tools/ling-cli/docs/design/v2/session-runtime-lifecycle.md)。
 
 宿主提供存在性读取、初始化、同步停止预检、资源释放和状态观察。模块不访问数据库、
 网络、timer 或协议 gateway。每个 session 独立协调；重启覆盖整个关闭和恢复区间。

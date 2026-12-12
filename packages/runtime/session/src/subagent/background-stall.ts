@@ -1,5 +1,5 @@
 /**
- * 后台 subagent 长时间无进展的发现与报告（tools/zcode-cli/docs/design/v2/tool/07-subagent.md
+ * 后台 subagent 长时间无进展的发现与报告（tools/ling-cli/docs/design/v2/tool/07-subagent.md
  * 「后台 Agent 无进展提醒」）。
  *
  * 运行时只负责「发现并报告」，停掉还是继续等由主代理决定：没有一刀切的超时。

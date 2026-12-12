@@ -45,7 +45,7 @@ describe("Command Center Host 历史搜索", () => {
       afterElectronProcessExit: async () => {
         for (const name of cases) {
           await seedProviderReadinessHistoryFixture({
-            cliEntryPoint: resolve("../../tools/zcode-cli/packages/cli/dist/zcode.cjs"),
+            cliEntryPoint: resolve("../../tools/ling-cli/packages/cli/dist/ling.cjs"),
             e2eHomeDir: home,
             workspacePath: closedWorkspace,
             history: {
@@ -62,7 +62,7 @@ describe("Command Center Host 历史搜索", () => {
           });
         }
         // node:sqlite 只提供同步接口；夹具在 Host 退出后写入，避免与迁移/索引写入竞争。
-        const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"));
+        const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
         try {
           const stamp = Date.now() - 36 * 24 * 60 * 60 * 1000;
           db.prepare(`UPDATE tasks SET host_id='local', root_path=workspace_path,
@@ -84,7 +84,7 @@ describe("Command Center Host 历史搜索", () => {
         } finally {
           db.close();
         }
-        const settingsPath = join(home, ".zcode/v2/setting.json");
+        const settingsPath = join(home, ".ling/v2/setting.json");
         const settings = JSON.parse(await readFile(settingsPath, "utf8"));
         await writeFile(
           settingsPath,
@@ -98,9 +98,9 @@ describe("Command Center Host 历史搜索", () => {
     const tabs = await browser.execute(() => {
       const store = (
         window as typeof window & {
-          __zcodeTabStoreE2E?: { getState(): { tabs: Array<{ workspacePath?: string }> } };
+          __lingTabStoreE2E?: { getState(): { tabs: Array<{ workspacePath?: string }> } };
         }
-      ).__zcodeTabStoreE2E;
+      ).__lingTabStoreE2E;
       if (!store) throw new Error("缺少 tab store 测试入口");
       return store.getState().tabs.map((tab) => tab.workspacePath);
     });
@@ -126,7 +126,7 @@ describe("Command Center Host 历史搜索", () => {
     await openSearch();
     await searchAndExpect(marker, visibleCases);
     await browser.keys("Escape");
-    const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"), { readOnly: true });
+    const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"), { readOnly: true });
     try {
       expect(
         db.prepare("SELECT archived FROM tasks WHERE task_id='session_e2e_history_archived'").get(),

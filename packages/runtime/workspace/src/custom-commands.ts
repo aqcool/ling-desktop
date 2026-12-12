@@ -7,14 +7,14 @@ import type {
   CustomCommandLoadOutcome,
   Logger,
 } from "@ling/contracts";
-import { resolveZCodePlugins, type ResolveZCodePluginsOptions } from "./plugins.js";
+import { resolveLingPlugins, type ResolveLingPluginsOptions } from "./plugins.js";
 import { collectDisabledPaths } from "./skill-command-overrides.js";
 
-export interface ListZCodeCustomCommandsOptions {
+export interface ListLingCustomCommandsOptions {
   workspaceIdentity?: string;
   remoteSessionId?: string;
-  pluginPreparation?: ResolveZCodePluginsOptions["pluginPreparation"];
-  pluginDiscovery?: ResolveZCodePluginsOptions["pluginDiscovery"];
+  pluginPreparation?: ResolveLingPluginsOptions["pluginPreparation"];
+  pluginDiscovery?: ResolveLingPluginsOptions["pluginDiscovery"];
   env?: NodeJS.ProcessEnv;
   homeDirectory?: string;
   logger?: Logger;
@@ -25,17 +25,17 @@ export interface ListZCodeCustomCommandsOptions {
   additionalDirectories?: readonly string[];
 }
 
-export interface InspectZCodeCustomCommandOptions extends ListZCodeCustomCommandsOptions {
+export interface InspectLingCustomCommandOptions extends ListLingCustomCommandsOptions {
   name: string;
 }
 
-export interface ZCodeCustomCommandInspection {
+export interface LingCustomCommandInspection {
   command: CustomCommandContent;
   diagnostics: CustomCommandDiagnostic[];
 }
 
-export async function listZCodeCustomCommands(
-  options: ListZCodeCustomCommandsOptions = {},
+export async function listLingCustomCommands(
+  options: ListLingCustomCommandsOptions = {},
 ): Promise<CustomCommandLoadOutcome> {
   const discovery = await createCustomCommandDiscovery(options);
   return await discovery.adapter.discoverCommands({
@@ -43,9 +43,9 @@ export async function listZCodeCustomCommands(
   });
 }
 
-export async function inspectZCodeCustomCommand(
-  options: InspectZCodeCustomCommandOptions,
-): Promise<ZCodeCustomCommandInspection> {
+export async function inspectLingCustomCommand(
+  options: InspectLingCustomCommandOptions,
+): Promise<LingCustomCommandInspection> {
   const discovery = await createCustomCommandDiscovery(options);
   const workingDirectory = discovery.workingDirectory;
   const adapter = discovery.adapter;
@@ -64,8 +64,8 @@ export async function inspectZCodeCustomCommand(
   };
 }
 
-export async function loadZCodeCustomCommand(
-  options: InspectZCodeCustomCommandOptions,
+export async function loadLingCustomCommand(
+  options: InspectLingCustomCommandOptions,
 ): Promise<CustomCommandContent> {
   const discovery = await createCustomCommandDiscovery(options);
   return await discovery.adapter.loadCommand({
@@ -74,7 +74,7 @@ export async function loadZCodeCustomCommand(
   });
 }
 
-async function createCustomCommandDiscovery(options: ListZCodeCustomCommandsOptions) {
+async function createCustomCommandDiscovery(options: ListLingCustomCommandsOptions) {
   const workingDirectory = resolve(options.workingDirectory ?? process.cwd());
   const configResult = await createConfigWithPluginMigrations({
     env: options.env,
@@ -83,7 +83,7 @@ async function createCustomCommandDiscovery(options: ListZCodeCustomCommandsOpti
     skipUserConfig: options.skipUserConfig,
     userConfigPath: options.userConfigPath,
   });
-  const pluginOutcome = await resolveZCodePlugins({
+  const pluginOutcome = await resolveLingPlugins({
     pluginPreparation: options.pluginPreparation,
     pluginDiscovery: options.pluginDiscovery,
     workspaceIdentity: options.workspaceIdentity,

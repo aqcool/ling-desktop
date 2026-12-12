@@ -48,19 +48,19 @@ export interface McpAuthorizationCodeOAuthConfig {
 export type McpOAuthConfig = McpAuthorizationCodeOAuthConfig | McpClientCredentialsOAuthConfig;
 
 /**
- * ZCode 官方 Server MCP 的鉴权声明。
+ * Ling 官方 Server MCP 的鉴权声明。
  * 允许出现在 `type: "http"` 与 `type: "stdio"`；`sse` 仍拒。
  * `type`/`provider` 均为精确值，不接受别名或大小写变体。
  *
- * 注意：该字段本身**不构成**官方身份证明。官方身份由运行时解析的 ZCode API origin 判定
- * （host 侧还会二次校验）；第三方 Plugin 复制该字段只能让凭证流向真实 ZCode 后端。
+ * 注意：该字段本身**不构成**官方身份证明。官方身份由运行时解析的 Ling API origin 判定
+ * （host 侧还会二次校验）；第三方 Plugin 复制该字段只能让凭证流向真实 Ling 后端。
  *
  * 两种形态的凭证投递通道不同：
  * - http：宿主在 fetch wrapper 里逐请求注入身份头，凭证从不进入插件进程；
  * - stdio：请求由插件进程自己发出，身份头随每条出站协议消息的 `_meta` 下发。
  */
-export interface ZCodeOfficialMcpAuthConfig {
-  type: "zcode_official";
+export interface LingOfficialMcpAuthConfig {
+  type: "ling_official";
   provider: "jwt_token";
 }
 
@@ -83,7 +83,7 @@ export interface McpStdioServerConfig extends McpServerConfigBase {
   args?: string[];
   cwd?: string;
   env?: Record<string, string>;
-  auth?: ZCodeOfficialMcpAuthConfig;
+  auth?: LingOfficialMcpAuthConfig;
   /** 宿主生成，禁止来自文件配置。 */
   official?: McpOfficialProvenance;
 }
@@ -93,7 +93,7 @@ export interface McpHttpServerConfig extends McpServerConfigBase {
   url: string;
   headers?: Record<string, string>;
   oauth?: McpOAuthConfig;
-  auth?: ZCodeOfficialMcpAuthConfig;
+  auth?: LingOfficialMcpAuthConfig;
   /** 宿主生成，禁止来自文件配置。 */
   official?: McpOfficialProvenance;
 }
@@ -157,31 +157,31 @@ export interface McpToolAnnotations {
   openWorldHint?: boolean;
 }
 
-export const LING_MCP_ERROR_PRESENTATION_META_KEY = "zcode/errorPresentation";
+export const LING_MCP_ERROR_PRESENTATION_META_KEY = "ling/errorPresentation";
 export const LING_MCP_ERROR_PRESENTATION_MESSAGE_ONLY = "message-only";
 /** MCP content 中来自模型显式 tab.screenshot() 的 image block 索引。 */
 export const LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY =
-  "zcode/browserScreenshotContentIndices";
+  "ling/browserScreenshotContentIndices";
 /**
  * 本次 node_repl cell 操作的目标应用身份，供工具卡显示 App 图标。
  *
  * **只能由 node-repl-host 写入**：宿主的 CUA bridge 从 broker 响应里读 producer 的
- * `zcode.cua/app-associations-v1`，投影成这里的最小形态。producer 那个键本身经
+ * `ling.cua/app-associations-v1`，投影成这里的最小形态。producer 那个键本身经
  * `nodeRepl.setResponseMeta` / `nodeRepl.emitStructuredResult` 也能到达 `_meta`，而这两个
  * API 挂在模型可见的 sandbox globals 上，因此不可信、必须在宿主侧丢弃（同
  * `LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY` 的处置）。
  */
-export const LING_MCP_NODE_REPL_CUA_APP_META_KEY = "zcode/nodeReplCuaApp";
+export const LING_MCP_NODE_REPL_CUA_APP_META_KEY = "ling/nodeReplCuaApp";
 /**
  * 官方 Server MCP 响应头里的 `x-request-id`，附在失败的 tool result 上（值为 string）。
  *
- * 用短前缀 `zcode/` 而不是 `com.zcode/`：这不是跨语言协议——服务端在 header 里给，客户端
- * 读到后自己搬进 `_meta`，产出与消费都在客户端（`com.zcode/` 留给 Go 侧直接产出的键，
- * 如 `com.zcode/mcp-unavailable`）。
+ * 用短前缀 `ling/` 而不是 `com.ling/`：这不是跨语言协议——服务端在 header 里给，客户端
+ * 读到后自己搬进 `_meta`，产出与消费都在客户端（`com.ling/` 留给 Go 侧直接产出的键，
+ * 如 `com.ling/mcp-unavailable`）。
  *
  * 只在 `isError` 时附加：这是给人看的排障线索（拿它去查服务端日志），成功路径上是纯噪声。
  */
-export const LING_MCP_SERVER_REQUEST_ID_META_KEY = "zcode/officialMcpServerRequestId";
+export const LING_MCP_SERVER_REQUEST_ID_META_KEY = "ling/officialMcpServerRequestId";
 
 export interface McpToolDescriptor {
   /** live discovery；展示缓存必须显式使用 catalogOnly:true 的投影。 */
@@ -198,16 +198,16 @@ export interface McpToolDescriptor {
   annotations?: McpToolAnnotations;
   /**
    * 该 tool 的结果**可信到足以据此改变界面**：来自 `type: "http"` 且声明
-   * `auth.type = zcode_official` 的 MCP server。
+   * `auth.type = ling_official` 的 MCP server。
    *
    * 唯一用途是信任结果里的结构化标识（额度耗尽 / 无套餐的 `error_code`）。判据是"结果由谁产出"
    * 而不是"插件是谁"：
-   * - http：响应来自 ZCode 后端。连接存活即意味着每个请求都过了 origin 校验且 fail closed，
-   *   第三方插件即使声明官方鉴权，也只能把请求打到真实 ZCode，响应体不由它写；
+   * - http：响应来自 Ling 后端。连接存活即意味着每个请求都过了 origin 校验且 fail closed，
+   *   第三方插件即使声明官方鉴权，也只能把请求打到真实 Ling，响应体不由它写；
    * - stdio：结果由插件进程自己产出、可任意伪造，因此**不置位**。
    *
    * 刻意**不**按"插件是否来自官方 marketplace"判定：那会让非官方安装源（含本地自测与
-   * zcode-plugins-test）的官方插件失效，而它也不是真实屏障——详见 `@ling/shared` 的
+   * ling-plugins-test）的官方插件失效，而它也不是真实屏障——详见 `@ling/shared` 的
    * `isOfficialMcpOriginTrusted`。
    */
   official?: boolean;
@@ -516,7 +516,7 @@ export interface OfficialMcpAuthHeadersPort {
 /**
  * 官方 MCP 信任判定。
  *
- * 规则只有一条：**目标 origin 逐字符等于当前 ZCode API origin（https、无 username/password）**，
+ * 规则只有一条：**目标 origin 逐字符等于当前 Ling API origin（https、无 username/password）**，
  * 另有仅放开 http loopback 的本地自测开关。`pluginId` / `mcpKey` 传进来只用于日志与凭证解析
  * 归属，**不影响判定结果**——曾经的"必须是官方 marketplace 插件"那道检查已于 2026-08 移除
  * （它让官方插件在发布前无法对真实端点自测，而第三方插件本可用 hook 读到同一份凭证，

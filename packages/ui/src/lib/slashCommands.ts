@@ -1,4 +1,4 @@
-import type { ZCodeSlashCommand } from "@ling/shared";
+import type { LingSlashCommand } from "@ling/shared";
 
 const WHITESPACE_RE = /\s/;
 
@@ -52,9 +52,9 @@ export function extractActiveSlashQuery(textBeforeCursor: string): string | null
 }
 
 export function filterSlashCommands(
-  commands: ZCodeSlashCommand[],
+  commands: LingSlashCommand[],
   query: string | null,
-): ZCodeSlashCommand[] {
+): LingSlashCommand[] {
   if (query === null) {
     return [];
   }
@@ -81,7 +81,7 @@ export function filterSlashCommands(
 
       return { command, score: bestScore };
     })
-    .filter((item): item is { command: ZCodeSlashCommand; score: number } => item !== null)
+    .filter((item): item is { command: LingSlashCommand; score: number } => item !== null)
     .sort((left, right) => {
       if (left.score !== right.score) {
         return left.score - right.score;

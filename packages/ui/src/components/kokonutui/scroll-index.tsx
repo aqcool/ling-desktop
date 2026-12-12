@@ -36,7 +36,7 @@ export default function ScrollIndexTick({
       )}
       {...props}
     >
-      <span className="zcode-turn-navigator-enter block" aria-hidden="true">
+      <span className="ling-turn-navigator-enter block" aria-hidden="true">
         <span
           className={cn(
             "block h-0.5 w-3 origin-left rounded-full transition-[opacity,transform,background-color] duration-150 ease-out motion-reduce:transition-none",

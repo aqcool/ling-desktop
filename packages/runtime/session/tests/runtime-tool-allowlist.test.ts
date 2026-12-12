@@ -88,7 +88,7 @@ describe("resolveBuiltInToolAllowlist", () => {
 // child 里发出无人可见的确认请求（见 docs/dynamic-workflow/launch.md「Recorded exceptions」）。
 // SaveWorkflow 因同一个根因入列：它也声明了 alwaysAsk。ResumeWorkflowRun 同根因入列
 //（2026-08-29）：恢复一个 run 等于重新执行整块脚本，它的 alwaysAsk 在 child 里同样无窗可弹。
-// ResolveWorkflowQuestion 是第四条，守的是另一条不变式（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md）：
+// ResolveWorkflowQuestion 是第四条，守的是另一条不变式（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md）：
 // 升级问答里作答权只属于创建工作流的那一方，child 不得替它拍板。
 describe("resolveRuntimeDisallowedTools", () => {
   it("excludes the always-ask workflow tools from workflow-child runtimes", () => {
@@ -186,7 +186,7 @@ describe("resolveRuntimeDisallowedTools", () => {
     expect(registry.has(RESOLVE_WORKFLOW_QUESTION_TOOL_NAME)).toBe(false);
   });
 
-  // 应答工具的身份边界（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md）：主会话有，actor 会话没有——
+  // 应答工具的身份边界（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md）：主会话有，actor 会话没有——
   // 升级的整个意义是把判断权交给创建工作流的那一方，让另一个 actor 顺手作答等于把它悄悄
   // 退化成 actor 之间的互相说服。actor 会话的禁令由 bootstrap 的 workflowActorToolPolicy
   // 下发（DEFAULT_DISALLOWED_TOOLS），这里断的是它落到注册表上的效果。
@@ -228,7 +228,7 @@ describe("resolveRuntimeDisallowedTools", () => {
 });
 
 // workflow 子会话只读一次回合的回复，后台子代理之后的完成通知没有读取方，所以不看开关、固定按关闭
-// 运行（07-subagent.md「ZCode 当前实现」）。走公开构造而不是直接调 helper：要证明首次装配用了这条规则。
+// 运行（07-subagent.md「Ling 当前实现」）。走公开构造而不是直接调 helper：要证明首次装配用了这条规则。
 describe("AgentRuntime：workflow 子会话的 Agent 固定按开关关闭运行", () => {
   it.each([
     { taskType: "workflow_child", optionalBackground: true },

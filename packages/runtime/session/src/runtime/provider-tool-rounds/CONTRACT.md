@@ -2,7 +2,7 @@
 
 服务端执行的内置工具（GLM 的 `analyze_image`、`webReader` 等）会让一次模型响应包含多轮。
 本模块负责按服务端工具把响应切成轮次、给界面发工具卡片、按流顺序落盘，并生成回放 entries。
-规格见 `tools/zcode-cli/docs/design/v2/model/anthropic-stream-compat.md`「Provider 内置工具多轮回放」。
+规格见 `tools/ling-cli/docs/design/v2/model/anthropic-stream-compat.md`「Provider 内置工具多轮回放」。
 
 ```text
 runModelTextRequest：tool_call(providerExecuted) → 收起当前 reasoning/text 为一轮

@@ -3,9 +3,9 @@
 ## 当前职责
 
 - `apps/desktop` 负责 Electron 进程、窗口与打包。Renderer 复用 `packages/ui`，通过服务访问窗口所属的 Host。
-- `packages/runtime` 是桌面 Pi 运行时。入口为 `workspace/src/desktop.ts`，Pi SDK 适配位于 `src`，会话、协议和存储由各子包负责。桌面构建不加载 `tools/zcode-cli`。
+- `packages/runtime` 是桌面 Pi 运行时。入口为 `workspace/src/desktop.ts`，Pi SDK 适配位于 `src`，会话、协议和存储由各子包负责。桌面构建不加载 `tools/ling-cli`。
 - `plugins` 存放桌面插件及其配套资源，公开接口位于 `packages/plugin-api`。目录名允许与发布名不同，插件 ID、安装记录和分发包内路径保持不变。
-- `tools/zcode-cli` 保留独立的命令行工具及构建入口。其他现有服务、共享包保留在 `packages`。
+- `tools/ling-cli` 保留独立的命令行工具及构建入口。其他现有服务、共享包保留在 `packages`。
 
 ## 预留目录
 

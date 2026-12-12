@@ -20,7 +20,7 @@ import type {
   TurnId,
 } from "@ling/contracts";
 import { SessionEventType } from "@ling/contracts";
-import { ProductProjection, computeInputRouting } from "../src/zcode-protocol-v4/index.js";
+import { ProductProjection, computeInputRouting } from "../src/ling-protocol-v4/index.js";
 
 // ── 事件序列构造器（与 product-projection.test.ts 同构的精简版）──
 

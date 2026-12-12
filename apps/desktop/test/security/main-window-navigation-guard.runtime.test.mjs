@@ -106,7 +106,7 @@ app.whenReady().then(async () => {
 }
 
 test("挂载 window.ling 的主窗口与更新状态窗口都拦截外部顶层导航，应用入口可用", { timeout: 120000 }, async () => {
-  const base = await mkdtemp(join(tmpdir(), "zcode-nav-guard-"));
+  const base = await mkdtemp(join(tmpdir(), "ling-nav-guard-"));
   const appDir = join(base, "app");
   const mainDir = join(appDir, "main");
   const rendererDir = join(appDir, "renderer");

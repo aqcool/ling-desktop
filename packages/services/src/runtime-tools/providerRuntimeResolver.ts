@@ -4,7 +4,7 @@ import { dirname, resolve as resolvePath } from "node:path";
 import {
   DESKTOP_PI_BUNDLE,
   LING_AGENT_RUNTIME,
-  sanitizeZCodeRuntimeEnvInPlace,
+  sanitizeLingRuntimeEnvInPlace,
 } from "@ling/shared";
 import { getDataBaseDir, getProviderWorkspaceConfigDir } from "../paths.js";
 import { buildRuntimeProcessEnvPatch } from "./runtimeCommandEnv.js";
@@ -48,7 +48,7 @@ export function buildCleanEnv(
   }
   // 修复原因：provider/agent runtime 子进程不能默认继承 shell 里的 NODE_ENV、代理或证书变量。
   // 这些运行时输入必须来自 LING_* 显式配置或 app 设置页，避免用户环境污染模型请求和工具子进程。
-  sanitizeZCodeRuntimeEnvInPlace(env);
+  sanitizeLingRuntimeEnvInPlace(env);
   // Bugfix: Windows 环境变量名大小写不敏感，但 JS 普通对象区分大小写。
   // process.env 枚举时 PATH 通常以 "Path"（title case）出现，
   // 复制到普通对象后，下游 buildRuntimeProcessEnvPatch 按 "PATH"（全大写）查找会得到 undefined，
@@ -98,7 +98,7 @@ function resolvePlatformScopedBundledAgentRoots(moduleDir?: string): Array<strin
     resolvePath(process.cwd(), "bundled-agents", platformKey),
     resolvePath(process.cwd(), "apps", "desktop", "bundled-agents", platformKey),
     // dev:web 会用 pnpm --filter @ling/server dev 启动，cwd 落在 packages/server。
-    // ZCode Agent 资源可能位于桌面包或仓库根的 bundled-agents/<platform>。
+    // Ling Agent 资源可能位于桌面包或仓库根的 bundled-agents/<platform>。
     // 这里统一补齐仓库内所有平台化目录候选，desktop/web/server 共享一套解析链路。
     resolvePath(process.cwd(), "..", "..", "apps", "desktop", "bundled-agents", platformKey),
     moduleDir ? resolvePath(moduleDir, "..", "..", "..", "apps", "desktop", "bundled-agents", platformKey) : null,
@@ -116,7 +116,7 @@ function resolveLegacyBundledResourceRoots(moduleDir?: string): Array<string | n
   ];
 }
 
-export function findZCodeAgentRuntimeBinary(): string | null {
+export function findLingAgentRuntimeBinary(): string | null {
   const runtime = LING_AGENT_RUNTIME;
   const entrySegments = runtime.resolveEntrySegments(process.platform);
   const resourceSegments = [runtime.bundledResourceDir, ...entrySegments];
@@ -125,7 +125,7 @@ export function findZCodeAgentRuntimeBinary(): string | null {
     return envPath;
   }
 
-  // import.meta.dirname 在打包后的 CJS bundle（zcode-server.cjs）中是 undefined，
+  // import.meta.dirname 在打包后的 CJS bundle（ling-server.cjs）中是 undefined，
   // 直接传给 resolvePath 会报 "paths[0]" argument must be of type string。
   // 这里做空值保护，只有 import.meta.dirname 存在时才构建对应的候选路径。
   const moduleDir: string | undefined = import.meta.dirname;
@@ -166,13 +166,13 @@ export function findBinary(provider: string): string | null {
   if (devEntry) {
     return devEntry.agentPath;
   }
-  return findZCodeAgentRuntimeBinary();
+  return findLingAgentRuntimeBinary();
 }
 
 /**
  * GLM 开发态源码入口发现。
  * 优先读取 LING_AGENT_WORKDIR。
- * 未设置时在 cwd 相邻目录查找 zcode-cli / glm。
+ * 未设置时在 cwd 相邻目录查找 ling-cli / glm。
  */
 interface GlmDevEntry {
   workdir: string;
@@ -207,14 +207,14 @@ function findGlmDevEntry(): GlmDevEntry | null {
     }
   }
   // Bugfix: desktop dev 进程的 cwd 是 apps/desktop，旧逻辑只查 cwd 的父级，
-  // 会误找 packages/zcode-cli，而不是仓库旁边的 ../zcode-cli。这里先向上定位仓库根，
+  // 会误找 packages/ling-cli，而不是仓库旁边的 ../ling-cli。这里先向上定位仓库根，
   // 再按“仓库相邻目录”发现本地 GLM 源码，同时保留 cwd 相邻目录作为非 monorepo 兜底。
   const repoRoot = findWorkspaceRoot(process.cwd());
   const anchorDirs = [repoRoot, process.cwd()].filter((anchor): anchor is string =>
     Boolean(anchor),
   );
   // 历史研发目录会意外抢占发行入口；自定义目录统一由 LING_AGENT_WORKDIR 显式指定。
-  const candidates = ["zcode-cli", "glm"];
+  const candidates = ["ling-cli", "glm"];
   const seen = new Set<string>();
   for (const anchorDir of anchorDirs) {
     for (const name of candidates) {

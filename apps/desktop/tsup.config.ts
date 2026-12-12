@@ -21,7 +21,7 @@ const buildTimeConfigDefines = createBuildTimeConfigDefines(
 
 const buildMetadata = getBuildMetadata();
 
-function resolveZCodeEnv(value: string | undefined): "test" | "production" {
+function resolveLingEnv(value: string | undefined): "test" | "production" {
   return value?.trim().toLowerCase() === "production" ? "production" : "test";
 }
 
@@ -67,10 +67,10 @@ function loadEnvFiles(): Record<string, string> {
 }
 
 const env = loadEnvFiles();
-const { environment: zcodeEnv } = await loadBuiltinProviderConfig();
-// 安装包身份与后端环境分轴：LING_PREVIEW_IDENTITY=1 让生产后端的构建仍以 ZCode Preview 身份打包运行。
-const zcodeProductFlavor = resolveDesktopProductFlavor({ ...process.env, LING_ENV: zcodeEnv });
-console.log(`[tsup] LING_ENV=${zcodeEnv} LING_PRODUCT_FLAVOR=${zcodeProductFlavor}`);
+const { environment: lingEnv } = await loadBuiltinProviderConfig();
+// 安装包身份与后端环境分轴：LING_PREVIEW_IDENTITY=1 让生产后端的构建仍以 Ling Preview 身份打包运行。
+const lingProductFlavor = resolveDesktopProductFlavor({ ...process.env, LING_ENV: lingEnv });
+console.log(`[tsup] LING_ENV=${lingEnv} LING_PRODUCT_FLAVOR=${lingProductFlavor}`);
 
 function parseCsvEnv(value: string | undefined): string[] {
   return (value ?? "")
@@ -81,7 +81,7 @@ function parseCsvEnv(value: string | undefined): string[] {
 
 export function resolveBuildRemoteCdnReleaseRoots(runtimeEnv: Record<string, string | undefined>) {
   const domains = parseCsvEnv(runtimeEnv.CDN_DOMAIN);
-  const pathPrefixes = parseCsvEnv(runtimeEnv.OSS_PATH_PREFIX || "zcode/electron/releases");
+  const pathPrefixes = parseCsvEnv(runtimeEnv.OSS_PATH_PREFIX || "ling/electron/releases");
   if (domains.length === 0) {
     return [];
   }
@@ -140,11 +140,11 @@ function createSharedDefines() {
     __LING_MIN_COMPATIBLE_VERSION__: JSON.stringify(buildMetadata.minCompatibleVersion),
     __LING_COMMIT__: JSON.stringify(buildMetadata.buildCommitId),
     __LING_BUILD_TIME__: JSON.stringify(buildMetadata.buildTime),
-    __LING_ENV__: JSON.stringify(zcodeEnv),
-    __LING_PRODUCT_FLAVOR__: JSON.stringify(zcodeProductFlavor),
+    __LING_ENV__: JSON.stringify(lingEnv),
+    __LING_PRODUCT_FLAVOR__: JSON.stringify(lingProductFlavor),
     ...buildTimeConfigDefines,
     // Computer Use Helper build identity — helperInstaller 读它决定下载哪个 Helper bundle。
-    // 缺失时 installer 抛 "Packaged ZCode is missing its embedded Computer Use Helper build identity"。
+    // 缺失时 installer 抛 "Packaged Ling is missing its embedded Computer Use Helper build identity"。
     // CI 构建时通过 LING_CUA_HELPER_BUILD_ID env 注入；dev 为空串走兜底（dev helper 不走下载）。
     __LING_CUA_HELPER_BUILD_ID__: JSON.stringify(
       process.env.LING_CUA_HELPER_BUILD_ID?.trim() ?? "",
@@ -196,7 +196,7 @@ export default defineConfig([
       "main/index": "src/main/index.ts",
       "preinstalled-tools/process": "src/preinstalled-tools/process.ts",
       "main/browserWebmRecorder": "src/main/browserView/electronBrowserWebmRecorder.ts",
-      "main/zcodeDataSizeWorker": "src/main/zcodeDataSizeWorker.ts",
+      "main/lingDataSizeWorker": "src/main/lingDataSizeWorker.ts",
       // 资源管理器「存储」tab 的扫描 Worker：main 持有 StorageService，遍历放独立线程，供 new Worker(new URL()) 解析。
       "main/storageScanWorker": "src/main/storageScanWorker.ts",
     },

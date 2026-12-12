@@ -46,10 +46,10 @@ export async function readLegacySessionForMigration(
 ) {
   const sourceDbPath = await realpath(dbPath);
   const source = readSqliteSessionForMigration(sourceDbPath, id as SessionId);
-  if (!source) throw new Error("ZCode session is missing or deleted.");
+  if (!source) throw new Error("Ling session is missing or deleted.");
   const { session, messages } = source;
   if (session.workspaceID && isRemoteWorkspaceIdentity(session.workspaceID)) {
-    throw new Error("Only local ZCode sessions can be imported.");
+    throw new Error("Only local Ling sessions can be imported.");
   }
   // 与 V4 冷恢复使用同一个分支投影，避免漏掉 branch cut 之后追加的新消息。
   const activeMessages = selectActiveConversationBranch(messages, {

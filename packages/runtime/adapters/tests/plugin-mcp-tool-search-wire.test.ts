@@ -23,7 +23,7 @@ const INPUT_SCHEMA = {
 it.each(["file", "manifest"] as const)(
   "keeps plugin alwaysLoad tools in the first Anthropic request (%s)",
   async (source) => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-schema-wire-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-schema-wire-"));
     const mcp = createMcpAdapter({ workingDirectory: root });
     const rpcMethods: string[] = [];
     const server = createServer(async (request, response) => {
@@ -63,9 +63,9 @@ it.each(["file", "manifest"] as const)(
         default: endpoint,
       };
       const pluginRoot = join(root, PLUGIN_NAME);
-      await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
+      await mkdir(join(pluginRoot, ".ling-plugin"), { recursive: true });
       await writeFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".ling-plugin", "plugin.json"),
         JSON.stringify({
           name: PLUGIN_NAME,
           ...(source === "manifest" ? { mcpServers: servers } : {}),

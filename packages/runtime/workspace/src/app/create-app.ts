@@ -50,13 +50,13 @@ import {
   type ExecutionShellSelection,
   type MessageId,
 } from "@ling/contracts";
-import { isRemoteWorkspaceIdentity, resolveZCodeRuntimeEnv } from "@ling/shared";
+import { isRemoteWorkspaceIdentity, resolveLingRuntimeEnv } from "@ling/shared";
 import {
   LING_ATTACHMENT_FAULT_CODES,
-  ZCodeAttachmentFaultError,
-} from "@ling/shared/zcode-protocol-v4";
+  LingAttachmentFaultError,
+} from "@ling/shared/ling-protocol-v4";
 
-import { resolveSharedZCodeCredentialsPath } from "@ling/adapters/auth";
+import { resolveSharedLingCredentialsPath } from "@ling/adapters/auth";
 import { createNetworkProxyFetch } from "@ling/adapters/model";
 import { createModelAdapter } from "../model-factory.js";
 import { StartupTimer, startupNow } from "../startup-logging.js";
@@ -64,8 +64,8 @@ import { scheduleStartupLogRetentionCleanup } from "../log-retention.js";
 import type {
   PrepareUserExecutionBoundary,
   ResumeOptions,
-  ZCodeApp,
-  ZCodeAppOptions,
+  LingApp,
+  LingAppOptions,
 } from "./types.js";
 import {
   createConfigCliOverrides,
@@ -103,13 +103,13 @@ import {
   type NodeReplBrowserBroker,
 } from "./node-repl-browser-broker.js";
 import { resolveBuiltInNodeReplMcpServers } from "./built-in-node-repl.js";
-import { resolveZCodeCustomCommandPrompt } from "../custom-command-prompt.js";
-import { resolveZCodeBuiltinPromptCommandInvocation } from "../builtin-prompt-command.js";
+import { resolveLingCustomCommandPrompt } from "../custom-command-prompt.js";
+import { resolveLingBuiltinPromptCommandInvocation } from "../builtin-prompt-command.js";
 import { BUILTIN_WORKFLOW_COMMAND_NAME } from "../builtin-workflow-command.js";
 import {
   loadPluginAgentTemplates,
   resolvePluginAgentProfiles,
-  loadZCodeAgentProfiles,
+  loadLingAgentProfiles,
 } from "../subagents.js";
 import { createRuntimePiModelExecutionConfig } from "../model-config.js";
 import { ApiProviderModelRuntime } from "./provider-registry-model-runtime.js";
@@ -162,9 +162,9 @@ function decodePromptAttachmentDataUrl(
   return { bytes, mediaType };
 }
 
-export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp> {
+export async function createLingApp(options: LingAppOptions): Promise<LingApp> {
   if (!options?.providerRegistry) {
-    throw new Error("createZCodeApp requires a Provider Registry");
+    throw new Error("createLingApp requires a Provider Registry");
   }
   const startupStartedAt = startupNow();
   const appVersion = options.version ?? "0.0.0";
@@ -194,7 +194,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
     options,
   );
   const loggerFactory = options.loggerFactory ?? createNodeLoggerFactory({ env: options.env });
-  const logger = loggerFactory.createLogger("zcode").child({
+  const logger = loggerFactory.createLogger("ling").child({
     ...traceContextToLogContext(traceContext),
     module: "bootstrap",
   });
@@ -203,7 +203,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
     {
       ...traceContextToLogContext(traceContext),
       module: "bootstrap",
-      startupKind: "zcode_app",
+      startupKind: "ling_app",
     },
     startupStartedAt,
   );
@@ -216,7 +216,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
     configResult,
     startupTimer,
   });
-  const modelLogger = loggerFactory.createLogger("zcode").child({
+  const modelLogger = loggerFactory.createLogger("ling").child({
     ...traceContextToLogContext(traceContext),
     module: "adapters.model",
   });
@@ -233,22 +233,22 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
     const cliStorageRoot = getCliStorageRoot(storageRoot);
     const modelIoDir = getModelIoDir(
       cliStorageRoot,
-      resolveZCodeRuntimeEnv(options.env ?? process.env) === "development",
+      resolveLingRuntimeEnv(options.env ?? process.env) === "development",
     );
     // 初始化与父轮必须使用同一 Host 来源，避免 CLI storage.dir 的另一份定义在首轮消失。
     const hostSubagentSnapshot = await options.readSubagentRuntimeConfig?.({
       signal: new AbortController().signal,
       traceContext,
     });
-    const zcodeSubagentProfileOutcome = hostSubagentSnapshot
+    const lingSubagentProfileOutcome = hostSubagentSnapshot
       ? subagentProfilesFromSnapshot(hostSubagentSnapshot)
-      : await loadZCodeAgentProfiles({
+      : await loadLingAgentProfiles({
           logger,
           storageRoot,
           workingDirectory,
           additionalDirectories: options.additionalDirectories,
         });
-    const zcodeSubagentProfiles = zcodeSubagentProfileOutcome.profiles;
+    const lingSubagentProfiles = lingSubagentProfileOutcome.profiles;
     const pluginOutcome = await resolveStartupPlugins({
       cliStorageRoot,
       configResult,
@@ -268,9 +268,9 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
             {
               logger,
               plugins: pluginOutcome.plugins,
-              reservedProfileNames: zcodeSubagentProfiles.map((profile) => profile.name),
+              reservedProfileNames: lingSubagentProfiles.map((profile) => profile.name),
               modelSelectionOverrides:
-                zcodeSubagentProfileOutcome.pluginAgentModelSelectionOverrides,
+                lingSubagentProfileOutcome.pluginAgentModelSelectionOverrides,
             },
             pluginTemplates,
           ).profiles;
@@ -280,7 +280,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       workingDirectory,
     });
     // 用户目录已在 loader 前完成原地迁移；不能给项目/插件旧身份加内存兼容旁路。
-    const subagentProfiles = [...zcodeSubagentProfiles, ...pluginSubagentProfiles];
+    const subagentProfiles = [...lingSubagentProfiles, ...pluginSubagentProfiles];
     const ownsSessionStore = options.sessionStore === undefined;
     const sessionStore =
       options.sessionStore ?? (await openStartupSessionStore(configResult, startupTimer));
@@ -319,7 +319,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
         sessionStore,
         createRootApp: async (request) => {
           // 新根只借用基础设施和独立 CLI 配置，不展开 actor 的 runtimeConfig、yolo 或审批结果。
-          const target = await createZCodeApp({
+          const target = await createLingApp({
             sessionId: request.sessionId,
             resume: request.resume,
             traceContext: request.traceContext,
@@ -420,7 +420,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
         options.runtimeConfig?.mcp ?? { enabled: false, servers: {} },
       pluginRuntimeFeatures,
       builtInSubagentModelSelectionOverrides:
-        zcodeSubagentProfileOutcome.builtInModelSelectionOverrides,
+        lingSubagentProfileOutcome.builtInModelSelectionOverrides,
       subagentOutputRootDir: getSubagentOutputRootDir(cliStorageRoot),
       subagentProfiles,
       storageRoot,
@@ -439,7 +439,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
     // 协议入口给出会话所属 workspace 的 key（受管 worktree 会话 = 项目）；MCP 工具调用与官方 MCP
     // 授权头以它为身份，不按工作目录重算（docs/git/worktree.md §9.3）。
     if (options.workspaceKey) runtimeConfig.workspaceKey = options.workspaceKey;
-    startupTimer.mark("ZCode runtime configuration resolved", {
+    startupTimer.mark("Ling runtime configuration resolved", {
       context: runtimeConfigLogContext(runtimeConfig, workingDirectory),
       event: "bootstrap.app.startup.runtime_config.completed",
       stage: "resolve_runtime_config",
@@ -484,7 +484,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       ...(options.workspaceHookReviewHost
         ? {
             emitReviewEvent: async (event) => {
-              if (!runtime) throw new Error("ZCode runtime is not initialized yet.");
+              if (!runtime) throw new Error("Ling runtime is not initialized yet.");
               await runtime.appendEvent(
                 createSessionEvent(event.type, sessionId, event.payload, {
                   traceId: traceContext.traceId,
@@ -493,7 +493,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
               );
             },
             emitAdmissionEvent: async (event) => {
-              if (!runtime) throw new Error("ZCode runtime is not initialized yet.");
+              if (!runtime) throw new Error("Ling runtime is not initialized yet.");
               await runtime.appendEvent(
                 createSessionEvent(event.type, sessionId, event.payload, {
                   traceId: traceContext.traceId,
@@ -611,7 +611,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       runtimeConfig,
     });
     const getRuntime = (): AgentRuntime => {
-      if (!runtime) throw new Error("ZCode runtime is not initialized yet.");
+      if (!runtime) throw new Error("Ling runtime is not initialized yet.");
       return runtime;
     };
     let resumePrepared = false;
@@ -840,7 +840,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       artifactStore,
       contextSourcePort:
         options.contextSourcePort ?? createNodeContextSourceAdapter({ env: options.env }),
-      // Pi 自行发现 Skills。旧运行时通过进程级目录读取 ZCode Skills。
+      // Pi 自行发现 Skills。旧运行时通过进程级目录读取 Ling Skills。
       skillPort:
         !options.desktopPi && configResult.config.features.skill && configResult.config.skills.enabled
           ? (options.skillPort ?? catalogSkillPort)
@@ -881,7 +881,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
               vendor: access.vendor,
               storage: options.piCredentialStore,
               lockDirectory: join(
-                dirname(resolveSharedZCodeCredentialsPath({ env: options.env })),
+                dirname(resolveSharedLingCredentialsPath({ env: options.env })),
                 "locks",
               ),
               fetch: createNetworkProxyFetch({ env: options.env, ...configResult.config.network }),
@@ -918,7 +918,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       artifactStore,
       customCommandPromptResolver: async (text, resolverOptions) => {
         if (options.desktopPi) return undefined;
-        const builtin = resolveZCodeBuiltinPromptCommandInvocation(text, {
+        const builtin = resolveLingBuiltinPromptCommandInvocation(text, {
           // 动态工作流灰度关闭时内置 `/workflow` 不得展开（DWG-03）。目录侧已经把它从 `/` 面板
           // 剔除，但用户仍可手打命令名，两条路径必须给出同一个结论。独立 CLI 的 TUI 与 headless
           // 按 --workflow-mode 显式取值；缺席（进程内嵌入方）不设门禁，见 runtimeConfig 字段注释。
@@ -937,7 +937,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
           }
           return builtin.prompt;
         }
-        return await resolveZCodeCustomCommandPrompt(text, {
+        return await resolveLingCustomCommandPrompt(text, {
           additionalDirectories: options.additionalDirectories,
           env: options.env,
           logger,
@@ -1037,7 +1037,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
           // 热态预览会和冷恢复 artifact 不一致。同一 message/index 必须优先取不可变副本。
           artifactUri =
             persistedAttachment.metadata?.artifactUri ??
-            (persistedAttachment.url.startsWith("zcode-artifact://")
+            (persistedAttachment.url.startsWith("ling-artifact://")
               ? persistedAttachment.url
               : undefined);
           ref =
@@ -1049,7 +1049,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
       }
       return { ref, mediaType, ...(artifactUri ? { artifactUri } : {}) };
     };
-    const app: ZCodeApp = {
+    const app: LingApp = {
       sessionId,
       traceId: traceContext.traceId,
       runtime,
@@ -1164,7 +1164,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
         const { ref, mediaType } = await resolvePromptAttachment(input);
         // 读取必须留在 session runtime 内：artifact 走 session store，路径走当前
         // FileSystemPort，SSH/WSL/Docker 才会命中正确的远端文件系统。
-        if (ref.startsWith("zcode-artifact://")) {
+        if (ref.startsWith("ling-artifact://")) {
           const artifact = await artifactStore.readToolResultArtifact({
             uri: ref,
             trace: traceContext,
@@ -1182,7 +1182,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
         const { ref, mediaType, artifactUri } = await resolvePromptAttachment(input);
         if (artifactUri) {
           if (!artifactStore.statToolResultArtifact) {
-            throw new ZCodeAttachmentFaultError(LING_ATTACHMENT_FAULT_CODES.statUnsupported);
+            throw new LingAttachmentFaultError(LING_ATTACHMENT_FAULT_CODES.statUnsupported);
           }
           const result = await artifactStore.statToolResultArtifact({
             uri: artifactUri,
@@ -1205,7 +1205,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
         if (result.kind !== "file") {
           // 目录/符号链接/已消失都意味着「这个附件不再是可分享的文件」，用稳定码上抛，
           // 让 share 预检按确定分类处理，而不是靠错误文本猜。
-          throw new ZCodeAttachmentFaultError(LING_ATTACHMENT_FAULT_CODES.statNotFile);
+          throw new LingAttachmentFaultError(LING_ATTACHMENT_FAULT_CODES.statNotFile);
         }
         return {
           totalBytes: result.sizeBytes,
@@ -1281,7 +1281,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
     );
     providerModelRuntime?.dispose();
     void ownedNodeReplBrowserBroker?.close();
-    startupTimer.fail("ZCode app startup failed", error, {
+    startupTimer.fail("Ling app startup failed", error, {
       context: { sessionId, workingDirectory },
       event: "bootstrap.app.startup.failed",
       stage: "total",

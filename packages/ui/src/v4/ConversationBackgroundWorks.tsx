@@ -6,7 +6,7 @@ import {
   TID_V4_BACKGROUND_WORK_ITEM,
   testId,
 } from "@ling/shared/test-ids";
-import type { BackgroundWorkSummary } from "@ling/shared/zcode-protocol-v4";
+import type { BackgroundWorkSummary } from "@ling/shared/ling-protocol-v4";
 
 export interface ConversationBackgroundWorksProps {
   works: readonly BackgroundWorkSummary[];

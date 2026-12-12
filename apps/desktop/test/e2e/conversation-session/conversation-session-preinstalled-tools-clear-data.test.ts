@@ -40,9 +40,9 @@ describe("预装工具清除数据边界（待审核）", () => {
           await browser.execute(async () =>
             (
               window as typeof window & {
-                zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+                ling: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
               }
-            ).zcode.getPreinstalledToolsState(),
+            ).ling.getPreinstalledToolsState(),
           )
         ).tools.find((tool) => tool.toolId === "libreoffice")?.status === "ready",
       { timeout: 30000 },
@@ -81,7 +81,7 @@ describe("预装工具清除数据边界（待审核）", () => {
         browserPid: electron.app.getAppMetrics().find((item) => item.type === "Browser")?.pid,
         workerPid: electron.app
           .getAppMetrics()
-          .find((item) => item.name === "zcode-preinstalled-tools")?.pid,
+          .find((item) => item.name === "ling-preinstalled-tools")?.pid,
       };
     });
     expect(identities.mainPid).toBe(identities.browserPid);
@@ -90,9 +90,9 @@ describe("预装工具清除数据边界（待审核）", () => {
     await browser.execute(() => {
       void (
         window as typeof window & {
-          zcode: { executeDesktopCommand(command: string): Promise<void> };
+          ling: { executeDesktopCommand(command: string): Promise<void> };
         }
-      ).zcode.executeDesktopCommand("clearAllData");
+      ).ling.executeDesktopCommand("clearAllData");
     });
     let exitState = "";
     await browser.waitUntil(
@@ -111,9 +111,9 @@ describe("预装工具清除数据边界（待审核）", () => {
     const restored = await browser.execute(async () =>
       (
         window as typeof window & {
-          zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+          ling: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
         }
-      ).zcode.getPreinstalledToolsState(),
+      ).ling.getPreinstalledToolsState(),
     );
     expect(restored.tools.find((tool) => tool.toolId === "libreoffice")?.status).toBe("ready");
     expect(restored.tools.find((tool) => tool.toolId === "libreoffice")?.installed).toMatchObject({

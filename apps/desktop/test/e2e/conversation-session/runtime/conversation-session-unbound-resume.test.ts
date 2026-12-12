@@ -115,7 +115,7 @@ describe("Todo 70：模型选择残缺不阻止历史打开", () => {
       // 首轮发送已保存的合法 max，测到的是“已有草稿优先”而不是历史残缺恢复。
       await browser.execute(
         (workspacePath, targetSessionId) => {
-          const key = `zcode-v4-composer-drafts:v1:${encodeURIComponent(workspacePath)}`;
+          const key = `ling-v4-composer-drafts:v1:${encodeURIComponent(workspacePath)}`;
           const raw = localStorage.getItem(key);
           if (!raw) return;
           const file = JSON.parse(raw);
@@ -228,7 +228,7 @@ describe("Todo 70：模型选择残缺不阻止历史打开", () => {
               text: document.body.innerText,
               config: document.querySelector('[data-testid="v4-model-config"]')?.outerHTML,
               drafts: Object.fromEntries(
-                Object.entries(localStorage).filter(([key]) => key.startsWith("zcode-v4-composer")),
+                Object.entries(localStorage).filter(([key]) => key.startsWith("ling-v4-composer")),
               ),
             }));
             await writeFile(

@@ -6,7 +6,7 @@ import { DEFAULT_WORKSPACE } from "./desktop-app.js";
  * Workspace Hook Trust e2e fixture（HK05–HK07、HK18）。
  *
  * 与 hooks-lifecycle-fixture 的关键区别：hook trust 的审核对象是 workspace
- * （project）级 `.zcode/config.json`，而不是 user 级 CLI config；且该配置
+ * （project）级 `.ling/config.json`，而不是 user 级 CLI config；且该配置
  * 必须在首个 agent 进程冷启动前落盘（wdio.conf.ts 的 resetE2EHome 会针对
  * 本 spec 再调用一次 installHookTrustFixture），否则 SessionStart 软门禁
  * 不会在首轮 turn 中生效。
@@ -65,7 +65,7 @@ function missingScriptHook(): Record<string, unknown> {
   return {
     type: "process",
     command: "node",
-    args: [".zcode/hook-trust-missing-script.mjs", E2E_HOOK_TRUST_SCRIPT_MISSING_LABEL],
+    args: [".ling/hook-trust-missing-script.mjs", E2E_HOOK_TRUST_SCRIPT_MISSING_LABEL],
     enabled: true,
     timeoutMs: 10000,
   };

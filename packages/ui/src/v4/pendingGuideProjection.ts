@@ -1,4 +1,4 @@
-import type { QueueItem, QueueState } from "@ling/shared/zcode-protocol-v4";
+import type { QueueItem, QueueState } from "@ling/shared/ling-protocol-v4";
 
 export interface PendingGuideQueueProjection {
   pendingGuides: readonly QueueItem[];

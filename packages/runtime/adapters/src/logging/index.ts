@@ -7,7 +7,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { LogContext, LogEntry, Logger, LoggerFactory, LogRedactor } from "@ling/contracts";
 import { LogLevel, LogLevelName } from "@ling/contracts";
-import { LING_RUNTIME_ENV_KEY, normalizeZCodeRuntimeEnv } from "@ling/shared";
+import { LING_RUNTIME_ENV_KEY, normalizeLingRuntimeEnv } from "@ling/shared";
 import {
   formatLocalLogDate,
   scheduleLogRetentionCleanup as scheduleRetentionCleanup,
@@ -211,7 +211,7 @@ export function createNodeLoggerFactory(options: NodeLoggerFactoryOptions = {}):
         logDir,
         logger:
           scheduleOptions.logger ??
-          create("zcode", {
+          create("ling", {
             module: "adapters.logging",
           }),
       });
@@ -228,7 +228,7 @@ function getDefaultMinLevel(env: NodeJS.ProcessEnv | undefined): LogLevel {
 }
 
 function isDevelopmentMode(env: NodeJS.ProcessEnv): boolean {
-  const runtimeEnv = normalizeZCodeRuntimeEnv(env[LING_RUNTIME_ENV_KEY]);
+  const runtimeEnv = normalizeLingRuntimeEnv(env[LING_RUNTIME_ENV_KEY]);
   if (runtimeEnv === "development") return true;
   if (runtimeEnv === "production" || runtimeEnv === "test") return false;
 
@@ -245,5 +245,5 @@ function ensureLogDir(logDir: string): void {
 }
 
 function getLogFileName(): string {
-  return `zcode-${formatLocalLogDate(new Date())}.jsonl`;
+  return `ling-${formatLocalLogDate(new Date())}.jsonl`;
 }

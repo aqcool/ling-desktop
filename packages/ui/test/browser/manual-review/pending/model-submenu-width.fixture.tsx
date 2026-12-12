@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import AIModelSelector from "@/components/kokonutui/ai-model-selector.js";
-import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
+import { LingIntlProvider } from "@/i18n/IntlProvider.js";
 import "@/styles.css";
 
 const params = new URLSearchParams(location.search);
@@ -16,7 +16,7 @@ const name =
 function Fixture() {
   const [selected, setSelected] = useState("text");
   return (
-    <ZCodeIntlProvider initialLocale="en-US">
+    <LingIntlProvider initialLocale="en-US">
       <div className="p-8">
         <AIModelSelector
           groups={[
@@ -36,7 +36,7 @@ function Fixture() {
         />
         <output data-testid="selected">{selected}</output>
       </div>
-    </ZCodeIntlProvider>
+    </LingIntlProvider>
   );
 }
 createRoot(document.getElementById("root")!).render(<Fixture />);

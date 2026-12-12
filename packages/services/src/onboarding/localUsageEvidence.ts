@@ -90,7 +90,7 @@ export async function resolveAgentSessionDbPath(
   if (fromEnv) return resolveMirroredSessionDbPath(fromEnv, home);
 
   // CLI createConfig 的默认 user config 位置在 home（~/.ling/cli/config.json），
-  // 与 App dataBaseDir 无关（评审三轮 CR-01 第 1 条，zcode-protocol-entrypoint 实证）。
+  // 与 App dataBaseDir 无关（评审三轮 CR-01 第 1 条，ling-protocol-entrypoint 实证）。
   const userConfigPath = options.userConfigPath ?? join(home, ".ling", "cli", "config.json");
   let raw: string;
   try {

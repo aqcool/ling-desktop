@@ -23,7 +23,7 @@ export interface NodeReplBrowserBrokerConnection {
   token: string;
 }
 
-// 修复原因（MR !3207 评审 CR-01）：bridge 原来直接连 ZCode 主进程的浏览器 broker，并在 Worker 里
+// 修复原因（MR !3207 评审 CR-01）：bridge 原来直接连 Ling 主进程的浏览器 broker，并在 Worker 里
 // 填写会话信息、记录截图；cell 能冒充 Worker 的结果消息，也能自报别的会话。现在只连主线程的代理，
 // 会话信息由代理按账本条目填写，截图由代理记进账本（20-node-repl-call-ledger.md「浏览器代理 broker」）。
 export function createBrowserBridgeGlobals(input: {
@@ -142,8 +142,8 @@ function mergeBrowserResponseMeta(
   const finalized = result.ok && command.method === "finalizeTabs";
   const includeOpenTabs = result.ok && isBrowserSurfaceSideEffect(command);
   session.mergeResponseMeta({
-    "zcode/browserUse": true,
-    "zcode/toolSurface": {
+    "ling/browserUse": true,
+    "ling/toolSurface": {
       kind: "browserUse",
       backend: meta.backendType,
       browserId: meta.browserId,
@@ -153,7 +153,7 @@ function mergeBrowserResponseMeta(
     browser_use: meta.currentUrl ? { url: meta.currentUrl } : {},
     ...(result.ok && meta.tabId && isAutoScreenshotTriggerCommand(command)
       ? {
-          "zcode/browserTurnScreenshot": {
+          "ling/browserTurnScreenshot": {
             browserGeneration: meta.browserGeneration,
             browserId: meta.browserId,
             tabId: meta.tabId,

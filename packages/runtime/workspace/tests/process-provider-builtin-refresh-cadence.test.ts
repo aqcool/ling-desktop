@@ -2,20 +2,20 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  NodeZCodeBuiltinProviderConfigSource,
-  ZCodeBuiltinRemoteSynchronizer,
+  NodeLingBuiltinProviderConfigSource,
+  LingBuiltinRemoteSynchronizer,
   LING_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE_ENV,
   LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
   LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
-  downloadZCodeBuiltinRelease,
-  type ZCodeBuiltinRefreshEvent,
+  downloadLingBuiltinRelease,
+  type LingBuiltinRefreshEvent,
 } from "@ling/provider-node";
-import { createSharedZCodeCredentialStore } from "@ling/adapters/auth";
+import { createSharedLingCredentialStore } from "@ling/adapters/auth";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { startProcessProviderRegistryRuntime } from "../src/app/process-provider-registry-runtime.js";
 
 const CLIENT_CONFIG_PATH = "/api/v1/client/configs?";
-const ENDPOINT = "https://zcode-control.example.com";
+const ENDPOINT = "https://ling-control.example.com";
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 // 每例都经过真实文件锁、原子写与 Registry 启动；全量并发运行时 5 秒默认值不够。
@@ -34,11 +34,11 @@ afterEach(async () => {
 
 /** 可控的第一跳/CDN 服务端：URL、间隔与 Release revision 都可在用例中途改变。 */
 async function createRemote() {
-  const root = await mkdtemp(join(tmpdir(), "zcode-builtin-cadence-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-builtin-cadence-"));
   temporaryDirectories.push(root);
   const builtin = JSON.parse(
     await readFile(
-      new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+      new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
       "utf8",
     ),
   ) as { revision: number };
@@ -88,7 +88,7 @@ async function createRemote() {
     root,
     bundled,
     active,
-    controlFile: join(root, "zcode-builtin-refresh.json"),
+    controlFile: join(root, "ling-builtin-refresh.json"),
     remote,
     request,
     configRequests,
@@ -113,19 +113,19 @@ async function readControl(file: string): Promise<Record<string, unknown>> {
 describe("Built-in 远端刷新节奏", () => {
   async function createSynchronizer(remote: Awaited<ReturnType<typeof createRemote>>) {
     const clock = { now: 1_800_000_000_000 };
-    const source = new NodeZCodeBuiltinProviderConfigSource({
+    const source = new NodeLingBuiltinProviderConfigSource({
       bundledFilePath: remote.bundled,
       activeFilePath: remote.active,
       watch: false,
     });
     await source.read();
-    const synchronizer = new ZCodeBuiltinRemoteSynchronizer({
+    const synchronizer = new LingBuiltinRemoteSynchronizer({
       source,
       controlFilePath: remote.controlFile,
       resolveEndpointKey: () => ENDPOINT,
       now: () => clock.now,
       fetchRelease: (endpointOrigin, signal, options) =>
-        downloadZCodeBuiltinRelease({
+        downloadLingBuiltinRelease({
           endpointOrigin,
           signal,
           appVersion: "0.0.0-test",
@@ -288,7 +288,7 @@ describe("Built-in 远端刷新节奏", () => {
       remote.remote.cdnStatus = 500;
       clock.now += MINUTE_MS;
       const failedAt = clock.now;
-      await expect(synchronizer.refresh()).rejects.toThrow("ZCode Built-in cdn: HTTP 500");
+      await expect(synchronizer.refresh()).rejects.toThrow("Ling Built-in cdn: HTTP 500");
       const failed = await readControl(remote.controlFile);
       expect(failed.failureCount).toBe(1);
       expect(failed.nextEligibleAt).toBe(failedAt + MINUTE_MS);
@@ -311,8 +311,8 @@ describe("Built-in 远端刷新节奏", () => {
     "独立 CLI 每小时刷新 models.dev，到期后的同内容响应保持幂等",
     async () => {
       const remote = await createRemote();
-      const events: ZCodeBuiltinRefreshEvent[] = [];
-      const credentialStore = createSharedZCodeCredentialStore({
+      const events: LingBuiltinRefreshEvent[] = [];
+      const credentialStore = createSharedLingCredentialStore({
         env: { LING_DATA_BASE_DIR: remote.root },
       });
       const request = vi.fn(async () =>

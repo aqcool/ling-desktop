@@ -1,43 +1,43 @@
-export { ZCodeCliLoginError } from "./auth-login-contract.js";
+export { LingCliLoginError } from "./auth-login-contract.js";
 export type {
   CodingPlanProviderId,
-  LoginZCodeCliOptions,
-  LoginZCodeCliResult,
+  LoginLingCliOptions,
+  LoginLingCliResult,
   LoginBigmodelCodingPlanOptions,
   LoginBigmodelCodingPlanResult,
   ConfigureCodingPlanApiKeyOptions,
   ConfigureCodingPlanApiKeyResult,
-  LogoutZCodeCliOptions,
-  LogoutZCodeCliResult,
+  LogoutLingCliOptions,
+  LogoutLingCliResult,
 } from "./auth-login-contract.js";
 import {
-  ZCodeCliLoginError,
+  LingCliLoginError,
   type CodingPlanProviderId,
-  type LoginZCodeCliOptions,
-  type LoginZCodeCliResult,
+  type LoginLingCliOptions,
+  type LoginLingCliResult,
   type LoginBigmodelCodingPlanOptions,
   type LoginBigmodelCodingPlanResult,
   type ConfigureCodingPlanApiKeyOptions,
   type ConfigureCodingPlanApiKeyResult,
-  type LogoutZCodeCliOptions,
-  type LogoutZCodeCliResult,
+  type LogoutLingCliOptions,
+  type LogoutLingCliResult,
 } from "./auth-login-contract.js";
 import {
   CLI_OAUTH_INVALID_FLOW_CODE,
   CliOAuthError,
   createCodingPlanApiKeyResolver,
-  createSharedZCodeCredentialStore,
+  createSharedLingCredentialStore,
   createCliOAuthClient,
   createCliOAuthPollToken,
   openUrlInBrowser,
   SHARED_LING_CREDENTIAL_KEYS,
   type CliOAuthClient,
-  type SharedZCodeCredentialStore,
+  type SharedLingCredentialStore,
 } from "@ling/adapters";
 import { createConfig } from "@ling/adapters/config";
 import { createNodeHttpClientAdapter } from "@ling/adapters/http";
 import type { EnvRecord } from "@ling/adapters/model";
-import { buildZCodeEndpointUrls, resolveRuntimeZCodeEndpointOrigin } from "@ling/shared";
+import { buildLingEndpointUrls, resolveRuntimeLingEndpointOrigin } from "@ling/shared";
 import { setTimeout as delay } from "node:timers/promises";
 import {
   createStandaloneAccountIdentityFromSecret,
@@ -66,9 +66,9 @@ const DEFAULT_LOGIN_TIMEOUT_MS = 5 * 60 * 1_000;
  * 再解析项目访问材料并写入凭据与默认模型。OAuth 登录不落盘派生 API Key，
  * 运行时按 `authSource: "oauth"` 用访问令牌换取请求凭据。
  */
-export async function loginZCodeCli(
-  options: LoginZCodeCliOptions = {},
-): Promise<LoginZCodeCliResult> {
+export async function loginLingCli(
+  options: LoginLingCliOptions = {},
+): Promise<LoginLingCliResult> {
   const env = options.env ?? process.env;
   const providerId = options.providerId ?? "zai";
   const now = options.now ?? Date.now;
@@ -79,12 +79,12 @@ export async function loginZCodeCli(
     ? AbortSignal.any([options.abortSignal, timeoutController.signal])
     : timeoutController.signal;
   const timeoutError = () =>
-    new ZCodeCliLoginError("auth_timeout", "Authorization timed out. Please retry login.");
+    new LingCliLoginError("auth_timeout", "Authorization timed out. Please retry login.");
   let timer = setTimeout(() => timeoutController.abort(timeoutError()), timeoutMs);
   try {
     throwIfAborted(signal);
     const pollToken = options.pollToken ?? createCliOAuthPollToken();
-    const credentialStore = options.credentialStore ?? createSharedZCodeCredentialStore({ env });
+    const credentialStore = options.credentialStore ?? createSharedLingCredentialStore({ env });
     // CLI 也可能与 Desktop 恢复并发：在 init 前保留代次，迟到结果不得重新填充新空库。
     const credentialGuard = await credentialStore.captureRecoveryGuard();
     const expectedSession = await credentialStore.loadOAuthSessionSnapshot();
@@ -126,7 +126,7 @@ export async function loginZCodeCli(
       createError: (code) =>
         code === "auth_timeout"
           ? timeoutError()
-          : new ZCodeCliLoginError(code, "Authorization failed. Please retry login."),
+          : new LingCliLoginError(code, "Authorization failed. Please retry login."),
     }).catch((error: unknown) => {
       // 服务端以 3004 结束 flow（过期或无效），与本地到期一样提示重新登录，不透出 HTTP 状态原文。
       if (error instanceof CliOAuthError && error.businessCode === CLI_OAUTH_INVALID_FLOW_CODE)
@@ -174,7 +174,7 @@ export async function loginZCodeCli(
                 Object.values(SHARED_LING_CREDENTIAL_KEYS).map((key) => [key, null]),
               ),
               [SHARED_LING_CREDENTIAL_KEYS.activeProvider]: providerId,
-              [SHARED_LING_CREDENTIAL_KEYS.zcodeJwtToken]: readyData.token,
+              [SHARED_LING_CREDENTIAL_KEYS.lingJwtToken]: readyData.token,
               [SHARED_LING_CREDENTIAL_KEYS.bigmodelAccessToken]: readyData.accessToken,
               ...(readyData.refreshToken
                 ? { [SHARED_LING_CREDENTIAL_KEYS.bigmodelRefreshToken]: readyData.refreshToken }
@@ -192,7 +192,7 @@ export async function loginZCodeCli(
         }
       });
     } catch (error) {
-      throw new ZCodeCliLoginError(
+      throw new LingCliLoginError(
         "credential_write_failed",
         "Login succeeded but writing credentials failed.",
         { cause: error },
@@ -213,9 +213,9 @@ export async function loginZCodeCli(
         }),
       );
     } catch (error) {
-      throw new ZCodeCliLoginError(
+      throw new LingCliLoginError(
         "config_update_failed",
-        "Login succeeded but updating ZCode config failed.",
+        "Login succeeded but updating Ling config failed.",
         { cause: error },
       );
     }
@@ -236,7 +236,7 @@ export async function loginBigmodelCodingPlan(
   options: LoginBigmodelCodingPlanOptions = {},
 ): Promise<LoginBigmodelCodingPlanResult> {
   return {
-    ...(await loginZCodeCli({ ...options, providerId: "bigmodel" })),
+    ...(await loginLingCli({ ...options, providerId: "bigmodel" })),
     providerId: "bigmodel",
   };
 }
@@ -246,10 +246,10 @@ export async function configureCodingPlanApiKey(
 ): Promise<ConfigureCodingPlanApiKeyResult> {
   const apiKey = options.apiKey.trim();
   if (!apiKey) {
-    throw new ZCodeCliLoginError("config_update_failed", "API key must not be empty.");
+    throw new LingCliLoginError("config_update_failed", "API key must not be empty.");
   }
   const credentialStore =
-    options.credentialStore ?? createSharedZCodeCredentialStore({ env: options.env });
+    options.credentialStore ?? createSharedLingCredentialStore({ env: options.env });
   // 手填 Key 也可能等待配置锁；必须沿用入口代次，避免恢复后仍提交旧默认模型。
   const credentialGuard = await credentialStore.captureRecoveryGuard();
   const configPatch = await credentialGuard.run(() =>
@@ -270,17 +270,17 @@ export async function configureCodingPlanApiKey(
   };
 }
 
-function createOAuthClient(options: LoginZCodeCliOptions, env: EnvRecord): CliOAuthClient {
+function createOAuthClient(options: LoginLingCliOptions, env: EnvRecord): CliOAuthClient {
   return createCliOAuthClient({
     baseUrl:
-      options.baseUrl ?? buildZCodeEndpointUrls(resolveCliZCodeEndpointOrigin(env)).apiBaseUrl,
+      options.baseUrl ?? buildLingEndpointUrls(resolveCliLingEndpointOrigin(env)).apiBaseUrl,
     providerId: options.providerId ?? "zai",
     httpClient: options.httpClient ?? createDefaultHttpClient(env),
   });
 }
 
-function resolveCliZCodeEndpointOrigin(env: EnvRecord): string {
-  return resolveRuntimeZCodeEndpointOrigin(env);
+function resolveCliLingEndpointOrigin(env: EnvRecord): string {
+  return resolveRuntimeLingEndpointOrigin(env);
 }
 
 function createDefaultHttpClient(env: EnvRecord) {
@@ -325,7 +325,7 @@ async function persistStandaloneCodingPlanConnection(input: {
   readonly accountIdentity: string;
   readonly apiKey?: string;
   readonly authSource?: "oauth";
-  readonly credentialStore: SharedZCodeCredentialStore;
+  readonly credentialStore: SharedLingCredentialStore;
   readonly commitGuard?: (write: () => Promise<void>) => Promise<void>;
   readonly env: EnvRecord;
   readonly personalProviderConfigPath?: string;
@@ -371,20 +371,20 @@ async function persistStandaloneCodingPlanConnection(input: {
 
 export async function hasConfiguredStandaloneCodingPlan(
   options: {
-    credentialStore?: SharedZCodeCredentialStore;
+    credentialStore?: SharedLingCredentialStore;
     env?: EnvRecord;
   } = {},
 ): Promise<boolean> {
   const credentialStore =
-    options.credentialStore ?? createSharedZCodeCredentialStore({ env: options.env });
+    options.credentialStore ?? createSharedLingCredentialStore({ env: options.env });
   return hasStandaloneCodingPlanAccess(credentialStore, options.env ?? process.env);
 }
 
-export async function logoutZCodeCli(
-  options: LogoutZCodeCliOptions = {},
-): Promise<LogoutZCodeCliResult> {
+export async function logoutLingCli(
+  options: LogoutLingCliOptions = {},
+): Promise<LogoutLingCliResult> {
   const credentialStore =
-    options.credentialStore ?? createSharedZCodeCredentialStore({ env: options.env });
+    options.credentialStore ?? createSharedLingCredentialStore({ env: options.env });
   const providerIds = (await readStandaloneCodingPlanProviders(options.env ?? process.env)).map(
     ({ providerId }) => providerId,
   );

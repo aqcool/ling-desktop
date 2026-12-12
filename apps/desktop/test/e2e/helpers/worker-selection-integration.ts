@@ -12,14 +12,14 @@ import {
 } from "@ling/provider";
 import { NodeProviderRegistryRuntime, createNodeModelSelectionFacade } from "@ling/provider-node";
 import {
-  createZCodeAgentService,
-  createZCodeTaskServiceAdapter,
+  createLingAgentService,
+  createLingTaskServiceAdapter,
   getDataBaseDir,
   setDataBaseDir,
 } from "@ling/services/node";
 import { BUILTIN_MODEL_PROVIDER_IDS } from "@ling/shared";
 import { TaskIndexRepo } from "../../../../../packages/services/src/session/taskIndexRepo.js";
-import { createZCodeTaskIndexSyncer } from "../../../../../packages/services/src/zcode-agent/zcodeTaskIndexSyncer.js";
+import { createLingTaskIndexSyncer } from "../../../../../packages/services/src/ling-agent/lingTaskIndexSyncer.js";
 import { getE2EAppDataPaths } from "./desktop-app.js";
 
 /** 独立测试 Host + 真实 stdio Worker；仅账号上游和模型 HTTP 使用隔离 fixture。 */
@@ -37,17 +37,17 @@ export async function createWorkerSelectionIntegration(
   const deliverySource = new MutableAccountProviderConfigSource();
   let deliveryPaused = false;
   const runtimePaths = {
-    zcodeBuiltinFilePath: resolve("../../packages/provider-node/resources/zcode-builtin.json"),
-    personalFilePath: join(home, ".zcode/v2/provider_config.json"),
+    lingBuiltinFilePath: resolve("../../packages/provider-node/resources/ling-builtin.json"),
+    personalFilePath: join(home, ".ling/v2/provider_config.json"),
   };
   // 独立 Host 不继承 Electron 设置。保持内建 HTTPS endpoint，
   // 将显式网络出口接到本轮数据面代理，避免假凭据直连或 HTTP 被官方请求安全校验拒绝。
   const httpProxy = process.env.LING_HTTP_PROXY?.trim();
   const caCertFile = process.env.LING_AGENT_CA_CERT?.trim();
   if (!httpProxy || !caCertFile) throw new Error("Worker 选择回归缺少隔离 HTTPS 数据面代理");
-  await mkdir(join(home, ".zcode/cli"), { recursive: true });
+  await mkdir(join(home, ".ling/cli"), { recursive: true });
   await writeFile(
-    join(home, ".zcode/cli/config.json"),
+    join(home, ".ling/cli/config.json"),
     JSON.stringify({
       network: { httpProxy, caCertFile, noProxy: process.env.LING_NO_PROXY },
     }),
@@ -77,7 +77,7 @@ export async function createWorkerSelectionIntegration(
     }
     source.replace(
       createAccountProviderConfigSnapshot(
-        config.zcodeBuiltinRevision,
+        config.lingBuiltinRevision,
         new ProviderConfigMap([...providers]),
         Object.fromEntries(
           [individual, team].map((id) => [
@@ -104,7 +104,7 @@ export async function createWorkerSelectionIntegration(
   };
   const repo = new TaskIndexRepo();
   const projects: ProjectRepositoryContract = await repo.getProjectRepository();
-  const agent = createZCodeAgentService({
+  const agent = createLingAgentService({
     // 真实 Host 创建端口必须预留任务归属；旧夹具漏装配，Worker 启动前即报 creation-unavailable。
     prepareSessionCreation: async (target) => {
       const prepared = projects.reserveCreatedTask({
@@ -127,7 +127,7 @@ export async function createWorkerSelectionIntegration(
         USERPROFILE: home,
         LING_DATA_BASE_DIR: home,
         LING_RUNTIME_ENV: "development",
-        LING_BUILTIN_PROVIDER_CONFIG_FILE: runtimePaths.zcodeBuiltinFilePath,
+        LING_BUILTIN_PROVIDER_CONFIG_FILE: runtimePaths.lingBuiltinFilePath,
         LING_PERSONAL_PROVIDER_CONFIG_FILE: runtimePaths.personalFilePath,
       },
     }),
@@ -150,9 +150,9 @@ export async function createWorkerSelectionIntegration(
     // 夹具只用 Team Plan，不会读取验证配置；返回 null 保持 Start Plan 失败关闭的正式语义。
     readRequestVerificationConfig: async () => null,
   });
-  const syncer = createZCodeTaskIndexSyncer({ agentService: agent, taskIndexRepo: repo });
-  const task = createZCodeTaskServiceAdapter({
-    zcodeAgentService: agent,
+  const syncer = createLingTaskIndexSyncer({ agentService: agent, taskIndexRepo: repo });
+  const task = createLingTaskServiceAdapter({
+    lingAgentService: agent,
     taskIndexRepo: repo,
     taskIndexSyncer: syncer,
   });

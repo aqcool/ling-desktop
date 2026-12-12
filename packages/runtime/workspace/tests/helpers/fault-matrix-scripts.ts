@@ -1,5 +1,5 @@
 // ============================================================
-// 故障矩阵的并行度轴：八个脚本形状（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）
+// 故障矩阵的并行度轴：八个脚本形状（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）
 // ============================================================
 // 所有脚本共用同一个返回类型 `Out { note: string }` 与同一种 persona，只有形状不同。
 // 每个 ask 都是**自己的子代理实例**（`agent(\`w-${i}\`)` 写在 map 回调里），否则 fan-out

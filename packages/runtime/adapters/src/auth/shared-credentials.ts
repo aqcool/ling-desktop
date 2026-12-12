@@ -12,7 +12,7 @@ import {
   withCredentialGeneration,
   withFileLock,
 } from "@ling/shared/node";
-import type { ZCodeCredentialCipher } from "./credential-cipher.js";
+import type { LingCredentialCipher } from "./credential-cipher.js";
 import {
   createSystemCredentialCipher,
   migrateCredentialRecord,
@@ -22,7 +22,7 @@ import {
 
 const LING_DATA_BASE_DIR_ENV_KEY = "LING_DATA_BASE_DIR";
 const ZAI_PROVIDER_ID = "zai";
-const WRITE_PROBE_VALUE = "zcode-credential-write-probe";
+const WRITE_PROBE_VALUE = "ling-credential-write-probe";
 const credentialChangeListeners = new Map<string, Set<() => void | Promise<void>>>();
 
 export const SHARED_LING_CREDENTIAL_KEYS = {
@@ -38,12 +38,12 @@ export const SHARED_LING_CREDENTIAL_KEYS = {
   zaiAccessToken: "oauth:zai:access_token",
   zaiRefreshToken: "oauth:zai:refresh_token",
   zaiUserInfo: "oauth:zai:user_info",
-  zcodeJwtToken: "zcodejwttoken",
+  lingJwtToken: "lingjwttoken",
 } as const;
 
-export interface SharedZCodeCredentialStoreOptions {
+export interface SharedLingCredentialStoreOptions {
   baseDir?: string;
-  cipher?: ZCodeCredentialCipher;
+  cipher?: LingCredentialCipher;
   env?: Record<string, string | undefined>;
   filePath?: string;
 }
@@ -67,7 +67,7 @@ export interface SharedCredentialRecoveryGuard {
   readonly commit: CredentialFileGuard;
 }
 
-export interface SharedZCodeCredentialStore {
+export interface SharedLingCredentialStore {
   readonly filePath: string;
   /** 用首次写入的同一密钥路径确认可写；不写凭据文件，不可用时抛出原始安全存储错误。 */
   assertWritable(): Promise<void>;
@@ -102,11 +102,11 @@ export interface SharedZCodeCredentialStore {
   ): Promise<void>;
 }
 
-export function createSharedZCodeCredentialStore(
-  options: SharedZCodeCredentialStoreOptions = {},
-): SharedZCodeCredentialStore {
+export function createSharedLingCredentialStore(
+  options: SharedLingCredentialStoreOptions = {},
+): SharedLingCredentialStore {
   const env = options.env ?? process.env;
-  const filePath = resolveSharedZCodeCredentialsPath(options);
+  const filePath = resolveSharedLingCredentialsPath(options);
   const cipher = options.cipher ?? createSystemCredentialCipher({ env, filePath });
   const readCurrent = async () => {
     // 普通读取不取得写锁（慢写入曾让登录读取等锁超时），由读取前后的恢复代次校验拒绝旧结果。
@@ -147,7 +147,7 @@ export function createSharedZCodeCredentialStore(
   // 屏障保护到写盘；期间发生重置即拒绝，调用方重试。
   // 代次作用域只覆盖加密与锁内写盘：提交后的变更通知若留在作用域内，监听启动的后台任务
   // （如账号刷新链）会一直带着本次领取的代次，之后的恢复或重置使其读写被误判为存储已变化。
-  const updateMany: SharedZCodeCredentialStore["updateMany"] = async (changes, options) => {
+  const updateMany: SharedLingCredentialStore["updateMany"] = async (changes, options) => {
     const committed = await withCredentialGeneration(filePath, async () => {
       const entries = await Promise.all(
         Object.entries(changes).map(
@@ -175,7 +175,7 @@ export function createSharedZCodeCredentialStore(
           if (value === null) delete raw[key];
           else raw[key] = value;
         }
-        if (entries.some(([key]) => key === "zcodejwttoken" || key.startsWith("oauth:")))
+        if (entries.some(([key]) => key === "lingjwttoken" || key.startsWith("oauth:")))
           raw[OAUTH_SESSION_REVISION_KEY] = await cipher.encrypt(randomUUID());
         options?.assertCurrent?.();
       });
@@ -190,7 +190,7 @@ export function createSharedZCodeCredentialStore(
     const provider = activeRaw === undefined ? null : await cipher.decrypt(activeRaw);
     const keys = [
       SHARED_LING_CREDENTIAL_KEYS.activeProvider,
-      SHARED_LING_CREDENTIAL_KEYS.zcodeJwtToken,
+      SHARED_LING_CREDENTIAL_KEYS.lingJwtToken,
       OAUTH_SESSION_REVISION_KEY,
       ...(provider
         ? [
@@ -234,7 +234,7 @@ export function createSharedZCodeCredentialStore(
           ...(expected[SHARED_LING_CREDENTIAL_KEYS.activeProvider] === ZAI_PROVIDER_ID
             ? {
                 [SHARED_LING_CREDENTIAL_KEYS.activeProvider]: null,
-                [SHARED_LING_CREDENTIAL_KEYS.zcodeJwtToken]: null,
+                [SHARED_LING_CREDENTIAL_KEYS.lingJwtToken]: null,
                 [SHARED_LING_CREDENTIAL_KEYS.linkedBigModel]: null,
               }
             : {}),
@@ -380,7 +380,7 @@ export function createSharedZCodeCredentialStore(
           ),
           [SHARED_LING_CREDENTIAL_KEYS.activeProvider]: ZAI_PROVIDER_ID,
           [SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken]: payload.accessToken,
-          [SHARED_LING_CREDENTIAL_KEYS.zcodeJwtToken]: payload.jwtToken,
+          [SHARED_LING_CREDENTIAL_KEYS.lingJwtToken]: payload.jwtToken,
           [SHARED_LING_CREDENTIAL_KEYS.zaiUserInfo]: JSON.stringify(payload.user),
         },
         { expected: snapshot, assertCurrent },
@@ -391,16 +391,16 @@ export function createSharedZCodeCredentialStore(
 }
 
 /** 所有凭据读取均为异步，避免系统密钥库阻塞 UI 或 CLI 事件循环。 */
-export async function loadSharedZCodeCredential(
+export async function loadSharedLingCredential(
   key: string,
-  options: SharedZCodeCredentialStoreOptions = {},
+  options: SharedLingCredentialStoreOptions = {},
 ): Promise<string | undefined> {
-  const value = await createSharedZCodeCredentialStore(options).load(key);
+  const value = await createSharedLingCredentialStore(options).load(key);
   return value?.trim() ? value : undefined;
 }
 
-export function resolveSharedZCodeCredentialsPath(
-  options: SharedZCodeCredentialStoreOptions = {},
+export function resolveSharedLingCredentialsPath(
+  options: SharedLingCredentialStoreOptions = {},
 ): string {
   if (options.filePath) {
     return resolveUserPath(options.filePath);
@@ -433,7 +433,7 @@ async function readRawCredentialRecordUnchecked(filePath: string): Promise<Recor
     if (getErrorCode(error) === "ENOENT") {
       return {};
     }
-    throw new Error(`Unable to read shared ZCode credentials: ${filePath}`, { cause: error });
+    throw new Error(`Unable to read shared Ling credentials: ${filePath}`, { cause: error });
   }
 
   try {
@@ -444,7 +444,7 @@ async function readRawCredentialRecordUnchecked(filePath: string): Promise<Recor
     // 先保留现场再失败，调用方必须显式处理恢复，不能静默覆盖。
     const backupPath = await backupCorruptFile(filePath).catch(() => undefined);
     const evidence = backupPath ? ` Backup: ${backupPath}` : "";
-    throw new Error(`Shared ZCode credentials are corrupt: ${filePath}.${evidence}`, {
+    throw new Error(`Shared Ling credentials are corrupt: ${filePath}.${evidence}`, {
       cause: error,
     });
   }

@@ -36,14 +36,14 @@ import {
   withOfficialPluginSeedLock,
 } from "./official-plugin-seed-lock.js";
 
-const SEA_PLUGIN_ASSET_PREFIX = "zcode-official-plugins/";
+const SEA_PLUGIN_ASSET_PREFIX = "ling-official-plugins/";
 const SEA_PLUGIN_MANIFEST_ASSET_KEY = `${SEA_PLUGIN_ASSET_PREFIX}manifest.json`;
-const SEED_MARKER_FILE = ".zcode-plugin-seed.json";
+const SEED_MARKER_FILE = ".ling-plugin-seed.json";
 const SEED_LOCK_TOTAL_BUDGET_MS = 15_000;
 
 const includedTopLevelPaths = new Set([
   ".mcp.json",
-  ".zcode-plugin",
+  ".ling-plugin",
   "README.md",
   // 官方内容插件新增 agents 后，filesystem seed 的顶层白名单未同步，目录被静默裁掉。
   "agents",
@@ -257,7 +257,7 @@ function preparationPaths(storageRoot: string, source: OfficialPluginSeedSource)
       source.plugins.flatMap((plugin) =>
         [
           SEED_MARKER_FILE,
-          ".zcode-plugin/plugin.json",
+          ".ling-plugin/plugin.json",
           ...(plugin.definition.requiredSeedPaths ?? []),
         ].map((path) =>
           join(officialPluginCacheRoot(storageRoot, plugin.definition), ...path.split("/")),
@@ -310,7 +310,7 @@ async function prepareBundledOfficialPlugins(
         async () => {
           signal?.throwIfAborted();
           const manifestFile = plugin.files.find(
-            (file) => file.path === ".zcode-plugin/plugin.json",
+            (file) => file.path === ".ling-plugin/plugin.json",
           );
           if (!manifestFile)
             throw new Error(`Bundled plugin manifest is missing: ${plugin.definition.name}`);
@@ -541,8 +541,8 @@ async function resolveFilesystemSeedSource(
       definition,
       files: [
         {
-          path: ".zcode-plugin/plugin.json",
-          sourcePath: join(rootPath, ".zcode-plugin", "plugin.json"),
+          path: ".ling-plugin/plugin.json",
+          sourcePath: join(rootPath, ".ling-plugin", "plugin.json"),
         },
       ],
       buildIdentity: await readOfficialPluginBuildIdentity(rootPath, definition, signal),
@@ -594,7 +594,7 @@ async function resolveFilesystemPluginRoot(
     for (const relativePath of definition.rootCandidates) {
       signal.throwIfAborted();
       const rootPath = resolve(baseDir, relativePath);
-      if (await pathExists(join(rootPath, ".zcode-plugin", "plugin.json"))) return rootPath;
+      if (await pathExists(join(rootPath, ".ling-plugin", "plugin.json"))) return rootPath;
     }
   }
   return undefined;
@@ -655,7 +655,7 @@ async function readSeedPluginDescription(
   source: OfficialPluginSeedSource,
   plugin: OfficialPluginSeedPluginSource,
 ): Promise<string | undefined> {
-  const manifestFile = plugin.files.find((file) => file.path === ".zcode-plugin/plugin.json");
+  const manifestFile = plugin.files.find((file) => file.path === ".ling-plugin/plugin.json");
   if (!manifestFile) return undefined;
   try {
     const parsed = JSON.parse(
@@ -703,7 +703,7 @@ async function isSeedUsable(
 ): Promise<boolean> {
   try {
     const manifest = JSON.parse(
-      await readFile(join(targetRoot, ".zcode-plugin", "plugin.json"), "utf8"),
+      await readFile(join(targetRoot, ".ling-plugin", "plugin.json"), "utf8"),
     ) as { name?: unknown };
     if (manifest.name !== definition.name) return false;
   } catch {

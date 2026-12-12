@@ -19,7 +19,7 @@ import {
   type TopicWireFrameCandidate,
   workspaceConfigTopic,
   workspaceConfigTopicFrameSchema,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import { createServiceLogger } from "../logger/serviceLogger.js";
 
 const log = createServiceLogger("source-server-workspace-identity");

@@ -6,16 +6,16 @@ describe("resolveDefaultEmbeddedSearchBackend", () => {
     expect(
       resolveDefaultEmbeddedSearchBackend({
         env: {
-          LING_BFS_BINARY: "/opt/zcode/tools/bfs/bfs",
-          LING_RG_BINARY: "/opt/zcode/tools/ripgrep/rg",
-          LING_UGREP_BINARY: "/opt/zcode/tools/ugrep/ugrep",
+          LING_BFS_BINARY: "/opt/ling/tools/bfs/bfs",
+          LING_RG_BINARY: "/opt/ling/tools/ripgrep/rg",
+          LING_UGREP_BINARY: "/opt/ling/tools/ugrep/ugrep",
         },
       }),
     ).toEqual({
       kind: "native-binaries",
-      findCommand: "/opt/zcode/tools/bfs/bfs",
-      grepCommand: "/opt/zcode/tools/ugrep/ugrep",
-      rgCommand: "/opt/zcode/tools/ripgrep/rg",
+      findCommand: "/opt/ling/tools/bfs/bfs",
+      grepCommand: "/opt/ling/tools/ugrep/ugrep",
+      rgCommand: "/opt/ling/tools/ripgrep/rg",
     });
   });
 
@@ -31,11 +31,11 @@ describe("resolveDefaultEmbeddedSearchBackend", () => {
   it("preserves the explicit internal CLI compatibility override", () => {
     expect(
       resolveDefaultEmbeddedSearchBackend({
-        env: { LING_EMBEDDED_SEARCH_COMMAND: "/tmp/zcode-test" },
+        env: { LING_EMBEDDED_SEARCH_COMMAND: "/tmp/ling-test" },
       }),
     ).toEqual({
       kind: "internal-cli",
-      command: "/tmp/zcode-test",
+      command: "/tmp/ling-test",
       args: ["__internal-search"],
     });
   });

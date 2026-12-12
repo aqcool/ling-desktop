@@ -10,8 +10,8 @@ import {
   type TurnId,
   type TurnStartedPayloadBase,
 } from "@ling/contracts";
-import { zcodeSessionEventSchema } from "@ling/shared";
-import { mapSessionEvent } from "../src/zcode-protocol/session-mapper.js";
+import { lingSessionEventSchema } from "@ling/shared";
+import { mapSessionEvent } from "../src/ling-protocol/session-mapper.js";
 
 function turnEvent(type: SessionEventType, payload: Record<string, unknown>): SessionEvent {
   return {
@@ -39,7 +39,7 @@ describe("legacy turn payload 映射", () => {
       }),
     );
 
-    expect(zcodeSessionEventSchema.safeParse(mapped).error?.issues ?? []).toEqual([]);
+    expect(lingSessionEventSchema.safeParse(mapped).error?.issues ?? []).toEqual([]);
   });
 
   // 用 Required<> 列出 CLI 声明的全部字段：CLI 新增字段时这里先编译失败，必须同步 App schema
@@ -70,7 +70,7 @@ describe("legacy turn payload 映射", () => {
 
     const mapped = mapSessionEvent(turnEvent(SessionEventType.TurnStarted, { ...payload }));
 
-    expect(zcodeSessionEventSchema.safeParse(mapped).error?.issues ?? []).toEqual([]);
+    expect(lingSessionEventSchema.safeParse(mapped).error?.issues ?? []).toEqual([]);
   });
 
   // 回归（2026-11-17 mac E2E，评审 SG-01）：8172e49580 之后、148827e6dc 之前的 CLI 会把 isFirstMessage
@@ -86,7 +86,7 @@ describe("legacy turn payload 映射", () => {
       payload: { ...wire.payload, ...(value === undefined ? {} : { isFirstMessage: value }) },
     };
 
-    expect(zcodeSessionEventSchema.safeParse(legacySenderEvent).error?.issues ?? []).toEqual([]);
+    expect(lingSessionEventSchema.safeParse(legacySenderEvent).error?.issues ?? []).toEqual([]);
   });
 
   it("turn.steerQueued 保留 inputPresentation 与 automationId", () => {
@@ -103,6 +103,6 @@ describe("legacy turn payload 映射", () => {
       }),
     );
 
-    expect(zcodeSessionEventSchema.safeParse(mapped).error?.issues ?? []).toEqual([]);
+    expect(lingSessionEventSchema.safeParse(mapped).error?.issues ?? []).toEqual([]);
   });
 });

@@ -189,7 +189,7 @@ describe("本地 HTML 预览的文件权限边界", () => {
         show: false,
         webPreferences: {
           sandbox: true,
-          partition: "persist:zcode-embedded-browser",
+          partition: "persist:ling-embedded-browser",
         },
       });
       try {
@@ -219,11 +219,11 @@ describe("本地 HTML 预览的文件权限边界", () => {
         };
         const platform = (
           window as Window & {
-            zcode?: {
+            ling?: {
               browserViewLoadUrl(payload: { webContentsId: number; url: string }): Promise<void>;
             };
           }
-        ).zcode;
+        ).ling;
         if (!platform) throw new Error("Desktop platform bridge is missing");
         const webContentsId = guest.getWebContentsId();
         await Promise.allSettled([

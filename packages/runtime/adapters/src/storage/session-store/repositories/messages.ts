@@ -304,7 +304,7 @@ export async function messageWithParts(
  * 有序 assistant 消息的块 part 按 blockIndex 稳定排序，消费方（V4 冷恢复、services、fork）拿到流顺序，
  * 而不是写库顺序（只读工具在流中写库，reasoning/text 在流结束后写库）。
  * 只在块 part 占用的位置之间重排；step-start、step-finish、file、截图等其他 part 位置不变。
- * 旧消息保持物理顺序。见 tools/zcode-cli/docs/design/v2/model/assistant-block-order.md。
+ * 旧消息保持物理顺序。见 tools/ling-cli/docs/design/v2/model/assistant-block-order.md。
  */
 function orderAssistantBlockParts(info: MessageInfo, parts: MessagePart[]): MessagePart[] {
   if (info.role !== "assistant") return parts;

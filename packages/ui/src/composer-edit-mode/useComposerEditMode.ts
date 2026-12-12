@@ -7,7 +7,7 @@ import type {
   CommandAck,
   ConversationRowTarget,
   ConversationSnapshot,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import { createUuid, isHighspeedProviderId, type ConversationSelectionText } from "@ling/shared";
 import {
   isConversationSelectionReference,

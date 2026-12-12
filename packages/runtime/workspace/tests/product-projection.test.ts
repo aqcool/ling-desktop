@@ -14,7 +14,7 @@ import type {
   ConversationDelta,
   ConversationSnapshot,
   DeliveryProfile,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import {
   DELIVERY_PROFILES,
   WORKFLOW_RUNS_LIMITS,
@@ -24,8 +24,8 @@ import {
   filterConversationDeltasForProfile,
   hookInvocationRowSchema,
   workflowRunStepCounts,
-} from "@ling/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+} from "@ling/shared/ling-protocol-v4";
+import { ProductProjection } from "../src/ling-protocol-v4/index.js";
 
 // ── 事件序列构造器 ──
 
@@ -2161,7 +2161,7 @@ describe("ProductProjection 黄金测试（L1）", () => {
           {
             name: "nightly-sync",
             scope: "project",
-            path: ".zcode/workflows/nightly-sync.dwf.ts",
+            path: ".ling/workflows/nightly-sync.dwf.ts",
             argNames: ["question"],
           },
         ],
@@ -9840,7 +9840,7 @@ describe("Desktop Hook invocation projection", () => {
       sourceFiles: [
         {
           path: "/workspace/.ling/config.json",
-          displayPath: ".zcode/config.json",
+          displayPath: ".ling/config.json",
           editable: true,
         },
       ],
@@ -9853,7 +9853,7 @@ describe("Desktop Hook invocation projection", () => {
           type: "command",
           displayName: "SessionStart · startup",
           displayCommand: "echo project",
-          sourcePath: ".zcode/config.json",
+          sourcePath: ".ling/config.json",
           resolvedTimeoutMs: 60_000,
           resolvedMaxOutputBytes: 32_768,
           executionMode: "foreground",

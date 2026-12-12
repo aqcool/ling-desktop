@@ -51,9 +51,9 @@ export const DEFAULT_E2E_DESKTOP_BUILD_INPUTS = [
   "tsconfig.base.json",
   "apps/desktop/scripts/build-metadata.mjs",
   "scripts/builtin-provider-config.mjs",
-  "packages/provider-node/resources/zcode-builtin.json",
-  "packages/provider-node/resources/zcode-builtin.test.json",
-  "packages/provider-node/src/zcode-builtin-release.ts",
+  "packages/provider-node/resources/ling-builtin.json",
+  "packages/provider-node/resources/ling-builtin.test.json",
+  "packages/provider-node/src/ling-builtin-release.ts",
   "apps/desktop/scripts/run-production-build.mjs",
   "apps/desktop/tsconfig.json",
   "apps/desktop/tsconfig.host.json",
@@ -107,9 +107,9 @@ const WORKSPACE_DEPENDENCY_FIELDS = [
 /**
  * E2E 桌面包固定按 test 环境构建。
  *
- * bug 根因：从 ZCode 客户端拉起的 shell 里带有应用自身环境（实测 LING_ENV=production、
+ * bug 根因：从 Ling 客户端拉起的 shell 里带有应用自身环境（实测 LING_ENV=production、
  * LING_BASE_URL=https://ling.app）。这些变量被 tsup 当作构建输入编译进 main/host 包，
- * 于是 `resolveZCodeEndpointOrigin` 走 production 分支、忽略 settings 里的 endpoint，
+ * 于是 `resolveLingEndpointOrigin` 走 production 分支、忽略 settings 里的 endpoint，
  * spec 用 fixture 起的本地 mock server 全部收不到请求，表现为大批配置类用例失败。
  * 构建前统一归一，runner 与本脚本共用同一结果；LING_BASE_URL 等运行时变量也不能进入构建。
  */

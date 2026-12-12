@@ -1300,7 +1300,7 @@ const ruRU: Record<string, string> = {
   "bots.setup.guide.webhook.bind.2":
     'Payload должен содержать как минимум этот botId, постоянный userId, `chatType: "private"`, а text должен быть равен {command}.',
   "bots.setup.guide.webhook.bind.3":
-    "Если у бота есть секрет, также передайте `x-zcode-bot-secret`; после успешной привязки вернитесь сюда.",
+    "Если у бота есть секрет, также передайте `x-ling-bot-secret`; после успешной привязки вернитесь сюда.",
   "bots.setup.footer.choose": "Выберите поддерживаемого бота, чтобы продолжить.",
   "bots.setup.footer.create": "Перед привязкой проверка подключения должна пройти успешно.",
   "bots.setup.testSuccess": "Проверка подключения пройдена",
@@ -2423,7 +2423,7 @@ const ruRU: Record<string, string> = {
   "titleBar.menu.help.exportLogs": "Экспорт логов",
   "titleBar.menu.help.toggleDevTools": "Инструменты разработчика",
   "titleBar.menu.help.resourceManager": "Диспетчер ресурсов",
-  "titleBar.menu.help.toggleZCodeStdioTap": "Перехват stdio агента",
+  "titleBar.menu.help.toggleLingStdioTap": "Перехват stdio агента",
   "titleBar.menu.help.clearAllData": "Очистить все данные",
 
   // Directory browser
@@ -3389,7 +3389,7 @@ const ruRU: Record<string, string> = {
   "chat.previewCards.video": "Видео",
   "chat.previewCards.audio": "Аудио",
   "chat.previewCards.openExternal": "Открыть в браузере",
-  "chat.message.link.openInZCode": "Открыть в LING",
+  "chat.message.link.openInLing": "Открыть в LING",
   "chat.previewCards.previewInSidePane": "Предпросмотр",
   "chat.previewCards.openDefaultApp": "Открыть в приложении по умолчанию",
   "chat.previewCards.openWith": "Открыть с помощью",
@@ -3694,11 +3694,11 @@ const ruRU: Record<string, string> = {
   "settings.toolGroupingChanges": "Группировать изменения файлов",
   "settings.toolGroupingChangesDescription":
     "Объединять последовательные вызовы Write, Edit и ApplyPatch в раздел «Изменения».",
-  "settings.zcodeInteractionBehavior": "Поведение взаимодействия",
-  "settings.zcodeInteractionBehaviorDescription":
+  "settings.lingInteractionBehavior": "Поведение взаимодействия",
+  "settings.lingInteractionBehaviorDescription":
     "Пока LING работает, добавлять последующие действия в очередь или направлять их на выполнение после следующего вызова инструмента.",
-  "settings.zcodeInteractionBehavior.option.queue": "Очередь",
-  "settings.zcodeInteractionBehavior.option.guide": "Направлять",
+  "settings.lingInteractionBehavior.option.queue": "Очередь",
+  "settings.lingInteractionBehavior.option.guide": "Направлять",
   "settings.askUserQuestionAutoResolution": "Автоматически продолжать вопросы",
   "settings.askUserQuestionAutoResolutionDescription":
     "Если включено, вопросы агента автоматически продолжаются через 5 минут без ответа. Если выключено, текущие и будущие вопросы ждут вашего ответа.",
@@ -3735,7 +3735,7 @@ const ruRU: Record<string, string> = {
   "settings.taskAutoArchiveDays.option.30": "Архивировать через 30 дней",
   "settings.dataBaseDir": "Путь хранения данных",
   "settings.dataBaseDirDescription":
-    "Корневая папка данных приложения (по умолчанию домашняя папка пользователя). Существующие данные будут скопированы в новое место. Суффикс .zcode/v2 изменить нельзя.",
+    "Корневая папка данных приложения (по умолчанию домашняя папка пользователя). Существующие данные будут скопированы в новое место. Суффикс .ling/v2 изменить нельзя.",
   "settings.dataBaseDirPlaceholder": "По умолчанию: домашняя папка пользователя",
   "settings.dataBaseDirBrowse": "Выбрать папку",
   "settings.dataBaseDirSave": "Сохранить",
@@ -5066,8 +5066,8 @@ const ruRU: Record<string, string> = {
   "sidebar.usage.plan.weekly": "Неделя",
   "sidebar.usage.plan.toolCalls": "Вызовы инструментов",
   "sidebar.usage.plan.mcp": "LING MCP",
-  "sidebar.usage.plan.zcodeMcp": "LING MCP",
-  "sidebar.usage.plan.zcodeMcpDescription": "Суммарная дневная квота встроенных MCP-плагинов LING",
+  "sidebar.usage.plan.lingMcp": "LING MCP",
+  "sidebar.usage.plan.lingMcpDescription": "Суммарная дневная квота встроенных MCP-плагинов LING",
   "chat.planUsage.title": "Использование тарифа",
   "chat.planUsage.titleWithPlan": "Использование тарифа {plan}",
   "chat.planUsage.providerFallback": "Текущий провайдер",
@@ -5778,7 +5778,7 @@ const ruRU: Record<string, string> = {
   "settings.commands.description":
     "Управление файлами команд .md для LING Agent. Команды вызываются в чате через /command-name.",
   "settings.commands.sourceFilterLabel": "Фильтр по источнику",
-  "settings.commands.source.zcodeAgent": "LING Agent",
+  "settings.commands.source.lingAgent": "LING Agent",
   "settings.commands.add": "Создать",
   "settings.commands.addNew": "Новая команда",
   "settings.commands.addDescription":
@@ -5938,7 +5938,7 @@ const ruRU: Record<string, string> = {
   "settings.hooks.customJson": "JSON пользовательских полей",
   "settings.hooks.customJsonObjectError": "Пользовательские поля должны быть JSON-объектом.",
   "settings.hooks.customJsonParseError": "Не удалось разобрать JSON пользовательских полей.",
-  "settings.plugins.zcodeOnly": "Только LING Agent",
+  "settings.plugins.lingOnly": "Только LING Agent",
   "settingsSync.dialog.title": "Импорт настроек",
   "settingsSync.dialog.description":
     "Импортируются только отсутствующие элементы. Существующие настройки будут пропущены автоматически.",
@@ -5948,7 +5948,7 @@ const ruRU: Record<string, string> = {
   "settingsSync.action.importSelected": "Импортировать выбранное",
   "settingsSync.action.importing": "Импорт...",
   "settingsSync.action.finish": "Начать работу с LING",
-  "settingsSync.agent.zcode": "LING Agent",
+  "settingsSync.agent.ling": "LING Agent",
   "settingsSync.agent.claudeCode": "Claude Code",
   "settingsSync.agent.codexCli": "Codex CLI",
   "settingsSync.agent.openCode": "OpenCode",
@@ -7081,7 +7081,7 @@ const ruRU: Record<string, string> = {
   // 「配置」弹层（docs/dynamic-workflow/presentation.md「The settings popover」）：改子代理模型与最大并发数，
   // 应用即一次 GUI 修订（新 run 接着跑，旧 run 停下，已完成的步骤作缓存带过去）。
   // 完成卡与 run 侧板上的「保存 / 再次运行」（docs/dynamic-workflow/transcript-and-notifications.md
-  // 「Saving the run, and running it again」）。两条路：交给 ZCode 提炼，或按原样直接写下去。
+  // 「Saving the run, and running it again」）。两条路：交给 Ling 提炼，或按原样直接写下去。
   "chat.toolCall.workflow.saveRun.action": "Сохранить",
   "chat.toolCall.workflow.saveRun.runAgain": "Запустить снова",
   "chat.toolCall.workflow.saveRun.starting": "Запуск…",
@@ -7721,52 +7721,52 @@ const ruRU: Record<string, string> = {
   "planTool.panel.syncing": "Синхронизация плана…",
   "planTool.guidance.enterMode": "Включён режим планирования",
   "chat.permission.switchMode.placeholder": "План реализации",
-  // ZCode Agent
-  "zcode.unavailable": "ИИ-агент недоступен",
-  "zcode.initFailed": "Не удалось запустить ИИ-агента",
-  "zcode.error.TASK_OWNED_BY_OTHER_HOST": "Эта задача уже выполняется в другом подключённом окне.",
-  "zcode.error.STALE_TASK_OWNER_COMMAND":
+  // Ling Agent
+  "ling.unavailable": "ИИ-агент недоступен",
+  "ling.initFailed": "Не удалось запустить ИИ-агента",
+  "ling.error.TASK_OWNED_BY_OTHER_HOST": "Эта задача уже выполняется в другом подключённом окне.",
+  "ling.error.STALE_TASK_OWNER_COMMAND":
     "Это действие относится к более старому запуску и было проигнорировано.",
-  "zcode.error.NO_ACTIVE_TASK_OWNER": "Для этого действия нет активного владельца задачи.",
-  "zcode.error.OWNER_COMMAND_FAILED": "Владелец задачи не смог выполнить это действие.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
+  "ling.error.NO_ACTIVE_TASK_OWNER": "Для этого действия нет активного владельца задачи.",
+  "ling.error.OWNER_COMMAND_FAILED": "Владелец задачи не смог выполнить это действие.",
+  "ling.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
     "Текущие вложения слишком велики для одного запроса. Удалите или сожмите вложения и повторите попытку.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
+  "ling.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
     "Текущие изображения слишком велики. Удалите или сожмите изображения и повторите попытку.",
-  "zcode.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
+  "ling.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
     "Текущие видео слишком велики. Удалите или сожмите видео и повторите попытку.",
-  "zcode.error.LING_RUNTIME_MODEL_UNAVAILABLE":
+  "ling.error.LING_RUNTIME_MODEL_UNAVAILABLE":
     "Текущая модель больше недоступна. Чтобы продолжить, выберите доступную модель из текущего списка.",
-  "zcode.error.LING_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
+  "ling.error.LING_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
     "Текущая модель недоступна. Проверьте, добавлен ли текущий аккаунт в список участников проекта.",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND":
+  "ling.error.CLAUDE_UNKNOWN_COMMAND":
     "Claude Code не распознаёт {command}. Проверьте имя команды или переключитесь на агент/навык, который её поддерживает, и повторите попытку.",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
+  "ling.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
     "Claude Code не распознаёт {command} (аргументы: {args}). Проверьте имя команды или переключитесь на агент/навык, который её поддерживает, и повторите попытку.",
-  "zcode.error.providerBusiness.1006": "Сеанс входа истёк. Войдите снова.",
-  "zcode.error.providerBusiness.1005":
+  "ling.error.providerBusiness.1006": "Сеанс входа истёк. Войдите снова.",
+  "ling.error.providerBusiness.1005":
     "Сегодняшняя квота бесплатного тарифа израсходована. Перейдите на подписку Coding Plan или другую модель либо дождитесь сброса квоты.",
-  "zcode.error.providerBusiness.3006":
+  "ling.error.providerBusiness.3006":
     "Текущая модель не входит в этот тариф. Переключитесь на разрешённую модель и повторите попытку.",
-  "zcode.error.providerBusiness.3002":
+  "ling.error.providerBusiness.3002":
     "Вы отправляете запросы слишком часто. Повторите попытку позже.",
-  "zcode.error.providerBusiness.3001":
+  "ling.error.providerBusiness.3001":
     "Недопустимые параметры запроса. Проверьте ввод и повторите попытку.",
-  "zcode.error.providerBusiness.3008":
+  "ling.error.providerBusiness.3008":
     "Система занята. Смените модель, перейдите на подписку Coding Plan или повторите попытку позже.",
-  "zcode.error.providerBusiness.3009":
+  "ling.error.providerBusiness.3009":
     "Система занята. Смените модель, перейдите на подписку Coding Plan или повторите попытку позже.",
-  "zcode.error.providerBusiness.3010":
+  "ling.error.providerBusiness.3010":
     "Система занята. Смените модель, перейдите на подписку Coding Plan или повторите попытку позже.",
-  "zcode.error.providerBusiness.3102":
+  "ling.error.providerBusiness.3102":
     "Ваше устройство было не в сети, когда задача дошла до начала очереди. Квота возвращена. Оставайтесь в сети и создайте новую задачу на время простоя.",
-  "zcode.error.providerBusiness.3106":
+  "ling.error.providerBusiness.3106":
     "Этот запуск превысил максимальное время одного запуска. Создайте новую задачу на время простоя, чтобы продолжить.",
-  "zcode.error.offPeakTicketExpired":
+  "ling.error.offPeakTicketExpired":
     "Эту задачу на время простоя продолжить нельзя. Создайте новую.",
-  "zcode.error.providerBusiness.2007":
+  "ling.error.providerBusiness.2007":
     "Вышестоящий сервис временно недоступен. Повторите попытку позже.",
-  "zcode.error.providerBusiness.429":
+  "ling.error.providerBusiness.429":
     "Вы отправляете запросы слишком часто. Повторите попытку позже.",
   // Debug info bar
   "debugInfo.taskId": "ID задачи",

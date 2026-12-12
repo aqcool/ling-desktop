@@ -229,7 +229,7 @@ describe("PiModelAdapter with modelRetryBudget = unbounded", () => {
     expect(attempts).toBe(1);
   });
 
-  // tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md：无上限预算下不读分类器的 retryable，读策略表。
+  // tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md：无上限预算下不读分类器的 retryable，读策略表。
   // Start Plan 的 3008（用户级并发上限）在分类器里是 retryable:false，在 workflow 里必须重试。
   it("generateText retries a Start Plan 3008 concurrency limit when unbounded, and stops on 1006", async () => {
     let attempts = 0;

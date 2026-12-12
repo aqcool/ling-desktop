@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import AIModelSelector from "@/components/kokonutui/ai-model-selector.js";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
-import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
+import { LingIntlProvider } from "@/i18n/IntlProvider.js";
 import { createPluginUiPagePlane } from "@/plugin-ui/adapters/pluginUiPagePlane.js";
 import {
   SidePaneFullViewConversationHost,
@@ -174,9 +174,9 @@ function Fixture() {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  <ZCodeIntlProvider initialLocale={params.get("locale") === "zh-CN" ? "zh-CN" : "en-US"}>
+  <LingIntlProvider initialLocale={params.get("locale") === "zh-CN" ? "zh-CN" : "en-US"}>
     <TooltipProvider>
       <Fixture />
     </TooltipProvider>
-  </ZCodeIntlProvider>,
+  </LingIntlProvider>,
 );

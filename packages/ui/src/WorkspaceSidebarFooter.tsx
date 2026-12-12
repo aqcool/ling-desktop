@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useDesktopUpdateMenu } from "@/hooks/useDesktopUpdateMenu.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { runExportLogsAction } from "@/lib/exportLogsAction.js";
 import { setPendingSettingsUsageIntent } from "@/lib/settingsNavigation.js";
 import { DesktopCommandIds } from "@ling/shared";
@@ -49,7 +49,7 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooter({
   banner?: ReactNode;
   className?: string;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const platform = usePlatform();
   const update = useDesktopUpdateMenu(Boolean(isDesktop));
   const back = settingsButtonMode === "back";

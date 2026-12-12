@@ -1,5 +1,5 @@
 // context 组成的查询入口：有效的请求组成且模型相同时返回它，否则按所查模型预演。
-// 规格：tools/zcode-cli/docs/design/v2/model/context-composition.md §3.3。
+// 规格：tools/ling-cli/docs/design/v2/model/context-composition.md §3.3。
 import { traceContextToLogContext } from "../deps.js";
 import type { ModelSelection, TraceContext } from "../deps.js";
 import type { AgentRuntimeInternal } from "../internal.js";

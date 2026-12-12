@@ -23,7 +23,7 @@ export function isBuiltinOAuthProvider(provider: string): boolean {
   return isZaiOAuthProvider(provider) || provider === BIGMODEL_PROVIDER_ID;
 }
 
-/** 同一 ZCode 主体的关联业务凭据，仅供 Host 内部使用。 */
+/** 同一 Ling 主体的关联业务凭据，仅供 Host 内部使用。 */
 export interface OAuthLinkedBigModel {
   customerId: string;
   accessToken: string;
@@ -155,7 +155,7 @@ export interface OAuthTokenSet {
   accessToken: string;
   refreshToken?: string;
   expiresAt?: number;
-  zcodeJwtToken?: string;
+  lingJwtToken?: string;
   linkedBigModel?: OAuthLinkedBigModel;
 }
 
@@ -184,15 +184,15 @@ export interface OAuthWebsiteSession {
   loginProvider: OAuthProviderId;
   userId: string;
   sessionRevision: string | null;
-  zcodeJwtToken: string | null;
+  lingJwtToken: string | null;
   legacyOAuthToken: string | null;
 }
 
 /** OAuth owner 已完成会话凭据变更；不携带用户资料或 token。 */
 export type OAuthSessionState = "signed-in" | "signed-out";
 
-/** Host 在检测到 ZCode JWT 失效后通知 Renderer 展示确认并重启。 */
-export const LING_JWT_INVALID_BROADCAST_CHANNEL = "auth:zcode-jwt-invalid";
+/** Host 在检测到 Ling JWT 失效后通知 Renderer 展示确认并重启。 */
+export const LING_JWT_INVALID_BROADCAST_CHANNEL = "auth:ling-jwt-invalid";
 
 export type JwtExpirationResult =
   | { kind: "valid"; expiresAt: number }

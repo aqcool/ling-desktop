@@ -25,7 +25,7 @@ const DIGEST_VERSION = 1;
 const MCP_DECLARATION_PATH = ".mcp.json";
 /** 与插件发现相同的 manifest 查找顺序：第一个存在的生效。 */
 const MANIFEST_PATHS = [
-  join(".zcode-plugin", "plugin.json"),
+  join(".ling-plugin", "plugin.json"),
   join(".claude-plugin", "plugin.json"),
   join(".codex-plugin", "plugin.json"),
 ];

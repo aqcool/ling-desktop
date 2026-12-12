@@ -2,10 +2,10 @@ import { Button } from "@/components/ui/button.js";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-import { useZCodeStoreWithDefault } from "@/store/StoreProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
+import { useLingStoreWithDefault } from "@/store/StoreProvider.js";
 import { resolveTheme } from "@/useTheme.js";
-import { isRemoteWorkspaceIdentity, type ZCodePluginUiSurface } from "@ling/shared";
+import { isRemoteWorkspaceIdentity, type LingPluginUiSurface } from "@ling/shared";
 import { ServerIcon } from "lucide-react";
 import { useLayoutEffect, useState } from "react";
 import { usePluginUiHost } from "../adapters/usePluginUiHost.js";
@@ -40,10 +40,10 @@ function ComposerPluginUiButton({
   surface,
 }: {
   scope: PluginUiSessionScope;
-  surface: ZCodePluginUiSurface;
+  surface: LingPluginUiSurface;
 }) {
-  const { intl, locale } = useZCodeIntl();
-  const theme = useZCodeStoreWithDefault((state) => state.theme, "system");
+  const { intl, locale } = useLingIntl();
+  const theme = useLingStoreWithDefault((state) => state.theme, "system");
   const [width, setWidth] = useState(0);
   const [open, setOpen] = useState(false);
   const host = usePluginUiHost({
@@ -64,7 +64,7 @@ function ComposerPluginUiButton({
     availableDisplayModes: ["inline"],
     toolInput: undefined,
     toolResult: undefined,
-    hostVersion: "zcode",
+    hostVersion: "ling",
     width,
   });
   useLayoutEffect(() => {

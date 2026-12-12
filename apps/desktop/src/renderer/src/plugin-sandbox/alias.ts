@@ -7,11 +7,11 @@ import { OPENAI_SET_GLOBALS_EVENT } from "./openaiAlias.js";
  * 官方 `App` 上的薄封装：只与父窗口（受信 relay shell，origin 为 shell-<id>）通信；懒连接，
  * 自建官方 `App` 的页面不会因为别名多一次 ui/initialize。
  */
-// 不在这里 `declare global` 扩 Window：别名脚本与宿主 renderer 共用 tsconfig，`zcode?: unknown` 会覆盖宿主对
+// 不在这里 `declare global` 扩 Window：别名脚本与宿主 renderer 共用 tsconfig，`ling?: unknown` 会覆盖宿主对
 // `window.ling`（preload 桥）的类型。这里只用 defineProperty / `in` 检查，不需要类型声明。
 
 const app = new App(
-  { name: "zcode-alias", version: "1" },
+  { name: "ling-alias", version: "1" },
   {},
   // 用别名的页面自己调 notifyIntrinsicHeight；自动 ResizeObserver 会与页面自建的 App 重复上报。
   { autoResize: false },
@@ -35,8 +35,8 @@ window.addEventListener("message", (event) => {
   if (data && typeof data === "object" && data.jsonrpc === "2.0") runtime.markForeignApp();
 });
 
-Object.defineProperty(window, "zcode", {
-  value: runtime.zcode,
+Object.defineProperty(window, "ling", {
+  value: runtime.ling,
   writable: false,
   configurable: false,
   enumerable: true,

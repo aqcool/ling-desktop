@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { CircleHelp } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { LING_AGENT_PROVIDER, type ZCodeConfigOption } from "@ling/shared";
+import { LING_AGENT_PROVIDER, type LingConfigOption } from "@ling/shared";
 import { ThoughtLevelCycleControl } from "@/chat-input-toolbar/ThoughtLevelCycleControl.js";
-import type { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import type { useLingIntl } from "@/i18n/IntlProvider.js";
 
 export type SubagentReasoningFieldState =
   | { kind: "not-applicable" }
   | { kind: "unknown"; status: "loading" | "unavailable" }
   | { kind: "unsupported" }
-  | { kind: "supported"; option: ZCodeConfigOption };
+  | { kind: "supported"; option: LingConfigOption };
 
 export function SubagentReasoningField({
   disabled,
@@ -19,7 +19,7 @@ export function SubagentReasoningField({
   state,
 }: {
   disabled: boolean;
-  intl: ReturnType<typeof useZCodeIntl>["intl"];
+  intl: ReturnType<typeof useLingIntl>["intl"];
   labelVisibilityClassName: string;
   onValueCommit: (value: string) => void;
   state: SubagentReasoningFieldState;

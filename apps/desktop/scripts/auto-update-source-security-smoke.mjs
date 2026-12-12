@@ -71,9 +71,9 @@ async function listen(label) {
   setSecuritySmokeOrigin(trusted.url);
   const argv = ['app'];
   const env = {};
-  if (scenario.input === 'argv') argv.push('--zcode-update-feed-url=' + override.url);
+  if (scenario.input === 'argv') argv.push('--ling-update-feed-url=' + override.url);
   if (scenario.input === 'env') env.LING_UPDATE_FEED_URL = override.url;
-  if (scenario.input === 'deep-link') argv.push('--', 'ling://x', '--zcode-update-feed-url=' + override.url);
+  if (scenario.input === 'deep-link') argv.push('--', 'ling://x', '--ling-update-feed-url=' + override.url);
   const updateFeedSource = scenario.input === 'direct' ? { url: override.url } : resolveUpdateFeedSourceFromStartupConfig({ argv, env });
   const configPath = resolve(root, 'app-update.yml');
   await writeFile(configPath, 'provider: generic\\nurl: ' + trusted.url + '\\nupdaterCacheDirName: security-smoke\\n');
@@ -88,7 +88,7 @@ async function listen(label) {
   const installOrder = [];
   let loginToken = null;
   let failCredentialRead = false;
-  await initAutoUpdater({ onBeforeQuitAndInstall: async () => { installOrder.push('prepare'); }, updateFeedSource, deviceMid: '00000000-0000-4000-8000-000000000000', resolveZcodeJwtToken: async () => {
+  await initAutoUpdater({ onBeforeQuitAndInstall: async () => { installOrder.push('prepare'); }, updateFeedSource, deviceMid: '00000000-0000-4000-8000-000000000000', resolveLingJwtToken: async () => {
     if (failCredentialRead) throw new Error('sensitive-fixture-credential-error');
     return loginToken;
   }, resolveEndpointOrigin: () => scenario.input === "backend" ? override.url : trusted.url });
@@ -117,7 +117,7 @@ async function listen(label) {
     childProcess.execFile = (...args) => {
       installOrder.push('verify');
       const command = Buffer.from(args[1].at(-1), 'base64').toString('utf16le');
-      const output = command.match(/\\$zcodeSignatureOutput='((?:[^'‘’‚‛]|(['‘’‚‛])\\2)*)';/)?.[1]?.replace(/(['‘’‚‛])\\1/g, '$1');
+      const output = command.match(/\\$lingSignatureOutput='((?:[^'‘’‚‛]|(['‘’‚‛])\\2)*)';/)?.[1]?.replace(/(['‘’‚‛])\\1/g, '$1');
       if (!output) throw new Error('signature output path missing');
       void writeFile(output, '\\uFEFF' + JSON.stringify(signature), 'utf8').then(
         () => args.at(-1)(null, '', ''),
@@ -178,7 +178,7 @@ async function listen(label) {
           contents:
             "export let origin; export function setSecuritySmokeOrigin(value) { origin = value; }",
         }));
-        api.onResolve({ filter: /^@zcode\/shared$/ }, () => ({
+        api.onResolve({ filter: /^@ling\/shared$/ }, () => ({
           path: "shared",
           namespace: "security-shared",
         }));

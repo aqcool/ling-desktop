@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { createOfficialMcpTrustedOriginRegistry } from "@ling/shared";
-import { createZCodeAgentService, getDataBaseDir, setDataBaseDir } from "@ling/services/node";
+import { createLingAgentService, getDataBaseDir, setDataBaseDir } from "@ling/services/node";
 import {
   getTasksIndexDatabasePath,
   prepareTasksIndexStorage,
@@ -44,7 +44,7 @@ export async function runOfficialMcpRoutingRuntime(artifactDir: string): Promise
   const exited: number[] = [];
   try {
     await prepareTasksIndexStorage(getTasksIndexDatabasePath(), () => {});
-    const service = createZCodeAgentService({
+    const service = createLingAgentService({
       mcpStatusIdleTimeoutMs: 1_000,
       commandResolver: ({ workspacePath }) => ({
         command: process.execPath,
@@ -63,7 +63,7 @@ export async function runOfficialMcpRoutingRuntime(artifactDir: string): Promise
       }),
       officialMcpTrustedOrigins: createOfficialMcpTrustedOriginRegistry({
         devTrustedOriginsRaw: origin,
-        resolveZCodeApiOrigin: () => "https://example.com",
+        resolveLingApiOrigin: () => "https://example.com",
       }),
       officialMcpAuthHeadersResolver: {
         async resolveHeaders(request) {

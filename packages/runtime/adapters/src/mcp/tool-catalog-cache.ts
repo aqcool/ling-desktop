@@ -195,7 +195,7 @@ function createStdioCacheKey(
       mcpConfigKey({
         config,
         args: config.args ?? [],
-        clientCapabilities: "zcode-mcp-v1",
+        clientCapabilities: "ling-mcp-v1",
         command,
         cwd: serverCwd,
         env,

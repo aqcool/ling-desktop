@@ -10,7 +10,7 @@
 
 import { type ComponentProps, useRef, useState } from "react";
 import { cn } from "@/components/lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronDown } from "lucide-react";
 
@@ -47,7 +47,7 @@ export function MemoryDisclosure({
   read: () => Promise<string>;
   actions: React.ReactNode;
 }) {
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   const [value, setValue] = useState<{
     phase: "loading" | "error" | "ready";
     text?: string;
@@ -114,7 +114,7 @@ export function Thinking() {
   return (
     <span className="flex h-5 items-center gap-1">
       <span className="sr-only">
-        {useZCodeIntl().locale.startsWith("zh") ? "正在读取" : "Reading"}
+        {useLingIntl().locale.startsWith("zh") ? "正在读取" : "Reading"}
       </span>
       {[0, 1, 2].map((i) => (
         <motion.span
@@ -141,7 +141,7 @@ export function MemorySwitch({
   checked: boolean;
   onCheckedChange: (next: boolean) => void;
 }) {
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   return (
     <button
       aria-checked={on}

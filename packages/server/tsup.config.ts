@@ -12,20 +12,20 @@ const { stageThirdPartyNotices } = await import(
 
 // tsup config 可能从不同 cwd 加载，基于配置文件自身目录解析仓库根 package.json。
 const rootPackageJsonPath = resolve(import.meta.dirname, "../../package.json");
-const { version, zcodeCompatibility } = JSON.parse(readFileSync(rootPackageJsonPath, "utf-8")) as {
+const { version, lingCompatibility } = JSON.parse(readFileSync(rootPackageJsonPath, "utf-8")) as {
   version: string;
-  zcodeCompatibility?: { minCompatibleVersion?: string };
+  lingCompatibility?: { minCompatibleVersion?: string };
 };
-const minCompatibleVersion = zcodeCompatibility?.minCompatibleVersion ?? version;
+const minCompatibleVersion = lingCompatibility?.minCompatibleVersion ?? version;
 
-const { environment: zcodeEnv, content: zcodeBuiltinProviderConfigJson } =
+const { environment: lingEnv, content: lingBuiltinProviderConfigJson } =
   await loadBuiltinProviderConfig();
 
 export const SERVER_HTTP_DEFINES = {
   __LING_VERSION__: JSON.stringify(version),
   __LING_MIN_COMPATIBLE_VERSION__: JSON.stringify(minCompatibleVersion),
-  __LING_ENV__: JSON.stringify(zcodeEnv),
-  __LING_BUILTIN_PROVIDER_CONFIG_JSON__: JSON.stringify(zcodeBuiltinProviderConfigJson),
+  __LING_ENV__: JSON.stringify(lingEnv),
+  __LING_BUILTIN_PROVIDER_CONFIG_JSON__: JSON.stringify(lingBuiltinProviderConfigJson),
 };
 
 function createSharedDefines() {

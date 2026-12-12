@@ -1,6 +1,6 @@
-import { buildRuntimeZCodeApiUrl, resolveZaiBusinessBaseUrl } from "@ling/shared";
+import { buildRuntimeLingApiUrl, resolveZaiBusinessBaseUrl } from "@ling/shared";
 
-export const LING_CLIENT_SCENES_URL = buildRuntimeZCodeApiUrl(
+export const LING_CLIENT_SCENES_URL = buildRuntimeLingApiUrl(
   process.env,
   "/api/v1/client/scenes",
 );

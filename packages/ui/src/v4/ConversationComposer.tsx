@@ -44,7 +44,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { cn } from "@/components/lib/utils.js";
-import { type ZCodeProvider } from "@ling/shared";
+import { type LingProvider } from "@ling/shared";
 import {
   TID_CHAT_ATTACHMENT_BUTTON,
   TID_CHAT_ATTACHMENT_MENU_ITEM,
@@ -64,7 +64,7 @@ import type {
   AttachmentRef,
   ConversationSnapshot,
   SessionConfigState,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import { ClipboardPenLineIcon, InfoIcon, XIcon } from "lucide-react";
 import { AIComposerAction } from "@/components/kokonutui/ai-composer.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
@@ -103,13 +103,13 @@ import {
 import type { LexicalChatInputHandle } from "@/LexicalChatInput.js";
 import { ChatPromptEditor } from "@/prompt-editor/ChatPromptEditor.js";
 import { usePromptEditorDragState } from "@/prompt-editor/usePromptEditorDragState.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { advanceComposerDraftRevision } from "@/v4/composer/composerDraftRevision.js";
 import type { AppSlashCommand } from "@/slashCommandHelpers.js";
 import { useOptionalServices } from "@/hooks/useServices.js";
 import { logger } from "@/logger.js";
-import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
-import type { ComposerMentionPrefill } from "@/store/zcodeSessionStoreTypes.js";
+import { useLingSessionStore } from "@/store/lingSessionStore.js";
+import type { ComposerMentionPrefill } from "@/store/lingSessionStoreTypes.js";
 import { FileDisplayIcon, resolveFileDisplayDescriptor } from "@/lib/fileDisplay.js";
 import {
   isImageChatComposerAttachment,
@@ -141,7 +141,7 @@ import type {
   ModelSelectionState,
   ModelSelectionRefreshResult,
 } from "@/hooks/useModelSelectionView.js";
-import type { ZCodeUiError } from "@/lib/zcodeUiError.js";
+import type { LingUiError } from "@/lib/lingUiError.js";
 import {
   resolveComposerAutoFocus,
   type ComposerAutoFocusOptions,
@@ -247,7 +247,7 @@ export interface ConversationComposerSendOptions {
   onCommandCreated?: (commandId: string) => void;
   sharedContextRefs?: Array<{ kind: "shared_context_import"; context_id: string }>;
   /** 插件 UI 代发：随 sendText 持久化，用户消息卡片显示"来自插件 X"。 */
-  source?: import("@ling/shared/zcode-protocol-v4").ConversationInputSource;
+  source?: import("@ling/shared/ling-protocol-v4").ConversationInputSource;
 }
 
 export type ConversationComposerSendResult = "sent" | "blocked" | "confirmationRequired";
@@ -451,7 +451,7 @@ export interface ConversationComposerProps {
   onRuntimeRestart?: (listener: () => void) => () => void;
   /** 承载 transport 暴露 runtime 存活态时优先用它，替代 onRuntimeRestart。 */
   onRuntimeLifecycle?: (listener: (state: "available" | "unavailable") => void) => () => void;
-  provider?: ZCodeProvider;
+  provider?: LingProvider;
   /** 宿主 pane 与 workspace 遮罩共同裁决的真实可见性，仅用于 visible-only telemetry。 */
   /** 点击发送时读取套餐身份；二次确认会继续复用同一份冻结 seed。 */
   onSendText: (
@@ -484,7 +484,7 @@ export interface ConversationComposerProps {
   /** 模型按钮上的一次性引导气泡（如服务端规则切换了草稿模型）。 */
   modelGuide?: ModelGuide | null;
   /** v4 会话级错误（snapshot.control.lastError），展示在输入框上方。 */
-  error?: ZCodeUiError | null;
+  error?: LingUiError | null;
   onDismissError?: () => void;
   /** 无可用模型横幅的恢复动作；由 SessionPane 注入壳层导航，组件不直接操作 tab。 */
   onOpenModelSettings?: () => void;
@@ -630,7 +630,7 @@ function ConversationComposerImpl({
     setTargetSelectionPending(pending);
   }, []);
   const disabled = disabledProp || !remoteAvailable || targetSelectionPending;
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useLingIntl();
   const services = useOptionalServices();
   const draftScopeId =
     draftScopeIdProp ??
@@ -1032,7 +1032,7 @@ function ConversationComposerImpl({
   // 触发源：startDraft 递增的 draftFocusVersion（覆盖 Cmd/Ctrl+N 与所有「新建任务」入口）、
   // sessionId→draftScopeId 变化（切会话/切草稿）、以及挂载。三者置位聚焦意图；因切到需
   // 连接的会话时 composer 短暂 disabled，聚焦意图暂存，待可编辑时兑现一次。
-  const draftFocusVersion = useZCodeSessionStore(
+  const draftFocusVersion = useLingSessionStore(
     (state) => state.getWorkspaceState(workspacePath, workspaceIdentity).draftFocusVersion,
   );
   useEffect(() => {

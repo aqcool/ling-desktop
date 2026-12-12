@@ -1,4 +1,4 @@
-import type { ConversationDelta, ConversationSnapshot } from "@ling/shared/zcode-protocol-v4";
+import type { ConversationDelta, ConversationSnapshot } from "@ling/shared/ling-protocol-v4";
 
 type Pending = ConversationSnapshot["pendingInteractions"];
 

@@ -1,6 +1,6 @@
 import { projectSectionSelector } from "#e2e/helpers/project-sidebar";
 import { randomUUID } from "node:crypto";
-import type { CommandEnvelope } from "@ling/shared/zcode-protocol-v4";
+import type { CommandEnvelope } from "@ling/shared/ling-protocol-v4";
 import { admitCreateBeforeExit } from "#e2e/helpers/session-creation-resend";
 import { startE2ENetworkCaptureProxy } from "#e2e/helpers/network-capture-proxy";
 import { verifySessionCreationRetries } from "#e2e/helpers/session-creation-retries";
@@ -134,7 +134,7 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
         {
           includes: [
             `E2E_SID_REFERENCE_${index}`,
-            "The user referenced prior ZCode session(s)",
+            "The user referenced prior Ling session(s)",
             id,
           ],
           excludes: ["Generate a concise title"],
@@ -207,7 +207,7 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
       // 模拟 ACK 丢失窗口已有的 renderer ledger；首发 admission 由真实 Host/CLI 完成。
       if (surface === "desktop")
         await browser.execute((entry) => {
-          localStorage.setItem("zcode-v4-pending-commands:v1", JSON.stringify([entry]));
+          localStorage.setItem("ling-v4-pending-commands:v1", JSON.stringify([entry]));
         }, pendingCreateEntry(command));
       await withRetryProxy(async () => {
         await restartIntoWorkspacePreservingProfile(DEFAULT_WORKSPACE, {
@@ -228,7 +228,7 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
           async () =>
             browser.execute(() => {
               const entries = JSON.parse(
-                localStorage.getItem("zcode-v4-pending-commands:v1") ?? "[]",
+                localStorage.getItem("ling-v4-pending-commands:v1") ?? "[]",
               );
               return entries.some((entry: { recovery?: string }) => entry.recovery === "discarded");
             }),
@@ -245,8 +245,8 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
             browser.execute(() =>
               Boolean(
                 (
-                  window as unknown as { __zcodeV4CommandAcksE2E?: Array<{ type: string }> }
-                ).__zcodeV4CommandAcksE2E?.some((ack) => ack.type === "createSession"),
+                  window as unknown as { __lingV4CommandAcksE2E?: Array<{ type: string }> }
+                ).__lingV4CommandAcksE2E?.some((ack) => ack.type === "createSession"),
               ),
             ),
           { timeout: 30000, timeoutMsg: "重发没有收到 createSession ACK" },
@@ -255,13 +255,13 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
           () =>
             (
               window as unknown as {
-                __zcodeV4CommandAcksE2E: Array<{
+                __lingV4CommandAcksE2E: Array<{
                   type: string;
                   status: string;
                   reasonCode?: string;
                 }>;
               }
-            ).__zcodeV4CommandAcksE2E,
+            ).__lingV4CommandAcksE2E,
         );
         facts[`resendAcks-${surface}`] = acks;
         expect(acks.filter((ack) => ack.type === "createSession").at(-1)?.status).toBe("accepted");
@@ -397,7 +397,7 @@ function seedLegacySessions(sourceId: string) {
       const user = {
         role: "user",
         time: { created: now },
-        agent: "zcode-agent",
+        agent: "ling-agent",
         model: { providerID: UPSTREAM_PROVIDER_ID, modelID: UPSTREAM_MODEL },
       };
       const assistant = {
@@ -407,7 +407,7 @@ function seedLegacySessions(sourceId: string) {
         modelID: UPSTREAM_MODEL,
         providerID: UPSTREAM_PROVIDER_ID,
         mode: "build",
-        agent: "zcode-agent",
+        agent: "ling-agent",
         path: { cwd: DEFAULT_WORKSPACE, root: DEFAULT_WORKSPACE },
         cost: 0,
         tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
@@ -515,7 +515,7 @@ async function resendOnMobile(command: CommandEnvelope): Promise<string> {
       readySelector: '[data-testid="sidebar"], [data-mobile-page="chat"]',
     });
     await page.evaluate(
-      (entry) => localStorage.setItem("zcode-v4-pending-commands:v1", JSON.stringify([entry])),
+      (entry) => localStorage.setItem("ling-v4-pending-commands:v1", JSON.stringify([entry])),
       pendingCreateEntry(command),
     );
     await page.reload();
@@ -535,16 +535,16 @@ async function resendOnMobile(command: CommandEnvelope): Promise<string> {
     await resend.tap();
     await page.waitForFunction(() =>
       (
-        window as unknown as { __zcodeV4CommandAcksE2E?: Array<{ type: string }> }
-      ).__zcodeV4CommandAcksE2E?.some((ack) => ack.type === "createSession"),
+        window as unknown as { __lingV4CommandAcksE2E?: Array<{ type: string }> }
+      ).__lingV4CommandAcksE2E?.some((ack) => ack.type === "createSession"),
     );
     const acks = await page.evaluate(
       () =>
         (
           window as unknown as {
-            __zcodeV4CommandAcksE2E: Array<{ type: string; status: string; reasonCode?: string }>;
+            __lingV4CommandAcksE2E: Array<{ type: string; status: string; reasonCode?: string }>;
           }
-        ).__zcodeV4CommandAcksE2E,
+        ).__lingV4CommandAcksE2E,
     );
     facts["resendAcks-mobile"] = acks;
     expect(acks.filter((ack) => ack.type === "createSession").at(-1)?.status).toBe("accepted");

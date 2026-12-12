@@ -7,7 +7,7 @@ import {
   type WorkspaceHookAdmissionUpdatedPayload,
 } from "@ling/contracts";
 import type { WorkspaceHookRuntimeAdmissionPort, WorkspaceHookTrustCoordinator } from "@ling/session-runtime";
-import type { WorkspaceHookReviewRequestPayload } from "@ling/shared/zcode-protocol-v4";
+import type { WorkspaceHookReviewRequestPayload } from "@ling/shared/ling-protocol-v4";
 
 export type WorkspaceHookReviewLifecycleEvent =
   | {

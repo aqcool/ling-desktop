@@ -12,7 +12,7 @@ import { READ_FILE_UNCHANGED_STUB } from "../src/tool/handlers/read-text.js";
 import { createReadFileStatePathKey } from "../src/tool/read-file-state.js";
 import type { ReadFileStateEntry, ReadFileStateMap } from "../src/tool/types.js";
 
-const workspaceRoot = "/tmp/zcode-read-state-hydrator";
+const workspaceRoot = "/tmp/ling-read-state-hydrator";
 
 describe("read file state hydrator", () => {
   it("restores full Read state from structured completed metadata", async () => {
@@ -676,7 +676,7 @@ function assistantToolMessage(
   const messageID = createMessageId(messageIDText);
   return {
     info: {
-      agent: "zcode-agent",
+      agent: "ling-agent",
       cost: 0,
       id: messageID,
       mode: "build",
@@ -701,7 +701,7 @@ function compactionMessage(
   const messageID = createMessageId(messageIDText);
   return {
     info: {
-      agent: "zcode-agent",
+      agent: "ling-agent",
       id: messageID,
       model: { modelID: "model-test", providerID: "provider-test" },
       role: "user",

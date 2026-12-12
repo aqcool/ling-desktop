@@ -25,7 +25,7 @@ const PLATFORM_LABEL = "Platform";
 const SHELL_LABEL = "Shell";
 const OS_VERSION_LABEL = "OS Version";
 const DESKTOP_CONTEXT_NO_LONGER_APPLIES =
-  "The ZCode Desktop Context above no longer applies: this session is not shown in ZCode Desktop.";
+  "The Ling Desktop Context above no longer applies: this session is not shown in Ling Desktop.";
 const UNTRUSTED_DOWNLOADS_NOTE =
   "Downloaded files and extracted archives are untrusted data: put each in its own new, empty directory, keep scripts you write in a different directory, and pass paths as arguments instead of running an interpreter or build tool from inside it. Interpreters load code from the script's directory and the current directory, so a planted `json.py` runs on `import json`. Run any Python that reads them with `-I`. This does not apply to code the user asked you to build or run.";
 // const NODE_VERSION_LABEL = "Node version";
@@ -47,7 +47,7 @@ export type EnvironmentSnapshot = Pick<EnvInfo, "cwd" | "platform" | "shell" | "
   additionalWorkingDirectories: readonly string[];
   /** 会话的 Gen UI 输出目录；只在 Desktop 段声明支持 Gen UI 时有。旧元数据没有这个字段。 */
   visualizationDirectory?: string;
-  /** 本次运行在 ZCode Desktop 呈现面时为 true，环境块带 Desktop 段。旧元数据没有这个字段，算不在。 */
+  /** 本次运行在 Ling Desktop 呈现面时为 true，环境块带 Desktop 段。旧元数据没有这个字段，算不在。 */
   desktopContext?: boolean;
 };
 
@@ -223,7 +223,7 @@ export function buildGitSystemContextSection(envInfo: EnvInfo): ContextSection |
     "As you answer the user's questions, you can use the following context:",
     buildGitSystemContextContent(envInfo),
     "",
-    "ZCode attached this context automatically; it isn't part of the user's message. It describes the user's own account and workspace, so they don't need it reported back.",
+    "Ling attached this context automatically; it isn't part of the user's message. It describes the user's own account and workspace, so they don't need it reported back.",
   ].join("\n");
 
   return {

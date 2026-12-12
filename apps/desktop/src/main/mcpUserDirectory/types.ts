@@ -7,7 +7,7 @@ import type { CliMcpSource, McpFileFormat } from "@ling/shared";
 /**
  * MCP 配置键名类型
  * - mcpServers: 通用 JSON 目录格式（.agents/mcp.json）
- * - mcp.servers: zcode CLI config.json 格式
+ * - mcp.servers: ling CLI config.json 格式
  */
 export type McpConfigKeyName = "mcpServers" | "mcp" | "mcp_servers" | "mcp.servers";
 
@@ -36,7 +36,7 @@ export interface McpSourceDescriptor {
 
 export const MCP_SOURCE_DESCRIPTORS: McpSourceDescriptor[] = [
   {
-    source: "zcodeagentmcp",
+    source: "lingagentmcp",
     configDirSegments: [".ling", "cli"],
     fileName: "config.json",
     format: "json",

@@ -1,4 +1,4 @@
-import type { WorkflowRunState } from "@ling/shared/zcode-protocol-v4";
+import type { WorkflowRunState } from "@ling/shared/ling-protocol-v4";
 import type { StepRunStatus } from "@/components/workflow-graph/types.js";
 
 /**

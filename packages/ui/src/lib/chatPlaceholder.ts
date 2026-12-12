@@ -1,4 +1,4 @@
-import type { ZCodeTaskRuntimeStatus } from "@ling/shared";
+import type { LingTaskRuntimeStatus } from "@ling/shared";
 
 type ChatPlaceholderMessageKey =
   | "chat.placeholder.newTask"
@@ -24,7 +24,7 @@ export function resolveChatPlaceholderKey(options: {
 
 export function shouldDeferChatPlaceholder(options: {
   hasBoundTask: boolean;
-  taskStatus: ZCodeTaskRuntimeStatus;
+  taskStatus: LingTaskRuntimeStatus;
 }): boolean {
   const { hasBoundTask, taskStatus } = options;
 

@@ -44,7 +44,7 @@ const SOURCE_MODEL = "e2e-dmm-model-a";
 const TARGET_MODEL = "e2e-dmm-model-b";
 const REASONING = "disabled";
 const TASK_SCOPE_KEY = JSON.stringify(["desktop", "local", null]);
-const NOTICE_KEY = "zcode-draft-model-migration-notice:v1";
+const NOTICE_KEY = "ling-draft-model-migration-notice:v1";
 // 服务端下发 60 秒刷新间隔；等待略长于它，让 ClientConfigService 的快照过期。
 const REFRESH_INTERVAL_SECONDS = 60;
 const REFRESH_WAIT_MS = (REFRESH_INTERVAL_SECONDS + 2) * 1000;
@@ -84,9 +84,9 @@ function clientConfigs(revision?: number, notice?: Notice) {
   };
 }
 
-const recentKey = (scopeKey: string) => `zcode-composer-recent:v2:${scopeKey}`;
-const markerKey = (scopeKey: string) => `zcode-draft-model-migration:v1:${scopeKey}`;
-const rootDraftKey = (scopeKey: string) => `zcode-v4-composer-project-drafts:v1:${scopeKey}`;
+const recentKey = (scopeKey: string) => `ling-composer-recent:v2:${scopeKey}`;
+const markerKey = (scopeKey: string) => `ling-draft-model-migration:v1:${scopeKey}`;
+const rootDraftKey = (scopeKey: string) => `ling-v4-composer-project-drafts:v1:${scopeKey}`;
 const guide = () => $(`[data-testid="${TID_CHAT_MODEL_GUIDE}"]`);
 const INFLIGHT_PROMPT = "E2E_DMM_INFLIGHT_SEND 请回复固定内容。";
 
@@ -115,11 +115,11 @@ async function readProjectScopeKey(): Promise<string> {
   const projectId = await browser.execute((workspacePath) => {
     const state = (
       window as Window & {
-        __zcodeSessionStoreE2E?: {
+        __lingSessionStoreE2E?: {
           getState(): { workspaces: Record<string, { draftProjectId?: string | null }> };
         };
       }
-    ).__zcodeSessionStoreE2E?.getState().workspaces[workspacePath];
+    ).__lingSessionStoreE2E?.getState().workspaces[workspacePath];
     return state?.draftProjectId ?? null;
   }, DEFAULT_WORKSPACE);
   if (!projectId) throw new Error("默认项目草稿没有项目归属，无法计算 Recent 作用域");
@@ -136,14 +136,14 @@ async function startTaskDraft() {
       (await getV4PaneSnapshot()).sessionId === "draft" &&
       (await browser.execute((pendingKey) => {
         const w = window as unknown as {
-          __zcodeTabStoreE2E: { getState(): { activeWorkspacePath: string } };
+          __lingTabStoreE2E: { getState(): { activeWorkspacePath: string } };
         };
         const pending = JSON.parse(localStorage.getItem(pendingKey) ?? "null");
         return Boolean(
           pending?.workspacePath &&
-          pending.workspacePath === w.__zcodeTabStoreE2E.getState().activeWorkspacePath,
+          pending.workspacePath === w.__lingTabStoreE2E.getState().activeWorkspacePath,
         );
-      }, `zcode-pending-task-draft:v1:${TASK_SCOPE_KEY}`)),
+      }, `ling-pending-task-draft:v1:${TASK_SCOPE_KEY}`)),
     { timeout: 30_000, timeoutMsg: "任务分区草稿没有就绪" },
   );
 }
@@ -277,10 +277,10 @@ async function capture(step: string) {
     Object.fromEntries(
       Object.entries(window.localStorage).filter(
         ([key]) =>
-          key.startsWith("zcode-composer-recent:") ||
-          key.startsWith("zcode-draft-model") ||
-          key.startsWith("zcode-v4-composer-") ||
-          key.startsWith("zcode-pending-task-draft:"),
+          key.startsWith("ling-composer-recent:") ||
+          key.startsWith("ling-draft-model") ||
+          key.startsWith("ling-v4-composer-") ||
+          key.startsWith("ling-pending-task-draft:"),
       ),
     ),
   );
@@ -339,7 +339,7 @@ describe("草稿模型迁移（服务端规则）", () => {
           name: "Custom Provider",
           models: [TARGET_MODEL, SOURCE_MODEL],
         });
-        await seedSettings({ zcodeEndpointOrigin: control!.origin });
+        await seedSettings({ lingEndpointOrigin: control!.origin });
       },
     });
     // 规则只有中文文案；英文系统下迁移成功也不会弹气泡，须先固定应用语言再触发迁移。

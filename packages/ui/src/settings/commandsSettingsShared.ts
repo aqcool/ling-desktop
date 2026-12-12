@@ -1,7 +1,7 @@
 import {
   LING_AGENT_PROVIDER,
   LING_COMMAND_AGENT_SOURCES,
-  type ZCodeProvider,
+  type LingProvider,
   type CommandAgentSource,
 } from "@ling/shared";
 
@@ -13,12 +13,12 @@ export const COMMAND_AGENT_SOURCE_META: Record<
   CommandAgentSource,
   {
     labelId: string;
-    provider: ZCodeProvider;
+    provider: LingProvider;
     pathHint: string;
   }
 > = {
-  zcodeAgent: {
-    labelId: "settings.commands.source.zcodeAgent",
+  lingAgent: {
+    labelId: "settings.commands.source.lingAgent",
     pathHint: "~/.ling/commands",
     provider: LING_AGENT_PROVIDER,
   },

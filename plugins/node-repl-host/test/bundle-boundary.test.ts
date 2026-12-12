@@ -12,7 +12,7 @@ function normalizePath(value: string): string {
 // 这份依赖边界守卫原先长在 browser-use-plugin/test/bundle-boundary.test.ts 上（entry 是
 // browser-use 的 src/mcp/server.ts）。node_repl 宿主抽成本包后 entry 随之搬家，守卫必须跟着
 // 搬：留在 browser-use 侧会指向已删除的 src/mcp/，而本包才是真正被 plugin host import 的产物。
-// 相对路径深度不变（两个包同为 tools/zcode-cli/packages/*），因此下面的 ../contracts、
+// 相对路径深度不变（两个包同为 tools/ling-cli/packages/*），因此下面的 ../contracts、
 // ../../../../packages/shared 等前缀原样有效。
 describe("node_repl MCP bundle boundary", () => {
   it("只依赖 core 的 REPL 引擎，不带入 Agent、工具或工作流编译器", async () => {

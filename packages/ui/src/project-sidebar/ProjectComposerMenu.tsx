@@ -24,7 +24,7 @@ import {
   SearchIcon,
   X,
 } from "lucide-react";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { useRemoteConnectionEntryVisibility } from "@/hooks/useRemoteConnectionEntryVisibility.js";
 import { cn } from "@/components/lib/utils.js";
 import { logger } from "@/logger.js";
@@ -44,7 +44,7 @@ import { ProjectCreation } from "@/project-sidebar/ProjectCreation.js";
 import { ProjectFolderIcon } from "@/project-sidebar/ProjectFolderIcon.js";
 import { projectKey, projectSourceServerId } from "@/project-sidebar/view.js";
 import { useProjectSelectionDirectory } from "@/project-sidebar/ProjectDirectoryProvider.js";
-import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
+import { useLingSessionStore } from "@/store/lingSessionStore.js";
 
 export function ProjectComposerMenu({
   workspacePath,
@@ -85,7 +85,7 @@ export function ProjectComposerMenu({
   /** 分支等控件位于项目选择器与编辑按钮之间。 */
   children?: ReactNode;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const [workspaceSearchQuery, setWorkspaceSearchQuery] = useState("");
   const showRemoteConnectionEntry = useRemoteConnectionEntryVisibility();
   // Bugfix: Web 普通模式没有完整远程 workspace 会话链路，不能只依赖全局 feature visibility。
@@ -104,8 +104,8 @@ export function ProjectComposerMenu({
     refresh,
   } = useProjectSelectionDirectory();
   const workspaceKey = workspaceIdentity?.trim() || workspacePath;
-  const projectId = useZCodeSessionStore((state) => state.workspaces[workspaceKey]?.draftProjectId);
-  const activeTaskId = useZCodeSessionStore(
+  const projectId = useLingSessionStore((state) => state.workspaces[workspaceKey]?.draftProjectId);
+  const activeTaskId = useLingSessionStore(
     (state) => state.workspaces[workspaceKey]?.activeTaskId,
   );
   const createProjectTask: ProjectSidebarProps["onCreateTask"] = (request) =>
@@ -115,13 +115,13 @@ export function ProjectComposerMenu({
             ...request,
             // 远程目录确认曾遗漏草稿分组；两个项目入口必须从同一草稿 owner 读取组织意图。
             taskGroupId: !activeTaskId
-              ? useZCodeSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
+              ? useLingSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
                   .draftTaskGroupId
               : null,
           }
         : request,
     );
-  const draftVersion = useZCodeSessionStore(
+  const draftVersion = useLingSessionStore(
     (state) => state.workspaces[workspaceKey]?.draftFocusVersion,
   );
   // 草稿重建和聊天切换都会使旧返回意图失效，即使后来又回到同一路径也不能复活旧操作。
@@ -184,7 +184,7 @@ export function ProjectComposerMenu({
     setPending(true);
     setSubmissionPending?.(true);
     const isCurrent = () => {
-      const draft = useZCodeSessionStore.getState().workspaces[workspaceKey];
+      const draft = useLingSessionStore.getState().workspaces[workspaceKey];
       // Store 先提交、React 后渲染；迟到结果不能利用这一间隙复活旧草稿意图。
       return (
         mounted.current &&

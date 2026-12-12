@@ -1,7 +1,7 @@
 import { ClockIcon } from "lucide-react";
 import { TID_CRON_CREATE_CARD } from "@ling/shared/test-ids";
-import type { ZCodeAutomationScheduleRule } from "@ling/shared";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import type { LingAutomationScheduleRule } from "@ling/shared";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { describeAutomationCardSchedule } from "@/settings/automationCardSchedule.js";
 import type { ToolCallBlockRenderContext } from "@/ToolCallBlocks/shared.js";
 import { FallbackToolCallBlock } from "@/ToolCallBlocks/renderers/fallback.js";
@@ -11,14 +11,14 @@ export interface CronCreateAutomationSummary {
   title?: string;
   cronExpr?: string;
   /** 权威重复规则；卡片优先用它展示 cron 无法表达的真实间隔（如每50小时、每40天）。 */
-  scheduleRule?: ZCodeAutomationScheduleRule;
+  scheduleRule?: LingAutomationScheduleRule;
   recurring?: boolean;
   maxRuns?: number;
 }
 
 const SCHEDULE_RULE_UNITS = new Set(["minute", "hourly", "daily", "weekly", "monthly", "yearly"]);
 
-function isScheduleRule(value: unknown): value is ZCodeAutomationScheduleRule {
+function isScheduleRule(value: unknown): value is LingAutomationScheduleRule {
   // 宽松结构校验：输出可能来自协议或历史工具结果，字段宽松地放行后由 describe 层兜底。
   if (!isPlainRecord(value)) return false;
   if (typeof value.unit !== "string" || !SCHEDULE_RULE_UNITS.has(value.unit)) return false;
@@ -103,7 +103,7 @@ export function readCronCreateAutomationOutputSummary(
 
   // 读取权威 scheduleRule 与循环/次数信息，供卡片展示 cron 无法表达的真实间隔。
   const scheduleRule = isScheduleRule(automation.scheduleRule)
-    ? (automation.scheduleRule as ZCodeAutomationScheduleRule)
+    ? (automation.scheduleRule as LingAutomationScheduleRule)
     : undefined;
   const recurring = typeof automation.recurring === "boolean" ? automation.recurring : undefined;
   const maxRuns =
@@ -151,7 +151,7 @@ export function CronCreateAutomationCard({
 }: {
   automation: CronCreateAutomationSummary;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const title =
     automation.title ?? intl.formatMessage({ id: "automations.chatCreated.defaultTitle" });
   const schedule = automation.cronExpr

@@ -52,7 +52,7 @@ export const icons = [Find, Trash2, createLucideIcon];`;
   const isWindows = process.platform === "win32";
 
   (isWindows ? it.skip : it)(
-    "injects the selected ZCode endpoint origin into renderer env",
+    "injects the selected Ling endpoint origin into renderer env",
     async () => {
       vi.stubEnv("LING_ENV", "test");
       vi.stubEnv("LING_BASE_URL", "");

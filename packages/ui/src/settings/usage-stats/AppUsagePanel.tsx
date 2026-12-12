@@ -5,7 +5,7 @@ import { APP_USAGE_RANGES } from "@ling/shared";
 import type { AppUsageRange, AppUsageSnapshot } from "@ling/shared";
 import { Button } from "@/components/ui/button.js";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { useAppUsageStats } from "@/hooks/useUsageStats.js";
 import { UsageChartLoadBoundary } from "@/settings/usage-stats/UsageChartLoadBoundary.js";
 import { UsageHeatmap } from "@/settings/usage-stats/UsageHeatmap.js";
@@ -33,7 +33,7 @@ const AppUsageModelUsagePieChart = lazy(() =>
 );
 
 export function AppUsagePanel() {
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useLingIntl();
   const [range, setRange] = useState<AppUsageRange>("7d");
   const { snapshot: lifetimeSnapshot, refresh: refreshLifetime } = useAppUsageStats("all");
   const { snapshot, loading, error, refresh } = useAppUsageStats(range);
@@ -133,7 +133,7 @@ export function AppUsagePanel() {
 }
 
 export function AppUsageLifetimeSummaryStrip({ snapshot }: { snapshot: AppUsageSnapshot | null }) {
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useLingIntl();
   const items = [
     {
       label: intl.formatMessage({ id: "settings.usage.lifetimeTotalTokens" }),
@@ -178,7 +178,7 @@ export function AppUsageLifetimeSummaryStrip({ snapshot }: { snapshot: AppUsageS
 
 function formatAppUsageDays(
   days: number,
-  intl: ReturnType<typeof useZCodeIntl>["intl"],
+  intl: ReturnType<typeof useLingIntl>["intl"],
   locale: string,
 ): string {
   return `${formatCompactNumber(locale, days)} ${intl.formatMessage({
@@ -188,7 +188,7 @@ function formatAppUsageDays(
 
 export function formatAppUsageDuration(
   durationMs: number,
-  intl: ReturnType<typeof useZCodeIntl>["intl"],
+  intl: ReturnType<typeof useLingIntl>["intl"],
 ): string {
   const totalMinutes = Math.max(0, Math.floor(durationMs / 60_000));
   const days = Math.floor(totalMinutes / (24 * 60));
@@ -214,7 +214,7 @@ function AppUsageRangeTabs({
   range: AppUsageRange;
   onRangeChange: (range: AppUsageRange) => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   return (
     <Tabs
       value={range}
@@ -237,7 +237,7 @@ function UsageTrend({
 }: {
   snapshot: NonNullable<ReturnType<typeof useAppUsageStats>["snapshot"]>;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const days = [...snapshot.dailyModelUsage].sort((a, b) => a.date.localeCompare(b.date));
   const ids = [...new Set(days.flatMap((day) => day.models.map((m) => m.modelId)))];
   const periods = [...new Set([1, 7, 14, 30, days.length].filter((n) => n <= days.length))].sort(

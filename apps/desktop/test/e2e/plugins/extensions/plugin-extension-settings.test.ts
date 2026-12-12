@@ -1,5 +1,5 @@
 // PLM-EXT-P2D：插件设置与扩展的 settings 能力（docs/plugins/extension-host.md §16.7；存储见 CLI spec
-// tools/zcode-cli/docs/design/v2/plugin-compat.md「Sensitive Option Storage」）。
+// tools/ling-cli/docs/design/v2/plugin-compat.md「Sensitive Option Storage」）。
 // 隔离 HOME：两个纯 JS fixture 扩展（test/e2e/fixtures/fs/plugins/plugin-extension-settings/）经 plugins.dirs 加载：
 // - e2e-ext-settings：userConfig 有敏感键 token 与普通键 region（默认 eu）。env.onDidChange 时调 settings.get，
 //   另订阅 settings.onDidChange。日志只有 hasToken、token 长度、region 与键名。

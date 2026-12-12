@@ -227,8 +227,8 @@ describe("AgentRuntime session persistence", () => {
         id: sessionId,
         projectID: createProjectId("plan"),
         slug: "plan",
-        directory: "/tmp/zcode-plan",
-        path: "/tmp/zcode-plan",
+        directory: "/tmp/ling-plan",
+        path: "/tmp/ling-plan",
         title: "old content",
         version: "test",
         permission: { mode: "plan" },
@@ -242,7 +242,7 @@ describe("AgentRuntime session persistence", () => {
       });
       const runtime = createTestAgentRuntime(
         sessionId,
-        { mode: "yolo", workingDirectory: "/tmp/zcode-plan" },
+        { mode: "yolo", workingDirectory: "/tmp/ling-plan" },
         {
           eventStore: createTestSessionEventStore(),
           sessionStore: store,
@@ -264,15 +264,15 @@ describe("AgentRuntime session persistence", () => {
       id: sessionId,
       projectID: createProjectId("plan"),
       slug: "plan",
-      directory: "/tmp/zcode-plan",
-      path: "/tmp/zcode-plan",
+      directory: "/tmp/ling-plan",
+      path: "/tmp/ling-plan",
       title: "old content",
       version: "test",
       permission: { mode: "plan" },
     });
     const runtime = createTestAgentRuntime(
       sessionId,
-      { mode: "yolo", workingDirectory: "/tmp/zcode-plan" },
+      { mode: "yolo", workingDirectory: "/tmp/ling-plan" },
       {
         eventStore: createTestSessionEventStore(),
         sessionStore: store,
@@ -297,7 +297,7 @@ describe("AgentRuntime session persistence", () => {
       sessionId,
       {
         modelSelection,
-        workingDirectory: "/tmp/zcode-runtime-initial-model-selection",
+        workingDirectory: "/tmp/ling-runtime-initial-model-selection",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -322,7 +322,7 @@ describe("AgentRuntime session persistence", () => {
 
   it("reuses messages materialized by the cold-resume caller", async () => {
     const sessionId = createSessionId("runtime-persistence-preloaded-resume-messages");
-    const workingDirectory = "/tmp/zcode-runtime-preloaded-resume-messages";
+    const workingDirectory = "/tmp/ling-runtime-preloaded-resume-messages";
     const store = createRecordingSessionStore();
     await store.createSession({
       directory: workingDirectory,
@@ -334,7 +334,7 @@ describe("AgentRuntime session persistence", () => {
     });
     const messageId = createMessageId("runtime-persistence-preloaded-user");
     await store.saveMessage({
-      agent: "zcode-agent",
+      agent: "ling-agent",
       id: messageId,
       model: {
         modelID: "model-test",
@@ -357,7 +357,7 @@ describe("AgentRuntime session persistence", () => {
     const messagesSpy = vi.spyOn(store, "messages");
     const runtime = createTestAgentRuntime(
       sessionId,
-      { workingDirectory: "/tmp/zcode-runtime-stale-directory" },
+      { workingDirectory: "/tmp/ling-runtime-stale-directory" },
       {
         eventStore: createTestSessionEventStore(),
         sessionStore: store,
@@ -378,9 +378,9 @@ describe("AgentRuntime session persistence", () => {
 
   it("persists and restores the opaque workspace identity before Memory context initialization", async () => {
     const sessionId = createSessionId("runtime-persistence-memory-workspace");
-    const persistedDirectory = "/tmp/zcode-runtime-persisted-memory-workspace";
-    const startupDirectory = "/tmp/zcode-runtime-stale-memory-workspace";
-    const cliStorageRoot = "/tmp/zcode-runtime-memory-storage/cli";
+    const persistedDirectory = "/tmp/ling-runtime-persisted-memory-workspace";
+    const startupDirectory = "/tmp/ling-runtime-stale-memory-workspace";
+    const cliStorageRoot = "/tmp/ling-runtime-memory-storage/cli";
     const workspaceIdentity = "ssh:example:/workspace/app";
     const expectedMemoryRoot = resolveProjectMemoryRoot({
       cliStorageRoot,
@@ -469,8 +469,8 @@ describe("AgentRuntime session persistence", () => {
 
   it("falls back to the persisted directory when the resumed session has no workspace identity", async () => {
     const sessionId = createSessionId("runtime-persistence-memory-directory-fallback");
-    const persistedDirectory = "/tmp/zcode-runtime-persisted-memory-directory";
-    const cliStorageRoot = "/tmp/zcode-runtime-memory-storage/cli";
+    const persistedDirectory = "/tmp/ling-runtime-persisted-memory-directory";
+    const cliStorageRoot = "/tmp/ling-runtime-memory-storage/cli";
     const expectedMemoryRoot = resolveProjectMemoryRoot({
       cliStorageRoot,
       workspacePath: persistedDirectory,
@@ -497,7 +497,7 @@ describe("AgentRuntime session persistence", () => {
           workspaceIdentity: "stale-workspace-identity",
         },
         taskType: "workflow_child",
-        workingDirectory: "/tmp/zcode-runtime-stale-memory-directory",
+        workingDirectory: "/tmp/ling-runtime-stale-memory-directory",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -526,8 +526,8 @@ describe("AgentRuntime session persistence", () => {
 
   it("loads the current MEMORY.md read state after cold-resume history hydration", async () => {
     const sessionId = createSessionId("runtime-persistence-current-memory-index-state");
-    const workingDirectory = "/tmp/zcode-runtime-current-memory-index-state";
-    const cliStorageRoot = "/tmp/zcode-runtime-current-memory-index-state-storage/cli";
+    const workingDirectory = "/tmp/ling-runtime-current-memory-index-state";
+    const cliStorageRoot = "/tmp/ling-runtime-current-memory-index-state-storage/cli";
     const memoryRoot = resolveProjectMemoryRoot({
       cliStorageRoot,
       workspacePath: workingDirectory,
@@ -548,7 +548,7 @@ describe("AgentRuntime session persistence", () => {
     });
     const assistantMessageId = createMessageId("assistant-historical-memory-index-read");
     await store.saveMessage({
-      agent: "zcode-agent",
+      agent: "ling-agent",
       cost: 0,
       id: assistantMessageId,
       mode: "edit",
@@ -602,7 +602,7 @@ describe("AgentRuntime session persistence", () => {
       {
         memory: { cliStorageRoot, enabled: true, use: true },
         mode: "edit",
-        workingDirectory: "/tmp/zcode-runtime-stale-memory-index-state",
+        workingDirectory: "/tmp/ling-runtime-stale-memory-index-state",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -632,7 +632,7 @@ describe("AgentRuntime session persistence", () => {
       sessionId,
       {
         agentName: "persistence-test",
-        workingDirectory: "/tmp/zcode-runtime-persistence-auto-resolution",
+        workingDirectory: "/tmp/ling-runtime-persistence-auto-resolution",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -702,7 +702,7 @@ describe("AgentRuntime session persistence", () => {
       {
         agentName: "persistence-test",
         mode: "plan",
-        workingDirectory: "/tmp/zcode-runtime-persistence",
+        workingDirectory: "/tmp/ling-runtime-persistence",
       },
       {
         appVersion: "9.8.7",
@@ -758,7 +758,7 @@ describe("AgentRuntime session persistence", () => {
       sessionId,
       {
         agentName: "persistence-test",
-        workingDirectory: "/tmp/zcode-runtime-persistence-model-change",
+        workingDirectory: "/tmp/ling-runtime-persistence-model-change",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -808,7 +808,7 @@ describe("AgentRuntime session persistence", () => {
       sessionId,
       {
         agentName: "persistence-test",
-        workingDirectory: "/tmp/zcode-runtime-persistence-initial-child-model",
+        workingDirectory: "/tmp/ling-runtime-persistence-initial-child-model",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -862,7 +862,7 @@ describe("AgentRuntime session persistence", () => {
         mode: "build",
         modelSelection: createTestModelSelection(requestModel),
         modelStreaming: "on",
-        workingDirectory: "/tmp/zcode-runtime-persistence-provider-cancellation",
+        workingDirectory: "/tmp/ling-runtime-persistence-provider-cancellation",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -984,7 +984,7 @@ describe("AgentRuntime session persistence", () => {
       {
         agentName: "title-event-test",
         mode: "build",
-        workingDirectory: "/tmp/zcode-runtime-first-input-title",
+        workingDirectory: "/tmp/ling-runtime-first-input-title",
       },
       {
         eventStore,
@@ -1036,7 +1036,7 @@ describe("AgentRuntime session persistence", () => {
       sessionId,
       {
         mode: "build",
-        workingDirectory: "/tmp/zcode-runtime-persistence-lifecycle-log",
+        workingDirectory: "/tmp/ling-runtime-persistence-lifecycle-log",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -1080,8 +1080,8 @@ describe("AgentRuntime session persistence", () => {
       sessionId,
       {
         mode: "build",
-        workingDirectory: "/tmp/zcode-runtime-local-workspace",
-        workspacePath: "/tmp/zcode-runtime-local-workspace/",
+        workingDirectory: "/tmp/ling-runtime-local-workspace",
+        workspacePath: "/tmp/ling-runtime-local-workspace/",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -1093,8 +1093,8 @@ describe("AgentRuntime session persistence", () => {
 
     expect(store.createdSessions).toEqual([
       expect.objectContaining({
-        directory: "/tmp/zcode-runtime-local-workspace/",
-        path: "/tmp/zcode-runtime-local-workspace/",
+        directory: "/tmp/ling-runtime-local-workspace/",
+        path: "/tmp/ling-runtime-local-workspace/",
       }),
     ]);
   });
@@ -1139,8 +1139,8 @@ describe("AgentRuntime session persistence", () => {
       parentID: parentSessionId,
       projectID: createProjectId("runtime-persistence-fork-title"),
       slug: "runtime-persistence-fork-title",
-      directory: "/tmp/zcode-runtime-fork-title",
-      path: "/tmp/zcode-runtime-fork-title",
+      directory: "/tmp/ling-runtime-fork-title",
+      path: "/tmp/ling-runtime-fork-title",
       title: "Fork of Checkpoint复现目标",
       titleSource: "generated",
       version: "test",
@@ -1150,7 +1150,7 @@ describe("AgentRuntime session persistence", () => {
       sessionId,
       {
         mode: "build",
-        workingDirectory: "/tmp/zcode-runtime-fork-title",
+        workingDirectory: "/tmp/ling-runtime-fork-title",
       },
       {
         eventStore,
@@ -1183,7 +1183,7 @@ describe("AgentRuntime session persistence", () => {
 
   it("does not derive collaboration mode from checkpoint-only resume events", async () => {
     const sessionId = createSessionId("runtime-persistence-checkpoint-mode");
-    const workingDirectory = "/tmp/zcode-runtime-checkpoint-mode";
+    const workingDirectory = "/tmp/ling-runtime-checkpoint-mode";
     const store = createRecordingSessionStore();
     await store.createSession({
       id: sessionId,
@@ -1203,8 +1203,8 @@ describe("AgentRuntime session persistence", () => {
         messageId: createMessageId("checkpoint-mode-probe"),
         targetMessageId: createMessageId("checkpoint-mode-probe"),
         scope: RewindScope.Workspace,
-        snapshotRef: "zcode-artifact://test/checkpoint-mode-probe",
-        diffRef: "zcode-artifact://test/checkpoint-mode-probe",
+        snapshotRef: "ling-artifact://test/checkpoint-mode-probe",
+        diffRef: "ling-artifact://test/checkpoint-mode-probe",
         fileCount: 1,
       },
       { sequenceNumber: 1, turnId: createTurnId("checkpoint-mode-probe") },
@@ -1245,7 +1245,7 @@ describe("AgentRuntime session persistence", () => {
 
   it("gives an invocation mode priority over an authoritative restored mode", async () => {
     const sessionId = createSessionId("runtime-persistence-invocation-mode");
-    const workingDirectory = "/tmp/zcode-runtime-invocation-mode";
+    const workingDirectory = "/tmp/ling-runtime-invocation-mode";
     const store = createRecordingSessionStore();
     await store.createSession({
       id: sessionId,
@@ -1291,7 +1291,7 @@ describe("AgentRuntime session persistence", () => {
       sessionId,
       {
         currentDate: "2026-06-02",
-        workingDirectory: "/tmp/zcode-runtime-date-resume",
+        workingDirectory: "/tmp/ling-runtime-date-resume",
       },
       {
         eventStore,
@@ -1317,7 +1317,7 @@ describe("AgentRuntime session persistence", () => {
       sessionId,
       {
         currentDate: "2026-06-03",
-        workingDirectory: "/tmp/zcode-runtime-date-resume",
+        workingDirectory: "/tmp/ling-runtime-date-resume",
       },
       {
         eventStore,
@@ -1354,7 +1354,7 @@ describe("AgentRuntime session persistence", () => {
 
   it("resumes compact history even when persisted rewind metadata points before compact", async () => {
     const sessionId = createSessionId("runtime-persistence-resume-stale-revert-after-compact");
-    const workingDirectory = "/tmp/zcode-runtime-resume-stale-revert-after-compact";
+    const workingDirectory = "/tmp/ling-runtime-resume-stale-revert-after-compact";
     const store = createRecordingSessionStore();
     await store.createSession({
       directory: workingDirectory,
@@ -1370,7 +1370,7 @@ describe("AgentRuntime session persistence", () => {
     const rewindNoticeId = createMessageId("rewind-notice-before-compact");
     const compactId = createMessageId("compact-summary-after-rewind");
     await store.saveMessage({
-      agent: "zcode-agent",
+      agent: "ling-agent",
       id: oldUserId,
       model: { modelID: "model-test", providerID: "provider-test" },
       role: "user",
@@ -1385,7 +1385,7 @@ describe("AgentRuntime session persistence", () => {
       type: "text",
     });
     await store.saveMessage({
-      agent: "zcode-agent",
+      agent: "ling-agent",
       id: rewindNoticeId,
       model: { modelID: "model-test", providerID: "provider-test" },
       role: "user",
@@ -1400,7 +1400,7 @@ describe("AgentRuntime session persistence", () => {
       type: "text",
     });
     await store.saveMessage({
-      agent: "zcode-agent",
+      agent: "ling-agent",
       id: compactId,
       model: { modelID: "model-test", providerID: "provider-test" },
       role: "user",
@@ -1468,7 +1468,7 @@ describe("AgentRuntime session persistence", () => {
 
   it("hydrates read file state into the resumed runtime tool executor", async () => {
     const sessionId = createSessionId("runtime-persistence-read-state-resume");
-    const workingDirectory = resolve("/tmp/zcode-runtime-read-state-resume");
+    const workingDirectory = resolve("/tmp/ling-runtime-read-state-resume");
     const file = resolve(workingDirectory, "existing.txt");
     const store = createRecordingSessionStore();
     await store.createSession({
@@ -1482,7 +1482,7 @@ describe("AgentRuntime session persistence", () => {
     });
     const assistantMessageId = createMessageId("assistant-read-state-resume");
     await store.saveMessage({
-      agent: "zcode-agent",
+      agent: "ling-agent",
       cost: 0,
       id: assistantMessageId,
       mode: "build",
@@ -1568,7 +1568,7 @@ describe("AgentRuntime session persistence", () => {
 
   it("persists structured Read file state metadata on completed Read tool parts", async () => {
     const sessionId = createSessionId("runtime-persistence-read-state-metadata");
-    const workingDirectory = resolve("/tmp/zcode-runtime-read-state-metadata");
+    const workingDirectory = resolve("/tmp/ling-runtime-read-state-metadata");
     const file = resolve(workingDirectory, "existing.txt");
     const store = createRecordingSessionStore();
     const responses = [
@@ -1642,7 +1642,7 @@ describe("AgentRuntime session persistence", () => {
 
   it("persists Read metadata from the snapshot returned by that Read", async () => {
     const sessionId = createSessionId("runtime-persistence-read-state-metadata-snapshot");
-    const workingDirectory = resolve("/tmp/zcode-runtime-read-state-metadata-snapshot");
+    const workingDirectory = resolve("/tmp/ling-runtime-read-state-metadata-snapshot");
     const file = resolve(workingDirectory, "existing.txt");
     const store = createRecordingSessionStore();
     const responses = [
@@ -1720,7 +1720,7 @@ describe("AgentRuntime session persistence", () => {
 
   it("persists structured read state metadata on completed Write and Edit tool parts", async () => {
     const sessionId = createSessionId("runtime-persistence-write-edit-read-state-metadata");
-    const workingDirectory = resolve("/tmp/zcode-runtime-write-edit-read-state-metadata");
+    const workingDirectory = resolve("/tmp/ling-runtime-write-edit-read-state-metadata");
     const file = resolve(workingDirectory, "existing.txt");
     const store = createRecordingSessionStore();
     const responses = [
@@ -1838,7 +1838,7 @@ describe("AgentRuntime session persistence", () => {
 
   it("rejects Edit after resume when the file changed after persisted Edit metadata", async () => {
     const sessionId = createSessionId("runtime-persistence-edit-stale-after-resume");
-    const workingDirectory = resolve("/tmp/zcode-runtime-edit-stale-after-resume");
+    const workingDirectory = resolve("/tmp/ling-runtime-edit-stale-after-resume");
     const file = resolve(workingDirectory, "existing.txt");
     const store = createRecordingSessionStore();
     await store.createSession({
@@ -1852,7 +1852,7 @@ describe("AgentRuntime session persistence", () => {
     });
     const assistantMessageId = createMessageId("assistant-edit-state-resume");
     await store.saveMessage({
-      agent: "zcode-agent",
+      agent: "ling-agent",
       cost: 0,
       id: assistantMessageId,
       mode: "build",
@@ -1933,7 +1933,7 @@ describe("AgentRuntime session persistence", () => {
   it("resumes with the latest Bash shell setting and announces the change as an environment update", async () => {
     const sessionId = createSessionId("runtime-persistence-shell-resume-latest");
     const store = createRecordingSessionStore();
-    const workingDirectory = "/tmp/zcode-runtime-shell-resume-latest";
+    const workingDirectory = "/tmp/ling-runtime-shell-resume-latest";
     // 旧 shell 用一定存在的可执行文件，确认冷恢复换 shell 不是因为旧 shell 失效。
     const gitBashSelection: ExecutionShellSelection = {
       dialect: "git-bash",
@@ -2026,7 +2026,7 @@ describe("AgentRuntime session persistence", () => {
   it("announces the Windows Git Bash shell when the legacy env shell is blank", async () => {
     const sessionId = createSessionId("runtime-persistence-windows-git-bash-blank-shell");
     const store = createRecordingSessionStore();
-    const workingDirectory = "/tmp/zcode-runtime-windows-git-bash-blank-shell";
+    const workingDirectory = "/tmp/ling-runtime-windows-git-bash-blank-shell";
     const firstRuntime = createTestAgentRuntime(
       sessionId,
       {
@@ -2093,7 +2093,7 @@ describe("AgentRuntime session persistence", () => {
   it("keeps the request prefix when repeated cold resumes keep the changed shell", async () => {
     const sessionId = createSessionId("runtime-persistence-windows-git-bash-migration-once");
     const store = createRecordingSessionStore();
-    const workingDirectory = "/tmp/zcode-runtime-windows-git-bash-migration-once";
+    const workingDirectory = "/tmp/ling-runtime-windows-git-bash-migration-once";
     const firstRuntime = createTestAgentRuntime(
       sessionId,
       {
@@ -2181,7 +2181,7 @@ describe("AgentRuntime session persistence", () => {
   it("announces each shell change when later resumes switch back", async () => {
     const sessionId = createSessionId("runtime-persistence-windows-shell-switch-back");
     const store = createRecordingSessionStore();
-    const workingDirectory = "/tmp/zcode-runtime-windows-shell-switch-back";
+    const workingDirectory = "/tmp/ling-runtime-windows-shell-switch-back";
     const createRuntime = (
       bashShellSelection: ExecutionShellSelection | undefined,
       capture: (messages: ModelInputMessage[]) => void = () => {},
@@ -2258,7 +2258,7 @@ describe("AgentRuntime session persistence", () => {
   it("reads local image attachments into model messages and persisted file parts", async () => {
     const sessionId = createSessionId("runtime-persistence-attachment");
     const store = createRecordingSessionStore();
-    const workingDirectory = resolve("/tmp/zcode-runtime-attachments");
+    const workingDirectory = resolve("/tmp/ling-runtime-attachments");
     const attachedPath = resolve(workingDirectory, "screen.png");
     let capturedMessages: ModelInputMessage[] = [];
     const runtime = createTestAgentRuntime(
@@ -2329,8 +2329,8 @@ describe("AgentRuntime session persistence", () => {
   it("projects a durable inline image as base64 followed by its derived path", async () => {
     const sessionId = createSessionId("runtime-persistence-inline-image-path");
     const artifactUri =
-      "zcode-artifact://runtime-persistence-inline-image-path/tool-result-inline-image";
-    const derivedPath = "/tmp/zcode-artifacts/inline-image.png";
+      "ling-artifact://runtime-persistence-inline-image-path/tool-result-inline-image";
+    const derivedPath = "/tmp/ling-artifacts/inline-image.png";
     let capturedMessages: ModelInputMessage[] = [];
     const artifactStore = {
       async ensureMediaAttachmentPath() {
@@ -2353,7 +2353,7 @@ describe("AgentRuntime session persistence", () => {
       {
         agentName: "persistence-test",
         mode: "plan",
-        workingDirectory: "/tmp/zcode-runtime-inline-image-path",
+        workingDirectory: "/tmp/ling-runtime-inline-image-path",
       },
       {
         artifactStore,
@@ -2396,7 +2396,7 @@ describe("AgentRuntime session persistence", () => {
   it("does not call the provider when a supported image path cannot be materialized", async () => {
     const sessionId = createSessionId("runtime-persistence-image-path-failure");
     const artifactUri =
-      "zcode-artifact://runtime-persistence-image-path-failure/tool-result-inline-image";
+      "ling-artifact://runtime-persistence-image-path-failure/tool-result-inline-image";
     const generateText = vi.fn();
     const artifactStore = {
       async ensureMediaAttachmentPath() {
@@ -2419,7 +2419,7 @@ describe("AgentRuntime session persistence", () => {
       {
         agentName: "persistence-test",
         mode: "plan",
-        workingDirectory: "/tmp/zcode-runtime-image-path-failure",
+        workingDirectory: "/tmp/ling-runtime-image-path-failure",
       },
       {
         artifactStore,
@@ -2442,7 +2442,7 @@ describe("AgentRuntime session persistence", () => {
   it("projects local text file attachments as synthetic read system reminders", async () => {
     const sessionId = createSessionId("runtime-persistence-text-attachment-reminder");
     const store = createRecordingSessionStore();
-    const workingDirectory = resolve("/tmp/zcode-runtime-text-attachments");
+    const workingDirectory = resolve("/tmp/ling-runtime-text-attachments");
     const attachedPath = resolve(workingDirectory, "docs/notes.md");
     let capturedMessages: ModelInputMessage[] = [];
     const runtime = createTestAgentRuntime(
@@ -2515,7 +2515,7 @@ describe("AgentRuntime session persistence", () => {
 
   it("reads large text attachments through the Read partial-view path", async () => {
     const sessionId = createSessionId("runtime-persistence-large-attachment-reference");
-    const workingDirectory = resolve("/tmp/zcode-runtime-truncated-attachments");
+    const workingDirectory = resolve("/tmp/ling-runtime-truncated-attachments");
     const attachedPath = resolve(workingDirectory, "long.md");
     const content = Array.from(
       { length: 1800 },
@@ -2559,7 +2559,7 @@ describe("AgentRuntime session persistence", () => {
   it.each([true, false])(
     "sends the Read partial-view banner after the tool result, not inside it (MCS=%s)",
     async (mcs) => {
-      const workingDirectory = resolve("/tmp/zcode-read-partial-banner");
+      const workingDirectory = resolve("/tmp/ling-read-partial-banner");
       const filePath = resolve(workingDirectory, "big.md");
       const content = Array.from(
         { length: 1800 },
@@ -2616,7 +2616,7 @@ describe("AgentRuntime session persistence", () => {
 
   it("reads text attachments above the Read full-read size guard through a partial Read view", async () => {
     const sessionId = createSessionId("runtime-persistence-too-large-attachment-reference");
-    const workingDirectory = resolve("/tmp/zcode-runtime-too-large-attachments");
+    const workingDirectory = resolve("/tmp/ling-runtime-too-large-attachments");
     const attachedPath = resolve(workingDirectory, "too-large.md");
     const content = Array.from({ length: 2_100 }, (_, index) => `line ${index + 1}`).join("\n");
     let capturedMessages: ModelInputMessage[] = [];
@@ -2663,7 +2663,7 @@ describe("AgentRuntime session persistence", () => {
 
   it("keeps token-capped partial Read output for text attachments above the full-read size guard", async () => {
     const sessionId = createSessionId("runtime-persistence-too-large-token-capped-attachment");
-    const workingDirectory = resolve("/tmp/zcode-runtime-too-large-token-attachments");
+    const workingDirectory = resolve("/tmp/ling-runtime-too-large-token-attachments");
     const attachedPath = resolve(workingDirectory, "huge-lines.md");
     const content = Array.from(
       { length: 2_100 },
@@ -2710,7 +2710,7 @@ describe("AgentRuntime session persistence", () => {
 
   it("projects text attachment read failures as metadata-only placeholders", async () => {
     const sessionId = createSessionId("runtime-persistence-failed-attachment-reminder");
-    const workingDirectory = resolve("/tmp/zcode-runtime-failed-attachments");
+    const workingDirectory = resolve("/tmp/ling-runtime-failed-attachments");
     const attachedPath = resolve(workingDirectory, "missing.md");
     let capturedMessages: ModelInputMessage[] = [];
     const runtime = createTestAgentRuntime(
@@ -2758,7 +2758,7 @@ describe("AgentRuntime session persistence", () => {
       {
         agentName: "persistence-test",
         mode: "plan",
-        workingDirectory: "/tmp/zcode-runtime-url-attachments",
+        workingDirectory: "/tmp/ling-runtime-url-attachments",
       },
       {
         eventStore: createTestSessionEventStore(),
@@ -2791,7 +2791,7 @@ describe("AgentRuntime session persistence", () => {
   it("resizes local image attachments before adding them to model messages", async () => {
     const sessionId = createSessionId("runtime-persistence-resized-attachment");
     const store = createRecordingSessionStore();
-    const workingDirectory = resolve("/tmp/zcode-runtime-resized-attachments");
+    const workingDirectory = resolve("/tmp/ling-runtime-resized-attachments");
     const attachedPath = resolve(workingDirectory, "screen.png");
     const prepareRequests: Parameters<ImageProcessorPort["prepareForModel"]>[0][] = [];
     let capturedMessages: ModelInputMessage[] = [];
@@ -3998,7 +3998,7 @@ describe("AgentRuntime session persistence", () => {
 
     const compactId = createMessageId("title-once-compact-summary");
     await store.saveMessage({
-      agent: "zcode-agent",
+      agent: "ling-agent",
       id: compactId,
       model: { modelID: "model-test", providerID: "provider-test" },
       role: "user",

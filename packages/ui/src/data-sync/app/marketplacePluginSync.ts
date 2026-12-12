@@ -6,7 +6,7 @@ import {
   type DataSyncListResult,
   type PluginDataSyncPayload,
   type PluginOptionSyncValue,
-  type ZCodePluginsInstallResult,
+  type LingPluginsInstallResult,
 } from "@ling/shared";
 import {
   type IDataSyncCategoryService,
@@ -89,7 +89,7 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function formatInstallError(result: ZCodePluginsInstallResult, pluginId: string): string | null {
+function formatInstallError(result: LingPluginsInstallResult, pluginId: string): string | null {
   const errors = result.diagnostics.filter((diagnostic) => diagnostic.severity !== "warning");
   if (errors.length === 0) return null;
   return errors

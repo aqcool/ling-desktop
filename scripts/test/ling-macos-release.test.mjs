@@ -120,7 +120,7 @@ test.skipIf(process.platform !== "darwin")(
       await mkdir(join(contents, "Resources/glm"), { recursive: true });
       await mkdir(tools);
       await symlink(process.execPath, join(contents, "MacOS/LING"));
-      await writeFile(join(contents, "Resources/glm/zcode.cjs"), 'console.log("1.2.3");');
+      await writeFile(join(contents, "Resources/glm/ling.cjs"), 'console.log("1.2.3");');
       await writeFile(join(dist, `LING-1.2.3-${target}.dmg`), "fixture");
       await writeFile(join(tools, "hdiutil"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
       await writeFile(

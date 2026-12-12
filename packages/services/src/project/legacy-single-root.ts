@@ -1,4 +1,4 @@
-import type { AppSettings, FileEntry, SystemInfo, ZCodeTaskMeta } from "@ling/shared";
+import type { AppSettings, FileEntry, SystemInfo, LingTaskMeta } from "@ling/shared";
 import { createHash } from "node:crypto";
 import { posix, win32 } from "node:path";
 import { remoteHostIdFromWorkspaceIdentity } from "@ling/shared";
@@ -15,7 +15,7 @@ interface LegacyProjectReadPort {
   readTasks(input: {
     workspacePath: string;
     kind: "active" | "pinned" | "archived";
-  }): Promise<ZCodeTaskMeta[]>;
+  }): Promise<LingTaskMeta[]>;
   ensureConversation(): Promise<string>;
   readKnownWorkspaces?(): Promise<
     readonly { workspacePath: string; workspacePurpose?: "project" | "conversation" }[]

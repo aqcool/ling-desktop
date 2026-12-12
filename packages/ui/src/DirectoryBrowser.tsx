@@ -5,7 +5,7 @@ import { FolderIcon, FolderSymlinkIcon } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
 import { ActionButton, Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
 import { cn } from "@/components/lib/utils.js";
 
@@ -88,7 +88,7 @@ export function DirectoryBrowser({
   const listRef = useRef<HTMLDivElement>(null);
   const showHiddenDirectoriesRef = useRef(false);
   const requestGuardRef = useRef(createDirectoryBrowserRequestGuard());
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
 
   // 同一向导收起后会重建浏览器实例；卸载必须撤销旧请求，不能让迟到结果改写恢复后的目录。
   useEffect(() => {

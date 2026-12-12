@@ -1,7 +1,7 @@
-import type { ZCodeEnv } from "@ling/shared";
+import type { LingEnv } from "@ling/shared";
 
 export function shouldShowRemoteConnectionEntry(params: {
-  env: ZCodeEnv;
+  env: LingEnv;
   isIntranet: boolean;
 }): boolean {
   void params;

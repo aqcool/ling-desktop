@@ -119,7 +119,7 @@ async function prepareBigModelCatalogWorkspace(model: string): Promise<void> {
       browser.execute(
         (expectedText, providerId, modelId) => {
           return Object.entries(localStorage).some(([key, raw]) => {
-            if (!key.startsWith("zcode-v4-composer-project-drafts:v1:")) return false;
+            if (!key.startsWith("ling-v4-composer-project-drafts:v1:")) return false;
             const value = JSON.parse(raw) as {
               scopes?: Record<
                 string,

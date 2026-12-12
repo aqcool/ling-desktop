@@ -351,7 +351,7 @@ async function createRemoteHistoryTask(target: {
 }): Promise<string> {
   const created = await callRemoteFixture<{ session: { sessionId: string } }>(
     target.workspaceIdentity,
-    ServiceChannels.ZCodeAgent,
+    ServiceChannels.LingAgent,
     "createSession",
     [
       {
@@ -369,7 +369,7 @@ async function createRemoteHistoryTask(target: {
     ],
   );
   const taskId = created.session.sessionId;
-  await callRemoteFixture(target.workspaceIdentity, ServiceChannels.ZCodeTask, "resumeTask", [
+  await callRemoteFixture(target.workspaceIdentity, ServiceChannels.LingTask, "resumeTask", [
     { taskId, workspacePath: target.workspacePath, workspaceIdentity: target.workspaceIdentity },
   ]);
   return taskId;
@@ -648,14 +648,14 @@ async function closeWorkspaceTabs(identities: string[]) {
     await browser.execute((workspaceIdentity) => {
       const store = (
         window as Window & {
-          __zcodeTabStoreE2E?: {
+          __lingTabStoreE2E?: {
             getState(): {
               tabs: Array<{ id: string; workspaceIdentity?: string }>;
               closeTab(id: string, origin?: "user-close"): void;
             };
           };
         }
-      ).__zcodeTabStoreE2E;
+      ).__lingTabStoreE2E;
       const tab = store
         ?.getState()
         .tabs.find((item) => item.workspaceIdentity === workspaceIdentity);

@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
-  type ZCodeContextUsageBreakdownItem,
-  type ZCodeProvider,
+  type LingContextUsageBreakdownItem,
+  type LingProvider,
 } from "@ling/shared";
 import { TID_CHAT_CONTEXT_USAGE_TRIGGER } from "@ling/shared/test-ids";
 import { cn } from "@/components/lib/utils.js";
 import AIContextMeter from "@/components/kokonutui/ai-context-meter.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import {
   ChatCodingPlanUsageRemainingPanel,
   hasChatCodingPlanUsageRemaining,
@@ -19,7 +19,7 @@ import {
 } from "@/chat-input-toolbar/StartPlanContextBalance.js";
 import { runContextPanelActionWithClose } from "@/chat-input-toolbar/contextPanelAction.js";
 
-type ContextUsageBreakdownSource = ZCodeContextUsageBreakdownItem["source"];
+type ContextUsageBreakdownSource = LingContextUsageBreakdownItem["source"];
 
 interface ContextUsageBreakdownSegment {
   percent: number;
@@ -80,7 +80,7 @@ const BREAKDOWN_SOURCE_ORDER: Record<ContextUsageBreakdownSource, number> = {
 };
 
 export function buildContextUsageBreakdownSegments(
-  breakdown: readonly ZCodeContextUsageBreakdownItem[] | undefined,
+  breakdown: readonly LingContextUsageBreakdownItem[] | undefined,
 ): ContextUsageBreakdownSegment[] {
   const charsBySource = new Map<ContextUsageBreakdownSource, number>();
   for (const item of breakdown ?? []) {
@@ -112,7 +112,7 @@ export function getRenderableTaskUsage<T extends { used: number; size: number }>
     return null;
   }
 
-  // ZCode Protocol 迁移后会单独补齐真实 contextUsed/contextWindow。
+  // Ling Protocol 迁移后会单独补齐真实 contextUsed/contextWindow。
   // used=0 或非法值不代表可展示的上下文占用，避免把初始化/异常兜底渲染成误导性的 0%。
   if (
     !Number.isFinite(taskUsage.used) ||
@@ -126,7 +126,7 @@ export function getRenderableTaskUsage<T extends { used: number; size: number }>
   return taskUsage;
 }
 
-export function getContextCompressionCommand(_provider: ZCodeProvider): string {
+export function getContextCompressionCommand(_provider: LingProvider): string {
   return "/compact";
 }
 
@@ -148,10 +148,10 @@ export function ChatContextUsage({
     size: number;
     autoCompactThresholdTokens?: number | null;
     cache?: { hitRate: number | null };
-    breakdown?: ZCodeContextUsageBreakdownItem[];
+    breakdown?: LingContextUsageBreakdownItem[];
   } | null;
-  selectedProvider: ZCodeProvider;
-  intl: ReturnType<typeof useZCodeIntl>["intl"];
+  selectedProvider: LingProvider;
+  intl: ReturnType<typeof useLingIntl>["intl"];
   locale: string;
   onSendCompressionCommand?: (command: string) => void;
   compressionDisabled?: boolean;

@@ -5,7 +5,7 @@ import {
   type SessionListEvent,
   type SessionListRow,
 } from "@ling/shared/extension-host";
-import type { WindowHostControllerTaskRow } from "@ling/shared/zcode-protocol-v4";
+import type { WindowHostControllerTaskRow } from "@ling/shared/ling-protocol-v4";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import type { CapabilitySubscription } from "#src/extensions/capabilityTypes.js";
 

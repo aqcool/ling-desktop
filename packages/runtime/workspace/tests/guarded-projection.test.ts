@@ -9,8 +9,8 @@ import {
   DELIVERY_PROFILES,
   filterConversationDeltasForProfile,
   conversationSnapshotSchema,
-} from "@ling/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+} from "@ling/shared/ling-protocol-v4";
+import { ProductProjection } from "../src/ling-protocol-v4/index.js";
 
 describe("guarded continuous/replayable share authoritative pending approval", () => {
   it("keeps once-only options and feedback through both delivery profiles and replay", () => {

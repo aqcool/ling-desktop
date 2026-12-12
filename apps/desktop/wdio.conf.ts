@@ -291,7 +291,7 @@ const E2E_APP_PROVIDER_CONFIG_FILE = resolve(E2E_APP_CONFIG_DIR, "provider_confi
 // bundled release，模型配置初始化直接失败。E2E 明确注入同一份只读基线。
 const E2E_DEFAULT_LING_BUILTIN_PROVIDER_CONFIG_FILE = resolve(
   REPO_ROOT,
-  "packages/provider-node/resources/zcode-builtin.json",
+  "packages/provider-node/resources/ling-builtin.json",
 );
 const INITIAL_LING_BUILTIN_PROVIDER_CONFIG_FILE =
   process.env.LING_BUILTIN_PROVIDER_CONFIG_FILE?.trim();
@@ -449,9 +449,9 @@ const codingPlanDefaultDataPlaneResponse = createCodingPlanDataPlaneResponse(nul
 const E2E_AUTH_PROVIDER_ID = "zai";
 const E2E_AUTH_TOKEN = "e2e-oauth-token";
 const E2E_USER_PROFILE = {
-  displayName: "ZCode E2E",
-  id: "zcode-e2e-user",
-  username: "zcode-e2e-user",
+  displayName: "Ling E2E",
+  id: "ling-e2e-user",
+  username: "ling-e2e-user",
 };
 const GLM_HIGHSPEED_E2E_PROVIDER_ID = "e2e-glmhighspeed";
 const GLM_HIGHSPEED_E2E_MODEL = "glm-5.1-highspeed";
@@ -672,10 +672,10 @@ process.env.USERPROFILE = E2E_HOME_DIR;
 process.env.LING_E2E_HOME_DIR = E2E_HOME_DIR;
 process.env.LING_E2E_RUN_ID = E2E_RUN_ID;
 process.env.LING_DATA_BASE_DIR = E2E_HOME_DIR;
-process.env.LING_DESKTOP_APPLICATION_NAME = "ZCode E2E";
+process.env.LING_DESKTOP_APPLICATION_NAME = "Ling E2E";
 process.env.LING_DESKTOP_HOME_DIR = E2E_HOME_DIR;
 process.env.LING_DESKTOP_USE_ELECTRON_DEFAULT_USER_DATA = "1";
-// 修复原因：从 ZCode 客户端拉起的 shell 里带有应用自身环境（LING_ENV=production、
+// 修复原因：从 Ling 客户端拉起的 shell 里带有应用自身环境（LING_ENV=production、
 // LING_BASE_URL=https://ling.app）。它们会被 onPrepare 的 agent 构建读走并固化进产物，
 // 让 E2E 打到生产域、忽略 settings 里的 endpoint，fixture mock server 收不到请求。
 // 桌面包的归一在 ensure-e2e-desktop-build 内完成，这里保证 WDIO 侧构建链路一致。
@@ -685,7 +685,7 @@ delete process.env.LING_RUNTIME_ENV;
 // Bugfix: renderer E2E store bridge 只能由 WDIO 进程显式打开，避免 LING_ENV=test 的产品测试环境暴露全局可变 store。
 process.env.VITE_LING_E2E_STORE_BRIDGE = "1";
 // Bugfix: e2e session 由 Chromedriver 管理调试端口；禁用主进程开发态固定的 9229，
-// 避免和本机已打开的 ZCode Dev 冲突后出现空白窗口并卡在 session 创建阶段。
+// 避免和本机已打开的 Ling Dev 冲突后出现空白窗口并卡在 session 创建阶段。
 process.env.LING_DISABLE_FIXED_REMOTE_DEBUGGING_PORT = "1";
 // 修复原因：Windows CI runner 未安装 Chrome，手机 Web 用例的 `channel: "chrome"` 启动失败；
 // 未显式配置时回退到本机 Chrome/Edge，worker 继承该变量后各 spec 无需单独处理。
@@ -1012,7 +1012,7 @@ function prepareDesktopAppBuild() {
     console.log(`[e2e] using packaged app: ${E2E_PACKAGED_APP_BINARY_PATH}`);
     return;
   }
-  // Bug 根因：Windows 上 Agent CLI 只能经过 zcode-runtime-host.exe 启动，而下面的
+  // Bug 根因：Windows 上 Agent CLI 只能经过 ling-runtime-host.exe 启动，而下面的
   // build:no-runtime-assets 不产出它，Windows CI 全部 case 报 runtime host missing /
   // slash 目录为空。复用构建（LING_E2E_SKIP_BUILD）也必须检查，产物不受 out stamp 保护。
   ensureWindowsRuntimeHost();
@@ -1179,7 +1179,7 @@ async function prepareSshRemoteReleaseForRun(
         buildRevision: process.env.CI_COMMIT_SHA,
         scope: resolveSshRemoteReleaseScope(process.env),
         // Bug 根因：stage:remote-assets 第一个 target 会再跑一次 build-server-agent.mjs，
-        // 与 prepareZCodeAgentServer 的构建脚本、环境完全相同，一次运行构建两轮 agent。
+        // 与 prepareLingAgentServer 的构建脚本、环境完全相同，一次运行构建两轮 agent。
         // 只有本轮 onPrepare 真实构建过 agent 才让打包器复用（评审 CR-01 第二轮）：
         // LING_E2E_SKIP_AGENT_BUILD=1 只检查入口存在，bundle 可能来自旧构建，必须由打包器重建。
         agentBundleBuiltThisRun,
@@ -1238,10 +1238,10 @@ function createPnpmChildEnv() {
 }
 
 /** 返回本轮是否真实构建了 agent bundle；只检查入口存在的分支返回 false（见 prepareSshRemoteReleaseForRun）。 */
-function prepareZCodeAgentServer(): boolean {
+function prepareLingAgentServer(): boolean {
   if (E2E_PACKAGED_APP_BINARY_PATH) {
     // 真正的 Preview 包必须使用随包 Agent，禁止测试 runner 注入源码入口掩盖漏打包。
-    configureZCodeAgentServerEnv();
+    configureLingAgentServerEnv();
     return false;
   }
   if (process.env.LING_E2E_SKIP_AGENT_BUILD === "1") {
@@ -1251,7 +1251,7 @@ function prepareZCodeAgentServer(): boolean {
     if (!existsSync(PI_WORKER_ENTRYPOINT)) {
       throw new Error(`Pi worker entrypoint not found: ${PI_WORKER_ENTRYPOINT}`);
     }
-    configureZCodeAgentServerEnv();
+    configureLingAgentServerEnv();
     return false;
   }
 
@@ -1265,11 +1265,11 @@ function prepareZCodeAgentServer(): boolean {
     throw new Error(`Pi worker entrypoint not found: ${PI_WORKER_ENTRYPOINT}`);
   }
 
-  configureZCodeAgentServerEnv();
+  configureLingAgentServerEnv();
   return true;
 }
 
-function configureZCodeAgentServerEnv() {
+function configureLingAgentServerEnv() {
   // 数据库准备只信任 bundled resolver 确认的入口。E2E 即使把本轮 bundle 填进自定义
   // command，也会按 unsupported_runtime 拒绝；清除继承的覆盖，复用正式桌面解析链。
   delete process.env.LING_AGENT_SERVER_COMMAND;
@@ -1623,7 +1623,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
     requests.push({
       ...(requestBody === undefined ? {} : { body: requestBody }),
       headers: {
-        // reset 四接口的双 JWT 契约（Authorization=zcode JWT / X-Bigmodel-Authorization=MaaS JWT）
+        // reset 四接口的双 JWT 契约（Authorization=ling JWT / X-Bigmodel-Authorization=MaaS JWT）
         // 由用例断言，必须一并记录。
         authorization: request.headers.authorization,
         "bigmodel-organization": request.headers["bigmodel-organization"],
@@ -1661,7 +1661,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
       writeJson(response, {
         code: 0,
         data: {
-          authorize_url: `https://bigmodel.cn/login?appId=zcode&redirect=${encodeURIComponent("https://ling.app/api/v1/oauth/cli/callback/bigmodel")}&state=${SUBAGENT_CODING_PLAN_OAUTH_STATE}`,
+          authorize_url: `https://bigmodel.cn/login?appId=ling&redirect=${encodeURIComponent("https://ling.app/api/v1/oauth/cli/callback/bigmodel")}&state=${SUBAGENT_CODING_PLAN_OAUTH_STATE}`,
           expires_at: Math.floor(Date.now() / 1000) + 300,
           flow_id: SUBAGENT_CODING_PLAN_OAUTH_FLOW_ID,
           poll_interval_sec: 30,
@@ -1751,7 +1751,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
       writeJson(response, {
         code: 0,
         data: {
-          token: "e2e-subagent-login-zcode-jwt",
+          token: "e2e-subagent-login-ling-jwt",
           bigmodel: {
             access_token: "e2e-subagent-login-bigmodel-token",
             refresh_token: "e2e-subagent-login-bigmodel-refresh-token",
@@ -1791,7 +1791,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
 
     if (
       faultMode === "startBalanceFailure" &&
-      url.pathname === "/api/v1/zcode-plan/billing/balance"
+      url.pathname === "/api/v1/ling-plan/billing/balance"
     ) {
       writeJson(response, { code: 429, msg: "Too many requests" }, 429);
       return;
@@ -1800,7 +1800,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
     if (
       providerResponsive &&
       request.method === "GET" &&
-      url.pathname === "/api/v1/zcode-plan/billing/balance"
+      url.pathname === "/api/v1/ling-plan/billing/balance"
     ) {
       writeJson(
         response,
@@ -1814,7 +1814,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
     if (
       caseMode === SUBAGENT_CODING_PLAN_LOGIN_CATALOG_STALE_MODE &&
       request.method === "GET" &&
-      url.pathname === "/api/v1/zcode-plan/billing/balance"
+      url.pathname === "/api/v1/ling-plan/billing/balance"
     ) {
       writeJson(response, {
         code: 0,
@@ -1828,7 +1828,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
     if (
       caseMode === "model-provider-plan-surface" &&
       request.method === "GET" &&
-      url.pathname === "/api/v1/zcode-plan/billing/balance"
+      url.pathname === "/api/v1/ling-plan/billing/balance"
     ) {
       // 计划交叉用例需要一份确定的 Start Plan 权益；普通 Coding Plan 用例仍按
       // 自己的订阅接口判定，不把 Start 权益泄漏到其他 spec。
@@ -2094,7 +2094,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
           {
             apiKey: personal ? "personal-ak" : "team-ak",
             keyType: personal ? 1 : 2,
-            name: personal ? "zcode-api-key" : "zcode-team-api-key",
+            name: personal ? "ling-api-key" : "ling-team-api-key",
           },
         ],
       });
@@ -2109,7 +2109,7 @@ async function startCodingPlanTeamMockIfNeeded(specs: string[] = []) {
     ) {
       // 项目鉴权已改为短期 Token；缺少签发响应会让模型目录在工具请求之前被判不可用。
       const body = await readRequestJson<{ clientType?: string }>(request);
-      if (body.clientType !== "zcode" || !request.headers.authorization?.startsWith("Bearer ")) {
+      if (body.clientType !== "ling" || !request.headers.authorization?.startsWith("Bearer ")) {
         writeJson(response, { code: 400, msg: "invalid_token_request" }, 400);
         return;
       }
@@ -2865,7 +2865,7 @@ async function armCurrentElectronAppQuit(stage: string) {
     const result = (await browser.electron.execute((electron) => {
       const currentAppPid = process.pid;
       const appName = electron.app.getName();
-      if (appName !== "ZCode E2E") {
+      if (appName !== "Ling E2E") {
         return {
           appName,
           appPid: currentAppPid,
@@ -3154,13 +3154,13 @@ async function inspectE2ERendererBridgePreflight(): Promise<E2ERendererBridgePre
         (requiredBridgeMethods, requiredStateMethods) => {
           const bridge = (
             window as typeof window & {
-              __zcodeSessionStoreE2E?: Record<string, unknown> & {
+              __lingSessionStoreE2E?: Record<string, unknown> & {
                 getState?: () => Record<string, unknown>;
                 setState?: (...args: unknown[]) => unknown;
                 subscribe?: (...args: unknown[]) => unknown;
               };
             }
-          ).__zcodeSessionStoreE2E;
+          ).__lingSessionStoreE2E;
           const bridgeMethods = Object.fromEntries(
             requiredBridgeMethods.map((method) => [method, typeof bridge?.[method] === "function"]),
           ) as Record<string, boolean>;
@@ -3372,7 +3372,7 @@ async function resetE2EHome(specs: string[] = []) {
     await seedSidebarRichContentFixture({
       cliEntryPoint: PI_WORKER_ENTRYPOINT,
       e2eHomeDir: E2E_HOME_DIR,
-      workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+      workspacePath: resolve(E2E_HOME_DIR, "LingProject"),
     });
   }
   if (usesProviderReadinessColdStartFixture(specs) || usesGitReviewEntryFixture(specs)) {
@@ -3381,7 +3381,7 @@ async function resetE2EHome(specs: string[] = []) {
     await seedProviderReadinessHistoryFixture({
       cliEntryPoint: PI_WORKER_ENTRYPOINT,
       e2eHomeDir: E2E_HOME_DIR,
-      workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+      workspacePath: resolve(E2E_HOME_DIR, "LingProject"),
     });
   }
   if (usesTaskIndexRowAuthorityFixture(specs)) {
@@ -3390,21 +3390,21 @@ async function resetE2EHome(specs: string[] = []) {
     await seedTaskIndexRowAuthorityFixture({
       cliEntryPoint: PI_WORKER_ENTRYPOINT,
       e2eHomeDir: E2E_HOME_DIR,
-      workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+      workspacePath: resolve(E2E_HOME_DIR, "LingProject"),
     });
   }
   if (specs.some((spec) => spec.includes(TASK_TITLE_MARQUEE_SPEC))) {
     await seedTaskTitleMarqueeFixture({
       cliEntryPoint: PI_WORKER_ENTRYPOINT,
       e2eHomeDir: E2E_HOME_DIR,
-      workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+      workspacePath: resolve(E2E_HOME_DIR, "LingProject"),
     });
   }
   if (specs.some((spec) => spec.includes("usage-stats-app-usage.test.ts"))) {
     await seedAppUsageE2EFixture({
       cliEntryPoint: PI_WORKER_ENTRYPOINT,
       e2eHomeDir: E2E_HOME_DIR,
-      workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+      workspacePath: resolve(E2E_HOME_DIR, "LingProject"),
     });
   }
   seedE2EWorkerModelStreamConfig(specs);
@@ -3424,7 +3424,7 @@ async function resetE2EHome(specs: string[] = []) {
     await seedSessionHistoryFirstFixture({
       cliEntryPoint: PI_WORKER_ENTRYPOINT,
       e2eHomeDir: E2E_HOME_DIR,
-      workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+      workspacePath: resolve(E2E_HOME_DIR, "LingProject"),
       providerId: e2eProviderPreset.providerId,
       modelId: e2eProviderPreset.model,
       thoughtLevel: readE2EThoughtLevel(),
@@ -3502,7 +3502,7 @@ function seedE2EPluginCdnZipMarketplace(specs: string[] = []) {
 
 // 把插件 MCP skill lifecycle spec 需要的 installed_plugins.json 写到
 // `~/.ling/cli/plugins/installed_plugins.json`；仅在 spec 命中且 state != not-installed
-// 时执行。注意 storageRoot 在 agent 视角是 `<home>/.zcode`，而 pluginStorageRoot
+// 时执行。注意 storageRoot 在 agent 视角是 `<home>/.ling`，而 pluginStorageRoot
 // 是 `<home>/.ling/cli/plugins`，installed_plugins.json 必须落在后者下面才会被
 // bootstrap 的 `listInstalledPluginRecords(pluginStorageRoot)` 读到（见
 // `packages/runtime/adapters/src/plugins/marketplace.ts:347`）。
@@ -3536,13 +3536,13 @@ function seedE2EGitCommitDialogWorkspace(specs: string[] = []) {
     return;
   }
 
-  const workspacePath = resolve(E2E_HOME_DIR, "ZCodeProject");
+  const workspacePath = resolve(E2E_HOME_DIR, "LingProject");
   mkdirSync(resolve(workspacePath, "src"), { recursive: true });
   writeFileSync(resolve(workspacePath, "README.md"), "Git commit dialog E2E workspace\n", "utf-8");
   runGitE2ECommand(workspacePath, ["init"]);
   runGitE2ECommand(workspacePath, ["checkout", "-B", "main"]);
-  runGitE2ECommand(workspacePath, ["config", "user.name", "ZCode E2E"]);
-  runGitE2ECommand(workspacePath, ["config", "user.email", "zcode-e2e@example.com"]);
+  runGitE2ECommand(workspacePath, ["config", "user.name", "Ling E2E"]);
+  runGitE2ECommand(workspacePath, ["config", "user.email", "ling-e2e@example.com"]);
   runGitE2ECommand(workspacePath, ["add", "README.md"]);
   runGitE2ECommand(workspacePath, ["commit", "-m", "chore: seed git commit dialog e2e"]);
   runGitE2ECommand(workspacePath, ["branch", "e2e-target"]);
@@ -3573,7 +3573,7 @@ function seedE2EStartupState(specs: string[] = []) {
   const useFreshConversationWorkspace = specs.some((spec) =>
     spec.includes("conversation-session-conversation-workspace.test.ts"),
   );
-  const legacyDefaultProjectPath = resolve(E2E_HOME_DIR, "ZCodeProject");
+  const legacyDefaultProjectPath = resolve(E2E_HOME_DIR, "LingProject");
   const agentWarmupFixture = AGENT_WARMUP_FIXTURE_SPECS.some((marker) =>
     workerSpecsContain(specs, marker),
   );
@@ -3657,7 +3657,7 @@ function seedE2EStartupState(specs: string[] = []) {
           ? {
               // steer 相关复现需要从当前 worker 的初始 settings 进入 guide 模式；
               // 运行中再改 setting.json 会被 app 启动态写回覆盖，导致实际仍跑 queue。
-              zcodeInteractionBehavior: "guide",
+              lingInteractionBehavior: "guide",
             }
           : {}),
         // 「子智能体总在后台运行」产品缺省开启。既有用例的回放按旧形态录制（Agent 可前台、
@@ -3690,7 +3690,7 @@ function seedE2EStartupState(specs: string[] = []) {
       providerReadinessColdStartFixture ||
         workerSpecsContain(specs, "oauth-login-failure-cancel.test.ts")
         ? {}
-        : // Bug 根因：I20 不验证账号登录，却播种假 ZCode JWT；带账号身份的旁路请求
+        : // Bug 根因：I20 不验证账号登录，却播种假 Ling JWT；带账号身份的旁路请求
           // 会把它发往真实控制面，401 随后弹出登录过期对话框并遮挡目标交互。
           // 该 case 只保留本地 Provider 回放，不注入无关账号身份。
           builtInSubagentModelOverridesSpec
@@ -3713,7 +3713,7 @@ function seedE2EStartupState(specs: string[] = []) {
                         ? "e2e-bigmodel-oauth-token"
                         : E2E_AUTH_TOKEN,
                       [`oauth:${authProviderId}:user_info`]: JSON.stringify(E2E_USER_PROFILE),
-                      zcodejwttoken: E2E_AUTH_TOKEN,
+                      lingjwttoken: E2E_AUTH_TOKEN,
                     },
                   }),
       null,
@@ -3761,8 +3761,8 @@ function usesGitReviewEntryFixture(specs: string[] = []) {
 async function seedE2EGitReviewEntryWorkspace(specs: string[] = []) {
   if (!usesGitReviewEntryFixture(specs)) return;
 
-  const workspacePath = resolve(E2E_HOME_DIR, "ZCodeProject");
-  const caseRoot = resolve(workspacePath, ".zcode-e2e/conversation-session-git-review-entry");
+  const workspacePath = resolve(E2E_HOME_DIR, "LingProject");
+  const caseRoot = resolve(workspacePath, ".ling-e2e/conversation-session-git-review-entry");
   await mkdir(caseRoot, { recursive: true });
   await runGitReviewEntryCommand(workspacePath, ["init"]);
   await runGitReviewEntryCommand(workspacePath, ["checkout", "-B", "main"]);
@@ -3795,7 +3795,7 @@ function createCorruptOAuthCredentialSeed(authProviderId: string): Record<string
           ? { user_id: "e2e-user", name: "Fixture User" }
           : { id: "e2e-user", username: "Fixture User", displayName: "Fixture User" },
       ),
-      zcodejwttoken: "e2e-valid-opaque-jwt",
+      lingjwttoken: "e2e-valid-opaque-jwt",
       "bot:e2e:credential": "e2e-independent-bot-token",
     };
   }
@@ -3809,7 +3809,7 @@ function createCorruptOAuthCredentialSeed(authProviderId: string): Record<string
     [`oauth:${BIGMODEL_PROVIDER_ID}:access_token`]: "stale-bigmodel-access-token",
     [`oauth:${BIGMODEL_PROVIDER_ID}:refresh_token`]: "stale-bigmodel-refresh-token",
     [`oauth:${BIGMODEL_PROVIDER_ID}:user_info`]: JSON.stringify(E2E_USER_PROFILE),
-    zcodejwttoken: "stale-zcode-jwt-token",
+    lingjwttoken: "stale-ling-jwt-token",
     "bot:e2e:credential": "e2e-independent-bot-token",
   };
 }
@@ -3822,7 +3822,7 @@ function createExpiredJwtOAuthCredentialSeed(authProviderId: string): Record<str
     [`oauth:${authProviderId}:user_info`]: JSON.stringify(E2E_USER_PROFILE),
     // Bug 回归 fixture：exp=1 明确早于任意测试运行时间；客户端只解析 exp，
     // 不验证这枚本地测试 JWT 的签名。
-    zcodejwttoken: "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJleHAiOjF9.e2e",
+    lingjwttoken: "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJleHAiOjF9.e2e",
   };
 }
 
@@ -3950,7 +3950,7 @@ async function seedE2EWorkspacePluginState(specs: string[] = []) {
   const state = resolvePluginMcpSkillState(specs);
   if (!state?.startsWith("workspace-")) return;
 
-  const workspacePath = resolve(E2E_HOME_DIR, "ZCodeProject");
+  const workspacePath = resolve(E2E_HOME_DIR, "LingProject");
   const userConfigPath = resolve(E2E_CLI_CONFIG_DIR, "config.json");
   const workspaceConfigPath = resolve(workspacePath, ".ling", "config.json");
   const pluginId = "e2e-plugin-mcp-ping@e2e-fixture";
@@ -4019,8 +4019,8 @@ async function seedE2EBuiltinWorkspacePluginDisable(specs: string[] = []) {
     return;
   }
 
-  const pluginId = "skill-creator@zcode-plugins-official";
-  const workspaceA = resolve(E2E_HOME_DIR, "ZCodeProject");
+  const pluginId = "skill-creator@ling-plugins-official";
+  const workspaceA = resolve(E2E_HOME_DIR, "LingProject");
   const workspaceB = resolve(E2E_HOME_DIR, "WorkspaceB");
   const userConfig = await readOptionalE2ECliConfig(E2E_CLI_CONFIG_FILE);
   const userPlugins = (userConfig.plugins as Record<string, unknown> | undefined) ?? {};
@@ -4435,7 +4435,7 @@ This child must fail before sending a provider request when the Team scope is un
 
   for (const agentsDir of [E2E_USER_AGENTS_DIR, E2E_CLI_AGENTS_DIR]) {
     // 修复原因：CLI runtime 从 storageRoot/agents 加载用户 subagent profile，
-    // 而设置页/历史路径曾使用 .zcode/cli/agents。双写只作用于本复现 spec，
+    // 而设置页/历史路径曾使用 .ling/cli/agents。双写只作用于本复现 spec，
     // 避免路径差异让 case 停在 agent type not found，而不是 provider registry 缺失。
     mkdirSync(agentsDir, { recursive: true });
     for (const profile of profileEntries) {
@@ -4912,7 +4912,7 @@ export const config: WebdriverIO.Config = {
     LING_DATA_BASE_DIR: E2E_HOME_DIR,
     LING_BUILTIN_PROVIDER_CONFIG_FILE:
       INITIAL_LING_BUILTIN_PROVIDER_CONFIG_FILE ?? E2E_DEFAULT_LING_BUILTIN_PROVIDER_CONFIG_FILE,
-    LING_DESKTOP_APPLICATION_NAME: "ZCode E2E",
+    LING_DESKTOP_APPLICATION_NAME: "Ling E2E",
     LING_DESKTOP_HOME_DIR: E2E_HOME_DIR,
     LING_DESKTOP_USE_ELECTRON_DEFAULT_USER_DATA: "1",
     LING_DISABLE_FIXED_REMOTE_DEBUGGING_PORT: "1",
@@ -5033,7 +5033,7 @@ export const config: WebdriverIO.Config = {
         await cleanupE2EDirectory("onPrepare", E2E_CHROMIUM_USER_DATA_ROOT_DIR, true);
         // Bug 根因：beforeSession 发生在 WDIO worker 内，而 Electron/ChromeDriver
         // 启动链继承的是 launcher 派生 worker 时的环境。reset mock 若到 worker 才启动，
-        // Main -> Host 会继续请求真实 ZCode 域名；因此与 upgrade mock 一样在派发 worker
+        // Main -> Host 会继续请求真实 Ling 域名；因此与 upgrade mock 一样在派发 worker
         // 前启动，并通过环境把同一个动态端口传给 Electron 和测试控制端。
         await startCodingPlanTeamMockIfNeeded(configuredE2ESpecs);
         if (codingPlanTeamMockBaseUrl) {
@@ -5099,7 +5099,7 @@ export const config: WebdriverIO.Config = {
         const agentBundleBuiltThisRun = await measureE2ELifecyclePhase(
           "prepare:agent-build",
           { specs: configuredE2ESpecs },
-          () => prepareZCodeAgentServer(),
+          () => prepareLingAgentServer(),
         );
         if (!E2E_PACKAGED_APP_BINARY_PATH)
           await prepareSshRemoteReleaseForRun(configuredE2ESpecs, agentBundleBuiltThisRun);
@@ -5281,7 +5281,7 @@ export const config: WebdriverIO.Config = {
         await runE2EBeforeSessionSetup({
           cid,
           specs,
-          configureAgentServerEnv: configureZCodeAgentServerEnv,
+          configureAgentServerEnv: configureLingAgentServerEnv,
           configureCodingPlanTeamMockForSpecs,
           recordBeforeSession: e2eReporter.beforeSession,
           resetHome: resetE2EHome,
@@ -5377,19 +5377,19 @@ export const config: WebdriverIO.Config = {
           specs,
           credentialsFile: E2E_APP_CREDENTIALS_FILE,
           settingsFile: E2E_APP_SETTINGS_FILE,
-          workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+          workspacePath: resolve(E2E_HOME_DIR, "LingProject"),
         });
         stopOfficialMcpAuthRoutingFixture = await prepareOfficialMcpAuthRoutingFixture({
           specs,
           credentialsFile: E2E_APP_CREDENTIALS_FILE,
           settingsFile: E2E_APP_SETTINGS_FILE,
-          workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+          workspacePath: resolve(E2E_HOME_DIR, "LingProject"),
         });
         stopMcpFailureGuidanceFixture = await prepareMcpFailureGuidanceFixture({
           specs,
           credentialsFile: E2E_APP_CREDENTIALS_FILE,
           settingsFile: E2E_APP_SETTINGS_FILE,
-          workspacePath: resolve(E2E_HOME_DIR, "ZCodeProject"),
+          workspacePath: resolve(E2E_HOME_DIR, "LingProject"),
         });
         // resetHome 之后、Electron 启动之前安装，Main -> Host -> Agent 才会同时继承
         // case-owned PATH；其他 spec 由 helper 保持 no-op。

@@ -12,7 +12,7 @@ const IAB = {
   id: "iab-runtime-1",
   generation: 1,
   type: "iab" as const,
-  name: "ZCode In-app Browser",
+  name: "Ling In-app Browser",
   capabilities: {},
 };
 
@@ -263,7 +263,7 @@ describe("node_repl browser injection", () => {
         writes.push(request.content);
         return {
           id: "browser-shot",
-          uri: "zcode-artifact://bs3/browser-shot",
+          uri: "ling-artifact://bs3/browser-shot",
           path: "/tmp/browser-shot.png",
           bytes: request.content.byteLength,
           contentType: request.contentType,
@@ -355,14 +355,14 @@ describe("node_repl browser injection", () => {
     )) as JsOutput;
 
     expect(out.responseMeta).toEqual({
-      "zcode/browserUse": true,
-      "zcode/toolSurface": expect.objectContaining({
+      "ling/browserUse": true,
+      "ling/toolSurface": expect.objectContaining({
         kind: "browserUse",
         backend: "iab",
         browserId: IAB.id,
       }),
       browser_use: { url: "https://x" },
-      "zcode/browserTurnScreenshot": {
+      "ling/browserTurnScreenshot": {
         browserGeneration: IAB.generation,
         browserId: IAB.id,
         tabId: "tab-1",
@@ -409,7 +409,7 @@ describe("node_repl browser injection", () => {
       c,
     )) as JsOutput;
     expect(out.responseMeta).toMatchObject({
-      "zcode/toolSurface": {
+      "ling/toolSurface": {
         kind: "browserUse",
         backend: "iab",
         browserId: IAB.id,
@@ -417,7 +417,7 @@ describe("node_repl browser injection", () => {
       },
     });
     expect(
-      (out.responseMeta?.["zcode/toolSurface"] as Record<string, unknown>)?.screenshot,
+      (out.responseMeta?.["ling/toolSurface"] as Record<string, unknown>)?.screenshot,
     ).toBeUndefined();
     expect(out.images).toBeUndefined();
     disposeNodeReplSession("bs-side-effect-meta" as ToolExecutionContext["sessionId"]);

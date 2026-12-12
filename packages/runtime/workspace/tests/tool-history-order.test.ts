@@ -29,7 +29,7 @@ describe("tool order through runtime and SQLite", () => {
   it.each(scenarios)(
     "preserves history and streaming behavior: %s",
     async (scenario) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-tool-order-"));
+      const root = await mkdtemp(join(tmpdir(), "ling-tool-order-"));
       const dbPath = join(root, "session.sqlite");
       const sessionId = createSessionId("tool-order");
       // 合并适配：SQLite store 已改为异步打开，必须等初始化完成后再注入持久化故障。
@@ -104,7 +104,7 @@ describe("tool order through runtime and SQLite", () => {
             };
             yield { type: "tool_call", toolCall: { id: "read", name: "EarlyRead", input: {} } };
             // 同一声明重复到达不占用第二个序号。provider 执行的调用和本地工具共用块序号
-            // （write=0、native=1、read=2，见 tools/zcode-cli/docs/design/v2/model/assistant-block-order.md）。
+            // （write=0、native=1、read=2，见 tools/ling-cli/docs/design/v2/model/assistant-block-order.md）。
             yield { type: "tool_call", toolCall: { id: "read", name: "EarlyRead", input: {} } };
             if (scenario === "slow-pending" || scenario === "stop") {
               await pendingStarted.promise;
@@ -240,7 +240,7 @@ describe("tool order through runtime and SQLite", () => {
     // openai-compatible 在流结束时按 index 发出 tool_call；后一个调用的名字先到时，tool_input_start
     // （分配 blockIndex）与 tool_call（到达顺序）相反。live 必须按 blockIndex 执行并提交结果，
     // 和冷恢复同序，否则重启后请求字节不同。
-    const root = await mkdtemp(join(tmpdir(), "zcode-tool-order-arrival-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-tool-order-arrival-"));
     const dbPath = join(root, "session.sqlite");
     const sessionId = createSessionId("tool-order-arrival");
     let store = await createSqliteSessionStore({ dbPath });

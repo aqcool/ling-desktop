@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ZCodePluginInfo } from "@ling/shared";
+import type { LingPluginInfo } from "@ling/shared";
 import { clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 import {
   PLUGIN_CDN_ZIP_ARCHIVE_PATH,
@@ -104,7 +104,7 @@ function assertInstalledRecord(pluginStorageRoot: string, cacheRoot: string): vo
   expect(record?.source?.sha256 ?? "").toMatch(/^[a-f0-9]{64}$/u);
 }
 
-function componentNames(plugin: ZCodePluginInfo | undefined, kind: "command" | "skill"): string[] {
+function componentNames(plugin: LingPluginInfo | undefined, kind: "command" | "skill"): string[] {
   return (
     plugin?.components?.find((group) => group.kind === kind)?.items.map((item) => item.name) ?? []
   );

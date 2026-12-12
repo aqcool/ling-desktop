@@ -16,13 +16,13 @@ import { beforeAll, expect, it, vi } from "vitest";
 import { PiModelAdapter } from "@ling/adapters/model";
 import { successStream, SSE_HEADERS } from "./helpers/fake-provider-wire.js";
 import { createSqliteSessionStore } from "@ling/adapters/storage";
-import { commandEnvelopeSchema, queueItemSchema } from "@ling/shared/zcode-protocol-v4";
+import { commandEnvelopeSchema, queueItemSchema } from "@ling/shared/ling-protocol-v4";
 import {
   inputIntentMetadata,
   inputIntentMetadataFromQueueItem,
-} from "../src/zcode-protocol-v4/commands/input-intent.js";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
-import { synthesizeEventsFromMessages } from "../src/zcode-protocol-v4/transcript-hydration.js";
+} from "../src/ling-protocol-v4/commands/input-intent.js";
+import { ProductProjection } from "../src/ling-protocol-v4/index.js";
+import { synthesizeEventsFromMessages } from "../src/ling-protocol-v4/transcript-hydration.js";
 import {
   SessionEventType,
   createSessionId,

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { SessionEventType, type SessionEvent } from "@ling/contracts";
-import type { ConversationSnapshot, WorkspaceConfigState } from "@ling/shared/zcode-protocol-v4";
+import type { ConversationSnapshot, WorkspaceConfigState } from "@ling/shared/ling-protocol-v4";
 import {
   ConversationTopicPublisher,
   SessionsIndexPublisher,
   WorkspaceConfigPublisher,
-} from "../src/zcode-protocol-v4/index.js";
+} from "../src/ling-protocol-v4/index.js";
 
 function event(sequenceNumber: number, type: SessionEventType, payload: unknown): SessionEvent {
   return {

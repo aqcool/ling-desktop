@@ -1,5 +1,5 @@
 // 草稿预演：按所查模型模拟「下一个请求」，在 entries 的副本上走一遍请求准备，再用同一分类函数出数。
-// 规格：tools/zcode-cli/docs/design/v2/model/context-composition.md §3.5。
+// 规格：tools/ling-cli/docs/design/v2/model/context-composition.md §3.5。
 //
 // 不做：persistAnnouncements（会落库，并让 deferred 草稿升为 immediate 持久化）、写历史、发请求、跑 hooks、
 // 环境与 Git 的 IO 探测、会消费一次性状态的提醒（Memory 更新、计划退出、silent turn、todo）。

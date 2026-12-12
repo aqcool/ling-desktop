@@ -21,7 +21,7 @@ describe("旧 Session 当前选择的单次迁移", () => {
   let db: DatabaseSync;
   let opened = false;
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), "zcode-selection-migration-"));
+    root = await mkdtemp(join(tmpdir(), "ling-selection-migration-"));
     const dbPath = join(root, "session.sqlite");
     store = await createSqliteSessionStore({ dbPath });
     opened = true;
@@ -86,7 +86,7 @@ describe("旧 Session 当前选择的单次迁移", () => {
   const oldMessage = () =>
     message({
       role: "user",
-      agent: "zcode-agent",
+      agent: "ling-agent",
       time: { created: 1 },
       model: { providerID: oldProvider, modelID: "GLM-5.3", variant: "high" },
     });

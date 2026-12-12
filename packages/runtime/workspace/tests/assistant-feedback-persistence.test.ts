@@ -5,7 +5,7 @@ import type {
   SessionEventStorePort,
   SessionStorePort,
 } from "@ling/contracts";
-import { persistAssistantFeedback } from "../src/zcode-protocol-v4/assistant-feedback-persistence.js";
+import { persistAssistantFeedback } from "../src/ling-protocol-v4/assistant-feedback-persistence.js";
 
 function assistantInfo(): MessageInfo {
   return {

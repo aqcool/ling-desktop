@@ -1,7 +1,7 @@
 import React, { useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Popover, Dialog } from "radix-ui";
-import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
+import { LingIntlProvider } from "@/i18n/IntlProvider.js";
 import "@/styles.css";
 import { AIAgentLanes } from "@/components/kokonutui/ai-agent-lanes.js";
 import { PageReferences } from "@/components/kokonutui/ai-attachment.js";
@@ -275,7 +275,7 @@ function Scene() {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  <ZCodeIntlProvider initialLocale="en-US">
+  <LingIntlProvider initialLocale="en-US">
     <Scene />
-  </ZCodeIntlProvider>,
+  </LingIntlProvider>,
 );

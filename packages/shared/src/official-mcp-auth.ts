@@ -1,11 +1,11 @@
-/* ZCode 官方 Server MCP 鉴权的共享常量与类型。
+/* Ling 官方 Server MCP 鉴权的共享常量与类型。
    放在 shared 是因为头集合有两个消费者且分属不同包：
    - `packages/services` 侧生产身份头；
    - `packages/runtime/adapters` 侧（Plugin parser + MCP adapter）拦截保留头。
    两侧必须同源，否则新增身份头时会漏掉黑名单，出现静态 header 覆盖凭证的缺口。 */
 
 /** `.mcp.json` 中 `auth.type` 的唯一合法值；区分大小写，不接受别名。 */
-export const LING_OFFICIAL_MCP_AUTH_TYPE = "zcode_official" as const;
+export const LING_OFFICIAL_MCP_AUTH_TYPE = "ling_official" as const;
 
 /** 第一阶段唯一合法的 provider。后续新增短期 Token 应新增 provider 值，不改变本值语义。 */
 export const LING_OFFICIAL_MCP_AUTH_PROVIDER_JWT_TOKEN = "jwt_token" as const;
@@ -28,9 +28,9 @@ export const OFFICIAL_MCP_AUTH_HEADER_NAMES = {
  *
  * 这是与插件进程之间的**跨语言协议常量**——Plugin 侧（如插件的 Python server）
  * 按同一字符串读取。改名即破坏所有已发布插件，等同于协议 breaking change。
- * 命名空间前缀沿用 `com.zcode/`，与既有的 `com.zcode/request-context` 一致。
+ * 命名空间前缀沿用 `com.ling/`，与既有的 `com.ling/request-context` 一致。
  */
-export const OFFICIAL_MCP_AUTH_META_KEY = "com.zcode/official-mcp-auth" as const;
+export const OFFICIAL_MCP_AUTH_META_KEY = "com.ling/official-mcp-auth" as const;
 
 /**
  * 静态 Plugin `headers` 中禁止出现的保留头（小写，比较时大小写不敏感）。
@@ -71,7 +71,7 @@ export function findOfficialMcpReservedHeaders(
   return [...hits].sort();
 }
 
-/** 服务端 `Bigmodel-Target-Type` 的取值（对齐 zcode-server 的 CodingPlanTargetType）。 */
+/** 服务端 `Bigmodel-Target-Type` 的取值（对齐 ling-server 的 CodingPlanTargetType）。 */
 export type OfficialMcpTargetType = "PERSONAL" | "TEAM";
 
 /**
@@ -95,7 +95,7 @@ export type OfficialMcpAuthPortFailureReason =
 
 /**
  * 身份头的消费方类型。`mcp-server` 是官方 MCP（缺省，旧版 agent 不带该字段）；
- * `plugin-command` 是官方插件的命令进程，经 agent 侧代理端点访问 zcode-server（技术方案 5.8）。
+ * `plugin-command` 是官方插件的命令进程，经 agent 侧代理端点访问 ling-server（技术方案 5.8）。
  */
 export const OFFICIAL_AUTH_CONSUMER_KINDS = ["mcp-server", "plugin-command"] as const;
 
@@ -171,7 +171,7 @@ export function summarizeOfficialMcpIdentityHeaders(
 export interface OfficialMcpTrustResult {
   trusted: boolean;
   /** 拒绝时的可读原因，仅用于日志，不用于流程分流。 */
-  detail: "ok" | "invalid_input" | "origin_mismatch" | "zcode_origin_unresolved";
+  detail: "ok" | "invalid_input" | "origin_mismatch" | "ling_origin_unresolved";
 }
 
 export interface IsOfficialMcpOriginTrustedInput {
@@ -183,12 +183,12 @@ export interface IsOfficialMcpOriginTrustedInput {
    * 归属标识。保留在入参里是为了让日志能回答"是哪个插件在要凭证"。
    */
   pluginId: string;
-  /** 当前 ZCode API origin，由调用方按各自口径解析后传入。 */
-  zcodeApiOrigin: string | undefined;
+  /** 当前 Ling API origin，由调用方按各自口径解析后传入。 */
+  lingApiOrigin: string | undefined;
 }
 
 /**
- * 校验官方 MCP 的凭据目标：要求 HTTPS origin 与运行时 ZCode API origin 相等，
+ * 校验官方 MCP 的凭据目标：要求 HTTPS origin 与运行时 Ling API origin 相等，
  * 且 URL 不携带 username/password。开发配置只允许显式列出的 HTTP loopback origin。
  *
  * pluginId 用于归属和日志，不是授权过滤条件；任何已加载插件都可以请求官方鉴权。
@@ -215,8 +215,8 @@ export function isOfficialMcpOriginTrusted(
     }
   }
 
-  const expected = input.zcodeApiOrigin ? normalizeHttpsOrigin(input.zcodeApiOrigin) : undefined;
-  if (!expected) return { detail: "zcode_origin_unresolved", trusted: false };
+  const expected = input.lingApiOrigin ? normalizeHttpsOrigin(input.lingApiOrigin) : undefined;
+  if (!expected) return { detail: "ling_origin_unresolved", trusted: false };
   if (normalizeHttpsOrigin(origin) !== expected) {
     return { detail: "origin_mismatch", trusted: false };
   }
@@ -253,8 +253,8 @@ export interface OfficialMcpTrustedOriginRegistry {
 export interface CreateOfficialMcpTrustedOriginRegistryOptions {
   /** 本地自测开关原始值（逗号分隔的 loopback origin），通常来自 env。 */
   devTrustedOriginsRaw?: string | undefined;
-  /** 当前 ZCode API origin 的解析器；两侧必须用等价口径，否则会一侧放行一侧拒绝。 */
-  resolveZCodeApiOrigin: () => string | undefined | Promise<string | undefined>;
+  /** 当前 Ling API origin 的解析器；两侧必须用等价口径，否则会一侧放行一侧拒绝。 */
+  resolveLingApiOrigin: () => string | undefined | Promise<string | undefined>;
 }
 
 export function createOfficialMcpTrustedOriginRegistry(
@@ -262,18 +262,18 @@ export function createOfficialMcpTrustedOriginRegistry(
 ): OfficialMcpTrustedOriginRegistry {
   return {
     async isTrusted({ origin, pluginId }) {
-      let zcodeApiOrigin: string | undefined;
+      let lingApiOrigin: string | undefined;
       try {
-        zcodeApiOrigin = await options.resolveZCodeApiOrigin();
+        lingApiOrigin = await options.resolveLingApiOrigin();
       } catch {
         // 解析失败按不可信处理，绝不因为拿不到 origin 就放行。
-        return { detail: "zcode_origin_unresolved", trusted: false };
+        return { detail: "ling_origin_unresolved", trusted: false };
       }
       return isOfficialMcpOriginTrusted({
         devTrustedOriginsRaw: options.devTrustedOriginsRaw,
         origin,
         pluginId,
-        zcodeApiOrigin,
+        lingApiOrigin,
       });
     },
   };

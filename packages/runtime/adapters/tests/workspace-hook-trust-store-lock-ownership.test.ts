@@ -29,7 +29,7 @@ const DIGEST_A = "a".repeat(64);
 const DEAD_PID = 999_999_999; // 远超典型 pid 上限，进程不存在的概率趋近 1
 
 async function root(): Promise<string> {
-  const value = await mkdtemp(join(tmpdir(), "zcode-hook-store-lock-"));
+  const value = await mkdtemp(join(tmpdir(), "ling-hook-store-lock-"));
   roots.push(value);
   return value;
 }
@@ -43,7 +43,7 @@ function record(workspaceIdentity: string, digest: string): WorkspaceHookTrustRe
     grantedAt: "2026-08-06T00:00:00.000Z",
     eventAtGrant: "SessionStart",
     displayCommandAtGrant: "echo trusted",
-    sourcePathAtGrant: ".zcode/config.json",
+    sourcePathAtGrant: ".ling/config.json",
     sourceDiscoveryOrderAtGrant: 0,
     matcherAtGrant: "startup",
     matcherIndexAtGrant: 0,

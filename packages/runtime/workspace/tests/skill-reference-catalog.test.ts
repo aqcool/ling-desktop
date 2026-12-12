@@ -4,13 +4,13 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { zcodeSkillsReferenceCatalogResultSchema } from "@ling/shared";
+import { lingSkillsReferenceCatalogResultSchema } from "@ling/shared";
 import type { SkillLoadOutcome } from "@ling/contracts";
-import { getSkillReferenceCatalog } from "../src/zcode-protocol/skill-reference-catalog.js";
+import { getSkillReferenceCatalog } from "../src/ling-protocol/skill-reference-catalog.js";
 import type {
-  ZCodeProtocolAgentServerContext,
-  ZCodeProtocolSessionRecord,
-} from "../src/zcode-protocol/server-types.js";
+  LingProtocolAgentServerContext,
+  LingProtocolSessionRecord,
+} from "../src/ling-protocol/server-types.js";
 
 const SESSION_CATALOG: SkillLoadOutcome = {
   skills: [
@@ -21,7 +21,7 @@ const SESSION_CATALOG: SkillLoadOutcome = {
       directory: "/workspace/.ling/skills/frozen",
       rootPath: "/workspace/.ling/skills",
       scope: "project",
-      source: "zcode",
+      source: "ling",
       safeToAutoLoad: true,
       frontmatterKeys: ["name", "description"],
     },
@@ -30,16 +30,16 @@ const SESSION_CATALOG: SkillLoadOutcome = {
   totalDiscovered: 1,
 };
 
-function contextWithSession(sessionId: string): ZCodeProtocolAgentServerContext {
+function contextWithSession(sessionId: string): LingProtocolAgentServerContext {
   const record = {
     app: {
       getSkillCatalog: async () => SESSION_CATALOG,
     },
-  } as unknown as ZCodeProtocolSessionRecord;
+  } as unknown as LingProtocolSessionRecord;
   return {
     deps: { env: {} },
     sessions: new Map([[sessionId, record]]),
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as LingProtocolAgentServerContext;
 }
 
 describe("skills/referenceCatalog protocol", () => {
@@ -62,7 +62,7 @@ describe("skills/referenceCatalog protocol", () => {
         },
       ],
     });
-    expect(() => zcodeSkillsReferenceCatalogResultSchema.parse(result)).not.toThrow();
+    expect(() => lingSkillsReferenceCatalogResultSchema.parse(result)).not.toThrow();
   });
 
   it("fails closed for an unknown Session instead of falling back to workspace discovery", async () => {
@@ -75,7 +75,7 @@ describe("skills/referenceCatalog protocol", () => {
   });
 
   it("rescans the current workspace catalog for a draft request", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-skill-reference-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-skill-reference-workspace-"));
     const skillDirectory = join(root, ".ling", "skills", "manual-added");
     await mkdir(skillDirectory, { recursive: true });
     await writeFile(
@@ -92,7 +92,7 @@ describe("skills/referenceCatalog protocol", () => {
             },
           },
           sessions: new Map(),
-        } as unknown as ZCodeProtocolAgentServerContext,
+        } as unknown as LingProtocolAgentServerContext,
         { workspace: { workspacePath: root, workspaceKey: root } },
       );
 
@@ -105,7 +105,7 @@ describe("skills/referenceCatalog protocol", () => {
           enabled: true,
         }),
       );
-      expect(() => zcodeSkillsReferenceCatalogResultSchema.parse(result)).not.toThrow();
+      expect(() => lingSkillsReferenceCatalogResultSchema.parse(result)).not.toThrow();
     } finally {
       await rm(root, { force: true, recursive: true });
     }

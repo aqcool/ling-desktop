@@ -38,7 +38,7 @@ import type {
   ConversationResyncParams,
   V4ConversationResyncResult,
   V4ConversationSubscribeResult,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import type { AttachmentUploadOptions } from "@/v4/attachmentUploadTransaction.js";
 
 /**
@@ -171,4 +171,4 @@ export interface ConversationAttachmentReadParams {
 }
 
 /** conversation topic key（与 CLI 侧 parseConversationTopic 对偶），从协议包再导出。 */
-export { conversationTopic } from "@ling/shared/zcode-protocol-v4";
+export { conversationTopic } from "@ling/shared/ling-protocol-v4";

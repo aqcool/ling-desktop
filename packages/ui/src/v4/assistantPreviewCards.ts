@@ -1,4 +1,4 @@
-import type { AssistantTextRow } from "@ling/shared/zcode-protocol-v4";
+import type { AssistantTextRow } from "@ling/shared/ling-protocol-v4";
 import {
   buildAssistantPreviewCards,
   type AssistantPreviewCard,

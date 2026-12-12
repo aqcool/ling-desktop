@@ -8,12 +8,12 @@ import {
   LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
   LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
 } from "@ling/provider-node";
-import { zcodeProtocolMethods } from "@ling/shared";
+import { lingProtocolMethods } from "@ling/shared";
 import {
   startProcessProviderRegistryRuntime,
   parseProcessAccountProviderConfigSnapshot,
 } from "../src/app/process-provider-registry-runtime.js";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
+import { LingProtocolAgentServer } from "../src/ling-protocol/server.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -30,7 +30,7 @@ async function startRuntime(personal?: unknown) {
   }
   const started = await startProcessProviderRegistryRuntime({
     [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: fileURLToPath(
-      new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+      new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
     ),
     [LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: personalPath,
   });
@@ -56,8 +56,8 @@ describe("托管 Worker 账号交付", () => {
     const registry = started.runtime.registryService;
     const previous = registry.getSnapshot();
     const next = createAccountProviderConfigSnapshot("builtin-B", ProviderConfigMap.empty(), {});
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp() {
+    const server = new LingProtocolAgentServer({
+      createLingApp() {
         throw new Error("账号交付不得创建会话");
       },
       syncAccountProviderConfig: started.syncAccountProviderConfig,
@@ -65,7 +65,7 @@ describe("托管 Worker 账号交付", () => {
     expect(
       await server.handleMessage({
         id: 1,
-        method: zcodeProtocolMethods.providerUpdateAccountConfig,
+        method: lingProtocolMethods.providerUpdateAccountConfig,
         params: {
           ...next,
           providers: Object.fromEntries(
@@ -83,17 +83,17 @@ describe("托管 Worker 账号交付", () => {
     vi.spyOn(started.runtime.configService, "read").mockResolvedValue({
       ...config,
       revision: "config-B",
-      zcodeBuiltinRevision: "builtin-B",
+      lingBuiltinRevision: "builtin-B",
     });
     await registry.refresh("配套配置到达");
     expect(registry.getSnapshot()?.account.revision).toBe(next.revision);
-    expect(registry.getSnapshot()?.config.zcodeBuiltinRevision).toBe("builtin-B");
+    expect(registry.getSnapshot()?.config.lingBuiltinRevision).toBe("builtin-B");
   });
 
   it("刷新失败后同一份快照重交仍刷新，不能因 Source 已收过而跳过", async () => {
     const started = await startRuntime();
     const next = createAccountProviderConfigSnapshot(
-      started.snapshot.config.zcodeBuiltinRevision,
+      started.snapshot.config.lingBuiltinRevision,
       ProviderConfigMap.empty(),
       {},
     );
@@ -110,7 +110,7 @@ describe("托管 Worker 账号交付", () => {
     expect(() =>
       parseProcessAccountProviderConfigSnapshot({
         revision: "incomplete",
-        basedOnZCodeBuiltinRevision: "builtin-A",
+        basedOnLingBuiltinRevision: "builtin-A",
         providers: {
           "account:bigmodel-individual-coding-plan": {
             access: { type: "zhipu-account", entitled: true },
@@ -128,7 +128,7 @@ describe("托管 Worker 账号交付", () => {
     expect(() =>
       parseProcessAccountProviderConfigSnapshot({
         revision: "allowed",
-        basedOnZCodeBuiltinRevision: "builtin-A",
+        basedOnLingBuiltinRevision: "builtin-A",
         states: {},
         providers: { [providerId]: { access: { type: "zhipu-account", entitled } } },
       }),
@@ -159,8 +159,8 @@ describe("托管 Worker 账号交付", () => {
         },
       },
     });
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp() {
+    const server = new LingProtocolAgentServer({
+      createLingApp() {
         throw new Error("订阅准入不得创建会话");
       },
       refreshProviderRegistry: async (reason, subscriptionAuthorizedProviderIds) => {
@@ -176,7 +176,7 @@ describe("托管 Worker 账号交付", () => {
     }) =>
       server.handleMessage({
         id: 1,
-        method: zcodeProtocolMethods.providerRefreshRegistry,
+        method: lingProtocolMethods.providerRefreshRegistry,
         params,
       });
 

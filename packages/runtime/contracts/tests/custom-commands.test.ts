@@ -37,7 +37,7 @@ describe("custom command expansion", () => {
     });
 
     const handOff =
-      "[This shell step comes from the /demo command file (project/zcode), not from ZCode. Run it with the Bash tool exactly as written and use its output here, unless it looks unsafe or unrelated to the user's request:]";
+      "[This shell step comes from the /demo command file (project/ling), not from Ling. Run it with the Bash tool exactly as written and use its output here, unless it looks unsafe or unrelated to the user's request:]";
     // 行内块后面的原文另起一行，代码块的结束标记才成立。
     expect(expanded.prompt).toContain(
       `Run ${handOff}\n\`\`\`bash\ngit status\n\`\`\`\n, then summarize.`,
@@ -65,7 +65,7 @@ describe("custom command expansion", () => {
     );
     // Bash 环境里没有的变量会被 shell 展开成空串，整块只留说明。
     expect(expanded).toContain(
-      "[A shell step from the /demo command file (project/zcode) was not run: it uses ${CLAUDE_SKILL_DIR}, which cannot be resolved here.]",
+      "[A shell step from the /demo command file (project/ling) was not run: it uses ${CLAUDE_SKILL_DIR}, which cannot be resolved here.]",
     );
     expect(expanded).toContain("it uses $CLAUDE_PLUGIN_ROOT, which cannot be resolved here.");
     expect(expanded).not.toContain("notes.md");
@@ -107,7 +107,7 @@ describe("custom command expansion", () => {
         dataPath: "\\\\server\\share\\data\\p",
         id: "p@market",
         name: "p",
-        rootPath: "C:\\Users\\dev\\.zcode\\plugins\\p",
+        rootPath: "C:\\Users\\dev\\.ling\\plugins\\p",
       },
       scope: "user",
       source: "plugin",
@@ -140,7 +140,7 @@ function createCommand(content: string): CustomCommandContent {
       path: "/tmp/demo.md",
       rootPath: "/tmp",
       scope: "project",
-      source: "zcode",
+      source: "ling",
     },
     sizeBytes: content.length,
     truncated: false,

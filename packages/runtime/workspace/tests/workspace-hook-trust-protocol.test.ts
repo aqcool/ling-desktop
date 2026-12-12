@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { InMemoryWorkspaceHookPolicyProvider } from "@ling/session-runtime";
-import { grantWorkspaceHookTrustForProtocol } from "../src/zcode-protocol/workspace-hook-trust.js";
-import { notifyWorkspaceHookTrustGrantSessions } from "../src/zcode-protocol/server.js";
+import { grantWorkspaceHookTrustForProtocol } from "../src/ling-protocol/workspace-hook-trust.js";
+import { notifyWorkspaceHookTrustGrantSessions } from "../src/ling-protocol/server.js";
 
 const BUNDLE = "b".repeat(64);
 const DIGEST = "a".repeat(64);
@@ -26,7 +26,7 @@ describe("workspace Hook Trust protocol operation", () => {
           event: "SessionStart",
           matcher: null,
           displayCommand: "echo project",
-          sourcePath: ".zcode/config.json",
+          sourcePath: ".ling/config.json",
           configuredEnabled: false,
           hookDeclarationDigest: DIGEST,
           trustState: "trusted_persistent" as const,

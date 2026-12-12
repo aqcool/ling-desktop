@@ -2,11 +2,11 @@
 
 set -euo pipefail
 
-APP_PATH="${1:-${LING_MACOS_RELEASE_APP_PATH:-/Applications/ZCode.app}}"
-LING_HOME_DIR="${LING_HOME:-${HOME:+$HOME/.zcode}}"
+APP_PATH="${1:-${LING_MACOS_RELEASE_APP_PATH:-/Applications/Ling.app}}"
+LING_HOME_DIR="${LING_HOME:-${HOME:+$HOME/.ling}}"
 CUA_HELPER_INSTALL_VARIANT="${LING_CUA_HELPER_INSTALL_VARIANT:-}"
-# 安装包身份与后端环境分轴：LING_PREVIEW_IDENTITY=1 让生产后端的构建仍是 ZCode Preview。
-# 只认 "1"，与 CI workflow / release 门的精确比较同一套语义（其它拼写由 resolve_zcode_env 拒绝）。
+# 安装包身份与后端环境分轴：LING_PREVIEW_IDENTITY=1 让生产后端的构建仍是 Ling Preview。
+# 只认 "1"，与 CI workflow / release 门的精确比较同一套语义（其它拼写由 resolve_ling_env 拒绝）。
 is_preview_identity_requested() {
   [[ "${LING_PREVIEW_IDENTITY:-}" = "1" ]]
 }
@@ -19,13 +19,13 @@ if [ -n "$CUA_HELPER_INSTALL_VARIANT" ] && [[ ! "$CUA_HELPER_INSTALL_VARIANT" =~
 fi
 CUA_HELPER_INSTALL_SUBDIR="${CUA_HELPER_INSTALL_VARIANT:+$CUA_HELPER_INSTALL_VARIANT/}"
 # Shell cannot import producer TS constants. macosReleaseAppDoctor.test.ts locks these literals to
-# @ling/zcode-cua/broker/helperConstants so a future producer rename fails loudly.
-LING_HOME_HELPER_APP_PATH="${LING_HOME_DIR:+$LING_HOME_DIR/computer-use/${CUA_HELPER_INSTALL_SUBDIR}ZCode Computer Use.app}"
+# @ling/ling-cua/broker/helperConstants so a future producer rename fails loudly.
+LING_HOME_HELPER_APP_PATH="${LING_HOME_DIR:+$LING_HOME_DIR/computer-use/${CUA_HELPER_INSTALL_SUBDIR}Ling Computer Use.app}"
 HELPER_APP_PATH="${LING_CUA_HELPER_APP_PATH:-$LING_HOME_HELPER_APP_PATH}"
 APP_BUNDLE_NAME="$(basename "$APP_PATH")"
 APP_DISPLAY_NAME="${APP_BUNDLE_NAME%.app}"
 APP_EXECUTABLE_NAME="${LING_APP_EXECUTABLE_NAME:-$APP_DISPLAY_NAME}"
-HELPER_EXECUTABLE_NAME="${LING_CUA_HELPER_EXECUTABLE_NAME:-ZCode Computer Use}"
+HELPER_EXECUTABLE_NAME="${LING_CUA_HELPER_EXECUTABLE_NAME:-Ling Computer Use}"
 REQUIRE_CUA_HELPER="${LING_CUA_REQUIRE_HELPER:-0}"
 REQUIRE_CUA_HELPER_STAPLE=0
 if [[ "$REQUIRE_CUA_HELPER" =~ ^(1|true|on)$ ]]; then
@@ -35,10 +35,10 @@ fi
 if [ "${APP_PATH:-}" = "--help" ] || [ "${APP_PATH:-}" = "-h" ]; then
   cat <<'USAGE'
 Usage:
-  bash scripts/doctor-macos-release-app.sh /Applications/ZCode.app
-  LING_CUA_REQUIRE_HELPER=1 bash scripts/doctor-macos-release-app.sh /Applications/ZCode.app
-  LING_CUA_HELPER_APP_PATH=/path/to/ZCode\ Computer\ Use.app LING_CUA_REQUIRE_HELPER=1 bash scripts/doctor-macos-release-app.sh /Applications/ZCode.app
-  LING_MACOS_RELEASE_APP_PATH=/Applications/ZCode.app pnpm run doctor:macos-release
+  bash scripts/doctor-macos-release-app.sh /Applications/Ling.app
+  LING_CUA_REQUIRE_HELPER=1 bash scripts/doctor-macos-release-app.sh /Applications/Ling.app
+  LING_CUA_HELPER_APP_PATH=/path/to/Ling\ Computer\ Use.app LING_CUA_REQUIRE_HELPER=1 bash scripts/doctor-macos-release-app.sh /Applications/Ling.app
+  LING_MACOS_RELEASE_APP_PATH=/Applications/Ling.app pnpm run doctor:macos-release
 
 Always validates the installed macOS release app with:
   codesign --verify --deep --strict <app>
@@ -49,11 +49,11 @@ also validates the independently signed Helper bundle selected below with the
 same codesign/spctl checks and a local notarization staple check.
 
 Helper lookup order:
-  1. LING_CUA_HELPER_APP_PATH (CI passes the Helper bundled inside ZCode.app)
-  2. ${LING_HOME:-$HOME/.zcode}/computer-use/<optional variant>/ZCode Computer Use.app
+  1. LING_CUA_HELPER_APP_PATH (CI passes the Helper bundled inside Ling.app)
+  2. ${LING_HOME:-$HOME/.ling}/computer-use/<optional variant>/Ling Computer Use.app
 
 CI release acceptance validates the copy actually shipped at
-ZCode.app/Contents/Resources/cua-helper/ZCode Computer Use.app. Post-install checks
+Ling.app/Contents/Resources/cua-helper/Ling Computer Use.app. Post-install checks
 may omit the override to validate the user-level installed copy. A missing selected
 Helper.app fails closed.
 USAGE
@@ -108,7 +108,7 @@ run_quiet_validation() {
   local label="$1"
   shift
   local output_file
-  output_file="$(mktemp "${TMPDIR:-/tmp}/zcode-macos-release-doctor.XXXXXX")"
+  output_file="$(mktemp "${TMPDIR:-/tmp}/ling-macos-release-doctor.XXXXXX")"
   if "$@" >"$output_file" 2>&1; then
     rm -f "$output_file"
     return 0
@@ -143,7 +143,7 @@ require_command spctl
 # Bugfix: 过去 release/notarization 成功只说明 DMG 通过了 gate，不能证明安装后的主 app
 # 和 Computer Use Helper.app 都能被 Gatekeeper 以 exec 类型放行。这里先 fail-closed 检查 bundle
 # 结构，再分别跑 codesign/spctl，避免 helper 缺失或未独立签名时误报发布成功。
-# CI 显式传入最终 ZCode.app 内的 Helper；安装后验收则默认检查用户级复制品。
+# CI 显式传入最终 Ling.app 内的 Helper；安装后验收则默认检查用户级复制品。
 assert_bundle_dir "$APP_BUNDLE_NAME" "$APP_PATH"
 assert_executable "$APP_BUNDLE_NAME" "$APP_PATH/Contents/MacOS/$APP_EXECUTABLE_NAME"
 validate_release_bundle "$APP_BUNDLE_NAME" "$APP_PATH"

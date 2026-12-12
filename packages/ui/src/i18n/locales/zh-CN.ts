@@ -1485,7 +1485,7 @@ const zhCN: Record<string, string> = {
   "bots.setup.guide.webhook.bind.2":
     '请求体至少带上当前 botId、稳定的 userId、`chatType: "private"`，并把 text 设成 {command}。',
   "bots.setup.guide.webhook.bind.3":
-    "如果配置了 secret，请同时在请求头里带上 `x-zcode-bot-secret`；绑定成功后再回到这里完成设置。",
+    "如果配置了 secret，请同时在请求头里带上 `x-ling-bot-secret`；绑定成功后再回到这里完成设置。",
   "bots.setup.footer.choose": "选择一个已支持的渠道后继续。",
   "bots.setup.footer.create": "测试通过后才会进入绑定步骤。",
   "bots.setup.testSuccess": "连通性测试通过",
@@ -2554,7 +2554,7 @@ const zhCN: Record<string, string> = {
   "titleBar.menu.help.exportLogs": "导出日志",
   "titleBar.menu.help.toggleDevTools": "切换开发者工具",
   "titleBar.menu.help.resourceManager": "资源管理器",
-  "titleBar.menu.help.toggleZCodeStdioTap": "抓取 Agent stdio 通信",
+  "titleBar.menu.help.toggleLingStdioTap": "抓取 Agent stdio 通信",
   "titleBar.menu.help.clearAllData": "清除所有数据",
 
   // 目录浏览
@@ -3467,7 +3467,7 @@ const zhCN: Record<string, string> = {
   "chat.previewCards.video": "视频",
   "chat.previewCards.audio": "音频",
   "chat.previewCards.openExternal": "在浏览器中打开",
-  "chat.message.link.openInZCode": "在 LING 中打开",
+  "chat.message.link.openInLing": "在 LING 中打开",
   "chat.previewCards.previewInSidePane": "预览",
   "chat.previewCards.openDefaultApp": "使用默认应用打开",
   "chat.previewCards.openWith": "打开方式",
@@ -3742,11 +3742,11 @@ const zhCN: Record<string, string> = {
     "在消息流中展示完整的模型思考内容；关闭时每轮仍展示第一次思考。",
   "settings.messageStreamShowTodos": "显示待办",
   "settings.messageStreamShowTodosDescription": "在消息流中展示 Todo 工具卡片。",
-  "settings.zcodeInteractionBehavior": "交互行为",
-  "settings.zcodeInteractionBehaviorDescription":
+  "settings.lingInteractionBehavior": "交互行为",
+  "settings.lingInteractionBehaviorDescription":
     "在 LING 运行时将后续操作加入队列，或引导至下一轮工具调用后运行。",
-  "settings.zcodeInteractionBehavior.option.queue": "队列",
-  "settings.zcodeInteractionBehavior.option.guide": "引导",
+  "settings.lingInteractionBehavior.option.queue": "队列",
+  "settings.lingInteractionBehavior.option.guide": "引导",
   "settings.pluginAutoRecommendation": "插件自动推荐",
   "settings.pluginAutoRecommendationDescription":
     "允许 Agent 在对话中查找和推荐插件。关闭后仍可在设置页手动安装。从下一条输入生效，安装仍需确认。",
@@ -3784,7 +3784,7 @@ const zhCN: Record<string, string> = {
   "settings.taskAutoArchiveDays.option.30": "30 天后归档",
   "settings.dataBaseDir": "数据存储路径",
   "settings.dataBaseDirDescription":
-    "应用数据的根目录（默认为用户主目录），修改后会将现有数据复制到新位置。路径后缀 .zcode/v2 不可更改。",
+    "应用数据的根目录（默认为用户主目录），修改后会将现有数据复制到新位置。路径后缀 .ling/v2 不可更改。",
   "settings.dataBaseDirPlaceholder": "默认：用户主目录",
   "settings.dataBaseDirBrowse": "选择文件夹",
   "settings.dataBaseDirSave": "保存",
@@ -5049,8 +5049,8 @@ const zhCN: Record<string, string> = {
   "sidebar.usage.plan.weekly": "每周",
   "sidebar.usage.plan.toolCalls": "工具调用",
   "sidebar.usage.plan.mcp": "LING MCP",
-  "sidebar.usage.plan.zcodeMcp": "LING MCP",
-  "sidebar.usage.plan.zcodeMcpDescription": "LING 预置插件 MCP 每日合计额度",
+  "sidebar.usage.plan.lingMcp": "LING MCP",
+  "sidebar.usage.plan.lingMcpDescription": "LING 预置插件 MCP 每日合计额度",
   "chat.planUsage.title": "套餐用量",
   "chat.planUsage.titleWithPlan": "{plan} 套餐用量",
   "chat.planUsage.providerFallback": "当前供应商",
@@ -5668,7 +5668,7 @@ const zhCN: Record<string, string> = {
   "settings.commands.description":
     "管理 LING Agent 的 .md 命令文件。命令可通过 /command-name 在聊天中调用。",
   "settings.commands.sourceFilterLabel": "来源筛选",
-  "settings.commands.source.zcodeAgent": "LING Agent",
+  "settings.commands.source.lingAgent": "LING Agent",
   "settings.commands.add": "新建",
   "settings.commands.addNew": "新建命令",
   "settings.commands.addDescription": "填写命令名称和提示词，保存后返回列表。",
@@ -5812,7 +5812,7 @@ const zhCN: Record<string, string> = {
   "settings.hooks.customJson": "自定义字段 JSON",
   "settings.hooks.customJsonObjectError": "自定义字段必须是 JSON object。",
   "settings.hooks.customJsonParseError": "自定义字段 JSON 解析失败。",
-  "settings.plugins.zcodeOnly": "仅支持 LING Agent",
+  "settings.plugins.lingOnly": "仅支持 LING Agent",
   "settingsSync.dialog.title": "导入设置",
   "settingsSync.dialog.description": "仅导入缺失项；已存在配置会自动跳过。",
   "settingsSync.action.skip": "暂不导入",
@@ -5821,7 +5821,7 @@ const zhCN: Record<string, string> = {
   "settingsSync.action.importSelected": "一键导入已选内容",
   "settingsSync.action.importing": "导入进行中",
   "settingsSync.action.finish": "开始使用",
-  "settingsSync.agent.zcode": "LING Agent",
+  "settingsSync.agent.ling": "LING Agent",
   "settingsSync.agent.claudeCode": "Claude Code",
   "settingsSync.agent.codexCli": "Codex CLI",
   "settingsSync.agent.openCode": "OpenCode",
@@ -6991,7 +6991,7 @@ const zhCN: Record<string, string> = {
   // 「配置」弹层（docs/dynamic-workflow/presentation.md「The settings popover」）：改子代理模型与最大并发数，
   // 应用即一次 GUI 修订（新 run 接着跑，旧 run 停下，已完成的步骤作缓存带过去）。
   // 完成卡与 run 侧板上的「保存 / 再次运行」（docs/dynamic-workflow/transcript-and-notifications.md
-  // 「Saving the run, and running it again」）。两条路：交给 ZCode 提炼，或按原样直接写下去。
+  // 「Saving the run, and running it again」）。两条路：交给 Ling 提炼，或按原样直接写下去。
   "chat.toolCall.workflow.saveRun.action": "保存",
   "chat.toolCall.workflow.saveRun.runAgain": "再次运行",
   "chat.toolCall.workflow.saveRun.starting": "启动中…",
@@ -7626,46 +7626,46 @@ const zhCN: Record<string, string> = {
   "planTool.guidance.enterMode": "已开启 Plan Mode",
   "chat.permission.switchMode.placeholder": "实施计划",
 
-  // ZCode Agent
-  "zcode.unavailable": "AI 代理不可用",
-  "zcode.initFailed": "启动 AI 代理失败",
-  "zcode.error.TASK_OWNED_BY_OTHER_HOST": "该任务正在另一个已连接视图中运行。",
-  "zcode.error.STALE_TASK_OWNER_COMMAND": "该操作属于旧的运行轮次，已忽略。",
-  "zcode.error.NO_ACTIVE_TASK_OWNER": "当前没有可处理该操作的任务所有者。",
-  "zcode.error.OWNER_COMMAND_FAILED": "任务所有者未能完成该操作。",
-  "zcode.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
+  // Ling Agent
+  "ling.unavailable": "AI 代理不可用",
+  "ling.initFailed": "启动 AI 代理失败",
+  "ling.error.TASK_OWNED_BY_OTHER_HOST": "该任务正在另一个已连接视图中运行。",
+  "ling.error.STALE_TASK_OWNER_COMMAND": "该操作属于旧的运行轮次，已忽略。",
+  "ling.error.NO_ACTIVE_TASK_OWNER": "当前没有可处理该操作的任务所有者。",
+  "ling.error.OWNER_COMMAND_FAILED": "任务所有者未能完成该操作。",
+  "ling.error.MEDIA_BUDGET_CURRENT_ATTACHMENT_TOO_LARGE":
     "当前附件总量过大，请移除部分附件或压缩后重试。",
-  "zcode.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
+  "ling.error.MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE":
     "当前图片附件过大，请移除部分图片或压缩后重试。",
-  "zcode.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
+  "ling.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
     "当前视频附件过大，请移除部分视频或压缩后重试。",
-  "zcode.error.LING_RUNTIME_MODEL_UNAVAILABLE":
+  "ling.error.LING_RUNTIME_MODEL_UNAVAILABLE":
     "当前使用的模型已不可用，请从当前模型列表中选择一个可用模型后继续。",
-  "zcode.error.LING_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
+  "ling.error.LING_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
     "当前模型不可用，请检查是否已将当前账号添加到项目成员列表",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND":
+  "ling.error.CLAUDE_UNKNOWN_COMMAND":
     "Claude Code 未知命令 {command}。请确认命令名称，或切换到支持该命令的 Agent/技能后重试。",
-  "zcode.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
+  "ling.error.CLAUDE_UNKNOWN_COMMAND_WITH_ARGS":
     "Claude Code 未知命令 {command}（参数：{args}）。请确认命令名称，或切换到支持该命令的 Agent/技能后重试。",
-  "zcode.error.providerBusiness.1006": "登录状态已失效，请重新登录后再试。",
-  "zcode.error.providerBusiness.1005":
+  "ling.error.providerBusiness.1006": "登录状态已失效，请重新登录后再试。",
+  "ling.error.providerBusiness.1005":
     "今日免费计划额度已用完。请切换到 Coding Plan 订阅、更换模型，或等待额度恢复。",
-  "zcode.error.providerBusiness.3006": "当前模型不在可用范围内，请切换到允许的模型后重试。",
-  "zcode.error.providerBusiness.3002": "请求过于频繁，请稍后重试。",
-  "zcode.error.providerBusiness.3001": "请求参数错误，请检查输入后重试。",
-  "zcode.error.providerBusiness.3008":
+  "ling.error.providerBusiness.3006": "当前模型不在可用范围内，请切换到允许的模型后重试。",
+  "ling.error.providerBusiness.3002": "请求过于频繁，请稍后重试。",
+  "ling.error.providerBusiness.3001": "请求参数错误，请检查输入后重试。",
+  "ling.error.providerBusiness.3008":
     "当前系统繁忙，请更换模型、切换到 Coding Plan 订阅，或稍后再试。",
-  "zcode.error.providerBusiness.3009":
+  "ling.error.providerBusiness.3009":
     "当前系统繁忙，请更换模型、切换到 Coding Plan 订阅，或稍后再试。",
-  "zcode.error.providerBusiness.3010":
+  "ling.error.providerBusiness.3010":
     "当前系统繁忙，请更换模型、切换到 Coding Plan 订阅，或稍后再试。",
-  "zcode.error.providerBusiness.3102":
+  "ling.error.providerBusiness.3102":
     "排到任务时设备未在线。额度已返还，请保持设备在线后重新创建闲时任务。",
-  "zcode.error.providerBusiness.3106": "已超过单次最长运行时间，请创建新的闲时任务继续。",
-  "zcode.error.offPeakTicketExpired": "此闲时任务已无法继续，请创建新的闲时任务。",
-  "zcode.error.modelSuspiciousEmpty": "模型未返回任何内容。",
-  "zcode.error.providerBusiness.2007": "上游服务暂时不可用，请稍后重试。",
-  "zcode.error.providerBusiness.429": "请求过于频繁，请稍后重试。",
+  "ling.error.providerBusiness.3106": "已超过单次最长运行时间，请创建新的闲时任务继续。",
+  "ling.error.offPeakTicketExpired": "此闲时任务已无法继续，请创建新的闲时任务。",
+  "ling.error.modelSuspiciousEmpty": "模型未返回任何内容。",
+  "ling.error.providerBusiness.2007": "上游服务暂时不可用，请稍后重试。",
+  "ling.error.providerBusiness.429": "请求过于频繁，请稍后重试。",
 
   // 调试信息栏
   "debugInfo.taskId": "Task ID",

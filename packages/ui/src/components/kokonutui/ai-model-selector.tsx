@@ -30,7 +30,7 @@ import { ModelInputCapabilityBadge } from "@/components/ModelInputCapabilityBadg
 import { ProviderLogo } from "@/settings/model-provider-section/ProviderLogo.js";
 import { LoadingIcon } from "@/components/ui/spinner.js";
 import { isNoThoughtLevel, thoughtLevelLabelId } from "@/chat-input-toolbar/thoughtLevelOptions.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { cn } from "@/components/lib/utils.js";
 import type { ComposerPlanGroup } from "@/lib/composerPlanGroups.js";
 import type { ModelSelectGroupItem } from "@/lib/modelSelectionGroups.js";
@@ -240,7 +240,7 @@ function effortHintKey(value: string) {
 }
 
 function AIModelSelector(props: AIModelSelectorProps) {
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useLingIntl();
   const format = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const [internalOpen, setInternalOpen] = useState(false);
   const open = props.open ?? internalOpen;

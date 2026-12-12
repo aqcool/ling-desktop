@@ -10,7 +10,7 @@ export function installPluginSandboxHostBridge(): void {
    * 插件 UI 沙箱：独立命名空间，不进 window.ling。只暴露明确的沙箱操作；
    * 端口不能过 contextBridge，走下面的 window.postMessage transfer。
    */
-  contextBridge.exposeInMainWorld("zcodePluginSandbox", {
+  contextBridge.exposeInMainWorld("lingPluginSandbox", {
     supportsRetainedMove,
     setExecutionActive: (sandboxId: string, initId: number, active: boolean) =>
       ipcRenderer.invoke(

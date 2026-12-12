@@ -3,7 +3,7 @@ import { LoadingIcon } from "@/components/ui/spinner.js";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button.js";
 import { Switch } from "@/components/ui/switch.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { ModelConfigHelp } from "@/settings/model-provider-section/ModelConfigHelp.js";
 
 export function ModelConfigRestoreButton({
@@ -13,7 +13,7 @@ export function ModelConfigRestoreButton({
   disabled: boolean;
   onRestore?: () => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   return (
     <Button
       type="button"
@@ -35,7 +35,7 @@ export function ModelConfigDraftFeedback({
   error?: string | null;
   matched?: boolean;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   if (!error && !matched) return null;
   const Icon = error ? CircleAlertIcon : CheckCircle2Icon;
   return (
@@ -64,7 +64,7 @@ export function ModelSmartConfigSwitch({
   disabled: boolean;
   onChange: (checked: boolean) => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const label = intl.formatMessage({ id: "settings.modelProvider.followRecommendedConfig" });
   return (
     <div

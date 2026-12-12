@@ -4,7 +4,7 @@ import {
   type WorkspaceHookBundleSnapshot,
 } from "@ling/contracts";
 import type { WorkspaceHookReviewTarget, WorkspaceHookSnapshotEvaluation } from "@ling/session-runtime";
-import type { WorkspaceHookReviewRequestPayload } from "@ling/shared/zcode-protocol-v4";
+import type { WorkspaceHookReviewRequestPayload } from "@ling/shared/ling-protocol-v4";
 import type { WorkspaceHookReviewHostPort } from "./workspace-hook-review-types.js";
 
 export function buildWorkspaceHookReviewRequest(input: {

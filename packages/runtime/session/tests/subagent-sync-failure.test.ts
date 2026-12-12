@@ -48,7 +48,7 @@ function createFailingChildScenario(childSteps: (step: number) => unknown) {
     {
       mode: "build",
       workingDirectory: "/workspace/project",
-      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「ZCode 当前实现」）。
+      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「Ling 当前实现」）。
       subagents: { alwaysBackground: false },
     },
     {
@@ -123,7 +123,7 @@ async function runPortChild(
 ) {
   const port = createExploreSubagentPort({
     createAgentId: () => agentId,
-    outputRootDir: await mkdtemp(join(tmpdir(), "zcode-subagent-sync-failure-")),
+    outputRootDir: await mkdtemp(join(tmpdir(), "ling-subagent-sync-failure-")),
     async emitParentEvent() {},
     runExploreAgent,
     ...options,
@@ -475,7 +475,7 @@ describe("sync subagent failure hand-back", () => {
       {
         mode: "build",
         workingDirectory: "/workspace/project",
-        // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「ZCode 当前实现」）。
+        // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「Ling 当前实现」）。
         subagents: { alwaysBackground: false },
       },
       {

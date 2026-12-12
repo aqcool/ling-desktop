@@ -6,8 +6,8 @@ import { join } from "node:path";
 const home = await mkdtemp(join(tmpdir(), "oauth-attribution-recovery-"));
 process.env.LING_DATA_BASE_DIR = home;
 const { createCredentialService, createOAuthService } = await import("@ling/services/node");
-const file = join(home, ".zcode/v2/credentials.json");
-await mkdir(join(home, ".zcode/v2"), { recursive: true });
+const file = join(home, ".ling/v2/credentials.json");
+await mkdir(join(home, ".ling/v2"), { recursive: true });
 const credential = createCredentialService({
   cipherProvider: { encrypt: (value) => value, decrypt: (value) => value },
 });

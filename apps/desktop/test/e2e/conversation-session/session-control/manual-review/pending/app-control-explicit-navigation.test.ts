@@ -52,9 +52,9 @@ async function captureNavigationHistory(phase: string) {
   const history = await browser.execute(() => {
     const bridge = (
       window as Window & {
-        __zcodeSessionStoreE2E?: { getState(): { taskNavHistory: NavigationHistorySnapshot } };
+        __lingSessionStoreE2E?: { getState(): { taskNavHistory: NavigationHistorySnapshot } };
       }
-    ).__zcodeSessionStoreE2E;
+    ).__lingSessionStoreE2E;
     if (!bridge) throw new Error("SCT03 session store E2E bridge is unavailable");
     return bridge.getState().taskNavHistory;
   });
@@ -174,7 +174,7 @@ async function holdTaskMeta(taskId: string) {
       };
       window.__sct03TaskMetaProbe = probe;
     },
-    ServiceChannels.ZCodeTask,
+    ServiceChannels.LingTask,
     taskId,
   );
 }
@@ -191,7 +191,7 @@ async function waitForRealTaskMeta(taskId: string, phase: string) {
   const reader = new BufferReader(VSBuffer.wrap(Uint8Array.from(request)));
   const header = deserialize(reader) as [number, number, string, string];
   const args = deserialize(reader);
-  expect(header).toEqual([100, expect.any(Number), ServiceChannels.ZCodeTask, "getTaskMeta"]);
+  expect(header).toEqual([100, expect.any(Number), ServiceChannels.LingTask, "getTaskMeta"]);
   expect(args).toEqual([expect.objectContaining({ workspacePath: DEFAULT_WORKSPACE, taskId })]);
   const probeId = -9400 - header[1];
   const wireRequest = new BufferWriter();

@@ -7,8 +7,8 @@ import {
   type TraceId,
   type TurnId,
 } from "@ling/contracts";
-import { conversationSnapshotSchema } from "@ling/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
+import { conversationSnapshotSchema } from "@ling/shared/ling-protocol-v4";
+import { ProductProjection } from "../src/ling-protocol-v4/product-projection.js";
 
 function event(
   sequenceNumber: number,

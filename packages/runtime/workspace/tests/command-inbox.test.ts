@@ -4,10 +4,10 @@ import type {
   CommandAck,
   CommandEnvelope,
   ConversationInputIntent,
-} from "@ling/shared/zcode-protocol-v4";
-import { PROTOCOL_V4_LIMITS } from "@ling/shared/zcode-protocol-v4";
-import type { CommandInboxHost } from "../src/zcode-protocol-v4/command-inbox.js";
-import { CommandInbox } from "../src/zcode-protocol-v4/command-inbox.js";
+} from "@ling/shared/ling-protocol-v4";
+import { PROTOCOL_V4_LIMITS } from "@ling/shared/ling-protocol-v4";
+import type { CommandInboxHost } from "../src/ling-protocol-v4/command-inbox.js";
+import { CommandInbox } from "../src/ling-protocol-v4/command-inbox.js";
 
 function makeHost(overrides: Partial<CommandInboxHost> = {}): CommandInboxHost {
   return {
@@ -337,7 +337,7 @@ describe("CommandInbox 幂等（§6.2/§6.3）", () => {
       // 插件用同一 requestId 重试只能得到一条消息（extension-host §17.10 P3c）；pluginId 是来源身份。
       // 扩展写入经 app-control facade 派发，commandId 带 app-control- 前缀，才进入请求身份比对。
       const inbox = new CommandInbox(makeHost());
-      const source = { kind: "extension", pluginId: "gitlab@zcode-plugins-example" };
+      const source = { kind: "extension", pluginId: "gitlab@ling-plugins-example" };
       const withSource = (value: unknown) =>
         type === "sendText"
           ? { text: "hello", requestedDelivery: "queue", ...(value ? { source: value } : {}) }
@@ -358,7 +358,7 @@ describe("CommandInbox 幂等（§6.2/§6.3）", () => {
       first.settle({ status: "accepted" });
       expect((await inbox.handle(request)).ack.status).toBe("duplicate");
       for (const changed of [
-        withSource({ ...source, pluginId: "jira@zcode-plugins-example" }),
+        withSource({ ...source, pluginId: "jira@ling-plugins-example" }),
         withSource(undefined),
       ]) {
         expect((await inbox.handle({ ...request, payload: changed })).ack.reasonCode).toBe(

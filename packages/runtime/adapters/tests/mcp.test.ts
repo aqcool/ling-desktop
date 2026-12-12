@@ -9,7 +9,7 @@ import { delimiter, dirname } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SdkError, SdkErrorCode, UnauthorizedError } from "@modelcontextprotocol/client";
 import { LING_TOOL_ENV_PASSTHROUGH_ENV_KEY } from "@ling/shared";
-import type { SharedZCodeCredentialStore } from "../src/auth/shared-credentials.js";
+import type { SharedLingCredentialStore } from "../src/auth/shared-credentials.js";
 
 const {
   capturedClientInfo,
@@ -1052,7 +1052,7 @@ describe("createMcpAdapter", () => {
         arguments: { code: "1 + 1" },
         name: "js",
         _meta: {
-          "com.zcode/request-context": {
+          "com.ling/request-context": {
             parent_span_id: "parent-1",
             runtime_scope: "subagent",
             session_id: "session-1",
@@ -1090,7 +1090,7 @@ describe("createMcpAdapter", () => {
 
     const meta = clientCallToolMock.mock.calls.at(-1)?.[0]._meta;
     expect(meta).toMatchObject({ root_session_id: "session-1", session_id: "subagent-1" });
-    expect(meta["com.zcode/request-context"]).toMatchObject({
+    expect(meta["com.ling/request-context"]).toMatchObject({
       root_session_id: "session-1",
       session_id: "subagent-1",
     });
@@ -1106,7 +1106,7 @@ describe("createMcpAdapter", () => {
 
     expect(capturedClientInfo).toEqual([
       {
-        name: "zcode",
+        name: "ling",
         version: "9.8.7",
       },
     ]);
@@ -1123,7 +1123,7 @@ describe("createMcpAdapter", () => {
     };
     logger.child.mockReturnValue(logger);
     const adapter = createMcpAdapter({
-      clientName: "zcode-test",
+      clientName: "ling-test",
       clientVersion: "9.8.7",
       connectionContext: {
         mcpConnectionId: "connection-session-1",
@@ -1148,7 +1148,7 @@ describe("createMcpAdapter", () => {
       "MCP server connected",
       expect.objectContaining({
         event: "mcp.server.connected",
-        mcpClientName: "zcode-test",
+        mcpClientName: "ling-test",
         mcpClientVersion: "9.8.7",
         mcpConnectionId: "connection-session-1",
         mcpIsolation: "session",
@@ -1165,7 +1165,7 @@ describe("createMcpAdapter", () => {
       "MCP server connected",
       expect.objectContaining({
         event: "mcp.server.connected",
-        mcpClientName: "zcode-test",
+        mcpClientName: "ling-test",
         mcpClientVersion: "9.8.7",
         mcpProtocolEra: "legacy",
         mcpProtocolVersion: "2025-11-25",
@@ -2140,14 +2140,14 @@ describe("createMcpAdapter", () => {
 
   it("passes OAuth client credentials providers into HTTP and SSE MCP transports", async () => {
     const adapter = createMcpAdapter({
-      clientName: "zcode-test",
+      clientName: "ling-test",
     });
 
     await adapter.connectServer("http-demo", {
       type: "http",
       url: "https://mcp.example.test",
       headers: {
-        "X-ZCode": "1",
+        "X-Ling": "1",
       },
       oauth: {
         type: "client_credentials",
@@ -2184,13 +2184,13 @@ describe("createMcpAdapter", () => {
       };
     };
 
-    expect(httpOptions.requestInit?.headers).toEqual({ "X-ZCode": "1" });
+    expect(httpOptions.requestInit?.headers).toEqual({ "X-Ling": "1" });
     expect(httpOptions.authProvider?.clientInformation()).toEqual({
       client_id: "http-client",
       client_secret: "http-secret",
     });
     expect(httpOptions.authProvider?.clientMetadata).toMatchObject({
-      client_name: "zcode-test-http-demo",
+      client_name: "ling-test-http-demo",
       grant_types: ["client_credentials"],
       scope: "mcp:tools",
     });
@@ -2199,7 +2199,7 @@ describe("createMcpAdapter", () => {
       client_secret: "sse-secret",
     });
     expect(sseOptions.authProvider?.clientMetadata).toMatchObject({
-      client_name: "zcode-test-sse-demo",
+      client_name: "ling-test-sse-demo",
       grant_types: ["client_credentials"],
     });
   });
@@ -2215,7 +2215,7 @@ describe("createMcpAdapter", () => {
       url: "https://mcp.example.test/mcp",
       oauth: {
         type: "authorization_code",
-        clientName: "ZCode",
+        clientName: "Ling",
       },
     });
 
@@ -2248,7 +2248,7 @@ describe("createMcpAdapter", () => {
         url: "https://mcp.example.test/mcp",
         oauth: {
           type: "authorization_code",
-          clientName: "ZCode",
+          clientName: "Ling",
         },
       },
     });
@@ -2267,7 +2267,7 @@ describe("createMcpAdapter", () => {
         url: "https://mcp.example.test/mcp",
         oauth: {
           type: "authorization_code",
-          clientName: "ZCode",
+          clientName: "Ling",
         },
       },
     });
@@ -2280,7 +2280,7 @@ describe("createMcpAdapter", () => {
         {
           type: "http",
           url: "https://mcp.example.test/mcp",
-          oauth: { type: "authorization_code", clientName: "ZCode" },
+          oauth: { type: "authorization_code", clientName: "Ling" },
         },
         { revalidate: true },
       ),
@@ -2320,7 +2320,7 @@ describe("createMcpAdapter", () => {
         url: "https://mcp.example.test/mcp",
         oauth: {
           type: "authorization_code" as const,
-          clientName: "ZCode",
+          clientName: "Ling",
         },
       },
     };
@@ -2365,7 +2365,7 @@ describe("createMcpAdapter", () => {
         url: "https://mcp.example.test/mcp",
         oauth: {
           type: "authorization_code" as const,
-          clientName: "ZCode",
+          clientName: "Ling",
         },
       },
     };
@@ -2423,7 +2423,7 @@ describe("createMcpAdapter", () => {
           type: "http",
           url: "https://mcp.example.test/mcp",
           timeoutMs: 2_000,
-          oauth: { type: "authorization_code", clientName: "ZCode" },
+          oauth: { type: "authorization_code", clientName: "Ling" },
         },
         { oauthAuthorizationTimeoutMs: 20 },
       );
@@ -2979,16 +2979,16 @@ describe("createMcpAdapter", () => {
   });
 
   it("converges Phase 2 orchestration errors to a retryable failed server status", async () => {
-    const credentialError = new Error("Unable to read shared ZCode credentials");
+    const credentialError = new Error("Unable to read shared Ling credentials");
     const credentialStore = {
-      filePath: "/tmp/zcode-unreadable-credentials.json",
+      filePath: "/tmp/ling-unreadable-credentials.json",
       load: vi.fn(async () => {
         throw credentialError;
       }),
       loadMany: vi.fn(async () => {
         throw credentialError;
       }),
-    } as unknown as SharedZCodeCredentialStore;
+    } as unknown as SharedLingCredentialStore;
     clientConnectMock.mockRejectedValue(new UnauthorizedError());
     const adapter = createMcpAdapter({
       mcpOAuth: {
@@ -3007,7 +3007,7 @@ describe("createMcpAdapter", () => {
       await expect(adapter.connectConfiguredServers({ broken: config })).resolves.toMatchObject({
         statuses: {
           broken: {
-            error: "Unable to read shared ZCode credentials",
+            error: "Unable to read shared Ling credentials",
             failureKind: "oauth_authorization_failed",
             status: "failed",
           },
@@ -3053,7 +3053,7 @@ describe("createMcpAdapter", () => {
       url: "https://mcp.example.test/mcp",
       oauth: {
         type: "authorization_code",
-        clientName: "ZCode",
+        clientName: "Ling",
       },
     });
 
@@ -3343,7 +3343,7 @@ describe("createMcpAdapter", () => {
       const connecting = adapter.connectServer("notion", {
         type: "http",
         url: "https://mcp.example.test/mcp",
-        oauth: { type: "authorization_code", clientName: "ZCode" },
+        oauth: { type: "authorization_code", clientName: "Ling" },
       });
       await vi.waitFor(() => expect(authMock).toHaveBeenCalled());
       expect(adapter.getToolSnapshot!().notion?.status.authorization).toBeUndefined();

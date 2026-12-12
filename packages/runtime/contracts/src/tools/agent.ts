@@ -15,7 +15,7 @@ export const AgentType = {
 
 export type AgentType = string;
 
-// Agent 总在后台运行时（开关打开，缺省）的输入，没有 run_in_background（07-subagent.md「ZCode 当前实现」）。
+// Agent 总在后台运行时（开关打开，缺省）的输入，没有 run_in_background（07-subagent.md「Ling 当前实现」）。
 // 不能改成 strict：模型和插件指令仍会传这个字段，非 strict 的解析把它丢掉，不报参数错误。
 export const AgentInputSchema = z.object({
   description: z.string().describe("A short (3-5 word) description of the task"),

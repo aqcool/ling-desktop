@@ -7,8 +7,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  createSharedZCodeCredentialStore,
-  type SharedZCodeCredentialStore,
+  createSharedLingCredentialStore,
+  type SharedLingCredentialStore,
 } from "../src/auth/shared-credentials.js";
 import { publishCanonicalCredentials } from "../src/mcp/oauth-credentials.js";
 import { createCredentialKeyPrefix } from "../src/mcp/oauth.js";
@@ -339,14 +339,14 @@ function runChild(config: Record<string, unknown>): ChildHandle {
 }
 
 async function createCredentials(secret: string): Promise<{
-  credentialStore: SharedZCodeCredentialStore;
+  credentialStore: SharedLingCredentialStore;
   credentialsPath: string;
 }> {
-  const directory = await mkdtemp(join(tmpdir(), "zcode-mcp-oauth-cross-process-"));
+  const directory = await mkdtemp(join(tmpdir(), "ling-mcp-oauth-cross-process-"));
   temporaryDirectories.push(directory);
   const credentialsPath = join(directory, "credentials.json");
   return {
-    credentialStore: createSharedZCodeCredentialStore({
+    credentialStore: createSharedLingCredentialStore({
       env: { LING_CREDENTIAL_SECRET: secret },
       filePath: credentialsPath,
     }),

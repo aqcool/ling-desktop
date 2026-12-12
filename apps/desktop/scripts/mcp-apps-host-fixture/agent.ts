@@ -3,8 +3,8 @@ import { createServer, type Socket } from "node:net";
 import { createInterface } from "node:readline";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { ZCodeProtocolClient } from "../../../../packages/services/src/zcode-agent/zcodeProtocolClient.js";
-import { ZCodeStdioTransport } from "../../../../packages/services/src/zcode-agent/zcodeStdioTransport.js";
+import { LingProtocolClient } from "../../../../packages/services/src/ling-agent/lingProtocolClient.js";
+import { LingStdioTransport } from "../../../../packages/services/src/ling-agent/lingStdioTransport.js";
 
 export class Events<T> {
   readonly history: T[] = [];
@@ -80,10 +80,10 @@ export async function startAgent(
     },
     stdio: ["pipe", "pipe", "pipe"],
   });
-  const transport = new ZCodeStdioTransport(child, {
+  const transport = new LingStdioTransport(child, {
     onStderrLine: (line) => process.stderr.write(line + "\n"),
   });
-  const client = new ZCodeProtocolClient(transport, {
+  const client = new LingProtocolClient(transport, {
     requireStorageStartup: true,
     requestTimeoutMs: 15_000,
   });
@@ -172,9 +172,9 @@ export async function startAgent(
       demo?: { serverScript: string; resourceUri: string; surface: string },
     ) {
       const pluginRoot = join(workspacePath, "editor-plugin");
-      await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
+      await mkdir(join(pluginRoot, ".ling-plugin"), { recursive: true });
       await writeFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".ling-plugin", "plugin.json"),
         JSON.stringify({
           name: "background-editor",
           mcpServers: {
@@ -188,7 +188,7 @@ export async function startAgent(
         }),
       );
       await writeFile(
-        join(workspacePath, "zcode.json"),
+        join(workspacePath, "ling.json"),
         JSON.stringify({ plugins: { dirs: [pluginRoot] } }),
       );
       const workspace = { workspacePath, workspaceKey: workspacePath };

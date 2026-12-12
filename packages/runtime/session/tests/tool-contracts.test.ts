@@ -56,7 +56,7 @@ const DIRECT_BRANCH_EXPECTED_PROVIDER_TOOL_ORDER = [
   "ListWorkflowRuns",
   "GetWorkflowRun",
   "ResumeWorkflowRun",
-  // 升级问答的主代理侧（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md）：同为无 gate 的主会话工具，
+  // 升级问答的主代理侧（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md）：同为无 gate 的主会话工具，
   // 紧随 run 工具簇——它读的正是那些 run 上停驻的问题。
   "ResolveWorkflowQuestion",
   // 留白补全（docs/dynamic-workflow/launch.md「The `FillWorkflowHole` tool」）：alwaysAsk 门的主会话工具，

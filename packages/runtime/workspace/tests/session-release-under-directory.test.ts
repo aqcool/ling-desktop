@@ -2,15 +2,15 @@
 // Host 删除受管 worktree 前用它卸载 cwd 位于 worktree 内的全部驻留会话：任一会话忙时全部不卸载。
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@ling/shared";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+import { lingProtocolMethods, type LingProtocolMessage } from "@ling/shared";
+import { LingProtocolAgentServer } from "../src/ling-protocol/server.js";
+import { createFakeApp } from "./helpers/fake-ling-app.js";
 
 const PROJECT = join("/fixture", "repo");
 const WORKTREE = join("/fixture", "worktrees", "3f2a", "repo");
 
-async function request(server: ZCodeProtocolAgentServer, method: string, params: unknown) {
-  const response = await server.handleMessage({ id: 1, method, params } as ZCodeProtocolMessage);
+async function request(server: LingProtocolAgentServer, method: string, params: unknown) {
+  const response = await server.handleMessage({ id: 1, method, params } as LingProtocolMessage);
   if (!response || !("result" in response)) throw new Error(JSON.stringify(response));
   return response.result;
 }
@@ -18,17 +18,17 @@ async function request(server: ZCodeProtocolAgentServer, method: string, params:
 /** 两个会话：一个 cwd 在 worktree 子目录中，一个在项目主目录中。 */
 async function boot() {
   const apps: Array<ReturnType<typeof createFakeApp>> = [];
-  const server = new ZCodeProtocolAgentServer({
-    createZCodeApp: (options) => {
+  const server = new LingProtocolAgentServer({
+    createLingApp: (options) => {
       const app = createFakeApp(options);
       apps.push(app);
       return app;
     },
   });
-  await request(server, zcodeProtocolMethods.sessionCreate, {
+  await request(server, lingProtocolMethods.sessionCreate, {
     workspace: { workspacePath: join(WORKTREE, "packages", "ui"), workspaceKey: PROJECT },
   });
-  await request(server, zcodeProtocolMethods.sessionCreate, {
+  await request(server, lingProtocolMethods.sessionCreate, {
     workspace: { workspacePath: PROJECT, workspaceKey: PROJECT },
   });
   const [inWorktree, inProject] = apps as [
@@ -44,7 +44,7 @@ describe("session/releaseUnderDirectory", () => {
     const closeWorktree = vi.spyOn(inWorktree, "close");
     const closeProject = vi.spyOn(inProject, "close");
     expect(
-      await request(server, zcodeProtocolMethods.sessionReleaseUnderDirectory, {
+      await request(server, lingProtocolMethods.sessionReleaseUnderDirectory, {
         directory: WORKTREE,
       }),
     ).toEqual({ released: [inWorktree.sessionId], busy: [] });
@@ -57,7 +57,7 @@ describe("session/releaseUnderDirectory", () => {
     const close = vi.spyOn(inWorktree, "close");
     vi.spyOn(inWorktree.runtime, "hasResidencyBlockingWork").mockReturnValue(true);
     expect(
-      await request(server, zcodeProtocolMethods.sessionReleaseUnderDirectory, {
+      await request(server, lingProtocolMethods.sessionReleaseUnderDirectory, {
         directory: WORKTREE,
       }),
     ).toEqual({ released: [], busy: [inWorktree.sessionId] });
@@ -67,7 +67,7 @@ describe("session/releaseUnderDirectory", () => {
   it("目录内没有驻留会话时返回空结果", async () => {
     const { server } = await boot();
     expect(
-      await request(server, zcodeProtocolMethods.sessionReleaseUnderDirectory, {
+      await request(server, lingProtocolMethods.sessionReleaseUnderDirectory, {
         directory: join("/fixture", "worktrees", "9999", "repo"),
       }),
     ).toEqual({ released: [], busy: [] });

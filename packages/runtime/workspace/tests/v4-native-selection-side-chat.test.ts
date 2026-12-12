@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import type { CommandEnvelope } from "@ling/shared/zcode-protocol-v4";
-import { startPromptTurn } from "../src/zcode-protocol-v4/commands/prompt-turn.js";
+import type { CommandEnvelope } from "@ling/shared/ling-protocol-v4";
+import { startPromptTurn } from "../src/ling-protocol-v4/commands/prompt-turn.js";
 import {
   V4CommandExecutor,
   V4SelectionSideChatRestrictedCommandError,
-} from "../src/zcode-protocol-v4/commands/executor.js";
+} from "../src/ling-protocol-v4/commands/executor.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/ling-protocol-v4/commands/types.js";
 
-vi.mock("../src/zcode-protocol-v4/commands/prompt-turn.js", () => ({
+vi.mock("../src/ling-protocol-v4/commands/prompt-turn.js", () => ({
   startPromptTurn: vi.fn(),
 }));
 

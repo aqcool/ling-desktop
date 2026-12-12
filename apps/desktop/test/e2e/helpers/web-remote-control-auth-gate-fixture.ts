@@ -69,7 +69,7 @@ export async function prepareWebRemoteControlAuthGateFixture(options: {
       additionalRelayUsers: options.specs.some((spec) =>
         spec.endsWith("conversation-session-highspeed-card.test.ts"),
       )
-        ? { "e2e-highspeed-zcode-jwt": "zcode-e2e-user" }
+        ? { "e2e-highspeed-ling-jwt": "ling-e2e-user" }
         : undefined,
       // 新回归使用独立端口；既有手机用例仍保留固定入口。
       webUrl:
@@ -197,7 +197,7 @@ export async function prepareWebRemoteControlAuthGateFixture(options: {
     options.settingsFile,
     JSON.stringify({
       ...settings,
-      zcodeEndpointOrigin: baseUrl,
+      lingEndpointOrigin: baseUrl,
       webRemoteControlLastEnabledContext: { workspacePath: options.workspacePath },
     }),
   );

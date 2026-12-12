@@ -98,14 +98,14 @@ export const ServiceChannels = {
   CuaPipSession: "cua-pip-session",
   /** 跨窗口广播 */
   Broadcast: "broadcast",
-  /** ZCode task wrapper 服务 */
-  ZCodeTask: "zcode-task",
+  /** Ling task wrapper 服务 */
+  LingTask: "ling-task",
   /** 窗口 Host 聚合 workspace/task 投影与列表写路由 */
   WindowController: "window-controller",
-  /** ZCode Protocol agent 服务 */
-  ZCodeAgent: "zcode-agent",
-  /** ZCode session 应用服务 */
-  ZCodeSession: "zcode-session",
+  /** Ling Protocol agent 服务 */
+  LingAgent: "ling-agent",
+  /** Ling session 应用服务 */
+  LingSession: "ling-session",
   Project: "project",
   /** 受管 worktree 任务管理（列表、删除、起点、fork 到新 worktree），仅本地桌面 Host。 */
   ManagedWorktrees: "managed-worktrees",
@@ -144,7 +144,7 @@ export const ServiceChannels = {
   /** Coding Plan 订阅购买服务 */
   CodingPlanSubscription: "coding-plan-subscription",
   ClientConfig: "client-config",
-  /** 桌面 Host 的语音输入：连接 zcode-server ASR（docs/chat/composer-voice-input.md，仅本机 base 连接） */
+  /** 桌面 Host 的语音输入：连接 ling-server ASR（docs/chat/composer-voice-input.md，仅本机 base 连接） */
   VoiceInput: "voice-input",
   /** Skills 管理服务 */
   Skills: "skills",
@@ -160,7 +160,7 @@ export const ServiceChannels = {
   Plugins: "plugins",
   /** Pi Package 市场与包管理服务 */
   PiPackages: "pi-packages",
-  /** 设置页插件管理服务（UI 平台能力面收敛，不再直触 zcodeAgentService） */
+  /** 设置页插件管理服务（UI 平台能力面收敛，不再直触 lingAgentService） */
   PluginManagement: "plugin-management",
   /** 插件 UI 沙箱桥：host 读取 ui:// 资源并向 main 登记、代理 UI 发起的工具调用 */
   PluginUiBridge: "plugin-ui-bridge",
@@ -339,7 +339,7 @@ export const PlatformChannels = {
   ClearNetworkCapture: "ling:clear-network-capture",
   /** 打开资源管理器窗口（其他窗口触发） */
   OpenResourceManager: "ling:open-resource-manager",
-  /** 资源管理器「存储」tab：开始扫描本机 .zcode 占用（main 持有 StorageService，Worker 线程遍历） */
+  /** 资源管理器「存储」tab：开始扫描本机 .ling 占用（main 持有 StorageService，Worker 线程遍历） */
   StorageStartScan: "ling:storage-start-scan",
   /** 资源管理器「存储」tab：取消扫描 */
   StorageCancelScan: "ling:storage-cancel-scan",
@@ -359,7 +359,7 @@ export const PlatformChannels = {
   OpenInFileManager: "ling:open-in-file-manager",
   /** Renderer → Main：使用系统默认应用打开本地文件 */
   OpenExternalFile: "ling:open-external-file",
-  /** Renderer → Main：打开 ZCode Computer Use 权限引导 */
+  /** Renderer → Main：打开 Ling Computer Use 权限引导 */
   OpenCuaPermissionOnboarding: "ling:open-cua-permission-onboarding",
   /** Renderer → Main：取消当前 renderer 发起的一次权限引导 participant */
   CancelCuaPermissionOnboarding: "ling:cancel-cua-permission-onboarding",
@@ -474,7 +474,7 @@ export const PlatformChannels = {
   /** Main → Renderer：当前窗口页面缩放档位变化 */
   DesktopZoomLevelChanged: "ling:desktop-zoom-level-changed",
   /** Renderer → Main：读取开发态 stdio tap proxy 开关状态 */
-  GetZCodeStdioTapDevState: "ling:get-zcode-stdio-tap-dev-state",
+  GetLingStdioTapDevState: "ling:get-ling-stdio-tap-dev-state",
   /** Main → Renderer：本地 setting.json 已由 main 进程更新 */
   SettingsChanged: "ling:settings-changed",
   /** Main → Renderer：应用语言已切换 */
@@ -535,7 +535,7 @@ export const EmbeddedBrowserWebviewChannels = {
 
 /** 设计运行时 postMessage 信封：`{ [messageKey]: 1, events: unknown[] }`；events 序列化后超过上限（UTF-8 字节）的消息 preload 直接丢弃。 */
 export const EMBEDDED_BROWSER_DESIGN_BRIDGE = {
-  messageKey: "__zcodeDesign",
+  messageKey: "__lingDesign",
   maxMessageBytes: 256 * 1024,
 } as const;
 
@@ -549,7 +549,7 @@ export interface EmbeddedBrowserWheelBoundaryPayload {
 // ============================================================================
 
 /**
- * Electron `<webview>`（partition=persist:zcode-coding-plan）的 `sendToHost` / `ipc-message` 频道。
+ * Electron `<webview>`（partition=persist:ling-coding-plan）的 `sendToHost` / `ipc-message` 频道。
  * 官网页通过 preload 注入的 window.lingBridge 调用，不经过 main process。
  */
 export const CodingPlanWebviewChannels = {
@@ -574,14 +574,14 @@ export interface CodingPlanPurchaseCompletePayload {
 }
 
 /**
- * 官网页 window.__zcodeLang__ 的取值，与 App IntlProvider 的 Locale 一致。
+ * 官网页 window.__lingLang__ 的取值，与 App IntlProvider 的 Locale 一致。
  * App locale 变化时通过 executeJavaScript 重写此变量并派发 lang-change 事件。
  */
 export type CodingPlanWebviewLocale = "zh-CN" | "en-US";
 
 /**
  * 官网页 lang-change 事件 detail。App 用 executeJavaScript 在 main world 派发
- * `zcode-coding-plan-lang-change` CustomEvent，website 侧（zcodeBridge.onLangChange 或
+ * `ling-coding-plan-lang-change` CustomEvent，website 侧（lingBridge.onLangChange 或
  * 直接 window.addEventListener）订阅后切换 copy。
  */
 export interface CodingPlanWebviewLangChangeDetail {
@@ -612,9 +612,9 @@ export const InternalChannels = {
 } as const;
 
 /** @deprecated `/ws` 已忽略该头；保留常量仅供旧客户端兼容。 */
-export const LING_RPC_CLIENT_MODE_HEADER = "x-zcode-rpc-client-mode";
+export const LING_RPC_CLIENT_MODE_HEADER = "x-ling-rpc-client-mode";
 /** desktop 先经受保护 HTTP endpoint 申请，再在 `/ws/host` 握手时一次性消费。 */
-export const LING_RPC_HOST_CAPABILITY_HEADER = "x-zcode-rpc-host-capability";
+export const LING_RPC_HOST_CAPABILITY_HEADER = "x-ling-rpc-host-capability";
 
 // ============================================================================
 // 进程间消息类型 —— main ↔ host process 之间的 postMessage
@@ -674,7 +674,7 @@ export const HostMessageTypes = {
   LocalMediaPreviewPathAuthorizeResult: "local-media-preview-path-authorize-result",
   /** main → host：插件 UI 沙箱登记结果（PluginSandboxRegisterResultPayload） */
   PluginSandboxRegisterResult: "plugin-sandbox-register-result",
-  /** Main → Host：全局前台 ZCode 窗口派生的 producer focus fact。 */
+  /** Main → Host：全局前台 Ling 窗口派生的 producer focus fact。 */
   CuaPipFocusChanged: "cua-pip-focus-changed",
   /** main → host：要求 Host 现读本地 Source，并同步指定 Remote Environment。 */
   ProviderProvisioningExecute: "provider-provisioning-execute",
@@ -684,7 +684,7 @@ export const HostMessageTypes = {
   ResourceUsageSnapshotRequest: "resource-usage-snapshot-request",
   ResourceUsageSnapshotCancel: "resource-usage-snapshot-cancel",
   NetworkCapture: "network-capture",
-  /** main → host：Main 的实时界面语言变化（Host 用于 ZCode endpoint 的 X-Client-Language） */
+  /** main → host：Main 的实时界面语言变化（Host 用于 Ling endpoint 的 X-Client-Language） */
   ApplicationLocaleChanged: "application-locale-changed",
   /** main → host：Agent 回复语言变化（Host 内存持有，应答 CLI 的 session/readReplyLanguage） */
   ReplyLanguageChanged: "reply-language-changed",
@@ -773,7 +773,7 @@ export const HostResponseTypes = {
   TaskOwnerCommandResult: "task-owner-command-result",
   /** host → main：Agent 请求向另一个 session 发送消息 */
   SessionMessageSendRequested: "session-message-send-requested",
-  /** host → main：声明一个 ZCode Agent session 当前归属该 host */
+  /** host → main：声明一个 Ling Agent session 当前归属该 host */
   SessionRouteAnnounce: "session-route-announce",
   /** host → main：目标 host 完成本地 session message 投递 */
   SessionMessageDeliverResult: "session-message-deliver-result",

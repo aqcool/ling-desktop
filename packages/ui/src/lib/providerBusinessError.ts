@@ -3,7 +3,7 @@ export const SUSPICIOUS_EMPTY_MODEL_RESULT_MESSAGE =
   "Model returned no text, no tool calls, and no usage before completing the turn.";
 
 /**
- * zcode-plan / Coding Plan 业务错误码与前端处理约定。
+ * ling-plan / Coding Plan 业务错误码与前端处理约定。
  *
  * | 场景           | code | HTTP | 前端处理 |
  * |----------------|------|------|----------|
@@ -46,19 +46,19 @@ export type ProviderBusinessErrorUiAction =
   | "upgrade";
 
 export const PROVIDER_BUSINESS_ERROR_MESSAGE_IDS: Record<ProviderBusinessErrorCode, string> = {
-  "1006": "zcode.error.providerBusiness.1006",
-  "1005": "zcode.error.providerBusiness.1005",
-  "3006": "zcode.error.providerBusiness.3006",
-  "3002": "zcode.error.providerBusiness.3002",
-  "3001": "zcode.error.providerBusiness.3001",
-  "3007": "zcode.error.providerBusiness.3007",
-  "3008": "zcode.error.providerBusiness.3008",
-  "3009": "zcode.error.providerBusiness.3009",
-  "3010": "zcode.error.providerBusiness.3010",
-  "3102": "zcode.error.providerBusiness.3102",
-  "3106": "zcode.error.providerBusiness.3106",
-  "2007": "zcode.error.providerBusiness.2007",
-  "429": "zcode.error.providerBusiness.429",
+  "1006": "ling.error.providerBusiness.1006",
+  "1005": "ling.error.providerBusiness.1005",
+  "3006": "ling.error.providerBusiness.3006",
+  "3002": "ling.error.providerBusiness.3002",
+  "3001": "ling.error.providerBusiness.3001",
+  "3007": "ling.error.providerBusiness.3007",
+  "3008": "ling.error.providerBusiness.3008",
+  "3009": "ling.error.providerBusiness.3009",
+  "3010": "ling.error.providerBusiness.3010",
+  "3102": "ling.error.providerBusiness.3102",
+  "3106": "ling.error.providerBusiness.3106",
+  "2007": "ling.error.providerBusiness.2007",
+  "429": "ling.error.providerBusiness.429",
 };
 
 export const PROVIDER_BUSINESS_ERROR_ACTION_MESSAGE_IDS: Record<
@@ -104,7 +104,7 @@ export function isProviderBusinessErrorCode(
 
 export function getProviderBusinessErrorMessageId(code: string | undefined): string | undefined {
   if (code === OFF_PEAK_TICKET_EXPIRED_MARKER) {
-    return "zcode.error.offPeakTicketExpired";
+    return "ling.error.offPeakTicketExpired";
   }
   if (!isProviderBusinessErrorCode(code)) {
     return undefined;

@@ -8,7 +8,7 @@ import {
   type DesktopCommandId,
   type Locale,
 } from "@ling/shared";
-import { readZCodeStdioTapDevState } from "@ling/services/node";
+import { readLingStdioTapDevState } from "@ling/services/node";
 import { CHECK_FOR_UPDATE_MENU_ID, setAutoUpdaterMenuLocale } from "./autoUpdater.js";
 import {
   DESKTOP_ZOOM_MAX_LEVEL,
@@ -19,8 +19,8 @@ import {
   HELP_TOGGLE_LING_STDIO_TAP_MENU_ID,
 } from "./desktopCommandHandlers.js";
 
-export const HELP_LING_ENDPOINT_PRODUCTION_MENU_ID = "help.zcode-endpoint.production";
-export const HELP_LING_ENDPOINT_TEST_MENU_ID = "help.zcode-endpoint.test";
+export const HELP_LING_ENDPOINT_PRODUCTION_MENU_ID = "help.ling-endpoint.production";
+export const HELP_LING_ENDPOINT_TEST_MENU_ID = "help.ling-endpoint.test";
 
 export function getDesktopMenuLabel(
   locale: Locale,
@@ -37,13 +37,13 @@ export function resolveSystemApplicationLocale(): Locale {
   return resolveLocaleFromLanguageTag(systemLocale);
 }
 
-export function updateZCodeStdioTapDevMenuState() {
+export function updateLingStdioTapDevMenuState() {
   const menu = Menu.getApplicationMenu();
   const item = menu?.getMenuItemById(HELP_TOGGLE_LING_STDIO_TAP_MENU_ID);
   if (!item) {
     return;
   }
-  const state = readZCodeStdioTapDevState();
+  const state = readLingStdioTapDevState();
   item.checked = state.enabled;
   item.visible = state.visible;
 }
@@ -82,7 +82,7 @@ function resolveMenuAccelerator(
 
 function buildApplicationMenuTemplate(options: {
   currentApplicationLocale: Locale;
-  zcodeEndpointSelection?: "production" | "test" | "custom";
+  lingEndpointSelection?: "production" | "test" | "custom";
   executeDesktopCommand: (
     command: DesktopCommandId,
     senderWindow?: BrowserWindow | null,
@@ -96,7 +96,7 @@ function buildApplicationMenuTemplate(options: {
     getDesktopMenuLabel(options.currentApplicationLocale, id);
   const getAppLabel = (id: (typeof desktopMenuMessageIds)[keyof typeof desktopMenuMessageIds]) =>
     getLabel(id).replaceAll("{appName}", app.name);
-  const stdioTapState = readZCodeStdioTapDevState();
+  const stdioTapState = readLingStdioTapDevState();
   const isLocalDevelopmentRuntime = !app.isPackaged;
   const currentZoomLevel = clampDesktopZoomLevel(options.currentZoomLevel ?? 0);
   const canResetZoom = currentZoomLevel !== 0;
@@ -249,7 +249,7 @@ function buildApplicationMenuTemplate(options: {
 
 export function rebuildApplicationMenu(options: {
   currentApplicationLocale: Locale;
-  zcodeEndpointSelection?: "production" | "test" | "custom";
+  lingEndpointSelection?: "production" | "test" | "custom";
   executeDesktopCommand: (
     command: DesktopCommandId,
     senderWindow?: BrowserWindow | null,
@@ -263,7 +263,7 @@ export function rebuildApplicationMenu(options: {
     Menu.buildFromTemplate(
       buildApplicationMenuTemplate({
         currentApplicationLocale: options.currentApplicationLocale,
-        zcodeEndpointSelection: options.zcodeEndpointSelection,
+        lingEndpointSelection: options.lingEndpointSelection,
         executeDesktopCommand: options.executeDesktopCommand,
         currentZoomLevel: options.currentZoomLevel,
         shortcutBindings: options.shortcutBindings,
@@ -273,6 +273,6 @@ export function rebuildApplicationMenu(options: {
   );
   setAutoUpdaterMenuLocale(options.currentApplicationLocale);
   if (!app.isPackaged) {
-    updateZCodeStdioTapDevMenuState();
+    updateLingStdioTapDevMenuState();
   }
 }

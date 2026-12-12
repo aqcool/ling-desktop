@@ -117,9 +117,9 @@ Graph delta：新增 capability.agent-plugin-discovery，与官方市场来源�
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `pnpm architecture:check --changed`                 | 通过，0 架构违规                                                                                                       |
 | `pnpm typecheck`                                    | 通过                                                                                                                   |
-| `pnpm exec pnpm --dir tools/zcode-cli typecheck`     | 通过，24 tasks                                                                                                         |
+| `pnpm exec pnpm --dir tools/ling-cli typecheck`     | 通过，24 tasks                                                                                                         |
 | `pnpm lint`                                         | 通过，51 条既有 warning、0 error                                                                                       |
-| CLI 全量 `pnpm exec pnpm --dir tools/zcode-cli lint` | 未通过：基线已有 max-lines 违规。对本次 CLI 文件与 HEAD 用相同规则比较，6 个超限文件基线均已有，新增诊断 0；未关闭规则 |
+| CLI 全量 `pnpm exec pnpm --dir tools/ling-cli lint` | 未通过：基线已有 max-lines 违规。对本次 CLI 文件与 HEAD 用相同规则比较，6 个超限文件基线均已有，新增诊断 0；未关闭规则 |
 | CLI 受影响回归                                      | 13 files / 378 tests 通过；最后增量检查 5 files / 27 tests 通过，两者有重叠                                            |
 | Protocol adapter 定向测试                           | 4 tests 通过：恢复入口、Workspace 启用覆盖、配置缺失、activation 的 workspace identity 透传                            |
 | App 协议/连接/UI 回归                               | 10 files / 121 tests 通过                                                                                              |

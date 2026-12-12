@@ -1,4 +1,4 @@
-import type { WorkflowRunState } from "@ling/shared/zcode-protocol-v4";
+import type { WorkflowRunState } from "@ling/shared/ling-protocol-v4";
 import { phaseNameMatches } from "./phase-name.js";
 import type { WorkflowCausalityGraphData } from "./types.js";
 

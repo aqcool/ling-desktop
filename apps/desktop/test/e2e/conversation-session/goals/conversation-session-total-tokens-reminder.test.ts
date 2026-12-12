@@ -1,5 +1,5 @@
 // TT01–TT10 token 预算提醒默认关闭（docs/conversation-session-case-catalog.md「token 预算提醒」）。
-// 规格见 tools/zcode-cli/docs/design/v2/loop/meta-user-context.md「Total-tokens reminder」。
+// 规格见 tools/ling-cli/docs/design/v2/loop/meta-user-context.md「Total-tokens reminder」。
 // 用例沿用覆盖各收集点的流程：轮首、工具批次、输出续写、冷恢复、三种压缩、子 agent、旧快照、
 // chat completions。所有断言读取上游请求体：system 与 messages 里都没有 `<total_tokens>`。
 import { join } from "node:path";

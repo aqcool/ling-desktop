@@ -23,7 +23,7 @@ const OLD = { created: 1_000, launched: 1_500, childUpdated: 1_600 };
 // 每个用例一个临时 Agent 输出根目录，metadata.json 按 runner 的布局放在 <root>/<父会话>/<agentId>/ 下。
 let outputRoot = "";
 beforeEach(async () => {
-  outputRoot = await mkdtemp(join(tmpdir(), "zcode-previous-runtime-"));
+  outputRoot = await mkdtemp(join(tmpdir(), "ling-previous-runtime-"));
 });
 afterEach(async () => {
   await rm(outputRoot, { recursive: true, force: true });
@@ -86,7 +86,7 @@ function assistantInfo(id: string, sessionID: string, completed?: number) {
     modelID: "model",
     providerID: "provider",
     mode: "build",
-    agent: "zcode",
+    agent: "ling",
     path: { cwd: "/workspace", root: "/workspace" },
     cost: 0,
     tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
@@ -116,7 +116,7 @@ async function seedStore(agents: readonly AgentSeed[] = DEFAULT_AGENTS) {
     sessionID: PARENT_ID,
     role: "user",
     time: { created: OLD.created },
-    agent: "zcode",
+    agent: "ling",
   });
   await store.savePart({
     id: "user-1-text",
@@ -218,7 +218,7 @@ async function seedStore(agents: readonly AgentSeed[] = DEFAULT_AGENTS) {
     sessionID: PARENT_ID,
     role: "user",
     time: { created: OLD.childUpdated },
-    agent: "zcode",
+    agent: "ling",
   });
   await store.savePart({
     id: "user-2-text",
@@ -259,8 +259,8 @@ function buildRuntime(
 const requestText = (messages: readonly ModelInputMessage[]) =>
   messages.map((message) => modelMessageContentToText(message.content)).join("\n");
 
-const NOTICE_HEADLINE = "The previous ZCode runtime process for this workspace exited unexpectedly";
-const RUNTIME_EXIT_REASON = "the ZCode runtime process exited before it finished";
+const NOTICE_HEADLINE = "The previous Ling runtime process for this workspace exited unexpectedly";
+const RUNTIME_EXIT_REASON = "the Ling runtime process exited before it finished";
 
 /** 恢复后跑一轮，返回这一轮发给模型的文本。 */
 async function firstTurnAfterResume(
@@ -288,13 +288,13 @@ describe("previous runtime background agent reconciliation", () => {
     await runtime.executeTurn("What happened to the checks?");
     const text = requestText(requests[0]!);
     expect(text).toContain(
-      "The previous ZCode runtime process for this workspace exited unexpectedly",
+      "The previous Ling runtime process for this workspace exited unexpectedly",
     );
     expect(text).toContain("<task-id>agent_interrupted</task-id>");
     expect(text).toContain("<tool-use-id>call-agent_interrupted</tool-use-id>");
     expect(text).toContain("<status>failed</status>");
     expect(text).toContain(
-      'Agent "Run the long simulation" failed: the ZCode runtime process exited before it finished',
+      'Agent "Run the long simulation" failed: the Ling runtime process exited before it finished',
     );
     // 成功结束的 child 与已收到通知的 child 不报。
     expect(text).not.toContain("<task-id>agent_finished</task-id>");
@@ -412,7 +412,7 @@ describe("previous runtime background agent reconciliation", () => {
       sessionID: PARENT_ID,
       role: "user",
       time: { created: OLD.childUpdated },
-      agent: "zcode",
+      agent: "ling",
     });
     await store.savePart({
       id: "user-stall-text",

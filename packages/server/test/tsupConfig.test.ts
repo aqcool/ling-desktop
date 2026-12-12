@@ -6,8 +6,8 @@ import { loadBuiltinProviderConfig } from "../../../scripts/builtin-provider-con
 
 describe("server tsup config", () => {
   it.each([
-    ["production", "zcode-builtin.json"],
-    ["test", "zcode-builtin.test.json"],
+    ["production", "ling-builtin.json"],
+    ["test", "ling-builtin.test.json"],
   ])("reads the %s release from the provider package resources", async (environment, filename) => {
     const result = await loadBuiltinProviderConfig({ env: { LING_ENV: environment } });
     expect(result.environment).toBe(environment);

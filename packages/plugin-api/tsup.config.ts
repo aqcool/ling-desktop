@@ -16,7 +16,7 @@ export default defineConfig({
   clean: true,
   dts: {
     only: true,
-    resolve: [/^@zcode\//, /^#/],
+    resolve: [/^@ling\//, /^#/],
     compilerOptions: {
       // tsup 内部会设 baseUrl，TypeScript 6 对它报弃用。
       ignoreDeprecations: "6.0",
@@ -29,7 +29,7 @@ export default defineConfig({
       types: ["node"],
       paths: {
         "@ling/shared/extension-host": ["../shared/src/extension-host/index.ts"],
-        "@ling/shared/zcode-protocol-v4": ["../shared/src/zcode-protocol-v4/index.ts"],
+        "@ling/shared/ling-protocol-v4": ["../shared/src/ling-protocol-v4/index.ts"],
         "@ling/session-control/contracts": ["../session-control/src/contract.ts"],
         "#src/*": ["../shared/src/*"],
         "#session-control/*": ["../session-control/src/*"],

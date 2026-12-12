@@ -169,7 +169,7 @@ describe("凭据容器确认恢复", () => {
     await clickTestIdByDom("oauth-login-button");
     // 主 JWT 与渠道无关；写入即证明恢复后的空库可以重新完成 OAuth 登录。
     await browser.waitUntil(
-      async () => Boolean(JSON.parse(await readFile(file, "utf8"))["zcodejwttoken"]),
+      async () => Boolean(JSON.parse(await readFile(file, "utf8"))["lingjwttoken"]),
       { timeout: 15000, timeoutMsg: "空库恢复后未能重新 OAuth 登录并保存凭据" },
     );
     await writeFile(
@@ -301,7 +301,7 @@ describe("凭据容器确认恢复", () => {
               async () =>
                 JSON.parse(await readFile(settingsFile, "utf8")).localePreference === locale,
             );
-            await browser.execute((value) => localStorage.setItem("zcode-theme", value), theme);
+            await browser.execute((value) => localStorage.setItem("ling-theme", value), theme);
             await setRendererViewport(width, 844);
             await browser.refresh();
             await waitForTestIdByDom("credential-store-recovery", { timeout: 30000 });

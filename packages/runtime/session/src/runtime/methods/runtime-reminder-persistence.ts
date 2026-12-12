@@ -82,7 +82,7 @@ export function buildRuntimeReminderMessage(
       sessionID: runtime.sessionId,
       role: "user",
       time: { created },
-      agent: runtime.config.agentName ?? "zcode-agent",
+      agent: runtime.config.agentName ?? "ling-agent",
       metadata: reminderPartMetadata(entry.metadata),
       modelSelection: resolvePersistedReminderModel(runtime, options.model),
       ...(options.anchor ? { anchor: options.anchor } : {}),

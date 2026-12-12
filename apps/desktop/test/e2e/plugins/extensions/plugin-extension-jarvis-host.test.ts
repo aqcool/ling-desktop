@@ -88,9 +88,9 @@ async function readActiveWorkspacePath(): Promise<string | null> {
     () =>
       (
         window as Window & {
-          __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
+          __lingTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
         }
-      ).__zcodeTabStoreE2E?.getState().activeWorkspacePath ?? null,
+      ).__lingTabStoreE2E?.getState().activeWorkspacePath ?? null,
   );
 }
 
@@ -502,18 +502,18 @@ describe("PLM-EXT-JARVISHOST Jarvis 要的宿主能力", () => {
     const workspace = await browser.execute(() => {
       const tabs = (
         window as Window & {
-          __zcodeTabStoreE2E?: {
+          __lingTabStoreE2E?: {
             getState(): {
               activeWorkspacePath: string | null;
               activeWorkspaceIdentity: string | null;
             };
           };
         }
-      ).__zcodeTabStoreE2E!.getState();
+      ).__lingTabStoreE2E!.getState();
       return { path: tabs.activeWorkspacePath!, identity: tabs.activeWorkspaceIdentity };
     });
     const created = await callHandoffHost<{ session: { sessionId: string } }>(
-      ServiceChannels.ZCodeAgent,
+      ServiceChannels.LingAgent,
       "createSession",
       [
         {
@@ -533,7 +533,7 @@ describe("PLM-EXT-JARVISHOST Jarvis 要的宿主能力", () => {
     );
     const secondSessionId = created.session.sessionId;
     evidence.secondSessionId = secondSessionId;
-    await callHandoffHost(ServiceChannels.ZCodeTask, "resumeTask", [
+    await callHandoffHost(ServiceChannels.LingTask, "resumeTask", [
       { taskId: secondSessionId, workspacePath: workspace.path },
     ]);
     await selectV4TaskById(secondSessionId, 30000);
@@ -867,7 +867,7 @@ describe("PLM-EXT-JARVISHOST Jarvis 要的宿主能力", () => {
 
     // (j) H12 + 完全访问：清单改成申请 sessions.fullAccess 并「重新加载扩展」后回到待授权；视图经
     // grants.request 请宿主弹授权对话框，正文单独写完全访问一行；确认后返回的档位含完全访问。
-    const manifestPath = join(fixtureHome(), PLUGIN, ".zcode-plugin", "plugin.json");
+    const manifestPath = join(fixtureHome(), PLUGIN, ".ling-plugin", "plugin.json");
     const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as {
       extension: { grants: string[] };
     };

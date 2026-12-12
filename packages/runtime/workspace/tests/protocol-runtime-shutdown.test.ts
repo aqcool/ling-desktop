@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ProtocolRuntimeResources } from "../src/zcode-protocol/runtime-resources.js";
-import { cleanupProtocolRuntime } from "../src/zcode-protocol/runtime-cleanup.js";
-import { acquireProtocolStartupResource } from "../src/zcode-protocol/startup-resource.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+import { ProtocolRuntimeResources } from "../src/ling-protocol/runtime-resources.js";
+import { cleanupProtocolRuntime } from "../src/ling-protocol/runtime-cleanup.js";
+import { acquireProtocolStartupResource } from "../src/ling-protocol/startup-resource.js";
+import { createFakeApp } from "./helpers/fake-ling-app.js";
 import type { Logger } from "@ling/contracts";
 import { createInMemorySessionEventStore } from "@ling/adapters/storage";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
+import { LingProtocolAgentServer } from "../src/ling-protocol/server.js";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -29,8 +29,8 @@ describe("protocol runtime resource ownership", () => {
       const deleteSession = vi.spyOn(eventStore, "deleteSession");
       const notifications: unknown[] = [];
       let sessionId = "";
-      const server = new ZCodeProtocolAgentServer({
-        createZCodeApp: (options) => {
+      const server = new LingProtocolAgentServer({
+        createLingApp: (options) => {
           const app = createFakeApp(options, { close });
           sessionId = app.sessionId;
           app.runtime.beginShutdown = vi.fn();
@@ -184,8 +184,8 @@ describe("session lifecycle shutdown reentry", () => {
   it("reserves the shutdown promise before synchronous abort listeners reenter", async () => {
     const { app } = fakeApp();
     const controller = new AbortController();
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp: async () => app,
+    const server = new LingProtocolAgentServer({
+      createLingApp: async () => app,
       cwd: "/workspace",
     });
     const context = (server as unknown as { context: { sessions: Map<string, unknown> } }).context;

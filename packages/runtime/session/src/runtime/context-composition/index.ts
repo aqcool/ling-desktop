@@ -1,4 +1,4 @@
-// context-composition（CLI core 部分）公开入口。规格：tools/zcode-cli/docs/design/v2/model/context-composition.md。
+// context-composition（CLI core 部分）公开入口。规格：tools/ling-cli/docs/design/v2/model/context-composition.md。
 export {
   classifyContextComposition,
   projectContextCompositionToUsageSources,

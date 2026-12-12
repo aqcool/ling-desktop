@@ -12,8 +12,8 @@ const HISTORY_BODY = "E2E_MISSING_PRIMARY_HISTORY_BODY";
 const REASON = "该项目主文件夹已被删除或移动";
 type TestWindow = Window & {
   __testActions?: { setLocale(locale: "zh-CN" | "en-US"): void; setTheme(theme: string): void };
-  __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
-  __zcodeSessionStoreE2E?: {
+  __lingTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
+  __lingSessionStoreE2E?: {
     getState(): {
       getWorkspaceState(path: string): {
         activeTaskId: string | null;
@@ -35,7 +35,7 @@ describe("项目主目录失效", () => {
     this.timeout(150_000);
     await waitForWorkspaceApp(DEFAULT_WORKSPACE, 45_000);
     await browser.execute(() => (window as TestWindow).__testActions!.setLocale("zh-CN"));
-    const root = join(DEFAULT_WORKSPACE, ".zcode-e2e", "missing-primary");
+    const root = join(DEFAULT_WORKSPACE, ".ling-e2e", "missing-primary");
     const primary = join(root, "primary");
     const extra = join(root, "extra");
     const moved = join(root, "moved");
@@ -71,7 +71,7 @@ describe("项目主目录失效", () => {
       afterElectronProcessExit: async () => {
         seedHistory(primary);
         const db = new DatabaseSync(
-          join(process.env.LING_E2E_HOME_DIR!, ".zcode/v2/tasks-index.sqlite"),
+          join(process.env.LING_E2E_HOME_DIR!, ".ling/v2/tasks-index.sqlite"),
         );
         try {
           db.prepare(
@@ -90,7 +90,7 @@ describe("项目主目录失效", () => {
     await empty.waitForDisplayed();
     const readActive = () =>
       browser.execute(
-        () => (window as TestWindow).__zcodeTabStoreE2E!.getState().activeWorkspacePath,
+        () => (window as TestWindow).__lingTabStoreE2E!.getState().activeWorkspacePath,
       );
     if ((await toggle.getAttribute("aria-expanded")) === "true") await toggle.click();
     const activeBefore = await readActive();
@@ -213,7 +213,7 @@ describe("项目主目录失效", () => {
             if (action === "button") await $('[data-testid="task-new-button"]').click();
             else await invokeNewTaskShortcut();
             await browser.waitUntil(
-              async () => (await $("#zcode-toast-host").getText()).includes(reason),
+              async () => (await $("#ling-toast-host").getText()).includes(reason),
               {
                 timeout: 5_000,
                 timeoutMsg: `VP-ROOT-03 ${locale}/${theme}/${action} 未显示目录失效提示`,
@@ -386,7 +386,7 @@ describe("项目主目录失效", () => {
 
 async function readTaskState(path: string) {
   return browser.execute((path) => {
-    const state = (window as TestWindow).__zcodeSessionStoreE2E!.getState().getWorkspaceState(path);
+    const state = (window as TestWindow).__lingSessionStoreE2E!.getState().getWorkspaceState(path);
     return {
       task: state.activeTaskId,
       project: state.draftProjectId,
@@ -397,7 +397,7 @@ async function readTaskState(path: string) {
 
 async function waitForNewTaskToastToClose() {
   await browser.waitUntil(
-    () => browser.execute(() => !document.getElementById("zcode-toast-host")?.textContent?.trim()),
+    () => browser.execute(() => !document.getElementById("ling-toast-host")?.textContent?.trim()),
     { timeout: 5_000 },
   );
 }
@@ -505,8 +505,8 @@ function seedHistory(workspacePath: string) {
   // 只写 runner 的隔离 HOME；复用真实 Host/CLI 两库数据合同，不 mock 消息或目录状态。
   const home = process.env.LING_E2E_HOME_DIR;
   if (!home || !DEFAULT_WORKSPACE.startsWith(home)) throw new Error("isolated HOME required");
-  const app = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"));
-  const cli = new DatabaseSync(join(home, ".zcode/cli/db/db.sqlite"));
+  const app = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
+  const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
   try {
     const projectId = app
       .prepare("SELECT project_id FROM project_roots WHERE root_path=? LIMIT 1")

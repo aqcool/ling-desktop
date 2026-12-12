@@ -10,17 +10,17 @@
 // - forkAssistant 经过 stable resolver 后走 conversation-only fork，result 带 forkedSessionId。
 import { describe, expect, it, vi } from "vitest";
 import { RewindStrategy, SessionEventType } from "@ling/contracts";
-import type { CommandEnvelope } from "@ling/shared/zcode-protocol-v4";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
+import type { CommandEnvelope } from "@ling/shared/ling-protocol-v4";
+import { V4CommandExecutor } from "../src/ling-protocol-v4/commands/executor.js";
 import {
   V4EditTargetNotLatestError,
   V4RetryTargetNotLatestError,
   V4RowTranslationError,
-} from "../src/zcode-protocol-v4/commands/handlers/fork-edit-retry.js";
+} from "../src/ling-protocol-v4/commands/handlers/fork-edit-retry.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/ling-protocol-v4/commands/types.js";
 
 function makeApp(overrides: Record<string, unknown> = {}) {
   const runtimeOverrides =

@@ -1,15 +1,15 @@
-import type { ZCodeInteractionRequestOrigin } from "@ling/shared";
+import type { LingInteractionRequestOrigin } from "@ling/shared";
 import { cn } from "@/components/lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 
 export function InteractionRequestOriginBadge({
   className,
   origin,
 }: {
   className?: string;
-  origin?: ZCodeInteractionRequestOrigin;
+  origin?: LingInteractionRequestOrigin;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   if (origin?.kind !== "subagent") {
     return null;
   }

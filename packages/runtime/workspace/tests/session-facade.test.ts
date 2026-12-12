@@ -35,7 +35,7 @@ describe("session facade shutdown", () => {
     expect(setExecutionState).toHaveBeenCalledWith({ mode: "yolo" }, { traceId: "group-mode" });
   });
 
-  // 关闭次序（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Engine ownership」规则二）：dwf 的关闭夹在
+  // 关闭次序（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Engine ownership」规则二）：dwf 的关闭夹在
   // beginShutdown 与资源关闭之间——前者让结算带出的终态通知被丢掉，后者让子代理还有
   // execution / MCP / store 可用、引擎还有 journal 可写自己那一笔。
   it("closes all work owners before releasing shared resources", async () => {

@@ -35,9 +35,9 @@ export function createWindow(options: {
   spawnHostProcess: (
     win: BrowserWindow,
     label: string,
-    // Main 在包装层统一注入 zcodeBuiltinProviderConfigFilePath（Electron 安装布局只有 Main 知道），
+    // Main 在包装层统一注入 lingBuiltinProviderConfigFilePath（Electron 安装布局只有 Main 知道），
     // 窗口生命周期只负责组装其余 InitLocal 字段。
-    initMessage: Omit<HostInitMessage, "zcodeBuiltinProviderConfigFilePath">,
+    initMessage: Omit<HostInitMessage, "lingBuiltinProviderConfigFilePath">,
   ) => ElectronUtilityProcess;
   disposeHostProcess: (
     child: ElectronUtilityProcess,

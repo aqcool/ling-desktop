@@ -8,7 +8,7 @@
 
 ## 1. 背景
 
-项目配置 `<workspace>/.ling/config.json`（以及 `zcode.json`、显式 `projectConfigPath`）可以用
+项目配置 `<workspace>/.ling/config.json`（以及 `ling.json`、显式 `projectConfigPath`）可以用
 `plugins.dirs` 声明随仓库分发的目录插件。2026-10 的安全修复（`fix(plugins): block workspace plugin
 directories`）为了堵住「打开仓库即执行插件 Hook、启动插件 MCP」的攻击链，直接在读取时丢弃了项目
 `plugins.dirs`。结果是团队无法再靠仓库分发插件，设置页「项目」视图也看不到这些插件。
@@ -49,7 +49,7 @@ directories`）为了堵住「打开仓库即执行插件 Hook、启动插件 MC
   路径由 `resolveWorkspaceHookTrustStorePath` 推出）。项目文件不能改写用户存储根，仓库里同名文件
   不会被读取。写入用文件锁加原子写。存储读不出或损坏时按「没有信任」处理，候选仍显示为待信任。
 - **Trust identity**：复用 Hook 信任的 `resolveWorkspaceHookTrustIdentityForWorkspace`。远程工作区
-  用 `workspaceIdentity`；ZCode 受管 worktree 归一到源仓库路径，所以沿用源仓库的信任
+  用 `workspaceIdentity`；Ling 受管 worktree 归一到源仓库路径，所以沿用源仓库的信任
   （规则见 Workspace Hook Trust D23）。换工作区、换远程主机、换电脑都要重新信任。
 - **插件根键**：插件根相对工作区目录的路径，统一用 `/`。受管 worktree 与源仓库得到同一个键。
 - **声明摘要（v1）**：sha256，输入为插件根键，以及下列文件的原文（换行统一为 `\n`，缺失记为 null）：
@@ -71,7 +71,7 @@ directories`）为了堵住「打开仓库即执行插件 Hook、启动插件 MC
 
 ## 5. 协议与多端
 
-- `ZCodePluginInfo.workspaceTrust`：`{ state: "pending" | "trusted", pluginRoot, declarationDigest }`，
+- `LingPluginInfo.workspaceTrust`：`{ state: "pending" | "trusted", pluginRoot, declarationDigest }`，
   只有项目目录插件才有。
 - `plugins/workspaceTrust`：参数 `{ workspace, pluginRoot, declarationDigest, trusted }`，结果
   `{ accepted, reasonCode? }`。信任时在文件锁内重读项目配置与插件声明，摘要必须与设置页看到的一致，

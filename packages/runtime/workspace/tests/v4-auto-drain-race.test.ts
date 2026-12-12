@@ -6,17 +6,17 @@ import {
   type SessionEvent,
   type SessionId,
 } from "@ling/contracts";
-import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@ling/shared";
+import { lingProtocolMethods, type LingProtocolMessage } from "@ling/shared";
 import {
   V4_METHODS,
   conversationTopic,
   conversationTopicFrameSchema,
   reassembleTopicWireFrames,
   routedTopicWireFrameSchema,
-} from "@ling/shared/zcode-protocol-v4";
-import type { ZCodeApp, ZCodeAppOptions } from "../src/app/types.js";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+} from "@ling/shared/ling-protocol-v4";
+import type { LingApp, LingAppOptions } from "../src/app/types.js";
+import { LingProtocolAgentServer } from "../src/ling-protocol/server.js";
+import { createFakeApp } from "./helpers/fake-ling-app.js";
 
 const workspace = {
   workspacePath: "/workspace/v4-auto-drain-race",
@@ -24,8 +24,8 @@ const workspace = {
 };
 
 async function requestResult(
-  server: ZCodeProtocolAgentServer,
-  message: ZCodeProtocolMessage,
+  server: LingProtocolAgentServer,
+  message: LingProtocolMessage,
 ): Promise<unknown> {
   const response = await server.handleMessage(message);
   if (!response || !("result" in response)) {
@@ -106,8 +106,8 @@ describe("v4 queue auto-drain foreground races", () => {
         },
       );
 
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp: (options: ZCodeAppOptions) => {
+    const server = new LingProtocolAgentServer({
+      createLingApp: (options: LingAppOptions) => {
         const app = createFakeApp(options);
         return {
           ...app,
@@ -128,14 +128,14 @@ describe("v4 queue auto-drain foreground races", () => {
               return () => {};
             },
           },
-        } as ZCodeApp;
+        } as LingApp;
       },
       cwd: workspace.workspacePath,
       version: "test-version",
     });
     const created = (await requestResult(server, {
       id: "create-bg43",
-      method: zcodeProtocolMethods.sessionCreate,
+      method: lingProtocolMethods.sessionCreate,
       params: { workspace },
     })) as { session: { sessionId: string } };
     const sessionId = created.session.sessionId as SessionId;

@@ -18,7 +18,7 @@ import type {
   IntegratedTerminalShellOption,
   IntegratedTerminalShellSelection,
   UsageEntitlementSnapshot,
-  ZCodeInteractionBehavior,
+  LingInteractionBehavior,
 } from "@ling/shared";
 import { BUILTIN_MODEL_PROVIDER_IDS, isLocale } from "@ling/shared";
 import {
@@ -31,7 +31,7 @@ import {
 import { ActionButton, Button } from "@/components/ui/button.js";
 import { toast } from "@/components/ui/toast.js";
 import { DesktopWindowFrame } from "@/DesktopWindowFrame.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { logger } from "@/logger.js";
 import { getPathLeaf } from "@/lib/path.js";
@@ -93,7 +93,7 @@ import {
   SettingsHeaderBreadcrumb,
   type SettingsBreadcrumbItem,
 } from "@/settings/SettingsHeaderBreadcrumb.js";
-import { useZCodeStore } from "@/store/StoreProvider.js";
+import { useLingStore } from "@/store/StoreProvider.js";
 import { useTabStore } from "@/store/TabStoreProvider.js";
 import { isWorkspaceTab } from "@/store/tabStore.js";
 import type { Theme } from "@/useTheme.js";
@@ -193,7 +193,7 @@ export function SettingsPage({
   /** 远程设备卡「新任务」：激活该设备已打开的 tab 并开新草稿（Root 注入）。 */
   allowOpenWorkspace?: boolean;
 }) {
-  const { intl, localePreference, setLocalePreference } = useZCodeIntl();
+  const { intl, localePreference, setLocalePreference } = useLingIntl();
   const { settingsSectionGroups, settingsSections } = useMemo(
     () =>
       createSettingsPageConfig({
@@ -291,22 +291,22 @@ export function SettingsPage({
   const [settingsBreadcrumbItems, setSettingsBreadcrumbItems] = useState<
     readonly SettingsBreadcrumbItem[]
   >([]);
-  const interfaceMode = useZCodeStore((state) => state.interfaceMode);
-  const setInterfaceMode = useZCodeStore((state) => state.setInterfaceMode);
-  const theme = useZCodeStore((state) => state.theme);
-  const setTheme = useZCodeStore((state) => state.setTheme);
-  const codePreviewSettings = useZCodeStore((state) => state.codePreviewSettings);
-  const setCodePreviewSettings = useZCodeStore((state) => state.setCodePreviewSettings);
-  const fontSmoothingEnabled = useZCodeStore((state) => state.fontSmoothingEnabled);
-  const setFontSmoothingEnabled = useZCodeStore((state) => state.setFontSmoothingEnabled);
-  const uiFontSizePx = useZCodeStore((state) => state.uiFontSizePx);
-  const setUiFontSizePx = useZCodeStore((state) => state.setUiFontSizePx);
-  const hideProjectDeviceNames = useZCodeStore((state) => state.hideProjectDeviceNames);
-  const setHideProjectDeviceNames = useZCodeStore((state) => state.setHideProjectDeviceNames);
-  const notificationEnabled = useZCodeStore((state) => state.notificationEnabled);
-  const setNotificationEnabled = useZCodeStore((state) => state.setNotificationEnabled);
-  const notificationSoundEnabled = useZCodeStore((state) => state.notificationSoundEnabled);
-  const setNotificationSoundEnabled = useZCodeStore((state) => state.setNotificationSoundEnabled);
+  const interfaceMode = useLingStore((state) => state.interfaceMode);
+  const setInterfaceMode = useLingStore((state) => state.setInterfaceMode);
+  const theme = useLingStore((state) => state.theme);
+  const setTheme = useLingStore((state) => state.setTheme);
+  const codePreviewSettings = useLingStore((state) => state.codePreviewSettings);
+  const setCodePreviewSettings = useLingStore((state) => state.setCodePreviewSettings);
+  const fontSmoothingEnabled = useLingStore((state) => state.fontSmoothingEnabled);
+  const setFontSmoothingEnabled = useLingStore((state) => state.setFontSmoothingEnabled);
+  const uiFontSizePx = useLingStore((state) => state.uiFontSizePx);
+  const setUiFontSizePx = useLingStore((state) => state.setUiFontSizePx);
+  const hideProjectDeviceNames = useLingStore((state) => state.hideProjectDeviceNames);
+  const setHideProjectDeviceNames = useLingStore((state) => state.setHideProjectDeviceNames);
+  const notificationEnabled = useLingStore((state) => state.notificationEnabled);
+  const setNotificationEnabled = useLingStore((state) => state.setNotificationEnabled);
+  const notificationSoundEnabled = useLingStore((state) => state.notificationSoundEnabled);
+  const setNotificationSoundEnabled = useLingStore((state) => state.setNotificationSoundEnabled);
   const usageProviderSettingsRead = useProviderSettingsView();
   const usageProviderSettingsView =
     usageProviderSettingsRead.state.status === "ready"
@@ -415,7 +415,7 @@ export function SettingsPage({
     SettingsModelProviderTarget | undefined
   >(() => initialModelProviderTarget);
   // 迁移向导只从数据同步页「迁移」进入。职业引导已移除。
-  const requestMigrationDialog = useZCodeStore((state) => state.requestOnboardingDialog);
+  const requestMigrationDialog = useLingStore((state) => state.requestOnboardingDialog);
   const setActiveSettingsSection = useCallback(
     (section: SettingsSectionId, fallbackSection: SettingsSectionId = activeSection) => {
       const resolvedSection = resolveSettingsSection(section, fallbackSection);
@@ -553,8 +553,8 @@ export function SettingsPage({
   const [autoDownloadAndInstallUpdates, setAutoDownloadAndInstallUpdates] = useState(false);
   const [messageStreamShowReasoning, setMessageStreamShowReasoning] = useState(true);
   const [messageStreamShowTodos, setMessageStreamShowTodos] = useState(false);
-  const [zcodeInteractionBehavior, setZCodeInteractionBehavior] =
-    useState<ZCodeInteractionBehavior>("queue");
+  const [lingInteractionBehavior, setLingInteractionBehavior] =
+    useState<LingInteractionBehavior>("queue");
   const [defaultHomeDir, setDefaultHomeDir] = useState("");
   const [hostPlatform, setHostPlatform] = useState("");
 
@@ -685,7 +685,7 @@ export function SettingsPage({
     }
     setMessageStreamShowReasoning(sharedSettings.messageStreamShowReasoning ?? true);
     setMessageStreamShowTodos(sharedSettings.messageStreamShowTodos ?? false);
-    setZCodeInteractionBehavior(sharedSettings.zcodeInteractionBehavior ?? "queue");
+    setLingInteractionBehavior(sharedSettings.lingInteractionBehavior ?? "queue");
     setReceivePreviewUpdates(sharedSettings.receivePreviewUpdates ?? false);
     setAutoDownloadAndInstallUpdates(sharedSettings.autoDownloadAndInstallUpdates ?? false);
   }, [sharedSettings]);
@@ -882,10 +882,10 @@ export function SettingsPage({
     },
     [updateSharedSettings],
   );
-  const handleZCodeInteractionBehaviorChange = useCallback(
-    async (behavior: ZCodeInteractionBehavior) => {
-      await updateSharedSettings({ zcodeInteractionBehavior: behavior });
-      setZCodeInteractionBehavior(behavior);
+  const handleLingInteractionBehaviorChange = useCallback(
+    async (behavior: LingInteractionBehavior) => {
+      await updateSharedSettings({ lingInteractionBehavior: behavior });
+      setLingInteractionBehavior(behavior);
     },
     [updateSharedSettings],
   );
@@ -1278,7 +1278,7 @@ export function SettingsPage({
                               }
                               messageStreamShowReasoning={messageStreamShowReasoning}
                               messageStreamShowTodos={messageStreamShowTodos}
-                              zcodeInteractionBehavior={zcodeInteractionBehavior}
+                              lingInteractionBehavior={lingInteractionBehavior}
                               askUserQuestionAutoResolutionEnabled={
                                 askUserQuestionAutoResolutionEnabled
                               }
@@ -1287,8 +1287,8 @@ export function SettingsPage({
                                 handleMessageStreamShowReasoningChange
                               }
                               onMessageStreamShowTodosChange={handleMessageStreamShowTodosChange}
-                              onZCodeInteractionBehaviorChange={
-                                handleZCodeInteractionBehaviorChange
+                              onLingInteractionBehaviorChange={
+                                handleLingInteractionBehaviorChange
                               }
                               onAskUserQuestionAutoResolutionEnabledChange={
                                 handleAskUserQuestionAutoResolutionEnabledChange

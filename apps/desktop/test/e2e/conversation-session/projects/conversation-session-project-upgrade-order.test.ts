@@ -13,7 +13,7 @@ describe("虚拟项目升级顺序", () => {
   it("VP28：仅迁移旧设置保留的项目，历史任务不建项目，刷新保留", async function () {
     this.timeout(90_000);
     await waitForWorkspaceApp(DEFAULT_WORKSPACE, 45_000);
-    const expected = ["ZCodeProject", MIGRATED_REMOTE_NAME, ...SAVED_PROJECT_NAMES];
+    const expected = ["LingProject", MIGRATED_REMOTE_NAME, ...SAVED_PROJECT_NAMES];
     const readNames = () =>
       browser.execute(() =>
         [...document.querySelectorAll('[data-testid="project-section"] [data-project-name]')].map(
@@ -29,7 +29,7 @@ describe("虚拟项目升级顺序", () => {
     );
     const home = process.env.LING_E2E_HOME_DIR;
     if (!home) throw new Error("isolated E2E HOME required");
-    const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"), { readOnly: true });
+    const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"), { readOnly: true });
     try {
       expect(db.prepare("SELECT id FROM schema_migration").all()).toEqual([
         { id: "0005_projects" },
@@ -49,7 +49,7 @@ describe("虚拟项目升级顺序", () => {
           .get(),
       ).toEqual({
         project_id: null,
-        workspace_path: join(home, ".zcode/workspace/default"),
+        workspace_path: join(home, ".ling/workspace/default"),
         archived: 0,
       });
       expect(
@@ -70,7 +70,7 @@ describe("虚拟项目升级顺序", () => {
             .get(`e2e-order-${name}`),
         ).toEqual({
           project_id: null,
-          workspace_path: join(home, "ZCodeProject", ".zcode-e2e", "project-upgrade-order", name),
+          workspace_path: join(home, "LingProject", ".ling-e2e", "project-upgrade-order", name),
           title: `E2E_ORDER_${name}`,
           archived,
           deleted,
@@ -164,7 +164,7 @@ describe("虚拟项目升级顺序", () => {
     await unpinned.$('button[data-testid^="task-archive-"]').click();
     await unpinned.waitForExist({ reverse: true });
     const db = new DatabaseSync(
-      join(process.env.LING_E2E_HOME_DIR!, ".zcode/v2/tasks-index.sqlite"),
+      join(process.env.LING_E2E_HOME_DIR!, ".ling/v2/tasks-index.sqlite"),
       { readOnly: true },
     );
     try {

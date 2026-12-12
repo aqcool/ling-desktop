@@ -5,8 +5,8 @@ import {
   type OAuthProviderId,
   type ProviderFamilyDomain,
   type ProjectAccessTokenMaterial,
-  type ZCodeAccountAccess,
-  type ZCodeProviderAccountAccess,
+  type LingAccountAccess,
+  type LingProviderAccountAccess,
   ZAI_PROVIDER_ID,
 } from "@ling/shared";
 
@@ -21,7 +21,7 @@ export interface AccountRequestAuthMaterial {
 export interface AccountRequestAuthInput {
   providerId: string;
   modelId?: string;
-  accountAccess: ZCodeProviderAccountAccess | ZCodeAccountAccess;
+  accountAccess: LingProviderAccountAccess | LingAccountAccess;
   expectedAccountScope?: string;
   rejectedProjectTokenFingerprint?: string;
   reason: RequestVerificationReason | "off-peak" | "usage";
@@ -29,7 +29,7 @@ export interface AccountRequestAuthInput {
 
 export interface AccountAccessIdentityInput {
   providerId: string;
-  accountAccess: ZCodeProviderAccountAccess | ZCodeAccountAccess;
+  accountAccess: LingProviderAccountAccess | LingAccountAccess;
 }
 
 export class AccountRequestCredentialUnavailableError extends Error {
@@ -40,31 +40,31 @@ export class AccountRequestCredentialUnavailableError extends Error {
 }
 
 export interface AccountRequestAuthResolver {
-  resolveAccessCurrent(access: ZCodeProviderAccountAccess): Promise<ZCodeAccountAccess | null>;
+  resolveAccessCurrent(access: LingProviderAccountAccess): Promise<LingAccountAccess | null>;
   resolveCurrent(input: AccountRequestAuthInput): Promise<AccountRequestAuthMaterial>;
   assertCurrent(input: AccountAccessIdentityInput): Promise<void>;
 }
 
 interface AccountProviderRequestAuthServiceOptions {
   resolveCurrentAccountAccess(
-    access: ZCodeProviderAccountAccess,
-  ): Promise<ZCodeAccountAccess | null>;
+    access: LingProviderAccountAccess,
+  ): Promise<LingAccountAccess | null>;
   loadOAuthTokenSet(providerId: OAuthProviderId): Promise<{
     accessToken?: string | null;
-    zcodeJwtToken?: string | null;
+    lingJwtToken?: string | null;
     sessionRevision?: string | null;
     accountIdentity?: string;
-    zcodeUserId?: string;
+    lingUserId?: string;
   } | null>;
-  /** Start 只用共享 ZCode JWT；不经过付费套餐的家族 token set。 */
-  loadStartPlanZcodeJwt(family: ProviderFamilyDomain): Promise<string | null>;
+  /** Start 只用共享 Ling JWT；不经过付费套餐的家族 token set。 */
+  loadStartPlanLingJwt(family: ProviderFamilyDomain): Promise<string | null>;
   loadIndividualPlanMaterial(
     providerId: string,
     family: ProviderFamilyDomain,
     rejectedProjectTokenFingerprint?: string,
   ): Promise<ProjectAccessTokenMaterial | null>;
   resolveTeamPlanMaterial(
-    access: Extract<ZCodeAccountAccess, { planKind: "team-coding-plan" }>,
+    access: Extract<LingAccountAccess, { planKind: "team-coding-plan" }>,
     rejectedProjectTokenFingerprint?: string,
   ): Promise<ProjectAccessTokenMaterial | null>;
 }
@@ -76,7 +76,7 @@ class AccountProviderRequestAuthService implements AccountRequestAuthResolver {
     this.#options = options;
   }
 
-  resolveAccessCurrent(access: ZCodeProviderAccountAccess): Promise<ZCodeAccountAccess | null> {
+  resolveAccessCurrent(access: LingProviderAccountAccess): Promise<LingAccountAccess | null> {
     return this.#options.resolveCurrentAccountAccess(access);
   }
 
@@ -88,7 +88,7 @@ class AccountProviderRequestAuthService implements AccountRequestAuthResolver {
     if (access.planKind === "start-plan") {
       // Bug 原因：曾从家族 token set 取 JWT，国内无关联账号没有家族材料，Start 调用拿不到凭据。
       return {
-        apiKey: requireApiKey(await this.#options.loadStartPlanZcodeJwt(access.family), providerId),
+        apiKey: requireApiKey(await this.#options.loadStartPlanLingJwt(access.family), providerId),
       };
     }
 
@@ -122,7 +122,7 @@ class AccountProviderRequestAuthService implements AccountRequestAuthResolver {
     };
   }
 
-  async #scope(access: ZCodeAccountAccess): Promise<string> {
+  async #scope(access: LingAccountAccess): Promise<string> {
     const login = await this.#options.loadOAuthTokenSet(resolveOAuthProviderId(access.family));
     if (!login?.accessToken?.trim())
       throw new AccountRequestCredentialUnavailableError(access.family);
@@ -135,10 +135,10 @@ class AccountProviderRequestAuthService implements AccountRequestAuthResolver {
             ? [access.organizationId, access.projectId, access.productId]
             : null,
           login.accessToken.trim(),
-          login.zcodeJwtToken?.trim() ?? null,
+          login.lingJwtToken?.trim() ?? null,
           login.sessionRevision ?? null,
           login.accountIdentity ?? null,
-          login.zcodeUserId ?? null,
+          login.lingUserId ?? null,
         ]),
       )
       .digest("hex");
@@ -151,8 +151,8 @@ class AccountProviderRequestAuthService implements AccountRequestAuthResolver {
   }
 
   #resolveAccess(
-    access: ZCodeProviderAccountAccess | ZCodeAccountAccess,
-  ): Promise<ZCodeAccountAccess | null> {
+    access: LingProviderAccountAccess | LingAccountAccess,
+  ): Promise<LingAccountAccess | null> {
     return "mode" in access
       ? this.#options.resolveCurrentAccountAccess(access)
       : Promise.resolve(access);

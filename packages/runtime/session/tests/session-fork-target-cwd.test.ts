@@ -38,7 +38,7 @@ const user: MessageWithParts = {
     sessionID: SESSION_ID,
     role: "user",
     time: { created: 1 },
-    agent: "zcode-agent",
+    agent: "ling-agent",
     modelSelection: { modelId: "glm-4-air" as never, providerId: "glm" as never },
     tools: {},
   },
@@ -52,7 +52,7 @@ const assistant: MessageWithParts = {
     role: "assistant",
     time: { created: 2, completed: 3 },
     parentID: "msg_target_ws_user" as MessageId,
-    agent: "zcode-agent",
+    agent: "ling-agent",
     cost: 0,
     mode: "build",
     modelId: "glm-4-air" as never,
@@ -95,7 +95,7 @@ function forkRuntime(parent: SessionInfo) {
   const bundles: Array<Parameters<NonNullable<SessionStorePort["commitForkBundle"]>>[0]> = [];
   const runtime = {
     appendEvent: async () => undefined,
-    config: { agentName: "zcode-agent", mode: "build" },
+    config: { agentName: "ling-agent", mode: "build" },
     createEvent: (_type: unknown, payload: Record<string, unknown>) => ({ payload }),
     getSessionModelSelection: () => ({ modelId: "glm-4-air", providerId: "glm" }),
     rootTraceContext: { traceId: "trace_target_workspace" },

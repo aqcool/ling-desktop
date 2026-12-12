@@ -125,7 +125,7 @@ describe("虚拟项目", () => {
   });
   it("VP20：项目图标、hover 三入口和右键操作保持一致", async function () {
     this.timeout(90_000);
-    const root = join(DEFAULT_WORKSPACE, ".zcode-e2e", "project-row-actions");
+    const root = join(DEFAULT_WORKSPACE, ".ling-e2e", "project-row-actions");
     const paths = [join(root, "one"), join(root, "two")] as const;
     await Promise.all(
       paths.map(async (path, index) => {
@@ -196,14 +196,14 @@ describe("虚拟项目", () => {
     await row.$('[data-testid="virtual-project-create-task"]').click();
     await waitForWorkspaceApp(paths[0], 30_000);
     expect(await toggle.getAttribute("aria-expanded")).toBe("false");
-    const original = $('[data-project-name="ZCodeProject"]');
+    const original = $('[data-project-name="LingProject"]');
     await original.moveTo();
     await original.$('[data-testid="virtual-project-create-task"]').click();
     await waitForWorkspaceApp(DEFAULT_WORKSPACE, 30_000);
   });
   it("VP20：单 workspace 查看文件显示完整路径并适配窄屏", async function () {
     this.timeout(60_000);
-    const original = $('[data-project-name="ZCodeProject"]');
+    const original = $('[data-project-name="LingProject"]');
     await original.waitForDisplayed();
     const appearance = await browser.execute(() => ({
       width: innerWidth,
@@ -296,11 +296,11 @@ describe("虚拟项目", () => {
   it("VP20：本地项目共用详情，单多目录完整展示且不重复名称", async function () {
     this.timeout(180_000);
     const paths = ["one", "two-with-a-long-directory-name-for-hover-layout"].map((name) =>
-      join(DEFAULT_WORKSPACE, ".zcode-e2e", "project-hover-details", name),
+      join(DEFAULT_WORKSPACE, ".ling-e2e", "project-hover-details", name),
     );
     await Promise.all(paths.map((path) => mkdir(path, { recursive: true })));
     const cases = [
-      { name: "ZCodeProject", paths: [DEFAULT_WORKSPACE] },
+      { name: "LingProject", paths: [DEFAULT_WORKSPACE] },
       { name: "E2E_PROJECT_HOVER_MULTI", paths },
       { name: "E2E_PROJECT_HOVER_EMPTY", paths: [] },
     ];
@@ -482,12 +482,12 @@ describe("虚拟项目", () => {
       // `.e2e-home-` 把隔离 HOME 误判为日常目录；改用 isE2EHomeDirName，只接受 `.e2e-home` 与 `.e2e-home-*` 两种布局。
       !(
         isE2EHomeDirName(basename(testHome)) ||
-        basename(testHome).startsWith("zcode-virtual-project-e2e-")
+        basename(testHome).startsWith("ling-virtual-project-e2e-")
       )
     )
       throw new Error("隔离 HOME required");
     const paths = ["test-aaa", "test-bbb"].map((name) =>
-      join(DEFAULT_WORKSPACE, ".zcode-e2e", "project-editor", name),
+      join(DEFAULT_WORKSPACE, ".ling-e2e", "project-editor", name),
     );
     await Promise.all(
       paths.map(async (path) => {
@@ -579,7 +579,7 @@ describe("虚拟项目", () => {
     } finally {
       db.close();
       await browser.keys("Escape");
-      const original = $('[data-project-name="ZCodeProject"]');
+      const original = $('[data-project-name="LingProject"]');
       await original.moveTo();
       await original.$('[data-testid="virtual-project-create-task"]').click();
       await waitForWorkspaceApp(DEFAULT_WORKSPACE, 30_000);
@@ -595,7 +595,7 @@ describe("虚拟项目", () => {
       // `.e2e-home-` 把隔离 HOME 误判为日常目录；改用 isE2EHomeDirName，只接受 `.e2e-home` 与 `.e2e-home-*` 两种布局。
       !(
         isE2EHomeDirName(basename(testHome)) ||
-        basename(testHome).startsWith("zcode-virtual-project-e2e-")
+        basename(testHome).startsWith("ling-virtual-project-e2e-")
       )
     )
       throw new Error("isolated temporary E2E HOME required");
@@ -623,7 +623,7 @@ describe("虚拟项目", () => {
       // `.e2e-home-` 把隔离 HOME 误判为日常目录；改用 isE2EHomeDirName，只接受 `.e2e-home` 与 `.e2e-home-*` 两种布局。
       !(
         isE2EHomeDirName(basename(testHome)) ||
-        basename(testHome).startsWith("zcode-virtual-project-e2e-")
+        basename(testHome).startsWith("ling-virtual-project-e2e-")
       )
     )
       throw new Error("isolated temporary E2E HOME required");
@@ -686,7 +686,7 @@ describe("虚拟项目", () => {
       throw new Error(String(error) + JSON.stringify(geometry));
     }
     const readSettings = async () =>
-      JSON.parse(await readFile(join(testHome, ".zcode/v2/setting.json"), "utf8"));
+      JSON.parse(await readFile(join(testHome, ".ling/v2/setting.json"), "utf8"));
     await browser.waitUntil(async () =>
       (await readSettings()).lastWorkspaceSession.some(
         (entry: { workspacePath: string }) => entry.workspacePath === "/e2e/offline-root",
@@ -736,7 +736,7 @@ describe("虚拟项目", () => {
       // `.e2e-home-` 把隔离 HOME 误判为日常目录；改用 isE2EHomeDirName，只接受 `.e2e-home` 与 `.e2e-home-*` 两种布局。
       !(
         isE2EHomeDirName(basename(testHome)) ||
-        basename(testHome).startsWith("zcode-virtual-project-e2e-")
+        basename(testHome).startsWith("ling-virtual-project-e2e-")
       )
     )
       throw new Error("isolated E2E HOME required");
@@ -789,7 +789,7 @@ describe("虚拟项目", () => {
           }
         });
       });
-      const dbPath = join(testHome, ".zcode/v2/tasks-index.sqlite");
+      const dbPath = join(testHome, ".ling/v2/tasks-index.sqlite");
       const db = new DatabaseSync(dbPath);
       try {
         db.prepare("INSERT INTO hosts(host_id,kind,target_json,membership_id) VALUES(?,?,?,?)").run(
@@ -832,13 +832,13 @@ describe("虚拟项目", () => {
         browser.execute(() => {
           const state = (
             window as Window & {
-              __zcodeTabStoreE2E?: {
+              __lingTabStoreE2E?: {
                 getState(): {
                   tabs: { workspacePath?: string; workspaceIdentity?: string; kind?: string }[];
                 };
               };
             }
-          ).__zcodeTabStoreE2E?.getState();
+          ).__lingTabStoreE2E?.getState();
           return state?.tabs.map((tab) => tab.workspaceIdentity || tab.workspacePath || tab.kind);
         });
       const tabs = await readTabs();
@@ -893,7 +893,7 @@ describe("虚拟项目", () => {
       await $('[data-testid="virtual-project-save"]').click();
       const renamed = $('[data-project-name="E2E_VP08_URL_RENAMED"]');
       await renamed.waitForDisplayed();
-      const remoteDb = new DatabaseSync(join(serverHome, ".zcode/v2/tasks-index.sqlite"), {
+      const remoteDb = new DatabaseSync(join(serverHome, ".ling/v2/tasks-index.sqlite"), {
         readOnly: true,
       });
       try {
@@ -950,13 +950,13 @@ describe("虚拟项目", () => {
       await $(`[data-testid="${TID_V4_COMPOSER_INPUT}"]`).waitForDisplayed();
       const draftOwner = await browser.execute(() => {
         const testWindow = window as Window & {
-          __zcodeTabStoreE2E?: {
+          __lingTabStoreE2E?: {
             getState(): {
               activeWorkspacePath: string | null;
               activeWorkspaceIdentity?: string | null;
             };
           };
-          __zcodeSessionStoreE2E?: {
+          __lingSessionStoreE2E?: {
             getState(): {
               getWorkspaceState(
                 path: string,
@@ -965,9 +965,9 @@ describe("虚拟项目", () => {
             };
           };
         };
-        const tabs = testWindow.__zcodeTabStoreE2E?.getState();
+        const tabs = testWindow.__lingTabStoreE2E?.getState();
         const draft = tabs?.activeWorkspacePath
-          ? testWindow.__zcodeSessionStoreE2E
+          ? testWindow.__lingSessionStoreE2E
               ?.getState()
               .getWorkspaceState(
                 tabs.activeWorkspacePath,
@@ -999,7 +999,7 @@ describe("虚拟项目", () => {
       expect(JSON.stringify(captured.requestJson).includes("E2E_VP17_REMOTE_EXTRA_SKILL")).toBe(
         true,
       );
-      const remoteFacts = new DatabaseSync(join(serverHome, ".zcode/v2/tasks-index.sqlite"), {
+      const remoteFacts = new DatabaseSync(join(serverHome, ".ling/v2/tasks-index.sqlite"), {
         readOnly: true,
       });
       let remoteTaskId: string;
@@ -1112,7 +1112,7 @@ describe("虚拟项目", () => {
       await $('//*[normalize-space(.)="E2E_VP18_READY" and not(*)]').waitForDisplayed({
         reverse: true,
       });
-      const archiveFacts = new DatabaseSync(join(serverHome, ".zcode/v2/tasks-index.sqlite"), {
+      const archiveFacts = new DatabaseSync(join(serverHome, ".ling/v2/tasks-index.sqlite"), {
         readOnly: true,
       });
       try {
@@ -1124,7 +1124,7 @@ describe("虚拟项目", () => {
         archiveFacts.close();
       }
 
-      await $('[data-project-name="ZCodeProject"]')
+      await $('[data-project-name="LingProject"]')
         .$('[data-testid="virtual-project-create-task"]')
         .click();
       await waitForWorkspaceApp(DEFAULT_WORKSPACE, 30_000);
@@ -1150,7 +1150,7 @@ describe("虚拟项目", () => {
       try {
         await browser.saveScreenshot(join(process.env.LING_E2E_ARTIFACT_DIR!, "VP17-final.png"));
         // 测试服务退出前回到本地，防止后续用例被已关闭 Source 的活动 tab 阻塞。
-        await $('[data-project-name="ZCodeProject"]')
+        await $('[data-project-name="LingProject"]')
           .$('[data-testid="virtual-project-create-task"]')
           .click();
         await waitForWorkspaceApp(DEFAULT_WORKSPACE, 30_000);
@@ -1165,7 +1165,7 @@ describe("虚拟项目", () => {
           await once(child, "exit");
         }
       }
-      const factsDb = new DatabaseSync(join(serverHome, ".zcode/v2/tasks-index.sqlite"), {
+      const factsDb = new DatabaseSync(join(serverHome, ".ling/v2/tasks-index.sqlite"), {
         readOnly: true,
       });
       try {
@@ -1202,13 +1202,13 @@ describe("虚拟项目", () => {
     const readDraft = () =>
       browser.execute(() => {
         const bridge = window as Window & {
-          __zcodeTabStoreE2E?: {
+          __lingTabStoreE2E?: {
             getState(): {
               activeWorkspacePath: string | null;
               activeWorkspaceIdentity?: string | null;
             };
           };
-          __zcodeSessionStoreE2E?: {
+          __lingSessionStoreE2E?: {
             getState(): {
               getWorkspaceState(
                 path: string,
@@ -1217,10 +1217,10 @@ describe("虚拟项目", () => {
             };
           };
         };
-        const tabs = bridge.__zcodeTabStoreE2E?.getState();
+        const tabs = bridge.__lingTabStoreE2E?.getState();
         const path = tabs?.activeWorkspacePath;
         const state = path
-          ? bridge.__zcodeSessionStoreE2E
+          ? bridge.__lingSessionStoreE2E
               ?.getState()
               .getWorkspaceState(path, tabs?.activeWorkspaceIdentity ?? undefined)
           : undefined;
@@ -1241,7 +1241,7 @@ describe("虚拟项目", () => {
     expect(second.path).toBe(first.path);
     const testHome = process.env.LING_E2E_HOME_DIR!;
     await browser.waitUntil(async () => {
-      const settings = JSON.parse(await readFile(join(testHome, ".zcode/v2/setting.json"), "utf8"));
+      const settings = JSON.parse(await readFile(join(testHome, ".ling/v2/setting.json"), "utf8"));
       return settings.lastActiveWorkspace?.workspacePath === second.path;
     });
     // 此场景使用内存登录夹具；刷新后沿已有真实 API key 入口恢复认证，再检查原目录。
@@ -1278,7 +1278,7 @@ describe("虚拟项目", () => {
     });
     // 从草稿新建项目会初始化主目录；恢复必须选回实际 roots，不能再次用空 roots 比较。
     const db = new DatabaseSync(
-      join(process.env.LING_E2E_HOME_DIR!, ".zcode/v2/tasks-index.sqlite"),
+      join(process.env.LING_E2E_HOME_DIR!, ".ling/v2/tasks-index.sqlite"),
       { readOnly: true },
     );
     let restoreRoots: string[];
@@ -1314,7 +1314,7 @@ describe("虚拟项目", () => {
       // `.e2e-home-` 把隔离 HOME 误判为日常目录；改用 isE2EHomeDirName，只接受 `.e2e-home` 与 `.e2e-home-*` 两种布局。
       !(
         isE2EHomeDirName(basename(testHome)) ||
-        basename(testHome).startsWith("zcode-virtual-project-e2e-")
+        basename(testHome).startsWith("ling-virtual-project-e2e-")
       )
     )
       throw new Error("隔离 HOME required");
@@ -1338,9 +1338,9 @@ describe("虚拟项目", () => {
       browser.execute(() => {
         const store = (
           window as Window & {
-            __zcodeTabStoreE2E?: { getState(): { tabs: Array<{ workspacePath?: string }> } };
+            __lingTabStoreE2E?: { getState(): { tabs: Array<{ workspacePath?: string }> } };
           }
-        ).__zcodeTabStoreE2E;
+        ).__lingTabStoreE2E;
         return (
           store
             ?.getState()

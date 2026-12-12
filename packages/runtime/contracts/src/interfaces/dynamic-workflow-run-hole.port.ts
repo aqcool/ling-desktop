@@ -5,13 +5,13 @@
 // （dynamic-workflow-run-retune.port.ts）：快照上的留白条目、`fillHole` 的请求与结果住在这里，端口
 // 方法本身仍在 DynamicWorkflowRunPort 上；公开名一个不改，主端口文件 `export type *` 再导出。
 // spec：docs/dynamic-workflow/launch.md「The `FillWorkflowHole` tool」；
-// tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Holes」。
+// tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Holes」。
 
 import type { SessionId, ToolCallId } from "./shared.js";
 import type { TraceContext } from "../tracing/tracer.js";
 
 /**
- * 一处留白在快照上的投影（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「The run snapshot」）：
+ * 一处留白在快照上的投影（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「The run snapshot」）：
  * 由 `hole-reached` / `hole-filled` 事件加引擎内存里的停驻表投影——**`waiting` 只在引擎说它在等时**
  * 成立（进程亡故后没有 promise 在等，单靠事件会把一个没人问的留白报成在等），`filled` 来自事件。
  * 零条时整字段缺席，≤32。

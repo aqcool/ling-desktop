@@ -1,5 +1,5 @@
 /**
- * 假 provider 服务器的 wire 帧（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）：Anthropic
+ * 假 provider 服务器的 wire 帧（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）：Anthropic
  * Messages 与 OpenAI chat completions 两套成功帧 / 流内错误帧 / 业务错误体。故障层与格式无关，
  * 只有这里分两套；写法参考 adapters/tests/model-execution.test.ts 的 `sseFrame`（家规不跨包引用
  * 测试树，所以重写一遍）。

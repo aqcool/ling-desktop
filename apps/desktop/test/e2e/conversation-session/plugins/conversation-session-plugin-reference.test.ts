@@ -36,10 +36,10 @@ import {
   openPluginSettings,
 } from "#e2e/helpers/plugin-management-lifecycle";
 
-const PLUGIN_STABLE_ID = "skill-creator@zcode-plugins-official";
-const STORE_TRY_PLUGIN_STABLE_ID = "zcode-guide@zcode-plugins-official";
+const PLUGIN_STABLE_ID = "skill-creator@ling-plugins-official";
+const STORE_TRY_PLUGIN_STABLE_ID = "ling-guide@ling-plugins-official";
 const STORE_TRY_PLUGIN_ICON =
-  "https://cdn-zcode.z.ai/zcode/official-plugin/assets/zcode-guide/icon.png";
+  "https://cdn-ling.z.ai/ling/official-plugin/assets/ling-guide/icon.png";
 const PROMPT_MARKER = "E2E_PLUGIN_REFERENCE";
 const REPLY_MARKER = "PLUGIN_REFERENCE_REPLY_OK";
 const NOTE_RELATIVE_PATH = "plugin-reference-e2e/note.md";
@@ -81,9 +81,9 @@ async function readPluginMentionPresentation(pluginId: string): Promise<{
 async function focusV4Composer(): Promise<void> {
   await browser.execute((inputTestId) => {
     const input = document.querySelector<
-      HTMLElement & { __zcodeLexicalInputE2E?: { focus: () => void } }
+      HTMLElement & { __lingLexicalInputE2E?: { focus: () => void } }
     >(`[data-testid="${inputTestId}"]`);
-    input?.__zcodeLexicalInputE2E?.focus();
+    input?.__lingLexicalInputE2E?.focus();
   }, TID_V4_COMPOSER_INPUT);
 }
 
@@ -98,7 +98,7 @@ describe("PLG plugin 引用：@ 面板 plugins 分组与 plugin_reference remind
   });
 
   it("@ 面板展示 plugins 分组候选，选中后插入 canonical plugin:// markdown", async () => {
-    await setInputValueByTestIdDom(TID_V4_COMPOSER_INPUT, "@zcode-guide", {
+    await setInputValueByTestIdDom(TID_V4_COMPOSER_INPUT, "@ling-guide", {
       timeout: 15000,
       timeoutMsg: "v4 composer 输入框没有出现或不可输入",
     });
@@ -129,7 +129,7 @@ describe("PLG plugin 引用：@ 面板 plugins 分组与 plugin_reference remind
     expect(await readPluginMentionPresentation(STORE_TRY_PLUGIN_STABLE_ID)).toEqual({
       found: true,
       iconSrc: STORE_TRY_PLUGIN_ICON,
-      label: "zcode-guide",
+      label: "ling-guide",
     });
     await captureEvidence("02-composer-plugin-chip");
 
@@ -163,17 +163,17 @@ describe("PLG plugin 引用：@ 面板 plugins 分组与 plugin_reference remind
     );
     const tryNowText = (await getV4ComposerText()) ?? "";
     for (const prompt of [
-      "How do I configure MCP servers in ZCode?",
-      "Diagnose my current ZCode setup",
-      "ZCode 里怎么配置 MCP 服务器？",
-      "帮我诊断当前的 ZCode 配置",
+      "How do I configure MCP servers in Ling?",
+      "Diagnose my current Ling setup",
+      "Ling 里怎么配置 MCP 服务器？",
+      "帮我诊断当前的 Ling 配置",
     ]) {
       expect(tryNowText).not.toContain(prompt);
     }
     const tryNowMention = await readPluginMentionPresentation(STORE_TRY_PLUGIN_STABLE_ID);
     expect(tryNowMention.found).toBe(true);
     expect(tryNowMention.iconSrc).toBe(STORE_TRY_PLUGIN_ICON);
-    expect(["ZCode Guide", "ZCode 使用指南"]).toContain(tryNowMention.label);
+    expect(["Ling Guide", "Ling 使用指南"]).toContain(tryNowMention.label);
     await captureEvidence("04-plugin-store-try-now-draft");
 
     // 回归守卫：Try now 只预填引用、没有尾随文本时，光标会落在 mention token 内部，
@@ -210,10 +210,10 @@ describe("PLG plugin 引用：@ 面板 plugins 分组与 plugin_reference remind
         return (
           text.includes(`plugin://${STORE_TRY_PLUGIN_STABLE_ID}`) &&
           [
-            "How do I configure MCP servers in ZCode?",
-            "Diagnose my current ZCode setup",
-            "ZCode 里怎么配置 MCP 服务器？",
-            "帮我诊断当前的 ZCode 配置",
+            "How do I configure MCP servers in Ling?",
+            "Diagnose my current Ling setup",
+            "Ling 里怎么配置 MCP 服务器？",
+            "帮我诊断当前的 Ling 配置",
           ].some((prompt) => text.includes(prompt))
         );
       },
@@ -225,7 +225,7 @@ describe("PLG plugin 引用：@ 面板 plugins 分组与 plugin_reference remind
     const storeMention = await readPluginMentionPresentation(STORE_TRY_PLUGIN_STABLE_ID);
     expect(storeMention.found).toBe(true);
     expect(storeMention.iconSrc).toBe(STORE_TRY_PLUGIN_ICON);
-    expect(["ZCode Guide", "ZCode 使用指南"]).toContain(storeMention.label);
+    expect(["Ling Guide", "Ling 使用指南"]).toContain(storeMention.label);
     await captureEvidence("03-plugin-store-try-draft");
 
     // 试用只预填，不自动发送；保持 draft 且手动清空，避免影响 wire 用例。

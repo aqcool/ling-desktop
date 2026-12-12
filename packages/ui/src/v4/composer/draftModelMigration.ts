@@ -25,8 +25,8 @@ export type DraftModelMigrationDecision =
       readonly selection: ModelSelection;
     };
 
-const MARKER_KEY_PREFIX = "zcode-draft-model-migration:v1:";
-const NOTICE_KEY = "zcode-draft-model-migration-notice:v1";
+const MARKER_KEY_PREFIX = "ling-draft-model-migration:v1:";
+const NOTICE_KEY = "ling-draft-model-migration-notice:v1";
 
 export function decideDraftModelMigration(input: {
   readonly rule: DraftModelMigrationRule;

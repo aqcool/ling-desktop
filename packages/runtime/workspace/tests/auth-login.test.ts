@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { HttpClientPort, HttpClientRequest, HttpClientResponse } from "@ling/contracts";
 import {
   SHARED_LING_CREDENTIAL_KEYS,
-  createSharedZCodeCredentialStore,
+  createSharedLingCredentialStore,
 } from "@ling/adapters/auth";
 import { BUILTIN_MODEL_PROVIDER_IDS } from "@ling/shared";
 import { createSystemCredentialCipher } from "@ling/shared/credential-security";
@@ -19,21 +19,21 @@ import {
 import {
   configureCodingPlanApiKey,
   hasConfiguredStandaloneCodingPlan,
-  loginZCodeCli,
-  logoutZCodeCli,
+  loginLingCli,
+  logoutLingCli,
 } from "../src/auth-login.js";
 
 const TEST_ENV = {
   LING_CREDENTIAL_SECRET: "bootstrap-test-secret",
   LING_BUILTIN_PROVIDER_CONFIG_FILE: fileURLToPath(
-    new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+    new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
   ),
 };
 
-describe("ZCode CLI login", () => {
+describe("Ling CLI login", () => {
   it("没有任何 Standalone 账号凭据时不会误报已配置 Coding Plan", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-no-login-"));
-    const credentialStore = createSharedZCodeCredentialStore({
+    const dir = await mkdtemp(join(tmpdir(), "ling-no-login-"));
+    const credentialStore = createSharedLingCredentialStore({
       baseDir: dir,
       env: TEST_ENV,
     });
@@ -46,12 +46,12 @@ describe("ZCode CLI login", () => {
     }
   });
 
-  it("uses the production ZCode endpoint by default for OAuth init", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-endpoint-"));
+  it("uses the production Ling endpoint by default for OAuth init", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "ling-login-endpoint-"));
     const filePath = join(dir, "credentials.json");
     // Bug 原因：未注入 store 时会访问真实用户目录，失败的登录也会先用测试密钥迁移旧凭据。
     // 显式绑定临时文件，避免只模拟 HTTP 却漏掉了持久化副作用。
-    const credentialStore = createSharedZCodeCredentialStore({ filePath, env: TEST_ENV });
+    const credentialStore = createSharedLingCredentialStore({ filePath, env: TEST_ENV });
     const httpClient = new FakeHttpClient([
       jsonResponse({
         code: 0,
@@ -76,7 +76,7 @@ describe("ZCode CLI login", () => {
     try {
       await writeFile(filePath, JSON.stringify({ fixture: "existing-credential" }));
       await expect(
-        loginZCodeCli({
+        loginLingCli({
           credentialStore,
           env: TEST_ENV,
           httpClient,
@@ -100,10 +100,10 @@ describe("ZCode CLI login", () => {
   });
 
   it("polls OAuth, stores account credentials, and updates the configured default", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-"));
+    const dir = await mkdtemp(join(tmpdir(), "ling-login-"));
     const credentialsBaseDir = join(dir, "home");
     const personalProviderConfigPath = join(dir, "provider_config.json");
-    const credentialStore = createSharedZCodeCredentialStore({
+    const credentialStore = createSharedLingCredentialStore({
       baseDir: credentialsBaseDir,
       env: TEST_ENV,
     });
@@ -173,7 +173,7 @@ describe("ZCode CLI login", () => {
         code: 200,
         data: {
           apiKey: "zai-api-key",
-          name: "zcode-api-key",
+          name: "ling-api-key",
         },
       }),
       jsonResponse({
@@ -190,7 +190,7 @@ describe("ZCode CLI login", () => {
     let authorizeUrl = "";
 
     try {
-      const result = await loginZCodeCli({
+      const result = await loginLingCli({
         credentialStore,
         env: TEST_ENV,
         httpClient,
@@ -228,7 +228,7 @@ describe("ZCode CLI login", () => {
       expect(await credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken)).toBe(
         "zai-access-token",
       );
-      expect(await credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.zcodeJwtToken)).toBe(
+      expect(await credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.lingJwtToken)).toBe(
         "jwt-token",
       );
       expect(
@@ -254,8 +254,8 @@ describe("ZCode CLI login", () => {
   });
 
   it("clears shared ZAI credentials and standalone account access on logout", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-logout-"));
-    const credentialStore = createSharedZCodeCredentialStore({
+    const dir = await mkdtemp(join(tmpdir(), "ling-logout-"));
+    const credentialStore = createSharedLingCredentialStore({
       baseDir: dir,
       env: TEST_ENV,
     });
@@ -282,7 +282,7 @@ describe("ZCode CLI login", () => {
         [accountProviderCredentialKey]: "coding-plan-key",
       });
 
-      const result = await logoutZCodeCli({ credentialStore, env: TEST_ENV });
+      const result = await logoutLingCli({ credentialStore, env: TEST_ENV });
 
       expect(result.credentialsPath).toBe(credentialStore.filePath);
       expect(await credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken)).toBeNull();
@@ -301,8 +301,8 @@ describe("ZCode CLI login", () => {
   });
 
   it.each(["oauth", undefined])("退出不解密来源为 %s 的历史旧 Key", async (source) => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-logout-legacy-"));
-    const credentialStore = createSharedZCodeCredentialStore({ baseDir: dir, env: TEST_ENV });
+    const dir = await mkdtemp(join(tmpdir(), "ling-logout-legacy-"));
+    const credentialStore = createSharedLingCredentialStore({ baseDir: dir, env: TEST_ENV });
     const providerId = BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan;
     const legacyKey = standaloneAccountProviderCredentialKey({
       providerId,
@@ -317,7 +317,7 @@ describe("ZCode CLI login", () => {
       const raw = JSON.parse(await readFile(credentialStore.filePath, "utf8"));
       raw[legacyKey] = "enc:v1:broken-legacy-key";
       await writeFile(credentialStore.filePath, JSON.stringify(raw));
-      await expect(logoutZCodeCli({ credentialStore, env: TEST_ENV })).resolves.toMatchObject({
+      await expect(logoutLingCli({ credentialStore, env: TEST_ENV })).resolves.toMatchObject({
         credentialsPath: credentialStore.filePath,
       });
       expect(await credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken)).toBeNull();
@@ -333,16 +333,16 @@ describe("ZCode CLI login", () => {
   });
 
   it("manual Coding Plan API Key uses the same Account Access and Selection facts", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-api-key-login-"));
-    const credentialStore = createSharedZCodeCredentialStore({
+    const dir = await mkdtemp(join(tmpdir(), "ling-api-key-login-"));
+    const credentialStore = createSharedLingCredentialStore({
       baseDir: join(dir, "home"),
       env: TEST_ENV,
     });
     const personalProviderConfigPath = join(dir, "provider_config.json");
-    const zcodeBuiltinProviderConfigPath = join(dir, "zcode-builtin.json");
+    const lingBuiltinProviderConfigPath = join(dir, "ling-builtin.json");
     const configuredProviderId = "configured-bigmodel-individual";
     await writeFile(
-      zcodeBuiltinProviderConfigPath,
+      lingBuiltinProviderConfigPath,
       JSON.stringify({
         schemaVersion: 1,
         revision: 1,
@@ -381,7 +381,7 @@ describe("ZCode CLI login", () => {
         credentialStore,
         env: {
           ...TEST_ENV,
-          LING_BUILTIN_PROVIDER_CONFIG_FILE: zcodeBuiltinProviderConfigPath,
+          LING_BUILTIN_PROVIDER_CONFIG_FILE: lingBuiltinProviderConfigPath,
         },
         personalProviderConfigPath,
         providerId: "bigmodel",
@@ -397,7 +397,7 @@ describe("ZCode CLI login", () => {
           credentialStore,
           env: {
             ...TEST_ENV,
-            LING_BUILTIN_PROVIDER_CONFIG_FILE: zcodeBuiltinProviderConfigPath,
+            LING_BUILTIN_PROVIDER_CONFIG_FILE: lingBuiltinProviderConfigPath,
           },
         }),
       ).resolves.toBe(true);
@@ -409,8 +409,8 @@ describe("ZCode CLI login", () => {
   for (const providerId of ["zai", "bigmodel"] as const) {
     for (const pauseAt of ["credential-lock", "config-lock"] as const) {
       it(`${providerId} API Key 登录在 ${pauseAt} 期间恢复后不得提交旧凭据或默认配置`, async () => {
-        const dir = await mkdtemp(join(tmpdir(), "zcode-manual-login-recovery-"));
-        const credentialStore = createSharedZCodeCredentialStore({ baseDir: dir, env: TEST_ENV });
+        const dir = await mkdtemp(join(tmpdir(), "ling-manual-login-recovery-"));
+        const credentialStore = createSharedLingCredentialStore({ baseDir: dir, env: TEST_ENV });
         const personalProviderConfigPath = join(dir, "provider_config.json");
         const original = JSON.stringify({
           schemaVersion: 1,
@@ -490,8 +490,8 @@ describe("ZCode CLI login", () => {
     }
     for (const pauseAt of ["init", "poll", "material", "config-lock"] as const) {
       it(`${providerId} 在 ${pauseAt} 等待期间恢复凭据库后拒绝旧登录，新登录仍可成功`, async () => {
-        const dir = await mkdtemp(join(tmpdir(), "zcode-login-recovery-"));
-        const credentialStore = createSharedZCodeCredentialStore({ baseDir: dir, env: TEST_ENV });
+        const dir = await mkdtemp(join(tmpdir(), "ling-login-recovery-"));
+        const credentialStore = createSharedLingCredentialStore({ baseDir: dir, env: TEST_ENV });
         const personalProviderConfigPath = join(dir, "provider_config.json");
         const originalConfig = JSON.stringify({
           schemaVersion: 1,
@@ -585,7 +585,7 @@ describe("ZCode CLI login", () => {
           await writeFile(personalProviderConfigPath, originalConfig);
           if (pauseAt === "config-lock")
             unlockConfig = await acquireFileLock(personalProviderConfigPath, [], 0, 10000);
-          const pending = loginZCodeCli(options()).then(
+          const pending = loginLingCli(options()).then(
             (result) => ({ result }),
             (error: unknown) => ({ error }),
           );
@@ -611,7 +611,7 @@ describe("ZCode CLI login", () => {
           });
           expect(await readFile(credentialStore.filePath, "utf8")).toBe("{}");
           expect(await readFile(personalProviderConfigPath, "utf8")).toBe(originalConfig);
-          await expect(loginZCodeCli(options())).resolves.toMatchObject({ providerId });
+          await expect(loginLingCli(options())).resolves.toMatchObject({ providerId });
           expect(await credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.activeProvider)).toBe(
             providerId,
           );
@@ -627,8 +627,8 @@ describe("ZCode CLI login", () => {
   }
 
   it("reports failed and expired OAuth flows as retryable login errors", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-failure-"));
-    const credentialStore = createSharedZCodeCredentialStore({ baseDir: dir, env: TEST_ENV });
+    const dir = await mkdtemp(join(tmpdir(), "ling-login-failure-"));
+    const credentialStore = createSharedLingCredentialStore({ baseDir: dir, env: TEST_ENV });
     const failedClient = new FakeHttpClient([
       jsonResponse({
         code: 0,
@@ -652,7 +652,7 @@ describe("ZCode CLI login", () => {
 
     try {
       await expect(
-        loginZCodeCli({
+        loginLingCli({
           credentialStore,
           env: TEST_ENV,
           httpClient: failedClient,
@@ -680,7 +680,7 @@ describe("ZCode CLI login", () => {
       ]);
 
       await expect(
-        loginZCodeCli({
+        loginLingCli({
           credentialStore,
           env: TEST_ENV,
           httpClient: expiredClient,
@@ -698,8 +698,8 @@ describe("ZCode CLI login", () => {
   });
 
   it("本机时钟比服务端快 394 秒时按 init 响应的 server_time 计算剩余寿命", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-clock-skew-"));
-    const credentialStore = createSharedZCodeCredentialStore({ baseDir: dir, env: TEST_ENV });
+    const dir = await mkdtemp(join(tmpdir(), "ling-login-clock-skew-"));
+    const credentialStore = createSharedLingCredentialStore({ baseDir: dir, env: TEST_ENV });
     const serverTime = Date.parse("2026-11-12T03:21:58Z") / 1_000;
     const httpClient = new FakeHttpClient([
       jsonResponse({
@@ -719,7 +719,7 @@ describe("ZCode CLI login", () => {
     try {
       // 修复前用本机时间计算剩余寿命为 300 − 394 秒，init 后直接报 auth_timeout，不会发出查询。
       await expect(
-        loginZCodeCli({
+        loginLingCli({
           credentialStore,
           env: TEST_ENV,
           httpClient,
@@ -736,8 +736,8 @@ describe("ZCode CLI login", () => {
   });
 
   it("服务端以 3004 结束 flow 时报告可重试的 auth_timeout", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-invalid-flow-"));
-    const credentialStore = createSharedZCodeCredentialStore({ baseDir: dir, env: TEST_ENV });
+    const dir = await mkdtemp(join(tmpdir(), "ling-login-invalid-flow-"));
+    const credentialStore = createSharedLingCredentialStore({ baseDir: dir, env: TEST_ENV });
     try {
       // 服务端过期后返回 HTTP 400；也兼容 HTTP 200 的业务错误形态。
       for (const status of [400, 200]) {
@@ -755,7 +755,7 @@ describe("ZCode CLI login", () => {
           jsonResponse({ code: 3004, msg: "invalid_flow" }, { status }),
         ]);
         await expect(
-          loginZCodeCli({
+          loginLingCli({
             credentialStore,
             env: TEST_ENV,
             httpClient,
@@ -772,12 +772,12 @@ describe("ZCode CLI login", () => {
   });
 
   it("系统凭据库不可用时在 OAuth init 前失败，不展示授权地址", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-store-unavailable-"));
+    const dir = await mkdtemp(join(tmpdir(), "ling-login-store-unavailable-"));
     const filePath = join(dir, "credentials.json");
     // 不配置受管密钥：空库在首次写入时才访问系统库，拒绝访问模拟锁定或缺少 Secret Service。
     const env = {};
     const keyStoreCalls: string[] = [];
-    const credentialStore = createSharedZCodeCredentialStore({
+    const credentialStore = createSharedLingCredentialStore({
       cipher: createSystemCredentialCipher({
         env,
         filePath,
@@ -822,7 +822,7 @@ describe("ZCode CLI login", () => {
 
     try {
       await expect(
-        loginZCodeCli({
+        loginLingCli({
           apiKeyResolver: {
             clear() {},
             resolve: async () => "test-pat",
@@ -833,7 +833,7 @@ describe("ZCode CLI login", () => {
               projectId: "project",
             }),
           },
-          baseUrl: "https://zcode.example/api/v1",
+          baseUrl: "https://ling.example/api/v1",
           credentialStore,
           env,
           httpClient,
@@ -856,8 +856,8 @@ describe("ZCode CLI login", () => {
   });
 
   it("aborts a ZAI OAuth login while waiting for authorization", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-login-abort-"));
-    const credentialStore = createSharedZCodeCredentialStore({ baseDir: dir, env: TEST_ENV });
+    const dir = await mkdtemp(join(tmpdir(), "ling-login-abort-"));
+    const credentialStore = createSharedLingCredentialStore({ baseDir: dir, env: TEST_ENV });
     const abortController = new AbortController();
     let sleepStarted: (() => void) | undefined;
     const sleepPromise = new Promise<void>((resolve) => {
@@ -885,7 +885,7 @@ describe("ZCode CLI login", () => {
     ]);
 
     try {
-      const loginPromise = loginZCodeCli({
+      const loginPromise = loginLingCli({
         abortSignal: abortController.signal,
         credentialStore,
         env: TEST_ENV,
@@ -936,6 +936,6 @@ function jsonResponse(body: unknown, init: { status?: number } = {}): HttpClient
     },
     status: init.status ?? 200,
     statusText: init.status && init.status >= 400 ? "Bad Request" : "OK",
-    url: "https://zcode.example/api/v1",
+    url: "https://ling.example/api/v1",
   };
 }

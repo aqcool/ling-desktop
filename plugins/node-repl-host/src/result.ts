@@ -3,8 +3,8 @@ import {
   LING_MCP_NODE_REPL_CUA_APP_META_KEY,
 } from "@ling/contracts/mcp";
 const isOfficialCuaImageRefText = (_text: string) => false;
-const OFFICIAL_CUA_FRAME_INTEGRITY_META_KEY = "zcode/cuaFrameIntegrity";
-const CUA_APP_ASSOCIATIONS_META_KEY = "zcode/cuaAppAssociations";
+const OFFICIAL_CUA_FRAME_INTEGRITY_META_KEY = "ling/cuaFrameIntegrity";
+const CUA_APP_ASSOCIATIONS_META_KEY = "ling/cuaAppAssociations";
 import {
   matchBrowserScreenshotImageIndices,
   type NodeReplRunResult,
@@ -60,7 +60,7 @@ function parseEmbeddedMcpResult(value: string): EmbeddedMcpResult | undefined {
  * 被 exact-raster 门按「每个结果只允许一张最终 raster」把整帧原子否决 —— 模型一张都没拿到。
  *
  * 「最新者胜」本来就是 producer 的既定语义：坐标只对最新那张 raster 有效
- * （zcode-cua 的 frame-pixel-latest-only 测试即此契约），旧帧对模型没有使用价值。
+ * （ling-cua 的 frame-pixel-latest-only 测试即此契约），旧帧对模型没有使用价值。
  * 所以这里保留最后一对 image/authority、丢掉更早的，与契约一致，不是放宽门禁 ——
  * 真正的两张不同 raster 同时有效仍然不被允许。
  *
@@ -137,8 +137,8 @@ export function toMcpRunResult(
   if (cuaApp) responseMeta[LING_MCP_NODE_REPL_CUA_APP_META_KEY] = cuaApp;
   // 同款处置：core 据这两个键给会话打 browser_use / computer_use 标签。cell 经可写 meta 通道写的同名键
   // 一律丢弃，只按两个 broker 记进账本的事实写回（session-features-header.md「BUA/CUA 标签的补充规则」）。
-  delete responseMeta["zcode/nodeReplBrowserUse"];
-  delete responseMeta["zcode/nodeReplComputerUse"];
+  delete responseMeta["ling/nodeReplBrowserUse"];
+  delete responseMeta["ling/nodeReplComputerUse"];
   const { content: structuredContent, frameIntegrity } = keepLatestCuaFrame(structuredResults);
   // 静默截图也带校验信息，按调用顺序合并会覆盖可见帧；只取和保留图片同一结果的校验信息。
   if (frameIntegrity !== undefined && !run.error) {
@@ -243,7 +243,7 @@ export function toMcpRunResult(
           _meta: {
             ...responseMeta,
             ...((run.images?.length ?? 0) > 0 || structuredContent.some((block) => block.type === "image")
-              ? { "zcode/nodeReplEmittedImage": true }
+              ? { "ling/nodeReplEmittedImage": true }
               : {}),
             ...(browserScreenshotContentIndices && browserScreenshotContentIndices.length > 0
               ? {

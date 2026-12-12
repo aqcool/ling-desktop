@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { resolveZCodeEndpointOrigin } from "@ling/shared/zcodeEndpoint";
+import { resolveLingEndpointOrigin } from "@ling/shared/lingEndpoint";
 import { pdfJsCMapsPlugin } from "../../packages/ui/vite/pdfJsCMapsPlugin.js";
 import { getBuildMetadata } from "./scripts/build-metadata.mjs";
 import { createKubaiRendererIconsPlugin } from "./scripts/kubai-renderer-icons.mjs";
@@ -58,7 +58,7 @@ export const desktopRendererDependencyAliases = {
   "lucide-react": resolveInstalledPackageRoot("lucide-react"),
 } as const;
 
-function resolveZCodeEnv(value: string | undefined): "test" | "production" {
+function resolveLingEnv(value: string | undefined): "test" | "production" {
   return value?.trim().toLowerCase() === "production" ? "production" : "test";
 }
 
@@ -172,23 +172,23 @@ export default defineConfig(({ command, mode }) => {
   // `.env*` 只提供链接常量；当前产品环境由启动脚本或 CI 注入 LING_ENV。
   const env = loadEnv(mode, "../..", "");
   const repoRoot = resolve(__dirname, "../..");
-  const zcodeEnv = resolveZCodeEnv(env.LING_ENV);
+  const lingEnv = resolveLingEnv(env.LING_ENV);
   // 安装包身份与后端环境分轴；renderer 用它决定是否展示更新入口。
-  const zcodeProductFlavor = resolveDesktopProductFlavor({
+  const lingProductFlavor = resolveDesktopProductFlavor({
     ...process.env,
     ...env,
-    LING_ENV: zcodeEnv,
+    LING_ENV: lingEnv,
   });
   const e2eCoverageEnabled =
     env.LING_E2E_COVERAGE === "1" || process.env.LING_E2E_COVERAGE === "1";
   const e2eStoreBridgeEnabled =
     env.VITE_LING_E2E_STORE_BRIDGE === "1" || process.env.VITE_LING_E2E_STORE_BRIDGE === "1";
-  const zcodeEndpointOrigin = resolveZCodeEndpointOrigin({
-    env: zcodeEnv,
+  const lingEndpointOrigin = resolveLingEndpointOrigin({
+    env: lingEnv,
     envBaseOrigin:
       env.LING_BASE_URL ??
       env.LING_ENDPOINT_ORIGIN ??
-      (zcodeEnv === "production" ? env.LING_PRODUCTION_BASE_URL : env.LING_TEST_BASE_URL),
+      (lingEnv === "production" ? env.LING_PRODUCTION_BASE_URL : env.LING_TEST_BASE_URL),
   });
   const codingPlanWebviewOrigin =
     env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? process.env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? "";
@@ -228,13 +228,13 @@ export default defineConfig(({ command, mode }) => {
       __LING_MIN_COMPATIBLE_VERSION__: JSON.stringify(buildMetadata.minCompatibleVersion),
       __LING_COMMIT__: JSON.stringify(buildMetadata.buildCommitId),
       __LING_BUILD_TIME__: JSON.stringify(buildMetadata.buildTime),
-      __LING_ENV__: JSON.stringify(zcodeEnv),
-      __LING_PRODUCT_FLAVOR__: JSON.stringify(zcodeProductFlavor),
+      __LING_ENV__: JSON.stringify(lingEnv),
+      __LING_PRODUCT_FLAVOR__: JSON.stringify(lingProductFlavor),
       ...buildTimeConfigDefines,
       __LING_LOCAL_DEVELOPMENT_RUNTIME__: JSON.stringify(mode !== "production"),
-      "import.meta.env.VITE_LING_BASE_URL": JSON.stringify(zcodeEndpointOrigin),
+      "import.meta.env.VITE_LING_BASE_URL": JSON.stringify(lingEndpointOrigin),
       // 兼容旧 renderer 读取名；新代码统一读 VITE_LING_BASE_URL。
-      "import.meta.env.VITE_LING_ENDPOINT_ORIGIN": JSON.stringify(zcodeEndpointOrigin),
+      "import.meta.env.VITE_LING_ENDPOINT_ORIGIN": JSON.stringify(lingEndpointOrigin),
       "import.meta.env.VITE_CODING_PLAN_WEBVIEW_ORIGIN": JSON.stringify(codingPlanWebviewOrigin),
       "import.meta.env.VITE_REWARDS_WEBVIEW_ORIGIN": JSON.stringify(
         env.VITE_REWARDS_WEBVIEW_ORIGIN ?? process.env.VITE_REWARDS_WEBVIEW_ORIGIN ?? "",

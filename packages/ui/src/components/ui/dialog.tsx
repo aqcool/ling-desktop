@@ -1,6 +1,6 @@
 import { modalSurface } from "@/components/kokonutui/morph-popover.js";
 import * as React from "react";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { cn } from "../lib/utils.js";
@@ -8,7 +8,7 @@ import { Button } from "./button.js";
 import { XIcon } from "lucide-react";
 
 function DialogCloseText() {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   return intl.formatMessage({ id: "common.close" });
 }
 

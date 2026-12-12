@@ -1,23 +1,23 @@
 import { expandCustomCommandPrompt } from "@ling/contracts";
-import { loadZCodeCustomCommand, type ListZCodeCustomCommandsOptions } from "./custom-commands.js";
-import { isReservedZCodeSlashCommandName } from "./slash-command-surface.js";
+import { loadLingCustomCommand, type ListLingCustomCommandsOptions } from "./custom-commands.js";
+import { isReservedLingSlashCommandName } from "./slash-command-surface.js";
 
 const CUSTOM_COMMAND_NOT_FOUND_PATTERN = /not found/i;
 const PROMPT_CUSTOM_COMMAND_PATTERN = /^\/([^\s]+)(?:\s+([\s\S]*))?$/;
 
-export async function resolveZCodeCustomCommandPrompt(
+export async function resolveLingCustomCommandPrompt(
   input: string,
-  options: ListZCodeCustomCommandsOptions = {},
+  options: ListLingCustomCommandsOptions = {},
 ): Promise<string | undefined> {
   const invocation = parsePromptCustomCommandInvocation(input);
   // 保留名（含内置 `workflow`）在这里直接返回 undefined，与「命令不存在」同形：内置命令由
   // builtin-prompt-command.ts 先行展开，这里拒绝的是借同名自定义命令绕过内置语义（或灰度门）的路径。
-  if (!invocation || isReservedZCodeSlashCommandName(invocation.name)) {
+  if (!invocation || isReservedLingSlashCommandName(invocation.name)) {
     return undefined;
   }
 
   try {
-    const command = await loadZCodeCustomCommand({
+    const command = await loadLingCustomCommand({
       ...options,
       name: invocation.name,
     });

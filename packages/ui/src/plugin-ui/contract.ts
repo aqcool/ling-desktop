@@ -6,7 +6,7 @@ import type {
   PluginUiScopeRef,
 } from "@ling/shared/mcp-apps";
 import { buildPluginSandboxScopeId } from "@ling/shared/mcp-apps";
-import type { AttachmentRef, ConversationInputSource } from "@ling/shared/zcode-protocol-v4";
+import type { AttachmentRef, ConversationInputSource } from "@ling/shared/ling-protocol-v4";
 import type { ReactNode } from "react";
 import type { PluginUiImageBlock } from "./domain/pluginUiImageBlocks.js";
 

@@ -13,7 +13,7 @@ import { createSqliteSessionStore } from "../src/storage/index.js";
 
 describe("SQLite session recency", () => {
   it("uses recent message activity when listing resumable sessions", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-store-latest-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-session-store-latest-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const olderSessionID = createSessionId("older-activity");
     const newerSessionID = createSessionId("newer-activity");
@@ -51,7 +51,7 @@ describe("SQLite session recency", () => {
         time: {
           created: 3_000,
         },
-        agent: "zcode-agent",
+        agent: "ling-agent",
         model: {
           providerID: "test-provider" as ModelProviderId,
           modelID: "test-model" as ModelId,

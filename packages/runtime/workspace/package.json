@@ -17,9 +17,9 @@
       "import": "./dist/session-transcript.js"
     },
     "./v4-replay": {
-      "ling-source": "./src/zcode-protocol-v4/replay.ts",
-      "types": "./dist/zcode-protocol-v4/replay.d.ts",
-      "import": "./dist/zcode-protocol-v4/replay.js"
+      "ling-source": "./src/ling-protocol-v4/replay.ts",
+      "types": "./dist/ling-protocol-v4/replay.d.ts",
+      "import": "./dist/ling-protocol-v4/replay.js"
     },
     "./process/*": {
       "ling-source": "./src/process/*.ts",

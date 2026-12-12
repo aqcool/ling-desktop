@@ -49,7 +49,7 @@ function sendRequest(agentId: string, sessionId: SessionId = PARENT_SESSION) {
 // 上一代 runtime 留下一个子代理；running 表示进程崩溃时它还在跑，metadata.json 停在 running。
 // 返回它的输出文件：真实运行里结算把它写进父 transcript 的 Agent part。
 async function leaveAgent(kind: "completed" | "failed" | "stopped" | "running", agentId: string) {
-  const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-subagent-cold-resume-"));
+  const outputRootDir = await mkdtemp(join(tmpdir(), "ling-subagent-cold-resume-"));
   const runExploreAgent: ExploreSubagentPortOptions["runExploreAgent"] = async (request, opts) => {
     await request.onSessionReady?.();
     if (kind === "failed") throw new Error("Provider rate limited the request (HTTP 429)");
@@ -98,7 +98,7 @@ function nextPort(
     findTranscriptAgentOutputFile: (agentId) =>
       inTranscript && agentId === previous.agentId ? previous.outputFile : undefined,
     logger: { debug() {}, info, warn() {}, error() {} } as unknown as Logger,
-    outputRootDir: join(tmpdir(), `zcode-subagent-cold-resume-other-${crypto.randomUUID()}`),
+    outputRootDir: join(tmpdir(), `ling-subagent-cold-resume-other-${crypto.randomUUID()}`),
     readChildSessionUpdatedAt: async () =>
       childUpdatedAt === "missing" ? undefined : childUpdatedAt,
     runExploreAgent: async (request) => {
@@ -248,7 +248,7 @@ describe("SendMessage after a cold resume", () => {
     const config = {
       mode: "build" as const,
       workingDirectory: "/workspace/project",
-      subagents: { outputRootDir: await mkdtemp(join(tmpdir(), "zcode-subagent-cold-runtime-")) },
+      subagents: { outputRootDir: await mkdtemp(join(tmpdir(), "ling-subagent-cold-runtime-")) },
     };
     const usage = { inputTokens: 1, outputTokens: 1, totalTokens: 2 };
     let parentCalls = 0;

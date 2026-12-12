@@ -144,7 +144,7 @@ const MCP_CONFIG_SETTLE_MS = MCP_CONFIG_EVENT_DEBOUNCE_MS + MCP_CONFIG_SETTLE_MA
 const MCPW10_CASE = "MCPW10";
 const MCPW10_SERVER = "oauthmcp";
 const MCPW10_TOOL = `mcp__${MCPW10_SERVER}__oauth_ping`;
-const MCPW10_OAUTH_CLIENT_NAME = "ZCode MCPW10 OAuth E2E";
+const MCPW10_OAUTH_CLIENT_NAME = "Ling MCPW10 OAuth E2E";
 const MCPW10_OAUTH_SCOPE = "mcp:tools";
 const MCPW10_SERVER_TIMEOUT_MS = 30_000;
 const MCPW10_FIRST = "E2E_MCPW10_FIRST";
@@ -156,7 +156,7 @@ const MCPW10_REAUTHORIZED_CALL_ID = "toolu_mcpw10_reauthorized_call";
 const MCPW10_REVOKED_CALL_FIXTURE = "mcpw10-revoked-call";
 const MCPW10_REVOKED_FINAL_FIXTURE = "mcpw10-revoked-final";
 // core 把调用期授权的结果改写成这段固定文本；case 断言原文，不只断言片段。
-const MCPW10_NEEDS_AUTH_TEXT = `MCP tool is unavailable in the current session: ${MCPW10_TOOL}. Its MCP server '${MCPW10_SERVER}' needs the user to re-authorize it before its tools work again. Ask the user to authorize it in the ZCode MCP settings. Continue without this tool and tell the user if the task depends on it.`;
+const MCPW10_NEEDS_AUTH_TEXT = `MCP tool is unavailable in the current session: ${MCPW10_TOOL}. Its MCP server '${MCPW10_SERVER}' needs the user to re-authorize it before its tools work again. Ask the user to authorize it in the Ling MCP settings. Continue without this tool and tell the user if the task depends on it.`;
 // 修复前要等满 server 的 30s 超时；授权链接一发布就应结束，留一半余量。
 const MCPW10_MAX_AUTH_CALL_MS = 15_000;
 // 撤销公告的两段正文；工具保留在目录里时请求中不能出现。
@@ -385,9 +385,9 @@ describe("会话区 MCP 异步启动与实时搜索 E2E", () => {
     const pluginRoot = join(CASE_ROOT, "data-plugin");
     const pluginLog = join(CASE_ROOT, "plugin-events.ndjson");
     await rm(pluginLog, { force: true });
-    await mkdir(join(pluginRoot, ".zcode-plugin"), { recursive: true });
+    await mkdir(join(pluginRoot, ".ling-plugin"), { recursive: true });
     await writeFile(
-      join(pluginRoot, ".zcode-plugin", "plugin.json"),
+      join(pluginRoot, ".ling-plugin", "plugin.json"),
       JSON.stringify({
         name: "mcp-data-fixture",
         mcpServers: {
@@ -1621,9 +1621,9 @@ async function archiveAndDeleteTask(taskId: string): Promise<void> {
 function readActiveWorkspaceInBrowser() {
   return (
     window as unknown as Window & {
-      __zcodeTabStoreE2E: { getState(): { activeWorkspacePath: string } };
+      __lingTabStoreE2E: { getState(): { activeWorkspacePath: string } };
     }
-  ).__zcodeTabStoreE2E.getState().activeWorkspacePath;
+  ).__lingTabStoreE2E.getState().activeWorkspacePath;
 }
 
 /**

@@ -1,12 +1,12 @@
 // v4/conversation/contextComposition 协议层集成（spec §4 第 3、5 类与协议验收）：
-// 真 sqlite sessionStore + ZCodeProtocolAgentServer + 真 app。
-// 规格：tools/zcode-cli/docs/design/v2/model/context-composition.md。
+// 真 sqlite sessionStore + LingProtocolAgentServer + 真 app。
+// 规格：tools/ling-cli/docs/design/v2/model/context-composition.md。
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSqliteSessionStore } from "@ling/adapters/storage";
-import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@ling/shared";
+import { lingProtocolMethods, type LingProtocolMessage } from "@ling/shared";
 import {
   V4_METHODS,
   V4_NOTIFICATIONS,
@@ -14,11 +14,11 @@ import {
   v4ConversationContextCompositionChangedSchema,
   v4ConversationContextCompositionResultSchema,
   type ContextCompositionChangedEvent,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import type { SessionId } from "@ling/contracts";
-import { ZCodeProtocolAgentServer } from "../../src/zcode-protocol/server.js";
-import type { ZCodeProtocolAgentServerContext } from "../../src/zcode-protocol/server-types.js";
-import type { ZCodeApp } from "../../src/app/types.js";
+import { LingProtocolAgentServer } from "../../src/ling-protocol/server.js";
+import type { LingProtocolAgentServerContext } from "../../src/ling-protocol/server-types.js";
+import type { LingApp } from "../../src/app/types.js";
 import {
   createRegistryBackedTestApp,
   createTestProviderRegistry,
@@ -29,15 +29,15 @@ const MODEL = { providerId: "zai", modelId: "glm-4.6", options: { reasoningLevel
 
 async function bootServer(root: string) {
   const store = await createSqliteSessionStore({ dbPath: join(root, "sessions.db") });
-  const apps: ZCodeApp[] = [];
+  const apps: LingApp[] = [];
   const env = { LING_DATA_BASE_DIR: join(root, "data"), HOME: root };
   const providerRegistry = createTestProviderRegistry([MODEL]);
   const notifications: ContextCompositionChangedEvent[] = [];
-  const server = new ZCodeProtocolAgentServer({
+  const server = new LingProtocolAgentServer({
     cwd: root,
     env,
     sessionStore: store,
-    createZCodeApp: async (options = {}) => {
+    createLingApp: async (options = {}) => {
       const app = await createRegistryBackedTestApp({
         ...options,
         // 内置 MCP 子进程与本用例无关，关闭避免进程握手噪声。
@@ -77,14 +77,14 @@ async function bootServer(root: string) {
       return;
     }
     if (!("id" in message)) return;
-    if (message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences) {
+    if (message.method === lingProtocolMethods.sessionRequestRuntimePreferences) {
       void server.handleMessage({
         id: message.id,
         result: { nativeSearchEnhancementsEnabled: false, memoryEnabled: false },
       });
     }
   });
-  const context = (server as unknown as { context: ZCodeProtocolAgentServerContext }).context;
+  const context = (server as unknown as { context: LingProtocolAgentServerContext }).context;
   return {
     server,
     store,
@@ -100,7 +100,7 @@ async function bootServer(root: string) {
   };
 }
 
-async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodeProtocolMessage) {
+async function requestResult(server: LingProtocolAgentServer, message: LingProtocolMessage) {
   const response = await server.handleMessage(message);
   if (!response || !("result" in response)) {
     throw new Error(`Expected protocol success response: ${JSON.stringify(response)}`);
@@ -165,7 +165,7 @@ describe("v4 contextComposition protocol", { timeout: 30_000 }, () => {
   let root: string;
 
   beforeEach(async () => {
-    root = await realpath(await mkdtemp(join(tmpdir(), "zcode-context-composition-")));
+    root = await realpath(await mkdtemp(join(tmpdir(), "ling-context-composition-")));
   });
 
   afterEach(async () => {

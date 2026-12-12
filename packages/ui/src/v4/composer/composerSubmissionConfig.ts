@@ -1,9 +1,9 @@
 import { resolveExecutionState, type ModelSelection } from "@ling/shared";
-import { submissionModeSchema, type SubmissionMode } from "@ling/shared/zcode-protocol-v4";
+import { submissionModeSchema, type SubmissionMode } from "@ling/shared/ling-protocol-v4";
 import type { ModelSelectionView } from "@ling/services";
 import { validateModelSelectionOptions } from "@ling/provider";
 import type { ModelSelectionState } from "@/hooks/useModelSelectionView.js";
-import type { ZCodeUiError } from "@/lib/zcodeUiError.js";
+import type { LingUiError } from "@/lib/lingUiError.js";
 
 export interface ComposerSubmissionConfig {
   modelSelection: ModelSelection;
@@ -63,7 +63,7 @@ export interface SessionModelUnavailable {
    * 发送再次被禁用却没有解释，重现了本来要解决的静默阻塞。
    */
   key: string;
-  error: ZCodeUiError;
+  error: LingUiError;
 }
 
 /**

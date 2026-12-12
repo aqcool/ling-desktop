@@ -1,8 +1,8 @@
 // Context 组成的 runtime 行为（spec §4 第 3、4、5 类）：
-// tools/zcode-cli/docs/design/v2/model/context-composition.md。
+// tools/ling-cli/docs/design/v2/model/context-composition.md。
 import { describe, expect, it, vi } from "vitest";
 import { createSessionId, type ModelRequest } from "@ling/contracts";
-import { contextCompositionSchema } from "@ling/shared/zcode-protocol-v4";
+import { contextCompositionSchema } from "@ling/shared/ling-protocol-v4";
 import { countContextPrefixMessages } from "../../src/agent/message-history.js";
 import type { AgentRuntimeInternal } from "../../src/runtime/internal.js";
 import type { ContextCompositionChangeReason } from "../../src/runtime/context-composition/index.js";

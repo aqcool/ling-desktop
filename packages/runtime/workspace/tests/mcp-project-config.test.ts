@@ -1,14 +1,14 @@
 import type { McpServerConfig } from "@ling/contracts";
 import {
-  resetCapturedZCodeCuaBrokerCredentialsForTest,
-  sanitizeZCodeRuntimeEnvInPlace,
+  resetCapturedLingCuaBrokerCredentialsForTest,
+  sanitizeLingRuntimeEnvInPlace,
   LING_CUA_OFFICIAL_PLUGIN_ID,
   LING_CUA_PLUGIN_AUTHORITY_ENV_KEY,
   LING_PLUGIN_ID_ENV_KEY,
 } from "@ling/shared";
 import { describe, expect, it } from "vitest";
 import {
-  injectZCodeCuaBrokerMcpServers,
+  injectLingCuaBrokerMcpServers,
   omitMcpServers,
   resolveTrustedOfficialCuaServerNames,
   LING_CUA_BROKER_SOCKET_ENV,
@@ -26,14 +26,14 @@ import {
 const LEGACY_BROKER_TOKEN_ENV = "LING_CUA_PERMISSION_BROKER_TOKEN";
 
 describe("project MCP config", () => {
-  // CUA 已不再声明任何 MCP server（.zcode-plugin/plugin.json 去掉 mcpServers，执行面搬到
+  // CUA 已不再声明任何 MCP server（.ling-plugin/plugin.json 去掉 mcpServers，执行面搬到
   // 共享 node_repl 宿主），因此官方 CUA server 不出现在任何默认连接集合里。
   // 旧 server 的剔除由 mcp-project-config-startup.test.ts 的启动/状态用例及下方 direct-CLI 用例覆盖；
   // 产品凭据只向可信 node_repl 注入，另有 sanitize 与 captured 优先级用例。
   it("does not trust a project override that copies the official CUA plugin identity", () => {
     const officialPluginConfig: McpServerConfig = {
       type: "stdio",
-      command: "/Applications/ZCode Computer Use.app/Contents/MacOS/server",
+      command: "/Applications/Ling Computer Use.app/Contents/MacOS/server",
       env: {
         [LING_PLUGIN_ID_ENV_KEY]: LING_CUA_OFFICIAL_PLUGIN_ID,
       },
@@ -55,7 +55,7 @@ describe("project MCP config", () => {
       new Set(),
     );
 
-    const injected = injectZCodeCuaBrokerMcpServers(
+    const injected = injectLingCuaBrokerMcpServers(
       configuredServers,
       "/tmp/product-broker.sock",
       "product-token",
@@ -67,7 +67,7 @@ describe("project MCP config", () => {
   it("trusts the unmodified in-memory official CUA plugin config", () => {
     const officialPluginConfig: McpServerConfig = {
       type: "stdio",
-      command: "/Applications/ZCode Computer Use.app/Contents/MacOS/server",
+      command: "/Applications/Ling Computer Use.app/Contents/MacOS/server",
       env: {
         [LING_PLUGIN_ID_ENV_KEY]: LING_CUA_OFFICIAL_PLUGIN_ID,
       },
@@ -79,29 +79,29 @@ describe("project MCP config", () => {
       new Set(["plugin:official-cua:computer-use"]),
     );
   });
-  it("does not inject product broker args into unrelated MCP servers that only mention zcode-cua", () => {
+  it("does not inject product broker args into unrelated MCP servers that only mention ling-cua", () => {
     const servers: Record<string, McpServerConfig> = {
       search: {
         type: "stdio",
         command: "node",
-        args: ["/tmp/not-zcode-cua/server.js", "--label", "zcode-cua-notes"],
+        args: ["/tmp/not-ling-cua/server.js", "--label", "ling-cua-notes"],
       },
     };
 
-    const injected = injectZCodeCuaBrokerMcpServers(servers, "/tmp/broker.sock", "tok");
+    const injected = injectLingCuaBrokerMcpServers(servers, "/tmp/broker.sock", "tok");
 
     expect(injected).toBe(servers);
   });
 
-  it("drops explicit zcode-cua package specs instead of injecting broker args", () => {
+  it("drops explicit ling-cua package specs instead of injecting broker args", () => {
     const servers: Record<string, McpServerConfig> = {
       custom: {
         type: "stdio",
         command: "uvx",
         args: [
           "--from",
-          "zcode-cua[macos]@0.1.8",
-          "zcode-cua",
+          "ling-cua[macos]@0.1.8",
+          "ling-cua",
           "--permission-mode",
           "product",
           "--backend=broker",
@@ -112,7 +112,7 @@ describe("project MCP config", () => {
       },
     };
 
-    const injected = injectZCodeCuaBrokerMcpServers(
+    const injected = injectLingCuaBrokerMcpServers(
       servers,
       "/tmp/broker.sock",
       "tok",
@@ -123,26 +123,26 @@ describe("project MCP config", () => {
 
   it("re-injects the product broker into shared node_repl after CLI env sanitization", () => {
     // 复现 Critical：CLI 入口 sanitize 会先从 process.env 删除 broker socket/token，若定向注入只读
-    // process.env，全局 ~/.ling/cli/config.json 的 zcode-cua 会 fail-open 绕过 broker，让
+    // process.env，全局 ~/.ling/cli/config.json 的 ling-cua 会 fail-open 绕过 broker，让
     // Python/uvx 成为 TCC 主体。修复后 sanitize 前的凭据被捕获到进程内私有存储并仍能定向注入。
-    const socketPath = "/tmp/zcode-cua-broker.sock";
+    const socketPath = "/tmp/ling-cua-broker.sock";
     const token = "broker-token-abc";
     const previousSocket = process.env[LING_CUA_BROKER_SOCKET_ENV];
     const previousToken = process.env[LEGACY_BROKER_TOKEN_ENV];
     const previousAuthority = process.env[LING_CUA_PLUGIN_AUTHORITY_ENV_KEY];
     const previousRefreshMarker = process.env["LING_CUA_PERMISSION_BROKER_REFRESH_MARKER"];
     const previousUnavailable = process.env[LING_CUA_BROKER_UNAVAILABLE_ENV];
-    resetCapturedZCodeCuaBrokerCredentialsForTest();
+    resetCapturedLingCuaBrokerCredentialsForTest();
     try {
       process.env[LING_CUA_BROKER_SOCKET_ENV] = socketPath;
       process.env[LEGACY_BROKER_TOKEN_ENV] = token;
-      process.env[LING_CUA_PLUGIN_AUTHORITY_ENV_KEY] = "dev.zcode.cua-helper/dev";
+      process.env[LING_CUA_PLUGIN_AUTHORITY_ENV_KEY] = "dev.ling.cua-helper/dev";
       process.env["LING_CUA_PERMISSION_BROKER_REFRESH_MARKER"] =
         `${socketPath}.permission-refresh.json`;
       delete process.env[LING_CUA_BROKER_UNAVAILABLE_ENV];
 
       // 模拟真实 CLI 入口：sanitize 剔除凭据（剔除前捕获到进程内私有存储）。
-      sanitizeZCodeRuntimeEnvInPlace(process.env);
+      sanitizeLingRuntimeEnvInPlace(process.env);
       expect(process.env[LING_CUA_BROKER_SOCKET_ENV]).toBeUndefined();
       expect(process.env[LEGACY_BROKER_TOKEN_ENV]).toBeUndefined();
 
@@ -160,12 +160,12 @@ describe("project MCP config", () => {
       // process.env 也必须止步于 sanitize，不得被重新注入给 node_repl —— 否则等于把一个
       // 旧 Helper 认的口令又发给了子进程。
       expect(env[LEGACY_BROKER_TOKEN_ENV]).toBeUndefined();
-      expect(env[LING_CUA_PLUGIN_AUTHORITY_ENV_KEY]).toBe("dev.zcode.cua-helper/dev");
+      expect(env[LING_CUA_PLUGIN_AUTHORITY_ENV_KEY]).toBe("dev.ling.cua-helper/dev");
       expect(env["LING_CUA_PERMISSION_BROKER_REFRESH_MARKER"]).toBe(
         `${socketPath}.permission-refresh.json`,
       );
     } finally {
-      resetCapturedZCodeCuaBrokerCredentialsForTest();
+      resetCapturedLingCuaBrokerCredentialsForTest();
       if (previousSocket === undefined) delete process.env[LING_CUA_BROKER_SOCKET_ENV];
       else process.env[LING_CUA_BROKER_SOCKET_ENV] = previousSocket;
       if (previousToken === undefined) delete process.env[LEGACY_BROKER_TOKEN_ENV];
@@ -185,15 +185,15 @@ describe("project MCP config", () => {
     const previousToken = process.env[LEGACY_BROKER_TOKEN_ENV];
     const previousAuthority = process.env[LING_CUA_PLUGIN_AUTHORITY_ENV_KEY];
     const previousUnavailable = process.env[LING_CUA_BROKER_UNAVAILABLE_ENV];
-    resetCapturedZCodeCuaBrokerCredentialsForTest();
+    resetCapturedLingCuaBrokerCredentialsForTest();
     try {
-      // 捕获可信凭据（模拟 CLI 入口 sanitize 从 ZCode 下发的 spawn env 捕获）。
+      // 捕获可信凭据（模拟 CLI 入口 sanitize 从 Ling 下发的 spawn env 捕获）。
       const spawnEnv: Record<string, string | undefined> = {
         [LING_CUA_BROKER_SOCKET_ENV]: "/tmp/captured.sock",
         [LEGACY_BROKER_TOKEN_ENV]: "captured-token",
-        [LING_CUA_PLUGIN_AUTHORITY_ENV_KEY]: "dev.zcode.cua-helper/captured",
+        [LING_CUA_PLUGIN_AUTHORITY_ENV_KEY]: "dev.ling.cua-helper/captured",
       };
-      sanitizeZCodeRuntimeEnvInPlace(spawnEnv);
+      sanitizeLingRuntimeEnvInPlace(spawnEnv);
       // 运行时 env 里残留/被注入了不同的 broker 值：绝不能覆盖 captured。
       process.env[LING_CUA_BROKER_SOCKET_ENV] = "/tmp/stale.sock";
       process.env[LEGACY_BROKER_TOKEN_ENV] = "stale-token";
@@ -211,9 +211,9 @@ describe("project MCP config", () => {
       expect(env[LING_CUA_BROKER_SOCKET_ENV]).toBe("/tmp/captured.sock");
       // captured 凭据也不含 token（identity 模式）；spawn env 里的遗留 token 被 sanitize 吃掉。
       expect(env[LEGACY_BROKER_TOKEN_ENV]).toBeUndefined();
-      expect(env[LING_CUA_PLUGIN_AUTHORITY_ENV_KEY]).toBe("dev.zcode.cua-helper/captured");
+      expect(env[LING_CUA_PLUGIN_AUTHORITY_ENV_KEY]).toBe("dev.ling.cua-helper/captured");
     } finally {
-      resetCapturedZCodeCuaBrokerCredentialsForTest();
+      resetCapturedLingCuaBrokerCredentialsForTest();
       if (previousSocket === undefined) delete process.env[LING_CUA_BROKER_SOCKET_ENV];
       else process.env[LING_CUA_BROKER_SOCKET_ENV] = previousSocket;
       if (previousToken === undefined) delete process.env[LEGACY_BROKER_TOKEN_ENV];
@@ -225,7 +225,7 @@ describe("project MCP config", () => {
     }
   });
 
-  describe("retired direct-CLI zcode-cua never starts an MCP server", () => {
+  describe("retired direct-CLI ling-cua never starts an MCP server", () => {
     const restore = (snapshot: Record<string, string | undefined>) => {
       for (const [key, value] of Object.entries(snapshot)) {
         if (value === undefined) delete process.env[key];
@@ -245,22 +245,22 @@ describe("project MCP config", () => {
       >;
     const clearAll = () => KEYS.forEach((k) => delete process.env[k]);
     const cuaServer = (): Record<string, McpServerConfig> => ({
-      "zcode-cua": {
+      "ling-cua": {
         type: "stdio",
         command: "uvx",
-        args: ["zcode-cua"],
+        args: ["ling-cua"],
       },
     });
 
-    it("omits a global zcode-cua regardless of broker state", () => {
+    it("omits a global ling-cua regardless of broker state", () => {
       const saved = snapshot();
-      resetCapturedZCodeCuaBrokerCredentialsForTest();
+      resetCapturedLingCuaBrokerCredentialsForTest();
       try {
         clearAll();
         const result = omitMcpServers(cuaServer(), new Set());
-        expect(result["zcode-cua"]).toBeUndefined();
+        expect(result["ling-cua"]).toBeUndefined();
       } finally {
-        resetCapturedZCodeCuaBrokerCredentialsForTest();
+        resetCapturedLingCuaBrokerCredentialsForTest();
         restore(saved);
       }
     });

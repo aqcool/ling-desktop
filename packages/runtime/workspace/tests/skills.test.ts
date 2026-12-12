@@ -2,11 +2,11 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { inspectZCodeSkill, listZCodeSkills } from "../src/skills.js";
+import { inspectLingSkill, listLingSkills } from "../src/skills.js";
 
-describe("inspectZCodeSkill", () => {
+describe("inspectLingSkill", () => {
   it("loads one discovered skill through the configured skill adapter", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-bootstrap-skill-"));
+    const dir = await mkdtemp(join(tmpdir(), "ling-bootstrap-skill-"));
     const skillDir = join(dir, ".ling", "skills", "demo");
 
     try {
@@ -25,7 +25,7 @@ describe("inspectZCodeSkill", () => {
         ].join("\n"),
       );
 
-      const inspection = await inspectZCodeSkill({
+      const inspection = await inspectLingSkill({
         env: {},
         name: "demo",
         skipUserConfig: true,
@@ -43,11 +43,11 @@ describe("inspectZCodeSkill", () => {
   });
 
   it("returns a stable missing-skill error", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-bootstrap-skill-missing-"));
+    const dir = await mkdtemp(join(tmpdir(), "ling-bootstrap-skill-missing-"));
 
     try {
       await expect(
-        inspectZCodeSkill({
+        inspectLingSkill({
           env: {},
           name: "missing",
           skipUserConfig: true,
@@ -60,12 +60,12 @@ describe("inspectZCodeSkill", () => {
   });
 
   it("discovers the built-in dynamic-workflows skill as a bundled system skill, outside any plugin", async () => {
-    // 2026-09-19 事故：技能住在可卸载的 zcode-guide 插件里，插件一停用技能就没了。现在它来自
+    // 2026-09-19 事故：技能住在可卸载的 ling-guide 插件里，插件一停用技能就没了。现在它来自
     // packages/bundled-skills（bootstrap/src/app/bundled-skills.ts），与插件启停无关。
-    const dir = await mkdtemp(join(tmpdir(), "zcode-bootstrap-bundled-skill-"));
+    const dir = await mkdtemp(join(tmpdir(), "ling-bootstrap-bundled-skill-"));
 
     try {
-      const outcome = await listZCodeSkills({
+      const outcome = await listLingSkills({
         env: { LING_STORAGE_DIR: join(dir, "storage") },
         skipUserConfig: true,
         workingDirectory: dir,
@@ -84,11 +84,11 @@ describe("inspectZCodeSkill", () => {
   });
 
   it("discovers bundled content skills through default-enabled official plugins", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "zcode-bootstrap-document-skills-"));
+    const dir = await mkdtemp(join(tmpdir(), "ling-bootstrap-document-skills-"));
 
     try {
       const env = { LING_STORAGE_DIR: join(dir, "storage") };
-      const outcome = await listZCodeSkills({
+      const outcome = await listLingSkills({
         env,
         skipUserConfig: true,
         workingDirectory: dir,
@@ -123,7 +123,7 @@ describe("inspectZCodeSkill", () => {
       ]);
       expect(outcome.diagnostics).toEqual([]);
 
-      const pptxInspection = await inspectZCodeSkill({
+      const pptxInspection = await inspectLingSkill({
         env,
         name: "pptx",
         skipUserConfig: true,

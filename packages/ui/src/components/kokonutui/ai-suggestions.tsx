@@ -18,7 +18,7 @@ import {
 } from "react";
 import { cn } from "../lib/utils.js";
 import CommandButton from "./command-button.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { AnimatePresence, motion } from "motion/react";
 
 export default function AISuggestion({
@@ -63,7 +63,7 @@ export function SuggestionDeck({
   prompts: Record<string, string>;
   children: ReactNode;
 }) {
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   const [selected, select] = useState("");
   const preview = prompts[selected];
   const show = useContext(SetPreview);

@@ -1,5 +1,5 @@
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
-import { useZCodeAgentService } from "@/hooks/useZCodeAgentService.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
+import { useLingAgentService } from "@/hooks/useLingAgentService.js";
 import { toast } from "@/components/ui/toast.js";
 /* eslint-disable max-lines -- Composer 草稿 owner 同时收口选择、正文与提交生命周期，保持单一状态边界。 */
 // 当前编辑由 Composer 持有；进入已有 Session 从当前快照恢复权限/Plan，在线只响应新变化。
@@ -12,23 +12,23 @@ import { LING_AGENT_PROVIDER, resolveExecutionState } from "@ling/shared";
 import type {
   DraftModelMigrationNotice,
   DraftModelMigrationRule,
-  ZCodeConfigOption,
+  LingConfigOption,
   ModelSelection,
-  ZCodeProvider,
-  ZCodeSlashCommand,
+  LingProvider,
+  LingSlashCommand,
 } from "@ling/shared";
-import type { SessionConfigState } from "@ling/shared/zcode-protocol-v4";
+import type { SessionConfigState } from "@ling/shared/ling-protocol-v4";
 import type { IModelSelectionService } from "@ling/services";
 import { clampReasoningLevel, completeNewModelSelection } from "@ling/provider";
 import {
   useModelSelectionServiceView,
   type ModelSelectionRead,
 } from "@/hooks/useModelSelectionView.js";
-import { submissionModeSchema } from "@ling/shared/zcode-protocol-v4";
-import { prepareWorkspaceWithZCodeSessionService } from "@/hooks/useWorkspacePrepare.js";
-import { useZCodeSessionService } from "@/hooks/useZCodeSessionService.js";
+import { submissionModeSchema } from "@ling/shared/ling-protocol-v4";
+import { prepareWorkspaceWithLingSessionService } from "@/hooks/useWorkspacePrepare.js";
+import { useLingSessionService } from "@/hooks/useLingSessionService.js";
 import { useSettings } from "@/hooks/useSettingService.js";
-import { parseModelPickerValue } from "@/lib/zcodeSessionProjection.js";
+import { parseModelPickerValue } from "@/lib/lingSessionProjection.js";
 import {
   isSameModelSelection,
   replaceComposerRecentModelSelection,
@@ -55,7 +55,7 @@ import {
 import { resolveAppFollowupMode } from "@/v4/composer/followupModeSettings.js";
 import { isComposerEditScopeId } from "@/composer-edit-mode/contract.js";
 import { logger } from "@/logger.js";
-import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
+import { useLingSessionStore } from "@/store/lingSessionStore.js";
 
 /** 目录水合单飞（per workspaceKey）：draft、已有 session 和严格模式双挂载共享一次 RPC。 */
 const workspaceCatalogHydrationFlights = new Map<string, Promise<void>>();
@@ -81,9 +81,9 @@ export function applyDraftModelSelection(
 }
 
 export function shouldHydrateWorkspaceCatalog(params: {
-  configOptions: readonly ZCodeConfigOption[];
+  configOptions: readonly LingConfigOption[];
   sessionId: string | null;
-  slashCommands: readonly ZCodeSlashCommand[];
+  slashCommands: readonly LingSlashCommand[];
 }): boolean {
   const hasModePresentation = params.configOptions.some(
     (option) => option.category === "mode" && option.type === "select",
@@ -196,7 +196,7 @@ function hasSameComposerDraftContent(left: V4ComposerDraft, right: V4ComposerDra
 export function useDraftConfigControl(params: {
   workspacePath: string;
   workspaceIdentity?: string;
-  provider?: ZCodeProvider;
+  provider?: LingProvider;
   /** 会话切换恢复文字/模型，权限和 Plan 使用当前快照。 */
   sessionId: string | null;
   /** 仅匹配当前 Session 的首份投影可用作初始化；null 表示还没恢复完成。 */
@@ -207,7 +207,7 @@ export function useDraftConfigControl(params: {
   /** composer 编辑态：草稿切到该 Session 的 edit scope，原草稿留在原 scope 不动。 */
   editScopeId?: string | null;
 }): DraftConfigControl {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const {
     workspacePath,
     workspaceIdentity,
@@ -220,7 +220,7 @@ export function useDraftConfigControl(params: {
   } = params;
   const workspaceKey = workspaceIdentity?.trim() || workspacePath;
   const displayProvider = provider ?? LING_AGENT_PROVIDER;
-  const agentService = useZCodeAgentService(workspacePath, null, workspaceIdentity);
+  const agentService = useLingAgentService(workspacePath, null, workspaceIdentity);
   useEffect(() => {
     const subscription = agentService.onDynamicPluginStartupDegraded({
       workspacePath,
@@ -234,19 +234,19 @@ export function useDraftConfigControl(params: {
     });
     return () => subscription.dispose();
   }, [agentService, intl, workspacePath, workspaceIdentity, workspaceKey]);
-  const zcodeSessionService = useZCodeSessionService(workspacePath, null, workspaceIdentity);
+  const lingSessionService = useLingSessionService(workspacePath, null, workspaceIdentity);
   const { settings: sharedSettings } = useSettings();
   const appFollowupMode = resolveAppFollowupMode(sharedSettings);
   const scopeId = sessionId === null ? V4_DRAFT_SCOPE_ROOT : (editScopeId ?? sessionId);
   const clientNamespace = useComposerClientNamespace();
-  const draftProjectId = useZCodeSessionStore(
+  const draftProjectId = useLingSessionStore(
     (state) => state.workspaces[workspaceKey]?.draftProjectId,
   );
   const rootScope = useMemo(
     () => resolveComposerScope(draftProjectId, workspaceIdentity, clientNamespace),
     [draftProjectId, workspaceIdentity, clientNamespace],
   );
-  const draftFocusVersion = useZCodeSessionStore((state) =>
+  const draftFocusVersion = useLingSessionStore((state) =>
     sessionId === null ? (state.workspaces[workspaceKey]?.draftFocusVersion ?? 0) : 0,
   );
   // New Task 可以复用同一个 pane；无文字时必须重新取 Recent，不能只清磁盘留旧内存。
@@ -256,7 +256,7 @@ export function useDraftConfigControl(params: {
     draftFocusVersion,
     sessionId === null ? composerScopeKey(rootScope) : null,
   ]);
-  const navigationInitialization = useZCodeSessionStore((state) => {
+  const navigationInitialization = useLingSessionStore((state) => {
     const workspace = state.workspaces[workspaceKey];
     return workspace?.activeTaskId === sessionId &&
       workspace?.composerInitialization?.taskId === sessionId
@@ -451,11 +451,11 @@ export function useDraftConfigControl(params: {
   draftConfigRef.current = draftConfig;
   const createDraftPersistence = useCallback(
     (targetScopeId = stateRef.current.promotedSessionId ?? scopeId) => {
-      const workspace = useZCodeSessionStore
+      const workspace = useLingSessionStore
         .getState()
         .getWorkspaceState(workspacePath, workspaceIdentity);
       return (value: V4ComposerDraft) => {
-        const current = useZCodeSessionStore
+        const current = useLingSessionStore
           .getState()
           .getWorkspaceState(workspacePath, workspaceIdentity);
         // Bug 根因：自动保存不再触发父级 render 后，旧闭包可能把已关闭的分组归属写回来。
@@ -524,7 +524,7 @@ export function useDraftConfigControl(params: {
   }, []);
   useEffect(() => {
     if (navigationInitialization)
-      useZCodeSessionStore
+      useLingSessionStore
         .getState()
         .consumeComposerInitialization(workspacePath, navigationInitialization, workspaceIdentity);
   }, [scopeKey, navigationInitialization, workspacePath, workspaceIdentity]);
@@ -534,7 +534,7 @@ export function useDraftConfigControl(params: {
       stateRef.current.scopeKey === scopeKey &&
       stateRef.current.incarnation === incarnation &&
       (sessionId !== null ||
-        (useZCodeSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
+        (useLingSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
           .draftFocusVersion ?? 0) === draftFocusVersion),
     [scopeKey, incarnation, sessionId, workspacePath, workspaceIdentity, draftFocusVersion],
   );
@@ -1082,7 +1082,7 @@ export function useDraftConfigControl(params: {
   // 目录已 ready（reload/广播/上次水合写过）则跳过；否则读取最小 workspace presentation。
   useEffect(() => {
     const isDraft = sessionId === null;
-    const store = useZCodeSessionStore.getState();
+    const store = useLingSessionStore.getState();
     const workspaceState = store.getWorkspaceState(workspacePath, workspaceIdentity);
     if (!agentStartupAllowed) {
       // V4 目录水合曾在无模型时直接进入 RPC，虽然 Host 不会启动 CLI，
@@ -1118,11 +1118,11 @@ export function useDraftConfigControl(params: {
     }
 
     store.setConfigOptionsStatus(workspacePath, "loading", workspaceIdentity);
-    const flight = prepareWorkspaceWithZCodeSessionService({
+    const flight = prepareWorkspaceWithLingSessionService({
       workspacePath,
       workspaceIdentity,
       provider: displayProvider,
-      zcodeSessionService,
+      lingSessionService,
     })
       .then((prepareResult) => {
         const baseOptions = prepareResult.configOptions ?? [];
@@ -1136,7 +1136,7 @@ export function useDraftConfigControl(params: {
           ),
           workspaceKey,
         });
-        const latest = useZCodeSessionStore.getState();
+        const latest = useLingSessionStore.getState();
         latest.setConfigOptions(workspacePath, baseOptions, workspaceIdentity);
         latest.setConfigOptionsStatus(workspacePath, "ready", workspaceIdentity);
         latest.setSlashCommands(
@@ -1146,7 +1146,7 @@ export function useDraftConfigControl(params: {
         );
       })
       .catch((error) => {
-        useZCodeSessionStore
+        useLingSessionStore
           .getState()
           .setConfigOptionsStatus(workspacePath, "error", workspaceIdentity);
         logger.warn(`[v4-workspace-catalog] workspace 目录水合失败: ${String(error)}`);
@@ -1162,7 +1162,7 @@ export function useDraftConfigControl(params: {
     workspaceIdentity,
     workspaceKey,
     workspacePath,
-    zcodeSessionService,
+    lingSessionService,
   ]);
 
   const handleDraftSelectModel = useCallback(

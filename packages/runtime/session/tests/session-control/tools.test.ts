@@ -238,7 +238,7 @@ describe("session control production tools", () => {
   // 会话输入来源（docs/design/v2/conversation-input-source.md §3）：来源只由可信 Host 写入。
   // 模型能调用的会话控制工具一律不暴露 source，多带即被 strict 入参拒绝，facade 不会被调用。
   it("never lets the model set a conversation input source", async () => {
-    const forged = { kind: "extension", pluginId: "forged@zcode-plugins-example" };
+    const forged = { kind: "extension", pluginId: "forged@ling-plugins-example" };
     for (const kind of ["cli", "app"] as const)
       for (const tool of sessionControlToolsByKind[kind]) {
         expect(

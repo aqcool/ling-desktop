@@ -7,7 +7,7 @@ import type { StartupTimer } from "../startup-logging.js";
 import { resolveOfficialPluginRoots } from "./bundled-plugins.js";
 import { DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS } from "./official-plugin-definitions.js";
 import { getPluginStorageRoot } from "./paths.js";
-import type { ZCodeAppOptions } from "./types.js";
+import type { LingAppOptions } from "./types.js";
 import { filterVisualizeSkillRoots } from "./visualize-skill-gate.js";
 import { resolveWorkspacePluginDiscovery } from "../workspace-plugin-trust/index.js";
 
@@ -17,7 +17,7 @@ export async function resolveStartupPlugins(input: {
   env?: NodeJS.ProcessEnv;
   logger?: Logger;
   options: Pick<
-    ZCodeAppOptions,
+    LingAppOptions,
     | "officialPluginRoots"
     | "pluginStorageRoot"
     | "pluginPreparation"
@@ -31,7 +31,7 @@ export async function resolveStartupPlugins(input: {
   const pluginStorageRoot =
     input.options.pluginStorageRoot ?? getPluginStorageRoot(input.cliStorageRoot);
   const resolve = async (): Promise<PluginLoadOutcome> => {
-    // 会话运行时的 MCP 展开也要读到私有文件里的敏感值（与 resolveZCodePlugins 同一叠加）。
+    // 会话运行时的 MCP 展开也要读到私有文件里的敏感值（与 resolveLingPlugins 同一叠加）。
     const secrets = await withPluginSecrets(
       input.configResult,
       resolvePluginSecretsPath(pluginStorageRoot),
@@ -56,8 +56,8 @@ export async function resolveStartupPlugins(input: {
         }),
         // defaultEnabled 的 official plugin (如 skill-creator) 只有在这里
         // 把名单传给 discoverNodePlugins 才会真正默认开启。CLI 子命令路径
-        // (resolveZCodePlugins) 和应用启动路径都要传，否则 `/skill skill-creator` 在会话里
-        // 报 "Skill not found: skill-creator"，但 `zcode plugins list` 却显示它是 enabled。
+        // (resolveLingPlugins) 和应用启动路径都要传，否则 `/skill skill-creator` 在会话里
+        // 报 "Skill not found: skill-creator"，但 `ling plugins list` 却显示它是 enabled。
         officialPluginsEnabledByDefault: DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS,
         storageRoot: pluginStorageRoot,
         workingDirectory: input.workingDirectory,
@@ -83,7 +83,7 @@ export async function resolveStartupPlugins(input: {
     pluginOutcome.skillRoots,
     input.options.includeVisualize,
   );
-  input.startupTimer.mark("ZCode plugins resolved", {
+  input.startupTimer.mark("Ling plugins resolved", {
     context: {
       commandRootCount: pluginOutcome.commandRoots.length,
       diagnosticCount: pluginOutcome.diagnostics.length,
@@ -109,7 +109,7 @@ export function startAppStartup(input: {
   resume: boolean;
   startupTimer: StartupTimer;
 }): void {
-  input.startupTimer.start("ZCode app startup started", {
+  input.startupTimer.start("Ling app startup started", {
     context: {
       hasInjectedModelAdapter: input.hasInjectedModelAdapter,
       resume: input.resume,
@@ -123,7 +123,7 @@ export function markConfigurationLoaded(input: {
   configResult: ConfigResult;
   startupTimer: StartupTimer;
 }): void {
-  input.startupTimer.mark("ZCode app configuration loaded", {
+  input.startupTimer.mark("Ling app configuration loaded", {
     context: {
       configSourceEnv: input.configResult.sources.env,
       configSourceProject: input.configResult.sources.project.loaded,
@@ -141,7 +141,7 @@ export function markStorageAdaptersInitialized(input: {
   startupTimer: StartupTimer;
   storageRoot: string;
 }): void {
-  input.startupTimer.mark("ZCode storage adapters initialized", {
+  input.startupTimer.mark("Ling storage adapters initialized", {
     context: {
       hasInjectedArtifactStore: input.hasInjectedArtifactStore,
       hasInjectedSessionStore: input.hasInjectedSessionStore,
@@ -160,7 +160,7 @@ export function markMcpAdapterInitialized(input: {
   startupTimer: StartupTimer;
   trustedMcpServerCount: number;
 }): void {
-  input.startupTimer.mark("ZCode MCP adapter initialized", {
+  input.startupTimer.mark("Ling MCP adapter initialized", {
     context: {
       hasInjectedMcpPort: input.hasInjectedMcpPort,
       mcpEnabled: input.mcpEnabled,
@@ -177,7 +177,7 @@ export function markRuntimeConstructed(input: {
   sessionId: string;
   startupTimer: StartupTimer;
 }): void {
-  input.startupTimer.mark("ZCode runtime constructed", {
+  input.startupTimer.mark("Ling runtime constructed", {
     context: {
       hasInjectedModelAdapter: input.hasInjectedModelAdapter,
       sessionId: input.sessionId,
@@ -192,7 +192,7 @@ export function completeAppStartup(input: {
   startupTimer: StartupTimer;
   workingDirectory: string;
 }): void {
-  input.startupTimer.complete("ZCode app startup completed", {
+  input.startupTimer.complete("Ling app startup completed", {
     context: {
       sessionId: input.sessionId,
       workingDirectory: input.workingDirectory,

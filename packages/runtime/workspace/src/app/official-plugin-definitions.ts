@@ -42,7 +42,7 @@ export interface OfficialPluginDefinition {
    */
   componentTypes?: readonly string[];
   // 内容型 plugin (无 MCP server / 无系统依赖) 可以设为 true,
-  // 这样用户首次 `/skill <name>` 就能用,不必先 `zcode plugins enable`。
+  // 这样用户首次 `/skill <name>` 就能用,不必先 `ling plugins enable`。
   // 默认 false 保持 ios-simulator / android-emulator 这类重负载 plugin 原来行为。
   defaultEnabled?: boolean;
   listing?: OfficialPluginListingSeed;
@@ -66,20 +66,20 @@ export interface OfficialPluginDefinition {
 }
 
 const ZAI_AUTHOR = { name: "Z.ai", url: "https://z.ai" } as const;
-const OFFICIAL_PLUGIN_ASSETS_BASE_URL = "https://cdn-zcode.z.ai/zcode/official-plugin/assets";
+const OFFICIAL_PLUGIN_ASSETS_BASE_URL = "https://cdn-ling.z.ai/ling/official-plugin/assets";
 
 export const OFFICIAL_NODE_REPL_HOST_REQUIRED_SEED_PATHS = ["dist/mcp/server.js"] as const;
 const NODE_REPL_HOST_BUILD_IDENTITY_PATH = "dist/build-identity.json";
 
 /** 文档插件（documents / pdf / presentations / spreadsheets）查看面板的构建产物。 */
 export const OFFICIAL_OFFICE_INVOCATION_PATHS = [
-  "scripts/zcode_libreoffice.py",
+  "scripts/ling_libreoffice.py",
   "scripts/libreoffice-profile/user/registrymodifications.xcu",
   "scripts/libreoffice-profile/user/basic/script.xlc",
   "scripts/libreoffice-profile/user/basic/dialog.xlc",
   "scripts/libreoffice-profile/user/basic/Standard/script.xlb",
   "scripts/libreoffice-profile/user/basic/Standard/dialog.xlb",
-  "scripts/libreoffice-profile/user/basic/Standard/ZCode.xba",
+  "scripts/libreoffice-profile/user/basic/Standard/Ling.xba",
 ] as const;
 
 export const OFFICIAL_OFFICE_VIEWER_RUNTIME_PATHS = [
@@ -106,12 +106,12 @@ export const OFFICIAL_CUA_REQUIRED_SEED_PATHS = [
   "skills/computer-use/SKILL.md",
 ] as const;
 
-// 修复原因（2026-08-24）：zcode-guide 原本没有 requiredSeedPaths，seed 丢文件时会静默装出一个
+// 修复原因（2026-08-24）：ling-guide 原本没有 requiredSeedPaths，seed 丢文件时会静默装出一个
 // 残缺插件而没有任何诊断。0.3.0 起 `/workflow` 与 dynamic-workflows 技能不再随本插件发布
 // （命令编进 CLI，技能进 packages/bundled-skills，见 docs/dynamic-workflow/authoring.md），
 // 这里钉住的是配置指南技能正文。
 export const OFFICIAL_LING_GUIDE_REQUIRED_SEED_PATHS = [
-  "skills/zcode-configuration-guide/SKILL.md",
+  "skills/ling-configuration-guide/SKILL.md",
 ] as const;
 
 // design 是纯内容型插件（技能 + 设计资源 + SessionStart hook，无 MCP），技能正文按需读取 references/
@@ -183,7 +183,7 @@ export const OFFICIAL_PLUGIN_DEFINITIONS: readonly OfficialPluginDefinition[] = 
 
 // 在 official plugin 定义里标了 defaultEnabled: true 的, 拼成 `<name>@<marketplace>` 形式,
 // 透传给 adapter 让它在用户没显式配置时默认开启 (内容型 plugin 才适用)。
-// 注意: 任何解析 plugin 的入口 (CLI 子命令 resolveZCodePlugins、应用启动 resolveStartupPlugins)
+// 注意: 任何解析 plugin 的入口 (CLI 子命令 resolveLingPlugins、应用启动 resolveStartupPlugins)
 // 都必须把这个集合传给 discoverNodePlugins, 否则 defaultEnabled 不生效。
 export const DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS: ReadonlySet<string> = new Set(
   OFFICIAL_PLUGIN_DEFINITIONS.filter((definition) => definition.defaultEnabled).map(

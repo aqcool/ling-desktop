@@ -7,7 +7,7 @@ import {
   createRegistryProviderConfig,
   parseModelConfig,
   parseProviderConfig,
-  parseZCodeBuiltinModelConfigRules,
+  parseLingBuiltinModelConfigRules,
 } from "@ling/provider";
 import { collectAgentListingAttachment } from "../../session/src/subagent/listing.js";
 import { buildProviderRequestMessages } from "../../session/src/runtime/helpers/provider-request-messages.js";
@@ -34,11 +34,11 @@ describe("agent listing final Anthropic wire", () => {
   ])("MCS=%s after complete tool batch=%s", async (mcs, afterTools) => {
     const release = JSON.parse(
       await readFile(
-        new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+        new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
         "utf8",
       ),
     );
-    let config = parseZCodeBuiltinModelConfigRules(release.config.modelConfigRules).resolve({
+    let config = parseLingBuiltinModelConfigRules(release.config.modelConfigRules).resolve({
       providerId: "fixture",
       baseUrl: BASE_URL,
       modelId: MODEL_ID,

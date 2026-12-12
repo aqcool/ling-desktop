@@ -1,9 +1,9 @@
 import type { ChromeBrowserDataImportResult } from "@ling/shared";
-import type { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import type { useLingIntl } from "@/i18n/IntlProvider.js";
 
 export function formatImportSummary(
   result: ChromeBrowserDataImportResult,
-  formatMessage: ReturnType<typeof useZCodeIntl>["intl"]["formatMessage"],
+  formatMessage: ReturnType<typeof useLingIntl>["intl"]["formatMessage"],
 ): string {
   if (!result.success) {
     const errorMessageId =

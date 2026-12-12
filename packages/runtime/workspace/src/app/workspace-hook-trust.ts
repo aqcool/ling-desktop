@@ -26,7 +26,7 @@ import type {
   WorkspaceHookReviewDecision,
   WorkspaceHookReviewRequestPayload,
   WorkspaceHookTrustRevokeTarget,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import type { WorkspaceHookRuntimeRoot } from "@ling/shared/workspace-hook-discovery";
 import {
   WorkspaceHookReviewController,

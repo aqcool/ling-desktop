@@ -10,7 +10,7 @@ import { clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 
 // ZCT-2120723935487688704：3.18.0 起系统条目按凭据文件路径区分，切换数据存储路径只复制文件时，
 // 新根启动后解不开原凭据，也不能重新登录。本用例在真实系统库上验证切换时由 Main 登记密钥。
-const SERVICE = "ZCode Credential Encryption";
+const SERVICE = "Ling Credential Encryption";
 const KEY = "bot:e2e:data-root";
 const VALUE = "E2E_DATA_ROOT_SYNTHETIC_VALUE";
 const RELOGIN_KEY = "bot:e2e:data-root-relogin";

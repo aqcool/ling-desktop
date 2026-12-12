@@ -5,7 +5,7 @@ import { GenUiMessageResponse } from "../../../../packages/ui/src/gen-ui/compone
 import { ServiceProvider } from "../../../../packages/ui/src/hooks/useServices.js";
 import { PlatformProvider } from "../../../../packages/ui/src/hooks/usePlatform.js";
 import { TabStoreProvider } from "../../../../packages/ui/src/store/TabStoreProvider.js";
-import { ZCodeIntlProvider } from "../../../../packages/ui/src/i18n/IntlProvider.js";
+import { LingIntlProvider } from "../../../../packages/ui/src/i18n/IntlProvider.js";
 import { useRemoteWorkspaceSessionStore } from "../../../../packages/ui/src/store/remoteWorkspaceSessionStore.js";
 import { registerPluginUiSessionActions } from "../../../../packages/ui/src/plugin-ui/hostPrimitives.js";
 import type { IServiceAccessor } from "@ling/services";
@@ -66,7 +66,7 @@ void (async () => {
   );
   const base = {
     genUiService: service,
-    zcodeTaskService: {
+    lingTaskService: {
       onDynamicWorkspaceEvent: () => (listener: (event: unknown) => void) => {
         taskListeners.add(listener);
         return { dispose: () => taskListeners.delete(listener) };
@@ -139,7 +139,7 @@ void (async () => {
   let compact = false;
   const renderReply = (phase: "streaming" | "complete" | "hidden") =>
     reactRoot.render(
-      <ZCodeIntlProvider initialLocale="en-US">
+      <LingIntlProvider initialLocale="en-US">
         <TabStoreProvider>
           <ServiceProvider services={remote}>
             <PlatformProvider platform={(mobile ? mobilePlatform : platform) as never}>
@@ -173,7 +173,7 @@ void (async () => {
             </PlatformProvider>
           </ServiceProvider>
         </TabStoreProvider>
-      </ZCodeIntlProvider>,
+      </LingIntlProvider>,
     );
   flushSync(() => renderReply("streaming"));
   Object.assign(window, {

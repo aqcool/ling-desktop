@@ -113,9 +113,9 @@ function buildAgentProviderDescription(
     "",
     "- The agent's final report is not shown to the user — relay what matters.",
     "- Use SendMessage with the agent's ID to continue a previously spawned agent with its context intact; a new Agent call starts fresh.",
-    "- Each agent type's model, reasoning effort, and tools come from its definition (`.zcode/agents/*.md` frontmatter).",
+    "- Each agent type's model, reasoning effort, and tools come from its definition (`.ling/agents/*.md` frontmatter).",
     // 总在后台时没有 run_in_background 参数；关闭开关时默认前台，后台说明只写这一行。
-    // 两种都要求不编造未到达的结果（07-subagent.md「ZCode 当前实现」）。
+    // 两种都要求不编造未到达的结果（07-subagent.md「Ling 当前实现」）。
     options.alwaysBackground === false
       ? "- `run_in_background: true` runs the agent asynchronously; you'll be notified when it completes. Never fabricate or predict a pending agent's results — the notification is never something you write yourself; if the user asks before it arrives, say it's still running."
       : "- Subagents run in the background; you'll be notified when one completes. Never fabricate or predict a pending agent's results — the notification is never something you write yourself; if the user asks before it arrives, say it's still running.",
@@ -358,7 +358,7 @@ export const agentToolEntry: ToolEntry = {
 
 export const taskToolEntry: ToolEntry = {
   ...agentToolEntry,
-  capability: "Claude Code-compatible alias for launching a ZCode subagent",
+  capability: "Claude Code-compatible alias for launching a Ling subagent",
   metadata: {
     ...agentToolEntry.metadata,
     shouldDefer: true,
@@ -375,7 +375,7 @@ export const taskToolEntry: ToolEntry = {
 function createTaskToolEntryFromAgent(entry: ToolEntry): ToolEntry {
   return {
     ...entry,
-    capability: "Claude Code-compatible alias for launching a ZCode subagent",
+    capability: "Claude Code-compatible alias for launching a Ling subagent",
     metadata: {
       ...entry.metadata,
       shouldDefer: true,
@@ -393,7 +393,7 @@ function createTaskToolEntryFromAgent(entry: ToolEntry): ToolEntry {
 export function createAgentToolEntry(
   options: {
     /**
-     * Agent 是否总在后台运行（07-subagent.md「ZCode 当前实现」）。缺省 true：输入没有
+     * Agent 是否总在后台运行（07-subagent.md「Ling 当前实现」）。缺省 true：输入没有
      * run_in_background，每次调用都在后台启动。只有显式 false 回到旧形态：可选 run_in_background，
      * 省略时前台。schema、描述与 handler 一起切换，tools 段字节随之不同。
      */

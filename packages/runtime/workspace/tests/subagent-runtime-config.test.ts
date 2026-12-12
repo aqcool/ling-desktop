@@ -111,7 +111,7 @@ describe("subagent initialization source", () => {
       });
       const initial = Promise.withResolvers<SubagentRuntimeConfig>();
       const readHost = vi.fn(async () => initial.promise);
-      const fileLoader = vi.spyOn(subagents, "loadZCodeAgentProfiles");
+      const fileLoader = vi.spyOn(subagents, "loadLingAgentProfiles");
       const pluginLoader = vi.spyOn(subagents, "loadPluginAgentTemplates");
       const requests: ModelRequest[] = [];
       let parentCalls = 0;
@@ -283,7 +283,7 @@ describe("subagent initialization source", () => {
 
   it("propagates an initialization read failure without using the file loader", async () => {
     const root = await mkdtemp(join(tmpdir(), "subagent-initial-failure-"));
-    const fileLoader = vi.spyOn(subagents, "loadZCodeAgentProfiles");
+    const fileLoader = vi.spyOn(subagents, "loadLingAgentProfiles");
     const error = new Error("Host configuration unavailable");
     let app: Awaited<ReturnType<typeof createRegistryBackedTestApp>> | undefined;
     try {

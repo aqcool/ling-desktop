@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { InProcessComputerUseBroker } from "@ling/zcode-cua/broker/in-process";
-import { BROKER_SOCKET_ENV, IN_PROCESS_BROKER_SOCKET } from "@ling/zcode-cua/broker/socketPath";
+import type { InProcessComputerUseBroker } from "@ling/ling-cua/broker/in-process";
+import { BROKER_SOCKET_ENV, IN_PROCESS_BROKER_SOCKET } from "@ling/ling-cua/broker/socketPath";
 import {
   LING_CUA_BROKER_SOCKET_ENV_KEY,
   LING_CUA_IN_PROCESS_BROKER_SOCKET,
@@ -89,7 +89,7 @@ describe("seeded Computer Use addon lookup", () => {
     const { mkdtemp, mkdir, writeFile, rm } = await import("node:fs/promises");
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
-    const root = await mkdtemp(join(tmpdir(), "zcode-cua-seed-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-cua-seed-"));
     try {
       expect(await findSeededCuaAddon(undefined)).toBeUndefined();
       expect(await findSeededCuaAddon(root)).toBeUndefined();

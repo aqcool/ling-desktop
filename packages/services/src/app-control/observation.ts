@@ -16,17 +16,17 @@ import {
   type ConversationSnapshot,
   type ConversationTopicFrame,
   type ConversationTopicWireCandidate,
-} from "@ling/shared/zcode-protocol-v4";
-import { zcodeProtocolErrorCodes, zcodeTurnStartedEventPayloadSchema } from "@ling/shared";
+} from "@ling/shared/ling-protocol-v4";
+import { lingProtocolErrorCodes, lingTurnStartedEventPayloadSchema } from "@ling/shared";
 import {
   LING_AGENT_RUNTIME_UNAVAILABLE_CODE,
-  type IZCodeAgentService,
-} from "#src/zcode-agent/zcodeAgent.js";
-import { withTrustedZCodeAgentV4Connection } from "#src/zcode-agent/zcodeAgentConnectionScope.js";
+  type ILingAgentService,
+} from "#src/ling-agent/lingAgent.js";
+import { withTrustedLingAgentV4Connection } from "#src/ling-agent/lingAgentConnectionScope.js";
 
 /** 只读已活跃 session；缺 runtime 是明确未知，不订阅/恢复历史。 */
 export async function readAppLiveSummary(
-  agent: IZCodeAgentService,
+  agent: ILingAgentService,
   session: AppSessionRef,
 ): Promise<
   { status: "unknown" | "idle" | "running" | "needs_attention"; executionId?: string } | undefined
@@ -66,7 +66,7 @@ export async function readAppLiveSummary(
           event.type === "turn.started",
       );
       const payload = started
-        ? zcodeTurnStartedEventPayloadSchema.safeParse(started.payload)
+        ? lingTurnStartedEventPayloadSchema.safeParse(started.payload)
         : undefined;
       if (payload?.success && payload.data.foregroundExecutionId)
         return { status, executionId: payload.data.foregroundExecutionId };
@@ -77,7 +77,7 @@ export async function readAppLiveSummary(
     const code = (error as { code?: unknown })?.code;
     if (
       code === LING_AGENT_RUNTIME_UNAVAILABLE_CODE ||
-      code === zcodeProtocolErrorCodes.sessionUnavailable
+      code === lingProtocolErrorCodes.sessionUnavailable
     )
       return undefined;
     throw error;
@@ -166,7 +166,7 @@ export interface AppConversationObservation {
 
 /** 每个观察者使用独立 connectionId；先订阅 listener 再读 ACK，避免首帧夹在两者之间丢失。 */
 export async function observeAppConversation(
-  agent: IZCodeAgentService,
+  agent: ILingAgentService,
   operation: AppOperationRef,
   signal: AbortSignal,
   connectionId: string,
@@ -306,7 +306,7 @@ export async function observeAppConversation(
     closePromise = subscriptionId
       ? agent
           .unsubscribeConversationV4(
-            withTrustedZCodeAgentV4Connection(
+            withTrustedLingAgentV4Connection(
               { ...target, subscriptionId, runtimePolicy: "existing-only" as const },
               connection,
             ),
@@ -317,7 +317,7 @@ export async function observeAppConversation(
             const code = (error as { code?: unknown } | null)?.code;
             if (
               code !== LING_AGENT_RUNTIME_UNAVAILABLE_CODE &&
-              code !== zcodeProtocolErrorCodes.sessionUnavailable
+              code !== lingProtocolErrorCodes.sessionUnavailable
             )
               throw error;
           })
@@ -338,7 +338,7 @@ export async function observeAppConversation(
   try {
     if (signal.aborted) throw new SessionControlError("cancelled", "Observation cancelled");
     const result = await agent.subscribeConversationV4(
-      withTrustedZCodeAgentV4Connection(
+      withTrustedLingAgentV4Connection(
         { ...target, visibility: "background" as const },
         connection,
       ),
@@ -392,7 +392,7 @@ export async function observeAppConversation(
 }
 
 export async function observeAppOperation(
-  agent: IZCodeAgentService,
+  agent: ILingAgentService,
   operation: AppOperationRef,
   signal: AbortSignal,
   connectionId: string,
@@ -400,7 +400,7 @@ export async function observeAppOperation(
   const feed = await observeAppConversation(agent, operation, signal, connectionId);
   try {
     const query = await agent.queryConversationCommandsV4(
-      withTrustedZCodeAgentV4Connection(
+      withTrustedLingAgentV4Connection(
         {
           workspacePath: operation.session.workspacePath,
           workspaceIdentity: operation.session.workspaceIdentity,

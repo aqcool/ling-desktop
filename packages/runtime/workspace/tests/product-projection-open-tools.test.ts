@@ -13,8 +13,8 @@ import {
   type ConversationDelta,
   type ConversationSnapshot,
   type ToolCallRow,
-} from "@ling/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+} from "@ling/shared/ling-protocol-v4";
+import { ProductProjection } from "../src/ling-protocol-v4/index.js";
 
 const SESSION_ID = "open-tool-index-session";
 

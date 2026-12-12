@@ -825,7 +825,7 @@ export function readRemoteTabSnapshot(
       };
       const store = (
         window as Window & {
-          __zcodeTabStoreE2E?: {
+          __lingTabStoreE2E?: {
             getState?: () => {
               activeWorkspaceIdentity?: string | null;
               activeWorkspacePath?: string | null;
@@ -833,7 +833,7 @@ export function readRemoteTabSnapshot(
             };
           };
         }
-      ).__zcodeTabStoreE2E;
+      ).__lingTabStoreE2E;
       const state = store?.getState?.();
       const candidates =
         state?.tabs?.filter((candidate) =>
@@ -887,7 +887,7 @@ export async function waitForSSHConversation(
           };
           const store = (
             window as Window & {
-              __zcodeTabStoreE2E?: {
+              __lingTabStoreE2E?: {
                 getState?: () => {
                   activeWorkspaceIdentity?: string | null;
                   activeWorkspacePath?: string | null;
@@ -895,7 +895,7 @@ export async function waitForSSHConversation(
                 };
               };
             }
-          ).__zcodeTabStoreE2E;
+          ).__lingTabStoreE2E;
           const state = store?.getState?.();
           // dual target 场景下,先连接的设备在表单提交时也会自动打开自己的设备级
           // conversation(路径同为 ~/.ling/workspace/default)。只按路径匹配会把 A 的
@@ -950,7 +950,7 @@ export async function readHostProcesses(): Promise<Array<{ name: string; pid: nu
       hosts = await browser.electron.execute((electron) =>
         electron.app
           .getAppMetrics()
-          .filter((metric) => metric.name?.startsWith("zcode-host-"))
+          .filter((metric) => metric.name?.startsWith("ling-host-"))
           .map((metric) => ({ name: metric.name!, pid: metric.pid }))
           .sort((a, b) => a.pid - b.pid),
       );

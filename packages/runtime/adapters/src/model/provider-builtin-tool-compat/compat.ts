@@ -17,7 +17,7 @@
  * 旧格式改写和补齐上游缺失时用的 server_name。AI SDK schema 要求它是字符串；
  * 下游不依赖它的值（卡片用 core 的 provider-tool-rounds/cards.ts 里的常量）。
  */
-export const PROVIDER_BUILTIN_TOOL_SERVER_NAME = "zcode-provider-builtin";
+export const PROVIDER_BUILTIN_TOOL_SERVER_NAME = "ling-provider-builtin";
 
 // 已知的原生 server_tool_use 名称在转发时保持原样。
 const SDK_KNOWN_SERVER_TOOL_NAMES = new Set([

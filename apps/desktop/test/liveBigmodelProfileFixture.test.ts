@@ -14,22 +14,22 @@ it("imports OAuth without reading an unrelated cached Team key, and re-encrypts 
   const root = await mkdtemp(join(tmpdir(), "live-profile-fixture-"));
   const sourceHome = join(root, "source");
   fixture.homeDir = join(root, "target");
-  fixture.credentialsFile = join(fixture.homeDir, ".zcode/v2/credentials.json");
-  const sourceDirectory = join(sourceHome, ".zcode/v2");
+  fixture.credentialsFile = join(fixture.homeDir, ".ling/v2/credentials.json");
+  const sourceDirectory = join(sourceHome, ".ling/v2");
   const previousHome = process.env.R3_LIVE_SOURCE_HOME;
   const previousSecret = process.env.LING_CREDENTIAL_SECRET;
   const previousDataBaseDir = getDataBaseDir();
   process.env.R3_LIVE_SOURCE_HOME = sourceHome;
   process.env.LING_CREDENTIAL_SECRET = "live-profile-target-test-secret";
   const sourceCipher = createLegacyCredentialCipher({
-    LING_CREDENTIAL_SECRET: `zcode-credential-fallback:${platform()}:${sourceHome}:${userInfo().username}`,
+    LING_CREDENTIAL_SECRET: `ling-credential-fallback:${platform()}:${sourceHome}:${userInfo().username}`,
   });
   const credentials = {
     "oauth:bigmodel:access_token": "test-access",
     "oauth:bigmodel:refresh_token": "test-refresh",
     "oauth:bigmodel:user_info": JSON.stringify({ id: "fixture-user" }),
     "oauth:active_provider": "bigmodel",
-    zcodejwttoken: "test-jwt",
+    lingjwttoken: "test-jwt",
   };
   const staleKey = "account-provider:coding-plan:account:bigmodel-team-coding-plan:fixture:api-key";
   try {

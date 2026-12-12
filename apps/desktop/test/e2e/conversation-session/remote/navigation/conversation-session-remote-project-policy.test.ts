@@ -18,10 +18,10 @@ describe("远程单目录项目展示", () => {
     const isolatedRunnerHome = home && isE2EHomeDirName(basename(home));
     if (
       !home ||
-      (!basename(home).startsWith("zcode-remote-project-policy-e2e-") && !isolatedRunnerHome)
+      (!basename(home).startsWith("ling-remote-project-policy-e2e-") && !isolatedRunnerHome)
     )
       throw new Error("isolated HOME required");
-    const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"));
+    const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
     try {
       db.exec("BEGIN IMMEDIATE");
       db.prepare(
@@ -122,7 +122,7 @@ describe("远程单目录项目展示", () => {
     const readOrderPreference = () =>
       browser.execute(
         () =>
-          JSON.parse(localStorage.getItem("zcode-project-sidebar-preferences") ?? "{}")
+          JSON.parse(localStorage.getItem("ling-project-sidebar-preferences") ?? "{}")
             .order as string[],
       );
     const preferenceBefore = await readOrderPreference();

@@ -44,7 +44,7 @@ describe("models.dev 目录自动刷新", () => {
     let proxy: Awaited<ReturnType<typeof startE2ENetworkCaptureProxy>> | undefined;
     try {
       await prepareV4ConversationE2E({ skipProvider: true });
-      const root = join(paths.workspace, ".zcode-e2e", "builtin-cadence");
+      const root = join(paths.workspace, ".ling-e2e", "builtin-cadence");
       await mkdir(root, { recursive: true });
       const artifacts = join(
         process.env.LING_E2E_ARTIFACT_DIR || join(process.cwd(), ".e2e-artifacts"),
@@ -79,7 +79,7 @@ describe("models.dev 目录自动刷新", () => {
       const providerRoot = join(paths.appDataDir, "runtime", "provider");
       const findControlFiles = async () =>
         (await readdir(providerRoot, { recursive: true })).filter(
-          (file) => file.includes("models-dev-v1-") && file.endsWith("zcode-builtin-refresh.json"),
+          (file) => file.includes("models-dev-v1-") && file.endsWith("ling-builtin-refresh.json"),
         );
       await restartIntoWorkspace({
         afterElectronProcessExit: async () => {

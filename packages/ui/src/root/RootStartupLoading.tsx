@@ -19,14 +19,14 @@ export function RootStartupLoading({ label, children, busy = true }: RootStartup
       aria-label={label}
       data-testid="root-startup-loading"
     >
-      <ZCodeStartupLogoBadge />
+      <LingStartupLogoBadge />
       {children}
     </div>
   );
 }
 
 /** 初始化、引导和标题栏共用应用图标。 */
-export function ZCodeStartupLogoBadge({
+export function LingStartupLogoBadge({
   animated = true,
   size = "default",
 }: {

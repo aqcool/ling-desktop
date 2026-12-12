@@ -41,19 +41,19 @@ export async function resolveBuiltinProviderBuildEnvironment({
 /** @param {{root?: string, env?: Record<string, string | undefined>}} options */
 export async function loadBuiltinProviderConfig({ root = repositoryRoot, env = process.env } = {}) {
   const environment = await resolveBuiltinProviderBuildEnvironment({ root, env });
-  const filename = environment === "production" ? "zcode-builtin.json" : "zcode-builtin.test.json";
+  const filename = environment === "production" ? "ling-builtin.json" : "ling-builtin.test.json";
   const sourcePath = resolve(root, "packages/provider-node/resources", filename);
   try {
     const content = await readFile(sourcePath, "utf8");
     // 构建期复用运行时的完整 Release 校验，避免打包成功后才发现 Schema 不兼容。
     // tsx 仅供构建工具加载仓库 TS，不进入产品 bundle，也不复制一份校验规则。
     // Windows 绝对路径的盘符会被 ESM 当作协议，转为 file URL 后各平台共用同一加载入口。
-    const { decodeZCodeBuiltinRelease } = await tsImport(
-      pathToFileURL(resolve(repositoryRoot, "packages/provider-node/src/zcode-builtin-release.ts"))
+    const { decodeLingBuiltinRelease } = await tsImport(
+      pathToFileURL(resolve(repositoryRoot, "packages/provider-node/src/ling-builtin-release.ts"))
         .href,
       import.meta.url,
     );
-    decodeZCodeBuiltinRelease(JSON.parse(content));
+    decodeLingBuiltinRelease(JSON.parse(content));
     return { environment, sourcePath, content };
   } catch (error) {
     throw new Error(`Invalid Built-in Provider config (${environment}): ${sourcePath}`, {
@@ -67,6 +67,6 @@ export async function stageBuiltinProviderConfig({ directory, ...options }) {
   const config = await loadBuiltinProviderConfig(options);
   await mkdir(directory, { recursive: true });
   // bootstrap 可以复用 JS，但不能连带复用上一环境／上一版本的独立配置资源。
-  await writeFile(resolve(directory, "zcode-builtin.json"), config.content, "utf8");
+  await writeFile(resolve(directory, "ling-builtin.json"), config.content, "utf8");
   return config;
 }

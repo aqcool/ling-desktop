@@ -63,7 +63,7 @@ const PROXY_NO_PROXY = [
   ".z.ai",
   ".codegeex.cn",
   ".z.ai",
-  ".zcode-ai.com",
+  ".ling-ai.com",
   "js.stripe.com",
 ].join(",");
 // 约 90MB 的 archive 按 1 MiB/s 需要一分多钟，足够观察本机阶段并点击取消。
@@ -106,7 +106,7 @@ async function damageCurrentRelease(config: SSHConnectionConfig): Promise<void> 
     config,
     [
       'R="$HOME/.ling/server"',
-      '"$R/bin/zcode" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true',
+      '"$R/bin/ling" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true',
       'id=$(sed -n \'s/^[[:space:]]*"releaseId"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p\' "$R/current.json" | head -n 1)',
       ': > "$R/releases/$id/runtime/package.json"',
     ].join("; "),
@@ -120,7 +120,7 @@ async function stopRemoteService(config: SSHConnectionConfig): Promise<void> {
     config,
     [
       'R="$HOME/.ling/server"',
-      '"$R/bin/zcode" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true',
+      '"$R/bin/ling" stop --wait --server-root "$R" --json >/dev/null 2>&1 || true',
     ].join("; "),
     { timeoutMs: 60_000 },
   );

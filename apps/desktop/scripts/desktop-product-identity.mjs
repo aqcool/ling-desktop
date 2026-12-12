@@ -1,13 +1,13 @@
 /**
  * 构建期开关：为真时安装包使用 Preview 身份，而后端环境仍由 `LING_ENV` 单独决定。
  * 典型用法是 `LING_ENV=production LING_PREVIEW_IDENTITY=1`，得到一个连接生产后端、
- * 可与正式版并排安装的 `ZCode Preview`。
+ * 可与正式版并排安装的 `Ling Preview`。
  */
 export const LING_PREVIEW_IDENTITY_ENV = "LING_PREVIEW_IDENTITY";
 
 const PRODUCTION_IDENTITY = Object.freeze({
   flavor: "production",
-  appId: "com.ling.zcode",
+  appId: "com.ling.ling",
   productName: "LING",
   linuxExecutableName: "ling",
   linuxPackageName: "ling",
@@ -16,7 +16,7 @@ const PRODUCTION_IDENTITY = Object.freeze({
 
 const PREVIEW_IDENTITY = Object.freeze({
   flavor: "preview",
-  appId: "com.ling.zcode.preview",
+  appId: "com.ling.ling.preview",
   productName: "LING Preview",
   linuxExecutableName: "ling-preview",
   linuxPackageName: "ling-preview",
@@ -28,7 +28,7 @@ export const desktopProductIdentities = Object.freeze({
   preview: PREVIEW_IDENTITY,
 });
 
-function normalizeDesktopZCodeEnv(env) {
+function normalizeDesktopLingEnv(env) {
   return env.LING_ENV?.trim().toLowerCase() === "production" ? "production" : "test";
 }
 
@@ -52,15 +52,15 @@ export function isPreviewIdentityRequested(env = process.env) {
 
 /**
  * 产品身份（flavor）与后端环境（`LING_ENV`）是两个轴：
- * - `LING_ENV=test` 一律是 Preview，测试后端不能顶着正式 `ZCode` 身份覆盖用户的正式安装；
+ * - `LING_ENV=test` 一律是 Preview，测试后端不能顶着正式 `Ling` 身份覆盖用户的正式安装；
  * - `LING_ENV=production` 默认是正式身份，显式 `LING_PREVIEW_IDENTITY=1` 时改用 Preview 身份。
- * 未知 `LING_ENV` 继续按 test 处理，和共享层 normalizeZCodeEnv 的 fail-safe 默认值一致。
+ * 未知 `LING_ENV` 继续按 test 处理，和共享层 normalizeLingEnv 的 fail-safe 默认值一致。
  */
 export function resolveDesktopProductFlavor(env = process.env) {
   if (isPreviewIdentityRequested(env)) {
     return "preview";
   }
-  return normalizeDesktopZCodeEnv(env) === "production" ? "production" : "preview";
+  return normalizeDesktopLingEnv(env) === "production" ? "production" : "preview";
 }
 
 export function resolveDesktopProductIdentity(env = process.env) {
@@ -69,10 +69,10 @@ export function resolveDesktopProductIdentity(env = process.env) {
 
 /**
  * 产物文件名后缀标记的是后端环境而不是身份：`_TEST` 只出现在测试后端的安装包上。
- * 生产后端的 Preview 包靠 productName（`ZCode Preview-<version>-...`）与正式包区分。
+ * 生产后端的 Preview 包靠 productName（`Ling Preview-<version>-...`）与正式包区分。
  */
 export function resolveDesktopArtifactSuffix(env = process.env) {
-  return normalizeDesktopZCodeEnv(env) === "test" ? "_TEST" : "";
+  return normalizeDesktopLingEnv(env) === "test" ? "_TEST" : "";
 }
 
 /**
@@ -84,7 +84,7 @@ export function resolveDesktopArtifactSuffix(env = process.env) {
  */
 export function resolveWindowsAppUserModelIdForFlavor(flavor, runtime = { isPackaged: true }) {
   if (runtime.isPackaged === false) {
-    return "cn.aminer.zcode";
+    return "cn.aminer.ling";
   }
   return desktopProductIdentities[flavor === "preview" ? "preview" : "production"].appId;
 }

@@ -36,11 +36,11 @@ export const CHECK_FOR_UPDATE_MENU_ID = "check-for-update";
 const AUTO_UPDATE_POLL_INTERVAL_MS = 15 * 60 * 1000;
 const AUTO_UPDATE_VISIBLE_POLL_INTERVAL_MS = 2 * 60 * 1000;
 const UPDATE_FEED_URL_ENV = "LING_UPDATE_FEED_URL";
-const UPDATE_FEED_URL_SWITCH = "--zcode-update-feed-url";
+const UPDATE_FEED_URL_SWITCH = "--ling-update-feed-url";
 const DEV_AUTO_UPDATE_ENV = "LING_AUTO_UPDATE_DEV";
-const DEV_AUTO_UPDATE_SWITCH = "--zcode-auto-update-dev";
+const DEV_AUTO_UPDATE_SWITCH = "--ling-auto-update-dev";
 const DEV_AUTO_UPDATE_VERSION_ENV = "LING_AUTO_UPDATE_DEV_VERSION";
-const DEV_AUTO_UPDATE_VERSION_SWITCH = "--zcode-auto-update-dev-version";
+const DEV_AUTO_UPDATE_VERSION_SWITCH = "--ling-auto-update-dev-version";
 let readyUpdateVersion: string | null = null;
 let readyUpdateReleaseNotes: PostUpdateReleaseNotesPayload | null = null;
 let readyUpdateRestoredFromPendingReleaseNotes = false;
@@ -83,7 +83,7 @@ type UpdateDownloadedInfoLike = {
   path?: string | null;
   files?: Array<{ url?: string | null } | null> | null;
   packages?: Record<string, { path?: string | null } | null> | null;
-  zcodeReleaseChannel?: ElectronReleaseChannel | null;
+  lingReleaseChannel?: ElectronReleaseChannel | null;
   releaseName?: string | null;
   releaseNotes?: string | ReleaseNoteInfoLike[] | null;
   releaseDate?: string | Date | null;
@@ -125,7 +125,7 @@ interface InitAutoUpdaterOptions {
   locale?: Locale;
   updateFeedSource?: RuntimeUpdateFeedSource;
   deviceMid?: string;
-  resolveZcodeJwtToken?: () => Promise<string | null | undefined>;
+  resolveLingJwtToken?: () => Promise<string | null | undefined>;
 }
 
 let quitAndInstallState: "idle" | "preparing" | "installing" | "recovering" = "idle";
@@ -281,8 +281,8 @@ function getAutoUpdaterReleaseChannelForCurrentState(): ElectronReleaseChannel {
 function readUpdateInfoReleaseChannel(
   info: UpdateDownloadedInfoLike,
 ): ElectronReleaseChannel | null {
-  return info.zcodeReleaseChannel === "preview" || info.zcodeReleaseChannel === "stable"
-    ? info.zcodeReleaseChannel
+  return info.lingReleaseChannel === "preview" || info.lingReleaseChannel === "stable"
+    ? info.lingReleaseChannel
     : null;
 }
 
@@ -938,7 +938,7 @@ function applyUpdateProvider(options: InitAutoUpdaterOptions): void {
           updateProvider: ManifestUpdateProvider,
           manifestUrl,
           deviceMid: options.deviceMid,
-          resolveZcodeJwtToken: options.resolveZcodeJwtToken,
+          resolveLingJwtToken: options.resolveLingJwtToken,
         }
       : { updateProvider: LingGitHubUpdateProvider }),
     resolveReleaseChannel,

@@ -22,7 +22,7 @@ import type {
 } from "@ling/server/source-server/transportAdapter.js";
 
 const SERVER_ROOT_SHELL = '"$HOME/.ling/server"';
-const SERVER_BIN_SHELL = '"$HOME/.ling/server/bin/zcode"';
+const SERVER_BIN_SHELL = '"$HOME/.ling/server/bin/ling"';
 const SERVER_CURRENT_SHELL = `${SERVER_ROOT_SHELL}/current.json`;
 const SERVER_STATUS_SHELL = `${SERVER_ROOT_SHELL}/run/status.json`;
 const SERVER_DOWNGRADE_SHELL = `${SERVER_ROOT_SHELL}/downgrade.json`;
@@ -115,7 +115,7 @@ function warnUnsupportedLibc(platform: string, libcText: string, context: Transp
     phase: "probe",
     level: "warn",
     message:
-      `${detected} glibc ${required} required by the bundled ZCode Source Server runtime. ZCode Source Server may fail to start. ` +
+      `${detected} glibc ${required} required by the bundled Ling Source Server runtime. Ling Source Server may fail to start. ` +
       "Continuing installation or connection.",
   });
 }

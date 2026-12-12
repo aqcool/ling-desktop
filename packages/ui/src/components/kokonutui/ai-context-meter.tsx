@@ -21,7 +21,7 @@ import {
   type ReactElement,
 } from "react";
 import { cn } from "@/components/lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type { ContextMeterProps } from "./contract.js";
 /** A 4×4 Bayer matrix: the order in which pixels switch on as density rises. */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -171,7 +171,7 @@ function Breakdown({
   compressionDisabled,
   children,
 }: BreakdownProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const [active, setActive] = useState<string | null>(null);
   const free = Math.max(0, limit - used);
   const shownUsed = useTweened(used);

@@ -1,14 +1,14 @@
 import { z } from "zod";
 
 /**
- * ZCode agent 提供方的单一真源。
+ * Ling agent 提供方的单一真源。
  *
- * 类型 ZCodeProvider、运行时 schema zcodeProviderSchema 都从这里派生,
+ * 类型 LingProvider、运行时 schema lingProviderSchema 都从这里派生,
  * 避免各处内联 z.enum([...]) 副本随新增/删除 provider 漂移。
- * 本模块只依赖 zod(叶子),可被 validation / zcode-protocol 等无环引用。
+ * 本模块只依赖 zod(叶子),可被 validation / ling-protocol 等无环引用。
  */
 export const LING_PROVIDERS = ["glm"] as const;
 
-export const zcodeProviderSchema = z.enum(LING_PROVIDERS);
+export const lingProviderSchema = z.enum(LING_PROVIDERS);
 
-export type ZCodeProvider = (typeof LING_PROVIDERS)[number];
+export type LingProvider = (typeof LING_PROVIDERS)[number];

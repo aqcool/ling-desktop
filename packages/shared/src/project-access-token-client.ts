@@ -224,7 +224,7 @@ export class ProjectAccessTokenClient {
                 {
                   method: "POST",
                   headers,
-                  body: JSON.stringify({ clientType: "zcode", clientVersion: LING_VERSION }),
+                  body: JSON.stringify({ clientType: "ling", clientVersion: LING_VERSION }),
                 },
               );
               break;
@@ -352,7 +352,7 @@ export class ProjectAccessTokenClient {
       };
     }
     const url = keyListUrl(origin, location);
-    const name = input.team ? "zcode-team-api-key" : "zcode-api-key";
+    const name = input.team ? "ling-team-api-key" : "ling-api-key";
     const keyHeaders = input.team
       ? {
           ...headers,

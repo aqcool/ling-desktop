@@ -157,8 +157,8 @@ export function createDesktopPlatform(options: {
     getDesktopSessionActivity: () =>
       window.ling.getDesktopSessionActivity?.() ??
       Promise.resolve({ runningAgentSessionCount: 0 }),
-    getZCodeStdioTapDevState: () =>
-      window.ling.getZCodeStdioTapDevState?.() ??
+    getLingStdioTapDevState: () =>
+      window.ling.getLingStdioTapDevState?.() ??
       Promise.resolve({ enabled: false, visible: false, logDir: "", statePath: "" }),
     executePreinstalledToolsCommand: (command) =>
       window.ling.executePreinstalledToolsCommand!(command),

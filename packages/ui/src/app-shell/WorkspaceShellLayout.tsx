@@ -92,7 +92,7 @@ import {
   getGitDirtyFileCount,
   resolveGitBranchTriggerLabel,
 } from "@/git-branch-switcher/display.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import { getPathLeaf, toFileUrl } from "@/lib/path.js";
 import { buildFileLinkLineFocus } from "@/lib/codeViewer.js";
@@ -119,11 +119,11 @@ import type { WorkspaceShellLayoutProps } from "@/app-shell/types.js";
 import { isWorkspaceTab } from "@/store/tabStore.js";
 import { isSameWorkspaceTab } from "@/store/tabWorkspaceIdentity.js";
 import { useTabStore, useTabStoreApi } from "@/store/TabStoreProvider.js";
-import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
+import { useLingSessionStore } from "@/store/lingSessionStore.js";
 import type {
   ComposerMentionPrefill,
-  ZCodeSessionStoreState,
-} from "@/store/zcodeSessionStoreTypes.js";
+  LingSessionStoreState,
+} from "@/store/lingSessionStoreTypes.js";
 
 const WEB_REMOTE_CONTROL_MOBILE_QUERY = "(max-width: 767px)";
 const WEB_REMOTE_CONTROL_COLLAPSE_ONCE_SESSION_KEY =
@@ -169,7 +169,7 @@ type WorkspaceSidebarResizeSession = {
 // Bug 原因：头部 JSX 的内联回调共享 Shell render 环境，旧头部会串起历次文件链接回调。
 // 在独立作用域创建操作，只保留原 store action 与工作区身份，不改变工作树选择语义。
 function createDraftWorktreeCallbacks(
-  setDraftWorktree: ZCodeSessionStoreState["setDraftWorktree"],
+  setDraftWorktree: LingSessionStoreState["setDraftWorktree"],
   workspacePath: string,
   workspaceIdentity: string | undefined,
 ) {
@@ -334,7 +334,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   isDesktop,
   isMacDesktop,
   isWindowsDesktop,
-  workspaceShellZCodeState,
+  workspaceShellLingState,
   isMacFullscreen,
   desktopWindowChromeState,
   macWindowControlsLeftPaddingPx,
@@ -444,7 +444,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   setGitSelectedSourceId,
   taskFindDialogProps,
 }: WorkspaceShellLayoutProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const isOfficeMode = useIsOfficeMode();
   const baseServices = useBaseWorkspaceServices();
   const tabStoreApi = useTabStoreApi();
@@ -459,7 +459,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
           return;
         // 切工作区不会触发原工作区的 startDraft；在导航提交时取消请求，避免返回后误开新草稿。
         if (!previous.activeWorkspacePath) return;
-        const store = useZCodeSessionStore.getState();
+        const store = useLingSessionStore.getState();
         const identity = previous.activeWorkspaceIdentity ?? undefined;
         const request = store.getWorkspaceState(
           previous.activeWorkspacePath,
@@ -554,7 +554,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   usePaneSessionPersistence({
     workspaceKey,
     activeSessionId: activeTaskId,
-    draftFocusVersion: workspaceShellZCodeState.draftFocusVersion,
+    draftFocusVersion: workspaceShellLingState.draftFocusVersion,
     enabled: !isWebRemoteControlShell,
     restoreOnStartup: Boolean(isDesktop && restorePaneSession),
     selectSession: (sessionId) => handleSelectTask(workspaceAbsPath, sessionId, workspaceIdentity),
@@ -573,7 +573,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
     const animations = new Map<HTMLElement, Animation>();
     const setVisible = (element: HTMLElement, visible: boolean) => {
       if (element.hasAttribute("data-scrollbar-active") === visible) return;
-      const current = getComputedStyle(element).getPropertyValue("--zcode-scrollbar-thumb");
+      const current = getComputedStyle(element).getPropertyValue("--ling-scrollbar-thumb");
       animations.get(element)?.cancel();
       element.toggleAttribute("data-scrollbar-active", visible);
       const target = visible
@@ -581,7 +581,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
         : "transparent";
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const animation = element.animate(
-          [{ "--zcode-scrollbar-thumb": current }, { "--zcode-scrollbar-thumb": target }],
+          [{ "--ling-scrollbar-thumb": current }, { "--ling-scrollbar-thumb": target }],
           { duration: 200, easing: "ease" },
         );
         animations.set(element, animation);
@@ -1436,7 +1436,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   const handleOpenDraftPluginUi = useCallback(
     (request: DraftPluginUiOpenRequest) => {
       if (!isDesktop || workspaceReadOnlyReason || workspaceRemoteSessionId) return;
-      const store = useZCodeSessionStore.getState();
+      const store = useLingSessionStore.getState();
       const draft = store.getWorkspaceState(workspaceAbsPath, workspaceIdentity);
       useWorkbenchGroupStore.getState().deactivateActiveGroup();
       usePaneLayoutStore.getState().resetToPrimaryPane();
@@ -1691,7 +1691,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   ]);
   const handleSelectComposerPlugin = useCallback(
     (mention: ComposerMentionPrefill) => {
-      useZCodeSessionStore
+      useLingSessionStore
         .getState()
         .requestComposerTextInsert(
           workspaceAbsPath,
@@ -1714,7 +1714,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   );
   // 草稿头部保留项目菜单与 Git 分支；项目目录由共享 Provider 提供。
   // Shell 只连接既有导航回调，pane 不持有另一份项目列表或 cwd 归属推断。
-  const draftProjectId = useZCodeSessionStore(
+  const draftProjectId = useLingSessionStore(
     (state) => state.getWorkspaceState(workspaceAbsPath, workspaceIdentity).draftProjectId ?? null,
   );
   // worktree 复选框只对本地桌面的 Git 项目草稿开放（docs/git/worktree.md §3.1）。
@@ -1727,16 +1727,16 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
     gitState.summary.isRepository &&
     Boolean(draftProjectId);
   const worktreeSupport = useWorktreeSupport(workspaceAbsPath, workspaceIdentity, worktreeEligible);
-  const draftWorktree = useZCodeSessionStore(
+  const draftWorktree = useLingSessionStore(
     (state) => state.getWorkspaceState(workspaceAbsPath, workspaceIdentity).draftWorktree ?? null,
   );
-  const setDraftWorktree = useZCodeSessionStore((state) => state.setDraftWorktree);
+  const setDraftWorktree = useLingSessionStore((state) => state.setDraftWorktree);
   const draftWorktreeCallbacks = useMemo(
     () => createDraftWorktreeCallbacks(setDraftWorktree, workspaceAbsPath, workspaceIdentity),
     [setDraftWorktree, workspaceAbsPath, workspaceIdentity],
   );
-  const viewWorktreeCreation = useZCodeSessionStore((state) => state.viewWorktreeCreation);
-  const viewedCreationId = useZCodeSessionStore(
+  const viewWorktreeCreation = useLingSessionStore((state) => state.viewWorktreeCreation);
+  const viewedCreationId = useLingSessionStore(
     (state) =>
       state.getWorkspaceState(workspaceAbsPath, workspaceIdentity).draftWorktreeCreationId ?? null,
   );
@@ -1744,8 +1744,8 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   // 结束事件先于记录列表推送到达（§3.3），此时列表里仍有这条记录；用 ref 在回调中读取最新列表。
   const worktreeCreationsRef = useRef(worktreeCreations);
   worktreeCreationsRef.current = worktreeCreations;
-  const beginWorktreeHandoff = useZCodeSessionStore((state) => state.beginWorktreeHandoff);
-  const worktreeHandoff = useZCodeSessionStore(
+  const beginWorktreeHandoff = useLingSessionStore((state) => state.beginWorktreeHandoff);
+  const worktreeHandoff = useLingSessionStore(
     (state) => state.getWorkspaceState(workspaceAbsPath, workspaceIdentity).worktreeHandoff ?? null,
   );
   const viewedCreation =
@@ -1758,7 +1758,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
   // 创建结束：会话已启动则打开它；放弃则把首条消息放回新草稿（§3.5）。只处理当前展示的记录。
   const handleWorktreeSettlement = useCallback(
     (settlement: ManagedWorktreeCreationSettlement) => {
-      const state = useZCodeSessionStore
+      const state = useLingSessionStore
         .getState()
         .getWorkspaceState(settlement.workspacePath, workspaceIdentity);
       if (state.draftWorktreeCreationId !== settlement.creationId) return;
@@ -2500,7 +2500,7 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
                             providerWorkspaceConfigPath={providerConfigFile.path}
                             providerWorkspaceConfigExists={providerConfigFile.exists}
                             providerWorkspaceConfigLoading={providerConfigFile.loading}
-                            workspaceHeaderState={workspaceShellZCodeState}
+                            workspaceHeaderState={workspaceShellLingState}
                             gitSummary={gitState.summary}
                             gitDirtyFileCount={gitDirtyFileCount}
                             isMacDesktop={isMacDesktop}

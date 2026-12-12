@@ -12,17 +12,17 @@ import { CoreErrorType, createCoreError } from "@ling/contracts";
 import type { McpAppsToolVisibility } from "@ling/shared/mcp-apps";
 import {
   LING_PLUGIN_MENTION_ERROR_CODES,
-  zcodePluginsMentionItemsResultSchema,
-  zcodeProtocolErrorCodes,
-  zcodeProtocolMethods,
+  lingPluginsMentionItemsResultSchema,
+  lingProtocolErrorCodes,
+  lingProtocolMethods,
 } from "@ling/shared";
 import { DefaultRuntimeConfig } from "@ling/contracts";
 import { createSessionFacade } from "../src/app/session-facade.js";
-import { getPluginMentionItems } from "../src/zcode-protocol/plugin-mention-items.js";
+import { getPluginMentionItems } from "../src/ling-protocol/plugin-mention-items.js";
 import type {
-  ZCodeProtocolAgentServerContext,
-  ZCodeProtocolSessionRecord,
-} from "../src/zcode-protocol/server-types.js";
+  LingProtocolAgentServerContext,
+  LingProtocolSessionRecord,
+} from "../src/ling-protocol/server-types.js";
 
 const SESSION_ID = "sess_mention";
 const PLUGIN_ID = "gitlab@mkt";
@@ -37,7 +37,7 @@ const MAX_ITEMS = 50;
 const MAX_INSERT_TEXT = 4000;
 
 interface Stub {
-  context: ZCodeProtocolAgentServerContext;
+  context: LingProtocolAgentServerContext;
   callTool: ReturnType<typeof vi.fn>;
   debug: ReturnType<typeof vi.fn>;
 }
@@ -81,13 +81,13 @@ function createStub(input: {
         toolName === TOOL ? (visibility[serverName] ?? null) : null,
       callMcpToolForUi: callTool,
     },
-  } as unknown as ZCodeProtocolSessionRecord;
+  } as unknown as LingProtocolSessionRecord;
   return {
     context: {
       deps: {},
       logger,
       sessions: new Map([[SESSION_ID, record]]),
-    } as unknown as ZCodeProtocolAgentServerContext,
+    } as unknown as LingProtocolAgentServerContext,
     callTool,
     debug,
   };
@@ -103,14 +103,14 @@ const params = (overrides: Record<string, unknown> = {}) => ({
 
 describe("plugins/mentionItems", () => {
   it("registers the method name", () => {
-    expect(zcodeProtocolMethods.pluginsMentionItems).toBe("plugins/mentionItems");
+    expect(lingProtocolMethods.pluginsMentionItems).toBe("plugins/mentionItems");
   });
 
   it("1. rejects a session that is not in memory without calling any tool", async () => {
     const stub = createStub({});
     await expect(
       getPluginMentionItems(stub.context, params({ sessionId: "sess_missing" })),
-    ).rejects.toMatchObject({ code: zcodeProtocolErrorCodes.sessionUnavailable });
+    ).rejects.toMatchObject({ code: lingProtocolErrorCodes.sessionUnavailable });
     expect(stub.callTool).not.toHaveBeenCalled();
   });
 
@@ -195,7 +195,7 @@ describe("plugins/mentionItems", () => {
 
     const result = await getPluginMentionItems(stub.context, params());
 
-    expect(zcodePluginsMentionItemsResultSchema.parse(result)).toEqual({ items });
+    expect(lingPluginsMentionItemsResultSchema.parse(result)).toEqual({ items });
     expect(stub.callTool).toHaveBeenCalledTimes(1);
     expect(stub.callTool.mock.calls[0]?.slice(0, 3)).toEqual([TOOL_SERVER, TOOL, { query: QUERY }]);
     // debug 日志按键级频率出现，不能带 query 与结果内容。

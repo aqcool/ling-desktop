@@ -7,7 +7,7 @@ import preinstalledToolCatalog from "@desktop/preinstalled-tools/catalog.json" w
 
 declare const __LING_PREINSTALL_TEST_BUILD__: boolean;
 
-const PREINSTALLED_TOOLS_CDN_BASE_URL = "https://cdn-zcode.z.ai/zcode/preinstalled-tools";
+const PREINSTALLED_TOOLS_CDN_BASE_URL = "https://cdn-ling.z.ai/ling/preinstalled-tools";
 const PREINSTALLED_TOOLS_CDN_BASE_URL_ENV = "LING_PREINSTALLED_TOOLS_CDN_BASE_URL";
 
 /** 设置了覆盖变量就按书写顺序使用候选；默认仅使用已经部署资源的官方 CDN。 */

@@ -4,8 +4,8 @@
 // fake 风格参照 tests/v4-native-commands.test.ts（fake host/app，不经旧协议代码）。
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SessionEventType, type SessionEvent } from "@ling/contracts";
-import type { CommandEnvelope, QueueItem } from "@ling/shared/zcode-protocol-v4";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
+import type { CommandEnvelope, QueueItem } from "@ling/shared/ling-protocol-v4";
+import { V4CommandExecutor } from "../src/ling-protocol-v4/commands/executor.js";
 import {
   V4QueueEditLockLostError,
   V4QueueItemEditLockedError,
@@ -13,14 +13,14 @@ import {
   V4QueueItemReservedError,
   V4QueueItemNotEditableError,
   V4SessionIdleTimeoutError,
-} from "../src/zcode-protocol-v4/commands/handlers/queue.js";
-import { V4CommandNoopError } from "../src/zcode-protocol-v4/index.js";
-import { shouldAutoDrainV4QueueHead } from "../src/zcode-protocol-v4/queue-auto-drain.js";
-import { computeInputRouting } from "../src/zcode-protocol-v4/projection-state.js";
+} from "../src/ling-protocol-v4/commands/handlers/queue.js";
+import { V4CommandNoopError } from "../src/ling-protocol-v4/index.js";
+import { shouldAutoDrainV4QueueHead } from "../src/ling-protocol-v4/queue-auto-drain.js";
+import { computeInputRouting } from "../src/ling-protocol-v4/projection-state.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/ling-protocol-v4/commands/types.js";
 
 function makeApp(overrides: Record<string, unknown> = {}) {
   const runtimeOverrides = (overrides.runtime ?? {}) as Record<string, unknown>;
@@ -220,7 +220,7 @@ function workspaceHookReviewRequestedEvent(input: {
         sourceFiles: [
           {
             path: "/w/.ling/config.json",
-            displayPath: ".zcode/config.json",
+            displayPath: ".ling/config.json",
             editable: true,
           },
         ],

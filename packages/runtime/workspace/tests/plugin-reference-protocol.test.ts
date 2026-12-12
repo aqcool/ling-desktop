@@ -1,6 +1,6 @@
 // plugins/referenceCatalog 协议契约回归（docs/plugin-reference-mention.md §5）：
 // session authority（冻结 catalog 直读 session record 的 App）、workspace authority
-// （resolveZCodePlugins 实时投影）、session 不存在时 fail closed（不回退 workspace）。
+// （resolveLingPlugins 实时投影）、session 不存在时 fail closed（不回退 workspace）。
 // catalog 构建与冲突语义的机制证据在 core（plugin-reference.test.ts）。
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -14,22 +14,22 @@ vi.mock("node:os", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:os")>();
   const { mkdtempSync } = await import("node:fs");
   const { join: joinPath } = await import("node:path");
-  const fakeHome = mkdtempSync(joinPath(actual.tmpdir(), "zcode-plugin-reference-home-"));
+  const fakeHome = mkdtempSync(joinPath(actual.tmpdir(), "ling-plugin-reference-home-"));
   (globalThis as { __pluginReferenceFakeHome?: string }).__pluginReferenceFakeHome = fakeHome;
   return { ...actual, homedir: () => fakeHome };
 });
 
 import {
-  zcodeProtocolMethods,
-  zcodePluginsReferenceCatalogParamsSchema,
-  zcodePluginsReferenceCatalogResultSchema,
+  lingProtocolMethods,
+  lingPluginsReferenceCatalogParamsSchema,
+  lingPluginsReferenceCatalogResultSchema,
 } from "@ling/shared";
 import type { PluginReferenceCatalog } from "@ling/contracts";
-import { getPluginReferenceCatalog } from "../src/zcode-protocol/plugin-reference-catalog.js";
+import { getPluginReferenceCatalog } from "../src/ling-protocol/plugin-reference-catalog.js";
 import type {
-  ZCodeProtocolAgentServerContext,
-  ZCodeProtocolSessionRecord,
-} from "../src/zcode-protocol/server-types.js";
+  LingProtocolAgentServerContext,
+  LingProtocolSessionRecord,
+} from "../src/ling-protocol/server-types.js";
 
 afterAll(async () => {
   const fakeHome = (globalThis as { __pluginReferenceFakeHome?: string }).__pluginReferenceFakeHome;
@@ -54,28 +54,28 @@ const SESSION_CATALOG: PluginReferenceCatalog = {
   ],
 };
 
-function contextWithSession(sessionId: string): ZCodeProtocolAgentServerContext {
+function contextWithSession(sessionId: string): LingProtocolAgentServerContext {
   const record = {
     app: {
       getPluginReferenceCatalog: () => SESSION_CATALOG,
     },
-  } as unknown as ZCodeProtocolSessionRecord;
+  } as unknown as LingProtocolSessionRecord;
   return {
     sessions: new Map([[sessionId, record]]),
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as LingProtocolAgentServerContext;
 }
 
 describe("plugins/referenceCatalog protocol", () => {
   it("registers the protocol method and schemas", () => {
-    expect(zcodeProtocolMethods.pluginsReferenceCatalog).toBe("plugins/referenceCatalog");
+    expect(lingProtocolMethods.pluginsReferenceCatalog).toBe("plugins/referenceCatalog");
     expect(() =>
-      zcodePluginsReferenceCatalogParamsSchema.parse({
+      lingPluginsReferenceCatalogParamsSchema.parse({
         workspace: { workspacePath: "/w", workspaceKey: "/w" },
         sessionId: "sess_x",
       }),
     ).not.toThrow();
     expect(() =>
-      zcodePluginsReferenceCatalogResultSchema.parse({
+      lingPluginsReferenceCatalogResultSchema.parse({
         authority: "workspace",
         plugins: [
           {
@@ -127,7 +127,7 @@ describe("plugins/referenceCatalog protocol", () => {
         subagentNames: ["frozen:reviewer"],
       },
     ]);
-    expect(() => zcodePluginsReferenceCatalogResultSchema.parse(result)).not.toThrow();
+    expect(() => lingPluginsReferenceCatalogResultSchema.parse(result)).not.toThrow();
   });
 
   it("fails closed when the sessionId is unknown instead of falling back to workspace authority", async () => {
@@ -140,49 +140,49 @@ describe("plugins/referenceCatalog protocol", () => {
   });
 
   it("serves the live workspace catalog when no sessionId is provided (draft picker)", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-reference-workspace-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-reference-workspace-"));
     const previousStorageDir = process.env.LING_STORAGE_DIR;
     process.env.LING_STORAGE_DIR = join(root, "cli");
     try {
-      const result = await getPluginReferenceCatalog({} as ZCodeProtocolAgentServerContext, {
+      const result = await getPluginReferenceCatalog({} as LingProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
       });
       expect(result.authority).toBe("workspace");
-      expect(() => zcodePluginsReferenceCatalogResultSchema.parse(result)).not.toThrow();
+      expect(() => lingPluginsReferenceCatalogResultSchema.parse(result)).not.toThrow();
       // workspace catalog 来自当前发现结果：条目须有稳定 `name@marketplace` id 且不带 rootPath。
       for (const entry of result.plugins) {
         expect(entry.pluginId).toBe(`${entry.name}@${entry.marketplace}`);
       }
-      const zcodeGuide = result.plugins.find(
-        (entry) => entry.pluginId === "zcode-guide@zcode-plugins-official",
+      const lingGuide = result.plugins.find(
+        (entry) => entry.pluginId === "ling-guide@ling-plugins-official",
       );
-      expect(zcodeGuide?.icon).toBe(
-        "https://cdn-zcode.z.ai/zcode/official-plugin/assets/zcode-guide/icon.png",
+      expect(lingGuide?.icon).toBe(
+        "https://cdn-ling.z.ai/ling/official-plugin/assets/ling-guide/icon.png",
       );
       // 内置 seed listing 的本地化显示名沿 display-only 通道进入 catalog，
       // 供 Picker 中文搜索/展示（插件 @ 引用中文搜索）。
-      expect(zcodeGuide?.category).toBeUndefined();
+      expect(lingGuide?.category).toBeUndefined();
       const enriched = await getPluginReferenceCatalog(
-        {} as ZCodeProtocolAgentServerContext,
+        {} as LingProtocolAgentServerContext,
         {
           workspace: { workspacePath: root, workspaceKey: root },
         },
         true,
       );
-      expect(enriched.plugins.find((x) => x.pluginId === zcodeGuide?.pluginId)?.category).toBe(
+      expect(enriched.plugins.find((x) => x.pluginId === lingGuide?.pluginId)?.category).toBe(
         "utilities",
       );
       expect(enriched.plugins.map((x) => x.pluginId)).toEqual(
         result.plugins.map((x) => x.pluginId),
       );
-      expect(() => zcodePluginsReferenceCatalogResultSchema.parse(enriched)).not.toThrow();
-      expect(zcodeGuide?.displayName).toBe("ZCode Guide");
-      expect(zcodeGuide?.displayNameI18n?.["zh-CN"]).toBe("ZCode 使用指南");
-      expect(zcodeGuide?.description).toEqual(expect.any(String));
-      expect(zcodeGuide?.descriptionI18n?.["zh-CN"]).toEqual(expect.any(String));
+      expect(() => lingPluginsReferenceCatalogResultSchema.parse(enriched)).not.toThrow();
+      expect(lingGuide?.displayName).toBe("Ling Guide");
+      expect(lingGuide?.displayNameI18n?.["zh-CN"]).toBe("Ling 使用指南");
+      expect(lingGuide?.description).toEqual(expect.any(String));
+      expect(lingGuide?.descriptionI18n?.["zh-CN"]).toEqual(expect.any(String));
       expect(
-        enriched.plugins.find((x) => x.pluginId === zcodeGuide?.pluginId)?.descriptionI18n,
-      ).toEqual(zcodeGuide?.descriptionI18n);
+        enriched.plugins.find((x) => x.pluginId === lingGuide?.pluginId)?.descriptionI18n,
+      ).toEqual(lingGuide?.descriptionI18n);
     } finally {
       if (previousStorageDir === undefined) delete process.env.LING_STORAGE_DIR;
       else process.env.LING_STORAGE_DIR = previousStorageDir;

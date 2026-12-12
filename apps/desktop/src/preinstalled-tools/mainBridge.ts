@@ -50,7 +50,7 @@ export function spawnPreinstalledToolsProcess(options: {
       join(import.meta.dirname, "./process.js"),
       [],
       {
-        serviceName: "zcode-preinstalled-tools",
+        serviceName: "ling-preinstalled-tools",
         execArgv: ["--no-warnings"],
         env: {
           ...buildHostProcessEnv(options.hostProcessLocalEnv),

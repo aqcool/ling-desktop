@@ -9,8 +9,8 @@ const packageRoot = resolve(import.meta.dirname, "..");
 // __require shim 在 ESM 作用域没有 require 可用，@ling/session-runtime 拖进来的 CJS 依赖（yaml →
 // require("process")）会在**模块求值阶段**抛错，plugin host 的 await import() 直接失败，
 // 表现为注册 0 个工具、模型侧完全看不到 mcp__node_repl__js。注入真实 createRequire。
-const nodeRequireBanner = `import { createRequire as __zcodeCreateRequire } from "node:module";
-const require = __zcodeCreateRequire(import.meta.url);`;
+const nodeRequireBanner = `import { createRequire as __lingCreateRequire } from "node:module";
+const require = __lingCreateRequire(import.meta.url);`;
 
 // 正式包上 Computer Use 曾完全
 // 不可用 —— 每个 CUA 调用要么等到 MCP 客户端超时（实测 60/110/120s），要么等满 ~64s 后返回
@@ -21,10 +21,10 @@ const require = __zcodeCreateRequire(import.meta.url);`;
 // `helperInstaller` 因此随本 bundle 进入正式包。但 `__LING_CUA_HELPER_BUILD_ID__` 此前
 // **只有** apps/desktop/tsup.config.ts 注入（Electron main / app.asar），本文件的
 // esbuild 调用一个 define 都没有。于是正式包里 producer 的 `LING_CUA_HELPER_BUILD_ID`
-// 折叠成空串（见 zcode-cua/src/broker/shared/cua-version.ts 的兜底），
+// 折叠成空串（见 ling-cua/src/broker/shared/cua-version.ts 的兜底），
 // `resolveExpectedCuaHelperBuildId()` 返回 null，helperInstaller 撞上 fail-closed 守卫：
 //
-//   "Packaged ZCode is missing its embedded Computer Use Helper build identity;
+//   "Packaged Ling is missing its embedded Computer Use Helper build identity;
 //    refusing an unpinned Helper install"
 //
 // 结果 Helper 既不装也不起、一行日志都不写，而这句 throw 被 MCP 层翻成超时，没有落盘点 ——

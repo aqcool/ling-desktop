@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import { PlatformChannels, formatZCodeRendererProcessName } from "@ling/shared";
+import { PlatformChannels, formatLingRendererProcessName } from "@ling/shared";
 import type {
   ResourceUsageSnapshot,
   NetworkCaptureBridge,
@@ -9,7 +9,7 @@ import type {
   StorageUsageSnapshot,
 } from "@ling/shared";
 
-process.title = formatZCodeRendererProcessName("Resource Manager");
+process.title = formatLingRendererProcessName("Resource Manager");
 
 const storage: StorageManagementBridge = {
   startScan: (): Promise<{ jobId: string }> =>

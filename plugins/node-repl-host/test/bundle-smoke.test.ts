@@ -66,7 +66,7 @@ describe("node_repl host and browser-use runtime bundles", () => {
   let browserClientOutfile = "";
 
   beforeAll(async () => {
-    outputDirectory = await mkdtemp(join(tmpdir(), "zcode-node-repl-bundle-"));
+    outputDirectory = await mkdtemp(join(tmpdir(), "ling-node-repl-bundle-"));
     // 宿主产物由本包构建；browser-client 仍由 browser-use 构建。两个 bundle 都是 ESM，
     // 都可能被 CJS 依赖在加载期炸掉，所以一起 smoke。
     // 临时目录不在 type=module package 下；用 .mjs 保证直接 spawn 与正式 .js 产物语义一致。
@@ -133,7 +133,7 @@ describe("node_repl host and browser-use runtime bundles", () => {
         expect(client.getNegotiatedProtocolVersion()).toBe("2026-07-28");
         expect(listed.tools.map((tool) => tool.name).sort()).toEqual(["js"]);
         const meta = {
-          "com.zcode/request-context": {
+          "com.ling/request-context": {
             runtime_scope: "main",
             session_id: "bundle-session",
           },
@@ -142,8 +142,8 @@ describe("node_repl host and browser-use runtime bundles", () => {
           name: "js",
           arguments: {
             code: [
-              "globalThis.__zcodeKernelMarker = 'FIRST';",
-              "require('node:events').__zcodeModuleMarker = 'FIRST';",
+              "globalThis.__lingKernelMarker = 'FIRST';",
+              "require('node:events').__lingModuleMarker = 'FIRST';",
               "'set';",
             ].join("\n"),
           },
@@ -153,7 +153,7 @@ describe("node_repl host and browser-use runtime bundles", () => {
         const second = await client.callTool({
           name: "js",
           arguments: {
-            code: "({ kernel: typeof globalThis.__zcodeKernelMarker, module: typeof require('node:events').__zcodeModuleMarker });",
+            code: "({ kernel: typeof globalThis.__lingKernelMarker, module: typeof require('node:events').__lingModuleMarker });",
           },
           _meta: meta,
         });
@@ -201,8 +201,8 @@ describe("node_repl host and browser-use runtime bundles", () => {
           browserScreenshotImageIndices: [0],
           cuaApp: { appKey: "darwin:com.apple.notes", displayName: "Notes" },
           responseMeta: {
-            "zcode/nodeReplBrowserUse": true,
-            "zcode/nodeReplComputerUse": true,
+            "ling/nodeReplBrowserUse": true,
+            "ling/nodeReplComputerUse": true,
           },
         };
         const result = await client.callTool({
@@ -215,7 +215,7 @@ describe("node_repl host and browser-use runtime bundles", () => {
             timeout_ms: 10_000,
           },
           _meta: {
-            "com.zcode/request-context": { runtime_scope: "main", session_id: "bundle-session" },
+            "com.ling/request-context": { runtime_scope: "main", session_id: "bundle-session" },
           },
         });
 
@@ -228,8 +228,8 @@ describe("node_repl host and browser-use runtime bundles", () => {
         expect(result._meta ?? {}).not.toHaveProperty(
           LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY,
         );
-        expect(result._meta ?? {}).not.toHaveProperty("zcode/nodeReplBrowserUse");
-        expect(result._meta ?? {}).not.toHaveProperty("zcode/nodeReplComputerUse");
+        expect(result._meta ?? {}).not.toHaveProperty("ling/nodeReplBrowserUse");
+        expect(result._meta ?? {}).not.toHaveProperty("ling/nodeReplComputerUse");
       } finally {
         await client.close();
       }
@@ -260,7 +260,7 @@ describe("node_repl host and browser-use runtime bundles", () => {
     ]);
 
     for (const bundle of [mcpBundle, browserClientBundle]) {
-      expect(bundle).toContain('createRequire as __zcodeCreateRequire } from "node:module"');
+      expect(bundle).toContain('createRequire as __lingCreateRequire } from "node:module"');
     }
   });
 

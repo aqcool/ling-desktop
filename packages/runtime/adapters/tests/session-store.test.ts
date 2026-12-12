@@ -65,7 +65,7 @@ describe("assistant block order at the read boundary", () => {
       modelId: "m" as ModelId,
       providerId: "p" as ModelProviderId,
       mode: "build",
-      agent: "zcode-agent",
+      agent: "ling-agent",
       path: { cwd: "/workspace", root: "/workspace" },
       cost: 0,
       tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
@@ -192,7 +192,7 @@ describe("assistant block order at the read boundary", () => {
     async (missingPath) => {
       // 截图识别对每个 tool part 读 state.input.source。part data 没有 schema 校验，
       // 损坏数据缺字段时按普通 tool part 排序。savePart 写不出这种数据，所以直接改库。
-      const root = await mkdtemp(join(tmpdir(), "zcode-block-order-damaged-"));
+      const root = await mkdtemp(join(tmpdir(), "ling-block-order-damaged-"));
       const dbPath = join(root, "session.sqlite");
       const { read, store } = await seed(
         [
@@ -220,7 +220,7 @@ describe("assistant block order at the read boundary", () => {
 
 describe("virtual project CLI session facts", () => {
   it("升级本分支旧 ID 时先执行上游迁移，保留正文、软删除与结果且不重跑", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-merge-old-id-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-merge-old-id-"));
     const dbPath = join(root, "session.sqlite");
     const db = new DatabaseSync(dbPath);
     const oldId = "0020_session_soft_delete_outcome";
@@ -399,7 +399,7 @@ describe("virtual project CLI session facts", () => {
         sessionID,
         role: "user",
         time: { created: 1 },
-        agent: "zcode-agent",
+        agent: "ling-agent",
         model: { providerID: "p" as ModelProviderId, modelID: "m" as ModelId },
       });
       await store.savePart({
@@ -419,12 +419,12 @@ describe("virtual project CLI session facts", () => {
         parentID: source.session.id,
         taskType: "fork",
       });
-    const uri = `zcode-artifact://${source.session.id}/art_1`;
+    const uri = `ling-artifact://${source.session.id}/art_1`;
     await refer(fork, `image ${uri} and again ${uri}`);
     await refer(deletedFork, uri);
     await store.softDeleteSession(deletedFork);
     // 引用自身附件不算外部引用；没有引用的会话不出现在结果里。
-    await refer(other, `zcode-artifact://${other}/own`);
+    await refer(other, `ling-artifact://${other}/own`);
 
     const referrers = await store.listArtifactReferrers?.([source.session.id, other]);
     expect(referrers?.get(source.session.id)).toEqual([fork]);
@@ -508,7 +508,7 @@ function createSharedContextImportBundle(params: {
         sessionID,
         role: "user",
         time: { created: now },
-        agent: "zcode-agent",
+        agent: "ling-agent",
         model: {
           providerID: "glm" as ModelProviderId,
           modelID: "glm-5" as ModelId,
@@ -744,7 +744,7 @@ describe("SQLite session store", () => {
   });
 
   it("can inject sqlite open failures for startup/recovery cases", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-open-fault-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-session-open-fault-"));
     const dbPath = join(tempRoot, "session.sqlite");
     setStorageFsFaultInjectorForTests(
       createStorageFsFaultInjector([
@@ -772,13 +772,13 @@ describe("SQLite session store", () => {
         expect(migrationError.dbPath).toBe(dbPath);
         expect(
           migrationError.cause as NodeJS.ErrnoException & {
-            zcodeFsFaultId?: string;
+            lingFsFaultId?: string;
           },
         ).toMatchObject({
           code: "EACCES",
           path: dbPath,
           syscall: "sqliteOpen",
-          zcodeFsFaultId: "D04-session-db-open-eacces",
+          lingFsFaultId: "D04-session-db-open-eacces",
         });
       }
     } finally {
@@ -787,7 +787,7 @@ describe("SQLite session store", () => {
   });
 
   it("can inject sqlite write failures before session history writes", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-write-fault-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-session-write-fault-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const sessionID = createSessionId("sqlite-run-fault");
@@ -820,7 +820,7 @@ describe("SQLite session store", () => {
           time: {
             created: 1_700_000_000_000,
           },
-          agent: "zcode-agent",
+          agent: "ling-agent",
           model: {
             providerID: "test-provider" as ModelProviderId,
             modelID: "test-model" as ModelId,
@@ -830,7 +830,7 @@ describe("SQLite session store", () => {
         code: "ENOSPC",
         path: dbPath,
         syscall: "sqliteRun",
-        zcodeFsFaultId: "D01-session-history-enospc",
+        lingFsFaultId: "D01-session-history-enospc",
       });
       expect(store.debugCounts().messages).toBe(0);
     } finally {
@@ -850,7 +850,7 @@ describe("SQLite session store", () => {
   });
 
   it("returns a structured timeout when the startup database lock is not released", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-startup-lock-timeout-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-session-startup-lock-timeout-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const lockOwner = new DatabaseSync(dbPath);
     lockOwner.exec(`
@@ -878,7 +878,7 @@ describe("SQLite session store", () => {
   });
 
   it("upgrades an 0017 database to durable failed inputs without losing its ledger", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-input-failed-upgrade-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-session-input-failed-upgrade-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const sessionID = createSessionId("failed-upgrade-session");
 
@@ -959,7 +959,7 @@ describe("SQLite session store", () => {
   });
 
   it("backfills legacy project permissions into local settings", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-permission-migration-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-permission-migration-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const projectID = createProjectId("legacy-permission");
     const created = 1_700_000_000_000;
@@ -1006,7 +1006,7 @@ describe("SQLite session store", () => {
   });
 
   it("rejects edited migration SQL by checksum", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-migration-checksum-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-migration-checksum-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const db = new DatabaseSync(dbPath);
     db.exec(`
@@ -1041,7 +1041,7 @@ describe("SQLite session store", () => {
   });
 
   it("persists session task types and workflow runtime tables", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-workflow-session-task-type-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-workflow-session-task-type-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const workflowSessionId = createSessionId("workflow-child-session");
     const interactiveSessionId = createSessionId("interactive-session");
@@ -1157,7 +1157,7 @@ describe("SQLite session store", () => {
   });
 
   it("overwrites the prompt snapshot row in place, including the cleared tombstone", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-prompt-snapshot-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-prompt-snapshot-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const sessionID = createSessionId("prompt-snapshot-test");
     let store: Awaited<ReturnType<typeof createSqliteSessionStore>> | undefined;
@@ -1203,7 +1203,7 @@ describe("SQLite session store", () => {
   });
 
   it("persists durable session entries by type", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-entries-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-session-entries-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const sessionID = createSessionId("session-entry-test");
     let store: Awaited<ReturnType<typeof createSqliteSessionStore>> | undefined;
@@ -1297,7 +1297,7 @@ describe("SQLite session store", () => {
   });
 
   it("atomically creates a fork child and idempotent command fact", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-stable-fork-child-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-stable-fork-child-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const parentSessionId = createSessionId("stable-fork-parent");
     const firstChildId = createSessionId("stable-fork-child-first");
@@ -1377,7 +1377,7 @@ describe("SQLite session store", () => {
   });
 
   it("accepts an empty before-input prefix for a first-turn compact edit", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-root-before-input-fork-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-root-before-input-fork-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const parentSessionId = createSessionId("root-before-input-parent");
     const childSessionId = createSessionId("root-before-input-child");
@@ -1421,7 +1421,7 @@ describe("SQLite session store", () => {
   });
 
   it("commits fork child, copied transcript, admission and parent fact in one transaction", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-fork-bundle-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-fork-bundle-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const parentSessionId = createSessionId("bundle-parent");
     const childSessionId = createSessionId("bundle-child");
@@ -1620,7 +1620,7 @@ describe("SQLite session store", () => {
   });
 
   it("commits selection_side_chat child fact while root session queries keep it hidden", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-selection-side-bundle-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-selection-side-bundle-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const parentSessionId = createSessionId("selection-side-parent");
     const childSessionId = createSessionId("selection-side-child");
@@ -1693,7 +1693,7 @@ describe("SQLite session store", () => {
       "beforeCommit",
     ] as const;
     for (const stage of stages) {
-      const tempRoot = await mkdtemp(join(tmpdir(), `zcode-fork-stage-${stage}-`));
+      const tempRoot = await mkdtemp(join(tmpdir(), `ling-fork-stage-${stage}-`));
       const dbPath = join(tempRoot, "session.sqlite");
       const parentSessionId = createSessionId(`fault-parent-${stage}`);
       const childSessionId = createSessionId(`fault-child-${stage}`);
@@ -1806,7 +1806,7 @@ describe("SQLite session store", () => {
   });
 
   it("rejects a fork bundle whose child-local assistant parent still points at parent transcript", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-fork-parent-leak-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-fork-parent-leak-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const parentSessionId = createSessionId("parent-leak-parent");
     const childSessionId = createSessionId("parent-leak-child");
@@ -1884,7 +1884,7 @@ describe("SQLite session store", () => {
   });
 
   it("stable fork bundle commits without creating a child input admission", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-stable-bundle-no-input-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-stable-bundle-no-input-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const parentSessionId = createSessionId("stable-no-input-parent");
     const childSessionId = createSessionId("stable-no-input-child");
@@ -1950,7 +1950,7 @@ describe("SQLite session store", () => {
       },
     ];
     for (const [index, result] of invalidResults.entries()) {
-      const tempRoot = await mkdtemp(join(tmpdir(), `zcode-fork-result-${index}-`));
+      const tempRoot = await mkdtemp(join(tmpdir(), `ling-fork-result-${index}-`));
       const dbPath = join(tempRoot, "session.sqlite");
       const parentSessionId = createSessionId(`result-parent-${index}`);
       const childSessionId = createSessionId(`result-child-${index}`);
@@ -2004,7 +2004,7 @@ describe("SQLite session store", () => {
   });
 
   it("rolls back fork child when command metadata persistence fails", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-stable-fork-rollback-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-stable-fork-rollback-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const parentSessionId = createSessionId("stable-fork-rollback-parent");
     const childSessionId = createSessionId("stable-fork-rollback-child");
@@ -2058,7 +2058,7 @@ describe("SQLite session store", () => {
   });
 
   it("keeps persisted message order when message timestamps collide", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-store-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-session-store-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const sessionID = createSessionId("same-ms-order");
@@ -2088,7 +2088,7 @@ describe("SQLite session store", () => {
         time: {
           created,
         },
-        agent: "zcode-agent",
+        agent: "ling-agent",
         model: {
           providerID: "test-provider" as ModelProviderId,
           modelID: "test-model" as ModelId,
@@ -2139,7 +2139,7 @@ describe("SQLite session store", () => {
         modelID: "test-model" as ModelId,
         providerID: "test-provider" as ModelProviderId,
         mode: "build",
-        agent: "zcode-agent",
+        agent: "ling-agent",
         path: {
           cwd: tempRoot,
           root: tempRoot,
@@ -2200,7 +2200,7 @@ describe("SQLite session store", () => {
   });
 
   it("reads one message without decoding unrelated session parts", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-message-read-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-session-message-read-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const sessionID = createSessionId("target-message-read");
@@ -2227,7 +2227,7 @@ describe("SQLite session store", () => {
           sessionID,
           role: "user",
           time: { created: Date.now() },
-          agent: "zcode-agent",
+          agent: "ling-agent",
           model: {
             providerID: "test-provider" as ModelProviderId,
             modelID: "test-model" as ModelId,
@@ -2265,7 +2265,7 @@ describe("SQLite session store", () => {
   // 旧版本二进制写入）被再保存时，旧 on-conflict 的 coalesce(existing, excluded) 会把它
   // 重排到队尾（excluded = max+1），造成时间线漂移。修复后同 scope 再保存原样保留 sequence。
   it("keeps a legacy NULL-sequence message in place when it is re-saved", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-null-seq-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-session-null-seq-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const sessionID = createSessionId("null-seq-resave");
@@ -2282,7 +2282,7 @@ describe("SQLite session store", () => {
         sessionID,
         role: "user",
         time: { created: createdAt },
-        agent: "zcode-agent",
+        agent: "ling-agent",
         model: {
           providerID: "test-provider" as ModelProviderId,
           modelID: "test-model" as ModelId,
@@ -2428,7 +2428,7 @@ describe("SQLite session store", () => {
   });
 
   it("replaces and reads session todos in stable position order", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-todos-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-session-todos-"));
     const store = await createSqliteSessionStore({
       dbPath: join(tempRoot, "session.sqlite"),
     });
@@ -2490,7 +2490,7 @@ describe("SQLite session store", () => {
   });
 
   it("persists the current session goal with replacement and status updates", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-target-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-session-target-"));
     const store = await createSqliteSessionStore({
       dbPath: join(tempRoot, "session.sqlite"),
     });
@@ -2736,7 +2736,7 @@ describe("SQLite session store", () => {
   });
 
   it("persists project permission rulesets", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-permission-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-session-permission-"));
     const store = await createSqliteSessionStore({
       dbPath: join(tempRoot, "session.sqlite"),
     });
@@ -2772,7 +2772,7 @@ describe("SQLite session store", () => {
   });
 
   it("reopens Bash prefix and exact rules without migrating their JSON shape", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bash-permission-reopen-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bash-permission-reopen-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const projectID = createProjectId("bash-permission-reopen");
     const permission = {
@@ -2807,7 +2807,7 @@ describe("SQLite session store", () => {
   });
 
   it("persists the typed project mode local setting", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-local-setting-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-local-setting-"));
     const store = await createSqliteSessionStore({
       dbPath: join(tempRoot, "session.sqlite"),
     });
@@ -2826,7 +2826,7 @@ describe("SQLite session store", () => {
   });
 
   it("persists edit project permission mode", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-local-setting-edit-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-local-setting-edit-"));
     const store = await createSqliteSessionStore({
       dbPath: join(tempRoot, "session.sqlite"),
     });
@@ -2844,7 +2844,7 @@ describe("SQLite session store", () => {
   });
 
   it("records project input history with global retention and duplicate suppression", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-input-history-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-input-history-"));
     const store = await createSqliteSessionStore({
       dbPath: join(tempRoot, "session.sqlite"),
     });
@@ -2949,7 +2949,7 @@ describe("SQLite session store", () => {
   });
 
   it("retains historical model, turn, and tool usage after writes", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-usage-observability-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-usage-observability-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const sessionID = createSessionId("usage-observability");
@@ -3081,7 +3081,7 @@ describe("SQLite session store", () => {
   });
 
   it("maps the domain reasoning level to the legacy model usage variant column", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-usage-reasoning-level-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-usage-reasoning-level-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const sessionID = createSessionId("usage-reasoning-level");
@@ -3151,7 +3151,7 @@ describe("SQLite session store", () => {
 // 杜绝「queue 已消费但 transcript 无 user message」的孤儿窗口。
 describe("session input ledger (0016)", () => {
   it("admits, promotes atomically with the user message, and settles without regressing", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-session-input-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-session-input-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const sessionID = createSessionId("input-ledger");
@@ -3323,7 +3323,7 @@ describe("session input ledger (0016)", () => {
           sessionID,
           role: "user",
           time: { created: created + 10 },
-          agent: "zcode-agent",
+          agent: "ling-agent",
           model: {
             providerID: "test-provider" as ModelProviderId,
             modelID: "test-model" as ModelId,

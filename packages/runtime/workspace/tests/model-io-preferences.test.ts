@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { zcodeWorkspaceUpdateModelIoPreferencesResultSchema } from "@ling/shared";
-import { updateModelIoPreferences } from "../src/zcode-protocol/model-io-preferences.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
-import { createFakeApp } from "./helpers/fake-zcode-app.js";
+import { lingWorkspaceUpdateModelIoPreferencesResultSchema } from "@ling/shared";
+import { updateModelIoPreferences } from "../src/ling-protocol/model-io-preferences.js";
+import type { LingProtocolAgentServerContext } from "../src/ling-protocol/server-types.js";
+import { createFakeApp } from "./helpers/fake-ling-app.js";
 
 const workspace = {
   workspacePath: "/workspace/app",
@@ -26,9 +26,9 @@ describe("ModelIO runtime preferences", () => {
           },
         ],
       ]),
-    } as unknown as ZCodeProtocolAgentServerContext;
+    } as unknown as LingProtocolAgentServerContext;
 
-    const result = zcodeWorkspaceUpdateModelIoPreferencesResultSchema.parse(
+    const result = lingWorkspaceUpdateModelIoPreferencesResultSchema.parse(
       await updateModelIoPreferences(context, {
         workspace,
         preferences: { fullRetentionEnabled: true },

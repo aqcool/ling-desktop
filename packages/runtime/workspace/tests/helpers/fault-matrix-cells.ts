@@ -1,5 +1,5 @@
 /**
- * 故障矩阵的快 / 全两档（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）。
+ * 故障矩阵的快 / 全两档（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Verification」）。
  *
  * 缺省只跑快档（每行至少一格，默认套件与 CI）；`LING_FAULT_MATRIX=full` 展开成 spec 矩阵表
  * 的全部格（`pnpm test:fault-matrix`）。两档共用同一组测试文件、同一张格表，只是列表长短不同。

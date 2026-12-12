@@ -15,7 +15,7 @@ function shouldHideInvalidToolCallFromProduct(toolName, metadata) {
   );
 }
 
-// frozen:packages/runtime/workspace/src/zcode-protocol/model-mapper.ts
+// frozen:packages/runtime/workspace/src/ling-protocol/model-mapper.ts
 function modelRefFromInternal(input) {
   return {
     modelId: String(input.modelId ?? input.modelID),
@@ -24,7 +24,7 @@ function modelRefFromInternal(input) {
   };
 }
 
-// packages/runtime/workspace/src/zcode-protocol/message-mapper.ts
+// packages/runtime/workspace/src/ling-protocol/message-mapper.ts
 function mapMessageWithParts(message) {
   return {
     info:

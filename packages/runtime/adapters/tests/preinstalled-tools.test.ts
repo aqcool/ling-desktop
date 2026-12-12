@@ -26,9 +26,9 @@ const resource = {
     path: "libreoffice/libreoffice-26.2.0-darwin-arm64-r1/libreoffice-26.2.0-darwin-arm64-r1.tar.gz",
   },
   downloadUrls: ["https://cdn.example.com/libreoffice.tar.gz"], installedSizeBytes: 200,
-  entries: [{ name: "zcode-soffice", target: "LibreOffice.app/Contents/MacOS/soffice", args: [], env: [] }],
+  entries: [{ name: "ling-soffice", target: "LibreOffice.app/Contents/MacOS/soffice", args: [], env: [] }],
   requiredFiles: ["LibreOffice.app/Contents/MacOS/soffice"],
-  runtimeChecks: [{ entry: "zcode-soffice", args: ["--version"], expectedOutput: "LibreOffice 26.2.0", timeoutMs: 30000 }],
+  runtimeChecks: [{ entry: "ling-soffice", args: ["--version"], expectedOutput: "LibreOffice 26.2.0", timeoutMs: 30000 }],
 };
 
 describe("preinstalled document tool contract", () => {
@@ -80,11 +80,11 @@ describe("preinstalled document tool contract", () => {
   it.skipIf(process.platform === "win32")(
     "finds entries published and removed after Bash snapshot creation in the same session",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-preinstalled-tools-"));
+      const root = await mkdtemp(join(tmpdir(), "ling-preinstalled-tools-"));
       const home = join(root, "中文 空格");
       const bin = join(home, "bin");
       await mkdir(bin, { recursive: true });
-      const entry = join(bin, "zcode-soffice");
+      const entry = join(bin, "ling-soffice");
       const adapter = new NodeExecutionAdapter({ outputRootDir: root });
       const quote = (value: string) => "'" + value.replaceAll("'", "'\\''") + "'";
       const request: ExecutionRequest = {
@@ -106,15 +106,15 @@ describe("preinstalled document tool contract", () => {
         expect(snapshots.some((name) => name.endsWith(".sh"))).toBe(true);
         await writeFile(entry, '#!/bin/sh\nprintf "LibreOffice 26.8.1\\n"\n', { mode: 0o755 });
         for (const name of ["documents", "pdf", "presentations", "spreadsheets"]) {
-          const helper = fileURLToPath(new URL(`../../../../plugins/${name}/scripts/zcode_libreoffice.py`, import.meta.url));
+          const helper = fileURLToPath(new URL(`../../../../plugins/${name}/scripts/ling_libreoffice.py`, import.meta.url));
           const continued = await adapter.run({ ...request, command: { ...request.command,
-            command: `command -v zcode-soffice; python3 ${quote(helper)} check` } });
+            command: `command -v ling-soffice; python3 ${quote(helper)} check` } });
           expect(continued.exitCode, continued.stdout.text + continued.stderr.text).toBe(0);
           expect(continued.stdout.text).toContain(entry);
           expect(JSON.parse(continued.stdout.text.split("\n").find((line) => line.startsWith("{"))!).source).toBe("managed");
         }
         await rm(entry);
-        const removed = await adapter.run({ ...request, command: { ...request.command, command: 'command -v zcode-soffice || printf "ENTRY_REMOVED"' } });
+        const removed = await adapter.run({ ...request, command: { ...request.command, command: 'command -v ling-soffice || printf "ENTRY_REMOVED"' } });
         expect(removed.stdout.text.trim()).toBe("ENTRY_REMOVED");
         expect(await readdir(join(root, "shell-snapshots"))).toEqual(snapshots);
       } finally {

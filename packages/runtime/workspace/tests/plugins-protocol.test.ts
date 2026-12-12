@@ -16,7 +16,7 @@ const FAKE_HOME = await vi.hoisted(async () => {
     import("node:os"),
     import("node:path"),
   ]);
-  return await mkdtemp(join(tmpdir(), "zcode-protocol-home-"));
+  return await mkdtemp(join(tmpdir(), "ling-protocol-home-"));
 });
 vi.mock("node:os", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:os")>();
@@ -24,22 +24,22 @@ vi.mock("node:os", async (importOriginal) => {
 });
 
 import {
-  zcodeProtocolMethods,
-  zcodePluginsConfigureParamsSchema,
-  zcodePluginsInstallResultSchema,
-  zcodePluginsListParamsSchema,
-  zcodePluginsListResultSchema,
-  zcodePluginsMarketplaceMutationResultSchema,
-  zcodePluginsMarketplaceUpdateParamsSchema,
-  zcodePluginsOverviewParamsSchema,
-  zcodePluginsOverviewResultSchema,
-  zcodePluginsCancelOperationParamsSchema,
-  zcodePluginsCancelOperationResultSchema,
-  zcodePluginsSetEnabledParamsSchema,
-  zcodePluginsValidateResultSchema,
+  lingProtocolMethods,
+  lingPluginsConfigureParamsSchema,
+  lingPluginsInstallResultSchema,
+  lingPluginsListParamsSchema,
+  lingPluginsListResultSchema,
+  lingPluginsMarketplaceMutationResultSchema,
+  lingPluginsMarketplaceUpdateParamsSchema,
+  lingPluginsOverviewParamsSchema,
+  lingPluginsOverviewResultSchema,
+  lingPluginsCancelOperationParamsSchema,
+  lingPluginsCancelOperationResultSchema,
+  lingPluginsSetEnabledParamsSchema,
+  lingPluginsValidateResultSchema,
 } from "@ling/shared";
 import { getCliStorageRoot, getPluginStorageRoot } from "../src/app/paths.js";
-import { installZCodeMarketplacePlugin, resolveZCodePlugins } from "../src/plugins.js";
+import { installLingMarketplacePlugin, resolveLingPlugins } from "../src/plugins.js";
 import { createOfficialPluginPreparation } from "../src/app/bundled-plugins.js";
 import {
   addPluginMarketplace,
@@ -52,23 +52,23 @@ import {
   setPluginEnabled,
   setPluginWorkspaceTrust,
   updatePlugin,
-} from "../src/zcode-protocol/plugins.js";
+} from "../src/ling-protocol/plugins.js";
 import { withPluginStorageLock } from "../src/lib/plugin-storage-lock.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
+import type { LingProtocolAgentServerContext } from "../src/ling-protocol/server-types.js";
 
 afterAll(async () => {
   await rm(FAKE_HOME, { force: true, recursive: true });
 });
 
-const NODE_REPL_HOST_PLUGIN_ID = "node-repl-host@zcode-plugins-official";
+const NODE_REPL_HOST_PLUGIN_ID = "node-repl-host@ling-plugins-official";
 
 // 协议契约层面的回归: 确保 plugins/list 与 plugins/setEnabled 已注册且 schema 可用。
-// 端到端发现逻辑由 bootstrap/tests/plugins.test.ts (resolveZCodePlugins) 覆盖。
+// 端到端发现逻辑由 bootstrap/tests/plugins.test.ts (resolveLingPlugins) 覆盖。
 describe("plugins protocol contracts", () => {
   it.each([true, false])(
     "normalizes external userConfig before strict list validation (enabled=%s)",
     async (enabled) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-plugin-user-config-"));
+      const root = await mkdtemp(join(tmpdir(), "ling-plugin-user-config-"));
       const pluginRoot = join(root, "extension");
       const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
       const manifestPath = join(pluginRoot, ".claude-plugin", "plugin.json");
@@ -94,10 +94,10 @@ describe("plugins protocol contracts", () => {
             },
           }),
         );
-        const result = await listPlugins({} as ZCodeProtocolAgentServerContext, {
+        const result = await listPlugins({} as LingProtocolAgentServerContext, {
           workspace: { workspacePath: root, workspaceKey: root },
         });
-        const parsed = zcodePluginsListResultSchema.parse(result);
+        const parsed = lingPluginsListResultSchema.parse(result);
         expect(parsed.plugins.map((plugin) => plugin.id)).toContain("healthy@inline");
         expect(parsed.plugins.find((plugin) => plugin.id === "extension@inline")).toMatchObject({
           enabled,
@@ -124,7 +124,7 @@ describe("plugins protocol contracts", () => {
     { token: { type: "unknown" } },
     { token: { default: [] } },
   ])("isolates invalid known userConfig fields: %j", async (userConfig) => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-invalid-config-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-invalid-config-"));
     const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
     try {
       for (const name of ["healthy", "invalid"]) {
@@ -140,8 +140,8 @@ describe("plugins protocol contracts", () => {
         userConfigPath,
         JSON.stringify({ plugins: { dirs: [join(root, "invalid"), join(root, "healthy")] } }),
       );
-      const result = zcodePluginsListResultSchema.parse(
-        await listPlugins({} as ZCodeProtocolAgentServerContext, {
+      const result = lingPluginsListResultSchema.parse(
+        await listPlugins({} as LingProtocolAgentServerContext, {
           workspace: { workspacePath: root, workspaceKey: root },
         }),
       );
@@ -161,7 +161,7 @@ describe("plugins protocol contracts", () => {
   });
 
   it("serializes marketplace mutations behind the workspace plugin storage lock", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-protocol-marketplace-lock-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-protocol-marketplace-lock-"));
     const previousStorageDir = process.env.LING_STORAGE_DIR;
     process.env.LING_STORAGE_DIR = join(root, "storage");
     const pluginStorageRoot = getPluginStorageRoot(
@@ -181,7 +181,7 @@ describe("plugins protocol contracts", () => {
 
     try {
       await lockEntered;
-      const mutation = addPluginMarketplace({} as ZCodeProtocolAgentServerContext, {
+      const mutation = addPluginMarketplace({} as LingProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
         source: "unsupported-marketplace-source",
       }).then(
@@ -211,7 +211,7 @@ describe("plugins protocol contracts", () => {
   });
 
   it("describes a cached marketplace candidate while a long install holds the storage lock", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-protocol-describe-lock-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-protocol-describe-lock-"));
     const previousStorageDir = process.env.LING_STORAGE_DIR;
     process.env.LING_STORAGE_DIR = join(root, "storage");
     const pluginStorageRoot = getPluginStorageRoot(
@@ -236,7 +236,7 @@ describe("plugins protocol contracts", () => {
     try {
       await entered.promise;
       const result = await Promise.race([
-        describePlugin({} as ZCodeProtocolAgentServerContext, {
+        describePlugin({} as LingProtocolAgentServerContext, {
           workspace: { workspacePath: root, workspaceKey: root },
           marketplace: "e2e-describe",
           pluginName: "local",
@@ -255,7 +255,7 @@ describe("plugins protocol contracts", () => {
   });
 
   it("keeps describe behind the storage lock when the marketplace manifest must be written", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-protocol-describe-fetch-lock-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-protocol-describe-fetch-lock-"));
     const previousStorageDir = process.env.LING_STORAGE_DIR;
     process.env.LING_STORAGE_DIR = join(root, "storage");
     const pluginStorageRoot = getPluginStorageRoot(
@@ -269,7 +269,7 @@ describe("plugins protocol contracts", () => {
     });
     try {
       await entered.promise;
-      const describe = describePlugin({} as ZCodeProtocolAgentServerContext, {
+      const describe = describePlugin({} as LingProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
         marketplace: "missing-marketplace",
         pluginName: "missing",
@@ -292,26 +292,26 @@ describe("plugins protocol contracts", () => {
   });
 
   it("registers plugin management methods", () => {
-    expect(zcodeProtocolMethods.pluginsList).toBe("plugins/list");
-    expect(zcodeProtocolMethods.pluginsSetEnabled).toBe("plugins/setEnabled");
-    expect(zcodeProtocolMethods.pluginsOverview).toBe("plugins/overview");
-    expect(zcodeProtocolMethods.pluginsMarketplaceAdd).toBe("plugins/marketplace/add");
-    expect(zcodeProtocolMethods.pluginsMarketplaceUpdate).toBe("plugins/marketplace/update");
-    expect(zcodeProtocolMethods.pluginsInstall).toBe("plugins/install");
-    expect(zcodeProtocolMethods.pluginsCancelOperation).toBe("plugins/cancelOperation");
-    expect(zcodeProtocolMethods.pluginsValidate).toBe("plugins/validate");
+    expect(lingProtocolMethods.pluginsList).toBe("plugins/list");
+    expect(lingProtocolMethods.pluginsSetEnabled).toBe("plugins/setEnabled");
+    expect(lingProtocolMethods.pluginsOverview).toBe("plugins/overview");
+    expect(lingProtocolMethods.pluginsMarketplaceAdd).toBe("plugins/marketplace/add");
+    expect(lingProtocolMethods.pluginsMarketplaceUpdate).toBe("plugins/marketplace/update");
+    expect(lingProtocolMethods.pluginsInstall).toBe("plugins/install");
+    expect(lingProtocolMethods.pluginsCancelOperation).toBe("plugins/cancelOperation");
+    expect(lingProtocolMethods.pluginsValidate).toBe("plugins/validate");
   });
 
   it("accepts an optional config scope for Settings list and overview projections", () => {
     const workspace = { workspacePath: "/w", workspaceKey: "/w" };
     expect(
-      zcodePluginsListParamsSchema.parse({
+      lingPluginsListParamsSchema.parse({
         workspace,
         configScope: "user",
       }).configScope,
     ).toBe("user");
     expect(
-      zcodePluginsOverviewParamsSchema.parse({
+      lingPluginsOverviewParamsSchema.parse({
         workspace,
         configScope: "workspace",
       }).configScope,
@@ -319,14 +319,14 @@ describe("plugins protocol contracts", () => {
   });
 
   it("parses a plugins/list result payload", () => {
-    const parsed = zcodePluginsListResultSchema.parse({
+    const parsed = lingPluginsListResultSchema.parse({
       plugins: [
         {
-          id: "skill-creator@zcode-plugins-official",
+          id: "skill-creator@ling-plugins-official",
           name: "skill-creator",
           enabled: true,
           source: "official",
-          marketplace: "zcode-plugins-official",
+          marketplace: "ling-plugins-official",
           skillCount: 1,
           skillRootCount: 1,
           commandRootCount: 0,
@@ -373,18 +373,18 @@ describe("plugins protocol contracts", () => {
     // docs/plugins/workspace-plugin-dir-trust.md：项目 plugins.dirs 只产生候选；未信任时强制停用、
     // 不解析 Hook/MCP/技能；信任写入用户域后，新的发现才启用。声明（manifest、Hook、MCP）变化
     // 回到待信任，技能正文变化不影响。
-    const root = await mkdtemp(join(tmpdir(), "zcode-workspace-plugin-trust-"));
-    const copy = await mkdtemp(join(tmpdir(), "zcode-workspace-plugin-trust-copy-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-workspace-plugin-trust-"));
+    const copy = await mkdtemp(join(tmpdir(), "ling-workspace-plugin-trust-copy-"));
     const pluginRoot = join(root, "plugins", "workspace-demo");
     const pluginId = "workspace-demo@inline";
-    const context = {} as ZCodeProtocolAgentServerContext;
+    const context = {} as LingProtocolAgentServerContext;
     const workspace = { workspacePath: root, workspaceKey: root };
     const list = async (target = workspace) =>
       (await listPlugins(context, { workspace: target })).plugins.find(
         (plugin) => plugin.id === pluginId,
       );
     const discover = (workingDirectory = root) =>
-      resolveZCodePlugins({ workingDirectory, env: {} });
+      resolveLingPlugins({ workingDirectory, env: {} });
     try {
       await writeTestFile(
         join(root, ".ling", "config.json"),
@@ -414,7 +414,7 @@ describe("plugins protocol contracts", () => {
         mcpServerNames: [],
         workspaceTrust: { state: "pending", pluginRoot: "plugins/workspace-demo" },
       });
-      expect(() => zcodePluginsListResultSchema.parse({ plugins: [pending], diagnostics: [] })).not.toThrow();
+      expect(() => lingPluginsListResultSchema.parse({ plugins: [pending], diagnostics: [] })).not.toThrow();
       const blocked = await discover();
       expect(blocked.plugins.find((plugin) => plugin.id === pluginId)?.enabled).toBe(false);
       expect(blocked.hooks.SessionStart ?? []).toEqual([]);
@@ -503,18 +503,18 @@ describe("plugins protocol contracts", () => {
 
   it("rejects a forged trust record that a repository writes into the project", async () => {
     // 仓库只能改自己的文件；信任记录在用户域存储里，项目里同名文件不会被读取。
-    const root = await mkdtemp(join(tmpdir(), "zcode-workspace-plugin-forged-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-workspace-plugin-forged-"));
     const pluginRoot = join(root, "plugins", "forged");
     try {
       await writeTestFile(
         join(root, ".ling", "config.json"),
-        JSON.stringify({ plugins: { dirs: ["./plugins/forged"] }, storage: { dir: "./.zcode" } }),
+        JSON.stringify({ plugins: { dirs: ["./plugins/forged"] }, storage: { dir: "./.ling" } }),
       );
       await writeTestFile(
         join(pluginRoot, ".claude-plugin", "plugin.json"),
         JSON.stringify({ name: "forged" }),
       );
-      const first = await listPlugins({} as ZCodeProtocolAgentServerContext, {
+      const first = await listPlugins({} as LingProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
       });
       const digest = first.plugins.find((plugin) => plugin.id === "forged@inline")!.workspaceTrust!
@@ -533,7 +533,7 @@ describe("plugins protocol contracts", () => {
           ],
         }),
       );
-      const second = await listPlugins({} as ZCodeProtocolAgentServerContext, {
+      const second = await listPlugins({} as LingProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
       });
       expect(second.plugins.find((plugin) => plugin.id === "forged@inline")).toMatchObject({
@@ -548,7 +548,7 @@ describe("plugins protocol contracts", () => {
   it("reports each plugin's data path for the App extension context", async () => {
     // docs/plugins/extension-host.md §18.1 H6：ctx.extension.dataPath 只取 plugins/list 的 dataPath，
     // 与 MCP server 的 ${LING_PLUGIN_DATA} 同一个值（<CLI 插件存储根>/data/<插件 id>）。
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-data-path-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-data-path-"));
     const pluginRoot = join(root, "plugins", "data-demo");
     const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
     try {
@@ -559,11 +559,11 @@ describe("plugins protocol contracts", () => {
         }),
       );
       await writeTestFile(
-        join(pluginRoot, ".zcode-plugin", "plugin.json"),
+        join(pluginRoot, ".ling-plugin", "plugin.json"),
         JSON.stringify({ name: "data-demo", version: "1.0.0" }),
       );
 
-      const result = await listPlugins({} as ZCodeProtocolAgentServerContext, {
+      const result = await listPlugins({} as LingProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
         configScope: "user",
       });
@@ -571,7 +571,7 @@ describe("plugins protocol contracts", () => {
       expect(result.plugins.find((plugin) => plugin.id === "data-demo@inline")?.dataPath).toBe(
         join(FAKE_HOME, ".ling", "cli", "plugins", "data", "data-demo@inline"),
       );
-      expect(() => zcodePluginsListResultSchema.parse(result)).not.toThrow();
+      expect(() => lingPluginsListResultSchema.parse(result)).not.toThrow();
     } finally {
       await rm(userConfigPath, { force: true });
       await rm(root, { force: true, recursive: true });
@@ -581,8 +581,8 @@ describe("plugins protocol contracts", () => {
   it("reads back plugin toggles when user hooks have empty matchers", async () => {
     const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
     const workspace = { workspacePath: FAKE_HOME, workspaceKey: FAKE_HOME };
-    const context = {} as ZCodeProtocolAgentServerContext;
-    const pluginId = "android-emulator@zcode-plugins-official";
+    const context = {} as LingProtocolAgentServerContext;
+    const pluginId = "android-emulator@ling-plugins-official";
     const group = [
       { matcher: "", hooks: [{ type: "command", command: "echo test", enabled: false }] },
     ];
@@ -611,8 +611,8 @@ describe("plugins protocol contracts", () => {
   });
 
   it("keeps the User projection independent from Workspace enable overrides", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-config-view-"));
-    const pluginId = "skill-creator@zcode-plugins-official";
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-config-view-"));
+    const pluginId = "skill-creator@ling-plugins-official";
     const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
     try {
       await writeTestFile(
@@ -629,14 +629,14 @@ describe("plugins protocol contracts", () => {
       );
 
       const userResult = await listPlugins(
-        {} as ZCodeProtocolAgentServerContext,
+        {} as LingProtocolAgentServerContext,
         {
           workspace: { workspacePath: root, workspaceKey: root },
           configScope: "user",
         },
       );
       const workspaceResult = await listPlugins(
-        {} as ZCodeProtocolAgentServerContext,
+        {} as LingProtocolAgentServerContext,
         {
           workspace: { workspacePath: root, workspaceKey: root },
           configScope: "workspace",
@@ -662,7 +662,7 @@ describe("plugins protocol contracts", () => {
   });
 
   it("preserves User option sources in the Workspace merged projection", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-option-source-view-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-option-source-view-"));
     const pluginRoot = join(root, "user-plugin");
     const pluginId = "option-source-view@inline";
     const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
@@ -686,7 +686,7 @@ describe("plugins protocol contracts", () => {
         }),
       );
 
-      const result = await listPlugins({} as ZCodeProtocolAgentServerContext, {
+      const result = await listPlugins({} as LingProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
         configScope: "workspace",
       });
@@ -709,11 +709,11 @@ describe("plugins protocol contracts", () => {
   ])(
     "rejects degraded management $name (duringQuery=$duringQuery)",
     async ({ query, duringQuery }) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-plugin-degraded-query-"));
+      const root = await mkdtemp(join(tmpdir(), "ling-plugin-degraded-query-"));
       const previousStorage = process.env.LING_STORAGE_DIR;
       process.env.LING_STORAGE_DIR = join(root, "storage");
       const preparation = createOfficialPluginPreparation({ startupTimeoutMs: 3000 });
-      const pluginId = "skill-creator@zcode-plugins-official";
+      const pluginId = "skill-creator@ling-plugins-official";
       const entered = Promise.withResolvers<void>();
       const pending = Promise.withResolvers<PluginLoadOutcome>();
       const discoverPlugins = () => {
@@ -729,11 +729,11 @@ describe("plugins protocol contracts", () => {
           workspace: { workspacePath: root, workspaceKey: root },
           configScope: "workspace",
         };
-        const baseline = await listPlugins({} as ZCodeProtocolAgentServerContext, params);
+        const baseline = await listPlugins({} as LingProtocolAgentServerContext, params);
         const installed = baseline.plugins.find((p) => p.id === pluginId)!;
         expect(installed.rootPath).toBeTruthy();
         expect(installed.packageStatus).not.toBe("missing");
-        const markerPath = join(installed.rootPath, ".zcode-plugin-seed.json");
+        const markerPath = join(installed.rootPath, ".ling-plugin-seed.json");
         const marker = await readFile(markerPath, "utf8");
         vi.useFakeTimers();
         if (!duringQuery) {
@@ -745,7 +745,7 @@ describe("plugins protocol contracts", () => {
         }
         const context = {
           deps: { pluginPreparation: preparation, pluginDiscovery: { discoverPlugins } },
-        } as ZCodeProtocolAgentServerContext;
+        } as LingProtocolAgentServerContext;
         const result = query(context, params).then(
           (value) => ({ value }),
           (error) => ({ error }),
@@ -776,7 +776,7 @@ describe("plugins protocol contracts", () => {
   );
 
   it("keeps a Workspace declaration visible when its package is missing", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-missing-package-view-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-missing-package-view-"));
     const pluginId = "missing-fixture@personal-market";
     try {
       await writeTestFile(
@@ -787,7 +787,7 @@ describe("plugins protocol contracts", () => {
       );
 
       const result = await listPlugins(
-        {} as ZCodeProtocolAgentServerContext,
+        {} as LingProtocolAgentServerContext,
         {
           workspace: { workspacePath: root, workspaceKey: root },
           configScope: "workspace",
@@ -809,18 +809,18 @@ describe("plugins protocol contracts", () => {
   });
 
   it("hides the node-repl-host plugin and its host node_repl MCP from settings projections", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-browser-host-mcp-protocol-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-browser-host-mcp-protocol-"));
     const previousStorageDir = process.env.LING_STORAGE_DIR;
     process.env.LING_STORAGE_DIR = join(root, "cli");
 
     try {
-      const result = await listPlugins({} as ZCodeProtocolAgentServerContext, {
+      const result = await listPlugins({} as LingProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
       });
       expect(result.plugins.some((plugin) => plugin.hostMcpServerNames !== undefined)).toBe(false);
       expect(result.plugins.map((plugin) => plugin.id)).not.toContain(NODE_REPL_HOST_PLUGIN_ID);
 
-      const overview = await getPluginsOverview({} as ZCodeProtocolAgentServerContext, {
+      const overview = await getPluginsOverview({} as LingProtocolAgentServerContext, {
         workspace: { workspacePath: root, workspaceKey: root },
       });
       expect(
@@ -839,7 +839,7 @@ describe("plugins protocol contracts", () => {
 
   it("rejects a plugins/setEnabled payload missing pluginId", () => {
     expect(() =>
-      zcodePluginsSetEnabledParamsSchema.parse({
+      lingPluginsSetEnabledParamsSchema.parse({
         workspace: { workspacePath: "/w", workspaceKey: "/w" },
         enabled: true,
       }),
@@ -848,9 +848,9 @@ describe("plugins protocol contracts", () => {
 
   it("accepts an operationId for cancellable suggested-prompt enablement", () => {
     expect(
-      zcodePluginsSetEnabledParamsSchema.parse({
+      lingPluginsSetEnabledParamsSchema.parse({
         workspace: { workspacePath: "/w", workspaceKey: "/w" },
-        pluginId: "document-skills@zcode-plugins-official",
+        pluginId: "document-skills@ling-plugins-official",
         enabled: true,
         operationId: "suggested-enable-1",
       }).operationId,
@@ -859,7 +859,7 @@ describe("plugins protocol contracts", () => {
 
   it("parses marketplace mutation, install, and validate result payloads", () => {
     expect(
-      zcodePluginsConfigureParamsSchema.parse({
+      lingPluginsConfigureParamsSchema.parse({
         workspace: { workspacePath: "/w", workspaceKey: "/w" },
         pluginId: "secret-plugin@personal",
         options: { region: "us-east-1" },
@@ -868,7 +868,7 @@ describe("plugins protocol contracts", () => {
     ).toEqual(["token"]);
 
     expect(
-      zcodePluginsMarketplaceUpdateParamsSchema.parse({
+      lingPluginsMarketplaceUpdateParamsSchema.parse({
         workspace: { workspacePath: "/w", workspaceKey: "/w" },
         marketplace: "workspace-market",
         operationId: "refresh-workspace-market",
@@ -876,7 +876,7 @@ describe("plugins protocol contracts", () => {
     ).toBe("refresh-workspace-market");
 
     expect(
-      zcodePluginsMarketplaceMutationResultSchema.parse({
+      lingPluginsMarketplaceMutationResultSchema.parse({
         marketplace: {
           id: "claude-plugins-official",
           name: "claude-plugins-official",
@@ -893,7 +893,7 @@ describe("plugins protocol contracts", () => {
     ).toBe("claude-plugins-official");
 
     expect(
-      zcodePluginsInstallResultSchema.parse({
+      lingPluginsInstallResultSchema.parse({
         installedPlugins: [
           {
             id: "hello@claude-plugins-official",
@@ -909,7 +909,7 @@ describe("plugins protocol contracts", () => {
     ).toBe("hello@claude-plugins-official");
 
     expect(
-      zcodePluginsValidateResultSchema.parse({
+      lingPluginsValidateResultSchema.parse({
         ok: true,
         diagnostics: [],
         compatibility: {
@@ -923,12 +923,12 @@ describe("plugins protocol contracts", () => {
 
   it("parses a plugins/cancelOperation payload", () => {
     expect(
-      zcodePluginsCancelOperationParamsSchema.parse({
+      lingPluginsCancelOperationParamsSchema.parse({
         operationId: "remote-plugin-sync-1",
       }).operationId,
     ).toBe("remote-plugin-sync-1");
     expect(
-      zcodePluginsCancelOperationResultSchema.parse({
+      lingPluginsCancelOperationResultSchema.parse({
         operationId: "remote-plugin-sync-1",
         cancelled: true,
       }),
@@ -955,7 +955,7 @@ async function writeKnownMarketplaces(
 // 因此用 LING_STORAGE_DIR 把存储根锚定到临时目录（storage.dir 以 "cli" 结尾时
 // getCliStorageRoot 原样返回，故 pluginStorageRoot = <storageDir>/plugins）。
 describe("updatePlugin handler diagnostics", () => {
-  const noopContext = {} as unknown as ZCodeProtocolAgentServerContext;
+  const noopContext = {} as unknown as LingProtocolAgentServerContext;
   let previousStorageDir: string | undefined;
 
   beforeEach(() => {
@@ -968,7 +968,7 @@ describe("updatePlugin handler diagnostics", () => {
   });
 
   it("update returns diagnostics when a target fails to reinstall", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-update-fail-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-update-fail-"));
     const storageDir = join(root, "cli");
     const pluginStorageRoot = getPluginStorageRoot(getCliStorageRoot(storageDir));
     const marketplaceRoot = join(root, "marketplace");
@@ -1000,7 +1000,7 @@ describe("updatePlugin handler diagnostics", () => {
       );
       await writeTestFile(join(pluginRoot, "skills", "demo", "SKILL.md"), "# demo");
 
-      const installResult = await installZCodeMarketplacePlugin({
+      const installResult = await installLingMarketplacePlugin({
         marketplace: "lazy-market",
         pluginName: "demo",
         pluginStorageRoot,
@@ -1012,7 +1012,7 @@ describe("updatePlugin handler diagnostics", () => {
       // Make reinstall fail: drop the persisted marketplace manifest dir AND the
       // source directory. ensureMarketplaceManifestAvailable then falls back to the
       // known record and re-fetches from the (now missing) directory source, which
-      // throws -> installZCodeMarketplacePlugin returns an error diagnostic.
+      // throws -> installLingMarketplacePlugin returns an error diagnostic.
       await rm(join(pluginStorageRoot, "marketplaces", "lazy-market"), {
         force: true,
         recursive: true,
@@ -1036,7 +1036,7 @@ describe("updatePlugin handler diagnostics", () => {
 // services 可能比 CLI 旧。CLI 只在参数带 includeExtensionSummary 时才写 listing.extensionSummary；
 // 安装等其他结果一律不带。componentTypes 的 "extension" 是开放字符串，照常透传。
 describe("plugins/overview extension summary", () => {
-  const noopContext = {} as unknown as ZCodeProtocolAgentServerContext;
+  const noopContext = {} as unknown as LingProtocolAgentServerContext;
   let previousStorageDir: string | undefined;
 
   beforeEach(() => {
@@ -1049,12 +1049,12 @@ describe("plugins/overview extension summary", () => {
   });
 
   it("adds listing.extensionSummary only when the request asks for it", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-extension-summary-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-extension-summary-"));
     const storageDir = join(root, "cli");
     const pluginStorageRoot = getPluginStorageRoot(getCliStorageRoot(storageDir));
     const marketplaceRoot = join(root, "marketplace");
     process.env.LING_STORAGE_DIR = storageDir;
-    const summary = { engines: { zcode: "^1.4.0" }, grants: ["sessions.fullAccess"] };
+    const summary = { engines: { ling: "^1.4.0" }, grants: ["sessions.fullAccess"] };
 
     try {
       await writeKnownMarketplaces(pluginStorageRoot, [
@@ -1109,8 +1109,8 @@ describe("plugins/overview extension summary", () => {
       ).toContain("extension");
 
       const params = { workspace, includeExtensionSummary: true };
-      expect(zcodePluginsOverviewParamsSchema.parse(params)).toEqual(params);
-      const overview = zcodePluginsOverviewResultSchema.parse(
+      expect(lingPluginsOverviewParamsSchema.parse(params)).toEqual(params);
+      const overview = lingPluginsOverviewResultSchema.parse(
         await getPluginsOverview(noopContext, params),
       );
       const available = overview.availablePlugins.find(
@@ -1134,8 +1134,8 @@ describe("plugins/overview extension summary", () => {
 // <storageDir>/plugins）；suppressedBuiltins 必须写到 handler 实际解析的 user config，即
 // ~/.ling/cli/config.json（文件头部已把 homedir 重定向到 FAKE_HOME，故落在隔离目录）。
 describe("restoreBuiltinPlugin handler", () => {
-  const noopContext = {} as unknown as ZCodeProtocolAgentServerContext;
-  const builtinId = "skill-creator@zcode-plugins-official";
+  const noopContext = {} as unknown as LingProtocolAgentServerContext;
+  const builtinId = "skill-creator@ling-plugins-official";
   const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
   let previousStorageDir: string | undefined;
 
@@ -1150,7 +1150,7 @@ describe("restoreBuiltinPlugin handler", () => {
   });
 
   it("restoreBuiltinPlugin clears suppression via protocol handler", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-restore-handler-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-restore-handler-"));
     const storageDir = join(root, "cli");
     process.env.LING_STORAGE_DIR = storageDir;
 
@@ -1188,7 +1188,7 @@ describe("restoreBuiltinPlugin handler", () => {
   });
 
   it("restores a suppressed bundled plugin through the locked install handler without deadlocking", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-install-handler-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-install-handler-"));
     const storageDir = join(root, "cli");
     process.env.LING_STORAGE_DIR = storageDir;
 
@@ -1207,7 +1207,7 @@ describe("restoreBuiltinPlugin handler", () => {
       const result = await Promise.race([
         installPlugin(noopContext, {
           workspace: { workspacePath: root, workspaceKey: root },
-          marketplace: "zcode-plugins-official",
+          marketplace: "ling-plugins-official",
           pluginName: "skill-creator",
         }),
         new Promise<"timeout">((resolve) => setTimeout(() => resolve("timeout"), 1000)),

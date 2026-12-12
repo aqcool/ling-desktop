@@ -23,7 +23,7 @@ const E2E_DIR = join(DESKTOP_TEST_DIR, "e2e");
 const SOURCE_EXTENSIONS = new Set([".js", ".json", ".mjs", ".ts", ".tsx"]);
 // 这条守卫约束的是「Desktop E2E 自己的 runtime 文件不许落在本机系统 /tmp」。
 // R3A-BLD-09 的被测对象恰好是远端主机的 /tmp（8MB noexec tmpfs），用例必须断言
-// 远端 mount 属性以及安装后 /tmp 无 zcode-server 残留，这里的 /tmp 不是本地 runtime 路径。
+// 远端 mount 属性以及安装后 /tmp 无 ling-server 残留，这里的 /tmp 不是本地 runtime 路径。
 // 新增豁免必须像这样显式登记并说明理由，避免守卫被整体放宽。
 const REMOTE_TMP_ASSERTION_SOURCES = new Set([
   // 用例转正会移动文件；精确路径豁免必须随迁移更新，仍只放行下面列出的场景。
@@ -51,7 +51,7 @@ describe("Desktop E2E runtime paths", () => {
   it("keeps runtime files below the isolated Agent execution workspace", () => {
     const e2eHomeDir = resolve("root", "isolated-e2e-home");
 
-    expect(resolveE2ERuntimeRoot(e2eHomeDir)).toBe(join(e2eHomeDir, "ZCodeProject", ".zcode-e2e"));
+    expect(resolveE2ERuntimeRoot(e2eHomeDir)).toBe(join(e2eHomeDir, "LingProject", ".ling-e2e"));
     expect(resolveE2ERuntimePath("bg25", "release-child-bash")).toBe(
       join(resolveE2ERuntimeRoot(), "bg25", "release-child-bash"),
     );
@@ -62,9 +62,9 @@ describe("Desktop E2E runtime paths", () => {
       resolveE2ERuntimePath("bg25", "continued-work.txt").replaceAll("\\", "/"),
     );
     expect(resolveE2EShellPath("bg25", "release-child-bash")).toBe(
-      ".zcode-e2e/bg25/release-child-bash",
+      ".ling-e2e/bg25/release-child-bash",
     );
-    expect(E2E_RUNTIME_RELATIVE_ROOT).toBe(".zcode-e2e");
+    expect(E2E_RUNTIME_RELATIVE_ROOT).toBe(".ling-e2e");
     expect(E2E_RUNTIME_ROOT_REPLAY_TOKEN).toBe("{{e2eRuntimeRoot}}");
     expect(createE2EReplayFixtureVariables(resolve("root", "fixture-home"))).toEqual({
       e2eRuntimeRoot: resolveE2ERuntimeRoot(resolve("root", "fixture-home")).replaceAll("\\", "/"),
@@ -89,7 +89,7 @@ describe("Desktop E2E runtime paths", () => {
     ).toBe(resolve("root", "explicit-home"));
   });
 
-  it("keeps the E2E CLI storage under the legacy .zcode directory", () => {
+  it("keeps the E2E CLI storage under the legacy .ling directory", () => {
     const homeDir = resolve("root", "isolated-e2e-home");
 
     expect(resolveE2EStorageRoot(homeDir)).toBe(join(homeDir, ".ling"));
@@ -151,12 +151,12 @@ it("Bash 输出查找按 session/tool 隔离，区分清理完成与多个实际
     return path;
   };
   try {
-    await create("zcode-bash-other", "session_other");
+    await create("ling-bash-other", "session_other");
     const options = { tempRoot: root, storageRoot };
     expect(await findE2EBashOutputPath(sessionId, toolCallId, options)).toBeNull();
-    const path = await create("zcode-bash-current");
+    const path = await create("ling-bash-current");
     expect(await findE2EBashOutputPath(sessionId, toolCallId, options)).toBe(path);
-    await create("zcode-bash-duplicate");
+    await create("ling-bash-duplicate");
     await expect(findE2EBashOutputPath(sessionId, toolCallId, options)).rejects.toThrow("没有唯一");
   } finally {
     await rm(root, { recursive: true, force: true });

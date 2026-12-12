@@ -15,7 +15,7 @@ import {
   type GitBranchSwitchAssistDialogStep,
   type GitBranchSwitchAssistState,
 } from "@/git-branch-switcher/switchAssist.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { FileDisplayInline } from "@/lib/fileDisplay.js";
 import { AlertCircleIcon, GitBranchIcon } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
@@ -39,7 +39,7 @@ export function GitBranchCreateDialog({
   onCancel,
   onSubmit,
 }: GitBranchCreateDialogProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -148,7 +148,7 @@ export function GitBranchSwitchAssistDialog({
   onCommitMessageChange,
   onSubmit,
 }: GitBranchSwitchAssistDialogProps) {
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useLingIntl();
   const numberFormatter = new Intl.NumberFormat(locale);
   const descriptionId =
     state?.issue.code === "untracked-changes-would-be-overwritten"

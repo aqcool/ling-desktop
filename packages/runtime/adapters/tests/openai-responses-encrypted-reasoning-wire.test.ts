@@ -11,11 +11,11 @@ import {
   createRegistryProviderConfig,
   parseModelConfig,
   parseProviderConfig,
-  parseZCodeBuiltinModelConfigRules,
+  parseLingBuiltinModelConfigRules,
 } from "@ling/provider";
 import { PiModelAdapter } from "../src/model/runner.js";
 
-// gpt-6.1-terra 不在 AI SDK 的推理模型名单里，SDK 不会自动补 include；用它证明 include 由 zcode 显式发送。
+// gpt-6.1-terra 不在 AI SDK 的推理模型名单里，SDK 不会自动补 include；用它证明 include 由 ling 显式发送。
 const MODEL_ID = "gpt-6.1-terra";
 const PROVIDER_ID = "fixture";
 const BASE_URL = "https://gateway.example.com/v1";
@@ -75,7 +75,7 @@ describe("OpenAI Responses 加密推理回传", () => {
   });
 
   it("没有摘要的 reasoning 也保留密文，下一轮原样带回", async () => {
-    // zcode 不请求 reasoning.summary，真实流里常见的就是这种形态：没有摘要正文，只有密文。
+    // ling 不请求 reasoning.summary，真实流里常见的就是这种形态：没有摘要正文，只有密文。
     const bodies = stubFetchSequence([
       () => sseResponse(reasoningAndToolCallFrames([])),
       () => jsonResponse(),
@@ -304,11 +304,11 @@ describe("OpenAI Responses 加密推理回传", () => {
 async function createModel(options: { reasoningMap?: string } = {}) {
   const release = JSON.parse(
     await readFile(
-      new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+      new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
       "utf8",
     ),
   );
-  const resolved = parseZCodeBuiltinModelConfigRules(release.config.modelConfigRules).resolve({
+  const resolved = parseLingBuiltinModelConfigRules(release.config.modelConfigRules).resolve({
     providerId: PROVIDER_ID,
     templateId: "openai",
     modelId: MODEL_ID,

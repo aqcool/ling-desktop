@@ -29,9 +29,9 @@ const snapshot = () =>
   browser.execute(async () =>
     (
       window as typeof window & {
-        zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+        ling: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
       }
-    ).zcode.getPreinstalledToolsState(),
+    ).ling.getPreinstalledToolsState(),
   );
 const requests = async () =>
   (await (await fetch(`${fixtureUrl()}/status`)).json()).requests as number;
@@ -211,7 +211,7 @@ describe("每工具 Agent 使用开关（待审核）", () => {
       ).toBe(true);
       const workerPid = await browser.electron.execute(
         (electron) =>
-          electron.app.getAppMetrics().find((item) => item.name === "zcode-preinstalled-tools")!
+          electron.app.getAppMetrics().find((item) => item.name === "ling-preinstalled-tools")!
             .pid,
       );
       process.kill(workerPid, "SIGKILL");
@@ -219,7 +219,7 @@ describe("每工具 Agent 使用开关（待审核）", () => {
         async () => {
           const pid = await browser.electron.execute(
             (electron) =>
-              electron.app.getAppMetrics().find((item) => item.name === "zcode-preinstalled-tools")
+              electron.app.getAppMetrics().find((item) => item.name === "ling-preinstalled-tools")
                 ?.pid,
           );
           return Boolean(pid && pid !== workerPid);
@@ -361,7 +361,7 @@ describe("每工具 Agent 使用开关（待审核）", () => {
       expect(await toggle(toolId).getAttribute("aria-checked")).toBe("false");
     }
     await expect(stat(preinstalledEntryPath(bin, "qpdf"))).rejects.toHaveProperty("code", "ENOENT");
-    await expect(stat(preinstalledEntryPath(bin, "zcode-soffice"))).rejects.toHaveProperty(
+    await expect(stat(preinstalledEntryPath(bin, "ling-soffice"))).rejects.toHaveProperty(
       "code",
       "ENOENT",
     );

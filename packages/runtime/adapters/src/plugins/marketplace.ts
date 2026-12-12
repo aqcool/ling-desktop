@@ -14,7 +14,7 @@ import { isOfficialMarketplaceId, LING_OFFICIAL_PLUGIN_MARKETPLACE } from "@ling
 import {
   DEFAULT_PLUGIN_MARKETPLACES,
   isRetiredOfficialPlugin,
-  sanitizeZCodeRuntimeEnv,
+  sanitizeLingRuntimeEnv,
 } from "@ling/shared";
 import { loadPluginMcpServerDefinitions, resolvePluginMcpServers } from "./mcp.js";
 import {
@@ -61,14 +61,14 @@ const INSTALLED_PLUGINS_FILE = "installed_plugins.json";
 const MARKETPLACE_FILE = "marketplace.json";
 const CLAUDE_OFFICIAL_MARKETPLACE = "claude-plugins-official";
 const PLUGIN_ICON_SOURCES_FILE = "icon-sources.json";
-const PLUGIN_ICON_ASSETS_BASE_URL = "https://cdn-zcode.z.ai/zcode/official-plugin/assets/";
+const PLUGIN_ICON_ASSETS_BASE_URL = "https://cdn-ling.z.ai/ling/official-plugin/assets/";
 const PLUGIN_ICON_SOURCES_URL = `${PLUGIN_ICON_ASSETS_BASE_URL}${PLUGIN_ICON_SOURCES_FILE}`;
 const MARKETPLACE_JSON_MAX_BYTES = 10 * 1024 * 1024;
 const MARKETPLACE_JSON_MAX_REDIRECTS = 5;
 const MARKETPLACE_JSON_TIMEOUT_MS = 180_000;
 const claudeIconMigrationAttempts = new Set<string>();
 const CLAUDE_MARKETPLACE_FILE = join(".claude-plugin", "marketplace.json");
-const LING_MANIFEST_PATH = join(".zcode-plugin", "plugin.json");
+const LING_MANIFEST_PATH = join(".ling-plugin", "plugin.json");
 const CLAUDE_MANIFEST_PATH = join(".claude-plugin", "plugin.json");
 const CODEX_MANIFEST_PATH = join(".codex-plugin", "plugin.json");
 const DEFAULT_VERSION = "0.0.0";
@@ -204,9 +204,9 @@ export interface PluginManifestDisplayMetadata {
 export function buildMarketplaceGitEnv(
   sourceEnv: NodeJS.ProcessEnv = process.env,
 ): Record<string, string> {
-  const env = sanitizeZCodeRuntimeEnv(sourceEnv);
+  const env = sanitizeLingRuntimeEnv(sourceEnv);
   // marketplace 安装会启动 Git 子进程，不能只依赖父进程继承的 shell 代理。
-  // 这里统一从 ZCode 显式网络环境恢复 HTTP(S)/NO_PROXY/CA，避免安装按钮卡到协议超时。
+  // 这里统一从 Ling 显式网络环境恢复 HTTP(S)/NO_PROXY/CA，避免安装按钮卡到协议超时。
   return applyNetworkEgressEnv(env, { sourceEnv });
 }
 
@@ -883,7 +883,7 @@ export async function uninstallMarketplacePlugin(input: {
   pluginId: string;
   storageRoot: string;
   removeCache?: boolean;
-  /** `zcode plugins uninstall --keep-data`：删安装缓存但保留 data/<plugin-id> 用户数据目录。 */
+  /** `ling plugins uninstall --keep-data`：删安装缓存但保留 data/<plugin-id> 用户数据目录。 */
   keepData?: boolean;
 }): Promise<InstalledPluginRecord | null> {
   const state = loadInstalledPluginsSync(input.storageRoot);
@@ -1661,7 +1661,7 @@ async function clonePluginSource(
   sha?: string,
   signal?: AbortSignal,
 ): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-plugin-src-"));
+  const dir = await mkdtemp(join(tmpdir(), "ling-plugin-src-"));
   const args = ["clone"];
   if (!sha) args.push("--depth", "1");
   if (ref) args.push("--branch", ref);
@@ -1893,7 +1893,7 @@ async function cloneMarketplaceSource(
   sparsePaths: string[] | undefined,
   signal?: AbortSignal,
 ): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), "zcode-marketplace-src-"));
+  const dir = await mkdtemp(join(tmpdir(), "ling-marketplace-src-"));
   const args = ["clone", "--depth", "1"];
   if (ref) args.push("--branch", ref);
   if (sparsePaths?.length) args.push("--filter=blob:none", "--sparse");
@@ -2390,12 +2390,12 @@ function readStoreRegions(value: unknown): PluginStoreRegion[] | undefined {
 
 /** 目录条目的扩展摘要（docs/plugins/plugin-publishing.md §4.2）。CLI 只透传，不判断兼容。 */
 export interface PluginExtensionSummary {
-  engines: { zcode: string };
+  engines: { ling: string };
   grants: string[];
 }
 
 /**
- * 从目录条目读扩展摘要：只认 engines.zcode 是非空字符串的条目，grants 只留字符串，其余键丢掉。
+ * 从目录条目读扩展摘要：只认 engines.ling 是非空字符串的条目，grants 只留字符串，其余键丢掉。
  * 协议字段是 strict 的，丢掉未知键才不会让 App 解析失败。范围格式不检查，由 App 判断。
  */
 export function parseEntryExtensionSummary(
@@ -2403,12 +2403,12 @@ export function parseEntryExtensionSummary(
 ): PluginExtensionSummary | undefined {
   const summary = entry.extensionSummary;
   if (!isRecord(summary) || !isRecord(summary.engines)) return undefined;
-  const range = summary.engines.zcode;
+  const range = summary.engines.ling;
   if (typeof range !== "string" || range.trim().length === 0) return undefined;
   const grants = Array.isArray(summary.grants)
     ? summary.grants.filter((grant): grant is string => typeof grant === "string")
     : [];
-  return { engines: { zcode: range }, grants };
+  return { engines: { ling: range }, grants };
 }
 
 /** author 字段兼容 string 与 {name,url}（plugin.json 与目录条目共用此规则）。 */
@@ -2580,7 +2580,7 @@ function pushManifestCompatibilityDiagnostics(input: {
     if (key in input.manifest) {
       input.diagnostics.push({
         code: "plugin_unsupported_component",
-        message: `Plugin component is diagnostic-only in this ZCode runtime: ${key}`,
+        message: `Plugin component is diagnostic-only in this Ling runtime: ${key}`,
         path: input.manifestPath,
         pluginId: input.pluginId,
         severity: "warning",

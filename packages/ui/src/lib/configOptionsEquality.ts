@@ -1,12 +1,12 @@
-import type { ZCodeConfigOption } from "@ling/shared";
+import type { LingConfigOption } from "@ling/shared";
 
 function areJsonEquivalent(left: unknown, right: unknown): boolean {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
 export function areConfigOptionsEquivalent(
-  left: readonly ZCodeConfigOption[] | null | undefined,
-  right: readonly ZCodeConfigOption[] | null | undefined,
+  left: readonly LingConfigOption[] | null | undefined,
+  right: readonly LingConfigOption[] | null | undefined,
 ): boolean {
   if (left === right) {
     return true;

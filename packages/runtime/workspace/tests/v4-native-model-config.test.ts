@@ -5,17 +5,17 @@
 // R-19（10 §4.2.3）追加：同值切换 → V4CommandNoopError(config.unchanged)；
 // applyRequestedSessionConfig（createSession.config 消费共用件）。
 import { describe, expect, it, vi } from "vitest";
-import { parseCommandEnvelope, type CommandEnvelope } from "@ling/shared/zcode-protocol-v4";
+import { parseCommandEnvelope, type CommandEnvelope } from "@ling/shared/ling-protocol-v4";
 import {
   V4CommandExecutor,
   V4SessionNotFoundError,
-} from "../src/zcode-protocol-v4/commands/executor.js";
-import { applyRequestedSessionConfig } from "../src/zcode-protocol-v4/commands/handlers/model-config.js";
-import { V4CommandNoopError } from "../src/zcode-protocol-v4/index.js";
+} from "../src/ling-protocol-v4/commands/executor.js";
+import { applyRequestedSessionConfig } from "../src/ling-protocol-v4/commands/handlers/model-config.js";
+import { V4CommandNoopError } from "../src/ling-protocol-v4/index.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/ling-protocol-v4/commands/types.js";
 
 /** 切换前的结构化选型。 */
 const PREVIOUS_SELECTION = { providerId: "prov-a", modelId: "old-model" };

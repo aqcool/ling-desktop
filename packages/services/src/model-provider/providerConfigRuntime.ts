@@ -10,12 +10,12 @@ import { getAppConfigDir } from "../paths.js";
 import { importLegacyPersonalProviderConfig } from "./legacyPersonalProviderConfigImporter.js";
 
 export interface ProviderConfigRuntimeOptions {
-  readonly zcodeBuiltinFilePath: string;
-  readonly zcodeBuiltinActiveFilePath?: string;
+  readonly lingBuiltinFilePath: string;
+  readonly lingBuiltinActiveFilePath?: string;
   readonly modelsDevCache?: boolean;
-  readonly zcodeBuiltinRemote?: NodeProviderConfigRuntimeOptions["zcodeBuiltinRemote"];
-  readonly zcodeBuiltinEnvironment?: NodeProviderConfigRuntimeOptions["zcodeBuiltinEnvironment"];
-  readonly onZCodeBuiltinRefreshError?: (error: unknown) => void;
+  readonly lingBuiltinRemote?: NodeProviderConfigRuntimeOptions["lingBuiltinRemote"];
+  readonly lingBuiltinEnvironment?: NodeProviderConfigRuntimeOptions["lingBuiltinEnvironment"];
+  readonly onLingBuiltinRefreshError?: (error: unknown) => void;
   readonly onPersonalConfigRecovery?: (event: PersonalProviderConfigRecoveryEvent) => void;
   readonly onPersonalConfigPollingError?: (error: unknown) => void;
   readonly personalFilePath?: string;
@@ -26,7 +26,7 @@ export interface ProviderConfigRuntimeOptions {
 
 /**
  * Services 装配层：提供 App 配置目录和已发布旧配置的一次性迁移入口。
- * 配置迁移保留 ZCode 用户的供应商数据，文件运行时由 @ling/provider-node 唯一实现。
+ * 配置迁移保留 Ling 用户的供应商数据，文件运行时由 @ling/provider-node 唯一实现。
  */
 export class ProviderConfigRuntime {
   readonly configService: NodeProviderConfigRuntime["configService"];
@@ -34,12 +34,12 @@ export class ProviderConfigRuntime {
 
   constructor(options: ProviderConfigRuntimeOptions) {
     const runtimeOptions: NodeProviderConfigRuntimeOptions = {
-      zcodeBuiltinFilePath: options.zcodeBuiltinFilePath,
-      zcodeBuiltinActiveFilePath: options.zcodeBuiltinActiveFilePath,
+      lingBuiltinFilePath: options.lingBuiltinFilePath,
+      lingBuiltinActiveFilePath: options.lingBuiltinActiveFilePath,
       modelsDevCache: options.modelsDevCache,
-      zcodeBuiltinRemote: options.zcodeBuiltinRemote,
-      zcodeBuiltinEnvironment: options.zcodeBuiltinEnvironment,
-      onZCodeBuiltinRefreshError: options.onZCodeBuiltinRefreshError,
+      lingBuiltinRemote: options.lingBuiltinRemote,
+      lingBuiltinEnvironment: options.lingBuiltinEnvironment,
+      onLingBuiltinRefreshError: options.onLingBuiltinRefreshError,
       onPersonalConfigRecovery: options.onPersonalConfigRecovery,
       onPersonalConfigPollingError: options.onPersonalConfigPollingError,
       personalFilePath:
@@ -67,16 +67,16 @@ export class ProviderConfigRuntime {
     return this.#runtime.personalRepository;
   }
 
-  resolveZCodeBuiltinActiveFilePath(): Promise<string> {
-    return this.#runtime.resolveZCodeBuiltinActiveFilePath();
+  resolveLingBuiltinActiveFilePath(): Promise<string> {
+    return this.#runtime.resolveLingBuiltinActiveFilePath();
   }
 
-  refreshZCodeBuiltin(options?: { readonly force?: boolean }) {
-    return this.#runtime.refreshZCodeBuiltin(options);
+  refreshLingBuiltin(options?: { readonly force?: boolean }) {
+    return this.#runtime.refreshLingBuiltin(options);
   }
 
-  onDidCheckZCodeBuiltin(listener: () => Promise<void>): () => void {
-    return this.#runtime.onDidCheckZCodeBuiltin(listener);
+  onDidCheckLingBuiltin(listener: () => Promise<void>): () => void {
+    return this.#runtime.onDidCheckLingBuiltin(listener);
   }
 
   dispose(): void {

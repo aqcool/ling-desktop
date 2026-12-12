@@ -83,10 +83,10 @@ async function prepareFileChangeFindFixture() {
     createdFixtureRepository = true;
   }
 
-  await runGit(GIT_BINARY, ["config", "user.name", "ZCode E2E"], {
+  await runGit(GIT_BINARY, ["config", "user.name", "Ling E2E"], {
     cwd: DEFAULT_WORKSPACE,
   });
-  await runGit(GIT_BINARY, ["config", "user.email", "zcode-e2e@example.com"], {
+  await runGit(GIT_BINARY, ["config", "user.email", "ling-e2e@example.com"], {
     cwd: DEFAULT_WORKSPACE,
   });
 

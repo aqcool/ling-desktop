@@ -44,10 +44,10 @@ const E2E_HOME_DIR =
   // 导致 provider 诊断和清理读写开发者本机配置，而不是当前 e2e sandbox。
   DEFAULT_E2E_HOME_DIR;
 // Bug 根因：storage profile 回滚删除了该共享根字段，但多个 E2E 仍需定位 CLI 数据。
-// 隔离由测试 HOME 保证，目录名保持生产历史语义 .zcode。
+// 隔离由测试 HOME 保证，目录名保持生产历史语义 .ling。
 const E2E_STORAGE_ROOT = join(E2E_HOME_DIR, ".ling");
 const E2E_APP_DATA_DIR = join(E2E_STORAGE_ROOT, "v2");
-export const DEFAULT_WORKSPACE = join(E2E_HOME_DIR, "ZCodeProject");
+export const DEFAULT_WORKSPACE = join(E2E_HOME_DIR, "LingProject");
 export const DEFAULT_CONVERSATION_WORKSPACE = join(E2E_STORAGE_ROOT, "workspace", "default");
 const SETTINGS_FILE = join(E2E_APP_DATA_DIR, "setting.json");
 const CREDENTIALS_FILE = join(E2E_APP_DATA_DIR, "credentials.json");
@@ -57,9 +57,9 @@ const AGENTS_STATE_FILE = join(E2E_APP_DATA_DIR, "agents-state.json");
 const REMOVE_APP_DATA_RETRY_DELAYS_MS = [200, 500, 1000, 2000, 3000];
 const REMOVE_APP_DATA_MAX_ATTEMPTS = REMOVE_APP_DATA_RETRY_DELAYS_MS.length;
 const E2E_USER_PROFILE = {
-  displayName: "ZCode E2E",
-  id: "zcode-e2e-user",
-  username: "zcode-e2e-user",
+  displayName: "Ling E2E",
+  id: "ling-e2e-user",
+  username: "ling-e2e-user",
 };
 
 interface WindowInfo {
@@ -347,7 +347,7 @@ export async function setInputValueByTestIdDom(
   // 修复原因：同一类容器坐标异常会让输入框无法通过 WebDriver 聚焦。
   // 这里使用原生 value setter 并派发 input/change/blur，继续走页面保存逻辑。
   // M5：v4 composer 恢复为 Lexical contenteditable——写入改走编辑器挂载的
-  // __zcodeLexicalInputE2E bridge（驱动真实 editor state，避免 DOM 直改绕过 Lexical）。
+  // __lingLexicalInputE2E bridge（驱动真实 editor state，避免 DOM 直改绕过 Lexical）。
   // bridge 由 E2ELexicalInputBridgePlugin 短轮询补挂，可能晚于节点出现，故带重试。
   await waitForTestIdByDom(testId, { timeout, timeoutMsg });
   type SetInputResult = {
@@ -376,13 +376,13 @@ export async function setInputValueByTestIdDom(
           }
           const bridge = (
             element as HTMLElement & {
-              __zcodeLexicalInputE2E?: {
+              __lingLexicalInputE2E?: {
                 focus: () => void;
                 getText: () => string;
                 setText: (text: string) => void;
               };
             }
-          ).__zcodeLexicalInputE2E;
+          ).__lingLexicalInputE2E;
           if (!bridge) {
             return {
               ok: false,
@@ -490,14 +490,14 @@ export async function setInputValueByTestIdDom(
                     document.querySelectorAll<HTMLElement>("[data-testid]"),
                   ).find((item) => item.dataset.testid === currentTestId) as
                     | (HTMLElement & {
-                        __zcodeLexicalInputE2E?: {
+                        __lingLexicalInputE2E?: {
                           focus: () => void;
                           getText: () => string;
                           setText: (text: string) => void;
                         };
                       })
                     | undefined;
-                  const bridge = element?.__zcodeLexicalInputE2E;
+                  const bridge = element?.__lingLexicalInputE2E;
                   if (!element?.isContentEditable || !bridge) {
                     done({ ok: false, reason: "lexical-not-editable" });
                     return;
@@ -595,7 +595,7 @@ export async function clearAppData() {
 export async function quitElectronAppGracefully() {
   try {
     const result = (await browser.electron.execute((electron) => {
-      if (electron.app.getName() !== "ZCode E2E") {
+      if (electron.app.getName() !== "Ling E2E") {
         return { quit: false, pid: process.pid };
       }
       // 修复原因：clearAppData 常在 spec after 中运行；如果把 app.quit 延迟
@@ -974,7 +974,7 @@ export async function seedCredentials(authToken = "mock-token") {
         "oauth:active_provider": ZAI_PROVIDER_ID,
         [`oauth:${ZAI_PROVIDER_ID}:access_token`]: authToken,
         [`oauth:${ZAI_PROVIDER_ID}:user_info`]: JSON.stringify(E2E_USER_PROFILE),
-        zcodejwttoken: authToken,
+        lingjwttoken: authToken,
       },
       null,
       2,
@@ -1017,9 +1017,9 @@ export function probeWorkspaceAppState(
   const workspaceItem =
     (
       window as Window & {
-        __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
+        __lingTabStoreE2E?: { getState(): { activeWorkspacePath?: string | null } };
       }
-    ).__zcodeTabStoreE2E?.getState().activeWorkspacePath === params.expectedPath;
+    ).__lingTabStoreE2E?.getState().activeWorkspacePath === params.expectedPath;
   const conversationWorkspaceReady =
     params.expectedPath.replace(/\\/g, "/").endsWith("/.ling/workspace/default") &&
     Boolean(document.querySelector(`[data-testid="${params.composerWorkspaceTriggerTestId}"]`));
@@ -1077,9 +1077,9 @@ async function isWorkspaceAppVisible(workspacePath: string) {
         if (
           (
             window as Window & {
-              __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
+              __lingTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
             }
-          ).__zcodeTabStoreE2E?.getState().activeWorkspacePath === expectedPath &&
+          ).__lingTabStoreE2E?.getState().activeWorkspacePath === expectedPath &&
           document.querySelector(`[data-testid^="${sessionPanePrefix}-"]`)
         )
           return true;
@@ -1538,10 +1538,10 @@ export async function clickAboutMenuItem() {
     const menu = electron.Menu.getApplicationMenu();
     const topMenuLabel = process.platform === "darwin" ? electron.app.name : "Help";
     const topMenu = menu?.items.find((item) => item.label === topMenuLabel);
-    const menuItem = topMenu?.submenu?.items.find((item) => item.label === "About ZCode");
+    const menuItem = topMenu?.submenu?.items.find((item) => item.label === "About Ling");
 
     if (!menuItem) {
-      throw new Error(`未找到 About ZCode 菜单项: ${topMenuLabel}`);
+      throw new Error(`未找到 About Ling 菜单项: ${topMenuLabel}`);
     }
 
     menuItem.click(undefined as never, undefined, undefined as never);

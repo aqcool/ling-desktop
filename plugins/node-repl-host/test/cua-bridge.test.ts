@@ -1,14 +1,14 @@
 import { createConnection } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import type { ComputerUseRuntime } from "@ling/zcode-cua";
+import type { ComputerUseRuntime } from "@ling/ling-cua";
 import { createComputerUseBridgeGlobals, NODE_REPL_CUA_BRIDGE_SYMBOL } from "../src/cua-bridge.js";
 import { createNodeReplCuaBroker, type NodeReplCuaBroker } from "../src/cua-broker.js";
 import { createNodeReplCallLedger, type NodeReplCallLedger } from "../src/call-ledger/contract.js";
-import { CUA_APP_ASSOCIATIONS_META_KEY } from "@ling/zcode-cua/host-display-contract";
+import { CUA_APP_ASSOCIATIONS_META_KEY } from "@ling/ling-cua/host-display-contract";
 
 // broker 只认本次调用的 token，会话信息取自账本条目，目标应用身份记入条目的 facts
-// （tools/zcode-cli/docs/design/v2/tool/20-node-repl-call-ledger.md「CUA broker」）。
+// （tools/ling-cli/docs/design/v2/tool/20-node-repl-call-ledger.md「CUA broker」）。
 const fullRequestMeta = {
   runtime_scope: "main" as const,
   session_id: "session-1",

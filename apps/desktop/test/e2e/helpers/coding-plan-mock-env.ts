@@ -105,7 +105,7 @@ export function applyCodingPlanTeamMockEnv(environment: MutableEnvironment, base
 }
 
 /**
- * Bug 原因：team mock 只接管 ZCode / BigModel 控制面，LING_ENV=test 时 Z.ai 渠道的业务请求
+ * Bug 原因：team mock 只接管 Ling / BigModel 控制面，LING_ENV=test 时 Z.ai 渠道的业务请求
  * （项目 token、套餐、换证）仍带着合成 token 打到真实测试业务域。CI 机器能连上，被拒的 401 命中
  * 「当前凭据请求」后清掉登录态，冷启动随即弹「登录已过期」（PLM-REGION-001 在 macOS / Windows 复现；
  * 任务容器连不上该域，只得到网络错误，所以 Linux 本地一直是绿的）。

@@ -1,4 +1,4 @@
-import type { ConversationRow, ToolCallRow } from "@ling/shared/zcode-protocol-v4";
+import type { ConversationRow, ToolCallRow } from "@ling/shared/ling-protocol-v4";
 import type { WorkflowDraftPosition } from "@/ToolCallBlocks/shared.js";
 import {
   isPlainRecord,

@@ -16,7 +16,7 @@
 | --- | --- | --- | --- |
 | `@ling/browser-use-plugin` | 0.4.2 | 0.5.0 | 发布单元内容变了：node_repl MCP server 不再由本插件携带（`dist/mcp/server.js` 移出 seed 清单），插件只剩 skill、client runtime 与文档。这是发布物构成的变化，不是缺陷修复，取 minor。 |
 | `@ling/node-repl-host` | 0.4.2 | 0.5.0 | 宿主契约本身变了：从 Browser Use 内部抽成独立 seed 单元，工具面随 Computer Use 的 node_repl SDK 重建调整。抽出时它继承了 Browser Use 的 0.4.2，本次按同一 minor 台阶抬到 0.5.0。 |
-| `zcode-cua` / `@ling/zcode-cua-plugin` | 0.5.14 | 0.6.0 | producer 侧是破坏性重建（`feat(cua)!`：工具面、后台输入与观察面破坏性重构），patch 号不足以让下游区分新旧 producer。 |
+| `ling-cua` / `@ling/ling-cua-plugin` | 0.5.14 | 0.6.0 | producer 侧是破坏性重建（`feat(cua)!`：工具面、后台输入与观察面破坏性重构），patch 号不足以让下游区分新旧 producer。 |
 
 node-repl-host 与 Browser Use 数字相同**只是同源历史的巧合**，不构成耦合：两者各自独立升版，
 `NODE_REPL_SERVER_VERSION` 的注释里已就地记录这一点。
@@ -26,7 +26,7 @@ node-repl-host 与 Browser Use 数字相同**只是同源历史的巧合**，不
 ### 2.1 Browser Use（四处，手工维护）
 
 1. `plugins/browser/package.json`；
-2. `plugins/browser/.zcode-plugin/plugin.json`；
+2. `plugins/browser/.ling-plugin/plugin.json`；
 3. Bootstrap `OFFICIAL_PLUGIN_DEFINITIONS` 里 `browser-use` 条目；
 4. SEA `officialSeaPlugins` 里 `browser-use` 条目。
 
@@ -35,7 +35,7 @@ node-repl-host 与 Browser Use 数字相同**只是同源历史的巧合**，不
 ### 2.2 node-repl-host（五处，手工维护）
 
 1. `plugins/node-repl-host/package.json`；
-2. `plugins/node-repl-host/.zcode-plugin/plugin.json`；
+2. `plugins/node-repl-host/.ling-plugin/plugin.json`；
 3. Bootstrap `OFFICIAL_PLUGIN_DEFINITIONS` 里 `node-repl-host` 条目；
 4. SEA `officialSeaPlugins` 里 `node-repl-host` 条目；
 5. `src/tool-contract.ts` 的 `NODE_REPL_SERVER_VERSION`，即 MCP `serverInfo.version`。
@@ -48,15 +48,15 @@ node-repl-host 不是面向用户的插件：无 skill、无市场 listing、无
 
 ### 2.3 Computer Use（机器派生，**不要手改**）
 
-CUA 的版本真相源是 workspace 包 `packages/zcode-cua/package.json` 的 `version`（2026-09 起
-CUA 并入 monorepo，git SHA pin、`bump-zcode-cua-producer.mjs`、`upstream.json` 已删除，见
-`docs/cua/zcode-cua-monorepo-migration.md`）。下列记录由 `check-version-coherence.mjs` 写回，
+CUA 的版本真相源是 workspace 包 `packages/ling-cua/package.json` 的 `version`（2026-09 起
+CUA 并入 monorepo，git SHA pin、`bump-ling-cua-producer.mjs`、`upstream.json` 已删除，见
+`docs/cua/ling-cua-monorepo-migration.md`）。下列记录由 `check-version-coherence.mjs` 写回，
 手改任一处都会被 `--check` 判为漂移：
 
-- producer `plugin/.zcode-plugin/plugin.json`；
-- wrapper `package.json` 与 `.zcode-plugin/plugin.json`；
+- producer `plugin/.ling-plugin/plugin.json`；
+- wrapper `package.json` 与 `.ling-plugin/plugin.json`；
 - Bootstrap `OFFICIAL_PLUGIN_DEFINITIONS` 里 `computer-use` 条目；
-- 各消费方（desktop / services / node-repl-host / core / adapters / wrapper）对 `@ling/zcode-cua`
+- 各消费方（desktop / services / node-repl-host / core / adapters / wrapper）对 `@ling/ling-cua`
   的依赖声明必须是 `workspace:*`。
 
 `dist/` 不入 git：版本经 esbuild define `__LING_CUA_VERSION__` 注入 bundle，改版本号后必须

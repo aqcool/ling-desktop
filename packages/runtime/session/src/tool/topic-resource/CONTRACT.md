@@ -1,6 +1,6 @@
 # topic-resource-tool
 
-依据 [会话工具设计](../../../../../../docs/architecture/zcode-app-control-design.md) 0.8。`ReadTopicResource` 是原 `ReadSessionContext(topic, attachment)` 的唯一后继。
+依据 [会话工具设计](../../../../../../docs/architecture/ling-app-control-design.md) 0.8。`ReadTopicResource` 是原 `ReadSessionContext(topic, attachment)` 的唯一后继。
 
 - 公开面：`contract.ts` 的工具名、输入输出 schema；`../handlers/read-topic-resource.ts` 的 ToolEntry。`reader.ts` 是内部实现。
 - 输入 `{ inputId?, messageId, index? }`，与 Host 写入话题历史附件的资源索引一致；`index` 缺省为 0。输出 `{ status, path, fileName, mime, bytes, messageId, index }`。

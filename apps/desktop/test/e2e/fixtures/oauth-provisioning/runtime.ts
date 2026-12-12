@@ -17,7 +17,7 @@ if (!base?.includes("oauth-provisioning-e2e-"))
 const configDir = join(base, ".ling", "v2");
 const personalConfigFilePath = join(configDir, "provider_config.json");
 const configRuntime = createProviderConfigRuntime({
-  zcodeBuiltinFilePath: resolve("../../packages/provider-node/resources/zcode-builtin.json"),
+  lingBuiltinFilePath: resolve("../../packages/provider-node/resources/ling-builtin.json"),
   personalFilePath: personalConfigFilePath,
   watch: false,
   personalPollingIntervalMs: false,
@@ -59,7 +59,7 @@ store.updateMany = async (changes, options) => {
     await update({
       ...changes,
       "oauth:session_revision": "e2e-concurrent-revision",
-      zcodejwttoken: "e2e-concurrent-primary",
+      lingjwttoken: "e2e-concurrent-primary",
     });
   }
   throw new Error("e2e failure after atomic credential write");

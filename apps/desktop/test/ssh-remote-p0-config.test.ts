@@ -34,7 +34,7 @@ describe("SSH remote E2E config helpers", () => {
     process.env.LING_E2E_SSH_PORT = "2222";
     process.env.LING_E2E_SSH_WORKSPACE_PATH = "/root/workspace";
     delete process.env.LING_E2E_PACKAGED_APP_PATH;
-    const releaseDir = mkdtempSync(join(tmpdir(), "zcode-ssh-release-"));
+    const releaseDir = mkdtempSync(join(tmpdir(), "ling-ssh-release-"));
     writeFileSync(join(releaseDir, "source-server-release.json"), "{}");
 
     // onPrepare 没有 stage remote release 时，SSH 配置入口直接失败。

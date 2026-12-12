@@ -160,7 +160,7 @@ const PLUGIN_DIRECTORY_ENTRY_OVERHEAD_BYTES = 128;
 const PLUGIN_MATERIAL_BYTE_LIMIT = 4 * 1024 * 1024;
 const PLUGIN_SOURCE_CHANGED_CODE = "LING_PLUGIN_SOURCES_CHANGED";
 const PLUGIN_STANDARD_ENTRY_NAMES = new Set([
-  ".zcode-plugin",
+  ".ling-plugin",
   ".claude-plugin",
   ".codex-plugin",
   ".mcp.json",

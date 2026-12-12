@@ -24,7 +24,7 @@ const profile = {
       {
         id: 2,
         selfSize: 2097152,
-        callFrame: { functionName: "grow", url: "/app/zcode.cjs", lineNumber: 5, columnNumber: 32 },
+        callFrame: { functionName: "grow", url: "/app/ling.cjs", lineNumber: 5, columnNumber: 32 },
         children: [],
       },
     ],
@@ -51,7 +51,7 @@ function fixture(measure: () => number = () => 0, heapUsed = 50) {
   const write = vi.fn(async (_record: CliMemoryDiagnostic) => {});
   const recorder = createMemoryDiagnosticRecorder({
     metadata: () => metadata,
-    bundlePath: "/app/zcode.cjs",
+    bundlePath: "/app/ling.cjs",
     profiler,
     write,
     readMemory: () => ({

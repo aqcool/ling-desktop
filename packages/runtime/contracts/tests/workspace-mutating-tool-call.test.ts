@@ -5,7 +5,7 @@ import {
   WORKSPACE_MUTATING_SIDE_EFFECT_SCOPES,
 } from "../src/tools/contract.js";
 
-// 「第一笔写入」的判定（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Amend-resume」）：
+// 「第一笔写入」的判定（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Amend-resume」）：
 // 执行器上载荷、driver 读载荷，两边用的就是这一个函数。
 describe("isWorkspaceMutatingToolCall", () => {
   it("only workspace, git and system scopes touch the workspace", () => {

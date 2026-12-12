@@ -9,7 +9,7 @@ import {
   resolveLocale,
   SUPPORTED_LOCALES,
 } from "./locale.js";
-import type { ZCodeCopy } from "./types.js";
+import type { LingCopy } from "./types.js";
 
 export {
   DEFAULT_LOCALE,
@@ -20,13 +20,13 @@ export {
   resolveLocale,
 };
 export type { LocaleDetectionInput } from "./locale.js";
-export type { CliCopy, TuiCopy, UiLocale, SupportedLocale, ZCodeCopy } from "./types.js";
+export type { CliCopy, TuiCopy, UiLocale, SupportedLocale, LingCopy } from "./types.js";
 
-const CATALOGS: Record<SupportedLocale, ZCodeCopy> = {
+const CATALOGS: Record<SupportedLocale, LingCopy> = {
   "en-US": enUS,
   "zh-CN": zhCN,
 };
 
-export function getZCodeCopy(locale?: UiLocale | string, detected?: string | null): ZCodeCopy {
+export function getLingCopy(locale?: UiLocale | string, detected?: string | null): LingCopy {
   return CATALOGS[resolveLocale(locale, detected)];
 }

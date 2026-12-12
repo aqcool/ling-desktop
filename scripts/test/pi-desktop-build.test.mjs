@@ -19,11 +19,11 @@ test(
     const { metafile } = await buildPiWorker({ outfile });
     const sources = Object.keys(metafile.inputs).map((path) => path.replaceAll("\\", "/"));
     assert.ok(sources.some((path) => path.endsWith("packages/runtime/src/session.ts")));
-    assert.ok(sources.some((path) => path.endsWith("zcode-protocol-v4/command-inbox.ts")));
+    assert.ok(sources.some((path) => path.endsWith("ling-protocol-v4/command-inbox.ts")));
     assert.ok(sources.some((path) => path.includes("@earendil-works/pi-coding-agent/")));
     assert.deepEqual(
       sources.filter((path) =>
-        /tools\/zcode-cli\/|\/methods\/turn-loop\.[jt]s$|\/tool\/handlers\/index\.[jt]s$/.test(path),
+        /tools\/ling-cli\/|\/methods\/turn-loop\.[jt]s$|\/tool\/handlers\/index\.[jt]s$/.test(path),
       ),
       [],
     );

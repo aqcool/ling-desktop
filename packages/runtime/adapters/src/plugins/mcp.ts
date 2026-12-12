@@ -23,7 +23,7 @@ import {
   resolveInside,
   rethrowPluginMaterialInterrupt,
 } from "./helpers.js";
-import { buildOfficialProvenance, parseZCodeOfficialAuth } from "./mcp-official-auth.js";
+import { buildOfficialProvenance, parseLingOfficialAuth } from "./mcp-official-auth.js";
 
 const SUPPORTED_MCP_TYPES = new Set(["stdio", "http", "sse"]);
 const TEMPLATE_PATTERN = /\$\{([^}]+)\}/g;
@@ -229,11 +229,11 @@ function resolveMcpServerConfig(
     source: { kind: official ? "builtin" : "plugin" },
   };
 
-  // zcode_official 允许 http 与 stdio，sse 出现即禁用该 MCP，不静默忽略——静默会让配置作者以为鉴权已生效。
+  // ling_official 允许 http 与 stdio，sse 出现即禁用该 MCP，不静默忽略——静默会让配置作者以为鉴权已生效。
   //
   // stdio 之所以能放开：请求由插件进程自己发出，身份头随每条出站协议消息的 _meta 下发
   // （见 adapters/src/mcp/index.ts）。sse 没有对应通道，继续拒绝。
-  const officialAuth = parseZCodeOfficialAuth(server.auth, identity.mcpKey);
+  const officialAuth = parseLingOfficialAuth(server.auth, identity.mcpKey);
   if (officialAuth && type !== "http" && type !== "stdio") {
     throw new Error(
       `MCP server ${identity.mcpKey}: ${officialAuth.type} auth requires type "http" or "stdio", got "${type}"`,
@@ -262,7 +262,7 @@ function resolveMcpServerConfig(
       { allowSensitive: true },
     );
     // 插件 manifest 可自定义 env，但插件身份必须由 resolver 权威写入（loaded.id 来自本地 plugin
-    // registry，不是可序列化配置），不能让第三方伪造 official zcode-cua 身份后获得只应定向注入给
+    // registry，不是可序列化配置），不能让第三方伪造 official ling-cua 身份后获得只应定向注入给
     // 内置插件的 broker 凭据。manifest env spread 之后覆写，确保 user/manifest 无法覆盖。
     env[LING_PLUGIN_ID_ENV_KEY] = context.loaded.id;
     delete env[LING_IMAGEGEN_BRIDGE_ENV_KEY];

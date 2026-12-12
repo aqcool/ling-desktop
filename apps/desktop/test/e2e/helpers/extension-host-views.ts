@@ -184,7 +184,7 @@ async function dumpSandboxFrames(sandboxId: string): Promise<unknown> {
           .executeJavaScript(
             `(async () => ({
               ready: document.readyState,
-              zcode: typeof window.ling,
+              ling: typeof window.ling,
               text: (document.body?.innerText ?? "").slice(0, 300),
               errors: window.__e2eErrors ?? null,
               scripts: Array.from(document.scripts).map((script) => script.src || "inline"),

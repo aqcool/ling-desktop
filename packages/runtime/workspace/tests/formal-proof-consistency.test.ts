@@ -23,7 +23,7 @@ import {
   computeAvailability,
   computeInputRouting,
   type SessionAvailabilityContext,
-} from "../src/zcode-protocol-v4/index.js";
+} from "../src/ling-protocol-v4/index.js";
 
 // ── ProductContext（formal-proof 词表）→ AvailabilityContext（v4 guard 输入面）──
 

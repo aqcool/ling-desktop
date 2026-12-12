@@ -36,7 +36,7 @@ describe("session history hydrator", () => {
         sessionID,
         role: "user",
         time: { created: 1 },
-        agent: "zcode-agent",
+        agent: "ling-agent",
         model: { providerID, modelID },
         source: "shared_context",
         synthetic: true,
@@ -120,7 +120,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -143,7 +143,7 @@ describe("session history hydrator", () => {
             modelID,
             providerID,
             mode: "build",
-            agent: "zcode-agent",
+            agent: "ling-agent",
             path: { cwd: "/tmp/project", root: "/tmp/project" },
             cost: 0,
             tokens: {
@@ -256,7 +256,7 @@ describe("session history hydrator", () => {
               modelID,
               providerID,
               mode: "build",
-              agent: "zcode-agent",
+              agent: "ling-agent",
               path: { cwd: "/tmp/project", root: "/tmp/project" },
               cost: 0,
               tokens,
@@ -311,7 +311,7 @@ describe("session history hydrator", () => {
             modelID,
             providerID,
             mode: "build",
-            agent: "zcode-agent",
+            agent: "ling-agent",
             path: { cwd: "/tmp/project", root: "/tmp/project" },
             cost: 0,
             tokens: emptyTokens(),
@@ -448,7 +448,7 @@ describe("session history hydrator", () => {
         modelID,
         providerID,
         mode: "build",
-        agent: "zcode-agent",
+        agent: "ling-agent",
         path: { cwd: "/tmp/project", root: "/tmp/project" },
         cost: 0,
         tokens: emptyTokens(),
@@ -484,7 +484,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 6_000 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             synthetic: true,
             visibility: "model-only",
           },
@@ -565,7 +565,7 @@ describe("session history hydrator", () => {
             modelID,
             providerID,
             mode: "build",
-            agent: "zcode-agent",
+            agent: "ling-agent",
             path: { cwd: "/tmp/project", root: "/tmp/project" },
             cost: 0,
             tokens: emptyTokens(),
@@ -599,10 +599,10 @@ describe("session history hydrator", () => {
     const sessionID = createSessionId("hydrate-tool-video-attachment");
     const userID = createMessageId("user-tool-video-attachment");
     const assistantID = createMessageId("assistant-tool-video-attachment");
-    const imageArtifactUri = "zcode-artifact://hydrate-tool-video-attachment/image-1";
-    const videoArtifactUri = "zcode-artifact://hydrate-tool-video-attachment/video-1";
-    const pdfArtifactUri = "zcode-artifact://hydrate-tool-video-attachment/pdf-1";
-    const audioArtifactUri = "zcode-artifact://hydrate-tool-video-attachment/audio-1";
+    const imageArtifactUri = "ling-artifact://hydrate-tool-video-attachment/image-1";
+    const videoArtifactUri = "ling-artifact://hydrate-tool-video-attachment/video-1";
+    const pdfArtifactUri = "ling-artifact://hydrate-tool-video-attachment/pdf-1";
+    const audioArtifactUri = "ling-artifact://hydrate-tool-video-attachment/audio-1";
     const imageDataUrl = "data:image/png;base64,aW1hZ2U=";
     const videoDataUrl = "data:video/mp4;base64,dmlkZW8=";
     const pdfDataUrl = "data:application/pdf;base64,cGRm";
@@ -653,7 +653,7 @@ describe("session history hydrator", () => {
             modelID,
             providerID,
             mode: "build",
-            agent: "zcode-agent",
+            agent: "ling-agent",
             path: { cwd: "/tmp/project", root: "/tmp/project" },
             cost: 0,
             tokens: emptyTokens(),
@@ -762,7 +762,7 @@ describe("session history hydrator", () => {
             modelID,
             providerID,
             mode: "build",
-            agent: "zcode-agent",
+            agent: "ling-agent",
             path: { cwd: "/tmp/project", root: "/tmp/project" },
             cost: 0,
             tokens: emptyTokens(),
@@ -847,7 +847,7 @@ describe("session history hydrator", () => {
             providerID,
             variant: "thinking",
             mode: "build",
-            agent: "zcode-agent",
+            agent: "ling-agent",
             path: { cwd: "/tmp/project", root: "/tmp/project" },
             cost: 0,
             tokens: emptyTokens(),
@@ -919,7 +919,7 @@ describe("session history hydrator", () => {
         modelId: modelID,
         providerId: providerID,
         mode: "build",
-        agent: "zcode-agent",
+        agent: "ling-agent",
         path: { cwd: "/tmp/project", root: "/tmp/project" },
         cost: 0,
         tokens: emptyTokens(),
@@ -982,7 +982,7 @@ describe("session history hydrator", () => {
             role: "user",
             time: { created: 2 },
             summary: { body: "summary", diffs: [], title: "Compact summary" },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1027,7 +1027,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1084,7 +1084,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
             source: "subagent_message",
             synthetic: true,
@@ -1131,7 +1131,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1187,7 +1187,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1227,7 +1227,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1267,7 +1267,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1303,7 +1303,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1350,7 +1350,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 2 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1404,7 +1404,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 2 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
             synthetic: true,
             visibility: "model-only",
@@ -1473,7 +1473,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 2 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
             synthetic: true,
             visibility: "model-only",
@@ -1530,7 +1530,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 2 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1575,7 +1575,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1615,7 +1615,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1654,7 +1654,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1692,7 +1692,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1769,7 +1769,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1871,7 +1871,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -1957,8 +1957,8 @@ describe("session history hydrator", () => {
     const sessionID = createSessionId("hydrate-video-order");
     const userID = createMessageId("user-video-order");
     const dataUrl = "data:video/mp4;base64,dmlkZW8=";
-    const artifactUri = "zcode-artifact://hydrate-video-order/attachment-1";
-    const derivedPath = "/tmp/zcode-video-cache/hydrated-video.mp4";
+    const artifactUri = "ling-artifact://hydrate-video-order/attachment-1";
+    const derivedPath = "/tmp/ling-video-cache/hydrated-video.mp4";
     const artifactStore = createMemoryArtifactStore(
       { [artifactUri]: dataUrl },
       { [artifactUri]: derivedPath },
@@ -2007,7 +2007,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -2107,7 +2107,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -2171,7 +2171,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -2206,7 +2206,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -2272,7 +2272,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -2339,7 +2339,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -2394,8 +2394,8 @@ describe("session history hydrator", () => {
     const userID = createMessageId("user-image-artifact");
     const imagePartID = createPartId("user-image-artifact");
     const history = new MessageHistoryImpl();
-    const artifactUri = "zcode-artifact://hydrate-image-artifact/attachment-1";
-    const derivedPath = "/tmp/zcode-image-cache/hydrated-screen.png";
+    const artifactUri = "ling-artifact://hydrate-image-artifact/attachment-1";
+    const derivedPath = "/tmp/ling-image-cache/hydrated-screen.png";
     const artifactStore = createMemoryArtifactStore(
       {
         [artifactUri]: "data:image/png;base64,aW1hZ2U=",
@@ -2416,7 +2416,7 @@ describe("session history hydrator", () => {
             sessionID,
             role: "user",
             time: { created: 1 },
-            agent: "zcode-agent",
+            agent: "ling-agent",
             model: { providerID, modelID },
           },
           parts: [
@@ -2495,14 +2495,14 @@ describe("session history hydrator", () => {
   it.each([
     {
       dataUrl: "data:image/png;base64,aW1hZ2U=",
-      derivedPath: "/tmp/zcode-image-cache/restored-image.png",
+      derivedPath: "/tmp/ling-image-cache/restored-image.png",
       label: "Image",
       mediaType: "image/png",
       type: "image",
     },
     {
       dataUrl: "data:video/mp4;base64,dmlkZW8=",
-      derivedPath: "/tmp/zcode-video-cache/restored-video.mp4",
+      derivedPath: "/tmp/ling-video-cache/restored-video.mp4",
       label: "Video",
       mediaType: "video/mp4",
       type: "video",
@@ -2513,7 +2513,7 @@ describe("session history hydrator", () => {
       const sessionID = createSessionId(`hydrate-${type}-artifact-over-local-path`);
       const messageID = createMessageId(`user-${type}-artifact-over-local-path`);
       const partID = createPartId(`part-${type}-artifact-over-local-path`);
-      const artifactUri = `zcode-artifact://hydrate-${type}-artifact/attachment-1`;
+      const artifactUri = `ling-artifact://hydrate-${type}-artifact/attachment-1`;
       const stalePath = `/workspace/deleted-${type}`;
       const artifactStore = createMemoryArtifactStore(
         { [artifactUri]: dataUrl },
@@ -2578,7 +2578,7 @@ function userMessage(
       sessionID,
       role: "user",
       time: { created },
-      agent: "zcode-agent",
+      agent: "ling-agent",
       model: { providerID, modelID },
     },
     parts: [

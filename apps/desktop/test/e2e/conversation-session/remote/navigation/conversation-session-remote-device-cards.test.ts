@@ -115,7 +115,7 @@ describe(`${CASE_MARKER}: 设置设备列表与未完成连接`, () => {
       // 模拟旧版本缺少草稿范围或同目录残留其他项目；最近项目必须由 Host 入口决定归属。
       await browser.execute(
         (identity, hostId, projectId) => {
-          const key = `zcode-composer-workspace-scope:v1:${JSON.stringify(["desktop", identity])}`;
+          const key = `ling-composer-workspace-scope:v1:${JSON.stringify(["desktop", identity])}`;
           if (projectId === null) localStorage.removeItem(key);
           else
             localStorage.setItem(
@@ -149,7 +149,7 @@ describe(`${CASE_MARKER}: 设置设备列表与未完成连接`, () => {
       const projectId = await browser.execute(
         (path, identity) => {
           const bridge = window as Window & {
-            __zcodeSessionStoreE2E?: {
+            __lingSessionStoreE2E?: {
               getState(): {
                 getWorkspaceState(
                   path: string,
@@ -158,7 +158,7 @@ describe(`${CASE_MARKER}: 设置设备列表与未完成连接`, () => {
               };
             };
           };
-          return bridge.__zcodeSessionStoreE2E?.getState().getWorkspaceState(path, identity)
+          return bridge.__lingSessionStoreE2E?.getState().getWorkspaceState(path, identity)
             .draftProjectId;
         },
         config.workspacePaths[0],
@@ -166,7 +166,7 @@ describe(`${CASE_MARKER}: 设置设备列表与未完成连接`, () => {
       );
       expect(projectId).toBe(original.projectId);
       const rememberedProjectId = await browser.execute((identity) => {
-        const key = `zcode-composer-workspace-scope:v1:${JSON.stringify(["desktop", identity])}`;
+        const key = `ling-composer-workspace-scope:v1:${JSON.stringify(["desktop", identity])}`;
         return JSON.parse(localStorage.getItem(key) ?? "null")?.projectId;
       }, identity);
       expect(rememberedProjectId).toBe(original.projectId);

@@ -56,11 +56,11 @@ describe("虚拟项目旧产品体验", () => {
     if (
       !home ||
       !(
-        isE2EHomeDirName(basename(home)) || basename(home).startsWith("zcode-project-behavior-e2e-")
+        isE2EHomeDirName(basename(home)) || basename(home).startsWith("ling-project-behavior-e2e-")
       )
     )
       throw new Error("isolated project behavior E2E HOME required");
-    const root = join(DEFAULT_WORKSPACE, ".zcode-e2e", "project-behavior");
+    const root = join(DEFAULT_WORKSPACE, ".ling-e2e", "project-behavior");
     await mkdir(root, { recursive: true });
     await writeFile(join(root, "E2E_TASK_FILES.txt"), "project root file");
     const taskRoot = join(root, "task-cwd");
@@ -69,7 +69,7 @@ describe("虚拟项目旧产品体验", () => {
     // 运行中写库不发布 Host 快照；非法 meta 还会让归档/置顶命令读不到任务。
     await restartIntoWorkspacePreservingProfile(DEFAULT_WORKSPACE, {
       afterElectronProcessExit: async () => {
-        const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"));
+        const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
         try {
           // 纯列表 fixture：只在隔离库准备已持久化的历史镜像，不声称覆盖模型/CLI 执行。
           db.prepare(
@@ -212,7 +212,7 @@ describe("虚拟项目旧产品体验", () => {
       const targetId = "e2e-empty-a";
       const target = $(`[data-project-id="${targetId}"]`);
       const preferences = await browser.execute(() =>
-        localStorage.getItem("zcode-project-sidebar-preferences"),
+        localStorage.getItem("ling-project-sidebar-preferences"),
       );
       const activeWorkspace = (await readNavigation()).path;
       if (!activeWorkspace) throw new Error("缺少活动 workspace");
@@ -266,14 +266,14 @@ describe("虚拟项目旧产品体验", () => {
       } finally {
         await browser.execute(() => window.__projectDeletionTrace?.stop());
         await browser.execute((saved) => {
-          if (saved) localStorage.setItem("zcode-project-sidebar-preferences", saved);
-          else localStorage.removeItem("zcode-project-sidebar-preferences");
+          if (saved) localStorage.setItem("ling-project-sidebar-preferences", saved);
+          else localStorage.removeItem("ling-project-sidebar-preferences");
         }, preferences);
         // 运行中的 Host 不发布直写库事件；等旧进程退出后恢复隔离项目，避免后项仍读删除态。
         await restartIntoWorkspacePreservingProfile(activeWorkspace, {
           afterElectronProcessExit: () => {
             const db = new DatabaseSync(
-              join(process.env.LING_E2E_HOME_DIR!, ".zcode/v2/tasks-index.sqlite"),
+              join(process.env.LING_E2E_HOME_DIR!, ".ling/v2/tasks-index.sqlite"),
             );
             try {
               db.prepare("UPDATE projects SET deleted=0 WHERE project_id=?").run(targetId);
@@ -296,7 +296,7 @@ describe("虚拟项目旧产品体验", () => {
       await restartIntoWorkspacePreservingProfile(activeWorkspace, {
         afterElectronProcessExit: () => {
           const db = new DatabaseSync(
-            join(process.env.LING_E2E_HOME_DIR!, ".zcode/v2/tasks-index.sqlite"),
+            join(process.env.LING_E2E_HOME_DIR!, ".ling/v2/tasks-index.sqlite"),
           );
           try {
             db.prepare("UPDATE tasks SET project_id=? WHERE task_id='e2e-behavior-6'").run(id);
@@ -598,8 +598,8 @@ describe("虚拟项目旧产品体验", () => {
     expect(await $('[data-testid="project-task-sort-created"]').isExisting()).toBe(false);
     await browser.keys("Escape");
     await browser.execute(() => {
-      localStorage.setItem("zcode-sidebar-task-preferences", JSON.stringify({ sortBy: "created" }));
-      const key = "zcode-project-sidebar-preferences";
+      localStorage.setItem("ling-sidebar-task-preferences", JSON.stringify({ sortBy: "created" }));
+      const key = "ling-project-sidebar-preferences";
       localStorage.setItem(
         key,
         JSON.stringify({ ...JSON.parse(localStorage.getItem(key) ?? "{}"), sort: "updated" }),
@@ -682,7 +682,7 @@ describe("虚拟项目旧产品体验", () => {
     ).toBe(true);
     expect(await timeline.$$("[data-timeline-date-heading]").length).toBe(2);
     const db = new DatabaseSync(
-      join(process.env.LING_E2E_HOME_DIR!, ".zcode/v2/tasks-index.sqlite"),
+      join(process.env.LING_E2E_HOME_DIR!, ".ling/v2/tasks-index.sqlite"),
     );
     let expected: string[];
     try {
@@ -740,7 +740,7 @@ describe("虚拟项目旧产品体验", () => {
 
   it("SBV07：按未读分页、重载、已读移除与空态，切换不改变导航", async () => {
     const before = await readNavigation();
-    const root = join(DEFAULT_WORKSPACE, ".zcode-e2e", "project-behavior");
+    const root = join(DEFAULT_WORKSPACE, ".ling-e2e", "project-behavior");
     const setUnread = (index: number, unread: boolean) =>
       callHandoffHost(ServiceChannels.WindowController, "mutateTask", [
         {
@@ -908,7 +908,7 @@ describe("虚拟项目旧产品体验", () => {
 
   it("VP31：41 个项目拖拽启动保持响应，取消不改顺序", async () => {
     const home = process.env.LING_E2E_HOME_DIR!;
-    const db = new DatabaseSync(join(home, ".zcode/v2/tasks-index.sqlite"));
+    const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
     try {
       const insert = db.prepare(
         "INSERT INTO projects(project_id,host_id,name,position,created_at,updated_at) VALUES(?,'local',?,?,1,1)",
@@ -1089,10 +1089,10 @@ async function sampleProjectMotion(reverse: boolean) {
 async function readNavigation() {
   return browser.execute(() => {
     const bridge = window as Window & {
-      __zcodeTabStoreE2E?: {
+      __lingTabStoreE2E?: {
         getState(): { activeWorkspacePath: string | null; activeWorkspaceIdentity?: string | null };
       };
-      __zcodeSessionStoreE2E?: {
+      __lingSessionStoreE2E?: {
         getState(): {
           getWorkspaceState(
             path: string,
@@ -1105,8 +1105,8 @@ async function readNavigation() {
         };
       };
     };
-    const tabs = bridge.__zcodeTabStoreE2E?.getState();
-    const sessions = bridge.__zcodeSessionStoreE2E?.getState();
+    const tabs = bridge.__lingTabStoreE2E?.getState();
+    const sessions = bridge.__lingSessionStoreE2E?.getState();
     if (!tabs || !sessions || !tabs.activeWorkspacePath)
       throw new Error("missing E2E navigation bridge");
     const state = sessions.getWorkspaceState(

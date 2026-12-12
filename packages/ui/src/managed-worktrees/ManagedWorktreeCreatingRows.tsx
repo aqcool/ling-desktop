@@ -7,9 +7,9 @@ import { memo, useCallback } from "react";
 import type { ManagedWorktreeCreation } from "@ling/shared";
 import { TID_WORKTREE_CREATING_ROW } from "@ling/shared/test-ids";
 import { cn } from "@/components/lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { useTabStoreApi } from "@/store/TabStoreProvider.js";
-import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
+import { useLingSessionStore } from "@/store/lingSessionStore.js";
 import { useManagedWorktreeCreations } from "./useManagedWorktreeCreations.js";
 
 export const ManagedWorktreeCreatingRows = memo(function ManagedWorktreeCreatingRows({
@@ -31,10 +31,10 @@ export const ManagedWorktreeCreatingRows = memo(function ManagedWorktreeCreating
 });
 
 function CreatingRow({ creation }: { creation: ManagedWorktreeCreation }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const tabStore = useTabStoreApi();
-  const viewWorktreeCreation = useZCodeSessionStore((state) => state.viewWorktreeCreation);
-  const active = useZCodeSessionStore((state) => {
+  const viewWorktreeCreation = useLingSessionStore((state) => state.viewWorktreeCreation);
+  const active = useLingSessionStore((state) => {
     const workspace = state.getWorkspaceState(creation.workspacePath);
     return workspace.activeTaskId === null && workspace.draftWorktreeCreationId === creation.id;
   });

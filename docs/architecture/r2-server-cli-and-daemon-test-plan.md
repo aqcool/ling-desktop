@@ -18,7 +18,7 @@ CLI 命令解析 ── JSONL control contract ──> Supervisor
 - Supervisor 测试使用可控 fake Core process，并补真实 `fork()` spawn error 进程测试，验证 ready、heartbeat、shutdown-ack、异常退出、重启退避、回滚和 crash-loop 熔断；并发生命周期写操作只能有一个 owner，SIGKILL 后无终态进入 `stop-failed` 且不得释放锁或启动替代 Core，旧 child/generation 的消息不得污染当前状态。
 - Core HTTP/WS 合同测试验证回环动态端口、`/api/server-info`、Web replayable `/ws`、capability-gated desktop continuous `/ws/host`，并检查 `clientMode` 不串线。
 - 平台测试不调用真实系统服务管理器：检查 macOS launchd、Linux systemd user、Windows Task Scheduler descriptor 的稳定字段和命令参数。
-- update/uninstall 测试只允许删除带有效 `install.json` ownership 的 server root 内 ZCode allowlist，明确保留 root 内未知文件、workspace、git repo 和其他用户文件；无 ownership 时必须拒绝。
+- update/uninstall 测试只允许删除带有效 `install.json` ownership 的 server root 内 Ling allowlist，明确保留 root 内未知文件、workspace、git repo 和其他用户文件；无 ownership 时必须拒绝。
 
 ## 用例映射
 
@@ -61,7 +61,7 @@ CLI 命令解析 ── JSONL control contract ──> Supervisor
 - update 进入 ready timeout 时必须先停止仍存活的新 Core，再恢复旧 current pointer 并启动旧 Core；SIGKILL 后仍未观察到 exit/close 则进入 `stop-failed` 并保留锁，禁止双 Core 并存。
 - update 的候选 Core ready 只完成第一阶段验证；旧 Supervisor 退出、目标 release daemon ready 且 control runtime identity 全部一致后才能返回成功。identity 不一致必须停止候选 daemon、恢复 previous pointer 并重启旧 release。
 - `serve --daemon` 只允许一个 OS service owner；服务 entry 不得重复注册或并行启动第二个 Supervisor。systemd 装载阶段（`daemon-reload`、`enable`）失败必须改用 detached fallback 并附带 `serviceFallbackReason`；启动阶段失败和 launchd / Task Scheduler 注册失败必须返回错误；任何 fallback 都必须报告 `serviceRegistered=false`。存活的 daemon 一律复用，只有同 root 旧 identity service 迁移才停止它。
-- service descriptor 必须使用 `<serverRoot>/bin/zcode` 稳定入口并显式携带 `--server-root`；service identity 与 descriptor 文件名按 canonical root 隔离，自定义 root 的真实 daemon 测试必须确认默认 root 没有副作用。
+- service descriptor 必须使用 `<serverRoot>/bin/ling` 稳定入口并显式携带 `--server-root`；service identity 与 descriptor 文件名按 canonical root 隔离，自定义 root 的真实 daemon 测试必须确认默认 root 没有副作用。
 - POSIX stable launcher 必须用物理路径计算 root，与写入 `current.json` 的 canonical root 一致；经符号链接别名调用时仍执行 `releases/` 下的合法 release，越界 release 仍 fail-closed。
 - Core-local activity tracker 必须从 Agent turn lifecycle facts 同时统计 desktop continuous 与 Web replayable；测试不得只伪造 Task facade 的 `activePromptInputIds`。
 - launchd 正常 stop 不得因无条件 KeepAlive 被自动拉起；异常退出仍保留服务管理器的重启能力。

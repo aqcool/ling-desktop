@@ -1,10 +1,10 @@
 import { ActionButton } from "@/components/ui/button.js";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import type { ZCodeTaskPendingInteraction } from "@ling/shared";
+import type { LingTaskPendingInteraction } from "@ling/shared";
 import { cn } from "@/components/lib/utils.js";
 
 interface TaskInteractionBadgeProps {
-  interaction?: ZCodeTaskPendingInteraction;
+  interaction?: LingTaskPendingInteraction;
   legacyPending?: boolean;
   className?: string;
   /** fake-clock / SSR 注入；生产缺省使用当前绝对时间。 */
@@ -20,7 +20,7 @@ export interface TaskInteractionBadgePresentation {
 }
 
 export function isAskUserQuestionInteraction(
-  interaction: ZCodeTaskPendingInteraction | undefined,
+  interaction: LingTaskPendingInteraction | undefined,
 ): boolean {
   if (!interaction || interaction.kind !== "userInput") return false;
   // 旧 sessions-index 摘要没有 toolName；autoResolution 只属于普通 AskUserQuestion，
@@ -32,7 +32,7 @@ export function isAskUserQuestionInteraction(
 }
 
 export function getTaskInteractionBadgePresentation(
-  interaction: ZCodeTaskPendingInteraction | undefined,
+  interaction: LingTaskPendingInteraction | undefined,
   legacyPending: boolean,
   now: number,
 ): TaskInteractionBadgePresentation | null {
@@ -108,8 +108,8 @@ export function TaskInteractionBadge({
   const style =
     progress !== undefined
       ? ({
-          "--zcode-interaction-progress": String(progress),
-          "--zcode-interaction-remaining-ms": `${remainingMs}ms`,
+          "--ling-interaction-progress": String(progress),
+          "--ling-interaction-remaining-ms": `${remainingMs}ms`,
         } as CSSProperties)
       : undefined;
   const canSnooze = presentation.canSnooze && Boolean(interaction) && Boolean(onSnoozeCountdown);
@@ -142,7 +142,7 @@ export function TaskInteractionBadge({
       {progress !== undefined ? (
         <span
           aria-hidden="true"
-          className="zcode-task-interaction-countdown-fill absolute inset-0 origin-left bg-interaction-ask-fill transition-opacity group-hover/interaction-badge:opacity-0 group-focus-visible/interaction-badge:opacity-0 motion-reduce:transition-none"
+          className="ling-task-interaction-countdown-fill absolute inset-0 origin-left bg-interaction-ask-fill transition-opacity group-hover/interaction-badge:opacity-0 group-focus-visible/interaction-badge:opacity-0 motion-reduce:transition-none"
         />
       ) : null}
       {canSnooze ? (

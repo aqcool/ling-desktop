@@ -67,14 +67,14 @@ describe("Builtin 下载失败时的套餐操作", () => {
           const providerRoot = join(paths.appDataDir, "runtime", "provider");
           const controls = (await readdir(providerRoot, { recursive: true })).filter(
             (file) =>
-              file.includes("models-dev-v1-") && file.endsWith("zcode-builtin-refresh.json"),
+              file.includes("models-dev-v1-") && file.endsWith("ling-builtin-refresh.json"),
           );
           // 首个隔离窗口可能正持有直连刷新 lease；新窗口需要立即向测试代理请求。
           await Promise.all(controls.map((file) => rm(join(providerRoot, file), { force: true })));
           await seedBigModelStartPlanCredential();
           await seedBigModelConnectionSelection(team);
           await seedSettings({
-            zcodeEndpointOrigin: upstream,
+            lingEndpointOrigin: upstream,
             httpProxy: network.proxyUrl,
             httpProxyNoProxy: "localhost,127.0.0.1,::1",
             httpProxyCaCertPath: network.caCertPath,

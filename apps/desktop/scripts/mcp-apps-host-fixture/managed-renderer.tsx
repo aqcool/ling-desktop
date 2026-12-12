@@ -67,8 +67,8 @@ const agent = {
   onAgentRuntimeLifecycle: (handler: any) => subscribe("lifecycle", handler),
 };
 const services = {
-  zcodeAgentService: agent,
-  zcodeTaskService: { onDynamicWorkspaceEvent: () => (handler: any) => subscribe("task", handler) },
+  lingAgentService: agent,
+  lingTaskService: { onDynamicWorkspaceEvent: () => (handler: any) => subscribe("task", handler) },
   pluginUiBridgeService: proxy(harness.bridge),
   pluginUiSamplingService: proxy(harness.bridge),
   pluginUiAppToolsService: proxy(harness.appTools),

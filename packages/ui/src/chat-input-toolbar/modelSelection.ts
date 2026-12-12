@@ -1,5 +1,5 @@
 import type { ModelSelectGroup } from "@/lib/modelSelectionGroups.js";
-import { decodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
+import { decodeCustomModelValue } from "@/lib/lingCustomModelValue.js";
 
 export function shouldShowManageModelsAction(
   onManageModels?: () => void,

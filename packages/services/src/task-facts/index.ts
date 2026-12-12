@@ -2,9 +2,9 @@ import {
   generateTraceId,
   resolveWorkspaceKey,
   LING_AGENT_PROVIDER,
-  type ZCodeTaskMeta,
+  type LingTaskMeta,
 } from "@ling/shared";
-import type { SessionsIndexReconcileResult } from "@ling/shared/zcode-protocol-v4";
+import type { SessionsIndexReconcileResult } from "@ling/shared/ling-protocol-v4";
 import type {
   TaskFactChange,
   TaskFactSource,
@@ -86,7 +86,7 @@ export function createTaskFacts(options: {
     async ingest(target, summary) {
       refreshes.delete(key({ ...target, taskId: summary.sessionId }));
       const lastOutcome = summary.lastOutcome;
-      const meta: ZCodeTaskMeta = {
+      const meta: LingTaskMeta = {
         taskId: summary.sessionId,
         traceId: generateTraceId(summary.sessionId),
         title: summary.title,

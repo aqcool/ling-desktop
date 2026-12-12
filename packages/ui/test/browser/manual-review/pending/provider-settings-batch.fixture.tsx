@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { parseZCodeBuiltinModelConfigRules } from "@ling/provider";
+import { parseLingBuiltinModelConfigRules } from "@ling/provider";
 import type { IServiceAccessor, ProviderSettingsView } from "@ling/services";
-import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
+import { LingIntlProvider } from "@/i18n/IntlProvider.js";
 import { ServiceProvider } from "@/hooks/useServices.js";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
 import { ProviderTemplatePicker } from "@/settings/model-provider-section/ProviderTemplatePicker.js";
@@ -22,7 +22,7 @@ import {
   getProviderFormApiKeyManagementUrl,
   type ProviderSettingsFormProvider,
 } from "@/lib/providerSettingsFormTypes.js";
-import release from "../../../../../../packages/provider-node/resources/zcode-builtin.json";
+import release from "../../../../../../packages/provider-node/resources/ling-builtin.json";
 import { ProviderModelEditorFixture } from "./provider-model-editor.fixture.js";
 import { OffPeakEligibilityFixture } from "./offpeak-eligibility.fixture.js";
 import { OffPeakTeamEntryFixture } from "./offpeak-team-entry.fixture.js";
@@ -32,7 +32,7 @@ import { Checkbox } from "@/components/ui/checkbox.js";
 const params = new URLSearchParams(location.search);
 document.documentElement.className =
   params.get("theme") === "light" ? "light theme-zai-light" : "dark theme-zai-dark";
-const rules = parseZCodeBuiltinModelConfigRules(release.config.modelConfigRules);
+const rules = parseLingBuiltinModelConfigRules(release.config.modelConfigRules);
 const templates = release.config.providerConfigRules
   .templateRules as ProviderSettingsView["providerTemplates"];
 function createProvider(templateId: string): ProviderSettingsFormProvider {
@@ -259,7 +259,7 @@ createRoot(document.getElementById("root")!).render(
     }
   >
     <TooltipProvider>
-      <ZCodeIntlProvider initialLocale={params.get("locale") === "zh-CN" ? "zh-CN" : "en-US"}>
+      <LingIntlProvider initialLocale={params.get("locale") === "zh-CN" ? "zh-CN" : "en-US"}>
         {params.has("teamEntry") ? (
           <OffPeakTeamEntryFixture />
         ) : params.has("offpeak") ? (
@@ -269,7 +269,7 @@ createRoot(document.getElementById("root")!).render(
         ) : (
           <Fixture />
         )}
-      </ZCodeIntlProvider>
+      </LingIntlProvider>
     </TooltipProvider>
   </ServiceProvider>,
 );

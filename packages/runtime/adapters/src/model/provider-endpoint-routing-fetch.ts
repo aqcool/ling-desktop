@@ -1,6 +1,6 @@
 import type { ProviderEndpointRoutingPort, TraceContext } from "@ling/contracts";
 
-const TRACE_HEADER = "x-zcode-trace-id";
+const TRACE_HEADER = "x-ling-trace-id";
 
 export type ProviderEndpointRoutingFetch = typeof globalThis.fetch;
 

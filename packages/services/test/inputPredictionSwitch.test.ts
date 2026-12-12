@@ -4,7 +4,7 @@ import {
   REMOTE_INPUT_PREDICTION_DEFAULT_ENABLED,
   REMOTE_INPUT_PREDICTION_ENV,
   isRemoteInputPredictionEnabled,
-} from "../src/zcode-agent/inputPredictionSwitch.js";
+} from "../src/ling-agent/inputPredictionSwitch.js";
 
 describe("isRemoteInputPredictionEnabled", () => {
   it('缺省开启，"1" 开启，"0" 或其它值关闭', () => {

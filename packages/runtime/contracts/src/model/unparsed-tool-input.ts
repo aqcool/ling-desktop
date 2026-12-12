@@ -12,7 +12,7 @@
 /** 错误正文里展示的原始字符串前缀长度（UTF-16 码元）。 */
 export const UNPARSED_TOOL_INPUT_PREVIEW_LENGTH = 200;
 
-const UNPARSED_TOOL_INPUT = Symbol.for("zcode.unparsedToolInput");
+const UNPARSED_TOOL_INPUT = Symbol.for("ling.unparsedToolInput");
 
 export interface UnparsedToolInput {
   /** 原始字符串的前 200 个码元；末尾是高位代理时去掉它。 */

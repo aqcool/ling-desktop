@@ -163,7 +163,7 @@ describe(`${CASE_MARKER}: 远端激活时桌面设置仍属于本机`, () => {
       { timeout: 60_000 },
     );
     expect((await localSettings()).dataBaseDir).toBe(customRoot);
-    expect(await readFile(join(customRoot, ".zcode/v2", canary), "utf8")).toBe(CASE_MARKER);
+    expect(await readFile(join(customRoot, ".ling/v2", canary), "utf8")).toBe(CASE_MARKER);
     const sourceAfter = await readSourceSettings();
     for (const field of [
       "dataBaseDir",

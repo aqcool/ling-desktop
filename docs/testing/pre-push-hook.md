@@ -15,7 +15,7 @@ Git push ref 输入 → 清理 Git local env → 工作区与目标检查
   默认分支 merge-base、HEAD。首次推送优先 origin/staging。具体实现见 scripts/architecture/git-base.mjs。
 - 无效的显式架构基线仍失败。工程测试保留 remote SHA / 首推 staging merge-base / 手动 upstream 的基线语义；无效基线不能静默跳过。
 - Git local env 必须先清理，避免工程测试的临时 Git 仓库误操作当前仓库。
-- 过时文档措辞检查（`pnpm docs:stale-phrases:check`，`scripts/check-stale-doc-phrases.mjs`）：规则改了以后，旧说法常留在复述这条规则的其他文档里。脚本登记已作废的说法，扫描 `docs/` 与 `tools/zcode-cli/docs/` 的 Markdown，出现即失败并指向现行规则；`docs/plans/`、`docs/v4-refactor/` 是历史记录，不检查。改规则时把旧说法加进登记表。
+- 过时文档措辞检查（`pnpm docs:stale-phrases:check`，`scripts/check-stale-doc-phrases.mjs`）：规则改了以后，旧说法常留在复述这条规则的其他文档里。脚本登记已作废的说法，扫描 `docs/` 与 `tools/ling-cli/docs/` 的 Markdown，出现即失败并指向现行规则；`docs/plans/`、`docs/v4-refactor/` 是历史记录，不检查。改规则时把旧说法加进登记表。
 - 远程目标清单一致性检查（`pnpm check:e2e-remote-targets`）直接比较内部队列声明与公开 JSON，不依赖 affected 的 import 图。只有私有 harness 目录不存在时跳过；有队列时清单缺失、损坏或漂移均阻止 push，且检查不改写文件。
 - 任何检查失败均阻止 push；工作区检查也可独立执行 node scripts/check-push-worktree.mjs。
 
@@ -31,7 +31,7 @@ test:unit:affected、test:coverage 或 lint-staged 测试入口。
 - 工程执行工具回归：pnpm test:engineering-tools。
 - 架构及推送工具：pnpm test:architecture；schema：pnpm db:schema:check。
 - Node 工程测试：按受影响文件执行 node --test。
-- CUA：pnpm --filter @ling/zcode-cua test；Agent CLI 按 tools/zcode-cli/AGENTS.md 执行。
+- CUA：pnpm --filter @ling/ling-cua test；Agent CLI 按 tools/ling-cli/AGENTS.md 执行。
 - 桌面与浏览器验收保留既有入口及生命周期，不由工程检查代替。
 
 工程 Vitest 使用独立进程串行执行真实 IO 测试，避免并发 Git、构建和原生模块互相干扰。

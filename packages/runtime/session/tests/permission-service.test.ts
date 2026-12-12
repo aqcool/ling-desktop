@@ -159,7 +159,7 @@ describe("PermissionService mode policy", () => {
     const service = new PermissionService();
 
     const decision = service.checkPermission({
-      input: { query: "latest zcode" },
+      input: { query: "latest ling" },
       mode: "build",
       riskLevel: "low",
       toolName: "WebSearch",

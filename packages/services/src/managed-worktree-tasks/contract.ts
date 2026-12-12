@@ -8,7 +8,7 @@ import type {
   RemoveManagedWorktreeResult,
 } from "@ling/shared";
 import { ServiceChannels } from "@ling/shared";
-import type { CommandEnvelope } from "@ling/shared/zcode-protocol-v4";
+import type { CommandEnvelope } from "@ling/shared/ling-protocol-v4";
 import { createServiceDescriptor } from "#src/descriptors.js";
 
 export interface ManagedWorktreeGroup {

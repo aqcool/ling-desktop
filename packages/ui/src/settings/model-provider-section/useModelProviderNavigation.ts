@@ -12,7 +12,7 @@ import {
   isStartPlanModelProviderId,
   resolveModelProviderFamilySpecByProviderId,
 } from "@ling/shared";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import {
   type CodingPlanEntitlementState,
   type ModelProviderNavGroup,
@@ -54,7 +54,7 @@ interface UseModelProviderNavigationOptions {
   showPurchasedTeamPlanFallback?: boolean;
   selectedNodeKey: string | null;
   setSelectedNodeKey: (key: string | null) => void;
-  intl: ReturnType<typeof useZCodeIntl>["intl"];
+  intl: ReturnType<typeof useLingIntl>["intl"];
 }
 
 export function useModelProviderNavigation({

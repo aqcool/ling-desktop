@@ -1,6 +1,6 @@
-import { mcpUiInstances } from "../src/zcode-protocol/mcp-ui/instances.js";
-import { createMcpUiHandlers } from "../src/zcode-protocol/mcp-ui/index.js";
-import { createExampleSessionAccess } from "../src/zcode-protocol/mcp-ui/contract.example.js";
+import { mcpUiInstances } from "../src/ling-protocol/mcp-ui/instances.js";
+import { createMcpUiHandlers } from "../src/ling-protocol/mcp-ui/index.js";
+import { createExampleSessionAccess } from "../src/ling-protocol/mcp-ui/contract.example.js";
 import { DatabaseSync } from "node:sqlite";
 // M5 冷恢复（打开历史会话）验收网：CLI 重启后内存注册表为空，v4 订阅历史会话
 // 必须经 host.resumePersistedSession 把 record 拉起来，而不是抛
@@ -9,7 +9,7 @@ import { DatabaseSync } from "node:sqlite";
 // 两层覆盖：
 // - gateway 单元（stub host）：单飞幂等 / 完整事件日志 hydration 路径 /
 //   notFound vs resumeFailed 错误分型 / 宿主未实现钩子的退化行为。
-// - 集成（真 sqlite sessionStore + ZCodeProtocolAgentServer + binder）：
+// - 集成（真 sqlite sessionStore + LingProtocolAgentServer + binder）：
 //   写 transcript → 关库重开（模拟 CLI 重启，context.sessions 为空）→
 //   v4 subscribe → snapshot 含历史行（transcript 合成路径）→ sendText 再发一轮成功；
 //   restoreWarning 语义保真（workspace 无可用模型时 sendText 被拒）；
@@ -21,9 +21,9 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSqliteSessionStore } from "@ling/adapters/storage";
 import {
-  zcodeProtocolMethods,
-  zcodeSessionStateSnapshotSchema,
-  type ZCodeProtocolMessage,
+  lingProtocolMethods,
+  lingSessionStateSnapshotSchema,
+  type LingProtocolMessage,
 } from "@ling/shared";
 import {
   V4_METHODS,
@@ -40,7 +40,7 @@ import {
   v4ConversationRowsRangeResultSchema,
   v4SessionsIndexSubscribeResultSchema,
   type ConversationTopicFrame,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import type {
   EventId,
   MessageId,
@@ -72,13 +72,13 @@ import {
   ConversationV4Gateway,
   V4SubscribeSessionUnavailableError,
   type ColdSessionResumeOutcome,
-} from "../src/zcode-protocol-v4/index.js";
-import { resolveSessionContextUsage } from "../src/zcode-protocol/session-mapper.js";
+} from "../src/ling-protocol-v4/index.js";
+import { resolveSessionContextUsage } from "../src/ling-protocol/session-mapper.js";
 import { getRegistryBackedModel } from "../src/app/provider-registry-selection.js";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import { ZCodeProtocolNdjsonConnection } from "../src/zcode-protocol/transport.js";
-import type { SessionUsageSeed } from "../src/zcode-protocol-v4/product-projection.js";
-import type { ZCodeApp, ZCodeAppOptions } from "../src/app/types.js";
+import { LingProtocolAgentServer } from "../src/ling-protocol/server.js";
+import { LingProtocolNdjsonConnection } from "../src/ling-protocol/transport.js";
+import type { SessionUsageSeed } from "../src/ling-protocol-v4/product-projection.js";
+import type { LingApp, LingAppOptions } from "../src/app/types.js";
 import { createApiKeyProviderConfig } from "./provider-config-fixtures.js";
 import { createRegistryBackedTestApp } from "./helpers/registry-backed-test-app.js";
 import {
@@ -797,7 +797,7 @@ describe("v4 冷恢复（gateway 单元）", () => {
   });
 });
 
-// ── 集成层（真 sqlite store + ZCodeProtocolAgentServer + binder）─────────────
+// ── 集成层（真 sqlite store + LingProtocolAgentServer + binder）─────────────
 
 const WORKSPACE_PATH = "/workspace/cold-resume";
 const workspace = { workspacePath: WORKSPACE_PATH, workspaceKey: WORKSPACE_PATH };
@@ -810,7 +810,7 @@ const remoteWorkspace = {
 };
 type TestSessionStore = Awaited<ReturnType<typeof createSqliteSessionStore>>;
 
-async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodeProtocolMessage) {
+async function requestResult(server: LingProtocolAgentServer, message: LingProtocolMessage) {
   const response = await server.handleMessage(message);
   if (!response || !("result" in response)) {
     throw new Error(`Expected protocol success response: ${JSON.stringify(response)}`);
@@ -819,7 +819,7 @@ async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodePro
 }
 
 function takeInitialFrameParams(
-  server: ZCodeProtocolAgentServer,
+  server: LingProtocolAgentServer,
   requestId: string | number,
 ): unknown {
   const messages = server.takePostResponseMessages(requestId);
@@ -844,7 +844,7 @@ async function saveUserTextMessage(
     sessionID: sessionId,
     role: "user",
     time: { created },
-    agent: "zcode-agent",
+    agent: "ling-agent",
     model: {
       providerID: "glm" as ModelProviderId,
       modelID: "glm-4-air" as ModelId,
@@ -878,7 +878,7 @@ async function saveAssistantTextMessage(
     providerID: "glm" as ModelProviderId,
     modelID: "glm-4-air" as ModelId,
     mode: "build",
-    agent: "zcode-agent",
+    agent: "ling-agent",
     path: { cwd: WORKSPACE_PATH, root: WORKSPACE_PATH },
     cost: 0,
     tokens: { input: 1, output: 1, reasoning: 0, cache: { read: 0, write: 0 } },
@@ -893,9 +893,9 @@ async function saveAssistantTextMessage(
   });
 }
 
-/** 冷恢复集成用最小 fake app（子集自 zcode-protocol.test.ts createFakeApp）。 */
+/** 冷恢复集成用最小 fake app（子集自 ling-protocol.test.ts createFakeApp）。 */
 interface ColdFakeAppProbe {
-  getWorkflowActivityHistory?: ZCodeApp["getWorkflowActivityHistory"];
+  getWorkflowActivityHistory?: LingApp["getWorkflowActivityHistory"];
   pluginDiscoveryInputs?: boolean[];
   resumeGate?: Promise<void>;
   failResume?: boolean;
@@ -908,10 +908,10 @@ interface ColdFakeAppProbe {
 }
 
 function createColdFakeApp(
-  options: ZCodeAppOptions | undefined,
+  options: LingAppOptions | undefined,
   sentInputs: Array<{ text: string }>,
   probe?: ColdFakeAppProbe,
-): ZCodeApp {
+): LingApp {
   const sessionId = options?.sessionId ?? ("sess_cold" as SessionId);
   const traceId = options?.traceContext?.traceId ?? ("trace_cold" as never);
   let runtimeSink: { onSessionEvent(event: SessionEvent): Promise<void> | void } | undefined;
@@ -1097,7 +1097,7 @@ function createColdFakeApp(
     },
     sessionId,
     setLocale: async (locale) => ({
-      configPath: "/tmp/zcode/config.json",
+      configPath: "/tmp/ling/config.json",
       locale: locale === "zh-CN" ? "zh-CN" : "en-US",
       previousLocale: "en-US",
       requestedLocale: locale,
@@ -1135,7 +1135,7 @@ function createColdFakeApp(
     },
     traceId,
     updateTargetStatus: async () => null,
-  } as ZCodeApp;
+  } as LingApp;
 }
 
 const SESSION_ID = "sess_cold_resume" as SessionId;
@@ -1190,7 +1190,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
   let tempRoot: string;
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), "zcode-v4-cold-resume-"));
+    tempRoot = await mkdtemp(join(tmpdir(), "ling-v4-cold-resume-"));
   });
 
   afterEach(async () => {
@@ -1292,7 +1292,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         role: "user",
         time: { created: 5 },
         summary: { title: "Compact summary", body: "压缩后的摘要", diffs: [] },
-        agent: "zcode-agent",
+        agent: "ling-agent",
         model: {
           providerID: "glm" as ModelProviderId,
           modelID: "glm-4-air" as ModelId,
@@ -1317,12 +1317,12 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     dbPath: string,
     sentInputs: Array<{ text: string }>,
     probe?: ColdFakeAppProbe,
-    createdAppOptions: ZCodeAppOptions[] = [],
+    createdAppOptions: LingAppOptions[] = [],
   ) {
     const store = await createSqliteSessionStore({ dbPath });
     const providerRegistry = createColdProviderRegistry();
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp: (options) => {
+    const server = new LingProtocolAgentServer({
+      createLingApp: (options) => {
         const effectiveOptions = { ...options, providerRegistry };
         createdAppOptions.push(effectiveOptions);
         return createColdFakeApp(effectiveOptions, sentInputs, probe);
@@ -1338,7 +1338,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     async (operation) => {
       const dbPath = join(tempRoot, `opening-${operation}.db`);
       await seedPersistedSession(dbPath);
-      const created: ZCodeAppOptions[] = [];
+      const created: LingAppOptions[] = [];
       const probe = { closeCalls: 0 };
       const { server, store } = await bootRestartedServer(dbPath, [], probe, created);
       const entered = deferred();
@@ -1369,8 +1369,8 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
             id: "lifecycle",
             method:
               operation === "restart"
-                ? zcodeProtocolMethods.sessionLifecycleRestart
-                : zcodeProtocolMethods.sessionLifecycleEnsureReady,
+                ? lingProtocolMethods.sessionLifecycleRestart
+                : lingProtocolMethods.sessionLifecycleEnsureReady,
             params: { sessionId: SESSION_ID },
           })
           .then((value) => {
@@ -1380,7 +1380,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         // 确保生命周期请求已登记，不能靠调度速度碰巧避开读取窗口。
         await requestResult(server, {
           id: "observing",
-          method: zcodeProtocolMethods.sessionLifecycleGetState,
+          method: lingProtocolMethods.sessionLifecycleGetState,
           params: { sessionId: SESSION_ID },
         });
         release.resolve();
@@ -1392,7 +1392,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         expect(
           await requestResult(server, {
             id: "ready",
-            method: zcodeProtocolMethods.sessionLifecycleGetState,
+            method: lingProtocolMethods.sessionLifecycleGetState,
             params: { sessionId: SESSION_ID },
           }),
         ).toMatchObject({ state: "ready" });
@@ -1409,7 +1409,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
   it("已有历史首帧尚未提交时 ensureReady 复用历史并完成实例启动", async () => {
     const dbPath = join(tempRoot, "history-before-activation.db");
     await seedPersistedSession(dbPath);
-    const created: ZCodeAppOptions[] = [];
+    const created: LingAppOptions[] = [];
     const { server, store } = await bootRestartedServer(dbPath, [], undefined, created);
     let completed = false;
     try {
@@ -1421,7 +1421,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       expect(created).toHaveLength(0);
       const pending = requestResult(server, {
         id: "ensure-existing-history",
-        method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        method: lingProtocolMethods.sessionLifecycleEnsureReady,
         params: { sessionId: SESSION_ID },
       }).then((result) => {
         completed = true;
@@ -1454,11 +1454,11 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
 
   async function bootRealRestartedServer(dbPath: string, registry = createColdProviderRegistry()) {
     const store = await createSqliteSessionStore({ dbPath });
-    const apps: ZCodeApp[] = [];
-    const server = new ZCodeProtocolAgentServer({
+    const apps: LingApp[] = [];
+    const server = new LingProtocolAgentServer({
       cwd: process.cwd(),
       sessionStore: store,
-      createZCodeApp: async (options) => {
+      createLingApp: async (options) => {
         const app = await createRegistryBackedTestApp({
           ...options,
           // 真实 App 冷恢复会迁移代理配置；测试必须隔离存储，不能触碰开发者目录。
@@ -1473,7 +1473,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     server.setNotificationSink((message) => {
       if (answerReplyLanguageRequest(server, message)) return;
       if (!("id" in message)) return;
-      if (message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences) {
+      if (message.method === lingProtocolMethods.sessionRequestRuntimePreferences) {
         void server.handleMessage({
           id: message.id,
           result: {
@@ -1721,18 +1721,18 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
   it("rowsRange-first 与 subscribe 并发时只按 Host 当前设置冷恢复一次", async () => {
     const dbPath = join(tempRoot, "sessions.db");
     await seedPersistedSession(dbPath);
-    const createdAppOptions: ZCodeAppOptions[] = [];
+    const createdAppOptions: LingAppOptions[] = [];
     const { server, store } = await bootRestartedServer(dbPath, [], undefined, createdAppOptions);
     let pendingPreferenceRequestId: string | number | undefined;
     let markPreferenceRequested: (() => void) | undefined;
     const preferenceRequested = new Promise<void>((resolve) => {
       markPreferenceRequested = resolve;
     });
-    const preferenceRequests: ZCodeProtocolMessage[] = [];
+    const preferenceRequests: LingProtocolMessage[] = [];
     server.setNotificationSink((message) => {
       if (
         "id" in message &&
-        message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+        message.method === lingProtocolMethods.sessionRequestRuntimePreferences
       ) {
         preferenceRequests.push(message);
         pendingPreferenceRequestId = message.id;
@@ -1793,19 +1793,19 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       const legacy = shape === "direct" ? identity : `${path}/${identity}`;
       const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "wsl.db") });
       const apps: string[] = [];
-      const server = new ZCodeProtocolAgentServer({
+      const server = new LingProtocolAgentServer({
         cwd: path,
         sessionStore: store,
-        createZCodeApp: (options) => {
+        createLingApp: (options) => {
           apps.push(options?.runtimeConfig?.workingDirectory ?? "");
           return createColdFakeApp(options, []);
         },
       });
       try {
         for (const method of [
-          zcodeProtocolMethods.sessionResume,
-          zcodeProtocolMethods.sessionLifecycleEnsureReady,
-          zcodeProtocolMethods.sessionLifecycleRestart,
+          lingProtocolMethods.sessionResume,
+          lingProtocolMethods.sessionLifecycleEnsureReady,
+          lingProtocolMethods.sessionLifecycleRestart,
           V4_METHODS.conversationSubscribe,
         ]) {
           const id = `sess_legacy_${method.replaceAll("/", "_")}` as SessionId;
@@ -1869,10 +1869,10 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       const entered = Promise.withResolvers<void>();
       const gate = Promise.withResolvers<void>();
       let activated = 0;
-      const server = new ZCodeProtocolAgentServer({
+      const server = new LingProtocolAgentServer({
         cwd: WORKSPACE_PATH,
         sessionStore: store,
-        createZCodeApp: async (options) => {
+        createLingApp: async (options) => {
           activated++;
           entered.resolve();
           await gate.promise;
@@ -1892,9 +1892,9 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       try {
         await entered.promise;
         for (const method of [
-          zcodeProtocolMethods.sessionLifecycleEnsureReady,
-          zcodeProtocolMethods.sessionLifecycleRestart,
-          zcodeProtocolMethods.sessionResume,
+          lingProtocolMethods.sessionLifecycleEnsureReady,
+          lingProtocolMethods.sessionLifecycleRestart,
+          lingProtocolMethods.sessionResume,
         ]) {
           const response = await server.handleMessage({
             id: method,
@@ -1908,7 +1908,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         }
         const joined = requestResult(server, {
           id: "same",
-          method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+          method: lingProtocolMethods.sessionLifecycleEnsureReady,
           params: { sessionId: SESSION_ID, workspace },
         });
         gate.resolve();
@@ -1959,8 +1959,8 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
 
     const store = await createSqliteSessionStore({ dbPath });
     const resumedWorkingDirectories: string[] = [];
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp: (options) => {
+    const server = new LingProtocolAgentServer({
+      createLingApp: (options) => {
         resumedWorkingDirectories.push(options?.runtimeConfig?.workingDirectory ?? "");
         return createColdFakeApp(options, []);
       },
@@ -2019,8 +2019,8 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
 
     const store = await createSqliteSessionStore({ dbPath });
     const resumedWorkingDirectories: string[] = [];
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp: (options) => {
+    const server = new LingProtocolAgentServer({
+      createLingApp: (options) => {
         resumedWorkingDirectories.push(options?.runtimeConfig?.workingDirectory ?? "");
         return createColdFakeApp(options, []);
       },
@@ -2067,8 +2067,8 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     });
     store.repairLegacyRemoteSessionWorkspace = vi.fn(async () => false);
     const resumedWorkingDirectories: string[] = [];
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp: (options) => {
+    const server = new LingProtocolAgentServer({
+      createLingApp: (options) => {
         resumedWorkingDirectories.push(options?.runtimeConfig?.workingDirectory ?? "");
         return createColdFakeApp(options, []);
       },
@@ -2122,8 +2122,8 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       return false;
     });
     const resumedWorkingDirectories: string[] = [];
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp: (options) => {
+    const server = new LingProtocolAgentServer({
+      createLingApp: (options) => {
         resumedWorkingDirectories.push(options?.runtimeConfig?.workingDirectory ?? "");
         return createColdFakeApp(options, []);
       },
@@ -2442,7 +2442,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           const dbPath = join(tempRoot, "sessions.db");
           await seedPersistedSession(dbPath, undefined, childKind);
           const sentInputs: Array<{ text: string }> = [];
-          const options: ZCodeAppOptions[] = [];
+          const options: LingAppOptions[] = [];
           const { server, store } = await bootRestartedServer(
             dbPath,
             sentInputs,
@@ -2528,7 +2528,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
             ).not.toContain(SESSION_ID);
             const legacy = (await requestResult(server, {
               id: "legacy-list",
-              method: zcodeProtocolMethods.sessionList,
+              method: lingProtocolMethods.sessionList,
               params: { workspace },
             })) as { sessions: Array<{ sessionId: string }> };
             expect(legacy.sessions.map((session) => session.sessionId)).not.toContain(SESSION_ID);
@@ -2609,7 +2609,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         });
         const result = await server.handleMessage({
           id: "legacy-send",
-          method: zcodeProtocolMethods.sessionSend,
+          method: lingProtocolMethods.sessionSend,
           params: {
             sessionId: SESSION_ID,
             content: "continue child",
@@ -2671,7 +2671,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
   it("SAT29: 显式 session/list 按 workspace 查询隐藏身份，不激活 child；普通列表保留 fork", async () => {
     const dbPath = join(tempRoot, "sessions.db");
     await seedPersistedSession(dbPath, undefined, "subagent_child");
-    const options: ZCodeAppOptions[] = [];
+    const options: LingAppOptions[] = [];
     const { server, store } = await bootRestartedServer(dbPath, [], undefined, options);
     try {
       await store.createSession({
@@ -2686,7 +2686,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         version: "test",
       });
       const read = (id: string, params: unknown) =>
-        requestResult(server, { id, method: zcodeProtocolMethods.sessionList, params }) as Promise<{
+        requestResult(server, { id, method: lingProtocolMethods.sessionList, params }) as Promise<{
           sessions: Array<{ sessionId: string; sessionKind: string }>;
         }>;
       const normal = await read("normal", { workspace });
@@ -2739,24 +2739,24 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           .run(`${WORKSPACE_PATH}/src`, `${WORKSPACE_PATH}/src`, SESSION_ID);
         legacy.close();
         for (let lifetime = 0; lifetime < 2; lifetime += 1) {
-          const apps: ZCodeAppOptions[] = [];
+          const apps: LingAppOptions[] = [];
           const { server, store } = await bootRestartedServer(dbPath, [], undefined, apps);
           const preferences: unknown[] = [];
           const input = new PassThrough();
           const output = new PassThrough();
           const subscribed = Promise.withResolvers<void>();
-          const connection = new ZCodeProtocolNdjsonConnection({
+          const connection = new LingProtocolNdjsonConnection({
             input,
             output,
             handleMessage: (message) => server.handleMessage(message),
           });
           // 经过真实 NDJSON 串行队列：反向请求必须直接应答，不能再向 CLI 查询父链。
           output.on("data", (chunk: Buffer) => {
-            const message = JSON.parse(chunk.toString()) as ZCodeProtocolMessage;
+            const message = JSON.parse(chunk.toString()) as LingProtocolMessage;
             if (!("id" in message)) return;
             if (
               "method" in message &&
-              message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+              message.method === lingProtocolMethods.sessionRequestRuntimePreferences
             ) {
               const params = message.params as { sessionId: string; directorySessionId?: string };
               preferences.push(params);
@@ -2787,7 +2787,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           try {
             await requestResult(server, {
               id: "directory-capability",
-              method: zcodeProtocolMethods.runtimeCapabilities,
+              method: lingProtocolMethods.runtimeCapabilities,
               params: {
                 hostCapabilities: {
                   sessionDirectorySource: true,
@@ -2797,14 +2797,14 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
             });
             const metadata = await requestResult(server, {
               id: "directory-metadata",
-              method: zcodeProtocolMethods.sessionList,
+              method: lingProtocolMethods.sessionList,
               params: { workspace: remoteWorkspace, sessionIds: [SESSION_ID] },
             });
             expect(apps).toEqual([]);
             if (lifetime === 1) {
               await requestResult(server, {
                 id: "explicit-resume",
-                method: zcodeProtocolMethods.sessionResume,
+                method: lingProtocolMethods.sessionResume,
                 params: { workspace: remoteWorkspace, sessionId: SESSION_ID },
               });
             }
@@ -2867,7 +2867,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
             : undefined,
           childKind,
         );
-        const options: ZCodeAppOptions[] = [];
+        const options: LingAppOptions[] = [];
         const { server, store } = await bootRestartedServer(dbPath, [], undefined, options);
         try {
           if (scenario !== "missing-parent") {
@@ -2892,13 +2892,13 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           }
           await requestResult(server, {
             id: "directory-capability",
-            method: zcodeProtocolMethods.runtimeCapabilities,
+            method: lingProtocolMethods.runtimeCapabilities,
             params: { hostCapabilities: { sessionDirectorySource: true } },
           });
           if (scenario === "deleted-parent") await store.softDeleteSession?.(PARENT_SESSION_ID, 2);
           const explicit = (await requestResult(server, {
             id: "legacy-child",
-            method: zcodeProtocolMethods.sessionList,
+            method: lingProtocolMethods.sessionList,
             params: { workspace: remoteWorkspace, sessionIds: [SESSION_ID] },
           })) as { sessions: Array<{ sessionId: string; workspace: unknown }> };
           expect(explicit.sessions.map((session) => session.sessionId)).toEqual(
@@ -2913,14 +2913,14 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
             await expect(
               requestResult(server, {
                 id: "invalid-resume",
-                method: zcodeProtocolMethods.sessionResume,
+                method: lingProtocolMethods.sessionResume,
                 params: { workspace: remoteWorkspace, sessionId: SESSION_ID },
               }),
             ).rejects.toThrow();
           }
           const normal = (await requestResult(server, {
             id: "normal-list",
-            method: zcodeProtocolMethods.sessionList,
+            method: lingProtocolMethods.sessionList,
             params: { workspace: remoteWorkspace },
           })) as { sessions: Array<{ sessionId: string }> };
           expect(normal.sessions.some((session) => session.sessionId === SESSION_ID)).toBe(false);
@@ -2961,20 +2961,20 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         const read = () =>
           requestResult(server, {
             id: "owner",
-            method: zcodeProtocolMethods.sessionList,
+            method: lingProtocolMethods.sessionList,
             params: { workspace: remoteWorkspace, sessionIds: [SESSION_ID] },
           }) as Promise<{ sessions: Array<{ directorySessionId?: string }> }>;
         // 旧 Host 没有声明能力时，严格的旧元数据 schema 不会收到新字段。
         expect((await read()).sessions[0]).not.toHaveProperty("directorySessionId");
         await requestResult(server, {
           id: "enable",
-          method: zcodeProtocolMethods.runtimeCapabilities,
+          method: lingProtocolMethods.runtimeCapabilities,
           params: { hostCapabilities: { sessionDirectorySource: true } },
         });
         // 普通能力探测不能撤销同一进程已确认的合同。
         await requestResult(server, {
           id: "probe",
-          method: zcodeProtocolMethods.runtimeCapabilities,
+          method: lingProtocolMethods.runtimeCapabilities,
           params: {},
         });
         expect((await read()).sessions[0]?.directorySessionId).toBe("directory-owner");
@@ -3155,7 +3155,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     const dbPath = join(tempRoot, "sessions.db");
     await seedPersistedSession(dbPath);
     const sentInputs: Array<{ text: string }> = [];
-    const createdAppOptions: ZCodeAppOptions[] = [];
+    const createdAppOptions: LingAppOptions[] = [];
     const { server, store } = await bootRestartedServer(
       dbPath,
       sentInputs,
@@ -3218,7 +3218,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         resumeGate: gate.promise,
         failResume: true,
       };
-      const apps: ZCodeAppOptions[] = [];
+      const apps: LingAppOptions[] = [];
       // 存储迁移已异步化；新增历史用例必须等待夹具就绪，不能解构尚未完成的 Promise。
       const { server, store } = await bootRestartedServer(dbPath, [], probe, apps);
       const journal = store.workflowJournalStore();
@@ -3237,7 +3237,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           journal as typeof journal & {
             getActivityHistory(
               id: string,
-            ): Awaited<ReturnType<NonNullable<ZCodeApp["getWorkflowActivityHistory"]>>>;
+            ): Awaited<ReturnType<NonNullable<LingApp["getWorkflowActivityHistory"]>>>;
           }
         ).getActivityHistory(SESSION_ID);
       const originalTime = (await store.getSession(SESSION_ID))?.time;
@@ -3246,7 +3246,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       server.setNotificationSink((message) => {
         if (
           "id" in message &&
-          message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+          message.method === lingProtocolMethods.sessionRequestRuntimePreferences
         ) {
           void server.handleMessage({
             id: message.id,
@@ -3360,10 +3360,10 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         usedTokens: 2,
       });
 
-      const legacy = zcodeSessionStateSnapshotSchema.parse(
+      const legacy = lingSessionStateSnapshotSchema.parse(
         await requestResult(server, {
           id: "legacy-resume-after-v4",
-          method: zcodeProtocolMethods.sessionResume,
+          method: lingProtocolMethods.sessionResume,
           params: { sessionId: SESSION_ID, workspace },
         }),
       );
@@ -3391,10 +3391,10 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     const { server, store } = await bootRestartedServer(dbPath, [], probe);
 
     try {
-      const legacy = zcodeSessionStateSnapshotSchema.parse(
+      const legacy = lingSessionStateSnapshotSchema.parse(
         await requestResult(server, {
           id: "fresh-legacy-resume",
-          method: zcodeProtocolMethods.sessionResume,
+          method: lingProtocolMethods.sessionResume,
           params: { sessionId: SESSION_ID, workspace },
         }),
       );
@@ -3575,7 +3575,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         sessionID: legacyForkSessionId,
         role: "user",
         time: { created: 1 },
-        agent: "zcode-agent",
+        agent: "ling-agent",
         model: {
           providerID: "glm" as ModelProviderId,
           modelID: "glm-4-air" as ModelId,
@@ -3612,7 +3612,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         providerID: "glm" as ModelProviderId,
         modelID: "glm-4-air" as ModelId,
         mode: "build",
-        agent: "zcode-agent",
+        agent: "ling-agent",
         path: { cwd: WORKSPACE_PATH, root: WORKSPACE_PATH },
         cost: 0,
         tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
@@ -3902,7 +3902,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           connectionId: "conn-desktop",
           clientMode: "desktop-continuous",
         },
-      } as ZCodeProtocolMessage);
+      } as LingProtocolMessage);
       if (!response || !("error" in response)) {
         throw new Error(`Expected protocol error response: ${JSON.stringify(response)}`);
       }

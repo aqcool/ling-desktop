@@ -1,17 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
-import { zcodeProtocolMethods, zcodeSessionMessagesResultSchema } from "@ling/shared";
+import { lingProtocolMethods, lingSessionMessagesResultSchema } from "@ling/shared";
 import { createSqliteSessionStore } from "@ling/adapters/storage";
 import { createMessageId, createPartId, createProjectId, createSessionId } from "@ling/contracts";
-import { ZCodeProtocolAgentServer } from "../../src/zcode-protocol/server.js";
-import type { ZCodeAppOptions } from "../../src/app/types.js";
-import { createFakeApp } from "../helpers/fake-zcode-app.js";
+import { LingProtocolAgentServer } from "../../src/ling-protocol/server.js";
+import type { LingAppOptions } from "../../src/app/types.js";
+import { createFakeApp } from "../helpers/fake-ling-app.js";
 
 const workspace = { workspacePath: "/workspace", workspaceKey: "/workspace" };
-function advertiseAppControl(server: ZCodeProtocolAgentServer, enabled = true) {
+function advertiseAppControl(server: LingProtocolAgentServer, enabled = true) {
   server.setNotificationSink((message) => {
     if (
       "id" in message &&
-      message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences
+      message.method === lingProtocolMethods.sessionRequestRuntimePreferences
     ) {
       void server.handleMessage({
         id: message.id,
@@ -24,7 +24,7 @@ function advertiseAppControl(server: ZCodeProtocolAgentServer, enabled = true) {
     }
   });
 }
-function fakeApp(options?: Omit<ZCodeAppOptions, "providerRegistry">) {
+function fakeApp(options?: Omit<LingAppOptions, "providerRegistry">) {
   const app = createFakeApp(options);
   app.runtime.beginShutdown = () => undefined;
   return app;
@@ -39,7 +39,7 @@ describe("production protocol session control materialization", () => {
     const filePartId = createPartId("wire-image");
     const toolPartId = createPartId("wire-tool");
     const mediaMetadata = {
-      artifactUri: "zcode-artifact://session/image",
+      artifactUri: "ling-artifact://session/image",
       originalFilename: "sample.png",
     };
     const readArtifact = vi.fn(async () => ({
@@ -49,8 +49,8 @@ describe("production protocol session control materialization", () => {
       sizeBytes: 8,
       truncated: false,
     }));
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp: (options) => ({ ...fakeApp(options), readToolResultArtifact: readArtifact }),
+    const server = new LingProtocolAgentServer({
+      createLingApp: (options) => ({ ...fakeApp(options), readToolResultArtifact: readArtifact }),
       cwd: workspace.workspacePath,
       sessionStore: store,
       version: "test",
@@ -137,18 +137,18 @@ describe("production protocol session control materialization", () => {
       });
       const restored = await server.handleMessage({
         id: "restore-wire",
-        method: zcodeProtocolMethods.sessionResume,
+        method: lingProtocolMethods.sessionResume,
         params: { sessionId, workspace },
       });
       expect(restored, JSON.stringify(restored)).toHaveProperty("result");
       readArtifact.mockClear();
       const response = await server.handleMessage({
         id: "read-wire",
-        method: zcodeProtocolMethods.sessionMessages,
+        method: lingProtocolMethods.sessionMessages,
         params: { sessionId },
       });
       expect(response, JSON.stringify(response)).toHaveProperty("result");
-      const parsed = zcodeSessionMessagesResultSchema.parse(
+      const parsed = lingSessionMessagesResultSchema.parse(
         response && "result" in response ? response.result : undefined,
       );
       expect(parsed.messages.map((message) => message.info.messageId)).toEqual([
@@ -211,10 +211,10 @@ describe("production protocol session control materialization", () => {
       );
       const page = await server.handleMessage({
         id: "read-page",
-        method: zcodeProtocolMethods.sessionMessages,
+        method: lingProtocolMethods.sessionMessages,
         params: { sessionId, afterMessageId: userId, limit: 1 },
       });
-      const parsedPage = zcodeSessionMessagesResultSchema.parse(
+      const parsedPage = lingSessionMessagesResultSchema.parse(
         page && "result" in page ? page.result : undefined,
       );
       expect(parsedPage.messages).toEqual([parsed.messages[1]]);
@@ -227,8 +227,8 @@ describe("production protocol session control materialization", () => {
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
     const sessionId = createSessionId("read-messages-pages");
     const ids = ["first", "second", "third", "fourth"].map(createMessageId);
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp: fakeApp,
+    const server = new LingProtocolAgentServer({
+      createLingApp: fakeApp,
       cwd: workspace.workspacePath,
       sessionStore: store,
       version: "test",
@@ -268,18 +268,18 @@ describe("production protocol session control materialization", () => {
       }
       const restored = await server.handleMessage({
         id: "restore-pages",
-        method: zcodeProtocolMethods.sessionResume,
+        method: lingProtocolMethods.sessionResume,
         params: { sessionId, workspace },
       });
       expect(restored, JSON.stringify(restored)).toHaveProperty("result");
       const read = async (params: Record<string, unknown>) => {
         const response = await server.handleMessage({
           id: "read-pages",
-          method: zcodeProtocolMethods.sessionMessages,
+          method: lingProtocolMethods.sessionMessages,
           params: { sessionId, ...params },
         });
         expect(response, JSON.stringify(response)).toHaveProperty("result");
-        return zcodeSessionMessagesResultSchema
+        return lingSessionMessagesResultSchema
           .parse(response && "result" in response ? response.result : undefined)
           .messages.map((message) => message.info.messageId);
       };
@@ -300,7 +300,7 @@ describe("production protocol session control materialization", () => {
       for (const missing of [reminderId, "msg_missing"]) {
         const response = await server.handleMessage({
           id: "read-missing-cursor",
-          method: zcodeProtocolMethods.sessionMessages,
+          method: lingProtocolMethods.sessionMessages,
           params: { sessionId, afterMessageId: missing, limit: 1, direction: "forward" },
         });
         expect(response).toHaveProperty("error");
@@ -319,8 +319,8 @@ describe("production protocol session control materialization", () => {
     const deletedId = createSessionId("read-messages-cold-deleted");
     const visible = ["cold-first", "cold-second"].map(createMessageId);
     const reminderId = createMessageId("cold-reminder");
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp: fakeApp,
+    const server = new LingProtocolAgentServer({
+      createLingApp: fakeApp,
       cwd: workspace.workspacePath,
       sessionStore: store,
       version: "test",
@@ -365,12 +365,12 @@ describe("production protocol session control materialization", () => {
       const read = (params: Record<string, unknown>) =>
         server.handleMessage({
           id: "read-cold",
-          method: zcodeProtocolMethods.sessionMessages,
+          method: lingProtocolMethods.sessionMessages,
           params,
         });
       const cold = await read({ sessionId, limit: 20, direction: "forward" });
       expect(cold, JSON.stringify(cold)).toHaveProperty("result");
-      const messages = zcodeSessionMessagesResultSchema
+      const messages = lingSessionMessagesResultSchema
         .parse(cold && "result" in cold ? cold.result : undefined)
         .messages.map((message) => message.info.messageId);
       // 只返回可见消息，并且没有为读取创建任何 runtime record。
@@ -399,7 +399,7 @@ describe("production protocol session control materialization", () => {
     "nested_workflow_child",
     "selection_side_chat",
   ] as const)("binds only an authorized root kind: %s", async (taskType) => {
-    let createdOptions: ZCodeAppOptions | undefined;
+    let createdOptions: LingAppOptions | undefined;
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
     const sessionId = createSessionId(`control-${taskType}`);
     await store.createSession({
@@ -413,8 +413,8 @@ describe("production protocol session control materialization", () => {
       taskType,
       ...(taskType === "fork" ? { parentID: createSessionId("fork-source") } : {}),
     });
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp: (options) => {
+    const server = new LingProtocolAgentServer({
+      createLingApp: (options) => {
         createdOptions = options;
         return fakeApp(options);
       },
@@ -425,7 +425,7 @@ describe("production protocol session control materialization", () => {
     advertiseAppControl(server);
     const response = await server.handleMessage({
       id: `resume-${taskType}`,
-      method: zcodeProtocolMethods.sessionResume,
+      method: lingProtocolMethods.sessionResume,
       params: { workspace, sessionId },
     });
     expect(response, JSON.stringify(response)).toHaveProperty("result");
@@ -445,9 +445,9 @@ describe("production protocol session control materialization", () => {
   it.each(["no-host", "disabled", "old-host"] as const)(
     "hides App tools when capabilities are unavailable: %s",
     async (kind) => {
-      let createdOptions: ZCodeAppOptions | undefined;
-      const server = new ZCodeProtocolAgentServer({
-        createZCodeApp: (options) => {
+      let createdOptions: LingAppOptions | undefined;
+      const server = new LingProtocolAgentServer({
+        createLingApp: (options) => {
           createdOptions = options;
           return fakeApp(options);
         },
@@ -465,7 +465,7 @@ describe("production protocol session control materialization", () => {
         });
       const response = await server.handleMessage({
         id: "root",
-        method: zcodeProtocolMethods.sessionCreate,
+        method: lingProtocolMethods.sessionCreate,
         params: { workspace },
       });
       expect(response, JSON.stringify(response)).toHaveProperty("result");
@@ -475,9 +475,9 @@ describe("production protocol session control materialization", () => {
   );
 
   it("does not inherit App control into a parent-linked interactive session", async () => {
-    let createdOptions: ZCodeAppOptions | undefined;
-    const server = new ZCodeProtocolAgentServer({
-      createZCodeApp: (options) => {
+    let createdOptions: LingAppOptions | undefined;
+    const server = new LingProtocolAgentServer({
+      createLingApp: (options) => {
         createdOptions = options;
         return fakeApp(options);
       },
@@ -487,7 +487,7 @@ describe("production protocol session control materialization", () => {
     advertiseAppControl(server);
     const response = await server.handleMessage({
       id: "child",
-      method: zcodeProtocolMethods.sessionCreate,
+      method: lingProtocolMethods.sessionCreate,
       params: { workspace, parentSessionId: "parent" },
     });
     expect(response).toHaveProperty("result");

@@ -15,7 +15,7 @@ afterEach(async () => {
 describe("createProviderEndpointRoutingSourceHeaders", () => {
   it("adds runtime attribution and reuses an existing deviceMid for the config GET", async () => {
     const dataBaseDir = await mkdtemp(
-      join(tmpdir(), "zcode-routing-source-headers-"),
+      join(tmpdir(), "ling-routing-source-headers-"),
     );
     tempDirs.push(dataBaseDir);
     const stateDir = join(dataBaseDir, ".ling", "v2");
@@ -38,7 +38,7 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
 
     expect(headers).toMatchObject({
       "HTTP-Referer": "https://routing-config.example.test",
-      "User-Agent": "ZCode/1.2.3",
+      "User-Agent": "Ling/1.2.3",
       "X-Client-Language": expect.any(String),
       "X-Client-Timezone": expect.any(String),
       "X-Device-Mid": "mid-routing-1",
@@ -47,14 +47,14 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
       "X-Platform": `${process.platform}-${readOsArch()}`,
       "X-Release-Channel": "test",
       "X-Title": "Z Code@electron",
-      "X-ZCode-App-Version": "1.2.3",
+      "X-Ling-App-Version": "1.2.3",
     });
     expect(headers).not.toHaveProperty("Authorization");
   });
 
   it("defaults to CLI attribution and does not create a missing device identity", async () => {
     const dataBaseDir = await mkdtemp(
-      join(tmpdir(), "zcode-routing-no-device-mid-"),
+      join(tmpdir(), "ling-routing-no-device-mid-"),
     );
     tempDirs.push(dataBaseDir);
 
@@ -68,7 +68,7 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
 
     expect(headers).toMatchObject({
       "HTTP-Referer": "https://ling.app",
-      "User-Agent": "ZCode/2.0.0",
+      "User-Agent": "Ling/2.0.0",
       "X-Release-Channel": "production",
       "X-Title": "Z Code@cli",
     });
@@ -76,7 +76,7 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
   });
 
   it("uses the Desktop-provided UI language for X-Client-Language", async () => {
-    const dataBaseDir = await mkdtemp(join(tmpdir(), "zcode-routing-client-language-"));
+    const dataBaseDir = await mkdtemp(join(tmpdir(), "ling-routing-client-language-"));
     tempDirs.push(dataBaseDir);
     const headers = await createProviderEndpointRoutingSourceHeaders({
       env: { LING_CLIENT_LANGUAGE: "ru-RU", LING_DATA_BASE_DIR: dataBaseDir },

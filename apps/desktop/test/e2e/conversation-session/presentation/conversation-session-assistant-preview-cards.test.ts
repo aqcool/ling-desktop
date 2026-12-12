@@ -583,7 +583,7 @@ async function readPreviewCards(
     (titles) => {
       const openLabels = new Set(["Open", "打开", "Preview", "预览"]);
       return Array.from(
-        document.querySelectorAll<HTMLElement>('[data-zcode-stream-animate="true"]'),
+        document.querySelectorAll<HTMLElement>('[data-ling-stream-animate="true"]'),
       )
         .filter((row) =>
           Array.from(row.querySelectorAll<HTMLButtonElement>("button")).some((button) =>
@@ -626,7 +626,7 @@ async function clickPreviewCard(title: string) {
   const result = await browser.execute((expectedTitle) => {
     const openLabels = new Set(["Open", "打开", "Preview", "预览"]);
     const row = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-zcode-stream-animate="true"]'),
+      document.querySelectorAll<HTMLElement>('[data-ling-stream-animate="true"]'),
     ).find((candidate) => candidate.innerText.includes(expectedTitle));
     const button = Array.from(row?.querySelectorAll<HTMLButtonElement>("button") ?? []).find(
       (candidate) => openLabels.has((candidate.textContent ?? "").trim()),
@@ -795,14 +795,14 @@ async function assertFileOpenApps(filename: string, fixture?: FileApplicationInf
     (await browser.execute(async (filePath) => {
       const platform = (
         window as unknown as Window & {
-          zcode: {
+          ling: {
             getFileApplications(target: {
               path: string;
               pathKind: "file";
             }): Promise<FileApplicationInfo[]>;
           };
         }
-      ).zcode;
+      ).ling;
       return platform.getFileApplications({ path: filePath, pathKind: "file" });
     }, filePath));
   const row = await browser.$(`[data-preview-card-title="${filename}"]`);
@@ -830,7 +830,7 @@ async function assertLocalHtmlExternalOpen() {
   await openPath.mockResolvedValue("");
   try {
     const expectedTitle = basename(SOURCE_HTML_RELATIVE_PATH);
-    const rows = await browser.$$('[data-zcode-stream-animate="true"]');
+    const rows = await browser.$$('[data-ling-stream-animate="true"]');
     const row = (
       await rows.map(async (candidate) => ({
         candidate,
@@ -1015,8 +1015,8 @@ async function assertPreviewVideoSurvivesResizeAndFullscreen() {
   const videoReady = await browser.execute(() => {
     const video = document.querySelector<HTMLVideoElement>("video[controls][playsinline]");
     if (!video) return false;
-    const probeWindow = window as Window & { __zcodePreviewVideo?: HTMLVideoElement };
-    probeWindow.__zcodePreviewVideo = video;
+    const probeWindow = window as Window & { __lingPreviewVideo?: HTMLVideoElement };
+    probeWindow.__lingPreviewVideo = video;
     window.dispatchEvent(new Event("resize"));
     return true;
   });
@@ -1025,10 +1025,10 @@ async function assertPreviewVideoSurvivesResizeAndFullscreen() {
   // resize settling 的 state update 应该已经完成；媒体节点不能被替换或卸载。
   await browser.pause(80);
   const sameVideoAfterResize = await browser.execute(() => {
-    const probeWindow = window as Window & { __zcodePreviewVideo?: HTMLVideoElement };
+    const probeWindow = window as Window & { __lingPreviewVideo?: HTMLVideoElement };
     return (
       document.querySelector<HTMLVideoElement>("video[controls][playsinline]") ===
-      probeWindow.__zcodePreviewVideo
+      probeWindow.__lingPreviewVideo
     );
   });
   expect(sameVideoAfterResize).toBe(true);
@@ -1056,11 +1056,11 @@ async function assertPreviewVideoSurvivesResizeAndFullscreen() {
     // 重新挂载还是环境退出了全屏。合同是保持 media 节点：节点必须不变；仍在全屏时全屏元素必须是它。
     // 断言携带现场，便于再次失败时直接定位。
     const fullscreenState = await browser.execute(() => {
-      const probeWindow = window as Window & { __zcodePreviewVideo?: HTMLVideoElement };
+      const probeWindow = window as Window & { __lingPreviewVideo?: HTMLVideoElement };
       const video = document.querySelector<HTMLVideoElement>("video[controls][playsinline]");
       return {
-        sameVideo: video === probeWindow.__zcodePreviewVideo,
-        oldVideoConnected: probeWindow.__zcodePreviewVideo?.isConnected ?? false,
+        sameVideo: video === probeWindow.__lingPreviewVideo,
+        oldVideoConnected: probeWindow.__lingPreviewVideo?.isConnected ?? false,
         fullscreenElement: document.fullscreenElement?.tagName ?? null,
         fullscreenIsVideo: document.fullscreenElement === video,
         viewport: [window.innerWidth, window.innerHeight],

@@ -1,5 +1,5 @@
 import {
-  getCapturedZCodeCuaBrokerCredentials,
+  getCapturedLingCuaBrokerCredentials,
   LING_CUA_OFFICIAL_MCP_NAMESPACE_NAME,
   LING_CUA_OFFICIAL_PLUGIN_ID,
   LING_CUA_PLUGIN_AUTHORITY_ENV_KEY,
@@ -69,7 +69,7 @@ export function computeOfficialCuaServerNames(
   servers: Record<string, McpServerConfig>,
   trustedServerNames: ReadonlySet<string>,
 ): Set<string> {
-  const expectedAuthority = getCapturedZCodeCuaBrokerCredentials().pluginAuthority;
+  const expectedAuthority = getCapturedLingCuaBrokerCredentials().pluginAuthority;
   const names = new Set<string>();
   if (!expectedAuthority) return names;
 

@@ -62,7 +62,7 @@ import {
 const CASE_ID = "PLM-EXT-P3B";
 // WDIO 以 apps/desktop 为 cwd；按 cwd 解析，晋级移动 spec 后路径不变。
 const FIXTURE_ROOT = resolve(process.cwd(), "test/e2e/fixtures/fs/plugins/plugin-extension-reads");
-const CLI_ENTRY = resolve(process.cwd(), "../../tools/zcode-cli/packages/cli/dist/zcode.cjs");
+const CLI_ENTRY = resolve(process.cwd(), "../../tools/ling-cli/packages/cli/dist/ling.cjs");
 const PLUGIN = "e2e-ext-reads";
 const PLUGIN_ID = `${PLUGIN}@inline`;
 /** 长历史的轮数：行镜像的窗口装不下，要往前翻页（与原 PLM-JARVIS-1 相同）。 */
@@ -516,7 +516,7 @@ describe("PLM-EXT-P3B 扩展的会话读连接与商店安装后的激活确认"
     }).flat();
     const beforeImport = (await log.lines()).length;
     const imported = await callHandoffHost<{ session: { sessionId: string } }>(
-      ServiceChannels.ZCodeAgent,
+      ServiceChannels.LingAgent,
       "createSession",
       [
         {

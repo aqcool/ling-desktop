@@ -38,13 +38,13 @@ async function currentComposerRecentKey(): Promise<string> {
     // 首次草稿可能尚无导航缓存；直接读当前草稿 owner，不能用旧 workspace 键或猜测项目。
     const state = (
       window as Window & {
-        __zcodeSessionStoreE2E?: {
+        __lingSessionStoreE2E?: {
           getState(): { workspaces: Record<string, { draftProjectId?: string | null }> };
         };
       }
-    ).__zcodeSessionStoreE2E?.getState().workspaces[workspacePath];
+    ).__lingSessionStoreE2E?.getState().workspaces[workspacePath];
     if (!state) throw new Error(`当前工作区草稿状态未就绪: ${workspacePath}`);
-    return `zcode-composer-recent:v2:${JSON.stringify(["desktop", "local", state.draftProjectId ?? null])}`;
+    return `ling-composer-recent:v2:${JSON.stringify(["desktop", "local", state.draftProjectId ?? null])}`;
   }, paths.workspace);
 }
 
@@ -87,7 +87,7 @@ export async function readBigModelConnectionSelection(): Promise<
 }
 
 /**
- * 修复原因：wdio 默认登录身份是 zcode-e2e-user，引导记录只属于它；seed 的 BigModel OAuth
+ * 修复原因：wdio 默认登录身份是 ling-e2e-user，引导记录只属于它；seed 的 BigModel OAuth
  * 换成 bigmodel-e2e-user 后，产品按"新身份未答过引导"在工作区就绪之后迟到弹出职业引导，
  * 覆盖 Provider/模型菜单（Windows CI 的 HS-E2E、I29、SIP、R95C 均停在引导页）。
  * 这些用例不验证引导，seed 身份时一并写入该身份"已关闭引导"的资格决策，与真实用户
@@ -101,7 +101,7 @@ async function seedOnboardingDismissedFor(userId: string) {
   );
   const record = onboardingRecordFileSchema.parse({
     version: 2,
-    deviceMid: typeof current.deviceMid === "string" ? current.deviceMid : "zcode-e2e-device",
+    deviceMid: typeof current.deviceMid === "string" ? current.deviceMid : "ling-e2e-device",
     entries,
     decisions: [
       ...decisions,
@@ -167,15 +167,15 @@ async function hasOnboardingIdentityRecord(userId: string): Promise<boolean> {
 /** 为需要经过 Highspeed 网关鉴权的 E2E 补齐登录 JWT。 */
 export async function seedHighspeedLoginCredential() {
   await writeJsonPatch(CREDENTIALS_FILE, {
-    zcodejwttoken: "e2e-highspeed-zcode-jwt",
+    lingjwttoken: "e2e-highspeed-ling-jwt",
   });
 }
 
 /**
- * 为需要实际进入 BigModel Start Plan 的 E2E 补齐 zcode JWT。
+ * 为需要实际进入 BigModel Start Plan 的 E2E 补齐 ling JWT。
  *
  * Start Plan 与个人 Coding Plan 共用 OAuth 用户身份，但请求授权读取的是
- * `zcodejwttoken`；只 seed business access token 会让菜单把 Start Plan 判成未认证。
+ * `lingjwttoken`；只 seed business access token 会让菜单把 Start Plan 判成未认证。
  */
 export async function seedBigModelStartPlanCredential() {
   await seedOnboardingDismissedFor(BIGMODEL_E2E_USER_ID);
@@ -187,7 +187,7 @@ export async function seedBigModelStartPlanCredential() {
       id: BIGMODEL_E2E_USER_ID,
       username: "bigmodel-e2e-user",
     }),
-    zcodejwttoken: "e2e-bigmodel-start-plan-jwt",
+    lingjwttoken: "e2e-bigmodel-start-plan-jwt",
   });
 }
 
@@ -253,7 +253,7 @@ export async function seedPersistedModelSelection(params: {
           },
         }),
       );
-      window.localStorage.setItem("zcode-last-agent-provider", appProvider);
+      window.localStorage.setItem("ling-last-agent-provider", appProvider);
     },
     key,
     params,
@@ -317,7 +317,7 @@ export async function waitForLastSelectedAgentConfig(params: {
   } catch {
     const storedAgentPreferences = await browser.execute(() =>
       Object.fromEntries(
-        Object.entries(window.localStorage).filter(([key]) => key.startsWith("zcode-last-agent-")),
+        Object.entries(window.localStorage).filter(([key]) => key.startsWith("ling-last-agent-")),
       ),
     );
     throw new Error(

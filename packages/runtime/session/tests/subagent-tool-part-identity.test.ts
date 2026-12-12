@@ -22,7 +22,7 @@ async function runParentAgentCall(
   subagents: { autoBackgroundMs?: number } = {},
 ) {
   const sessionId = createSessionId(`runtime-agent-part-identity-${crypto.randomUUID()}`);
-  const outputRootDir = await mkdtemp(join(tmpdir(), "zcode-agent-part-identity-"));
+  const outputRootDir = await mkdtemp(join(tmpdir(), "ling-agent-part-identity-"));
   const eventStore = createTestSessionEventStore();
   const sessionStore = createRecordingSubagentSessionStore();
   const parentTurnDone = Promise.withResolvers<void>();
@@ -32,7 +32,7 @@ async function runParentAgentCall(
     {
       mode: "build",
       workingDirectory: "/workspace/project",
-      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「ZCode 当前实现」）。
+      // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「Ling 当前实现」）。
       subagents: { outputRootDir, alwaysBackground: false, ...subagents },
     },
     {

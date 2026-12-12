@@ -11,7 +11,7 @@
     "types": [],
     "paths": {
       "@ling/shared/extension-host": ["../shared/src/extension-host/index.ts"],
-      "@ling/shared/zcode-protocol-v4": ["../shared/src/zcode-protocol-v4/index.ts"]
+      "@ling/shared/ling-protocol-v4": ["../shared/src/ling-protocol-v4/index.ts"]
     }
   },
   "include": ["src"],

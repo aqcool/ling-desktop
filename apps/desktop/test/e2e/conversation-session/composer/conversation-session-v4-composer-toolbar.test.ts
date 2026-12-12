@@ -396,8 +396,8 @@ describe("v4 M5 门禁：composer 工具条与 slash 候选面板", () => {
         const acks = await browser
           .execute(() =>
             JSON.stringify(
-              (window as Window & { __zcodeV4CommandAcksE2E?: unknown[] })
-                .__zcodeV4CommandAcksE2E ?? [],
+              (window as Window & { __lingV4CommandAcksE2E?: unknown[] })
+                .__lingV4CommandAcksE2E ?? [],
             ),
           )
           .catch(() => "acks unavailable");
@@ -452,7 +452,7 @@ describe("v4 M5 门禁：composer 工具条与 slash 候选面板", () => {
 
     // 只点击 Provider、不发送：必须确认 Session 配置，飞书才会立即读到新选择。
     await browser.execute(() => {
-      (window as Window & { __zcodeV4CommandAcksE2E?: unknown[] }).__zcodeV4CommandAcksE2E = [];
+      (window as Window & { __lingV4CommandAcksE2E?: unknown[] }).__lingV4CommandAcksE2E = [];
     });
     await openComposerPicker("model");
     await $(

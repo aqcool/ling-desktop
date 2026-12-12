@@ -10,7 +10,7 @@
 
 import { type ComponentProps, useState, useRef, useEffect } from "react";
 import { cn } from "@/components/lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { motion } from "motion/react";
 
 export default function AIInlineEdit({ className, ...props }: ComponentProps<"form">) {
@@ -114,7 +114,7 @@ export function RewriteReview({
   onAccept: (value: string) => void;
   limit?: number;
 }) {
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   const [result, setResult] = useState<{ value: string; ops: Op[] } | null>(null);
   const [state, setState] = useState<"idle" | "working" | "review" | "error">("idle");
   const request = useRef(0);

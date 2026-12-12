@@ -22,7 +22,7 @@ import { getSession } from "./repositories/sessions.js";
 import { saveSessionEntry } from "./repositories/session-entries.js";
 
 const binding = "pi/history-v1";
-const projection = "zcode.message.v1";
+const projection = "ling.message.v1";
 const stateSchema = z.object({
   staged: z.record(z.string(), z.literal(1)).optional(),
   api: z.string(),
@@ -103,7 +103,7 @@ function append(
     );
   } else if (info.role === "user" && info.source === "fork") {
     const content = parts.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n");
-    if (content) manager.appendCustomMessageEntry("zcode.fork", content, false);
+    if (content) manager.appendCustomMessageEntry("ling.fork", content, false);
   } else if (
     info.role === "user" &&
     (policy === "realUserInput" || info.source === "shared_context")
@@ -293,12 +293,12 @@ type ExtensionEntry = Extract<SessionEntry, { type: "custom" | "custom_message" 
 function isExtension(entry: SessionEntry): entry is ExtensionEntry {
   return (
     (entry.type === "custom" || entry.type === "custom_message") &&
-    !entry.customType.startsWith("zcode.")
+    !entry.customType.startsWith("ling.")
   );
 }
 
 function appendExtension(manager: SessionManager, entry: ExtensionEntry) {
-  if (entry.customType.startsWith("zcode.")) throw new Error("Reserved Pi extension entry");
+  if (entry.customType.startsWith("ling.")) throw new Error("Reserved Pi extension entry");
   if (entry.type === "custom_message")
     manager.appendCustomMessageEntry(entry.customType, entry.content, entry.display, entry.details);
   else manager.appendCustomEntry(entry.customType, entry.data);
@@ -348,7 +348,7 @@ function selectPath(manager: SessionManager, active: MessageWithParts[]) {
     if (leaf) manager.branch(extensionTails(manager).get(leaf)?.at(-1)?.id ?? leaf);
     else manager.resetLeaf();
     // Pi 重开时默认选取最后一行，纯切换也需要持久化新叶子。
-    if (count === active.length) manager.appendCustomEntry("zcode.branch", manager.getSessionId());
+    if (count === active.length) manager.appendCustomEntry("ling.branch", manager.getSessionId());
   }
   return count;
 }
@@ -548,7 +548,7 @@ export class PiHistory {
       );
       const byDesktopId = new Map<string, SessionMessageEntry>();
       for (const entry of entries) {
-        if (entry.type !== "custom" || entry.customType !== "zcode.desktop-reference") continue;
+        if (entry.type !== "custom" || entry.customType !== "ling.desktop-reference") continue;
         const binding = z.object({ messageId: z.string(), nativeId: z.string() }).parse(entry.data);
         const native = byNativeId.get(binding.nativeId);
         if (native) byDesktopId.set(binding.messageId, native);
@@ -612,7 +612,7 @@ export class PiHistory {
         for (const entry of batch) appendExtension(manager, entry);
       for (const entry of pending) appendExtension(manager, entry);
       for (const entry of entries)
-        if (entry.type === "custom" && entry.customType !== "zcode.desktop-reference")
+        if (entry.type === "custom" && entry.customType !== "ling.desktop-reference")
           appendExtension(manager, entry);
       const raw = lines([manager.getHeader(), ...manager.getEntries()]);
       const digest = hash(raw);

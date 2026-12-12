@@ -9,7 +9,7 @@ import { runAsPlugin } from "#src/extension-host/runtime.js";
 // 用低层 Server：插件给的 inputSchema 是普通 JSON Schema，宿主原样放进 tools/list，不替插件校验入参。
 // resources/subscribe 由宿主应答；订阅记账与 view.notify 的过滤在 viewHost（请求层），两种写法共用。
 
-const SERVER_INFO = { name: "zcode-extension-view", version: "1" } as const;
+const SERVER_INFO = { name: "ling-extension-view", version: "1" } as const;
 const DEFAULT_RESOURCE_MIME_TYPE = "text/plain";
 
 function describe(error: unknown): string {

@@ -41,7 +41,7 @@ import {
   TID_BROWSER_RESPONSIVE_BUTTON,
   TID_BROWSER_RECENT_VISITS,
 } from "@ling/shared/test-ids";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type { BrowserVisitRecord } from "@/store/browserRecentVisitsStore.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { ActionButton, Button } from "@/components/ui/button.js";
@@ -373,7 +373,7 @@ function BrowserRecentVisits({
   onRemove?: (url: string) => void;
   visits: BrowserVisitRecord[];
 }) {
-  const { locale } = useZCodeIntl();
+  const { locale } = useLingIntl();
   const timeFormatter = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }),
     [locale],

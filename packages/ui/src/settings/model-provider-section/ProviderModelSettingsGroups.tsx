@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRightIcon } from "lucide-react";
 import { ActionButton } from "@/components/ui/button.js";
 import type { ModelConfigObject } from "@ling/provider";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type {
   ProviderModelDraftValues,
   ProviderModelDraftCommitResult,
@@ -38,7 +38,7 @@ export function ProviderModelReasoningSettings({
   overrideFields?: ReadonlySet<string>;
   onDraftChange: (patch: Partial<ProviderModelDraftValues>) => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
 
   return (
     <ModelSettingsGroup group="reasoning">
@@ -102,7 +102,7 @@ export function ModelEditorAdvanced({
   validationAttempt: number;
   children: ReactNode;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const ref = useRef<HTMLDivElement>(null);
   const contentId = useId();
   const [expanded, setExpanded] = useState(false);

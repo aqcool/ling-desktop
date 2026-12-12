@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SessionId, SessionInputRecord, SessionStorePort } from "@ling/contracts";
-import { lookupGlobalCreateSessionCommand } from "../src/zcode-protocol-v4/create-session-command-fact.js";
+import { lookupGlobalCreateSessionCommand } from "../src/ling-protocol-v4/create-session-command-fact.js";
 
 const sessionId = "session-created-first" as SessionId;
 

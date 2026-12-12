@@ -23,12 +23,12 @@ const OFFICIAL_BUILTIN_PLUGIN_NAMES = new Set([
   "skill-creator",
   "plugin-creator",
   "superpowers",
-  "zcode-guide",
+  "ling-guide",
 ]);
 
 const OFFICIAL_PLUGIN_PATH_MARKERS = [
-  "/zcode-plugins-official/",
-  "\\zcode-plugins-official\\",
+  "/ling-plugins-official/",
+  "\\ling-plugins-official\\",
   "/android-emulator-plugin/",
   "/browser-use-plugin/",
   "/design-plugin/",
@@ -41,7 +41,7 @@ const OFFICIAL_PLUGIN_PATH_MARKERS = [
   "/skill-creator-plugin/",
   "/plugin-creator-plugin/",
   "/superpowers-plugin/",
-  "/zcode-guide-plugin/",
+  "/ling-guide-plugin/",
 ];
 
 // 内置 Skill 描述只有中英两套；其它界面语言用英文。
@@ -55,7 +55,7 @@ const BUILTIN_SKILL_DESCRIPTIONS: Record<string, Record<"zh-CN" | "en-US", strin
     "en-US": "Use before any creative work, including creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements, and design before implementation.",
   },
   "control-browser": {
-    "zh-CN": "控制 ZCode 内置浏览器，用于打开、检查、点击、输入、截图或验证网页和本地开发页面。",
+    "zh-CN": "控制 Ling 内置浏览器，用于打开、检查、点击、输入、截图或验证网页和本地开发页面。",
     "en-US": "Control LING's built-in browser to open, inspect, click, type, screenshot, or verify webpages and local development targets.",
   },
   "design": {
@@ -111,8 +111,8 @@ const BUILTIN_SKILL_DESCRIPTIONS: Record<string, Record<"zh-CN" | "en-US", strin
     "en-US": "Use when completing tasks, implementing major features, or before merging to verify work meets requirements.",
   },
   "plugin-creator": {
-    "zh-CN": "创建、校验 ZCode 插件，并指导本地安装与更新。",
-    "en-US": "Create and validate ZCode plugins, and guide local installation and updates.",
+    "zh-CN": "创建、校验 Ling 插件，并指导本地安装与更新。",
+    "en-US": "Create and validate Ling plugins, and guide local installation and updates.",
   },
   "skill-creator": {
     "zh-CN": "创建新技能、编辑现有技能并迭代措辞。适用于从零编写 SKILL.md、改进已有技能、把重复工作流沉淀为可复用技能，或优化技能描述以提升触发可靠性。",
@@ -143,8 +143,8 @@ const BUILTIN_SKILL_DESCRIPTIONS: Record<string, Record<"zh-CN" | "en-US", strin
     "en-US": "Use before claiming work is complete, fixed, or passing. Requires running verification commands and confirming output before success claims.",
   },
   "web-gui-tester": {
-    "zh-CN": "使用 ZCode Browser Use 对网页和本地 Web 前端执行纯 GUI 黑盒测试，通过真实用户交互、DOM 语义证据和截图验证功能、交互与响应式布局。",
-    "en-US": "Run pure GUI black-box tests against websites and local web frontends with ZCode Browser Use, combining real user interactions, semantic DOM evidence, and inspected screenshots.",
+    "zh-CN": "使用 Ling Browser Use 对网页和本地 Web 前端执行纯 GUI 黑盒测试，通过真实用户交互、DOM 语义证据和截图验证功能、交互与响应式布局。",
+    "en-US": "Run pure GUI black-box tests against websites and local web frontends with Ling Browser Use, combining real user interactions, semantic DOM evidence, and inspected screenshots.",
   },
   "writing-plans": {
     "zh-CN": "已有规格或多步骤任务需求，在动代码前用于编写实现计划。",

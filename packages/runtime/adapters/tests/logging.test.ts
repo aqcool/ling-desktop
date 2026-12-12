@@ -25,7 +25,7 @@ describe("Node logging adapter", () => {
   });
 
   it("writes structured JSONL and redacts sensitive context keys", async () => {
-    const logDir = await mkdtemp(join(tmpdir(), "zcode-log-"));
+    const logDir = await mkdtemp(join(tmpdir(), "ling-log-"));
 
     try {
       const logger = createNodeLoggerFactory({ logDir, minLevel: LogLevel.Debug })
@@ -45,7 +45,7 @@ describe("Node logging adapter", () => {
 
       const files = await readdir(logDir);
       expect(files).toHaveLength(1);
-      expect(files[0]).toMatch(/^zcode-\d{4}-\d{2}-\d{2}\.jsonl$/);
+      expect(files[0]).toMatch(/^ling-\d{4}-\d{2}-\d{2}\.jsonl$/);
 
       const content = await readFile(join(logDir, files[0]!), "utf8");
       const entry = JSON.parse(content.trim()) as {
@@ -67,7 +67,7 @@ describe("Node logging adapter", () => {
   });
 
   it("does not throw when the log sink cannot be written", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-log-fail-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-log-fail-"));
     const fileAsDirectory = join(tempRoot, "not-a-directory");
 
     try {
@@ -81,7 +81,7 @@ describe("Node logging adapter", () => {
   });
 
   it("swallows injected fs faults before JSONL append", async () => {
-    const logDir = await mkdtemp(join(tmpdir(), "zcode-log-fault-"));
+    const logDir = await mkdtemp(join(tmpdir(), "ling-log-fault-"));
 
     setStorageFsFaultInjectorForTests(
       createStorageFsFaultInjector([
@@ -105,7 +105,7 @@ describe("Node logging adapter", () => {
   });
 
   it("swallows injected fs faults before log directory creation", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-log-fault-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-log-fault-"));
     const logDir = join(tempRoot, "logs");
 
     setStorageFsFaultInjectorForTests(
@@ -130,7 +130,7 @@ describe("Node logging adapter", () => {
   });
 
   it("defaults to debug logging in development mode", async () => {
-    const logDir = await mkdtemp(join(tmpdir(), "zcode-log-dev-"));
+    const logDir = await mkdtemp(join(tmpdir(), "ling-log-dev-"));
 
     try {
       const logger = createNodeLoggerFactory({
@@ -152,7 +152,7 @@ describe("Node logging adapter", () => {
   });
 
   it("ignores ambient NODE_ENV when resolving development logging", async () => {
-    const logDir = await mkdtemp(join(tmpdir(), "zcode-log-node-env-ignored-"));
+    const logDir = await mkdtemp(join(tmpdir(), "ling-log-node-env-ignored-"));
 
     try {
       const logger = createNodeLoggerFactory({
@@ -170,7 +170,7 @@ describe("Node logging adapter", () => {
   });
 
   it("ignores LING_LOG_LEVEL so development mode keeps debug logging", async () => {
-    const logDir = await mkdtemp(join(tmpdir(), "zcode-log-dev-env-ignored-"));
+    const logDir = await mkdtemp(join(tmpdir(), "ling-log-dev-env-ignored-"));
 
     try {
       const logger = createNodeLoggerFactory({
@@ -192,7 +192,7 @@ describe("Node logging adapter", () => {
   });
 
   it("writes error cause chains with redacted diagnostic context", async () => {
-    const logDir = await mkdtemp(join(tmpdir(), "zcode-log-cause-"));
+    const logDir = await mkdtemp(join(tmpdir(), "ling-log-cause-"));
 
     try {
       const logger = createNodeLoggerFactory({ logDir, minLevel: LogLevel.Debug })
@@ -258,15 +258,15 @@ describe("Node logging adapter", () => {
     }
   });
 
-  it("cleans only zcode JSONL logs older than the retention window", async () => {
-    const logDir = await mkdtemp(join(tmpdir(), "zcode-log-retention-"));
+  it("cleans only ling JSONL logs older than the retention window", async () => {
+    const logDir = await mkdtemp(join(tmpdir(), "ling-log-retention-"));
 
     try {
       await Promise.all([
-        writeFile(join(logDir, "zcode-2026-05-01.jsonl"), "old\n"),
-        writeFile(join(logDir, "zcode-2026-05-02.jsonl"), "cutoff\n"),
-        writeFile(join(logDir, "zcode-2026-05-08.jsonl"), "today\n"),
-        writeFile(join(logDir, "zcode-2026-04-30.txt"), "other\n"),
+        writeFile(join(logDir, "ling-2026-05-01.jsonl"), "old\n"),
+        writeFile(join(logDir, "ling-2026-05-02.jsonl"), "cutoff\n"),
+        writeFile(join(logDir, "ling-2026-05-08.jsonl"), "today\n"),
+        writeFile(join(logDir, "ling-2026-04-30.txt"), "other\n"),
         writeFile(join(logDir, "other-2026-04-30.jsonl"), "other\n"),
       ]);
 
@@ -277,13 +277,13 @@ describe("Node logging adapter", () => {
 
       await expect(readdir(logDir).then((files) => files.sort())).resolves.toEqual([
         "other-2026-04-30.jsonl",
-        "zcode-2026-04-30.txt",
-        "zcode-2026-05-02.jsonl",
-        "zcode-2026-05-08.jsonl",
+        "ling-2026-04-30.txt",
+        "ling-2026-05-02.jsonl",
+        "ling-2026-05-08.jsonl",
       ]);
       expect(result).toMatchObject({
         cutoffDate: "2026-05-02",
-        deletedFiles: ["zcode-2026-05-01.jsonl"],
+        deletedFiles: ["ling-2026-05-01.jsonl"],
         failedFiles: [],
         retentionDays: 7,
         scannedFiles: 3,
@@ -295,7 +295,7 @@ describe("Node logging adapter", () => {
   });
 
   it("schedules retention cleanup once with the startup delay and unrefs the timer", async () => {
-    const logDir = await mkdtemp(join(tmpdir(), "zcode-log-schedule-"));
+    const logDir = await mkdtemp(join(tmpdir(), "ling-log-schedule-"));
     const factory = createNodeLoggerFactory({ logDir });
     const timer = {
       unrefCalls: 0,

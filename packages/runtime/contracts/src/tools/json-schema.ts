@@ -10,7 +10,7 @@ export const TOOL_JSON_SCHEMA_VERSION = "https://json-schema.org/draft/2020-12/s
 // anyOf / allOf 分支上的临时标记，值是 undefined。zod 会把只有 type 的分支合并成 `type: [...]`，
 // 带上这个键后分支不再是“只有 type”，保留 `anyOf: [{type}, {type: "null"}]` 的形状；
 // zod 生成结束时做一次 JSON 序列化，值为 undefined 的键随之消失。
-const KEEP_BRANCH_KEY = "x-zcode-keep-branch";
+const KEEP_BRANCH_KEY = "x-ling-keep-branch";
 
 type ZodNode = z.core.$ZodType;
 type JsonNode = Record<string, unknown>;

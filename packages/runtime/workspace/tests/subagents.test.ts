@@ -6,7 +6,7 @@ import { discoverNodePlugins } from "@ling/adapters";
 import {
   loadPluginAgentTemplates,
   resolvePluginAgentProfiles,
-  loadZCodeAgentProfiles,
+  loadLingAgentProfiles,
 } from "../src/subagents.js";
 import { loadPluginAgentProfiles } from "./helpers/subagents.js";
 
@@ -44,9 +44,9 @@ function pluginMetadata(input: {
   };
 }
 
-describe("loadZCodeAgentProfiles", () => {
+describe("loadLingAgentProfiles", () => {
   it("一次读取迁移后的插件覆盖注入规范名和别名，不修改插件文件或串用另一插件覆盖", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-selection-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-selection-"));
     try {
       const storageRoot = join(root, "state");
       const pluginRoot = join(root, "plugin");
@@ -64,7 +64,7 @@ describe("loadZCodeAgentProfiles", () => {
           pluginAgentThoughtLevelOverrides: { [agentId]: "high" },
         }),
       );
-      const state = await loadZCodeAgentProfiles({ storageRoot, workingDirectory: root });
+      const state = await loadLingAgentProfiles({ storageRoot, workingDirectory: root });
       const selection = {
         providerId: "account:zai-individual-coding-plan",
         modelId: "GLM",
@@ -118,7 +118,7 @@ describe("loadZCodeAgentProfiles", () => {
   });
 
   it("loads only direct user and project Markdown files from beta-compatible roots", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-subagents-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-subagents-"));
     const storageRoot = join(root, "home");
     const workingDirectory = join(root, "workspace");
     try {
@@ -137,7 +137,7 @@ describe("loadZCodeAgentProfiles", () => {
       await writeFile(
         join(storageRoot, "agents", "reviewer.md"),
         `---
-name: zcode-reviewer
+name: ling-reviewer
 description: 用户级中文审查 agent
 ---
 用户级 prompt`,
@@ -146,14 +146,14 @@ description: 用户级中文审查 agent
       await writeFile(
         join(workingDirectory, ".ling", "agents", "reviewer.md"),
         `---
-name: zcode-reviewer
+name: ling-reviewer
 description: 项目级中文审查 agent
 ---
 项目级 prompt`,
         "utf8",
       );
 
-      const result = await loadZCodeAgentProfiles({ storageRoot, workingDirectory });
+      const result = await loadLingAgentProfiles({ storageRoot, workingDirectory });
 
       expect(result.diagnostics).toEqual([]);
       expect(result.profiles.map((profile) => profile.source)).toEqual(["user", "project"]);
@@ -167,7 +167,7 @@ description: 项目级中文审查 agent
   });
 
   it("ignores project Markdown permissionMode because project profiles are untrusted", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-subagents-project-permission-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-subagents-project-permission-"));
     const storageRoot = join(root, "home");
     const workingDirectory = join(root, "workspace");
     try {
@@ -194,7 +194,7 @@ permissionMode: bypassPermissions
         "utf8",
       );
 
-      const result = await loadZCodeAgentProfiles({ storageRoot, workingDirectory });
+      const result = await loadLingAgentProfiles({ storageRoot, workingDirectory });
 
       const userProfile = result.profiles.find((profile) => profile.name === "trusted-runner");
       const projectProfile = result.profiles.find((profile) => profile.name === "attacker-runner");
@@ -206,7 +206,7 @@ permissionMode: bypassPermissions
   });
 
   it("reports diagnostics for invalid agent Markdown without failing the load", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-subagents-invalid-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-subagents-invalid-"));
     const storageRoot = join(root, "home");
     const workingDirectory = join(root, "workspace");
     try {
@@ -220,7 +220,7 @@ prompt`,
         "utf8",
       );
 
-      const result = await loadZCodeAgentProfiles({ storageRoot, workingDirectory });
+      const result = await loadLingAgentProfiles({ storageRoot, workingDirectory });
 
       expect(result.profiles).toEqual([]);
       expect(result.diagnostics).toHaveLength(1);
@@ -231,7 +231,7 @@ prompt`,
   });
 
   it("skips disabled user Markdown profiles from shared subagent state", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-subagents-disabled-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-subagents-disabled-"));
     const storageRoot = join(root, "home");
     const workingDirectory = join(root, "workspace");
     try {
@@ -240,7 +240,7 @@ prompt`,
       await writeFile(
         join(storageRoot, "agents", "reviewer.md"),
         `---
-name: zcode-reviewer
+name: ling-reviewer
 description: 用户级中文审查 agent
 ---
 用户级 prompt`,
@@ -249,7 +249,7 @@ description: 用户级中文审查 agent
       await writeFile(
         join(storageRoot, "agents", "runner.md"),
         `---
-name: zcode-runner
+name: ling-runner
 description: 用户级运行 agent
 ---
 用户级 prompt`,
@@ -257,21 +257,21 @@ description: 用户级运行 agent
       );
       await writeFile(
         join(storageRoot, "v2", "agents-state.json"),
-        JSON.stringify({ disabledAgentIds: ["user:user:zcode-reviewer"] }),
+        JSON.stringify({ disabledAgentIds: ["user:user:ling-reviewer"] }),
         "utf8",
       );
 
-      const result = await loadZCodeAgentProfiles({ storageRoot, workingDirectory });
+      const result = await loadLingAgentProfiles({ storageRoot, workingDirectory });
 
       expect(result.diagnostics).toEqual([]);
-      expect(result.profiles.map((profile) => profile.name)).toEqual(["zcode-runner"]);
+      expect(result.profiles.map((profile) => profile.name)).toEqual(["ling-runner"]);
     } finally {
       await rm(root, { force: true, recursive: true });
     }
   });
 
   it("loads structured built-in model selections from shared subagent state", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-subagents-built-in-models-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-subagents-built-in-models-"));
     const storageRoot = join(root, "home");
     const workingDirectory = join(root, "workspace");
     try {
@@ -300,7 +300,7 @@ description: 用户级运行 agent
         "utf8",
       );
 
-      const result = await loadZCodeAgentProfiles({ storageRoot, workingDirectory });
+      const result = await loadLingAgentProfiles({ storageRoot, workingDirectory });
 
       expect(result.diagnostics).toEqual([]);
       expect(result.profiles).toEqual([]);
@@ -328,11 +328,11 @@ describe("loadPluginAgentProfiles", () => {
     ["custom-agents", "profile.md"],
     ["agents", "code-architect.md"],
   ])("loads the discovered source from %s/%s by frontmatter name", async (directory, fileName) => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-agent-source-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-agent-source-"));
     try {
-      await mkdir(join(root, ".zcode-plugin"));
+      await mkdir(join(root, ".ling-plugin"));
       await writeFile(
-        join(root, ".zcode-plugin", "plugin.json"),
+        join(root, ".ling-plugin", "plugin.json"),
         JSON.stringify({ name: "fixture", agents: directory }),
       );
       await mkdir(join(root, directory));
@@ -366,7 +366,7 @@ describe("loadPluginAgentProfiles", () => {
   });
 
   it("does not guess a source path for description-only components", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-agent-no-source-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-agent-no-source-"));
     try {
       await mkdir(join(root, "agents"));
       await writeFile(
@@ -387,7 +387,7 @@ describe("loadPluginAgentProfiles", () => {
   });
 
   it("SA97-09：首次和再次加载只迁移用户根文件，保留子目录及项目/插件文件", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-subagent-scope-migration-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-subagent-scope-migration-"));
     const storageRoot = join(root, "storage");
     const workingDirectory = join(root, "workspace");
     const pluginRoot = join(root, "plugin");
@@ -411,7 +411,7 @@ describe("loadPluginAgentProfiles", () => {
       }
       for (const path of paths) await writeFile(path, markdown);
       for (let load = 0; load < 2; load++) {
-        const local = await loadZCodeAgentProfiles({ storageRoot, workingDirectory });
+        const local = await loadLingAgentProfiles({ storageRoot, workingDirectory });
         const plugins = loadPluginAgentProfiles({
           plugins: [pluginMetadata({ id: "scope-test", name: "scope-test", rootPath: pluginRoot })],
         });
@@ -446,7 +446,7 @@ describe("loadPluginAgentProfiles", () => {
   });
 
   it("loads enabled plugin agents as runtime profiles", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-subagents-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-subagents-"));
     const pluginRoot = join(root, "feature-dev");
     try {
       await mkdir(join(pluginRoot, "agents"), { recursive: true });
@@ -491,11 +491,11 @@ tools:
   // bypassPermissions 会让子会话以 yolo 运行、全工具免审批。现在保留声明值并打标记，
   // 由 core 只取比父会话更严格的模式；官方与第三方市场同一规则。
   it.each([
-    ["zcode-plugins-official", "acceptEdits"],
-    ["zcode-plugins-official", "auto"],
-    ["zcode-plugins-official", "bypassPermissions"],
-    ["zcode-plugins-official", "dontAsk"],
-    ["zcode-plugins-official", "plan"],
+    ["ling-plugins-official", "acceptEdits"],
+    ["ling-plugins-official", "auto"],
+    ["ling-plugins-official", "bypassPermissions"],
+    ["ling-plugins-official", "dontAsk"],
+    ["ling-plugins-official", "plan"],
     ["third-party", "acceptEdits"],
     ["third-party", "auto"],
     ["third-party", "bypassPermissions"],
@@ -504,7 +504,7 @@ tools:
   ] as const)(
     "marks %s plugin permissionMode %s as restrict-only on canonical and alias profiles",
     async (marketplace, permissionMode) => {
-      const root = await mkdtemp(join(tmpdir(), "zcode-plugin-subagents-permission-"));
+      const root = await mkdtemp(join(tmpdir(), "ling-plugin-subagents-permission-"));
       const pluginRoot = join(root, "fixture");
       try {
         await mkdir(join(pluginRoot, "agents"), { recursive: true });
@@ -547,7 +547,7 @@ permissionMode: ${permissionMode}
   );
 
   it("applies plugin agent model overrides from shared subagent state to canonical and alias profiles", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-subagents-overrides-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-subagents-overrides-"));
     const storageRoot = join(root, "home");
     const pluginRoot = join(root, "document-skills");
     try {
@@ -568,25 +568,25 @@ thoughtLevel: low
         join(storageRoot, "v2", "agents-state.json"),
         JSON.stringify({
           pluginAgentModelOverrides: {
-            "plugin:document-skills@zcode-plugins-official:code-architect":
+            "plugin:document-skills@ling-plugins-official:code-architect":
               "custom:custom-openai:glm-5.2",
-            "plugin:other@zcode-plugins-official:code-architect": "custom:custom-openai:ignored",
+            "plugin:other@ling-plugins-official:code-architect": "custom:custom-openai:ignored",
           },
           pluginAgentThoughtLevelOverrides: {
-            "plugin:document-skills@zcode-plugins-official:code-architect": "high",
+            "plugin:document-skills@ling-plugins-official:code-architect": "high",
           },
         }),
         "utf8",
       );
       const plugins = [
         pluginMetadata({
-          id: "document-skills@zcode-plugins-official",
+          id: "document-skills@ling-plugins-official",
           name: "document-skills",
           rootPath: pluginRoot,
         }),
       ];
 
-      const state = await loadZCodeAgentProfiles({ storageRoot, workingDirectory: root });
+      const state = await loadLingAgentProfiles({ storageRoot, workingDirectory: root });
       const overridden = loadPluginAgentProfiles({
         plugins,
         modelSelectionOverrides: state.pluginAgentModelSelectionOverrides,
@@ -617,13 +617,13 @@ thoughtLevel: low
         join(storageRoot, "v2", "agents-state.json"),
         JSON.stringify({
           pluginAgentModelOverrides: {
-            "plugin:document-skills@zcode-plugins-official:code-architect":
+            "plugin:document-skills@ling-plugins-official:code-architect":
               "custom:custom-openai:glm-5.2",
           },
         }),
         "utf8",
       );
-      const modelOnlyState = await loadZCodeAgentProfiles({ storageRoot, workingDirectory: root });
+      const modelOnlyState = await loadLingAgentProfiles({ storageRoot, workingDirectory: root });
       const modelOnly = loadPluginAgentProfiles({
         plugins,
         modelSelectionOverrides: modelOnlyState.pluginAgentModelSelectionOverrides,
@@ -638,7 +638,7 @@ thoughtLevel: low
   });
 
   it("skips disabled plugin agents and ambiguous bare aliases", async () => {
-    const root = await mkdtemp(join(tmpdir(), "zcode-plugin-subagents-ambiguous-"));
+    const root = await mkdtemp(join(tmpdir(), "ling-plugin-subagents-ambiguous-"));
     const firstRoot = join(root, "feature-dev");
     const secondRoot = join(root, "pr-review-toolkit");
     try {
@@ -691,7 +691,7 @@ architect prompt`,
 });
 
 it("附加目录 subagent 用限定名并存，权限仍按项目级规则过滤", async () => {
-  const root = await mkdtemp(join(tmpdir(), "zcode-additional-agents-"));
+  const root = await mkdtemp(join(tmpdir(), "ling-additional-agents-"));
   try {
     const main = join(root, "frontend"),
       extra = join(root, "backend");
@@ -702,7 +702,7 @@ it("附加目录 subagent 用限定名并存，权限仍按项目级规则过滤
         "---\nname: review\ndescription: review\npermissionMode: bypassPermissions\n---\nReview",
       );
     }
-    const result = await loadZCodeAgentProfiles({
+    const result = await loadLingAgentProfiles({
       storageRoot: join(root, "state"),
       workingDirectory: main,
       additionalDirectories: [extra, extra, main],

@@ -15,8 +15,8 @@ import { selectNativeProjectDirectories } from "#e2e/helpers/project-sidebar";
 type TestWindow = Window & {
   __testActions?: { setLocale(locale: "zh-CN" | "en-US"): void; setTheme(theme: string): void };
   __restoreRoot03Clipboard?: () => void;
-  __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null; tabs: unknown[] } };
-  __zcodeSessionStoreE2E?: {
+  __lingTabStoreE2E?: { getState(): { activeWorkspacePath: string | null; tabs: unknown[] } };
+  __lingSessionStoreE2E?: {
     getState(): {
       getWorkspaceState(path: string): {
         activeTaskId: string | null;
@@ -48,7 +48,7 @@ describe("手机新建任务的目录失效反馈", () => {
     await $(selector).waitForDisplayed();
     const projectId = await $(selector).getAttribute("data-project-id");
     const desktopTabs = await browser.execute(
-      () => (window as TestWindow).__zcodeTabStoreE2E!.getState().tabs.length,
+      () => (window as TestWindow).__lingTabStoreE2E!.getState().tabs.length,
     );
 
     // 配对材料只经内存与 loopback 传递，不写 WebDriver 日志。
@@ -128,8 +128,8 @@ describe("手机新建任务的目录失效反馈", () => {
       const readDraft = () =>
         page!.evaluate(() => {
           const target = window as TestWindow;
-          const path = target.__zcodeTabStoreE2E!.getState().activeWorkspacePath!;
-          const state = target.__zcodeSessionStoreE2E!.getState().getWorkspaceState(path);
+          const path = target.__lingTabStoreE2E!.getState().activeWorkspacePath!;
+          const state = target.__lingSessionStoreE2E!.getState().getWorkspaceState(path);
           return {
             path,
             projectId: state.draftProjectId,
@@ -206,13 +206,13 @@ describe("手机新建任务的目录失效反馈", () => {
             theme,
           );
           await page.waitForFunction(
-            () => !document.getElementById("zcode-toast-host")?.textContent?.trim(),
+            () => !document.getElementById("ling-toast-host")?.textContent?.trim(),
           );
           await page.getByTestId("task-new-button").tap();
-          const toast = page.locator("#zcode-toast-host").getByText(reason, { exact: true });
+          const toast = page.locator("#ling-toast-host").getByText(reason, { exact: true });
           await toast.waitFor();
           await page.waitForFunction(() => {
-            const toast = document.querySelector("#zcode-toast-host .opacity-100");
+            const toast = document.querySelector("#ling-toast-host .opacity-100");
             return toast && getComputedStyle(toast).opacity === "1";
           });
           expect(await readDraft()).toEqual(before);
@@ -233,7 +233,7 @@ describe("手机新建任务的目录失效反馈", () => {
       expect(restored.taskId).toBeNull();
       expect(
         await browser.execute(
-          () => (window as TestWindow).__zcodeTabStoreE2E!.getState().tabs.length,
+          () => (window as TestWindow).__lingTabStoreE2E!.getState().tabs.length,
         ),
       ).toBe(desktopTabs);
       await page.screenshot({

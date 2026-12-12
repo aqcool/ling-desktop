@@ -3,8 +3,8 @@
 在仓库根目录执行。两条命令都不访问网络或用户的插件存储：
 
 ```sh
-pnpm exec tsx tools/zcode-cli/packages/bootstrap/tests/data/plugin-discovery-search/evaluate.mjs
-pnpm exec tsx tools/zcode-cli/packages/bootstrap/tests/data/plugin-discovery-search/evaluate.mjs --performance
+pnpm exec tsx tools/ling-cli/packages/bootstrap/tests/data/plugin-discovery-search/evaluate.mjs
+pnpm exec tsx tools/ling-cli/packages/bootstrap/tests/data/plugin-discovery-search/evaluate.mjs --performance
 ```
 
 **样本。** 2026-11-02 冻结了一份实际安装的官方市场合并目录，原文件 SHA-256 为

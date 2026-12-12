@@ -105,21 +105,21 @@ import type {
 import type {
   BackgroundBashOutputResult,
   SubagentRuntimeConfig,
-  ZCodeModelOption,
+  LingModelOption,
 } from "@ling/shared";
 import type { McpAppsToolVisibility } from "@ling/shared/mcp-apps";
 import type { EffectiveModelSelectionResult } from "@ling/shared/model-selection";
 import type {
   WorkspaceHookReviewDecision,
   WorkspaceHookTrustRevokeTarget,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import type { ModelProviderSourceTitle } from "../model-config.js";
-import type { ZCodeInstalledPluginData } from "../plugins.js";
+import type { LingInstalledPluginData } from "../plugins.js";
 import type { SessionTranscriptMessage } from "../session-transcript.js";
 import type { NodeReplBrowserBroker } from "./node-repl-browser-broker.js";
 import type { ProviderRegistryModelSource } from "./provider-registry-model-runtime.js";
 import type { WorkspaceHookReviewCommandResult } from "./workspace-hook-review-controller.js";
-export type { ZCodeModelOption } from "@ling/shared";
+export type { LingModelOption } from "@ling/shared";
 
 export interface WorkspaceHookReviewHostContext {
   taskId: string;
@@ -142,9 +142,9 @@ export type RevokeWorkspaceHookTrustInput =
   | WorkspaceHookTrustRevokeTarget;
 
 /** 新 Session 可使用 Environment 默认选择；恢复 Session 允许保持未绑定，不补默认模型。 */
-export type ZCodeAppRuntimeConfigInput = AgentRuntimeConfig;
+export type LingAppRuntimeConfigInput = AgentRuntimeConfig;
 
-export interface ZCodeAppOptions {
+export interface LingAppOptions {
   /** 仅由本地桌面协议进程装配，输入及项目配置无法更改。 */
   desktopPi?: typeof import("@ling/pi-runtime").runDesktopSession;
   /** 独立 CLI 的配置菜单编辑输入默认值；其他装配保留显式 Session 配置语义。 */
@@ -163,7 +163,7 @@ export interface ZCodeAppOptions {
   resume?: boolean;
   version?: string;
   traceContext?: TraceContext;
-  runtimeConfig?: ZCodeAppRuntimeConfigInput;
+  runtimeConfig?: LingAppRuntimeConfigInput;
   /**
    * stdio 协议模式的 agent 进程由 Electron host 拉起，模型服务需要看到 electron 来源。
    * 普通 CLI 不传，继续使用 cli 默认值。
@@ -331,15 +331,15 @@ export interface ResumeOptions {
   persistedMessages?: MessageWithParts[];
 }
 
-export interface ZCodePluginSetResult {
+export interface LingPluginSetResult {
   enabled: boolean;
   path: string;
   plugin: PluginMetadata;
 }
 
-export interface ZCodePluginUninstallResult {
+export interface LingPluginUninstallResult {
   // null 表示该 plugin id 当前未安装（幂等 no-op），调用方据此提示"未安装"。
-  removed: ZCodeInstalledPluginData | null;
+  removed: LingInstalledPluginData | null;
 }
 
 export interface SetLocaleResult {
@@ -350,7 +350,7 @@ export interface SetLocaleResult {
   traceId: TraceContext["traceId"];
 }
 
-export interface ZCodeApp {
+export interface LingApp {
   readonly sessionId: SessionId;
   readonly traceId: string;
   readonly runtime: AgentRuntime;
@@ -381,9 +381,9 @@ export interface ZCodeApp {
   getMode(): CollaborationMode;
   getModel(): string;
   /** current-only 协议快照精确读取当前 Registry 模型，避免枚举整个目录。 */
-  getCurrentModelOption?(): ZCodeModelOption | undefined;
+  getCurrentModelOption?(): LingModelOption | undefined;
   /** 只读 Registry 元数据；不要求选项完整，也不绑定执行模型。 */
-  getModelOption?(selection: ModelSelection): ZCodeModelOption | undefined;
+  getModelOption?(selection: ModelSelection): LingModelOption | undefined;
   getLocale(): SupportedLocale;
   getTheme(): UiThemePreference;
   getDefaultThoughtLevel(): string | undefined;
@@ -392,7 +392,7 @@ export interface ZCodeApp {
   readSubagents(input?: {
     endedCursor?: string;
     endedLimit?: number;
-  }): Promise<import("@ling/shared").ZCodeSessionSubagentsResult>;
+  }): Promise<import("@ling/shared").LingSessionSubagentsResult>;
   readSubagentTranscript(
     childSessionId: string,
   ): Promise<import("./subagent-observation.js").SubagentTranscriptSnapshot>;
@@ -444,11 +444,11 @@ export interface ZCodeApp {
     kind?: InputHistoryKind,
   ): Promise<InputHistoryEntry | null>;
   recallPreviousInputHistory(skip?: number): Promise<InputHistoryEntry | null>;
-  listModels(): ZCodeModelOption[];
+  listModels(): LingModelOption[];
   listThoughtLevels(): string[];
   listPlugins(): Promise<PluginLoadOutcome>;
-  setPluginEnabled(plugin: string, enabled: boolean): Promise<ZCodePluginSetResult>;
-  uninstallPlugin(plugin: string): Promise<ZCodePluginUninstallResult>;
+  setPluginEnabled(plugin: string, enabled: boolean): Promise<LingPluginSetResult>;
+  uninstallPlugin(plugin: string): Promise<LingPluginUninstallResult>;
   /**
    * Session 冻结的 Plugin 身份 catalog。
    * 在 App 创建时由 resolveStartupPlugins 结果构建一次，之后只读；
@@ -885,7 +885,7 @@ export interface ResolveLatestSessionOptions {
   sessionStore?: SessionStorePort;
 }
 
-export interface RunZCodeProtocolAgentOptions {
+export interface RunLingProtocolAgentOptions {
   desktopPi?: typeof import("@ling/pi-runtime").runDesktopSession;
   /** 入口拥有退出时限；bootstrap 只编排取消和资源清理，不直接退出进程。 */
   lifecycle?: {
@@ -904,7 +904,7 @@ export interface RunZCodeProtocolAgentOptions {
   version?: string;
 }
 
-export interface ListZCodeSessionsOptions {
+export interface ListLingSessionsOptions {
   directory?: string;
   env?: NodeJS.ProcessEnv;
   limit?: number;

@@ -1,7 +1,7 @@
 // TransactionalMap：原子事件事务里共享的大侧表（docs/v4-refactor/02-projection.md「原子事件事务」）。
 // 回滚后内容与迭代顺序都必须回到事务开始时；提交后保留事务内的写入，与在副本上做同样操作的结果相同。
 import { describe, expect, it, vi } from "vitest";
-import { TransactionalMap } from "../src/zcode-protocol-v4/product-projection.js";
+import { TransactionalMap } from "../src/ling-protocol-v4/product-projection.js";
 
 type Op = readonly ["set", string, number] | readonly ["delete", string] | readonly ["clear"];
 

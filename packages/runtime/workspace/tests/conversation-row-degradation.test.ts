@@ -9,8 +9,8 @@ import {
   conversationTopicFrameSchema,
   WIRE_FAULT_INVALID_PAYLOAD,
   isDeterministicContentFault,
-} from "@ling/shared/zcode-protocol-v4";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
+} from "@ling/shared/ling-protocol-v4";
+import { ProductProjection } from "../src/ling-protocol-v4/index.js";
 
 /**
  * 封闭规则 13（docs/v4-refactor/04-sync-and-recovery.md）：恢复阶梯的最后一级必须不可拒绝。

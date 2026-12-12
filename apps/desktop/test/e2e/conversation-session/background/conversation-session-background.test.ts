@@ -1077,9 +1077,9 @@ describe("会话区 Background Runtime Task E2E", () => {
           "Successfully stopped task:",
           "<task-notification>",
           "<tool-use-id>toolu_e2e_background_taskstop_agent</tool-use-id>",
-          // 模型用 TaskStop 停止：summary 写明是 ZCode 停止的。
+          // 模型用 TaskStop 停止：summary 写明是 Ling 停止的。
           "<status>killed</status>",
-          "was stopped by ZCode</summary>",
+          "was stopped by Ling</summary>",
         ],
         lastUserMessageIncludes: ["<task-notification>"],
       },
@@ -2497,10 +2497,10 @@ async function startVisibleUserMessageSampler() {
         samples: VisibleUserMessageSample[];
       };
       const sampleWindow = window as typeof window & {
-        __zcodeBg17UserMessageSampler?: SamplerState;
+        __lingBg17UserMessageSampler?: SamplerState;
       };
-      if (sampleWindow.__zcodeBg17UserMessageSampler) {
-        clearInterval(sampleWindow.__zcodeBg17UserMessageSampler.intervalId);
+      if (sampleWindow.__lingBg17UserMessageSampler) {
+        clearInterval(sampleWindow.__lingBg17UserMessageSampler.intervalId);
       }
       const collect = () => {
         const root = document.querySelector<HTMLElement>(`[data-testid="${messagesTestId}"]`);
@@ -2510,12 +2510,12 @@ async function startVisibleUserMessageSampler() {
           id: element.getAttribute("data-message-id"),
           text: element.innerText.replace(/\u00a0/g, " ").trim(),
         }));
-        sampleWindow.__zcodeBg17UserMessageSampler?.samples.push({
+        sampleWindow.__lingBg17UserMessageSampler?.samples.push({
           at: Date.now(),
           messages,
         });
       };
-      sampleWindow.__zcodeBg17UserMessageSampler = {
+      sampleWindow.__lingBg17UserMessageSampler = {
         intervalId: setInterval(collect, 50),
         samples: [],
       };
@@ -2529,17 +2529,17 @@ async function startVisibleUserMessageSampler() {
 async function stopVisibleUserMessageSampler() {
   return await browser.execute(() => {
     const sampleWindow = window as typeof window & {
-      __zcodeBg17UserMessageSampler?: {
+      __lingBg17UserMessageSampler?: {
         intervalId: ReturnType<typeof setInterval>;
         samples: VisibleUserMessageSample[];
       };
     };
-    const sampler = sampleWindow.__zcodeBg17UserMessageSampler;
+    const sampler = sampleWindow.__lingBg17UserMessageSampler;
     if (!sampler) {
       return [] satisfies VisibleUserMessageSample[];
     }
     clearInterval(sampler.intervalId);
-    delete sampleWindow.__zcodeBg17UserMessageSampler;
+    delete sampleWindow.__lingBg17UserMessageSampler;
     return sampler.samples;
   });
 }
@@ -2767,9 +2767,9 @@ async function startBackgroundTaskControlPresenceProbe(
   await openV4ComposerRunningBackgroundWorks();
   await browser.execute(
     (expectedKind, expectedText, expectedTaskId, v4SessionPanePrefix) => {
-      const probeKey = "__zcodeBackgroundTaskControlPresenceProbe";
+      const probeKey = "__lingBackgroundTaskControlPresenceProbe";
       const probeWindow = window as typeof window & {
-        __zcodeBackgroundTaskControlPresenceProbe?: {
+        __lingBackgroundTaskControlPresenceProbe?: {
           intervalId: number;
           missingTransitions: Array<{
             atMs: number;
@@ -2832,7 +2832,7 @@ async function startBackgroundTaskControlPresenceProbe(
         if (state.hasReturnedToTask && state.wasPresent === true && !present) {
           const store = (
             window as typeof window & {
-              __zcodeSessionStoreE2E?: {
+              __lingSessionStoreE2E?: {
                 getState: () => {
                   workspaces: Record<
                     string,
@@ -2852,7 +2852,7 @@ async function startBackgroundTaskControlPresenceProbe(
                 };
               };
             }
-          ).__zcodeSessionStoreE2E;
+          ).__lingSessionStoreE2E;
           const taskRuntime = Object.values(store?.getState().workspaces ?? {})
             .map((workspace) => workspace.taskRuntimeByTaskId?.[expectedTaskId])
             .find(Boolean);
@@ -2883,9 +2883,9 @@ async function startBackgroundTaskControlPresenceProbe(
 
 async function stopBackgroundTaskControlPresenceProbe(): Promise<BackgroundTaskControlPresenceProbeResult> {
   return browser.execute(() => {
-    const probeKey = "__zcodeBackgroundTaskControlPresenceProbe";
+    const probeKey = "__lingBackgroundTaskControlPresenceProbe";
     const probeWindow = window as typeof window & {
-      __zcodeBackgroundTaskControlPresenceProbe?: {
+      __lingBackgroundTaskControlPresenceProbe?: {
         intervalId: number;
         missingTransitions: BackgroundTaskControlPresenceProbeResult["missingTransitions"];
         observedPresent: boolean;

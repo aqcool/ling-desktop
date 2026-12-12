@@ -1,8 +1,8 @@
-import { workflowRunStepCounts, type WorkflowRunState } from "@ling/shared/zcode-protocol-v4";
-import type { ConversationRow, ConversationRowsPartition } from "@ling/shared/zcode-protocol-v4";
+import { workflowRunStepCounts, type WorkflowRunState } from "@ling/shared/ling-protocol-v4";
+import type { ConversationRow, ConversationRowsPartition } from "@ling/shared/ling-protocol-v4";
 import {
   LING_WORKFLOWS_FOR_RUN_MAX_CANDIDATES,
-  type ZCodeWorkflowsForRunCandidate,
+  type LingWorkflowsForRunCandidate,
 } from "@ling/shared";
 import type { WorkflowCausalityGraphData } from "@/components/workflow-graph/types.js";
 import type { WorkflowRunCardSummary } from "@/ToolCallBlocks/shared.js";
@@ -273,7 +273,7 @@ export function resolveWorkflowRunGraph(
  *
  * 与其他联接同一条纪律：纯函数、一遍行窗口、身份只认入参通道（display 上没有这件事）。
  */
-export type WorkflowSaveCandidate = ZCodeWorkflowsForRunCandidate;
+export type WorkflowSaveCandidate = LingWorkflowsForRunCandidate;
 
 function readWorkflowSaveCandidate(
   row: ConversationRow,

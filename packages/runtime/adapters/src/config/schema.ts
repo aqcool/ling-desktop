@@ -1,4 +1,4 @@
-/* eslint-disable max-lines -- zcode-cli 配置 schema 需要集中维护文件解析和 provider 继承，拆散会让配置语义更难对齐。 */
+/* eslint-disable max-lines -- ling-cli 配置 schema 需要集中维护文件解析和 provider 继承，拆散会让配置语义更难对齐。 */
 import { z } from "zod";
 import type { RuntimeConfigPatch } from "@ling/contracts";
 
@@ -174,8 +174,8 @@ const pluginsSchema = z.object({
   suppressedBuiltins: z.array(z.string().min(1)).optional(),
 });
 
-export const LEGACY_CUA_PLUGIN_ID = "zcode-cua@zcode-plugins-official";
-export const CANONICAL_CUA_PLUGIN_ID = "computer-use@zcode-plugins-official";
+export const LEGACY_CUA_PLUGIN_ID = "ling-cua@ling-plugins-official";
+export const CANONICAL_CUA_PLUGIN_ID = "computer-use@ling-plugins-official";
 
 export function canonicalizePluginId(pluginId: string): string {
   return pluginId === LEGACY_CUA_PLUGIN_ID ? CANONICAL_CUA_PLUGIN_ID : pluginId;
@@ -292,7 +292,7 @@ export const hooksSchema = z
   })
   .strict();
 
-export const ZCodeConfigFileSchema = z
+export const LingConfigFileSchema = z
   .object({
     $schema: z.string().optional(),
     modelStream: modelStreamSchema.optional(),
@@ -316,7 +316,7 @@ export const ZCodeConfigFileSchema = z
 
 // 项目曾复用用户配置 schema，可改写代理、CA 和插件存储根目录。只开放扩展声明，
 // 在校验前剔除运行参数，防止新增用户字段自动向项目开放，也避免无效的禁用字段拖垮 MCP/Hook。
-const projectConfigFileSchema = ZCodeConfigFileSchema.pick({
+const projectConfigFileSchema = LingConfigFileSchema.pick({
   mcp: true,
   hooks: true,
   skill: true,
@@ -355,7 +355,7 @@ const projectConfigFileSchema = ZCodeConfigFileSchema.pick({
   })
   .strip();
 
-export type ZCodeConfigFile = z.infer<typeof ZCodeConfigFileSchema>;
+export type LingConfigFile = z.infer<typeof LingConfigFileSchema>;
 
 type SkillCommandOverrideMap = Record<string, { enable?: boolean }>;
 
@@ -402,13 +402,13 @@ function normalizeMcpServerConfigInput(value: unknown): unknown {
   }
   delete server.enable;
 
-  // External MCP configs may carry provider-specific timeout fields. ZCode does not migrate
+  // External MCP configs may carry provider-specific timeout fields. Ling does not migrate
   // those values, but the strict runtime schema should still accept old imported entries.
   delete server.timeout;
   delete server.startup_timeout_sec;
 
   if (server.type === "remote") {
-    // 外部 Agent 配置常把 HTTP MCP 标记为 remote；ZCode 运行态协议类型是 http。
+    // 外部 Agent 配置常把 HTTP MCP 标记为 remote；Ling 运行态协议类型是 http。
     server.type = "http";
   } else if (typeof server.type !== "string") {
     // app 管理层把 command 形态视为默认 stdio；CLI 也需要同样推断，
@@ -439,7 +439,7 @@ export function parseConfigFileToRuntimePatchWithDiagnostics(
 ): ParseConfigFileResult {
   const diagnostics: ConfigDiagnostic[] = [];
   const normalized = normalizeConfigFileInput(value, diagnostics);
-  const parsed = (scope === "project" ? projectConfigFileSchema : ZCodeConfigFileSchema).parse(
+  const parsed = (scope === "project" ? projectConfigFileSchema : LingConfigFileSchema).parse(
     normalized,
   );
   return {
@@ -448,7 +448,7 @@ export function parseConfigFileToRuntimePatchWithDiagnostics(
   };
 }
 
-function parsedConfigFileToRuntimePatch(parsed: ZCodeConfigFile): RuntimeConfigPatch {
+function parsedConfigFileToRuntimePatch(parsed: LingConfigFile): RuntimeConfigPatch {
   const config: RuntimeConfigPatch = {};
   if (parsed.modelStream) config.modelStream = parsed.modelStream;
 
@@ -477,7 +477,7 @@ function parsedConfigFileToRuntimePatch(parsed: ZCodeConfigFile): RuntimeConfigP
 }
 
 function normalizePluginConfig(
-  plugins: ZCodeConfigFile["plugins"],
+  plugins: LingConfigFile["plugins"],
 ): NonNullable<RuntimeConfigPatch["plugins"]> {
   if (!plugins) return {};
   const enabledPlugins = plugins.enabledPlugins ? { ...plugins.enabledPlugins } : undefined;
@@ -578,7 +578,7 @@ function readPositiveNumber(value: unknown): number | undefined {
 }
 
 function parseSkillsRuntimeConfig(
-  skills: ZCodeConfigFile["skills"],
+  skills: LingConfigFile["skills"],
 ): RuntimeConfigPatch["skills"] | undefined {
   if (!skills) return undefined;
   const next: NonNullable<RuntimeConfigPatch["skills"]> = {};
@@ -592,7 +592,7 @@ function parseSkillsRuntimeConfig(
 }
 
 function parseSkillOverridesFromPluralSkills(
-  skills: ZCodeConfigFile["skills"],
+  skills: LingConfigFile["skills"],
 ): SkillCommandOverrideMap | undefined {
   if (!skills) return undefined;
   const overrides: SkillCommandOverrideMap = {};

@@ -1,5 +1,5 @@
 // Context 组成的分类纯函数：一次请求 → 细类别；细类别 → 圆环的 7 个粗类别；细类别 → 线格式。
-// 规格：tools/zcode-cli/docs/design/v2/model/context-composition.md §3.1。
+// 规格：tools/ling-cli/docs/design/v2/model/context-composition.md §3.1。
 //
 // 只有这一处计算。圆环（ModelComplete.contextUsageBreakdown）与 v4 查询都从这里出数，
 // 粗类别只由 shared 的 contextCompositionUsageSource 投影，不另算第二套。
@@ -12,7 +12,7 @@ import {
   type ContextCompositionCategoryId,
   type ContextCompositionToolOrigin,
   type ContextCompositionUsageSource,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import {
   isKnownSystemReminderSource,
   isRuntimeAttachmentEntry,

@@ -1,12 +1,12 @@
 import {
-  buildZCodeEndpointUrls,
+  buildLingEndpointUrls,
   clientConfigReadOptionsSchema,
   parseClientConfigResponse,
-  resolveOptionalZCodeAuthorization,
+  resolveOptionalLingAuthorization,
   type ApiClient,
   type ClientConfigResponse,
   type ClientConfigSnapshot,
-  type ZCodeJwtTokenResolver,
+  type LingJwtTokenResolver,
 } from "@ling/shared";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import type { IClientConfigService } from "./clientConfig.js";
@@ -40,7 +40,7 @@ interface CacheEntry {
 export function createClientConfigService(dependencies: {
   apiClient: ApiClient;
   resolveRequestContext: () => RequestContext | Promise<RequestContext>;
-  resolveZcodeJwtToken?: ZCodeJwtTokenResolver;
+  resolveLingJwtToken?: LingJwtTokenResolver;
 }): IClientConfigService {
   const entries = new Map<string, CacheEntry>();
 
@@ -123,12 +123,12 @@ export function createClientConfigService(dependencies: {
     async getSnapshot(options = {}) {
       const { forceRefresh } = clientConfigReadOptionsSchema.parse(options);
       const context = await dependencies.resolveRequestContext();
-      const authorization = await resolveOptionalZCodeAuthorization(
-        dependencies.resolveZcodeJwtToken,
+      const authorization = await resolveOptionalLingAuthorization(
+        dependencies.resolveLingJwtToken,
       );
       const url = new URL(
         "/api/v1/client/configs",
-        buildZCodeEndpointUrls(context.endpointOrigin).origin,
+        buildLingEndpointUrls(context.endpointOrigin).origin,
       );
       url.searchParams.set("app_version", context.appVersion);
       url.searchParams.set("platform", context.platform);

@@ -36,10 +36,10 @@ import {
 } from "@ling/contracts";
 import { collectDisabledPaths } from "../skill-command-overrides.js";
 import { parseProviderQualifiedModelSelection } from "./provider-registry-selection.js";
-import type { ZCodeAppOptions } from "./types.js";
+import type { LingAppOptions } from "./types.js";
 
 export interface ScriptWorkflowAgentRuntimeDeps {
-  appOptions: ZCodeAppOptions;
+  appOptions: LingAppOptions;
   appVersion: string;
   artifactStore?: ToolArtifactStorePort;
   configResult: ConfigResult;
@@ -110,7 +110,7 @@ export async function createScriptWorkflowAgentRuntime(input: {
    * `forChildSession` 派生出子端口——tab 归属是子会话自己的 id，workspace / clientMode 取父会话，
    * runtime 关闭时连 tab 一起关并撤销登记。只有 dwf actor 传：它的 runtime 在 run dispose 时必然
    * `closeBrowserSession`；legacy workflow child 没有关闭链路，不传
-   * （tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md「Subagent sessions」）。
+   * （tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md「Subagent sessions」）。
    */
   browserControlPort?: BrowserControlPort;
 }): Promise<AgentRuntime> {
@@ -136,7 +136,7 @@ export async function createScriptWorkflowAgentRuntime(input: {
     {
       ...inheritedConfig,
       ...(systemPrompt === undefined ? {} : { systemPrompt }),
-      agentName: input.request.opts?.agentType ?? "zcode-workflow",
+      agentName: input.request.opts?.agentType ?? "ling-workflow",
       maxTurns: input.request.opts?.maxTurns ?? input.deps.runtimeConfig.maxTurns,
       // 基线 YOLO，父任务仍保留自己的 Guarded。legacy script workflow child 就停在这里；dwf actor
       // 经 configOverrides 覆盖成 run 记下的模式（docs/dynamic-workflow/launch.md
@@ -163,7 +163,7 @@ export async function createScriptWorkflowAgentRuntime(input: {
         // `deps.permissionBroker`，于是 actor 带着 `sess_dwf-…` 去问桌面，桌面
         // `requireSession` 抛错、response 永不发出，子代理在首个模型请求前挂死。
         agentId: input.childSessionId,
-        agentType: input.request.opts?.agentType ?? "zcode-workflow",
+        agentType: input.request.opts?.agentType ?? "ling-workflow",
         childSessionId: input.childSessionId,
         description:
           input.interactionDescription ??

@@ -173,9 +173,9 @@ public static class NativeFileApps {
 if ($env:LING_FILE_APP_ACTION -eq 'open') {
   [NativeFileApps]::Open($env:LING_FILE_APP_PATH, $env:LING_FILE_APP_HANDLER)
 } else {
-  $zcodeQuery = [NativeFileApps]::Query($env:LING_FILE_APP_PATH, ($env:LING_FILE_APP_INCLUDE_ICONS -ne '0'))
+  $lingQuery = [NativeFileApps]::Query($env:LING_FILE_APP_PATH, ($env:LING_FILE_APP_INCLUDE_ICONS -ne '0'))
   ${WINDOWS_SUITE_ICON_SCRIPT}
-  ConvertTo-Json -InputObject $zcodeQuery -Depth 6 -Compress
+  ConvertTo-Json -InputObject $lingQuery -Depth 6 -Compress
 }
 `
   // 增加原生资源解析后，UTF-16 Base64 接近 Windows 命令行上限；不传输排版缩进和独立注释。

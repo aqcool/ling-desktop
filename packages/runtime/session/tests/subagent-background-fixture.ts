@@ -37,7 +37,7 @@ export function createSubagentRunRequest(input: {
       turnId: input.turnId,
     },
     turnId: input.turnId,
-    workingDirectory: "/tmp/zcode-subagent-auto-background",
-    workspaceRoot: "/tmp/zcode-subagent-auto-background",
+    workingDirectory: "/tmp/ling-subagent-auto-background",
+    workspaceRoot: "/tmp/ling-subagent-auto-background",
   };
 }

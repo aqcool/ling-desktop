@@ -85,7 +85,7 @@ export function desktopEntries(
                 id: crypto.randomUUID(),
                 parentId: entry.id,
                 timestamp: entry.timestamp,
-                customType: "zcode.desktop-reference",
+                customType: "ling.desktop-reference",
                 data: { messageId, nativeId: entry.id },
               }),
             ]

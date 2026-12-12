@@ -12,7 +12,7 @@ import {
   createRegistryProviderConfig,
   parseModelConfig,
   parseProviderConfig,
-  parseZCodeBuiltinModelConfigRules,
+  parseLingBuiltinModelConfigRules,
 } from "@ling/provider";
 import { buildProviderRequestMessages } from "../../session/src/runtime/helpers/provider-request-messages.js";
 import { PiModelAdapter } from "../src/model/runner.js";
@@ -21,14 +21,14 @@ describe("Published MCS and search final Anthropic wire", () => {
   it.each([
     [
       "account:zai-start-plan",
-      "https://ling.app/api/v1/zcode-plan/anthropic",
+      "https://ling.app/api/v1/ling-plan/anthropic",
       "GLM-5.3-Flash",
       true,
       true,
     ],
     [
       "account:bigmodel-start-plan",
-      "https://ling.app/api/v1/zcode-plan/anthropic",
+      "https://ling.app/api/v1/ling-plan/anthropic",
       "GLM-5.3-Flash",
       true,
       true,
@@ -53,11 +53,11 @@ describe("Published MCS and search final Anthropic wire", () => {
   ] as const)("%s / %s / %s", async (providerId, baseUrl, modelId, mcs, search) => {
     const release = JSON.parse(
       await readFile(
-        new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+        new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
         "utf8",
       ),
     );
-    const rules = parseZCodeBuiltinModelConfigRules(release.config.modelConfigRules);
+    const rules = parseLingBuiltinModelConfigRules(release.config.modelConfigRules);
     let config = rules.resolve({ providerId, baseUrl, modelId, apiType: "anthropic-messages" });
     if (providerId === "personal-off")
       config = config.overlay(

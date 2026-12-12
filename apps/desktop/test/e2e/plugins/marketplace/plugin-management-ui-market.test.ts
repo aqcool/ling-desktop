@@ -52,7 +52,7 @@ const ARTIFACT_DIR = join(process.cwd(), ".e2e-artifacts", "plugin-management", 
 // 每个评审步骤截图后停留，录像里能看清稳定态；同时记录时间点供生成字幕。
 const STEP_HOLD_MS = 1500;
 type DraftUiWindow = Window & {
-  __zcodeSessionStoreE2E?: {
+  __lingSessionStoreE2E?: {
     getState(): {
       getWorkspaceState(workspacePath: string): {
         pluginUiOpenRequest: unknown;
@@ -176,7 +176,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
         await browser.waitUntil(
           async () =>
             (await browser.$('[data-testid="plugin-settings-scope-trigger"]').getText()).includes(
-              "ZCodeProject",
+              "LingProject",
             ),
           { timeout: 10000 },
         );
@@ -471,7 +471,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
               (workspacePath) =>
                 Boolean(
                   (window as DraftUiWindow)
-                    .__zcodeSessionStoreE2E!.getState()
+                    .__lingSessionStoreE2E!.getState()
                     .getWorkspaceState(workspacePath).pluginUiOpenRequest,
                 ),
               getE2EAppDataPaths().workspace,
@@ -482,7 +482,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
             await browser.execute(
               (workspacePath) =>
                 (window as DraftUiWindow)
-                  .__zcodeSessionStoreE2E!.getState()
+                  .__lingSessionStoreE2E!.getState()
                   .getWorkspaceState(workspacePath).pluginUiOpenRequest,
               getE2EAppDataPaths().workspace,
             ),
@@ -575,10 +575,10 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       await step("14-side-pane-project-disabled-open-button");
       await clickPluginControl("plugin-store-open-ui", { pluginId: PLUGIN_LIFECYCLE_ID });
       const manageAction = browser.$(
-        '//*[@id="zcode-toast-host"]//button[normalize-space(.)="插件管理" or normalize-space(.)="Manage plugins"]',
+        '//*[@id="ling-toast-host"]//button[normalize-space(.)="插件管理" or normalize-space(.)="Manage plugins"]',
       );
       await manageAction.waitForDisplayed({ timeout: 15000 });
-      expect(await browser.$("#zcode-toast-host").getText()).toMatch(
+      expect(await browser.$("#ling-toast-host").getText()).toMatch(
         /当前项目已禁用|disabled in this project/,
       );
       expect(
@@ -597,7 +597,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       await browser.waitUntil(
         async () =>
           (await browser.$('[data-testid="plugin-settings-scope-trigger"]').getText()).includes(
-            "ZCodeProject",
+            "LingProject",
           ),
         { timeout: 10000, timeoutMsg: "引导进入的插件管理没有定位到当前项目" },
       );

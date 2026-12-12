@@ -11,8 +11,8 @@ import { base64ToBytes, expectOk } from "./result.js";
 
 type Run = (command: BrowserCommand) => Promise<BrowserCommandResult>;
 type ObjectWrapper = <T extends object>(value: T, objectName: string) => T;
-const locatorDetails = Symbol("zcode.playwright.locatorDetails");
-const setObjectWrapper = Symbol("zcode.playwright.setObjectWrapper");
+const locatorDetails = Symbol("ling.playwright.locatorDetails");
+const setObjectWrapper = Symbol("ling.playwright.setObjectWrapper");
 const publicMembers: Record<string, ReadonlySet<string>> = {
   PlaywrightAPI: new Set([
     "domSnapshot",

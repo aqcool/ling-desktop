@@ -9,8 +9,8 @@ import {
   type SessionSummary,
   type SessionsIndexTopicFrame,
   type TopicFrameDeliveryKind,
-} from "@ling/shared/zcode-protocol-v4";
-import { isZCodeFileLockTimeoutError } from "@ling/shared";
+} from "@ling/shared/ling-protocol-v4";
+import { isLingFileLockTimeoutError } from "@ling/shared";
 import { LING_AGENT_RUNTIME_UNAVAILABLE_CODE } from "@ling/services";
 import { logger } from "@/logger.js";
 import type { SessionsIndexTransport } from "@/v4/agentSessionsIndexTransport.js";
@@ -41,7 +41,7 @@ const TRANSIENT_SUBSCRIBE_RETRY_DELAYS_MS = [250, 1_000, 3_000] as const;
 const ERROR_RECOVERY_RETRY_DELAYS_MS = [5_000, 15_000, 60_000] as const;
 
 function isTransientSubscribeError(error: unknown): boolean {
-  if (isZCodeFileLockTimeoutError(error)) {
+  if (isLingFileLockTimeoutError(error)) {
     return true;
   }
   const code =

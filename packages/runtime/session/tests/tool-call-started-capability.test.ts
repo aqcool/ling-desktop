@@ -1,5 +1,5 @@
 /**
- * `ToolCallStarted` 载荷上的解析后副作用能力（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md
+ * `ToolCallStarted` 载荷上的解析后副作用能力（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md
  * 「Amend-resume」）。dynamic-workflow 的 driver 据它在子代理动手前关导入缓存，所以这里钉三件事：
  *   1. 元数据声明的 readOnly / sideEffectScope 原样上载荷；
  *   2. 按入参解析的运行时能力（`resolvePermissionCapability`，Bash 的只读命令判定就是它）覆盖元数据；

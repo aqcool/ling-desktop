@@ -20,7 +20,7 @@ import {
 } from "#e2e/helpers/v4-conversation";
 
 /**
- * 本次 E2E 工作区的 app-server 进程：命令行含 app-server（或已改名为 zcode-cli），cwd 在本次隔离
+ * 本次 E2E 工作区的 app-server 进程：命令行含 app-server（或已改名为 ling-cli），cwd 在本次隔离
  * HOME 的工作区下。
  * 不按环境变量 HOME 判断：Host 给 agent 的 HOME 不一定是 E2E HOME。plugin-workspace 泳道排除。
  */
@@ -30,8 +30,8 @@ async function findE2EAppServerPids(homeDir: string): Promise<number[]> {
     if (!/^\d+$/.test(entry)) continue;
     try {
       const cmdline = (await readFile(`/proc/${entry}/cmdline`, "utf8")).split("\0");
-      // CLI 启动后把进程标题改成 zcode-cli，会覆盖 cmdline；两种形态都要认。
-      if (!cmdline.includes("app-server") && !cmdline[0]?.startsWith("zcode-cli")) continue;
+      // CLI 启动后把进程标题改成 ling-cli，会覆盖 cmdline；两种形态都要认。
+      if (!cmdline.includes("app-server") && !cmdline[0]?.startsWith("ling-cli")) continue;
       const cwd = await readlink(`/proc/${entry}/cwd`);
       if (cwd.startsWith(`${homeDir}/`) && !cwd.includes("/.ling/")) pids.push(Number(entry));
     } catch {

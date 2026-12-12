@@ -15,7 +15,7 @@ function createRuntime(
     registry,
     runtime: createTestAgentRuntime(
       sessionId,
-      { workingDirectory: "/tmp/zcode-runtime-residency" },
+      { workingDirectory: "/tmp/ling-runtime-residency" },
       {
         eventStore: createTestSessionEventStore(),
         runtimeTaskRegistry: registry,

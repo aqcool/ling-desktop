@@ -7,9 +7,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { OAuthProviderId, OAuthProviderMeta } from "@ling/shared";
 import { isBuiltinOAuthProvider } from "@ling/shared";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type { LoginEntryPurpose } from "@/store/index.js";
-import { useZCodeStore } from "@/store/StoreProvider.js";
+import { useLingStore } from "@/store/StoreProvider.js";
 import { logger } from "@/logger.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useServices } from "@/hooks/useServices.js";
@@ -19,7 +19,7 @@ type OAuthStatus = "idle" | "waiting" | "error";
 export function useOAuth() {
   const { oauthService } = useServices();
   const platform = usePlatform();
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const [status, setStatus] = useState<OAuthStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [providers, setProviders] = useState<OAuthProviderMeta[]>([]);
@@ -32,7 +32,7 @@ export function useOAuth() {
   const [authorizeUrl, setAuthorizeUrl] = useState<string | null>(null);
   const loginAttemptRef = useRef(0);
   const providerRefreshRef = useRef(0);
-  const setOAuthPollingActive = useZCodeStore((state) => state.setOAuthPollingActive);
+  const setOAuthPollingActive = useLingStore((state) => state.setOAuthPollingActive);
 
   const refreshProviders = useCallback(async () => {
     const refresh = ++providerRefreshRef.current;

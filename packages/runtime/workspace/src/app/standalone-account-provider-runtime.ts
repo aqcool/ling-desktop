@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import {
   createCodingPlanApiKeyResolver,
   SHARED_LING_CREDENTIAL_KEYS,
-  type SharedZCodeCredentialStore,
+  type SharedLingCredentialStore,
 } from "@ling/adapters/auth";
 import { createNodeHttpClientAdapter } from "@ling/adapters/http";
 import { createConfig } from "@ling/adapters/config";
@@ -16,7 +16,7 @@ import {
   type ProviderConfigLayerSnapshot,
 } from "@ling/provider";
 import {
-  NodeZCodeBuiltinProviderConfigSource,
+  NodeLingBuiltinProviderConfigSource,
   LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
 } from "@ling/provider-node";
 import type { ProviderFamilyDomain } from "@ling/shared";
@@ -37,12 +37,12 @@ async function readStandaloneCodingPlanCatalog(
   env: Readonly<Record<string, string | undefined>>,
   config?: Pick<ProviderConfigLayerSnapshot, "revision" | "providers">,
 ): Promise<{
-  readonly zcodeBuiltinRevision: string;
+  readonly lingBuiltinRevision: string;
   readonly providers: readonly StandaloneCodingPlanProvider[];
 }> {
   if (config)
     return {
-      zcodeBuiltinRevision: config.revision,
+      lingBuiltinRevision: config.revision,
       providers: config.providers.entries().flatMap(([providerId, provider]) => {
         const access = provider.access;
         const modelId = provider.builtinModelIds?.find((candidate) => candidate.trim())?.trim();
@@ -58,7 +58,7 @@ async function readStandaloneCodingPlanCatalog(
   if (!filePath) {
     throw new Error(`${LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV} is required for login`);
   }
-  const source = new NodeZCodeBuiltinProviderConfigSource({
+  const source = new NodeLingBuiltinProviderConfigSource({
     bundledFilePath: filePath,
     watch: false,
   });
@@ -79,7 +79,7 @@ export async function resolveStandaloneCodingPlanProvider(
   );
   if (matches.length !== 1) {
     throw new Error(
-      `ZCode Built-in Config 必须为 ${family} 声明唯一 Individual Coding Plan Provider`,
+      `Ling Built-in Config 必须为 ${family} 声明唯一 Individual Coding Plan Provider`,
     );
   }
   return matches[0]!;
@@ -120,7 +120,7 @@ export function createStandaloneAccountIdentityFromSecret(secret: string): strin
 }
 
 export async function readStandaloneAccountProviderConfigSnapshot(
-  credentialStore: Pick<SharedZCodeCredentialStore, "loadMany">,
+  credentialStore: Pick<SharedLingCredentialStore, "loadMany">,
   env: Readonly<Record<string, string | undefined>>,
   config?: Pick<ProviderConfigLayerSnapshot, "revision" | "providers">,
 ): Promise<AccountProviderConfigSnapshot> {
@@ -178,11 +178,11 @@ export async function readStandaloneAccountProviderConfigSnapshot(
       ] as const;
     }),
   );
-  return createAccountProviderConfigSnapshot(catalog.zcodeBuiltinRevision, providers);
+  return createAccountProviderConfigSnapshot(catalog.lingBuiltinRevision, providers);
 }
 
 export async function hasStandaloneCodingPlanAccess(
-  credentialStore: Pick<SharedZCodeCredentialStore, "loadMany">,
+  credentialStore: Pick<SharedLingCredentialStore, "loadMany">,
   env: Readonly<Record<string, string | undefined>>,
 ): Promise<boolean> {
   return (await readStandaloneAccountProviderConfigSnapshot(credentialStore, env)).providers
@@ -193,7 +193,7 @@ export async function hasStandaloneCodingPlanAccess(
 }
 
 export function createStandaloneProviderRuntimeHeadersPort(
-  credentialStore: Pick<SharedZCodeCredentialStore, "load" | "loadMany" | "save" | "delete">,
+  credentialStore: Pick<SharedLingCredentialStore, "load" | "loadMany" | "save" | "delete">,
   env: Readonly<Record<string, string | undefined>>,
   injectedResolver?: ReturnType<typeof createCodingPlanApiKeyResolver>,
 ): ProviderRuntimeHeadersPort & {

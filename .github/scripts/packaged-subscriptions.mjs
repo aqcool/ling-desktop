@@ -12,7 +12,7 @@ const templatesOf = (release) => release.config.providerConfigRules.templateRule
 
 /** 通过包内 Agent 进程验收模型目录缓存隔离和订阅模板。 */
 export async function verifyPackagedSubscriptions({ executable, resources }) {
-  const configFile = join(resources, "config/provider/zcode-builtin.json");
+  const configFile = join(resources, "config/provider/ling-builtin.json");
   const bundled = JSON.parse(await readFile(configFile, "utf8"));
   const expected = templatesOf(bundled).filter((template) =>
     subscriptionIds.includes(template.templateId),
@@ -29,7 +29,7 @@ export async function verifyPackagedSubscriptions({ executable, resources }) {
     LING_PERSONAL_PROVIDER_CONFIG_FILE: "",
   };
   const start = async () => {
-    const result = execute(executable, [join(resources, "glm/zcode.cjs"), "app-server"], {
+    const result = execute(executable, [join(resources, "glm/ling.cjs"), "app-server"], {
       cwd: root,
       env,
       timeout: 60_000,
@@ -42,7 +42,7 @@ export async function verifyPackagedSubscriptions({ executable, resources }) {
   try {
     await start();
     const files = (await readdir(root, { recursive: true })).filter((file) =>
-      file.endsWith("zcode-builtin.json"),
+      file.endsWith("ling-builtin.json"),
     );
     assert.equal(files.length, 1, "Packaged agent must materialize one Active release");
     const activeFile = join(root, files[0]);
@@ -55,13 +55,13 @@ export async function verifyPackagedSubscriptions({ executable, resources }) {
     const legacyKey = createHash("sha256").update(env.LING_BASE_URL).digest("hex").slice(0, 32);
     const legacyDir = join(dirname(dirname(activeFile)), `endpoint-${legacyKey}`);
     await mkdir(legacyDir, { recursive: true });
-    const legacyFile = join(legacyDir, "zcode-builtin.json");
+    const legacyFile = join(legacyDir, "ling-builtin.json");
     const legacyContents = JSON.stringify(legacy);
-    // 复现旧 ZCode revision 48：缓存版本较高，也不能覆盖新目录。
+    // 复现旧 Ling revision 48：缓存版本较高，也不能覆盖新目录。
     await writeFile(legacyFile, legacyContents);
     await start();
     const restored = JSON.parse(await readFile(activeFile, "utf8"));
-    assert.equal(restored.revision, bundled.revision, "Old ZCode directory must remain isolated");
+    assert.equal(restored.revision, bundled.revision, "Old Ling directory must remain isolated");
     assert.equal(await readFile(legacyFile, "utf8"), legacyContents);
     for (const template of expected) {
       assert.deepEqual(

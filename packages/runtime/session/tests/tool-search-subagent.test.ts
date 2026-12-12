@@ -77,7 +77,7 @@ it.each([
         titleGeneration: { enabled: false },
         toolSearch: { mode: local ? "local" : force ? "native" : "auto" },
         modelSelection: { providerId: "test", modelId: "parent" },
-        // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「ZCode 当前实现」）。
+        // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「Ling 当前实现」）。
         subagents: explore
           ? { alwaysBackground: false }
           : {

@@ -18,21 +18,21 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const REPO_ROOT = path.resolve(__dirname, "..");
 
-function readZCodeAgentRuntimeVersion() {
-  const runtimeSourcePath = path.join(REPO_ROOT, "packages/shared/src/zcode-agent-runtime.ts");
+function readLingAgentRuntimeVersion() {
+  const runtimeSourcePath = path.join(REPO_ROOT, "packages/shared/src/ling-agent-runtime.ts");
   const runtimeSource = fs.readFileSync(runtimeSourcePath, "utf8");
   const match = runtimeSource.match(/version:\s*["']([^"']+)["']/);
   if (!match?.[1]) {
-    throw new Error("Unable to parse ZCode Agent runtime version");
+    throw new Error("Unable to parse Ling Agent runtime version");
   }
   return match[1];
 }
 
-export const GLM_RUNTIME_VERSION = readZCodeAgentRuntimeVersion();
-// Bugfix: GLM 二进制按 zcode-cli 版本发布，旧的 deps/zcode-cli 会在版本升级后复用旧目录。
+export const GLM_RUNTIME_VERSION = readLingAgentRuntimeVersion();
+// Bugfix: GLM 二进制按 ling-cli 版本发布，旧的 deps/ling-cli 会在版本升级后复用旧目录。
 // 这里读取 shared runtime 里的 glm.version，让下载目录与远程 manifest/cache 版本来源一致。
 function resolveDefaultGlmBinaryDownloadBaseUrl(env = process.env) {
-  return `${resolveIntranetDepsBaseUrl(env)}/zcode-cli-${GLM_RUNTIME_VERSION}`;
+  return `${resolveIntranetDepsBaseUrl(env)}/ling-cli-${GLM_RUNTIME_VERSION}`;
 }
 
 function normalizePlatform(raw) {
@@ -84,12 +84,12 @@ function detectArch() {
 }
 
 export function resolveGlmDownloadName(platform, arch) {
-  // Bugfix：Windows 产物命名恢复为 zcode-windows-*.exe，避免继续请求到错误文件名。
+  // Bugfix：Windows 产物命名恢复为 ling-windows-*.exe，避免继续请求到错误文件名。
   if (platform === "win32") {
-    return `zcode-windows-${arch}.exe`;
+    return `ling-windows-${arch}.exe`;
   }
 
-  return `zcode-${platform}-${arch}`;
+  return `ling-${platform}-${arch}`;
 }
 
 export function resolveGlmDownloadBaseUrl(env = process.env) {
@@ -200,7 +200,7 @@ export async function main() {
       ? localOutputDir
       : remoteOutputDir;
 
-  const binaryName = platform === "win32" ? "zcode-agent.exe" : "zcode-agent";
+  const binaryName = platform === "win32" ? "ling-agent.exe" : "ling-agent";
   const binaryPath = path.join(outputDir, binaryName);
 
   const baseUrl = resolveGlmDownloadBaseUrl();

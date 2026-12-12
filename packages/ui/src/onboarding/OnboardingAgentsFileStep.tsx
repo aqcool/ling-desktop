@@ -1,11 +1,11 @@
 import { AlertTriangleIcon, CheckIcon, FileTextIcon, RefreshCwIcon } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
 import { ActionButton, Button } from "@/components/ui/button.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type { OnboardingAgentsFileMigrationState } from "@/onboarding/useOnboardingAgentsFileMigration.js";
 
 export function OnboardingAgentsFileStep(props: { migration: OnboardingAgentsFileMigrationState }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const status = props.migration.status;
   const supported = status?.supported === true;
   const selected = props.migration.selected && supported;

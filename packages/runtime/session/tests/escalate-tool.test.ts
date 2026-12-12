@@ -1,4 +1,4 @@
-// actor 的升级通道（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md）。三条纪律被钉在这里：
+// actor 的升级通道（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md）。三条纪律被钉在这里：
 //   1. answered → 答案文本原样成为工具结果；
 //   2. refused（两种理由）→ **普通工具结果**，不是 error tool_result。这是 spec 的裁决：
 //      把「预算已尽」渲染成错误会让模型当成可重试的故障，反复撞同一堵墙——而投机绕过正是

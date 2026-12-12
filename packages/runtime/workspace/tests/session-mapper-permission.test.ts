@@ -10,12 +10,12 @@ import {
   type ToolCallId,
   type TraceId,
 } from "@ling/contracts";
-import { zcodeSessionEventSchema, zcodeSessionProjectionSchema } from "@ling/shared";
+import { lingSessionEventSchema, lingSessionProjectionSchema } from "@ling/shared";
 import {
   mapSessionEvent,
   mapSessionProjection,
   shouldExposeSessionEventToProtocol,
-} from "../src/zcode-protocol/session-mapper.js";
+} from "../src/ling-protocol/session-mapper.js";
 
 function permissionRequestedEvent(payload: Record<string, unknown>): SessionEvent {
   return {
@@ -43,7 +43,7 @@ describe("legacy permission.requested 映射", () => {
    * 可复用工作流的归一化入参在 legacy v3 上的成立性（spec 的「版本偏斜边界」）。
    *
    * 这条钉的是整个「入参通道」决策：saved run 的脚本走的是 `input`，而 legacy 侧
-   * `input` 是 `z.unknown()`（zcode-protocol/index.ts）——所以旧客户端拿到完整脚本
+   * `input` 是 `z.unknown()`（ling-protocol/index.ts）——所以旧客户端拿到完整脚本
    * **不是兼容处理，是构造上就成立**。相对地，把脚本放进 display 会被 legacy mapper 的剥离
    * 逻辑整段抹掉，saved run 会在一个不显示任何代码的窗口上被批准。
    */
@@ -69,7 +69,7 @@ describe("legacy permission.requested 映射", () => {
       }),
     );
 
-    expect(zcodeSessionEventSchema.safeParse(mapped).success).toBe(true);
+    expect(lingSessionEventSchema.safeParse(mapped).success).toBe(true);
     // display 照旧被剥离（legacy 拿不到图），但入参一个字段都没少——旧桌面的
     // readWorkflowScript(raw.script) / readWorkflowName(raw.name) 因此命中。
     expect(mapped.payload).not.toHaveProperty("display");
@@ -100,7 +100,7 @@ describe("legacy permission.requested 映射", () => {
       }),
     );
 
-    expect(zcodeSessionEventSchema.safeParse(mapped).success).toBe(true);
+    expect(lingSessionEventSchema.safeParse(mapped).success).toBe(true);
     expect((mapped.payload as { input: unknown }).input).toEqual(normalizedInput);
   });
 
@@ -120,7 +120,7 @@ describe("legacy permission.requested 映射", () => {
       permissionRequestedEvent({ ...basePayload, optionsPolicy: "session-always-allow" }),
     );
 
-    expect(zcodeSessionEventSchema.safeParse(mapped).success).toBe(true);
+    expect(lingSessionEventSchema.safeParse(mapped).success).toBe(true);
     expect(mapped.payload).not.toHaveProperty("optionsPolicy");
     const options = (mapped.payload as { options: { optionId: string; kind: string }[] }).options;
     expect(options.map((option) => option.optionId)).toEqual(["allow_once", "deny"]);
@@ -142,7 +142,7 @@ describe("legacy permission.requested 映射", () => {
 
   // 这条是"下一个人往 spread 里加字段"的绊线：带 display 的 permission_requested 走完
   // reducer pick → PendingPermission → mapPendingPermission 之后，产物必须同时过
-  // zcodePermissionRequestedEventPayloadSchema 与 zcodePendingPermissionSchema 两个
+  // lingPermissionRequestedEventPayloadSchema 与 lingPendingPermissionSchema 两个
   // strict schema。任一处漏剥离，这里就会红。
   it("带 display 的请求经两个 legacy mapper 后同时通过两个 strict schema", () => {
     const sessionId = "legacy-session" as SessionId;
@@ -175,7 +175,7 @@ describe("legacy permission.requested 映射", () => {
 
     // 事件通道。
     const mappedEvent = mapSessionEvent(permissionRequestedEvent(askPayload));
-    expect(zcodeSessionEventSchema.safeParse(mappedEvent).success).toBe(true);
+    expect(lingSessionEventSchema.safeParse(mappedEvent).success).toBe(true);
 
     // 快照通道：先让 reducer 真的把 display 收进 PendingPermission，再过 legacy 映射。
     const projection = new EventReducer().reduce([
@@ -188,7 +188,7 @@ describe("legacy permission.requested 映射", () => {
     expect(projection.pendingPermissions[0]?.display).toEqual(display);
 
     const mappedProjection = mapSessionProjection(projection);
-    const parsedProjection = zcodeSessionProjectionSchema.safeParse(mappedProjection);
+    const parsedProjection = lingSessionProjectionSchema.safeParse(mappedProjection);
     expect(parsedProjection.success).toBe(true);
     const pending = mappedProjection.pendingPermissions[0]!;
     expect(pending).not.toHaveProperty("display");
@@ -246,7 +246,7 @@ describe("legacy permission.requested 映射", () => {
     ]);
 
     const mapped = mapSessionProjection(projection);
-    expect(zcodeSessionProjectionSchema.safeParse(mapped).success).toBe(true);
+    expect(lingSessionProjectionSchema.safeParse(mapped).success).toBe(true);
     expect(mapped.pendingPermissions.map((pending) => pending.input)).toEqual([
       savedRunInput,
       saveInput,
@@ -304,11 +304,11 @@ describe("legacy v3 剥离 dwf run 进度事件", () => {
   it("万一被透出，映射结果仍过 strict schema（v3 侧没有状态键要剥）", () => {
     // 这条是"下一个人把剥离拆掉"的绊线：即便剥离没了，映射产物也不能让旧桌面丢弃整条事件。
     const mapped = mapSessionEvent(runProgressEvent());
-    expect(zcodeSessionEventSchema.safeParse(mapped).success).toBe(true);
-    // v3 的 zcodeSessionProjectionSchema 是 .strict() 且根本没有 subagents 这类状态面，
+    expect(lingSessionEventSchema.safeParse(mapped).success).toBe(true);
+    // v3 的 lingSessionProjectionSchema 是 .strict() 且根本没有 subagents 这类状态面，
     // 所以不存在"要在 legacy 映射里剥掉 workflowRuns"的对应物。
     expect(
-      zcodeSessionProjectionSchema.safeParse(
+      lingSessionProjectionSchema.safeParse(
         mapSessionProjection(
           new EventReducer().reduce([
             createSessionEvent(SessionEventType.SessionCreated, "legacy-session" as SessionId, {

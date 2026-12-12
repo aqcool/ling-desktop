@@ -1,8 +1,8 @@
 import { isMainThread } from "node:worker_threads";
 import { parseArgs } from "node:util";
 import {
-  buildZCodeToolEnvPassthroughEnv,
-  sanitizeZCodeRuntimeEnvInPlace,
+  buildLingToolEnvPassthroughEnv,
+  sanitizeLingRuntimeEnvInPlace,
 } from "@ling/shared/runtime-env";
 import {
   STORAGE_MIGRATION_COMMAND,
@@ -18,8 +18,8 @@ declare const __DESKTOP_VERSION__: string;
 
 async function main() {
   const argv = process.argv.slice(2);
-  const passthrough = buildZCodeToolEnvPassthroughEnv(process.env);
-  sanitizeZCodeRuntimeEnvInPlace(process.env);
+  const passthrough = buildLingToolEnvPassthroughEnv(process.env);
+  sanitizeLingRuntimeEnvInPlace(process.env);
   Object.assign(process.env, passthrough);
   if (isPluginHostInvocation(argv)) {
     process.exitCode = await runPluginHostCommand(
@@ -38,8 +38,8 @@ async function main() {
   installProtocolStderrBoundary(process.stderr);
   installStderrConsoleBoundary(process.stderr);
   if (argv.length === 1 && argv[0] === "--prepare-plugins") {
-    const { resolveZCodePlugins } = await import("./plugins.js");
-    await resolveZCodePlugins({ env: process.env, workingDirectory: process.cwd() });
+    const { resolveLingPlugins } = await import("./plugins.js");
+    await resolveLingPlugins({ env: process.env, workingDirectory: process.cwd() });
     return;
   }
   if (argv.length === 1 && argv[0] === STORAGE_MIGRATION_COMMAND) {
@@ -88,19 +88,19 @@ async function main() {
       Object.assign(process.env, await prepareCliProviderRuntimeEnv({ argv, env: process.env }));
     }
     lifecycle?.signal.throwIfAborted();
-    const { runZCodeProtocolAgent } = await import("./zcode-protocol-entrypoint.js");
+    const { runLingProtocolAgent } = await import("./ling-protocol-entrypoint.js");
     const desktopPi = prepareStorageOnly
       ? undefined
       : (await import("@ling/pi-runtime")).runDesktopSession;
     lifecycle?.signal.throwIfAborted();
-    await runZCodeProtocolAgent({
+    await runLingProtocolAgent({
       desktopPi,
       cwd,
       env: process.env,
       lifecycle,
       input: lifecycle?.input,
       prepareStorageOnly,
-      presentationSurface: values.surface === "desktop" ? "zcode_desktop" : "terminal",
+      presentationSurface: values.surface === "desktop" ? "ling_desktop" : "terminal",
       version: __DESKTOP_VERSION__,
     });
     // 存储准备结束后，Worker 的 stdin 端口仍可能持有事件循环，Host 会一直等不到退出。

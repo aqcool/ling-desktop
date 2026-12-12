@@ -67,11 +67,11 @@ const EDIT_NOT_READ_MESSAGE = "File has not been read yet. Read it first before 
 const EDIT_STALE_MESSAGE =
   "File has been modified since read, either by the user or by a linter. Read it again before attempting to write it.";
 const EDIT_FRESHNESS_SUFFIX = " (file state is current in your context — no need to Read it back)";
-// 修复原因：原来提到 ZCode 没有的 NotebookEdit 工具，模型会去调用一个不存在的工具。
+// 修复原因：原来提到 Ling 没有的 NotebookEdit 工具，模型会去调用一个不存在的工具。
 const EDIT_NOTEBOOK_MESSAGE =
   "File is a Jupyter Notebook. Edit does not change .ipynb files; change the notebook JSON with a shell command or script instead.";
 // 修复原因：编码读不出来时原来抛出文件系统层的 `Unsupported or binary text encoding: <path>`，不带标签，
-// 也没说模型该怎么办。ZCode 支持 GB 系列编码，所以文字列出这些编码，不说“只支持 UTF-8”。
+// 也没说模型该怎么办。Ling 支持 GB 系列编码，所以文字列出这些编码，不说“只支持 UTF-8”。
 const EDIT_UNSUPPORTED_ENCODING_MESSAGE =
   "File is not valid UTF-8 or a supported legacy encoding (GB2312, GBK, GB18030), or it is binary. Edit and Write never convert a file's encoding on their own, so nothing was written. If the file is text, make the change with a shell command that reads and writes it in its own encoding (iconv, or PowerShell Get-Content/Set-Content -Encoding), or ask the user whether to convert it to UTF-8 first. To replace the whole file with new UTF-8 text anyway, delete it first, then Write it.";
 const EDIT_ESCAPE_NOTE =

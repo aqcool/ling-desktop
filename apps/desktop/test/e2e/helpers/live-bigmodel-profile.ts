@@ -10,7 +10,7 @@ const IMPORT_KEYS = [
   "oauth:bigmodel:refresh_token",
   "oauth:bigmodel:user_info",
   "oauth:active_provider",
-  "zcodejwttoken",
+  "lingjwttoken",
 ];
 
 /**
@@ -38,7 +38,7 @@ export async function importLiveBigModelCredentials(caseMarker: string): Promise
   const username = userInfo().username;
   const sourceCipher = createCredentialCipherProvider({
     env: {
-      LING_CREDENTIAL_SECRET: `zcode-credential-fallback:${platform()}:${sourceHome}:${username}`,
+      LING_CREDENTIAL_SECRET: `ling-credential-fallback:${platform()}:${sourceHome}:${username}`,
     },
   });
   const original = JSON.parse(
@@ -64,13 +64,13 @@ export async function importLiveBigModelCredentials(caseMarker: string): Promise
     );
   }
   const paths = getE2EAppDataPaths();
-  // services 的数据根是 HOME 级目录（其下 .zcode/v2），与 desktop-app helper 的 credentialsFile 同一文件。
+  // services 的数据根是 HOME 级目录（其下 .ling/v2），与 desktop-app helper 的 credentialsFile 同一文件。
   setDataBaseDir(paths.homeDir);
   const targetCipher = createCredentialCipherProvider({
     env: {
       LING_CREDENTIAL_SECRET:
         process.env.LING_CREDENTIAL_SECRET ||
-        `zcode-credential-fallback:${platform()}:${paths.homeDir}:${username}`,
+        `ling-credential-fallback:${platform()}:${paths.homeDir}:${username}`,
     },
   });
   const service = createCredentialService({ cipherProvider: targetCipher });

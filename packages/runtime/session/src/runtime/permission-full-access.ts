@@ -1,4 +1,4 @@
-import { permissionGrantCommittedReasons } from "@ling/shared/zcode-protocol-v4";
+import { permissionGrantCommittedReasons } from "@ling/shared/ling-protocol-v4";
 import {
   PERMISSION_FULL_ACCESS_ENTRY,
   permissionFullAccessReceiptSchema,

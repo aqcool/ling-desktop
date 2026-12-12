@@ -4,8 +4,8 @@ import { SessionEventType, type SessionEvent } from "@ling/contracts";
 import {
   conversationTelemetryFactSchema,
   modelRequestMetricsFactSchema,
-} from "@ling/shared/zcode-protocol-v4";
-import { ConversationTelemetryFactNormalizer } from "../src/zcode-protocol-v4/conversation-telemetry-facts.js";
+} from "@ling/shared/ling-protocol-v4";
+import { ConversationTelemetryFactNormalizer } from "../src/ling-protocol-v4/conversation-telemetry-facts.js";
 
 function event(type: SessionEvent["type"], payload: unknown, seq: number): SessionEvent {
   return {

@@ -1,23 +1,23 @@
 import AITodoProgress, { TodoIndicator } from "@/components/kokonutui/ai-todo.js";
 import AIPlan, { PlanSegments } from "@/components/kokonutui/ai-plan.js";
 import { useState } from "react";
-import type { ZCodePlanStep } from "@ling/shared";
+import type { LingPlanStep } from "@ling/shared";
 import { ActionButton, Button } from "@/components/ui/button.js";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible.js";
 import { ScrollArea } from "@/components/ui/scroll-area.js";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { cn } from "./components/lib/utils.js";
 
-const todoStatusIndicatorClasses: Record<ZCodePlanStep["status"], string> = {
+const todoStatusIndicatorClasses: Record<LingPlanStep["status"], string> = {
   pending: "text-foreground-subtlest",
   in_progress: "text-foreground",
   completed: "text-success",
 };
 
-const todoStatusContentClassesStreaming: Record<ZCodePlanStep["status"], string> = {
+const todoStatusContentClassesStreaming: Record<LingPlanStep["status"], string> = {
   pending: "text-foreground-subtle",
   in_progress: "animated-gradient-text",
   completed: "text-foreground-subtlest line-through",
@@ -25,7 +25,7 @@ const todoStatusContentClassesStreaming: Record<ZCodePlanStep["status"], string>
 
 // Bugfix: 任务停止/结束后 plan 可能还留着 in_progress 项，如果继续套 animated-gradient-text，
 // 面板就会一直显示 loading 态。非运行期降级为普通文本，仅保留状态色。
-const todoStatusContentClassesIdle: Record<ZCodePlanStep["status"], string> = {
+const todoStatusContentClassesIdle: Record<LingPlanStep["status"], string> = {
   pending: "text-foreground-subtle",
   in_progress: "text-foreground",
   completed: "text-foreground-subtlest line-through",
@@ -35,10 +35,10 @@ export function TodoPanel({
   plan,
   isStreaming,
 }: {
-  plan: ZCodePlanStep[] | null;
+  plan: LingPlanStep[] | null;
   isStreaming: boolean;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const [isOpen, setIsOpen] = useState(false);
 
   if (!plan || plan.length === 0) {

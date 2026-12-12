@@ -11,7 +11,7 @@ import {
   createRegistryModelConfig,
   createRegistryProviderConfig,
   parseProviderConfig,
-  parseZCodeBuiltinModelConfigRules,
+  parseLingBuiltinModelConfigRules,
 } from "@ling/provider";
 import { PiModelAdapter } from "../src/model/runner.js";
 
@@ -28,12 +28,12 @@ describe("ChatGPT 订阅函数工具 schema", () => {
     const providerId = createModelProviderId("wire-fixture");
     const release = JSON.parse(
       await readFile(
-        new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+        new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
         "utf8",
       ),
     );
     const modelConfig = createRegistryModelConfig(
-      parseZCodeBuiltinModelConfigRules(release.config.modelConfigRules).resolve({
+      parseLingBuiltinModelConfigRules(release.config.modelConfigRules).resolve({
         providerId,
         modelId,
         apiType,
@@ -156,11 +156,11 @@ describe("新目录通过真实 SDK 发出的请求", () => {
       it(`${modelId} / ${apiType} / ${level}`, async () => {
         const release = JSON.parse(
           await readFile(
-            new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+            new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
             "utf8",
           ),
         );
-        const config = parseZCodeBuiltinModelConfigRules(release.config.modelConfigRules).resolve({
+        const config = parseLingBuiltinModelConfigRules(release.config.modelConfigRules).resolve({
           providerId: "fixture",
           modelId,
           apiType,

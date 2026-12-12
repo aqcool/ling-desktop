@@ -4,7 +4,7 @@ import {
 } from "#src/oauth/repo/oauthCredentialRepo.js";
 import {
   ApiError,
-  resolveOptionalZCodeAuthorization,
+  resolveOptionalLingAuthorization,
   readValidatedRequestVerificationConfig,
   requestVerificationClaimHeaders,
   isRequestVerificationMessage,
@@ -65,14 +65,14 @@ import type {
   ManualClaimPlanClaimRequest,
   ManualClaimPlanClaimResult,
   ManualClaimPlanPreviewSnapshot,
-  ZCodeModelContextBudgetStrategy,
+  LingModelContextBudgetStrategy,
   DynamicWorkflowClientConfig,
 } from "@ling/shared";
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
   REQUEST_VERIFICATION_REQUIRED,
   CODING_PLAN_SYSTEM_BUSY,
-  buildRuntimeZCodeApiUrl,
+  buildRuntimeLingApiUrl,
   isZaiCodingPlanProviderId,
   resolveBigModelApiOrigin,
   resolveZaiBusinessBaseUrl,
@@ -99,7 +99,7 @@ const LING_CLIENT_CONFIG_API_PREFIX = "/api/v1/client/configs";
 const REQUEST_TIMEOUT_MS = 15_000;
 const CLIENT_CONFIG_CACHE_TTL_MS = 60 * 60 * 1000;
 const CODING_PLAN_ZAI_OVERSEAS_PAYMENT_REQUIRED = "coding_plan_zai_overseas_payment_required";
-const LING_JWT_TOKEN_KEY = "zcodejwttoken";
+const LING_JWT_TOKEN_KEY = "lingjwttoken";
 const log = createServiceLogger("codingPlanSubscription");
 
 // 合并时曾丢失秒到毫秒的边界转换，导致客户端用本机时间误判待生效权益。
@@ -154,7 +154,7 @@ interface ManualClaimPlanClaimPayload {
   };
 }
 
-interface ZCodeClientConfigEnvelope {
+interface LingClientConfigEnvelope {
   code?: number;
   msg?: string;
   success?: boolean;
@@ -214,9 +214,9 @@ export class BigModelCodingPlanSubscriptionProvider {
   private readonly loadOAuthAccountMaterial: BigModelCodingPlanSubscriptionProviderOptions["loadOAuthAccountMaterial"];
   protected readonly credentialService: Pick<ICredentialService, "load">;
   private clientConfigKey = "";
-  private clientConfigSnapshot: ZCodeClientConfigEnvelope | null = null;
+  private clientConfigSnapshot: LingClientConfigEnvelope | null = null;
   private clientConfigSnapshotExpiresAt = 0;
-  private clientConfigRequest: Promise<ZCodeClientConfigEnvelope> | null = null;
+  private clientConfigRequest: Promise<LingClientConfigEnvelope> | null = null;
 
   constructor(options: BigModelCodingPlanSubscriptionProviderOptions) {
     this.apiClient = options.apiClient;
@@ -270,7 +270,7 @@ export class BigModelCodingPlanSubscriptionProvider {
 
   async getManualClaimPlanPreviews(): Promise<ManualClaimPlanPreviewSnapshot> {
     const token = (await this.credentialService.load(LING_JWT_TOKEN_KEY))?.trim();
-    const url = new URL(buildRuntimeZCodeApiUrl(process.env, "/api/v1/zcode-plan/billing/preview"));
+    const url = new URL(buildRuntimeLingApiUrl(process.env, "/api/v1/ling-plan/billing/preview"));
     url.searchParams.set("app_version", LING_VERSION);
     url.searchParams.set("platform", resolveClientPlatformKey());
     const payload = await readCodingPlanApiJson<RemoteEnvelope<ManualClaimPlanPreviewPayload>>(
@@ -282,7 +282,7 @@ export class BigModelCodingPlanSubscriptionProvider {
         timeoutMs: REQUEST_TIMEOUT_MS,
       },
     );
-    // 新 ZCode billing 接口沿用平台 envelope（code=0 成功），不能复用
+    // 新 Ling billing 接口沿用平台 envelope（code=0 成功），不能复用
     // BigModel 支付接口的 code=200 解包器，否则合法 preview 会被误判失败。
     if (payload.code !== undefined && payload.code !== 0) {
       throw new Error(payload.msg?.trim() || "manual_claim_preview_failed");
@@ -337,14 +337,14 @@ export class BigModelCodingPlanSubscriptionProvider {
       Omit<RemoteEnvelope<ManualClaimPlanClaimPayload>, "code"> & { code?: number | string }
     >(
       this.apiClient,
-      new URL(buildRuntimeZCodeApiUrl(process.env, "/api/v1/zcode-plan/billing/claim")),
+      new URL(buildRuntimeLingApiUrl(process.env, "/api/v1/ling-plan/billing/claim")),
       {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
           ...requestVerificationClaimHeaders(request),
-          "X-ZCode-App-Version": LING_VERSION,
+          "X-Ling-App-Version": LING_VERSION,
           "X-Platform": resolveClientPlatformKey(),
         },
         body: JSON.stringify({ plan_id: request.planId }),
@@ -438,7 +438,7 @@ export class BigModelCodingPlanSubscriptionProvider {
     }
   }
 
-  async getModelContextBudgetStrategy(): Promise<ZCodeModelContextBudgetStrategy> {
+  async getModelContextBudgetStrategy(): Promise<LingModelContextBudgetStrategy> {
     // 3.12.2：预算统一为 preflight-v1；保留兼容方法，但不能再为每次建会话等待远端配置。
     return DEFAULT_LING_MODEL_CONTEXT_BUDGET_STRATEGY;
   }
@@ -472,8 +472,8 @@ export class BigModelCodingPlanSubscriptionProvider {
         imRef: request.imRef ?? null,
         ticket: request.ticket ?? null,
         randstr: request.randstr ?? null,
-        // Coding Plan 试算接口默认按 Maas 渠道处理，不显式标记会丢失 zcode 来源归因。
-        salesChannel: request.salesChannel ?? "zcode",
+        // Coding Plan 试算接口默认按 Maas 渠道处理，不显式标记会丢失 ling 来源归因。
+        salesChannel: request.salesChannel ?? "ling",
       },
     );
   }
@@ -636,7 +636,7 @@ export class BigModelCodingPlanSubscriptionProvider {
     const account = await this.loadOAuthAccountMaterial(family);
     if (
       !account?.accessToken ||
-      (family === "bigmodel" && account.accessToken === account.zcodeJwtToken)
+      (family === "bigmodel" && account.accessToken === account.lingJwtToken)
     )
       throw new Error(`${family}_oauth_required`);
     const assertCurrent = async () => {
@@ -809,8 +809,8 @@ export class BigModelCodingPlanSubscriptionProvider {
     return unwrapEnvelope(payload, endpoint.providerId);
   }
 
-  private async getClientConfigs(): Promise<ZCodeClientConfigEnvelope> {
-    const authorization = await resolveOptionalZCodeAuthorization(() =>
+  private async getClientConfigs(): Promise<LingClientConfigEnvelope> {
+    const authorization = await resolveOptionalLingAuthorization(() =>
       this.credentialService.load(LING_JWT_TOKEN_KEY),
     );
     const url = resolveCodingPlanClientConfigUrl(process.env);
@@ -829,7 +829,7 @@ export class BigModelCodingPlanSubscriptionProvider {
     }
     if (this.clientConfigRequest) return this.clientConfigRequest;
 
-    const request = readCodingPlanApiJson<ZCodeClientConfigEnvelope>(this.apiClient, url, {
+    const request = readCodingPlanApiJson<LingClientConfigEnvelope>(this.apiClient, url, {
       method: "GET",
       redirect: "error",
       timeoutMs: REQUEST_TIMEOUT_MS,
@@ -877,12 +877,12 @@ export class BigModelCodingPlanSubscriptionProvider {
     if (!token) {
       throw new Error("bigmodel_oauth_required");
     }
-    const zcodeJwtToken = account?.zcodeJwtToken;
-    if (zcodeJwtToken && token === zcodeJwtToken) {
-      // 旧版 BigModel OAuth callback 曾把 zcode JWT 同时写进
+    const lingJwtToken = account?.lingJwtToken;
+    if (lingJwtToken && token === lingJwtToken) {
+      // 旧版 BigModel OAuth callback 曾把 ling JWT 同时写进
       // oauth:bigmodel:access_token，付费套餐预览会拿它去打 bigmodel.cn 并报令牌过期。
       // 这里在服务边界拦截旧污染状态，避免继续向 BigModel 业务接口发送错误凭据。
-      log.warn(undefined, "BigModel access token is stale zcode JWT; login required");
+      log.warn(undefined, "BigModel access token is stale ling JWT; login required");
       throw new Error("bigmodel_oauth_required");
     }
     return token;
@@ -1006,7 +1006,7 @@ export class BigModelCodingPlanSubscriptionProvider {
           createTeamPlanProjectApiKeyPrewarmStatusFromEnsureResult(result),
         );
       } catch (error) {
-        // 多团队套餐每个项目都需要独立 zcode-team-api-key。
+        // 多团队套餐每个项目都需要独立 ling-team-api-key。
         // 单个团队项目创建失败不能阻断 pricing 返回，否则会让其他团队入口一起不可见。
         log.warn(undefined, "Team Plan project api key prewarm failed", {
           family: this.codingPlanProviderId(),
@@ -1035,7 +1035,7 @@ export class BigModelCodingPlanSubscriptionProvider {
 }
 
 export function resolveCodingPlanClientConfigUrl(env: NodeJS.ProcessEnv): URL {
-  return new URL(buildRuntimeZCodeApiUrl(env, LING_CLIENT_CONFIG_API_PREFIX));
+  return new URL(buildRuntimeLingApiUrl(env, LING_CLIENT_CONFIG_API_PREFIX));
 }
 
 function resolveFallbackEnterpriseTeamPlanProduct(
@@ -1337,27 +1337,27 @@ function normalizeStaticProductProviderIds<T>(
 }
 
 function unwrapClientConfigProducts(
-  payload: ZCodeClientConfigEnvelope,
+  payload: LingClientConfigEnvelope,
 ): CodingPlanStaticProductsConfig {
   if (payload.code !== undefined && payload.code !== 0) {
-    throw new Error(payload.msg?.trim() || "ZCode client config request failed");
+    throw new Error(payload.msg?.trim() || "Ling client config request failed");
   }
   const products = payload.data?.configs?.codingPlanStaticProducts;
   if (!products || typeof products !== "object") {
-    throw new Error("ZCode client config missing Coding Plan products");
+    throw new Error("Ling client config missing Coding Plan products");
   }
   return normalizeStaticProductProviderIds(products);
 }
 
 function unwrapClientConfigTeamProducts(
-  payload: ZCodeClientConfigEnvelope,
+  payload: LingClientConfigEnvelope,
 ): CodingPlanStaticTeamProductsConfig {
   if (payload.code !== undefined && payload.code !== 0) {
-    throw new Error(payload.msg?.trim() || "ZCode client config request failed");
+    throw new Error(payload.msg?.trim() || "Ling client config request failed");
   }
   const products: unknown = payload.data?.configs?.codingPlanStaticTeamProducts;
   if (!products || typeof products !== "object") {
-    throw new Error("ZCode client config missing Coding Plan team products");
+    throw new Error("Ling client config missing Coding Plan team products");
   }
   for (const providerProducts of Object.values(products)) {
     if (
@@ -1366,7 +1366,7 @@ function unwrapClientConfigTeamProducts(
     ) {
       // 远端配置没有运行时类型保障；无效静态目录必须整体降级为读取失败，
       // 让 UI 继续使用实时 pricing 恢复团队订阅身份，不能在合并阶段抛错。
-      throw new Error("ZCode client config has invalid Coding Plan team products");
+      throw new Error("Ling client config has invalid Coding Plan team products");
     }
   }
   return normalizeStaticProductProviderIds(products as CodingPlanStaticTeamProductsConfig);
@@ -1414,10 +1414,10 @@ function isValidCardCopyConfigItem(value: unknown): boolean {
 }
 
 function unwrapClientConfigBillingDiscount(
-  payload: ZCodeClientConfigEnvelope,
+  payload: LingClientConfigEnvelope,
 ): CodingPlanBillingDiscountConfig | undefined {
   if (payload.code !== undefined && payload.code !== 0) {
-    throw new Error(payload.msg?.trim() || "ZCode client config request failed");
+    throw new Error(payload.msg?.trim() || "Ling client config request failed");
   }
   const configs = payload.data?.configs;
   if (!configs || !("codingPlanBillingDiscount" in configs)) {
@@ -1427,10 +1427,10 @@ function unwrapClientConfigBillingDiscount(
 }
 
 function unwrapClientConfigStartPlanPreview(
-  payload: ZCodeClientConfigEnvelope,
+  payload: LingClientConfigEnvelope,
 ): StartPlanPreviewConfig | null {
   if (payload.code !== undefined && payload.code !== 0) {
-    throw new Error(payload.msg?.trim() || "ZCode client config request failed");
+    throw new Error(payload.msg?.trim() || "Ling client config request failed");
   }
   const preview = payload.data?.configs?.startPlanPreview;
   if (!preview) {
@@ -1441,7 +1441,7 @@ function unwrapClientConfigStartPlanPreview(
     typeof preview.name !== "string" ||
     !Array.isArray(preview.entitlements)
   ) {
-    throw new Error("ZCode client config invalid Start Plan preview");
+    throw new Error("Ling client config invalid Start Plan preview");
   }
   return {
     planId: preview.planId,
@@ -1451,10 +1451,10 @@ function unwrapClientConfigStartPlanPreview(
 }
 
 function unwrapClientConfigForceUpdate(
-  payload: ZCodeClientConfigEnvelope,
+  payload: LingClientConfigEnvelope,
 ): ForceUpdateConfig | null {
   if (payload.code !== undefined && payload.code !== 0) {
-    throw new Error(payload.msg?.trim() || "ZCode client config request failed");
+    throw new Error(payload.msg?.trim() || "Ling client config request failed");
   }
 
   const forceUpdate = payload.data?.configs?.forceUpdate;

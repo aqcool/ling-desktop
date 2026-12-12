@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import type { SharedZCodeCredentialStore } from "@ling/adapters/auth";
-import { createSharedZCodeCredentialStore } from "@ling/adapters/auth";
+import type { SharedLingCredentialStore } from "@ling/adapters/auth";
+import { createSharedLingCredentialStore } from "@ling/adapters/auth";
 import { NodePersonalProviderConfigRepository } from "@ling/provider-node";
 import { ProviderConfig } from "@ling/provider";
 import { configureCodingPlanApiKey } from "../src/auth-login.js";
@@ -27,7 +27,7 @@ describe("Todo104 CLI 同文件默认选择", () => {
       LING_CREDENTIAL_SECRET: "todo104-fixture-only",
       LING_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
       LING_BUILTIN_PROVIDER_CONFIG_FILE: fileURLToPath(
-        new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+        new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
       ),
     };
     const repository = new NodePersonalProviderConfigRepository({
@@ -43,7 +43,7 @@ describe("Todo104 CLI 同文件默认选择", () => {
           config: new ProviderConfig({ personalModelIds: ["model-a"] }),
         }),
       }));
-      const credentialStore = createSharedZCodeCredentialStore({
+      const credentialStore = createSharedLingCredentialStore({
         baseDir: join(directory, "credentials"),
         env,
       });
@@ -93,12 +93,12 @@ describe("Todo104 CLI 同文件默认选择", () => {
     await writeFile(legacyPath, oldInput);
     const env = {
       LING_BUILTIN_PROVIDER_CONFIG_FILE: fileURLToPath(
-        new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
+        new URL("../../../provider-node/resources/ling-builtin.json", import.meta.url),
       ),
       LING_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
     };
     // 不读取测试机账号凭据，只有迁移和正式文件读写参与本用例。
-    const credentialStore = { loadMany: async () => ({}) } as unknown as SharedZCodeCredentialStore;
+    const credentialStore = { loadMany: async () => ({}) } as unknown as SharedLingCredentialStore;
     const standalone = await startProcessProviderRegistryRuntime(env, {
       standalone: { legacyCliUserConfigFilePath: legacyPath, credentialStore },
     });

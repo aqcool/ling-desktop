@@ -7,7 +7,7 @@ import { resolvePath, type ConfigResult } from "@ling/adapters/config";
 import { discoverWorkspaceHookConfigPathsAsync } from "@ling/shared/workspace-hook-discovery";
 import type { AgentRuntimeConfig } from "@ling/session-runtime";
 import type { Logger, McpServerConfig, PluginLoadOutcome } from "@ling/contracts";
-import type { ZCodeAppOptions } from "./types.js";
+import type { LingAppOptions } from "./types.js";
 import { getPluginStorageRoot } from "./paths.js";
 import { DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS } from "./official-plugin-definitions.js";
 import { resolveEffectiveMcpConfiguration } from "../mcp-config.js";
@@ -17,7 +17,7 @@ import {
 } from "./node-repl-browser-broker.js";
 
 export async function createAppMcpConfigurationSource(input: {
-  options: ZCodeAppOptions;
+  options: LingAppOptions;
   configResult: ConfigResult;
   runtimeFeatures: AgentRuntimeConfig["runtimeFeatures"];
   pluginOutcome: PluginLoadOutcome;

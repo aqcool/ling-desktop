@@ -18,7 +18,7 @@ const execGit = promisify(execFile);
 const LING_DIR = join(DEFAULT_WORKSPACE, ".ling");
 const CONFIG_RELATIVE_PATH = join(".ling", "config.json");
 // 相对路径的 node 入口会被识别为直接入口脚本，内容参与 digest（D24）。
-const SCRIPT_RELATIVE_PATH = ".zcode/hook-trust-worktree.mjs";
+const SCRIPT_RELATIVE_PATH = ".ling/hook-trust-worktree.mjs";
 
 async function git(...args: string[]): Promise<void> {
   await execGit("git", args, { cwd: DEFAULT_WORKSPACE });
@@ -58,8 +58,8 @@ export async function installHookTrustWorktreeFixture(): Promise<void> {
   const scriptPath = join(DEFAULT_WORKSPACE, SCRIPT_RELATIVE_PATH);
   await writeFile(scriptPath, "// hook-trust-worktree v1\n", "utf8");
   await git("init", "-q", "-b", "main");
-  await git("config", "user.email", "zcode-e2e@example.invalid");
-  await git("config", "user.name", "ZCode E2E");
+  await git("config", "user.email", "ling-e2e@example.invalid");
+  await git("config", "user.name", "Ling E2E");
   await git("add", CONFIG_RELATIVE_PATH, SCRIPT_RELATIVE_PATH);
   await git("commit", "-qm", "test: workspace hook v1");
   // 未提交的 v2 只存在于源仓库；新建的 worktree 检出已提交的 v1。

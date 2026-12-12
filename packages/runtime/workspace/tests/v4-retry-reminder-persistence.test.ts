@@ -8,18 +8,18 @@ import {
   type Model,
   type ModelRequest,
 } from "@ling/contracts";
-import type { CommandEnvelope } from "@ling/shared/zcode-protocol-v4";
+import type { CommandEnvelope } from "@ling/shared/ling-protocol-v4";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import type { AgentRuntimeInternal } from "../../session/src/runtime/internal.js";
 import { createTestAgentRuntime } from "../../session/tests/test-agent-runtime.js";
 import { createTestModelFactory } from "../../session/tests/test-runtime-model.js";
 import { createTestSessionEventStore } from "../../session/tests/test-event-store.js";
-import type { ZCodeApp } from "../src/app/types.js";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
+import type { LingApp } from "../src/app/types.js";
+import { V4CommandExecutor } from "../src/ling-protocol-v4/commands/executor.js";
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
-} from "../src/zcode-protocol-v4/commands/types.js";
+} from "../src/ling-protocol-v4/commands/types.js";
 
 const PREFIX = "PRESERVED_PREFIX_INPUT";
 const INPUT = "ORIGINAL_RETRY_INPUT";
@@ -113,7 +113,7 @@ it.each([
       if (cold) await reopen();
 
       // 只适配 App admission；rewind、持久化、hydrate 和模型请求均走真实 Runtime。
-      const sendInput: ZCodeApp["sendInput"] = async (input, options) => {
+      const sendInput: LingApp["sendInput"] = async (input, options) => {
         const prompt = typeof input === "string" ? { text: input } : input;
         const result = await runtime.executeTurn(prompt.text, prompt.attachments, {
           inputId: options?.inputId,

@@ -25,7 +25,7 @@ import { refreshSharedSkillStoreForWorkspace } from "@/lib/skillStoreRefresh.js"
 import {
   invalidateDeferredDraftSessionForRuntimeChange,
   invalidateDeferredDraftSessionForSkillChange,
-} from "@/lib/zcodeDraftSkillInvalidation.js";
+} from "@/lib/lingDraftSkillInvalidation.js";
 import { refreshSubagentsStoreForRemoteWorkspaces } from "@/store/subagentsStore.js";
 import type { WorkspaceTabState } from "@/store/tabStore.js";
 import type { DataSyncCategoryId } from "@/data-sync/contract.js";
@@ -101,7 +101,7 @@ async function refreshPluginsAfterPush(context: DataSyncAfterPushContext): Promi
       skillsService: targetServices.skillsService,
       workspaceIdentity: tab.workspaceIdentity,
       workspacePath: tab.workspacePath,
-      zcodeAgentService: targetServices.zcodeAgentService,
+      lingAgentService: targetServices.lingAgentService,
     });
   }
 }

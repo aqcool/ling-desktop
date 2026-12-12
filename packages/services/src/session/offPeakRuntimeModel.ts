@@ -5,7 +5,7 @@ import {
   type OffPeakCodingPlanKind,
   type OffPeakCodingPlanSupport,
   type OffPeakCodingPlanUnsupportedReason,
-  type ZCodeAccountAccess,
+  type LingAccountAccess,
 } from "@ling/shared";
 import { AccountRequestCredentialUnavailableError } from "../model-provider/accountProviderRequestAuthService.js";
 import type { IAccountRequestAuthService } from "../model-provider/accountRequestAuthService.js";
@@ -29,7 +29,7 @@ export class OffPeakCredentialsUnavailableError extends OffPeakPermanentDispatch
   constructor(readonly missing: "jwt" | "codingPlanApiKey") {
     super(
       missing === "jwt"
-        ? "off-peak requires zcode login (jwt missing)"
+        ? "off-peak requires ling login (jwt missing)"
         : "off-peak requires a coding plan provider api key",
     );
     this.name = "OffPeakCredentialsUnavailableError";
@@ -50,7 +50,7 @@ export interface OffPeakCredentialSnapshot {
   /** 同一主会话的业务 JWT，仅供使用双 JWT 契约的内部调用方。 */
   codingPlanAuthorization: string;
   accountScope?: string;
-  zcodeUserId?: string;
+  lingUserId?: string;
   kind: OffPeakCodingPlanKind;
   providerFamily: "zai" | "bigmodel";
   providerId: string;
@@ -67,7 +67,7 @@ interface OffPeakCredentialResolverDeps {
   accountRequestAuthService: IAccountRequestAuthService;
   resolveAccountProvider(): Promise<{
     readonly providerId: string;
-    readonly access: ZCodeAccountAccess;
+    readonly access: LingAccountAccess;
     readonly baseURL?: string;
   } | null>;
   env?: NodeJS.ProcessEnv;
@@ -132,7 +132,7 @@ export async function resolveOffPeakCredentials(
     // 登录渠道不等于套餐家族；关联材料必须由主会话 owner 一次性提供。
     const account = await deps.loadOAuthAccountMaterial(selection.providerFamily);
     if (!account) throw new OffPeakCodingPlanUnavailableError("connection_unavailable");
-    const jwt = account.zcodeJwtToken?.trim();
+    const jwt = account.lingJwtToken?.trim();
     if (!jwt || !account.accessToken.trim()) {
       throw new OffPeakCredentialsUnavailableError("jwt");
     }
@@ -181,7 +181,7 @@ export async function resolveOffPeakCredentials(
       jwt,
       codingPlanApiKey,
       codingPlanAuthorization: account.accessToken.trim(),
-      zcodeUserId: account.zcodeUserId,
+      lingUserId: account.lingUserId,
       ...(accountScope ? { accountScope } : {}),
       ...(provider.baseURL ? { providerBaseURL: provider.baseURL } : {}),
     };

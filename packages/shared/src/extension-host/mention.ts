@@ -1,8 +1,8 @@
 import { z } from "zod";
 import {
   LING_PLUGIN_MENTION_LIMITS,
-  zcodePluginMentionItemsSchema,
-} from "#src/zcode-protocol/plugin-host-queries/contract.js";
+  lingPluginMentionItemsSchema,
+} from "#src/ling-protocol/plugin-host-queries/contract.js";
 import { resolvedScopeSchema } from "#src/extension-host/slots.js";
 
 // composer.mention 的候选项查询（docs/plugins/extension-host.md §16.6）：Renderer → Window Host。
@@ -55,7 +55,7 @@ const seqSchema = z.number().int().nonnegative();
  * - error：组内显示一行小字，不影响别的组。
  */
 export const mentionItemsResultSchema = z.discriminatedUnion("status", [
-  z.strictObject({ seq: seqSchema, status: z.literal("ok"), items: zcodePluginMentionItemsSchema }),
+  z.strictObject({ seq: seqSchema, status: z.literal("ok"), items: lingPluginMentionItemsSchema }),
   z.strictObject({ seq: seqSchema, status: z.literal("unsupported") }),
   z.strictObject({ seq: seqSchema, status: z.literal("error"), code: z.string().min(1) }),
 ]);

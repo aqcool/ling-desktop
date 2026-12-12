@@ -39,14 +39,14 @@ const SAVED_REMOTE_HOST = "remote:server:e2e-mobile-saved-device";
 
 type VirtualProjectTestWindow = Window & {
   __testActions?: { getTheme(): string; setTheme(theme: string): void };
-  __zcodeTabStoreE2E?: {
+  __lingTabStoreE2E?: {
     getState(): {
       tabs: unknown[];
       activeWorkspacePath: string | null;
       activeWorkspaceIdentity?: string | null;
     };
   };
-  __zcodeSessionStoreE2E?: {
+  __lingSessionStoreE2E?: {
     getState(): {
       getWorkspaceState(
         path: string,
@@ -121,7 +121,7 @@ describe("虚拟项目手机 shared-host 导航", () => {
       // `.e2e-home-` 把隔离 HOME 误判为日常目录；改用 isE2EHomeDirName，只接受 `.e2e-home` 与 `.e2e-home-*` 两种布局。
       !(
         isE2EHomeDirName(basename(testHome)) ||
-        basename(testHome).startsWith("zcode-virtual-project-e2e-")
+        basename(testHome).startsWith("ling-virtual-project-e2e-")
       )
     )
       throw new Error("隔离 HOME required");
@@ -132,7 +132,7 @@ describe("虚拟项目手机 shared-host 导航", () => {
     await promisify(execFile)("git", ["init", "--initial-branch=main", cwd]);
     await writeFile(join(cwd, "E2E_VP13_FILES.txt"), "file-only target");
     // 在项目登记目录前准备已迁移数据，避免直写绕过事件后 Controller 仍持有旧列表。
-    const db = new DatabaseSync(join(testHome, ".zcode/v2/tasks-index.sqlite"));
+    const db = new DatabaseSync(join(testHome, ".ling/v2/tasks-index.sqlite"));
     try {
       seedLegacyProviderTasks(db, cwd);
       db.prepare(`UPDATE tasks SET host_id='local',root_path=workspace_path,
@@ -168,7 +168,7 @@ describe("虚拟项目手机 shared-host 导航", () => {
     // 取证后关闭检查器：持续的 800ms 子进程查询会在 CLI 启动期间超时并回收 runtime。
     await closeResourceManagerWindow();
     const desktopTabs = await browser.execute(
-      () => (window as VirtualProjectTestWindow).__zcodeTabStoreE2E?.getState().tabs.length,
+      () => (window as VirtualProjectTestWindow).__lingTabStoreE2E?.getState().tabs.length,
     );
     let receivePair!: (url: string) => void;
     const pairing = new Promise<string>((resolve) => {
@@ -470,7 +470,7 @@ describe("虚拟项目手机 shared-host 导航", () => {
       await page.getByTestId("sidebar-view-menu").waitFor();
       expect(
         await page.evaluate(
-          () => JSON.parse(localStorage.getItem("zcode-project-sidebar-preferences") ?? "{}").view,
+          () => JSON.parse(localStorage.getItem("ling-project-sidebar-preferences") ?? "{}").view,
         ),
       ).toBe("timeline");
       await page.getByTestId("sidebar-view-menu").tap();
@@ -614,10 +614,10 @@ describe("虚拟项目手机 shared-host 导航", () => {
       await mobileProject.getByTestId("virtual-project-create-task").click();
       const readDraft = () =>
         page.evaluate(() => {
-          const tabs = (window as VirtualProjectTestWindow).__zcodeTabStoreE2E?.getState();
+          const tabs = (window as VirtualProjectTestWindow).__lingTabStoreE2E?.getState();
           const path = tabs?.activeWorkspacePath;
           const draft = path
-            ? (window as VirtualProjectTestWindow).__zcodeSessionStoreE2E
+            ? (window as VirtualProjectTestWindow).__lingSessionStoreE2E
                 ?.getState()
                 .getWorkspaceState(path, tabs?.activeWorkspaceIdentity ?? undefined)
             : undefined;
@@ -811,7 +811,7 @@ describe("虚拟项目手机 shared-host 导航", () => {
       const globalDraft = await readDraft();
       expect(globalDraft.projectId).toBeNull();
       expect(await page.getByTestId("composer-edit-project").count()).toBe(0);
-      expect(globalDraft.path).toContain(join(testHome, ".zcode/workspace"));
+      expect(globalDraft.path).toContain(join(testHome, ".ling/workspace"));
       enterStage("PD01/02/10 mobile pending task directory and draft recovery");
       const taskInput = page.getByTestId(TID_V4_COMPOSER_INPUT);
       await taskInput.fill("E2E_PD_MOBILE_DRAFT");
@@ -838,7 +838,7 @@ describe("虚拟项目手机 shared-host 导航", () => {
       expect(await taskInput.textContent()).toBe("");
       expect(
         await browser.execute(
-          () => (window as VirtualProjectTestWindow).__zcodeTabStoreE2E?.getState().tabs.length,
+          () => (window as VirtualProjectTestWindow).__lingTabStoreE2E?.getState().tabs.length,
         ),
       ).toBe(desktopTabs);
       await page.getByRole("button", { name: /返回任务首页|Back to task home/ }).click();

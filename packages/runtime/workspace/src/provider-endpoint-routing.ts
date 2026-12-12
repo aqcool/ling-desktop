@@ -1,27 +1,27 @@
 import { createConfig, type ConfigResult } from "@ling/adapters/config";
 import {
-  createSharedZCodeCredentialStore,
+  createSharedLingCredentialStore,
   SHARED_LING_CREDENTIAL_KEYS,
-  type SharedZCodeCredentialStore,
+  type SharedLingCredentialStore,
 } from "@ling/adapters/auth";
 import { createNodeHttpClientAdapter } from "@ling/adapters/http";
 import { createProviderEndpointRoutingPort } from "@ling/adapters/model";
 import { createNodeLoggerFactory } from "@ling/adapters/logging";
-import { resolveRuntimeZCodeEndpointOrigin } from "@ling/shared";
+import { resolveRuntimeLingEndpointOrigin } from "@ling/shared";
 import type { Logger, LoggerFactory, ProviderEndpointRoutingPort } from "@ling/contracts";
 import type { ModelProviderSourceTitle } from "./model-config.js";
 import { createProviderEndpointRoutingSourceHeaders } from "./provider-endpoint-routing-source-headers.js";
 
 const processRoutingPorts = new Map<string, ProviderEndpointRoutingPort>();
 const delegatedRoutingPorts = new WeakMap<
-  SharedZCodeCredentialStore,
+  SharedLingCredentialStore,
   Map<string, ProviderEndpointRoutingPort>
 >();
 
 type NetworkConfig = ConfigResult["config"]["network"];
 
 export interface ResolveProcessProviderEndpointRoutingPortOptions {
-  credentialStore?: SharedZCodeCredentialStore;
+  credentialStore?: SharedLingCredentialStore;
   appVersion?: string;
   env?: NodeJS.ProcessEnv;
   logger: Logger;
@@ -44,7 +44,7 @@ export function resolveProcessProviderEndpointRoutingPort(
   options: ResolveProcessProviderEndpointRoutingPortOptions,
 ): ProviderEndpointRoutingPort {
   const env = options.env ?? process.env;
-  const endpointOrigin = resolveRuntimeZCodeEndpointOrigin(env);
+  const endpointOrigin = resolveRuntimeLingEndpointOrigin(env);
   const key = routingRegistryKey(endpointOrigin, options.network);
   // App-managed CLI 必须复用宿主凭据端口；不能与 standalone 的本地 Store 混用缓存。
   let ports = processRoutingPorts;
@@ -58,7 +58,7 @@ export function resolveProcessProviderEndpointRoutingPort(
     return existing;
   }
 
-  const credentialStore = options.credentialStore ?? createSharedZCodeCredentialStore({ env });
+  const credentialStore = options.credentialStore ?? createSharedLingCredentialStore({ env });
 
   const port = createProviderEndpointRoutingPort({
     appVersion: options.appVersion,
@@ -72,7 +72,7 @@ export function resolveProcessProviderEndpointRoutingPort(
     logger: options.logger.child({
       module: "adapters.model.provider_endpoint_routing",
     }),
-    readZCodeJwt: () => credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.zcodeJwtToken),
+    readLingJwt: () => credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.lingJwtToken),
     sourceHeaders: () =>
       createProviderEndpointRoutingSourceHeaders({
         appVersion: options.appVersion,
@@ -96,7 +96,7 @@ export function createDefaultProviderEndpointRoutingPort(
     workingDirectory: options.workingDirectory,
   });
   const loggerFactory = options.loggerFactory ?? createNodeLoggerFactory({ env });
-  const logger = loggerFactory.createLogger("zcode").child({
+  const logger = loggerFactory.createLogger("ling").child({
     module: "bootstrap.provider_endpoint_routing",
   });
   return resolveProcessProviderEndpointRoutingPort({

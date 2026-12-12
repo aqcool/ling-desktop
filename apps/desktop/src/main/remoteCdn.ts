@@ -1,16 +1,16 @@
-import { LING_VERSION, type ZCodeEnv } from "@ling/shared";
+import { LING_VERSION, type LingEnv } from "@ling/shared";
 
 declare const __LING_REMOTE_CDN_RELEASE_ROOTS__: readonly string[] | undefined;
 
 const REMOTE_CDN_RELEASE_ROOTS = {
-  domestic: "https://cdn.codegeex.cn/zcode/electron/releases",
+  domestic: "https://cdn.codegeex.cn/ling/electron/releases",
   // 开发构建未注入 CDN_DOMAIN 时也须使用当前发布域名，避免仍请求旧域名。
-  overseas: "https://cdn-zcode.z.ai/zcode/electron/releases",
+  overseas: "https://cdn-ling.z.ai/ling/electron/releases",
 } as const;
 const TEST_REMOTE_CDN_RELEASE_ROOT = "http://intranet.example.invalid:12345/ssh-remote-assets";
 
 export interface ResolveRemoteCdnOptions {
-  env?: ZCodeEnv;
+  env?: LingEnv;
   locale?: string;
   timeZone?: string;
   overrideBaseUrl?: string;

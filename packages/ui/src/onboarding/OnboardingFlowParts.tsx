@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type {
   ClaudeMigrationRange,
   useClaudeSessionMigration,
@@ -77,7 +77,7 @@ export function OnboardingSessionsStep(props: {
   onSelectAll: () => void;
   onClearSelection: () => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const selectedCount = props.selectedWorkspacePaths.length;
   const totalCount = props.workspaceCandidates.length;
   const allSelected = totalCount > 0 && selectedCount === totalCount;
@@ -227,7 +227,7 @@ export function OnboardingSessionsStep(props: {
 export function OnboardingAgentSettingsStep(props: {
   settingsSync: ReturnType<typeof useSettingsSync>;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
 
   const { discovery, loading, error } = props.settingsSync.state;
 
@@ -280,7 +280,7 @@ export function OnboardingMigrationStep(props: {
   overallProgress: number;
   finishExecution: FinishExecutionState;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
 
   return (
     <div className="flex h-full min-h-0 flex-col justify-center">
@@ -326,7 +326,7 @@ export function OnboardingFinishStep(props: {
   /** 没有打开项目、需要项目才能导入而记为失败的设置项数。 */
   settingsWorkspaceRequiredCount: number;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-8 pt-8">

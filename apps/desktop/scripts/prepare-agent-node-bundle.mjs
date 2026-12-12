@@ -47,7 +47,7 @@ const officialPluginPackages = [
 ];
 const includedOfficialPluginTopLevelPaths = new Set([
   ".mcp.json",
-  ".zcode-plugin",
+  ".ling-plugin",
   "README.md",
   // Electron 生产资源复制有独立白名单，遗漏 agents 会让首启 filesystem seed 永久缺少子代理。
   "agents",
@@ -96,7 +96,7 @@ function assertOfficialPluginRuntime(plugin) {
 function stageOfficialPlugins() {
   for (const plugin of officialPluginPackages) {
     const sourceRoot = resolve(repoRoot, plugin.relativePath);
-    const manifestPath = resolve(sourceRoot, ".zcode-plugin", "plugin.json");
+    const manifestPath = resolve(sourceRoot, ".ling-plugin", "plugin.json");
     if (!existsSync(manifestPath)) {
       throw new Error(`[prepare:agent-bundle] missing official plugin manifest: ${manifestPath}`);
     }
@@ -127,7 +127,7 @@ function stageOfficialPlugins() {
 // tarball 按 sha512 缓存在 node_modules/.cache，重复打包不再下载。
 async function stageBundledNpmRuntime() {
   const stagedRoot = await stageBundledNpm({
-    cacheDir: resolve(repoRoot, "node_modules", ".cache", "zcode-bundled-npm"),
+    cacheDir: resolve(repoRoot, "node_modules", ".cache", "ling-bundled-npm"),
     glmDir,
   });
   console.log(`[prepare:agent-bundle] staged npm@${BUNDLED_NPM_VERSION} into ${stagedRoot}`);

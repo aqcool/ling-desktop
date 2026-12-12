@@ -11,5 +11,5 @@
 - 判定不了一律返回 false，不放宽 prefix/wildcard allow，不影响 deny/ask 匹配和 guarded 危险命令判定。
 - 测试需要模拟 Windows 时用 `setCmdReadonlyHostForTest`，用完传 `undefined` 恢复。
 
-规则与白名单见 `tools/zcode-cli/docs/design/v2/tool/04-bash.md`「read-only Bash allowlist」；
+规则与白名单见 `tools/ling-cli/docs/design/v2/tool/04-bash.md`「read-only Bash allowlist」；
 运行时回归位于 `tests/bash-cmd-readonly-policy.test.ts`。

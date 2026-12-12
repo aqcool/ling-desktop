@@ -1,6 +1,6 @@
 // 受管 worktree = 会话 cwd（docs/git/worktree.md §1.1 / §9.3）集成验收：
 // 真实 git 仓库 + 真实 linked worktree（<dataBaseDir>/.ling/worktrees/<bucket>/<repo>）+
-// 真 sqlite sessionStore + ZCodeProtocolAgentServer + 真 app。
+// 真 sqlite sessionStore + LingProtocolAgentServer + 真 app。
 // 覆盖：能力声明、createSession.cwd（key 属于项目、执行路径是 worktree、权限/记忆映射回源仓库）、
 // "已创建 worktree" 首轮落盘并在首个用户输入之前投影、冷恢复（Host key + 存储 cwd）、
 // forkAssistant.targetCwd（同一进程注册、追加标记、幂等）、worktreeSessionIds 冷列表。
@@ -12,9 +12,9 @@ import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createSqliteSessionStore } from "@ling/adapters/storage";
 import {
-  zcodeProtocolMethods,
-  zcodeRuntimeCapabilitiesSchema,
-  type ZCodeProtocolMessage,
+  lingProtocolMethods,
+  lingRuntimeCapabilitiesSchema,
+  type LingProtocolMessage,
 } from "@ling/shared";
 import {
   V4_METHODS,
@@ -26,7 +26,7 @@ import {
   sessionsIndexTopic,
   sessionsIndexTopicFrameSchema,
   type ConversationSnapshot,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import type {
   MessageId,
   MessagePart,
@@ -34,9 +34,9 @@ import type {
   ModelProviderId,
   SessionId,
 } from "@ling/contracts";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
+import { LingProtocolAgentServer } from "../src/ling-protocol/server.js";
 import { projectIdFromDirectory } from "../src/app/paths.js";
-import type { ZCodeApp, ZCodeAppOptions } from "../src/app/types.js";
+import type { LingApp, LingAppOptions } from "../src/app/types.js";
 import {
   createRegistryBackedTestApp,
   createTestProviderRegistry,
@@ -80,7 +80,7 @@ async function seedParentSession(dbPath: string, directory: string) {
               sessionID,
               role,
               time: { created: index },
-              agent: "zcode-agent",
+              agent: "ling-agent",
               model: { providerID: MODEL.providerId as ModelProviderId, modelID: MODEL.modelId as ModelId },
               tools: {},
             }
@@ -93,7 +93,7 @@ async function seedParentSession(dbPath: string, directory: string) {
               providerID: MODEL.providerId as ModelProviderId,
               modelID: MODEL.modelId as ModelId,
               mode: "build",
-              agent: "zcode-agent",
+              agent: "ling-agent",
               path: { cwd: directory, root: directory },
               cost: 0,
               tokens: { input: 1, output: 1, reasoning: 0, cache: { read: 0, write: 0 } },
@@ -116,7 +116,7 @@ async function seedParentSession(dbPath: string, directory: string) {
 async function git(cwd: string, ...args: string[]): Promise<string> {
   const { stdout } = await execFileAsync(
     "git",
-    ["-c", "user.name=ZCode Test", "-c", "user.email=test@example.com", ...args],
+    ["-c", "user.name=Ling Test", "-c", "user.email=test@example.com", ...args],
     { cwd },
   );
   return stdout.trim();
@@ -141,14 +141,14 @@ async function fixture(root: string) {
 
 async function bootServer(dbPath: string, dataBaseDir: string) {
   const store = await createSqliteSessionStore({ dbPath });
-  const apps: Array<{ app: ZCodeApp; options: Omit<ZCodeAppOptions, "providerRegistry"> }> = [];
+  const apps: Array<{ app: LingApp; options: Omit<LingAppOptions, "providerRegistry"> }> = [];
   const env = { LING_DATA_BASE_DIR: dataBaseDir };
   const providerRegistry = createTestProviderRegistry([MODEL]);
-  const server = new ZCodeProtocolAgentServer({
+  const server = new LingProtocolAgentServer({
     cwd: process.cwd(),
     env,
     sessionStore: store,
-    createZCodeApp: async (options = {}) => {
+    createLingApp: async (options = {}) => {
       const app = await createRegistryBackedTestApp({
         ...options,
         // 内置 MCP 子进程与本用例无关，关闭避免进程握手噪声。
@@ -177,7 +177,7 @@ async function bootServer(dbPath: string, dataBaseDir: string) {
   server.setNotificationSink((message) => {
     if (answerReplyLanguageRequest(server, message)) return;
     if (!("id" in message)) return;
-    if (message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences) {
+    if (message.method === lingProtocolMethods.sessionRequestRuntimePreferences) {
       void server.handleMessage({
         id: message.id,
         result: { nativeSearchEnhancementsEnabled: false, memoryEnabled: false },
@@ -197,7 +197,7 @@ async function bootServer(dbPath: string, dataBaseDir: string) {
   };
 }
 
-async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodeProtocolMessage) {
+async function requestResult(server: LingProtocolAgentServer, message: LingProtocolMessage) {
   const response = await server.handleMessage(message);
   if (!response || !("result" in response)) {
     throw new Error(`Expected protocol success response: ${JSON.stringify(response)}`);
@@ -205,7 +205,7 @@ async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodePro
   return response.result;
 }
 
-function takeInitialFrame(server: ZCodeProtocolAgentServer, requestId: string) {
+function takeInitialFrame(server: LingProtocolAgentServer, requestId: string) {
   const messages = server.takePostResponseMessages(requestId);
   const frameMessage = messages.find(
     (message) => "method" in message && message.method === V4_NOTIFICATIONS.conversationFrame,
@@ -300,7 +300,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
 
   beforeEach(async () => {
     // resolver 按 realpath 判定；macOS 临时目录是软链，fixture 统一用 realpath。
-    root = await realpath(await mkdtemp(join(tmpdir(), "zcode-v4-worktree-cwd-")));
+    root = await realpath(await mkdtemp(join(tmpdir(), "ling-v4-worktree-cwd-")));
     paths = await fixture(root);
   });
 
@@ -313,7 +313,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
     try {
       const capabilities = await requestResult(booted.server, {
         id: "capabilities",
-        method: zcodeProtocolMethods.runtimeCapabilities,
+        method: lingProtocolMethods.runtimeCapabilities,
         params: {},
       });
       expect(capabilities).toMatchObject({ worktreeCwd: true });
@@ -328,10 +328,10 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
     try {
       const capabilities = await requestResult(booted.server, {
         id: "capabilities-quote-comment",
-        method: zcodeProtocolMethods.runtimeCapabilities,
+        method: lingProtocolMethods.runtimeCapabilities,
         params: {},
       });
-      expect(zcodeRuntimeCapabilitiesSchema.parse(capabilities)).toMatchObject({
+      expect(lingRuntimeCapabilitiesSchema.parse(capabilities)).toMatchObject({
         conversationQuoteComment: true,
       });
     } finally {
@@ -413,7 +413,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
       const wrongWorkspace = { workspaceKey: paths.source, workspacePath: paths.plain };
       const rejectedCold = await cold.server.handleMessage({
         id: "reject-foreign-cold-workspace",
-        method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        method: lingProtocolMethods.sessionLifecycleEnsureReady,
         params: { sessionId, workspace: wrongWorkspace },
       });
       expect(rejectedCold).toHaveProperty("error");
@@ -439,7 +439,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
       expect(resumed.options.workspaceKey).toBe(paths.source);
       await requestResult(cold.server, {
         id: "ensure-active-from-project",
-        method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        method: lingProtocolMethods.sessionLifecycleEnsureReady,
         params: {
           sessionId,
           workspace: { workspaceKey: paths.source, workspacePath: paths.source },
@@ -447,7 +447,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
       });
       const rejectedActive = await cold.server.handleMessage({
         id: "reject-foreign-active-workspace",
-        method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        method: lingProtocolMethods.sessionLifecycleEnsureReady,
         params: { sessionId, workspace: wrongWorkspace },
       });
       expect(rejectedActive).toHaveProperty("error");
@@ -524,7 +524,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
       // 普通目录仍不能借用项目 key 绕过归属校验。
       const rejected = await afterRemoval.server.handleMessage({
         id: "reject-foreign-after-removal",
-        method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        method: lingProtocolMethods.sessionLifecycleEnsureReady,
         params: {
           sessionId,
           workspace: { workspaceKey: paths.source, workspacePath: paths.plain },
@@ -570,7 +570,7 @@ describe("受管 worktree 作为会话 cwd（集成：真 git worktree + sqlite 
     try {
       const rejected = await cold.server.handleMessage({
         id: "reject-slug-collision",
-        method: zcodeProtocolMethods.sessionLifecycleEnsureReady,
+        method: lingProtocolMethods.sessionLifecycleEnsureReady,
         params: { sessionId, workspace: { workspaceKey: dashed, workspacePath: dashed } },
       });
       expect(rejected).toHaveProperty("error");

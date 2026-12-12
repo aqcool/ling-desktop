@@ -83,7 +83,7 @@ const ADD_EVENT = "ling:conversation-selection-add";
 const USER_SELECT_KEYS = new Set(["text", "path", "comment", "agent"]);
 const USER_SELECT_BLOCK_PATTERN = /(?:\n\n)?# userselect:\n```userselect\n([\s\S]*?)\n```\s*$/;
 const LEGACY_BLOCK_PATTERN =
-  /(?:\n\n)?# Conversation selections:\n```zcode-conversation-selections\n([\s\S]*?)\n```\s*$/;
+  /(?:\n\n)?# Conversation selections:\n```ling-conversation-selections\n([\s\S]*?)\n```\s*$/;
 const EDIT_EVENT = "ling:conversation-selection-edit";
 const referencesByScope = new Map<string, readonly ConversationSelectionReference[]>();
 const limitReasonByScope = new Map<string, ConversationSelectionLimitReason>();

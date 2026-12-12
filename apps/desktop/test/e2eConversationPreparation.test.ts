@@ -17,12 +17,12 @@ import { ensureUpstreamProviderForE2E, selectUpstreamModel } from "#e2e/helpers/
 import { prepareV4ConversationE2E, startNewV4Draft } from "#e2e/helpers/v4-conversation";
 
 vi.mock("./e2e/helpers/desktop-app.js", () => ({
-  DEFAULT_WORKSPACE: "/Users/dev/e2e/ZCodeProject",
+  DEFAULT_WORKSPACE: "/Users/dev/e2e/LingProject",
   clickTestIdByDom: vi.fn(),
   waitForDefaultWorkspaceReady: vi.fn(),
 }));
 vi.mock("./e2e/helpers/project-sidebar.js", () => ({
-  projectNameForWorkspace: () => "ZCodeProject",
+  projectNameForWorkspace: () => "LingProject",
   startDraftFromProject: vi.fn(),
   waitForProjectRow: vi.fn(),
 }));
@@ -37,12 +37,12 @@ vi.mock("./e2e/helpers/occupation-onboarding.js", () => ({
 
 function renderDraft({
   path = DEFAULT_WORKSPACE,
-  project = "ZCodeProject",
+  project = "LingProject",
   session = "draft",
   text = "",
 } = {}) {
   document.body.innerHTML = `<div data-testid="${testId(TID_V4_SESSION_PANE, "workspace-main")}" data-session-id="${session}"><div data-testid="${TID_V4_COMPOSER_INPUT}" contenteditable="true">${text}</div></div><button data-testid="${TID_COMPOSER_WORKSPACE_TRIGGER}">${project}</button>`;
-  vi.stubGlobal("__zcodeTabStoreE2E", { getState: () => ({ activeWorkspacePath: path }) });
+  vi.stubGlobal("__lingTabStoreE2E", { getState: () => ({ activeWorkspacePath: path }) });
 }
 
 beforeEach(() => {
@@ -55,7 +55,7 @@ beforeEach(() => {
   });
   // 修复原因：准备流程末尾会等待 fixture workspace 的 slash 目录写入 session store；
   // jsdom 下没有真实 store，缺这个桩时 waitUntil 会直接判定 presentation 未就绪。
-  vi.stubGlobal("__zcodeSessionStoreE2E", {
+  vi.stubGlobal("__lingSessionStoreE2E", {
     getState: () => ({ workspaces: { [DEFAULT_WORKSPACE]: { slashCommands: [{}] } } }),
   });
   vi.mocked(startDraftFromProject).mockImplementation(async () => {

@@ -13,7 +13,7 @@ import {
   isCredentialDecryptError,
   type CredentialCipherRequest,
 } from "@ling/shared";
-import { createSharedZCodeCredentialStore } from "../src/auth/shared-credentials.js";
+import { createSharedLingCredentialStore } from "../src/auth/shared-credentials.js";
 
 const backend = vi.hoisted(() => ({ reads: 0, fail: false }));
 vi.mock("@napi-rs/keyring", () => ({
@@ -49,7 +49,7 @@ async function fixture() {
     },
   });
   const value = await cipher.encrypt("first-token");
-  await writeFile(filePath, JSON.stringify({ zcodejwttoken: value }));
+  await writeFile(filePath, JSON.stringify({ lingjwttoken: value }));
   return { filePath, cipher, value };
 }
 
@@ -83,7 +83,7 @@ describe("system credential access lifecycle", () => {
     try {
       const value = "a".repeat(800000);
       await writeFile(filePath, JSON.stringify({ profile: value }));
-      const store = createSharedZCodeCredentialStore({ filePath, cipher: bridge.cipher });
+      const store = createSharedLingCredentialStore({ filePath, cipher: bridge.cipher });
       expect(await store.load("profile")).toBe(value);
       await store.save("later", "still-available");
       expect(await store.load("later")).toBe("still-available");
@@ -98,7 +98,7 @@ describe("system credential access lifecycle", () => {
     });
     try {
       await writeFile(filePath, JSON.stringify({ profile: "legacy" }));
-      const store = createSharedZCodeCredentialStore({ filePath, cipher: bridge.cipher });
+      const store = createSharedLingCredentialStore({ filePath, cipher: bridge.cipher });
       await expect(store.load("profile")).rejects.toHaveProperty(
         "code",
         "CREDENTIAL_CIPHER_INVALID_PAYLOAD",
@@ -220,8 +220,8 @@ describe("system credential access lifecycle", () => {
     const { filePath, value } = await fixture();
     backend.fail = true;
     for (let i = 0; i < 3; i++) {
-      const store = createSharedZCodeCredentialStore({ filePath, env: {} });
-      await expect(store.load("zcodejwttoken")).rejects.toHaveProperty(
+      const store = createSharedLingCredentialStore({ filePath, env: {} });
+      await expect(store.load("lingjwttoken")).rejects.toHaveProperty(
         "code",
         "CREDENTIAL_SECURE_STORAGE_UNAVAILABLE",
       );
@@ -232,19 +232,19 @@ describe("system credential access lifecycle", () => {
     ).rejects.toHaveProperty("code", "CREDENTIAL_SECURE_STORAGE_UNAVAILABLE");
     expect(backend.reads).toBe(1);
     const { readFile } = await import("node:fs/promises");
-    expect(JSON.parse(await readFile(filePath, "utf8")).zcodejwttoken).toBe(value);
+    expect(JSON.parse(await readFile(filePath, "utf8")).lingjwttoken).toBe(value);
   });
 
   it("reads current tokens from disk while reusing only the system key", async () => {
     const { filePath, cipher } = await fixture();
-    const first = createSharedZCodeCredentialStore({ filePath, env: {} });
-    expect(await first.load("zcodejwttoken")).toBe("first-token");
+    const first = createSharedLingCredentialStore({ filePath, env: {} });
+    expect(await first.load("lingjwttoken")).toBe("first-token");
     await writeFile(
       filePath,
-      JSON.stringify({ zcodejwttoken: await cipher.encrypt("replacement-token") }),
+      JSON.stringify({ lingjwttoken: await cipher.encrypt("replacement-token") }),
     );
-    const second = createSharedZCodeCredentialStore({ filePath, env: {} });
-    expect(await second.load("zcodejwttoken")).toBe("replacement-token");
+    const second = createSharedLingCredentialStore({ filePath, env: {} });
+    expect(await second.load("lingjwttoken")).toBe("replacement-token");
     expect(backend.reads).toBe(1);
   });
 

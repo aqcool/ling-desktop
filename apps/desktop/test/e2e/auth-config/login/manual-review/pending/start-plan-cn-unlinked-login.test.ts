@@ -37,7 +37,7 @@ interface MockRequest {
 /**
  * AUTH-CN-START：国内入口（zai_cn）登录、从未注册 BigModel 的新账号。
  * 修复前 Start Plan 身份必须来自套餐家族材料：两个 Start 都判为未连接、显示“需要登录”，
- * 设置页同时出现两个 Start 入口。Start 是 ZCode 用户级权益，只需要 ZCode JWT。
+ * 设置页同时出现两个 Start 入口。Start 是 Ling 用户级权益，只需要 Ling JWT。
  */
 describe("AUTH-CN-START: 国内登录未关联 BigModel 时使用 Start Plan", () => {
   after(async () => {
@@ -45,7 +45,7 @@ describe("AUTH-CN-START: 国内登录未关联 BigModel 时使用 Start Plan", (
     await clearAppData();
   });
 
-  it("CNS-01: 只显示 BigModel 的 Start，用 ZCode JWT 查询并可选择 Start 模型", async function () {
+  it("CNS-01: 只显示 BigModel 的 Start，用 Ling JWT 查询并可选择 Start 模型", async function () {
     this.timeout(240_000);
     const upstream = process.env.LING_E2E_CODING_PLAN_MOCK_URL;
     if (!upstream) throw new Error("Missing isolated account control plane");
@@ -67,7 +67,7 @@ describe("AUTH-CN-START: 国内登录未关联 BigModel 时使用 Start Plan", (
           string
         >;
         for (const key of Object.keys(credentials)) {
-          if (key.startsWith("oauth:") || key === "zcodejwttoken") delete credentials[key];
+          if (key.startsWith("oauth:") || key === "lingjwttoken") delete credentials[key];
         }
         Object.assign(credentials, buildCnUnlinkedSessionCredentials());
         await writeFile(credentialsFile, JSON.stringify(credentials), "utf8");
@@ -140,12 +140,12 @@ describe("AUTH-CN-START: 国内登录未关联 BigModel 时使用 Start Plan", (
       unavailableReason: "not-connected",
     });
 
-    // Start 只消费 ZCode JWT；中国区上游 OAuth token 不能出现在任何业务请求里。
+    // Start 只消费 Ling JWT；中国区上游 OAuth token 不能出现在任何业务请求里。
     const requests = await readMockRequests(upstream);
     expect(
       requests.some(
         (request) =>
-          request.path === "/api/v1/zcode-plan/billing/balance" &&
+          request.path === "/api/v1/ling-plan/billing/balance" &&
           request.headers.authorization === `Bearer ${CN_UNLINKED_E2E_LING_JWT}`,
       ),
     ).toBe(true);

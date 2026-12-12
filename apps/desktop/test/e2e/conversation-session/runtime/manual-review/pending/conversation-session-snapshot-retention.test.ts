@@ -50,14 +50,14 @@ test(
       assert.deepEqual(
         await page.evaluate((allowEmptyTrajectoryBridge) => {
           return Object.keys(window).filter((key) => {
-            if (!/^__zcode.*StoreE2E$/u.test(key)) return false;
+            if (!/^__ling.*StoreE2E$/u.test(key)) return false;
             // 现有生产构建无条件暴露该无历史入口。保留它，只接受空请求；不能删除根来伪造回收。
-            if (allowEmptyTrajectoryBridge && key === "__zcodeModelTrajectoryStoreE2E") {
+            if (allowEmptyTrajectoryBridge && key === "__lingModelTrajectoryStoreE2E") {
               const bridge = (
                 window as Window & {
-                  __zcodeModelTrajectoryStoreE2E?: { getState(): { pendingRequest: unknown } };
+                  __lingModelTrajectoryStoreE2E?: { getState(): { pendingRequest: unknown } };
                 }
-              ).__zcodeModelTrajectoryStoreE2E;
+              ).__lingModelTrajectoryStoreE2E;
               return bridge?.getState().pendingRequest !== null;
             }
             return true;

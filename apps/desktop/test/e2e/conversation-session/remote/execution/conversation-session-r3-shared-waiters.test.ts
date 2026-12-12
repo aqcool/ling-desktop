@@ -270,7 +270,7 @@ describe(`${CASE_MARKER}: 同一 target 的多个等待者与连接中项目入�
     expect(entryPresent(projectBId)).toBe(false);
     expect(await readHostProcesses()).toEqual(initialHosts);
     // agent spawnArgs 恒为 "app-server --stdio"(3.12+ release 优先 glm 原生二进制,
-    // 旧 dev 态才是 node zcode.cjs);按 args 匹配与实现形态无关。
+    // 旧 dev 态才是 node ling.cjs);按 args 匹配与实现形态无关。
     const remoteAgents = await runSSHCommand(
       direct,
       `for d in /proc/[0-9]*; do c=$(tr "\\0" " " < "$d/cmdline" 2>/dev/null) || continue; case "$c" in *"app-server --stdi"[o]*) echo "$(readlink $d/cwd)";; esac; done`,

@@ -3,7 +3,7 @@ import { ArrowDownIcon } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
 import { Button } from "@/components/ui/button.js";
 import { ScrollFadeViewport } from "@/components/ui/scroll-fade-viewport.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { useBackgroundBashOutput } from "@/hooks/useBackgroundBashOutput.js";
 import { logger } from "@/logger.js";
 import type { BackgroundBashSidePaneTab } from "@/lib/workspaceSidePane.js";
@@ -18,7 +18,7 @@ export const BackgroundBashOutputSidePane = memo(function BackgroundBashOutputSi
   visible: boolean;
   onOpenCodeViewer?: (source: CodeViewerSource) => void;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const preview = useBackgroundBashOutput(tab, visible);
   const { latest, display, following } = preview;
   const scroll = useRef<HTMLDivElement>(null);

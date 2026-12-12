@@ -1,11 +1,11 @@
-import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
+import { useLingSessionStore } from "@/store/lingSessionStore.js";
 import { clearBrowserRecentVisitsForTask } from "@/store/browserRecentVisitsStore.js";
 
 import { forgetWorkspaceConversation } from "@/v4/workspaceConnectionRegistry.js";
 import type { IDisposable } from "@ling/rpc";
 import type {
   IWindowControllerService,
-  IZCodeTaskService,
+  ILingTaskService,
   WindowHostTasksRemovedSignal,
 } from "@ling/services";
 import { useOptionalTabStore } from "@/store/TabStoreProvider.js";
@@ -137,7 +137,7 @@ import { useRemoteWorkspaceSessionStore } from "@/store/remoteWorkspaceSessionSt
 function subscribeTasksRemoved(
   params: {
     windowControllerService?: IWindowControllerService;
-    zcodeTaskService?: IZCodeTaskService;
+    lingTaskService?: ILingTaskService;
     workspacePath: string;
     workspaceIdentity?: string;
   },
@@ -146,7 +146,7 @@ function subscribeTasksRemoved(
   if (params.windowControllerService) {
     return params.windowControllerService.onDynamicTasksRemovedSignal()(listener);
   }
-  return params.zcodeTaskService?.onDynamicWorkspaceEvent({
+  return params.lingTaskService?.onDynamicWorkspaceEvent({
     workspacePath: params.workspacePath,
     ...(params.workspaceIdentity ? { workspaceIdentity: params.workspaceIdentity } : {}),
   })((event) => {
@@ -261,14 +261,14 @@ export function useAppPanels(options: {
   });
   pluginUiScopeRef.current = { pluginUiSessionId: pluginUiTarget.sessionId, pluginUiWorkspaceKey };
   const services = useServices();
-  const { zcodeAgentService, zcodeSessionService } = services;
+  const { lingAgentService, lingSessionService } = services;
   // 插件声明的文件查看器（file.viewer）：只在调用时读静态表，不随贡献表增量重渲染。
   const routeFileViewer = useFileViewerRouter({
     workspacePath: workspaceAbsPath,
     ...(workspaceIdentity ? { workspaceIdentity } : {}),
   });
   const optionalPlatform = useOptionalPlatform();
-  const { windowControllerService, zcodeTaskService } = useBaseWorkspaceServices();
+  const { windowControllerService, lingTaskService } = useBaseWorkspaceServices();
   const isOfficeMode = useIsOfficeMode();
   const sidePaneMemoryKey = useMemo(
     () =>
@@ -1636,7 +1636,7 @@ export function useAppPanels(options: {
         try {
           // 判据已经保证是本地 workspace（无 workspaceIdentity / remoteSessionId），
           // 这里只带 workspacePath。
-          const result = await zcodeAgentService.conversationWorkflowRunArtifactsV4({
+          const result = await lingAgentService.conversationWorkflowRunArtifactsV4({
             workspacePath: request.workspacePath,
             sessionId: request.parentSessionId,
             runId: request.runId,
@@ -1667,14 +1667,14 @@ export function useAppPanels(options: {
       commitOpenedSidePaneState,
       openFileUrlInBrowserSidePane,
       supportsEmbeddedBrowser,
-      zcodeAgentService,
+      lingAgentService,
     ],
   );
 
   const closeSelectionSideChatRuntime = useCallback(
     (
       tab: Extract<WorkspaceSidePaneTab, { type: "selection-side-chat" }>,
-      sessionService = zcodeSessionService,
+      sessionService = lingSessionService,
     ) => {
       clearSelectionSideChat(tab.childSessionId);
       clearConversationSelectionReferenceScope(tab.childSessionId, tab.workspaceKey);
@@ -1692,14 +1692,14 @@ export function useAppPanels(options: {
           });
         });
     },
-    [zcodeSessionService],
+    [lingSessionService],
   );
 
   useEffect(() => {
     const subscription = subscribeTasksRemoved(
       {
         windowControllerService,
-        zcodeTaskService,
+        lingTaskService,
         workspacePath: workspaceAbsPath,
         workspaceIdentity,
       },
@@ -1716,7 +1716,7 @@ export function useAppPanels(options: {
                 taskId,
               );
             }
-            useZCodeSessionStore
+            useLingSessionStore
               .getState()
               .removeTaskState(signal.workspacePath, taskId, signal.workspaceIdentity);
             forgetWorkspaceConversation(signal, taskId);
@@ -1738,7 +1738,7 @@ export function useAppPanels(options: {
           baseServices,
           sessionsById,
           isRemoteTarget: Boolean(signal.remoteSessionId),
-        }).zcodeSessionService;
+        }).lingSessionService;
         const releaseRuntimes = (tabs: WorkspaceSidePaneTab[]) => {
           for (const tab of tabs) {
             if (tab.type === "selection-side-chat") {
@@ -1788,7 +1788,7 @@ export function useAppPanels(options: {
     windowControllerService,
     workspaceAbsPath,
     workspaceIdentity,
-    zcodeTaskService,
+    lingTaskService,
   ]);
 
   // 订阅“打开模型调用轨迹”请求：菜单深处通过单例 store 发起，这里按 workspaceKey 匹配后消费。

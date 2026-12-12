@@ -4,7 +4,7 @@ import * as workflowToolNames from "@/lib/workflowToolNames.js";
 import { joinFilePath } from "@/lib/path.js";
 import { readRawToolCallFileSummaries } from "@/ToolCallBlocks/fileSummaries.js";
 import { resolveToolCallIdentity } from "@/lib/toolIdentity.js";
-import type { ConversationRow, SubagentRow, ToolCallRow } from "@ling/shared/zcode-protocol-v4";
+import type { ConversationRow, SubagentRow, ToolCallRow } from "@ling/shared/ling-protocol-v4";
 import { isShellToolCallAwaitingCommand } from "@/lib/exploreToolCall.js";
 import {
   isConversationReasoningRowVisible,

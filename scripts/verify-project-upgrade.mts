@@ -5,7 +5,7 @@ import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 const [repoRoot, phase, testHome] = process.argv.slice(2);
 assert(repoRoot && testHome && phase);
-assert(basename(testHome).startsWith("zcode-project-upgrade-"));
+assert(basename(testHome).startsWith("ling-project-upgrade-"));
 for (const key of ["HOME", "USERPROFILE", "LING_DATA_BASE_DIR"])
   assert.equal(
     resolve(process.env[key] ?? ""),
@@ -59,7 +59,7 @@ try {
       id: "body-message",
       sessionID: "body",
       role: "user",
-      agent: "zcode-agent",
+      agent: "ling-agent",
       model: { providerID: "probe", modelID: "probe" },
       time: { created: 100 },
     });

@@ -12,8 +12,8 @@ import {
   ProviderRegistry,
   type Provider,
 } from "@ling/provider";
-import { createZCodeApp } from "../../src/app/create-app.js";
-import type { ZCodeApp, ZCodeAppOptions } from "../../src/app/types.js";
+import { createLingApp } from "../../src/app/create-app.js";
+import type { LingApp, LingAppOptions } from "../../src/app/types.js";
 import { createApiKeyProviderConfig } from "../provider-config-fixtures.js";
 
 const DEFAULT_TEST_MODEL = {
@@ -37,12 +37,12 @@ export interface RegistryBackedTestModelExecutor {
   ): AsyncIterable<ModelEvent>;
 }
 
-type RegistryBackedTestAppOptions = Omit<ZCodeAppOptions, "providerRegistry"> & {
+type RegistryBackedTestAppOptions = Omit<LingAppOptions, "providerRegistry"> & {
   modelExecutor?: RegistryBackedTestModelExecutor;
-  providerRegistry?: ZCodeAppOptions["providerRegistry"];
+  providerRegistry?: LingAppOptions["providerRegistry"];
 };
 
-const openedApps: Awaited<ReturnType<typeof createZCodeApp>>[] = [];
+const openedApps: Awaited<ReturnType<typeof createLingApp>>[] = [];
 
 afterEach(async () => {
   // 仅关闭数据库会留下 App 的配置 watcher，后续用例持续累积监听和读取；按 App 所有权回收。
@@ -51,12 +51,12 @@ afterEach(async () => {
 
 export async function createRegistryBackedTestApp(
   options: RegistryBackedTestAppOptions = {},
-): Promise<ZCodeApp> {
+): Promise<LingApp> {
   const modelSelections = collectModelSelections(options);
   const providerRegistry = options.providerRegistry ?? createTestProviderRegistry(modelSelections);
   const { modelExecutor, ...appOptions } = options;
 
-  const app = await createZCodeApp({
+  const app = await createLingApp({
     ...appOptions,
     runtimeConfig: {
       ...appOptions.runtimeConfig,

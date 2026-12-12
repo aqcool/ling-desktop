@@ -4,11 +4,11 @@ import { Switch } from "@/components/ui/switch.js";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type { GenUiPage, GenUiPageSnapshot } from "../contract.js";
 export function TweakPanel({ snapshot, page }: { snapshot: GenUiPageSnapshot; page: GenUiPage }) {
   const { groups, tweakValues: values, previewOriginal: preview } = snapshot;
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const original = Object.fromEntries(
     groups.flatMap((group) => group.controls).map((control) => [control.id, control.value]),
   );

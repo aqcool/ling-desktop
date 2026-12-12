@@ -1,8 +1,8 @@
 import Loader from "@/components/kokonutui/loader.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 
 function Spinner({ className, ...props }: React.ComponentProps<typeof Loader>) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   return (
     <Loader
       role="status"

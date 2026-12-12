@@ -21,4 +21,4 @@
 - 只在桌面本机 Host 注册；Web 与手机远控不提供这三个频道（不在手机白名单里）。
 - `prepareView` 可带 `input`（file.viewer 打开文件时，§16.5），按协议的 `extensionViewInputSchema` 校验后经 `openView` 交给扩展进程。
 - 视图实例属于一代扩展进程：换代或断开时全部作废。不为单个视图请求设计取消，关闭实例即取消在途请求。
-- `composer.mention`（§16.6，`mentionItems.ts`）：`provideMentionItems({ entry, query, scope, seq })` 只认静态表里该插槽的可用条目。command 条目调扩展命令（`args: { query }`），返回值按 `EXTENSION_SLOTS["composer.mention"].commandResult` 校验；tool 条目要会话作用域，调 `IZCodeAgentService.getPluginMentionItems`（CLI plugins/mentionItems，会话的授权链）。结果是 `{ seq, status: ok | unsupported | error }`，错误折成稳定码，不抛给 Renderer。不设计取消，seq 原样带回。日志不记 query 与候选内容。
+- `composer.mention`（§16.6，`mentionItems.ts`）：`provideMentionItems({ entry, query, scope, seq })` 只认静态表里该插槽的可用条目。command 条目调扩展命令（`args: { query }`），返回值按 `EXTENSION_SLOTS["composer.mention"].commandResult` 校验；tool 条目要会话作用域，调 `ILingAgentService.getPluginMentionItems`（CLI plugins/mentionItems，会话的授权链）。结果是 `{ seq, status: ok | unsupported | error }`，错误折成稳定码，不抛给 Renderer。不设计取消，seq 原样带回。日志不记 query 与候选内容。

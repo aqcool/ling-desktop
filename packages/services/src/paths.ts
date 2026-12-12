@@ -43,19 +43,19 @@ export function getDataBaseDir(): string {
   return defaultDataBaseDir;
 }
 
-/** {dataBaseDir}/.zcode */
-export function getZCodeDataRootDir(): string {
+/** {dataBaseDir}/.ling */
+export function getLingDataRootDir(): string {
   return join(getDataBaseDir(), ".ling");
 }
 
 /** 非项目对话共享的真实工作目录；默认 ~/.ling/workspace/default。 */
 export function getConversationWorkspaceDir(): string {
-  return join(getZCodeDataRootDir(), "workspace", "default");
+  return join(getLingDataRootDir(), "workspace", "default");
 }
 
 /** {dataBaseDir}/.ling/v2 */
 export function getAppConfigDir(): string {
-  return join(getZCodeDataRootDir(), "v2");
+  return join(getLingDataRootDir(), "v2");
 }
 
 /**
@@ -143,10 +143,10 @@ function collectWindowsForbiddenAppInstallDirs(
   const candidates = [
     options.appInstallDir,
     readEnvValue(env, LING_WINDOWS_APP_INSTALL_DIR_ENV),
-    programFiles ? win32.join(programFiles, "ZCode") : null,
-    programFilesX86 ? win32.join(programFilesX86, "ZCode") : null,
-    programW6432 ? win32.join(programW6432, "ZCode") : null,
-    localAppData ? win32.join(localAppData, "Programs", "ZCode") : null,
+    programFiles ? win32.join(programFiles, "Ling") : null,
+    programFilesX86 ? win32.join(programFilesX86, "Ling") : null,
+    programW6432 ? win32.join(programW6432, "Ling") : null,
+    localAppData ? win32.join(localAppData, "Programs", "Ling") : null,
   ];
   const seen = new Set<string>();
   const result: string[] = [];
@@ -189,15 +189,15 @@ export function validateDataBaseDirTarget(
 }
 
 export function getExportLogStageDir(): string {
-  return join(getZCodeDataRootDir(), "export-log-stage");
+  return join(getLingDataRootDir(), "export-log-stage");
 }
 
 export function getExportLogDir(): string {
-  return join(getZCodeDataRootDir(), "export-log");
+  return join(getLingDataRootDir(), "export-log");
 }
 
 export function getGitCheckpointIndexRootDir(): string {
-  return join(getZCodeDataRootDir(), "git-checkpoint-index");
+  return join(getLingDataRootDir(), "git-checkpoint-index");
 }
 
 /** ~/.ling/v2/tasks-index.sqlite */
@@ -210,7 +210,7 @@ function getWorkspaceKey(workspacePath: string, workspaceIdentity?: string): str
   return workspaceIdentity?.trim() || workspacePath;
 }
 
-/** 与 ZCode session 持久化一致：使用 workspaceKey 的 SHA-256 前 12 位 */
+/** 与 Ling session 持久化一致：使用 workspaceKey 的 SHA-256 前 12 位 */
 export function getWorkspaceHash(workspacePath: string, workspaceIdentity?: string): string {
   return createHash("sha256")
     .update(getWorkspaceKey(workspacePath, workspaceIdentity))
@@ -243,7 +243,7 @@ export function getLegacyDeletedTaskSessionSnapshotPath(
 
 /**
  * GLM（唯一 agent provider）的配置目录：~/.ling/cli。
- * Bugfix：GLM 配置改为直接读写新版 zcode-cli 的全局配置目录，不做 workspace 隔离，
+ * Bugfix：GLM 配置改为直接读写新版 ling-cli 的全局配置目录，不做 workspace 隔离，
  * 避免同机不同工作区配置漂移。
  */
 export function getProviderWorkspaceConfigDir(): string {
@@ -253,7 +253,7 @@ export function getProviderWorkspaceConfigDir(): string {
 }
 
 /**
- * Copy the .zcode/v2 data directory from one base dir to another.
+ * Copy the .ling/v2 data directory from one base dir to another.
  * Excludes setting.json and its transient atomic-write siblings — bootstrap
  * state must only live at the default homedir location.
  */

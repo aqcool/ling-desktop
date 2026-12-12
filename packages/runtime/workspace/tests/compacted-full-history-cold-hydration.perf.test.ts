@@ -14,9 +14,9 @@ import {
   type TurnId,
 } from "@ling/contracts";
 import { activeSessionMessages } from "@ling/session-runtime";
-import { conversationTopicFrameSchema } from "@ling/shared/zcode-protocol-v4";
-import { mergeColdConversationEvents } from "../src/zcode-protocol-v4/cold-event-merge.js";
-import { ConversationTopicPublisher } from "../src/zcode-protocol-v4/conversation-topic-publisher.js";
+import { conversationTopicFrameSchema } from "@ling/shared/ling-protocol-v4";
+import { mergeColdConversationEvents } from "../src/ling-protocol-v4/cold-event-merge.js";
+import { ConversationTopicPublisher } from "../src/ling-protocol-v4/conversation-topic-publisher.js";
 
 const SESSION_ID = "perf03-compacted-full-history-cold-hydration";
 const PRECOMPACT_TURN_COUNT = 4_842;
@@ -202,7 +202,7 @@ function userMessage(id: string, turnId: string, createdAt: number): MessageWith
       sessionID: SESSION_ID as never,
       role: "user",
       time: { created: createdAt },
-      agent: "zcode-agent",
+      agent: "ling-agent",
       model: { providerID: "perf-provider" as never, modelID: "perf-model" as never },
       anchor: { turnId: turnId as never, origin: "realUser" },
     },
@@ -228,7 +228,7 @@ function assistantMessage(
       modelID: "perf-model" as never,
       providerID: "perf-provider" as never,
       mode: "build",
-      agent: "zcode-agent",
+      agent: "ling-agent",
       path: { cwd: "/perf03-e", root: "/perf03-e" },
       cost: 0,
       tokens: { input: 1, output: 1, reasoning: 1, cache: { read: 0, write: 0 } },
@@ -391,7 +391,7 @@ function ticketCheckpoints(): SessionEvent[] {
         messageId,
         targetMessageId: messageId,
         scope: "workspace",
-        snapshotRef: `zcode-artifact://${SESSION_ID}/perf03-checkpoint-${index}`,
+        snapshotRef: `ling-artifact://${SESSION_ID}/perf03-checkpoint-${index}`,
         fileCount: 1,
       },
     };

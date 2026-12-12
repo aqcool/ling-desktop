@@ -10,7 +10,7 @@ import {
 
 // 进程内共享配置源：同一 key 只有一组 watcher，一次写入的事件突发只读一次盘。
 const CONFIG_PATH = "/workspace/config.json";
-const PLUGIN_MANIFEST = "/workspace/plugin/.zcode-plugin/plugin.json";
+const PLUGIN_MANIFEST = "/workspace/plugin/.ling-plugin/plugin.json";
 
 const state = vi.hoisted(() => ({
   files: new Map<string, string>(),

@@ -10,7 +10,7 @@
 
 import { type ReactNode } from "react";
 import { FileUp, FolderOpen, Check, RotateCw, X, FileText, AlertCircle } from "lucide-react";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { AnimatePresence, motion } from "motion/react";
 import { AttachmentProgress } from "./ai-attachment.js";
 
@@ -54,7 +54,7 @@ export function UploadList({
   onRemove: (id: string) => void;
   onRetry: (id: string) => void;
 }) {
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   return (
     <div className="grid w-full min-w-0 gap-1.5" aria-live="polite">
       <AnimatePresence initial={false}>

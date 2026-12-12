@@ -158,7 +158,7 @@ function toRegisteredMcpToolName(
     descriptor.serverName === LING_CUA_OFFICIAL_MCP_SERVER_NAME
   ) {
     // adapter 会把官方插件 serverName 命名空间化，descriptor.name 因而是
-    // mcp__plugin_zcode-cua_computer-use__*；直接沿用它会让 provider 约定的 computer-use
+    // mcp__plugin_ling-cua_computer-use__*；直接沿用它会让 provider 约定的 computer-use
     // 工具永远不存在。可信门成立后仅投影模型可见名称，handler 仍用 descriptor 的原路由。
     return `${LING_CUA_CANONICAL_MODEL_PREFIX}${toModelVisibleMcpNamePart(descriptor.toolName)}`;
   }
@@ -186,7 +186,7 @@ export function createMcpToolEntry(
     descriptor.serverName === "node_repl" && descriptor.toolName === "js";
   const isImagegen =
     presentation.pluginId === `imagegen@${LING_OFFICIAL_PLUGIN_MARKETPLACE}`;
-  const isCuaAppObservation = isZCodeCuaGetAppState(descriptor);
+  const isCuaAppObservation = isLingCuaGetAppState(descriptor);
   // 宿主 node_repl 的 js 能执行本机 Node 代码，不能沿用普通未知 MCP 的 medium/network
   // 默认值；否则权限 UI 会把文件/进程级能力错误描述成普通网络调用。
   const sideEffectScope: ModelToolSideEffectScope = isHostNodeReplExecution ? "system" : "network";
@@ -524,7 +524,7 @@ function createModelFacingMcpInputSchema(
     ? schema.required.filter((value): value is string => typeof value === "string")
     : [];
 
-  // 原因：title 是 ZCode 给用户看的意图摘要，不属于上游 zcode-cua 参数。只在模型 contract
+  // 原因：title 是 Ling 给用户看的意图摘要，不属于上游 ling-cua 参数。只在模型 contract
   // 叠加必填字段，runtime dispatch 再剥离，既让模型稳定生成可读标题，也保持上游严格 schema 兼容。
   return {
     ...schema,
@@ -536,7 +536,7 @@ function createModelFacingMcpInputSchema(
   };
 }
 
-function isZCodeCuaGetAppState(
+function isLingCuaGetAppState(
   descriptor: Pick<McpToolDescriptor, "serverName" | "toolName">,
 ): boolean {
   if (descriptor.toolName.trim().toLowerCase().replace(/-/g, "_") !== "get_app_state") {
@@ -546,9 +546,9 @@ function isZCodeCuaGetAppState(
   const serverName = descriptor.serverName.trim().toLowerCase().replace(/_/g, "-");
   return (
     descriptor.serverName === LING_CUA_OFFICIAL_MCP_SERVER_NAME ||
-    serverName === "zcode-cua" ||
+    serverName === "ling-cua" ||
     serverName === "computer-use" ||
-    (serverName.includes("zcode-cua") && serverName.includes("computer-use"))
+    (serverName.includes("ling-cua") && serverName.includes("computer-use"))
   );
 }
 

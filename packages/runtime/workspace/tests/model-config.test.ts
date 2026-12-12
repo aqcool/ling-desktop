@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildCliZCodeSourceHeaders,
+  buildCliLingSourceHeaders,
   createRuntimePiModelExecutionConfig,
 } from "../src/model-config.js";
 import { createModelAdapter, type CreateModelAdapterOptions } from "../src/model-factory.js";
@@ -34,8 +34,8 @@ describe("createRuntimePiModelExecutionConfig", () => {
     );
     expect(config).toMatchObject({
       defaultHeaders: {
-        "User-Agent": "ZCode/3.9.0",
-        "X-ZCode-App-Version": "3.9.0",
+        "User-Agent": "Ling/3.9.0",
+        "X-Ling-App-Version": "3.9.0",
         "X-Title": "Z Code@electron",
       },
       endpointRoutingPort,
@@ -52,23 +52,23 @@ describe("createRuntimePiModelExecutionConfig", () => {
   });
 });
 
-describe("buildCliZCodeSourceHeaders", () => {
+describe("buildCliLingSourceHeaders", () => {
   it("生成运行时来源 Header，不根据模型或 Provider 推断", () => {
     expect(
-      buildCliZCodeSourceHeaders(
+      buildCliLingSourceHeaders(
         { LING_APP_VERSION: "3.9.0", LING_ENV: "production" },
         { sourceTitle: "cli" },
       ),
     ).toMatchObject({
-      "User-Agent": "ZCode/3.9.0",
+      "User-Agent": "Ling/3.9.0",
       "X-Title": "Z Code@cli",
-      "X-ZCode-App-Version": "3.9.0",
+      "X-Ling-App-Version": "3.9.0",
     });
   });
 
   it("X-Client-Language 优先使用 Desktop 下发的界面语言", () => {
     expect(
-      buildCliZCodeSourceHeaders({ LING_CLIENT_LANGUAGE: " ja-JP " }, { sourceTitle: "electron" }),
+      buildCliLingSourceHeaders({ LING_CLIENT_LANGUAGE: " ja-JP " }, { sourceTitle: "electron" }),
     ).toMatchObject({ "X-Client-Language": "ja-JP" });
   });
 
@@ -76,7 +76,7 @@ describe("buildCliZCodeSourceHeaders", () => {
     const intlLocale = Intl.DateTimeFormat().resolvedOptions().locale;
     for (const value of ["", "  ", "ko\u0001KR"]) {
       expect(
-        buildCliZCodeSourceHeaders({ LING_CLIENT_LANGUAGE: value }, { sourceTitle: "cli" }),
+        buildCliLingSourceHeaders({ LING_CLIENT_LANGUAGE: value }, { sourceTitle: "cli" }),
       ).toMatchObject({ "X-Client-Language": intlLocale });
     }
   });

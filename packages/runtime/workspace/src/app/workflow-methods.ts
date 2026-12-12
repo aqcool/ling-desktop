@@ -1,9 +1,9 @@
 import type { ExpertWorkflowRuntime } from "@ling/session-runtime";
 import type { SessionId, TraceContext, WorkflowDefinition } from "@ling/contracts";
-import type { PrepareUserExecutionBoundary, ZCodeApp } from "./types.js";
+import type { PrepareUserExecutionBoundary, LingApp } from "./types.js";
 
 export type WorkflowFacade = Pick<
-  ZCodeApp,
+  LingApp,
   | "expertWorkflowStatus"
   | "workflowStatus"
   | "retryWorkflow"

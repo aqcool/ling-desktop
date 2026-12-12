@@ -78,25 +78,25 @@ export type {
   BroadcastMessage,
 } from "./broadcast/broadcast.js";
 
-// ZCode task wrapper service — task 列表/置顶/归档等 app 侧包装状态入口。
-export { IZCodeTaskService } from "./session/zcodeTaskService.js";
+// Ling task wrapper service — task 列表/置顶/归档等 app 侧包装状态入口。
+export { ILingTaskService } from "./session/lingTaskService.js";
 export type {
-  ZCodeArchivedTaskDeletionResult,
-  ZCodeModelTrajectory,
-  ZCodeModelTrajectoryCallSource,
-  ZCodeModelTrajectoryCallSourceKind,
-  ZCodeModelTrajectoryContentPart,
-  ZCodeModelTrajectoryMessage,
-  ZCodeModelTrajectoryRecord,
-  ZCodeModelTrajectoryUsage,
-  ZCodeTaskListKind,
-  ZCodeTaskListQuery,
-  ZCodeTaskListResult,
-  ZCodeTaskListSortBy,
-  ZCodeTaskListWorkspaceScope,
-  ZCodeTaskReadyOutcome,
-} from "./session/zcodeTaskService.js";
-export type { ZCodeTaskListItem } from "./session/zcodeTaskListTypes.js";
+  LingArchivedTaskDeletionResult,
+  LingModelTrajectory,
+  LingModelTrajectoryCallSource,
+  LingModelTrajectoryCallSourceKind,
+  LingModelTrajectoryContentPart,
+  LingModelTrajectoryMessage,
+  LingModelTrajectoryRecord,
+  LingModelTrajectoryUsage,
+  LingTaskListKind,
+  LingTaskListQuery,
+  LingTaskListResult,
+  LingTaskListSortBy,
+  LingTaskListWorkspaceScope,
+  LingTaskReadyOutcome,
+} from "./session/lingTaskService.js";
+export type { LingTaskListItem } from "./session/lingTaskListTypes.js";
 
 export {
   IWindowControllerService,
@@ -123,73 +123,73 @@ export type {
   WindowHostTasksRemovedSignal,
 } from "./window-controller/windowController.js";
 
-// ZCode agent service — IZCodeAgentService is both a type (interface) and value (descriptor)
+// Ling agent service — ILingAgentService is both a type (interface) and value (descriptor)
 export {
-  IZCodeAgentService,
-  type ZCodeAgentLocalRuntimeChildProcesses,
+  ILingAgentService,
+  type LingAgentLocalRuntimeChildProcesses,
   LING_AGENT_RUNTIME_UNAVAILABLE_CODE,
-} from "./zcode-agent/zcodeAgent.js";
+} from "./ling-agent/lingAgent.js";
 export {
-  isZCodeAgentModelSelectionBasisUnsupportedError,
-  ZCodeAgentModelSelectionBasisUnsupportedError,
-  isZCodeAgentMcpStatusModeUnsupportedError,
+  isLingAgentModelSelectionBasisUnsupportedError,
+  LingAgentModelSelectionBasisUnsupportedError,
+  isLingAgentMcpStatusModeUnsupportedError,
   LING_AGENT_MCP_STATUS_MODE_UNSUPPORTED_ERROR_CODE,
-  ZCodeAgentMcpStatusModeUnsupportedError,
-} from "./zcode-agent/zcodeAgentErrors.js";
+  LingAgentMcpStatusModeUnsupportedError,
+} from "./ling-agent/lingAgentErrors.js";
 export {
-  createZCodeAgentConnectionScope,
-  readTrustedZCodeAgentV4Connection,
-} from "./zcode-agent/zcodeAgentConnectionScope.js";
+  createLingAgentConnectionScope,
+  readTrustedLingAgentV4Connection,
+} from "./ling-agent/lingAgentConnectionScope.js";
 export type {
-  ZCodeAgentConnectionScope,
-  ZCodeAgentV4ClientMode,
-  ZCodeAgentV4ConnectionContext,
-} from "./zcode-agent/zcodeAgentConnectionScope.js";
+  LingAgentConnectionScope,
+  LingAgentV4ClientMode,
+  LingAgentV4ConnectionContext,
+} from "./ling-agent/lingAgentConnectionScope.js";
 export type {
-  ZCodeAgentAttachmentBeginParams,
-  ZCodeAgentAttachmentChunkParams,
-  ZCodeAgentAttachmentTerminalParams,
-  ZCodeAgentCreateSessionParams,
-  ZCodeAgentCuaPermissionObservation,
-  ZCodeAgentInitializeResult,
-  ZCodeAgentStorageStartupSnapshot,
-  ZCodeAgentRuntimeExitedEvent,
-  ZCodeAgentRuntimeLifecycleEvent,
-  ZCodeAgentRuntimePolicy,
-  ZCodeAgentReadSessionParams,
-  ZCodeAgentRespondProviderRuntimeHeadersParams,
-  ZCodeAgentProviderRuntimeHeadersRequest,
-  ZCodeAgentResumeSessionParams,
-  ZCodeAgentRunAutomationNowResult,
-  ZCodeAgentSavedWorkflowTarget,
-  ZCodeAgentSendPromptParams,
-  ZCodeAgentServiceEvent,
-  ZCodeAgentSessionSubscribeParams,
-  ZCodeAgentSessionTarget,
-  ZCodeAgentSetModeParams,
-  ZCodeAgentSetModelParams,
-  ZCodeAgentSetThoughtLevelParams,
-  ZCodeAgentWorkspaceTarget,
-} from "./zcode-agent/zcodeAgent.js";
+  LingAgentAttachmentBeginParams,
+  LingAgentAttachmentChunkParams,
+  LingAgentAttachmentTerminalParams,
+  LingAgentCreateSessionParams,
+  LingAgentCuaPermissionObservation,
+  LingAgentInitializeResult,
+  LingAgentStorageStartupSnapshot,
+  LingAgentRuntimeExitedEvent,
+  LingAgentRuntimeLifecycleEvent,
+  LingAgentRuntimePolicy,
+  LingAgentReadSessionParams,
+  LingAgentRespondProviderRuntimeHeadersParams,
+  LingAgentProviderRuntimeHeadersRequest,
+  LingAgentResumeSessionParams,
+  LingAgentRunAutomationNowResult,
+  LingAgentSavedWorkflowTarget,
+  LingAgentSendPromptParams,
+  LingAgentServiceEvent,
+  LingAgentSessionSubscribeParams,
+  LingAgentSessionTarget,
+  LingAgentSetModeParams,
+  LingAgentSetModelParams,
+  LingAgentSetThoughtLevelParams,
+  LingAgentWorkspaceTarget,
+} from "./ling-agent/lingAgent.js";
 
-// ZCode session service — app-facing session facade without ZCode Agent naming.
-export { IZCodeSessionService } from "./zcode-session/zcodeSession.js";
+// Ling session service — app-facing session facade without Ling Agent naming.
+export { ILingSessionService } from "./ling-session/lingSession.js";
 export type {
-  ZCodeSessionCreateParams,
-  ZCodeSessionEventsParams,
-  ZCodeSessionInitializeResult,
-  ZCodeSessionListParams,
-  ZCodeSessionMessagesParams,
-  ZCodeSessionReadParams,
-  ZCodeSessionResumeParams,
-  ZCodeSessionServiceEvent,
-  ZCodeSessionSetModeParams,
-  ZCodeSessionSetModelParams,
-  ZCodeSessionSetThoughtLevelParams,
-  ZCodeSessionSubscribeParams,
-  ZCodeTaskTarget,
-  ZCodeSessionWorkspaceTarget,
-} from "./zcode-session/zcodeSession.js";
+  LingSessionCreateParams,
+  LingSessionEventsParams,
+  LingSessionInitializeResult,
+  LingSessionListParams,
+  LingSessionMessagesParams,
+  LingSessionReadParams,
+  LingSessionResumeParams,
+  LingSessionServiceEvent,
+  LingSessionSetModeParams,
+  LingSessionSetModelParams,
+  LingSessionSetThoughtLevelParams,
+  LingSessionSubscribeParams,
+  LingTaskTarget,
+  LingSessionWorkspaceTarget,
+} from "./ling-session/lingSession.js";
 
 // Hooks service — IHooksService is both a type (interface) and value (descriptor).
 export { IHooksService } from "./hooks/hooks.js";
@@ -253,7 +253,7 @@ export {
   type PiPackageScope,
   type PiPackageUpdateInfo,
 } from "./pi-packages/contract.js";
-// 设置页插件管理薄服务（UI 平台能力面不再直触 zcodeAgentService）
+// 设置页插件管理薄服务（UI 平台能力面不再直触 lingAgentService）
 export { IPluginManagementService } from "./plugins/pluginManagement.js";
 
 // Subagents service — ISubagentsService is both a type (interface) and value (descriptor)

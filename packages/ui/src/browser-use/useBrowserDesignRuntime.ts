@@ -91,7 +91,7 @@ export function useBrowserDesignRuntime({
     }
   }, []);
 
-  // 设计稿信号：不装运行时，只读 data-zcode-design / :root CSS 变量 / data-variant / section.slide。
+  // 设计稿信号：不装运行时，只读 data-ling-design / :root CSS 变量 / data-variant / section.slide。
   useEffect(() => {
     if (!probeEnabled || !webview) return;
     let disposed = false;

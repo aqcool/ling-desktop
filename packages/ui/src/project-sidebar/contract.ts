@@ -38,7 +38,7 @@ export {
 export type {
   WindowHostTaskAddress,
   WindowHostControllerTaskActivity,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 export type {
   TaskGroup,
   TaskGroupColor,
@@ -53,7 +53,7 @@ export type {
   SaveProjectInput,
   IProjectService,
   IWindowControllerService,
-  IZCodeTaskService,
+  ILingTaskService,
   WindowHostControllerMutation,
   WindowHostControllerFrame,
   WindowHostTaskUnreadSignal,

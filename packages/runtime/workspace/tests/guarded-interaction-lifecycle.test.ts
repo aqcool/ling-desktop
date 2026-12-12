@@ -8,21 +8,21 @@ import {
   type PermissionBrokerResult,
   type SessionEvent,
 } from "@ling/contracts";
-import { zcodePermissionResponseSchema } from "@ling/shared";
+import { lingPermissionResponseSchema } from "@ling/shared";
 import {
   createToolExecutor,
   createToolRegistry,
   registerBuiltInTools,
   PermissionService,
 } from "@ling/session-runtime";
-import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
-import { V4InteractionRegistry } from "../src/zcode-protocol-v4/interaction-registry.js";
-import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
-import { createProtocolInteractionBroker } from "../src/zcode-protocol/interaction-broker.js";
+import { ProductProjection } from "../src/ling-protocol-v4/index.js";
+import { V4InteractionRegistry } from "../src/ling-protocol-v4/interaction-registry.js";
+import { V4CommandExecutor } from "../src/ling-protocol-v4/commands/executor.js";
+import { createProtocolInteractionBroker } from "../src/ling-protocol/interaction-broker.js";
 import {
   ProtocolRequestError,
-  type ZCodeProtocolAgentServerContext,
-} from "../src/zcode-protocol/server-types.js";
+  type LingProtocolAgentServerContext,
+} from "../src/ling-protocol/server-types.js";
 
 const QUESTION = "Which color?";
 const questionInput = {
@@ -78,14 +78,14 @@ function harness(
       if (options.clientError)
         return Promise.reject(new ProtocolRequestError(options.clientError, "protocol failure"));
       if (options.clientResponse)
-        return Promise.resolve(zcodePermissionResponseSchema.parse(options.clientResponse()));
+        return Promise.resolve(lingPermissionResponseSchema.parse(options.clientResponse()));
       return new Promise((_, reject) => {
         const abort = () => reject(new ProtocolRequestError(-32021, "client request cancelled"));
         if (callOptions.signal?.aborted) abort();
         else callOptions.signal?.addEventListener("abort", abort, { once: true });
       });
     },
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as LingProtocolAgentServerContext;
   const executor = createToolExecutor({
     mode: "guarded",
     workingDirectory: process.cwd(),

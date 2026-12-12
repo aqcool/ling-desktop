@@ -4,7 +4,7 @@ import type {
   IntegratedTerminalShellOption,
   IntegratedTerminalShellSelection,
   LocalePreference,
-  ZCodeInteractionBehavior,
+  LingInteractionBehavior,
 } from "@ling/shared";
 import {
   appToolSearchModeSchema,
@@ -42,7 +42,7 @@ import { Button } from "@/components/ui/button.js";
 import { toast } from "@/components/ui/toast.js";
 import { SettingsGroupCard, SettingsRow } from "@/settings/SettingsPageParts.js";
 import { DataBaseDirControl } from "@/settings/DataBaseDirControl.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { useOptionalServices } from "@/hooks/useServices.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { isImeComposingKeyEvent } from "@/lib/imeComposition.js";
@@ -66,7 +66,7 @@ export { SETTINGS_SECTION_GROUPS, SETTINGS_SECTIONS };
 export { isSettingsSectionAvailable };
 
 const TASK_AUTO_ARCHIVE_DAY_OPTIONS = [3, 7, 14, 30] as const;
-const LING_INTERACTION_BEHAVIOR_OPTIONS: readonly ZCodeInteractionBehavior[] = ["queue", "guide"];
+const LING_INTERACTION_BEHAVIOR_OPTIONS: readonly LingInteractionBehavior[] = ["queue", "guide"];
 
 /**
  * 归档偏好与归档列表集中展示，设置值和保存动作继续由 SettingsPage 持有。
@@ -83,7 +83,7 @@ export function TaskAutoArchiveSettings({
   onTaskAutoArchiveEnabledChange: (enabled: boolean) => Promise<void>;
   onTaskAutoArchiveOlderThanDaysChange: (days: number) => Promise<void>;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   return (
     <SettingsGroupCard>
       <SettingsRow
@@ -235,7 +235,7 @@ export function GeneralSectionContent({
   onReceivePreviewUpdatesChange: (enabled: boolean) => Promise<void>;
   onAutoDownloadAndInstallUpdatesChange: (enabled: boolean) => Promise<void>;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const hasServices = Boolean(useOptionalServices());
   // 部分 SSR 单测会用精简 props 直接渲染本组件，新增终端设置项后旧 helper 未必同步传值。
   // 这里把运行时缺省值兜到“继承系统 profile”，避免 undefined.trim() 把无关测试打断。
@@ -763,7 +763,7 @@ export function GeneralSectionContent({
  * Web 远控没有这个平台方法，不写本机设置，只显示本机提示。
  */
 function ReplyLanguageSetting({ value = "" }: { value?: string }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const platform = usePlatform();
   const [draft, setDraft] = useState(value);
   // 已保存的值变化（保存成功后的快照刷新、其他窗口修改）时，草稿跟上。
@@ -834,7 +834,7 @@ export function AgentBehaviorSectionContent({
   agentAlwaysBackgroundEnabled = true,
   messageStreamShowReasoning,
   messageStreamShowTodos,
-  zcodeInteractionBehavior,
+  lingInteractionBehavior,
   askUserQuestionAutoResolutionEnabled = true,
   modelIoFullRetentionEnabled = false,
   onNativeSearchEnhancementsEnabledChange,
@@ -842,7 +842,7 @@ export function AgentBehaviorSectionContent({
   onAgentAlwaysBackgroundEnabledChange = async () => {},
   onMessageStreamShowReasoningChange,
   onMessageStreamShowTodosChange,
-  onZCodeInteractionBehaviorChange,
+  onLingInteractionBehaviorChange,
   onAskUserQuestionAutoResolutionEnabledChange = async () => {},
   onModelIoFullRetentionEnabledChange = async () => {},
   replyLanguage,
@@ -854,7 +854,7 @@ export function AgentBehaviorSectionContent({
   agentAlwaysBackgroundEnabled?: boolean;
   messageStreamShowReasoning: boolean;
   messageStreamShowTodos: boolean;
-  zcodeInteractionBehavior: ZCodeInteractionBehavior;
+  lingInteractionBehavior: LingInteractionBehavior;
   askUserQuestionAutoResolutionEnabled?: boolean;
   modelIoFullRetentionEnabled?: boolean;
   onNativeSearchEnhancementsEnabledChange: (enabled: boolean) => Promise<void>;
@@ -862,13 +862,13 @@ export function AgentBehaviorSectionContent({
   onAgentAlwaysBackgroundEnabledChange?: (enabled: boolean) => Promise<void>;
   onMessageStreamShowReasoningChange: (enabled: boolean) => Promise<void>;
   onMessageStreamShowTodosChange: (enabled: boolean) => Promise<void>;
-  onZCodeInteractionBehaviorChange: (behavior: ZCodeInteractionBehavior) => Promise<void>;
+  onLingInteractionBehaviorChange: (behavior: LingInteractionBehavior) => Promise<void>;
   onAskUserQuestionAutoResolutionEnabledChange?: (enabled: boolean) => Promise<void>;
   onModelIoFullRetentionEnabledChange?: (enabled: boolean) => Promise<void>;
   /** 本机设置快照里的 Agent 回复语言；写入走 Main（见 ReplyLanguageSetting）。 */
   replyLanguage?: string;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const hasServices = Boolean(useOptionalServices());
 
   return (
@@ -967,16 +967,16 @@ export function AgentBehaviorSectionContent({
       <SettingsGroupCard>
         <ReplyLanguageSetting value={replyLanguage} />
         <SettingsRow
-          searchId="settings.zcodeInteractionBehavior"
-          label={intl.formatMessage({ id: "settings.zcodeInteractionBehavior" })}
+          searchId="settings.lingInteractionBehavior"
+          label={intl.formatMessage({ id: "settings.lingInteractionBehavior" })}
           description={intl.formatMessage({
-            id: "settings.zcodeInteractionBehaviorDescription",
+            id: "settings.lingInteractionBehaviorDescription",
           })}
           control={
             <Select
-              value={zcodeInteractionBehavior}
+              value={lingInteractionBehavior}
               onValueChange={(value) => {
-                void onZCodeInteractionBehaviorChange(value as ZCodeInteractionBehavior);
+                void onLingInteractionBehaviorChange(value as LingInteractionBehavior);
               }}
             >
               <SelectTrigger size="lg" className="w-[260px] min-w-0 justify-between">
@@ -986,7 +986,7 @@ export function AgentBehaviorSectionContent({
                 {LING_INTERACTION_BEHAVIOR_OPTIONS.map((behavior) => (
                   <SelectItem key={behavior} value={behavior}>
                     {intl.formatMessage({
-                      id: `settings.zcodeInteractionBehavior.option.${behavior}`,
+                      id: `settings.lingInteractionBehavior.option.${behavior}`,
                     })}
                   </SelectItem>
                 ))}

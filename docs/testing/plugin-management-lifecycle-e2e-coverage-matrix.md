@@ -161,7 +161,7 @@ Anthropic Claude Marketplace，并按目录中的固定 SHA 安装 `aikido`。Ma
 
 - 用例：`packages/ui/test/browser/manual-review/pending/plugin-installed-strip.test.mjs`，真实 `PluginStoreListView` + 测试动作回调。
 - Chrome/macOS 浏览器 8/8 通过：390/1200px × 中英文 × 明暗主题，验证首末项角标和焦点空间、hover 后命中区域、滚动末尾更新点击、无误开详情及页面横向溢出。原样式复现 top=false / hit=false。
-- 截图：系统临时目录 `zcode-plugin-strip-clipping/`。根 typecheck、desktop typecheck:e2e、lint、architecture 检查通过，已有更新入口单测 5/5。
+- 截图：系统临时目录 `ling-plugin-strip-clipping/`。根 typecheck、desktop typecheck:e2e、lint、architecture 检查通过，已有更新入口单测 5/5。
 - Pending，未晋升；浏览器渲染与点击验证不代表完整 Electron 插件更新、手机真机或 Windows/Linux 验证。
 
 ## Plugin Creator 与本地化
@@ -319,12 +319,12 @@ Linux Docker 断网单例 1/1 通过，证据
 `PLM-UI-CONNECTION-READY`：`--managed-only` 控制真实 MCP initialize 完成顺序，验证生产
 React 面板等待连接后自动运行、无错误闪现和重复实例。2026-10-16 macOS Electron 专项通过；未晋升 CI。
 独立 worktree 使用标准命令整组回归，`managed` 27 项、`managed-empty` 1 项、`interaction` 1 项全部通过，
-证据批次 `zcode-mcp-host-e2e-f1vN0y`。此前整组运行出现过 guest 崩溃重建超时和锚点切换后
+证据批次 `ling-mcp-host-e2e-f1vN0y`。此前整组运行出现过 guest 崩溃重建超时和锚点切换后
 点击断言失败，独立复跑均通过；保留原失败证据，不据此认定稳定性问题已解决。
 
 ## PLM-CONCURRENT-INSTALL：并发安装忙碌态
 
-- 浏览器候选：`packages/ui/test/browser/manual-review/pending/plugin-concurrent-install.test.mjs`。真实 store 和安装按钮，390/1200px × 中英文 × 深浅主题共 8 组通过；旧实现 8 组均在第二次安装清掉第一次忙碌态处失败。日志和截图写入系统临时目录的 `zcode-plugin-concurrent-install/`。
+- 浏览器候选：`packages/ui/test/browser/manual-review/pending/plugin-concurrent-install.test.mjs`。真实 store 和安装按钮，390/1200px × 中英文 × 深浅主题共 8 组通过；旧实现 8 组均在第二次安装清掉第一次忙碌态处失败。日志和截图写入系统临时目录的 `ling-plugin-concurrent-install/`。
 - 桌面正式用例：`plugins/installation/plugin-concurrent-install.test.ts`。macOS Electron + 真实 CLI，个人来源本地 HTTP 下载响应门验证两项同时安装中、第一项失败不清理第二项、两项失败后均可重试；运行 `desktop-e2e-20261015143344848-p62610-27dafbf8f737df99` 通过。截图位于 `.e2e-artifacts/plugin-management/plm-concurrent-install/both-pending.png`。
 - 离线执行：`LING_E2E_MANUAL_REVIEW=1 E2E_PROVIDER_HTTP_MODE=replay E2E_PROVIDER_REPLAY_FIXTURE_PATH=apps/desktop/test/e2e/fixtures/upstream/common.json pnpm --filter @ling/desktop test:e2e -- --spec './test/e2e/plugins/installation/plugin-concurrent-install.test.ts'`。
 - PLM-DETAIL-DURING-INSTALL：同一桌面用例中，A 下载被响应门挂起、B 排在 A 后面时打开本地插件详情，组件区 30 秒内渲染技能，返回后两项仍为安装中。修复后运行 `desktop-e2e-20261019044431890-p93406-b0458048236a975f` 通过，截图 `.e2e-artifacts/plugin-management/plm-detail-during-install/detail-loaded.png`；还原 CLI 修复后运行 `desktop-e2e-20261019044633752-p3203-b44c097feed8ea0d` 在组件区等待处失败。
@@ -335,11 +335,11 @@ WPL-009 与 PGA 的 Agent bridge setup 先通过侧栏进入指定项目草稿�
 
 WPL-009 市场卡片启停作用域（2026-11-13）：项目上下文中在市场卡片关闭再开启，关闭须写 User=false，开启后 Workspace 无 enabled 条目且来源为 user。修复后运行 `desktop-e2e-20261113072926568-p18941-5e9a0d8cde75e1c3` 通过；还原 `PluginStorePage` 旧实现后运行 `desktop-e2e-20261113072614664-p13112-4e1a091210e46205` 在关闭断言失败（User 配置仍为 true）。「打开」改为方案 B 后在远端 macOS 复跑 `desktop-e2e-20261113100632231-p86635-c202e97adc8d1297` 通过。仅 macOS 桌面深色主题，本地中文、远端英文界面；手机远控、Windows/Linux 未执行。
 
-PLM-UI-001 项目覆盖与市场「打开」（2026-11-13）：右侧市场卡片读 User 层，按钮按 User 状态显示。三种组合：User 开 × 项目关，点「打开」不写配置，提示“当前项目已禁用”并提供「插件管理」入口（生效视图仍为禁用、User 仍为启用、无插件 UI 标签），入口进入「本机 · ZCodeProject」视图（截图 14、15、15b）；User 关 × 项目关，点「启用」先写 User=true，生效视图仍为禁用，再提示并引导（截图 15c）；User 关 × 项目开，点「启用」写 User=true，项目覆盖保持启用，面板标签打开，按钮变为「打开」（截图 15d，回归评审 CR-01：曾按生效状态跳过 User 写入）。15d 不等沙箱握手：step 10 留在后台的页面在 step 12 禁用时被撤销并停在错误态，重开同一面板不自动重建，这是发布基线已有的问题，见 [插件 UI 页生命周期 01](../issues/plugin-ui-page-lifecycle/01-disabled-page-stays-error-after-reenable.md)。生效状态只在打开失败后查询，查询之后不写配置（评审 CR-02：曾在写入前插入查询，迟到结果可覆盖后续启停）；该竞态由结构消除，没有用延迟注入做 E2E。首版（打开前预查询）运行 `desktop-e2e-20261113080845481-p88872-ee16eaf160c78100` 通过；修订后运行 `desktop-e2e-20261113100430717-p85049-e23b805eae0cb952`（远端 macOS，英文界面）通过。仅 macOS 桌面深色主题；手机远控、Windows/Linux 未执行。
+PLM-UI-001 项目覆盖与市场「打开」（2026-11-13）：右侧市场卡片读 User 层，按钮按 User 状态显示。三种组合：User 开 × 项目关，点「打开」不写配置，提示“当前项目已禁用”并提供「插件管理」入口（生效视图仍为禁用、User 仍为启用、无插件 UI 标签），入口进入「本机 · LingProject」视图（截图 14、15、15b）；User 关 × 项目关，点「启用」先写 User=true，生效视图仍为禁用，再提示并引导（截图 15c）；User 关 × 项目开，点「启用」写 User=true，项目覆盖保持启用，面板标签打开，按钮变为「打开」（截图 15d，回归评审 CR-01：曾按生效状态跳过 User 写入）。15d 不等沙箱握手：step 10 留在后台的页面在 step 12 禁用时被撤销并停在错误态，重开同一面板不自动重建，这是发布基线已有的问题，见 [插件 UI 页生命周期 01](../issues/plugin-ui-page-lifecycle/01-disabled-page-stays-error-after-reenable.md)。生效状态只在打开失败后查询，查询之后不写配置（评审 CR-02：曾在写入前插入查询，迟到结果可覆盖后续启停）；该竞态由结构消除，没有用延迟注入做 E2E。首版（打开前预查询）运行 `desktop-e2e-20261113080845481-p88872-ee16eaf160c78100` 通过；修订后运行 `desktop-e2e-20261113100430717-p85049-e23b805eae0cb952`（远端 macOS，英文界面）通过。仅 macOS 桌面深色主题；手机远控、Windows/Linux 未执行。
 
 ## PLM-BUILTIN-UI-UNINSTALL：内置 UI 插件卸载后的分组
 
-- 桌面候选：`plugins/installation/manual-review/pending/plugin-builtin-ui-uninstall.test.ts`。macOS Electron + 真实 CLI，卸载 `documents@zcode-plugins-official` 后卡片仍在 UI 插件专区。修复后运行 `desktop-e2e-20261019071852360-p65132-d5426628aee5a21e` 通过，截图 `.e2e-artifacts/plugin-management/plm-builtin-ui-uninstall/restorable-in-ui-section.png`；还原 CLI 修复后运行 `desktop-e2e-20261019072006864-p72979-1022c7e87a447a4e` 在 restorable 阶段失败（卡片不在 UI 插件专区）。
+- 桌面候选：`plugins/installation/manual-review/pending/plugin-builtin-ui-uninstall.test.ts`。macOS Electron + 真实 CLI，卸载 `documents@ling-plugins-official` 后卡片仍在 UI 插件专区。修复后运行 `desktop-e2e-20261019071852360-p65132-d5426628aee5a21e` 通过，截图 `.e2e-artifacts/plugin-management/plm-builtin-ui-uninstall/restorable-in-ui-section.png`；还原 CLI 修复后运行 `desktop-e2e-20261019072006864-p72979-1022c7e87a447a4e` 在 restorable 阶段失败（卡片不在 UI 插件专区）。
 - bootstrap 单测：内置定义 `ui` 组件类型与插件包 `ui.surfaces` 一致；卸载后官方目录与可恢复列表都带 `ui`。两条旧实现失败、新实现通过。Windows/Linux、手机远控未执行；用例 pending。
 
 ## 2026-10-22 市场与管理列表统一回归
@@ -355,20 +355,20 @@ PLM-UI-001 项目覆盖与市场「打开」（2026-11-13）：右侧市场卡�
 
 `PLM-UI-RETENTION`：2026-10-22 macOS arm64 / Electron 44.7.0 通过。`mcp-apps-host-e2e.mjs --managed-only`
 验证资源声明、默认页隐藏后五分钟销毁、widgetState 重建与五页三十分钟后回收到四页；
-批次 `zcode-mcp-host-e2e-Hlpooh`，包含既有生命周期/Web/remote 回退回归。补充回收期间重新打开
-用例：修改前 `zcode-mcp-host-e2e-YMaWa1` 卡在加载，改为读取展示锚点后
-`zcode-mcp-host-e2e-oLrXdc` 通过。时钟单测覆盖
+批次 `ling-mcp-host-e2e-Hlpooh`，包含既有生命周期/Web/remote 回退回归。补充回收期间重新打开
+用例：修改前 `ling-mcp-host-e2e-YMaWa1` 卡在加载，改为读取展示锚点后
+`ling-mcp-host-e2e-oLrXdc` 通过。时钟单测覆盖
 4/30 边界、活动、忙碌与竞态；既有后台夹具改为显式声明保留。首次未声明页运行暴露握手前
 `display:none` 阻止 guest 挂载，现仅在握手前提供承载面，握手后恢复普通隐藏策略。
 真实 PhotoCraft `0.2.4` 最小化初始化、文档/图层操作、同 guest 恢复和删除释放通过，
-批次 `zcode-mcp-host-e2e-zv1BoS`；不替代商店安装路径。Windows/Linux 未执行，未晋升 CI。
+批次 `ling-mcp-host-e2e-zv1BoS`；不替代商店安装路径。Windows/Linux 未执行，未晋升 CI。
 显式保留页面的无锚点冷启动、最小化执行、普通 guest 隔离、闲置后同实例恢复和删除释放
-由 `--background-only` 批次 `zcode-mcp-host-e2e-ulYszp` 验证通过。
+由 `--background-only` 批次 `ling-mcp-host-e2e-ulYszp` 验证通过。
 
 迁移到 `hotfix/3.16.3` 后，macOS arm64 / Electron 41.0.3 重新验证：`--managed-only`
-批次 `zcode-mcp-host-e2e-TXkv1P` 通过默认回收、五页预算、回收中重开及既有生命周期回归；
-真实 PhotoCraft `0.2.4` 批次 `zcode-mcp-host-e2e-mVIb8h` 通过最小化首次启动、后台编辑、恢复和删除。
-`--background-only` 批次 `zcode-mcp-host-e2e-MDAfE9` 通过无锚点冷启动、最小化执行、闲置恢复与删除释放。
+批次 `ling-mcp-host-e2e-TXkv1P` 通过默认回收、五页预算、回收中重开及既有生命周期回归；
+真实 PhotoCraft `0.2.4` 批次 `ling-mcp-host-e2e-mVIb8h` 通过最小化首次启动、后台编辑、恢复和删除。
+`--background-only` 批次 `ling-mcp-host-e2e-MDAfE9` 通过无锚点冷启动、最小化执行、闲置恢复与删除释放。
 沿用该分支的展示模式与子 frame 导航行为，启动承载面由握手 phase 收束，不依赖可选 App capabilities。
 
 ### 草稿 MCP UI 增补
@@ -465,7 +465,7 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 
 ## PLM-EXT-2C：示例插件 context-inspector（2026-11-05）
 
-> 已删除（2026-11-07）：示例迁到市场仓库 `zcode-plugins` 的 `ui-plugins/context-inspector`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
+> 已删除（2026-11-07）：示例迁到市场仓库 `ling-plugins` 的 `ui-plugins/context-inspector`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
 
 候选桌面入口：`apps/desktop/test/e2e/plugins/manual-review/pending/plugin-context-inspector.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-EXT-2C。用例先运行 `examples/plugins/context-inspector/build.mjs`，再把清单与 `dist/` 复制进隔离 HOME。replay 同 PLM-EXT-2B。
 
@@ -497,7 +497,7 @@ PLM-LC-021 新断言：安装后保留任务、自动换代、没有额外用户
 | h 扩展进程停止                    | covered | 连杀 4 次后 `gen=4 status=stopped`；view 条目文字「E2E 导航视图 已停止 重新加载」，无障碍名称含「扩展已停止」；MCP App 条目 `stopped=false`，仍打开页面；点 view 条目后 `reload requested; crash budget reset`，条目恢复                                                                                                                                     |
 | e `.e2eview` → 扩展视图查看器     | covered | 清单写 `.E2EVIEW`；`[extension-slots] file viewer routed {"target":"view","path":"e2e-entries/notes.e2eview"}`；标签 `extension-view:<视图>:file:e2e-entries/notes.e2eview`，标题 `notes.e2eview`；页面与 `E2E_ENTRY_VIEW_OPEN` 都读到 `view.input = { kind: "file", path, workspace }`；之后扩展进程换代时标签按新 gen 重建，`view prepared ... input=file` |
 | f `.e2edoc` → MCP App 查看器      | covered | `file viewer routed {"target":"surface"}`；每文件一个 `plugin-ui` 标签；批准 1 次权限后 MCP server 收到 `open_document({ path: "e2e-entries/report.e2edoc" })`，页面 `openedPath` 是该路径                                                                                                                                                                   |
-| g `.xlsx`                         | covered | 官方 spreadsheets 插件接管：激活的是它的 `plugin-ui` 页面标签，没有 `file viewer routed`（插件声明的查看器不接管）。在干净 worktree 里验证；开发机仓库根目录的本地 `.zcode/config.json` 若禁用了官方插件，会经项目配置发现进入 E2E 并让这一步失败（见 `conversation-session-e2e-development-workflow.md`「已知问题」）                                       |
+| g `.xlsx`                         | covered | 官方 spreadsheets 插件接管：激活的是它的 `plugin-ui` 页面标签，没有 `file viewer routed`（插件声明的查看器不接管）。在干净 worktree 里验证；开发机仓库根目录的本地 `.ling/config.json` 若禁用了官方插件，会经项目配置发现进入 E2E 并让这一步失败（见 `conversation-session-e2e-development-workflow.md`「已知问题」）                                       |
 | i 扩展进程停止时打开文件          | covered | 再次连杀到 `gen=8 status=stopped`；`.e2eview` 留在文件管理标签内预览，没有 `file viewer routed`；点 view 条目重新加载后恢复                                                                                                                                                                                                                                  |
 
 运行产物：主导航部分 `apps/desktop/.e2e-artifacts/desktop-e2e-20261105054245441-p64585-a91485cc218636c4`（只有导航代码时，1/1 通过）；完整用例 `desktop-e2e-20261105055042354-p96810-201d80dc16f283f2`（macOS，2/2 通过，`plm-ext-p2b-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-p2b/` 下 nav（4 张）、nav-view、nav-surface-draft、nav-stopped（2 张）、file-view、file-surface。
@@ -558,7 +558,7 @@ P3c-1 之后复跑（macOS，replay）：PLM-EXT-P3A `desktop-e2e-20261105161238
 
 ## PLM-JARVIS-1：示例插件 Jarvis 的核心（2026-11-06）
 
-> 已删除（2026-11-07）：示例迁到市场仓库 `zcode-plugins` 的 `ui-plugins/jarvis`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
+> 已删除（2026-11-07）：示例迁到市场仓库 `ling-plugins` 的 `ui-plugins/jarvis`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
 
 候选桌面入口：`apps/desktop/test/e2e/plugins/manual-review/pending/plugin-jarvis-core.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-JARVIS-1。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/provider-basic.json,<upstream>/plugin-management/plugin-jarvis-core.json`。
 
@@ -579,7 +579,7 @@ P3c-1 之后复跑（macOS，replay）：PLM-EXT-P3A `desktop-e2e-20261105161238
 
 ## PLM-JARVIS-2：示例插件 Jarvis 的工具、审批与提问、权限模式、停止、重试、小结与设置（2026-11-06）
 
-> 已删除（2026-11-07）：示例迁到市场仓库 `zcode-plugins` 的 `ui-plugins/jarvis`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
+> 已删除（2026-11-07）：示例迁到市场仓库 `ling-plugins` 的 `ui-plugins/jarvis`，用例、helper 与夹具从 z-code 删除。下面是删除前的运行证据，保留作历史。宿主断言的去向见「示例插件迁出（2026-11-07）」。
 
 候选桌面入口：`apps/desktop/test/e2e/plugins/manual-review/pending/plugin-jarvis-tools.test.ts`，场景见 [case catalog](../plugin-management-lifecycle-case-catalog.md) 的 PLM-JARVIS-2。replay：`E2E_PROVIDER_REPLAY_FIXTURE_PATH=<upstream>/common.json,<upstream>/provider-basic.json,<upstream>/plugin-management/plugin-jarvis-tools.json`。
 
@@ -719,14 +719,14 @@ P3b 之后复跑（macOS）：PLM-EXT-P3A（replay）`desktop-e2e-20261105144638
 
 | 子项                 | 状态    | 证据                                                                                                                                                                                                                     |
 | -------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| a 能力位与透传       | covered | 测试动作 `getPluginsOverview`（经 services）：ok 的 `listing.extensionSummary` 为 `{ engines: { zcode: "^1.4.0" }, grants: ["sessions.fullAccess", "notifications"] }`，`componentTypes` 含 `extension`；plain 没有      |
-| b 列表挡不兼容       | covered | future 按钮 `disabled`、`data-install-blocked="requires-update"`、文字「需要更新 ZCode」；ok、plain 为可点的「安装」                                                                                                     |
-| c 不兼容的详情页     | covered | `plugin-store-extension-incompatible` 含「更新 ZCode」；扩展说明含「含常驻代码」，档位只有「读取会话」，没有完全访问一行                                                                                                 |
+| a 能力位与透传       | covered | 测试动作 `getPluginsOverview`（经 services）：ok 的 `listing.extensionSummary` 为 `{ engines: { ling: "^1.4.0" }, grants: ["sessions.fullAccess", "notifications"] }`，`componentTypes` 含 `extension`；plain 没有      |
+| b 列表挡不兼容       | covered | future 按钮 `disabled`、`data-install-blocked="requires-update"`、文字「需要更新 Ling」；ok、plain 为可点的「安装」                                                                                                     |
+| c 不兼容的详情页     | covered | `plugin-store-extension-incompatible` 含「更新 Ling」；扩展说明含「含常驻代码」，档位只有「读取会话」，没有完全访问一行                                                                                                 |
 | d 兼容的详情页       | covered | 档位「读写会话（含完全访问）」「发送系统通知」；`plugin-store-extension-full-access` 以「完全访问：」开头；没有不兼容说明                                                                                                |
 | e 普通插件与安装     | covered | plain 详情页没有扩展说明；ok、plain 从商店装上；ok 装上后安装前说明消失                                                                                                                                                  |
 | f 不兼容的新版不提示 | covered | 刷新后 overview 里 installed 与 plain 都是 `update-available`，installed 的摘要是 `^99.0.0`；列表只有 plain 有「可更新」与「更新」；installed 的详情页没有 `plugin-store-detail-update`；刷新提示「发现 1 个插件可更新」 |
 | g 全部更新跳过       | covered | 「全部更新（1）」；执行后 plain 为 2.0.0，按钮消失；installed 仍为 1.0.0、`enabled: true`、`update-available`                                                                                                            |
-| h 语言与主题         | covered | 截图见下；英文「Requires newer ZCode」「Includes resident code」                                                                                                                                                         |
+| h 语言与主题         | covered | 截图见下；英文「Requires newer Ling」「Includes resident code」                                                                                                                                                         |
 
 运行产物：`apps/desktop/.e2e-artifacts/desktop-e2e-20261107064956973-p98299-76b88c7f8460abc0`（macOS，1/1 通过）；updates 截图前改为先滚到本地市场的卡片，复跑 `desktop-e2e-20261107065302118-p4854-bb94d976f0d85a5d`（1/1 通过，`plm-ext-store-evidence.json`）。截图：`.e2e-artifacts/plugin-management/plm-ext-store/` 下 store-list、future-detail、compatible-detail（中文浅色、英文深色），updates、update-all（中文浅色），after-update-all（英文深色）。迁移 commit 之后再跑（2026-11-07）：`desktop-e2e-20261107074445681-p15206-d95fd261654312f4`（1/1 通过）。
 
@@ -867,7 +867,7 @@ P3a 之后复跑（macOS）：PLM-EXT-2B、2C、P2B、P2C（replay）`desktop-e2
 | a–g、f 设置页保存与清除                    | covered | `plm-ext-p2d-evidence.json` 的 `initialProbe`、`configOptions`、`changedLog`、`probeAfterSave`、`clearedLog`；`tokenLeaks` 为空                                                                                                          |
 | h `settings.update` 写入                   | covered | 工具返回 `{"ok":true}`，不含 token；`plugin-secrets.json` 有新 token，`config.json` 只有 `region`；`[extensions] settings update plugin=e2e-ext-settings@inline keys=1 cleared=0`；`E2E_SETTINGS_CHANGED … hasToken=true tokenLength=47` |
 | i 只写自己的插件                           | covered | `E2E_SETTINGS_FOREIGN token code=invalid-input`、`E2E_SETTINGS_FOREIGN mode-type code=invalid-input`；第二个插件的 `config.json` 选项为空                                                                                                |
-| j 写入后不泄露                             | covered | `updateTokenHits` 只有隔离 HOME 的 `.zcode/cli/plugin-secrets.json`                                                                                                                                                                      |
+| j 写入后不泄露                             | covered | `updateTokenHits` 只有隔离 HOME 的 `.ling/cli/plugin-secrets.json`                                                                                                                                                                      |
 | k `settings.update` 清除                   | covered | `logout` 返回 `{"ok":true}`；`plugin-secrets.json` 里没有 token；`E2E_SETTINGS_CHANGED … hasToken=false`；`updateTokenLeaksAfterClear` 为空                                                                                              |
 | l H4 图标                                  | covered | `icons`：启动页 `lucide lucide-log-in`、导航 `lucide lucide-git-merge`、标签 `lucide lucide-git-pull-request`；截图 settings-update-account-view 中文浅色、英文深色                                                                      |
 | m `settings.update` 写普通键（2026-11-07） | covered | `setRegion` 返回 `{"ok":true}`；`config.json` 的 `plugins.options` 是 `{ region: "ap-south" }`，`plugin-secrets.json` 里没有 `region`；`E2E_SETTINGS_CHANGED … region=ap-south keys=region`                                              |

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PROTOCOL_V4_LIMITS } from "@ling/shared/zcode-protocol-v4";
+import { PROTOCOL_V4_LIMITS } from "@ling/shared/ling-protocol-v4";
 import type { MessageWithParts } from "@ling/contracts";
 import type { ToolExecutionContext } from "../types.js";
 import {

@@ -63,7 +63,7 @@ pnpm exec oxlint -c "$audit_dir/hooks.json" \
   --no-ignore --disable-nested-config --format json \
   packages/ui/src apps/desktop/src packages/web/src packages/web-share/src \
   packages/stream-animate/src packages/e2e-report/src \
-  tools/zcode-cli/packages/tui/src tools/zcode-cli/packages/debug/src \
+  tools/ling-cli/packages/tui/src tools/ling-cli/packages/debug/src \
   plugins/office-runtime/ui > "$audit_dir/result.json"
 ```
 

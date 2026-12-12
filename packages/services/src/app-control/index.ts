@@ -19,8 +19,8 @@ import {
   bindAppDiscoverySources,
   createAppDiscoveryPorts,
 } from "#src/app-control/discovery.js";
-import { zcodeProtocolErrorCodes } from "@ling/shared";
-import { LING_AGENT_RUNTIME_UNAVAILABLE_CODE } from "#src/zcode-agent/zcodeAgent.js";
+import { lingProtocolErrorCodes } from "@ling/shared";
+import { LING_AGENT_RUNTIME_UNAVAILABLE_CODE } from "#src/ling-agent/lingAgent.js";
 import { observeAppOperation, readAppLiveSummary } from "#src/app-control/observation.js";
 export type {
   AppControlBinding,
@@ -57,7 +57,7 @@ async function readOwnerMessages<T>(read: () => Promise<T>): Promise<T> {
     const code = (error as { code?: unknown } | null)?.code;
     if (
       code === LING_AGENT_RUNTIME_UNAVAILABLE_CODE ||
-      code === zcodeProtocolErrorCodes.sessionUnavailable
+      code === lingProtocolErrorCodes.sessionUnavailable
     )
       throw new SessionControlError("unavailable", "Session transcript is not available to read");
     throw error;

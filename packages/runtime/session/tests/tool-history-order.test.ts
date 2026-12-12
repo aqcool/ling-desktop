@@ -46,7 +46,7 @@ async function hydrate(parts: MessagePart[], nextParts?: ToolPart[]) {
       role: "assistant",
       parentID: createMessageId("user"),
       time: { created: 1 },
-      agent: "zcode-agent",
+      agent: "ling-agent",
       mode: "build",
       path: { cwd: "/workspace", root: "/workspace" },
       cost: 0,

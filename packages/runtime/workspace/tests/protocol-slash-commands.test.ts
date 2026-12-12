@@ -2,13 +2,13 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { resolveZCodeBuiltinPromptCommand } from "../src/builtin-prompt-command.js";
-import { resolveZCodeCustomCommandPrompt } from "../src/custom-command-prompt.js";
-import { listProtocolSlashCommands } from "../src/zcode-protocol/slash-commands.js";
+import { resolveLingBuiltinPromptCommand } from "../src/builtin-prompt-command.js";
+import { resolveLingCustomCommandPrompt } from "../src/custom-command-prompt.js";
+import { listProtocolSlashCommands } from "../src/ling-protocol/slash-commands.js";
 
 describe("protocol slash command surface", () => {
   it("returns app-supported builtins plus agent-discovered custom commands", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-protocol-slash-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-protocol-slash-"));
     const workspace = join(tempRoot, "workspace");
     const home = join(tempRoot, "home");
     const projectCommands = join(workspace, ".ling", "commands");
@@ -73,7 +73,7 @@ describe("protocol slash command surface", () => {
   });
 
   it("expands prompt custom commands without taking over reserved builtins", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-custom-command-prompt-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-custom-command-prompt-"));
     const workspace = join(tempRoot, "workspace");
     const home = join(tempRoot, "home");
     const userCommands = join(home, ".ling", "commands");
@@ -92,20 +92,20 @@ describe("protocol slash command surface", () => {
         skipUserConfig: true,
         workingDirectory: workspace,
       };
-      const prompt = await resolveZCodeCustomCommandPrompt("/review src packages", options);
+      const prompt = await resolveLingCustomCommandPrompt("/review src packages", options);
 
       expect(prompt).toContain("Run custom command /review.");
-      expect(prompt).toContain("Command source: user/zcode.");
+      expect(prompt).toContain("Command source: user/ling.");
       expect(prompt).toContain("Review src packages.");
-      await expect(resolveZCodeCustomCommandPrompt("/model glm-5", options)).resolves.toBe(
+      await expect(resolveLingCustomCommandPrompt("/model glm-5", options)).resolves.toBe(
         undefined,
       );
-      await expect(resolveZCodeCustomCommandPrompt("/plan task", options)).resolves.toBe(undefined);
-      expect(resolveZCodeBuiltinPromptCommand("/plan task", { workingDirectory: workspace })).toBe(
+      await expect(resolveLingCustomCommandPrompt("/plan task", options)).resolves.toBe(undefined);
+      expect(resolveLingBuiltinPromptCommand("/plan task", { workingDirectory: workspace })).toBe(
         undefined,
       );
-      await expect(resolveZCodeCustomCommandPrompt("/init", options)).resolves.toBe(undefined);
-      await expect(resolveZCodeCustomCommandPrompt("please /review", options)).resolves.toBe(
+      await expect(resolveLingCustomCommandPrompt("/init", options)).resolves.toBe(undefined);
+      await expect(resolveLingCustomCommandPrompt("please /review", options)).resolves.toBe(
         undefined,
       );
     } finally {
@@ -117,7 +117,7 @@ describe("protocol slash command surface", () => {
   // 两条路径必须给出同一个结论；同时 `workflow` 是保留名，自定义命令解析对它一律不展开，
   // 用户或插件的同名命令既顶替不了内置语义，也绕不过灰度门。
   it("expands builtin /workflow through the builtin resolver only, gated by the feature flag", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-builtin-workflow-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-builtin-workflow-"));
     const workspace = join(tempRoot, "workspace");
     const home = join(tempRoot, "home");
     const userCommands = join(home, ".ling", "commands");
@@ -132,7 +132,7 @@ describe("protocol slash command surface", () => {
         workingDirectory: workspace,
       };
 
-      const expanded = resolveZCodeBuiltinPromptCommand("/workflow ship it", {
+      const expanded = resolveLingBuiltinPromptCommand("/workflow ship it", {
         dynamicWorkflowEnabled: true,
         workingDirectory: workspace,
       });
@@ -141,15 +141,15 @@ describe("protocol slash command surface", () => {
       expect(expanded).not.toContain("Should not expand.");
       // 缺席（TUI / headless）等于开启；显式 false 才挡下。
       expect(
-        resolveZCodeBuiltinPromptCommand("/workflow ship it", { workingDirectory: workspace }),
+        resolveLingBuiltinPromptCommand("/workflow ship it", { workingDirectory: workspace }),
       ).toContain("ship it");
       expect(
-        resolveZCodeBuiltinPromptCommand("/workflow ship it", {
+        resolveLingBuiltinPromptCommand("/workflow ship it", {
           dynamicWorkflowEnabled: false,
           workingDirectory: workspace,
         }),
       ).toBe(undefined);
-      await expect(resolveZCodeCustomCommandPrompt("/workflow ship it", options)).resolves.toBe(
+      await expect(resolveLingCustomCommandPrompt("/workflow ship it", options)).resolves.toBe(
         undefined,
       );
     } finally {
@@ -158,12 +158,12 @@ describe("protocol slash command surface", () => {
   });
 
   it("expands builtin /init into the workspace AGENTS.md prompt", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-builtin-init-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-builtin-init-"));
     const workspace = join(tempRoot, "workspace");
 
     try {
       await mkdir(workspace, { recursive: true });
-      const prompt = resolveZCodeBuiltinPromptCommand("/init include pnpm scripts", {
+      const prompt = resolveLingBuiltinPromptCommand("/init include pnpm scripts", {
         workingDirectory: workspace,
       });
 
@@ -175,11 +175,11 @@ describe("protocol slash command surface", () => {
       expect(prompt).toContain("they already have an instructions file");
       expect(prompt).not.toContain("Do not create CLAUDE.md or AGNENTS.md");
       expect(prompt).toContain("include pnpm scripts");
-      expect(resolveZCodeBuiltinPromptCommand("/review", { workingDirectory: workspace })).toBe(
+      expect(resolveLingBuiltinPromptCommand("/review", { workingDirectory: workspace })).toBe(
         undefined,
       );
       expect(
-        resolveZCodeBuiltinPromptCommand("please /init", { workingDirectory: workspace }),
+        resolveLingBuiltinPromptCommand("please /init", { workingDirectory: workspace }),
       ).toBe(undefined);
     } finally {
       await rm(tempRoot, { force: true, recursive: true });
@@ -187,7 +187,7 @@ describe("protocol slash command surface", () => {
   });
 
   it("hands plugin shell blocks to the model with the plugin root resolved", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-plugin-command-shell-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-plugin-command-shell-"));
     const workspace = join(tempRoot, "workspace");
     const pluginRoot = join(tempRoot, "ralph-loop");
     const commandsRoot = join(pluginRoot, "commands");
@@ -228,7 +228,7 @@ describe("protocol slash command surface", () => {
 
       // 项目配置会剥离 plugins.dirs（工作区不能引入插件根目录），测试插件只能经用户配置加载；
       // homeDirectory 指向临时目录，不读本机用户命令。
-      const prompt = await resolveZCodeCustomCommandPrompt("/ralph-loop build demo", {
+      const prompt = await resolveLingCustomCommandPrompt("/ralph-loop build demo", {
         env: { LING_ENV: "test", LING_STORAGE_DIR: join(tempRoot, "storage") },
         homeDirectory: join(tempRoot, "home"),
         userConfigPath: configPath,
@@ -236,7 +236,7 @@ describe("protocol slash command surface", () => {
       });
 
       expect(prompt).not.toContain("```!");
-      expect(prompt).toContain(`the /ralph-loop command file (user/plugin), not from ZCode.`);
+      expect(prompt).toContain(`the /ralph-loop command file (user/plugin), not from Ling.`);
       // 命令文本自带 "/scripts/..."，期望值不能用 join() 拼平台分隔符；工作区变量由 Bash 环境提供，保持原文。
       // Windows 上插件路径改写成正斜杠，期望值按同一规则换算；POSIX 路径不受影响。
       expect(prompt).toContain(
@@ -248,7 +248,7 @@ describe("protocol slash command surface", () => {
   });
 
   it("hands session variables to Bash and reports missing skill context without execution", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-command-runtime-context-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-command-runtime-context-"));
     const home = join(tempRoot, "home");
     const commands = join(home, ".ling", "commands");
     try {
@@ -257,7 +257,7 @@ describe("protocol slash command surface", () => {
         await writeCommand(commands, "runtime-context", "Runtime context", [
           "```!", `echo \"$${variable}\"`, "```",
         ].join("\n"));
-        const prompt = await resolveZCodeCustomCommandPrompt("/runtime-context", {
+        const prompt = await resolveLingCustomCommandPrompt("/runtime-context", {
           env: { LING_ENV: "test", LING_STORAGE_DIR: join(tempRoot, "storage") },
           homeDirectory: home,
           skipUserConfig: true,

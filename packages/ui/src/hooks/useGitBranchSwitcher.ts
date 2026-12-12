@@ -20,7 +20,7 @@ import {
   type GitBranchSwitchAssistState,
 } from "@/git-branch-switcher/switchAssist.js";
 import { useServices } from "@/hooks/useServices.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { getErrorMessage } from "@/lib/errorMessage.js";
 import { logger } from "@/logger.js";
 
@@ -42,7 +42,7 @@ export function useGitBranchSwitcher({
   onRefreshGit,
 }: UseGitBranchSwitcherOptions) {
   const { gitService } = useServices();
-  const { intl, locale } = useZCodeIntl();
+  const { intl, locale } = useLingIntl();
   const numberFormatter = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const scope = useMemo(() => ({ scopeKey, workspacePath }), [scopeKey, workspacePath]);
   const activeScopeRef = useRef<object | null>(scope);

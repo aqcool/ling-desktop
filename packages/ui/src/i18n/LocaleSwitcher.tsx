@@ -2,7 +2,7 @@ import { ActionButton } from "@/components/ui/button.js";
 import { useCallback } from "react";
 import { SUPPORTED_LOCALES, type Locale } from "@ling/shared";
 import { TID_LOCALE_TOGGLE } from "@ling/shared/test-ids";
-import { useZCodeIntl } from "./IntlProvider.js";
+import { useLingIntl } from "./IntlProvider.js";
 
 /** 按钮上的短标签用各语言本名缩写，不随界面语言翻译。 */
 const LOCALE_LABELS: Record<Locale, string> = {
@@ -17,7 +17,7 @@ const LOCALE_LABELS: Record<Locale, string> = {
  * 语言切换按钮 —— 点击按 SUPPORTED_LOCALES 顺序循环切换语言
  */
 export function LocaleSwitcher() {
-  const { intl, locale, setLocale } = useZCodeIntl();
+  const { intl, locale, setLocale } = useLingIntl();
 
   const cycleLocale = useCallback(() => {
     const idx = SUPPORTED_LOCALES.indexOf(locale);

@@ -8,7 +8,7 @@
   ],
   "fileFixtures": [
     {
-      "path": ".zcode-e2e/shared/readonly-tool.txt",
+      "path": ".ling-e2e/shared/readonly-tool.txt",
       "source": "created-by-helper",
       "description": "Pi read 工具读取的测试文件。"
     }

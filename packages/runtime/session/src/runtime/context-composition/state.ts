@@ -1,5 +1,5 @@
 // 每个 runtime 的 context 组成状态：最近一次请求的组成与变更监听器。查询入口在 query.ts。
-// 规格：tools/zcode-cli/docs/design/v2/model/context-composition.md §3.3–§3.4。
+// 规格：tools/ling-cli/docs/design/v2/model/context-composition.md §3.3–§3.4。
 //
 // 修订号不在这里：唯一 owner 是 bootstrap 的 ContextCompositionRevisionTracker。
 // runtime 只在变更点同步调用监听器，合并与计数由 tracker 负责。
@@ -9,7 +9,7 @@ import {
   getModelUsageInputWindowTokens,
   type ModelUsage,
 } from "@ling/contracts";
-import type { ContextComposition } from "@ling/shared/zcode-protocol-v4";
+import type { ContextComposition } from "@ling/shared/ling-protocol-v4";
 import { traceContextToLogContext } from "../deps.js";
 import type { Model } from "../deps.js";
 import type { AgentRuntimeInternal } from "../internal.js";

@@ -8,8 +8,8 @@ import {
 import type {
   ConversationTelemetryInput,
   ModelRequestMetricsFact,
-} from "@ling/shared/zcode-protocol-v4";
-import type { IZCodeAgentService } from "#src/zcode-agent/zcodeAgent.js";
+} from "@ling/shared/ling-protocol-v4";
+import type { ILingAgentService } from "#src/ling-agent/lingAgent.js";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import {
   createWorkspaceSubscriptions,
@@ -42,7 +42,7 @@ export interface GenerationPump {
 
 export function createGenerationPump(deps: {
   agent: Pick<
-    IZCodeAgentService,
+    ILingAgentService,
     "onDynamicConversationTelemetryFact" | "onDynamicModelRequestMetrics"
   >;
   workbench: WorkbenchState;

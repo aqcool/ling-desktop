@@ -17,14 +17,14 @@ import {
 async function openFolder(path: string) {
   // 使用 Explorer 的 argv 入口，保留真实 Main → preload → Root → Host 项目保存链路。
   await browser.electron.execute((electron, folder) => {
-    electron.app.emit("second-instance", {}, ["ZCode.exe", "--open-workspace", folder], "", {});
+    electron.app.emit("second-instance", {}, ["Ling.exe", "--open-workspace", folder], "", {});
   }, path);
 }
 async function draft() {
   return browser.execute(() => {
     const target = window as Window & {
-      __zcodeTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
-      __zcodeSessionStoreE2E?: {
+      __lingTabStoreE2E?: { getState(): { activeWorkspacePath: string | null } };
+      __lingSessionStoreE2E?: {
         getState(): {
           getWorkspaceState(path: string): {
             activeTaskId: string | null;
@@ -33,9 +33,9 @@ async function draft() {
         };
       };
     };
-    const path = target.__zcodeTabStoreE2E?.getState().activeWorkspacePath;
+    const path = target.__lingTabStoreE2E?.getState().activeWorkspacePath;
     const state = path
-      ? target.__zcodeSessionStoreE2E?.getState().getWorkspaceState(path)
+      ? target.__lingSessionStoreE2E?.getState().getWorkspaceState(path)
       : undefined;
     return { path, projectId: state?.draftProjectId, taskId: state?.activeTaskId };
   });

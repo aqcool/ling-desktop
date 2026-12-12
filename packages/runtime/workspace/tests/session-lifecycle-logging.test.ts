@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Logger } from "@ling/contracts";
-import { conversationTopic } from "@ling/shared/zcode-protocol-v4";
+import { conversationTopic } from "@ling/shared/ling-protocol-v4";
 import {
   activateSessionForResume,
   listSessionSubagents,
   readSession,
-} from "../src/zcode-protocol/server-operations.js";
-import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
-import { ConversationV4Gateway } from "../src/zcode-protocol-v4/v4-gateway.js";
-import { createConversationV4Gateway } from "../src/zcode-protocol/v4-bridge.js";
+} from "../src/ling-protocol/server-operations.js";
+import type { LingProtocolAgentServerContext } from "../src/ling-protocol/server-types.js";
+import { ConversationV4Gateway } from "../src/ling-protocol-v4/v4-gateway.js";
+import { createConversationV4Gateway } from "../src/ling-protocol/v4-bridge.js";
 
 interface RecordedLog {
   context?: Record<string, unknown>;
@@ -34,13 +34,13 @@ function createRecordingLogger(logs: RecordedLog[]): Logger {
 function contextWithLogger(
   logger: Logger,
   overrides: Record<string, unknown> = {},
-): ZCodeProtocolAgentServerContext {
+): LingProtocolAgentServerContext {
   return {
     deps: {},
     sessions: new Map(),
     logger,
     ...overrides,
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as LingProtocolAgentServerContext;
 }
 
 describe("session lifecycle diagnostics", () => {
@@ -59,7 +59,7 @@ describe("session lifecycle diagnostics", () => {
       expect.objectContaining({
         level: "warn",
         context: expect.objectContaining({
-          event: "zcode_protocol.session.require_missing",
+          event: "ling_protocol.session.require_missing",
           deliveryKind: "desktop-continuous",
           operation: "session_read",
           sessionId: "sess_missing",
@@ -86,7 +86,7 @@ describe("session lifecycle diagnostics", () => {
       expect.objectContaining({
         level: "warn",
         context: expect.objectContaining({
-          event: "zcode_protocol.session.resume_persisted_missing",
+          event: "ling_protocol.session.resume_persisted_missing",
           sessionId: "sess_missing",
         }),
       }),
@@ -111,7 +111,7 @@ describe("session lifecycle diagnostics", () => {
       expect.objectContaining({
         level: "warn",
         context: expect.objectContaining({
-          event: "zcode_protocol.session.persisted_missing",
+          event: "ling_protocol.session.persisted_missing",
           operation: "session_subagents",
           sessionId: "sess_missing",
         }),
@@ -175,7 +175,7 @@ describe("session lifecycle diagnostics", () => {
       expect.objectContaining({
         level: "warn",
         context: expect.objectContaining({
-          event: "zcode_protocol.v4.resume_persisted_missing",
+          event: "ling_protocol.v4.resume_persisted_missing",
           sessionId: "sess_missing",
         }),
       }),

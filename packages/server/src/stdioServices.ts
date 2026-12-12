@@ -1,7 +1,7 @@
 import {
   createLocalServices,
   getCredentialsFilePath,
-  type ZCodeAgentCommandResolver,
+  type LingAgentCommandResolver,
 } from "@ling/services/node";
 import { createServerCredentialCipher } from "@ling/shared/credential-security";
 import {
@@ -13,8 +13,8 @@ import {
 
 export interface CreateStdioServicesOptions {
   env?: Record<string, string | undefined>;
-  zcodeBuiltinProviderConfigFilePath: string;
-  zcodeAgentCommandResolver?: ZCodeAgentCommandResolver;
+  lingBuiltinProviderConfigFilePath: string;
+  lingAgentCommandResolver?: LingAgentCommandResolver;
 }
 
 export interface RemoteAgentNetworkOptions {
@@ -48,9 +48,9 @@ export async function createStdioServices(options: CreateStdioServicesOptions) {
   // 测试注入 resolver 只用于在 spawn 前观察最终命令，不改变生产默认 resolver。
   const services = createLocalServices({
     credentialCipherProvider,
-    zcodeBuiltinProviderConfigFilePath: options.zcodeBuiltinProviderConfigFilePath,
+    lingBuiltinProviderConfigFilePath: options.lingBuiltinProviderConfigFilePath,
     serviceAuthorityMode: authorityModeParseResult.mode,
-    zcodeAgentCommandResolver: options.zcodeAgentCommandResolver,
+    lingAgentCommandResolver: options.lingAgentCommandResolver,
     remoteAgentNetwork,
   });
 

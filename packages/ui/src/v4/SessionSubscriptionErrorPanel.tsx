@@ -1,6 +1,6 @@
 import { TID_V4_RETRY_SUBSCRIBE } from "@ling/shared/test-ids";
 import { Button } from "@/components/ui/button.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 
 export interface SessionSubscriptionErrorPanelProps {
   error: string;
@@ -13,7 +13,7 @@ export function SessionSubscriptionErrorPanel({
   onReconnect,
   reconnectLabel,
 }: SessionSubscriptionErrorPanelProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-4 text-ui-base">

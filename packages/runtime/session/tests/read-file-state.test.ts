@@ -9,8 +9,8 @@ import type { ReadFileStateMap } from "../src/tool/types.js";
 
 describe("read file state path keys", () => {
   it("treats equivalent Windows drive-letter paths as the same read-state file", () => {
-    expect(createReadFileStatePathKey("c:/zcode-readwrite-repro/repro.txt", "win32")).toBe(
-      createReadFileStatePathKey("C:\\zcode-readwrite-repro\\repro.txt", "win32"),
+    expect(createReadFileStatePathKey("c:/ling-readwrite-repro/repro.txt", "win32")).toBe(
+      createReadFileStatePathKey("C:\\ling-readwrite-repro\\repro.txt", "win32"),
     );
   });
 
@@ -51,8 +51,8 @@ describe("read file state path keys", () => {
   });
 
   it("does not case-fold non-Windows paths", () => {
-    expect(createReadFileStatePathKey("/tmp/ZCode/File.txt", "linux")).not.toBe(
-      createReadFileStatePathKey("/tmp/zcode/file.txt", "linux"),
+    expect(createReadFileStatePathKey("/tmp/Ling/File.txt", "linux")).not.toBe(
+      createReadFileStatePathKey("/tmp/ling/file.txt", "linux"),
     );
   });
 

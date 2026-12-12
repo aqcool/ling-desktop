@@ -7,7 +7,7 @@ export interface BorrowedSubagentMcpAccess {
   snapshot: McpConnectionSnapshot;
 }
 
-const BORROWED_MCP_PORT = Symbol("zcode.borrowedMcpPort");
+const BORROWED_MCP_PORT = Symbol("ling.borrowedMcpPort");
 
 /**
  * child 的 MCP 所有权由端口本身决定：借用端口只读父连接，不订阅配置、不收敛或关闭连接。

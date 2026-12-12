@@ -29,7 +29,7 @@ const E2E_HOME_DIR = dirname(DEFAULT_WORKSPACE);
 const artifactDir = resolve(process.env.LING_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/r3-attachments");
 const NATIVE_FILE = "r3-dev04-native.txt";
 const NATIVE_MARKER = `R3_NATIVE_MARKER_${Math.random().toString(36).slice(2, 10)}`;
-const nativePath = resolve(DEFAULT_WORKSPACE, ".zcode-e2e/r3-attachments", NATIVE_FILE);
+const nativePath = resolve(DEFAULT_WORKSPACE, ".ling-e2e/r3-attachments", NATIVE_FILE);
 const TEXT_FILE = "r3-dev04-note.txt";
 const IMAGE_FILE = "r3-dev04-image.png";
 const PDF_FILE = "r3-dev04-doc.pdf";
@@ -180,7 +180,7 @@ describe(`${CASE_MARKER}: 远端 workspace 附件上传、远端工具读取与 
     for (const { kind, bytes } of sourceFiles) {
       const path = requestText.match(new RegExp(`\\[${kind}: source: ([^\\]]+)\\]`, "u"))?.[1];
       // 模型不支持媒体时仍必须给出真实远端缓存引用；不能只记录文件名或目录扫描结果。
-      expect(path).toMatch(/^\/home\/dev\/\.zcode\/cli\/(?:pdf|image)-cache\/[A-Za-z0-9_./-]+$/u);
+      expect(path).toMatch(/^\/home\/dev\/\.ling\/cli\/(?:pdf|image)-cache\/[A-Za-z0-9_./-]+$/u);
       const contentHash = await runSSHCommand(prepared.config, `sha256sum -- '${path}'`);
       expect(contentHash.code).toBe(0);
       expect(contentHash.stdout.split(/\s/u)[0]).toBe(

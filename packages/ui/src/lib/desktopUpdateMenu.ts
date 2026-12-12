@@ -1,12 +1,12 @@
 import {
   LING_PRODUCT_FLAVOR,
-  type ZCodeProductFlavor,
+  type LingProductFlavor,
   type UpdateStatePayload,
 } from "@ling/shared";
 
 // 更新入口跟随产品身份而不是后端环境：Preview 身份（含生产后端的 Preview）禁用更新器。
 export function shouldShowDesktopUpdateEntry(
-  flavor: ZCodeProductFlavor = LING_PRODUCT_FLAVOR,
+  flavor: LingProductFlavor = LING_PRODUCT_FLAVOR,
 ): boolean {
   return flavor === "production";
 }

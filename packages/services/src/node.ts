@@ -42,11 +42,11 @@ export type {
   AppControlServiceHandle,
 } from "#src/app-control/contract.js";
 export { createRemoteProjectService } from "#src/remote-projects/index.js";
-import { getZCodeDataRootDir as projectDataRoot } from "#src/paths.js";
+import { getLingDataRootDir as projectDataRoot } from "#src/paths.js";
 import { getDataBaseDir } from "#src/paths.js";
 import { createGitWorktreeRepo } from "#src/git/managed-worktree/index.js";
 import { createGitCommandProvider } from "#src/git/providers/gitCommandProvider.js";
-import { HOST_WORKTREE_COMMAND } from "#src/zcode-agent/zcodeAgent.js";
+import { HOST_WORKTREE_COMMAND } from "#src/ling-agent/lingAgent.js";
 import { createTaskGroupService, ITaskGroupService, groupTaskKey } from "#src/task-groups/index.js";
 import { IGenUiService } from "./gen-ui/contract.js";
 import { createGenUiService } from "./gen-ui/node.js";
@@ -62,7 +62,7 @@ import { prependPathEntries } from "#src/runtime-tools/runtimeToolResolver.js";
 import {
   createModelsDevBuiltinRemote,
   createNodeProviderRuntimePathEnv,
-  resolveZCodeBuiltinCachePaths,
+  resolveLingBuiltinCachePaths,
   NodeModelSelectionConfigRepository,
   PERSONAL_PROVIDER_CONFIG_FILE_NAME,
 } from "@ling/provider-node";
@@ -88,7 +88,7 @@ import {
 } from "@ling/shared";
 
 export {
-  materializeZCodeBuiltinProviderConfig,
+  materializeLingBuiltinProviderConfig,
   LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
 } from "@ling/provider-node";
 import { randomUUID } from "node:crypto";
@@ -139,7 +139,7 @@ export {
 export {
   setDataBaseDir,
   getDataBaseDir,
-  getZCodeDataRootDir,
+  getLingDataRootDir,
   getConversationWorkspaceDir,
   getAppConfigDir,
   getCredentialsFilePath,
@@ -162,33 +162,33 @@ export {
 } from "./setting/settingService.js";
 export { createCredentialService } from "./credential/credentialService.js";
 export { createBroadcastService } from "./broadcast/broadcastService.js";
-export { createZCodeAgentService } from "./zcode-agent/zcodeAgentService.js";
+export { createLingAgentService } from "./ling-agent/lingAgentService.js";
 export type {
   PluginUserOptionsReader,
-  ZCodeAgentPluginUserOptionsResult,
-  ZCodeAgentReadPluginUserOptionsParams,
-} from "./zcode-agent/pluginHostQueriesClient.js";
-export { createZCodeTaskServiceAdapter } from "./zcode-agent/zcodeTaskServiceAdapter.js";
-export { createZCodeSessionService } from "./zcode-session/zcodeSessionService.js";
+  LingAgentPluginUserOptionsResult,
+  LingAgentReadPluginUserOptionsParams,
+} from "./ling-agent/pluginHostQueriesClient.js";
+export { createLingTaskServiceAdapter } from "./ling-agent/lingTaskServiceAdapter.js";
+export { createLingSessionService } from "./ling-session/lingSessionService.js";
 export {
-  resolveDefaultZCodeAgentCommand,
-  ZCodeAgentProcessManager,
-} from "./zcode-agent/zcodeAgentProcessManager.js";
+  resolveDefaultLingAgentCommand,
+  LingAgentProcessManager,
+} from "./ling-agent/lingAgentProcessManager.js";
 export type {
-  ZCodeAgentCommand,
-  ZCodeAgentCommandResolver,
-  ZCodeAgentCommandResolverContext,
-  ZCodeAgentProcessManagerOptions,
-} from "./zcode-agent/zcodeAgentProcessManager.js";
-export { ZCodeProtocolClient } from "./zcode-agent/zcodeProtocolClient.js";
-export type { ZCodeProtocolTransport } from "./zcode-agent/zcodeProtocolTransport.js";
-export { ZCodeStdioTransport } from "./zcode-agent/zcodeStdioTransport.js";
+  LingAgentCommand,
+  LingAgentCommandResolver,
+  LingAgentCommandResolverContext,
+  LingAgentProcessManagerOptions,
+} from "./ling-agent/lingAgentProcessManager.js";
+export { LingProtocolClient } from "./ling-agent/lingProtocolClient.js";
+export type { LingProtocolTransport } from "./ling-agent/lingProtocolTransport.js";
+export { LingStdioTransport } from "./ling-agent/lingStdioTransport.js";
 export {
-  getZCodeStdioTapDevLogDir,
-  readZCodeStdioTapDevState,
-  setZCodeStdioTapDevEnabled,
-} from "./zcode-agent/zcodeStdioTapDevConfig.js";
-export type { ZCodeStdioTapDevState } from "@ling/shared";
+  getLingStdioTapDevLogDir,
+  readLingStdioTapDevState,
+  setLingStdioTapDevEnabled,
+} from "./ling-agent/lingStdioTapDevConfig.js";
+export type { LingStdioTapDevState } from "@ling/shared";
 export { createProjectWorkspaceNavigation } from "#src/project-workspace-navigation/index.js";
 export { createFileWatcherService } from "./fileWatcher/fileWatcherService.js";
 export { createOAuthService } from "./oauth/oauthService.js";
@@ -354,9 +354,9 @@ import { ISettingService } from "./setting/setting.js";
 import { IOnboardingRecordService } from "./onboarding/onboardingRecord.js";
 import { ICredentialService } from "./credential/credential.js";
 import { IBroadcastService } from "./broadcast/broadcast.js";
-import { IZCodeTaskService } from "./session/zcodeTaskService.js";
-import { IZCodeAgentService } from "./zcode-agent/zcodeAgent.js";
-import { IZCodeSessionService } from "./zcode-session/zcodeSession.js";
+import { ILingTaskService } from "./session/lingTaskService.js";
+import { ILingAgentService } from "./ling-agent/lingAgent.js";
+import { ILingSessionService } from "./ling-session/lingSession.js";
 import { IFileWatcherService } from "./fileWatcher/fileWatcher.js";
 import { IOAuthService } from "./oauth/oauth.js";
 import { ISourceServerWorkspaceService } from "./source-server-workspace/sourceServerWorkspace.js";
@@ -397,18 +397,18 @@ import { createObservableSettingService } from "./setting/observableSettingServi
 import { createCredentialService } from "./credential/credentialService.js";
 import { createBroadcastService } from "./broadcast/broadcastService.js";
 import {
-  createZCodeAgentService,
+  createLingAgentService,
   getInProcessPluginUserOptionsReader,
-} from "./zcode-agent/zcodeAgentService.js";
-import type { PluginUserOptionsReader } from "./zcode-agent/pluginHostQueriesClient.js";
+} from "./ling-agent/lingAgentService.js";
+import type { PluginUserOptionsReader } from "./ling-agent/pluginHostQueriesClient.js";
 import {
   resolveDesktopPiCommand,
-  type ZCodeAgentCommandResolver,
-} from "./zcode-agent/zcodeAgentProcessManager.js";
-import { resolveZCodeAgentPresentationSurface } from "./zcode-agent/zcodeAgentPresentationSurface.js";
-import { createZCodeTaskServiceAdapter } from "./zcode-agent/zcodeTaskServiceAdapter.js";
-import { createZCodeSessionService } from "./zcode-session/zcodeSessionService.js";
-import { createZCodeTaskIndexSyncer } from "./zcode-agent/zcodeTaskIndexSyncer.js";
+  type LingAgentCommandResolver,
+} from "./ling-agent/lingAgentProcessManager.js";
+import { resolveLingAgentPresentationSurface } from "./ling-agent/lingAgentPresentationSurface.js";
+import { createLingTaskServiceAdapter } from "./ling-agent/lingTaskServiceAdapter.js";
+import { createLingSessionService } from "./ling-session/lingSessionService.js";
+import { createLingTaskIndexSyncer } from "./ling-agent/lingTaskIndexSyncer.js";
 import { TaskIndexRepo } from "./session/taskIndexRepo.js";
 import type { AppSettings } from "@ling/shared";
 import type { SessionMessageSendRequested } from "#src/session/sessionMailbox.js";
@@ -422,7 +422,7 @@ import {
 } from "#src/oauth/oauthUnauthorizedRequest.js";
 import { createOAuthProviderLogoutHandler } from "./oauth/oauthProviderLogout.js";
 import { OAuthCredentialRepo } from "./oauth/repo/oauthCredentialRepo.js";
-import { readLegacyZCodeConfigProviders } from "./model-provider/legacyZCodeConfigProviderReader.js";
+import { readLegacyLingConfigProviders } from "./model-provider/legacyLingConfigProviderReader.js";
 import { resolveAccountTeamPlanRuntimeMaterial } from "./model-provider/accountProviderTeamPlanRequestKey.js";
 import { createAccountProviderCredentialStore } from "./model-provider/accountProviderCredentialStore.js";
 import { createAccountProviderCredentialService } from "./model-provider/accountProviderCredentialService.js";
@@ -528,17 +528,17 @@ import {
   type ProviderFamilyDomain,
   type OAuthAccountAvailability,
   type ServiceAuthorityMode,
-  resolveRuntimeZCodeEndpointOrigin,
+  resolveRuntimeLingEndpointOrigin,
   type BrowserBackendDescriptor,
   type BrowserClientMode,
   type BrowserCommand,
   LING_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
   ZAI_PROVIDER_ID,
-  zcodeAccountAccessSchema,
-  zcodeProviderAccountAccessSchema,
+  lingAccountAccessSchema,
+  lingProviderAccountAccessSchema,
   LING_VERSION,
   LING_ENV,
-  buildRuntimeZCodeApiUrl,
+  buildRuntimeLingApiUrl,
 } from "@ling/shared";
 
 import { createPluginUiAccountBindings } from "./plugin-ui-bridge/instanceAccounts.js";
@@ -652,7 +652,7 @@ export function createLocalServices(options: {
   /** 注入后由 ServiceCollection 接管释放，并供 Host 其它 app-managed 下载复用。 */
   hostApiNetworkTransport?: HostApiNetworkTransport;
   hostApiLookup?: import("node:net").LookupFunction;
-  /** Desktop Host 注入 Main 推送的实时界面语言，供 ZCode endpoint 的 X-Client-Language；远端 server 不注入。 */
+  /** Desktop Host 注入 Main 推送的实时界面语言，供 Ling endpoint 的 X-Client-Language；远端 server 不注入。 */
   resolveClientLanguage?: () => string | undefined;
   /** Desktop Host 注入 Main 推送的 Agent 回复语言（null 为未设置）；远端与 Web 不注入，CLI 读到 null。 */
   resolveReplyLanguage?: () => string | null;
@@ -687,20 +687,20 @@ export function createLocalServices(options: {
   /** 闲时任务翻 schedulable 后请求宿主立即唤醒 scheduler（desktop host 注入 parentPort 转发）。 */
   // 注入点：默认 resolver 已能覆盖 dev/桌面/SSH 远端三类形态；
   // 测试或特殊宿主想强制走自定义 binary/参数时从这里注入。
-  zcodeAgentCommandResolver?: ZCodeAgentCommandResolver;
+  lingAgentCommandResolver?: LingAgentCommandResolver;
   /** Desktop Main 提前异步采集的本机 runtime 环境；Local Host 注入后不再同步启动 login shell。 */
   runtimeProcessEnvPatch?: Record<string, string>;
   /** 仅桌面 Local Host 有本机发布目标时注入；安装前路径固定，仅定位程序，不下发给远端或 Web。 */
   preinstalledToolsBinDir?: string;
   /** 本地桌面上次 workspace 缺失时，仅用于 Agent 子进程 spawn.cwd 兜底。 */
-  zcodeAgentSpawnFallbackCwd?: string;
+  lingAgentSpawnFallbackCwd?: string;
   /** desktop-attached remote server 从 Desktop Host 收到的一次性 Agent 网络配置。 */
   remoteAgentNetwork?: {
     httpProxy?: string;
     noProxy?: string;
   };
-  /** 所属 Environment 的 ZCode Built-in Provider Config 物理路径。 */
-  zcodeBuiltinProviderConfigFilePath: string;
+  /** 所属 Environment 的 Ling Built-in Provider Config 物理路径。 */
+  lingBuiltinProviderConfigFilePath: string;
   /** HTTP Server 只有在调用方明确配置认证时才暴露跨 Environment Provisioning target。 */
   providerProvisioningTargetEnabled?: boolean;
   /** Desktop Host 私有通知；只在 Source 成功持久化后请求 Main 调度远端镜像。 */
@@ -758,9 +758,9 @@ export function createLocalServices(options: {
   const isDesktopAttachedRemote = options?.serviceAuthorityMode === "desktop-attached-remote";
   // host / remote server 以前直接沿用当前进程环境启动后续服务。
   // GUI 启动的 desktop、SSH/WSL/Docker 拉起的 remote server 往往拿不到用户 login shell 里的 PATH，
-  // 导致 bun 这类只在 shell profile 里追加的命令在 ZCode Agent/终端里不可见。
+  // 导致 bun 这类只在 shell profile 里追加的命令在 Ling Agent/终端里不可见。
   // 这里在所有本地服务启动前统一修正运行时环境，并顺带把内置 rg 注入 PATH，
-  // 让 ZCode Agent、终端、认证 runtime 共用同一套命令解析结果。
+  // 让 Ling Agent、终端、认证 runtime 共用同一套命令解析结果。
   initializeRuntimeProcessEnv(options?.runtimeProcessEnvPatch);
 
   const desktopContextPromptEnabledRaw =
@@ -784,9 +784,9 @@ export function createLocalServices(options: {
   const settingService = createObservableSettingService(
     options?.settingService ?? localSettings!.service,
   );
-  const resolveCurrentZCodeEndpointOrigin = async () =>
-    resolveRuntimeZCodeEndpointOrigin(process.env, {
-      overrideOrigin: (await settingService.get()).zcodeEndpointOrigin,
+  const resolveCurrentLingEndpointOrigin = async () =>
+    resolveRuntimeLingEndpointOrigin(process.env, {
+      overrideOrigin: (await settingService.get()).lingEndpointOrigin,
     });
   let invalidateProjectTokens = () => {};
   let invalidatePluginUiAccounts: (() => void) | undefined;
@@ -831,7 +831,7 @@ export function createLocalServices(options: {
       },
       { lookup: options?.hostApiLookup },
     );
-  const zcodeJwtLogoutHandlerRef: {
+  const lingJwtLogoutHandlerRef: {
     current: ((input: string | URL, headers: Headers) => void) | null;
   } = { current: null };
   const associatedProfileRefreshRef: {
@@ -853,19 +853,19 @@ export function createLocalServices(options: {
       return async () => {
         await associatedProfileRefreshRef.current?.({
           loginProvider: material.loginProvider,
-          userId: material.zcodeUserId,
+          userId: material.lingUserId,
           sessionRevision: material.sessionRevision,
         });
       };
     },
-    onZcodeJwtInvalid: (input, headers) => zcodeJwtLogoutHandlerRef.current?.(input, headers),
-    isZcodeJwtRequest: (input, headers) =>
+    onLingJwtInvalid: (input, headers) => lingJwtLogoutHandlerRef.current?.(input, headers),
+    isLingJwtRequest: (input, headers) =>
       isCurrentOAuthCredentialRequest({ input, headers, credentialService }),
     isBusinessUnauthorizedRequest: (input, _headers) =>
       isOAuthBusinessRequest({ input, credentialService }),
     resolveBusinessCredentialValidationRequest: (input, headers) =>
       resolveOAuthBusinessCredentialValidationRequest({ input, headers, credentialService }),
-    resolveZCodeEndpointOrigin: resolveCurrentZCodeEndpointOrigin,
+    resolveLingEndpointOrigin: resolveCurrentLingEndpointOrigin,
     resolveClientLanguage: options?.resolveClientLanguage,
   });
   const systemService = createSystemService();
@@ -923,7 +923,7 @@ export function createLocalServices(options: {
   });
   const loadOAuthAccountMaterial = (family: ProviderFamilyDomain) =>
     oauthCredentialRepo.loadFamilyMaterial(family);
-  // Start 与付费套餐分开取材料：国内无关联账号只有 Start 材料（ZCode 主体与共享 JWT）。
+  // Start 与付费套餐分开取材料：国内无关联账号只有 Start 材料（Ling 主体与共享 JWT）。
   const loadStartPlanMaterial = (family: ProviderFamilyDomain) =>
     oauthCredentialRepo.loadStartPlanMaterial(family);
   const loadOAuthFamilyTokenSet = async (providerId: string) => {
@@ -932,10 +932,10 @@ export function createLocalServices(options: {
     return account
       ? {
           accessToken: account.accessToken,
-          zcodeJwtToken: account.zcodeJwtToken,
+          lingJwtToken: account.lingJwtToken,
           sessionRevision: account.sessionRevision,
           accountIdentity: account.accountIdentity,
-          zcodeUserId: account.zcodeUserId,
+          lingUserId: account.lingUserId,
         }
       : null;
   };
@@ -990,8 +990,8 @@ export function createLocalServices(options: {
           loadStartPlanMaterial,
         }),
       loadOAuthTokenSet: loadOAuthFamilyTokenSet,
-      loadStartPlanZcodeJwt: async (family) =>
-        (await loadStartPlanMaterial(family))?.zcodeJwtToken ?? null,
+      loadStartPlanLingJwt: async (family) =>
+        (await loadStartPlanMaterial(family))?.lingJwtToken ?? null,
       async loadIndividualPlanMaterial(providerId, family, rejectedProjectTokenFingerprint) {
         const accountIdentity = (await loadOAuthAccountMaterial(family))?.accountIdentity;
         if (!accountIdentity) return null;
@@ -1017,18 +1017,18 @@ export function createLocalServices(options: {
     }),
   );
   const providerConfigLog = createServiceLogger("provider-config");
-  const builtinPaths = resolveZCodeBuiltinCachePaths({
+  const builtinPaths = resolveLingBuiltinCachePaths({
     environmentConfigRoot: resolveAppConfigDir(),
     platform: resolveClientConfigPlatform(),
     modelsDevEnvironment: LING_ENV,
     appVersion: LING_VERSION,
   });
   const providerConfigRuntime = createProviderConfigRuntime({
-    zcodeBuiltinFilePath: options.zcodeBuiltinProviderConfigFilePath,
-    zcodeBuiltinActiveFilePath: builtinPaths.activeFilePath,
+    lingBuiltinFilePath: options.lingBuiltinProviderConfigFilePath,
+    lingBuiltinActiveFilePath: builtinPaths.activeFilePath,
     modelsDevCache: true,
-    zcodeBuiltinRemote: createModelsDevBuiltinRemote({
-      bundledFilePath: options.zcodeBuiltinProviderConfigFilePath,
+    lingBuiltinRemote: createModelsDevBuiltinRemote({
+      bundledFilePath: options.lingBuiltinProviderConfigFilePath,
       activeFilePath: builtinPaths.activeFilePath,
       request: hostApiNetworkTransport.fetch,
       onRefreshResult: (event) => {
@@ -1037,7 +1037,7 @@ export function createLocalServices(options: {
         else providerConfigLog.debug(undefined, "models.dev 目录刷新检查", event);
       },
     }),
-    onZCodeBuiltinRefreshError: (error) => {
+    onLingBuiltinRefreshError: (error) => {
       providerConfigLog.warn(undefined, "models.dev 模型目录刷新失败", { error });
     },
     onPersonalConfigRecovery: (event) => {
@@ -1055,9 +1055,9 @@ export function createLocalServices(options: {
         error,
       });
     },
-    // 已发布 config.json 保存的是 ZCode 用户配置；清理第三方 ACP 不能移除这条升级路径。
+    // 已发布 config.json 保存的是 Ling 用户配置；清理第三方 ACP 不能移除这条升级路径。
     // Repository 仅在新 Personal 配置不存在时导入，并保留旧文件以便回滚。
-    readLegacyProviders: () => readLegacyZCodeConfigProviders(),
+    readLegacyProviders: () => readLegacyLingConfigProviders(),
   });
   const accountProviderConfigSource = createAccountProviderConfigSource({
     loadSessionRevision: async () =>
@@ -1123,7 +1123,7 @@ export function createLocalServices(options: {
     },
   );
   let providerConnectivityAgentService:
-    | Pick<IZCodeAgentService, "testModelConnectivity">
+    | Pick<ILingAgentService, "testModelConnectivity">
     | undefined;
   let subscriptionOAuth: ReturnType<typeof createSubscriptionOAuthService> | null = null;
   const subscriptionAuthorizedProviderIds = new Set<string>();
@@ -1422,12 +1422,12 @@ export function createLocalServices(options: {
         modelSelectionService: providerRuntime.modelSelection,
       }),
   };
-  // mcpSync/hooks 里引用 zcodeAgentService 的闭包是惰性调用，声明顺序不影响初始化。
+  // mcpSync/hooks 里引用 lingAgentService 的闭包是惰性调用，声明顺序不影响初始化。
   const skillsService = createSkillsService({ isDesktopRuntime: true });
   const mcpSyncService = createMcpSyncService({
     // mcp/list 的 host 消费点收拢到 mcpSync 服务；真实状态检查仍在 agent 进程。
-    listMcpServerStatuses: (params) => zcodeAgentService.listMcpServerStatuses(params),
-    setWorkspaceMcpTrust: (params) => zcodeAgentService.setWorkspaceMcpTrust(params),
+    listMcpServerStatuses: (params) => lingAgentService.listMcpServerStatuses(params),
+    setWorkspaceMcpTrust: (params) => lingAgentService.setWorkspaceMcpTrust(params),
   });
   const pluginSyncService = createPluginSyncService();
   const pluginUiAccounts = createPluginUiAccountBindings({
@@ -1436,45 +1436,45 @@ export function createLocalServices(options: {
       const profile = provider ? await oauthCredentialRepo.loadUserProfile(provider) : null;
       return [provider, profile?.id ?? null];
     },
-    open: (params) => zcodeAgentService.openMcpUiInstance(params),
-    close: (params) => zcodeAgentService.closeMcpUiInstance(params),
+    open: (params) => lingAgentService.openMcpUiInstance(params),
+    close: (params) => lingAgentService.closeMcpUiInstance(params),
   });
   invalidatePluginUiAccounts = () => pluginUiAccounts.invalidate();
   const pluginUiBridgeService = createPluginUiBridgeService({
     openInstance: (params) => pluginUiAccounts.open(params),
     closeInstance: (params) => pluginUiAccounts.close(params),
-    validateInstance: (params) => zcodeAgentService.validateMcpUiInstance(params),
-    recycleInstance: (params) => zcodeAgentService.recycleMcpUiInstance(params),
+    validateInstance: (params) => lingAgentService.validateMcpUiInstance(params),
+    recycleInstance: (params) => lingAgentService.recycleMcpUiInstance(params),
     // 插件 UI：资源读取与 UI 工具调用都发生在 session 所在的 agent 进程；host 只做校验与登记。
-    readMcpResource: (params) => zcodeAgentService.readMcpResource(params),
-    callMcpToolForUi: (params) => zcodeAgentService.callMcpToolForUi(params),
-    cancelMcpToolCallForUi: (params) => zcodeAgentService.cancelMcpToolCallForUi(params),
-    readMcpResourceForUi: (params) => zcodeAgentService.readMcpResourceForUi(params),
-    listMcpResourcesForUi: (params) => zcodeAgentService.listMcpResourcesForUi(params),
+    readMcpResource: (params) => lingAgentService.readMcpResource(params),
+    callMcpToolForUi: (params) => lingAgentService.callMcpToolForUi(params),
+    cancelMcpToolCallForUi: (params) => lingAgentService.cancelMcpToolCallForUi(params),
+    readMcpResourceForUi: (params) => lingAgentService.readMcpResourceForUi(params),
+    listMcpResourcesForUi: (params) => lingAgentService.listMcpResourcesForUi(params),
     listMcpResourceTemplatesForUi: (params) =>
-      zcodeAgentService.listMcpResourceTemplatesForUi(params),
-    subscribeMcpResourceForUi: (params) => zcodeAgentService.subscribeMcpResourceForUi(params),
-    unsubscribeMcpResourceForUi: (params) => zcodeAgentService.unsubscribeMcpResourceForUi(params),
-    listPluginUiSurfaces: (params) => zcodeAgentService.listPluginUiSurfaces(params),
+      lingAgentService.listMcpResourceTemplatesForUi(params),
+    subscribeMcpResourceForUi: (params) => lingAgentService.subscribeMcpResourceForUi(params),
+    unsubscribeMcpResourceForUi: (params) => lingAgentService.unsubscribeMcpResourceForUi(params),
+    listPluginUiSurfaces: (params) => lingAgentService.listPluginUiSurfaces(params),
     registerSandbox: options?.registerPluginSandbox,
   });
   // App-Provided Tools：页面工具登记与模型调用的认领 / 回传都发生在 session 所在的 agent 进程。
   const pluginUiSamplingService = createPluginUiSamplingService({
-    sample: (params) => zcodeAgentService.sampleMcpApp(params),
-    cancelSampling: (params) => zcodeAgentService.cancelMcpAppSampling(params),
+    sample: (params) => lingAgentService.sampleMcpApp(params),
+    cancelSampling: (params) => lingAgentService.cancelMcpAppSampling(params),
   });
   const pluginUiAppToolsService = createPluginUiAppToolsService({
-    registerAppToolsForUi: (params) => zcodeAgentService.registerAppToolsForUi(params),
-    unregisterAppToolsForUi: (params) => zcodeAgentService.unregisterAppToolsForUi(params),
-    claimAppToolCallForUi: (params) => zcodeAgentService.claimAppToolCallForUi(params),
-    resolveAppToolCallForUi: (params) => zcodeAgentService.resolveAppToolCallForUi(params),
+    registerAppToolsForUi: (params) => lingAgentService.registerAppToolsForUi(params),
+    unregisterAppToolsForUi: (params) => lingAgentService.unregisterAppToolsForUi(params),
+    claimAppToolCallForUi: (params) => lingAgentService.claimAppToolCallForUi(params),
+    resolveAppToolCallForUi: (params) => lingAgentService.resolveAppToolCallForUi(params),
   });
   const subagentsService = createSubagentsService({
     isDesktopRuntime: true,
   });
   const commandsService = createCommandsService({ isDesktopRuntime: true });
   const hooksService = createHooksService({
-    grantWorkspaceHookTrust: (params) => zcodeAgentService.grantWorkspaceHookTrust(params),
+    grantWorkspaceHookTrust: (params) => lingAgentService.grantWorkspaceHookTrust(params),
   });
   const memoryService = createMemoryService();
   // 只要当前进程已经装配 Provider Runtime，就由该 Environment 自己的 Selection View
@@ -1483,7 +1483,7 @@ export function createLocalServices(options: {
   const agentAccountProviderConfigSource = accountProviderConfigSource;
   // 动态工作流的用户选择（docs/dynamic-workflow/launch.md「The user's choice」）：本机设置文件是唯一来源，
   // 每次使用时读取。desktop-attached remote Host 读不到桌面的设置，选择由 desktop 推送
-  // （zcodeAgentService.syncDynamicWorkflowUserMode），这里不注入。读取失败按「跟随」处理。
+  // （lingAgentService.syncDynamicWorkflowUserMode），这里不注入。读取失败按「跟随」处理。
   const resolveDynamicWorkflowUserMode = isDesktopAttachedRemote
     ? undefined
     : async () => (await settingService.get()).dynamicWorkflowMode;
@@ -1537,18 +1537,18 @@ export function createLocalServices(options: {
     repository: () => taskIndexRepo.getProjectRepository(),
     workspaceDirectory: join(projectDataRoot(), "workspace"),
     afterChange: publishProjectChange,
-    // zcodeAgentService 在下方创建；端口只在命令执行时取用它。
+    // lingAgentService 在下方创建；端口只在命令执行时取用它。
     data: {
       repository: () => taskIndexRepo.getProjectDataRepository(),
       port: createProjectDataPort({
         agent: {
           measure: (params) => {
-            if (!zcodeAgentService.measureSessionData) throw new Error("project.data-unavailable");
-            return zcodeAgentService.measureSessionData(params);
+            if (!lingAgentService.measureSessionData) throw new Error("project.data-unavailable");
+            return lingAgentService.measureSessionData(params);
           },
           purge: (params) => {
-            if (!zcodeAgentService.purgeSessionData) throw new Error("project.data-unavailable");
-            return zcodeAgentService.purgeSessionData(params);
+            if (!lingAgentService.purgeSessionData) throw new Error("project.data-unavailable");
+            return lingAgentService.purgeSessionData(params);
           },
         },
         checkpointDirectory: (workspacePath) => getWorkspaceCheckpointDirectory(workspacePath),
@@ -1594,7 +1594,7 @@ export function createLocalServices(options: {
   // primaryWindowCoordinator 创建并复用已有窗口，renderer 刷新复用原 Host。以后支持多个主窗口时，
   // 删除需要改由 main 跨 Host 协调（docs/git/worktree.md §8.3）。
   const worktreeRemovalGate = createWorktreeRemovalGate();
-  const zcodeAgentService = createZCodeAgentService({
+  const lingAgentService = createLingAgentService({
     credentialCipherProvider,
     runSessionOperation: (target, operation) =>
       worktreeRemovalGate.runSessionOperation(
@@ -1657,20 +1657,20 @@ export function createLocalServices(options: {
     ...(resolveDynamicWorkflowUserMode ? { resolveDynamicWorkflowUserMode } : {}),
     forwardDynamicWorkflowUserMode: options?.forwardDynamicWorkflowUserMode,
     commandResolver:
-      options?.zcodeAgentCommandResolver ??
+      options?.lingAgentCommandResolver ??
       (options?.agentPresentationSurface === "desktop_local_host"
         ? resolveDesktopPiCommand
         : undefined),
-    presentationSurface: resolveZCodeAgentPresentationSurface({
+    presentationSurface: resolveLingAgentPresentationSurface({
       runtimeSurface: options?.agentPresentationSurface,
       serviceAuthorityMode: options?.serviceAuthorityMode,
       desktopContextPromptEnabled,
     }),
     // createLocalServices 虽然暴露了 reporter 注入点，旧装配却没有继续传给
-    // ZCodeAgentProcessManager，导致 host 永远不向 main 上报 Agent spawn/exit，进程监控器
+    // LingAgentProcessManager，导致 host 永远不向 main 上报 Agent spawn/exit，进程监控器
     // 因而看不到实际运行的 Agent，也无法验证只读到可写升级是否复用同一进程。
     processLifecycleReporter: options?.processLifecycleReporter,
-    spawnFallbackCwd: options?.zcodeAgentSpawnFallbackCwd,
+    spawnFallbackCwd: options?.lingAgentSpawnFallbackCwd,
     // browser-use：host→main 执行桥透传给 agent service 的 onRequest browserExecute 路由。
     browserControlExecutor: options?.browserControlExecutor,
     // 机器人凭据只归属于授权 Host；远端独立服务不能借用本机配置扩大读取范围。
@@ -1687,12 +1687,12 @@ export function createLocalServices(options: {
     }),
     // host 是身份权威边界：provenance/origin 必须在这里再校验一次，不能只依赖 agent
     // adapter 的 fetch wrapper。判定实现与 CLI 侧共用 @ling/shared 的同一份，避免分叉。
-    // origin 解析复用 resolveCurrentZCodeEndpointOrigin——与闲时任务同口径（含 settings
+    // origin 解析复用 resolveCurrentLingEndpointOrigin——与闲时任务同口径（含 settings
     // 覆盖），否则会出现"闲时任务能连、官方 MCP 连不上"。
     // dev 开关必须同样传入，否则本地自测会被 host 单方面拒绝。
     officialMcpTrustedOrigins: createOfficialMcpTrustedOriginRegistry({
       devTrustedOriginsRaw: process.env[OFFICIAL_MCP_DEV_TRUSTED_ORIGINS_ENV],
-      resolveZCodeApiOrigin: resolveCurrentZCodeEndpointOrigin,
+      resolveLingApiOrigin: resolveCurrentLingEndpointOrigin,
     }),
     // 设置页的 HTTP 代理、No Proxy + 自定义 CA 按 spawn 时读取注入 agent 子进程 env，
     // 覆盖模型 API / MCP / Bash 出口流量并信任用户显式配置的证书；改动后下次启动 agent 生效。
@@ -1722,7 +1722,7 @@ export function createLocalServices(options: {
         }),
         // 把 host 解析出的权威 origin（含 settings 覆盖）下发给 agent，否则 agent 侧只按
         // env 推导，test env + 自定义端点时两侧信任判定的输入分叉、官方 MCP 整体 fail closed。
-        ...buildAgentEndpointOriginEnv(await resolveCurrentZCodeEndpointOrigin()),
+        ...buildAgentEndpointOriginEnv(await resolveCurrentLingEndpointOrigin()),
         // Agent 模型请求的 X-Client-Language 默认取 Agent 进程 Intl（Dock 启动无 LANG 时回退 en-US），
         // 跟界面语言无关；这里把 Host 的实时界面语言按 spawn 时下发，切换语言后下一次启动 Agent 生效。
         // 远端 Host 不注入 resolveClientLanguage，保持远端 Intl 行为。
@@ -1730,7 +1730,7 @@ export function createLocalServices(options: {
         ...createNodeProviderRuntimePathEnv({
           // Built-in Active 路径按当前 Endpoint 隔离，不能通过同步的固定路径
           // getter 读取；Agent spawn 必须等待本轮 Endpoint Source 完成解析和物化。
-          zcodeBuiltinFilePath: await providerConfigRuntime.resolveZCodeBuiltinActiveFilePath(),
+          lingBuiltinFilePath: await providerConfigRuntime.resolveLingBuiltinActiveFilePath(),
           personalFilePath: join(resolveAppConfigDir(), PERSONAL_PROVIDER_CONFIG_FILE_NAME),
         }),
       };
@@ -1769,13 +1769,13 @@ export function createLocalServices(options: {
           },
         }),
   });
-  providerConnectivityAgentService = zcodeAgentService;
-  // desktop-continuous UI 直接订阅 zcodeSessionService，绕开 ZCode task adapter 的
+  providerConnectivityAgentService = lingAgentService;
+  // desktop-continuous UI 直接订阅 lingSessionService，绕开 Ling task adapter 的
   // mapServiceEvent 路径，导致 task_complete 永远不会写回 sqlite，侧边栏 spinner 不停。
   // 在 services 层装配一个共享的 taskIndexRepo + syncer，session 任意入口都会唤醒
   // shadow 订阅，把 runtime 终态收敛进 sqlite。
-  const zcodeTaskIndexSyncer = createZCodeTaskIndexSyncer({
-    agentService: zcodeAgentService,
+  const lingTaskIndexSyncer = createLingTaskIndexSyncer({
+    agentService: lingAgentService,
     taskIndexRepo,
     // v4 命令只返回准入回执，退出保护必须消费权威会话状态而不是 RPC 在途数。
     reportActiveSessionCount: options?.taskRuntimeReporter?.onActiveSessionCountChanged
@@ -1792,7 +1792,7 @@ export function createLocalServices(options: {
       const days = Math.max(1, Math.floor(settings.taskAutoArchiveOlderThanDays ?? 30));
       return {
         cutoff: Date.now() - days * 86_400_000,
-        activeTasks: zcodeTaskIndexSyncer.activeTaskRefs(),
+        activeTasks: lingTaskIndexSyncer.activeTaskRefs(),
       };
     },
     repository: () => taskIndexRepo.getProjectRepository(),
@@ -1800,14 +1800,14 @@ export function createLocalServices(options: {
       // Bug 根因：自动归档直接改 sqlite，只广播项目变更，不发 task_archived；
       // Controller 依赖任务事实流关闭已归档任务的 tab，缺事件会让出声的 Browser guest 留在后台。
       for (const task of archived) {
-        zcodeTaskIndexSyncer.emitWorkspaceTaskListChanged(task, undefined, "task_archived");
+        lingTaskIndexSyncer.emitWorkspaceTaskListChanged(task, undefined, "task_archived");
       }
       await publishProjectChange();
     },
   });
-  const zcodeSessionService = createZCodeSessionService({
-    agentService: zcodeAgentService,
-    taskIndexSyncer: zcodeTaskIndexSyncer,
+  const lingSessionService = createLingSessionService({
+    agentService: lingAgentService,
+    taskIndexSyncer: lingTaskIndexSyncer,
   });
   const gitCommitMessageGenerator = new GitCommitMessageGenerator({
     currentModelProvider: {
@@ -1819,7 +1819,7 @@ export function createLocalServices(options: {
     },
     textGenerator: {
       async generateText(params) {
-        return await zcodeAgentService.generateWorkspaceText({
+        return await lingAgentService.generateWorkspaceText({
           workspacePath: params.workspacePath,
           ...(params.workspaceIdentity ? { workspaceIdentity: params.workspaceIdentity } : {}),
           selection: params.selection,
@@ -1852,20 +1852,20 @@ export function createLocalServices(options: {
       hasTerminalsUnder: async (path) =>
         (await terminalService.listTerminalIdsUnderPath({ path })).length > 0,
       releaseSessionsUnder: async (target) => {
-        if (!zcodeAgentService.releaseSessionsUnderDirectory)
+        if (!lingAgentService.releaseSessionsUnderDirectory)
           throw new Error("worktree.release-unsupported");
-        return await zcodeAgentService.releaseSessionsUnderDirectory(target);
+        return await lingAgentService.releaseSessionsUnderDirectory(target);
       },
     },
     agent: {
       supportsWorktreeCwd: async (target) =>
-        (await zcodeAgentService.supportsWorktreeCwd?.(target)) ?? false,
+        (await lingAgentService.supportsWorktreeCwd?.(target)) ?? false,
       // HOST_WORKTREE_COMMAND 只有本服务能设置，渲染进程经 RPC 无法携带（§5.1）。
       sendCommand: (command) =>
-        zcodeAgentService.sendConversationCommandV4({ ...command, [HOST_WORKTREE_COMMAND]: true }),
+        lingAgentService.sendConversationCommandV4({ ...command, [HOST_WORKTREE_COMMAND]: true }),
       queryCommandResult: async (target) => {
-        if (!zcodeAgentService.queryCommandResult) throw new Error("worktree.query-unsupported");
-        return await zcodeAgentService.queryCommandResult(target);
+        if (!lingAgentService.queryCommandResult) throw new Error("worktree.query-unsupported");
+        return await lingAgentService.queryCommandResult(target);
       },
     },
     reportCreatingCount: (count) =>
@@ -1874,11 +1874,11 @@ export function createLocalServices(options: {
       ),
     afterChange: publishProjectChange,
   });
-  // task wrapper 由 ZCode task service adapter 提供；核心 session 状态由 ZCode agent server 维护。
-  const zcodeTaskService = createZCodeTaskServiceAdapter({
-    zcodeAgentService,
+  // task wrapper 由 Ling task service adapter 提供；核心 session 状态由 Ling agent server 维护。
+  const lingTaskService = createLingTaskServiceAdapter({
+    lingAgentService,
     taskIndexRepo,
-    taskIndexSyncer: zcodeTaskIndexSyncer,
+    taskIndexSyncer: lingTaskIndexSyncer,
     settingService,
   });
   appControlService = createAppControlService({
@@ -1898,8 +1898,8 @@ export function createLocalServices(options: {
             (await sourceServerWorkspaceService.resolveWorkspace({ workspacePath }))
               .canonicalWorkspaceKey
         : undefined,
-    tasks: zcodeTaskService,
-    agent: zcodeAgentService,
+    tasks: lingTaskService,
+    agent: lingAgentService,
     models: providerRuntime.modelSelection,
     navigation: options?.appControlNavigation,
     prepareCreation: ({ projectId }) => projectService.prepareSession({ projectId }),
@@ -1926,8 +1926,8 @@ export function createLocalServices(options: {
   associatedProfileRefreshRef.current = async (expected) => {
     await oauthService.refreshAccountProfile(expected);
   };
-  const zcodeJwtLogoutLogger = createServiceLogger("zcode-jwt-logout");
-  zcodeJwtLogoutHandlerRef.current = (input, headers) => {
+  const lingJwtLogoutLogger = createServiceLogger("ling-jwt-logout");
+  lingJwtLogoutHandlerRef.current = (input, headers) => {
     // 条件退出本身已串行去重；不能丢弃等待旧候选期间到来的新凭据 401。
     void oauthService
       .logoutIfCurrentCredentialRequest(input, headers)
@@ -1941,7 +1941,7 @@ export function createLocalServices(options: {
         }
       })
       .catch((error) => {
-        zcodeJwtLogoutLogger.warn("ZCode JWT logout failed", { error });
+        lingJwtLogoutLogger.warn("Ling JWT logout failed", { error });
       });
   };
   // Desktop Host 曾从 Settings View 再扫描一次 Account Provider，既绕开
@@ -1965,12 +1965,12 @@ export function createLocalServices(options: {
       if (providers.length !== 1) return null;
       const provider = providers[0]!;
       const config = provider.config;
-      const staticAccess = zcodeProviderAccountAccessSchema.parse(config.access.toJSON());
+      const staticAccess = lingProviderAccountAccessSchema.parse(config.access.toJSON());
       const access = await accountRequestAuthService.resolveAccessCurrent(staticAccess);
       if (!access) return null;
       return {
         providerId: provider.providerId,
-        access: zcodeAccountAccessSchema.parse(access),
+        access: lingAccountAccessSchema.parse(access),
         ...(config.api?.baseUrl ? { baseURL: config.api.baseUrl } : {}),
       };
     },
@@ -1991,8 +1991,8 @@ export function createLocalServices(options: {
       IVoiceInputService,
       createVoiceInputService({
         apiClient,
-        getToken: () => credentialService.load("zcodejwttoken"),
-        resolveOrigin: resolveCurrentZCodeEndpointOrigin,
+        getToken: () => credentialService.load("lingjwttoken"),
+        resolveOrigin: resolveCurrentLingEndpointOrigin,
         createSocket: (url) => hostApiNetworkTransport.createWebSocket(url),
       }),
     )
@@ -2024,9 +2024,9 @@ export function createLocalServices(options: {
       },
     })
     .register(IBroadcastService, broadcastService)
-    .register(IZCodeTaskService, zcodeTaskService)
-    .register(IZCodeAgentService, zcodeAgentService)
-    .register(IZCodeSessionService, zcodeSessionService)
+    .register(ILingTaskService, lingTaskService)
+    .register(ILingAgentService, lingAgentService)
+    .register(ILingSessionService, lingSessionService)
     .register(IProjectService, projectService)
     .register(ITaskGroupService, taskGroupService)
     .register(IRemoteProjectService, remoteProjectService)
@@ -2039,7 +2039,7 @@ export function createLocalServices(options: {
         apiClient,
         loadOAuthAccountMaterial,
         accountRequestAuthService,
-        zcodeAgentService,
+        lingAgentService,
         officialMcpCredentialSource,
       }),
     )
@@ -2048,9 +2048,9 @@ export function createLocalServices(options: {
       IClientConfigService,
       createClientConfigService({
         apiClient,
-        resolveZcodeJwtToken: () => credentialService.load("zcodejwttoken"),
+        resolveLingJwtToken: () => credentialService.load("lingjwttoken"),
         resolveRequestContext: async () => ({
-          endpointOrigin: await resolveCurrentZCodeEndpointOrigin(),
+          endpointOrigin: await resolveCurrentLingEndpointOrigin(),
           appVersion: LING_VERSION,
           platform: `${process.platform}-${process.arch}`,
         }),
@@ -2077,7 +2077,7 @@ export function createLocalServices(options: {
     .register(
       IPluginManagementService,
       createPluginManagementService({
-        zcodeAgentService,
+        lingAgentService,
         onMutationSucceeded: options?.onPluginManagementMutated,
       }),
     )
@@ -2086,7 +2086,7 @@ export function createLocalServices(options: {
     .register(
       IHooksService,
       createHooksService({
-        grantWorkspaceHookTrust: (params) => zcodeAgentService.grantWorkspaceHookTrust(params),
+        grantWorkspaceHookTrust: (params) => lingAgentService.grantWorkspaceHookTrust(params),
       }),
     )
     .register(IMemoryService, createMemoryService())
@@ -2101,7 +2101,7 @@ export function createLocalServices(options: {
   // 稳定 socket），或用户显式授权流（restartHelper）拉起。启动即零 Helper 常驻。
 
   accountRequestAuthServices.set(services, accountRequestAuthService);
-  const pluginUserOptionsReader = getInProcessPluginUserOptionsReader(zcodeAgentService);
+  const pluginUserOptionsReader = getInProcessPluginUserOptionsReader(lingAgentService);
   if (pluginUserOptionsReader) pluginUserOptionsReaders.set(services, pluginUserOptionsReader);
 
   if (imagegenBridge) imagegenBridges.set(services, imagegenBridge);
@@ -2196,7 +2196,7 @@ export function createTelemetryUserIdLoader(
   };
 }
 
-/** 仅给同一事件账号返回当前 ZCode JWT；不缓存、不修改登录凭据。 */
+/** 仅给同一事件账号返回当前 Ling JWT；不缓存、不修改登录凭据。 */
 export function createTelemetryAuthorizationLoader(
   credentialService: Pick<ICredentialService, "load">,
 ): (userId: string) => Promise<string | null> {
@@ -2204,12 +2204,12 @@ export function createTelemetryAuthorizationLoader(
     if (!userId) return null;
     try {
       const provider = (await credentialService.load("oauth:active_provider"))?.trim();
-      // 中国区同样持有 ZCode 主 JWT；不能用旧的两渠道白名单阻断远控和上报。
+      // 中国区同样持有 Ling 主 JWT；不能用旧的两渠道白名单阻断远控和上报。
       if (!provider || !isBuiltinOAuthProvider(provider)) return null;
       const readUserId = async () =>
         readTelemetryOAuthUserId(await credentialService.load(`oauth:${provider}:user_info`));
       if ((await readUserId()) !== userId) return null;
-      const jwt = await credentialService.load("zcodejwttoken");
+      const jwt = await credentialService.load("lingjwttoken");
       // 退出/切账号可能发生在异步读取期间；禁止将旧身份的 token 附到其他账号事件上。
       if (
         (await credentialService.load("oauth:active_provider"))?.trim() !== provider ||
@@ -2258,9 +2258,9 @@ export function disposeServiceResources(services: ServiceCollection): void {
   // 这里集中调用各服务的本地 disposeAll 钩子，把“退出 app = 回收所有托管资源”落成机械动作。
   const disposableServices = [
     services.getOptional(ITerminalService),
-    services.getOptional(IZCodeTaskService),
-    services.getOptional(IZCodeAgentService),
-    services.getOptional(IZCodeSessionService),
+    services.getOptional(ILingTaskService),
+    services.getOptional(ILingAgentService),
+    services.getOptional(ILingSessionService),
     services.getOptional(IFileWatcherService),
     services.getOptional(ISubagentsService),
   ].filter((service) => service !== undefined);
@@ -2290,13 +2290,13 @@ export async function disposeServiceResourcesAndWait(services: ServiceCollection
     services.getOptional(IGenUiService) as (IGenUiService & { dispose?(): void }) | undefined
   )?.dispose?.();
   // app 关闭时 host 需要等 agent 进程树完成 graceful + force 清理。
-  // 旧的同步 dispose 会在 host 退出时丢掉强杀 timer，导致 zcode-cli/app-server 变成孤儿进程。
+  // 旧的同步 dispose 会在 host 退出时丢掉强杀 timer，导致 ling-cli/app-server 变成孤儿进程。
   // CLI 的 EOF 宽限不能被云内容或终端清理消耗；先关闭 Agent admission 并完成进程回收。
   const disposableServices = [
-    services.getOptional(IZCodeAgentService),
+    services.getOptional(ILingAgentService),
     services.getOptional(ITerminalService),
-    services.getOptional(IZCodeTaskService),
-    services.getOptional(IZCodeSessionService),
+    services.getOptional(ILingTaskService),
+    services.getOptional(ILingSessionService),
     services.getOptional(IFileWatcherService),
     services.getOptional(ISubagentsService),
   ].filter((service) => service !== undefined);
@@ -2359,7 +2359,7 @@ export { startupStorage } from "#src/startup-storage/index.js";
 /** 独立 Server 共用迁移屏障与身份装配；入口不得以 local owner 开放远端项目 RPC。 */
 export async function createServerHostServices(options: {
   sourceServerId: string;
-  zcodeBuiltinProviderConfigFilePath: string;
+  lingBuiltinProviderConfigFilePath: string;
   providerProvisioningTargetEnabled?: boolean;
   credentialCipherProvider?: CredentialCipher;
   hostApiLookup?: import("node:net").LookupFunction;
@@ -2373,13 +2373,13 @@ export async function createServerHostServices(options: {
   );
   if (!projectStorageHostId) throw new Error("Invalid Source Server storage identity");
   // Bug 原因：billing/balance 把 X-Device-Mid 当必填，而独立 Server 主机没有 Desktop main 写设备身份，
-  // buildZCodeSourceHeaders() 又只读不生成。原修复只放在旧 stdio entry，SSH/WSL/Docker 的 Core 与
+  // buildLingSourceHeaders() 又只读不生成。原修复只放在旧 stdio entry，SSH/WSL/Docker 的 Core 与
   // Lite HTTP 入口共用本装配却没有确保，首次 Start Plan 权益查询返回 400，Start 模型被判为不可用。
   // 收口到本装配，所有独立 Server 入口在创建 services 前得到本机自己的 deviceMid；失败只告警、不阻断启动、不伪造 ID。
   await ensureTelemetryDeviceMid().catch((error: unknown) => {
     createServiceLogger("server-host").warn(
       undefined,
-      "deviceMid 初始化失败，ZCode endpoint 请求将不带 X-Device-Mid:",
+      "deviceMid 初始化失败，Ling endpoint 请求将不带 X-Device-Mid:",
       error instanceof Error ? error.message : String(error),
     );
   });
@@ -2403,7 +2403,7 @@ export async function createServerHostServices(options: {
   const services = createLocalServices({
     credentialCipherProvider,
     hostApiLookup: options.hostApiLookup,
-    zcodeBuiltinProviderConfigFilePath: options.zcodeBuiltinProviderConfigFilePath,
+    lingBuiltinProviderConfigFilePath: options.lingBuiltinProviderConfigFilePath,
     providerProvisioningTargetEnabled: options.providerProvisioningTargetEnabled,
     serviceAuthorityMode: "standalone-server",
     projectStorageHostId,
@@ -2412,7 +2412,7 @@ export async function createServerHostServices(options: {
   return { services, workspaceIdentityMapper, migrationFailedPathCount };
 }
 
-export { localRuntimeNetworkCapture } from "./zcode-agent/localRuntimeNetworkCapture.js";
+export { localRuntimeNetworkCapture } from "./ling-agent/localRuntimeNetworkCapture.js";
 
 /** 只下发可打印 ASCII 的界面语言；缺失时不写该键，Agent 回落自身 Intl。 */
 function buildAgentClientLanguageEnv(locale: string | undefined): Record<string, string> {

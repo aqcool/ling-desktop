@@ -31,9 +31,9 @@ const state = () =>
   browser.execute(async () =>
     (
       window as typeof window & {
-        zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+        ling: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
       }
-    ).zcode.getPreinstalledToolsState(),
+    ).ling.getPreinstalledToolsState(),
   );
 const http = async () =>
   (await fetch(`${fixture()}/status`)).json() as Promise<{
@@ -56,9 +56,9 @@ async function waitStatus(id: string, expected: string) {
       const current = await browser.execute(async (toolId: string) => {
         const snapshot = await (
           window as typeof window & {
-            zcode: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
+            ling: { getPreinstalledToolsState(): Promise<PreinstalledToolsState> };
           }
-        ).zcode.getPreinstalledToolsState();
+        ).ling.getPreinstalledToolsState();
         const tool = snapshot.tools.find((item) => item.toolId === toolId)!;
         return { status: tool.status, phase: tool.phase, errorKind: tool.error };
       }, id);
@@ -153,7 +153,7 @@ describe("五个真实预装工具 loopback（待审核）", () => {
       await cp(join(samples, name), join(directory, "中文 空格", name));
     }
     const helper = new URL(
-      "../../../../../../../plugins/documents/scripts/zcode_libreoffice.py",
+      "../../../../../../../plugins/documents/scripts/ling_libreoffice.py",
       import.meta.url,
     );
     await writeFile(

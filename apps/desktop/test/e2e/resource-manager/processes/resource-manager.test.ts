@@ -42,7 +42,7 @@ describe("资源管理器", () => {
     await switchToElectronRendererTarget(isResourceManagerUrl);
     await waitForResourceManagerReady();
 
-    // 默认 CPU tab：四类分组固定存在（空组也要显示），CPU 指标卡带 ZCode / 整机两个读数。
+    // 默认 CPU tab：四类分组固定存在（空组也要显示），CPU 指标卡带 Ling / 整机两个读数。
     for (const category of ["base", "task", "builtin-plugin", "community-plugin"]) {
       await expect($(`[data-testid="resource-manager-group-${category}"]`)).toBeDisplayed();
     }
@@ -85,7 +85,7 @@ describe("资源管理器", () => {
       async () => {
         const snapshot = await readResourceUsageSnapshot();
         const agent = snapshot?.processes.find((process) =>
-          process.name.startsWith("zcode-agent-"),
+          process.name.startsWith("ling-agent-"),
         );
         return Boolean(agent && agent.sampled && agent.memoryBytes > 0);
       },
@@ -98,8 +98,8 @@ describe("资源管理器", () => {
 
     const snapshot = await readResourceUsageSnapshot();
     expect(snapshot).not.toBeNull();
-    expect(snapshot!.processes.some((process) => process.name === "zcode-main")).toBe(true);
-    expect(snapshot!.processes.some((process) => process.name.startsWith("zcode-host-"))).toBe(
+    expect(snapshot!.processes.some((process) => process.name === "ling-main")).toBe(true);
+    expect(snapshot!.processes.some((process) => process.name.startsWith("ling-host-"))).toBe(
       true,
     );
     // 所有进程行的 CPU 都是整机口径，总和不能超过 100%。
@@ -112,11 +112,11 @@ describe("资源管理器", () => {
         document.querySelectorAll<HTMLElement>('[data-testid="resource-manager-process-row"]'),
       ).map((element) => element.dataset.processName ?? ""),
     );
-    expect(rowNames.some((name) => name.startsWith("zcode-agent-"))).toBe(true);
+    expect(rowNames.some((name) => name.startsWith("ling-agent-"))).toBe(true);
 
     const preferences = await browser.execute(() => ({
-      theme: localStorage.getItem("zcode-theme"),
-      locale: localStorage.getItem("zcode-locale-preference"),
+      theme: localStorage.getItem("ling-theme"),
+      locale: localStorage.getItem("ling-locale-preference"),
     }));
     try {
       for (const theme of ["zai-light", "zai-dark"]) {
@@ -132,8 +132,8 @@ describe("资源管理器", () => {
           }, width);
           await browser.execute(
             (nextTheme, nextLocale) => {
-              localStorage.setItem("zcode-theme", nextTheme);
-              localStorage.setItem("zcode-locale-preference", nextLocale);
+              localStorage.setItem("ling-theme", nextTheme);
+              localStorage.setItem("ling-locale-preference", nextLocale);
             },
             theme,
             locale,
@@ -142,7 +142,7 @@ describe("资源管理器", () => {
           await waitForResourceManagerReady();
           const taskGroup = $('[data-testid="resource-manager-group-task"]');
           await expect(taskGroup).toHaveText(expect.stringContaining(title));
-          await $('[data-process-name="zcode-main"]').waitForExist({ timeout: 10_000 });
+          await $('[data-process-name="ling-main"]').waitForExist({ timeout: 10_000 });
           await browser.execute(() => {
             document
               .querySelector('[data-testid="resource-manager-group-task"]')
@@ -164,8 +164,8 @@ describe("资源管理器", () => {
     } finally {
       await browser.execute((previous) => {
         for (const [key, value] of Object.entries({
-          "zcode-theme": previous.theme,
-          "zcode-locale-preference": previous.locale,
+          "ling-theme": previous.theme,
+          "ling-locale-preference": previous.locale,
         })) {
           if (value === null) localStorage.removeItem(key);
           else localStorage.setItem(key, value);

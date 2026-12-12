@@ -9,7 +9,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog.js";
 import { cn } from "@/components/lib/utils.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { useRemoteProjectConnectionPresentation } from "@/project-sidebar/useRemoteProjectConnectionPresentation.js";
 import { RemoteConnectionStateIcon } from "@/remote-connection-flow/ui/RemoteConnectionStateIcon.js";
 import { RemoteProjectConnectionDetails } from "@/WorkspaceSidebar/RemoteProjectConnectionDetails.js";
@@ -21,7 +21,7 @@ import {
 } from "@/v4/composer/composerDraftStore.js";
 
 import { useComposerClientNamespace } from "@/hooks/useServices.js";
-import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
+import { useLingSessionStore } from "@/store/lingSessionStore.js";
 
 interface Scope {
   workspacePath: string;
@@ -30,7 +30,7 @@ interface Scope {
 }
 
 export function RemoteConversationBanner(scope: Scope) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const { presentation, busy, reconnect, tab, deviceName, error } =
     useRemoteProjectConnectionPresentation(scope);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -95,9 +95,9 @@ export function RemoteConversationBanner(scope: Scope) {
 
 /** 冷态不读取远端数据；草稿只读既有持久化，离线页面没有提交或排队处理器。 */
 export function RemoteConversationDisconnected(scope: Scope) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const clientNamespace = useComposerClientNamespace();
-  const projectId = useZCodeSessionStore(
+  const projectId = useLingSessionStore(
     (state) =>
       state.workspaces[scope.workspaceIdentity?.trim() || scope.workspacePath]?.draftProjectId,
   );

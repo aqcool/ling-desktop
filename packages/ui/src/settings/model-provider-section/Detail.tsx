@@ -16,7 +16,7 @@ import {
   type ProviderSettingsFormProvider,
 } from "@/lib/providerSettingsFormTypes.js";
 import { useEffect, useMemo } from "react";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { type CodingPlanStatus, type ModelProviderNavItem } from "./constants.js";
 import { InlineEditableProviderCard } from "./InlineEditableProviderCard.js";
 import { LoadingIcon } from "@/components/ui/spinner.js";
@@ -40,7 +40,7 @@ function PresetProviderPlaceholderCard({
   displayName: string;
   messageId?: string;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   return (
     <div className="bg-background/50 rounded-2xl p-3">
       <div className="text-ui-lg font-semibold text-foreground">{displayName}</div>
@@ -290,7 +290,7 @@ export function ModelProviderSectionDetail({
   onSelectNavItem?: (item: ModelProviderNavItem) => void;
   providerSettingsView?: ProviderSettingsView | null;
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const loadingLabel = intl.formatMessage({ id: "common.loading" });
   const rootProviderSettingsRead = useProviderSettingsView();
   const rootProviderSettingsView =
@@ -520,7 +520,7 @@ function CodingPlanAccessBanner({ title, description }: { title: string; descrip
 
 function resolveCodingPlanAccessBanner(
   status: CodingPlanStatus,
-  intl: ReturnType<typeof useZCodeIntl>["intl"],
+  intl: ReturnType<typeof useLingIntl>["intl"],
   reloginOnFailure = false,
 ): { title: string; description: string } | null {
   if (

@@ -1,6 +1,6 @@
 import type { BrowserClientTransport } from "@ling/session-runtime/browser-client";
 
-export const NODE_REPL_BROWSER_BRIDGE_SYMBOL = Symbol.for("zcode.node-repl.browser-control-bridge");
+export const NODE_REPL_BROWSER_BRIDGE_SYMBOL = Symbol.for("ling.node-repl.browser-control-bridge");
 
 export interface NodeReplBrowserRuntimeBridge extends BrowserClientTransport {
   documentationRoot: string;
@@ -13,7 +13,7 @@ export function readNodeReplBrowserRuntimeBridge(
   const bridge = globals[NODE_REPL_BROWSER_BRIDGE_SYMBOL];
   if (!bridge || typeof bridge !== "object") {
     throw new Error(
-      "Browser runtime bridge is unavailable. Use Browser from a ZCode desktop or shared-host session.",
+      "Browser runtime bridge is unavailable. Use Browser from a Ling desktop or shared-host session.",
     );
   }
   return bridge as NodeReplBrowserRuntimeBridge;

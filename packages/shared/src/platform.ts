@@ -82,7 +82,7 @@ export type BrowserTabResidencyState =
   | "restoring";
 
 /** 仅用于创建尚未提交首个 navigation entry 的 residency restore guest。 */
-export const BROWSER_VIEW_RESTORE_BOOTSTRAP_URL = "zcode-browser-restore://pending";
+export const BROWSER_VIEW_RESTORE_BOOTSTRAP_URL = "ling-browser-restore://pending";
 
 /** Renderer 上报 tab shell 的展示事实；windowId 必须由 main 绑定可信 IPC sender。 */
 export interface BrowserViewResidencyReportPayload {
@@ -369,7 +369,7 @@ export type MicrophoneAccessResult = "granted" | "denied" | "unsupported";
  * macOS「重新授权」结果（docs/chat/composer-voice-input.md「权限引导浮层」）。
  * - granted：已获得权限
  * - denied：重置后系统弹框中用户仍选择拒绝
- * - restart-required：重置后当前进程仍读到 denied，重启 ZCode 后才会弹框
+ * - restart-required：重置后当前进程仍读到 denied，重启 Ling 后才会弹框
  * - failed：不能重置（非 macOS、MDM 限制、tccutil 失败），改由系统设置页开启
  */
 export type MicrophoneAccessResetResult = "granted" | "denied" | "restart-required" | "failed";
@@ -458,7 +458,7 @@ export interface SSHConfigAliasOption {
   source?: string;
 }
 
-export interface ZCodeStdioTapDevState {
+export interface LingStdioTapDevState {
   enabled: boolean;
   visible: boolean;
   logDir: string;
@@ -755,11 +755,11 @@ export const DesktopCommandIds = {
   ExportLogs: "exportLogs",
   ToggleDevTools: "toggleDevTools",
   OpenResourceManager: "openResourceManager",
-  ToggleZCodeStdioTapDevProxy: "toggleZCodeStdioTapDevProxy",
-  SetZCodeEndpointProduction: "setZCodeEndpointProduction",
-  SetZCodeEndpointTest: "setZCodeEndpointTest",
-  SetZCodeEndpointCustom: "setZCodeEndpointCustom",
-  ResetZCodeEndpoint: "resetZCodeEndpoint",
+  ToggleLingStdioTapDevProxy: "toggleLingStdioTapDevProxy",
+  SetLingEndpointProduction: "setLingEndpointProduction",
+  SetLingEndpointTest: "setLingEndpointTest",
+  SetLingEndpointCustom: "setLingEndpointCustom",
+  ResetLingEndpoint: "resetLingEndpoint",
   ClearAllData: "clearAllData",
   ClearCodingPlanWebviewStorage: "clearCodingPlanWebviewStorage",
   GetCuaOsSupport: "getCuaOsSupport",
@@ -833,7 +833,7 @@ export interface IPlatformService {
    */
   microphone?: {
     ensureAccess(): Promise<MicrophoneAccessResult>;
-    /** macOS：重置 ZCode 自己的麦克风授权记录并重新请求；其他系统返回 failed */
+    /** macOS：重置 Ling 自己的麦克风授权记录并重新请求；其他系统返回 failed */
     resetAccess(): Promise<MicrophoneAccessResetResult>;
     openSettings(target: MicrophoneSettingsTarget): Promise<boolean>;
   };
@@ -983,7 +983,7 @@ export interface IPlatformService {
   /** 使用系统默认应用打开本地文件；普通 Web 平台返回 unsupported。 */
   openExternalFile?(path: string): Promise<{ success: boolean; error?: string }>;
 
-  /** 打开 ZCode Computer Use 的完整权限引导。Desktop only。 */
+  /** 打开 Ling Computer Use 的完整权限引导。Desktop only。 */
   openCuaPermissionOnboarding?(
     options?: OpenCuaPermissionOnboardingOptions,
   ): Promise<CuaAccessibilitySettingsResult>;
@@ -1284,7 +1284,7 @@ export interface IPlatformService {
   }>;
 
   /** 开发环境 stdio tap proxy 开关状态；非桌面平台可不实现 */
-  getZCodeStdioTapDevState?(): Promise<ZCodeStdioTapDevState>;
+  getLingStdioTapDevState?(): Promise<LingStdioTapDevState>;
 
   /** 是否为本地开发运行形态；桌面端用 !app.isPackaged 注入，Web 端可省略。 */
   isLocalDevelopmentRuntime?: boolean;

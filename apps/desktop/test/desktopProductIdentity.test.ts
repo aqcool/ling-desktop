@@ -13,7 +13,7 @@ describe("desktop product identity", () => {
   it("LING_ENV=test 使用可与生产版并排安装的 Preview 身份", () => {
     expect(resolveDesktopProductIdentity({ LING_ENV: "test" })).toEqual({
       flavor: "preview",
-      appId: "com.ling.zcode.preview",
+      appId: "com.ling.ling.preview",
       productName: "LING Preview",
       linuxExecutableName: "ling-preview",
       linuxPackageName: "ling-preview",
@@ -68,7 +68,7 @@ describe("desktop product identity", () => {
     );
     expect(desktopProductIdentities.production).toEqual({
       flavor: "production",
-      appId: "com.ling.zcode",
+      appId: "com.ling.ling",
       productName: "LING",
       linuxExecutableName: "ling",
       linuxPackageName: "ling",
@@ -101,6 +101,6 @@ describe("desktop product identity", () => {
   });
 
   it("开发态继续使用独立 AUMID，避免污染打包版 Shell 身份", () => {
-    expect(resolveWindowsAppUserModelId({}, { isPackaged: false })).toBe("cn.aminer.zcode");
+    expect(resolveWindowsAppUserModelId({}, { isPackaged: false })).toBe("cn.aminer.ling");
   });
 });

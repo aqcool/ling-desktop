@@ -9,4 +9,4 @@
 - 实时目录通过 `ToolSearchExecutionContext` 读取，不修改并行批次 registry；连接与配置生命周期归 MCP。
 - 旧名称增量保持严格三数组合同；MCP 状态使用独立 metadata 扩展并单独校验。
 
-规范见 [ToolSearch spec](../../../../../../tools/zcode-cli/docs/design/v2/tool/19-tool-search.md)。
+规范见 [ToolSearch spec](../../../../../../tools/ling-cli/docs/design/v2/tool/19-tool-search.md)。

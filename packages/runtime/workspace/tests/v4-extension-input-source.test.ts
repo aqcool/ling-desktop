@@ -1,5 +1,5 @@
 // 插件来源 {kind:"extension"} 的 CLI 验收（docs/design/v2/conversation-input-source.md）：
-// 真 sqlite sessionStore + ZCodeProtocolAgentServer + 真 app + 可阻塞的假模型。
+// 真 sqlite sessionStore + LingProtocolAgentServer + 真 app + 可阻塞的假模型。
 // 覆盖：能力位；createSession.firstInput.source 与 sendText.source 落库、进入排队项与 userInput 行；
 // 冷恢复保持来源；正文不产生来源；非法来源整条拒绝；用基线 schema 复现旧 App / 旧 CLI 的读取结果。
 import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { createSqliteSessionStore } from "@ling/adapters/storage";
-import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@ling/shared";
+import { lingProtocolMethods, type LingProtocolMessage } from "@ling/shared";
 import {
   V4_METHODS,
   V4_NOTIFICATIONS,
@@ -28,10 +28,10 @@ import {
   userInputRowSchema,
   type ConversationInputSource,
   type ConversationSnapshot,
-} from "@ling/shared/zcode-protocol-v4";
+} from "@ling/shared/ling-protocol-v4";
 import type { SessionId } from "@ling/contracts";
-import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
-import type { ZCodeApp } from "../src/app/types.js";
+import { LingProtocolAgentServer } from "../src/ling-protocol/server.js";
+import type { LingApp } from "../src/app/types.js";
 import {
   createRegistryBackedTestApp,
   createTestProviderRegistry,
@@ -41,8 +41,8 @@ import { answerReplyLanguageRequest } from "./helpers/fake-host-requests.js";
 const MODEL_IDENTITY = { providerId: "zai", modelId: "glm-4.6" };
 // 测试模型声明了思考档位，执行入口要求完整选择，缺档位会在 model_creation 失败。
 const MODEL = { ...MODEL_IDENTITY, options: { reasoningLevel: "medium" } };
-const FIRST_SOURCE = { kind: "extension", pluginId: "gitlab@zcode-plugins-example" } as const;
-const QUEUED_SOURCE = { kind: "extension", pluginId: "jira@zcode-plugins-example" } as const;
+const FIRST_SOURCE = { kind: "extension", pluginId: "gitlab@ling-plugins-example" } as const;
+const QUEUED_SOURCE = { kind: "extension", pluginId: "jira@ling-plugins-example" } as const;
 const FIRST_TEXT = "插件发起的第一条消息";
 const QUEUED_TEXT = "插件排队的第二条消息";
 // 正文长得像来源提示，也不能被推断成来源。
@@ -109,14 +109,14 @@ function createGate() {
 
 async function bootServer(dbPath: string, dataBaseDir: string, gate?: Promise<void>) {
   const store = await createSqliteSessionStore({ dbPath });
-  const apps: ZCodeApp[] = [];
+  const apps: LingApp[] = [];
   const env = { LING_DATA_BASE_DIR: dataBaseDir };
   const providerRegistry = createTestProviderRegistry([MODEL_IDENTITY]);
-  const server = new ZCodeProtocolAgentServer({
+  const server = new LingProtocolAgentServer({
     cwd: dataBaseDir,
     env,
     sessionStore: store,
-    createZCodeApp: async (options = {}) => {
+    createLingApp: async (options = {}) => {
       const app = await createRegistryBackedTestApp({
         ...options,
         // 内置 MCP 子进程与本用例无关，关闭避免进程握手噪声。
@@ -147,7 +147,7 @@ async function bootServer(dbPath: string, dataBaseDir: string, gate?: Promise<vo
   server.setNotificationSink((message) => {
     if (answerReplyLanguageRequest(server, message)) return;
     if (!("id" in message)) return;
-    if (message.method === zcodeProtocolMethods.sessionRequestRuntimePreferences) {
+    if (message.method === lingProtocolMethods.sessionRequestRuntimePreferences) {
       void server.handleMessage({
         id: message.id,
         result: { nativeSearchEnhancementsEnabled: false, memoryEnabled: false },
@@ -166,7 +166,7 @@ async function bootServer(dbPath: string, dataBaseDir: string, gate?: Promise<vo
   };
 }
 
-async function requestResult(server: ZCodeProtocolAgentServer, message: ZCodeProtocolMessage) {
+async function requestResult(server: LingProtocolAgentServer, message: LingProtocolMessage) {
   const response = await server.handleMessage(message);
   if (!response || !("result" in response)) {
     throw new Error(`Expected protocol success response: ${JSON.stringify(response)}`);
@@ -251,7 +251,7 @@ describe("extension 输入来源（集成：sqlite + server + app）", { timeout
   let project: string;
 
   beforeEach(async () => {
-    root = await realpath(await mkdtemp(join(tmpdir(), "zcode-v4-extension-source-")));
+    root = await realpath(await mkdtemp(join(tmpdir(), "ling-v4-extension-source-")));
     project = join(root, "project");
     await mkdir(project, { recursive: true });
   });
@@ -265,7 +265,7 @@ describe("extension 输入来源（集成：sqlite + server + app）", { timeout
     try {
       const capabilities = await requestResult(booted.server, {
         id: "capabilities",
-        method: zcodeProtocolMethods.runtimeCapabilities,
+        method: lingProtocolMethods.runtimeCapabilities,
         params: {},
       });
       expect(capabilities).toMatchObject({ extensionInputSource: true });
@@ -281,7 +281,7 @@ describe("extension 输入来源（集成：sqlite + server + app）", { timeout
     try {
       const capabilities = await requestResult(booted.server, {
         id: "capabilities-plugin-extension-summary",
-        method: zcodeProtocolMethods.runtimeCapabilities,
+        method: lingProtocolMethods.runtimeCapabilities,
         params: {},
       });
       expect(capabilities).toMatchObject({ pluginExtensionSummary: true });

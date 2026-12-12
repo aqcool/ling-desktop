@@ -12,8 +12,8 @@ import {
   type ToolCallId,
   type TraceId,
 } from "@ling/contracts";
-import { zcodeSessionEventSchema, type ZCodeDeliveryKind } from "@ling/shared";
-import { mapSessionEvent } from "../src/zcode-protocol/session-mapper.js";
+import { lingSessionEventSchema, type LingDeliveryKind } from "@ling/shared";
+import { mapSessionEvent } from "../src/ling-protocol/session-mapper.js";
 
 function event(type: SessionEvent["type"], payload: Record<string, unknown>): SessionEvent {
   return {
@@ -30,7 +30,7 @@ function event(type: SessionEvent["type"], payload: Record<string, unknown>): Se
 describe("legacy 会话事件剥掉后加的字段", () => {
   it.each([undefined, "desktop-continuous", "web-remote-replayable"] as const)(
     "turn.started 不向 %s 透出首条归因，内部事件保持不变",
-    (deliveryKind: ZCodeDeliveryKind | undefined) => {
+    (deliveryKind: LingDeliveryKind | undefined) => {
       for (const isFirstMessage of [undefined, true, false]) {
         const source = event(SessionEventType.TurnStarted, {
           turnNumber: 1,
@@ -40,7 +40,7 @@ describe("legacy 会话事件剥掉后加的字段", () => {
         });
         const mapped = mapSessionEvent(source, deliveryKind);
 
-        expect(zcodeSessionEventSchema.safeParse(mapped).success).toBe(true);
+        expect(lingSessionEventSchema.safeParse(mapped).success).toBe(true);
         expect(mapped.payload).not.toHaveProperty("isFirstMessage");
         expect(mapped.payload).toMatchObject({ foregroundExecutionId: "execution-1" });
         expect(source.payload).toEqual({
@@ -64,7 +64,7 @@ describe("legacy 会话事件剥掉后加的字段", () => {
       }),
     );
 
-    expect(zcodeSessionEventSchema.safeParse(mapped).success).toBe(true);
+    expect(lingSessionEventSchema.safeParse(mapped).success).toBe(true);
     expect(mapped.payload).not.toHaveProperty("readOnly");
     expect(mapped.payload).not.toHaveProperty("sideEffectScope");
     expect(mapped.payload).toMatchObject({ kind: "started", toolCallId: "tc-started" });
@@ -83,7 +83,7 @@ describe("legacy 会话事件剥掉后加的字段", () => {
       }),
     );
 
-    expect(zcodeSessionEventSchema.safeParse(mapped).success).toBe(true);
+    expect(lingSessionEventSchema.safeParse(mapped).success).toBe(true);
     expect(mapped.payload).not.toHaveProperty("fullAccessSupported");
     expect(mapped.payload).toMatchObject({
       toolCallId: "tc-full-access",

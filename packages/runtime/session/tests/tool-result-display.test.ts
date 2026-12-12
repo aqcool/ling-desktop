@@ -2,7 +2,7 @@ import {
   parseToolResultDisplayPayload,
   LING_MCP_NODE_REPL_CUA_APP_META_KEY,
 } from "@ling/contracts";
-import { toolCallGetWorkflowRunDisplaySchema } from "@ling/shared/zcode-protocol-v4";
+import { toolCallGetWorkflowRunDisplaySchema } from "@ling/shared/ling-protocol-v4";
 import { describe, expect, it } from "vitest";
 import {
   createMcpToolDisplay,
@@ -49,7 +49,7 @@ describe("tool result display", () => {
 
   it("carries the official MCP unavailable code from the tool error payload", () => {
     const display = createToolResultDisplay(
-      "mcp__zcode-official__search_image",
+      "mcp__ling-official__search_image",
       {
         content: [
           {
@@ -61,7 +61,7 @@ describe("tool result display", () => {
       },
       {
         mcp: {
-          serverName: "zcode-official",
+          serverName: "ling-official",
           toolName: "search_image",
           official: true,
         },
@@ -70,7 +70,7 @@ describe("tool result display", () => {
 
     expect(display).toEqual({
       kind: "mcp_tool",
-      serverName: "zcode-official",
+      serverName: "ling-official",
       toolName: "search_image",
       unavailable: { code: "quota_exceeded" },
     });
@@ -80,12 +80,12 @@ describe("tool result display", () => {
 
   it("carries the coding-plan-required code as well", () => {
     const display = createToolResultDisplay(
-      "mcp__zcode-official__speech_synthesize",
+      "mcp__ling-official__speech_synthesize",
       {
         content: [{ type: "text", text: '{"error_code":"coding_plan_required","message":"..."}' }],
         isError: true,
       },
-      { mcp: { serverName: "zcode-official", toolName: "speech_synthesize", official: true } },
+      { mcp: { serverName: "ling-official", toolName: "speech_synthesize", official: true } },
     );
 
     expect(display).toMatchObject({ unavailable: { code: "coding_plan_required" } });
@@ -106,9 +106,9 @@ describe("tool result display", () => {
   });
 
   it("ignores unknown codes, non-JSON text and successful results", () => {
-    const mcp = { serverName: "zcode-official", toolName: "search_image", official: true };
+    const mcp = { serverName: "ling-official", toolName: "search_image", official: true };
     const unknownCode = createToolResultDisplay(
-      "mcp__zcode-official__search_image",
+      "mcp__ling-official__search_image",
       {
         content: [{ type: "text", text: '{"error_code":"internal_error","message":"boom"}' }],
         isError: true,
@@ -116,12 +116,12 @@ describe("tool result display", () => {
       { mcp },
     );
     const plainText = createToolResultDisplay(
-      "mcp__zcode-official__search_image",
+      "mcp__ling-official__search_image",
       { content: [{ type: "text", text: "quota exhausted" }], isError: true },
       { mcp },
     );
     const successful = createToolResultDisplay(
-      "mcp__zcode-official__search_image",
+      "mcp__ling-official__search_image",
       { content: [{ type: "text", text: '{"error_code":"quota_exceeded"}' }] },
       { mcp },
     );
@@ -298,7 +298,7 @@ describe("tool result display", () => {
     const output = {
       content: [{ type: "text", text: "pressed" }],
       _meta: {
-        "zcode.cua/target-app-display-v1": {
+        "ling.cua/target-app-display-v1": {
           schemaVersion: 1,
           displayName: "Calculator",
           iconLocators: [{ kind: "darwin-bundle-id", value: "com.apple.calculator" }],
@@ -331,10 +331,10 @@ describe("tool result display", () => {
       {
         content: [{ type: "text", text: "permission report" }],
         _meta: {
-          "zcode.cua/request-access-status-v1": {
+          "ling.cua/request-access-status-v1": {
             schemaVersion: 1,
             platform: "darwin",
-            grantOwner: "dev.zcode.cua-helper.dev",
+            grantOwner: "dev.ling.cua-helper.dev",
             accessibility: "unknown",
             screenRecording: "denied",
           },
@@ -1097,14 +1097,14 @@ describe("workflow observation tool displays", () => {
           name: "nightly-sync",
           description: "d".repeat(5_000),
           scope: "project",
-          path: ".zcode/workflows/nightly-sync.dwf.ts",
+          path: ".ling/workflows/nightly-sync.dwf.ts",
           args: {
             question: { type: "string", description: "what to research", required: true },
             depth: { type: "number" },
           },
         },
       ],
-      invalid: [{ path: ".zcode/workflows/broken.dwf.ts", reason: "bad frontmatter" }],
+      invalid: [{ path: ".ling/workflows/broken.dwf.ts", reason: "bad frontmatter" }],
     });
     if (display?.kind !== "saved_workflow_list") {
       throw new Error("Expected saved_workflow_list display payload");
@@ -1112,7 +1112,7 @@ describe("workflow observation tool displays", () => {
     expect(display.workflows[0]?.argNames).toEqual(["question", "depth"]);
     expect(display.workflows[0]?.description!.length).toBeLessThanOrEqual(2_048);
     expect(display.invalid).toEqual([
-      { path: ".zcode/workflows/broken.dwf.ts", reason: "bad frontmatter" },
+      { path: ".ling/workflows/broken.dwf.ts", reason: "bad frontmatter" },
     ]);
     expect(display.truncated).toBe(true);
     expect(parseToolResultDisplayPayload(display)).toEqual(display);

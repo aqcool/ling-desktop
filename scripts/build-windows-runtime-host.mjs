@@ -59,8 +59,8 @@ function run(args) {
 
 export async function isRuntimeHostReady(outputDir, arch) {
   try {
-    const hostBytes = await readFile(join(outputDir, "zcode-runtime-host.exe"));
-    const helperBytes = await readFile(join(outputDir, "zcode-installer-process-helper.exe"));
+    const hostBytes = await readFile(join(outputDir, "ling-runtime-host.exe"));
+    const helperBytes = await readFile(join(outputDir, "ling-installer-process-helper.exe"));
     verifyRuntimeHostPe(hostBytes, arch);
     verifyRuntimeHostPe(helperBytes, arch);
     const manifest = JSON.parse(await readFile(join(outputDir, "build.json"), "utf8"));
@@ -76,7 +76,7 @@ export async function isRuntimeHostReady(outputDir, arch) {
 
 export async function buildRuntimeHost({ arch, outputDir }) {
   const plan = resolveRuntimeHostBuild(arch);
-  const work = await mkdtemp(join(tmpdir(), "zcode-runtime-host-"));
+  const work = await mkdtemp(join(tmpdir(), "ling-runtime-host-"));
   try {
     await run(["-S", source, "-B", work, ...plan.configureArgs, "-DCMAKE_BUILD_TYPE=Release"]);
     await run([
@@ -85,22 +85,22 @@ export async function buildRuntimeHost({ arch, outputDir }) {
       "--config",
       "Release",
       "--target",
-      "zcode-runtime-host",
-      "zcode-installer-process-helper",
+      "ling-runtime-host",
+      "ling-installer-process-helper",
     ]);
     const releaseDir = join(work, ...(process.platform === "win32" ? ["Release"] : []));
-    const hostBytes = await readFile(join(releaseDir, "zcode-runtime-host.exe"));
-    const helperBytes = await readFile(join(releaseDir, "zcode-installer-process-helper.exe"));
+    const hostBytes = await readFile(join(releaseDir, "ling-runtime-host.exe"));
+    const helperBytes = await readFile(join(releaseDir, "ling-installer-process-helper.exe"));
     verifyRuntimeHostPe(hostBytes, arch);
     verifyRuntimeHostPe(helperBytes, arch);
     await mkdir(outputDir, { recursive: true });
     await copyFile(
-      join(releaseDir, "zcode-runtime-host.exe"),
-      join(outputDir, "zcode-runtime-host.exe"),
+      join(releaseDir, "ling-runtime-host.exe"),
+      join(outputDir, "ling-runtime-host.exe"),
     );
     await copyFile(
-      join(releaseDir, "zcode-installer-process-helper.exe"),
-      join(outputDir, "zcode-installer-process-helper.exe"),
+      join(releaseDir, "ling-installer-process-helper.exe"),
+      join(outputDir, "ling-installer-process-helper.exe"),
     );
     await writeFile(
       join(outputDir, "build.json"),

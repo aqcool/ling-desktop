@@ -6,7 +6,7 @@
 // performHydration 因此走"保留健康 live publisher"早退分支，durable transcript 三源合并
 // 从不执行：只有本次 live 事件进入投影，任何**不以 live 事件形态出现**的持久正文全部丢失。
 // amend-resume 正是这种形态——它把前驱 actor 的 transcript 前缀直接复制进 session store
-// 来播种新 actor 会话（tools/zcode-cli/packages/dynamic-workflow/docs/execution-engine.md），侧栏于是只剩本轮增量。
+// 来播种新 actor 会话（tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md），侧栏于是只剩本轮增量。
 //
 // 覆盖面：
 //   1. child 无 record + 持久 parentID 指向 live 父 record → 播种前缀与 live 增量同时在投影里
@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createInMemorySessionEventStore, createSqliteSessionStore } from "@ling/adapters/storage";
-import { conversationTopic } from "@ling/shared/zcode-protocol-v4";
+import { conversationTopic } from "@ling/shared/ling-protocol-v4";
 import type {
   EventId,
   MessageId,
@@ -33,15 +33,15 @@ import type {
   TurnId,
 } from "@ling/contracts";
 import { SessionEventType } from "@ling/contracts";
-import { createConversationV4Gateway } from "../src/zcode-protocol/v4-bridge.js";
+import { createConversationV4Gateway } from "../src/ling-protocol/v4-bridge.js";
 import type {
-  ZCodeProtocolAgentServerContext,
-  ZCodeProtocolSessionRecord,
-} from "../src/zcode-protocol/server-types.js";
+  LingProtocolAgentServerContext,
+  LingProtocolSessionRecord,
+} from "../src/ling-protocol/server-types.js";
 
 type TestSessionStore = Awaited<ReturnType<typeof createSqliteSessionStore>>;
 
-const WORKSPACE_PATH = "/tmp/zcode-detached-child";
+const WORKSPACE_PATH = "/tmp/ling-detached-child";
 const PARENT_SESSION_ID = "sess_parent_chat" as SessionId;
 const CHILD_SESSION_ID = "sess_actor_child" as SessionId;
 
@@ -81,7 +81,7 @@ async function saveUserTextMessage(
     sessionID: sessionId,
     role: "user",
     time: { created },
-    agent: "zcode-agent",
+    agent: "ling-agent",
     model: { providerID: "glm" as ModelProviderId, modelID: "glm-4-air" as ModelId },
     tools: {},
   });
@@ -112,7 +112,7 @@ async function saveAssistantTextMessage(
     providerID: "glm" as ModelProviderId,
     modelID: "glm-4-air" as ModelId,
     mode: "build",
-    agent: "zcode-agent",
+    agent: "ling-agent",
     path: { cwd: WORKSPACE_PATH, root: WORKSPACE_PATH },
     cost: 0,
     tokens: { input: 1, output: 1, reasoning: 0, cache: { read: 0, write: 0 } },
@@ -155,7 +155,7 @@ async function seedActorTranscriptPrefix(
  * contextWindow 解析用的 runtime 模型选择（getSessionModelSelection） 与 workspace。其余能力留空即可，
  * 缺失时 gateway 的 seed 钩子对 child 一律返回 null（child 本就没有 record）。
  */
-function makeBackingRecord(eventStore: SessionEventStorePort): ZCodeProtocolSessionRecord {
+function makeBackingRecord(eventStore: SessionEventStorePort): LingProtocolSessionRecord {
   return {
     app: {
       readToolResultArtifact: async () => ({ content: "" }),
@@ -178,13 +178,13 @@ function makeBackingRecord(eventStore: SessionEventStorePort): ZCodeProtocolSess
       workspaceKey: `local:${WORKSPACE_PATH}`,
       workspacePath: WORKSPACE_PATH,
     },
-  } as unknown as ZCodeProtocolSessionRecord;
+  } as unknown as LingProtocolSessionRecord;
 }
 
 function makeContext(input: {
-  sessions: Map<string, ZCodeProtocolSessionRecord>;
+  sessions: Map<string, LingProtocolSessionRecord>;
   store: TestSessionStore;
-}): ZCodeProtocolAgentServerContext {
+}): LingProtocolAgentServerContext {
   const context = {
     appRuntimePreferences: {
       askUserQuestionAutoResolutionEnabled: false,
@@ -198,7 +198,7 @@ function makeContext(input: {
     sessions: input.sessions,
     v4Interactions: { resolve: () => false },
     workspaceModelCatalogs: new Map(),
-  } as unknown as ZCodeProtocolAgentServerContext;
+  } as unknown as LingProtocolAgentServerContext;
   return context;
 }
 
@@ -252,7 +252,7 @@ describe("v4 detached live child 的首次订阅 hydration", () => {
   let store: TestSessionStore;
 
   beforeEach(async () => {
-    tempRoot = await mkdtemp(join(tmpdir(), "zcode-detached-child-"));
+    tempRoot = await mkdtemp(join(tmpdir(), "ling-detached-child-"));
     store = await createSqliteSessionStore({ dbPath: join(tempRoot, "sessions.db") });
   });
 
@@ -281,7 +281,7 @@ describe("v4 detached live child 的首次订阅 hydration", () => {
     await seedActorTranscriptPrefix(store, CHILD_SESSION_ID, "actor");
 
     const eventStore = createInMemorySessionEventStore();
-    const sessions = new Map<string, ZCodeProtocolSessionRecord>([
+    const sessions = new Map<string, LingProtocolSessionRecord>([
       [PARENT_SESSION_ID, makeBackingRecord(eventStore)],
     ]);
     const context = makeContext({ sessions, store });
@@ -308,7 +308,7 @@ describe("v4 detached live child 的首次订阅 hydration", () => {
 
     const eventStore = createInMemorySessionEventStore();
     // 注册表里只有一个与本 child 无关的会话：parentID 查不到常驻 record。
-    const sessions = new Map<string, ZCodeProtocolSessionRecord>([
+    const sessions = new Map<string, LingProtocolSessionRecord>([
       [PARENT_SESSION_ID, makeBackingRecord(eventStore)],
     ]);
     const context = makeContext({ sessions, store });
@@ -329,7 +329,7 @@ describe("v4 detached live child 的首次订阅 hydration", () => {
 
     const ownEventStore = createInMemorySessionEventStore();
     const parentEventStore = createInMemorySessionEventStore();
-    const sessions = new Map<string, ZCodeProtocolSessionRecord>([
+    const sessions = new Map<string, LingProtocolSessionRecord>([
       [PARENT_SESSION_ID, makeBackingRecord(parentEventStore)],
       [CHILD_SESSION_ID, makeBackingRecord(ownEventStore)],
     ]);

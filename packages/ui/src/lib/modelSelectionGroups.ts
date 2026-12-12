@@ -1,13 +1,13 @@
 import {
-  isZCodeAgentProvider,
+  isLingAgentProvider,
   resolveModelProviderFamilySpecByProviderId,
-  zcodeProviderAccountAccessSchema,
-  type ZCodeProviderAccountAccess,
-  type ZCodeProvider,
+  lingProviderAccountAccessSchema,
+  type LingProviderAccountAccess,
+  type LingProvider,
 } from "@ling/shared";
 import type { ModelSelectionView } from "@ling/services";
 import type { ProviderConfigObject } from "@ling/provider";
-import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
+import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/lingCustomModelValue.js";
 import { shouldShowModelVisionBadge } from "@/lib/modelVisionBadge.js";
 
 export interface ModelSelectGroupItem {
@@ -41,12 +41,12 @@ export interface ModelProviderGroupLabelOptions {
 }
 
 function supportsRegistryApiFormat(
-  selectedProvider: ZCodeProvider,
+  selectedProvider: LingProvider,
   apiFormat: string | null | undefined,
 ): boolean {
   if (!apiFormat) return false;
-  // 仅剩 glm（ZCode Agent）provider；三方 CLI 的 api format 差异已随 provider 下线。
-  return isZCodeAgentProvider(selectedProvider);
+  // 仅剩 glm（Ling Agent）provider；三方 CLI 的 api format 差异已随 provider 下线。
+  return isLingAgentProvider(selectedProvider);
 }
 
 function formatSubscriptionModelName(modelId: string, vendor: string): string {
@@ -66,7 +66,7 @@ function formatSubscriptionModelName(modelId: string, vendor: string): string {
 }
 
 export function buildRegistryModelSelectGroups(
-  selectedProvider: ZCodeProvider,
+  selectedProvider: LingProvider,
   view: ModelSelectionView,
   labels: ModelProviderGroupLabelOptions = {},
 ): ModelSelectGroup[] {
@@ -75,7 +75,7 @@ export function buildRegistryModelSelectGroups(
       return [];
     }
 
-    const accountAccess = zcodeProviderAccountAccessSchema.safeParse(provider.config.access);
+    const accountAccess = lingProviderAccountAccessSchema.safeParse(provider.config.access);
     const subscriptionVendor =
       provider.config.access?.type === "subscription-oauth" ? provider.config.access.vendor : null;
     const accountPresentation = accountAccess.success
@@ -118,7 +118,7 @@ export function buildRegistryModelSelectGroups(
 
 function getRegistryAccountProviderGroupPresentation(
   providerId: string,
-  access: ZCodeProviderAccountAccess,
+  access: LingProviderAccountAccess,
   labels: ModelProviderGroupLabelOptions,
 ): Pick<ModelSelectGroup, "label" | "labelBadge"> {
   const familySpec = resolveModelProviderFamilySpecByProviderId(providerId);

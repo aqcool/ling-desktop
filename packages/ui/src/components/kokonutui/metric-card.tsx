@@ -33,7 +33,7 @@ import {
   breakdown,
   easeInOut,
 } from "./metric-series.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -386,7 +386,7 @@ export function MetricTrend({
 
   const { span, ranged } = spanOf(range, cursor, last);
   const { day, twin, value, delta, event, caption } = readOf(info, span, ranged, period, events);
-  const zh = useZCodeIntl().locale.startsWith("zh");
+  const zh = useLingIntl().locale.startsWith("zh");
   const comparable = info.previous.length === period && total(info.before, span) > 0;
   const displayCaption = comparable
     ? zh

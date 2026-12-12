@@ -26,10 +26,10 @@ import { DEFAULT_EXPERT_WORKFLOW_STRATEGY } from "@ling/session-runtime";
 import {
   createNodeProviderRuntimePathEnv,
   encodeProviderConfigFile,
-  serializeZCodeBuiltinRelease,
+  serializeLingBuiltinRelease,
 } from "@ling/provider-node";
 import { ModelConfigRules, ProviderConfigMap, ProviderTemplateMap } from "@ling/provider";
-import { zcodeStorageStartupStateSchema } from "@ling/shared";
+import { lingStorageStartupStateSchema } from "@ling/shared";
 import {
   LogLevel,
   SESSION_ENTRY_MODEL_SELECTION,
@@ -47,11 +47,11 @@ import {
   type TargetChangedPayload,
   type WorkflowRunSnapshot,
 } from "@ling/contracts";
-import { resolveLatestSession, runZCodeProtocolAgent } from "../src/index.js";
-import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
-import { synthesizeEventsFromMessages } from "../src/zcode-protocol-v4/transcript-hydration.js";
+import { resolveLatestSession, runLingProtocolAgent } from "../src/index.js";
+import { ProductProjection } from "../src/ling-protocol-v4/product-projection.js";
+import { synthesizeEventsFromMessages } from "../src/ling-protocol-v4/transcript-hydration.js";
 import {
-  createRegistryBackedTestApp as createZCodeApp,
+  createRegistryBackedTestApp as createLingApp,
   createTestProviderRegistry,
 } from "./helpers/registry-backed-test-app.js";
 
@@ -61,7 +61,7 @@ describe("session persistence", () => {
   it.each([undefined, "cli-default"] as const)(
     "defers a pre-first-prompt model switch to the first persistence (modelSelectionMode=%s)",
     async (modelSelectionMode) => {
-      const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-deferred-selection-"));
+      const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-deferred-selection-"));
       const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
       const sessionId = createSessionId("bootstrap-deferred-selection");
       const selectionLogs: Array<[string, unknown]> = [];
@@ -85,7 +85,7 @@ describe("session persistence", () => {
         withContext: (context) => loggerFor(context),
       };
       try {
-        const app = await createZCodeApp({
+        const app = await createLingApp({
           env: { LING_STORAGE_DIR: tempRoot },
           loggerFactory,
           ...(modelSelectionMode ? { modelSelectionMode } : {}),
@@ -149,7 +149,7 @@ describe("session persistence", () => {
     const sessionId = createSessionId("highspeed-message-metadata");
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         env: {},
         modelExecutor: {
           async generateText() {
@@ -204,7 +204,7 @@ describe("session persistence", () => {
   });
 
   it("primes image and cold-rebuilds image and video paths from durable artifacts", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-prompt-image-cache-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-prompt-image-cache-"));
     const artifactRootDir = join(tempRoot, "artifacts");
     const imageCacheRootDir = join(tempRoot, "image-cache");
     const videoCacheRootDir = join(tempRoot, "video-cache");
@@ -217,7 +217,7 @@ describe("session persistence", () => {
     const primeSpy = vi.spyOn(artifactStore, "primeMediaAttachmentPath");
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         artifactStore,
         env: {},
         runtimeConfig: { workingDirectory: process.cwd() },
@@ -238,8 +238,8 @@ describe("session persistence", () => {
         mime: "video/mp4",
       });
 
-      expect(imageAttachment.ref).toMatch(/^zcode-artifact:\/\//u);
-      expect(videoAttachment.ref).toMatch(/^zcode-artifact:\/\//u);
+      expect(imageAttachment.ref).toMatch(/^ling-artifact:\/\//u);
+      expect(videoAttachment.ref).toMatch(/^ling-artifact:\/\//u);
       await vi.waitFor(() => expect(primeSpy).toHaveBeenCalledTimes(2));
       expect(primeSpy).toHaveBeenNthCalledWith(1, {
         bytes,
@@ -291,7 +291,7 @@ describe("session persistence", () => {
   });
 
   it("previews the exact persisted media artifact before a mutable original path", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-sent-media-preview-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-sent-media-preview-"));
     const originalPath = join(tempRoot, "same.mov");
     const artifactStore = createNodeToolArtifactStore({
       imageCacheRootDir: join(tempRoot, "image-cache"),
@@ -303,7 +303,7 @@ describe("session persistence", () => {
     const messageId = createMessageId();
     const persistedBytes = Uint8Array.from([1, 2, 3, 4]);
     const changedOriginalBytes = Uint8Array.from([9, 8, 7, 6]);
-    let app: Awaited<ReturnType<typeof createZCodeApp>> | undefined;
+    let app: Awaited<ReturnType<typeof createLingApp>> | undefined;
 
     try {
       await store.createSession({
@@ -315,7 +315,7 @@ describe("session persistence", () => {
         version: "test",
       });
       await writeFile(originalPath, changedOriginalBytes);
-      app = await createZCodeApp({
+      app = await createLingApp({
         artifactStore,
         bootstrapModelConfig: {
           main: {
@@ -342,7 +342,7 @@ describe("session persistence", () => {
         sessionID: sessionId,
         role: "user",
         time: { created: Date.now() },
-        agent: "zcode-agent",
+        agent: "ling-agent",
         model: { providerID: "custom-provider", modelID: "agent-model" },
       });
       await store.savePart({
@@ -440,7 +440,7 @@ describe("session persistence", () => {
   });
 
   it("stats uploaded attachments by their bytes, not the stored data URL length", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-attachment-stat-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-attachment-stat-"));
     const artifactStore = createNodeToolArtifactStore({
       imageCacheRootDir: join(tempRoot, "image-cache"),
       rootDir: join(tempRoot, "artifacts"),
@@ -454,7 +454,7 @@ describe("session persistence", () => {
       bytes: Uint8Array.from({ length }, (_, index) => index + 1),
       fileName: `shot-${length}.png`,
     }));
-    let app: Awaited<ReturnType<typeof createZCodeApp>> | undefined;
+    let app: Awaited<ReturnType<typeof createLingApp>> | undefined;
 
     try {
       await store.createSession({
@@ -465,7 +465,7 @@ describe("session persistence", () => {
         title: "Attachment stat",
         version: "test",
       });
-      app = await createZCodeApp({
+      app = await createLingApp({
         artifactStore,
         bootstrapModelConfig: {
           main: {
@@ -487,7 +487,7 @@ describe("session persistence", () => {
         sessionID: sessionId,
         role: "user",
         time: { created: Date.now() },
-        agent: "zcode-agent",
+        agent: "ling-agent",
         model: { providerID: "custom-provider", modelID: "agent-model" },
       });
       for (const attachment of attachments) {
@@ -511,7 +511,7 @@ describe("session persistence", () => {
       for (const [attachmentIndex, attachment] of attachments.entries()) {
         await expect(
           app.statPromptAttachment?.({
-            ref: "zcode-artifact://unused",
+            ref: "ling-artifact://unused",
             mime: "image/png",
             messageId,
             attachmentIndex,
@@ -529,12 +529,12 @@ describe("session persistence", () => {
   });
 
   it("returns an authorized metadata-only local video path without reading the file", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-sent-local-ref-preview-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-sent-local-ref-preview-"));
     const originalPath = join(tempRoot, "oversized.mp4");
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
     const sessionId = createSessionId("sent-local-ref-preview");
     const messageId = createMessageId();
-    let app: Awaited<ReturnType<typeof createZCodeApp>> | undefined;
+    let app: Awaited<ReturnType<typeof createLingApp>> | undefined;
 
     try {
       await store.createSession({
@@ -545,7 +545,7 @@ describe("session persistence", () => {
         title: "Sent local ref preview",
         version: "test",
       });
-      app = await createZCodeApp({
+      app = await createLingApp({
         bootstrapModelConfig: {
           main: {
             apiKeyRequired: false,
@@ -566,7 +566,7 @@ describe("session persistence", () => {
         sessionID: sessionId,
         role: "user",
         time: { created: Date.now() },
-        agent: "zcode-agent",
+        agent: "ling-agent",
         model: { providerID: "custom-provider", modelID: "agent-model" },
       });
       await store.savePart({
@@ -605,7 +605,7 @@ describe("session persistence", () => {
   });
 
   it("filters skills disabled through skills path config during app startup", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-skill-disable-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-skill-disable-"));
     const configPath = join(tempRoot, "config.json");
     const enabledSkillPath = join(
       tempRoot,
@@ -623,7 +623,7 @@ describe("session persistence", () => {
     );
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
     const requests: Array<Array<{ content: unknown; role: string }>> = [];
-    let app: Awaited<ReturnType<typeof createZCodeApp>> | undefined;
+    let app: Awaited<ReturnType<typeof createLingApp>> | undefined;
 
     try {
       await mkdir(dirname(enabledSkillPath), { recursive: true });
@@ -657,7 +657,7 @@ describe("session persistence", () => {
         }),
       );
 
-      app = await createZCodeApp({
+      app = await createLingApp({
         env: {
           HOME: tempRoot,
           LING_STORAGE_DIR: tempRoot,
@@ -706,7 +706,7 @@ describe("session persistence", () => {
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         env: {},
         loggerFactory,
         modelExecutor: {
@@ -747,7 +747,7 @@ describe("session persistence", () => {
     const requests: string[][] = [];
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         env: {},
         modelExecutor: {
           async generateText(request) {
@@ -790,13 +790,13 @@ describe("session persistence", () => {
   });
 
   it("persists UI locale changes through the app facade", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-locale-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-locale-"));
     const configPath = join(tempRoot, "config.json");
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
     const requests: string[][] = [];
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         env: {},
         modelExecutor: {
           async generateText(request) {
@@ -847,13 +847,13 @@ describe("session persistence", () => {
   });
 
   it("persists session.version from the injected app version", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-session-version-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-session-version-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const sessionId = createSessionId("bootstrap-session-version");
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         env: {
           LING_STORAGE_DIR: tempRoot,
         },
@@ -930,13 +930,13 @@ describe("session persistence", () => {
   });
 
   it("emits an idempotent target_changed clear event when no goal exists", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-idempotent-goal-clear-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-idempotent-goal-clear-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const eventStore = createInMemorySessionEventStore();
     const store = await createSqliteSessionStore({ dbPath });
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         env: {
           LING_STORAGE_DIR: tempRoot,
         },
@@ -984,7 +984,7 @@ describe("session persistence", () => {
   });
 
   it("persists a newly set goal objective as the visible user prompt", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-goal-visible-prompt-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-goal-visible-prompt-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const eventStore = createInMemorySessionEventStore();
     const store = await createSqliteSessionStore({ dbPath });
@@ -994,7 +994,7 @@ describe("session persistence", () => {
     const queueItemId = "queue-goal-visible-prompt";
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         env: {
           LING_STORAGE_DIR: tempRoot,
         },
@@ -1114,7 +1114,7 @@ describe("session persistence", () => {
   });
 
   it("reads the Bash shell setting when a goal-only first input starts the session", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-goal-shell-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-goal-shell-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const hostSelection: ExecutionShellSelection = {
@@ -1128,7 +1128,7 @@ describe("session persistence", () => {
     const resolveInitialBashShellSelection = vi.fn(async () => hostSelection);
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         env: {
           LING_STORAGE_DIR: tempRoot,
         },
@@ -1166,7 +1166,7 @@ describe("session persistence", () => {
   });
 
   it("persists replacement goal objective as real user prompt without state reminders", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-goal-replace-hidden-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-goal-replace-hidden-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const eventStore = createInMemorySessionEventStore();
     const store = await createSqliteSessionStore({ dbPath });
@@ -1176,7 +1176,7 @@ describe("session persistence", () => {
     const replacementDisplayText = `/GoAl replace ${replacementObjective}`;
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         env: {
           LING_STORAGE_DIR: tempRoot,
         },
@@ -1252,12 +1252,12 @@ describe("session persistence", () => {
   });
 
   it("persists model-only goal state change reminders for goal lifecycle changes", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-goal-state-reminders-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-goal-state-reminders-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         env: {
           LING_STORAGE_DIR: tempRoot,
         },
@@ -1325,15 +1325,15 @@ describe("session persistence", () => {
   });
 
   it("uses the current model for new expert workflow child sessions after a model switch", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-workflow-model-switch-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-workflow-model-switch-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const requestModels: string[] = [];
 
     try {
       let switched = false;
-      let app: Awaited<ReturnType<typeof createZCodeApp>>;
-      app = await createZCodeApp({
+      let app: Awaited<ReturnType<typeof createLingApp>>;
+      app = await createLingApp({
         configuredDefaultModelSelection: {
           providerId: "zai",
           modelId: "glm-main",
@@ -1397,7 +1397,7 @@ describe("session persistence", () => {
   });
 
   it("initializes the Bash shell before direct expert workflow child sessions", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-workflow-shell-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-workflow-shell-"));
     const configPath = join(tempRoot, "config.json");
     const shellDir = join(tempRoot, "bin");
     const zshPath = join(shellDir, "zsh");
@@ -1428,7 +1428,7 @@ describe("session persistence", () => {
         }),
       );
 
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         env: {
           PATH: shellDir,
           SHELL: join(shellDir, "fish"),
@@ -1475,7 +1475,7 @@ describe("session persistence", () => {
   });
 
   it("reads built-in expert workflow snapshots without requiring an external expert definition file", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-workflow-builtin-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-workflow-builtin-"));
     const workflowStore = createNodeWorkflowStore({
       rootDir: join(tempRoot, "cli", "workflows"),
     });
@@ -1519,7 +1519,7 @@ describe("session persistence", () => {
 
     try {
       await workflowStore.writeSnapshot(snapshot);
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         env: {
           LING_STORAGE_DIR: tempRoot,
         },
@@ -1558,7 +1558,7 @@ describe("session persistence", () => {
   });
 
   it("opens the default session store from the configured db path", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-session-db-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-session-db-"));
     const dbPath = join(tempRoot, "db", "db.sqlite");
 
     try {
@@ -1577,7 +1577,7 @@ describe("session persistence", () => {
   });
 
   it("blocks app startup on database migration before resolving model config", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-migration-gate-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-migration-gate-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const db = new DatabaseSync(dbPath);
     db.exec(`
@@ -1594,7 +1594,7 @@ describe("session persistence", () => {
 
     try {
       await expect(
-        createZCodeApp({
+        createLingApp({
           env: {
             LING_SESSION_DB_PATH: dbPath,
           },
@@ -1609,8 +1609,8 @@ describe("session persistence", () => {
     }
   });
 
-  it("blocks ZCode Protocol startup on database migration before protocol connection", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-protocol-migration-gate-"));
+  it("blocks Ling Protocol startup on database migration before protocol connection", async () => {
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-protocol-migration-gate-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const db = new DatabaseSync(dbPath);
     db.exec(`
@@ -1629,7 +1629,7 @@ describe("session persistence", () => {
 
     try {
       await expect(
-        runZCodeProtocolAgent({
+        runLingProtocolAgent({
           env: {
             ...providerEnv,
             LING_SESSION_DB_PATH: dbPath,
@@ -1647,15 +1647,15 @@ describe("session persistence", () => {
     }
   });
 
-  it("schedules log retention cleanup after ZCode Protocol startup completes", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-protocol-log-retention-"));
+  it("schedules log retention cleanup after Ling Protocol startup completes", async () => {
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-protocol-log-retention-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const output = createMemoryWritable();
     const input = createClosableReadable();
     const providerEnv = await createProtocolProviderEnv(tempRoot);
 
     try {
-      await runZCodeProtocolAgent({
+      await runLingProtocolAgent({
         env: {
           ...providerEnv,
           LING_LOG_DIR: join(tempRoot, "log"),
@@ -1668,7 +1668,7 @@ describe("session persistence", () => {
 
       const logEntries = await readLogEntries(join(tempRoot, "log"));
       const startupCompletedIndex = logEntries.findIndex(
-        (entry) => entry.event === "zcode_protocol.startup.completed",
+        (entry) => entry.event === "ling_protocol.startup.completed",
       );
       const retentionScheduledIndex = logEntries.findIndex(
         (entry) => entry.event === "log.retention.cleanup.scheduled",
@@ -1683,7 +1683,7 @@ describe("session persistence", () => {
   });
 
   it("loads project AGENTS.md into the default prompt context", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-instructions-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-instructions-"));
     const workspace = join(tempRoot, "workspace");
     const nestedCwd = join(workspace, "packages", "app");
     const dbPath = join(tempRoot, "session.sqlite");
@@ -1696,7 +1696,7 @@ describe("session persistence", () => {
       await mkdir(join(workspace, ".git"));
       await writeFile(join(workspace, "AGENTS.md"), "Always follow marker: project-rule-314.\n");
 
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         // 持久化测试不读取操作者配置，避免真实插件和 MCP 混入会话生命周期。
         skipUserConfig: true,
         env: {
@@ -1753,7 +1753,7 @@ describe("session persistence", () => {
   });
 
   it("wires oversized tool results into the default artifact store", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-bootstrap-artifacts-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-artifacts-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const eventStore = createInMemorySessionEventStore();
     const store = await createSqliteSessionStore({ dbPath });
@@ -1786,7 +1786,7 @@ describe("session persistence", () => {
     } satisfies ExecutionPort;
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         // 持久化测试不读取操作者配置，避免真实插件和 MCP 混入会话生命周期。
         skipUserConfig: true,
         env: {
@@ -1879,7 +1879,7 @@ describe("session persistence", () => {
   });
 
   it("registers submitPrompt live event handlers only for the active turn", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-submit-live-events-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-submit-live-events-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const logDir = join(tempRoot, "log");
     const responses = [
@@ -1906,7 +1906,7 @@ describe("session persistence", () => {
     const liveEventTypes: string[] = [];
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         // 持久化测试不读取操作者配置，避免真实插件和 MCP 混入会话生命周期。
         skipUserConfig: true,
         env: {},
@@ -1953,13 +1953,13 @@ describe("session persistence", () => {
   });
 
   it("keeps builtin prompt command text visible while sending the expanded runtime prompt", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-builtin-init-visible-prompt-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-builtin-init-visible-prompt-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     let capturedMessages: Array<{ content: string; role: string }> = [];
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         // 持久化测试不读取操作者配置，避免真实插件和 MCP 混入会话生命周期。
         skipUserConfig: true,
         env: {},
@@ -2016,7 +2016,7 @@ describe("session persistence", () => {
   });
 
   it("keeps sendInput(auto) queued until the command layer promotes it", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-send-input-steer-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-send-input-steer-"));
     const modelStarted = deferred();
     const finishFirstModel = deferred();
     const liveEventTypes: string[] = [];
@@ -2024,7 +2024,7 @@ describe("session persistence", () => {
     let secondRequestMessages: Array<{ content: string; role: string }> = [];
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         // 持久化测试不读取操作者配置，避免真实插件和 MCP 混入会话生命周期。
         skipUserConfig: true,
         env: {},
@@ -2089,14 +2089,14 @@ describe("session persistence", () => {
   });
 
   it("records accepted prompt and steered input history through the app contract", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-input-history-app-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-input-history-app-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const modelStarted = deferred();
     const finishFirstModel = deferred();
     let modelCallCount = 0;
 
     try {
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         // 持久化测试不读取操作者配置，避免真实插件和 MCP 混入会话生命周期。
         skipUserConfig: true,
         env: {},
@@ -2146,7 +2146,7 @@ describe("session persistence", () => {
       const storedPromptHistory = await store.recallPreviousInputHistory({
         projectID: testProjectIdFromDirectory(tempRoot),
       });
-      expect(storedPromptHistory?.attachments?.[0]?.content).toMatch(/^zcode-artifact:\/\//);
+      expect(storedPromptHistory?.attachments?.[0]?.content).toMatch(/^ling-artifact:\/\//);
       expect(storedPromptHistory?.attachments?.[0]?.content).not.toContain("base64");
 
       await app.sendInput("queued through app", { delivery: "auto" });
@@ -2165,8 +2165,8 @@ describe("session persistence", () => {
   it.each(["same-project", "other-project", "cli-override"] as const)(
     "restores project-scoped mode from local settings: %s",
     async (scenario) => {
-      const tempRoot = await mkdtemp(join(tmpdir(), "zcode-project-mode-local-setting-"));
-      const otherRoot = await mkdtemp(join(tmpdir(), "zcode-project-mode-other-"));
+      const tempRoot = await mkdtemp(join(tmpdir(), "ling-project-mode-local-setting-"));
+      const otherRoot = await mkdtemp(join(tmpdir(), "ling-project-mode-other-"));
       const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
       const options = {
         // 不读操作者配置；每个场景只创建写入方和读取方，避免在一个预算内累积多个活跃 App。
@@ -2184,7 +2184,7 @@ describe("session persistence", () => {
         sessionStore: store,
       };
       try {
-        const firstApp = await createZCodeApp({
+        const firstApp = await createLingApp({
           ...options,
           eventStore: createInMemorySessionEventStore(),
           runtimeConfig: { workingDirectory: tempRoot },
@@ -2193,7 +2193,7 @@ describe("session persistence", () => {
         await firstApp.setMode("yolo");
         await firstApp.close?.();
 
-        const restoredApp = await createZCodeApp({
+        const restoredApp = await createLingApp({
           ...options,
           eventStore: createInMemorySessionEventStore(),
           runtimeConfig: {
@@ -2214,7 +2214,7 @@ describe("session persistence", () => {
   );
 
   it("keeps a headless invocation mode when resuming a session with persisted checkpoints", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-headless-resume-mode-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-headless-resume-mode-"));
     const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "session.sqlite") });
     const sessionId = createSessionId("headless-resume-mode");
     const firstFile = join(tempRoot, "step1.txt");
@@ -2248,7 +2248,7 @@ describe("session persistence", () => {
     };
 
     try {
-      const firstApp = await createZCodeApp({
+      const firstApp = await createLingApp({
         env: { LING_STORAGE_DIR: tempRoot },
         modelExecutor: createWriteModelExecutor(firstFile, "hello") as never,
         runtimeConfig: {
@@ -2263,7 +2263,7 @@ describe("session persistence", () => {
       await firstApp.close?.();
       expect(await readFile(firstFile, "utf8")).toBe("hello");
 
-      const resumedApp = await createZCodeApp({
+      const resumedApp = await createLingApp({
         env: { LING_STORAGE_DIR: tempRoot },
         modelExecutor: createWriteModelExecutor(secondFile, "world") as never,
         resume: true,
@@ -2288,7 +2288,7 @@ describe("session persistence", () => {
   });
 
   it("initializes the Bash shell before direct app prompt submission", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-direct-shell-snapshot-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-direct-shell-snapshot-"));
     const shellDir = join(tempRoot, "bin");
     const zshPath = join(shellDir, "zsh");
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
@@ -2299,7 +2299,7 @@ describe("session persistence", () => {
       await writeFile(zshPath, "#!/bin/sh\n");
       await chmod(zshPath, 0o755);
 
-      const app = await createZCodeApp({
+      const app = await createLingApp({
         // 持久化测试不读取操作者配置，避免真实插件和 MCP 混入会话生命周期。
         skipUserConfig: true,
         env: {
@@ -2339,7 +2339,7 @@ describe("session persistence", () => {
   });
 
   it("uses the latest Bash shell on a direct app resume and announces the change", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-direct-resume-shell-snapshot-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-direct-resume-shell-snapshot-"));
     const oldShellDir = join(tempRoot, "old-bin");
     const newShellDir = join(tempRoot, "new-bin");
     const oldZshPath = join(oldShellDir, "zsh");
@@ -2356,7 +2356,7 @@ describe("session persistence", () => {
       await chmod(oldZshPath, 0o755);
       await chmod(newBashPath, 0o755);
 
-      const firstApp = await createZCodeApp({
+      const firstApp = await createLingApp({
         // skipUserConfig 不隔离安装目录；显式隔离插件，避免本机 MCP 混入恢复测试。
         skipUserConfig: true,
         pluginStorageRoot: join(tempRoot, "plugins"),
@@ -2395,7 +2395,7 @@ describe("session persistence", () => {
         path: newBashPath,
         source: "user-config",
       };
-      const secondApp = await createZCodeApp({
+      const secondApp = await createLingApp({
         // skipUserConfig 不隔离安装目录；显式隔离插件，避免本机 MCP 混入恢复测试。
         skipUserConfig: true,
         pluginStorageRoot: join(tempRoot, "plugins"),
@@ -2441,13 +2441,13 @@ describe("session persistence", () => {
   });
 
   it("projects persisted user and assistant transcript rows for resume UIs", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-resume-transcript-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-resume-transcript-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const sessionId = createSessionId("resume-transcript");
 
     try {
-      const firstApp = await createZCodeApp({
+      const firstApp = await createLingApp({
         // skipUserConfig 不隔离安装目录；显式隔离插件，避免本机 MCP 混入恢复测试。
         skipUserConfig: true,
         pluginStorageRoot: join(tempRoot, "plugins"),
@@ -2474,7 +2474,7 @@ describe("session persistence", () => {
 
       await firstApp.submitPrompt("first prompt");
 
-      const resumedApp = await createZCodeApp({
+      const resumedApp = await createLingApp({
         // skipUserConfig 不隔离安装目录；显式隔离插件，避免本机 MCP 混入恢复测试。
         skipUserConfig: true,
         pluginStorageRoot: join(tempRoot, "plugins"),
@@ -2518,7 +2518,7 @@ describe("session persistence", () => {
   });
 
   it("preserves the original git snapshot across resume so later repository changes do not rewrite the announced context", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "zcode-resume-git-snapshot-"));
+    const tempRoot = await mkdtemp(join(tmpdir(), "ling-resume-git-snapshot-"));
     const dbPath = join(tempRoot, "session.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const sessionId = createSessionId("resume-git-snapshot");
@@ -2535,7 +2535,7 @@ describe("session persistence", () => {
       isGitRepository: true,
       gitBranch: "feature/original",
       gitMainBranch: "main",
-      gitUser: "ZCode Tester <tester@example.com>",
+      gitUser: "Ling Tester <tester@example.com>",
       gitStatus: "dirty",
       gitStatusLines: [" M first.ts"],
       recentCommits: ["abc123 first commit"],
@@ -2548,7 +2548,7 @@ describe("session persistence", () => {
     };
 
     try {
-      const firstApp = await createZCodeApp({
+      const firstApp = await createLingApp({
         // skipUserConfig 不隔离安装目录；显式隔离插件，避免本机 MCP 混入恢复测试。
         skipUserConfig: true,
         pluginStorageRoot: join(tempRoot, "plugins"),
@@ -2576,7 +2576,7 @@ describe("session persistence", () => {
 
       await firstApp.submitPrompt("first prompt");
 
-      const secondApp = await createZCodeApp({
+      const secondApp = await createLingApp({
         // skipUserConfig 不隔离安装目录；显式隔离插件，避免本机 MCP 混入恢复测试。
         skipUserConfig: true,
         pluginStorageRoot: join(tempRoot, "plugins"),
@@ -2635,10 +2635,10 @@ describe("session persistence", () => {
 
 
 async function createProtocolProviderEnv(root: string): Promise<Record<string, string>> {
-  const zcodeBuiltinFilePath = join(root, "zcode-builtin.json");
+  const lingBuiltinFilePath = join(root, "ling-builtin.json");
   const personalFilePath = join(root, "provider-personal.json");
   // 用正式编码器构造启动夹具，避免旧配置结构让用例在被测边界之前失败。
-  const emptyBuiltinRelease = serializeZCodeBuiltinRelease({
+  const emptyBuiltinRelease = serializeLingBuiltinRelease({
     schemaVersion: 1,
     revision: 1,
     config: {
@@ -2654,10 +2654,10 @@ async function createProtocolProviderEnv(root: string): Promise<Record<string, s
     }),
   );
   await Promise.all([
-    writeFile(zcodeBuiltinFilePath, emptyBuiltinRelease),
+    writeFile(lingBuiltinFilePath, emptyBuiltinRelease),
     writeFile(personalFilePath, emptyPersonalConfig),
   ]);
-  return createNodeProviderRuntimePathEnv({ zcodeBuiltinFilePath, personalFilePath });
+  return createNodeProviderRuntimePathEnv({ lingBuiltinFilePath, personalFilePath });
 }
 
 function readStorageStartupStates(output: string) {
@@ -2667,7 +2667,7 @@ function readStorageStartupStates(output: string) {
     .map((line) => {
       const message = JSON.parse(line);
       expect(message.method).toBe("startup/storageState");
-      return zcodeStorageStartupStateSchema.parse(message.params);
+      return lingStorageStartupStateSchema.parse(message.params);
     });
 }
 

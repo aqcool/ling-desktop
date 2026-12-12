@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { z } from "zod";
-import { isRetiredOfficialPlugin, zcodePluginUserConfigOptionSchema } from "@ling/shared";
+import { isRetiredOfficialPlugin, lingPluginUserConfigOptionSchema } from "@ling/shared";
 import type {
   CustomCommandRoot,
   HookConfig,
@@ -117,7 +117,7 @@ export {
   type PluginUpdateStatus,
 } from "./version-compare.js";
 
-const LING_MANIFEST_PATH = join(".zcode-plugin", "plugin.json");
+const LING_MANIFEST_PATH = join(".ling-plugin", "plugin.json");
 const CLAUDE_MANIFEST_PATH = join(".claude-plugin", "plugin.json");
 const CODEX_MANIFEST_PATH = join(".codex-plugin", "plugin.json");
 const FIRST_PLUGIN_PRIORITY = 1_000;
@@ -467,7 +467,7 @@ function warnUnsupportedComponents(loaded: LoadedPlugin, diagnostics: PluginDiag
     if (key in loaded.manifest) {
       diagnostics.push({
         code: "plugin_unsupported_component",
-        message: `Plugin component is diagnostic-only in this ZCode runtime: ${key}`,
+        message: `Plugin component is diagnostic-only in this Ling runtime: ${key}`,
         path: loaded.manifestPath,
         pluginId: loaded.id,
         severity: "warning",
@@ -559,7 +559,7 @@ function parsePluginHookEvents(input: {
     if (!SUPPORTED_HOOK_EVENTS.has(eventName)) {
       input.diagnostics.push({
         code: "plugin_hook_unsupported_event",
-        message: `Plugin hook event is not supported by this ZCode runtime: ${eventName}`,
+        message: `Plugin hook event is not supported by this Ling runtime: ${eventName}`,
         path: input.sourcePath,
         pluginId: input.loaded.id,
         severity: "warning",
@@ -819,9 +819,9 @@ async function findManifest(
   rootPath: string,
   materials: PluginMaterialReader,
 ): Promise<string | null> {
-  const zcodePath = join(rootPath, LING_MANIFEST_PATH);
-  if (await materials.fileExists(zcodePath)) {
-    return zcodePath;
+  const lingPath = join(rootPath, LING_MANIFEST_PATH);
+  if (await materials.fileExists(lingPath)) {
+    return lingPath;
   }
 
   // 兼容不同 manifest 目录约定，发现阶段按稳定优先级回退。

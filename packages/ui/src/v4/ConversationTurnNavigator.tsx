@@ -9,7 +9,7 @@ import {
 } from "@ling/shared/test-ids";
 import { cn } from "@/components/lib/utils.js";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card.js";
-import { useZCodeIntl } from "@/i18n/IntlProvider.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
 import {
   createConversationTurnNavigatorItemsSelector,
   type ConversationTurnNavigatorItem,
@@ -59,7 +59,7 @@ function ConversationTurnNavigatorImpl({
   isHydratingDirectory = false,
   onJumpToQuery,
 }: ConversationTurnNavigatorProps) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const prefersReducedMotion = usePrefersReducedMotion();
   const [interactionItemIndex, setInteractionItemIndex] = useState<number | undefined>(undefined);
   const selectItems = useMemo(() => createConversationTurnNavigatorItemsSelector(), []);
@@ -211,7 +211,7 @@ const ConversationTurnNavigatorItemView = memo(function ConversationTurnNavigato
   onInteractionChange: (index: number | undefined) => void;
   onJumpToQuery: ConversationTurnNavigatorProps["onJumpToQuery"];
 }) {
-  const { intl } = useZCodeIntl();
+  const { intl } = useLingIntl();
   const visualState = resolveConversationTurnNavigatorBarVisualState({
     itemIndex: 0,
     visualFocusItemIndex: visualDistance,

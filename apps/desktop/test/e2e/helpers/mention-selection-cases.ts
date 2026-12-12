@@ -87,9 +87,9 @@ async function seedMentionSelection(position: string) {
       const input = document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
       const bridge = (
         input as HTMLElement & {
-          __zcodeLexicalInputE2E?: { setEditorStateJson: (s: string) => void; focus: () => void };
+          __lingLexicalInputE2E?: { setEditorStateJson: (s: string) => void; focus: () => void };
         }
-      )?.__zcodeLexicalInputE2E;
+      )?.__lingLexicalInputE2E;
       if (!input || !bridge) throw new Error("Lexical bridge unavailable");
       const text = (value: string) => ({
         type: "text",
@@ -160,8 +160,8 @@ async function seedMentionSelection(position: string) {
 async function readMentionSelection() {
   return browser.execute((testId) => {
     const input = document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
-    const bridge = (input as HTMLElement & { __zcodeLexicalInputE2E?: { getText: () => string } })
-      ?.__zcodeLexicalInputE2E;
+    const bridge = (input as HTMLElement & { __lingLexicalInputE2E?: { getText: () => string } })
+      ?.__lingLexicalInputE2E;
     return {
       selected: window.getSelection()?.toString(),
       collapsed: window.getSelection()?.isCollapsed,

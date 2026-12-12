@@ -1,4 +1,4 @@
-import type { ZCodePluginUiSurface } from "@ling/shared";
+import type { LingPluginUiSurface } from "@ling/shared";
 import type {
   OpenPluginUiSideTabRequest,
   PluginUiPresentation,
@@ -34,7 +34,7 @@ export function exampleOpenSideTab(request: OpenPluginUiSideTabRequest): PluginU
   };
 }
 
-export const exampleComposerSurface: ZCodePluginUiSurface = {
+export const exampleComposerSurface: LingPluginUiSurface = {
   pluginId: "example-plugin@example-marketplace",
   pluginName: "example-plugin",
   id: "widget",
