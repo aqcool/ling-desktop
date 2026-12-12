@@ -1848,7 +1848,6 @@ global:
   forbidCycles: true
   forbidDeepImports: true
   managedOnly: true
-  acceptedUpstreamSnapshot: scripts/architecture/upstream-snapshot.json
 
 exceptions:
   - id: region-copy-suggested-prompts-edit
