@@ -107,12 +107,6 @@ CREATE TABLE tasks (
 
 CREATE TABLE "tasks_schema_migration" (id text primary key, checksum text not null,  "time_applied" integer not null);
 
-CREATE INDEX idx_off_peak_pick
-      ON off_peak_tasks (status, queued_at);
-
-CREATE INDEX idx_off_peak_ws
-      ON off_peak_tasks (workspace_key, status);
-
 CREATE UNIQUE INDEX idx_projects_host_name ON projects(host_id,name) WHERE deleted=0;
 
 CREATE INDEX idx_task_group_members_group_order
@@ -148,4 +142,5 @@ CREATE TRIGGER task_purge_insert_guard BEFORE INSERT ON tasks
 CREATE TRIGGER task_purge_restore_guard BEFORE UPDATE OF archived ON tasks
       WHEN new.archived=0 AND EXISTS(SELECT 1 FROM task_purge WHERE workspace_key=new.workspace_key AND task_id=new.task_id)
       BEGIN SELECT RAISE(ABORT, 'task.permanent-deletion-pending'); END;
+
 
