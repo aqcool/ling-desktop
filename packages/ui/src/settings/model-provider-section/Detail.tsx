@@ -19,13 +19,37 @@ import { useEffect, useMemo } from "react";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { type CodingPlanStatus, type ModelProviderNavItem } from "./constants.js";
 import { InlineEditableProviderCard } from "./InlineEditableProviderCard.js";
-import {
-  ModelProviderLoadingCard,
-  PresetProviderPlaceholderCard,
-  CodingPlanStatusPanel,
-} from "./StatusCards.js";
-import { type CodingPlanLoginOptions } from "./codingPlanPricingCards.js";
-import { resolveCodingPlanStatusPanelViewState } from "./codingPlanStatusPanelViewState.js";
+import { LoadingIcon } from "@/components/ui/spinner.js";
+type CodingPlanLoginOptions = { forceOAuth?: boolean };
+
+function ModelProviderLoadingCard({ loadingLabel }: { loadingLabel: string }) {
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3">
+      <div className="flex items-center gap-2 text-ui-base text-foreground-subtle">
+        <LoadingIcon className="size-4" />
+        <span>{loadingLabel}</span>
+      </div>
+    </div>
+  );
+}
+
+function PresetProviderPlaceholderCard({
+  displayName,
+  messageId = "settings.modelProvider.presetEmpty",
+}: {
+  displayName: string;
+  messageId?: string;
+}) {
+  const { intl } = useZCodeIntl();
+  return (
+    <div className="bg-background/50 rounded-2xl p-3">
+      <div className="text-ui-lg font-semibold text-foreground">{displayName}</div>
+      <div className="mt-1 text-ui-base text-foreground-subtle">
+        {intl.formatMessage({ id: messageId })}
+      </div>
+    </div>
+  );
+}
 import {
   ProviderFamilyDetailShell,
   ProviderFamilyHeader,
@@ -413,170 +437,10 @@ export function ModelProviderSectionDetail({
       providerId: selectedNavItem.presetId,
       fallback: selectedNavItem.provider,
     });
-    const codingPlanLoginPending = presetSubscriptionProviderId === selectedNavItem.presetId;
-    const codingPlanStatusSyncPending = codingPlanStatusSyncProviderId === selectedNavItem.presetId;
-    const codingPlanDisconnectPending = codingPlanDisconnectProviderId === selectedNavItem.presetId;
-    const hasResolvedEntitlementStatus =
-      selectedNavItem.status === "purchased" || selectedNavItem.status === "notPurchased";
-    const statusPanelViewState =
-      codingPlanDisconnectPending || (codingPlanStatusSyncPending && !hasResolvedEntitlementStatus)
-        ? {
-            // 登录/登出后的 provider key 与权益刷新是异步链路。
-            // 刷新落定前继续展示旧的未连接/已连接状态会让用户误以为操作失败。
-            displayStatus: "checking" as const,
-            actionStatus: "checking" as const,
-            balanceStatus: "checking" as const,
-            loginLoading: codingPlanStatusSyncPending,
-          }
-        : resolveCodingPlanStatusPanelViewState({
-            status: selectedNavItem.status,
-            loginPending: codingPlanLoginPending || codingPlanStatusSyncPending,
-          });
-    const visibleStatusLabelId =
-      statusPanelViewState.displayStatus === "checking" ? undefined : selectedNavItem.statusLabelId;
-    const isStartPlanProvider = isStartPlanModelProviderId(selectedNavItem.presetId);
-    // 模型列表只属于“当前确实可用”的套餐：Coding/Team 要有已解析的 purchased 快照；
-    // Start 还要由 Account 快照确认 available。待生效（pending）时余额快照同样带套餐详情、
-    // status 也会投影成 purchased，只看 status 会把模型区误渲染成“没有配置模型，可手动添加”。
-    // 未登录、未开通、查询中/查询失败、凭据失效同理：只保留状态卡和对应操作，不渲染模型配置。
-    const accountAvailable = dedicatedProvider?.accountState?.availability === "available";
-    const planModelsVisible = isStartPlanProvider
-      ? // Start 可用时余额刷新可能暂时清空自己的快照，此时不能卸载编辑器。
-        accountAvailable
-      : selectedNavItem.status === "purchased";
-    const shouldShowDedicatedProviderDetail = dedicatedProvider !== null && planModelsVisible;
-    const reloginOnFailure =
-      selectedNavItem.type === "codingPlan" &&
-      isIndividualCodingPlanModelProviderId(selectedNavItem.presetId) &&
-      selectedNavItem.provider?.accountState?.unavailableReason === "credential-failed";
-    // 团队查询/取 Key 失败不是未登录：先刷新 Host 凭据，再刷新当前团队权益。
-    const retryTeamPlan =
-      selectedNavItem.type === "teamPlan" &&
-      selectedNavItem.status === "unavailable" &&
-      selectedNavItem.availabilityReason !== "not-allocated" &&
-      selectedNavItem.availabilityReason !== "expired" &&
-      onRetryCodingPlan
-        ? async () => {
-            await onRetryCodingPlan();
-            await selectedTeamPlanEntitlement.refresh({ force: true, reason: "manual" });
-          }
-        : undefined;
-    const accessBanner =
-      isStartPlanProvider ||
-      (selectedNavItem.type === "teamPlan" &&
-        (selectedNavItem.availabilityReason === "not-allocated" ||
-          selectedNavItem.availabilityReason === "expired"))
-        ? null
-        : resolveCodingPlanAccessBanner(statusPanelViewState.displayStatus, intl, reloginOnFailure);
     const codingPlanFamilyHeader = (
       <ProviderFamilyHeader selectedNavItem={selectedNavItem} trailingAction={planModeSwitch} />
     );
-    // 团队导航在 pricing 返回历史 subscribed 时也可能标为 purchased。购买/升级入口
-    // 只读取 Account owner 已确认的权益，不能把商品目录的展示状态当成当前权益。
-    const hasActivePaidPlan = navigationItems.some(
-      (item) =>
-        (item.type === "teamPlan" ||
-          (item.type === "codingPlan" && isIndividualCodingPlanModelProviderId(item.presetId))) &&
-        item.oauthProviderId === selectedNavItem.oauthProviderId &&
-        providerSettingsView?.providers.some(
-          (provider) =>
-            provider.providerId === item.presetId &&
-            provider.accountState?.availability === "available" &&
-            provider.accountState.entitled,
-        ),
-    );
-    const planSupplementalContent =
-      isStartPlanProvider && hasActivePaidPlan
-        ? null
-        : accessBanner
-          ? (
-              <CodingPlanAccessBanner
-                title={accessBanner.title}
-                description={accessBanner.description}
-              />
-            )
-          : null;
-
-    if (shouldShowDedicatedProviderDetail && dedicatedProvider) {
-      const statusPanel = (
-        <CodingPlanStatusPanel
-          providerId={selectedNavItem.presetId}
-          providerName={selectedNavItem.providerName}
-          status={selectedNavItem.status}
-          viewState={statusPanelViewState}
-          planLevel={selectedNavItem.planLevel}
-          subscriptionRenewTime={selectedNavItem.subscriptionRenewTime}
-          subscriptionExpireTime={selectedNavItem.subscriptionExpireTime}
-          subscriptionDetails={selectedNavItem.subscriptionDetails}
-          quotaLimits={selectedNavItem.quotaLimits}
-          mcpQuotaLimit={selectedNavItem.mcpQuotaLimit ?? null}
-          authError={codingPlanAuthError}
-          onOpenRegistration={onOpenBigModelRegistration}
-          purchaseUrl={selectedNavItem.purchaseUrl}
-          inactivePlanTitle={selectedNavItem.inactivePlanTitle}
-          statusLabelId={visibleStatusLabelId}
-          statusMessage={selectedNavItem.statusMessage}
-          teamPlanAvailabilityReason={
-            selectedNavItem.type === "teamPlan" ? selectedNavItem.availabilityReason : undefined
-          }
-          quotaResetSourceKey={
-            selectedNavItem.type === "teamPlan" ? selectedNavItem.key : selectedNavItem.presetId
-          }
-          quotaResetAccountAccess={selectedPlanAccess}
-          onQuotaResetEntitlementRefresh={
-            selectedNavItem.type === "teamPlan"
-              ? () =>
-                  selectedTeamPlanEntitlement.refresh({
-                    force: true,
-                    reason: "manual",
-                  })
-              : onCodingPlanPurchaseComplete
-          }
-          onOpenPurchase={onOpenApiKeyUrl}
-          onDisconnect={
-            (selectedNavItem.oauthProviderId === BIGMODEL_PROVIDER_ID ||
-              selectedNavItem.oauthProviderId === ZAI_PROVIDER_ID) &&
-            dedicatedProvider.providerId === selectedNavItem.presetId
-              ? () => {
-                  onCodingPlanDisconnect(
-                    selectedNavItem.presetId,
-                    selectedNavItem.oauthProviderId,
-                    selectedNavItem.providerName,
-                  );
-                }
-              : undefined
-          }
-          disconnectLoading={codingPlanDisconnectProviderId === selectedNavItem.presetId}
-          // Plan Card 在未登录/登录失效时仍然是用户当前选中的入口。
-          // 之前详情页没有打开状态卡内置登录动作，导致用户能进入 Coding tab 却只能看到“未连接”文案。
-          loginActionVisible
-          loginActionPlacement="trailing"
-          reloginOnFailure={reloginOnFailure}
-          onRetry={
-            retryTeamPlan ??
-            (selectedNavItem.type === "codingPlan" &&
-            !selectedNavItem.accountLoginRequired &&
-            (selectedNavItem.status === "unavailable" ||
-              selectedNavItem.statusLabelId ===
-                "settings.modelProvider.codingPlan.status.unavailable" ||
-              (isIndividualCodingPlanModelProviderId(selectedNavItem.presetId) &&
-                selectedNavItem.provider?.accountState?.unavailableReason === "credential-failed"))
-              ? onRetryCodingPlan
-              : undefined)
-          }
-          onLogin={(options) => {
-            return onCodingPlanLogin(
-              selectedNavItem.presetId,
-              selectedNavItem.oauthProviderId,
-              selectedNavItem.providerName,
-              selectedNavItem.status,
-              options,
-            );
-          }}
-          startPlanPreviewVisible={false}
-        />
-      );
-
+    if (dedicatedProvider) {
       return (
         <ProviderFamilyDetailShell header={codingPlanFamilyHeader}>
           <InlineEditableProviderCard
@@ -590,112 +454,17 @@ export function ModelProviderSectionDetail({
             }
             onTestModel={onTestModel}
             nameEditable={false}
-            statusSection={
-              <div className="space-y-3">
-                {statusPanel}
-                {planSupplementalContent}
-              </div>
-            }
             headerActionsVisible={false}
           />
         </ProviderFamilyDetailShell>
       );
     }
-
     return (
       <ProviderFamilyDetailShell header={codingPlanFamilyHeader}>
-        <div className="space-y-3">
-          <CodingPlanStatusPanel
-            providerId={selectedNavItem.presetId}
-            providerName={selectedNavItem.providerName}
-            status={selectedNavItem.status}
-            viewState={statusPanelViewState}
-            // 未登录状态下右侧只渲染 Plan Card，不再回退到 API Key 表单。
-            // 因此登录入口必须留在 Plan Card 本身，否则用户进入 Coding tab 后没有下一步动作。
-            loginActionVisible
-            loginActionPlacement="trailing"
-            purchaseUrl={selectedNavItem.purchaseUrl}
-            planLevel={selectedNavItem.planLevel}
-            inactivePlanTitle={selectedNavItem.inactivePlanTitle}
-            statusLabelId={visibleStatusLabelId}
-            statusMessage={selectedNavItem.statusMessage}
-            teamPlanAvailabilityReason={
-              selectedNavItem.type === "teamPlan" ? selectedNavItem.availabilityReason : undefined
-            }
-            quotaResetSourceKey={
-              selectedNavItem.type === "teamPlan" ? selectedNavItem.key : selectedNavItem.presetId
-            }
-            quotaResetAccountAccess={selectedPlanAccess}
-            onQuotaResetEntitlementRefresh={
-              selectedNavItem.type === "teamPlan"
-                ? () =>
-                    selectedTeamPlanEntitlement.refresh({
-                      force: true,
-                      reason: "manual",
-                    })
-                : onCodingPlanPurchaseComplete
-            }
-            subscriptionRenewTime={selectedNavItem.subscriptionRenewTime}
-            subscriptionExpireTime={selectedNavItem.subscriptionExpireTime}
-            subscriptionDetails={selectedNavItem.subscriptionDetails}
-            quotaLimits={selectedNavItem.quotaLimits}
-            mcpQuotaLimit={selectedNavItem.mcpQuotaLimit ?? null}
-            authError={codingPlanAuthError}
-            onOpenRegistration={onOpenBigModelRegistration}
-            onLogin={(options) => {
-              return onCodingPlanLogin(
-                selectedNavItem.presetId,
-                selectedNavItem.oauthProviderId,
-                selectedNavItem.providerName,
-                selectedNavItem.status,
-                options,
-              );
-            }}
-            reloginOnFailure={reloginOnFailure}
-            onRetry={
-              retryTeamPlan ??
-              (selectedNavItem.type === "codingPlan" &&
-              !selectedNavItem.accountLoginRequired &&
-              (selectedNavItem.status === "unavailable" ||
-                selectedNavItem.statusLabelId ===
-                  "settings.modelProvider.codingPlan.status.unavailable" ||
-                (isIndividualCodingPlanModelProviderId(selectedNavItem.presetId) &&
-                  selectedNavItem.provider?.accountState?.unavailableReason ===
-                    "credential-failed"))
-                ? onRetryCodingPlan
-                : undefined)
-            }
-            onOpenPurchase={onOpenApiKeyUrl}
-            onDisconnect={
-              (selectedNavItem.oauthProviderId === BIGMODEL_PROVIDER_ID ||
-                selectedNavItem.oauthProviderId === ZAI_PROVIDER_ID) &&
-              selectedNavItem.provider?.providerId === selectedNavItem.presetId &&
-              selectedNavItem.status !== "disconnected"
-                ? () => {
-                    onCodingPlanDisconnect(
-                      selectedNavItem.presetId,
-                      selectedNavItem.oauthProviderId,
-                      selectedNavItem.providerName,
-                    );
-                  }
-                : undefined
-            }
-            disconnectLoading={codingPlanDisconnectProviderId === selectedNavItem.presetId}
-            startPlanPreviewVisible={false}
-          />
-          {planModelsVisible ? (
-            providerSettingsView && !dedicatedProvider ? (
-              <PresetProviderPlaceholderCard
-                displayName={selectedNavItem.providerName}
-                messageId="settings.modelProvider.accountProviderConfigMissing"
-              />
-            ) : !selectedNavItem.provider ||
-              selectedNavItem.provider.providerId !== selectedNavItem.presetId ? (
-              <ModelProviderLoadingCard loadingLabel={loadingLabel} />
-            ) : null
-          ) : null}
-          {planSupplementalContent}
-        </div>
+        <PresetProviderPlaceholderCard
+          displayName={selectedNavItem.providerName}
+          messageId="settings.modelProvider.presetEmpty"
+        />
       </ProviderFamilyDetailShell>
     );
   }
