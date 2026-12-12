@@ -539,12 +539,6 @@ export class LingAgentProcessManager {
     string,
     Set<AbortController>
   >();
-  private readonly storageStartupEmitter = new Emitter<{
-    workspaceKey: string;
-    snapshot: LingAgentStorageStartupSnapshot;
-  }>();
-  readonly onStorageStartupChanged = this.storageStartupEmitter.event;
-
   getStorageStartupState(params: {
     workspacePath: string;
     workspaceIdentity?: string;
@@ -1419,7 +1413,7 @@ export class LingAgentProcessManager {
     };
     this.processesByWorkspaceKey.set(workspaceKey, managed);
     this.ownedProcesses.add(managed);
-    const publishStorage = () => {
+    const updateStorageIdleTimer = () => {
       if (this.processesByWorkspaceKey.get(workspaceKey) !== managed) return;
       if (client.storageStartup.isWaiting) this.clearIdleTimer(managed);
       else if (
@@ -1428,19 +1422,9 @@ export class LingAgentProcessManager {
       ) {
         this.scheduleIdleReclaim(workspaceKey, managed);
       }
-      for (const binding of this.bindings.values()) {
-        if (binding.processKey !== workspaceKey) continue;
-        this.storageStartupEmitter.fire({
-          workspaceKey: resolveWorkspaceKey(binding.workspace),
-          snapshot: {
-            generation: runtimeGeneration,
-            state: client.storageStartup.snapshot ?? null,
-          },
-        });
-      }
     };
-    client.storageStartup.onDidChange(publishStorage);
-    publishStorage();
+    client.storageStartup.onDidChange(updateStorageIdleTimer);
+    updateStorageIdleTimer();
     if (this.idleTimeoutMs) {
       client.onPendingRequestsDrained(() => this.scheduleIdleReclaim(workspaceKey, managed));
     }
@@ -1790,7 +1774,6 @@ export class LingAgentProcessManager {
 
   disposeAll(): void {
     this.disposed = true;
-    this.storageStartupEmitter.dispose();
     this.abortAllPendingStarts();
     for (const managed of this.ownedProcesses) {
       this.recordTerminationIntent(managed, "manager-dispose");
@@ -1806,7 +1789,6 @@ export class LingAgentProcessManager {
       return this.disposeAllInFlight;
     }
     this.disposed = true;
-    this.storageStartupEmitter.dispose();
     this.abortAllPendingStarts();
 
     const managedProcesses = [...this.ownedProcesses];

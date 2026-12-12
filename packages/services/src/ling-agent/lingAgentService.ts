@@ -239,12 +239,9 @@ import type {
   LingAgentDescribePluginParams,
   LingAgentListMcpServerStatusesParams,
   LingAgentWorkspaceTarget,
-  LingAgentCuaPermissionObservation,
   LingAgentAttachmentBeginParams,
   LingAgentAttachmentChunkParams,
   LingAgentAttachmentReadParams,
-  LingAgentConversationAttachmentReadParams,
-  LingAgentConversationAttachmentStatParams,
   LingAgentAttachmentPreviewSourceParams,
   LingAgentAttachmentTerminalParams,
   LingAgentConversationCommandParams,
@@ -278,7 +275,6 @@ import {
   parseWorkspaceConfigTopic,
   conversationTopicWireCandidateSchema,
   conversationTelemetryFactSchema,
-  cuaPermissionObservationSchema,
   sessionsIndexTopic,
   sessionsIndexReconcileResultSchema,
   sessionsIndexTopicWireCandidateSchema,
@@ -293,10 +289,6 @@ import {
   v4AttachmentPreviewSourceResultSchema,
   v4AttachmentReadParamsSchema,
   v4AttachmentReadResultSchema,
-  v4ConversationAttachmentReadParamsSchema,
-  v4ConversationAttachmentReadResultSchema,
-  v4ConversationAttachmentStatParamsSchema,
-  v4ConversationAttachmentStatResultSchema,
   v4ConnectionFlowResultSchema,
   v4ConversationFileChangesResultSchema,
   v4ConversationFileRewindPreviewResultSchema,
@@ -315,8 +307,6 @@ import {
   workspaceConfigTopic,
   workspaceConfigTopicWireCandidateSchema,
   utf8JsonByteLength,
-  LING_ATTACHMENT_FAULT_CODES,
-  LingAttachmentFaultError,
   type CommandAck,
   type ConversationTopicWireCandidate,
   type ConversationTelemetryFact,
@@ -1201,7 +1191,6 @@ export function createLingAgentService(
   const pluginUiToolResultEmitter = new Emitter<
     PluginUiToolResultNotification & LingAgentWorkspaceTarget
   >();
-  const cuaPermissionObservationEmitter = new Emitter<LingAgentCuaPermissionObservation>();
   // sessions-index 帧 fan-out：与 conversation 同一 conversationFrame 通知，按 topic 前缀分流到此 emitter。
   const sessionsIndexFrameEmitters = new Map<string, Emitter<SessionsIndexTopicWireCandidate>>();
   // workspace-config 帧 fan-out：配置目录活性（task-index syncer 消费），同一通知按前缀分流。
@@ -2409,33 +2398,6 @@ export function createLingAgentService(
           }
           return;
         }
-        if (message.method === V4_NOTIFICATIONS.cuaPermissionObservation) {
-          const parsed = cuaPermissionObservationSchema.safeParse(message.params);
-          if (
-            parsed.success &&
-            !workspace.remoteSessionId &&
-            !(workspace.workspaceIdentity && isRemoteWorkspaceIdentity(workspace.workspaceIdentity))
-          ) {
-            cuaPermissionObservationEmitter.fire({
-              ...parsed.data,
-              workspacePath: workspace.workspacePath,
-              ...(workspace.workspaceIdentity
-                ? { workspaceIdentity: workspace.workspaceIdentity }
-                : {}),
-            });
-          } else if (!parsed.success) {
-            // 原因：权限观察会触发 renderer 副作用，未知字段必须 fail closed，不能宽松透传。
-            logger.warn(undefined, "丢弃无效 v4 CUA 权限观察", {
-              issues: parsed.error.issues.map((issue) => ({
-                code: issue.code,
-                message: issue.message,
-                path: issue.path.join("."),
-              })),
-              workspaceKey: resolveWorkspaceKey(workspace),
-            });
-          }
-          return;
-        }
 
         if (message.method === V4_NOTIFICATIONS.conversationFrame) {
           // 同一通知也载 sessions-index 帧，按 topic 前缀分流到列表 emitter
@@ -3466,7 +3428,6 @@ export function createLingAgentService(
     }
     conversationTelemetryFactEmitters.clear();
     contextComposition.dispose();
-    cuaPermissionObservationEmitter.dispose();
     pluginUiToolResultEmitter.dispose();
     for (const emitter of workspaceConfigFrameEmitters.values()) {
       emitter.dispose();
@@ -3548,20 +3509,8 @@ export function createLingAgentService(
   }
 
   const service: ILingAgentService & { disposeAllAndWait(): Promise<void> } = {
-    async prepareStorage(params) {
-      const client = await processManager.getClient(params);
-      wireClient(client, params, "chat");
-      await client.storageStartup.wait();
-    },
     async getStorageStartupState(params) {
       return processManager.getStorageStartupState(params);
-    },
-    onDynamicStorageStartupState(params) {
-      const workspaceKey = resolveWorkspaceKey(params);
-      return (listener) =>
-        processManager.onStorageStartupChanged((event) => {
-          if (event.workspaceKey === workspaceKey) listener(event.snapshot);
-        });
     },
     async initialize(params: LingAgentWorkspaceTarget): Promise<LingAgentInitializeResult> {
       const workspaceKey = resolveWorkspaceKey(params);
@@ -6056,50 +6005,6 @@ export function createLingAgentService(
       return client.request(V4_METHODS.attachmentRead, wireParams, v4AttachmentReadResultSchema);
     },
 
-    async conversationAttachmentReadV4(params: LingAgentConversationAttachmentReadParams) {
-      if (!readTrustedLingAgentV4Connection(params)) {
-        throw new LingAttachmentFaultError(
-          LING_ATTACHMENT_FAULT_CODES.shareReadConnectionUntrusted,
-        );
-      }
-      const wireParams = v4ConversationAttachmentReadParamsSchema.parse({
-        ...coldResumeWorkspace(params),
-        sessionId: params.sessionId,
-        ref: params.ref,
-        target: params.target,
-        attachmentIndex: params.attachmentIndex,
-        offset: params.offset,
-        limit: params.limit,
-      });
-      const client = await getReadOnlyClient(params);
-      return client.request(
-        V4_METHODS.conversationAttachmentRead,
-        wireParams,
-        v4ConversationAttachmentReadResultSchema,
-      );
-    },
-
-    async conversationAttachmentStatV4(params: LingAgentConversationAttachmentStatParams) {
-      if (!readTrustedLingAgentV4Connection(params)) {
-        throw new LingAttachmentFaultError(
-          LING_ATTACHMENT_FAULT_CODES.shareStatConnectionUntrusted,
-        );
-      }
-      const wireParams = v4ConversationAttachmentStatParamsSchema.parse({
-        ...coldResumeWorkspace(params),
-        sessionId: params.sessionId,
-        ref: params.ref,
-        target: params.target,
-        attachmentIndex: params.attachmentIndex,
-      });
-      const client = await getReadOnlyClient(params);
-      return client.request(
-        V4_METHODS.conversationAttachmentStat,
-        wireParams,
-        v4ConversationAttachmentStatResultSchema,
-      );
-    },
-
     async attachmentPreviewSourceV4(params: LingAgentAttachmentPreviewSourceParams) {
       const trusted = readTrustedLingAgentV4Connection(params);
       if (!trusted) throw new Error("fault.attachment.previewSourceConnectionUntrusted");
@@ -6261,14 +6166,6 @@ export function createLingAgentService(
         throw error;
       }
     },
-    async ensureSessionReady(params) {
-      const client = await getClient(params);
-      await client.sessionLifecycle.ensureReady(params.sessionId, buildWorkspaceRef(params));
-    },
-    async stopSessionRuntime(params) {
-      const client = await getClient(params);
-      await client.sessionLifecycle.stop(params.sessionId);
-    },
     async restartSessionRuntime(params) {
       const client = await getClient(params);
       try {
@@ -6299,9 +6196,6 @@ export function createLingAgentService(
 
     onDynamicPluginUiToolResult() {
       return pluginUiToolResultEmitter.event;
-    },
-    onDynamicCuaPermissionObservation() {
-      return cuaPermissionObservationEmitter.event;
     },
 
     // ── sessions-index 通道（列表活性）：复用 conversationSubscribe RPC，

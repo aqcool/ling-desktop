@@ -833,18 +833,6 @@ export function createLingAgentConnectionScope(
       assertReady();
       return base.attachmentReadV4(withTrustedConnection(params, forwardedConnection(params)));
     },
-    async conversationAttachmentReadV4(params) {
-      assertReady();
-      return base.conversationAttachmentReadV4(
-        withTrustedConnection(params, forwardedConnection(params)),
-      );
-    },
-    async conversationAttachmentStatV4(params) {
-      assertReady();
-      return base.conversationAttachmentStatV4(
-        withTrustedConnection(params, forwardedConnection(params)),
-      );
-    },
     async attachmentPreviewSourceV4(params) {
       assertReady();
       return base.attachmentPreviewSourceV4(
@@ -938,14 +926,6 @@ export function createLingAgentConnectionScope(
       if (role !== "terminal-client" || context.clientMode !== "desktop-continuous")
         return RpcEvent.None;
       return base.onDynamicPluginUiToolResult();
-    },
-    onDynamicCuaPermissionObservation() {
-      assertOpen();
-      // 权限弹窗是本地桌面副作用；手机 replay attachment 只能消费可恢复对话事实。
-      if (role !== "terminal-client" || context.clientMode !== "desktop-continuous") {
-        return RpcEvent.None;
-      }
-      return base.onDynamicCuaPermissionObservation();
     },
     async subscribeSessionsIndexV4(params) {
       assertReady();

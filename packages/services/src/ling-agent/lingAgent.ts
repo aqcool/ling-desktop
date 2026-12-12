@@ -102,7 +102,6 @@ import type {
   CommandsQueryResult,
   ConversationTopicWireCandidate,
   ConversationTelemetryFact,
-  CuaPermissionObservation,
   ConversationRowTarget,
   HelloMessage,
   SessionsIndexTopicWireCandidate,
@@ -112,8 +111,6 @@ import type {
   V4AttachmentCommitResult,
   V4AttachmentPreviewSourceResult,
   V4AttachmentReadResult,
-  V4ConversationAttachmentReadResult,
-  V4ConversationAttachmentStatResult,
   V4ConnectionFlowState,
   V4ConversationFileChangesResult,
   V4ConversationFileRewindPreviewResult,
@@ -232,8 +229,6 @@ export interface LingAgentRuntimeExitedEvent extends LingAgentWorkspaceTarget {
   cause?: "native_out_of_memory";
   exitedAt: number;
 }
-
-export type LingAgentCuaPermissionObservation = CuaPermissionObservation & LingAgentWorkspaceTarget;
 
 export interface LingAgentCreateSessionParams extends LingAgentWorkspaceTarget {
   projectId?: string | null;
@@ -529,20 +524,6 @@ export interface LingAgentAttachmentReadParams extends LingAgentSessionTarget {
   limit: number;
 }
 
-export interface LingAgentConversationAttachmentReadParams extends LingAgentSessionTarget {
-  ref: string;
-  target: ConversationRowTarget;
-  attachmentIndex: number;
-  offset: number;
-  limit: number;
-}
-
-export interface LingAgentConversationAttachmentStatParams extends LingAgentSessionTarget {
-  ref: string;
-  target: ConversationRowTarget;
-  attachmentIndex: number;
-}
-
 export interface LingAgentAttachmentPreviewSourceParams extends LingAgentSessionTarget {
   ref: string;
   target?: ConversationRowTarget;
@@ -617,14 +598,9 @@ export interface LingAgentStorageStartupSnapshot {
 }
 
 export interface ILingAgentService {
-  /** 控制面不需要账号或模型，且不发送普通协议请求。 */
-  prepareStorage(params: LingAgentWorkspaceTarget): Promise<void>;
   getStorageStartupState(
     params: LingAgentWorkspaceTarget,
   ): Promise<LingAgentStorageStartupSnapshot | null>;
-  onDynamicStorageStartupState(
-    params: LingAgentWorkspaceTarget,
-  ): Event<LingAgentStorageStartupSnapshot>;
   initialize(params: LingAgentWorkspaceTarget): Promise<LingAgentInitializeResult>;
   /**
    * 同步 App 全局运行时偏好到所有已活动 workspace；不得为此启动空闲 Agent。
@@ -918,19 +894,9 @@ export interface ILingAgentService {
   ): Promise<V4AttachmentPreviewSourceResult>;
   /** 已发送 image/video 只读分块查询；connection scope 注入可信 workspace 连接。 */
   attachmentReadV4(params: LingAgentAttachmentReadParams): Promise<V4AttachmentReadResult>;
-  /** Share 读取 userInput 附件，允许 text/plain 等非媒体类型。 */
-  conversationAttachmentReadV4(
-    params: LingAgentConversationAttachmentReadParams,
-  ): Promise<V4ConversationAttachmentReadResult>;
-  /** Share 选择阶段只读 userInput 附件元数据，不读取完整内容。 */
-  conversationAttachmentStatV4(
-    params: LingAgentConversationAttachmentStatParams,
-  ): Promise<V4ConversationAttachmentStatResult>;
   getSessionLifecycle(
     params: LingAgentSessionTarget,
   ): Promise<import("@ling/shared").SessionLifecycleSnapshot | null>;
-  ensureSessionReady(params: LingAgentSessionTarget): Promise<void>;
-  stopSessionRuntime(params: LingAgentSessionTarget): Promise<void>;
   restartSessionRuntime(params: LingAgentSessionTarget): Promise<void>;
   /** 独立于可被释放的 conversation publisher 的生命周期事实。 */
   onDynamicSessionLifecycle(
@@ -972,9 +938,6 @@ export interface ILingAgentService {
    * 带 usage 与首内容时间；按 querySource 区分主轮与旁路。旧 CLI 不发。
    */
   onDynamicModelRequestMetrics?(target: LingAgentWorkspaceTarget): Event<ModelRequestMetricsFact>;
-  /** Host 消费驻留 CLI 的闲时生命周期；不参与聊天快照恢复。 */
-  /** 当前窗口全部本地 live task 的 CUA 权限观察；历史、远程与 replayable 不在此事件面。 */
-  onDynamicCuaPermissionObservation(): Event<LingAgentCuaPermissionObservation>;
   /** 本地桌面窗口创建插件页面，不依赖 conversation 订阅。 */
   onDynamicPluginUiToolResult(): Event<
     PluginUiToolResultNotification & { workspacePath: string; workspaceIdentity?: string }

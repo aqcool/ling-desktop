@@ -150,7 +150,6 @@ export type {
   LingAgentAttachmentChunkParams,
   LingAgentAttachmentTerminalParams,
   LingAgentCreateSessionParams,
-  LingAgentCuaPermissionObservation,
   LingAgentInitializeResult,
   LingAgentStorageStartupSnapshot,
   LingAgentRuntimeExitedEvent,
