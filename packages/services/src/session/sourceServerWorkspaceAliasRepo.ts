@@ -1,5 +1,4 @@
 import { runTasksDatabaseMigrations } from "#src/session/tasksDatabase/migrations.js";
-import { cancelConflictingOffPeakBindings } from "#src/session/offPeakWorkspaceIdentityMigration.js";
 import { runSessionDatabaseIdentityMigration } from "@ling/shared/sqlite-migrations";
 /* eslint-disable max-lines -- R3 canonical alias、双库备份、ledger 与幂等合并属于同一迁移事务边界。 */
 import { createHash, randomUUID } from "node:crypto";
@@ -136,12 +135,7 @@ interface WorkspaceActivityDigestBaseline {
 
 type SessionConfigEntries = Map<string, { kind: "directory" } | { kind: "file"; content: Buffer }>;
 
-const WORKSPACE_PATH_TABLES = [
-  "tasks",
-  "task_group_members",
-  "automations",
-  "off_peak_tasks",
-] as const;
+const WORKSPACE_PATH_TABLES = ["tasks", "task_group_members"] as const;
 const MAX_FOLLOW_UP_MIGRATIONS = 3;
 
 interface ActiveWorkspaceMigration {
@@ -1567,22 +1561,12 @@ export class SourceServerWorkspaceAliasRepo {
         workspacePath,
         variant,
         version === 1
-          ? [
-              "tasks",
-              "task_group_members",
-              "task_group_view_node_orders",
-              "automations",
-              "automation_runs",
-              "off_peak_tasks",
-            ]
+          ? ["tasks", "task_group_members", "task_group_view_node_orders"]
           : [
               "tasks",
               "task_group_members",
               "task_group_workspace_bootstraps",
               "task_group_view_node_orders",
-              "automations",
-              "automation_runs",
-              "off_peak_tasks",
             ],
         version,
       );
@@ -1692,7 +1676,7 @@ export class SourceServerWorkspaceAliasRepo {
       for (const row of rows)
         if (isLegacyRemoteKey(row.workspace_key)) variants.add(row.workspace_key);
     }
-    for (const table of ["task_group_workspace_bootstraps", "automation_runs"] as const) {
+    for (const table of ["task_group_workspace_bootstraps"] as const) {
       if (!hasTable(taskDb, table) || !hasColumn(taskDb, table, "workspace_key")) continue;
       const rows = taskDb
         .prepare(`SELECT DISTINCT workspace_key FROM ${table} WHERE workspace_key LIKE 'remote:%'`)
@@ -1747,9 +1731,6 @@ export class SourceServerWorkspaceAliasRepo {
       "tasks",
       "task_group_members",
       "task_group_workspace_bootstraps",
-      "automations",
-      "automation_runs",
-      "off_peak_tasks",
     ] as const) {
       if (
         hasTable(taskDb, table) &&
@@ -2029,10 +2010,6 @@ export class SourceServerWorkspaceAliasRepo {
           }
         }
         this.migrateTaskNodeOrders(db, sourceKey, canonicalKey);
-        this.updateWorkspaceIdentityColumns(db, "automations", sourceKey, canonicalKey);
-        this.updateWorkspaceIdentityColumns(db, "automation_runs", sourceKey, canonicalKey);
-        cancelConflictingOffPeakBindings(db, sourceKey, canonicalKey, this.now());
-        this.updateWorkspaceIdentityColumns(db, "off_peak_tasks", sourceKey, canonicalKey);
       }
       db.exec("COMMIT");
     } catch (error) {
@@ -2070,25 +2047,6 @@ export class SourceServerWorkspaceAliasRepo {
         updateRow.run(canonicalNodeKey, row.node_key);
       }
     }
-  }
-
-  private updateWorkspaceIdentityColumns(
-    db: Database,
-    table: "automations" | "automation_runs" | "off_peak_tasks",
-    sourceKey: string,
-    canonicalKey: string,
-  ): void {
-    if (!hasTable(db, table) || !hasColumn(db, table, "workspace_key")) return;
-    if (hasColumn(db, table, "workspace_identity")) {
-      db.prepare(
-        `UPDATE ${table} SET workspace_key = ?, workspace_identity = ? WHERE workspace_key = ?`,
-      ).run(canonicalKey, canonicalKey, sourceKey);
-      return;
-    }
-    db.prepare(`UPDATE ${table} SET workspace_key = ? WHERE workspace_key = ?`).run(
-      canonicalKey,
-      sourceKey,
-    );
   }
 
   private findTaskIdentityConflicts(

@@ -1,93 +1,6 @@
-CREATE TABLE automation_runs (
-        run_id TEXT PRIMARY KEY,
-        automation_id TEXT NOT NULL,
-        workspace_key TEXT NOT NULL,
-        scheduled_at INTEGER,
-        trigger TEXT NOT NULL DEFAULT 'schedule',
-        model_selection TEXT,
-        dispatch_status TEXT NOT NULL DEFAULT 'claimed',
-        outcome TEXT,
-        session_id TEXT,
-        error TEXT,
-        attempts INTEGER NOT NULL DEFAULT 0,
-        created_at INTEGER NOT NULL,
-        updated_at INTEGER NOT NULL
-      );
-
-CREATE TABLE automations (
-        automation_id TEXT PRIMARY KEY,
-        title TEXT NOT NULL DEFAULT '',
-        cron_expr TEXT NOT NULL,
-        prompt TEXT NOT NULL,
-        model TEXT,
-        provider TEXT,
-        mode TEXT,
-        thought_level TEXT,
-        model_selection TEXT,
-        workspace_key TEXT NOT NULL,
-        workspace_path TEXT NOT NULL,
-        workspace_identity TEXT,
-        target_task_id TEXT,
-        bot_delivery_target TEXT,
-        location_kind TEXT NOT NULL DEFAULT 'local',
-        recurring INTEGER NOT NULL DEFAULT 1,
-        max_runs INTEGER,
-        end_at INTEGER,
-        schedule_rule TEXT,
-        schedule_edited_by_user INTEGER NOT NULL DEFAULT 0,
-        run_count INTEGER NOT NULL DEFAULT 0,
-        scheduled_run_count INTEGER NOT NULL DEFAULT 0,
-        enabled INTEGER NOT NULL DEFAULT 1,
-        lifecycle_status TEXT NOT NULL DEFAULT 'active',
-        next_run_at INTEGER,
-        last_run_at INTEGER,
-        running INTEGER NOT NULL DEFAULT 0,
-        claimed_at INTEGER,
-        dispatch_status TEXT NOT NULL DEFAULT 'idle',
-        dispatch_attempts INTEGER NOT NULL DEFAULT 0,
-        retry_at INTEGER,
-        last_error TEXT,
-        created_at INTEGER NOT NULL,
-        updated_at INTEGER NOT NULL
-      , project_id TEXT, host_id TEXT, additional_directories TEXT);
-
 CREATE TABLE hosts (
  host_id TEXT PRIMARY KEY, kind TEXT NOT NULL, target_json TEXT, membership_id TEXT,
  position INTEGER NOT NULL DEFAULT 0, last_connection_status TEXT, last_connection_error TEXT, last_opened_at INTEGER);
-
-CREATE TABLE off_peak_tasks (
-        off_peak_task_id   TEXT PRIMARY KEY,
-        server_ticket_id   TEXT,
-        title              TEXT NOT NULL DEFAULT '',
-        conversation_id    TEXT,
-        session_id         TEXT,
-        prompt             TEXT NOT NULL,
-        permission_mode    TEXT NOT NULL,
-        model              TEXT,
-        thought_level      TEXT,
-        model_selection    TEXT,
-        workspace_key      TEXT NOT NULL,
-        workspace_path     TEXT NOT NULL,
-        workspace_identity TEXT,
-        status             TEXT NOT NULL,
-        queued_at          INTEGER NOT NULL,
-        started_at         INTEGER,
-        ended_at           INTEGER,
-        failure_reason     TEXT,
-        files_changed      INTEGER,
-        settled_at         INTEGER,
-        history_deleted_at INTEGER,
-        registered_at      INTEGER,
-        schedulable        INTEGER NOT NULL DEFAULT 0,
-        queue_position     INTEGER,
-        next_poll_at       INTEGER,
-        claim_running      INTEGER NOT NULL DEFAULT 0,
-        claimed_at         INTEGER,
-        attempt_count      INTEGER NOT NULL DEFAULT 0,
-        last_error         TEXT,
-        created_at         INTEGER NOT NULL,
-        updated_at         INTEGER NOT NULL
-      , project_id TEXT, host_id TEXT, additional_directories TEXT);
 
 CREATE TABLE project_roots (
  project_id TEXT NOT NULL REFERENCES projects(project_id) ON DELETE CASCADE,
@@ -194,22 +107,6 @@ CREATE TABLE tasks (
 
 CREATE TABLE "tasks_schema_migration" (id text primary key, checksum text not null,  "time_applied" integer not null);
 
-CREATE INDEX idx_automation_runs_by_automation
-      ON automation_runs (automation_id, created_at DESC);
-
-CREATE INDEX idx_automations_due
-      ON automations (enabled, next_run_at);
-
-CREATE INDEX idx_automations_retry
-      ON automations (enabled, retry_at);
-
-CREATE INDEX idx_automations_target_task ON automations(target_task_id) WHERE target_task_id IS NOT NULL;
-
-CREATE INDEX idx_automations_workspace
-      ON automations (workspace_key);
-
-CREATE UNIQUE INDEX idx_off_peak_bound_active ON off_peak_tasks(workspace_key,session_id) WHERE session_id IS NOT NULL AND status NOT IN ('completed','failed','cancelled');
-
 CREATE INDEX idx_off_peak_pick
       ON off_peak_tasks (status, queued_at);
 
@@ -251,3 +148,4 @@ CREATE TRIGGER task_purge_insert_guard BEFORE INSERT ON tasks
 CREATE TRIGGER task_purge_restore_guard BEFORE UPDATE OF archived ON tasks
       WHEN new.archived=0 AND EXISTS(SELECT 1 FROM task_purge WHERE workspace_key=new.workspace_key AND task_id=new.task_id)
       BEGIN SELECT RAISE(ABORT, 'task.permanent-deletion-pending'); END;
+
