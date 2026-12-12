@@ -762,9 +762,7 @@ function createReportingRemoteLingTaskService<T extends object>(
           property === "listPinnedTasks" ||
           property === "listTaskList" ||
           property === "listArchivedTasks" ||
-          property === "getTaskMeta" ||
-          property === "getTaskSnapshot" ||
-          property === "getTaskSnapshotWithEtag") &&
+          property === "getTaskMeta") &&
         typeof value === "function"
       ) {
         return async (...args: unknown[]) => {

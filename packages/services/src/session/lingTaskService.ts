@@ -6,42 +6,19 @@ import type {
 /* eslint-disable max-lines -- Ling task wrapper service 接口集中承载 app/runtime API，拆散会让替换阶段更难追踪。 */
 import type { Event } from "@ling/rpc";
 import { ServiceChannels } from "@ling/shared";
-import type { CommandAck, CommandPayloadMap } from "@ling/shared/ling-protocol-v4";
 import { createServiceDescriptor } from "#src/descriptors.js";
 import type {
   LingImportSessionsResult,
   LingImportableSessionCandidate,
-  LingSessionCompactResult,
-  LingSessionGoalAction,
-  LingSessionGoalResult,
-  LingCodexConnectivityCheckResult,
-  LingSwitchAgentResult,
-  LingSyncTaskSessionBindingResult,
-  LingTaskCreateResult,
   LingTaskMeta,
-  LingStreamEvent,
   LingTaskMode,
   LingConfigOption,
   LingError,
-  LingAssistantMessageFeedback,
-  LingPromptAttachment,
   LingProvider,
   LingWorkspaceEvent,
   TraceId,
-  LingSessionFile,
-  LingAgentMcpServer,
   LingTaskSnapshot,
-  LingTaskSnapshotBody,
-  LingTaskSnapshotToolCallsSlice,
-  LingTaskSnapshotRefContent,
-  LingEnqueueTaskCommandResult,
-  LingCancelTaskCommandResult,
-  LingTaskClientMode,
-  LingTaskTokenUsageResult,
-  LingPermissionResponse,
   ModelSelection,
-  LingBackgroundTurnAttribution,
-  LingAutomationBotDeliveryTarget,
 } from "@ling/shared";
 import type {
   SessionMessageDeliveryResult,
@@ -200,180 +177,11 @@ export interface ILingTaskService {
     provider?: LingProvider;
   }): Promise<void>;
 
-  /** Codex 草稿态预热前的网络检查，用于提前提醒 chatgpt.com 不可达 */
-  checkCodexConnectivity(): Promise<LingCodexConnectivityCheckResult>;
-
-  // ---- Task/Session 管理 ----
-
-  /** 创建 Ling session 并同步 task 索引。 */
-  createTask(params: {
-    projectId?: string | null;
-    additionalDirectories?: string[];
-    workspacePath: string;
-    workspaceIdentity?: string;
-    provider?: LingProvider;
-    mode?: LingTaskMode;
-    /** 正式模型选择；产品提交边界固定后不再拆成 model/thoughtLevel。 */
-    modelSelection?: ModelSelection;
-    /** @deprecated 仅供尚未迁移的旧调用边界读取。 */
-    model?: string;
-    /** @deprecated 仅供尚未迁移的旧调用边界读取。 */
-    thoughtLevel?: string;
-    forkedFromTaskId?: string;
-    mcpServers?: LingAgentMcpServer[];
-    /** 定时任务派发时标记所属 automation，落 tasks-index 的 cron_automation_id 并归入 cron 分组。 */
-    automationId?: string;
-    /** 闲时任务派发时标记所属 off-peak 任务，落 tasks-index 的 off_peak_task_id。 */
-    offPeakTaskId?: string;
-    /**
-     * 无界面派发会先创建空 session，再立即发送首条 V4 输入。此时使用 deferred，
-     * 让输入 admission 在写 session_input 外键账本前先统一持久化 session 主记录。
-     */
-    deferPersistenceUntilFirstPrompt?: boolean;
-    /** Bot/host 使用 v4 原生 createSession 建立 draft，再配置并发送。 */
-    v4Create?: boolean;
-    permissionScope?: "session";
-  }): Promise<LingTaskCreateResult>;
-
-  /**
-   * 发送 prompt 到指定 task。
-   * v4 文本路径返回 sendText ACK（含 duplicate）；附件旧路径与旧版远端不返回 ACK。
-   */
-  sendPrompt(
-    params: {
-      taskId: string;
-      remoteSessionId?: string;
-      traceId: TraceId;
-      queryId?: string;
-      messageId?: string;
-      content: string;
-      attachments?: LingPromptAttachment[];
-      clientId?: string;
-      clientLabel?: string;
-      clientMode?: LingTaskClientMode;
-      /** 当前 turn 额外隐藏的工具；与 session/automation 自带的工具隔离规则合并。 */
-      toolDenylist?: string[];
-      /** Bot 来源 turn 的稳定回推地址；由 BotsService 注入，模型不可控。 */
-      botDeliveryTarget?: LingAutomationBotDeliveryTarget;
-      /** 标准模型选择；闲时任务同样经 Registry / ModelFactory 创建 Model。 */
-      modelSelection?: CommandPayloadMap["sendText"]["modelSelection"];
-      modelSelectionBasis?: CommandPayloadMap["sendText"]["modelSelectionBasis"];
-      /** 单次执行约束与动态鉴权；仅 idle start-now 接受，不进入普通队列。 */
-      modelExecution?: CommandPayloadMap["sendText"]["modelExecution"];
-    } & LingBackgroundTurnAttribution,
-  ): Promise<CommandAck | void>;
-
   deliverSessionMessage(
     request: SessionMessageSendRequested,
   ): Promise<SessionMessageDeliveryResult>;
 
   sendSessionMessageDeliveryResult(result: SessionMessageDeliveryResult): Promise<void>;
-
-  /** 把 task runtime command 提交给 host；返回后代表 owner host 已接收。 */
-  enqueueTaskCommand(params: {
-    workspacePath: string;
-    workspaceIdentity?: string;
-    taskId: string;
-    commandId: string;
-    traceId: TraceId;
-    queryId?: string;
-    type: "send_prompt";
-    content: string;
-    attachments?: LingPromptAttachment[];
-    clientId?: string;
-    clientLabel?: string;
-    /** 定时任务派发经 host command queue 延后执行时也必须保留 automation 上下文。 */
-    automationId?: string;
-    ownerRunId?: TraceId;
-  }): Promise<LingEnqueueTaskCommandResult>;
-
-  promoteTaskCommand(params: {
-    workspacePath: string;
-    workspaceIdentity?: string;
-    taskId: string;
-    commandId: string;
-    ownerRunId: TraceId;
-    clientMode: LingTaskClientMode;
-  }): Promise<LingEnqueueTaskCommandResult>;
-
-  cancelTaskCommand(params: {
-    workspacePath: string;
-    workspaceIdentity?: string;
-    taskId: string;
-    commandId: string;
-    ownerRunId?: TraceId;
-    clientMode: LingTaskClientMode;
-  }): Promise<LingCancelTaskCommandResult>;
-
-  /** 停止当前正在进行的生成 */
-  stopGeneration(params: {
-    taskId: string;
-    workspacePath?: string;
-    workspaceIdentity?: string;
-    runId?: TraceId;
-    /** CLI activeWorks 中观察到的执行身份，防止迟到停止误杀新轮。 */
-    expectedForegroundExecutionId?: string;
-  }): Promise<void>;
-
-  /** 执行 agent 内建 /compact 命令；手机 replayable 仍经 shared host 路由。 */
-  compactSession(params: {
-    taskId: string;
-    workspacePath?: string;
-    workspaceIdentity?: string;
-    inputId?: string;
-    instructions?: string;
-    expectedRevision?: number;
-  }): Promise<LingSessionCompactResult>;
-
-  /** 执行 agent 内建 /goal 命令；不要把 /goal 当普通正文 prompt 发送。 */
-  goalSession(params: {
-    taskId: string;
-    workspacePath?: string;
-    workspaceIdentity?: string;
-    inputId?: string;
-    action: LingSessionGoalAction;
-    objective?: string;
-    expectedRevision?: number;
-  }): Promise<LingSessionGoalResult>;
-
-  /** 响应权限请求 */
-  respondPermission(params: {
-    taskId: string;
-    workspacePath?: string;
-    workspaceIdentity?: string;
-    runId?: TraceId;
-    requestId: string;
-    optionId: string;
-    response: LingPermissionResponse;
-  }): Promise<boolean>;
-
-  /** 响应用户问答请求（Elicitation） */
-  respondElicitation(params: {
-    taskId: string;
-    workspacePath?: string;
-    workspaceIdentity?: string;
-    runId?: TraceId;
-    requestId: string;
-    action: "accept" | "decline" | "cancel";
-    content?: Record<string, unknown>;
-    clientMode?: LingTaskClientMode;
-  }): Promise<boolean>;
-
-  /** 恢复已有 task（复用 workspace 级 agent 进程，如无则创建，再执行 session/load） */
-  resumeTask(params: {
-    taskId: string;
-    workspacePath: string;
-    workspaceIdentity?: string;
-    additionalDirectories?: string[];
-    mode?: LingTaskMode;
-    model?: string;
-    thoughtLevel?: string;
-    /** 定时任务派发时恢复已有 targetTaskId，沿用 automation 工具面隔离。 */
-    automationId?: string;
-    /** 闲时续跑恢复 pre-会话时补写 off-peak 标记（新会话在 createTask 已盖章）。 */
-    offPeakTaskId?: string;
-    mcpServers?: LingAgentMcpServer[];
-  }): Promise<LingTaskMeta>;
 
   /** 列出 workspace 下所有已持久化的 task */
   listTasks(params: {
@@ -390,7 +198,7 @@ export interface ILingTaskService {
     workspaceIdentity?: string;
   }): Promise<LingTaskMeta[]>;
 
-  /** 读取 workspace 下已删除 task id；供闲时绑定会话与 Bots tombstone 判断 session 是否已删除 */
+  /** 读取 workspace 下已删除 task id，供侧栏过滤软删除会话。 */
   listDeletedTaskIds(params: {
     workspacePath: string;
     workspaceIdentity?: string;
@@ -398,16 +206,6 @@ export interface ILingTaskService {
 
   /** 永久删除的最小凭据；供新 attachment 清理离线期间遗留的客户端内容。 */
   listPermanentlyDeletedTaskIds?(params: {
-    workspacePath: string;
-    workspaceIdentity?: string;
-  }): Promise<string[]>;
-
-  /**
-   * 读取 workspace 下仍在运行（sessions-index phase 非终态）的 task id。
-   * tasks-index 只镜像 CLI 的 last_outcome，行上的 status 永远不会是 running，
-   * 运行中判断必须来自 syncer 的实时活动集合。
-   */
-  listActiveTaskIds(params: {
     workspacePath: string;
     workspaceIdentity?: string;
   }): Promise<string[]>;
@@ -424,105 +222,12 @@ export interface ILingTaskService {
     workspaceIdentity?: string;
   }): Promise<LingTaskMeta[]>;
 
-  /** 读取单个 task 的本地持久化快照，用于历史任务首屏展示 */
-  getTaskSnapshot(params: {
-    taskId: string;
-    workspacePath: string;
-    workspaceIdentity?: string;
-    messageLimit?: number;
-    byteBudget?: number;
-    toolLimit?: number;
-    clientMode?: LingTaskClientMode;
-    resumeModelPolicy?: "task-index" | "ui-resolved-only";
-    model?: string;
-    thoughtLevel?: string;
-  }): Promise<LingTaskSnapshot | null>;
-
-  /** 读取 task 快照并携带 ETag，支持 if-none-match 语义减少重复大包传输。 */
-  getTaskSnapshotWithEtag(params: {
-    taskId: string;
-    workspacePath: string;
-    workspaceIdentity?: string;
-    messageLimit?: number;
-    ifNoneMatch?: string;
-    byteBudget?: number;
-    toolLimit?: number;
-    clientMode?: LingTaskClientMode;
-    resumeModelPolicy?: "task-index" | "ui-resolved-only";
-    model?: string;
-    thoughtLevel?: string;
-  }): Promise<LingTaskSnapshotWithEtagResult>;
-
-  /** 按 bodyRef 读取被首屏预算裁剪的大消息完整正文。 */
-  getTaskSnapshotBody(params: {
-    taskId: string;
-    workspacePath: string;
-    workspaceIdentity?: string;
-    refId: string;
-  }): Promise<LingTaskSnapshotBody | null>;
-
-  /** 按 ref 读取被首屏预算裁剪的工具或文件变更完整字段。 */
-  getTaskSnapshotRef(params: {
-    taskId: string;
-    workspacePath: string;
-    workspaceIdentity?: string;
-    refId: string;
-  }): Promise<LingTaskSnapshotRefContent | null>;
-
-  /** 按 message + 下标范围补拉 tools 切片，用于远控首屏按条数裁剪后的增量加载。 */
-  getTaskSnapshotToolCallsSlice(params: {
-    taskId: string;
-    workspacePath: string;
-    workspaceIdentity?: string;
-    messageIndex: number;
-    startToolIndex: number;
-    limit: number;
-  }): Promise<LingTaskSnapshotToolCallsSlice | null>;
-
   /** 读取单个 task 的轻量 meta（不包含 messages/fileChanges），用于标题/provider 等展示兜底 */
   getTaskMeta(params: {
     taskId: string;
     workspacePath: string;
     workspaceIdentity?: string;
   }): Promise<LingTaskMeta | null>;
-
-  /** 读取当前 active task 内存态的配置选项，不做 workspace 预热兜底 */
-  getTaskConfigOptions(params: { taskId: string }): Promise<LingConfigOption[]>;
-
-  /** 读取绑定 Session 的原模型选择；不从候选菜单反推，不做有效解析或写入。 */
-  getTaskModelSelection(params: { taskId: string }): Promise<ModelSelection | null>;
-
-  /** 持久化用户对 assistant 回复的本地反馈；不会注入 provider 上下文。 */
-  setAssistantMessageFeedback(params: {
-    taskId: string;
-    workspacePath: string;
-    workspaceIdentity?: string;
-    turnIndex: number;
-    feedback: LingAssistantMessageFeedback | null;
-  }): Promise<LingSessionFile>;
-
-  /**
-   * 补齐 task 已存在的 provider session，使其覆盖当前 canonical task 的完整对话边界。
-   * 这里只负责补齐原生日志，不负责切换当前 active provider。
-   */
-  syncTaskSessionBinding(params: {
-    workspacePath: string;
-    workspaceIdentity?: string;
-    taskId: string;
-    provider: LingProvider;
-    validate?: boolean;
-  }): Promise<LingSyncTaskSessionBindingResult>;
-
-  /**
-   * 在同一个 task 内切换当前 active provider。
-   * 当前支持 `claude` / `codex` / `gemini` 作为切换目标。
-   */
-  switchAgent(params: {
-    workspacePath: string;
-    workspaceIdentity?: string;
-    taskId: string;
-    provider: LingProvider;
-  }): Promise<LingSwitchAgentResult>;
 
   /** 扫描可导入的 Claude 原生 session；可选按 workspace 过滤。 */
   scanImportableClaudeSessions(params: {
@@ -542,28 +247,11 @@ export interface ILingTaskService {
   /** 切换 task 模式 */
   setMode(params: { taskId: string; mode: LingTaskMode }): Promise<void>;
 
-  /** 切换 configOption（模型、思考级别等），返回更新后的完整 configOptions 列表 */
-  setConfigOption(params: {
-    taskId: string;
-    traceId: TraceId;
-    configId: string;
-    value: string;
-  }): Promise<LingConfigOption[]>;
-
   /** 切换模型，返回服务端 authoritative configOptions */
   setModel(params: {
     taskId: string;
     traceId: TraceId;
     modelSelection: ModelSelection;
-  }): Promise<LingConfigOption[]>;
-
-  /** 定时任务派发专用：收敛模型、Think 和权限模式，并让 V4 conversation 投影同步更新。 */
-  setAutomationSessionConfig(params: {
-    taskId: string;
-    traceId: TraceId;
-    modelSelection: ModelSelection;
-    thoughtLevel?: string;
-    mode?: LingTaskMode;
   }): Promise<LingConfigOption[]>;
 
   /** 获取 workspace + provider 对应的主配置文件路径 */
@@ -597,13 +285,6 @@ export interface ILingTaskService {
     /** 最多返回的调用条数（按时间倒序保留最近 N 条），默认 200。 */
     limit?: number;
   }): Promise<LingModelTrajectory>;
-
-  /** 从 agent usage 数据库读取某个 task/session 的累计模型 token 用量。 */
-  getTaskTokenUsage(params: {
-    taskId: string;
-    workspacePath: string;
-    workspaceIdentity?: string;
-  }): Promise<LingTaskTokenUsageResult>;
 
   /** 获取 task 持久化快照文件路径（统一为 {taskId}.json，软删除例外为 .deleted.json） */
   getTaskSessionFilePath(params: {
@@ -706,39 +387,7 @@ export interface ILingTaskService {
     workspaceIdentity?: string;
   }): Promise<LingTaskMeta>;
 
-  /** 基于 source task 的会话配置新建一个空白分支，用于重新编辑某条用户输入。 */
-  branchTaskFromPrompt(params: {
-    workspacePath: string;
-    workspaceIdentity?: string;
-    sourceTaskId: string;
-  }): Promise<LingTaskCreateResult>;
-
   // ---- 流式事件 ----
-
-  /** 订阅指定 task 的流式更新（ProxyChannel 动态事件） */
-  onDynamicStreamEvent(taskId: string): Event<LingStreamEvent>;
-
-  /**
-   * 订阅指定 task 的终态结果（succeeded / failed / stopped）。
-   * 基于 task index 的常开 session 订阅，不依赖 renderer 是否正在观看该 task，
-   * 因此后台派发（如定时任务）也能可靠拿到终态。用于回写 automation_runs.outcome。
-   */
-  onDynamicTaskTerminalOutcome(taskId: string): Event<LingTaskTerminalOutcome>;
-
-  /**
-   * 订阅指定 task 的输入就绪边界。sendPrompt 只返回远端 ACK，不能用它判断 Agent 已空闲；
-   * Host runtime 回收必须等本事件，避免关闭 workspace 时中断仍在运行的 Agent。
-   */
-  onDynamicTaskReady(taskId: string): Event<LingTaskReadyOutcome>;
-
-  /** 订阅指定 workspace + task 的流式更新，用于避免同 taskId 跨 workspace 串流。 */
-  onDynamicTaskEvent(params: {
-    workspacePath: string;
-    workspaceIdentity?: string;
-    taskId: string;
-    clientId?: string;
-    deliveryKind?: "continuous" | "bot-channel-continuous" | "replayable" | "mixed";
-  }): Event<LingStreamEvent>;
 
   /**
    * 订阅 workspace 级别的异步通知（如预热阶段 Agent 推送的 slash commands、configOptions）。
