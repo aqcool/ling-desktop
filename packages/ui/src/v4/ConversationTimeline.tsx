@@ -2108,7 +2108,9 @@ function ConversationTimelineImpl({
                   "pointer-events-auto relative z-10 w-full shrink-0",
                   contentWidthClassName,
                   // 浮窗形态下输入框外壳就是浮窗最外层，不留内边距。
-                  !centeredEmptyLayout && !floatingComposerDock && "px-2",
+                  // 修复底部阴影截断：AIComposer 外框带有 ring-4 与底部阴影，sticky bottom-0 时
+                  // 紧贴滚动容器底边会被裁平，这里补齐 pb-3 为底部圆角与阴影留出呼吸空间。
+                  !centeredEmptyLayout && !floatingComposerDock && "px-2 pb-3",
                 )}
               >
                 <div data-v4-back-to-bottom-anchor="composer-dock" className="relative">
