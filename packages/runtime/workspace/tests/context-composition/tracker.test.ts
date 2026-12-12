@@ -1,6 +1,6 @@
 // 修订号 tracker（spec §4 第 4 类）：tools/zcode-cli/docs/design/v2/model/context-composition.md §3.4。
 import { describe, expect, it } from "vitest";
-import { V4_NOTIFICATIONS } from "@zcode/shared/zcode-protocol-v4";
+import { V4_NOTIFICATIONS } from "@ling/shared/zcode-protocol-v4";
 import {
   ContextCompositionRevisionTracker,
   getContextCompositionTracker,

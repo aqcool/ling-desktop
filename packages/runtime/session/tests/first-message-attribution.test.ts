@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SessionId, SessionStorePort } from "@zcode/contracts";
+import type { SessionId, SessionStorePort } from "@ling/contracts";
 import { readFirstMessageAttribution } from "../src/runtime/methods/input-intent-persistence.js";
 
 describe("持久接纳首条身份", () => {

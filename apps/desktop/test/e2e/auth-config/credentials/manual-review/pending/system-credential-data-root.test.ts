@@ -4,7 +4,7 @@ import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { AsyncEntry } from "@napi-rs/keyring";
-import { TID_LOGIN_TRIGGER } from "@zcode/shared/test-ids";
+import { TID_LOGIN_TRIGGER } from "@ling/shared/test-ids";
 import { reloadElectronSessionPreservingBrowserProfile } from "#e2e/helpers/e2e-electron-reload";
 import { clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 

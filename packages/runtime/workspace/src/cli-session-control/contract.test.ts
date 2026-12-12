@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SessionStorePort } from "@zcode/contracts";
+import type { SessionStorePort } from "@ling/contracts";
 import { composeCliSessionControl } from "./contract.example.js";
 
 describe("independent CLI runtime contract", () => {

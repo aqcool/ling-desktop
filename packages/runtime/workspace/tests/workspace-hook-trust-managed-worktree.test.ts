@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { InMemoryWorkspaceHookPolicyProvider } from "@zcode/session-runtime";
-import { buildRemoteWorkspaceIdentity } from "@zcode/shared";
+import { InMemoryWorkspaceHookPolicyProvider } from "@ling/session-runtime";
+import { buildRemoteWorkspaceIdentity } from "@ling/shared";
 import {
   grantWorkspaceHookTrust,
   inspectWorkspaceHookTrust,

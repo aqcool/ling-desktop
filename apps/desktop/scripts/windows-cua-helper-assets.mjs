@@ -17,7 +17,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { collectRuntimeModuleClosureEntries } from "./runtime-dependency-closure.mjs";
 import { resolveSharpRuntimePackageNames } from "./sharp-package-assets.mjs";
 
-const EXPECTED_PACKAGE_NAME = "@zcode/zcode-cua";
+const EXPECTED_PACKAGE_NAME = "@ling/zcode-cua";
 const RUNTIME_MANIFEST = "runtime-manifest.json";
 const MODULE_TYPE_PACKAGE_JSON = "package.json";
 const REMOVE_DIRECTORY_OPTIONS = {
@@ -957,7 +957,7 @@ export async function prepareWindowsCuaHelperAssets({
     // package.json 都会禁用探测，fork 将以 SyntaxError exit 1 变成 broker_unavailable。
     // 在运行时根落一份显式 module 声明，让 entry 的模块类型不依赖探测、不受外部目录影响。
     const moduleTypePackageJson = {
-      name: "@zcode/zcode-cua-helper-runtime",
+      name: "@ling/zcode-cua-helper-runtime",
       version: producerContract.packageVersion,
       type: "module",
       private: true,

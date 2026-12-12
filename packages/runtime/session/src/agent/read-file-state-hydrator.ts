@@ -3,7 +3,7 @@ import type {
   MessagePart,
   MessageWithParts,
   ToolPart,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   parseReadFileStateMetadata,
   type PersistedReadFileStateTool,

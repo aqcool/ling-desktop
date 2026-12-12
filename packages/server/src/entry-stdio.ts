@@ -1,18 +1,18 @@
-import { migrateApplicationStorage, createSettingService } from "@zcode/services/node";
+import { migrateApplicationStorage, createSettingService } from "@ling/services/node";
 import {
   disposeServiceResourcesAndWait,
   getAppConfigDir,
   getCredentialsFilePath,
-} from "@zcode/services/node";
+} from "@ling/services/node";
 import {
   ZCODE_VERSION,
   SERVICE_AUTHORITY_MODE_ENV,
   formatLogPrefix,
   formatZodError,
   helloAckMessageSchema,
-} from "@zcode/shared";
-import type { HelloMessage, HelloAckMessage } from "@zcode/shared";
-import { prepareServerCredentialStorage } from "@zcode/shared/credential-security";
+} from "@ling/shared";
+import type { HelloMessage, HelloAckMessage } from "@ling/shared";
+import { prepareServerCredentialStorage } from "@ling/shared/credential-security";
 import { createStdioServer } from "./stdio.js";
 import { registerStdioProcessLifecycle } from "./stdio-lifecycle.js";
 import { createStdioServices } from "./stdioServices.js";

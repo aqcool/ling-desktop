@@ -10,7 +10,7 @@ import {
   TID_V4_STOP,
   TID_V4_COMPOSER_INPUT,
   TID_V4_COMPOSER_SEND,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData, switchToWorkspaceRendererWindow } from "#e2e/helpers/desktop-app";
 import { reloadElectronSessionPreservingBrowserProfile } from "#e2e/helpers/e2e-electron-reload";
 import {

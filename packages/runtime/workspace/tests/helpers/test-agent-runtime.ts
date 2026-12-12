@@ -19,8 +19,8 @@ import {
   type ModelRequest,
   type ModelResult,
   type ModelSelection,
-} from "@zcode/contracts";
-import { AgentRuntime, type AgentRuntimeConfig, type AgentRuntimeDeps } from "@zcode/session-runtime";
+} from "@ling/contracts";
+import { AgentRuntime, type AgentRuntimeConfig, type AgentRuntimeDeps } from "@ling/session-runtime";
 
 type RuntimeModelFactory = NonNullable<AgentRuntimeDeps["modelFactory"]>;
 type RuntimeModelFactoryInput = Parameters<RuntimeModelFactory>[0];

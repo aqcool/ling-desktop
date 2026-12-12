@@ -1,8 +1,8 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { releaseControlledReplay } from "#e2e/helpers/controlled-replay";
-import { parseRemoteWorkspaceIdentity } from "@zcode/shared";
-import { TID_V4_COMPOSER_INPUT } from "@zcode/shared/test-ids";
+import { parseRemoteWorkspaceIdentity } from "@ling/shared";
+import { TID_V4_COMPOSER_INPUT } from "@ling/shared/test-ids";
 import { clearAppData, waitForWorkspaceApp } from "#e2e/helpers/desktop-app";
 import {
   refreshSeededOpenAIProvidersThroughSettings,

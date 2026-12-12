@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import type { ZCodePromptAttachment } from "@zcode/shared";
-import { PROTOCOL_V4_LIMITS, type AttachmentRef } from "@zcode/shared/zcode-protocol-v4";
+import type { ZCodePromptAttachment } from "@ling/shared";
+import { PROTOCOL_V4_LIMITS, type AttachmentRef } from "@ling/shared/zcode-protocol-v4";
 import type { IZCodeAgentService, ZCodeAgentSessionTarget } from "#src/zcode-agent/zcodeAgent.js";
 
 const CHUNK_BYTES = 384 * 1024;

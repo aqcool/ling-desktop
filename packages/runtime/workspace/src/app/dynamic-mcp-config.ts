@@ -2,11 +2,11 @@ import { join } from "node:path";
 import {
   createDynamicMcpConfigSource,
   type McpConfigurationSourceOptions,
-} from "@zcode/adapters/mcp";
-import { resolvePath, type ConfigResult } from "@zcode/adapters/config";
-import { discoverWorkspaceHookConfigPathsAsync } from "@zcode/shared/workspace-hook-discovery";
-import type { AgentRuntimeConfig } from "@zcode/session-runtime";
-import type { Logger, McpServerConfig, PluginLoadOutcome } from "@zcode/contracts";
+} from "@ling/adapters/mcp";
+import { resolvePath, type ConfigResult } from "@ling/adapters/config";
+import { discoverWorkspaceHookConfigPathsAsync } from "@ling/shared/workspace-hook-discovery";
+import type { AgentRuntimeConfig } from "@ling/session-runtime";
+import type { Logger, McpServerConfig, PluginLoadOutcome } from "@ling/contracts";
 import type { ZCodeAppOptions } from "./types.js";
 import { getPluginStorageRoot } from "./paths.js";
 import { DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS } from "./official-plugin-definitions.js";

@@ -1,5 +1,5 @@
-import type { ProviderSettingsView } from "@zcode/services";
-import { type ZCodeProviderAccountAccess, zcodeProviderAccountAccessSchema } from "@zcode/shared";
+import type { ProviderSettingsView } from "@ling/services";
+import { type ZCodeProviderAccountAccess, zcodeProviderAccountAccessSchema } from "@ling/shared";
 
 export interface EntitledAccountProviderAccess {
   readonly providerId: string;

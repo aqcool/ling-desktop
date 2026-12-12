@@ -20,7 +20,7 @@ import {
   SessionEventType,
   STREAM_RECOVERY_DISCARDED_ERROR_NAME,
   STREAM_RECOVERY_DISCARDED_FINISH,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type {
   AutomationPort,
   CreateSessionInput,
@@ -50,7 +50,7 @@ import type {
   ToolArtifactWriteRequest,
   TodoItem,
   UpdateSessionInput,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { MessageHistoryImpl, type RuntimeMessageEntry } from "../src/agent/message-history.js";
 import { hydrateMessageHistoryFromSession } from "../src/agent/session-history-hydrator.js";

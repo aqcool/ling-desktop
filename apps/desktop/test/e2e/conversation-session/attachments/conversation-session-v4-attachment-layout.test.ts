@@ -3,7 +3,7 @@ import {
   TID_V4_COMPOSER,
   TID_V4_COMPOSER_INPUT,
   TID_V4_ROW_ATTACHMENTS,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import {
   beginFirstV4UserQueryEdit,

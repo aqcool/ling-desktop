@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- workspace 模型协议与兼容请求处理仍集中在本文件。 */
-import { createInMemorySessionEventStore } from "@zcode/adapters/storage";
-import type { ModelSelection } from "@zcode/contracts";
+import { createInMemorySessionEventStore } from "@ling/adapters/storage";
+import type { ModelSelection } from "@ling/contracts";
 import {
   ZCODE_REPLY_LANGUAGE_REQUEST_TIMEOUT_MS,
   zcodeProtocolMethods,
@@ -8,7 +8,7 @@ import {
   zcodeSessionReadReplyLanguageResultSchema,
   zcodeWorkspaceReadPresentationParamsSchema,
   type ZCodeWorkspaceRef,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type { ZCodeApp, ZCodeAppOptions } from "../app/types.js";
 import { listProtocolSlashCommands } from "./slash-commands.js";
 import {
@@ -18,8 +18,8 @@ import {
   type ZCodeProtocolSessionRecord,
 } from "./server-types.js";
 import { createProviderRuntimeHeadersPort } from "./provider-runtime-headers.js";
-import { offPeakLifecycleNotificationSchema } from "@zcode/shared";
-import { V4_NOTIFICATIONS } from "@zcode/shared/zcode-protocol-v4";
+import { offPeakLifecycleNotificationSchema } from "@ling/shared";
+import { V4_NOTIFICATIONS } from "@ling/shared/zcode-protocol-v4";
 
 export async function readWorkspacePresentation(
   context: ZCodeProtocolAgentServerContext,

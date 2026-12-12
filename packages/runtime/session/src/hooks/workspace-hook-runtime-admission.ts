@@ -4,7 +4,7 @@ import type {
   WorkspaceHookReasonCode,
   WorkspaceHookScriptEntry,
   WorkspaceHookSecurityRevision,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { WorkspaceHookTrustCoordinator } from "./workspace-hook-trust-coordinator.js";
 import {
   emitWorkspaceHookTelemetry,

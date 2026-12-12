@@ -1,4 +1,4 @@
-import type { WebFetchRedirect } from "@zcode/contracts";
+import type { WebFetchRedirect } from "@ling/contracts";
 
 export interface CachedFetchContent {
   artifactPath?: string;

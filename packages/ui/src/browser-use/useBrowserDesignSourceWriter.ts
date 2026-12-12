@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import type { IFileService } from "@zcode/services";
+import type { IFileService } from "@ling/services";
 import {
   locateSourceCssVariable,
   locateSourceElement,
@@ -7,7 +7,7 @@ import {
   rewriteSourceElement,
   type DesignRuntimeCommand,
   type DesignSelectedElement,
-} from "@zcode/design-runtime";
+} from "@ling/design-runtime";
 import { fileUrlToLocalPath, liveReloadPathKey } from "@/browser-use/useBrowserFileLiveReload.js";
 import { toast } from "@/components/ui/toast.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

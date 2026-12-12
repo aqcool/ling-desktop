@@ -4,7 +4,7 @@ import {
   ZCODE_CUA_OFFICIAL_PLUGIN_ID,
   ZCODE_CUA_PLUGIN_AUTHORITY_ENV_KEY,
   ZCODE_PLUGIN_ID_ENV_KEY,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { createToolRegistry, registerMcpTools, traceContextToLogContext } from "../deps.js";
 import type {
   McpConnectionSnapshot,
@@ -29,14 +29,14 @@ import { resolveToolSearchMode } from "../../tool/search/exposure.js";
 import { collectToolSearchHistory } from "../../tool/search/history.js";
 import { sanitizeMcpDiagnostic } from "../../tool/search/mcp-diagnostics.js";
 import type { RegularTurnLoopState } from "./turn-loop-state.js";
-import type { ToolSearchExecutionContext, WaitForMcpServersOutput } from "@zcode/contracts";
+import type { ToolSearchExecutionContext, WaitForMcpServersOutput } from "@ling/contracts";
 import {
   WAIT_FOR_MCP_SERVERS_TOOL_NAME,
   resolveMcpToolVisibility,
   type McpToolDefinition,
   type McpServerToolSnapshot,
   type PluginReferenceCatalog,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 /** WaitForMcpServers 等目标离开连接状态的上限。 */
 const MCP_SERVER_WAIT_MS = 5_000;

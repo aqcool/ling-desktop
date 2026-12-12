@@ -10,14 +10,14 @@
 // 运行时证据：Main 日志（fixture 的 E2E_APPROVALS_*）、Window Host 项目树、磁盘上的文件、审计文件、对话框 DOM、截图。
 import { access, cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join, normalize, resolve } from "node:path";
-import { ServiceChannels } from "@zcode/shared";
-import { EXTENSION_SESSION_CONSENT_REVISION } from "@zcode/shared/extension-host";
+import { ServiceChannels } from "@ling/shared";
+import { EXTENSION_SESSION_CONSENT_REVISION } from "@ling/shared/extension-host";
 import {
   TID_CONFIRM_DIALOG_CONFIRM,
   TID_EXTENSION_GRANT_DIALOG,
   TID_SIDE_PANE_EXTENSION_GRANT,
-} from "@zcode/shared/test-ids";
-import type { ProjectTree } from "@zcode/services";
+} from "@ling/shared/test-ids";
+import type { ProjectTree } from "@ling/services";
 import { DEFAULT_WORKSPACE, clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 import { resolveE2ERuntimeRoot, resolveE2EStorageRoot } from "#e2e/helpers/e2e-runtime-paths";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart-runtime";

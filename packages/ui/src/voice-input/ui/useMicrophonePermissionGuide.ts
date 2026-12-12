@@ -15,7 +15,7 @@
  *   避免同时调用 askForMediaAccess；结果以重新授权的返回值为准。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DesktopCommandIds } from "@zcode/shared";
+import { DesktopCommandIds } from "@ling/shared";
 import { toast } from "@/components/ui/toast.js";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

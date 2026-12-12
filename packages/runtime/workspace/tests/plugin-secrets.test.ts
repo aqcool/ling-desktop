@@ -20,9 +20,9 @@ vi.mock("node:os", async (importOriginal) => {
   return { ...actual, homedir: () => FAKE_HOME };
 });
 
-import { createConfig } from "@zcode/adapters/config";
-import type { Logger } from "@zcode/contracts";
-import { zcodePluginsListResultSchema } from "@zcode/shared";
+import { createConfig } from "@ling/adapters/config";
+import type { Logger } from "@ling/contracts";
+import { zcodePluginsListResultSchema } from "@ling/shared";
 import { resolveStartupPlugins } from "../src/app/startup-marks.js";
 import type { ZCodeAppOptions } from "../src/app/types.js";
 import {

@@ -2,14 +2,14 @@ import {
   createLocalServices,
   getCredentialsFilePath,
   type ZCodeAgentCommandResolver,
-} from "@zcode/services/node";
-import { createServerCredentialCipher } from "@zcode/shared/credential-security";
+} from "@ling/services/node";
+import { createServerCredentialCipher } from "@ling/shared/credential-security";
 import {
   parseServiceAuthorityMode,
   ZCODE_REMOTE_HTTP_PROXY_ENV_KEY,
   ZCODE_REMOTE_NO_PROXY_ENV_KEY,
   ZCODE_REMOTE_RUNTIME_NETWORK_AUTHORITY_ENV_KEY,
-} from "@zcode/shared";
+} from "@ling/shared";
 
 export interface CreateStdioServicesOptions {
   env?: Record<string, string | undefined>;

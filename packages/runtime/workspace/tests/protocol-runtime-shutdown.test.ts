@@ -3,8 +3,8 @@ import { ProtocolRuntimeResources } from "../src/zcode-protocol/runtime-resource
 import { cleanupProtocolRuntime } from "../src/zcode-protocol/runtime-cleanup.js";
 import { acquireProtocolStartupResource } from "../src/zcode-protocol/startup-resource.js";
 import { createFakeApp } from "./helpers/fake-zcode-app.js";
-import type { Logger } from "@zcode/contracts";
-import { createInMemorySessionEventStore } from "@zcode/adapters/storage";
+import type { Logger } from "@ling/contracts";
+import { createInMemorySessionEventStore } from "@ling/adapters/storage";
 import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
 
 afterEach(() => {

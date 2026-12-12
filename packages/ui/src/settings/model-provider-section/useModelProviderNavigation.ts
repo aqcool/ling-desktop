@@ -6,12 +6,12 @@ import type {
   ProviderFamilyConnectionSelection,
   ProviderFamilyConnectionSelectionSettings,
   ProviderFamilyDomain,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
   isStartPlanModelProviderId,
   resolveModelProviderFamilySpecByProviderId,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import {
   type CodingPlanEntitlementState,

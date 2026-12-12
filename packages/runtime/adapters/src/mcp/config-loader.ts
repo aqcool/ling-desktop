@@ -6,8 +6,8 @@ import type {
   McpServerConfig,
   PluginMetadata,
   PluginDiagnostic,
-} from "@zcode/contracts";
-import { DefaultRuntimeConfig } from "@zcode/contracts";
+} from "@ling/contracts";
+import { DefaultRuntimeConfig } from "@ling/contracts";
 import {
   readPluginSecretsFile,
   resolvePluginSecretOverrides,

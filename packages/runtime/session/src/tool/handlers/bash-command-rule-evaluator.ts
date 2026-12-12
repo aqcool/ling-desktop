@@ -1,4 +1,4 @@
-import type { PermissionRuleBehavior, PermissionRuleValue } from "@zcode/contracts";
+import type { PermissionRuleBehavior, PermissionRuleValue } from "@ling/contracts";
 import { wildcardToRegExp } from "../../permission/rule-matching.js";
 
 export interface BashRuleEvaluationInput {

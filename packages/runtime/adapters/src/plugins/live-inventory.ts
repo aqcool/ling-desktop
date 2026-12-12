@@ -1,12 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
-import type { Logger, PluginMetadata, RuntimeConfigPatch } from "@zcode/contracts";
+import type { Logger, PluginMetadata, RuntimeConfigPatch } from "@ling/contracts";
 import {
   ConfigScope,
   DefaultRuntimeConfig,
   ZCODE_INLINE_PLUGIN_MARKETPLACE,
   ZCODE_OFFICIAL_PLUGIN_MARKETPLACE,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createPrioritizedConfig, mergeConfigs } from "../config/config-merger.js";
 import {
   getProjectConfigBaseDir,

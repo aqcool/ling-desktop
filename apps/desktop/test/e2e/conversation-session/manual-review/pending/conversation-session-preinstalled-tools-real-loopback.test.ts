@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import type {
   PreinstalledToolResource,
   PreinstalledToolsState,
-} from "@zcode/shared/preinstalled-tools";
+} from "@ling/shared/preinstalled-tools";
 import {
   countUpstreamRequests,
   getLatestUpstreamToolResultByToolCallId,

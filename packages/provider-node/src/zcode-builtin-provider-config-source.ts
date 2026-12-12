@@ -8,8 +8,8 @@ import {
   type ProviderSiteMatchConfigRule,
   type ProviderConfigLayerSnapshot,
   type ProviderSource,
-} from "@zcode/provider";
-import { atomicWritePrivateTextFile, withFileLock } from "@zcode/shared/node";
+} from "@ling/provider";
+import { atomicWritePrivateTextFile, withFileLock } from "@ling/shared/node";
 import {
   decodeZCodeBuiltinRelease,
   encodeZCodeBuiltinRelease,

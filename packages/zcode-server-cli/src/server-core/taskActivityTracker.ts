@@ -1,11 +1,11 @@
-import type { SourceServerRunningTask } from "@zcode/shared";
-import { Emitter, type Event, type IDisposable } from "@zcode/rpc";
+import type { SourceServerRunningTask } from "@ling/shared";
+import { Emitter, type Event, type IDisposable } from "@ling/rpc";
 import type {
   IZCodeAgentService,
   ZCodeAgentRuntimeLifecycleEvent,
   ZCodeAgentWorkspaceTarget,
-} from "@zcode/services";
-import type { ConversationTelemetryInput } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/services";
+import type { ConversationTelemetryInput } from "@ling/shared/zcode-protocol-v4";
 
 export interface TaskActivityTracker extends IDisposable {
   readonly onDidChangeRunningTaskCount: Event<number>;

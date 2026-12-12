@@ -2,7 +2,7 @@ import {
   ModelFailureReason,
   type ModelApiErrorPhase,
   type ModelFailureExceptionKind,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 import {
   findProviderBusinessError,

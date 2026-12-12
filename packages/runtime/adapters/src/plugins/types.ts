@@ -8,7 +8,7 @@ import type {
   PluginManifest,
   PluginSource,
   SkillRoot,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 export interface PluginCandidate {
   defaultEnabled: boolean;

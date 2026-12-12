@@ -9,8 +9,8 @@ import {
   TID_CHAT_MODEL_GUIDE,
   TID_CHAT_MODEL_SELECT_TRIGGER,
   TID_V4_COMPOSER,
-} from "@zcode/shared/test-ids";
-import { encodeCustomModelValue } from "@zcode/shared";
+} from "@ling/shared/test-ids";
+import { encodeCustomModelValue } from "@ling/shared";
 import {
   clearAppData,
   DEFAULT_WORKSPACE,

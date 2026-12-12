@@ -17,7 +17,7 @@ import {
   type AgentOutput,
   type SessionId,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { TASK_TOOL_NAME } from "../compat.js";
 import { canReadBackgroundOutputFile } from "../executor/background-task-output.js";
 import { truncateMiddleForModel } from "../result-persistence-format.js";

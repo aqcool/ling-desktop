@@ -21,7 +21,7 @@ import {
   type ZCodePermissionOption,
   type ZCodePermissionRequest,
   type ZCodeProvider,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { resolveModeOptionIcon } from "@/chat-input-toolbar/display.js";
 import {
   DropdownMenu,
@@ -34,7 +34,7 @@ import {
   MAX_PERMISSION_FEEDBACK_CHARS,
   PERMISSION_FULL_ACCESS_OPTION_ID,
   PERMISSION_GUARDED_OPTION_ID,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { ActionButton, Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import { Textarea } from "@/components/ui/textarea.js";

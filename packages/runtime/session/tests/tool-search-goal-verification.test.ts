@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { createSessionId, type Model, type ModelRequest } from "@zcode/contracts";
+import { createSessionId, type Model, type ModelRequest } from "@ling/contracts";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import { piHistory } from "../../adapters/tests/pi-capture.js";
 import type { AgentRuntimeInternal } from "../src/runtime/internal.js";

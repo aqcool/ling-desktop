@@ -7,7 +7,7 @@ import {
   ZCODE_CUA_OFFICIAL_PLUGIN_ID,
   ZCODE_CUA_PLUGIN_AUTHORITY_ENV_KEY,
   ZCODE_PLUGIN_ID_ENV_KEY,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   ModelTransportKind,
   SessionEventType,
@@ -24,7 +24,7 @@ import {
   type PermissionBrokerRequest,
   type SessionEventStorePort,
   type SessionId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import { createTestModelFactory } from "./test-runtime-model.js";

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { InMemoryWorkspaceHookPolicyProvider } from "@zcode/session-runtime";
+import { InMemoryWorkspaceHookPolicyProvider } from "@ling/session-runtime";
 import { grantWorkspaceHookTrustForProtocol } from "../src/zcode-protocol/workspace-hook-trust.js";
 import { notifyWorkspaceHookTrustGrantSessions } from "../src/zcode-protocol/server.js";
 

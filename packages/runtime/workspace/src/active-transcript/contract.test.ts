@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MessageId, MessageWithParts, SessionInfo } from "@zcode/contracts";
+import type { MessageId, MessageWithParts, SessionInfo } from "@ling/contracts";
 import { projectActiveSessionMessages } from "./index.js";
 
 const message = (id: string, role: "user" | "assistant"): MessageWithParts =>

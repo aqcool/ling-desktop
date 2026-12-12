@@ -8,8 +8,8 @@ import type {
   BuiltInSubagentModelOverrideParams,
   PluginSubagentModelOverrideParams,
   SubagentsListMode,
-} from "@zcode/shared";
-import { ServiceChannels } from "@zcode/shared";
+} from "@ling/shared";
+import { ServiceChannels } from "@ling/shared";
 import { createServiceDescriptor } from "../descriptors.js";
 
 export interface ISubagentsService {

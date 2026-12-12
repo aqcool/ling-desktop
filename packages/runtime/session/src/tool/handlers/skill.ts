@@ -14,7 +14,7 @@ import {
   type SkillContent,
   type SkillPort,
   type SkillRuntimeInput,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { levenshteinDistance } from "../levenshtein.js";
 import type {
   DynamicWorkflowToolSurfaceDeferral,

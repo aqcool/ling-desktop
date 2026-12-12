@@ -6,7 +6,7 @@ import {
   TID_V4_FORK,
   TID_V4_FORK_HERE,
   TID_V4_FORK_TO_WORKTREE,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { Button } from "@/components/ui/button.js";
 import {
   DropdownMenu,

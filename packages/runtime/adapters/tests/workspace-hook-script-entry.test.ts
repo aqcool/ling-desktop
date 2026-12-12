@@ -12,7 +12,7 @@ import {
   readWorkspaceHookScriptStates,
   resolveWorkspaceHookRuntimeRoot,
   type WorkspaceHookDefinition,
-} from "@zcode/shared/workspace-hook-discovery";
+} from "@ling/shared/workspace-hook-discovery";
 
 /**
  * D24（ZP-20261110-06）：Trust 绑定直接入口脚本内容。

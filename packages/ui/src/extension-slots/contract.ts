@@ -10,8 +10,8 @@ import type {
   StaticSlotItem,
   StaticView,
   WorkspaceRef,
-} from "@zcode/shared/extension-host";
-import type { ModelSelection, ZCodePluginMentionItem } from "@zcode/shared";
+} from "@ling/shared/extension-host";
+import type { ModelSelection, ZCodePluginMentionItem } from "@ling/shared";
 import type { DraftPluginUiOpenRequest } from "@/plugin-ui/contract.js";
 
 // extension-slots 的公开契约（docs/plugins/extension-host.md §4、§6、§16.1）。

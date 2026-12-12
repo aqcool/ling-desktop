@@ -6,7 +6,7 @@ import {
   type HookExecutionDescriptor,
   type HookInput,
   type Logger,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { matchesHookMatcher } from "./output.js";
 import type { HookRegistration, HookRunAdmissionDecision, HookRunOptions } from "./types.js";
 

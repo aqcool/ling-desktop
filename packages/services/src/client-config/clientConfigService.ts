@@ -7,7 +7,7 @@ import {
   type ClientConfigResponse,
   type ClientConfigSnapshot,
   type ZCodeJwtTokenResolver,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import type { IClientConfigService } from "./clientConfig.js";
 

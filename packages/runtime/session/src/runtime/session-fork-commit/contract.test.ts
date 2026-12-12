@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSessionId } from "@zcode/contracts";
+import { createSessionId } from "@ling/contracts";
 import { prepareForkIdentityExample } from "./contract.example.js";
 
 describe("session fork commit contract", () => {

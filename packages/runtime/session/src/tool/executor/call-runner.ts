@@ -1,4 +1,4 @@
-import { toolSearchNameForMode } from "@zcode/contracts";
+import { toolSearchNameForMode } from "@ling/contracts";
 import { resolveDeferredToolCall } from "../deferred-call.js";
 import {
   CoreErrorType,
@@ -10,7 +10,7 @@ import {
   modelMessageContentToText,
   traceContextToLogContext,
   type SessionEvent,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 const OFFICIAL_CUA_FRAME_MODEL_CONTENT_PROTECTION = "official-cua-frame" as const;
 const containsOfficialCuaImageRefCredentialText = (_text: string) => false;
 import {
@@ -18,7 +18,7 @@ import {
   prepareInitialToolExecutionInput,
 } from "../input-normalization.js";
 import { hasOfficialCuaFrameAuthority } from "../../mcp/image-normalization.js";
-import type { SkillTelemetryMetadata } from "@zcode/contracts";
+import type { SkillTelemetryMetadata } from "@ling/contracts";
 import type { ToolExecutionContext, ToolExecutionResult } from "../types.js";
 import type { ToolEntry } from "../types.js";
 import type { BackgroundTaskTracker } from "./background-tasks.js";

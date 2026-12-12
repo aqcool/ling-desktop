@@ -7,30 +7,30 @@ import {
   createCliSessionControlRuntime,
   type CliSessionControlRuntime,
 } from "../cli-session-control/index.js";
-import type { SessionControlBinding } from "@zcode/session-runtime/session-control";
+import type { SessionControlBinding } from "@ling/session-runtime/session-control";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import {
   createInMemorySessionEventStore,
   createNodeToolArtifactStore,
-} from "@zcode/adapters/storage";
-import { createNodeLoggerFactory } from "@zcode/adapters/logging";
+} from "@ling/adapters/storage";
+import { createNodeLoggerFactory } from "@ling/adapters/logging";
 import {
   createConfigWithPluginMigrations,
   resolvePath,
   resolveWorkspaceHookTrustIdentityForWorkspace,
-} from "@zcode/adapters/config";
+} from "@ling/adapters/config";
 import {
   createNodeExecutionAdapter,
   resolveEffectiveBashShellSelection,
-} from "@zcode/adapters/exec";
-import { createNodeFileSystemAdapter } from "@zcode/adapters/fs";
-import { createNodeWebFetchHttpClientAdapter } from "@zcode/adapters/http";
-import { createJimpImageProcessorAdapter } from "@zcode/adapters/image";
-import { createPopplerPdfDocumentAdapter } from "@zcode/adapters/pdf";
-import { createNodeSessionMailboxAdapter } from "@zcode/adapters/mailbox";
-import { createNodeContextSourceAdapter } from "@zcode/adapters/context";
-import { createMcpAdapter } from "@zcode/adapters/mcp";
+} from "@ling/adapters/exec";
+import { createNodeFileSystemAdapter } from "@ling/adapters/fs";
+import { createNodeWebFetchHttpClientAdapter } from "@ling/adapters/http";
+import { createJimpImageProcessorAdapter } from "@ling/adapters/image";
+import { createPopplerPdfDocumentAdapter } from "@ling/adapters/pdf";
+import { createNodeSessionMailboxAdapter } from "@ling/adapters/mailbox";
+import { createNodeContextSourceAdapter } from "@ling/adapters/context";
+import { createMcpAdapter } from "@ling/adapters/mcp";
 import {
   AgentRuntime,
   normalizeAgentProfiles,
@@ -38,7 +38,7 @@ import {
   buildPluginReferenceCatalog,
   type AmendWorkflowRunSettingsInput,
   type ResumeSessionResult,
-} from "@zcode/session-runtime";
+} from "@ling/session-runtime";
 import {
   createRootTraceContext,
   traceContextToLogContext,
@@ -49,15 +49,15 @@ import {
   SessionEventType,
   type ExecutionShellSelection,
   type MessageId,
-} from "@zcode/contracts";
-import { isRemoteWorkspaceIdentity, resolveZCodeRuntimeEnv } from "@zcode/shared";
+} from "@ling/contracts";
+import { isRemoteWorkspaceIdentity, resolveZCodeRuntimeEnv } from "@ling/shared";
 import {
   ZCODE_ATTACHMENT_FAULT_CODES,
   ZCodeAttachmentFaultError,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 
-import { resolveSharedZCodeCredentialsPath } from "@zcode/adapters/auth";
-import { createNetworkProxyFetch } from "@zcode/adapters/model";
+import { resolveSharedZCodeCredentialsPath } from "@ling/adapters/auth";
+import { createNetworkProxyFetch } from "@ling/adapters/model";
 import { createModelAdapter } from "../model-factory.js";
 import { StartupTimer, startupNow } from "../startup-logging.js";
 import { scheduleStartupLogRetentionCleanup } from "../log-retention.js";
@@ -875,7 +875,7 @@ export async function createZCodeApp(options: ZCodeAppOptions): Promise<ZCodeApp
             if (access.type !== "subscription-oauth")
               return runDesktopSession(input, api, persisted, undefined, agentDir);
             if (!options.piCredentialStore) throw new Error("Desktop credential bridge unavailable");
-            const { createPiSubscription } = await import("@zcode/provider-node/pi-auth");
+            const { createPiSubscription } = await import("@ling/provider-node/pi-auth");
             const pi = createPiSubscription({
               providerId: input.model.providerId,
               vendor: access.vendor,

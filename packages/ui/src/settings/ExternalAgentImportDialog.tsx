@@ -28,7 +28,7 @@ import type {
   SettingsSyncSourceSkillSummary,
   SettingsSyncSourceRootSummary,
   SettingsSyncSourceScope,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { cn } from "@/components/lib/utils.js";
 import { Badge } from "@/components/ui/badge.js";
@@ -48,7 +48,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select.js";
-import type { ISettingsSyncService } from "@zcode/services";
+import type { ISettingsSyncService } from "@ling/services";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
 

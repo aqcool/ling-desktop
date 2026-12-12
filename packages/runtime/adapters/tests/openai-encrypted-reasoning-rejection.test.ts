@@ -1,6 +1,6 @@
 import { HttpFailure } from "./provider-errors.js";
 import { describe, expect, it } from "vitest";
-import type { ModelInputMessage } from "@zcode/contracts";
+import type { ModelInputMessage } from "@ling/contracts";
 import { ProviderBusinessError } from "../src/model/model-execution.js";
 import {
   isOpenAiEncryptedReasoningRejection,

@@ -1,4 +1,4 @@
-import { sortByCompleteIndex, type ToolSearchExecutionContext } from "@zcode/contracts";
+import { sortByCompleteIndex, type ToolSearchExecutionContext } from "@ling/contracts";
 import { createPartId, SessionEventType, TurnMachineImpl } from "../deps.js";
 import type {
   MessageId,

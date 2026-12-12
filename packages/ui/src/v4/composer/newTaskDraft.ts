@@ -1,6 +1,6 @@
 import type { ComposerInitialConfig } from "@/store/zcodeSessionStoreTypes.js";
-import type { ModelSelection } from "@zcode/shared/model-selection";
-import type { ModelSelectionView } from "@zcode/services";
+import type { ModelSelection } from "@ling/shared/model-selection";
+import type { ModelSelectionView } from "@ling/services";
 import { readComposerRecent, resolveDraftInitialModelSelection } from "@/lib/composerRecent.js";
 import {
   readV4ComposerDraft,

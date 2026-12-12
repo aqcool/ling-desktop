@@ -6,17 +6,17 @@ import {
   createConfig,
   ZCodeConfigFileSchema,
   type ConfigFactoryOptions,
-} from "@zcode/adapters/config";
-import { resolveWorkspaceHookTrustStorePath } from "@zcode/adapters/storage";
+} from "@ling/adapters/config";
+import { resolveWorkspaceHookTrustStorePath } from "@ling/adapters/storage";
 import type {
   McpPort,
   McpServerConfig,
   McpServerStatus,
   WorkspaceMcpAdmissionUpdatedPayload,
-} from "@zcode/contracts";
-import { sanitizeHookDisplayText } from "@zcode/session-runtime";
-import { normalizeMcpStdioCommand } from "@zcode/shared";
-import { atomicWritePrivateTextFile, withFileLock } from "@zcode/shared/node";
+} from "@ling/contracts";
+import { sanitizeHookDisplayText } from "@ling/session-runtime";
+import { normalizeMcpStdioCommand } from "@ling/shared";
+import { atomicWritePrivateTextFile, withFileLock } from "@ling/shared/node";
 import type { WorkspaceMcpTrustContract, WorkspaceMcpTrustReview } from "./contract.js";
 
 export type { WorkspaceMcpTrustContract, WorkspaceMcpTrustReview } from "./contract.js";

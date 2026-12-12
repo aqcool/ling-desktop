@@ -5,7 +5,7 @@ export { ArchiveManagement } from "@/project-sidebar/ArchiveManagement.js";
 export { ProjectManagement } from "@/project-sidebar/ProjectManagement.js";
 import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { ScrollFadeViewport } from "@/components/ui/scroll-fade-viewport.js";
-import { TID_SIDEBAR } from "@zcode/shared/test-ids";
+import { TID_SIDEBAR } from "@ling/shared/test-ids";
 import { remoteHostIdFromWorkspaceIdentity } from "@/project-sidebar/contract.js";
 import type {
   ProjectSidebarProps,

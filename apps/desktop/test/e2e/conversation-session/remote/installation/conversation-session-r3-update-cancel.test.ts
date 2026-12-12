@@ -4,13 +4,13 @@ import {
   parseRemoteWorkspaceIdentity,
   type SourceServerManagementSnapshot,
   type SourceServerOperationLog,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   TID_CONFIRM_DIALOG_CONFIRM,
   TID_SETTINGS_SECTION_NAV,
   TID_TASK_SETTINGS_BUTTON,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { reloadElectronSessionPreservingBrowserProfile } from "#e2e/helpers/e2e-electron-reload";
 import {
   clearAppData,

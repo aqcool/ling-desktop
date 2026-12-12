@@ -2,16 +2,16 @@ import {
   createModel as createExecutableModel,
   type PiModelAdapter,
   type CreatePiModelOptions,
-} from "@zcode/adapters/model";
+} from "@ling/adapters/model";
 import { afterEach } from "vitest";
-import { type ModelEvent, type ModelRequest, type ModelResult } from "@zcode/contracts";
+import { type ModelEvent, type ModelRequest, type ModelResult } from "@ling/contracts";
 import {
   ModelConfig,
   ModelOptionSpecsConfig,
   ModelPropertiesConfig,
   ProviderRegistry,
   type Provider,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { createZCodeApp } from "../../src/app/create-app.js";
 import type { ZCodeApp, ZCodeAppOptions } from "../../src/app/types.js";
 import { createApiKeyProviderConfig } from "../provider-config-fixtures.js";

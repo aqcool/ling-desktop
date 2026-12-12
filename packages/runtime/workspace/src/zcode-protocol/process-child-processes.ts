@@ -1,5 +1,5 @@
-import type { McpTrackedProcess } from "@zcode/adapters";
-import type { ZCodeProcessChildProcessesResult } from "@zcode/shared";
+import type { McpTrackedProcess } from "@ling/adapters";
+import type { ZCodeProcessChildProcessesResult } from "@ling/shared";
 import { resolveOfficialPluginNameByHostMcpServerName } from "../app/official-plugin-definitions.js";
 
 /**

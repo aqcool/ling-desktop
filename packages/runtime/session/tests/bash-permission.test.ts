@@ -10,7 +10,7 @@ import {
   type ExecutionPort,
   type ExecutionShellSelection,
   type SessionEvent,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   defaultPermissionConfig,
   PermissionService,

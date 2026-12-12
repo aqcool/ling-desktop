@@ -5,12 +5,12 @@ import type {
   WorkspaceHookPolicy,
   WorkspaceHookTrustRecord,
   WorkspaceHookTrustState,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   WORKSPACE_HOOK_STATE_ADMISSION_MAP,
   isWorkspaceHookScriptUnavailable,
   workspaceHookEffectiveStateSchema,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { WorkspaceHookTrustStoreStatus } from "./workspace-hook-trust-types.js";
 
 export function evaluateWorkspaceHookEntry(input: {

@@ -1,4 +1,4 @@
-import { getGenUiOutputDirectory } from "@zcode/shared/node";
+import { getGenUiOutputDirectory } from "@ling/shared/node";
 import type { AgentRuntimeInternal } from "../internal.js";
 
 /**

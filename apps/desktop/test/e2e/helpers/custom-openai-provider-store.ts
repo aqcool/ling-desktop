@@ -8,8 +8,8 @@ import {
   ProviderApiConfig,
   ProviderConfig,
   type ProviderConfigLayerSnapshot,
-} from "@zcode/provider";
-import { NodePersonalProviderConfigRepository } from "@zcode/provider-node";
+} from "@ling/provider";
+import { NodePersonalProviderConfigRepository } from "@ling/provider-node";
 import {
   createE2EProviderModelSnapshot,
   getE2EAppDataPaths,

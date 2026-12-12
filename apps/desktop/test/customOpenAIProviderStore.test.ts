@@ -7,8 +7,8 @@ import {
   ProviderConfigMap,
   ProviderConfigResolver,
   ProviderRegistry,
-} from "@zcode/provider";
-import { decodeProviderConfigFile } from "@zcode/provider-node";
+} from "@ling/provider";
+import { decodeProviderConfigFile } from "@ling/provider-node";
 
 describe("custom OpenAI Provider E2E seed", () => {
   afterEach(() => {

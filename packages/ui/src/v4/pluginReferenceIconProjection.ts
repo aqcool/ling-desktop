@@ -1,6 +1,6 @@
 import { resolvePluginIconSource } from "@/lib/pluginIconSource.js";
-import type { ZCodePluginReferenceCatalogEntry } from "@zcode/shared";
-import type { ConversationRowsPartition } from "@zcode/shared/zcode-protocol-v4";
+import type { ZCodePluginReferenceCatalogEntry } from "@ling/shared";
+import type { ConversationRowsPartition } from "@ling/shared/zcode-protocol-v4";
 import { memoizeByRows, type ConversationStoreStatus } from "@/v4/conversationProjectionStore.js";
 
 export function isSessionPluginCatalogReady(

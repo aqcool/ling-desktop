@@ -8,8 +8,8 @@ import {
   type MessageWithParts,
   type SessionEvent,
   type SessionInfo,
-} from "@zcode/contracts";
-import { getConversationMessageProjectionPolicy } from "@zcode/shared";
+} from "@ling/contracts";
+import { getConversationMessageProjectionPolicy } from "@ling/shared";
 
 /**
  * 与产品对话界面同一判据：只保留真实用户输入、可见回复和时间线事件。

@@ -1,6 +1,6 @@
 import type { Message } from "@earendil-works/pi-ai";
 import type { AgentSession } from "@earendil-works/pi-coding-agent";
-import type { MessageId, ModelInputMessage, ModelMessageContentBlock } from "@zcode/contracts";
+import type { MessageId, ModelInputMessage, ModelMessageContentBlock } from "@ling/contracts";
 
 // 供桌面遥测和消息投影使用。实际发送的消息仍来自 Pi 的 context 与 convertToLlm。
 export function projectPiMessages(messages: readonly Message[]): ModelInputMessage[] {

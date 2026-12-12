@@ -14,7 +14,7 @@ import {
   TID_V4_COMPOSER_VOICE_PERMISSION_RELAUNCH,
   TID_V4_COMPOSER_VOICE_WAVEFORM,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   clickTestIdByDom,
   readSettings,

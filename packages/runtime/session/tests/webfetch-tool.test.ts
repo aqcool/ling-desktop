@@ -9,7 +9,7 @@ import {
   type HttpClientResponse,
   type Model,
   type SessionEvent,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   clearWebFetchCacheForTests,
   webFetchHandler,

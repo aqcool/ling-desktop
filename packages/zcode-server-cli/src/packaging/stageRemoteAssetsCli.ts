@@ -57,13 +57,13 @@ async function main(): Promise<void> {
   };
   const versionReleaseDir = join(repoRoot, "apps/desktop/mock-cdn/releases", version);
   await beginSourceServerRemoteReleaseGeneration({ versionReleaseDir });
-  await run("pnpm", ["--filter", "@zcode/server-cli", "build"], repoRoot, env);
+  await run("pnpm", ["--filter", "@ling/server-cli", "build"], repoRoot, env);
   for (const [index, target] of targets.entries()) {
     await run(
       "pnpm",
       [
         "--filter",
-        "@zcode/server-cli",
+        "@ling/server-cli",
         "exec",
         "tsx",
         "src/packaging/stageCli.ts",

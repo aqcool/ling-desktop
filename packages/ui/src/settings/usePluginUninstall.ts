@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
-import type { ZCodeInstalledPluginSummary, ZCodePluginInfo } from "@zcode/shared";
-import type { IPluginManagementService } from "@zcode/services";
+import type { ZCodeInstalledPluginSummary, ZCodePluginInfo } from "@ling/shared";
+import type { IPluginManagementService } from "@ling/services";
 import { usePluginManagementStore } from "@/store/pluginManagementStore.js";
 
 interface UsePluginUninstallInput {

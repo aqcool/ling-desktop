@@ -7,7 +7,7 @@ import {
   TID_V4_COMPOSER_EDIT_CANCEL,
   TID_V4_EDIT_REWIND_WORKSPACE,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { Button } from "@/components/ui/button.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

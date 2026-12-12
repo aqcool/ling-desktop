@@ -1,5 +1,5 @@
-import { PLUGIN_DISCOVERY_INPUT } from "@zcode/contracts";
-import { parseRuntimeInputPresentation } from "@zcode/contracts";
+import { PLUGIN_DISCOVERY_INPUT } from "@ling/contracts";
+import { parseRuntimeInputPresentation } from "@ling/contracts";
 import {
   unpublishedPermissionGrants,
   recoverPendingPermissionGrant,

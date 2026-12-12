@@ -16,7 +16,7 @@ import {
   TID_V4_WORKSPACE_HOOK_PENDING_TRIGGER,
   TID_WORKTREE_TOGGLE,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,

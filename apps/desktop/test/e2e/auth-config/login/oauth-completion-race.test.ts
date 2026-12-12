@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { createSystemCredentialCipher } from "@zcode/shared/credential-security";
+import { createSystemCredentialCipher } from "@ling/shared/credential-security";
 import { watch } from "node:fs";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PlatformChannels } from "@zcode/shared";
+import { PlatformChannels } from "@ling/shared";
 import {
   TID_OAUTH_LOGIN_BUTTON,
   TID_OAUTH_ERROR,
@@ -13,7 +13,7 @@ import {
   TID_LOGIN_TRIGGER,
   TID_LOGIN_MENU_ITEM,
   TID_LOGIN_REGION_SWITCH,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   clearAppData,
   clickTestIdByDom,

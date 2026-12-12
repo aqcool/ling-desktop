@@ -1,20 +1,20 @@
 import { SuggestionPreviewScope } from "@/components/kokonutui/ai-suggestions.js";
 import { GitBranchActionsHost } from "@/GitBranchSwitcher.js";
-import { completeNewModelSelection } from "@zcode/provider";
+import { completeNewModelSelection } from "@ling/provider";
 import { useSubagents } from "@/hooks/useSubagents.js";
 import { ToolPresentationCapabilitiesProvider } from "@/ToolCallBlocks/presentationCapabilities.js";
 import { V4_PRIMARY_PANE_ID } from "@/v4/paneLayoutStore.js";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
 import { useSessionRuntimeRestart } from "@/app-shell/useWorkspaceSessionReload.js";
 import { useShallow } from "zustand/react/shallow";
-import { remoteHostIdFromWorkspaceIdentity } from "@zcode/shared";
+import { remoteHostIdFromWorkspaceIdentity } from "@ling/shared";
 import { useRemoteConversationAvailable } from "@/v4/RemoteConversationAvailability.js";
 import {
   createRemoteWorkspaceDisconnectedError,
   getRemoteConnectionFailureCode,
 } from "@/lib/remoteWorkspaceServiceError.js";
 import { resolveSelectionSideInheritedModel } from "@/lib/selectionSideInheritedModel.js";
-import type { SessionCreateSource } from "@zcode/shared";
+import type { SessionCreateSource } from "@ling/shared";
 /* oxlint-disable eslint(max-lines) -- SessionPane 是单 pane 竖切的命令编排收口（订阅/发送/停止/fork/edit/retry/queue/slash 全集），与旧 ChatView 同粒度；HEAD 已超限（693 行计数），拆散命令组会打散 dispatchCommand/snapshotRef 的闭包纪律。 */
 import { useOptionalProjectDirectoryActions } from "@/project-sidebar/index.js";
 import { useIsOfficeMode } from "@/hooks/useInterfaceMode.js";
@@ -33,15 +33,15 @@ import {
   buildCustomSupplierKey,
   isRemoteWorkspaceIdentity,
   ZCODE_AGENT_PROVIDER,
-} from "@zcode/shared";
-import { TID_CHAT_EMPTY, TID_V4_SESSION_PANE, testId } from "@zcode/shared/test-ids";
+} from "@ling/shared";
+import { TID_CHAT_EMPTY, TID_V4_SESSION_PANE, testId } from "@ling/shared/test-ids";
 import type {
   GitChangeSourceId,
   GitRepositorySummary,
   ModelSelection,
   ZCodeProvider,
   ZCodeTaskChangeSummary,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type {
   AttachmentRef,
   CommandAck,
@@ -52,8 +52,8 @@ import type {
   SessionErrorInfo,
   SessionModelTransition,
   V4ConversationFileChangesResult,
-} from "@zcode/shared/zcode-protocol-v4";
-import { submissionModeSchema } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
+import { submissionModeSchema } from "@ling/shared/zcode-protocol-v4";
 import { logger } from "@/logger.js";
 import {
   PluginUiSessionProvider,
@@ -79,7 +79,7 @@ import {
 } from "@/components/workflow-timeline/workflowRunSettings.js";
 import { useWorkflowRunJournalSummaries } from "@/hooks/useWorkflowRunJournalSummaries.js";
 import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
-import { selectGenUiModelContext } from "@zcode/shared/gen-ui";
+import { selectGenUiModelContext } from "@ling/shared/gen-ui";
 import { useWorkspaceHomePath } from "@/hooks/useWorkspaceHomePath.js";
 import { prepareWorkspaceWithZCodeSessionService } from "@/hooks/useWorkspacePrepare.js";
 import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
@@ -3158,7 +3158,7 @@ export function SessionPane({
       newText: string,
       attachments?: readonly AttachmentRef[],
       workspaceMode: "preserve" | "rewind" = "preserve",
-      conversationQuotes?: import("@zcode/shared").ConversationSelectionText[],
+      conversationQuotes?: import("@ling/shared").ConversationSelectionText[],
       submission?: ComposerSubmissionConfig | null,
     ) => {
       const current = snapshotRef.current;

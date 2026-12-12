@@ -10,7 +10,7 @@ import {
   TID_SIDE_PANE_TOGGLE,
   TID_SIDE_PANE_FULL_VIEW_TOGGLE,
   TID_SIDE_PANE_FULL_VIEW_HOST,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 import {
   getV4PaneSnapshot,

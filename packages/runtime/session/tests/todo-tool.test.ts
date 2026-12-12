@@ -5,7 +5,7 @@ import {
   todoItemsFromToolResultContent,
   type SessionStorePort,
   type TodoItem,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { todoReadHandler, todoWriteHandler } from "../src/tool/handlers/todo.js";
 import type { ToolExecutionContext } from "../src/tool/types.js";
 

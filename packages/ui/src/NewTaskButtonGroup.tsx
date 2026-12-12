@@ -1,4 +1,4 @@
-import { TID_TASK_NEW_BUTTON } from "@zcode/shared/test-ids";
+import { TID_TASK_NEW_BUTTON } from "@ling/shared/test-ids";
 import NewTaskIcon from "kubai-icons-react/line/icons/message-square-plus";
 import CommandButton, { Keycap } from "@/components/kokonutui/command-button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

@@ -1,7 +1,7 @@
 import type { AgentRuntime } from "./agent-runtime.js";
 import type { McpSession } from "../mcp/runtime/session.js";
 import { PermissionService, ToolScheduler } from "./deps.js";
-import type { ToolSearchMcpState } from "@zcode/contracts";
+import type { ToolSearchMcpState } from "@ling/contracts";
 import type { PromptSnapshot } from "./helpers/prompt-snapshot.js";
 import type { TotalTokensBudgetState } from "./helpers/total-tokens-budget.js";
 import type { InstructionRefreshReason } from "../context/types.js";
@@ -225,7 +225,7 @@ export interface AgentRuntimeInternal
   backgroundTaskNotificationsSealed: boolean;
   backgroundTaskNotificationSealReason?: BackgroundTaskNotificationSealReason;
   pendingModelChangeTimeline?: PendingModelChangeTimeline;
-  pendingWorktreeCreation?: import("@zcode/contracts").WorktreeCreationFact;
+  pendingWorktreeCreation?: import("@ling/contracts").WorktreeCreationFact;
   sessionStartHookRan: boolean;
   sessionTitleGenerationAttempted: boolean;
 }

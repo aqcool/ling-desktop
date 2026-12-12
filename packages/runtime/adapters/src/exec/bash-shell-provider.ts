@@ -1,12 +1,12 @@
 import { accessSync, constants as fsConstants } from "node:fs";
 import { basename, delimiter, join } from "node:path";
-import { discoverWindowsGitBash, type WindowsGitBashDiscoveryOptions } from "@zcode/shared/node";
+import { discoverWindowsGitBash, type WindowsGitBashDiscoveryOptions } from "@ling/shared/node";
 import { resolveWindowsComSpec } from "./windows-executable.js";
 import {
   type ExecutionShellDialect,
   type ExecutionShellSelection,
   WINDOWS_CMD_SHELL_DISPLAY_NAME,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 type PosixShellKind = "bash" | "zsh";
 type ExecutableCheck = (path: string) => boolean;

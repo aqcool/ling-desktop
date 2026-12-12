@@ -5,14 +5,14 @@ import {
   type SessionId,
   type TurnId,
   type SessionEvent,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   conversationSnapshotSchema,
   pluginInstallRequestPayloadSchema,
   boundPluginLocalizedText,
   filterConversationDeltasForProfile,
   DELIVERY_PROFILES,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { confirmPluginInstall } from "../src/zcode-protocol/plugin-install-interaction.js";
 import { V4InteractionRegistry } from "../src/zcode-protocol-v4/interaction-registry.js";
 import { ConversationTopicPublisher } from "../src/zcode-protocol-v4/conversation-topic-publisher.js";

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { isRemoteWorkspaceIdentity } from "@zcode/shared";
+import { isRemoteWorkspaceIdentity } from "@ling/shared";
 import type {
   PreinstalledToolsCommand,
   PreinstalledToolsState,
   PreinstalledToolState,
-} from "@zcode/shared/preinstalled-tools";
+} from "@ling/shared/preinstalled-tools";
 import {
   Dialog,
   DialogContent,

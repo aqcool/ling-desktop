@@ -16,7 +16,7 @@ import {
   TID_NAV_PRIMARY_ITEM,
   TID_SETTINGS_BACK_BUTTON,
   TID_SIDE_PANE_EXTENSION_VIEW_ITEM,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,

@@ -1,4 +1,4 @@
-import { createSystemCredentialCipher } from "@zcode/shared/credential-security";
+import { createSystemCredentialCipher } from "@ling/shared/credential-security";
 /* eslint-disable max-lines -- 测试相关的代码，忽略 */
 import { execFileSync } from "node:child_process";
 import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -8,12 +8,12 @@ import {
   type ModelConfig,
   type ProviderConfig,
   type ProviderConfigLayerSnapshot,
-} from "@zcode/provider";
+} from "@ling/provider";
 import {
   NodePersonalProviderConfigRepository,
   PERSONAL_PROVIDER_CONFIG_FILE_NAME,
-} from "@zcode/provider-node";
-import { ZAI_PROVIDER_ID } from "@zcode/shared";
+} from "@ling/provider-node";
+import { ZAI_PROVIDER_ID } from "@ling/shared";
 import {
   TID_COMPOSER_WORKSPACE_TRIGGER,
   TID_SETTINGS_BACK_BUTTON,
@@ -24,8 +24,8 @@ import {
   TID_V4_SESSION_PANE,
   TID_WORKSPACE_PATH,
   testId as composeTestId,
-} from "@zcode/shared/test-ids";
-import type { AppSettings } from "@zcode/shared";
+} from "@ling/shared/test-ids";
+import type { AppSettings } from "@ling/shared";
 import { collectWindowsE2EProcessTreePids } from "./e2e-process-cleanup.js";
 import {
   collectE2EWebDriverPageHandleCandidates,

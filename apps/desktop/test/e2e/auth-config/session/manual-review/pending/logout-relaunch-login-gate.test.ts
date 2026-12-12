@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { PlatformChannels } from "@zcode/shared";
+import { PlatformChannels } from "@ling/shared";
 import {
   TID_CONFIRM_DIALOG_CONFIRM,
   TID_LOGIN_MENU_ITEM,
@@ -8,7 +8,7 @@ import {
   TID_LOGIN_USE_API_KEY_BUTTON,
   TID_LOGOUT_BUTTON,
   TID_OAUTH_LOGIN_BUTTON,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData, clickTestIdByDom, waitForTestIdByDom } from "#e2e/helpers/desktop-app";
 import { dismissOccupationOnboarding } from "#e2e/helpers/occupation-onboarding";
 import { startElectronWindowRecording } from "#e2e/helpers/electron-window-recorder";

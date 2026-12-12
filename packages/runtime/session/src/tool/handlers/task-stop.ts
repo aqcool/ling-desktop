@@ -8,7 +8,7 @@ import {
   createCoreError,
   type TaskStopInput,
   type TaskStopOutput,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ToolEntry, ToolHandler, ToolHandlerFailure } from "../types.js";
 
 const MAX_TASK_STOP_MODEL_BYTES = 100_000;

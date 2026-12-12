@@ -1,4 +1,4 @@
-import type { SubscriptionReasoningLevels } from "@zcode/shared/model-config";
+import type { SubscriptionReasoningLevels } from "@ling/shared/model-config";
 import type { ModelId, ProviderId } from "./config/index.js";
 import {
   ProviderRegistry,

@@ -1,11 +1,11 @@
 import type { MenuItem } from "electron";
-import { type ResourceUsageSnapshot } from "@zcode/shared";
+import { type ResourceUsageSnapshot } from "@ling/shared";
 import {
   TID_RESOURCE_MANAGER_TAB,
   TID_LOGIN_TRIGGER,
   TID_WORKSPACE_HELP_MENU_RESOURCE_MANAGER,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clickTestIdByWebDriver, dispatchMouseDownByExactTestId } from "./desktop-app.js";
 import { sel } from "./selectors.js";
 

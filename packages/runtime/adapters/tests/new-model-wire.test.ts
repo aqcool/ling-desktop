@@ -6,13 +6,13 @@ import {
   createModelProviderId,
   runWithModelInvocationContext,
   type ModelToolContract,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   createRegistryModelConfig,
   createRegistryProviderConfig,
   parseProviderConfig,
   parseZCodeBuiltinModelConfigRules,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { PiModelAdapter } from "../src/model/runner.js";
 
 describe("ChatGPT 订阅函数工具 schema", () => {

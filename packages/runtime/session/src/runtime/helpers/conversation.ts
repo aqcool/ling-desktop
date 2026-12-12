@@ -1,5 +1,5 @@
-import { getConversationModelOnlyTurnTriggerSource, isBotInputClientId } from "@zcode/shared";
-import type { GenUiModelContext } from "@zcode/shared/gen-ui";
+import { getConversationModelOnlyTurnTriggerSource, isBotInputClientId } from "@ling/shared";
+import type { GenUiModelContext } from "@ling/shared/gen-ui";
 import { attachGenUiContext } from "../../agent/message-history.js";
 import { activeSessionMessages, modelMessageContentToText } from "../deps.js";
 import { buildPromptAttachmentBlocks } from "../../system-reminder/prompt-attachment.js";

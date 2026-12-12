@@ -7,8 +7,8 @@
 import { mkdir, open, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { TID_V4_ATTACHMENT, TID_V4_ROW_ATTACHMENTS } from "@zcode/shared/test-ids";
-import { PROTOCOL_V4_LIMITS } from "@zcode/shared/zcode-protocol-v4";
+import { TID_V4_ATTACHMENT, TID_V4_ROW_ATTACHMENTS } from "@ling/shared/test-ids";
+import { PROTOCOL_V4_LIMITS } from "@ling/shared/zcode-protocol-v4";
 import { DEFAULT_WORKSPACE, clearAppData } from "#e2e/helpers/desktop-app";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart";
 import { removeV4ComposerAttachmentAt } from "#e2e/helpers/v4-composer-edit";

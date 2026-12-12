@@ -107,11 +107,11 @@ See the [CLI usage guide (Chinese)](tools/zcode-cli/docs/usage/README.md) for mo
 Use the source entry when developing the TUI or Agent:
 
 ```bash
-pnpm --filter @zcode/cli dev --help
-pnpm --filter @zcode/cli dev
+pnpm --filter @ling/cli dev --help
+pnpm --filter @ling/cli dev
 
 # Build the CLI and its workspace dependencies
-pnpm --filter @zcode/cli... build
+pnpm --filter @ling/cli... build
 node tools/zcode-cli/packages/cli/dist/zcode.cjs --help
 ```
 

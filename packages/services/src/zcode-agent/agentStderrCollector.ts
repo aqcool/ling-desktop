@@ -1,4 +1,4 @@
-import { redactAgentDiagnosticSecrets } from "@zcode/shared/agent-crash-diagnostic";
+import { redactAgentDiagnosticSecrets } from "@ling/shared/agent-crash-diagnostic";
 import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 

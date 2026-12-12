@@ -1,5 +1,5 @@
-import type { WindowHostAttachmentScope } from "@zcode/shared";
-import type { ZCodeAgentV4ClientMode } from "@zcode/services";
+import type { WindowHostAttachmentScope } from "@ling/shared";
+import type { ZCodeAgentV4ClientMode } from "@ling/services";
 
 export interface WindowHostAttachmentPort {
   once(event: "close", listener: () => void): unknown;

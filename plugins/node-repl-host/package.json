@@ -1,5 +1,5 @@
 {
-  "name": "@zcode/node-repl-host",
+  "name": "@ling/node-repl-host",
   "private": true,
   "version": "0.7.1",
   "description": "Shared node_repl MCP host. Owns the JS execution surface and the domain bridges (Browser Use, Computer Use) that ride on it; the official plugins contribute only their own skills, docs and runtime assets.",
@@ -21,9 +21,9 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.0.0",
-    "@zcode/contracts": "workspace:*",
-    "@zcode/session-runtime": "workspace:*",
-    "@zcode/shared": "workspace:*",
+    "@ling/contracts": "workspace:*",
+    "@ling/session-runtime": "workspace:*",
+    "@ling/shared": "workspace:*",
     "zod": "^4.4.3"
   },
   "devDependencies": {

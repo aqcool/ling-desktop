@@ -1,6 +1,6 @@
 import { resolveModelSelectionAtAdmission } from "../src/zcode-protocol-v4/commands/input-admission.js";
 import { describe, expect, it, vi } from "vitest";
-import type { CommandEnvelope } from "@zcode/shared/zcode-protocol-v4";
+import type { CommandEnvelope } from "@ling/shared/zcode-protocol-v4";
 import {
   isConversationInputAdmissionCommand,
   resolveInputCommandForAdmission,

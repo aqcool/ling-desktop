@@ -1,5 +1,5 @@
 {
-  "name": "@zcode/shared",
+  "name": "@ling/shared",
   "private": true,
   "type": "module",
   "imports": {
@@ -47,8 +47,8 @@
   },
   "dependencies": {
     "@napi-rs/keyring": "2.1.2",
-    "@zcode/model-option-map": "workspace:*",
-    "@zcode/session-control": "workspace:*",
+    "@ling/model-option-map": "workspace:*",
+    "@ling/session-control": "workspace:*",
     "zod": "4.6.5"
   },
   "devDependencies": {

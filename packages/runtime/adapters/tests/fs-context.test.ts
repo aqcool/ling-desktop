@@ -21,7 +21,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   CONTEXT_SOURCE_INSTRUCTIONS_READ_FAILED,
   READ_MAX_FILE_SIZE_BYTES,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createNodeContextSourceAdapter } from "../src/context/index.js";
 import {
   createNodeFileSystemAdapter,

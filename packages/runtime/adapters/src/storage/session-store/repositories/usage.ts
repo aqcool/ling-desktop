@@ -11,7 +11,7 @@ import type {
   ModelUsageRecord,
   ToolUsageRecord,
   TurnUsageRecord,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { encodeJson } from "../json.js";
 
 // 用量事实永久保留；查询时间范围只负责筛选，写入时不能清理历史统计。

@@ -2,9 +2,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { vi, onTestFailed } from "vitest";
-import { createSqliteSessionStore } from "@zcode/adapters/storage";
-import { createSessionId, type ModelRequest, type ModelResult } from "@zcode/contracts";
-import type { CliTrustedContext } from "@zcode/session-control/contracts";
+import { createSqliteSessionStore } from "@ling/adapters/storage";
+import { createSessionId, type ModelRequest, type ModelResult } from "@ling/contracts";
+import type { CliTrustedContext } from "@ling/session-control/contracts";
 import { createRegistryBackedTestApp } from "../helpers/registry-backed-test-app.js";
 import { createCliSessionControlRuntime } from "../../src/cli-session-control/module.js";
 import type {

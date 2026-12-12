@@ -1,5 +1,5 @@
-import type { IServiceAccessor } from "@zcode/services";
-import type { AccountProviderState } from "@zcode/provider";
+import type { IServiceAccessor } from "@ling/services";
+import type { AccountProviderState } from "@ling/provider";
 import type {
   AppSettings,
   OAuthAccountAvailability,
@@ -7,8 +7,8 @@ import type {
   UsageEntitlementSnapshot,
   ZCodeAccountAccess,
   ZCodeProviderAccountAccess,
-} from "@zcode/shared";
-import { getModelProviderFamilySpec, resolveStartPlanFamilyFromOAuthProvider } from "@zcode/shared";
+} from "@ling/shared";
+import { getModelProviderFamilySpec, resolveStartPlanFamilyFromOAuthProvider } from "@ling/shared";
 import { logger } from "@/logger.js";
 import { resolveAccountProviderInspectionAccess } from "@/lib/accountProviderAccess.js";
 import {

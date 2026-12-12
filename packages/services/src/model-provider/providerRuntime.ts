@@ -1,8 +1,8 @@
-import type { SubscriptionReasoningLevels } from "@zcode/shared/model-config";
+import type { SubscriptionReasoningLevels } from "@ling/shared/model-config";
 import {
   NodeModelSelectionConfigRepository,
   createNodeModelSelectionFacade,
-} from "@zcode/provider-node";
+} from "@ling/provider-node";
 import {
   ProviderRegistryService,
   ProviderSettingsFacade,
@@ -11,7 +11,7 @@ import {
   type ProviderConfigSnapshot,
   type ProviderSettingsMutationTarget,
   type ProviderSource,
-} from "@zcode/provider";
+} from "@ling/provider";
 import {
   createProviderConfigRuntime,
   type ProviderConfigRuntime,

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { searchPluginCatalog } from "../src/plugin-discovery/search.js";
 import { createPluginDiscoveryPort } from "../src/plugin-discovery/port.js";
-import type { PluginDiscoveryContext, PluginDiscoveryCandidate } from "@zcode/contracts";
+import type { PluginDiscoveryContext, PluginDiscoveryCandidate } from "@ling/contracts";
 
 const pluginId = "mail@zcode-plugins-official";
 const candidate: PluginDiscoveryCandidate = {

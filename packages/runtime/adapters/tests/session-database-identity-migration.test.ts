@@ -5,7 +5,7 @@ import {
   runSqliteSessionMigrationsAsync,
   type SqliteMigrationProgress,
 } from "../src/storage/session-store/migration-runner.js";
-import { runSessionDatabaseIdentityMigration } from "@zcode/shared/sqlite-migrations";
+import { runSessionDatabaseIdentityMigration } from "@ling/shared/sqlite-migrations";
 it("Source 记账失败回滚新表，Agent 与 Source 都拒绝已有 checksum 损坏", async () => {
   const db = new DatabaseSync(":memory:");
   try {

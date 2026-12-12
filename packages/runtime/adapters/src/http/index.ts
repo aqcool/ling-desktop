@@ -13,7 +13,7 @@ import {
   type HttpClientRequest,
   type HttpClientResponse,
   type HttpClientRunOptions,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   loadTlsCaCertificates,
   resolveProxyForRequest,

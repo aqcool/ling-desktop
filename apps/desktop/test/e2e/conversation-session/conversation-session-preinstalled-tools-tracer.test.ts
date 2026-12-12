@@ -5,7 +5,7 @@ import {
   preinstalledFixtureTarget,
   preinstalledEntryPath,
 } from "#e2e/helpers/preinstalled-tools-fixture";
-import { TID_VIRTUAL_PROJECT_ADD } from "@zcode/shared/test-ids";
+import { TID_VIRTUAL_PROJECT_ADD } from "@ling/shared/test-ids";
 import {
   startDraftFromProject,
   selectNativeProjectDirectories,

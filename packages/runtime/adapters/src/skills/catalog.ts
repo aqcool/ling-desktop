@@ -14,9 +14,9 @@ import type {
   SkillMetadata,
   SkillPort,
   SkillRoot,
-} from "@zcode/contracts";
-import { DefaultRuntimeConfig, SkillNotFoundError } from "@zcode/contracts";
-import { SKILL_FILE_NAME, shouldWalkSkillDirectoryEntry } from "@zcode/shared";
+} from "@ling/contracts";
+import { DefaultRuntimeConfig, SkillNotFoundError } from "@ling/contracts";
+import { SKILL_FILE_NAME, shouldWalkSkillDirectoryEntry } from "@ling/shared";
 import { PLUGIN_SKILL_ROOT_PRIORITY, resolvePluginSkillRoots } from "../plugins/index.js";
 import {
   createLiveFileReader,

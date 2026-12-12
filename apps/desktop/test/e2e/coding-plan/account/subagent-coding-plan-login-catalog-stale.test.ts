@@ -1,9 +1,9 @@
-import type { ModelSelectionView } from "@zcode/provider";
+import type { ModelSelectionView } from "@ling/provider";
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
   decodeCustomModelValue,
   encodeCustomModelValue,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   TID_CHAT_MODEL_SELECT_GROUP,
   TID_CHAT_MODEL_SELECT_ITEM,
@@ -19,7 +19,7 @@ import {
   TID_SUBAGENT_ROW,
   TID_TASK_SETTINGS_BUTTON,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData, clickTestIdByDom, waitForTestIdByDom } from "#e2e/helpers/desktop-app";
 import { UPSTREAM_MODEL, UPSTREAM_PROVIDER_ID } from "#e2e/helpers/upstream-provider";
 import { sel } from "#e2e/helpers/selectors";

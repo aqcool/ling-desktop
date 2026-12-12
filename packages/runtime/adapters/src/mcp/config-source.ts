@@ -5,8 +5,8 @@ import type {
   McpConfigurationSnapshot,
   McpConfigurationSource,
   McpServerConfig,
-} from "@zcode/contracts";
-import { mcpConfigKey } from "@zcode/contracts";
+} from "@ling/contracts";
+import { mcpConfigKey } from "@ling/contracts";
 import {
   createMcpConfigurationLoader,
   type McpConfigurationLoaderOptions,

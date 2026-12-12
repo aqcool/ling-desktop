@@ -24,10 +24,10 @@
 从 repo root 执行：
 
 ```bash
-pnpm --filter @zcode/contracts build
-pnpm --filter @zcode/shared-types build
-pnpm --filter @zcode/adapters build
-pnpm --filter @zcode/core build
+pnpm --filter @ling/contracts build
+pnpm --filter @ling/shared-types build
+pnpm --filter @ling/adapters build
+pnpm --filter @ling/core build
 node tools/zcode-cli/e2e/file-tools-atomic-write/run.mjs
 ```
 

@@ -4,15 +4,15 @@ import { pathToFileURL } from "node:url";
 import {
   ZCODE_OFFICIAL_PLUGIN_MARKETPLACE,
   ZCODE_PLUGIN_HOST_COMMAND,
-} from "@zcode/contracts/plugins";
+} from "@ling/contracts/plugins";
 import {
   getCapturedImagegenBridge,
   getCapturedZCodeCuaBrokerCredentials,
   ZCODE_CUA_BROKER_SOCKET_ENV_KEY,
   ZCODE_CUA_NODE_REPL_HOST_ENV_KEY,
-} from "@zcode/shared/runtime-env";
-import { ZCODE_CUA_OFFICIAL_PLUGIN_ID, ZCODE_PLUGIN_ID_ENV_KEY } from "@zcode/shared/mcp";
-import type { RunContext } from "@zcode/shared-types";
+} from "@ling/shared/runtime-env";
+import { ZCODE_CUA_OFFICIAL_PLUGIN_ID, ZCODE_PLUGIN_ID_ENV_KEY } from "@ling/shared/mcp";
+import type { RunContext } from "@ling/shared-types";
 
 const HOST_USAGE = `${ZCODE_PLUGIN_HOST_COMMAND} <server-path> [-- <server-arg>...]`;
 

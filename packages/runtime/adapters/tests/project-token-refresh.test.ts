@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createHttpClientError, type HttpClientPort } from "@zcode/contracts";
+import { createHttpClientError, type HttpClientPort } from "@ling/contracts";
 import { createCodingPlanApiKeyResolver } from "../src/auth/coding-plan-api-key.js";
 
 afterEach(() => vi.useRealTimers());

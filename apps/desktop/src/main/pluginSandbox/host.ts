@@ -1,6 +1,6 @@
-import { resolveLocaleFromLanguageTag, toZhOrEnLocale, type Locale } from "@zcode/shared";
-import { PlatformChannels } from "@zcode/shared";
-import type { PluginSandboxHandle, PluginSandboxRegisterInput } from "@zcode/shared/mcp-apps";
+import { resolveLocaleFromLanguageTag, toZhOrEnLocale, type Locale } from "@ling/shared";
+import { PlatformChannels } from "@ling/shared";
+import type { PluginSandboxHandle, PluginSandboxRegisterInput } from "@ling/shared/mcp-apps";
 import {
   BrowserWindow,
   clipboard,

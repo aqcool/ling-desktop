@@ -22,8 +22,8 @@ import {
   type ModelProviderId,
   type SessionId,
   type WorkspaceId,
-} from "@zcode/contracts";
-import { OFFICIAL_CUA_PERMISSION_RULE_TOOL_NAME } from "@zcode/shared";
+} from "@ling/contracts";
+import { OFFICIAL_CUA_PERMISSION_RULE_TOOL_NAME } from "@ling/shared";
 import {
   SqliteSessionMigrationError,
   createSqliteSessionStore,

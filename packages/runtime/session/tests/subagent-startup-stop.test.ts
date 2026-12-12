@@ -10,7 +10,7 @@ import {
   type SessionEvent,
   type SessionEventStorePort,
   type SessionId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { InMemoryRuntimeTaskRegistry } from "../src/runtime-task/registry.js";
 import { createExploreSubagentPort } from "../src/subagent/runner.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";

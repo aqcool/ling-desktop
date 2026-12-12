@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { piHistory } from "./pi-capture.js";
-import type { ModelInputMessage } from "@zcode/contracts";
+import type { ModelInputMessage } from "@ling/contracts";
 
 function reasoning(
   blockIndex: number,

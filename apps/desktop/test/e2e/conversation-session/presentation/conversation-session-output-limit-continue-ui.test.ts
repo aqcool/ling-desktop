@@ -1,4 +1,4 @@
-import { TID_V4_TIMELINE } from "@zcode/shared/test-ids";
+import { TID_V4_TIMELINE } from "@ling/shared/test-ids";
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import {
   countUpstreamRequests,

@@ -1,4 +1,4 @@
-import type { ModelCallWrapper } from "@zcode/contracts";
+import type { ModelCallWrapper } from "@ling/contracts";
 import { modelMessageContentToText } from "../deps.js";
 import { isToolOutputError } from "../../tool/executor/errors.js";
 import {

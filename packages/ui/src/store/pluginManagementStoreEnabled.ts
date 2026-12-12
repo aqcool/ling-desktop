@@ -1,5 +1,5 @@
-import type { IPluginManagementService } from "@zcode/services";
-import type { ZCodePluginScope } from "@zcode/shared";
+import type { IPluginManagementService } from "@ling/services";
+import type { ZCodePluginScope } from "@ling/shared";
 import { logger } from "@/logger.js";
 import {
   buildWorkspaceKey,

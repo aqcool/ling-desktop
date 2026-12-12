@@ -7,13 +7,13 @@ import {
   type ExtensionAuditEntry,
   type ExtensionGrant,
   type ExtensionGrantState,
-} from "@zcode/shared/extension-host";
-import type { IExtensionGrantsService } from "@zcode/services";
+} from "@ling/shared/extension-host";
+import type { IExtensionGrantsService } from "@ling/services";
 import {
   TID_EXTENSION_ACTIVATION_DIALOG,
   TID_EXTENSION_ENABLE_CONFIRM_DIALOG,
   TID_EXTENSION_GRANT_DIALOG,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { toast } from "@/components/ui/toast.js";
 import { useOptionalBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

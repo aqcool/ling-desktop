@@ -1,4 +1,4 @@
-import type { AppSessionControl, AppSessionTrustedContext } from "@zcode/session-control/contracts";
+import type { AppSessionControl, AppSessionTrustedContext } from "@ling/session-control/contracts";
 import type { ZCodeProtocolAgentServerContext } from "../zcode-protocol/server-types.js";
 
 export interface AppSessionControlBindingOptions {

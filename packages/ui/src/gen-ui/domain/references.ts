@@ -1,4 +1,4 @@
-import { genUiReferenceSchema, type GenUiReference } from "@zcode/shared/gen-ui";
+import { genUiReferenceSchema, type GenUiReference } from "@ling/shared/gen-ui";
 import {
   extractAssistantDirectives,
   findAssistantDirectivePrefixStart,

@@ -1,6 +1,6 @@
-import type { RequestVerificationReason } from "@zcode/shared";
-import { projectAccessTokenFingerprint, isRequestSecurityFailure } from "@zcode/shared";
-import type { Logger, ModelRequestAuth } from "@zcode/contracts";
+import type { RequestVerificationReason } from "@ling/shared";
+import { projectAccessTokenFingerprint, isRequestSecurityFailure } from "@ling/shared";
+import type { Logger, ModelRequestAuth } from "@ling/contracts";
 import { RequestVerificationRetry } from "./request-security-edition/recovery.js";
 import { inspectProviderFailure } from "./failure-classifier.js";
 import {

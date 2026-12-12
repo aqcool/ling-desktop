@@ -2,7 +2,7 @@ import { ActionButton } from "@/components/ui/button.js";
 import { useContext } from "react";
 import { BotGroupMemberNamesContext } from "@/v4/BotGroupMemberNamesContext.js";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
-import type { BotGroupInputSource } from "@zcode/shared";
+import type { BotGroupInputSource } from "@ling/shared";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 
 export function BotGroupSourceLabel({ source }: { source?: BotGroupInputSource }) {

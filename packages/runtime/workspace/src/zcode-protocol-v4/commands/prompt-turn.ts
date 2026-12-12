@@ -1,4 +1,4 @@
-import { OFF_PEAK_EXECUTION_TOOL_DENYLIST } from "@zcode/shared";
+import { OFF_PEAK_EXECUTION_TOOL_DENYLIST } from "@ling/shared";
 // 原生 prompt turn 运行器。
 //
 // Core admission 只负责接受输入并建立 session-scoped reservation；本文件不再拥有
@@ -8,9 +8,9 @@ import {
   type ModelSelection,
   type TurnBackgroundAttribution,
   type TurnInputIntentMetadata,
-} from "@zcode/contracts";
-import type { TurnAttachment } from "@zcode/session-runtime";
-import type { ZCodeAutomationBotDeliveryTarget } from "@zcode/shared";
+} from "@ling/contracts";
+import type { TurnAttachment } from "@ling/session-runtime";
+import type { ZCodeAutomationBotDeliveryTarget } from "@ling/shared";
 import type { SendInputOptions, SendInputResult } from "../../app/types.js";
 import { runWithSessionResidencyFinalization } from "../../session-execution/index.js";
 import type { V4CommandCoreHost, V4SessionRecordView } from "./types.js";

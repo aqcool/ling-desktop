@@ -1,6 +1,6 @@
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { TID_V4_COMPOSER_INPUT } from "@zcode/shared/test-ids";
+import { TID_V4_COMPOSER_INPUT } from "@ling/shared/test-ids";
 import { clearAppData, setInputValueByTestIdDom } from "#e2e/helpers/desktop-app";
 import {
   ELECTRON_WINDOW_RECORDING_CAPTURE_MODE,

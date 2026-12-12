@@ -6,7 +6,7 @@ import type {
   SourceServerManagementSnapshot,
   SSHConfigAliasOption,
   WSLDistro,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   BoxIcon,
   CloudIcon,

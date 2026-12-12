@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ZCODE_PLUGIN_MENTION_ERROR_CODES } from "@zcode/shared";
+import { ZCODE_PLUGIN_MENTION_ERROR_CODES } from "@ling/shared";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { resolveLocalizedText } from "@/extension-slots/domain/slotSelectors.js";
 import { useComposerMentionSlot } from "@/extension-slots/adapters/useComposerMentionSlot.js";

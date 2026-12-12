@@ -5,8 +5,8 @@ import {
   ModelErrorCode,
   type ModelNetworkStatusEvent,
   type SessionEvent,
-} from "@zcode/contracts";
-import { uuidv7 } from "@zcode/shared";
+} from "@ling/contracts";
+import { uuidv7 } from "@ling/shared";
 import { ConversationTelemetryFactNormalizer } from "../src/zcode-protocol-v4/conversation-telemetry-facts.js";
 
 import {

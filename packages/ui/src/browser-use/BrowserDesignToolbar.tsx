@@ -8,7 +8,7 @@ import {
   TID_BROWSER_DESIGN_TOOLBAR,
   TID_BROWSER_DESIGN_VARIANT_OPTION,
   TID_BROWSER_DESIGN_VARIANT_SELECT,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import type { BrowserDesignModeController } from "@/browser-use/useBrowserDesignMode.js";
 import { Button } from "@/components/ui/button.js";
 import {

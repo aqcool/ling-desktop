@@ -14,7 +14,7 @@ import {
   type ToolSearchExecutionContext,
   type ToolSearchDelivery,
   type ToolSearchRetractionCause,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ToolRegistry } from "../registry.js";
 import type { ToolMetadata } from "../types.js";
 import type { RuntimeAttachmentEntry, RuntimeMessageEntry } from "../../agent/message-history.js";

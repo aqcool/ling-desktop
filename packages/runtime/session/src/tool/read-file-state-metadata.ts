@@ -1,4 +1,4 @@
-import { ReadOutputSchema } from "@zcode/contracts";
+import { ReadOutputSchema } from "@ling/contracts";
 import { findLatestReadFileState, hashReadFileStateContent } from "./read-file-state.js";
 import type { ReadFileStateEntry, ReadFileStateMap } from "./types.js";
 

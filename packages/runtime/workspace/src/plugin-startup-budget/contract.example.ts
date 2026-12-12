@@ -1,4 +1,4 @@
-import type { PluginLoadOutcome } from "@zcode/contracts";
+import type { PluginLoadOutcome } from "@ling/contracts";
 import { createPluginStartupBudget } from "./module.js";
 
 export async function resolveWithinStartupBudget(

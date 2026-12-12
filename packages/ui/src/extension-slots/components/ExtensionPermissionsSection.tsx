@@ -4,7 +4,7 @@ import {
   TID_EXTENSION_PERMISSIONS_GRANT,
   TID_EXTENSION_PERMISSIONS_NOTIFICATIONS,
   TID_EXTENSION_PERMISSIONS_REVOKE,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { Button } from "@/components/ui/button.js";
 import { Switch } from "@/components/ui/switch.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

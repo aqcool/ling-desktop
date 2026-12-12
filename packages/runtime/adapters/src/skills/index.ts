@@ -12,8 +12,8 @@ import type {
   SkillOperationOptions,
   SkillPort,
   SkillRoot,
-} from "@zcode/contracts";
-import { SkillNotFoundError } from "@zcode/contracts";
+} from "@ling/contracts";
+import { SkillNotFoundError } from "@ling/contracts";
 import { resolveDefaultSkillRoots, type SkillRootResolutionOptions } from "./roots.js";
 import { scanSkillFilesUnderRoot } from "./scan.js";
 

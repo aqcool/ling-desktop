@@ -15,7 +15,7 @@ import {
   TID_CONFIRM_DIALOG_CONFIRM,
   TID_EXTENSION_ACTIVATION_DIALOG,
   TID_SIDE_PANE_EXTENSION_ACTIVATION,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,
@@ -25,7 +25,7 @@ import {
 import { resolveE2EStorageRoot } from "#e2e/helpers/e2e-runtime-paths";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart-runtime";
 import { seedProviderReadinessHistoryFixture } from "#e2e/helpers/provider-readiness-history-fixture";
-import { ServiceChannels } from "@zcode/shared";
+import { ServiceChannels } from "@ling/shared";
 import {
   callHandoffHost,
   installHandoffRpcProbe,

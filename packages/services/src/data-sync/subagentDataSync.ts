@@ -13,8 +13,8 @@ import {
   type DataSyncModelOverrideSummary,
   type ModelSelection,
   type SubagentDataSyncPayload,
-} from "@zcode/shared";
-import { migrateSubagentStateFile, migrateUserSubagentMarkdown } from "@zcode/shared/node";
+} from "@ling/shared";
+import { migrateSubagentStateFile, migrateUserSubagentMarkdown } from "@ling/shared/node";
 import {
   pathExists,
   readJsonObjectFileForUpdate,

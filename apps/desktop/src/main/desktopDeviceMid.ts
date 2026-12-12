@@ -6,8 +6,8 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { createUuid } from "@zcode/shared";
-import { getAppConfigDir } from "@zcode/services/node";
+import { createUuid } from "@ling/shared";
+import { getAppConfigDir } from "@ling/services/node";
 
 export interface EnsureDesktopDeviceMidSyncOptions {
   /** state 文件所在目录，默认 getAppConfigDir()（即 ~/.zcode/v2）。仅测试注入 */

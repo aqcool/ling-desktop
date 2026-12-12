@@ -1,7 +1,7 @@
-import { normalizeGenUiInput } from "@zcode/session-runtime";
-import { genUiModelContextSchema } from "@zcode/shared/gen-ui";
-import type { ZCodeMessagePart, ZCodeMessageWithParts, ZCodeToolState } from "@zcode/shared";
-import type { MessagePart, MessageWithParts, ToolState } from "@zcode/contracts";
+import { normalizeGenUiInput } from "@ling/session-runtime";
+import { genUiModelContextSchema } from "@ling/shared/gen-ui";
+import type { ZCodeMessagePart, ZCodeMessageWithParts, ZCodeToolState } from "@ling/shared";
+import type { MessagePart, MessageWithParts, ToolState } from "@ling/contracts";
 import { shouldHideInvalidToolCallFromProduct } from "../tool-call-product-visibility.js";
 
 export function mapMessageWithParts(message: MessageWithParts): ZCodeMessageWithParts {

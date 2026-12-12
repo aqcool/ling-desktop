@@ -6,11 +6,11 @@ import {
   type SessionId,
   type TraceId,
   type TurnId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   boundPluginLocalizedText,
   pluginInstallRequestPayloadSchema,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import type { ZCodeProtocolAgentServerContext } from "./server-types.js";
 
 /** 先登记再发布；卡片动作只认 install，未知/迟到应答绝不能批准。 */

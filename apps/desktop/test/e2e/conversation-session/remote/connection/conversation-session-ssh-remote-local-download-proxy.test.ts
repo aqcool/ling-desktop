@@ -1,7 +1,7 @@
 import { reloadElectronSessionPreservingBrowserProfile } from "#e2e/helpers/e2e-electron-reload";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { sourceServerReleaseDescriptorSchema } from "@zcode/shared";
+import { sourceServerReleaseDescriptorSchema } from "@ling/shared";
 import { clearAppData, seedSettings } from "#e2e/helpers/desktop-app";
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 import {

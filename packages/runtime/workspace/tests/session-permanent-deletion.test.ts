@@ -3,14 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
-import type { SessionId } from "@zcode/contracts";
+import type { SessionId } from "@ling/contracts";
 import { SqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import { createNodeSessionDataFiles } from "../../adapters/src/storage/session-data-files/index.js";
 import { NodeToolArtifactStore } from "../../adapters/src/storage/index.js";
 import {
   v4SessionDeletionPreviewBatchParamsSchema,
   v4SessionDeletionPreviewBatchResultSchema,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import {
   previewSessionDeletionWith,
   previewSessionDeletionsWith,

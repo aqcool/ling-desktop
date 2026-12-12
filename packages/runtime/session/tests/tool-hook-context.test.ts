@@ -13,7 +13,7 @@ import {
   type SessionEvent,
   type ToolArtifactStorePort,
   type ToolArtifactWriteRequest,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { NodeExecutionAdapter } from "../../adapters/src/exec/index.js";
 import { createInMemoryHookRunner } from "../src/hooks/index.js";
 import type { HookCallback } from "../src/hooks/types.js";

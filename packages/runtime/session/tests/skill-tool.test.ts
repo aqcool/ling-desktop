@@ -4,8 +4,8 @@ import {
   createTraceId,
   DYNAMIC_WORKFLOW_SKILL_NAME,
   SkillNotFoundError,
-} from "@zcode/contracts";
-import type { SkillContent, SkillLoadOutcome, SkillLoadRequest, SkillPort } from "@zcode/contracts";
+} from "@ling/contracts";
+import type { SkillContent, SkillLoadOutcome, SkillLoadRequest, SkillPort } from "@ling/contracts";
 import { createContextBuilder } from "../src/context/index.js";
 import { collectSkillsListingAttachment } from "../src/skills/listing.js";
 import { registerBuiltInTools } from "../src/tool/handlers/index.js";

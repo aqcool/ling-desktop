@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { withCredentialFileRead } from "@zcode/shared/node";
+import { withCredentialFileRead } from "@ling/shared/node";
 
 try {
   await withCredentialFileRead(process.argv[2]!, async () => {

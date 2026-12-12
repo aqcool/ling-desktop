@@ -1,9 +1,9 @@
-import type { IZCodeAgentService } from "@zcode/services";
+import type { IZCodeAgentService } from "@ling/services";
 import type { TaskChatMessage as ChatMessage } from "@/lib/taskChatMessageTypes.js";
 import { shouldExposeE2EStoreBridge } from "@/lib/e2eStoreBridge.js";
 import type { TaskListE2EActions } from "@/lib/taskListE2EActions.js";
 import { useEffect } from "react";
-import type { Locale } from "@zcode/shared";
+import type { Locale } from "@ling/shared";
 
 // Vite 注入的 import.meta.env 类型声明
 declare global {

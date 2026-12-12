@@ -7,8 +7,8 @@ import {
   type Socket,
 } from "node:net";
 import { resolve } from "node:path";
-import { BufferWriter, serialize } from "@zcode/rpc";
-import { ServiceChannels } from "@zcode/shared";
+import { BufferWriter, serialize } from "@ling/rpc";
+import { ServiceChannels } from "@ling/shared";
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import {
   getUpstreamRequestRecordCount,

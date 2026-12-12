@@ -1,4 +1,4 @@
-import { normalizeRemoteConnectionError } from "@zcode/shared";
+import { normalizeRemoteConnectionError } from "@ling/shared";
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { access, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
@@ -14,21 +14,21 @@ import {
   type RemoteTarget,
   type SourceServerReleaseArchive,
   type SourceServerReleaseDescriptor,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   buildReleaseAssetUrlCandidates,
   buildReleaseBaseCandidates,
-} from "@zcode/server/remote/remoteAssetCdn.js";
+} from "@ling/server/remote/remoteAssetCdn.js";
 import {
   resolveRemoteAssetFetch,
   type RemoteAssetNetworkPort,
-} from "@zcode/server/remote/remoteAssetNetwork.js";
-import { createUnsupportedRemotePlatformError } from "@zcode/server/remote/remotePlatformSupport.js";
+} from "@ling/server/remote/remoteAssetNetwork.js";
+import { createUnsupportedRemotePlatformError } from "@ling/server/remote/remotePlatformSupport.js";
 import type {
   ServerReleaseAsset,
   SourceServerProbeResult,
   TransportContext,
-} from "@zcode/server/source-server";
+} from "@ling/server/source-server";
 import type { WindowRemoteAssetDirs } from "./windowRemoteConnectionRegistry.js";
 
 /** release 解析的调用方上下文：本机请求响应取消，本机下载按 `download` 阶段写进度（R3 §6.3）。 */

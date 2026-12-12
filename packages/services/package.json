@@ -1,5 +1,5 @@
 {
-  "name": "@zcode/services",
+  "name": "@ling/services",
   "private": true,
   "type": "module",
   "imports": {
@@ -18,11 +18,11 @@
   },
   "dependencies": {
     "@earendil-works/pi-coding-agent": "1.9.0",
-    "@zcode/provider": "workspace:*",
-    "@zcode/provider-node": "workspace:*",
-    "@zcode/rpc": "workspace:*",
-    "@zcode/session-control": "workspace:*",
-    "@zcode/shared": "workspace:*",
+    "@ling/provider": "workspace:*",
+    "@ling/provider-node": "workspace:*",
+    "@ling/rpc": "workspace:*",
+    "@ling/session-control": "workspace:*",
+    "@ling/shared": "workspace:*",
     "chokidar": "4.0.3",
     "ignore": "^5.3.2",
     "node-forge": "^1.4.0",

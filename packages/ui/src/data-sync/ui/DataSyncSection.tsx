@@ -2,7 +2,7 @@ import EmptyState from "@/components/kokonutui/empty-state.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRightLeft, Info, Plug, RotateCcw, Server, Upload } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import type { DeviceSyncState, SourceServerManagementSnapshot } from "@zcode/shared";
+import type { DeviceSyncState, SourceServerManagementSnapshot } from "@ling/shared";
 import type {
   DeviceAdditionReturnTarget,
   RemoteConnectionOpenPreference,

@@ -8,7 +8,7 @@ import {
 } from "react";
 import { Copy, Maximize2, SlidersHorizontal, X } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import type { GenUiReference } from "@zcode/shared/gen-ui";
+import type { GenUiReference } from "@ling/shared/gen-ui";
 import { Button } from "@/components/ui/button.js";
 import {
   Dialog,

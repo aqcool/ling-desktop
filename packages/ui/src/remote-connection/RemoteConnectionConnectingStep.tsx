@@ -14,13 +14,13 @@ import {
   type SourceServerInstallPreview,
   type SourceServerOperationLog,
   type SourceServerRunningTask,
-} from "@zcode/shared";
+} from "@ling/shared";
 /* eslint-disable max-lines -- 连接阶段清单、日志和错误恢复共享同一视图状态，保持原子交互。 */
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AlertTriangleIcon, CheckIcon, ChevronRightIcon, MinusIcon, XIcon } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { type RemoteTarget } from "@zcode/shared";
-import { TID_SSH_ERROR } from "@zcode/shared/test-ids";
+import { type RemoteTarget } from "@ling/shared";
+import { TID_SSH_ERROR } from "@ling/shared/test-ids";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
 import type { RemoteConnectionLogEntry } from "@/hooks/useRemoteConnectionLogs.js";

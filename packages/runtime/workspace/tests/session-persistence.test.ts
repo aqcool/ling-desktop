@@ -15,21 +15,21 @@ import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { Readable, Writable } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
-import { createNodeLoggerFactory } from "@zcode/adapters/logging";
+import { createNodeLoggerFactory } from "@ling/adapters/logging";
 import {
   createInMemorySessionEventStore,
   createNodeToolArtifactStore,
   createSqliteSessionStore,
-} from "@zcode/adapters/storage";
-import { createNodeWorkflowStore } from "@zcode/adapters/workflow";
-import { DEFAULT_EXPERT_WORKFLOW_STRATEGY } from "@zcode/session-runtime";
+} from "@ling/adapters/storage";
+import { createNodeWorkflowStore } from "@ling/adapters/workflow";
+import { DEFAULT_EXPERT_WORKFLOW_STRATEGY } from "@ling/session-runtime";
 import {
   createNodeProviderRuntimePathEnv,
   encodeProviderConfigFile,
   serializeZCodeBuiltinRelease,
-} from "@zcode/provider-node";
-import { ModelConfigRules, ProviderConfigMap, ProviderTemplateMap } from "@zcode/provider";
-import { zcodeStorageStartupStateSchema } from "@zcode/shared";
+} from "@ling/provider-node";
+import { ModelConfigRules, ProviderConfigMap, ProviderTemplateMap } from "@ling/provider";
+import { zcodeStorageStartupStateSchema } from "@ling/shared";
 import {
   LogLevel,
   SESSION_ENTRY_MODEL_SELECTION,
@@ -46,7 +46,7 @@ import {
   type ExecutionShellSelection,
   type TargetChangedPayload,
   type WorkflowRunSnapshot,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { resolveLatestSession, runZCodeProtocolAgent } from "../src/index.js";
 import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
 import { synthesizeEventsFromMessages } from "../src/zcode-protocol-v4/transcript-hydration.js";

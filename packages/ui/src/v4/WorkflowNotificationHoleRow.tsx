@@ -1,7 +1,7 @@
 import { ActionButton } from "@/components/ui/button.js";
 import { Pen } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { WorkflowNotificationMeta, WorkflowRunHole } from "@zcode/shared/zcode-protocol-v4";
+import type { WorkflowNotificationMeta, WorkflowRunHole } from "@ling/shared/zcode-protocol-v4";
 import { ToolLayout } from "@/ToolCallBlocks/ToolLayout.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { workflowRunQuestionWaitedLabel } from "@/app-shell/workflowRunQuestions.js";

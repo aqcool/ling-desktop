@@ -19,10 +19,10 @@ import type {
   ModelSelection,
   TurnFileChangeSummary,
   TurnInputIntentMetadata,
-} from "@zcode/contracts";
-import { INTERRUPT_MARKER_SOURCE, joinTaskNotificationBatch } from "@zcode/session-runtime";
-import { isHighspeedProviderId } from "@zcode/shared";
-import type { EventId, SessionEvent, SessionId, TraceId, TurnId } from "@zcode/contracts";
+} from "@ling/contracts";
+import { INTERRUPT_MARKER_SOURCE, joinTaskNotificationBatch } from "@ling/session-runtime";
+import { isHighspeedProviderId } from "@ling/shared";
+import type { EventId, SessionEvent, SessionId, TraceId, TurnId } from "@ling/contracts";
 import {
   CompactTimelineStatus,
   CompactTrigger,
@@ -32,13 +32,13 @@ import {
   parseCompletedToolPartMetadata,
   SessionEventType,
   STREAM_RECOVERY_DISCARDED_ERROR_NAME,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   getConversationModelOnlyTurnTriggerSource,
   getConversationMessageProjectionPolicy,
   highspeedMessageMetaSchema,
   isConversationRealUserTurnStarter,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   conversationInputIntentSchema,
   errorAttributionSchema,
@@ -48,7 +48,7 @@ import {
   workflowNotificationMetaSchema,
   type ErrorAttribution,
   type WorkflowLaunchMeta,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { shouldHideInvalidToolCallFromProduct } from "../tool-call-product-visibility.js";
 import { ProductProjection } from "./product-projection.js";
 import { HYDRATION_TRACE_ID } from "./projection-state.js";

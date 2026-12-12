@@ -1,4 +1,4 @@
-import type { ExecutionShellSelection } from "@zcode/contracts";
+import type { ExecutionShellSelection } from "@ling/contracts";
 import type { ToolRuntimePermissionCapabilityContext } from "../types.js";
 
 export type { CmdReadonlyHost } from "../handlers/bash-cmd-readonly-policy.js";

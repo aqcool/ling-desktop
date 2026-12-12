@@ -1,9 +1,9 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { NodeReplRequestMeta, NodeReplSession } from "@zcode/session-runtime";
+import type { NodeReplRequestMeta, NodeReplSession } from "@ling/session-runtime";
 import { setupBrowserRuntime } from "../src/browser-client.js";
-import { createBrowserBridgeGlobals, type ActiveNodeReplCall } from "@zcode/node-repl-host/browser-bridge";
-import { readNodeReplBrowserRuntimeBridge } from "@zcode/node-repl-host/runtime-bridge";
+import { createBrowserBridgeGlobals, type ActiveNodeReplCall } from "@ling/node-repl-host/browser-bridge";
+import { readNodeReplBrowserRuntimeBridge } from "@ling/node-repl-host/runtime-bridge";
 
 describe("subagent browser boundary", () => {
   it("keeps browser bridge access and initialization available in subagent scope", async () => {

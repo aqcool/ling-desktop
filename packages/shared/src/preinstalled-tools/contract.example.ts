@@ -2,7 +2,7 @@ import {
   resolvePreinstalledToolsCatalog,
   resolvePreinstalledToolsRelease,
   type PreinstalledToolCatalogEntry,
-} from "@zcode/shared/preinstalled-tools";
+} from "@ling/shared/preinstalled-tools";
 
 export const previewReleaseExample = resolvePreinstalledToolsRelease({
   runtimeEnv: "production",

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { ModelToolContract } from "@zcode/contracts";
+import type { ModelToolContract } from "@ling/contracts";
 import type { RuntimeMessageEntry } from "../../src/agent/message-history.js";
 import { createToolRegistry } from "../../src/tool/registry.js";
 import { toolSearchToolEntry } from "../../src/tool/handlers/tool-search.js";

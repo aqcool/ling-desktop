@@ -28,7 +28,7 @@ import type {
   Model,
   ModelRequest,
   ModelInvocationContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { RunModelTextRequestOptions, RuntimeModelTextResult } from "../types.js";
 import type { AgentRuntimeInternal } from "../internal.js";
 import { modelRequestTokenLimitLogContext } from "./model-token-limits.js";

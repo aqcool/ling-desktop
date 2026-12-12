@@ -10,7 +10,7 @@ import {
   resolveWorkspaceKey,
   type ZCodeProvider,
   type ZCodeTaskMeta,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type {
   ZCodeTaskListQuery,
   ZCodeTaskListResult,

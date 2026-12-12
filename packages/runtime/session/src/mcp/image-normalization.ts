@@ -5,7 +5,7 @@ import {
   type McpToolCallResult,
   type McpToolDescriptor,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ToolExecutionContext } from "../tool/types.js";
 
 // 通用 MCP 图片 inline 预算与官方帧 200 KiB 上限历史上同值，但语义独立：

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { HttpFailure } from "./provider-errors.js";
-import { runWithModelInvocationContext } from "@zcode/contracts";
-import { projectAccessTokenFingerprint } from "@zcode/shared";
+import { runWithModelInvocationContext } from "@ling/contracts";
+import { projectAccessTokenFingerprint } from "@ling/shared";
 import { TestPiModelAdapter, TestProviderConfigFixture } from "./test-provider-config.js";
 
 const scope = "a".repeat(64);

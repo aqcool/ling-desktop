@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRightIcon } from "lucide-react";
 import { ActionButton } from "@/components/ui/button.js";
-import type { ModelConfigObject } from "@zcode/provider";
+import type { ModelConfigObject } from "@ling/provider";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import type {
   ProviderModelDraftValues,

@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
-import { TID_DOCKER_CONTAINER_INPUT, TID_REMOTE_KIND_DOCKER } from "@zcode/shared/test-ids";
+import { TID_DOCKER_CONTAINER_INPUT, TID_REMOTE_KIND_DOCKER } from "@ling/shared/test-ids";
 import { readLastConnectRemoteError } from "#e2e/helpers/connect-remote-error-log";
 import { clearAppData, clickTestIdByDom } from "#e2e/helpers/desktop-app";
 import {

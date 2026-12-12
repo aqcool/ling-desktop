@@ -6,7 +6,7 @@ import {
   v4ConversationContextCompositionParamsSchema,
   v4ConversationContextCompositionResultSchema,
   type V4ConversationContextCompositionResult,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { parseParams, type ZCodeProtocolAgentServerContext } from "../server-types.js";
 import { getContextCompositionTracker } from "./tracker.js";
 

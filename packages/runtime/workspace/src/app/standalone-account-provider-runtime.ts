@@ -3,10 +3,10 @@ import {
   createCodingPlanApiKeyResolver,
   SHARED_ZCODE_CREDENTIAL_KEYS,
   type SharedZCodeCredentialStore,
-} from "@zcode/adapters/auth";
-import { createNodeHttpClientAdapter } from "@zcode/adapters/http";
-import { createConfig } from "@zcode/adapters/config";
-import type { ProviderRuntimeHeadersPort } from "@zcode/session-runtime";
+} from "@ling/adapters/auth";
+import { createNodeHttpClientAdapter } from "@ling/adapters/http";
+import { createConfig } from "@ling/adapters/config";
+import type { ProviderRuntimeHeadersPort } from "@ling/session-runtime";
 import {
   createAccountProviderConfigSnapshot,
   ProviderConfig,
@@ -14,12 +14,12 @@ import {
   ZhipuAccountAccessConfig,
   type AccountProviderConfigSnapshot,
   type ProviderConfigLayerSnapshot,
-} from "@zcode/provider";
+} from "@ling/provider";
 import {
   NodeZCodeBuiltinProviderConfigSource,
   ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
-} from "@zcode/provider-node";
-import type { ProviderFamilyDomain } from "@zcode/shared";
+} from "@ling/provider-node";
+import type { ProviderFamilyDomain } from "@ling/shared";
 
 export interface StandaloneCodingPlanProvider {
   readonly family: ProviderFamilyDomain;

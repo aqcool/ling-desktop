@@ -7,12 +7,12 @@ import {
   type PluginDataSyncPayload,
   type PluginOptionSyncValue,
   type ZCodePluginsInstallResult,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   type IDataSyncCategoryService,
   type IPluginManagementService,
   type IServiceAccessor,
-} from "@zcode/services";
+} from "@ling/services";
 import { logger } from "@/logger.js";
 import {
   buildMarketplacePluginSyncItems,

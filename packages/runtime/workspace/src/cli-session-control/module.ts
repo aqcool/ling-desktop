@@ -11,8 +11,8 @@ import {
   type TraceContext,
   type TraceId,
   type TurnCompletePayload,
-} from "@zcode/contracts";
-import { createCliSessionControl } from "@zcode/session-control/cli";
+} from "@ling/contracts";
+import { createCliSessionControl } from "@ling/session-control/cli";
 import {
   SessionControlError,
   type AccessGrant,
@@ -22,7 +22,7 @@ import {
   type CreateSessionResult,
   type SendToSessionResult,
   type SessionSummary,
-} from "@zcode/session-control/contracts";
+} from "@ling/session-control/contracts";
 import type { ZCodeApp } from "../app/types.js";
 import { resolveStableForkTargetFromTranscript } from "../zcode-protocol-v4/stable-fork-target.js";
 import {

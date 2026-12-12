@@ -6,7 +6,7 @@ import {
   type WorkflowGraphNode,
   type WorkflowNodeStatus,
   type WorkflowPhaseDefinition,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { workflowDefinitionPhaseMap } from "../definition.js";
 import { phaseNodeId } from "./ids.js";
 

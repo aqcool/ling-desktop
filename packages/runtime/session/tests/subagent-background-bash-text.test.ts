@@ -6,7 +6,7 @@ import {
   createSessionId,
   modelMessageContentToText,
   type ExecutionRequest,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { BashBackgroundLifecycleExecutionPort } from "../src/tool/handlers/bash-background-lifecycle.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";

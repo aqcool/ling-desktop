@@ -13,7 +13,7 @@ import {
   type ExtensionLogLevel,
   type MainToExtensionHostMessage,
   type MainToExtensionWindowMessage,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";
 import type {
   ExtensionHostNetworkSettings,
   ExtensionHostSupervisor,

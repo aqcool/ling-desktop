@@ -5,7 +5,7 @@ import {
   isInputPreemptionAbortReason,
   type InputPreemptionHandling,
   type SessionEvent,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type {
   InputPreemptionSlot,
   ToolExecutionContext,

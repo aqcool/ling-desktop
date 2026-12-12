@@ -1,4 +1,4 @@
-import type { SubscriptionOAuthVendor } from "@zcode/provider";
+import type { SubscriptionOAuthVendor } from "@ling/provider";
 
 export interface PiSubscriptionOptions {
   readonly providerId: string;

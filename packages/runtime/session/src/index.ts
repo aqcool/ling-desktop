@@ -182,7 +182,7 @@ export type {
   LogEntry,
   SessionEvent,
   SessionEventSink,
-} from "@zcode/contracts";
-export { LogLevel, SessionEventType } from "@zcode/contracts";
+} from "@ling/contracts";
+export { LogLevel, SessionEventType } from "@ling/contracts";
 
 export { normalizeGenUiInput } from "./agent/message-history.js";

@@ -13,7 +13,7 @@ import {
   TID_TASK_ITEM,
   TID_CONFIRM_DIALOG_CONFIRM,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   clearAppData,
   setInputValueByTestIdDom,

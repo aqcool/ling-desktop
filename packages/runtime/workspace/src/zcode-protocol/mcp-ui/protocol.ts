@@ -1,4 +1,4 @@
-import { SessionEventType, createEventId } from "@zcode/contracts";
+import { SessionEventType, createEventId } from "@ling/contracts";
 import {
   zcodeMcpReadResourceParamsSchema,
   zcodeMcpUiCallToolParamsSchema,
@@ -14,7 +14,7 @@ import {
   type ZCodeMcpUiListResourceTemplatesResult,
   type ZCodeMcpUiListResourcesResult,
   type ZCodeMcpUiReadResourceResult,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   ProtocolRequestError,
   parseParams,

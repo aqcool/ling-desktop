@@ -4,7 +4,7 @@ import {
   ToolSearchMcpDeltaSchema,
   compactBoundaryPayloadSchema,
   type Logger,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { compactDiscoveryMetadata } from "../tool/search/history.js";
 
 export function hydrateToolSearchContent(value: unknown, logger?: Logger) {

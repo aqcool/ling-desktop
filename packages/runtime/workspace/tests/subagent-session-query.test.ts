@@ -12,8 +12,8 @@ import {
   type SessionInfo,
   type SessionProjection,
   type ToolPart,
-} from "@zcode/contracts";
-import type { SubagentRunMetadata } from "@zcode/session-runtime";
+} from "@ling/contracts";
+import type { SubagentRunMetadata } from "@ling/session-runtime";
 import { createSubagentObservation } from "../src/app/subagent-observation.js";
 import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
 import { listSessionSubagents } from "../src/zcode-protocol/server-operations.js";

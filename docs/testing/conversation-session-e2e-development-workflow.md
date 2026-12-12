@@ -63,7 +63,7 @@ pnpm --dir tools/zcode-cli/packages/bootstrap exec vitest run tests/session-cont
 ```
 
 它在伪终端中启动生产 `zcode tui`，用终端模拟器还原画面后再断言，按键经伪终端写入。
-TUI 走 `@zcode/tui` 的 dist，改动 TUI 或 i18n 后先重建这两个包。失败时保留 screen.txt、pty.txt 和 Provider capture。
+TUI 走 `@ling/tui` 的 dist，改动 TUI 或 i18n 后先重建这两个包。失败时保留 screen.txt、pty.txt 和 Provider capture。
 
 ## 两条流水线
 

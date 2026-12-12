@@ -1,6 +1,6 @@
-import { BufferReader, BufferWriter, deserialize, serialize, VSBuffer } from "@zcode/rpc";
-import { PlatformChannels, ServiceChannels } from "@zcode/shared";
-import type { RemoteProjectDirectory } from "@zcode/services";
+import { BufferReader, BufferWriter, deserialize, serialize, VSBuffer } from "@ling/rpc";
+import { PlatformChannels, ServiceChannels } from "@ling/shared";
+import type { RemoteProjectDirectory } from "@ling/services";
 
 interface HandoffRpcProbe {
   ready: boolean;

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, RefreshCw } from "lucide-react";
-import type { SubscriptionOAuthVendor } from "@zcode/provider";
-import type { SubscriptionOAuthLoginStatus } from "@zcode/services";
+import type { SubscriptionOAuthVendor } from "@ling/provider";
+import type { SubscriptionOAuthLoginStatus } from "@ling/services";
 import { Badge } from "@/components/ui/badge.js";
 import { Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";

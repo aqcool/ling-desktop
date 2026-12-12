@@ -7,7 +7,7 @@ import {
   TID_CHAT_MODEL_GUIDE_DISMISS,
   TID_CHAT_MODEL_SELECT_TRIGGER,
   TID_V4_COMPOSER,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   clearAppData,
   DEFAULT_WORKSPACE,

@@ -1,6 +1,6 @@
 import { memo } from "react";
-import { TID_V4_GOAL_BANNER } from "@zcode/shared/test-ids";
-import type { GoalState } from "@zcode/shared/zcode-protocol-v4";
+import { TID_V4_GOAL_BANNER } from "@ling/shared/test-ids";
+import type { GoalState } from "@ling/shared/zcode-protocol-v4";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 
 export interface ConversationGoalBannerProps {

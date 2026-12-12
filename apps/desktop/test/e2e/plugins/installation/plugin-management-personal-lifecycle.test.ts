@@ -1,5 +1,5 @@
-import { type ZCodePluginComponentKind } from "@zcode/shared";
-import { TID_V4_COMPOSER_INPUT } from "@zcode/shared/test-ids";
+import { type ZCodePluginComponentKind } from "@ling/shared";
+import { TID_V4_COMPOSER_INPUT } from "@ling/shared/test-ids";
 import { clearAppData, waitForTestIdByDom } from "#e2e/helpers/desktop-app";
 import { waitForUpstreamRequestContaining } from "#e2e/helpers/conversation-session-network";
 import {

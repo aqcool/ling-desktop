@@ -1,5 +1,5 @@
-import type { WorkspaceHookBundleSnapshot, WorkspaceHookTrustRecord } from "@zcode/contracts";
-import { workspaceHookTrustRecordSchema } from "@zcode/contracts";
+import type { WorkspaceHookBundleSnapshot, WorkspaceHookTrustRecord } from "@ling/contracts";
+import { workspaceHookTrustRecordSchema } from "@ling/contracts";
 
 export function createWorkspaceHookTrustRecords(input: {
   snapshot: WorkspaceHookBundleSnapshot;

@@ -1,5 +1,5 @@
-import { SessionEventType } from "@zcode/contracts";
-import type { WorkspaceHookReviewFlow, WorkspaceHookReviewFlowRegistry } from "@zcode/session-runtime";
+import { SessionEventType } from "@ling/contracts";
+import type { WorkspaceHookReviewFlow, WorkspaceHookReviewFlowRegistry } from "@ling/session-runtime";
 import type { WorkspaceHookReviewHostPort } from "./workspace-hook-review-types.js";
 import type { WorkspaceHookReviewTelemetry } from "./workspace-hook-review-telemetry.js";
 

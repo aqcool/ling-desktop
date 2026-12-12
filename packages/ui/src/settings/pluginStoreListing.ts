@@ -7,7 +7,7 @@ import type {
   ZCodePluginMarketplaceSummary,
   ZCodePluginStoreListing,
   ZCodePluginStoreRegion,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   BIGMODEL_PROVIDER_ID,
   ZAI_CN_PROVIDER_ID,
@@ -21,8 +21,8 @@ import {
   resolveLocalizedText,
   resolvePluginDisplayName,
   ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID,
-} from "@zcode/shared";
-import { isExtensionEngineCompatible } from "@zcode/shared/extension-host";
+} from "@ling/shared";
+import { isExtensionEngineCompatible } from "@ling/shared/extension-host";
 import { DEFAULT_MARKETPLACE_ID } from "@/settings/recommendedPlugins.js";
 import { pluginSearchMatches } from "@/settings/pluginSearch.js";
 
@@ -30,7 +30,7 @@ export {
   formatCanonicalPluginName,
   resolveLocalizedText,
   resolvePluginDisplayName,
-} from "@zcode/shared";
+} from "@ling/shared";
 
 export { isPublicStoreMarketplaceId };
 export { isTrustedImageUrl } from "@/lib/trustedImageUrl.js";
@@ -244,7 +244,7 @@ export {
   resolvePluginStoreCategory as resolveStoreCategory,
   FALLBACK_PLUGIN_STORE_CATEGORY as FALLBACK_CATEGORY,
   PLUGIN_STORE_CATEGORY_ORDER as KNOWN_CATEGORY_ORDER,
-} from "@zcode/shared";
+} from "@ling/shared";
 
 export interface StoreCategoryGroup {
   category: string;

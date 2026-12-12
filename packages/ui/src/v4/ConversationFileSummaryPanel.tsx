@@ -10,8 +10,8 @@ import type {
   TurnHeaderRow,
   V4ConversationFileChangesResult,
   V4ConversationFileRewindPreviewResult,
-} from "@zcode/shared/zcode-protocol-v4";
-import { TID_V4_FILE_SUMMARY_UNDO_LOCKED } from "@zcode/shared/test-ids";
+} from "@ling/shared/zcode-protocol-v4";
+import { TID_V4_FILE_SUMMARY_UNDO_LOCKED } from "@ling/shared/test-ids";
 import { ActionButton, Button } from "@/components/ui/button.js";
 import { cn } from "@/components/lib/utils.js";
 import {

@@ -5,7 +5,7 @@
 // 运行时证据取自 Main 日志（[extension-host] / [extensions] 前缀与 fixture 写的 E2E_VIEW_*）与视图页面的 DOM。
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { TID_CHAT_CONTEXT_USAGE_TRIGGER, TID_TASK_ITEM, testId } from "@zcode/shared/test-ids";
+import { TID_CHAT_CONTEXT_USAGE_TRIGGER, TID_TASK_ITEM, testId } from "@ling/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,

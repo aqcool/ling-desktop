@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSessionId } from "@zcode/contracts";
+import { createSessionId } from "@ling/contracts";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createToolRegistry } from "../src/tool/registry.js";
 import { createTestSessionEventStore } from "./test-event-store.js";

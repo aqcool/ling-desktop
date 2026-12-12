@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import type {
   BrowserViewScreenshotSurfacePreparePayload,
   EmbeddedBrowserViewportPreference,
-} from "@zcode/shared";
-import { browserPreviewSourceUrl, EmbeddedBrowserWebviewChannels } from "@zcode/shared";
+} from "@ling/shared";
+import { browserPreviewSourceUrl, EmbeddedBrowserWebviewChannels } from "@ling/shared";
 import { cn } from "@/components/lib/utils.js";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useWebElementPicker } from "@/hooks/useWebElementPicker.js";

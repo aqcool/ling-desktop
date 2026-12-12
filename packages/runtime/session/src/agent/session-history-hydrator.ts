@@ -1,6 +1,6 @@
-import { genUiModelContextSchema, type GenUiModelContext } from "@zcode/shared/gen-ui";
+import { genUiModelContextSchema, type GenUiModelContext } from "@ling/shared/gen-ui";
 import { attachGenUiContext, normalizeGenUiInput } from "./message-history.js";
-import { ModelCallWrapperSchema, ToolSearchDeliverySchema } from "@zcode/contracts";
+import { ModelCallWrapperSchema, ToolSearchDeliverySchema } from "@ling/contracts";
 import {
   hydrateToolSearchContent,
   hydrateCompactDiscovery,
@@ -26,7 +26,7 @@ import {
   isBrowserTurnScreenshotPart,
   modelMessageContentToText,
   selectActiveConversationBranch,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type {
   Logger,
   MessagePart,
@@ -36,7 +36,7 @@ import type {
   MessageId,
   ToolArtifactStorePort,
   ToolPart,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   getSystemReminderDescriptor,
   wrapSystemReminderForSource,

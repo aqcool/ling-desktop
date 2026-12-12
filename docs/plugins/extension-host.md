@@ -69,14 +69,14 @@ Electron Main
      Window Host ◄────┘ MessageChannelMain ──► 扩展进程
           ▲             一对，之后直连           ▲
           │                                      │
-          └──────── @zcode/rpc 双向 ─────────────┘
+          └──────── @ling/rpc 双向 ─────────────┘
           ▲
-          │ @zcode/rpc（现有服务通道）
+          │ @ling/rpc（现有服务通道）
        Renderer
 ```
 
 - **L0 控制面**：Main ⇄ 扩展进程、Main ⇄ Window Host 走 parentPort 普通消息，只管生命周期（初始化、牵线、退出、日志、存活探测、扩展进程状态、重新加载）。
-- **L1 业务面**：Main 创建一对 `MessageChannelMain`，两端分别发给 Window Host 和扩展进程。之后两者直连，Main 不在数据路径上。端口上跑双向 `@zcode/rpc`，两个频道：
+- **L1 业务面**：Main 创建一对 `MessageChannelMain`，两端分别发给 Window Host 和扩展进程。之后两者直连，Main 不在数据路径上。端口上跑双向 `@ling/rpc`，两个频道：
   - `extension-host`：Window Host 调扩展进程（清单、命令、视图、贡献表订阅）。
   - `extension-window`：扩展进程调 Window Host。只有能力表的两个通用入口 `call`、`subscribe`（§7.2），外加生命周期方法。**不为单个能力加方法。**
 - Main 同一时刻只给一个 Window Host 牵线。当前没有已连接的 Window Host 时，给下一个就绪的 Window Host 牵线。Window Host 重启、窗口关闭后重开，都走这一条。
@@ -84,7 +84,7 @@ Electron Main
 
 ### 3.3 跨进程约束（事实）
 
-- `@zcode/rpc` 不是 JSON-RPC，是自有二进制格式，支持事件订阅（`packages/rpc/src/proxy-channel.ts:41-44`）。
+- `@ling/rpc` 不是 JSON-RPC，是自有二进制格式，支持事件订阅（`packages/rpc/src/proxy-channel.ts:41-44`）。
 - 函数、`AbortSignal`、类实例不能跨进程（走 JSON 序列化，`serialization.ts:152-186`）。
 - ProxyChannel 不传取消 token（`proxy-channel.ts:85-95`）。**需要取消的调用一律设计显式的 cancel 方法**，照现有 `voice-input/contract.ts:38-39`。契约上不出现 `AbortSignal` 参数。
 
@@ -412,7 +412,7 @@ P1 的能力（P2a 加了 `env.*` 两行，P2d 加了 `settings.*` 两行，P4 �
 | `settings.update`           | call      | service  | `{values?, clear?}`  | 无（P4 H1，§18.1）                 |
 
 - 能力表 `EXTENSION_CAPABILITIES` 以能力 id 为键，所以行里不再重复 `id` 字段。`ctx` 能力部分的类型由表推导（`CapabilityContext`），表为空时为空对象。
-- `extension-window` 频道在 `@zcode/rpc` 的 ProxyChannel 上暴露为 `call` 与 `onDynamicSubscribe`（ProxyChannel 的动态事件命名约定），语义就是表里的 `call` / `subscribe`。
+- `extension-window` 频道在 `@ling/rpc` 的 ProxyChannel 上暴露为 `call` 与 `onDynamicSubscribe`（ProxyChannel 的动态事件命名约定），语义就是表里的 `call` / `subscribe`。
 - **扩展进程侧**：`ctx` 的能力部分按 `kind` 由同一组通用包装生成。`call` 包成 `(input) => Promise<output>`；`subscribe` 包成 `(listener) => Disposable`。第一个监听注册时向 Window Host 订阅，最后一个回收时退订。每个 `ctx` 按插件创建，调用自动带上插件 id。
 - **Window Host 侧**：能力网关收到 `call` / `subscribe` 后，依次查表、按 `input` 校验、查授权、写审计，再分派给处理函数。处理函数表写成 `satisfies CapabilityHandlerMap`（即 `{ [K in CapabilityId]: CapabilityHandler<K> }`），少写一个就编译失败。审计按 debug 级别记日志。
 - Window Host 重新连上后，扩展进程侧自动重新订阅仍在监听的能力。`workbench.onDidChange` 重新订阅后的第一个事件是整份列表。
@@ -546,7 +546,7 @@ Renderer                Window Host                 扩展进程
 - 输入框用量圆环的线格式（`zcode-protocol-legacy-types.ts:499-514` 的 7 个类别枚举）**一字不改**。新增的细类别只出现在新的查询方法里。
 - 新增 v4 查询方法与变更通知（只带修订号）。修订号的唯一 owner 是 CLI 协议层的 tracker。
 - 草稿态返回首个请求的预演，没有副作用：不写历史、不让草稿变成持久会话、不发请求。
-- App 侧接口：`IZCodeAgentService.getContextComposition`（existing-only，旧 CLI 返回 `null`）与 `onDynamicContextCompositionChanged`。类型 `ContextComposition` 从 `@zcode/shared/zcode-protocol-v4` 导入。
+- App 侧接口：`IZCodeAgentService.getContextComposition`（existing-only，旧 CLI 返回 `null`）与 `onDynamicContextCompositionChanged`。类型 `ContextComposition` 从 `@ling/shared/zcode-protocol-v4` 导入。
 
 **模型只有一个来源。** Window Host 查询时：
 
@@ -633,7 +633,7 @@ interface GenerationMetrics {
   - 刷新只靠事件：`context.onDidChange` 命中视图的会话，或 `workbench.onDidChange` 里视图目标（会话、是否在报告里、是否草稿）变了，扩展调 `view.notify`；页面收到 `resources/updated` 后重新调 `snapshot`，同一时刻只有一次在途，期间的通知合并成结束后的一次。不轮询。
   - 状态：`ready`；`unsupported`（会话在 workbench 报告里但 `context.get` 返回 `null`：旧 App 或旧 CLI，或会话还没有可用模型），页面显示「当前版本不支持上下文组成」；`unavailable`（会话不在报告里，如远程工作区）；`no-session`。草稿首发时会话一直在报告里（§16.11），页面不需要保留上一份组成。
 - 页面样式：语言取 hostContext 的 `locale`（`zh` 开头用简体中文，其余英文）；颜色、字号、圆角都取 hostContext 的样式变量，主题切换时随 `host-context-changed` 更新。比例条与类别按 token 降序，色阶由宿主前景色在背景色里的占比生成（占比越高越深，与圆环同一排序规则），不写死品牌色。页面状态写在 `body` 与类别行的 `data-*` 属性上，排查与 E2E 读 DOM。
-- 构建（迁移前，在 z-code 里）：`node examples/plugins/context-inspector/build.mjs` 用仓库根目录的 esbuild 把 `src/extension.ts` 打成 ESM 的 `dist/extension.js`，把页面脚本 `src/view/main.ts` 打成 IIFE 内联进 `dist/view.html`（沙箱页面不能加载插件目录里的其他文件）。每次构建先清空 `dist/`。源码只有类型导入（`@zcode/shared/extension-host`、`@zcode/shared/zcode-protocol-v4`），产物自包含，插件目录里不需要 `node_modules`。插件根目录的 `package.json` 声明 `"type": "module"`（扩展进程按 ESM 加载 `main`）。`dist/` 不入 git。
+- 构建（迁移前，在 z-code 里）：`node examples/plugins/context-inspector/build.mjs` 用仓库根目录的 esbuild 把 `src/extension.ts` 打成 ESM 的 `dist/extension.js`，把页面脚本 `src/view/main.ts` 打成 IIFE 内联进 `dist/view.html`（沙箱页面不能加载插件目录里的其他文件）。每次构建先清空 `dist/`。源码只有类型导入（`@ling/shared/extension-host`、`@ling/shared/zcode-protocol-v4`），产物自包含，插件目录里不需要 `node_modules`。插件根目录的 `package.json` 声明 `"type": "module"`（扩展进程按 ESM 加载 `main`）。`dist/` 不入 git。
 - 类型检查（迁移前）：示例的 `tsconfig.json` 引用 `packages/shared`，按真实的 `ExtensionContext` 与 `ContextComposition` 编译；根目录 `pnpm typecheck` 的 `tsc -b` 列表包含它。迁移后从 npm 安装 `@zcode-dev/plugin-api`，在市场仓库里构建，根目录 typecheck 不再包含它。
 - 插槽文字只有数字与单位，中英文通用；悬停说明经 `ctx.env` 本地化（P2a，§16.11）。
 
@@ -971,7 +971,7 @@ Renderer：selectSlotEntries(静态表, 快照, 扩展进程状态) → 插槽�
 
 - **插槽目录**：`composer.mention` 接受 `command`、`tool`，会话作用域，每插件 3 项。目录项多一个 `commandResult`：command target 返回值的 schema。这里是 `zcodePluginMentionItemsSchema`，与 CLI 校验工具结果的是同一份（`plugin-host-queries` 模块）。没有 `commandResult` 的插槽忽略命令的返回值（`composer.status` 的点击照旧）。
 - **命令参数与返回值**：`CommandCall` 加 `args?`，`composer.mention` 传 `{ query }`。命令返回候选项数组。`extension-host` 频道的 `executeCommand` 改为返回命令的返回值（入参 `commandInvocationSchema` = Renderer 的 `{ commandId, scope }` 加 `args`）。返回值按 JSON 带回；不能序列化时按 `undefined` 处理并记一条 warn，否则 RPC 回包失败，连点击都会报错。带参数的调用是按键级查询，扩展进程不再为它记 `run command` 的 info。
-- **门面**：`IExtensionsService.provideMentionItems({ entry, query, scope, seq })` 返回 `{ seq, status: "ok", items } | { seq, status: "unsupported" } | { seq, status: "error", code }`。入参与结果的 schema 在协议模块 `mention.ts`。错误不抛给 Renderer：`@zcode/rpc` 跨进程只带错误文本，Renderer 要按码分支。Window Host 只认静态表里 `composer.mention` 的可用条目（否则 `not-declared`）：
+- **门面**：`IExtensionsService.provideMentionItems({ entry, query, scope, seq })` 返回 `{ seq, status: "ok", items } | { seq, status: "unsupported" } | { seq, status: "error", code }`。入参与结果的 schema 在协议模块 `mention.ts`。错误不抛给 Renderer：`@ling/rpc` 跨进程只带错误文本，Renderer 要按码分支。Window Host 只认静态表里 `composer.mention` 的可用条目（否则 `not-declared`）：
   - `command`：扩展进程没连上 → `host-unavailable`；命令抛错 → `command-failed`（原因在扩展日志）；返回值不合 schema → `invalid-result`（warn 只记 schema 路径）。
   - `tool`：请求带 `invalidateConnectionOnTimeout: false`：首次调用可能在会话里等用户审批，等得久不说明 CLI 卡死，协议 client 的默认超时（3 分钟）只让这次查询失败，不回收工作区的 CLI。作用域不是会话 → `no-session`；`getPluginMentionItems` 返回 `supported: false`（旧 CLI）→ `unsupported`；CLI 错误的 `data.code` 原样带回（如 `plugin_mention_tool_denied`）；会话不在 CLI 内存（`-32004`）或没有运行中的 CLI → `session-unavailable`。
   - 日志：每次查询一条 debug（条目、target 种类、seq、项数或错误码、耗时）；错误另记一条 warn（条目与错误码）。都不记 query 与候选内容。
@@ -1202,7 +1202,7 @@ interface AppControlClientBinding {
 
 实现（P3a）：
 
-- 能力表加四行 `sessions.listProjects`、`sessions.listSessions`、`sessions.readSession`、`sessions.waitSessions`：kind call，后端 service，档位 `sessions.read`，`protocol: "sessions"`；入参与返回 import 自 `@zcode/session-control/contracts` 的端口 schema（`appListProjectsInputSchema` 等），不另写一份。`extension-host-protocol` 因此依赖 `session-control`。
+- 能力表加四行 `sessions.listProjects`、`sessions.listSessions`、`sessions.readSession`、`sessions.waitSessions`：kind call，后端 service，档位 `sessions.read`，`protocol: "sessions"`；入参与返回 import 自 `@ling/session-control/contracts` 的端口 schema（`appListProjectsInputSchema` 等），不另写一份。`extension-host-protocol` 因此依赖 `session-control`。
 - 网关顺序：查表 → 校验入参 → 清单声明的档位覆盖吗（否则 `not-declared`）→ 清单声明的协议版本对得上吗（声明了且不等于宿主的版本时 `incompatible`；没有声明按当前版本）→ 用户授权覆盖吗（否则 `not-granted`）→ 审计（调用按 debug 记一行，订阅记开始与结束）→ 分派。清单声明来自静态表（`extension.grants` 去掉被覆盖的档位、`extension.protocols`）。网关按连接创建，调用上下文带这条连接的 `gen`。
 - 会话后端 `sessionsBackend.ts`：每次调用 `bindClient({ clientId: "extension:<pluginId>", connectionId: "extension-host:<gen>:<pluginId>" })`，`assertCurrent` 检查代际与授权；结束时再查一次，换代报 `cancelled`、撤销报 `not-granted`。在途调用按插件登记：换代或断开时全部中止，撤销授权时中止该插件的。每个插件同时在途的 wait 最多 4 个，超出 `limit-exceeded`。原始错误文本不进日志，只记错误类型或 session-control 码。
 - `EXTENSION_API_VERSION` 为 `1.1.0`。
@@ -1221,7 +1221,7 @@ interface AppControlClientBinding {
 
 实现（P3c-1，写动作）：
 
-- 能力表再加八行写档动作，档位都是 `sessions.write`，`protocol: "sessions"`，kind call，后端 ①：`sessions.createSession`、`forkSession`、`sendToSession`、`interruptSession`、`renameSession`、`openSession`、`setSessionArchived`、`setSessionPinned`。入参与返回 import 自 `@zcode/session-control/contracts` 的端口 schema（`appCreateSessionInputSchema` 等，与 `createSessionResultSchema`、`sendToSessionResultSchema`、`forkSessionResultSchema`、`mutationResultSchema`、`openSessionResultSchema`），不另写一份。`EXTENSION_API_VERSION` 为 `1.3.0`：在 `1.2.0`（P3b 的读与 P4 的宿主能力）之上加这八个写动作与 H10 的 `model`。
+- 能力表再加八行写档动作，档位都是 `sessions.write`，`protocol: "sessions"`，kind call，后端 ①：`sessions.createSession`、`forkSession`、`sendToSession`、`interruptSession`、`renameSession`、`openSession`、`setSessionArchived`、`setSessionPinned`。入参与返回 import 自 `@ling/session-control/contracts` 的端口 schema（`appCreateSessionInputSchema` 等，与 `createSessionResultSchema`、`sendToSessionResultSchema`、`forkSessionResultSchema`、`mutationResultSchema`、`openSessionResultSchema`），不另写一份。`EXTENSION_API_VERSION` 为 `1.3.0`：在 `1.2.0`（P3b 的读与 P4 的宿主能力）之上加这八个写动作与 H10 的 `model`。
 - **请求身份**：端口 schema 的 `requestId` 必填；能力定义多一个 `requestIdentity: true` 标记（七个带 `requestId` 的动作，`openSession` 没有）。ctx 的类型对这些动作把 `requestId` 改成可选；扩展进程的通用包装在插件没传时补 `randomUUID()`，按标记处理，不按能力名分支。插件要靠幂等重试（Window Host 断开、结果不明）就自己传 `requestId`，重试时传同一个；回执里的 `requestId` 就是这次用的值。
 - **来源注入**：网关对写动作构造的客户端绑定带 `inputSource: { kind: "extension", pluginId }`（§17.2 的 `AppControlClientBinding.inputSource`）。app-control 对客户端类调用方的 `createSession` / `sendToSession`：绑定没有来源时报 `unavailable`；目标工作区的 CLI 没有 `extensionInputSource` 能力位时报 `unavailable`（不去掉来源后发送）；否则 `createSession.firstInput.source` / `sendText.source` 填这个来源。客户端类没有根会话，原先「派发前复验根会话」那一步改为复验授权 fence 与连接代际（`assertCurrent`）。
 - **拒绝伪造**：渲染进程、手机与 relay 的 V4 命令都经 `createZCodeAgentConnectionScope` 的 `sendConversationCommandV4` 进入 Host（桌面与手机的 RPC attachment 各一个作用域，Source Server 的 WebSocket 与 stdio 也是）。这里拒绝 `sendText.source` 或 `createSession.firstInput.source` 为 `extension` 的命令（`fault.command.extensionSourceUntrusted`）。app-control 直接调基础 agent 服务，不经这个入口，所以扩展网关是唯一能发出 `extension` 来源的地方。
@@ -1364,10 +1364,10 @@ sessionReads（每个连接一份，换代或断开时整体释放）
 
 | 子入口                              | 内容                                                   | 来源                              |
 | ----------------------------------- | ------------------------------------------------------ | --------------------------------- |
-| `@zcode-dev/plugin-api`             | ExtensionContext、Disposable、作用域、视图类型、错误码 | `@zcode/shared/extension-host`    |
+| `@zcode-dev/plugin-api`             | ExtensionContext、Disposable、作用域、视图类型、错误码 | `@ling/shared/extension-host`    |
 | `@zcode-dev/plugin-api/manifest`    | 清单类型、插槽 id、target、权限档位、protocols         | 同上                              |
 | `@zcode-dev/plugin-api/sessions`    | 投影 v1、12 个动作的入参与返回                         | session-control 契约与协议模块    |
-| `@zcode-dev/plugin-api/protocol-v4` | 完整行、ContextComposition、GenerationMetrics          | `@zcode/shared/zcode-protocol-v4` |
+| `@zcode-dev/plugin-api/protocol-v4` | 完整行、ContextComposition、GenerationMetrics          | `@ling/shared/zcode-protocol-v4` |
 
 - `package.json` 的 version 等于 `EXTENSION_API_VERSION`，工程测试钉住两者相等。
 - 按 §4 登记为 managed 模块。context-inspector 改从它导入。
@@ -1375,7 +1375,7 @@ sessionReads（每个连接一份，换代或断开时整体释放）
 实现（P3d）：
 
 - **发布**（2026-11-07 起，见[插件发布](./plugin-publishing.md) §5）：包名 `@zcode-dev/plugin-api`，去掉 `private`，Apache-2.0，由用户手动发布。此前（2026-11-05）的决策是 `private: true`、暂不发布。工程测试 `packages/plugin-api/test/version.test.ts` 钉住版本与 `EXTENSION_API_VERSION` 相等。
-- **只转出**：四个入口都只有 `export type { … } from`，来源只有 `@zcode/shared/extension-host` 与 `@zcode/shared/zcode-protocol-v4`。session-control 的会话引用类型（`AppSessionRef`、`AppProjectRef`、`AppWorkspaceRef`）由 extension-host-protocol 转出，类型包不直接依赖 session-control。运行时的值（常量、类、函数）不导出：`ExtensionError` 只导出类型（按 `code` 区分错误），上限常量见本文。
+- **只转出**：四个入口都只有 `export type { … } from`，来源只有 `@ling/shared/extension-host` 与 `@ling/shared/zcode-protocol-v4`。session-control 的会话引用类型（`AppSessionRef`、`AppProjectRef`、`AppWorkspaceRef`）由 extension-host-protocol 转出，类型包不直接依赖 session-control。运行时的值（常量、类、函数）不导出：`ExtensionError` 只导出类型（按 `code` 区分错误），上限常量见本文。
 - **协议补的推导类型**（定义在 extension-host-protocol，仍是唯一定义）：
   - `ExtensionCapabilityInput<K>` / `ExtensionCapabilityOutput<K>`：能力 K 在 ctx 上的入参与返回（call 的返回值、subscribe 的事件），与 ctx 成员同一份推导。所以带请求身份的写动作里 `requestId` 是可选的，与 ctx 一致；session-control 的 `App*Input` 里它是必填，不能直接给插件用。
   - `SessionAction`、`SessionActionInput<A>`、`SessionActionResult<A>`：`ctx.sessions` 上的 call 动作（12 个 facade 动作与 `readRows`），如 `SessionActionInput<"createSession">`。用泛型而不是 26 个具名类型，新增动作时不用改类型包。

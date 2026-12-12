@@ -3,14 +3,14 @@ import {
   type AppSessionControl,
   type AppSessionTrustedContext,
   type AppTrustedContext,
-} from "@zcode/session-control/contracts";
+} from "@ling/session-control/contracts";
 import {
   appControlCancelMethod,
   appControlCancelResultSchema,
   appControlProtocol,
-} from "@zcode/shared";
-import type { AppControlAction } from "@zcode/shared";
-import type { ZCodeProtocolTrace } from "@zcode/shared";
+} from "@ling/shared";
+import type { AppControlAction } from "@ling/shared";
+import type { ZCodeProtocolTrace } from "@ling/shared";
 import type { AppSessionControlBinding, AppSessionControlBindingOptions } from "./contract.js";
 export type { AppSessionControlBinding, AppSessionControlBindingOptions } from "./contract.js";
 

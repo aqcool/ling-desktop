@@ -1,4 +1,4 @@
-import type { Logger } from "@zcode/contracts";
+import type { Logger } from "@ling/contracts";
 import type { ToolInputValidationIssue } from "./tool-input-validation-issues.js";
 import type { ToolEntry } from "./types.js";
 

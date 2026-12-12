@@ -1,6 +1,6 @@
 import { basename, join } from "node:path";
-import { createProjectId, type ProjectId } from "@zcode/contracts";
-import { resolveProjectMemoryRoot } from "@zcode/session-runtime";
+import { createProjectId, type ProjectId } from "@ling/contracts";
+import { resolveProjectMemoryRoot } from "@ling/session-runtime";
 
 export function getCliStorageRoot(storageRoot: string): string {
   return basename(storageRoot) === "cli" ? storageRoot : join(storageRoot, "cli");

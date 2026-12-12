@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Logger } from "@zcode/contracts";
+import type { Logger } from "@ling/contracts";
 import { createMcpAdapter } from "../src/mcp/index.js";
 import {
   applyMcpNodeFallbackEnv,

@@ -6,7 +6,7 @@ import {
   type OperationFeed,
   type OperationSnapshot,
   type OperationUpdate,
-} from "@zcode/session-control/contracts";
+} from "@ling/session-control/contracts";
 import {
   TopicWireFrameAssembler,
   conversationTopic,
@@ -16,8 +16,8 @@ import {
   type ConversationSnapshot,
   type ConversationTopicFrame,
   type ConversationTopicWireCandidate,
-} from "@zcode/shared/zcode-protocol-v4";
-import { zcodeProtocolErrorCodes, zcodeTurnStartedEventPayloadSchema } from "@zcode/shared";
+} from "@ling/shared/zcode-protocol-v4";
+import { zcodeProtocolErrorCodes, zcodeTurnStartedEventPayloadSchema } from "@ling/shared";
 import {
   ZCODE_AGENT_RUNTIME_UNAVAILABLE_CODE,
   type IZCodeAgentService,

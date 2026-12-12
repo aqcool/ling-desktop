@@ -10,7 +10,7 @@ import {
   modelMessageContentToText,
   type ModelMessageContent,
   type SessionEvent,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   BackgroundSubagentStallClock,
   backgroundSubagentStallDescription,

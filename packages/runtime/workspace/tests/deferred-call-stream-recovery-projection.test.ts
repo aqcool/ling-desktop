@@ -8,8 +8,8 @@ import {
   SessionEventType,
   type ModelRequest,
   type SessionEvent,
-} from "@zcode/contracts";
-import { applyConversationDeltas } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/contracts";
+import { applyConversationDeltas } from "@ling/shared/zcode-protocol-v4";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import type { AgentRuntimeInternal } from "../../session/src/runtime/internal.js";
 import { createToolRegistry } from "../../session/src/tool/registry.js";

@@ -1,5 +1,5 @@
 import { createAgentStderrTail } from "#src/zcode-agent/agentStderrCollector.js";
-import { ZCODE_PREINSTALLED_TOOLS_AVAILABLE_ENV } from "@zcode/shared/preinstalled-tools";
+import { ZCODE_PREINSTALLED_TOOLS_AVAILABLE_ENV } from "@ling/shared/preinstalled-tools";
 import { spawnWindowsRuntimeHost } from "#src/windows-runtime-host/index.js";
 import { localRuntimeNetworkCapture } from "#src/zcode-agent/localRuntimeNetworkCapture.js";
 import { resolveZCodeAgentSpawnCwd } from "#src/zcode-agent/zcodeAgentSpawnCwd.js";
@@ -10,8 +10,8 @@ import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
-import { Emitter } from "@zcode/rpc";
-import { GEN_UI_OUTPUT_DIRECTORY, GEN_UI_OUTPUT_ROOT_ENV } from "@zcode/shared/node";
+import { Emitter } from "@ling/rpc";
+import { GEN_UI_OUTPUT_DIRECTORY, GEN_UI_OUTPUT_ROOT_ENV } from "@ling/shared/node";
 import { getAppConfigDir, getZCodeDataRootDir } from "#src/paths.js";
 import {
   parseZCodeProcessDiagnostic,
@@ -19,12 +19,12 @@ import {
   ZCODE_PROCESS_DIAGNOSTIC_NAME_MAX_CHARS,
   ZCODE_PROCESS_DIAGNOSTIC_MESSAGE_MAX_CHARS,
   ZCODE_PROCESS_DIAGNOSTIC_STACK_MAX_CHARS,
-} from "@zcode/shared/process-diagnostic";
+} from "@ling/shared/process-diagnostic";
 import {
   classifyAgentProcessExitCause,
   redactAgentDiagnosticSecrets,
   type AgentProcessExitCause,
-} from "@zcode/shared/agent-crash-diagnostic";
+} from "@ling/shared/agent-crash-diagnostic";
 import {
   ZCODE_AGENT_RUNTIME,
   ZCODE_AGENT_PROVIDER,
@@ -32,7 +32,7 @@ import {
   resolveWorkspaceKey,
   resolveZCodeRuntimeEnv,
   sanitizeZCodeRuntimeEnv,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   findZCodeAgentRuntimeBinary,
   findDesktopPiBundle,

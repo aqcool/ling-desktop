@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { ServiceChannels } from "@zcode/shared";
-import { TID_V4_COMPOSER_INPUT, TID_V4_COMPOSER_SEND } from "@zcode/shared/test-ids";
+import { ServiceChannels } from "@ling/shared";
+import { TID_V4_COMPOSER_INPUT, TID_V4_COMPOSER_SEND } from "@ling/shared/test-ids";
 import { DEFAULT_WORKSPACE, setInputValueByTestIdDom } from "#e2e/helpers/desktop-app";
 import { getV4ComposerDraftScopeSnapshot } from "#e2e/helpers/conversation-session-store";
 import {

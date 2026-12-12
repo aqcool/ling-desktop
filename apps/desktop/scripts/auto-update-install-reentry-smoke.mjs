@@ -34,7 +34,7 @@ await build({
     sourcefile: "auto-update-install-reentry-fixture.mjs",
     contents: `
       import { app, BrowserWindow, dialog, ipcMain } from "electron";
-      import { PlatformChannels } from "@zcode/shared";
+      import { PlatformChannels } from "@ling/shared";
       import { initAutoUpdater, downloadAvailableUpdate, getAutoUpdaterState, requestAutoUpdateCheckWithoutWindow } from "./src/main/autoUpdater.ts";
 
       (async () => {
@@ -184,7 +184,7 @@ await build({
     js: `globalThis.__smokeUpdater = ${linuxDeb ? 'new (require("electron-updater").DebUpdater)()' : 'require("electron-updater").autoUpdater'};`,
   },
   external: ["electron", "electron-updater", "semver"],
-  alias: { "@zcode/shared": resolve(repoRoot, "packages/shared/src/index.ts") },
+  alias: { "@ling/shared": resolve(repoRoot, "packages/shared/src/index.ts") },
   plugins: [
     {
       name: "isolated-sudo-probe",

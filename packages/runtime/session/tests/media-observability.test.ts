@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Logger } from "@zcode/contracts";
+import type { Logger } from "@ling/contracts";
 import {
   logModelRequestMediaSummary,
   logResolvedTurnAttachments,

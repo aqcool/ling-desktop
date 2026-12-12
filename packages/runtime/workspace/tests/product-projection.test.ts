@@ -8,13 +8,13 @@ import type {
   SessionId,
   TraceId,
   TurnId,
-} from "@zcode/contracts";
-import { HookEventName, SessionEventType, ModelErrorCode } from "@zcode/contracts";
+} from "@ling/contracts";
+import { HookEventName, SessionEventType, ModelErrorCode } from "@ling/contracts";
 import type {
   ConversationDelta,
   ConversationSnapshot,
   DeliveryProfile,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import {
   DELIVERY_PROFILES,
   WORKFLOW_RUNS_LIMITS,
@@ -24,7 +24,7 @@ import {
   filterConversationDeltasForProfile,
   hookInvocationRowSchema,
   workflowRunStepCounts,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
 
 // ── 事件序列构造器 ──

@@ -1,4 +1,4 @@
-import { TID_V4_COMPOSER_INPUT, TID_V4_SESSION_PANE } from "@zcode/shared/test-ids";
+import { TID_V4_COMPOSER_INPUT, TID_V4_SESSION_PANE } from "@ling/shared/test-ids";
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import {
   clickFirstV4Fork,

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { zcodeProtocolMethods, zcodeSessionMessagesResultSchema } from "@zcode/shared";
-import { createSqliteSessionStore } from "@zcode/adapters/storage";
-import { createMessageId, createPartId, createProjectId, createSessionId } from "@zcode/contracts";
+import { zcodeProtocolMethods, zcodeSessionMessagesResultSchema } from "@ling/shared";
+import { createSqliteSessionStore } from "@ling/adapters/storage";
+import { createMessageId, createPartId, createProjectId, createSessionId } from "@ling/contracts";
 import { ZCodeProtocolAgentServer } from "../../src/zcode-protocol/server.js";
 import type { ZCodeAppOptions } from "../../src/app/types.js";
 import { createFakeApp } from "../helpers/fake-zcode-app.js";

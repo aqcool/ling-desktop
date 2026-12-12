@@ -3,13 +3,13 @@ import { setTimeout as delay } from "node:timers/promises";
 import { createHash } from "node:crypto";
 import { chmod, mkdir, readdir, realpath, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
-import { writeBundledOfficialMarketplacePartition } from "@zcode/adapters";
+import { writeBundledOfficialMarketplacePartition } from "@ling/adapters";
 import {
   ZCODE_OFFICIAL_PLUGIN_MARKETPLACE as OFFICIAL_PLUGIN_MARKETPLACE,
   type Logger,
   type PluginLoadOutcome,
-} from "@zcode/contracts";
-import { ZCODE_CUA_OFFICIAL_PLUGIN_ID } from "@zcode/shared";
+} from "@ling/contracts";
+import { ZCODE_CUA_OFFICIAL_PLUGIN_ID } from "@ling/shared";
 import {
   createOfficialPluginCacheRetryBudget,
   collectOfficialPluginSourceFiles,

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { piHistory } from "./pi-capture.js";
-import type { ModelInputMessage } from "@zcode/contracts";
+import type { ModelInputMessage } from "@ling/contracts";
 
 const protocols = ["anthropic-messages", "openai-completions", "openai-responses"];
 it.each(protocols)("orders indexed tool calls and text on %s", (api) => {

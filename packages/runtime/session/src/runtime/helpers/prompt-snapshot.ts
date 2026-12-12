@@ -6,7 +6,7 @@
 // 存在 session_entry（每个会话一行，覆盖写）；runtime.promptSnapshot 是内存副本，
 // undefined 表示还没有快照，null 表示 compaction 已清掉。
 
-import { SESSION_ENTRY_PROMPT_SNAPSHOT, type ModelInputMessage } from "@zcode/contracts";
+import { SESSION_ENTRY_PROMPT_SNAPSHOT, type ModelInputMessage } from "@ling/contracts";
 import {
   countContextPrefixMessages,
   type RuntimeMessageEntry,

@@ -4,7 +4,7 @@ import {
   prepareIncomingMessageCapability,
   switchIncomingMessageCapability,
 } from "#e2e/helpers/incoming-message-capability";
-import { TID_CHAT_ASSISTANT_HISTORY_TRIGGER, TID_V4_TIMELINE } from "@zcode/shared/test-ids";
+import { TID_CHAT_ASSISTANT_HISTORY_TRIGGER, TID_V4_TIMELINE } from "@ling/shared/test-ids";
 import { clearAppData, readSettings, waitForDefaultWorkspaceReady } from "#e2e/helpers/desktop-app";
 import {
   E2E_READONLY_TOOL_FILE_CONTENT,

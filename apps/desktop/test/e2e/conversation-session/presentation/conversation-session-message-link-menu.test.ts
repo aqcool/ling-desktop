@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { TID_BROWSER_ADDRESS_INPUT } from "@zcode/shared/test-ids";
+import { TID_BROWSER_ADDRESS_INPUT } from "@ling/shared/test-ids";
 import { clearAppData, setCurrentElectronRendererContentSize } from "#e2e/helpers/desktop-app";
 import {
   prepareV4ConversationE2E,

@@ -4,12 +4,12 @@ import {
   createRootTraceContext,
   SessionEventType,
   type SessionEvent,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   conversationTopicFrameSchema,
   WIRE_FAULT_INVALID_PAYLOAD,
   isDeterministicContentFault,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
 
 /**
@@ -21,7 +21,7 @@ import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
  * 修复后：snapshot 的 B 区逐行降级，A 区与 deltas 仍严格。
  *
  * 这些用例是跨版本偏斜的**消费端**契约，所以写在 CLI 侧的保留测试套件里：schema 由
- * `@zcode/shared` 提供，CLI 与 App 两侧共用同一份。
+ * `@ling/shared` 提供，CLI 与 App 两侧共用同一份。
  */
 function baseSnapshot() {
   const sessionId = createSessionId("row-degradation");

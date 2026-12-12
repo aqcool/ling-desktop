@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { resolveZCodeEndpointOrigin } from "@zcode/shared/zcodeEndpoint";
+import { resolveZCodeEndpointOrigin } from "@ling/shared/zcodeEndpoint";
 import { pdfJsCMapsPlugin } from "../../packages/ui/vite/pdfJsCMapsPlugin.js";
 import { getBuildMetadata } from "./scripts/build-metadata.mjs";
 import { createKubaiRendererIconsPlugin } from "./scripts/kubai-renderer-icons.mjs";

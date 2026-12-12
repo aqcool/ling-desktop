@@ -43,19 +43,19 @@ import type {
   OfficialMcpAuthFailureReason,
   OfficialMcpAuthHeadersPort,
   OfficialMcpTrustedOriginRegistry,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   mcpConfigKey,
   McpResourceSubscribeUnsupportedError,
   ZCODE_MCP_SERVER_REQUEST_ID_META_KEY,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   OFFICIAL_MCP_AUTH_META_KEY,
   ZCODE_OFFICIAL_MCP_AUTH_TYPE,
   type McpServerFailureKind,
   type OfficialMcpAuthFailureKind,
-} from "@zcode/shared";
-import { buildMcpAppsClientCapabilities } from "@zcode/shared/mcp-apps";
+} from "@ling/shared";
+import { buildMcpAppsClientCapabilities } from "@ling/shared/mcp-apps";
 import { createHash, randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { stripVTControlCharacters } from "node:util";

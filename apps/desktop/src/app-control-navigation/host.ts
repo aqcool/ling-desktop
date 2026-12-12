@@ -1,10 +1,10 @@
-import { IProjectService } from "@zcode/services";
+import { IProjectService } from "@ling/services";
 import {
   buildRemoteHostWorkspaceIdentity,
   buildServerRemoteWorkspaceIdentity,
   parseRemoteWorkspaceIdentity,
   remoteHostIdFromWorkspaceIdentity,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type {
   AppControlDiscoverySource,
   AppControlDiscoverySourceResolverOptions,

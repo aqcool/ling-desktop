@@ -1,5 +1,5 @@
-import type { StorageRootSpec } from "@zcode/services";
-import type { StorageScanProgress } from "@zcode/services/node";
+import type { StorageRootSpec } from "@ling/services";
+import type { StorageScanProgress } from "@ling/services/node";
 
 export interface StorageScanWorkerData {
   roots: StorageRootSpec[];

@@ -7,7 +7,7 @@ import {
   TID_CHAT_TOOL_CALL_BLOCK,
   TID_CHAT_VIEW,
   TID_V4_SESSION_PANE,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 
 export interface ToolCallBlockSnapshot {
   exists: boolean;

@@ -3,14 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { HttpClientPort, HttpClientRequest, HttpClientResponse } from "@zcode/contracts";
+import type { HttpClientPort, HttpClientRequest, HttpClientResponse } from "@ling/contracts";
 import {
   SHARED_ZCODE_CREDENTIAL_KEYS,
   createSharedZCodeCredentialStore,
-} from "@zcode/adapters/auth";
-import { BUILTIN_MODEL_PROVIDER_IDS } from "@zcode/shared";
-import { createSystemCredentialCipher } from "@zcode/shared/credential-security";
-import { acquireFileLock, atomicWritePrivateTextFile, withFileLock } from "@zcode/shared/node";
+} from "@ling/adapters/auth";
+import { BUILTIN_MODEL_PROVIDER_IDS } from "@ling/shared";
+import { createSystemCredentialCipher } from "@ling/shared/credential-security";
+import { acquireFileLock, atomicWritePrivateTextFile, withFileLock } from "@ling/shared/node";
 import {
   standaloneAccountIdentityCredentialKey,
   standaloneAccountAuthSourceCredentialKey,

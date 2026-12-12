@@ -1,4 +1,4 @@
-import { TOOL_SEARCH_NAME, type ToolSearchMcpState } from "@zcode/contracts";
+import { TOOL_SEARCH_NAME, type ToolSearchMcpState } from "@ling/contracts";
 
 export const MCP_DIAGNOSTIC_LIMIT = 30;
 const DIAGNOSTIC_TEXT_LIMIT = 200;

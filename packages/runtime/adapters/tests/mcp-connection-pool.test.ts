@@ -3,7 +3,7 @@ import type {
   McpPort,
   McpServerConfig,
   McpServerStatus,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { createMcpConnectionPool } from "../src/mcp/pool.js";
 

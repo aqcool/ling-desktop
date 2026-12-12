@@ -2,9 +2,9 @@ import {
   ZCODE_PROVIDER_CONFIG_NETWORK_ERROR,
   ZCODE_PROVIDER_PROJECT_TOKEN_NETWORK_ERROR,
   type RequestVerificationReason,
-} from "@zcode/shared";
-import type { ModelRequestAuth, AuthorizeAccount } from "@zcode/contracts";
-import { ModelErrorCode, ModelProtocolError } from "@zcode/contracts";
+} from "@ling/shared";
+import type { ModelRequestAuth, AuthorizeAccount } from "@ling/contracts";
+import { ModelErrorCode, ModelProtocolError } from "@ling/contracts";
 import { type PiModelTextRequest, type ResolvedPiModel } from "./runner-runtime.js";
 
 export class RuntimeHeadersRefreshError extends Error {

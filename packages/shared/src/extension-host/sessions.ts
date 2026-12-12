@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { appSessionRefSchema, sessionSummarySchema } from "@zcode/session-control/contracts";
+import { appSessionRefSchema, sessionSummarySchema } from "@ling/session-control/contracts";
 import { displayConversationRowSchema } from "#src/zcode-protocol-v4/rows.js";
 import { sessionPhaseSchema } from "#src/zcode-protocol-v4/snapshot.js";
 

@@ -9,7 +9,7 @@
 // ~/.zcode/v2/extensions/grants.json 与 audit/*.jsonl、启动页与详情页 DOM。
 import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { EXTENSION_SESSION_CONSENT_REVISION } from "@zcode/shared/extension-host";
+import { EXTENSION_SESSION_CONSENT_REVISION } from "@ling/shared/extension-host";
 import {
   TID_CONFIRM_DIALOG_CONFIRM,
   TID_EXTENSION_ENABLE_CONFIRM_DIALOG,
@@ -19,7 +19,7 @@ import {
   TID_EXTENSION_PERMISSIONS_REVOKE,
   TID_SETTINGS_BACK_BUTTON,
   TID_SIDE_PANE_EXTENSION_GRANT,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,

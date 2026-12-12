@@ -26,6 +26,6 @@ export type {
   UserInputRequestPayload,
   UserInputRow,
   WireConversationRow,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 // 定义在 extension-host-protocol（ctx.models.onDidGenerate 的事件）；根入口导出的是同一个类型。
-export type { GenerationMetrics } from "@zcode/shared/extension-host";
+export type { GenerationMetrics } from "@ling/shared/extension-host";

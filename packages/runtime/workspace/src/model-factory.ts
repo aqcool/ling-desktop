@@ -5,8 +5,8 @@ import {
   PiModelAdapter,
   type PiModelExecutionConfig,
   type EnvRecord,
-} from "@zcode/adapters/model";
-import type { Logger, ModelStatusSink } from "@zcode/contracts";
+} from "@ling/adapters/model";
+import type { Logger, ModelStatusSink } from "@ling/contracts";
 
 interface CreateModelAdapterBaseOptions {
   env?: EnvRecord;

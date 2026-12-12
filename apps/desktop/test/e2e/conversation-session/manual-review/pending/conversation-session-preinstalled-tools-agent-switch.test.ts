@@ -1,6 +1,6 @@
 import { cp, mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { PreinstalledToolsState } from "@zcode/shared/preinstalled-tools";
+import type { PreinstalledToolsState } from "@ling/shared/preinstalled-tools";
 import {
   lockPreinstalledDirectory,
   preinstalledFixtureRecordPath,

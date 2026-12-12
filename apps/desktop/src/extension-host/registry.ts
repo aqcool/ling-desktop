@@ -20,7 +20,7 @@ import {
   type SlotValue,
   type ViewDefinition,
   type ViewServerFactory,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";
 import type { CapabilityClient } from "#src/extension-host/capabilityClient.js";
 import type { ViewHost } from "#src/extension-host/viewHost.js";
 import {

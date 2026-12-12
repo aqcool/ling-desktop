@@ -7,7 +7,7 @@ import {
   type PermissionBrokerRequest,
   type PermissionBrokerRequestOptions,
   type PermissionBrokerResult,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createSubagentInteractionBroker } from "../src/runtime/helpers/subagent-interaction-broker.js";
 
 describe("createSubagentInteractionBroker", () => {

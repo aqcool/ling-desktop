@@ -5,8 +5,8 @@ import type {
   HookMatcherConfig,
   PluginOptionValues,
   RuntimeConfigPatch,
-} from "@zcode/contracts";
-import { ConfigScope, ConfigScopePriority } from "@zcode/contracts";
+} from "@ling/contracts";
+import { ConfigScope, ConfigScopePriority } from "@ling/contracts";
 
 type PluginOptions = Record<string, PluginOptionValues>;
 

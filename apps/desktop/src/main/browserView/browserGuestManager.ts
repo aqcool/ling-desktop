@@ -25,7 +25,7 @@ import {
   type BrowserViewResidencyTransitionPayload,
   type BrowserViewRestoredTabShell,
   type BrowserViewportSize,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { executeBrowserCommandOnView, type ControlledView } from "./browserCommandExecutor.js";
 import type { ControlledViewKeyInputEvent } from "./browserCommandTypes.js";
 import { executeIabPlaywrightLocator } from "./browserPlaywrightLocatorExecutor.js";

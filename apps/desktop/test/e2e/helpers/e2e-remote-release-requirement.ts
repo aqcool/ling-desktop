@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 
-import { SOURCE_SERVER_RELEASE_DESCRIPTOR_FILE_NAME } from "@zcode/shared";
+import { SOURCE_SERVER_RELEASE_DESCRIPTOR_FILE_NAME } from "@ling/shared";
 
 /**
  * 本轮是否需要 SSH remote release（mock-cdn/releases/<version>）的唯一判据：调度的 spec

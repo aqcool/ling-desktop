@@ -1,7 +1,7 @@
 import AITodoProgress, { TodoIndicator } from "@/components/kokonutui/ai-todo.js";
 import AIPlan, { PlanSegments } from "@/components/kokonutui/ai-plan.js";
 import { useState } from "react";
-import type { ZCodePlanStep } from "@zcode/shared";
+import type { ZCodePlanStep } from "@ling/shared";
 import { ActionButton, Button } from "@/components/ui/button.js";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible.js";
 import { ScrollArea } from "@/components/ui/scroll-area.js";

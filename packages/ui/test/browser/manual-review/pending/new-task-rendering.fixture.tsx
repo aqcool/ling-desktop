@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Event, ProxyChannel } from "@zcode/rpc";
+import { Event, ProxyChannel } from "@ling/rpc";
 import { useRemoteWorkspaceHistory } from "@/root/useRemoteWorkspaceHistory.js";
 import { createRoot } from "react-dom/client";
 import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
@@ -7,7 +7,7 @@ import { ChatLoading } from "@/components/ai-elements/chat-loading.js";
 import { Spinner } from "@/components/ui/spinner.js";
 import { ServiceProvider } from "@/hooks/useServices.js";
 import { WorkspaceHeaderTitleSection } from "@/WorkspaceHeaderSections.js";
-import { buildRemoteHostWorkspaceIdentity } from "@zcode/shared";
+import { buildRemoteHostWorkspaceIdentity } from "@ling/shared";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
 import {
   ProjectDirectoryProvider,
@@ -19,7 +19,7 @@ import {
 import { useRootWorkspaceActions } from "@/root/useRootWorkspaceActions.js";
 import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
 import type { ProjectTree, ProjectSidebarProps } from "@/project-sidebar/contract.js";
-import type { IServiceAccessor } from "@zcode/services";
+import type { IServiceAccessor } from "@ling/services";
 import { attachTaskListRowActivity } from "@/v4/taskListRowActivity.js";
 import "@/styles.css";
 

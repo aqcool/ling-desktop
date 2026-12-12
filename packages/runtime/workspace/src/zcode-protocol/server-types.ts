@@ -1,4 +1,4 @@
-import type { SubscriptionReasoningLevels } from "@zcode/shared/model-config";
+import type { SubscriptionReasoningLevels } from "@ling/shared/model-config";
 import {
   createRootTraceContext,
   createTraceId,
@@ -11,11 +11,11 @@ import {
   type SessionTaskType,
   type SessionStorePort,
   type TraceContext,
-} from "@zcode/contracts";
-import type { McpProcessRegistry } from "@zcode/adapters";
-import type { SessionDataFilesPort } from "@zcode/adapters/storage";
-import type { WorkspaceHookPolicyProvider } from "@zcode/session-runtime";
-import type { AccountProviderConfigSnapshot } from "@zcode/provider";
+} from "@ling/contracts";
+import type { McpProcessRegistry } from "@ling/adapters";
+import type { SessionDataFilesPort } from "@ling/adapters/storage";
+import type { WorkspaceHookPolicyProvider } from "@ling/session-runtime";
+import type { AccountProviderConfigSnapshot } from "@ling/provider";
 import {
   zcodeProtocolErrorCodes,
   type AppToolSearchMode,
@@ -32,12 +32,12 @@ import {
   type ZCodeSessionMode,
   type ZCodeSessionPersistence,
   type ZCodeWorkspaceRef,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type { ZCodeApp, ZCodeAppOptions } from "../app/types.js";
 import type { V4InteractionRegistry } from "../zcode-protocol-v4/interaction-registry.js";
 import type { ConversationV4Gateway } from "../zcode-protocol-v4/v4-gateway.js";
 import type { SessionResidentPool, SessionResidentPoolOptions } from "./session-resident-pool.js";
-import type { DynamicWorkflowMode } from "@zcode/shared";
+import type { DynamicWorkflowMode } from "@ling/shared";
 
 export interface ParamsSchema<T> {
   parse(input: unknown): T;

@@ -8,8 +8,8 @@ import {
   getModelUsageContextTokens,
   getModelUsageInputWindowTokens,
   type ModelUsage,
-} from "@zcode/contracts";
-import type { ContextComposition } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/contracts";
+import type { ContextComposition } from "@ling/shared/zcode-protocol-v4";
 import { traceContextToLogContext } from "../deps.js";
 import type { Model } from "../deps.js";
 import type { AgentRuntimeInternal } from "../internal.js";

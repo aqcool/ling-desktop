@@ -7,7 +7,7 @@ import {
   TID_TASK_SETTINGS_BUTTON,
   TID_MODEL_PROVIDER_MODEL_INPUT,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData, clickTestIdByDom, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
 import { getUpstreamRequestRecordCount } from "#e2e/helpers/conversation-session-network";
 import {

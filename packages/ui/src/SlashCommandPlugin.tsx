@@ -17,7 +17,7 @@ import {
   type RefObject,
   type SetStateAction,
 } from "react";
-import type { ZCodeProvider } from "@zcode/shared";
+import type { ZCodeProvider } from "@ling/shared";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { createPortal } from "react-dom";
 import {

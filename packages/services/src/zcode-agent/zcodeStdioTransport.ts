@@ -1,9 +1,9 @@
 import type { WindowsRuntimeHost } from "#src/windows-runtime-host/contract.js";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { StringDecoder } from "node:string_decoder";
-import { Emitter } from "@zcode/rpc";
-import type { ZCodeProtocolMessage } from "@zcode/shared";
-import { zcodeProtocolMessageSchema } from "@zcode/shared";
+import { Emitter } from "@ling/rpc";
+import type { ZCodeProtocolMessage } from "@ling/shared";
+import { zcodeProtocolMessageSchema } from "@ling/shared";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import type {
   ZCodeProtocolTransport,

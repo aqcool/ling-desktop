@@ -1,8 +1,8 @@
-import type { ConfigResult } from "@zcode/adapters/config";
-import { GEN_UI_OUTPUT_ROOT_ENV } from "@zcode/shared/node";
-import { resolveInitialModelSelection, type ModelSelectionOptions } from "@zcode/provider";
-import { resolveBashTimeoutPolicy, type AgentProfile, type AgentRuntimeConfig } from "@zcode/session-runtime";
-import { type BuiltInSubagentModelSelectionOverrides } from "@zcode/shared";
+import type { ConfigResult } from "@ling/adapters/config";
+import { GEN_UI_OUTPUT_ROOT_ENV } from "@ling/shared/node";
+import { resolveInitialModelSelection, type ModelSelectionOptions } from "@ling/provider";
+import { resolveBashTimeoutPolicy, type AgentProfile, type AgentRuntimeConfig } from "@ling/session-runtime";
+import { type BuiltInSubagentModelSelectionOverrides } from "@ling/shared";
 import {
   type CollaborationMode,
   type HookConfigSource,
@@ -10,7 +10,7 @@ import {
   type HookMatcherConfig,
   type HooksRuntimeConfig,
   type McpConfigurationSnapshot,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { resolveDefaultEmbeddedSearchBackend } from "./embedded-search-backend.js";
 import { getProjectMemoryRoot } from "./paths.js";
 import type { ZCodeAppOptions } from "./types.js";

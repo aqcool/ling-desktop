@@ -8,7 +8,7 @@ import {
   TID_V4_COMPOSER_VOICE_PERMISSION_REAUTHORIZE,
   TID_V4_COMPOSER_VOICE_PERMISSION_RELAUNCH,
   TID_V4_COMPOSER_VOICE_WAVEFORM,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { Button } from "@/components/ui/button.js";
 import {
   Popover,

@@ -5,7 +5,7 @@ import type {
   SessionId,
   SessionRevert,
   SessionStorePort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import { createSelectionSideConversation } from "../../session/src/runtime/methods/session-fork.js";
 import { ProductProjection } from "../src/zcode-protocol-v4/index.js";

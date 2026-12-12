@@ -8,7 +8,7 @@ import {
   TID_V4_COMPOSER_INPUT,
   TID_WORKSPACE_FILE_TREE_ROW,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   clearAppData,
   DEFAULT_WORKSPACE,

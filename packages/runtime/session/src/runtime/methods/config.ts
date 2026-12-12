@@ -1,5 +1,5 @@
 import { resolveToolSearchMode } from "../../tool/search/exposure.js";
-import { WAIT_FOR_MCP_SERVERS_TOOL_NAME } from "@zcode/contracts";
+import { WAIT_FOR_MCP_SERVERS_TOOL_NAME } from "@ling/contracts";
 import { isMcpServerWaitOffered } from "./mcp.js";
 import type {
   CollaborationMode,
@@ -290,4 +290,4 @@ function shouldExposeWebSearch(this: AgentRuntimeInternal, model?: Model): boole
   return model.properties.supportsNativeWebSearch;
 }
 
-import { resolveExecutionState } from "@zcode/shared";
+import { resolveExecutionState } from "@ling/shared";

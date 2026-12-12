@@ -1,11 +1,11 @@
-import type { SubscriptionReasoningLevels } from "@zcode/shared/model-config";
+import type { SubscriptionReasoningLevels } from "@ling/shared/model-config";
 import {
   ProviderRegistryService,
   MutableAccountProviderConfigSource,
   createFailClosedAccountProviderConfigSnapshot,
   type AccountProviderConfigSnapshot,
   type ProviderSource,
-} from "@zcode/provider";
+} from "@ling/provider";
 import {
   NodeProviderConfigRuntime,
   type NodeProviderConfigRuntimeOptions,

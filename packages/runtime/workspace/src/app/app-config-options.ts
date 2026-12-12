@@ -1,6 +1,6 @@
-import type { ConfigResult } from "@zcode/adapters/config";
-import { detectLocale, resolveLocale } from "@zcode/i18n";
-import type { RuntimeConfigPatch, SupportedLocale, UiLocale } from "@zcode/contracts";
+import type { ConfigResult } from "@ling/adapters/config";
+import { detectLocale, resolveLocale } from "@ling/i18n";
+import type { RuntimeConfigPatch, SupportedLocale, UiLocale } from "@ling/contracts";
 import type { ZCodeAppOptions } from "./types.js";
 
 export function isMessageEnabled(env: NodeJS.ProcessEnv): boolean {

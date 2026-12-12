@@ -5,7 +5,7 @@ import {
   createToolCallId,
   createTurnId,
   markUnparsedToolInput,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createInMemoryHookRunner } from "../src/hooks/index.js";
 import { createManualPermissionBroker } from "../src/permission/broker.js";
 import { PermissionService, defaultPermissionConfig } from "../src/permission/service.js";

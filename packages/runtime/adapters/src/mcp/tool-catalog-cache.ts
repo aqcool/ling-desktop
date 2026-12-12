@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { isAbsolute, resolve } from "node:path";
-import { mcpConfigKey, resolveMcpToolVisibility } from "@zcode/contracts";
+import { mcpConfigKey, resolveMcpToolVisibility } from "@ling/contracts";
 import type {
   McpServerToolSnapshot,
   McpCatalogToolDescriptor,
@@ -10,7 +10,7 @@ import type {
   McpToolCatalogPublication,
   McpToolCatalogScope,
   McpToolDescriptor,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 const DEFAULT_CAPACITY = 32;
 const DEFAULT_MAX_ENTRY_BYTES = 2 * 1024 * 1024;

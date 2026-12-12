@@ -2,10 +2,10 @@ import {
   createCatalogSkillPort,
   createSkillCatalogSource,
   type CatalogSkillPort,
-} from "@zcode/adapters/skills/catalog";
-import { resolvePath, type ConfigResult } from "@zcode/adapters/config";
-import { discoverWorkspaceHookConfigPathsAsync } from "@zcode/shared/workspace-hook-discovery";
-import type { Logger, PluginLoadOutcome, SkillRoot } from "@zcode/contracts";
+} from "@ling/adapters/skills/catalog";
+import { resolvePath, type ConfigResult } from "@ling/adapters/config";
+import { discoverWorkspaceHookConfigPathsAsync } from "@ling/shared/workspace-hook-discovery";
+import type { Logger, PluginLoadOutcome, SkillRoot } from "@ling/contracts";
 import type { ZCodeAppOptions } from "./types.js";
 import { getPluginStorageRoot } from "./paths.js";
 import {

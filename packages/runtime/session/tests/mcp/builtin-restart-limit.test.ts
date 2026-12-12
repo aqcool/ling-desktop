@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 // 内建 server 超过自动重启上限：adapter 保留的目录仍在视图里，下一次执行准入重连。
-import type { McpServerToolSnapshot } from "@zcode/contracts";
+import type { McpServerToolSnapshot } from "@ling/contracts";
 import type { AgentRuntimeInternal } from "../../src/runtime/internal.js";
 import { createRuntime, mcpStatus, stdioServer, tool } from "../mcp-runtime-fixture.js";
 

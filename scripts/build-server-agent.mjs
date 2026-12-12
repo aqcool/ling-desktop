@@ -11,7 +11,7 @@ for (const name of [
   "workspace-runtime",
   "cli",
 ]) {
-  runCommand("pnpm", ["--filter", "@zcode/" + name, "build"], { cwd, stdio: "inherit" });
+  runCommand("pnpm", ["--filter", "@ling/" + name, "build"], { cwd, stdio: "inherit" });
 }
 runCommand(
   process.execPath,

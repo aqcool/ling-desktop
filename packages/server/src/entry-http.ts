@@ -1,4 +1,4 @@
-import { createServerHostServices, getAppConfigDir } from "@zcode/services/node";
+import { createServerHostServices, getAppConfigDir } from "@ling/services/node";
 import {
   materializeBundledZCodeBuiltinProviderConfig,
   readBundledZCodeBuiltinProviderConfig,

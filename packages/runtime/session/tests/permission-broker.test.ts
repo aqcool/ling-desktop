@@ -4,12 +4,12 @@ import {
   createSessionId,
   createToolCallId,
   createTurnId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   createDenyPermissionBroker,
   createManualPermissionBroker,
 } from "../src/permission/broker.js";
-import type { PermissionBrokerRequest } from "@zcode/contracts";
+import type { PermissionBrokerRequest } from "@ling/contracts";
 
 describe("ManualPermissionBroker", () => {
   it("publishes a pending request and waits for client resolution", async () => {

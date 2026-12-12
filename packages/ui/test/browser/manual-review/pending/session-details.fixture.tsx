@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { toolCallRowToLegacyNode } from "@/v4/toolCallRowAdapter.js";
-import type { ToolCallRow } from "@zcode/shared/zcode-protocol-v4";
+import type { ToolCallRow } from "@ling/shared/zcode-protocol-v4";
 import { ToolPresentation } from "@/ToolCallBlocks/ToolPresentation.js";
 import type { TaskChatToolCallTreeNode } from "@/lib/toolCallTree.js";
 import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";

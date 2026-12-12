@@ -7,8 +7,8 @@ import {
   TID_V4_EDIT_WORKSPACE_CONFLICT_CONVERSATION_ONLY,
   TID_V4_EDIT_WORKSPACE_CONFLICT_DIALOG,
   TID_V4_FILE_REWIND_CONFIRM_LOCKED,
-} from "@zcode/shared/test-ids";
-import type { V4ConversationFileRewindPreviewResult } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/test-ids";
+import type { V4ConversationFileRewindPreviewResult } from "@ling/shared/zcode-protocol-v4";
 import { Button } from "@/components/ui/button.js";
 import {
   Dialog,

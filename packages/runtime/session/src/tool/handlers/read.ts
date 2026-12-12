@@ -32,7 +32,7 @@ import {
   type FileSystemPort,
   type FileSystemStatResult,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { levenshteinDistance } from "../levenshtein.js";
 import { resolveWorkspacePath } from "../path-policy.js";
 import {

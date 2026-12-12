@@ -1,5 +1,5 @@
 import { toMcpToolName } from "../mcp/name.js";
-import type { McpConnectionSnapshot, McpPort, McpWaitForServerOptions } from "@zcode/contracts";
+import type { McpConnectionSnapshot, McpPort, McpWaitForServerOptions } from "@ling/contracts";
 import { SUBAGENT_COMPUTER_USE_UNAVAILABLE_MESSAGE } from "./computer-use-policy.js";
 
 export interface BorrowedSubagentMcpAccess {

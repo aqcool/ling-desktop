@@ -1,4 +1,4 @@
-import type { AppUsageRange } from "@zcode/shared";
+import type { AppUsageRange } from "@ling/shared";
 import EmptyState from "@/components/kokonutui/empty-state.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { formatCompactTokenNumber } from "@/lib/tokenNumberFormat.js";

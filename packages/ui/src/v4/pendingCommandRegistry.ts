@@ -1,13 +1,13 @@
 // V4 已提交命令的 renderer 持久账本。
 // 它只保存客户端恢复线索，不参与 conversation projection，也绝不能据此自动重放。
-import { permissionGrantMode } from "@zcode/shared/zcode-protocol-v4";
+import { permissionGrantMode } from "@ling/shared/zcode-protocol-v4";
 import type {
   CommandAck,
   CommandEnvelope,
   CommandsQueryParams,
   CommandsQueryResult,
   ConversationSnapshot,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import {
   resolvePendingCommandWorkspaceKey,
   type PendingCommandClientContext,

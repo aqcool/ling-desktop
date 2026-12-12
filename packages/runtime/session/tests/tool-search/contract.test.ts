@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { ToolSearchDeliverySchema } from "@zcode/contracts";
+import { ToolSearchDeliverySchema } from "@ling/contracts";
 import {
   ToolSearchAnnouncementSchema,
   ToolSearchMcpDeltaSchema,

@@ -1,7 +1,7 @@
 import { readFile, realpath } from "node:fs/promises";
 import { join } from "node:path";
-import type { HookEventName, HookPluginContext, PluginDiagnostic } from "@zcode/contracts";
-import { HookEventName as HookEventNameValue } from "@zcode/contracts";
+import type { HookEventName, HookPluginContext, PluginDiagnostic } from "@ling/contracts";
+import { HookEventName as HookEventNameValue } from "@ling/contracts";
 import {
   fileExistsAsync,
   isRecord,

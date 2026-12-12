@@ -4,7 +4,7 @@ import {
   type ModelNetworkStatusEvent,
   type ModelStreamEvent,
   type ModelUsage,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { AiSdkModelRuntime } from "../src/model/runner.js";
 import { executeAdapterGenerateText, executeAdapterStreamText } from "./test-adapter-model.js";
 import { TestPiModelAdapter, TestProviderConfigFixture } from "./test-provider-config.js";

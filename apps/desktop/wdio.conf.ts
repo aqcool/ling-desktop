@@ -162,7 +162,7 @@ import {
   BUILTIN_MODEL_PROVIDER_IDS,
   BIGMODEL_PROVIDER_ID,
   ZAI_PROVIDER_ID,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   seedPersonalProviderConfig,
   seedPersonalDefaultModelSelection,
@@ -1170,7 +1170,7 @@ async function prepareSshRemoteReleaseForRun(
       // Bug 根因：apps/desktop 的 prepare:remote-assets 已随 legacy asset pipeline 一并删除，
       // `pnpm --filter @ling/desktop prepare:remote-assets` 会以 ERR_PNPM_RECURSIVE_RUN_NO_SCRIPT
       // 失败并让所有 SSH E2E 在 onPrepare 阶段 fatal；必须调用根 package.json 的
-      // prepare:remote-assets（→ @zcode/server-cli stage:remote-assets）。runPnpmWorkspaceCommand
+      // prepare:remote-assets（→ @ling/server-cli stage:remote-assets）。runPnpmWorkspaceCommand
       // 的 cwd 固定为 REPO_ROOT，直接传脚本名即可命中根脚本。
       // 本机 Docker runner 声明「只需 Linux」时，helper 改读 descriptor 判断两个 Linux 目标，
       // 并只调用 `ZCODE_ENV=test pnpm prepare:remote-assets:linux`；未声明时行为不变。

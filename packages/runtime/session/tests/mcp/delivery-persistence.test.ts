@@ -9,7 +9,7 @@ import {
   ToolSearchDeliverySchema,
   type McpConfigurationSnapshot,
   type McpServerToolSnapshot,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createSqliteSessionStore } from "../../../adapters/src/storage/session-store/sqlite-session-store.js";
 import { createRuntime, mcpStatus, stdioServer, tool } from "../mcp-runtime-fixture.js";
 import type { AgentRuntimeInternal } from "../../src/runtime/internal.js";

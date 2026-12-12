@@ -1,8 +1,8 @@
-import { ProviderConfig } from "@zcode/provider";
-import { NodePersonalProviderConfigRepository } from "@zcode/provider-node";
+import { ProviderConfig } from "@ling/provider";
+import { NodePersonalProviderConfigRepository } from "@ling/provider-node";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
-import { type ModelSelection, BUILTIN_MODEL_PROVIDER_IDS } from "@zcode/shared";
+import { type ModelSelection, BUILTIN_MODEL_PROVIDER_IDS } from "@ling/shared";
 import {
   TID_MODEL_PROVIDER_CONNECTION_MODE_ITEM,
   TID_MODEL_PROVIDER_CONNECTION_MODE_TRIGGER,
@@ -11,7 +11,7 @@ import {
   TID_SETTINGS_SECTION_NAV,
   TID_TASK_SETTINGS_BUTTON,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   clearAppData,
   clickTestIdByDom,

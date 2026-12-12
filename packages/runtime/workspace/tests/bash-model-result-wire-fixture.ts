@@ -3,12 +3,12 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, vi } from "vitest";
-import { createSqliteSessionStore } from "@zcode/adapters/storage";
+import { createSqliteSessionStore } from "@ling/adapters/storage";
 import {
   createSessionId,
   type HookMatcherConfig,
   type HooksRuntimeConfigPatch,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   ApiKeyAccessConfig,
   ModelConfig,
@@ -17,7 +17,7 @@ import {
   ProviderApiConfig,
   ProviderConfig,
   ProviderRegistry,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { createZCodeApp } from "../src/app/create-app.js";
 import { createRuntimePiModelExecutionConfig } from "../src/model-config.js";
 import { createModelAdapter } from "../src/model-factory.js";

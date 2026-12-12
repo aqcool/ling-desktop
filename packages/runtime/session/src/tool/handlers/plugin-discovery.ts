@@ -12,7 +12,7 @@ import {
   SEARCH_PLUGINS_TOOL_NAME,
   SUGGEST_PLUGIN_INSTALL_TOOL_NAME,
   type PluginDiscoveryContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ToolEntry, ToolExecutionContext } from "../types.js";
 
 const MAX_RESULT_BYTES = 24_000;

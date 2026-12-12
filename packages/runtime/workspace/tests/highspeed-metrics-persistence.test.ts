@@ -4,7 +4,7 @@ import type {
   SessionEvent,
   SessionEventStorePort,
   SessionStorePort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   persistHighspeedMetrics,
   persistHighspeedTiming,

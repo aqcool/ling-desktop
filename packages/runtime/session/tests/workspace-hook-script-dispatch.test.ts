@@ -9,8 +9,8 @@ import {
   type HookRunLifecyclePayload,
   type SessionEvent,
   type WorkspaceHookBundleSnapshot,
-} from "@zcode/contracts";
-import type { WorkspaceHookScriptState } from "@zcode/shared/workspace-hook-discovery";
+} from "@ling/contracts";
+import type { WorkspaceHookScriptState } from "@ling/shared/workspace-hook-discovery";
 import {
   WorkspaceHookTrustCoordinator,
   createConfiguredHookRunner,

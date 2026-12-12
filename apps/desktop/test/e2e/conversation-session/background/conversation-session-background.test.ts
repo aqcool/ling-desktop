@@ -15,7 +15,7 @@ import {
   TID_V4_SESSION_PANE,
   TID_V4_TURN_NAVIGATOR_ITEM,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { releaseControlledReplay } from "#e2e/helpers/controlled-replay";
 import { assertForkAfterBackgroundNotification } from "#e2e/helpers/fork-background-history";
 import { clearAppData, seedSettings } from "#e2e/helpers/desktop-app";

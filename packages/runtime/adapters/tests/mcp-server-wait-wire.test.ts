@@ -10,7 +10,7 @@ import {
   type Model,
   type ModelRequest,
   toolSearchNameForMode,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { toolSearchHeaders } from "../src/model/tool-search.js";
 import { createTestAgentRuntime } from "../../session/tests/test-agent-runtime.js";
 import { createTestSessionEventStore } from "../../session/tests/test-event-store.js";

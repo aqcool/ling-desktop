@@ -4,8 +4,8 @@ import type {
   ModelReasoningContentBlock,
   ModelId,
   ModelProviderId,
-} from "@zcode/contracts";
-import { BUILTIN_MODEL_PROVIDER_IDS } from "@zcode/shared";
+} from "@ling/contracts";
+import { BUILTIN_MODEL_PROVIDER_IDS } from "@ling/shared";
 import { inspectProviderFailure } from "./failure-classifier.js";
 import { getHttpResponseStatus, getStatusCode, unwrapRetryError } from "./failure-inspection.js";
 import type { PiProviderKind } from "./model-execution.js";

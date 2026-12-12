@@ -13,7 +13,7 @@ import {
   TID_SIDE_PANE_EXTENSION_LOGS_ITEM,
   TID_SIDE_PANE_EXTENSION_PROBLEM,
   TID_SIDE_PANE_EXTENSION_VIEW_ITEM,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { SidePaneLauncherRow } from "@/plugin-ui/index.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { useExtensionLauncher } from "@/extension-slots/adapters/useExtensionSlots.js";

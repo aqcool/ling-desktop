@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Model } from "@zcode/contracts";
+import type { Model } from "@ling/contracts";
 import {
   createInheritedSubagentModelFactory,
   modelSelectionFromActiveModel,

@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { Logger } from "@zcode/contracts";
+import type { Logger } from "@ling/contracts";
 import { createMcpAdapter } from "../src/mcp/index.js";
 import { createMcpConnectionPool } from "../src/mcp/pool.js";
 

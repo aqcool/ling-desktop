@@ -1,4 +1,4 @@
-import { BufferReader, BufferWriter, deserialize, serialize, VSBuffer } from "@zcode/rpc";
+import { BufferReader, BufferWriter, deserialize, serialize, VSBuffer } from "@ling/rpc";
 import { join } from "node:path";
 import { writeFile } from "node:fs/promises";
 import {
@@ -6,19 +6,19 @@ import {
   buildServerRemoteWorkspaceIdentity,
   remoteHostIdFromWorkspaceIdentity,
   type SourceServerManagementSnapshot,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   TID_COMPOSER_WORKSPACE_TRIGGER,
   TID_COMPOSER_REMOTE_CONNECTION,
   TID_SETTINGS_PAGE,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import type {
   ProjectTree,
   VirtualProject,
   RemoteProjectDirectory,
   TaskGroup,
   TaskGroupStructure,
-} from "@zcode/services";
+} from "@ling/services";
 import {
   prepareV4ConversationE2E,
   setV4ComposerText,

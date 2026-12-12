@@ -5,13 +5,13 @@ import {
   ZCODE_AGENT_PROVIDER,
   getZCodeAgentAvailableModes,
   type ZCodeConfigOption,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   TID_CHAT_MODE_SELECT_TRIGGER,
   TID_CHAT_MODE_SELECT_ITEM,
   TID_V4_COMPOSER_INPUT,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   DropdownMenu,
   DropdownMenuTrigger,

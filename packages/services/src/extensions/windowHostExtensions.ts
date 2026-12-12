@@ -9,7 +9,7 @@ import {
   type Event,
   type IDisposable,
   type MessagePortLike,
-} from "@zcode/rpc";
+} from "@ling/rpc";
 import {
   EXTENSION_HOST_CHANNEL,
   EXTENSION_WINDOW_CHANNEL,
@@ -44,8 +44,8 @@ import {
   type IExtensionHostChannel,
   type MainToExtensionWindowMessage,
   type StaticPlugin,
-} from "@zcode/shared/extension-host";
-import type { PluginSandboxHandle, PluginSandboxRegisterInput } from "@zcode/shared/mcp-apps";
+} from "@ling/shared/extension-host";
+import type { PluginSandboxHandle, PluginSandboxRegisterInput } from "@ling/shared/mcp-apps";
 import type { IPluginManagementService } from "#src/plugins/pluginManagement.js";
 import type { IModelSelectionService } from "#src/model-provider/providerFacadeServices.js";
 import type { PluginMutationSucceededEvent } from "#src/plugins/pluginManagementService.js";

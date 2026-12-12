@@ -14,7 +14,7 @@ import {
   pluginInstallDeltasForConnection,
   pluginInstallSnapshotForConnection,
 } from "../plugin-discovery/subscription.js";
-import { type SessionEvent } from "@zcode/contracts";
+import { type SessionEvent } from "@ling/contracts";
 import type {
   CommandEnvelope,
   ConversationDelta,
@@ -27,7 +27,7 @@ import type {
   TopicFrameDeliveryKind,
   V4ConversationPlansResult,
   V4ConversationRowsRangeResult,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import {
   isWireConversationRow,
   DELIVERY_PROFILES,
@@ -37,7 +37,7 @@ import {
   coalesceConversationDeltas,
   filterConversationDeltasForProfile,
   utf8JsonByteLength,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { encodeConversationDeltasForLegacy } from "./conversation-workflow-run-deltas.js";
 import {
   ProductProjection,
@@ -308,7 +308,7 @@ export class ConversationTopicPublisher {
   /** cold hydration 的 store-verified subagent manifest，不产 delta。 */
   seedSubagents(
     seed?: SessionSubagentsSeed,
-    workflows?: import("@zcode/contracts").DynamicWorkflowActivityHistory | null,
+    workflows?: import("@ling/contracts").DynamicWorkflowActivityHistory | null,
   ): void {
     if (workflows !== undefined) this.projection.seedWorkflowActivityHistory(workflows);
     if (seed) this.projection.seedSubagents(seed);

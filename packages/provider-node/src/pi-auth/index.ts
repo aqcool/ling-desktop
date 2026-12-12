@@ -16,7 +16,7 @@ import {
   readSubscriptionOAuthErrorCode,
   subscriptionOAuthProfile,
   SubscriptionOAuthExchangeError,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { createHash, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { setTimeout as delay } from "node:timers/promises";

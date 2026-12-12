@@ -1,9 +1,9 @@
-import type { PluginDiagnostic, PluginUiSurfaceDefinition } from "@zcode/contracts";
+import type { PluginDiagnostic, PluginUiSurfaceDefinition } from "@ling/contracts";
 import {
   MCP_APPS_RESOURCE_URI_MAX_CHARS,
   MCP_APPS_UI_RESOURCE_SCHEME,
   readSurfaceId,
-} from "@zcode/shared/mcp-apps";
+} from "@ling/shared/mcp-apps";
 import type { LoadedPlugin } from "./types.js";
 
 /**

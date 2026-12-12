@@ -5,8 +5,8 @@ import {
   type CreateSessionInput,
   type ModelSelection,
   type PermissionRuleset,
-} from "@zcode/contracts";
-import type { ExecutionState } from "@zcode/shared";
+} from "@ling/contracts";
+import type { ExecutionState } from "@ling/shared";
 import { systemReminderRuntimeMetadata } from "../../agent/message-history.js";
 import {
   CoreErrorType,

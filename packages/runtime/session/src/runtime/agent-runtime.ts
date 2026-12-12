@@ -9,8 +9,8 @@ import {
   createAgentDefinitionsReader,
   type GetAgentDefinitions,
 } from "../subagent/definitions.js";
-import { DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY, resolveExecutionState } from "@zcode/shared";
-import type { BackgroundBashOutputResult } from "@zcode/shared";
+import { DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY, resolveExecutionState } from "@ling/shared";
+import type { BackgroundBashOutputResult } from "@ling/shared";
 import {
   createDenyPermissionBroker,
   createRootTraceContext,
@@ -166,8 +166,8 @@ const MCP_CHILD_SERVER_WAIT_MS = 30_000;
 // oxlint-disable typescript-eslint/no-unsafe-declaration-merging
 export class AgentRuntime {
   controlOffPeakExecution(
-    input: import("@zcode/shared").OffPeakControlParams,
-  ): Promise<import("@zcode/shared").OffPeakControlResult> {
+    input: import("@ling/shared").OffPeakControlParams,
+  ): Promise<import("@ling/shared").OffPeakControlResult> {
     return controlOffPeakRuntime(
       this as unknown as import("./internal.js").AgentRuntimeInternal,
       input,
@@ -297,7 +297,7 @@ export class AgentRuntime {
   private backgroundTaskNotificationsSealed = false;
   private backgroundTaskNotificationSealReason?: "subagent_terminal" | "subagent_cancelled";
   private pendingModelChangeTimeline?: PendingModelChangeTimeline;
-  private pendingWorktreeCreation?: import("@zcode/contracts").WorktreeCreationFact;
+  private pendingWorktreeCreation?: import("@ling/contracts").WorktreeCreationFact;
   private sessionStartHookRan = false;
   private sessionTitleGenerationAttempted = false;
 
@@ -653,7 +653,7 @@ export interface AgentRuntime {
    * 受管 worktree 新建会话：记录 "已创建 worktree"，首轮持久化会话后、TurnStarted 之前
    * 写成 timeline part 并发出 WorktreeCreated（docs/git/worktree.md §6.6.4）。只记录一次。
    */
-  recordPendingWorktreeCreation(fact: import("@zcode/contracts").WorktreeCreationFact): void;
+  recordPendingWorktreeCreation(fact: import("@ling/contracts").WorktreeCreationFact): void;
   getActiveTurnInfo(): ActiveTurnInfo | undefined;
   admitPrompt(
     input: string,
@@ -957,7 +957,7 @@ export interface AgentRuntime {
   sampleModel(
     input: import("./methods/sample-model.js").SampleModelInput,
     options: { abortSignal: AbortSignal; traceContext?: TraceContext },
-  ): Promise<import("@zcode/shared/mcp-apps").McpAppsSamplingResult>;
+  ): Promise<import("@ling/shared/mcp-apps").McpAppsSamplingResult>;
   generateWorkspaceText(
     input: WorkspaceGenerateTextInput,
     options?: { abortSignal?: AbortSignal; traceContext?: TraceContext },

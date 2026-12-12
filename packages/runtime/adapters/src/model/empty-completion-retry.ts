@@ -1,4 +1,4 @@
-import { ModelErrorCode, ModelFailureReason, ModelRetryReason } from "@zcode/contracts";
+import { ModelErrorCode, ModelFailureReason, ModelRetryReason } from "@ling/contracts";
 import type { ClassifiedModelFailure } from "./failure-classifier.js";
 
 export const EMPTY_COMPLETION_MAX_RETRIES = 1;

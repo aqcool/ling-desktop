@@ -2,15 +2,15 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createSqliteSessionStore } from "@zcode/adapters/storage";
+import { createSqliteSessionStore } from "@ling/adapters/storage";
 import {
   InMemorySessionEventStore,
   createRootTraceContext,
   createSessionId,
   type ModelRequest,
   type ToolPart,
-} from "@zcode/contracts";
-import { AgentRuntime, createToolRegistry } from "@zcode/session-runtime";
+} from "@ling/contracts";
+import { AgentRuntime, createToolRegistry } from "@ling/session-runtime";
 import { createTestModelFactory } from "../../session/tests/test-runtime-model.js";
 
 const scenarios = [

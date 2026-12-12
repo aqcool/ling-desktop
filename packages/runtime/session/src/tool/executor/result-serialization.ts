@@ -2,7 +2,7 @@ import {
   type ModelMessageContent,
   type ToolResultBudget,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ToolEntry, ToolResultSerialization } from "../types.js";
 import { formatGenericPersistedOutputContent } from "../result-persistence-format.js";
 import {

@@ -2,8 +2,8 @@ import { execFile } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
-import { ApiKeyAccessConfig, ProviderApiConfig, ProviderConfig } from "@zcode/provider";
-import { NodePersonalProviderConfigRepository } from "@zcode/provider-node";
+import { ApiKeyAccessConfig, ProviderApiConfig, ProviderConfig } from "@ling/provider";
+import { NodePersonalProviderConfigRepository } from "@ling/provider-node";
 import { clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 import { refreshSeededOpenAIProvidersThroughSettings } from "#e2e/helpers/custom-openai-provider";
 import {

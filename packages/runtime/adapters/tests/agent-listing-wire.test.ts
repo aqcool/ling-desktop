@@ -1,14 +1,14 @@
 import { piReply } from "./pi-wire.js";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
-import { createModelId, createModelProviderId } from "@zcode/contracts";
+import { createModelId, createModelProviderId } from "@ling/contracts";
 import {
   createRegistryModelConfig,
   createRegistryProviderConfig,
   parseModelConfig,
   parseProviderConfig,
   parseZCodeBuiltinModelConfigRules,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { collectAgentListingAttachment } from "../../session/src/subagent/listing.js";
 import { buildProviderRequestMessages } from "../../session/src/runtime/helpers/provider-request-messages.js";
 import type { RuntimeMessageEntry } from "../../session/src/agent/message-history.js";

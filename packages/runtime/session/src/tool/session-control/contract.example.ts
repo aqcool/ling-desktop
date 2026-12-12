@@ -1,4 +1,4 @@
-import type { CliSessionControl, CliTrustedContext } from "@zcode/session-control/contracts";
+import type { CliSessionControl, CliTrustedContext } from "@ling/session-control/contracts";
 import type { SessionControlBinding } from "./contract.js";
 
 export function bindCliSessionControl(

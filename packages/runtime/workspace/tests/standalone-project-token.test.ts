@@ -1,4 +1,4 @@
-import { ProviderConfig, ProviderConfigMap, ZhipuAccountAccessConfig } from "@zcode/provider";
+import { ProviderConfig, ProviderConfigMap, ZhipuAccountAccessConfig } from "@ling/provider";
 import { describe, expect, it, vi } from "vitest";
 import {
   createStandaloneProviderRuntimeHeadersPort,

@@ -1,5 +1,5 @@
-import { Emitter } from "@zcode/rpc";
-import type { ApiClient } from "@zcode/shared";
+import { Emitter } from "@ling/rpc";
+import type { ApiClient } from "@ling/shared";
 import type { WebSocket } from "undici";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import type {

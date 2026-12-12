@@ -1,4 +1,4 @@
-import type { Model, ModelOptions, ModelProperties, ModelSelection } from "@zcode/contracts";
+import type { Model, ModelOptions, ModelProperties, ModelSelection } from "@ling/contracts";
 import {
   ApiKeyAccessConfig,
   ModelConfig,
@@ -12,7 +12,7 @@ import {
   type RegistryModelConfig,
   type RegistryProviderConfig,
   type ZhipuAccountMode,
-} from "@zcode/provider";
+} from "@ling/provider";
 import {
   PiModelAdapter as ProductionPiModelAdapter,
   type PiModelAdapterOptions,

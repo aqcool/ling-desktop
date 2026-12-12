@@ -48,8 +48,8 @@ import type {
   ManualClaimPlanClaimRequest,
   ManualClaimPlanClaimResult,
   DynamicWorkflowClientConfig,
-} from "@zcode/shared";
-import { ServiceChannels } from "@zcode/shared";
+} from "@ling/shared";
+import { ServiceChannels } from "@ling/shared";
 import { createServiceDescriptor } from "../descriptors.js";
 
 export interface ICodingPlanSubscriptionService {

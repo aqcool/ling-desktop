@@ -1,6 +1,6 @@
 import type { CredentialStore, OAuthCredential } from "@earendil-works/pi-ai";
-import { SUBSCRIPTION_OAUTH_REFRESH_SKEW_MS, type StoredSubscriptionToken } from "@zcode/provider";
-import { withFileLock } from "@zcode/shared/node";
+import { SUBSCRIPTION_OAUTH_REFRESH_SKEW_MS, type StoredSubscriptionToken } from "@ling/provider";
+import { withFileLock } from "@ling/shared/node";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { z } from "zod";

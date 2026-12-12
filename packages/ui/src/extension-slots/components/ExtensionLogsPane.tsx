@@ -1,6 +1,6 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowDownToLineIcon, CopyIcon, EraserIcon } from "lucide-react";
-import type { ExtensionLogEntry } from "@zcode/shared/extension-host";
+import type { ExtensionLogEntry } from "@ling/shared/extension-host";
 import {
   TID_EXTENSION_LOGS,
   TID_EXTENSION_LOGS_AUTO_SCROLL,
@@ -9,7 +9,7 @@ import {
   TID_EXTENSION_LOGS_LEVEL_FILTER,
   TID_EXTENSION_LOGS_ROW,
   TID_EXTENSION_LOGS_SOURCE_FILTER,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
 import {

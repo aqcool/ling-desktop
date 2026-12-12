@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import type { ZCodeTaskMeta } from "@zcode/shared";
+import type { ZCodeTaskMeta } from "@ling/shared";
 
 /**
  * 会话行悬浮卡片的输入契约。

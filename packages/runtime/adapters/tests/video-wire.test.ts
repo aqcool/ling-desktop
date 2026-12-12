@@ -6,7 +6,7 @@ import { wireProvider, wireInput, wireResult } from "./pi-capture.js";
 // - tool result（Read 视频）媒体拆后置 user part（全 provider kind）
 // - inputFormat.supportsVideo=false 时 strip 为占位文本（wire 不出现视频内容）
 import { describe, expect, it } from "vitest";
-import type { ModelMessageContent } from "@zcode/contracts";
+import type { ModelMessageContent } from "@ling/contracts";
 import type { ResolvedPiModel } from "../src/model/runner-runtime.js";
 import { createTestModelProperties } from "./test-model-format.js";
 

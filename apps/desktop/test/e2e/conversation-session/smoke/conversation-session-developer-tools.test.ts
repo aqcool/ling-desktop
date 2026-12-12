@@ -1,4 +1,4 @@
-import { TID_SIDE_PANE_TOGGLE, TID_V4_COMPOSER_INPUT } from "@zcode/shared/test-ids";
+import { TID_SIDE_PANE_TOGGLE, TID_V4_COMPOSER_INPUT } from "@ling/shared/test-ids";
 import { clearAppData, switchToNewestWindow } from "#e2e/helpers/desktop-app";
 import {
   prepareV4ConversationE2E,

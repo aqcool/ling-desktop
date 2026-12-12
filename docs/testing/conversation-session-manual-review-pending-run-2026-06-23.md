@@ -86,7 +86,7 @@ pnpm --filter @ling/desktop test:e2e -- --spec './test/e2e/conversation-session/
 配套 runtime retry 单测：
 
 ```bash
-pnpm --filter @zcode/core exec vitest run tests/runtime-compact.test.ts -t "retries auto compact up to three attempts before continuing the turn"
+pnpm --filter @ling/core exec vitest run tests/runtime-compact.test.ts -t "retries auto compact up to three attempts before continuing the turn"
 ```
 
 - Result: 1 passed

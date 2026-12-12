@@ -1,5 +1,5 @@
-import type { ModelToolContract } from "@zcode/contracts";
-import { SEND_MESSAGE_TOOL_NAME } from "@zcode/contracts";
+import type { ModelToolContract } from "@ling/contracts";
+import { SEND_MESSAGE_TOOL_NAME } from "@ling/contracts";
 import { buildToolSearchAnnouncement } from "../../tool/search/exposure.js";
 import { buildCompactTaskStatusEntries } from "../helpers/compact-task-status.js";
 import { canReadBackgroundOutputFile } from "../../tool/executor/background-task-output.js";

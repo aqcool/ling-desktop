@@ -10,8 +10,8 @@ import {
   TID_MODEL_PROVIDER_CONNECTION_MODE_TRIGGER,
   TID_MODEL_PROVIDER_CONNECTION_MODE_ITEM,
   testId,
-} from "@zcode/shared/test-ids";
-import { BUILTIN_MODEL_PROVIDER_IDS } from "@zcode/shared";
+} from "@ling/shared/test-ids";
+import { BUILTIN_MODEL_PROVIDER_IDS } from "@ling/shared";
 import {
   clearAppData,
   getE2EAppDataPaths,

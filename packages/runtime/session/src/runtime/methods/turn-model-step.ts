@@ -1,5 +1,5 @@
 import { committedToolSearchDelivery } from "./turn-output-token-continuation.js";
-import type { ToolSearchExecutionContext } from "@zcode/contracts";
+import type { ToolSearchExecutionContext } from "@ling/contracts";
 import { getTurnTools } from "./turn-tool-visibility.js";
 import { isOffPeakUserTakeover, refreshOffPeakTurnAfterTakeover } from "../off-peak/turn.js";
 

@@ -10,12 +10,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createSqliteSessionStore } from "@zcode/adapters/storage";
+import { createSqliteSessionStore } from "@ling/adapters/storage";
 import {
   zcodeProtocolMethods,
   zcodeRuntimeCapabilitiesSchema,
   type ZCodeProtocolMessage,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   V4_METHODS,
   V4_NOTIFICATIONS,
@@ -26,14 +26,14 @@ import {
   sessionsIndexTopic,
   sessionsIndexTopicFrameSchema,
   type ConversationSnapshot,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import type {
   MessageId,
   MessagePart,
   ModelId,
   ModelProviderId,
   SessionId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
 import { projectIdFromDirectory } from "../src/app/paths.js";
 import type { ZCodeApp, ZCodeAppOptions } from "../src/app/types.js";

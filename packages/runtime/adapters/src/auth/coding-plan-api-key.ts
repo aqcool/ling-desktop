@@ -4,7 +4,7 @@ import {
   type HttpClientPort,
   type HttpClientRunOptions,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   ProjectAccessTokenClient,
   ProjectAccessTokenError,
@@ -13,7 +13,7 @@ import {
   projectAccessTokenRetryAfterMs,
   resolveBigModelApiOrigin,
   type ProjectAccessTokenMaterial,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { ZaiBusinessTokenCache, type ZaiBusinessToken } from "./zai-business-token-cache.js";
 
 const BUSINESS_AUTH_MAX_ATTEMPTS = 2;

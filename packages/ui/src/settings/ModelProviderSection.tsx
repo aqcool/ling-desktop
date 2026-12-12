@@ -23,7 +23,7 @@ import {
   resolveStartPlanFamilyFromOAuthProvider,
   toZhOrEnLocale,
   ZAI_PROVIDER_ID,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { Button } from "@/components/ui/button.js";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";

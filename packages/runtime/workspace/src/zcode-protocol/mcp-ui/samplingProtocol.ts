@@ -1,8 +1,8 @@
 import {
   zcodeMcpUiSamplingParamsSchema,
   zcodeMcpUiCancelSamplingParamsSchema,
-} from "@zcode/shared";
-import { mcpAppsSamplingResultSchema } from "@zcode/shared/mcp-apps";
+} from "@ling/shared";
+import { mcpAppsSamplingResultSchema } from "@ling/shared/mcp-apps";
 import {
   parseParams,
   requireSession,

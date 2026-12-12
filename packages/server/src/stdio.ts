@@ -6,12 +6,12 @@ import {
   ChannelServer,
   ChannelClient,
   type ISocket,
-} from "@zcode/rpc";
+} from "@ling/rpc";
 import {
   IZCodeAgentService,
   createZCodeAgentConnectionScope,
   type ServiceCollection,
-} from "@zcode/services";
+} from "@ling/services";
 
 /**
  * Wrap process.stdin/stdout as an ISocket for RPC communication.

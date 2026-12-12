@@ -103,8 +103,8 @@ export {
   MEDIA_BUDGET_CURRENT_IMAGE_TOO_LARGE_ERROR_CODE,
   MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE_ERROR_CODE,
   VIDEO_INPUT_MAX_BYTES,
-} from "@zcode/shared";
+} from "@ling/shared";
 
-export type { LocalTtftDetail } from "@zcode/shared";
+export type { LocalTtftDetail } from "@ling/shared";
 
 export * from "./interfaces/permission-full-access.js";

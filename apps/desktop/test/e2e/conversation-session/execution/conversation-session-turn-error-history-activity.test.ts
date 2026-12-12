@@ -1,7 +1,7 @@
 import { ensureProjectExpanded } from "#e2e/helpers/project-sidebar";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { TID_TASK_ITEM, testId } from "@zcode/shared/test-ids";
+import { TID_TASK_ITEM, testId } from "@ling/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,

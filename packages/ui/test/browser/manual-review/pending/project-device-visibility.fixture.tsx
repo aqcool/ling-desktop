@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Emitter } from "@zcode/rpc";
-import type { IBroadcastService, VirtualProject } from "@zcode/services";
+import { Emitter } from "@ling/rpc";
+import type { IBroadcastService, VirtualProject } from "@ling/services";
 import { createZCodeStore } from "@/store/index.js";
 import { StoreContext, useZCodeStore } from "@/store/StoreProvider.js";
 import { TabStoreProvider } from "@/store/TabStoreProvider.js";

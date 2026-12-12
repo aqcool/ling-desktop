@@ -1,8 +1,8 @@
 import { readFile, realpath } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
 import { INVALID_PARAMS, ProtocolError, Server } from "@modelcontextprotocol/server";
-import { MCP_APPS_RESOURCE_MIME_TYPE } from "@zcode/shared/mcp-apps";
-import type { ViewCall, ViewDefinition } from "@zcode/shared/extension-host";
+import { MCP_APPS_RESOURCE_MIME_TYPE } from "@ling/shared/mcp-apps";
+import type { ViewCall, ViewDefinition } from "@ling/shared/extension-host";
 import { runAsPlugin } from "#src/extension-host/runtime.js";
 
 // 扩展视图写法一（docs/plugins/extension-host.md §8）：宿主把 ViewDefinition 包成一个 MCP server。

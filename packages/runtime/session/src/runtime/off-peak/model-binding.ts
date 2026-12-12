@@ -1,12 +1,12 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { isOffPeakTicketExpiredCode } from "@zcode/shared";
+import { isOffPeakTicketExpiredCode } from "@ling/shared";
 import {
   modelDescriptorOf,
   type Model,
   type ModelRequestAuth,
   type ModelRequestAuthSource,
   type ModelRequestDependencies,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { projectExecutionErrorPayload } from "../helpers/turn-errors.js";
 import type { OffPeakLifecycle } from "./lifecycle.js";
 

@@ -1,6 +1,6 @@
-import type { Logger } from "@zcode/contracts";
-import { startCliMemoryDiagnostics } from "@zcode/adapters/memory-diagnostics";
-import { createMemorySampleWriteGate, memoryUsageToSampleFields, type MemorySample } from "@zcode/shared";
+import type { Logger } from "@ling/contracts";
+import { startCliMemoryDiagnostics } from "@ling/adapters/memory-diagnostics";
+import { createMemorySampleWriteGate, memoryUsageToSampleFields, type MemorySample } from "@ling/shared";
 import type { ZCodeProtocolAgentServer } from "./server.js";
 
 const MAINTENANCE_INTERVAL_MS = 60_000;

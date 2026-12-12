@@ -2,7 +2,7 @@ import {
   createSystemCredentialCipher,
   migrateCredentialRecord,
   writeCredentialRecordLocked,
-} from "@zcode/shared/credential-security";
+} from "@ling/shared/credential-security";
 import { readFile, writeFile } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import {
@@ -14,13 +14,13 @@ import {
   withCredentialGeneration,
   captureCredentialFileGuard,
   type CredentialFileGuard,
-} from "@zcode/shared/node";
+} from "@ling/shared/node";
 import {
   credentialKeySchema,
   credentialRecordSchema,
   credentialValueSchema,
   isCredentialDecryptError,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type { ICredentialService } from "./credential.js";
 import { type CredentialCipherProvider } from "./providers/credentialCipherProvider.js";
 import { createServiceLogger } from "../logger/serviceLogger.js";

@@ -30,7 +30,7 @@ import type {
   InternalExecutionRunOptions,
   PreparedChildSpawn,
 } from "./execution-adapter-types.js";
-import type { ExecutionRequest, ExecutionRunOptions } from "@zcode/contracts";
+import type { ExecutionRequest, ExecutionRunOptions } from "@ling/contracts";
 
 export class NodeExecutionAdapterProcess extends NodeExecutionAdapterResults {
   protected async prepareChildSpawn(

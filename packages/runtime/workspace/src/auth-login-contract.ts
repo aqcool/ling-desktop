@@ -6,8 +6,8 @@ import type {
   CliOAuthPollData,
   CliOAuthUser,
   SharedZCodeCredentialStore,
-} from "@zcode/adapters";
-import type { EnvRecord } from "@zcode/adapters/model";
+} from "@ling/adapters";
+import type { EnvRecord } from "@ling/adapters/model";
 
 export type CodingPlanProviderId = "bigmodel" | "zai";
 

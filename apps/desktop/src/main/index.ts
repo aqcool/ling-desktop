@@ -1,4 +1,4 @@
-import { resolvePreinstalledToolsRelease } from "@zcode/shared/preinstalled-tools";
+import { resolvePreinstalledToolsRelease } from "@ling/shared/preinstalled-tools";
 import {
   spawnPreinstalledToolsProcess,
   loadPreinstalledToolsCatalog,
@@ -61,7 +61,7 @@ import {
   normalizeRuntimeProcessEnv,
   setDataBaseDir,
   getZCodeDataRootDir,
-} from "@zcode/services/node";
+} from "@ling/services/node";
 import {
   desktopMenuMessageIds,
   type HostQuitBlocker,
@@ -80,7 +80,7 @@ import {
   type UpdateStatePayload,
   HostMessageTypes,
   InternalChannels,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { logger } from "./logger.js";
 import {
   acknowledgePostUpdateReleaseNotes,
@@ -220,7 +220,7 @@ import {
 import {
   enablePrivateFileKeyFallback,
   observeCredentialKeyFailures,
-} from "@zcode/shared/credential-security";
+} from "@ling/shared/credential-security";
 
 // 修复原因：3.18.2 Windows 用户 Credential Manager 已满时 CredWrite 失败，日志只有统一的
 // “System credential storage is unavailable”，分不清模块加载、系统库读写还是文件层，

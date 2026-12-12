@@ -8,7 +8,7 @@ import type {
   ExecutionResult,
   ExecutionRunOptions,
   ExecutionShellDialect,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 export interface ExitState {
   code?: number;

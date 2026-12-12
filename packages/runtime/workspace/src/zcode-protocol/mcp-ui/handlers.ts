@@ -1,9 +1,9 @@
-import type { Logger } from "@zcode/contracts";
-import { McpResourceSubscribeUnsupportedError } from "@zcode/contracts";
+import type { Logger } from "@ling/contracts";
+import { McpResourceSubscribeUnsupportedError } from "@ling/contracts";
 import {
   MCP_APPS_UI_READ_RESOURCE_MAX_BYTES,
   isMcpAppsUiReadResourceMimeAllowed,
-} from "@zcode/shared/mcp-apps";
+} from "@ling/shared/mcp-apps";
 import type {
   McpUiCallToolParams,
   McpUiCallToolResult,

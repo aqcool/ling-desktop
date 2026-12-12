@@ -6,8 +6,8 @@ import type {
   PluginManifest,
   PluginWorkspaceTrust,
   WorkspacePluginDiscovery,
-} from "@zcode/contracts";
-import { ZCODE_INLINE_PLUGIN_MARKETPLACE } from "@zcode/contracts";
+} from "@ling/contracts";
+import { ZCODE_INLINE_PLUGIN_MARKETPLACE } from "@ling/contracts";
 import { parsePluginManifest } from "../discovery/index.js";
 import { resolveInside } from "../helpers.js";
 import { STANDARD_HOOKS_PATH } from "../hook-sources.js";

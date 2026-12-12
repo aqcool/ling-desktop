@@ -3,7 +3,7 @@
 // 模型请求指标见 docs/monitoring/conversation-telemetry-v4.md「模型请求指标」。
 //
 // 不在模块顶层创建 logger：本文件经 zcodeAgent 可达 Renderer，createServiceLogger 读 process.pid 会白屏。
-import { Emitter, type Event } from "@zcode/rpc";
+import { Emitter, type Event } from "@ling/rpc";
 import {
   V4_METHODS,
   V4_NOTIFICATIONS,
@@ -14,8 +14,8 @@ import {
   type ContextComposition,
   type ContextCompositionChangedEvent,
   type ModelRequestMetricsFact,
-} from "@zcode/shared/zcode-protocol-v4";
-import type { ModelSelection } from "@zcode/shared";
+} from "@ling/shared/zcode-protocol-v4";
+import type { ModelSelection } from "@ling/shared";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import type { ZCodeAgentWorkspaceTarget } from "#src/zcode-agent/zcodeAgentPluginParams.js";
 import type { ZCodeProtocolClient } from "#src/zcode-agent/zcodeProtocolClient.js";

@@ -1,4 +1,4 @@
-import { createAppSessionControl } from "@zcode/session-control/app";
+import { createAppSessionControl } from "@ling/session-control/app";
 import {
   SessionControlError,
   type AccessGrant,
@@ -6,7 +6,7 @@ import {
   type AppSessionRef,
   type AppTrustedContext,
   type SessionSummary,
-} from "@zcode/session-control/contracts";
+} from "@ling/session-control/contracts";
 import type { ProjectTask } from "#src/project/contract.js";
 import type {
   AppControlBinding,
@@ -19,7 +19,7 @@ import {
   bindAppDiscoverySources,
   createAppDiscoveryPorts,
 } from "#src/app-control/discovery.js";
-import { zcodeProtocolErrorCodes } from "@zcode/shared";
+import { zcodeProtocolErrorCodes } from "@ling/shared";
 import { ZCODE_AGENT_RUNTIME_UNAVAILABLE_CODE } from "#src/zcode-agent/zcodeAgent.js";
 import { observeAppOperation, readAppLiveSummary } from "#src/app-control/observation.js";
 export type {

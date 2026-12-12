@@ -23,9 +23,9 @@ test("dependency graph follows workspace manifests across apps, nested packages 
   await add("apps/mobile/README.md", "Reserved");
   for (const [dir, name, code] of [
     ["apps/desktop", "@ling/desktop", 'import "@ling/pi-runtime"'],
-    ["packages/runtime", "@ling/pi-runtime", 'import "@zcode/workspace-runtime"'],
-    ["packages/runtime/workspace", "@zcode/workspace-runtime", "export {}"],
-    ["plugins/browser", "@zcode/browser-use-plugin", 'import "@ling/pi-runtime"'],
+    ["packages/runtime", "@ling/pi-runtime", 'import "@ling/workspace-runtime"'],
+    ["packages/runtime/workspace", "@ling/workspace-runtime", "export {}"],
+    ["plugins/browser", "@ling/browser-use-plugin", 'import "@ling/pi-runtime"'],
   ]) {
     await add(dir + "/package.json", JSON.stringify({ name }));
     await add(dir + "/src/index.ts", code);

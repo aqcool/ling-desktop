@@ -2,7 +2,7 @@ import {
   modelMessageContentToText,
   type ModelMessageContent,
   type ModelMessageContentBlock,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ToolEntry, ToolResultSerialization } from "../types.js";
 
 const TOOL_REFERENCE_TEXT_TRUNCATION_MARKER = "[Tool result text truncated by resultBudget]";

@@ -10,8 +10,8 @@ import type {
   McpToolCatalogPort,
   McpToolCatalogPublication,
   McpToolDefinition,
-} from "@zcode/contracts";
-import { mcpConfigKey } from "@zcode/contracts";
+} from "@ling/contracts";
+import { mcpConfigKey } from "@ling/contracts";
 import { toMcpToolName } from "../name.js";
 import type { McpToolResolution } from "../index.js";
 

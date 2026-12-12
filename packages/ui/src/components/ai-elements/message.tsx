@@ -14,7 +14,7 @@ import { cjk } from "@streamdown/cjk";
 import { code } from "@streamdown/code";
 import { createMathPlugin } from "@streamdown/math";
 import { mermaid } from "@streamdown/mermaid";
-import type { EditorInfo, FileStat, OpenInEditorOptions } from "@zcode/shared";
+import type { EditorInfo, FileStat, OpenInEditorOptions } from "@ling/shared";
 type MessageRole = "system" | "user" | "assistant";
 import {
   ChevronLeftIcon,
@@ -118,7 +118,7 @@ import type { Theme } from "@/useTheme.js";
 import { createZCodeFileCitationRemarkPlugin } from "@/lib/zcodeFileCitationRemarkPlugin.js";
 import { windowsFileLinkEscapeRemarkPlugin } from "@/lib/windowsFileLinkEscapeRemarkPlugin.js";
 import { projectZCodeFileCitations } from "@/lib/zcodeFileCitation.js";
-import { rewriteMarkdownArtifactImageSources } from "@zcode/shared";
+import { rewriteMarkdownArtifactImageSources } from "@ling/shared";
 
 export type MessageProps = HTMLAttributes<HTMLDivElement> & {
   from: MessageRole;

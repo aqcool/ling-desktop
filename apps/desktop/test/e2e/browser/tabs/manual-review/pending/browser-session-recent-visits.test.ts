@@ -10,7 +10,7 @@ import {
   TID_SIDE_PANE_TOGGLE,
   TID_TASK_SETTINGS_BUTTON,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { readBrowserTabIds } from "#e2e/helpers/browser-side-pane";
 import {
   DEFAULT_WORKSPACE,

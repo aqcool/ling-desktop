@@ -1,5 +1,5 @@
 import type { Server } from "node:http";
-import { TID_BROWSER_DESIGN_TOOLBAR, TID_TASK_ITEM, testId } from "@zcode/shared/test-ids";
+import { TID_BROWSER_DESIGN_TOOLBAR, TID_TASK_ITEM, testId } from "@ling/shared/test-ids";
 import { clearAppData, clickTestIdByDom } from "#e2e/helpers/desktop-app";
 import { openFirstBrowserTab } from "#e2e/helpers/browser-side-pane";
 import {

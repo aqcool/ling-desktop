@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
-import { Emitter, VSBuffer, SocketProtocol, type ISocket, type IServerChannel } from "@zcode/rpc";
-import { ZCODE_RPC_HOST_CAPABILITY_HEADER } from "@zcode/shared";
+import { Emitter, VSBuffer, SocketProtocol, type ISocket, type IServerChannel } from "@ling/rpc";
+import { ZCODE_RPC_HOST_CAPABILITY_HEADER } from "@ling/shared";
 
 const childMode = process.argv.includes("--stdio-child");
 const home = childMode
@@ -15,15 +15,15 @@ const home = childMode
   : await mkdtemp(join(tmpdir(), "credential-rpc-"));
 process.env.ZCODE_DATA_BASE_DIR = home;
 process.env.ZCODE_DESKTOP_HOME_DIR = home;
-const { createHttpServer } = await import("@zcode/server");
-const { createStdioServer } = await import("@zcode/server/stdio");
+const { createHttpServer } = await import("@ling/server");
+const { createStdioServer } = await import("@ling/server/stdio");
 const { createCoreHttpServer } =
   await import("../../../../../../packages/zcode-server-cli/src/server-core/http.js");
 const { exposeWindowHostAttachmentServices } =
   await import("../../../../src/host/windowHostAttachmentRpcPolicy.js");
-const { ServiceCollection, ICredentialService } = await import("@zcode/services");
-const { createCredentialService } = await import("@zcode/services/node");
-const { connectViaProtocol } = await import("@zcode/client");
+const { ServiceCollection, ICredentialService } = await import("@ling/services");
+const { createCredentialService } = await import("@ling/services/node");
+const { connectViaProtocol } = await import("@ling/client");
 const file = join(home, ".zcode", "v2", "credentials.json");
 const raw = Buffer.from('{"unfinished":');
 const token = "synthetic-ingress-token";
@@ -47,7 +47,7 @@ async function snapshot() {
     generation: await readFile(`${file}.recovery-generation`, "utf8").catch(() => null),
   };
 }
-async function check(credential: import("@zcode/services").ICredentialService) {
+async function check(credential: import("@ling/services").ICredentialService) {
   await writeFile(file, raw);
   const before = await snapshot();
   const denied: Record<string, string> = {};
@@ -211,7 +211,7 @@ try {
       ...(kind ? { attachmentScope: { kind } } : {}),
     });
     const channel = channels.get(ICredentialService.channelName)!;
-    const credential: import("@zcode/services").ICredentialService = {
+    const credential: import("@ling/services").ICredentialService = {
       inspectStore: () => channel.call(undefined, "inspectStore", []),
       recoverStore: (fingerprint) => channel.call(undefined, "recoverStore", [fingerprint]),
       load: (key) => channel.call(undefined, "load", [key]),

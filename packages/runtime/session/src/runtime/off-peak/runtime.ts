@@ -1,5 +1,5 @@
-import type { ModelRequestAuth, ModelSelection, SessionEventSink } from "@zcode/contracts";
-import type { OffPeakControlParams, OffPeakControlResult } from "@zcode/shared";
+import type { ModelRequestAuth, ModelSelection, SessionEventSink } from "@ling/contracts";
+import type { OffPeakControlParams, OffPeakControlResult } from "@ling/shared";
 import { isTerminalRuntimeTask } from "../../runtime-task/registry.js";
 import type { AgentRuntimeInternal } from "../internal.js";
 import type { ExecuteTurnOptions, ModelExecutionContext } from "../types.js";

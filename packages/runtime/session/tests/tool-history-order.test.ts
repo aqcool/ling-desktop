@@ -9,7 +9,7 @@ import {
   type ReasoningPart,
   type TextPart,
   type ToolPart,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { MessageHistoryImpl } from "../src/agent/message-history.js";
 import { hydrateMessageHistoryFromSession } from "../src/agent/session-history-hydrator.js";
 import { clonePartForFork } from "../src/runtime/helpers/steering.js";

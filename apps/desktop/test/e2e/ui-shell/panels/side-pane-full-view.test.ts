@@ -19,7 +19,7 @@ import {
   TID_V4_TIMELINE,
   TID_WORKSPACE_HEADER,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 

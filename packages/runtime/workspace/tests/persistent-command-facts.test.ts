@@ -5,7 +5,7 @@ import type {
   SessionId,
   SessionInputRecord,
   SessionStorePort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   loadPersistentCommandFacts,
   savePersistentCommandFact,

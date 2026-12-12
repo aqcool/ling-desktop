@@ -7,8 +7,8 @@ import { createServer, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createSqliteSessionStore } from "@zcode/adapters/storage";
-import { createSessionId } from "@zcode/contracts";
+import { createSqliteSessionStore } from "@ling/adapters/storage";
+import { createSessionId } from "@ling/contracts";
 import {
   ApiKeyAccessConfig,
   ModelConfig,
@@ -17,7 +17,7 @@ import {
   ProviderApiConfig,
   ProviderConfig,
   ProviderRegistry,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { createZCodeApp } from "../src/app/create-app.js";
 import { createRuntimePiModelExecutionConfig } from "../src/model-config.js";
 import { createModelAdapter } from "../src/model-factory.js";

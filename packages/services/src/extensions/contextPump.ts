@@ -1,5 +1,5 @@
-import { Emitter, type Event } from "@zcode/rpc";
-import type { ContextComposition } from "@zcode/shared/zcode-protocol-v4";
+import { Emitter, type Event } from "@ling/rpc";
+import type { ContextComposition } from "@ling/shared/zcode-protocol-v4";
 import type { IZCodeAgentService } from "#src/zcode-agent/zcodeAgent.js";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import {

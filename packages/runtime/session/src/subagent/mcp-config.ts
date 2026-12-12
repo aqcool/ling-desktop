@@ -1,4 +1,4 @@
-import type { McpServerConfig, McpServerStatus } from "@zcode/contracts";
+import type { McpServerConfig, McpServerStatus } from "@ling/contracts";
 import { matchesModelVisibleMcpServerName, toModelVisibleMcpNamePart } from "../mcp/name.js";
 
 export interface ParsedAgentMcpServers {

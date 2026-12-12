@@ -9,8 +9,8 @@ import {
   TID_MODEL_PROVIDER_NAV_ITEM,
   TID_MODEL_PROVIDER_TEMPLATE_ITEM,
   testId,
-} from "@zcode/shared/test-ids";
-import type { ProviderApiType } from "@zcode/provider";
+} from "@ling/shared/test-ids";
+import type { ProviderApiType } from "@ling/provider";
 import {
   clickTestIdByDom,
   clickTestIdByWebDriver,

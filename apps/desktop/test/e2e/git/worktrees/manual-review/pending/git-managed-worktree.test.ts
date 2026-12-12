@@ -15,7 +15,7 @@ import {
   TID_WORKTREE_CREATED_MARKER,
   TID_WORKTREE_CREATION_CARD,
   TID_WORKTREE_TOGGLE,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { DEFAULT_WORKSPACE, clearAppData, waitForWorkspaceApp } from "#e2e/helpers/desktop-app";
 import { E2E_REPLY_TOKEN } from "#e2e/helpers/conversation-session";
 import { openProjectMenuAction, startDraftFromProject } from "#e2e/helpers/project-sidebar";

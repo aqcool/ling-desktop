@@ -1,7 +1,7 @@
 import { piReply } from "./pi-wire.js";
 import { wireProvider, wireInput, wireResult } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
-import type { ModelInputMessage } from "@zcode/contracts";
+import type { ModelInputMessage } from "@ling/contracts";
 import type { ResolvedPiModel } from "../src/model/runner-runtime.js";
 import { createTestModelProperties } from "./test-model-format.js";
 

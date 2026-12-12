@@ -1,4 +1,4 @@
-import type { ZCodePluginUiSurface } from "@zcode/shared";
+import type { ZCodePluginUiSurface } from "@ling/shared";
 import type {
   OpenPluginUiSideTabRequest,
   PluginUiPresentation,

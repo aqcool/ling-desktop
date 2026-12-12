@@ -1,6 +1,6 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
-import { TID_V4_ROW_ATTACHMENTS } from "@zcode/shared/test-ids";
+import { TID_V4_ROW_ATTACHMENTS } from "@ling/shared/test-ids";
 import { clearAppData, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
 import {
   assertUpstreamRequestCapture,

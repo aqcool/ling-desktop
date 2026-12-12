@@ -1,6 +1,6 @@
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { logger } from "@/logger.js";
 
 export type SidebarUsageCodingPlanProviderId =

@@ -6,7 +6,7 @@ import {
   resolveRuntimeZCodeEndpointOrigin,
   resolveRuntimeZCodeEnv,
   ZCODE_APP_VERSION_ENV,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   resolveClientLanguageForHeaders,
   type ModelProviderSourceTitle,

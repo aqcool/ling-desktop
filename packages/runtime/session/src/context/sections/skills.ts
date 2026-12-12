@@ -2,7 +2,7 @@
 // Skills 列表格式（skills_listing 收集器使用）
 // ============================================================
 
-import type { SkillMetadata } from "@zcode/contracts";
+import type { SkillMetadata } from "@ling/contracts";
 
 export const DEFAULT_SKILL_METADATA_BUDGET = 20_000;
 const MAX_DESCRIPTION_CHARS = 250;

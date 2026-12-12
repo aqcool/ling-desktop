@@ -8,11 +8,11 @@ import type {
   ModelTextResult,
   ModelToolContract,
 } from "./index.js";
-import { modelSelectionSchema, type ModelSelection } from "@zcode/shared/model-selection";
-import type { ModelPropertiesData, ModelOptionSpecsData } from "@zcode/shared/model-config";
+import { modelSelectionSchema, type ModelSelection } from "@ling/shared/model-selection";
+import type { ModelPropertiesData, ModelOptionSpecsData } from "@ling/shared/model-config";
 import type { ToolSearchCapability } from "../tools/tool-search.js";
 
-export type { ModelSelection } from "@zcode/shared/model-selection";
+export type { ModelSelection } from "@ling/shared/model-selection";
 
 // 仅保留 CLI 公共类型名，字段来自同一数据 Schema，不复制 Provider 配置定义。
 export type {
@@ -20,7 +20,7 @@ export type {
   ModelOutputFormatData as ModelOutputFormat,
   EnumOptionSpecData as EnumOptionSpec,
   LimitOptionSpecData as LimitOptionSpec,
-} from "@zcode/shared/model-config";
+} from "@ling/shared/model-config";
 export type ModelOptionSpecs = ModelOptionSpecsData;
 export type ModelProperties = ModelPropertiesData;
 export type ModelPropertiesInput = ModelProperties;

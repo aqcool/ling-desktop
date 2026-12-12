@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { SqliteSessionStore } from "../src/storage/session-store/sqlite-session-store.js";
 import { SQLITE_MIGRATIONS } from "../src/storage/session-store/migrations.js";
 import { inspectSessionDeletions } from "../src/storage/session-store/repositories/sessions.js";
-import { sqliteMigrations, type MigrationOptions } from "@zcode/shared/sqlite-migrations";
-import type { SessionId } from "@zcode/contracts";
+import { sqliteMigrations, type MigrationOptions } from "@ling/shared/sqlite-migrations";
+import type { SessionId } from "@ling/contracts";
 
 const roots: string[] = [];
 afterEach(async () => {

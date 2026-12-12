@@ -4,7 +4,7 @@ import {
   ModelOptionSpecsConfig,
   ModelPropertiesConfig,
   ProviderRegistry,
-} from "@zcode/provider";
+} from "@ling/provider";
 import {
   listRegistryBackedModels,
   resolveRegistryOwnedModelSelection,

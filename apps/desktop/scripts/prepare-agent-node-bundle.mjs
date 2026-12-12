@@ -29,7 +29,7 @@ const browserUseRequiredRuntimePaths = [
 // 文档插件（documents / pdf / presentations / spreadsheets）的查看面板由共享包
 const officialPluginPackages = [
   {
-    packageName: "@zcode/browser-use-plugin",
+    packageName: "@ling/browser-use-plugin",
     relativePath: "plugins/browser",
     requiresRuntime: true,
     requiredRuntimePaths: browserUseRequiredRuntimePaths,
@@ -37,7 +37,7 @@ const officialPluginPackages = [
     stagedPath: "packages/browser-use-plugin",
   },
   {
-    packageName: "@zcode/node-repl-host",
+    packageName: "@ling/node-repl-host",
     relativePath: "plugins/node-repl-host",
     requiresRuntime: true,
     requiredRuntimePaths: ["dist/mcp/server.js"],

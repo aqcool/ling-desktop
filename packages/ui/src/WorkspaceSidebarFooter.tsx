@@ -13,13 +13,13 @@ import { useDesktopUpdateMenu } from "@/hooks/useDesktopUpdateMenu.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { runExportLogsAction } from "@/lib/exportLogsAction.js";
 import { setPendingSettingsUsageIntent } from "@/lib/settingsNavigation.js";
-import { DesktopCommandIds } from "@zcode/shared";
+import { DesktopCommandIds } from "@ling/shared";
 import {
   TID_SIDEBAR_CODING_PLAN_USAGE_BUTTON,
   TID_TASK_SETTINGS_BUTTON,
   TID_WORKSPACE_HELP_MENU_RESOURCE_MANAGER,
   TID_WORKSPACE_HELP_MENU_TRIGGER,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   Activity,
   ArrowLeft,

@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
-import type { TurnAttachment } from "@zcode/session-runtime";
+import type { TurnAttachment } from "@ling/session-runtime";
 import type {
   InputHistoryAttachment,
   InputHistoryEntry,
   SessionId,
   ToolArtifactStorePort,
   TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { PromptInput } from "./types.js";
 
 export function normalizePromptInput(input: PromptInput): {

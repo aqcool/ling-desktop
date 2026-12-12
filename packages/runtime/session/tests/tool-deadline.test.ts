@@ -11,7 +11,7 @@ import {
   type ModelNetworkStatusEvent,
   type ModelStatusSink,
   type SessionEvent,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { PermissionService, defaultPermissionConfig } from "../src/permission/service.js";
 import { createToolExecutor } from "../src/tool/executor.js";
 import { ToolDeadline, observeToolAdmissionClock } from "../src/tool/executor/timeout.js";

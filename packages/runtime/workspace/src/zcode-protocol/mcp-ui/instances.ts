@@ -1,4 +1,4 @@
-import type { McpAppInstance } from "@zcode/shared/mcp-apps";
+import type { McpAppInstance } from "@ling/shared/mcp-apps";
 import { createHash, randomUUID } from "node:crypto";
 
 export interface McpUiInstanceBinding {

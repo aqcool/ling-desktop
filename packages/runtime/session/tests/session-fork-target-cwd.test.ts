@@ -9,7 +9,7 @@ import type {
   SessionId,
   SessionInfo,
   SessionStorePort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { forkStableConversationAtMessage } from "../src/runtime/methods/session-fork.js";
 
 const SESSION_ID = "sess_target_ws_parent" as SessionId;

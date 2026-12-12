@@ -13,10 +13,10 @@ import {
   preinstalledToolManifestSchema,
   preinstalledToolInstallationSchema,
   resolvePreinstalledToolsRelease,
-} from "@zcode/shared/preinstalled-tools";
-import { resolvePreinstalledToolPaths, resolvePreinstalledToolsBinDir } from "@zcode/shared/preinstalled-tools/node";
+} from "@ling/shared/preinstalled-tools";
+import { resolvePreinstalledToolPaths, resolvePreinstalledToolsBinDir } from "@ling/shared/preinstalled-tools/node";
 import { NodeExecutionAdapter } from "../src/exec/node-execution-adapter.js";
-import type { ExecutionRequest } from "@zcode/contracts";
+import type { ExecutionRequest } from "@ling/contracts";
 
 const resource = {
   toolId: "libreoffice", resourceId: "libreoffice-26.2.0-darwin-arm64-r1", version: "26.2.0",

@@ -1,5 +1,5 @@
-import type { BrowserCommand, BrowserCommandResult } from "@zcode/shared";
-import { browserSnapshotElementSchema } from "@zcode/shared";
+import type { BrowserCommand, BrowserCommandResult } from "@ling/shared";
+import { browserSnapshotElementSchema } from "@ling/shared";
 import {
   dispatchClickAt,
   dispatchDrag,

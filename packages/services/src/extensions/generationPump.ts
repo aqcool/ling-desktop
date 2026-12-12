@@ -1,14 +1,14 @@
-import { Emitter, type Event } from "@zcode/rpc";
-import { ESTIMATED_TOKEN_CHAR_DIVISOR, calculateOutputTps } from "@zcode/shared";
+import { Emitter, type Event } from "@ling/rpc";
+import { ESTIMATED_TOKEN_CHAR_DIVISOR, calculateOutputTps } from "@ling/shared";
 import {
   GENERATION_STREAMING_PUSH_INTERVAL_MS,
   type GenerationMetrics,
   type WorkspaceRef,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";
 import type {
   ConversationTelemetryInput,
   ModelRequestMetricsFact,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import type { IZCodeAgentService } from "#src/zcode-agent/zcodeAgent.js";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import {

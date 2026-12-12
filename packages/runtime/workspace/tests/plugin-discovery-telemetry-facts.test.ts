@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SessionEventType, type SessionEvent } from "@zcode/contracts";
+import { SessionEventType, type SessionEvent } from "@ling/contracts";
 import { PluginDiscoveryFactNormalizer } from "../src/zcode-protocol-v4/conversation-telemetry-facts.js";
 
 const PLUGIN_ID = "notion@zcode-plugins-official";

@@ -1,5 +1,5 @@
-import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@zcode/shared";
-import { type ExecutionShellSelection } from "@zcode/contracts";
+import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@ling/shared";
+import { type ExecutionShellSelection } from "@ling/contracts";
 import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
 import type { ZCodeApp, ZCodeAppOptions } from "../src/app/types.js";
 import { answerReplyLanguageRequest } from "./helpers/fake-host-requests.js";

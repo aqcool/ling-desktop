@@ -2,11 +2,11 @@ import type {
   V4SessionDeletionPreview,
   V4SessionDeletionPreviewBatchResult,
   V4SessionDeletionResult,
-} from "@zcode/shared/zcode-protocol-v4";
-import type { Event } from "@zcode/rpc";
-import { isProxyMethodNotFoundError } from "@zcode/rpc";
-import { ServiceChannels } from "@zcode/shared";
-import type { ZCodeTaskMeta } from "@zcode/shared";
+} from "@ling/shared/zcode-protocol-v4";
+import type { Event } from "@ling/rpc";
+import { isProxyMethodNotFoundError } from "@ling/rpc";
+import { ServiceChannels } from "@ling/shared";
+import type { ZCodeTaskMeta } from "@ling/shared";
 import type {
   ControllerResyncParams,
   ControllerResyncResult,
@@ -17,7 +17,7 @@ import type {
   WindowHostControllerTaskRow,
   WindowHostControllerWorkspaceFrame,
   WindowHostTaskAddress,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { createServiceDescriptor } from "../descriptors.js";
 import type { ZCodeArchivedTaskDeletionResult } from "#src/session/zcodeTaskService.js";
 import type {

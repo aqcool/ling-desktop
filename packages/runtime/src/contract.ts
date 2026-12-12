@@ -5,7 +5,7 @@ import type {
   ModelInputMessage,
   ModelMessageContent,
   ModelToolContract,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 interface DesktopToolResult {
   toolCallId: string;

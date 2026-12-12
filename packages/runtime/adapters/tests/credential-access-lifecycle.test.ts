@@ -6,13 +6,13 @@ import {
   createSystemCredentialCipher,
   createCredentialCipherBridge,
   executeCredentialCipherRequest,
-} from "@zcode/shared/credential-security";
+} from "@ling/shared/credential-security";
 import {
   credentialCipherRequestSchema,
   credentialCipherReplySchema,
   isCredentialDecryptError,
   type CredentialCipherRequest,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { createSharedZCodeCredentialStore } from "../src/auth/shared-credentials.js";
 
 const backend = vi.hoisted(() => ({ reads: 0, fail: false }));

@@ -8,7 +8,7 @@ import {
   type ModelStatusSink,
   type SessionEvent,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createModelStatusSink } from "../src/runtime/methods/model-status.js";
 import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
 

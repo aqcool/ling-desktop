@@ -19,12 +19,12 @@ import { tmpdir } from "node:os";
 import { PassThrough } from "node:stream";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createSqliteSessionStore } from "@zcode/adapters/storage";
+import { createSqliteSessionStore } from "@ling/adapters/storage";
 import {
   zcodeProtocolMethods,
   zcodeSessionStateSnapshotSchema,
   type ZCodeProtocolMessage,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   V4_METHODS,
   applyConversationDeltas,
@@ -40,7 +40,7 @@ import {
   v4ConversationRowsRangeResultSchema,
   v4SessionsIndexSubscribeResultSchema,
   type ConversationTopicFrame,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import type {
   EventId,
   MessageId,
@@ -53,21 +53,21 @@ import type {
   SessionId,
   TraceId,
   WorkspaceId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   CompactTrigger,
   PLUGIN_DISCOVERY_INPUT,
   SESSION_ENTRY_MODEL_SELECTION,
   SessionEventType,
   type CompactBoundaryPayload,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   ModelConfig,
   ModelOptionSpecsConfig,
   ModelPropertiesConfig,
   ProviderRegistry,
   type Provider,
-} from "@zcode/provider";
+} from "@ling/provider";
 import {
   ConversationV4Gateway,
   V4SubscribeSessionUnavailableError,

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import type { ZCodeTaskSnapshotToolFieldRef } from "@zcode/shared";
+import type { ZCodeTaskSnapshotToolFieldRef } from "@ling/shared";
 import { Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 

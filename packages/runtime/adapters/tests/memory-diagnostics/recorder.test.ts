@@ -12,7 +12,7 @@ import {
   CLI_MEMORY_MAX_FILES,
   CLI_MEMORY_MAX_FILE_BYTES,
   type CliMemoryDiagnostic,
-} from "@zcode/shared";
+} from "@ling/shared";
 
 const profile = {
   durationMs: 0,

@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Logger } from "@zcode/contracts";
+import type { Logger } from "@ling/contracts";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   WATCH_BIND_TIMEOUT_MS,

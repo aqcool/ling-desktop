@@ -1,7 +1,7 @@
-import type { ConfigResult } from "@zcode/adapters/config";
-import { discoverNodePlugins } from "@zcode/adapters/plugins";
-import type { AgentRuntimeConfig } from "@zcode/session-runtime";
-import type { Logger, McpServerConfig, PluginLoadOutcome } from "@zcode/contracts";
+import type { ConfigResult } from "@ling/adapters/config";
+import { discoverNodePlugins } from "@ling/adapters/plugins";
+import type { AgentRuntimeConfig } from "@ling/session-runtime";
+import type { Logger, McpServerConfig, PluginLoadOutcome } from "@ling/contracts";
 import { resolvePluginSecretsPath, withPluginSecrets } from "../plugin-secrets.js";
 import type { StartupTimer } from "../startup-logging.js";
 import { resolveOfficialPluginRoots } from "./bundled-plugins.js";

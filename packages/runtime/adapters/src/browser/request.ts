@@ -1,4 +1,4 @@
-import type { BrowserCommand, BrowserErrorCode } from "@zcode/contracts";
+import type { BrowserCommand, BrowserErrorCode } from "@ling/contracts";
 import { BrowserStateFileError } from "./storage-state.js";
 
 export function abortError(): Error {

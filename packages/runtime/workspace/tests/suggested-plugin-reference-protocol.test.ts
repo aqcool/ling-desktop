@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   updateZCodePluginMarketplace: vi.fn(),
 }));
 
-vi.mock("@zcode/session-runtime", () => ({
+vi.mock("@ling/session-runtime", () => ({
   buildPluginReferenceCatalog: mocks.buildPluginReferenceCatalog,
 }));
 
@@ -24,8 +24,8 @@ import {
   zcodePluginsResolveSuggestedReferenceParamsSchema,
   zcodePluginsResolveSuggestedReferenceResultSchema,
   zcodeProtocolNotifications,
-} from "@zcode/shared";
-import type { PluginReferenceCatalogEntry } from "@zcode/contracts";
+} from "@ling/shared";
+import type { PluginReferenceCatalogEntry } from "@ling/contracts";
 import { resolveSuggestedPluginReference } from "../src/zcode-protocol/plugin-reference-catalog.js";
 import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
 

@@ -35,7 +35,7 @@ import type {
   ExecutionShellSelection,
   PendingInputEditLock,
 } from "./deps.js";
-import type { BackgroundResultOriginMeta, ContextUsageBreakdownItem } from "@zcode/contracts";
+import type { BackgroundResultOriginMeta, ContextUsageBreakdownItem } from "@ling/contracts";
 import type { TurnRequestState } from "./methods/turn-loop-state.js";
 import type { McpSessionView } from "../mcp/runtime/session.js";
 import type { RuntimeCommand, RuntimeCommandId } from "./command-queue.js";

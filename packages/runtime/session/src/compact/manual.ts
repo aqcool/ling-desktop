@@ -1,5 +1,5 @@
-import { CompactTrigger } from "@zcode/contracts";
-import { ESTIMATED_TOKEN_CHAR_DIVISOR } from "@zcode/shared";
+import { CompactTrigger } from "@ling/contracts";
+import { ESTIMATED_TOKEN_CHAR_DIVISOR } from "@ling/shared";
 import type {
   CompactBoundaryPayload,
   CompactPhase,
@@ -9,8 +9,8 @@ import type {
   MessageId,
   ModelMessageContent,
   TraceContext,
-} from "@zcode/contracts";
-import { modelMessageContentBlockToText, modelMessageContentToText } from "@zcode/contracts";
+} from "@ling/contracts";
+import { modelMessageContentBlockToText, modelMessageContentToText } from "@ling/contracts";
 import { groupByAssistantStartedRounds } from "./rounds.js";
 
 const EMPTY_TOOL_CALL_INPUT_JSON = "{}";

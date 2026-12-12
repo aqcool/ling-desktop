@@ -1,5 +1,5 @@
-import type { Locale, SkillScope } from "@zcode/shared";
-import { toZhOrEnLocale } from "@zcode/shared";
+import type { Locale, SkillScope } from "@ling/shared";
+import { toZhOrEnLocale } from "@ling/shared";
 
 interface SkillDisplayCandidate {
   name: string;

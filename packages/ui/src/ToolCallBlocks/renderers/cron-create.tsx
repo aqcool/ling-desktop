@@ -1,6 +1,6 @@
 import { ClockIcon } from "lucide-react";
-import { TID_CRON_CREATE_CARD } from "@zcode/shared/test-ids";
-import type { ZCodeAutomationScheduleRule } from "@zcode/shared";
+import { TID_CRON_CREATE_CARD } from "@ling/shared/test-ids";
+import type { ZCodeAutomationScheduleRule } from "@ling/shared";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { describeAutomationCardSchedule } from "@/settings/automationCardSchedule.js";
 import type { ToolCallBlockRenderContext } from "@/ToolCallBlocks/shared.js";

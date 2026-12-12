@@ -4,7 +4,7 @@
 //   pnpm --filter @ling/desktop test:e2e -- --spec './test/e2e/feedback/logs/export-logs-jsonl-redaction.test.ts'
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { TID_LOGIN_TRIGGER, TID_TASK_SETTINGS_BUTTON } from "@zcode/shared/test-ids";
+import { TID_LOGIN_TRIGGER, TID_TASK_SETTINGS_BUTTON } from "@ling/shared/test-ids";
 import yauzl from "yauzl";
 import { DEFAULT_WORKSPACE, waitForWorkspaceApp } from "#e2e/helpers/desktop-app";
 

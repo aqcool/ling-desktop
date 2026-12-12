@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { BUILTIN_MODEL_PROVIDER_IDS as ids } from "@zcode/shared";
-import { TID_LOGIN_TRIGGER } from "@zcode/shared/test-ids";
+import { BUILTIN_MODEL_PROVIDER_IDS as ids } from "@ling/shared";
+import { TID_LOGIN_TRIGGER } from "@ling/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,

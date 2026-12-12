@@ -4,9 +4,9 @@ import { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import type { RuntimeConfigPatch, UiLocale } from "@zcode/contracts";
+import type { RuntimeConfigPatch, UiLocale } from "@ling/contracts";
 import { z } from "zod";
-import { withFileLock } from "@zcode/shared/node";
+import { withFileLock } from "@ling/shared/node";
 import {
   CANONICAL_CUA_PLUGIN_ID,
   canonicalizePluginId,

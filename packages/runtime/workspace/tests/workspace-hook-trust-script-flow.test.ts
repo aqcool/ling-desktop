@@ -15,10 +15,10 @@ import {
   type HookRunLifecyclePayload,
   type Logger,
   type SessionEvent,
-} from "@zcode/contracts";
-import { createConfigWithPluginMigrations } from "@zcode/adapters/config";
-import { InMemoryWorkspaceHookPolicyProvider, createConfiguredHookRunner } from "@zcode/session-runtime";
-import { buildRemoteWorkspaceIdentity } from "@zcode/shared";
+} from "@ling/contracts";
+import { createConfigWithPluginMigrations } from "@ling/adapters/config";
+import { InMemoryWorkspaceHookPolicyProvider, createConfiguredHookRunner } from "@ling/session-runtime";
+import { buildRemoteWorkspaceIdentity } from "@ling/shared";
 import { createWorkspaceHookRuntimeSecurity } from "../src/app/workspace-hook-trust.js";
 import { grantWorkspaceHookTrust } from "../src/workspace-hook-trust-cli.js";
 import { grantWorkspaceHookTrustForProtocol } from "../src/zcode-protocol/workspace-hook-trust.js";

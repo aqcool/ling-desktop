@@ -1,5 +1,5 @@
-import type { RuntimeInputPresentation, ToolSearchDelivery } from "@zcode/contracts";
-import { createModelId, createModelProviderId } from "@zcode/contracts";
+import type { RuntimeInputPresentation, ToolSearchDelivery } from "@ling/contracts";
+import { createModelId, createModelProviderId } from "@ling/contracts";
 import { SessionEventType, createPartId, traceContextToLogContext } from "../deps.js";
 import { withConversationQuotes } from "../helpers/conversation-quotes.js";
 import type {

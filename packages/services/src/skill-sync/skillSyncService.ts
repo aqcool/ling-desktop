@@ -3,7 +3,7 @@ import { readFile, readdir, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { SKILL_DATA_SYNC_MAX_ITEM_BYTES } from "@zcode/shared";
+import { SKILL_DATA_SYNC_MAX_ITEM_BYTES } from "@ling/shared";
 import type { ISkillSyncService } from "./skillSync.js";
 import {
   MAX_SKILL_SCAN_DEPTH,

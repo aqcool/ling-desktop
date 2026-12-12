@@ -1,5 +1,5 @@
 import { isAbsolute, relative, resolve } from "node:path";
-import { classifyLocalSessionDirectory } from "@zcode/adapters/config";
+import { classifyLocalSessionDirectory } from "@ling/adapters/config";
 import { resolveModelSelectionAtAdmission } from "../zcode-protocol-v4/commands/input-admission.js";
 import { subscribeSessionContextComposition } from "./context-composition/index.js";
 
@@ -7,7 +7,7 @@ import {
   isAuxiliarySessionKind,
   isReadonlyAgentSessionKind,
   OFF_PEAK_EXECUTION_TOOL_DENYLIST,
-} from "@zcode/shared";
+} from "@ling/shared";
 /* eslint-disable max-lines -- ZCode Protocol 的 session/workspace 方法共享同一个 server context 与 snapshot helpers，迁移期先集中维护。 */
 import { observeSessionDebug } from "./session-debug.js";
 import { createProtocolPluginDiscoveryPort } from "./plugin-discovery-port.js";
@@ -19,7 +19,7 @@ import {
   TASK_LIST_SESSION_TYPES,
   isTaskListSessionType,
 } from "../zcode-protocol-v4/task-list-session-membership.js";
-import { resolveEffectiveBashShellSelection } from "@zcode/adapters/exec";
+import { resolveEffectiveBashShellSelection } from "@ling/adapters/exec";
 import { inputIntentMetadata } from "../zcode-protocol-v4/commands/input-intent.js";
 import {
   MODEL_UNAVAILABLE_REASON_CODE,
@@ -28,7 +28,7 @@ import {
 } from "../zcode-protocol-v4/commands/prompt-turn.js";
 import { createModelExecutionContext } from "./model-execution.js";
 import type { SendInputOptions } from "../app/types.js";
-import { repairPersistedRemoteSessionPaths, type TurnAttachment } from "@zcode/session-runtime";
+import { repairPersistedRemoteSessionPaths, type TurnAttachment } from "@ling/session-runtime";
 import {
   CoreErrorType,
   SESSION_ENTRY_TARGET_COMPLETION_VERIFICATION,
@@ -57,7 +57,7 @@ import {
   type UsageStorePort,
   type WorkspaceId,
   WINDOWS_CMD_SHELL_DISPLAY_NAME,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   subagentRuntimeConfigSchema,
   DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY,
@@ -106,7 +106,7 @@ import {
   type ZCodeSessionPersistence,
   type ZCodeWorkspaceRef,
   type ZCodeStateUpdatedNotification,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   buildSessionSnapshot,
   buildWorkspaceRef,
@@ -132,7 +132,7 @@ import {
   getSubagentOutputRootDir,
   projectIdFromDirectory,
 } from "../app/paths.js";
-import { createConfig, resolvePath } from "@zcode/adapters/config";
+import { createConfig, resolvePath } from "@ling/adapters/config";
 import {
   collectSubagentChildSessionIds,
   collectSubagentParentMessageIds,

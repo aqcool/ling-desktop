@@ -10,14 +10,14 @@ import {
   type SessionProjection,
   type ToolPart,
   STREAM_RECOVERY_DISCARDED_ERROR_NAME,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   hasStructuredSubagentFacts,
   readLegacySubagentRunMetadata,
   readSubagentRunMetadata,
   type SubagentRunMetadata,
-} from "@zcode/session-runtime";
-import type { ZCodeSessionEndedSubagent, ZCodeSessionRunningSubagent } from "@zcode/shared";
+} from "@ling/session-runtime";
+import type { ZCodeSessionEndedSubagent, ZCodeSessionRunningSubagent } from "@ling/shared";
 
 const SUBAGENT_TOOL_NAMES = new Set(["Agent", "Task", "subagent"]);
 const CANCELLATION_PATTERN = /abort|cancel|interrupt|stop/i;

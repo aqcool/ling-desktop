@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { TID_BROWSER_ADDRESS_INPUT, TID_SIDE_PANE_TOGGLE } from "@zcode/shared/test-ids";
+import { TID_BROWSER_ADDRESS_INPUT, TID_SIDE_PANE_TOGGLE } from "@ling/shared/test-ids";
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import { clickCloseButton, openFirstBrowserTab } from "#e2e/helpers/browser-side-pane";
 import {

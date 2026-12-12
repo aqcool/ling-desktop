@@ -1,6 +1,6 @@
 import { runTasksDatabaseMigrations } from "#src/session/tasksDatabase/migrations.js";
 import { cancelConflictingOffPeakBindings } from "#src/session/offPeakWorkspaceIdentityMigration.js";
-import { runSessionDatabaseIdentityMigration } from "@zcode/shared/sqlite-migrations";
+import { runSessionDatabaseIdentityMigration } from "@ling/shared/sqlite-migrations";
 /* eslint-disable max-lines -- R3 canonical alias、双库备份、ledger 与幂等合并属于同一迁移事务边界。 */
 import { createHash, randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
@@ -15,7 +15,7 @@ import {
   WORKSPACE_TASK_IDENTITY_CONFLICT_ERROR_CODE,
   type SourceServerMigrationReport,
   type SourceServerMigrationReportRow,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { getDataBaseDir, getTasksIndexDatabasePath, getWorkspaceHash } from "#src/paths.js";
 
 type Database = InstanceType<typeof DatabaseSync>;

@@ -4,7 +4,7 @@ import {
   type McpServerNotification,
   type PluginUiResourceSubscriberRef,
   type SessionEvent,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ZCodeProtocolAgentServerContext } from "../server-types.js";
 import { parseMcpUiSubscriberKey } from "./contract.js";
 import { mcpUiInstances } from "./instances.js";

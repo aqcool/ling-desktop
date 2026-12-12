@@ -10,7 +10,7 @@ import {
   type ExecutionShellSelection,
   type SessionEvent,
   type ToolCallStartedPayload,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { PermissionService } from "../src/permission/service.js";
 import { createToolExecutor } from "../src/tool/executor.js";
 import { resolveRuntimePermissionCapability } from "../src/tool/executor/permission-capability.js";

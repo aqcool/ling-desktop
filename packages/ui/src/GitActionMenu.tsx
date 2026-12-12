@@ -14,7 +14,7 @@ import type {
   GitIdentity,
   GitRepositorySummary,
   ZCodeTaskChangeSummary,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { cn } from "@/components/lib/utils.js";
 import { ActionButton, Button } from "@/components/ui/button.js";
 import { Command, CommandItem, CommandList, CommandShortcut } from "@/components/ui/command.js";

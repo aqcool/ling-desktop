@@ -1,16 +1,16 @@
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { createNodeContextSourceAdapter } from "@zcode/adapters/context";
-import { createNodeExecutionAdapter } from "@zcode/adapters/exec";
-import { createNodeFileSystemAdapter } from "@zcode/adapters/fs";
-import { createNodeWebFetchHttpClientAdapter } from "@zcode/adapters/http";
-import { createNodeSkillAdapter } from "@zcode/adapters/skills";
-import type { ConfigResult } from "@zcode/adapters/config";
-import { createInMemorySessionEventStore } from "@zcode/adapters/storage";
+import { createNodeContextSourceAdapter } from "@ling/adapters/context";
+import { createNodeExecutionAdapter } from "@ling/adapters/exec";
+import { createNodeFileSystemAdapter } from "@ling/adapters/fs";
+import { createNodeWebFetchHttpClientAdapter } from "@ling/adapters/http";
+import { createNodeSkillAdapter } from "@ling/adapters/skills";
+import type { ConfigResult } from "@ling/adapters/config";
+import { createInMemorySessionEventStore } from "@ling/adapters/storage";
 import {
   createNodeWorkflowDefinitionStore,
   createNodeWorkflowStore,
-} from "@zcode/adapters/workflow";
+} from "@ling/adapters/workflow";
 import {
   AgentRuntime,
   ExpertWorkflowRuntime,
@@ -19,7 +19,7 @@ import {
   type AgentRuntimeDeps,
   type PermissionService,
   type WorkflowAgentRunner,
-} from "@zcode/session-runtime";
+} from "@ling/session-runtime";
 import {
   createChildTraceContext,
   createSessionId,
@@ -36,7 +36,7 @@ import {
   type ToolArtifactStorePort,
   type TraceContext,
   type WorkflowDefinition,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { collectDisabledPaths } from "../skill-command-overrides.js";
 import type { PrepareUserExecutionBoundary, ZCodeAppOptions } from "./types.js";
 import { createWorkflowMethods, type WorkflowFacade } from "./workflow-methods.js";

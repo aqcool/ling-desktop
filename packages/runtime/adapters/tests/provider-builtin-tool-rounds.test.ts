@@ -13,13 +13,13 @@ import {
   createRootTraceContext,
   createSessionId,
   type SessionId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   createRegistryModelConfig,
   createRegistryProviderConfig,
   parseModelConfig,
   parseProviderConfig,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { createSqliteSessionStore } from "../src/storage/session-store/sqlite-session-store.js";
 import { PiModelAdapter } from "../src/model/runner.js";
 import { createTestModelProperties } from "./test-model-format.js";

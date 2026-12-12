@@ -9,7 +9,7 @@ import {
 import { assertIncomingMessage } from "#e2e/helpers/incoming-message-evidence";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { TID_CHAT_BACKGROUND_RESULT_TITLE, TID_V4_TIMELINE } from "@zcode/shared/test-ids";
+import { TID_CHAT_BACKGROUND_RESULT_TITLE, TID_V4_TIMELINE } from "@ling/shared/test-ids";
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import {
   countUpstreamRequests,

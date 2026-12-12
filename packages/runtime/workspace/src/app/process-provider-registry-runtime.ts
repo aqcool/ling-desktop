@@ -1,12 +1,12 @@
-import type { SubscriptionReasoningLevels } from "@zcode/shared/model-config";
+import type { SubscriptionReasoningLevels } from "@ling/shared/model-config";
 import {
   AccountProviderService,
   MutableAccountProviderConfigSource,
   parseAccountProviderConfigMap,
   type AccountProviderConfigSnapshot,
   type AccountProviderStates,
-} from "@zcode/provider";
-import { isBuiltinModelProviderId } from "@zcode/shared";
+} from "@ling/provider";
+import { isBuiltinModelProviderId } from "@ling/shared";
 import {
   NodeModelSelectionConfigRepository,
   NodeProviderRegistryRuntime,
@@ -14,11 +14,11 @@ import {
   createModelsDevBuiltinRemote,
   ZCODE_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE_ENV,
   type ZCodeBuiltinRefreshEvent,
-} from "@zcode/provider-node";
+} from "@ling/provider-node";
 import {
   createSharedZCodeCredentialStore,
   type SharedZCodeCredentialStore,
-} from "@zcode/adapters/auth";
+} from "@ling/adapters/auth";
 import { readLegacyCliPersonalProviderConfig } from "./legacy-cli-personal-provider-config-importer.js";
 import {
   createStandaloneProviderRuntimeHeadersPort,

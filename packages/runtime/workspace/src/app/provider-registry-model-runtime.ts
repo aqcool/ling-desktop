@@ -1,13 +1,13 @@
-import type { PiModelAdapter } from "@zcode/adapters/model";
-import type { Model } from "@zcode/contracts";
-import type { AgentRuntimeDeps } from "@zcode/session-runtime";
+import type { PiModelAdapter } from "@ling/adapters/model";
+import type { Model } from "@ling/contracts";
+import type { AgentRuntimeDeps } from "@ling/session-runtime";
 import {
   type ModelSelection,
   type ModelSelectionValidation,
   type Provider,
   type ProviderModel,
   type ProviderRegistryView,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { createRegistrySelectionProtocolError } from "./provider-registry-selection.js";
 
 export type RuntimeModelFactory = NonNullable<AgentRuntimeDeps["modelFactory"]>;

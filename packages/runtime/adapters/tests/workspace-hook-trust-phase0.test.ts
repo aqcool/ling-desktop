@@ -1,4 +1,4 @@
-import { workspaceHookMatcherConfigSchema } from "@zcode/shared/workspace-hook-discovery";
+import { workspaceHookMatcherConfigSchema } from "@ling/shared/workspace-hook-discovery";
 import { describe, expect, it } from "vitest";
 import { WORKSPACE_HOOK_SCHEMA_FIELDS } from "../../contracts/src/hooks/index.js";
 import {

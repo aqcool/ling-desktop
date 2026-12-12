@@ -9,7 +9,7 @@
  * - 钟只持有每个 Agent 的提醒次数，其余全部从快照派生；首个提醒在无进展 firstAfterMs 后，
  *   之后每次间隔加倍（上限 maxIntervalMs）。模型不停止它就是「继续等」；有新进展后计数清零。
  */
-import { SessionEventType, type SessionEvent } from "@zcode/contracts";
+import { SessionEventType, type SessionEvent } from "@ling/contracts";
 import { escapeXml, truncateTaskNotification } from "../runtime-task/notification.js";
 import type {
   RuntimeTaskRegistry,

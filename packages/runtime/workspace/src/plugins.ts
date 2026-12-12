@@ -13,7 +13,7 @@ import {
   removeSuppressedBuiltinInFileConfig,
   updatePluginEnabledInFileConfig,
   type ConfigResult,
-} from "@zcode/adapters/config";
+} from "@ling/adapters/config";
 import {
   addMarketplace,
   comparePluginUpdate,
@@ -44,7 +44,7 @@ import {
   type MarketplaceSource,
   type PluginExtensionSummary,
   type PluginMarketplaceEntry,
-} from "@zcode/adapters/plugins";
+} from "@ling/adapters/plugins";
 import type {
   Logger,
   PluginHookDetail,
@@ -52,13 +52,13 @@ import type {
   PluginMetadata,
   PluginStoreListing,
   PluginPort,
-} from "@zcode/contracts";
-import { ZCODE_OFFICIAL_PLUGIN_MARKETPLACE, isOfficialMarketplaceId } from "@zcode/contracts";
+} from "@ling/contracts";
+import { ZCODE_OFFICIAL_PLUGIN_MARKETPLACE, isOfficialMarketplaceId } from "@ling/contracts";
 import {
   DEFAULT_PLUGIN_MARKETPLACES,
   ZCODE_CUA_OFFICIAL_PLUGIN_ID,
   isZCodeCuaInternalFeatureEnabled,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   resolveOfficialPluginRoots,
   type OfficialPluginPreparation,

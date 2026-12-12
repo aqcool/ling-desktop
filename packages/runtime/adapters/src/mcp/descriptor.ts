@@ -4,8 +4,8 @@ import {
   type JsonSchema,
   type McpToolAnnotations,
   type McpToolDescriptor,
-} from "@zcode/contracts";
-import { normalizeMcpToolUiMeta, readMcpToolVisibility } from "@zcode/shared/mcp-apps";
+} from "@ling/contracts";
+import { normalizeMcpToolUiMeta, readMcpToolVisibility } from "@ling/shared/mcp-apps";
 
 export function normalizeMcpToolDescriptor(
   serverName: string,

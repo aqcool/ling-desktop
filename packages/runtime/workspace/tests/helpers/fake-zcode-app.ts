@@ -1,4 +1,4 @@
-import type { ExecutionShellSelection, SessionId } from "@zcode/contracts";
+import type { ExecutionShellSelection, SessionId } from "@ling/contracts";
 import type { ZCodeApp, ZCodeAppOptions } from "../../src/app/types.js";
 
 export function createFakeApp(

@@ -17,9 +17,9 @@ import {
   TID_BROWSER_ADDRESS_INPUT,
   TID_BROWSER_WEBVIEW,
   TID_PREVIEW_PANE,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import type { ChainablePromiseElement } from "webdriverio";
-import { PlatformChannels, type FileApplicationInfo } from "@zcode/shared";
+import { PlatformChannels, type FileApplicationInfo } from "@ling/shared";
 import {
   installFileApplicationMenuProbe,
   readFileApplicationMenuProbe,

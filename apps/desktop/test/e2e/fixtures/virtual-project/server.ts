@@ -6,12 +6,12 @@ import {
   IProviderProvisioningTargetService,
   IZCodeAgentService,
   ISourceServerWorkspaceService,
-} from "@zcode/services";
-import { createServerHostServices, disposeServiceResourcesAndWait } from "@zcode/services/node";
+} from "@ling/services";
+import { createServerHostServices, disposeServiceResourcesAndWait } from "@ling/services/node";
 import {
   buildServerRemoteWorkspaceIdentity,
   remoteHostIdFromWorkspaceIdentity,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { createCoreHttpServer } from "../../../../../../packages/zcode-server-cli/src/server-core/http.js";
 
 const testHome = process.env.HOME;

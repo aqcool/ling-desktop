@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { formatMcpToolResult, registerMcpTools } from "../src/mcp/index.js";
 import { createMcpAppProvidedToolEntry } from "../src/mcp/app-tools.js";
 import { createToolRegistry } from "../src/tool/registry.js";
-import type { McpPort } from "@zcode/shared";
+import type { McpPort } from "@ling/shared";
 
 describe("formatMcpToolResult structuredContent projection", () => {
   // 最小 mock port（与 mcp-tool-bridge.test.ts 的 createMockMcpPort 同形）；

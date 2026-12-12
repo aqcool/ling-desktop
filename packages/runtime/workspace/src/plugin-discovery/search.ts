@@ -4,8 +4,8 @@ import {
   type PluginDiscoveryCandidate,
   type SearchPluginsInput,
   type SearchPluginsOutput,
-} from "@zcode/contracts";
-import { isDiscoverableOfficialPlugin, resolveLocalizedText } from "@zcode/shared";
+} from "@ling/contracts";
+import { isDiscoverableOfficialPlugin, resolveLocalizedText } from "@ling/shared";
 
 const VERSION = "bm25-v1";
 const normalize = (value: string) => value.normalize("NFKC").toLowerCase().trim();

@@ -4,7 +4,7 @@ import {
   buildRemoteEnvironmentKey,
   parseRemoteWorkspaceIdentity,
   providerProvisioningResultSchema,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { clearAppData, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
 import { disconnectRemoteSource } from "#e2e/helpers/remote-project-actions";
 import { openWorkspaceDraftFromSidebar } from "#e2e/helpers/workspace-agent-warmup";

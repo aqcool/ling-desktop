@@ -5,7 +5,7 @@ import {
   type ZCodeJwtTokenResolver,
   ZCODE_ENV,
   ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   createSingleFeatureRollout,
   type SingleFeatureRollout,

@@ -1,11 +1,11 @@
-import type { PiModelExecutionConfig, PiNetworkConfig, EnvRecord } from "@zcode/adapters/model";
-import type { ProviderEndpointRoutingPort } from "@zcode/contracts";
+import type { PiModelExecutionConfig, PiNetworkConfig, EnvRecord } from "@ling/adapters/model";
+import type { ProviderEndpointRoutingPort } from "@ling/contracts";
 import {
   resolveRuntimeZCodeEnv,
   resolveRuntimeZCodeEndpointOrigin,
   ZCODE_APP_VERSION_ENV,
   ZCODE_CLIENT_LANGUAGE_ENV,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   createRuntimePlatformHeaders,
   normalizePrintableHeaderValue,

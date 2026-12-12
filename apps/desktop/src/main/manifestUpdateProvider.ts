@@ -10,7 +10,7 @@ import {
   normalizeZCodeEndpointOrigin,
   toBearerAuthorization,
   type ElectronReleaseChannel,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   Provider,
   AppImageUpdater,

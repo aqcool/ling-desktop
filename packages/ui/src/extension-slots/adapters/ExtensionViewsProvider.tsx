@@ -14,7 +14,7 @@ import {
 } from "@/extension-slots/adapters/useExtensionSlots.js";
 import { useExtensionGrantRequests } from "@/extension-slots/adapters/useExtensionGrants.js";
 import { selectStaticViews } from "@/extension-slots/domain/slotSelectors.js";
-import type { NotificationsShowResult } from "@zcode/shared/extension-host";
+import type { NotificationsShowResult } from "@ling/shared/extension-host";
 import type {
   ExtensionViewSidePaneTab,
   OpenExtensionLogs,

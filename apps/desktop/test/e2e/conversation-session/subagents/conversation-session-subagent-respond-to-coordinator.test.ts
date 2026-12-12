@@ -6,7 +6,7 @@ import {
 import { assertIncomingMessage } from "#e2e/helpers/incoming-message-evidence";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { TID_TOOL_SUMMARY_TRIGGER, TID_V4_SUBAGENT_OPEN_SIDE_PANE } from "@zcode/shared/test-ids";
+import { TID_TOOL_SUMMARY_TRIGGER, TID_V4_SUBAGENT_OPEN_SIDE_PANE } from "@ling/shared/test-ids";
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import type { E2ENetworkCaptureArtifact } from "#e2e/helpers/network-capture-proxy";
 import {

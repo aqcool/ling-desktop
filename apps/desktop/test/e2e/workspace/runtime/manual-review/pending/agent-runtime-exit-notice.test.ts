@@ -8,7 +8,7 @@
 // 未设置时 ARE-02 跳过。
 import { execFileSync } from "node:child_process";
 import { readdir, readFile, readlink } from "node:fs/promises";
-import { TID_V4_BACKGROUND_WORK_ITEM, TID_V4_RETRY_SUBSCRIBE } from "@zcode/shared/test-ids";
+import { TID_V4_BACKGROUND_WORK_ITEM, TID_V4_RETRY_SUBSCRIBE } from "@ling/shared/test-ids";
 import { prepareConversationE2E, sendPrompt } from "#e2e/helpers/conversation-session";
 import {
   approveV4Permission,

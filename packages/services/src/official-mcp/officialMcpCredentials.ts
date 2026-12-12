@@ -22,13 +22,13 @@ import {
   type OfficialMcpAuthFailureReason,
   type ZCodeAccountAccess,
   type ZCodeProviderAccountAccess,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   isSameOAuthAccountMaterial,
   type OAuthAccountMaterial,
   type OAuthIdentityMaterial,
 } from "#src/oauth/repo/oauthCredentialRepo.js";
-import type { ModelSelectionView } from "@zcode/provider";
+import type { ModelSelectionView } from "@ling/provider";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 
 const log = createServiceLogger("official-mcp");

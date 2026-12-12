@@ -10,7 +10,7 @@ import {
   type HookJSONOutput,
   type Logger,
   type SessionEvent,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { mergeHookRunResult, processHookOutput } from "./output.js";
 import { sanitizeHookDisplayText } from "./display-metadata.js";
 import {

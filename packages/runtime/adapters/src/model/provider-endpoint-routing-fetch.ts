@@ -1,4 +1,4 @@
-import type { ProviderEndpointRoutingPort, TraceContext } from "@zcode/contracts";
+import type { ProviderEndpointRoutingPort, TraceContext } from "@ling/contracts";
 
 const TRACE_HEADER = "x-zcode-trace-id";
 

@@ -5,8 +5,8 @@ import { useUiPluginRecommendations } from "@/plugin-ui/index.js";
 import { useIsOfficeMode } from "@/hooks/useInterfaceMode.js";
 /* eslint-disable max-lines -- 商店列表页把搜索/公开-社区-个人分段/Featured/分类折叠聚合成一个连贯浏览面，拆散反而难以维持 1:1 布局。 */
 import { useMemo, useState } from "react";
-import type { PluginStoreOrder, ZCodePluginMarketplaceSummary } from "@zcode/shared";
-import { isPluginStoreVisible } from "@zcode/shared";
+import type { PluginStoreOrder, ZCodePluginMarketplaceSummary } from "@ling/shared";
+import { isPluginStoreVisible } from "@ling/shared";
 import { cn } from "@/components/lib/utils.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { PluginStoreAvatar } from "@/settings/PluginStoreAvatar.js";

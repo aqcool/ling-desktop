@@ -6,7 +6,7 @@ import {
   type CollaborationMode,
   type PermissionBrokerResult,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { HookRunResult } from "../../hooks/index.js";
 import type { PermissionDecisionResult } from "../../permission/service.js";
 import { hookMatcherToolNamesForTool } from "../compat.js";

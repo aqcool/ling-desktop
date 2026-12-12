@@ -2,13 +2,13 @@ import { Input } from "@/components/ui/input.js";
 import { NativeSelect } from "@/components/ui/select.js";
 import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { ArrowUpToLine, Blend, Scan, Type, X } from "lucide-react";
-import type { DesignTweakControl } from "@zcode/design-runtime";
+import type { DesignTweakControl } from "@ling/design-runtime";
 import {
   TID_BROWSER_DESIGN_INSPECTOR,
   TID_BROWSER_DESIGN_INSPECTOR_CLOSE,
   TID_BROWSER_DESIGN_SELECT_PARENT,
   TID_BROWSER_DESIGN_SOURCE_STATUS,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   AlignButtons,
   ColorField,

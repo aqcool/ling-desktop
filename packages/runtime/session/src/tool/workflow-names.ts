@@ -9,7 +9,7 @@ import {
   RESUME_WORKFLOW_RUN_TOOL_NAME,
   RESOLVE_WORKFLOW_QUESTION_TOOL_NAME,
   FILL_WORKFLOW_HOLE_TOOL_NAME,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 /**
  * 动态工作流灰度门关闭时不注册的十个工具

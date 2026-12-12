@@ -6,8 +6,8 @@ import type {
   PluginMarketplaceSummary,
   PluginScope,
   PluginsCapability,
-} from "@zcode/shared";
-import type { IPluginsService } from "@zcode/services";
+} from "@ling/shared";
+import type { IPluginsService } from "@ling/services";
 import { logger } from "@/logger.js";
 
 function buildPluginOperationId(

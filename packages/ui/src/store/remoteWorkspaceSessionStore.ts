@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import type { RemoteTarget, WorkspacePurpose } from "@zcode/shared";
-import type { IServiceAccessor } from "@zcode/services";
+import type { RemoteTarget, WorkspacePurpose } from "@ling/shared";
+import type { IServiceAccessor } from "@ling/services";
 import { remoteAgentServiceGeneration } from "@/lib/remoteAgentServiceGeneration.js";
 import { createRemoteWorkspaceDisconnectedError } from "@/lib/remoteWorkspaceServiceError.js";
 

@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 const home = await mkdtemp(join(tmpdir(), "oauth-attribution-recovery-"));
 process.env.ZCODE_DATA_BASE_DIR = home;
-const { createCredentialService, createOAuthService } = await import("@zcode/services/node");
+const { createCredentialService, createOAuthService } = await import("@ling/services/node");
 const file = join(home, ".zcode/v2/credentials.json");
 await mkdir(join(home, ".zcode/v2"), { recursive: true });
 const credential = createCredentialService({

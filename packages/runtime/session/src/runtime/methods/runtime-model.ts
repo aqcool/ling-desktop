@@ -2,7 +2,7 @@ import {
   modelDescriptorOf,
   type ModelRequestSessionType,
   type ModelRetryBudget,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   CoreErrorType,
   createCoreError,

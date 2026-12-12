@@ -2,8 +2,8 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import {
   type ZCodeContextUsageBreakdownItem,
   type ZCodeProvider,
-} from "@zcode/shared";
-import { TID_CHAT_CONTEXT_USAGE_TRIGGER } from "@zcode/shared/test-ids";
+} from "@ling/shared";
+import { TID_CHAT_CONTEXT_USAGE_TRIGGER } from "@ling/shared/test-ids";
 import { cn } from "@/components/lib/utils.js";
 import AIContextMeter from "@/components/kokonutui/ai-context-meter.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

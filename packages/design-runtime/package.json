@@ -1,5 +1,5 @@
 {
-  "name": "@zcode/design-runtime",
+  "name": "@ling/design-runtime",
   "private": true,
   "type": "module",
   "exports": {

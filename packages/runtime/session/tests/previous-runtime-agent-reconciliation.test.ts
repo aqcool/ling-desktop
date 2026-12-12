@@ -7,7 +7,7 @@ import {
   modelMessageContentToText,
   type ModelInputMessage,
   type SessionStorePort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import { createTestModelFactory } from "./test-runtime-model.js";

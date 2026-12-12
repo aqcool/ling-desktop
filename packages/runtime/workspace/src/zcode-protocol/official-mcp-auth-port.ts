@@ -6,11 +6,11 @@ import {
   zcodeOfficialMcpAuthHeadersResponseSchema,
   zcodeProtocolMethods,
   type ZCodeWorkspaceRef,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type {
   OfficialMcpAuthHeadersPort,
   OfficialMcpAuthHeadersResult,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ZCodeProtocolAgentServerContext } from "./server-types.js";
 
 let requestSequence = 0;

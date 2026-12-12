@@ -5,7 +5,7 @@ import type {
   AppSettings,
   ProviderFamilyDomain,
   ProviderFamilyConnectionSelectionSettings,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   appSettingsPatchSchema,
   appSettingsSchema,
@@ -15,8 +15,8 @@ import {
   toPersistedSettingsLocaleFields,
   USER_INSTRUCTIONS_MAX_BYTES,
   USER_INSTRUCTIONS_TOO_LARGE_ERROR_CODE,
-} from "@zcode/shared";
-import { atomicWritePrivateTextFile } from "@zcode/shared/node";
+} from "@ling/shared";
+import { atomicWritePrivateTextFile } from "@ling/shared/node";
 import type { ISettingService, WorkspaceSettingsProjection } from "./setting.js";
 import { normalizeSettingsPatch } from "#src/setting/normalizeSettingsPatch.js";
 import {

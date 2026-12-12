@@ -2,8 +2,8 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { createSessionId, type PermissionBrokerRequest, type SessionId } from "@zcode/contracts";
-import { createSqliteSessionStore } from "@zcode/adapters/storage";
+import { createSessionId, type PermissionBrokerRequest, type SessionId } from "@ling/contracts";
+import { createSqliteSessionStore } from "@ling/adapters/storage";
 import { createRegistryBackedTestApp } from "../helpers/registry-backed-test-app.js";
 
 const CLI_TOOLS = [

@@ -3,7 +3,7 @@ import {
   createCoreError,
   isCoreError,
   readUnparsedToolInput,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   createInitialInputValidationModelContent,
   createUnparsedToolInputModelContent,

@@ -1,5 +1,5 @@
-import type { CoreError, TraceContext, TurnId } from "@zcode/contracts";
-import { CoreErrorType, createCoreError, createRootTraceContext } from "@zcode/contracts";
+import type { CoreError, TraceContext, TurnId } from "@ling/contracts";
+import { CoreErrorType, createCoreError, createRootTraceContext } from "@ling/contracts";
 import { createDenyPermissionBroker } from "../../permission/broker.js";
 import type { ToolSchedule } from "../scheduler.js";
 import type {

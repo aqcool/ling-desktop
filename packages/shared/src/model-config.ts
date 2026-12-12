@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { compileModelOptionMap } from "@zcode/model-option-map";
+import { compileModelOptionMap } from "@ling/model-option-map";
 import { sparseShape } from "./config-schema.js";
 
 export const reportedReasoningEffortSchema = z.string().regex(/^[a-z][a-z0-9_-]{0,31}$/u);

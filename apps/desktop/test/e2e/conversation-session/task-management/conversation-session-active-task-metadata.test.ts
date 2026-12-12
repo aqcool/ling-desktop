@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { basename, join } from "node:path";
 import { isE2EHomeDirName } from "#e2e/helpers/e2e-runtime-paths";
 import { readFile, writeFile } from "node:fs/promises";
-import { TID_TASK_SETTINGS_BUTTON, TID_SETTINGS_BACK_BUTTON } from "@zcode/shared/test-ids";
+import { TID_TASK_SETTINGS_BUTTON, TID_SETTINGS_BACK_BUTTON } from "@ling/shared/test-ids";
 import { DEFAULT_WORKSPACE, waitForWorkspaceApp } from "#e2e/helpers/desktop-app";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart-runtime";
 

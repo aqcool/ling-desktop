@@ -1,5 +1,5 @@
-import type { EmbeddedSearchBackend } from "@zcode/contracts";
-import { getRuntimeToolRuntime } from "@zcode/shared";
+import type { EmbeddedSearchBackend } from "@ling/contracts";
+import { getRuntimeToolRuntime } from "@ling/shared";
 
 const EMBEDDED_SEARCH_COMMAND_ENV = "ZCODE_EMBEDDED_SEARCH_COMMAND";
 const INTERNAL_SEARCH_ENTRYPOINT = "__internal-search";

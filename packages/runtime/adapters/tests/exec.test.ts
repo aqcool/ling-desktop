@@ -54,10 +54,10 @@ import {
   type ExecutionRequest,
   type ExecutionRunOptions,
   windowsPathToGitBashPath,
-} from "@zcode/contracts";
-import { ZCODE_NO_PROXY_ENV_KEY, ZCODE_TOOL_ENV_PASSTHROUGH_ENV_KEY } from "@zcode/shared";
-import { discoverWindowsGitBash } from "@zcode/shared/node";
-import * as sharedNode from "@zcode/shared/node";
+} from "@ling/contracts";
+import { ZCODE_NO_PROXY_ENV_KEY, ZCODE_TOOL_ENV_PASSTHROUGH_ENV_KEY } from "@ling/shared";
+import { discoverWindowsGitBash } from "@ling/shared/node";
+import * as sharedNode from "@ling/shared/node";
 
 const POSIX_BASH_PATH =
   process.platform === "win32"

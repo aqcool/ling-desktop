@@ -4,12 +4,12 @@ import {
   createWorkspaceHookBundleSnapshot,
   type WorkspaceHookBundleSnapshot,
   type Logger,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   InMemoryWorkspaceHookPolicyProvider,
   WorkspaceHookTrustCoordinator,
   createWorkspaceHookRuntimeAdmission,
-} from "@zcode/session-runtime";
+} from "@ling/session-runtime";
 import {
   WorkspaceHookReviewController,
   type WorkspaceHookReviewLifecycleEvent,

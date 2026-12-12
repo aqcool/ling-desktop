@@ -1,6 +1,6 @@
 import { lstatSync, realpathSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, win32 } from "node:path";
-import type { ExecutionShellSelection } from "@zcode/contracts";
+import type { ExecutionShellSelection } from "@ling/contracts";
 import type { ToolRuntimePermissionCapabilityContext } from "../types.js";
 import { isGitRuntimeContextUnsafe } from "./bash-git-runtime-safety.js";
 import {

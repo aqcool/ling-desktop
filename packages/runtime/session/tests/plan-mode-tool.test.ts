@@ -11,7 +11,7 @@ import {
   type PermissionBrokerPort,
   type SessionEvent,
   type SessionModePort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { PermissionService, defaultPermissionConfig } from "../src/permission/service.js";
 import { createToolExecutor } from "../src/tool/executor.js";
 import {

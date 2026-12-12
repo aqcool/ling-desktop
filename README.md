@@ -111,11 +111,11 @@ CLI 的模型配置、非交互调用、工具与扩展、批量评测和轨迹�
 直接开发 TUI 或 Agent 时，运行源码入口：
 
 ```bash
-pnpm --filter @zcode/cli dev --help
-pnpm --filter @zcode/cli dev
+pnpm --filter @ling/cli dev --help
+pnpm --filter @ling/cli dev
 
 # 构建 CLI 及其 workspace 依赖
-pnpm --filter @zcode/cli... build
+pnpm --filter @ling/cli... build
 node tools/zcode-cli/packages/cli/dist/zcode.cjs --help
 ```
 

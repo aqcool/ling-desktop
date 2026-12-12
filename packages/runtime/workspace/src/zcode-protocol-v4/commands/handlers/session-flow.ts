@@ -1,4 +1,4 @@
-import { normalizeGenUiInput } from "@zcode/session-runtime";
+import { normalizeGenUiInput } from "@ling/session-runtime";
 // 会话流命令组：sendText / stop（模式样板）。
 // 每个命令组一个文件：handler 纯函数 (host, envelope) → CommandResult|undefined，
 // 决策逻辑直驱 core，环境能力走 host 钩子（见 ../types.ts 的过渡标注）。
@@ -6,8 +6,8 @@ import type {
   CommandEnvelope,
   CommandPayloadMap,
   CommandResult,
-} from "@zcode/shared/zcode-protocol-v4";
-import { isHighspeedProviderId } from "@zcode/shared";
+} from "@ling/shared/zcode-protocol-v4";
+import { isHighspeedProviderId } from "@ling/shared";
 import { createModelExecutionContext } from "../../../session-execution/index.js";
 import { mapAttachmentRefsToTurnAttachments } from "../attachment-refs.js";
 import {

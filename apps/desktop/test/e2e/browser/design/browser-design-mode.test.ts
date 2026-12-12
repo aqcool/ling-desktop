@@ -15,7 +15,7 @@ import {
   TID_BROWSER_REFRESH_BUTTON,
   TID_SIDE_PANE_FULL_VIEW_HOST,
   TID_WEB_ELEMENT_CONTEXT_CHIP,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData, clickTestIdByDom } from "#e2e/helpers/desktop-app";
 import {
   clickCloseButton,

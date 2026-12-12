@@ -799,7 +799,7 @@ export interface ModelSelectedPayload {
 }
 
 /**
- * 执行 Selection 退回会话 Selection 的原因，与 @zcode/shared 的 selectionFallback 规则同值域：
+ * 执行 Selection 退回会话 Selection 的原因，与 @ling/shared 的 selectionFallback 规则同值域：
  * 卡过期由声明的 provider 错误码命中，其余任何加速请求失败归为 request_failed。
  */
 export type TurnExecutionModelFallbackReason =
@@ -1111,7 +1111,7 @@ export interface PermissionRequestedPayload {
 
 /** 订阅者以 (scopeId, generation) 标识沙箱实例；renderer 只投递给 generation 一致的实例。 */
 export interface PluginUiResourceSubscriberRef {
-  instance: import("@zcode/shared/mcp-apps").McpAppInstance;
+  instance: import("@ling/shared/mcp-apps").McpAppInstance;
   scopeId: string;
   generation: number;
 }

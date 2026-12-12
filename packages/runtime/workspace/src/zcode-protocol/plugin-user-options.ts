@@ -5,9 +5,9 @@ import {
   ZCODE_PLUGIN_READ_USER_OPTIONS_ERROR_CODES,
   zcodePluginsReadUserOptionsParamsSchema,
   type ZCodePluginsReadUserOptionsResult,
-} from "@zcode/shared";
-import type { PluginMetadata, PluginOptionValues } from "@zcode/contracts";
-import { createConfigWithPluginMigrations } from "@zcode/adapters/config";
+} from "@ling/shared";
+import type { PluginMetadata, PluginOptionValues } from "@ling/contracts";
+import { createConfigWithPluginMigrations } from "@ling/adapters/config";
 import { resolveZCodePlugins } from "../plugins.js";
 import {
   ProtocolRequestError,

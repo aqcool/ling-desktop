@@ -1,4 +1,4 @@
-import type { GenUiModelContext } from "@zcode/shared/gen-ui";
+import type { GenUiModelContext } from "@ling/shared/gen-ui";
 import type { RuntimeInputPresentation } from "./runtime-input-presentation.js";
 // ============================================================
 // Session Ports - Core interfaces for session management
@@ -343,7 +343,7 @@ export interface HighspeedMessageMetadata {
 
 /**
  * 协议无关的输入 intent metadata；bootstrap v4 在事件边界组装为 ConversationInputIntent。
- * 与 @zcode/shared 的 conversationInputSourceSchema 一一对应（docs/design/v2/conversation-input-source.md）。
+ * 与 @ling/shared 的 conversationInputSourceSchema 一一对应（docs/design/v2/conversation-input-source.md）。
  */
 export type TurnInputSourceMetadata =
   | { kind: "pluginUi"; pluginId: string; toolCallId: string }
@@ -376,7 +376,7 @@ export interface TurnInputIntentMetadata {
     botIdentity?: { name: string; openId?: string };
     mentionedBot?: boolean;
     appId?: string;
-    contentParts?: import("@zcode/shared").ChannelContentPart[];
+    contentParts?: import("@ling/shared").ChannelContentPart[];
     messages?: Array<{
       mentionedBot?: boolean;
       messageId: string;
@@ -384,7 +384,7 @@ export interface TurnInputIntentMetadata {
       senderName: string;
       text: string;
       attachmentIndexes: number[];
-      contentParts?: import("@zcode/shared").ChannelContentPart[];
+      contentParts?: import("@ling/shared").ChannelContentPart[];
     }>;
     /** 入队时由 Host 注入，历史资源请求不能借用后续重新授权的版本。 */
     authorizationId?: string;

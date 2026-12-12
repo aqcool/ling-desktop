@@ -9,7 +9,7 @@ import {
   prepareServerCredentialStorage,
   type CredentialKeyStore,
   type CredentialStoreResetEvent,
-} from "@zcode/shared/credential-security";
+} from "@ling/shared/credential-security";
 import { createSharedZCodeCredentialStore } from "../src/auth/shared-credentials.js";
 
 // 回退开关是进程级的：本文件独立运行（vitest 按文件隔离），模拟开启回退的 Desktop Main

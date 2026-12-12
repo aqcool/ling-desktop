@@ -12,7 +12,7 @@ import type {
   ModelTextResult,
   NativeModelRequest,
   NativeModelConnection,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ModelExecutionRequest } from "./model.js";
 import type { ResolvedPiModel } from "./runner-runtime.js";
 import { cost, desktopModelEvent, endpoint, transcript, piFinish } from "./pi-messages.js";

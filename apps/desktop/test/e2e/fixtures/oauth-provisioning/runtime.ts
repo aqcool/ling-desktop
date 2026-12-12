@@ -9,7 +9,7 @@ import {
   createProviderProvisioningTarget,
   EmptyAccountProviderConfigSource,
   OAuthCredentialRepo,
-} from "@zcode/services/node";
+} from "@ling/services/node";
 
 const base = process.env.ZCODE_DATA_BASE_DIR;
 if (!base?.includes("oauth-provisioning-e2e-"))

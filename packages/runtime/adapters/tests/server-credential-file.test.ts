@@ -8,7 +8,7 @@ import {
   createSystemCredentialCipher,
   prepareServerCredentialFile,
   resolveServerCredentialFile,
-} from "@zcode/shared/credential-security";
+} from "@ling/shared/credential-security";
 
 // 只替换 link，用于在密钥发布这一步注入失败；其余文件操作保持真实。
 vi.mock("node:fs/promises", async (importOriginal) => {

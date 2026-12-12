@@ -1,6 +1,6 @@
-import { zcodeProviderRefreshRegistryParamsSchema } from "@zcode/shared";
-import type { CreateAiSdkModelOptions } from "@zcode/adapters/model";
-import type { Model } from "@zcode/contracts";
+import { zcodeProviderRefreshRegistryParamsSchema } from "@ling/shared";
+import type { CreateAiSdkModelOptions } from "@ling/adapters/model";
+import type { Model } from "@ling/contracts";
 import { fileURLToPath } from "node:url";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -14,12 +14,12 @@ import {
   ProviderRegistry,
   ZhipuAccountAccessConfig,
   type ProviderId,
-} from "@zcode/provider";
+} from "@ling/provider";
 import {
   NodeZCodeBuiltinProviderConfigSource,
   decodeZCodeBuiltinRelease,
   type ZCodeBuiltinProviderConfigSnapshot,
-} from "@zcode/provider-node";
+} from "@ling/provider-node";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { ApiProviderModelRuntime } from "../src/app/provider-registry-model-runtime.js";
 

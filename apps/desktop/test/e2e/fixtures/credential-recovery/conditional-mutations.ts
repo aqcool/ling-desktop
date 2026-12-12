@@ -3,11 +3,11 @@ import fs, { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { acquireFileLock, atomicWritePrivateTextFile } from "@zcode/shared/node";
+import { acquireFileLock, atomicWritePrivateTextFile } from "@ling/shared/node";
 
 const home = await mkdtemp(join(tmpdir(), "credential-conditional-recovery-"));
 process.env.ZCODE_DATA_BASE_DIR = home;
-const { createCredentialService } = await import("@zcode/services/node");
+const { createCredentialService } = await import("@ling/services/node");
 const file = join(home, ".zcode", "v2", "credentials.json");
 await mkdir(join(home, ".zcode", "v2"), { recursive: true });
 const events: string[] = [];

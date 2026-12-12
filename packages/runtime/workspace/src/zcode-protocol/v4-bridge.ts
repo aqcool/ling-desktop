@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { SessionLifecycleError } from "../session-lifecycle/index.js";
 import { closeSessionRuntime, getSessionLifecycle } from "./session-residency.js";
-import { isReadonlyAgentSessionKind } from "@zcode/shared";
+import { isReadonlyAgentSessionKind } from "@ling/shared";
 import { readBackgroundBashOutputFromOwner } from "./background-work-owner.js";
 // v4 网关 binder。
 // 定位：ConversationV4Gateway 是域无关的通道运行时，本文件把它绑到协议服务器上下文：
@@ -19,8 +19,8 @@ import {
   parseRemoteWorkspaceIdentity,
   type ZCodeSessionContextUsage,
   type ZCodeWorkspaceRef,
-} from "@zcode/shared";
-import { createExternalTurnFaultError, normalizeGenUiInput } from "@zcode/session-runtime";
+} from "@ling/shared";
+import { createExternalTurnFaultError, normalizeGenUiInput } from "@ling/session-runtime";
 import {
   V4_NOTIFICATIONS,
   conversationInputIntentSchema,
@@ -31,7 +31,7 @@ import {
   type V4ConversationFileChangesResult,
   type V4ConversationFileRewindPreviewResult,
   type SessionSummary,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { V4CommandExecutor } from "../zcode-protocol-v4/commands/executor.js";
 import {
   V4QueueItemEditLockedError,
@@ -81,7 +81,7 @@ import {
   SessionEventType,
   createEventId,
   createSessionId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type {
   CollaborationMode,
   DynamicWorkflowRunProgressPayload,
@@ -99,13 +99,13 @@ import type {
   TraceId,
   TurnId,
   WorkspaceId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { HYDRATION_TRACE_ID } from "../zcode-protocol-v4/projection-state.js";
 import { cloneModelSelection, derivedSessionModelSelection } from "./fork-model-selection.js";
 import { resolveWorkspaceRefFromId } from "./mapper.js";
 import { workspaceRefWithCwd } from "./workspace.js";
 import { projectIdFromDirectory } from "../app/paths.js";
-import { resolveWorkspaceHookTrustIdentityForWorkspace } from "@zcode/adapters/config";
+import { resolveWorkspaceHookTrustIdentityForWorkspace } from "@ling/adapters/config";
 import { buildLiveWorkspaceConfigStateV4 } from "./v4-workspace-config.js";
 import {
   hasSessionModelProvider,
@@ -265,7 +265,7 @@ async function previewConversationFileRewind(
 
 interface InputCommandForAdmission {
   inputOrigin?: "desktop" | "mobile";
-  conversationQuotes?: import("@zcode/contracts").TurnInputIntentMetadata["conversationQuotes"];
+  conversationQuotes?: import("@ling/contracts").TurnInputIntentMetadata["conversationQuotes"];
   botGroupSource?: ConversationInputIntent["botGroupSource"];
   kind: ConversationInputIntent["kind"];
   text: string;
@@ -350,7 +350,7 @@ export function resolveInputCommandForAdmission(
       genUiContext?: ConversationInputIntent["genUiContext"];
       highspeedMeta?: ConversationInputIntent["highspeed"];
       inputOrigin?: "desktop" | "mobile";
-      conversationQuotes?: import("@zcode/contracts").TurnInputIntentMetadata["conversationQuotes"];
+      conversationQuotes?: import("@ling/contracts").TurnInputIntentMetadata["conversationQuotes"];
       botGroupSource?: ConversationInputIntent["botGroupSource"];
     };
     return {

@@ -1,4 +1,4 @@
-import type { RequestVerificationReason } from "@zcode/shared";
+import type { RequestVerificationReason } from "@ling/shared";
 import type { PiModelTextRequest, ResolvedPiModel } from "../runner-runtime.js";
 import type { ProviderBusinessError, PiProviderKind } from "../model-execution.js";
 export class RequestVerificationRetry {

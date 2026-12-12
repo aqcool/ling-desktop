@@ -1,6 +1,6 @@
-import { BufferReader, BufferWriter, deserialize, serialize, VSBuffer } from "@zcode/rpc";
-import { ISourceServerManagementService } from "@zcode/services";
-import type { RemoteTarget } from "@zcode/shared";
+import { BufferReader, BufferWriter, deserialize, serialize, VSBuffer } from "@ling/rpc";
+import { ISourceServerManagementService } from "@ling/services";
+import type { RemoteTarget } from "@ling/shared";
 
 const OPERATION_LOGS_REQUEST = -8311;
 

@@ -3,8 +3,8 @@ import type {
   AppSessionTrustedContext,
   CliSessionControl,
   CliTrustedContext,
-} from "@zcode/session-control/contracts";
-import type { SessionTaskType } from "@zcode/contracts";
+} from "@ling/session-control/contracts";
+import type { SessionTaskType } from "@ling/contracts";
 
 export function sessionControlForRuntime(
   binding: SessionControlBinding | undefined,

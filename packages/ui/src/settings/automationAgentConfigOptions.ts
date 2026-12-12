@@ -3,8 +3,8 @@ import {
   type ModelSelection,
   type ZCodeConfigOption,
   type ZCodeProvider,
-} from "@zcode/shared";
-import type { ModelSelectionView } from "@zcode/services";
+} from "@ling/shared";
+import type { ModelSelectionView } from "@ling/services";
 import {
   type ModelSelectGroup,
   type ModelSelectGroupItem,

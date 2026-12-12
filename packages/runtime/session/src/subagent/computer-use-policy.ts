@@ -2,8 +2,8 @@ import { relative, isAbsolute } from "node:path";
 import {
   ZCODE_CUA_OFFICIAL_MCP_NAMESPACE_NAME as ZCODE_CUA_OFFICIAL_MCP_SERVER_NAME,
   ZCODE_CUA_OFFICIAL_PLUGIN_ID,
-} from "@zcode/shared";
-import type { McpToolDescriptor, PluginReferenceCatalog, SkillMetadata } from "@zcode/contracts";
+} from "@ling/shared";
+import type { McpToolDescriptor, PluginReferenceCatalog, SkillMetadata } from "@ling/contracts";
 import { toMcpToolName, toModelVisibleMcpNamePart } from "../mcp/name.js";
 
 export const SUBAGENT_COMPUTER_USE_UNAVAILABLE_CODE = "SUBAGENT_COMPUTER_USE_UNAVAILABLE" as const;

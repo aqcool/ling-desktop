@@ -9,7 +9,7 @@ import {
   readWorkspaceHookScriptStates,
   workspaceHooksConfigSchema,
   type WorkspaceHookSourceInput,
-} from "@zcode/shared/workspace-hook-discovery";
+} from "@ling/shared/workspace-hook-discovery";
 
 /**
  * CR-01（!3691）：discovery 的读取预算曾只是一个取消信号，stat/open/handle.stat 不响应它，

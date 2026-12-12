@@ -1,8 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium, type Browser, type Page } from "playwright-core";
-import { ServiceChannels, parseRemoteWorkspaceIdentity } from "@zcode/shared";
-import type { ProjectTree } from "@zcode/services";
+import { ServiceChannels, parseRemoteWorkspaceIdentity } from "@ling/shared";
+import type { ProjectTree } from "@ling/services";
 import {
   TID_CHAT_MODEL_SELECT_TRIGGER,
   TID_CHAT_MODEL_SELECT_GROUP,
@@ -11,7 +11,7 @@ import {
   testId,
   TID_V4_COMPOSER_INPUT,
   TID_V4_COMPOSER_SEND,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { waitForUpstreamRequest } from "#e2e/helpers/conversation-session-network";
 import {
   seedCustomOpenAIChatCompletionsProvider,

@@ -1,6 +1,6 @@
 import { wireProvider, wireResult } from "./pi-capture.js";
 import { expect, it } from "vitest";
-import type { McpConfigurationSnapshot, McpServerToolSnapshot } from "@zcode/contracts";
+import type { McpConfigurationSnapshot, McpServerToolSnapshot } from "@ling/contracts";
 import { toolSearchHeaders } from "../src/model/tool-search.js";
 import {
   createRuntime,

@@ -1,5 +1,5 @@
-import { parseRemoteWorkspaceIdentity } from "@zcode/shared";
-import type { V4SessionDeletionPreviewBatchItem } from "@zcode/shared/zcode-protocol-v4";
+import { parseRemoteWorkspaceIdentity } from "@ling/shared";
+import type { V4SessionDeletionPreviewBatchItem } from "@ling/shared/zcode-protocol-v4";
 import { isArchivedTaskDeletionBatchUnsupported } from "@/project-sidebar/contract.js";
 import type {
   ProjectTaskRef,

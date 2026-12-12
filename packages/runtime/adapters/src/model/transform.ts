@@ -2,7 +2,7 @@ import {
   isBlockIndex,
   type ModelInputMessage,
   type ModelMessageContentBlock,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 type ModelInputToolCall = NonNullable<ModelInputMessage["toolCalls"]>[number];
 
 /** 有序条目里的一个块：内容块或工具调用，带它的 blockIndex。 */

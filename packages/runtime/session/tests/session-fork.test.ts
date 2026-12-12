@@ -10,9 +10,9 @@ import type {
   SessionId,
   SessionStorePort,
   TraceContext,
-} from "@zcode/contracts";
-import { SESSION_ENTRY_MODEL_SELECTION, SESSION_ENTRY_PROMPT_SNAPSHOT } from "@zcode/contracts";
-import { HIGHSPEED_PROVIDER_IDS } from "@zcode/shared";
+} from "@ling/contracts";
+import { SESSION_ENTRY_MODEL_SELECTION, SESSION_ENTRY_PROMPT_SNAPSHOT } from "@ling/contracts";
+import { HIGHSPEED_PROVIDER_IDS } from "@ling/shared";
 import {
   activeSessionMessages,
   hydrateMessageHistoryFromSession,

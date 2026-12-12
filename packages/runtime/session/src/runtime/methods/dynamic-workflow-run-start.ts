@@ -1,4 +1,4 @@
-import type { SavedWorkflowScope, TraceContext } from "@zcode/contracts";
+import type { SavedWorkflowScope, TraceContext } from "@ling/contracts";
 import type { AgentRuntimeInternal } from "../internal.js";
 
 export type StartSavedWorkflowRunResult =

@@ -8,9 +8,9 @@ import {
   contextCompositionCategorySchema,
   contextCompositionUsageSource,
   type ContextCompositionCategoryId,
-} from "@zcode/shared/zcode-protocol-v4";
-import { zcodeContextUsageBreakdownSourceSchema } from "@zcode/shared";
-import type { ModelToolContract } from "@zcode/contracts";
+} from "@ling/shared/zcode-protocol-v4";
+import { zcodeContextUsageBreakdownSourceSchema } from "@ling/shared";
+import type { ModelToolContract } from "@ling/contracts";
 import {
   systemReminderAttachmentEntry,
   type RuntimeMessageEntry,

@@ -1,4 +1,4 @@
-import { CoreErrorType, createCoreError, isCoreError } from "@zcode/contracts";
+import { CoreErrorType, createCoreError, isCoreError } from "@ling/contracts";
 import {
   projectExecutionErrorPayload,
   selectExecutionErrorMessage,

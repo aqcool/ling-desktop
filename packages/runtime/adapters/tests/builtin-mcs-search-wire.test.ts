@@ -6,14 +6,14 @@ import {
   createModelProviderId,
   WEBSEARCH_PROVIDER_NATIVE_SPEC,
   WEBSEARCH_TOOL_CONTRACT,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   createRegistryModelConfig,
   createRegistryProviderConfig,
   parseModelConfig,
   parseProviderConfig,
   parseZCodeBuiltinModelConfigRules,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { buildProviderRequestMessages } from "../../session/src/runtime/helpers/provider-request-messages.js";
 import { PiModelAdapter } from "../src/model/runner.js";
 

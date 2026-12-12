@@ -2,11 +2,11 @@ import type {
   V4SessionDeletionPreview,
   V4SessionDeletionPreviewBatchResult,
   V4SessionDeletionResult,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 /* eslint-disable max-lines -- ZCode task wrapper service 接口集中承载 app/runtime API，拆散会让替换阶段更难追踪。 */
-import type { Event } from "@zcode/rpc";
-import { ServiceChannels } from "@zcode/shared";
-import type { CommandAck, CommandPayloadMap } from "@zcode/shared/zcode-protocol-v4";
+import type { Event } from "@ling/rpc";
+import { ServiceChannels } from "@ling/shared";
+import type { CommandAck, CommandPayloadMap } from "@ling/shared/zcode-protocol-v4";
 import { createServiceDescriptor } from "#src/descriptors.js";
 import type {
   ZCodeImportSessionsResult,
@@ -42,7 +42,7 @@ import type {
   ModelSelection,
   ZCodeBackgroundTurnAttribution,
   ZCodeAutomationBotDeliveryTarget,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type {
   SessionMessageDeliveryResult,
   SessionMessageSendRequested,

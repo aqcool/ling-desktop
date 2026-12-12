@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { appControlCancelMethod, appControlProtocol } from "@zcode/shared";
+import { appControlCancelMethod, appControlProtocol } from "@ling/shared";
 import { createAppSessionControlBinding } from "../../src/session-control/index.js";
-import type { AppTrustedContext } from "@zcode/session-control/contracts";
+import type { AppTrustedContext } from "@ling/session-control/contracts";
 
 const rootSession = { kind: "app" as const, workspacePath: "/workspace", sessionId: "caller" };
 const ctx: AppTrustedContext = {

@@ -1,4 +1,4 @@
-import type {  Model } from "@zcode/contracts";
+import type {  Model } from "@ling/contracts";
 import type { TraceContext } from "../deps.js";
 import {
   canStartMemoryRecall,

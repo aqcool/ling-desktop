@@ -1,17 +1,17 @@
-import { createNodePluginAdapter } from "@zcode/adapters/plugins";
+import { createNodePluginAdapter } from "@ling/adapters/plugins";
 import { createOfficialPluginPreparation } from "./app/bundled-plugins.js";
 import { resolveZCodePlugins } from "./plugins.js";
-import { createSharedZCodeCredentialStore } from "@zcode/adapters/auth";
-import { createCredentialCipherBridge } from "@zcode/shared/credential-security";
-import { credentialCipherReplySchema, zcodeProtocolMethods } from "@zcode/shared";
-import { createConfig, resolvePath } from "@zcode/adapters/config";
-import type { McpElicitationPort, McpNotificationPort } from "@zcode/contracts";
-import { createNodeModelSelectionFacade } from "@zcode/provider-node";
-import { createNodeLoggerFactory } from "@zcode/adapters/logging";
+import { createSharedZCodeCredentialStore } from "@ling/adapters/auth";
+import { createCredentialCipherBridge } from "@ling/shared/credential-security";
+import { credentialCipherReplySchema, zcodeProtocolMethods } from "@ling/shared";
+import { createConfig, resolvePath } from "@ling/adapters/config";
+import type { McpElicitationPort, McpNotificationPort } from "@ling/contracts";
+import { createNodeModelSelectionFacade } from "@ling/provider-node";
+import { createNodeLoggerFactory } from "@ling/adapters/logging";
 import {
   createSkillCatalogSourceRegistry,
   type SkillCatalogSourceRegistry,
-} from "@zcode/adapters/skills/catalog";
+} from "@ling/adapters/skills/catalog";
 import {
   createInMemoryMcpToolCatalog,
   createMcpAdapterConnectionPool,
@@ -20,11 +20,11 @@ import {
   type McpConfigSourceRegistry,
   type McpConnectionPool,
   type McpProcessRegistry,
-} from "@zcode/adapters/mcp";
-import { createNodeSessionDataFiles, type SqliteSessionStore } from "@zcode/adapters/storage";
-import { traceContextToLogContext, createRootTraceContext } from "@zcode/contracts";
-import type { McpPort, McpToolCatalogPort, ModelSelection } from "@zcode/contracts";
-import type { PresentationSurface } from "@zcode/session-runtime";
+} from "@ling/adapters/mcp";
+import { createNodeSessionDataFiles, type SqliteSessionStore } from "@ling/adapters/storage";
+import { traceContextToLogContext, createRootTraceContext } from "@ling/contracts";
+import type { McpPort, McpToolCatalogPort, ModelSelection } from "@ling/contracts";
+import type { PresentationSurface } from "@ling/session-runtime";
 import type { RunZCodeProtocolAgentOptions, ZCodeAppOptions } from "./app/types.js";
 import { createZCodeApp } from "./app/create-app.js";
 import {
@@ -51,7 +51,7 @@ import {
   OFFICIAL_MCP_DEV_TRUSTED_ORIGINS_ENV,
   ZCODE_WORKSPACE_IDENTITY_ENV,
   resolveRuntimeZCodeEndpointOrigin,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { ZCodeProtocolAgentServer } from "./zcode-protocol/server.js";
 import { ZCodeProtocolNdjsonConnection } from "./zcode-protocol/transport.js";
 import { cleanupProtocolRuntime } from "./zcode-protocol/runtime-cleanup.js";

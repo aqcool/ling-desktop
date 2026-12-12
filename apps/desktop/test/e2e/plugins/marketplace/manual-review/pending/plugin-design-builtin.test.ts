@@ -4,7 +4,7 @@ import {
   TID_BROWSER_ELEMENT_PICKER_BUTTON,
   TID_CONFIRM_DIALOG_CONFIRM,
   TID_SIDE_PANE_TOGGLE,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData, clickTestIdByDom, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
 import { startDraftFromProject } from "#e2e/helpers/project-sidebar";
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";

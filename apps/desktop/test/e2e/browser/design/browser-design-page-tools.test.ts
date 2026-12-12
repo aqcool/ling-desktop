@@ -20,7 +20,7 @@ import {
   TID_BROWSER_SITE_SETTINGS_ITEM,
   TID_SIDE_PANE_FULL_VIEW_TOGGLE,
   TID_SIDE_PANE_TOGGLE,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData, clickTestIdByDom, clickTestIdByWebDriver } from "#e2e/helpers/desktop-app";
 import { openFirstBrowserTab } from "#e2e/helpers/browser-side-pane";
 import {

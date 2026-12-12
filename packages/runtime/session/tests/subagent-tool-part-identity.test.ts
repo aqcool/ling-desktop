@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createSessionId, SessionEventType, type SessionId } from "@zcode/contracts";
+import { createSessionId, SessionEventType, type SessionId } from "@ling/contracts";
 import { createRecordingSubagentSessionStore } from "./subagent-test-store.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";

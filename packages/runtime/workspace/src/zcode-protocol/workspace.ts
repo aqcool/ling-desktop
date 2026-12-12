@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { parseRemoteWorkspaceIdentity, type ZCodeWorkspaceRef } from "@zcode/shared";
+import { parseRemoteWorkspaceIdentity, type ZCodeWorkspaceRef } from "@ling/shared";
 
 const REMOTE_WORKSPACE_ID_PREFIX = "remote:";
 

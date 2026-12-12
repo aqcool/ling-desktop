@@ -1,4 +1,4 @@
-import type { DatabaseStartupErrorCode } from "@zcode/shared";
+import type { DatabaseStartupErrorCode } from "@ling/shared";
 export type SqliteSessionMigrationErrorKind = DatabaseStartupErrorCode;
 
 export interface SqliteSessionMigrationErrorOptions {

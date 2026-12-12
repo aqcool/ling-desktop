@@ -1,12 +1,12 @@
 import { resolve } from "node:path";
-import { createConfigWithPluginMigrations } from "@zcode/adapters/config";
-import { createNodeCustomCommandAdapter } from "@zcode/adapters/commands";
+import { createConfigWithPluginMigrations } from "@ling/adapters/config";
+import { createNodeCustomCommandAdapter } from "@ling/adapters/commands";
 import type {
   CustomCommandContent,
   CustomCommandDiagnostic,
   CustomCommandLoadOutcome,
   Logger,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { resolveZCodePlugins, type ResolveZCodePluginsOptions } from "./plugins.js";
 import { collectDisabledPaths } from "./skill-command-overrides.js";
 

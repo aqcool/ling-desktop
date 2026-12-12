@@ -3,7 +3,7 @@ import {
   ModelFailureReason,
   type Logger,
   type ModelRequestAdmission,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { isProviderBusinessError } from "./model-execution.js";
 import { findProviderBusinessError, type ClassifiedModelFailure } from "./failure-classifier.js";
 import { readMappedAiSdkProviderBusinessError } from "./failure-ai-sdk-provider-error.js";

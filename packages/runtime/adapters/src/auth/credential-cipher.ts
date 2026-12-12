@@ -1,7 +1,7 @@
 import {
   createLegacyCredentialCipher,
   type CredentialCipher,
-} from "@zcode/shared/credential-security";
+} from "@ling/shared/credential-security";
 export type ZCodeCredentialCipher = CredentialCipher;
 export interface ZCodeCredentialCipherOptions {
   env?: Record<string, string | undefined>;

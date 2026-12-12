@@ -5,14 +5,14 @@ import type {
   IntegratedTerminalShellSelection,
   LocalePreference,
   ZCodeInteractionBehavior,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   appToolSearchModeSchema,
   DEFAULT_APP_TOOL_SEARCH_MODE,
   LOCALE_NATIVE_NAMES,
   REPLY_LANGUAGE_MAX_LENGTH,
   SUPPORTED_LOCALES,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   TID_SETTINGS_ASK_USER_QUESTION_AUTO_RESOLUTION_SWITCH,
   TID_SETTINGS_NATIVE_SEARCH_SWITCH,
@@ -21,14 +21,14 @@ import {
   TID_SETTINGS_TOOL_SEARCH_OPTION,
   TID_SETTINGS_TOTAL_TOKENS_REMINDER_SWITCH,
   TID_SETTINGS_AGENT_ALWAYS_BACKGROUND_SWITCH,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { useState, useCallback, useEffect } from "react";
-import type { IPlatformService } from "@zcode/shared";
+import type { IPlatformService } from "@ling/shared";
 import {
   TID_SETTINGS_LOCALE_SELECT_ITEM,
   TID_SETTINGS_LOCALE_SELECT_TRIGGER,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   Select,
   SelectContent,
@@ -59,7 +59,7 @@ import {
   type SettingsSectionId,
 } from "@/settings/settingsPageConfig.js";
 
-export type { Locale, LocalePreference } from "@zcode/shared";
+export type { Locale, LocalePreference } from "@ling/shared";
 export { type SettingsSectionId };
 export { createSettingsPageConfig, resolveSettingsSectionForPlatform };
 export { SETTINGS_SECTION_GROUPS, SETTINGS_SECTIONS };

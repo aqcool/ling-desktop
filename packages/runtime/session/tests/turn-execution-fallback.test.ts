@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ModelErrorCode, ModelProtocolError, ModelRetryBudget } from "@zcode/contracts";
+import { ModelErrorCode, ModelProtocolError, ModelRetryBudget } from "@ling/contracts";
 import {
   matchExecutionSelectionCreationFallback,
   matchExecutionSelectionFallback,

@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { parseRemoteWorkspaceIdentity } from "@zcode/shared";
-import { TID_SSH_DIALOG, TID_SSH_ERROR } from "@zcode/shared/test-ids";
+import { parseRemoteWorkspaceIdentity } from "@ling/shared";
+import { TID_SSH_DIALOG, TID_SSH_ERROR } from "@ling/shared/test-ids";
 import {
   countRemoteWorkspaceUnresponsiveFailures,
   readConnectRemoteFailures,

@@ -1,6 +1,6 @@
 // 未知工具报错后缀：规格见根目录 docs/model-tool-call-validation.md「未知工具的后缀」。
 // 走真实 runtime 与执行器，断言下一次模型请求里的 tool result 原文。
-import { createSessionId, type ModelRequest } from "@zcode/contracts";
+import { createSessionId, type ModelRequest } from "@ling/contracts";
 import { describe, expect, it } from "vitest";
 import type { AgentRuntimeConfig } from "../src/runtime/types.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";

@@ -5,8 +5,8 @@ import {
   createProjectId,
   createSessionId,
   type ModelSelection,
-} from "@zcode/contracts";
-import type { AgentRuntime } from "@zcode/session-runtime";
+} from "@ling/contracts";
+import type { AgentRuntime } from "@ling/session-runtime";
 import { createSessionFacade } from "../src/app/session-facade.js";
 
 describe("session facade shutdown", () => {

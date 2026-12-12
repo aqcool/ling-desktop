@@ -3,7 +3,7 @@ import {
   BROWSER_VIEWPORT_LIMITS,
   BROWSER_VIEWPORT_PRESETS,
   type BrowserViewportSize,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   TID_BROWSER_RESPONSIVE_HEIGHT_INPUT,
   TID_BROWSER_RESPONSIVE_PRESET_OPTION,
@@ -12,7 +12,7 @@ import {
   TID_BROWSER_RESPONSIVE_WIDTH_INPUT,
   TID_BROWSER_RESPONSIVE_ZOOM_OPTION,
   TID_BROWSER_RESPONSIVE_ZOOM_SELECT,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   BROWSER_VIEWPORT_ZOOM_OPTIONS,
   type BrowserViewportZoom,

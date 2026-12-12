@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import type { IPlatformService, WebRemoteControlStatus } from "@zcode/shared";
-import type { IServiceAccessor, IBroadcastService } from "@zcode/services";
-import type { ConversationSnapshot } from "@zcode/shared/zcode-protocol-v4";
+import type { IPlatformService, WebRemoteControlStatus } from "@ling/shared";
+import type { IServiceAccessor, IBroadcastService } from "@ling/services";
+import type { ConversationSnapshot } from "@ling/shared/zcode-protocol-v4";
 import { ConversationComposer } from "@/v4/ConversationComposer.js";
 import { PlatformProvider } from "@/hooks/usePlatform.js";
 import { useWebRemoteControlStatus } from "@/hooks/useWebRemoteControlStatus.js";

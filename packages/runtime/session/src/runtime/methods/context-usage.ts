@@ -1,6 +1,6 @@
 import { modelMessageContentToText, traceContextToLogContext, estimateTokens } from "../deps.js";
 import type { ModelInputMessage, ModelToolContract, TraceContext } from "../deps.js";
-import type { ContextUsageBreakdownItem } from "@zcode/contracts";
+import type { ContextUsageBreakdownItem } from "@ling/contracts";
 import {
   measureUtf8Bytes,
   findLatestUserMessageFromEnd,
@@ -11,7 +11,7 @@ import type { ContextUsageContributor } from "../helpers/context-usage-breakdown
 import {
   contextCompositionUsageSource,
   type ContextCompositionCategoryId,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import {
   classifyContextComposition,
   projectContextCompositionToUsageSources,

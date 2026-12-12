@@ -1,4 +1,4 @@
-import type { OAuthCachedSessionRestoreResult, UserInfo } from "@zcode/shared";
+import type { OAuthCachedSessionRestoreResult, UserInfo } from "@ling/shared";
 import type { AlertDialogRequest } from "@/store/alertDialogStore.js";
 
 /** 启动过期和运行时撤销共用同一提示。登录页已移除，确认后不再打开欢迎登录页。 */

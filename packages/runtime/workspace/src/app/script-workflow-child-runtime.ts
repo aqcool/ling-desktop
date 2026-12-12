@@ -1,18 +1,18 @@
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { createNodeContextSourceAdapter } from "@zcode/adapters/context";
-import { createNodeExecutionAdapter } from "@zcode/adapters/exec";
-import { createNodeFileSystemAdapter } from "@zcode/adapters/fs";
-import { createNodeWebFetchHttpClientAdapter } from "@zcode/adapters/http";
-import { createNodeSkillAdapter } from "@zcode/adapters/skills";
-import type { ConfigResult } from "@zcode/adapters/config";
+import { createNodeContextSourceAdapter } from "@ling/adapters/context";
+import { createNodeExecutionAdapter } from "@ling/adapters/exec";
+import { createNodeFileSystemAdapter } from "@ling/adapters/fs";
+import { createNodeWebFetchHttpClientAdapter } from "@ling/adapters/http";
+import { createNodeSkillAdapter } from "@ling/adapters/skills";
+import type { ConfigResult } from "@ling/adapters/config";
 import {
   AgentRuntime,
   type AgentRuntimeConfig,
   type AgentRuntimeDeps,
   type ChildClientPortsContext,
   type PermissionService,
-} from "@zcode/session-runtime";
+} from "@ling/session-runtime";
 import {
   type BrowserControlPort,
   type ContextSourcePort,
@@ -33,7 +33,7 @@ import {
   type WorkflowEscalatePort,
   type WorkflowWebSearchBudgetPort,
   type WorkflowSubmitPort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { collectDisabledPaths } from "../skill-command-overrides.js";
 import { parseProviderQualifiedModelSelection } from "./provider-registry-selection.js";
 import type { ZCodeAppOptions } from "./types.js";

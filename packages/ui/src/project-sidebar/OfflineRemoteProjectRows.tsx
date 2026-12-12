@@ -1,5 +1,5 @@
 import { ActionButton } from "@/components/ui/button.js";
-import { resolveWorkspaceKey } from "@zcode/shared";
+import { resolveWorkspaceKey } from "@ling/shared";
 import type { WorkspaceTabState } from "@/store/tabStore.js";
 import { useRemoteProjectConnectionPresentation } from "@/project-sidebar/useRemoteProjectConnectionPresentation.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

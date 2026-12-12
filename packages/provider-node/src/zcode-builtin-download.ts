@@ -5,7 +5,7 @@ import {
   resolveClientConfigRefreshIntervalMs,
   resolveOptionalZCodeAuthorization,
   type ZCodeJwtTokenResolver,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   decodeZCodeBuiltinRelease,
   projectModelsDevCatalog,

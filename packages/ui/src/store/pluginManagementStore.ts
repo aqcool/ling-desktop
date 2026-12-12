@@ -8,9 +8,9 @@ import type {
   ZCodePluginMarketplaceSummary,
   ZCodePluginScope,
   ZCodePluginsDescribeResult,
-} from "@zcode/shared";
-import { CLAUDE_OFFICIAL_PLUGIN_MARKETPLACE_ID } from "@zcode/shared";
-import type { IPluginManagementService } from "@zcode/services";
+} from "@ling/shared";
+import { CLAUDE_OFFICIAL_PLUGIN_MARKETPLACE_ID } from "@ling/shared";
+import type { IPluginManagementService } from "@ling/services";
 import { logger } from "@/logger.js";
 import {
   beginPluginOperation,

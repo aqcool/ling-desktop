@@ -4,8 +4,8 @@
 // 真实链路：PiModelAdapter → runner-stream / runner-generate → resolveModelForAttempt；
 // 只替换外部边界：Host 的 refreshRuntimeHeadersBeforeAttempt 端口与模型 runtime。
 import { HttpFailure } from "./provider-errors.js";
-import { ModelErrorCode, type ModelStatusEvent } from "@zcode/contracts";
-import { ZCODE_PROVIDER_PROJECT_TOKEN_NETWORK_ERROR } from "@zcode/shared";
+import { ModelErrorCode, type ModelStatusEvent } from "@ling/contracts";
+import { ZCODE_PROVIDER_PROJECT_TOKEN_NETWORK_ERROR } from "@ling/shared";
 import { describe, expect, it } from "vitest";
 import type { AiSdkModelRuntime } from "../src/model/runner.js";
 import {

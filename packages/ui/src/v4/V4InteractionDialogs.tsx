@@ -3,14 +3,14 @@ import {
   type ZCodeElicitationRequest,
   type ZCodePermissionOption,
   type ZCodeProvider,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { captureRecentOrder } from "@/lib/composerRecent.js";
 import type { ComposerScope } from "@/v4/composer/composerDraftStore.js";
 import {
   committedPermissionGrantMode,
   permissionGrantMode,
   type ConversationSnapshot,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { ElicitationDialog } from "@/ElicitationDialog.js";
 import { PermissionDialog } from "@/PermissionDialog.js";
 import { workflowSessionModelOf } from "@/components/workflow-timeline/workflowRunSettings.js";

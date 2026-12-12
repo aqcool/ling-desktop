@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { SkillLoadOutcome } from "@zcode/contracts";
+import type { SkillLoadOutcome } from "@ling/contracts";
 import type { SkillsListingDelta } from "./listing-metadata.js";
 import type { RuntimeAttachmentEntry, RuntimeMessageEntry } from "../agent/message-history.js";
 import {

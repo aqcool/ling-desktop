@@ -1,6 +1,6 @@
 // TSL43：会话行悬停卡片显示工作区、路径、最近活动与分支；覆盖按项目行与按分组行。
 import { execFileSync } from "node:child_process";
-import { TID_TASK_ITEM, TID_WORKSPACE_TITLE } from "@zcode/shared/test-ids";
+import { TID_TASK_ITEM, TID_WORKSPACE_TITLE } from "@ling/shared/test-ids";
 import { clearAppData, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
 import {
   getV4PaneSnapshot,

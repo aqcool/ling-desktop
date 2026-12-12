@@ -1,4 +1,4 @@
-import { normalizeRemoteConnectionError } from "@zcode/shared";
+import { normalizeRemoteConnectionError } from "@ling/shared";
 /* eslint-disable max-lines -- 远程连接、OAuth 回调、遥测和通知 IPC 共用窗口级上下文，集中注册避免跨文件状态漂移。 */
 import { app, BrowserWindow, ipcMain, shell, type WebContents } from "electron";
 import {
@@ -14,7 +14,7 @@ import {
   type RemoteTarget,
   type WindowHostRemoteWorkspaceDescriptor,
   type BindRemoteWorkspaceSessionContextResult,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { dispatchExtensionNotification, dispatchTaskNotification } from "./desktopNotifications.js";
 import {
   clearOAuthRoutesForWindow,
@@ -208,7 +208,7 @@ export function registerRemoteIpcHandlers(options: {
     context: {
       workspacePath: string;
       workspaceIdentity?: string;
-      workspacePurpose?: import("@zcode/shared").WorkspacePurpose;
+      workspacePurpose?: import("@ling/shared").WorkspacePurpose;
     },
     expectedWebContentsId?: number,
   ) => Promise<BindRemoteWorkspaceSessionContextResult>;

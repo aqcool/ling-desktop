@@ -3,7 +3,7 @@ import {
   disconnectRemoteSource,
   requestRemoteProjectConnection,
 } from "#e2e/helpers/remote-project-actions";
-import { parseRemoteWorkspaceIdentity } from "@zcode/shared";
+import { parseRemoteWorkspaceIdentity } from "@ling/shared";
 import { clearAppData, readSettings, seedSettings } from "#e2e/helpers/desktop-app";
 import { selectUpstreamProviderModelById } from "#e2e/helpers/upstream-provider";
 import {

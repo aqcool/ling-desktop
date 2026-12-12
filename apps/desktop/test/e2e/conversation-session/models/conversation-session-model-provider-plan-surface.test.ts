@@ -2,7 +2,7 @@ import { reloadElectronSessionPreservingBrowserProfile } from "#e2e/helpers/e2e-
 import { skipOccupationOnboardingIfPresent } from "#e2e/helpers/occupation-onboarding";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
-import { encodeCustomModelValue } from "@zcode/shared";
+import { encodeCustomModelValue } from "@ling/shared";
 import {
   TID_AUTOMATION_CARD,
   TID_AUTOMATION_FORM_PROMPT,
@@ -13,7 +13,7 @@ import {
   TID_CHAT_MODEL_SELECT_TRIGGER,
   TID_START_PLAN_RECOMMENDATION_DIALOG,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,

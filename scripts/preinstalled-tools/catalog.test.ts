@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import {
   preinstalledToolsCatalogSchema,
   resolvePreinstalledToolsCatalog,
-} from "@zcode/shared/preinstalled-tools";
+} from "@ling/shared/preinstalled-tools";
 
 const resource = {
   toolId: "qpdf",

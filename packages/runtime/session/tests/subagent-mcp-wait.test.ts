@@ -5,7 +5,7 @@ import {
   modelMessageContentToText,
   type McpServerToolSnapshot,
   type ModelRequest,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createSnapshotMcpPort, mcpStatus, stdioServer, tool } from "./mcp-runtime-fixture.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";

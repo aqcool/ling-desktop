@@ -1,4 +1,4 @@
-import { ModelRetryBudget } from "@zcode/contracts";
+import { ModelRetryBudget } from "@ling/contracts";
 import type { ResolvedPiModelRetryOptions } from "./retry-policy.js";
 
 /**

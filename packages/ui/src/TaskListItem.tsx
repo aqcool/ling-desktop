@@ -13,13 +13,13 @@ import {
   Smartphone,
 } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { isCronTask, isOffPeakTask, type ZCodeTaskMeta } from "@zcode/shared";
+import { isCronTask, isOffPeakTask, type ZCodeTaskMeta } from "@ling/shared";
 import {
   TID_TASK_ARCHIVE,
   TID_TASK_ITEM,
   TID_TASK_ROW_WORKTREE_ICON,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { formatWorktreeLabel } from "@/managed-worktrees/index.js";
 import { Badge } from "@/components/ui/badge.js";
 import { Button } from "@/components/ui/button.js";

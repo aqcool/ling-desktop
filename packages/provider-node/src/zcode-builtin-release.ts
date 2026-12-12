@@ -1,4 +1,4 @@
-import { reportedReasoningEffortSchema } from "@zcode/shared/model-config";
+import { reportedReasoningEffortSchema } from "@ling/shared/model-config";
 import { z } from "zod";
 import {
   parseZCodeBuiltinModelConfigRules,
@@ -6,7 +6,7 @@ import {
   type ModelConfigRules,
   type ProviderConfigMap,
   type ProviderTemplateMap,
-} from "@zcode/provider";
+} from "@ling/provider";
 
 export const ZCODE_BUILTIN_RELEASE_SCHEMA_VERSION = 1 as const;
 const RETIRED_ZAPI_PROVIDER_ID = "builtin:zapi";

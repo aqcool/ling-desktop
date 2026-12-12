@@ -6,13 +6,13 @@ import {
   type SessionResolveInteractionResult,
   type SessionSetPermissionModeInput,
   type SessionSetPermissionModeResult,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";
 import {
   PERMISSION_FULL_ACCESS_OPTION_ID,
   type CommandAck,
   type PendingInteraction,
-} from "@zcode/shared/zcode-protocol-v4";
-import type { AppSessionRef } from "@zcode/session-control/contracts";
+} from "@ling/shared/zcode-protocol-v4";
+import type { AppSessionRef } from "@ling/session-control/contracts";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import type { IZCodeAgentService } from "#src/zcode-agent/zcodeAgent.js";
 import { withTrustedZCodeAgentV4Connection } from "#src/zcode-agent/zcodeAgentConnectionScope.js";

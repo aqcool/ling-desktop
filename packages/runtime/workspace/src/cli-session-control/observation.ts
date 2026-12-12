@@ -3,8 +3,8 @@ import {
   type SessionEvent,
   type TurnCompletePayload,
   type TurnStartedPayload,
-} from "@zcode/contracts";
-import { SessionControlError } from "@zcode/session-control/contracts";
+} from "@ling/contracts";
+import { SessionControlError } from "@ling/session-control/contracts";
 import type {
   CliOperationRef,
   CliSessionRef,
@@ -12,7 +12,7 @@ import type {
   OperationSnapshot,
   OperationStatus,
   OperationUpdate,
-} from "@zcode/session-control/contracts";
+} from "@ling/session-control/contracts";
 
 const MAX_FEED_BUFFER = 64;
 const MAX_FEEDS_PER_INPUT = 100;

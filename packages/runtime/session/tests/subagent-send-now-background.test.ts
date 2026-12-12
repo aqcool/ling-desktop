@@ -14,7 +14,7 @@ import {
   type SessionEvent,
   type SessionEventStorePort,
   type SessionId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createExploreSubagentPort } from "../src/subagent/runner.js";
 import {
   InMemoryRuntimeTaskRegistry,

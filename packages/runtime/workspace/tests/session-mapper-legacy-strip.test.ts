@@ -11,8 +11,8 @@ import {
   type SessionId,
   type ToolCallId,
   type TraceId,
-} from "@zcode/contracts";
-import { zcodeSessionEventSchema, type ZCodeDeliveryKind } from "@zcode/shared";
+} from "@ling/contracts";
+import { zcodeSessionEventSchema, type ZCodeDeliveryKind } from "@ling/shared";
 import { mapSessionEvent } from "../src/zcode-protocol/session-mapper.js";
 
 function event(type: SessionEvent["type"], payload: Record<string, unknown>): SessionEvent {

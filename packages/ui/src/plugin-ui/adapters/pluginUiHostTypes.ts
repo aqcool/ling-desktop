@@ -4,7 +4,7 @@ import type {
   McpAppsHostTitleBar,
   McpAppsToolResultPayload,
   PluginSandboxHandle,
-} from "@zcode/shared/mcp-apps";
+} from "@ling/shared/mcp-apps";
 import type {
   PluginUiHostControllerDeps,
   PluginUiHostPhase,
@@ -74,9 +74,9 @@ export interface Page {
   callPanelTool(
     toolName: string,
     args?: Record<string, unknown>,
-  ): Promise<import("@zcode/services").PluginUiCallToolResult>;
+  ): Promise<import("@ling/services").PluginUiCallToolResult>;
   /** 把工具结果经面板通知通道回投页面；未 attached 时由 controller 丢弃。 */
-  notifyPanelToolResult(result: import("@zcode/shared/mcp-apps").McpAppsToolResultPayload): void;
+  notifyPanelToolResult(result: import("@ling/shared/mcp-apps").McpAppsToolResultPayload): void;
   suspend(force?: boolean): Promise<boolean>;
   destroy(): void;
 }

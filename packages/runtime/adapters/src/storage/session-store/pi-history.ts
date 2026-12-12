@@ -13,9 +13,9 @@ import {
   type MessageId,
   type SessionId,
   type SessionInfo,
-} from "@zcode/contracts";
-import { getConversationMessageProjectionPolicy, isRemoteWorkspaceIdentity } from "@zcode/shared";
-import { atomicWritePrivateTextFile, withFileLock } from "@zcode/shared/node";
+} from "@ling/contracts";
+import { getConversationMessageProjectionPolicy, isRemoteWorkspaceIdentity } from "@ling/shared";
+import { atomicWritePrivateTextFile, withFileLock } from "@ling/shared/node";
 import { z } from "zod";
 import * as messages from "./repositories/messages.js";
 import { getSession } from "./repositories/sessions.js";

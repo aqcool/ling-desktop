@@ -1,5 +1,5 @@
 import { createServiceDescriptor } from "../descriptors.js";
-import { ServiceChannels } from "@zcode/shared";
+import { ServiceChannels } from "@ling/shared";
 
 export type PiPackageScope = "user" | "project";
 

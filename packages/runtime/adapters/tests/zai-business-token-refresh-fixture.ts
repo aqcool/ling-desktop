@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { type HttpClientPort } from "@zcode/contracts";
+import { type HttpClientPort } from "@ling/contracts";
 import { createCodingPlanApiKeyResolver } from "../src/auth/coding-plan-api-key.js";
 export function fixture(
   options: { jwtTtl?: number; expiresIn?: number; failures?: number[] } = {},

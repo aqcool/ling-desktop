@@ -1,9 +1,9 @@
 // 编辑提交后把新模型/mode 应用到其他排队消息（docs/ui/composer-edit-mode.md「提交后应用到其他排队消息」）。
 // 候选项与要带的字段只从当前投影派生；弹窗确认时按当时投影重算，不缓存弹窗打开时的列表。
 import { useCallback, useEffect, useRef } from "react";
-import { isHighspeedProviderId, ZCODE_AGENT_PROVIDER, type ModelSelection } from "@zcode/shared";
-import type { CommandAck, QueueItem, SubmissionMode } from "@zcode/shared/zcode-protocol-v4";
-import { TID_V4_COMPOSER_EDIT_APPLY_QUEUE_DIALOG } from "@zcode/shared/test-ids";
+import { isHighspeedProviderId, ZCODE_AGENT_PROVIDER, type ModelSelection } from "@ling/shared";
+import type { CommandAck, QueueItem, SubmissionMode } from "@ling/shared/zcode-protocol-v4";
+import { TID_V4_COMPOSER_EDIT_APPLY_QUEUE_DIALOG } from "@ling/shared/test-ids";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { toast } from "@/components/ui/toast.js";
 import { useConfirmDialogStore } from "@/store/confirmDialogStore.js";

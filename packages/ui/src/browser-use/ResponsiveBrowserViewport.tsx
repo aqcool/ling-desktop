@@ -8,11 +8,11 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { type BrowserViewportSize } from "@zcode/shared";
+import { type BrowserViewportSize } from "@ling/shared";
 import {
   TID_BROWSER_RESPONSIVE_SCALED_FRAME,
   TID_BROWSER_RESPONSIVE_VIEWPORT,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   resolveBrowserViewportRendererScale,
   resolveBrowserViewportScale,

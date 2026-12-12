@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { BUILTIN_MODEL_PROVIDER_IDS as ids } from "@zcode/shared";
+import { BUILTIN_MODEL_PROVIDER_IDS as ids } from "@ling/shared";
 import {
   TID_LOGIN_TRIGGER,
   TID_MODEL_PROVIDER_NAV_ITEM,
@@ -9,7 +9,7 @@ import {
   TID_SETTINGS_SECTION_NAV,
   TID_TASK_SETTINGS_BUTTON,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,

@@ -8,7 +8,7 @@ import type {
   ForkFromSourceInput,
   MessageWithParts,
   SessionInfo,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createSqliteSessionStore } from "../src/storage/session-store/sqlite-session-store.js";
 
 const parentId = "source-parent" as never;

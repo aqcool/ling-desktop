@@ -5,7 +5,7 @@ import {
   InternalChannels,
   databaseStartupControlSchema,
   type DatabaseStartupState,
-} from "@zcode/shared";
+} from "@ling/shared";
 
 let localStorageReady = false;
 let quit: (() => void) | undefined;

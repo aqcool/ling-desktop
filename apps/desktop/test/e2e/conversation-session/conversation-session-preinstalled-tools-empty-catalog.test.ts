@@ -1,5 +1,5 @@
 import { pinE2ELocale } from "#e2e/helpers/desktop-app";
-import type { IPlatformService } from "@zcode/shared";
+import type { IPlatformService } from "@ling/shared";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {

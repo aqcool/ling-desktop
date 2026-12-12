@@ -1,8 +1,8 @@
-import type { McpConfigSourceRegistry } from "@zcode/adapters/mcp";
-import type { SkillCatalogSourceRegistry } from "@zcode/adapters/skills/catalog";
+import type { McpConfigSourceRegistry } from "@ling/adapters/mcp";
+import type { SkillCatalogSourceRegistry } from "@ling/adapters/skills/catalog";
 import type { OfficialPluginPreparation } from "./bundled-plugins.js";
-import type { PiModelAdapter } from "@zcode/adapters/model";
-import type { SessionControlBinding } from "@zcode/session-runtime/session-control";
+import type { PiModelAdapter } from "@ling/adapters/model";
+import type { SessionControlBinding } from "@ling/session-runtime/session-control";
 import type {
   AutomationPort,
   PluginDiscoveryPort,
@@ -73,7 +73,7 @@ import type {
   WorkflowRunListItem,
   WorkspaceHookPolicy,
   PendingInputEditLock,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type {
   AgentRuntime,
   AgentRuntimeConfig,
@@ -101,25 +101,25 @@ import type {
   WorkspaceGenerateTextInput,
   WorkspaceHookPolicyProvider,
   WorkspaceHookReviewTarget,
-} from "@zcode/session-runtime";
+} from "@ling/session-runtime";
 import type {
   BackgroundBashOutputResult,
   SubagentRuntimeConfig,
   ZCodeModelOption,
-} from "@zcode/shared";
-import type { McpAppsToolVisibility } from "@zcode/shared/mcp-apps";
-import type { EffectiveModelSelectionResult } from "@zcode/shared/model-selection";
+} from "@ling/shared";
+import type { McpAppsToolVisibility } from "@ling/shared/mcp-apps";
+import type { EffectiveModelSelectionResult } from "@ling/shared/model-selection";
 import type {
   WorkspaceHookReviewDecision,
   WorkspaceHookTrustRevokeTarget,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import type { ModelProviderSourceTitle } from "../model-config.js";
 import type { ZCodeInstalledPluginData } from "../plugins.js";
 import type { SessionTranscriptMessage } from "../session-transcript.js";
 import type { NodeReplBrowserBroker } from "./node-repl-browser-broker.js";
 import type { ProviderRegistryModelSource } from "./provider-registry-model-runtime.js";
 import type { WorkspaceHookReviewCommandResult } from "./workspace-hook-review-controller.js";
-export type { ZCodeModelOption } from "@zcode/shared";
+export type { ZCodeModelOption } from "@ling/shared";
 
 export interface WorkspaceHookReviewHostContext {
   taskId: string;
@@ -191,7 +191,7 @@ export interface ZCodeAppOptions {
    * provider runtime headers 端口：主 runtime 每次调用报自己的会话；child runtime 一律向父
    * runtime 取派生实例。
    */
-  piCredentialStore?: import("@zcode/provider-node/pi-auth").PiSubscriptionOptions["storage"];
+  piCredentialStore?: import("@ling/provider-node/pi-auth").PiSubscriptionOptions["storage"];
   providerRuntimeHeadersPort?: ProviderRuntimeHeadersPort;
   /** 回复语言来源：向 Host 读回复语言设置。只给主 runtime；没有 Host（TUI/headless）时缺省。 */
   readReplyLanguage?: AgentRuntimeDeps["readReplyLanguage"];
@@ -229,7 +229,7 @@ export interface ZCodeAppOptions {
   mcpPortFactory?: (input: { workingDirectory?: string }) => McpPort;
   permissionBroker?: PermissionBrokerPort;
   eventSink?: SessionEventSink;
-  onOffPeakLifecycleEvent?: (event: import("@zcode/shared").OffPeakLifecycleNotification) => void;
+  onOffPeakLifecycleEvent?: (event: import("@ling/shared").OffPeakLifecycleNotification) => void;
   env?: NodeJS.ProcessEnv;
   platform?: NodeJS.Platform | string;
   projectConfigPath?: string;
@@ -274,7 +274,7 @@ export interface SubmitPromptOptionsBase {
 }
 
 export type SubmitPromptOptions = SubmitPromptOptionsBase &
-  import("@zcode/contracts").TurnBackgroundAttribution;
+  import("@ling/contracts").TurnBackgroundAttribution;
 
 export type PrepareUserExecutionBoundary = (
   options?: Pick<SubmitPromptOptions, "abortSignal" | "traceContext">,
@@ -392,7 +392,7 @@ export interface ZCodeApp {
   readSubagents(input?: {
     endedCursor?: string;
     endedLimit?: number;
-  }): Promise<import("@zcode/shared").ZCodeSessionSubagentsResult>;
+  }): Promise<import("@ling/shared").ZCodeSessionSubagentsResult>;
   readSubagentTranscript(
     childSessionId: string,
   ): Promise<import("./subagent-observation.js").SubagentTranscriptSnapshot>;
@@ -586,7 +586,7 @@ export interface ZCodeApp {
    * {@link listDynamicWorkflowRunEvents}；journal 无枚举窄查询时回空列表（诚实答案——
    * 内存 journal 的 run 本就不会活过进程）。`resumable` 按 resume 门的同一个谓词算好。
    */
-  getWorkflowActivityHistory?(): Promise<import("@zcode/contracts").DynamicWorkflowActivityHistory>;
+  getWorkflowActivityHistory?(): Promise<import("@ling/contracts").DynamicWorkflowActivityHistory>;
   listDynamicWorkflowRuns?(input: { limit?: number }): Promise<DynamicWorkflowRunSessionSummary[]>;
   /**
    * workflow run 的冷回放：本会话名下、`excludeRunIds`

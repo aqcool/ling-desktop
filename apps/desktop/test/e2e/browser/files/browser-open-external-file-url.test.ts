@@ -7,7 +7,7 @@ import {
   TID_BROWSER_MORE_BUTTON,
   TID_BROWSER_OPEN_EXTERNAL_ITEM,
   TID_BROWSER_REFRESH_BUTTON,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clickTestIdByWebDriver } from "#e2e/helpers/desktop-app";
 import { openFirstBrowserTab } from "#e2e/helpers/browser-side-pane";
 import { prepareConversationE2E } from "#e2e/helpers/conversation-session";

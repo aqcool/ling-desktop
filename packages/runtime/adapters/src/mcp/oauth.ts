@@ -6,7 +6,7 @@ import type {
   OAuthDiscoveryState,
   OAuthTokens,
 } from "@modelcontextprotocol/client";
-import type { Logger, McpOAuthConfig } from "@zcode/contracts";
+import type { Logger, McpOAuthConfig } from "@ling/contracts";
 import {
   createLocalhostOAuthCallbackServer,
   type LocalhostOAuthCallbackServer,

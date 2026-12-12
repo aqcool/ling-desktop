@@ -13,7 +13,7 @@ import {
   type ModelProviderId,
   type ModelRequest,
   type ModelResult,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 export interface ModelExecutionRequest extends Omit<ModelRequest, "options"> {
   options: Required<ModelOptions>;

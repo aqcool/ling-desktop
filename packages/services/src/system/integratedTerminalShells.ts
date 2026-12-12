@@ -1,5 +1,5 @@
-import type { IntegratedTerminalShellOption } from "@zcode/shared";
-import { discoverWindowsGitBash, type WindowsGitBashDiscoveryOptions } from "@zcode/shared/node";
+import type { IntegratedTerminalShellOption } from "@ling/shared";
+import { discoverWindowsGitBash, type WindowsGitBashDiscoveryOptions } from "@ling/shared/node";
 
 export async function listIntegratedTerminalShellOptions(options: {
   env: NodeJS.ProcessEnv;

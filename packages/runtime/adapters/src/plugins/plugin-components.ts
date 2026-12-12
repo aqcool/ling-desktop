@@ -8,7 +8,7 @@ import type {
   PluginDiagnostic,
   PluginManifest,
   SkillRoot,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   directoryExistsAsync,
   fileExistsAsync,
@@ -29,7 +29,7 @@ import { loadPluginMcpServerDefinitions } from "./mcp.js";
 import { scanSkillFilesUnderRoot } from "../skills/scan.js";
 import type { LoadedPlugin } from "./types.js";
 
-// 组件分组类型定义已上移到 @zcode/contracts（PluginMetadata 需要引用），这里再导出保持对外契约稳定。
+// 组件分组类型定义已上移到 @ling/contracts（PluginMetadata 需要引用），这里再导出保持对外契约稳定。
 export type { PluginComponentGroup, PluginComponentItem, PluginComponentKind };
 
 /**

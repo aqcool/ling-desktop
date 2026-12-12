@@ -11,7 +11,7 @@ import {
   type PartId,
   type SessionId,
   type SessionStorePort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { decodeMessageRow, decodePartRow, partCreatedAt } from "../codecs.js";
 import { encodeJson } from "../json.js";
 import type { MessageRow, PartRow } from "../rows.js";

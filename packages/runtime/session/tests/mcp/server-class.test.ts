@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { McpServerToolSnapshot } from "@zcode/contracts";
+import type { McpServerToolSnapshot } from "@ling/contracts";
 import { classifyServer } from "../../src/mcp/runtime/session.js";
 import type { AgentRuntimeInternal } from "../../src/runtime/internal.js";
 import { createRuntime, mcpStatus, stdioServer, tool } from "../mcp-runtime-fixture.js";

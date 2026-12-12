@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { OAUTH_SESSION_REVISION_KEY, OAUTH_LINKED_BIGMODEL_KEY } from "@zcode/shared";
+import { OAUTH_SESSION_REVISION_KEY, OAUTH_LINKED_BIGMODEL_KEY } from "@ling/shared";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
@@ -11,14 +11,14 @@ import {
   withCredentialFileMutation,
   withCredentialGeneration,
   withFileLock,
-} from "@zcode/shared/node";
+} from "@ling/shared/node";
 import type { ZCodeCredentialCipher } from "./credential-cipher.js";
 import {
   createSystemCredentialCipher,
   migrateCredentialRecord,
   readAssignedCredentialsFile,
   writeCredentialRecordLocked,
-} from "@zcode/shared/credential-security";
+} from "@ling/shared/credential-security";
 
 const ZCODE_DATA_BASE_DIR_ENV_KEY = "ZCODE_DATA_BASE_DIR";
 const ZAI_PROVIDER_ID = "zai";

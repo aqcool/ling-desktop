@@ -1,5 +1,5 @@
 import { z } from "zod";
-import * as schemas from "@zcode/session-control/contracts";
+import * as schemas from "@ling/session-control/contracts";
 import type { ToolEntry, ToolExecutionContext } from "../types.js";
 export type { SessionControlBinding } from "./contract.js";
 

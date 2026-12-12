@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { z } from "zod";
-import { isRetiredOfficialPlugin, zcodePluginUserConfigOptionSchema } from "@zcode/shared";
+import { isRetiredOfficialPlugin, zcodePluginUserConfigOptionSchema } from "@ling/shared";
 import type {
   CustomCommandRoot,
   HookConfig,
@@ -18,13 +18,13 @@ import type {
   PluginMetadata,
   PluginPort,
   SkillRoot,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   HookEventName as HookEventNameValue,
   HookMatcherConfigSchema,
   ZCODE_INLINE_PLUGIN_MARKETPLACE,
   ZCODE_OFFICIAL_PLUGIN_MARKETPLACE,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   directoryExistsAsync,
   isNotFoundError,

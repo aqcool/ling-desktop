@@ -5,7 +5,7 @@ import { reloadElectronSessionPreservingBrowserProfile } from "#e2e/helpers/e2e-
 import { AsyncEntry } from "@napi-rs/keyring";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { TID_LOGIN_TRIGGER } from "@zcode/shared/test-ids";
+import { TID_LOGIN_TRIGGER } from "@ling/shared/test-ids";
 import { clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 
 const KEY = "bot:e2e:secure-storage";

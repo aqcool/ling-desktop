@@ -4,8 +4,8 @@ import {
   zcodePluginsListUiSurfacesParamsSchema,
   type ZCodePluginUiSurface,
   type ZCodePluginsListUiSurfacesResult,
-} from "@zcode/shared";
-import type { PluginMetadata } from "@zcode/contracts";
+} from "@ling/shared";
+import type { PluginMetadata } from "@ling/contracts";
 import { resolveZCodePlugins } from "../plugins.js";
 import { parseParams, type ZCodeProtocolAgentServerContext } from "./server-types.js";
 

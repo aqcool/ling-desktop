@@ -9,9 +9,9 @@ import type {
   SourceServerWorkspaceHistoryEntry,
   SSHConfigAliasOption,
   WSLDistro,
-} from "@zcode/shared";
-import type { IServiceAccessor } from "@zcode/services";
-import { TID_SSH_CONFIG_IMPORT } from "@zcode/shared/test-ids";
+} from "@ling/shared";
+import type { IServiceAccessor } from "@ling/services";
+import { TID_SSH_CONFIG_IMPORT } from "@ling/shared/test-ids";
 import {
   AlertTriangleIcon,
   ArrowLeftIcon,

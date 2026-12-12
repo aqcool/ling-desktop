@@ -40,7 +40,7 @@ import {
   TID_BROWSER_REFRESH_BUTTON,
   TID_BROWSER_RESPONSIVE_BUTTON,
   TID_BROWSER_RECENT_VISITS,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import type { BrowserVisitRecord } from "@/store/browserRecentVisitsStore.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";

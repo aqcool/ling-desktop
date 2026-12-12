@@ -1,1 +1,1 @@
-export type { PluginManifest } from "@zcode/contracts";
+export type { PluginManifest } from "@ling/contracts";

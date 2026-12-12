@@ -1,8 +1,8 @@
-import { resolvePreinstalledToolsRelease } from "@zcode/shared/preinstalled-tools";
-import { resolvePreinstalledToolsBinDir } from "@zcode/shared/preinstalled-tools/node";
-import { ZCODE_PRODUCT_FLAVOR, resolveZCodeRuntimeEnv } from "@zcode/shared";
-import { normalizeRemoteConnectionError, sanitizeRemoteConnectionLog } from "@zcode/shared";
-import { createCredentialCipherBridge } from "@zcode/shared/credential-security";
+import { resolvePreinstalledToolsRelease } from "@ling/shared/preinstalled-tools";
+import { resolvePreinstalledToolsBinDir } from "@ling/shared/preinstalled-tools/node";
+import { ZCODE_PRODUCT_FLAVOR, resolveZCodeRuntimeEnv } from "@ling/shared";
+import { normalizeRemoteConnectionError, sanitizeRemoteConnectionLog } from "@ling/shared";
+import { createCredentialCipherBridge } from "@ling/shared/credential-security";
 import { join } from "node:path";
 /* eslint-disable max-lines -- Host 入口集中编排 local/remote service wiring，本次退出保护需要在同一处桥接 host 上报。 */
 /* eslint-disable max-lines -- host process 入口集中维护 local/remote 初始化和资源回收，realtime bridge 接入后先保持同文件收口。 */
@@ -29,7 +29,7 @@ import {
   type IDisposable,
   type IChannelServer,
   LoggingChannelServer,
-} from "@zcode/rpc";
+} from "@ling/rpc";
 import { createBrowserControlMainBridge } from "./browserControlMainBridge.js";
 import {
   createAppControlNavigationBridge,
@@ -37,7 +37,7 @@ import {
   appNavigationResultMessageSchema,
 } from "#src/app-control-navigation/host.js";
 import { materializeBrowserRecordingArtifact } from "./browserRecordingArtifactMaterializer.js";
-import { mainToExtensionWindowMessageSchema } from "@zcode/shared/extension-host";
+import { mainToExtensionWindowMessageSchema } from "@ling/shared/extension-host";
 import {
   ServiceCollection,
   ICredentialService,
@@ -68,7 +68,7 @@ import {
   type ZCodeAgentV4ClientMode,
   collectServiceMemoryDiagnostics,
   createWebRemoteProjectTreeActivityBridge,
-} from "@zcode/services";
+} from "@ling/services";
 import {
   createLocalServices,
   createProjectWorkspaceNavigation,
@@ -94,7 +94,7 @@ import {
   getAppConfigDir,
   getZCodeDataRootDir,
   type HostApiNetworkTransport,
-} from "@zcode/services/node";
+} from "@ling/services/node";
 import { createHostResourceUsageResponder } from "./hostResourceUsage.js";
 import {
   CREDENTIAL_KEY_SHARE_UNAVAILABLE_ERROR_CODE,
@@ -120,7 +120,7 @@ import {
   type TraceId,
   type WindowHostAttachmentScope,
   type SourceServerArtifactPolicy,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   parseHostIncomingMessageEvent,
   rejectUnavailableAttachedServicePort,
@@ -128,8 +128,8 @@ import {
 // remote backend 相关模块延迟加载：ssh2 的 CJS 依赖链（asn1 等）在 asar 打包后路径断裂，
 // 静态 import 会导致 local 模式的 host process 也崩溃。
 // 改为动态 import，仅 remote 模式时才加载。
-import type { IRemoteBackend } from "@zcode/server/remote";
-import type { Locale, RemoteTarget } from "@zcode/shared";
+import type { IRemoteBackend } from "@ling/server/remote";
+import type { Locale, RemoteTarget } from "@ling/shared";
 import { wrapElectronPort } from "./electronPort.js";
 import { createTaskRealtimeBridgeForHostInit } from "./taskRealtimeBridge.js";
 import { resolveRpcLogLevel } from "./rpcLogLevel.js";
@@ -182,7 +182,7 @@ import {
   type SourceServerManagementService,
 } from "./sourceServerManagementService.js";
 import { resolveSourceServerReleaseAsset } from "./sourceServerReleaseResolver.js";
-import { createRemoteConnectionProgressContext } from "@zcode/server/remote/remoteConnectionProgressContext.js";
+import { createRemoteConnectionProgressContext } from "@ling/server/remote/remoteConnectionProgressContext.js";
 import {
   createRemotePromptAttachmentTransferService,
   type RemotePromptAttachmentTransferService,
@@ -207,7 +207,7 @@ interface HostRemoteConnectionCapabilities {
   recordWorkspaceOpen?: (input: {
     workspacePath: string;
     workspaceIdentity: string;
-    workspacePurpose?: import("@zcode/shared").WorkspacePurpose;
+    workspacePurpose?: import("@ling/shared").WorkspacePurpose;
     legacyWorkspaceIdentity?: string;
     signal?: AbortSignal;
   }) => Promise<void>;
@@ -1090,7 +1090,7 @@ async function createWindowRemoteConnectionHandle(params: {
     }
   };
   let connection: HostRemoteConnection;
-  let managedProfile: import("@zcode/shared").ConnectionProfile | undefined;
+  let managedProfile: import("@ling/shared").ConnectionProfile | undefined;
   let reusedConnectionTarget: RemoteTarget | undefined;
   let managerStateSubscription: { dispose(): void } | undefined;
   let managerConnectionInvalidatedSubscription: { dispose(): void } | undefined;

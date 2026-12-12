@@ -4,9 +4,9 @@ import {
   type ElementInspectorOptions,
   type PageElementSnapshot,
   type PageElementStyleSummary,
-} from "@zcode/design-runtime";
+} from "@ling/design-runtime";
 
-// 选择元素的悬停高亮与浮窗；元素读取（选择器、样式、文字等）与设计模式共用 @zcode/design-runtime 的 inspector。
+// 选择元素的悬停高亮与浮窗；元素读取（选择器、样式、文字等）与设计模式共用 @ling/design-runtime 的 inspector。
 // 本函数经 `.toString()` 注入页面，函数体只能用参数和页面全局对象。
 
 export type WebElementPickerScriptResult =

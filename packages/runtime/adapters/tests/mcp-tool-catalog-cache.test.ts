@@ -3,7 +3,7 @@ import type {
   McpToolDescriptor,
   McpServerToolSnapshot,
   McpToolCatalogScope,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createInMemoryMcpToolCatalog } from "../src/mcp/tool-catalog-cache.js";
 
 describe("in-memory MCP tool catalog", () => {

@@ -21,7 +21,7 @@ import {
   type ModelToolContract,
   type WebSearchInput,
   type WebSearchOutput,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type {
   ToolEntry,
   ToolHandler,

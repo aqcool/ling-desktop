@@ -8,7 +8,7 @@ import {
   parseProviderConfig,
   parseZCodeBuiltinModelConfigRules,
   type ModelConfigRules,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { PiModelExecution } from "../src/model/model-execution.js";
 import { createStatusContext } from "../src/model/runner-status.js";
 import type { PiModelTextRequest } from "../src/model/runner-runtime.js";

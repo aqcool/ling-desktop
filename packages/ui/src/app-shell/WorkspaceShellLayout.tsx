@@ -11,7 +11,7 @@ import type {
 import type { PanelImperativeHandle } from "react-resizable-panels";
 import { GripHorizontal } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { TID_APP_HEADER } from "@zcode/shared/test-ids";
+import { TID_APP_HEADER } from "@ling/shared/test-ids";
 // 保活：workspace tab 真正关闭时，按 workspaceKey 回收 side pane terminal 的常驻 PTY/xterm。
 // 对称下侧 Terminal.tsx 的 openWorkspaceKeys 回收。
 import { sidePaneTerminalSessionRegistry } from "@/terminal/sidePaneTerminalSessionRegistry.js";
@@ -54,7 +54,7 @@ import {
   useManagedWorktreeSettlements,
   useWorktreeSupport,
 } from "@/managed-worktrees/index.js";
-import type { ManagedWorktreeCreationSettlement } from "@zcode/shared";
+import type { ManagedWorktreeCreationSettlement } from "@ling/shared";
 import { ScopedErrorBoundary } from "@/ErrorBoundary.js";
 
 import { AutomationsMainBreadcrumbFrame } from "@/settings/AutomationsMainBreadcrumbFrame.js";
@@ -1634,8 +1634,8 @@ const WorkspaceShellLayoutContent = memo(function WorkspaceShellLayoutComponent(
     (
       targetWorkspacePath: string,
       targetWorkspaceIdentity?: string,
-      targetWorkspacePurpose?: import("@zcode/shared").WorkspacePurpose,
-      createSource?: import("@zcode/shared").SessionCreateSource,
+      targetWorkspacePurpose?: import("@ling/shared").WorkspacePurpose,
+      createSource?: import("@ling/shared").SessionCreateSource,
     ) => {
       showChatMainView();
       handleStartDraftInWorkspace(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SkillMetadata } from "@zcode/contracts";
+import type { SkillMetadata } from "@ling/contracts";
 import { collectSkillsListingAttachment } from "../src/skills/listing.js";
 import { parseSkillsListingDelta } from "../src/skills/listing-metadata.js";
 import {

@@ -8,10 +8,10 @@ import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createConfig } from "@zcode/adapters/config";
-import { DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS } from "@zcode/shared";
-import { ZCODE_PLUGIN_HOST_COMMAND } from "@zcode/contracts";
-import type { Logger, PluginDiscoverRequest } from "@zcode/contracts";
+import { createConfig } from "@ling/adapters/config";
+import { DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS } from "@ling/shared";
+import { ZCODE_PLUGIN_HOST_COMMAND } from "@ling/contracts";
+import type { Logger, PluginDiscoverRequest } from "@ling/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { resolveStartupPlugins } from "../src/app/startup-marks.js";
 import {

@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { McpConfigurationSnapshot, McpServerConfig } from "@zcode/contracts";
+import type { McpConfigurationSnapshot, McpServerConfig } from "@ling/contracts";
 import { createMcpConfigurationLoader } from "../src/mcp/config-loader.js";
 import {
   MCP_CONFIG_EVENT_DEBOUNCE_MS,

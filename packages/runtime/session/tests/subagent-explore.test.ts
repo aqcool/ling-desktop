@@ -28,7 +28,7 @@ import {
   createTurnId,
   isCoreError,
   modelMessageContentToText,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { toMcpToolName } from "../src/mcp/index.js";
 import { PermissionService } from "../src/permission/index.js";

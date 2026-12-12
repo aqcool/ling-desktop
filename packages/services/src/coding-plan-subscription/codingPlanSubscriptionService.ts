@@ -1,5 +1,5 @@
 import type { OAuthAccountMaterial } from "#src/oauth/repo/oauthCredentialRepo.js";
-import { applyDynamicWorkflowUserMode, type ApiClient } from "@zcode/shared";
+import { applyDynamicWorkflowUserMode, type ApiClient } from "@ling/shared";
 import type { ICredentialService } from "../credential/credential.js";
 import type { ICodingPlanSubscriptionService } from "./codingPlanSubscription.js";
 import { BigModelCodingPlanSubscriptionProvider } from "./bigmodelCodingPlanSubscriptionProvider.js";

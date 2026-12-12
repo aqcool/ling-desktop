@@ -57,7 +57,7 @@ const alias = {
   "@": join(root, "packages/ui/src"),
   ...Object.fromEntries(
     Object.entries(sharedExports).map(([key, value]) => [
-      key === "." ? "@zcode/shared" : `@zcode/shared/${key.slice(2)}`,
+      key === "." ? "@ling/shared" : `@ling/shared/${key.slice(2)}`,
       resolve(shared, "..", value),
     ]),
   ),

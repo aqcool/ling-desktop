@@ -7,7 +7,7 @@ import {
   ToolSearchInputSchema,
   ToolSearchOutputJsonSchema,
   ToolSearchOutputSchema,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ToolEntry } from "../types.js";
 import { toModelVisibleMcpNamePart } from "../../mcp/name.js";
 import { searchTools } from "../search/search.js";

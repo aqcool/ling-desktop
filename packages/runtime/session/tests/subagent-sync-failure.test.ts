@@ -17,7 +17,7 @@ import {
   type Logger,
   type SessionEvent,
   type SessionId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createTurnFailureError } from "../src/runtime/helpers/turn-errors.js";
 import {
   createExploreSubagentPort,

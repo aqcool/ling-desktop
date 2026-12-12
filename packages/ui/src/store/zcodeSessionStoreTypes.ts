@@ -26,8 +26,8 @@ import {
   type InputId,
   type SessionCreateSource,
   type ManagedWorktreeCreation,
-} from "@zcode/shared";
-import type { SessionConfigState, SubmissionMode } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared";
+import type { SessionConfigState, SubmissionMode } from "@ling/shared/zcode-protocol-v4";
 import type { ZCodeUiError } from "@/lib/zcodeUiError.js";
 import type {
   AutomationsNavigationTab,

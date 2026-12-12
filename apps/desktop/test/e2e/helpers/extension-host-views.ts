@@ -11,7 +11,7 @@ import {
   TID_EXTENSION_COMPOSER_STATUS,
   TID_EXTENSION_VIEW,
   TID_SIDE_PANE_EXTENSION_VIEW_ITEM,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 import { resolveE2EStorageRoot } from "#e2e/helpers/e2e-runtime-paths";
 import { ensureSidePaneEntryVisible } from "#e2e/helpers/browser-side-pane";

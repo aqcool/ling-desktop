@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { Logger } from "@zcode/contracts";
+import type { Logger } from "@ling/contracts";
 import { createMcpConfigurationLoader } from "../src/mcp/config-loader.js";
 import { inspectWorkspacePluginRoot } from "../src/plugins/workspace-plugin-declaration/index.js";
 

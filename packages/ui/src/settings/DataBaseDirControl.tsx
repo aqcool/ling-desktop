@@ -2,13 +2,13 @@ import SaveStatus from "@/components/kokonutui/save-status.js";
 import { FolderOpen } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
 import { useCallback, useEffect, useState } from "react";
-import { isDataBaseDirForbiddenWindowsInstallDirError } from "@zcode/shared";
+import { isDataBaseDirForbiddenWindowsInstallDirError } from "@ling/shared";
 import {
   TID_SETTINGS_DATA_BASE_DIR_BROWSE,
   TID_SETTINGS_DATA_BASE_DIR_INPUT,
   TID_SETTINGS_DATA_BASE_DIR_SAVE,
   TID_SETTINGS_DATA_BASE_DIR_STATUS,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

@@ -6,8 +6,8 @@ import {
   type DatabaseMigrationFacts,
   zcodeStoragePreparationFrameSchema,
   type DatabaseStartupState,
-} from "@zcode/shared";
-import { resolveDesktopPiCommand } from "@zcode/services/storage-startup";
+} from "@ling/shared";
+import { resolveDesktopPiCommand } from "@ling/services/storage-startup";
 
 type Phase = NonNullable<DatabaseStartupState["databasePhase"]>;
 import { workerMessageSchema } from "./contract.js";

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { SubscriptionUsage } from "@zcode/services";
+import type { SubscriptionUsage } from "@ling/services";
 import { useServices } from "@/hooks/useServices.js";
 
 type SubscriptionUsageState =

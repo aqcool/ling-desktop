@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { discoverNodePlugins } from "@zcode/adapters";
+import { discoverNodePlugins } from "@ling/adapters";
 import {
   loadPluginAgentTemplates,
   resolvePluginAgentProfiles,

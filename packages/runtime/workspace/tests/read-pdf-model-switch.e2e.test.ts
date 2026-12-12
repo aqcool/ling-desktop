@@ -3,14 +3,14 @@ import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createNodeFileSystemAdapter } from "@zcode/adapters/fs";
+import { createNodeFileSystemAdapter } from "@ling/adapters/fs";
 import { createPdfProviderFixture } from "./helpers/pdf-provider-fixture.js";
-import type { ModelSelection as ModelRef, ProviderRegistry } from "@zcode/provider";
+import type { ModelSelection as ModelRef, ProviderRegistry } from "@ling/provider";
 import {
   createInMemorySessionEventStore,
   createNodeToolArtifactStore,
   createSqliteSessionStore,
-} from "@zcode/adapters/storage";
+} from "@ling/adapters/storage";
 import {
   createModelId,
   createModelProviderId,
@@ -19,8 +19,8 @@ import {
   createSessionId,
   DefaultRuntimeConfig,
   type PdfDocumentPort,
-} from "@zcode/contracts";
-import { AgentRuntime } from "@zcode/session-runtime";
+} from "@ling/contracts";
+import { AgentRuntime } from "@ling/session-runtime";
 
 import { createSessionFacade } from "../src/app/session-facade.js";
 

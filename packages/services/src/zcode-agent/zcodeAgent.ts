@@ -5,13 +5,13 @@ import type {
   V4SessionDeletionPreviewBatchParams,
   V4SessionDeletionPreviewBatchResult,
   V4SessionDeletionResult,
-} from "@zcode/shared/zcode-protocol-v4";
-import type { PluginUiToolResultNotification } from "@zcode/shared/mcp-apps";
+} from "@ling/shared/zcode-protocol-v4";
+import type { PluginUiToolResultNotification } from "@ling/shared/mcp-apps";
 import type {
   ContextComposition,
   ContextCompositionChangedEvent,
   ModelRequestMetricsFact,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import type { ZCodeAgentContextCompositionParams } from "#src/zcode-agent/contextCompositionClient.js";
 import type {
   ZCodeAgentPluginMentionItemsParams,
@@ -21,12 +21,12 @@ import type {
   BackgroundBashOutputResult,
   SessionDebugSnapshot,
   ZCodeSessionContentProfile,
-} from "@zcode/shared";
+} from "@ling/shared";
 /* eslint-disable max-lines -- ZCode agent service 接口集中声明 protocol/session/workspace 方法，拆分会增加 service descriptor 迁移成本。 */
-import type { Event, IDisposable } from "@zcode/rpc";
-import { ServiceChannels } from "@zcode/shared";
-import type { AppUsageRange, AppUsageSnapshot, ZCodeTaskTokenUsageResult } from "@zcode/shared";
-import type { DynamicWorkflowMode } from "@zcode/shared";
+import type { Event, IDisposable } from "@ling/rpc";
+import { ServiceChannels } from "@ling/shared";
+import type { AppUsageRange, AppUsageSnapshot, ZCodeTaskTokenUsageResult } from "@ling/shared";
+import type { DynamicWorkflowMode } from "@ling/shared";
 import type {
   ZCodeStorageStartupState,
   ZCodeDeliveryKind,
@@ -101,7 +101,7 @@ import type {
   ZCodeWorkspaceGenerateTextParams,
   ZCodeWorkspaceHookTrustGrantResult,
   ZCodeAutomationBotDeliveryTarget,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type {
   ClientHello,
   CommandAck,
@@ -140,12 +140,12 @@ import type {
   V4SessionsIndexSubscribeResult,
   V4WorkspaceConfigSubscribeResult,
   WorkspaceConfigTopicWireCandidate,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import type {
   V4SessionDataMeasureResult,
   V4SessionDataParams,
   V4SessionDataPurgeResult,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { createServiceDescriptor } from "../descriptors.js";
 
 export * from "./zcodeAgentPluginParams.js";
@@ -332,7 +332,7 @@ export interface ZCodeAgentGrantWorkspaceHookTrustParams extends ZCodeAgentWorks
 export interface ZCodeAgentSendPromptParamsBase extends ZCodeAgentSessionTarget {
   modelSelection?: ModelSelection;
   modelSelectionBasis?: ModelSelection;
-  modelExecution?: import("@zcode/shared/zcode-protocol-v4").CommandPayloadMap["sendText"]["modelExecution"];
+  modelExecution?: import("@ling/shared/zcode-protocol-v4").CommandPayloadMap["sendText"]["modelExecution"];
   inputId?: string;
   queryId?: string;
   messageId?: string;
@@ -780,7 +780,7 @@ export interface IZCodeAgentService {
     params: import("../plugin-ui-bridge/contract.js").PluginUiPrepareSandboxParams & {
       accountContext?: string;
     },
-  ): Promise<import("@zcode/shared/mcp-apps").McpAppInstance>;
+  ): Promise<import("@ling/shared/mcp-apps").McpAppInstance>;
   validateMcpUiInstance(
     params: import("../plugin-ui-bridge/contract.js").PluginUiPluginScope,
   ): Promise<void>;
@@ -794,7 +794,7 @@ export interface IZCodeAgentService {
   /** 插件 UI：UI 发起的工具调用；复用既有权限审批，不产生 transcript row。 */
   sampleMcpApp(
     params: import("../plugin-ui-bridge/samplingContract.js").PluginUiSamplingParams,
-  ): Promise<import("@zcode/shared/mcp-apps").McpAppsSamplingResult>;
+  ): Promise<import("@ling/shared/mcp-apps").McpAppsSamplingResult>;
   cancelMcpAppSampling(
     params: import("../plugin-ui-bridge/samplingContract.js").PluginUiCancelSamplingParams,
   ): Promise<{ cancelled: boolean }>;
@@ -860,7 +860,7 @@ export interface IZCodeAgentService {
   ): Promise<ZCodeWorkflowsForRunResult>;
   resolveSuggestedPluginReference(
     params: ZCodeAgentResolveSuggestedPluginReferenceParams,
-  ): Promise<import("@zcode/shared").ZCodePluginsResolveSuggestedReferenceResult>;
+  ): Promise<import("@ling/shared").ZCodePluginsResolveSuggestedReferenceResult>;
   /** 推荐项 Plugin 首次本地检查缺失后的 operation-scoped 刷新进度。 */
   onDynamicPluginOperationProgress(
     operationId: string,
@@ -1058,14 +1058,14 @@ export interface IZCodeAgentService {
   ): Promise<V4ConversationAttachmentStatResult>;
   getSessionLifecycle(
     params: ZCodeAgentSessionTarget,
-  ): Promise<import("@zcode/shared").SessionLifecycleSnapshot | null>;
+  ): Promise<import("@ling/shared").SessionLifecycleSnapshot | null>;
   ensureSessionReady(params: ZCodeAgentSessionTarget): Promise<void>;
   stopSessionRuntime(params: ZCodeAgentSessionTarget): Promise<void>;
   restartSessionRuntime(params: ZCodeAgentSessionTarget): Promise<void>;
   /** 独立于可被释放的 conversation publisher 的生命周期事实。 */
   onDynamicSessionLifecycle(
     params: ZCodeAgentWorkspaceTarget,
-  ): Event<import("@zcode/shared").SessionLifecycleSnapshot>;
+  ): Event<import("@ling/shared").SessionLifecycleSnapshot>;
   /** workspace 级下行帧流（v4/conversation/frame），renderer 侧按 topic 自行路由。 */
   onDynamicConversationFrame(
     params: ZCodeAgentWorkspaceTarget,

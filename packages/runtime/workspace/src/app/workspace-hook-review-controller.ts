@@ -3,7 +3,7 @@ import {
   isWorkspaceHookScriptUnavailable,
   type WorkspaceHookBundleSnapshot,
   type WorkspaceHookReasonCode,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   WorkspaceHookReviewFlowRegistry,
   createWorkspaceHookTrustRecords,
@@ -12,13 +12,13 @@ import {
   type WorkspaceHookRuntimeAdmissionPort,
   type WorkspaceHookSnapshotEvaluation,
   type WorkspaceHookTrustCoordinator,
-} from "@zcode/session-runtime";
+} from "@ling/session-runtime";
 import type {
   WorkspaceHookReviewDecision,
   WorkspaceHookReviewRequestPayload,
   WorkspaceHookTrustRevokeTarget,
-} from "@zcode/shared/zcode-protocol-v4";
-import { WorkspaceHookMutationError } from "@zcode/shared/workspace-hook-mutation";
+} from "@ling/shared/zcode-protocol-v4";
+import { WorkspaceHookMutationError } from "@ling/shared/workspace-hook-mutation";
 
 export type * from "./workspace-hook-review-types.js";
 import type {

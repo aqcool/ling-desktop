@@ -1,6 +1,6 @@
 import { join } from "node:path";
-import { PlatformChannels } from "@zcode/shared";
-import { TID_SIDE_PANE_TOGGLE } from "@zcode/shared/test-ids";
+import { PlatformChannels } from "@ling/shared";
+import { TID_SIDE_PANE_TOGGLE } from "@ling/shared/test-ids";
 import { clearAppData, DEFAULT_WORKSPACE, waitForWorkspaceApp } from "#e2e/helpers/desktop-app";
 import {
   prepareV4ConversationE2E,

@@ -6,8 +6,8 @@ import {
   type SessionId,
   type TraceId,
   type TurnId,
-} from "@zcode/contracts";
-import { conversationSnapshotSchema } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/contracts";
+import { conversationSnapshotSchema } from "@ling/shared/zcode-protocol-v4";
 import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
 
 function event(

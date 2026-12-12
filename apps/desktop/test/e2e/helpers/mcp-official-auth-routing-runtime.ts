@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
-import { createOfficialMcpTrustedOriginRegistry } from "@zcode/shared";
-import { createZCodeAgentService, getDataBaseDir, setDataBaseDir } from "@zcode/services/node";
+import { createOfficialMcpTrustedOriginRegistry } from "@ling/shared";
+import { createZCodeAgentService, getDataBaseDir, setDataBaseDir } from "@ling/services/node";
 import {
   getTasksIndexDatabasePath,
   prepareTasksIndexStorage,
-} from "@zcode/services/storage-startup";
+} from "@ling/services/storage-startup";
 import { getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 import {
   OFFICIAL_AUTH_ROUTING_PLUGIN,

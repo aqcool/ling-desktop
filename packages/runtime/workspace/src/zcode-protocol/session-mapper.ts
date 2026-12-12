@@ -25,7 +25,7 @@ import {
   type ZCodeWorkspaceRef,
   isMainAgentToolProjectionSource,
   isConversationRealUserTurnStarter,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   EventReducer,
   SessionEventType,
@@ -42,7 +42,7 @@ import {
   type SessionProjection,
   type TodoItem,
   type ToolState,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ZCodeApp } from "../app/types.js";
 import { mapMessageWithParts } from "./message-mapper.js";
 import { formatProtocolModelSelection, optionalModelSelectionFromString } from "./model-mapper.js";

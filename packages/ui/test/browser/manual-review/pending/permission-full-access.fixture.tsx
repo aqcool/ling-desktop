@@ -4,16 +4,16 @@ import {
   type V4ConversationContextValue,
 } from "@/v4/V4ConversationContext.js";
 import { initializeNewTaskDraft } from "@/v4/composer/newTaskDraft.js";
-import type { ConversationSnapshot } from "@zcode/shared/zcode-protocol-v4";
+import type { ConversationSnapshot } from "@ling/shared/zcode-protocol-v4";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ConfirmDialogHost } from "@/ConfirmDialog.js";
 import { PermissionDialog } from "@/PermissionDialog.js";
 import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
-import { isLocale, type ZCodePermissionRequest } from "@zcode/shared";
+import { isLocale, type ZCodePermissionRequest } from "@ling/shared";
 import "@/styles.css";
 import { pendingCommandRegistry } from "@/v4/pendingCommandRegistry.js";
-import type { CommandAck } from "@zcode/shared/zcode-protocol-v4";
+import type { CommandAck } from "@ling/shared/zcode-protocol-v4";
 const params = new URLSearchParams(location.search);
 const requestedLocale = params.get("locale");
 const scopeGate = Promise.withResolvers<void>();

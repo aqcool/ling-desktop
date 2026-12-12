@@ -3,7 +3,7 @@ import {
   createModelProviderId,
   SessionEventType,
   type WorktreeCreationFact,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createMessageId, createPartId } from "../deps.js";
 import type {
   MessageId,

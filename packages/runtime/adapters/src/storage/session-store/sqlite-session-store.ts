@@ -1,6 +1,6 @@
 import { PiHistory } from "./pi-history.js";
 import { randomUUID } from "node:crypto";
-import type { MigrationResult } from "@zcode/shared/sqlite-migrations";
+import type { MigrationResult } from "@ling/shared/sqlite-migrations";
 import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import * as permissionFullAccessRepository from "./repositories/permission-full-access.js";
@@ -66,7 +66,7 @@ import type {
   UpdateSessionInput,
   UpdateScriptWorkflowRunInput,
   UsageStorePort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   accountSessionTargetUsage,
   clearSessionTarget,

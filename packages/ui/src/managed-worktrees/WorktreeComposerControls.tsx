@@ -2,8 +2,8 @@
 // 开关与所选分支存放在 session store 的草稿状态，每次新建草稿重置为关闭；这里不持有第二份状态。
 import { CheckIcon, ChevronDownIcon, GitBranchIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { ManagedWorktreeStartRefs } from "@zcode/shared";
-import { TID_WORKTREE_TOGGLE } from "@zcode/shared/test-ids";
+import type { ManagedWorktreeStartRefs } from "@ling/shared";
+import { TID_WORKTREE_TOGGLE } from "@ling/shared/test-ids";
 import { Button } from "@/components/ui/button.js";
 import { Checkbox } from "@/components/ui/checkbox.js";
 import {

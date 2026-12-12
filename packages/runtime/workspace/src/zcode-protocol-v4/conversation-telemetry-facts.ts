@@ -18,7 +18,7 @@ import type {
   TurnCompletePayload,
   TurnErrorPayload,
   TurnStartedPayload,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   getModelUsageTotalTokens,
   SEARCH_PLUGINS_TOOL_NAME,
@@ -26,8 +26,8 @@ import {
   SessionEventType,
   SUGGEST_PLUGIN_INSTALL_TOOL_NAME,
   SuggestPluginInstallOutputSchema,
-} from "@zcode/contracts";
-import { parseAutomationRunId, sanitizeTelemetrySkillName } from "@zcode/shared";
+} from "@ling/contracts";
+import { parseAutomationRunId, sanitizeTelemetrySkillName } from "@ling/shared";
 import { workflowLifecycleFactFromProgress } from "./conversation-telemetry-workflow-facts.js";
 import {
   conversationTelemetryFactSchema,
@@ -36,7 +36,7 @@ import {
   type TurnAdmissionTelemetry,
   type ConversationTelemetryFact,
   type ModelRequestMetricsFact,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 
 const MAX_TRACKED_LIFECYCLE_KEYS = 2_000;
 

@@ -7,11 +7,11 @@ import type {
   HookEvent,
   SettingsDirectoryLocation,
   SettingsDirectorySource,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   resolveWorkspaceHookTrustIdentity,
   type WorkspaceHookTrustIdentityFs,
-} from "@zcode/shared/managed-worktree";
+} from "@ling/shared/managed-worktree";
 import {
   buildWorkspaceHookBundleSnapshot,
   createWorkspaceHookSourceInput,
@@ -22,8 +22,8 @@ import {
   type WorkspaceHookBundleSnapshotData,
   type WorkspaceHookSourceInput,
   type WorkspaceHooksConfig,
-} from "@zcode/shared/workspace-hook-discovery";
-import { parseWorkspaceHookTrustStoreContent } from "@zcode/shared/workspace-hook-trust-store-file";
+} from "@ling/shared/workspace-hook-discovery";
+import { parseWorkspaceHookTrustStoreContent } from "@ling/shared/workspace-hook-trust-store-file";
 import { createServiceLogger, type ServiceLogger } from "#src/logger/serviceLogger.js";
 import { getDataBaseDir } from "#src/paths.js";
 import type { IHooksService } from "./hooks.js";

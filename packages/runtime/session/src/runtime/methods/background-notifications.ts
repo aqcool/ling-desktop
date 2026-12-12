@@ -5,7 +5,7 @@ import {
   traceContextToLogContext,
 } from "../deps.js";
 import type { MessageId, MessageWithParts, SessionId, TraceContext } from "../deps.js";
-import type { BackgroundResultOriginMeta, ToolStateCompleted } from "@zcode/contracts";
+import type { BackgroundResultOriginMeta, ToolStateCompleted } from "@ling/contracts";
 import { createRuntimeCommandId, type TaskNotificationRuntimeCommand } from "../command-queue.js";
 import { runtimeInputMetadata } from "../../agent/runtime-input-presentation.js";
 import type { AgentRuntimeInternal } from "../internal.js";

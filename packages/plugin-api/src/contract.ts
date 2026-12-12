@@ -45,4 +45,4 @@ export type {
   NotificationsShowResult,
   WorkbenchSession,
   WorkbenchStartDraftInput,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";

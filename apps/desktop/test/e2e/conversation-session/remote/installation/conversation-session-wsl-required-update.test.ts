@@ -1,19 +1,19 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { BufferReader, BufferWriter, deserialize, serialize, VSBuffer } from "@zcode/rpc";
+import { BufferReader, BufferWriter, deserialize, serialize, VSBuffer } from "@ling/rpc";
 import {
   PlatformChannels,
   ServiceChannels,
   sourceServerManagementSnapshotSchema,
   type RemoteTarget,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   TID_TASK_SETTINGS_BUTTON,
   TID_WSL_DISTRO_SELECT,
   TID_WSL_USER_INPUT,
   TID_SETTINGS_SECTION_NAV,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   clickTestIdByDom,
   clearAppData,

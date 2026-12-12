@@ -1,7 +1,7 @@
 import { AlertTriangle, RefreshCw, Trash2 } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import type { ZCodePluginMarketplaceSummary } from "@zcode/shared";
-import { CLAUDE_OFFICIAL_PLUGIN_MARKETPLACE_ID } from "@zcode/shared";
+import type { ZCodePluginMarketplaceSummary } from "@ling/shared";
+import { CLAUDE_OFFICIAL_PLUGIN_MARKETPLACE_ID } from "@ling/shared";
 import { Button } from "@/components/ui/button.js";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Cloud, Folder, FolderGit2, GitBranch } from "lucide-react";
-import type { GitRepositorySummary, ZCodeTaskMeta } from "@zcode/shared";
+import type { GitRepositorySummary, ZCodeTaskMeta } from "@ling/shared";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card.js";
 import { cn } from "@/components/lib/utils.js";
 import { resolveGitBranchTriggerLabel } from "@/git-branch-switcher/display.js";

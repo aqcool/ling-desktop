@@ -3,13 +3,13 @@ import type {
   ZCodePermissionRequest,
   ZCodePermissionResponse,
   ZCodeElicitationRequest,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   PERMISSION_FULL_ACCESS_OPTION_ID,
   type PendingInteraction,
   type PermissionRequestPayload,
   type UserInputRequestPayload,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 
 const LEGACY_PERMISSION_RULE_INPUT_KEYS = [
   "command",

@@ -1,4 +1,4 @@
-import type { EditorInfo } from "@zcode/shared";
+import type { EditorInfo } from "@ling/shared";
 import {
   ChevronDownIcon,
   CopyIcon,

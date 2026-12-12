@@ -4,4 +4,4 @@ export type {
   McpConfigurationSource,
   McpServerToolSnapshot,
   McpToolCatalogPort,
-} from "@zcode/contracts";
+} from "@ling/contracts";

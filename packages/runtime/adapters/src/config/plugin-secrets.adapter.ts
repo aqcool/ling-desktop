@@ -6,7 +6,7 @@
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve, win32 } from "node:path";
 import { z } from "zod";
-import { atomicWritePrivateTextFile, backupCorruptFile, withFileLock } from "@zcode/shared/node";
+import { atomicWritePrivateTextFile, backupCorruptFile, withFileLock } from "@ling/shared/node";
 
 import type { PluginOptionLayer } from "./config-factory.js";
 

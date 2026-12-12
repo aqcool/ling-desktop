@@ -158,7 +158,7 @@ Renderer ─ MessagePort RPC（不校验）─ Window Host services ─ stdio �
                                        └ zcodeAgentService.getPluginsOverview：strict 解析
 
 远程设备（设置页按设备选 Scope）：
-Renderer ─ Window Host（@zcode/rpc 全转发，不校验）─ WS ─ 远端 Server Core services ─ stdio ─ 远端 CLI
+Renderer ─ Window Host（@ling/rpc 全转发，不校验）─ WS ─ 远端 Server Core services ─ stdio ─ 远端 CLI
                                                          └ strict 解析在远端，与远端 CLI 同一个发行包
 
 Web 与手机远控：浏览器 ─ 远控 bridge 转发（不校验）─ 桌面 Host services ─ stdio ─ CLI
@@ -236,7 +236,7 @@ Desktop（Renderer）与远端 Server（services 与 CLI 同一个发行包）�
 
 ## 5. 类型包 `@zcode-dev/plugin-api`
 
-- 包名从 `@zcode/plugin-api` 改为 `@zcode-dev/plugin-api`，import 路径跟着改。
+- 包名从 `@ling/plugin-api` 改为 `@zcode-dev/plugin-api`，import 路径跟着改。
 - 去掉 `private`。LICENSE 用 Apache-2.0，与 z-code 开源版、市场仓库一致（用户 2026-11-07「做吧」，按推荐）。包里带 `LICENSE` 与面向插件作者的 `README.md`。
 - 版本等于插件 API 版本（§3.1）。只有类型，没有运行时代码（[extension-host.md](./extension-host.md) §17.9）。
 - 发布由用户手动做（`@zcode-dev` 是我们的 npm 组织，用户有发布权限）。要发时先通知用户。发布前在仓库里跑 `pnpm --filter @zcode-dev/plugin-api build` 与 `pnpm pack`，检查包里只有 `dist/*.d.ts`、`LICENSE`、`README.md`、`package.json`。

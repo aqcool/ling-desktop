@@ -1,6 +1,6 @@
 import { join } from "node:path";
 
-import { CONTEXT_SOURCE_INSTRUCTIONS_READ_FAILED } from "@zcode/contracts";
+import { CONTEXT_SOURCE_INSTRUCTIONS_READ_FAILED } from "@ling/contracts";
 import {
   isFileSystemPortError,
   traceContextToLogContext,

@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import type { GitRepositorySummary } from "@zcode/shared";
+import type { GitRepositorySummary } from "@ling/shared";
 import { Button } from "@/components/ui/button.js";
 import {
   Command,

@@ -11,8 +11,8 @@ import {
   createCoreError,
   type TraceContext,
   type WorkflowInput,
-} from "@zcode/contracts";
-import type { ModelMessageContent } from "@zcode/contracts";
+} from "@ling/contracts";
+import type { ModelMessageContent } from "@ling/contracts";
 import type { ToolEntry, ToolHandler } from "../types.js";
 import { WORKFLOW_TOOL_DESCRIPTION } from "./workflow-description.js";
 

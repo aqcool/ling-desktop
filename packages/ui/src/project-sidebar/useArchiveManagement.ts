@@ -1,5 +1,5 @@
 import { remoteHostLabel } from "@/project-sidebar/RemoteHostSection.js";
-import type { V4SessionDeletionPreview } from "@zcode/shared/zcode-protocol-v4";
+import type { V4SessionDeletionPreview } from "@ling/shared/zcode-protocol-v4";
 import { useEffect, useRef, useState } from "react";
 import type { ProjectTask } from "@/project-sidebar/contract.js";
 import { useProjectDirectory } from "@/project-sidebar/ProjectDirectoryProvider.js";

@@ -2,7 +2,7 @@ import { ActionButton } from "@/components/ui/button.js";
 import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { buildRemoteHostWorkspaceIdentity, parseRemoteWorkspaceIdentity } from "@zcode/shared";
+import { buildRemoteHostWorkspaceIdentity, parseRemoteWorkspaceIdentity } from "@ling/shared";
 import type { RemoteProjectHost } from "@/project-sidebar/contract.js";
 import { cn } from "@/components/lib/utils.js";
 import { toast } from "@/components/ui/toast.js";

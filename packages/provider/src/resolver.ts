@@ -3,7 +3,7 @@ import type { z } from "zod";
 import type {
   completeModelConfigDataSchema,
   SubscriptionReasoningLevels,
-} from "@zcode/shared/model-config";
+} from "@ling/shared/model-config";
 import type {
   completeApiKeyAccessDataSchema,
   completeZhipuAccountAccessDataSchema,

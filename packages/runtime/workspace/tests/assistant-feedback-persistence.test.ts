@@ -4,7 +4,7 @@ import type {
   SessionEvent,
   SessionEventStorePort,
   SessionStorePort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { persistAssistantFeedback } from "../src/zcode-protocol-v4/assistant-feedback-persistence.js";
 
 function assistantInfo(): MessageInfo {

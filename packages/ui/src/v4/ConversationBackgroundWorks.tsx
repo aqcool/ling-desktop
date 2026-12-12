@@ -5,8 +5,8 @@ import {
   TID_V4_BACKGROUND_WORK_CANCEL,
   TID_V4_BACKGROUND_WORK_ITEM,
   testId,
-} from "@zcode/shared/test-ids";
-import type { BackgroundWorkSummary } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/test-ids";
+import type { BackgroundWorkSummary } from "@ling/shared/zcode-protocol-v4";
 
 export interface ConversationBackgroundWorksProps {
   works: readonly BackgroundWorkSummary[];

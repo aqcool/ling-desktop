@@ -9,7 +9,7 @@ import {
   Package,
   RefreshCw,
 } from "lucide-react";
-import type { DataSyncBlockedReason, DataSyncModelOverrideSummary } from "@zcode/shared";
+import type { DataSyncBlockedReason, DataSyncModelOverrideSummary } from "@ling/shared";
 import { ActionButton, Button } from "@/components/ui/button.js";
 import { Checkbox } from "@/components/ui/checkbox.js";
 import {

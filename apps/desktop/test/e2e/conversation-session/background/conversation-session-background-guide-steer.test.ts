@@ -1,4 +1,4 @@
-import { TID_V4_COMPOSER_INPUT } from "@zcode/shared/test-ids";
+import { TID_V4_COMPOSER_INPUT } from "@ling/shared/test-ids";
 import { clearAppData, readSettings } from "#e2e/helpers/desktop-app";
 import { waitForUpstreamNetworkRequestStarted } from "#e2e/helpers/upstream-capture";
 import {

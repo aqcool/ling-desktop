@@ -4,7 +4,7 @@ import {
   resolveLocaleFromLanguageTag,
   unwrapRemoteWorkspaceBindResult,
   type IPlatformService,
-} from "@zcode/shared";
+} from "@ling/shared";
 
 import { desktopBrowserPlatformBridge } from "./desktopBrowserPlatformBridge.js";
 import { registerAppControlNavigationHandler } from "#src/app-control-navigation/renderer.js";

@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { createRequire } from "node:module";
 import { chromium, type Browser as PreviewBrowser } from "playwright-core";
-import type { PreinstalledToolsState } from "@zcode/shared/preinstalled-tools";
+import type { PreinstalledToolsState } from "@ling/shared/preinstalled-tools";
 import { resolveE2EHomeDir, resolveE2EStorageRoot } from "#e2e/helpers/e2e-runtime-paths";
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 

@@ -27,7 +27,7 @@ import {
   type ReadPartsOutput,
   type ReadPdfOutput,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type {
   ToolExecutionContext,
   ToolExecutionModelContext,

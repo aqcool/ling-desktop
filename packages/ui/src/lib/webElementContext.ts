@@ -2,7 +2,7 @@ import type {
   PageElementRect,
   PageElementSnapshot,
   PageElementStyleSummary,
-} from "@zcode/design-runtime";
+} from "@ling/design-runtime";
 
 export const WEB_ELEMENT_CONTEXT_ADD_TO_CHAT_EVENT = "zcode:web-element-context-add-to-chat";
 export const WEB_ELEMENT_CONTEXT_REMOVE_FROM_CHAT_EVENT =

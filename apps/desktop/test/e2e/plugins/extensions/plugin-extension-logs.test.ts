@@ -15,7 +15,7 @@ import {
   TID_EXTENSION_LOGS_ROW,
   TID_EXTENSION_LOGS_SOURCE_FILTER,
   TID_SIDE_PANE_EXTENSION_LOGS_ITEM,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { DEFAULT_WORKSPACE, clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart-runtime";
 import {

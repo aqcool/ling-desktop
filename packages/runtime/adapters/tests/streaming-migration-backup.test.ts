@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
-import { sqliteMigrations } from "@zcode/shared/sqlite-migrations";
+import { sqliteMigrations } from "@ling/shared/sqlite-migrations";
 
 const roots: string[] = [];
 const databases: DatabaseSync[] = [];

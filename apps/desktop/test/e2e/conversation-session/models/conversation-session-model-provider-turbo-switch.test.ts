@@ -1,5 +1,5 @@
-import { ModelConfig, ProviderConfig } from "@zcode/provider";
-import { NodePersonalProviderConfigRepository } from "@zcode/provider-node";
+import { ModelConfig, ProviderConfig } from "@ling/provider";
+import { NodePersonalProviderConfigRepository } from "@ling/provider-node";
 import { clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 import {
   selectUpstreamProviderModelById,

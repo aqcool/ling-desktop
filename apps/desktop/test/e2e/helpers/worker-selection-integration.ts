@@ -9,15 +9,15 @@ import {
   createAccountProviderConfigSnapshot,
   createFailClosedAccountProviderConfigSnapshot,
   type ModelSelectionViewInput,
-} from "@zcode/provider";
-import { NodeProviderRegistryRuntime, createNodeModelSelectionFacade } from "@zcode/provider-node";
+} from "@ling/provider";
+import { NodeProviderRegistryRuntime, createNodeModelSelectionFacade } from "@ling/provider-node";
 import {
   createZCodeAgentService,
   createZCodeTaskServiceAdapter,
   getDataBaseDir,
   setDataBaseDir,
-} from "@zcode/services/node";
-import { BUILTIN_MODEL_PROVIDER_IDS } from "@zcode/shared";
+} from "@ling/services/node";
+import { BUILTIN_MODEL_PROVIDER_IDS } from "@ling/shared";
 import { TaskIndexRepo } from "../../../../../packages/services/src/session/taskIndexRepo.js";
 import { createZCodeTaskIndexSyncer } from "../../../../../packages/services/src/zcode-agent/zcodeTaskIndexSyncer.js";
 import { getE2EAppDataPaths } from "./desktop-app.js";

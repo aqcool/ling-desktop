@@ -17,7 +17,7 @@ import {
   type SessionStorePort,
   type SessionTaskType,
   type ToolArtifactStorePort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestModelSelection } from "./test-model-selection.js";

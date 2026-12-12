@@ -13,8 +13,8 @@ import {
   type PluginSecretValue,
   type PluginSecretsFile,
   type PluginSecretsScope,
-} from "@zcode/adapters/config";
-import type { Logger, PluginDiagnostic, PluginMetadata } from "@zcode/contracts";
+} from "@ling/adapters/config";
+import type { Logger, PluginDiagnostic, PluginMetadata } from "@ling/contracts";
 
 const PLUGIN_SECRETS_UNREADABLE_CODE = "plugin_secrets_unreadable";
 const PLUGIN_SECRETS_UNREADABLE_MESSAGE =
@@ -22,7 +22,7 @@ const PLUGIN_SECRETS_UNREADABLE_MESSAGE =
 
 type PluginOptionValues = Record<string, PluginSecretValue>;
 
-export { resolvePluginSecretsPath } from "@zcode/adapters/config";
+export { resolvePluginSecretsPath } from "@ling/adapters/config";
 
 /** 读取私有文件并叠加到配置视图。读不出时按空处理，返回不含值的诊断。 */
 export async function withPluginSecrets(

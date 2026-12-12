@@ -1,14 +1,14 @@
 import { WebSocket, type RawData } from "ws";
-import { RemoteServiceAccess } from "@zcode/client";
-import { ChannelClient, Emitter, SocketProtocol, VSBuffer, type ISocket } from "@zcode/rpc";
-import type { IServiceAccessor } from "@zcode/services";
+import { RemoteServiceAccess } from "@ling/client";
+import { ChannelClient, Emitter, SocketProtocol, VSBuffer, type ISocket } from "@ling/rpc";
+import type { IServiceAccessor } from "@ling/services";
 import {
   ZCODE_RPC_HOST_CAPABILITY_HEADER,
   serverRemoteHostCapabilitySchema,
   serverRemoteInfoSchema,
   type ServerConnectOptions,
   type ServerRemoteInfo,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   connectWebSocketOverDuplex,
   createReusableDuplexHttpAgent,

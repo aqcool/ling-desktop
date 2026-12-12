@@ -1,4 +1,4 @@
-import type { TurnInputIntentMetadata } from "@zcode/contracts";
+import type { TurnInputIntentMetadata } from "@ling/contracts";
 
 const QUOTE_COMMENT_GUIDANCE =
   "Each conversation_quote item with a `comment` field is a user annotation on that exact quoted text: treat the comment as the user's question or instruction about that passage. An `agent` field names the subagent that produced the quoted text.";

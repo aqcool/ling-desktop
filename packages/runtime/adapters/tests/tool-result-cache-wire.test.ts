@@ -1,7 +1,7 @@
 import { piReply } from "./pi-wire.js";
 import { wireProvider, wireResult } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
-import type { ModelInputMessage } from "@zcode/contracts";
+import type { ModelInputMessage } from "@ling/contracts";
 
 const cases = [
   { count: 1, cachedIndex: 0, failed: false },

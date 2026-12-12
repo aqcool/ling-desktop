@@ -6,7 +6,7 @@ import type {
   ChromeBrowserDataImportError,
   ChromeBrowserDataImportResult,
   EmbeddedBrowserDataClearResult,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   importChromeCookies,
   type ChromeCookieDatabaseBackup,

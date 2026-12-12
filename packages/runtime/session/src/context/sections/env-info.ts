@@ -3,7 +3,7 @@
 // ============================================================
 
 import type { ContextSection, EnvInfo } from "../types.js";
-import { WINDOWS_CMD_SHELL_DISPLAY_NAME, type Model } from "@zcode/contracts";
+import { WINDOWS_CMD_SHELL_DISPLAY_NAME, type Model } from "@ling/contracts";
 import { estimateTokens } from "../utils.js";
 import { buildDesktopContextContent } from "./desktop.js";
 

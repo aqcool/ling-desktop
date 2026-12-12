@@ -1,14 +1,14 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium, type Browser, type Page } from "playwright-core";
-import { ServiceChannels } from "@zcode/shared";
-import type { ProjectTask, ProjectTree } from "@zcode/services";
+import { ServiceChannels } from "@ling/shared";
+import type { ProjectTask, ProjectTree } from "@ling/services";
 import {
   TID_TASK_ARCHIVE,
   TID_TASK_ITEM,
   TID_V4_SESSION_PANE,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
 import {
   buildReadonlyToolPrompt,

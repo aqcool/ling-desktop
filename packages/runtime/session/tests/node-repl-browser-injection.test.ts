@@ -5,8 +5,8 @@ import type {
   BrowserControlPort,
   BrowserCommandResult,
   ToolArtifactStorePort,
-} from "@zcode/contracts";
-import type { JsOutput } from "@zcode/contracts";
+} from "@ling/contracts";
+import type { JsOutput } from "@ling/contracts";
 
 const IAB = {
   id: "iab-runtime-1",

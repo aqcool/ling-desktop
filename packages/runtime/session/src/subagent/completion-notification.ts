@@ -3,7 +3,7 @@ import {
   type ModelUsage,
   type SubagentResultMeta,
   type SubagentStopOptions,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { formatTaskNotification } from "../runtime-task/notification.js";
 
 export type LocalAgentTaskNotificationStatus = "completed" | "failed" | "killed";

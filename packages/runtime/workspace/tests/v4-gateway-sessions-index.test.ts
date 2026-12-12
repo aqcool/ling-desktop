@@ -13,13 +13,13 @@ import type {
   SessionId,
   TraceId,
   TurnId,
-} from "@zcode/contracts";
-import { SessionEventType } from "@zcode/contracts";
+} from "@ling/contracts";
+import { SessionEventType } from "@ling/contracts";
 import type {
   ConversationTopicFrame,
   SessionSummary,
   SessionsIndexTopicFrame,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { ConversationV4Gateway } from "../src/zcode-protocol-v4/index.js";
 
 type AnyFrame = ConversationTopicFrame | SessionsIndexTopicFrame;

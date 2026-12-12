@@ -6,10 +6,10 @@ import {
   type ModelProperties,
   type ModelStreamEvent,
   type ModelTextRequest,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { TestPiModelAdapter } from "./test-provider-config.js";
 import { createTestModelProperties } from "./test-model-format.js";
-import type { ZhipuAccountMode } from "@zcode/provider";
+import type { ZhipuAccountMode } from "@ling/provider";
 
 type TestModelTextRequest = ModelTextRequest & {
   modelRequestSessionFeatures?: ModelInvocationContext["modelRequestSessionFeatures"];

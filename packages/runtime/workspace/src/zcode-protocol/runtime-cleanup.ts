@@ -1,6 +1,6 @@
-import type { Logger, McpPort } from "@zcode/contracts";
-import type { McpConnectionPool } from "@zcode/adapters/mcp";
-import type { SqliteSessionStore } from "@zcode/adapters/storage";
+import type { Logger, McpPort } from "@ling/contracts";
+import type { McpConnectionPool } from "@ling/adapters/mcp";
+import type { SqliteSessionStore } from "@ling/adapters/storage";
 import { closeSessionStore } from "../app/session-store.js";
 import type { NodeReplBrowserBroker } from "../app/node-repl-browser-broker.js";
 import type { ZCodeProtocolAgentServer } from "./server.js";

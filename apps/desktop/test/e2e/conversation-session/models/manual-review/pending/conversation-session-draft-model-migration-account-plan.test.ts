@@ -1,7 +1,7 @@
 // DMM-09：账号套餐草稿的迁移按当前有效连接判定，规格见 docs/chat/draft-model-migration.md。
 // 原选择保存为个人 Coding Plan，当前连接为团队套餐；View 把有效 Provider 对应到团队套餐，
 // 迁移后仍保留原 providerId，请求按当前连接发出。规则经 team mock 的 client/configs 下发。
-import { BUILTIN_MODEL_PROVIDER_IDS } from "@zcode/shared";
+import { BUILTIN_MODEL_PROVIDER_IDS } from "@ling/shared";
 import {
   TID_CHAT_MODEL_GUIDE,
   TID_MODEL_PROVIDER_CONNECTION_MODE_ITEM,
@@ -11,7 +11,7 @@ import {
   TID_SETTINGS_SECTION_NAV,
   TID_TASK_SETTINGS_BUTTON,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   clearAppData,
   clickTestIdByDom,

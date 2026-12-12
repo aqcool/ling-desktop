@@ -24,7 +24,7 @@ import {
   type SessionInfo,
   type SessionStorePort,
   type TodoItem,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { formatTaskNotification } from "../src/runtime-task/notification.js";
 import {
   formatLocalAgentTaskNotification,

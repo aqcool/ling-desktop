@@ -11,7 +11,7 @@ import {
   type ExecutionPort,
   type HttpClientPort,
   type PermissionBrokerRequest,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { PermissionService, defaultPermissionConfig } from "../src/permission/service.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestModelFactory } from "./test-runtime-model.js";

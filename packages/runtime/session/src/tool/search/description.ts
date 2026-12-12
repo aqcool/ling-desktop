@@ -6,7 +6,7 @@ import {
   type ResolvedToolSearchMode,
   type ToolSearchMcpDelta,
   type ToolSearchRetractionCause,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { isMcpToolName } from "../../mcp/name.js";
 import { renderMcpStatus } from "./mcp-diagnostics.js";
 

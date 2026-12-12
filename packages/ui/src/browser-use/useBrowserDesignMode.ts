@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { IFileService } from "@zcode/services";
-import { browserPreviewSourceUrl } from "@zcode/shared";
+import type { IFileService } from "@ling/services";
+import { browserPreviewSourceUrl } from "@ling/shared";
 import {
   buildCssVariableTweakControls,
   DESIGN_PAGE_LIMITS,
@@ -12,7 +12,7 @@ import {
   type DesignRuntimeEvent,
   type DesignSelectedElement,
   type PageElementRect,
-} from "@zcode/design-runtime";
+} from "@ling/design-runtime";
 import {
   DESIGN_STYLE_CSS_NAMES,
   toDesignPageKey,

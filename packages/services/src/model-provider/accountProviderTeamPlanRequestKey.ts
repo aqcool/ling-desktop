@@ -6,7 +6,7 @@ import {
   resolveZaiBusinessBaseUrl,
   type ZCodeAccountAccess,
   type ProviderFamilyDomain,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   isSameOAuthAccountMaterial,
   type OAuthAccountMaterial,

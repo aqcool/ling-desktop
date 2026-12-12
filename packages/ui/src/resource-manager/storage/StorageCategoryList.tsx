@@ -1,12 +1,12 @@
 import { ChevronRight } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { type StorageCategoryId } from "@zcode/shared";
+import { type StorageCategoryId } from "@ling/shared";
 import {
   TID_RESOURCE_MANAGER_STORAGE_CATEGORY_CLEAN,
   TID_RESOURCE_MANAGER_STORAGE_CATEGORY_ROW,
   TID_RESOURCE_MANAGER_STORAGE_CATEGORY_SIZE,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { ActionButton, Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { formatBytes } from "@/resource-manager/resourceUsageView.js";

@@ -1,5 +1,5 @@
 import { wireProvider, wireResult } from "./pi-capture.js";
-import { ModelErrorCode } from "@zcode/contracts";
+import { ModelErrorCode } from "@ling/contracts";
 import { describe, expect, it } from "vitest";
 import { AiSdkModelAdapterError } from "../src/model/errors.js";
 import { piHistory } from "./pi-capture.js";

@@ -1,4 +1,4 @@
-import { completeNewModelSelection } from "@zcode/provider";
+import { completeNewModelSelection } from "@ling/provider";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   useBaseWorkspaceServices,
@@ -15,13 +15,13 @@ import {
 import { buildRegistryModelSelectGroups } from "@/lib/modelSelectionGroups.js";
 import { decodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
 import { logger } from "@/logger.js";
-import type { ModelSelectionView, ProviderSettingsView } from "@zcode/services";
+import type { ModelSelectionView, ProviderSettingsView } from "@ling/services";
 import {
   parseRemoteWorkspaceIdentity,
   resolveModelProviderFamilySpecByProviderId,
   type ProviderFamilyConnectionSelection,
   type ZCodeProvider,
-} from "@zcode/shared";
+} from "@ling/shared";
 
 export function useComposerConnectionSwitch({
   workspacePath,

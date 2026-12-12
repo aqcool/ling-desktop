@@ -1,4 +1,4 @@
-import { mcpConfigKey } from "@zcode/contracts";
+import { mcpConfigKey } from "@ling/contracts";
 import type {
   Logger,
   McpCallToolOptions,
@@ -14,7 +14,7 @@ import type {
   McpToolCallResult,
   McpToolDescriptor,
   McpWaitForServerOptions,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { randomUUID } from "node:crypto";
 import type { McpProcessRegistry } from "./process-registry.js";
 

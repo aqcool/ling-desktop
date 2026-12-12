@@ -133,13 +133,13 @@ describe("desktop E2E build cache", () => {
     writeFileSync(
       resolve(ROOT, "apps/desktop/package.json"),
       JSON.stringify({
-        dependencies: { "@zcode/server": "workspace:*" },
+        dependencies: { "@ling/server": "workspace:*" },
         name: "@ling/desktop",
       }),
     );
     writeFileSync(
       resolve(ROOT, "packages/server/package.json"),
-      JSON.stringify({ name: "@zcode/server" }),
+      JSON.stringify({ name: "@ling/server" }),
     );
     writeFileSync(resolve(ROOT, "apps/desktop/src/main.ts"), "export const desktop = 1;\n");
     writeFileSync(resolve(ROOT, "packages/server/src/index.ts"), "export const server = 1;\n");

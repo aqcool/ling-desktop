@@ -7,7 +7,7 @@ import type {
   BrowserControlListInput,
   BrowserControlPort,
   BrowserErrorCode,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { Browser, BrowserContextOptions } from "playwright-core";
 import { createManagedCdpDescriptor } from "./descriptor.js";
 import {

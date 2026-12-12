@@ -7,7 +7,7 @@ import { pipeline } from "node:stream/promises";
 import { brotliCompressSync, gzipSync, zstdCompressSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ZipFile } from "yazl";
-import { NodeExecutionAdapter, resolveEffectiveBashShellSelection } from "@zcode/adapters/exec";
+import { NodeExecutionAdapter, resolveEffectiveBashShellSelection } from "@ling/adapters/exec";
 import {
   createSessionId,
   createTraceId,
@@ -15,8 +15,8 @@ import {
   type BashOutput,
   type EmbeddedSearchBackend,
   windowsPathToGitBashPath,
-} from "@zcode/contracts";
-import { builtInTools, type ToolExecutionContext } from "@zcode/session-runtime";
+} from "@ling/contracts";
+import { builtInTools, type ToolExecutionContext } from "@ling/session-runtime";
 import { resolveDefaultEmbeddedSearchBackend } from "../src/app/embedded-search-backend.js";
 
 const bfsPath = process.env.ZCODE_BFS_BINARY;

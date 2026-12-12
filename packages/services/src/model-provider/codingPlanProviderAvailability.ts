@@ -9,7 +9,7 @@ import {
   type ApiClient,
   type ProviderFamilyDomain,
   type ProviderFamilyConnectionSelectionSettings,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type {
   OAuthAccountMaterial,
   OAuthStartPlanMaterial,

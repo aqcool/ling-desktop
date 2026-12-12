@@ -1,11 +1,11 @@
-import type { RequestVerificationReason } from "@zcode/shared";
+import type { RequestVerificationReason } from "@ling/shared";
 import type {
   ModelProperties,
   ModelRequestAuth,
   ModelTextRequest,
   TraceContext,
-} from "@zcode/contracts";
-import type { ZCodeProviderAccountAccess } from "@zcode/shared";
+} from "@ling/contracts";
+import type { ZCodeProviderAccountAccess } from "@ling/shared";
 import type { PiResolvedModel } from "./model-execution.js";
 
 export type ResolvedPiModel = PiResolvedModel & {

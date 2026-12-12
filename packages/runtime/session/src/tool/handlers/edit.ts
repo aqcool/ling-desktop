@@ -26,7 +26,7 @@ import {
   type FileSystemReadTextResult,
   type FileSystemStatResult,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createStructuredPatch } from "../diff.js";
 import { stampMemoryOriginSessionId } from "../../memory/origin-session.js";
 import { isWorkflowDraftPath } from "../../permission/workflow-draft-path.js";

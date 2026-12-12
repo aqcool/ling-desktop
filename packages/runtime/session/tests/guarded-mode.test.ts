@@ -4,7 +4,7 @@ import {
   inheritPermissionMode,
   restrictPermissionMode,
   type CollaborationMode,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { PermissionService } from "../src/permission/service.js";
 import { bashToolEntry } from "../src/tool/handlers/bash.js";
 

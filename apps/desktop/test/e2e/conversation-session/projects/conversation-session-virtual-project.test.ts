@@ -8,7 +8,7 @@ import {
 } from "#e2e/helpers/remote-project-handoff-probe";
 import { openWorkspaceDraftFromSidebar } from "#e2e/helpers/workspace-agent-warmup";
 import { setRendererViewport, clearRendererViewport } from "#e2e/helpers/renderer-viewport";
-import type { VirtualProject } from "@zcode/services";
+import type { VirtualProject } from "@ling/services";
 import { selectNativeProjectDirectories } from "#e2e/helpers/project-sidebar";
 import { openScopeProjectSubmenu } from "#e2e/helpers/settings-scope-menu";
 import { spawn } from "node:child_process";
@@ -16,7 +16,7 @@ import { once } from "node:events";
 import { join, basename, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { ServiceChannels } from "@zcode/shared";
+import { ServiceChannels } from "@ling/shared";
 import {
   TID_TASK_SETTINGS_BUTTON,
   TID_TASK_ITEM,
@@ -26,7 +26,7 @@ import {
   TID_SETTINGS_SECTION_NAV,
   TID_SETTINGS_BACK_BUTTON,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   clearAppData,
   setInputValueByTestIdDom,

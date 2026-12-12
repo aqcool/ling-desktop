@@ -4,7 +4,7 @@
  */
 import { ActionButton } from "@/components/ui/button.js";
 import { ChevronRight } from "lucide-react";
-import type { ResourceUsageProcess } from "@zcode/shared";
+import type { ResourceUsageProcess } from "@ling/shared";
 import { cn } from "@/components/lib/utils.js";
 import { formatBytes, formatPercent, type ResourceUsageGroupView } from "./resourceUsageView.js";
 

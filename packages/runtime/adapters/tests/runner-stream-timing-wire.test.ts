@@ -3,8 +3,8 @@ import {
   runWithModelInvocationContext,
   type ModelNetworkStatusEvent,
   type ModelStreamEvent,
-} from "@zcode/contracts";
-import { calculateOutputTps } from "@zcode/shared";
+} from "@ling/contracts";
+import { calculateOutputTps } from "@ling/shared";
 import { createProviderBusinessErrorFetch } from "../src/model/model-execution.js";
 import { TestPiModelAdapter, TestProviderConfigFixture } from "./test-provider-config.js";
 

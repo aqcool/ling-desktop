@@ -1,9 +1,9 @@
-import type { HostQuitBlocker } from "@zcode/shared";
+import type { HostQuitBlocker } from "@ling/shared";
 import {
   createSystemCredentialCipher,
   executeCredentialCipherRequest,
-} from "@zcode/shared/credential-security";
-import { getCredentialsFilePath } from "@zcode/services/node";
+} from "@ling/shared/credential-security";
+import { getCredentialsFilePath } from "@ling/services/node";
 import { bindAppControlNavigationHost } from "#src/app-control-navigation/main.js";
 /* eslint-disable max-lines -- host process 统一处理 main↔host 生命周期、日志、ZCode Agent，拆分前先保持跨进程消息收口。 */
 import {
@@ -24,12 +24,12 @@ import {
   InternalChannels,
   RUNTIME_ZCODE_DEBUG,
   ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type {
   PluginSandboxHandle,
   PluginSandboxRegisterRequestPayload,
   PluginSandboxRegisterResultPayload,
-} from "@zcode/shared/mcp-apps";
+} from "@ling/shared/mcp-apps";
 import type { UtilityProcess as ElectronUtilityProcess, MessagePortMain } from "electron";
 import {
   app,

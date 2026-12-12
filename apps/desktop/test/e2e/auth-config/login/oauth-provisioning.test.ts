@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { createInterface } from "node:readline";
 import { z } from "zod";
-import { providerProvisioningEnvelopeSchema } from "@zcode/shared";
+import { providerProvisioningEnvelopeSchema } from "@ling/shared";
 
 const KEYS = [
   "oauth:active_provider",

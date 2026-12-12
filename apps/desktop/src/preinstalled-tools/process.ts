@@ -3,13 +3,13 @@ import {
   mainToPreinstalledToolsSchema,
   type MainToPreinstalledToolsMessage,
   type PreinstalledToolsToMainMessage,
-} from "@zcode/shared/preinstalled-tools";
+} from "@ling/shared/preinstalled-tools";
 import {
   createSettingService,
   createHostApiNetworkTransport,
   createServiceLogger,
   setDataBaseDir,
-} from "@zcode/services/node";
+} from "@ling/services/node";
 import { PreinstalledToolsCoordinator } from "@desktop/preinstalled-tools/coordinator.js";
 
 declare const __ZCODE_PREINSTALL_TEST_BUILD__: boolean;

@@ -10,7 +10,7 @@ import { sessionControlForRuntime } from "../../src/tool/session-control/contrac
 import { buildToolExposure, buildToolSearchAnnouncement } from "../../src/tool/search/exposure.js";
 import { createTestRuntimeModel } from "../test-runtime-model.js";
 import type { ToolExecutionContext } from "../../src/tool/types.js";
-import type { AppSessionControl, CliSessionControl } from "@zcode/session-control/contracts";
+import type { AppSessionControl, CliSessionControl } from "@ling/session-control/contracts";
 
 const rootSession = { kind: "cli" as const, workspacePath: "/workspace", sessionId: "caller" };
 const target = { ...rootSession, sessionId: "sess_target" };

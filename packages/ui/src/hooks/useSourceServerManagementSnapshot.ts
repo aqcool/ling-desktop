@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { SourceServerManagementSnapshot } from "@zcode/shared";
-import type { ISourceServerManagementService } from "@zcode/services";
+import type { SourceServerManagementSnapshot } from "@ling/shared";
+import type { ISourceServerManagementService } from "@ling/services";
 
 export function useSourceServerManagementSnapshot(
   management: ISourceServerManagementService | undefined,

@@ -192,7 +192,7 @@ CI job 使用 macOS shell runner 在宿主机上执行桌面端 WDIO Electron E2
 ```bash
 E2E_PROVIDER_HTTP_MODE=replay \
 ZCODE_E2E_SPEC='./test/e2e/conversation-session/**/*.test.ts,./test/e2e/workspace/files/workspace-file-tree-refresh.test.ts' \
-pnpm --filter @zcode/e2e-report build:node
+pnpm --filter @ling/e2e-report build:node
 
 E2E_PROVIDER_HTTP_MODE=replay \
 ZCODE_E2E_SPEC='./test/e2e/conversation-session/**/*.test.ts,./test/e2e/workspace/files/workspace-file-tree-refresh.test.ts' \

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { SessionDeletionSnapshot, SessionId, SessionStorePort } from "@zcode/contracts";
-import type { SessionDataFilesPort } from "@zcode/adapters/storage";
+import type { SessionDeletionSnapshot, SessionId, SessionStorePort } from "@ling/contracts";
+import type { SessionDataFilesPort } from "@ling/adapters/storage";
 import {
   v4SessionDeletionParamsSchema,
   v4SessionDeletionExecuteParamsSchema,
@@ -11,7 +11,7 @@ import {
   type V4SessionDeletionExecuteParams,
   type V4SessionDeletionPreview,
   type V4SessionDeletionResult,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { createSessionResidentPoolHost, deactivateSessionRecord } from "../session-residency.js";
 import { parseParams, type ZCodeProtocolAgentServerContext } from "../server-types.js";
 

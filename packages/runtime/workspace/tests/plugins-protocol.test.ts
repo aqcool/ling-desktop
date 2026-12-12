@@ -1,7 +1,7 @@
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { PluginLoadOutcome } from "@zcode/contracts";
+import type { PluginLoadOutcome } from "@ling/contracts";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // 协议 handler 只从 workspace 推导 storageRoot，user config 仍解析到 ~/.zcode/cli/config.json
@@ -37,7 +37,7 @@ import {
   zcodePluginsCancelOperationResultSchema,
   zcodePluginsSetEnabledParamsSchema,
   zcodePluginsValidateResultSchema,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { getCliStorageRoot, getPluginStorageRoot } from "../src/app/paths.js";
 import { installZCodeMarketplacePlugin, resolveZCodePlugins } from "../src/plugins.js";
 import { createOfficialPluginPreparation } from "../src/app/bundled-plugins.js";

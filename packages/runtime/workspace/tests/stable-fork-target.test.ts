@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { MessageWithParts, SessionGoal, SessionStorePort } from "@zcode/contracts";
-import { getConversationModelOnlyTurnTriggerSource } from "@zcode/shared";
+import type { MessageWithParts, SessionGoal, SessionStorePort } from "@ling/contracts";
+import { getConversationModelOnlyTurnTriggerSource } from "@ling/shared";
 import { ProductProjection } from "../src/zcode-protocol-v4/product-projection.js";
 import { synthesizeEventsFromMessages } from "../src/zcode-protocol-v4/transcript-hydration.js";
 import { resolveStableForkTargetFromTranscript } from "../src/zcode-protocol-v4/stable-fork-target.js";

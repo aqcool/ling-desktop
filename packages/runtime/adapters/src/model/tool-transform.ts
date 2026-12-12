@@ -1,4 +1,4 @@
-import { ModelErrorCode, type JsonSchema, type ModelToolContract } from "@zcode/contracts";
+import { ModelErrorCode, type JsonSchema, type ModelToolContract } from "@ling/contracts";
 import { AiSdkModelAdapterError } from "./errors.js";
 import { isAnthropicFirstPartyModelId, toStrictToolSchema } from "./strict-tool-schema.js";
 

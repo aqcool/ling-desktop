@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { TID_EXTENSION_COMPOSER_STATUS } from "@zcode/shared/test-ids";
+import { TID_EXTENSION_COMPOSER_STATUS } from "@ling/shared/test-ids";
 import { Button } from "@/components/ui/button.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

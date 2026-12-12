@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { InProcessComputerUseBroker } from "@zcode/zcode-cua/broker/in-process";
-import { BROKER_SOCKET_ENV, IN_PROCESS_BROKER_SOCKET } from "@zcode/zcode-cua/broker/socketPath";
+import type { InProcessComputerUseBroker } from "@ling/zcode-cua/broker/in-process";
+import { BROKER_SOCKET_ENV, IN_PROCESS_BROKER_SOCKET } from "@ling/zcode-cua/broker/socketPath";
 import {
   ZCODE_CUA_BROKER_SOCKET_ENV_KEY,
   ZCODE_CUA_IN_PROCESS_BROKER_SOCKET,
-} from "@zcode/shared/runtime-env";
+} from "@ling/shared/runtime-env";
 import {
   captureComputerUseRuntimeFromEnvironment,
   createInProcessComputerUseRuntime,

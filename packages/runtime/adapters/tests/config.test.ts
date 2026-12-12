@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Logger, LoggerFactory } from "@zcode/contracts";
-import { withFileLock } from "@zcode/shared/node";
+import type { Logger, LoggerFactory } from "@ling/contracts";
+import { withFileLock } from "@ling/shared/node";
 import {
   createConfig,
   createConfigWithPluginMigrations,
@@ -30,8 +30,8 @@ vi.mock("../src/config/file-config.adapter.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../src/config/file-config.adapter.js")>();
   return { ...actual, loadFileConfig: vi.fn(actual.loadFileConfig) };
 });
-vi.mock("@zcode/shared/node", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@zcode/shared/node")>();
+vi.mock("@ling/shared/node", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@ling/shared/node")>();
   return { ...actual, withFileLock: vi.fn(actual.withFileLock) };
 });
 

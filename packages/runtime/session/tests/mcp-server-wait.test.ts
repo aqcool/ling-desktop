@@ -7,7 +7,7 @@ import {
   type McpServerToolSnapshot,
   type ModelRequest,
   toolSearchNameForMode,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
 import type { ToolExecutionContext } from "../src/tool/types.js";
 import {

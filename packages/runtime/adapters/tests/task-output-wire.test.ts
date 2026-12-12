@@ -6,7 +6,7 @@ import {
   TaskOutputInputJsonSchema,
   TaskOutputResultJsonSchema,
   type ModelToolContract,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { describe, expect, it } from "vitest";
 import type { ResolvedPiModel } from "../src/model/runner-runtime.js";
 import { createTestModelProperties } from "./test-model-format.js";

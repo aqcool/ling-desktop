@@ -1,4 +1,4 @@
-import type { PluginLoadOutcome } from "@zcode/contracts";
+import type { PluginLoadOutcome } from "@ling/contracts";
 import type { PluginStartupBudget, PluginStartupBudgetOptions } from "./contract.js";
 
 function fallback(): PluginLoadOutcome {

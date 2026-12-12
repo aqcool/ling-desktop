@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { createSessionId } from "@zcode/contracts";
+import { createSessionId } from "@ling/contracts";
 import { createRegistryBackedTestApp } from "../helpers/registry-backed-test-app.js";
 
 import { cleanup, fixture, answer } from "./runtime-fixture.js";

@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import type { IPluginManagementService } from "@zcode/services";
+import type { IPluginManagementService } from "@ling/services";
 import { createPluginManagementStore } from "@/store/pluginManagementStore.js";
 import { PluginStoreCard } from "@/settings/PluginStoreCard.js";
 import { buildStoreItems } from "@/settings/pluginStoreListing.js";

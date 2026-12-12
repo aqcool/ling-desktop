@@ -1,5 +1,5 @@
-import type { McpAppProvidedToolDefinition, McpAppProvidedToolExecutor } from "@zcode/session-runtime";
-import type { McpAppsAppToolCallRequest } from "@zcode/shared/mcp-apps";
+import type { McpAppProvidedToolDefinition, McpAppProvidedToolExecutor } from "@ling/session-runtime";
+import type { McpAppsAppToolCallRequest } from "@ling/shared/mcp-apps";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { McpUiAppToolRegistry } from "./appTools.js";
 import { createExampleSessionAccess } from "./contract.example.js";

@@ -13,13 +13,13 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { CoreErrorType, createSessionId, createToolCallId, createTraceId } from "@zcode/contracts";
+import { CoreErrorType, createSessionId, createToolCallId, createTraceId } from "@ling/contracts";
 import type {
   BashOutput,
   ExecutionPort,
   ExecutionRequest,
   ExecutionShellSelection,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { NodeExecutionAdapter } from "../../adapters/src/exec/node-execution-adapter.js";
 import { resolveWindowsGitBashShell } from "../../adapters/src/exec/bash-shell-provider.js";
 import { PermissionService } from "../src/permission/service.js";

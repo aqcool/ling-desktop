@@ -1,9 +1,9 @@
 import {
   createDefaultFileWorkspaceHookTrustStore,
-} from "@zcode/adapters/storage";
-import { resolveWorkspaceHookTrustIdentityForWorkspace } from "@zcode/adapters/config";
-import { isRemoteWorkspaceIdentity } from "@zcode/shared";
-import { readWorkspaceHookScriptState } from "@zcode/shared/workspace-hook-discovery";
+} from "@ling/adapters/storage";
+import { resolveWorkspaceHookTrustIdentityForWorkspace } from "@ling/adapters/config";
+import { isRemoteWorkspaceIdentity } from "@ling/shared";
+import { readWorkspaceHookScriptState } from "@ling/shared/workspace-hook-discovery";
 import {
   InMemoryWorkspaceHookPolicyProvider,
   WorkspaceHookTrustCoordinator,
@@ -13,21 +13,21 @@ import {
   type WorkspaceHookReviewTarget,
   type WorkspaceHookRuntimeAdmissionPort,
   type WorkspaceHookPolicyProvider,
-} from "@zcode/session-runtime";
-import { SessionEventType } from "@zcode/contracts";
+} from "@ling/session-runtime";
+import { SessionEventType } from "@ling/contracts";
 import type {
   Logger,
   SessionId,
   WorkspaceHookBundleSnapshot,
   WorkspaceHookPolicy,
   WorkspaceHookAdmissionUpdatedPayload,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type {
   WorkspaceHookReviewDecision,
   WorkspaceHookReviewRequestPayload,
   WorkspaceHookTrustRevokeTarget,
-} from "@zcode/shared/zcode-protocol-v4";
-import type { WorkspaceHookRuntimeRoot } from "@zcode/shared/workspace-hook-discovery";
+} from "@ling/shared/zcode-protocol-v4";
+import type { WorkspaceHookRuntimeRoot } from "@ling/shared/workspace-hook-discovery";
 import {
   WorkspaceHookReviewController,
   type WorkspaceHookReviewCommandResult,

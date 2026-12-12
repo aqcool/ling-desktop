@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { HttpClientPort, HttpClientRequest, HttpClientResponse } from "@zcode/contracts";
+import type { HttpClientPort, HttpClientRequest, HttpClientResponse } from "@ling/contracts";
 import {
   CliOAuthError,
   SHARED_ZCODE_CREDENTIAL_KEYS,

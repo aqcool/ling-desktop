@@ -1,9 +1,9 @@
 import { createGenUiPage } from "../../../../packages/ui/src/gen-ui/adapters/page.js";
 import { registerPluginUiSessionActions } from "../../../../packages/ui/src/plugin-ui/hostPrimitives.js";
 import type { GenUiPage } from "../../../../packages/ui/src/gen-ui/contract.js";
-import type { IGenUiService } from "@zcode/services";
-import type { GenUiStateChange } from "@zcode/shared/gen-ui";
-import type { PluginSandboxPortsEvent } from "@zcode/shared/mcp-apps";
+import type { IGenUiService } from "@ling/services";
+import type { GenUiStateChange } from "@ling/shared/gen-ui";
+import type { PluginSandboxPortsEvent } from "@ling/shared/mcp-apps";
 const harness = (window as any).harness;
 let portListener: ((event: PluginSandboxPortsEvent) => void) | undefined;
 let stateListener: ((event: GenUiStateChange) => void) | undefined;

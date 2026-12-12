@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { isE2EHomeDirName } from "#e2e/helpers/e2e-runtime-paths";
-import { ServiceChannels } from "@zcode/shared";
-import type { ProjectTask, ProjectTree, VirtualProject } from "@zcode/services";
+import { ServiceChannels } from "@ling/shared";
+import type { ProjectTask, ProjectTree, VirtualProject } from "@ling/services";
 import { clearAppData, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
 import {
   buildReadonlyToolPrompt,

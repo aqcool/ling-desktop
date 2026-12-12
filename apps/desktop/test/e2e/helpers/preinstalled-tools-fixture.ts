@@ -5,7 +5,7 @@ import { chmod, mkdir, mkdtemp, readFile, stat, writeFile, symlink } from "node:
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { create as createTar } from "tar";
-import { preinstalledToolsCatalogSchema } from "@zcode/shared/preinstalled-tools";
+import { preinstalledToolsCatalogSchema } from "@ling/shared/preinstalled-tools";
 
 const isWindows = process.platform === "win32";
 

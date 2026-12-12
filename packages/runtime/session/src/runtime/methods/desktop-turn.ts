@@ -17,7 +17,7 @@ import {
   type ToolCallId,
   type TraceContext,
 } from "../deps.js";
-import type { DesktopPiStream, ModelInputMessage, ModelToolContract } from "@zcode/contracts";
+import type { DesktopPiStream, ModelInputMessage, ModelToolContract } from "@ling/contracts";
 import type {
   CompactTimelineContext,
   DesktopPiCompaction,

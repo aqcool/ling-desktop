@@ -6,13 +6,13 @@ import {
   type ProviderSettingsFormProvider,
   type ProviderSettingsFormModel,
 } from "@/lib/providerSettingsFormTypes.js";
-import type { ModelConnectivityResult } from "@zcode/shared";
+import type { ModelConnectivityResult } from "@ling/shared";
 import {
   isApiKeyAccess,
   isSubscriptionOAuthAccess,
   type ProviderApiType,
   type SavePersonalModelDraftInput,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { logger } from "@/logger.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { Switch } from "@/components/ui/switch.js";

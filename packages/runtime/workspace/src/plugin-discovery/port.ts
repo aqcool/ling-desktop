@@ -4,8 +4,8 @@ import type {
   PluginDiscoveryContext,
   PluginDiscoveryPort,
   SuggestPluginInstallOutput,
-} from "@zcode/contracts";
-import { isDiscoverableOfficialPlugin } from "@zcode/shared";
+} from "@ling/contracts";
+import { isDiscoverableOfficialPlugin } from "@ling/shared";
 import { searchPluginCatalog } from "./search.js";
 
 export interface PluginDiscoveryDependencies {

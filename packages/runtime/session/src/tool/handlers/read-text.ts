@@ -8,7 +8,7 @@ import {
   type FileSystemReadTextRangeResult,
   type ReadTextOutput,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 import { estimateTokens } from "../../context/utils.js";
 import type { ToolBatchNotice } from "../types.js";

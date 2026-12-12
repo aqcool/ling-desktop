@@ -9,7 +9,7 @@ import type {
   OAuthTokenSet,
   OAuthUserProfile,
   ProviderFamilyDomain,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   BIGMODEL_PROVIDER_ID,
   isCredentialDecryptError,
@@ -20,7 +20,7 @@ import {
   isZaiOAuthProvider,
   isBuiltinOAuthProvider,
   resolveStartPlanFamilyFromOAuthProvider,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type { ICredentialService } from "../../credential/credential.js";
 import type { LocalCredentialService } from "#src/credential/credentialService.js";
 import { createServiceLogger } from "../../logger/serviceLogger.js";

@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useEffectEvent } from "react";
-import type { IServiceAccessor } from "@zcode/services";
-import type { FileEntry } from "@zcode/shared";
+import type { IServiceAccessor } from "@ling/services";
+import type { FileEntry } from "@ling/shared";
 import { FolderIcon, FolderSymlinkIcon } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
 import { ActionButton, Button } from "@/components/ui/button.js";

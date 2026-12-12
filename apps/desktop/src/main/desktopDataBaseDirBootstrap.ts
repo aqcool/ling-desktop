@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { setDataBaseDir } from "@zcode/services/node";
-import { ZCODE_CREDENTIALS_FILE_ENV } from "@zcode/shared/credential-security";
+import { setDataBaseDir } from "@ling/services/node";
+import { ZCODE_CREDENTIALS_FILE_ENV } from "@ling/shared/credential-security";
 
 export function resolveBootstrapSettingsFile(homePath: string = homedir()): string {
   return join(homePath, ".zcode", "v2", "setting.json");

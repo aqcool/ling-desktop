@@ -4,9 +4,9 @@ import {
   SESSION_ENTRY_MODEL_SELECTION,
   SkillNotFoundError,
   parseModelSelectionValue,
-} from "@zcode/contracts";
-import type { CollaborationMode, SubagentRunOptions, WorkspaceId } from "@zcode/contracts";
-import { inheritPermissionMode, restrictPermissionMode } from "@zcode/contracts";
+} from "@ling/contracts";
+import type { CollaborationMode, SubagentRunOptions, WorkspaceId } from "@ling/contracts";
+import { inheritPermissionMode, restrictPermissionMode } from "@ling/contracts";
 import {
   defaultScheduler,
   buildExploreAllowedTools,
@@ -26,7 +26,7 @@ import type {
   SkillPort,
   SubagentPort,
 } from "../deps.js";
-import { resolveExecutionState } from "@zcode/shared";
+import { resolveExecutionState } from "@ling/shared";
 import { AgentRuntime } from "../agent-runtime.js";
 import type { AgentRuntimeInternal } from "../internal.js";
 import { cloneModelSelection } from "../model-selection.js";

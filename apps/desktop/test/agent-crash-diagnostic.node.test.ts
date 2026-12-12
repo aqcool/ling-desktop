@@ -14,7 +14,7 @@ import {
   classifyAgentProcessExitCause,
   parseAgentProcessExitDiagnostic,
   redactAgentDiagnosticSecrets,
-} from "@zcode/shared/agent-crash-diagnostic";
+} from "@ling/shared/agent-crash-diagnostic";
 
 // 构造样本：长期运行的 Agent 在几小时前打印过一次 HTTP 429 失败对象，stderr 尾部 20 行
 // 只剩响应头逐行转储；值均为虚构。

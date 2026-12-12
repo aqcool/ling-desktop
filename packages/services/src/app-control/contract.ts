@@ -3,8 +3,8 @@ import type {
   AppScope,
   AppSessionRef,
   AppTrustedContext,
-} from "@zcode/session-control/contracts";
-import type { ConversationInputSource } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/session-control/contracts";
+import type { ConversationInputSource } from "@ling/shared/zcode-protocol-v4";
 import type { IProjectService, ProjectTree } from "#src/project/contract.js";
 import type { IZCodeTaskService } from "#src/index.js";
 import type { IZCodeAgentService, ZCodeAgentWorkspaceTarget } from "#src/zcode-agent/zcodeAgent.js";
@@ -27,7 +27,7 @@ export interface AppControlBinding extends ZCodeAgentWorkspaceTarget, AppControl
   uiTarget?: string;
   turnId?: string;
   callId?: string;
-  trace?: import("@zcode/shared").ZCodeProtocolTrace;
+  trace?: import("@ling/shared").ZCodeProtocolTrace;
 }
 
 /**

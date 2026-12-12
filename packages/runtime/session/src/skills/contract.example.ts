@@ -1,7 +1,7 @@
 /**
  * skill-live-catalog 标准调用示例：普通输入准备时，按当前快照与有效历史收集一条增量。
  */
-import type { SkillLoadOutcome } from "@zcode/contracts";
+import type { SkillLoadOutcome } from "@ling/contracts";
 import type { RuntimeMessageEntry } from "../agent/message-history.js";
 import { collectSkillsListingAttachment } from "./listing.js";
 

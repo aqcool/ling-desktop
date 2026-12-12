@@ -1,5 +1,5 @@
 import { Globe2Icon, MousePointer2Icon, Trash2Icon } from "lucide-react";
-import { TID_WEB_ELEMENT_CONTEXT_CHIP } from "@zcode/shared/test-ids";
+import { TID_WEB_ELEMENT_CONTEXT_CHIP } from "@ling/shared/test-ids";
 import type { AttachmentHoverCardContentProps } from "@/components/ai-elements/attachments.js";
 import { Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

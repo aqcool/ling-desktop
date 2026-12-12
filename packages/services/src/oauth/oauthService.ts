@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- OAuthService 集中维护 OAuth 会话生命周期和 provider 切换边界，当前 review 修复只收窄后台迁移写入条件。 */
 import { randomBytes } from "node:crypto";
-import { Emitter } from "@zcode/rpc";
+import { Emitter } from "@ling/rpc";
 import {
   ApiError,
   formatLogPrefix,
@@ -21,9 +21,9 @@ import {
   type OAuthUserProfile,
   type UserInfo,
   resolveJwtExpiration,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type { ICredentialService } from "../credential/credential.js";
-import type { CredentialFileGuard } from "@zcode/shared/node";
+import type { CredentialFileGuard } from "@ling/shared/node";
 import { createServiceLogger } from "../logger/serviceLogger.js";
 import { readApiJson } from "../providers/api/apiJson.js";
 import type { IOAuthService } from "./oauth.js";

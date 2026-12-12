@@ -18,7 +18,7 @@ import type {
   PiInstalledPackage,
   PiPackageScope,
   PiPackageUpdateInfo,
-} from "@zcode/services";
+} from "@ling/services";
 import type { DraftPluginUiOpenRequest } from "@/plugin-ui/contract.js";
 import type { CreateTaskRequest } from "@/app-shell/types.js";
 import { useServices } from "@/hooks/useServices.js";

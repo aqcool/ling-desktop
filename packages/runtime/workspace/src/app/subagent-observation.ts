@@ -4,10 +4,10 @@ import {
   type SessionEvent,
   type SessionId,
   type SessionStorePort,
-} from "@zcode/contracts";
-import { resolvePath, type ConfigResult } from "@zcode/adapters/config";
-import type { AgentRuntime } from "@zcode/session-runtime";
-import type { ZCodeSessionSubagentsResult } from "@zcode/shared";
+} from "@ling/contracts";
+import { resolvePath, type ConfigResult } from "@ling/adapters/config";
+import type { AgentRuntime } from "@ling/session-runtime";
+import type { ZCodeSessionSubagentsResult } from "@ling/shared";
 import { projectSessionTranscript, type SessionTranscriptMessage } from "../session-transcript.js";
 import {
   collectSubagentChildSessionIds,

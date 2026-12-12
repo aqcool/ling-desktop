@@ -2,10 +2,10 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createMcpAdapter } from "@zcode/adapters/mcp";
-import { NodeExecutionAdapter } from "@zcode/adapters/exec";
-import { createConfiguredHookRunner } from "@zcode/session-runtime";
-import { HookEventName, createSessionId, createTraceId, createTurnId } from "@zcode/contracts";
+import { createMcpAdapter } from "@ling/adapters/mcp";
+import { NodeExecutionAdapter } from "@ling/adapters/exec";
+import { createConfiguredHookRunner } from "@ling/session-runtime";
+import { HookEventName, createSessionId, createTraceId, createTurnId } from "@ling/contracts";
 
 const TIMEOUT_MS = 10000;
 

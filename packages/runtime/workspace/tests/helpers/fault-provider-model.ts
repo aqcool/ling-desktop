@@ -9,8 +9,8 @@
  * 会把回环请求劫走。
  */
 
-import { PiModelAdapter, type PiModelRetryOptions } from "@zcode/adapters/model";
-import type { ModelStatusSink } from "@zcode/contracts";
+import { PiModelAdapter, type PiModelRetryOptions } from "@ling/adapters/model";
+import type { ModelStatusSink } from "@ling/contracts";
 import {
   ModelConfig,
   ModelInputFormatConfig,
@@ -20,7 +20,7 @@ import {
   ProviderRegistry,
   type ModelSelection,
   type Provider,
-} from "@zcode/provider";
+} from "@ling/provider";
 import {
   ApiProviderModelRuntime,
   type RuntimeModelFactory,

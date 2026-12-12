@@ -3,7 +3,7 @@ import { constants } from "node:buffer";
 import { join } from "node:path";
 import { readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
-import { sqliteMigrations } from "@zcode/shared/sqlite-migrations";
+import { sqliteMigrations } from "@ling/shared/sqlite-migrations";
 
 const root = process.argv[2]!;
 const payload = "x".repeat(8192);

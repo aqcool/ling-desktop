@@ -15,7 +15,7 @@ import {
   type SessionTaskType,
   type SessionDeletionSnapshot,
   type SessionDeletionReference,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { decodeSessionRow } from "../codecs.js";
 import { encodeJson } from "../json.js";
 import type { SessionRow } from "../rows.js";

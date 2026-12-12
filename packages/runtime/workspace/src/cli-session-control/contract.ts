@@ -1,5 +1,5 @@
-import type { SessionId, SessionStorePort, TraceContext } from "@zcode/contracts";
-import type { CliScope, CliSessionControl } from "@zcode/session-control/contracts";
+import type { SessionId, SessionStorePort, TraceContext } from "@ling/contracts";
+import type { CliScope, CliSessionControl } from "@ling/session-control/contracts";
 import type { ZCodeApp } from "../app/types.js";
 
 /** 新根的最小启动参数；不接受 actor mode、permission、parentSessionId 或 subagent 配置。 */

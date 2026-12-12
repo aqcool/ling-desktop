@@ -1,6 +1,6 @@
 import { realpath } from "node:fs/promises";
 import { basename, win32 } from "node:path";
-import type { Locale } from "@zcode/shared";
+import type { Locale } from "@ling/shared";
 import { BrowserWindow, dialog } from "electron";
 
 /**

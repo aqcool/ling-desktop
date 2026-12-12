@@ -1,5 +1,5 @@
-import type { IServiceAccessor } from "@zcode/services";
-import type { RemoteTarget } from "@zcode/shared";
+import type { IServiceAccessor } from "@ling/services";
+import type { RemoteTarget } from "@ling/shared";
 
 function withLocalOnlyAccountServices(
   _baseServices: IServiceAccessor,

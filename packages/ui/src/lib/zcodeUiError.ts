@@ -1,5 +1,5 @@
-import type { ZCodeError, ZCodeTaskMeta, TraceId } from "@zcode/shared";
-import { errorAttributionSchema, type ErrorAttribution } from "@zcode/shared/zcode-protocol-v4";
+import type { ZCodeError, ZCodeTaskMeta, TraceId } from "@ling/shared";
+import { errorAttributionSchema, type ErrorAttribution } from "@ling/shared/zcode-protocol-v4";
 
 export interface ZCodeUiError extends ZCodeError {
   attribution?: ErrorAttribution;

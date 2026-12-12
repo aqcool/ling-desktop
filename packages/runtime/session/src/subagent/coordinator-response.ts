@@ -3,7 +3,7 @@ import type {
   CoordinatorResponsePort,
   CoordinatorResponseResult,
   SessionId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { EnqueueSubagentMessageInput } from "../runtime/types.js";
 
 export interface CreateCoordinatorResponsePortOptions {

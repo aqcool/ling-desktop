@@ -1,6 +1,6 @@
 import { createModelRequestAttributionHeaders } from "../src/model/runner-attribution.js";
 import type { ModelStatusContext } from "../src/model/runner-status.js";
-import type { NativeModelConnection } from "@zcode/contracts";
+import type { NativeModelConnection } from "@ling/contracts";
 import { collectPiResult, streamPiRequest } from "../src/model/pi-request.js";
 import type { ResolvedPiModel } from "../src/model/runner-runtime.js";
 import type { ModelExecutionRequest } from "../src/model/model.js";

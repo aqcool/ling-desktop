@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { findOfficialMcpReservedHeaders } from "@zcode/shared";
+import { findOfficialMcpReservedHeaders } from "@ling/shared";
 import type {
   McpOAuthConfig,
   McpServerConfig,
@@ -8,13 +8,13 @@ import type {
   PluginDiagnostic,
   PluginManifest,
   PluginOptionValues,
-} from "@zcode/contracts";
-import { ZCODE_OFFICIAL_PLUGIN_MARKETPLACE } from "@zcode/contracts";
-import { ZCODE_PLUGIN_ID_ENV_KEY } from "@zcode/shared";
+} from "@ling/contracts";
+import { ZCODE_OFFICIAL_PLUGIN_MARKETPLACE } from "@ling/contracts";
+import { ZCODE_PLUGIN_ID_ENV_KEY } from "@ling/shared";
 import {
   getCapturedImagegenBridge,
   ZCODE_IMAGEGEN_BRIDGE_ENV_KEY,
-} from "@zcode/shared/runtime-env";
+} from "@ling/shared/runtime-env";
 import type { LoadedPlugin } from "./types.js";
 import {
   isNotFoundError,

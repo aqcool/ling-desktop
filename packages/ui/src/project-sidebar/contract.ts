@@ -1,4 +1,4 @@
-import type { Locale, RemoteTarget } from "@zcode/shared";
+import type { Locale, RemoteTarget } from "@ling/shared";
 import type { LucideIcon } from "lucide-react";
 import type {
   AppProps,
@@ -9,8 +9,8 @@ import type { Theme } from "@/useTheme.js";
 export {
   LEGACY_SINGLE_ROOT_PROJECT_PREFIX,
   isArchivedTaskDeletionBatchUnsupported,
-} from "@zcode/services";
-export type { WebRemoteControlMobileTaskView, WebRemoteControlStatus } from "@zcode/shared";
+} from "@ling/services";
+export type { WebRemoteControlMobileTaskView, WebRemoteControlStatus } from "@ling/shared";
 export interface ProjectDevice {
   id: string;
   label: string;
@@ -34,11 +34,11 @@ export {
   buildRemoteWorkspaceIdentity,
   buildServerRemoteWorkspaceIdentity,
   remoteHostIdFromWorkspaceIdentity,
-} from "@zcode/shared";
+} from "@ling/shared";
 export type {
   WindowHostTaskAddress,
   WindowHostControllerTaskActivity,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 export type {
   TaskGroup,
   TaskGroupColor,
@@ -63,11 +63,11 @@ export type {
   RemoteProjectHost,
   IManagedWorktreeService,
   ManagedWorktreeGroup,
-} from "@zcode/services";
+} from "@ling/services";
 export type {
   ManagedWorktreeEntry,
   ManagedWorktreeTaskRef as ManagedWorktreeTask,
-} from "@zcode/shared";
+} from "@ling/shared";
 export interface ProjectAvailability {
   entryId?: string;
   /** 仅首次升级入口用于替换旧排序键，不改变项目身份。 */
@@ -89,7 +89,7 @@ export interface SidebarFileTreeOpenRequest {
   id: number;
   target: SidebarFileTreeTarget;
 }
-export type { AppNavigationTarget, AppNavigationHandler } from "@zcode/shared";
+export type { AppNavigationTarget, AppNavigationHandler } from "@ling/shared";
 
 export type ProjectTaskNavigationResult =
   | { status: "opened" }

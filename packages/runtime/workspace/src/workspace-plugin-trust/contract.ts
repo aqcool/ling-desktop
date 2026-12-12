@@ -2,8 +2,8 @@
  * workspace-plugin-trust 对外契约：项目目录插件信任记录的唯一 owner。
  * 规格：docs/plugins/workspace-plugin-dir-trust.md。
  */
-import type { ConfigResult } from "@zcode/adapters/config";
-import type { Logger, WorkspacePluginDiscovery } from "@zcode/contracts";
+import type { ConfigResult } from "@ling/adapters/config";
+import type { Logger, WorkspacePluginDiscovery } from "@ling/contracts";
 
 export type WorkspacePluginTrustReasonCode =
   | "workspace_plugin_declaration_changed"

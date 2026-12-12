@@ -1,9 +1,9 @@
 import { resolveEffectiveMcpConfiguration } from "../src/mcp-config.js";
-import type { McpServerConfig } from "@zcode/contracts";
+import type { McpServerConfig } from "@ling/contracts";
 import { describe, expect, it } from "vitest";
-import { createConfig } from "@zcode/adapters/config";
-import { ZCODE_CUA_OFFICIAL_PLUGIN_ID, ZCODE_PLUGIN_ID_ENV_KEY } from "@zcode/shared";
-import { ProviderRegistry } from "@zcode/provider";
+import { createConfig } from "@ling/adapters/config";
+import { ZCODE_CUA_OFFICIAL_PLUGIN_ID, ZCODE_PLUGIN_ID_ENV_KEY } from "@ling/shared";
+import { ProviderRegistry } from "@ling/provider";
 import {
   resolveAppRuntimeConfig as resolveProductionAppRuntimeConfig,
   runtimeConfigLogContext,

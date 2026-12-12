@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { completeNewModelSelection, validateModelSelectionOptions } from "@zcode/provider";
+import { completeNewModelSelection, validateModelSelectionOptions } from "@ling/provider";
 import {
   SessionControlError,
   type AccessGrant,
@@ -8,13 +8,13 @@ import {
   type AppSessionRef,
   type AppTrustedContext,
   type MutationResult,
-} from "@zcode/session-control/contracts";
+} from "@ling/session-control/contracts";
 import {
   type CommandAck,
   type CommandEnvelope,
   type CommandPayloadMap,
   type ConversationSnapshot,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import type { ProjectDirectories, ProjectTask } from "#src/project/contract.js";
 import type { AppControlServiceDependencies } from "#src/app-control/contract.js";
 import { getAppControlBinding } from "#src/app-control/context.js";

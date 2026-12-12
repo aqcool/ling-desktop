@@ -1,4 +1,4 @@
-import type { ToolSearchDelivery } from "@zcode/contracts";
+import type { ToolSearchDelivery } from "@ling/contracts";
 import {
   CompactTrigger,
   CompactTimelineDisplay,

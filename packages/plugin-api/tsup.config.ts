@@ -28,9 +28,9 @@ export default defineConfig({
       lib: ["es2024", "dom"],
       types: ["node"],
       paths: {
-        "@zcode/shared/extension-host": ["../shared/src/extension-host/index.ts"],
-        "@zcode/shared/zcode-protocol-v4": ["../shared/src/zcode-protocol-v4/index.ts"],
-        "@zcode/session-control/contracts": ["../session-control/src/contract.ts"],
+        "@ling/shared/extension-host": ["../shared/src/extension-host/index.ts"],
+        "@ling/shared/zcode-protocol-v4": ["../shared/src/zcode-protocol-v4/index.ts"],
+        "@ling/session-control/contracts": ["../session-control/src/contract.ts"],
         "#src/*": ["../shared/src/*"],
         "#session-control/*": ["../session-control/src/*"],
       },

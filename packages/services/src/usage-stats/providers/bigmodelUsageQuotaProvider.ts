@@ -23,7 +23,7 @@ import type {
   UsageStatsRequest,
   UsageStatsSnapshot,
   ZCodeAccountAccess,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   ApiError,
   BUILTIN_MODEL_PROVIDER_IDS,
@@ -33,8 +33,8 @@ import {
   buildBigModelApiUrl,
   buildRuntimeZaiBusinessUrl,
   buildRuntimeZCodeApiUrl,
-} from "@zcode/shared";
-import type { ProviderFamilyDomain } from "@zcode/shared";
+} from "@ling/shared";
+import type { ProviderFamilyDomain } from "@ling/shared";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import type { IAccountRequestAuthService } from "../../model-provider/accountRequestAuthService.js";
 import { readApiJson } from "../../providers/api/apiJson.js";

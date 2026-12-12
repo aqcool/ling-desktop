@@ -1,4 +1,4 @@
-import { ModelRetryReason } from "@zcode/contracts";
+import { ModelRetryReason } from "@ling/contracts";
 import { ReasoningRepairRequest } from "./reasoning-history-normalization.js";
 import {
   EmptyCompletionError,
@@ -12,7 +12,7 @@ import {
   type ModelRequestAuth,
   type NativeModelRequest,
   type ModelStatusSink,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { AccountRequestRetry } from "./account-request-retry.js";
 import { classifyModelFailure } from "./failure-classifier.js";
 import { admitAttempt, type AttemptAdmission } from "./request-admission.js";
@@ -76,7 +76,7 @@ export function prepareNativeRequest(input: {
       let target = resolved;
       const record = (
         error?: unknown,
-        response?: Partial<import("@zcode/contracts").ModelTextResult>,
+        response?: Partial<import("@ling/contracts").ModelTextResult>,
       ) => {
         if (input.debug)
           recordStreamTextDebug({

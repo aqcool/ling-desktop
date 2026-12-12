@@ -2,14 +2,14 @@ import { createWorkspaceMcpTrust } from "../workspace-mcp-trust/index.js";
 import {
   zcodeWorkspaceMcpTrustParamsSchema,
   type ZCodeWorkspaceMcpTrustResult,
-} from "@zcode/shared";
-import { createConfig, resolvePath } from "@zcode/adapters/config";
-import type { Logger, McpConnectionSnapshot, McpPort, McpServerStatus } from "@zcode/contracts";
+} from "@ling/shared";
+import { createConfig, resolvePath } from "@ling/adapters/config";
+import type { Logger, McpConnectionSnapshot, McpPort, McpServerStatus } from "@ling/contracts";
 import {
   zcodeMcpListParamsSchema,
   zcodeMcpListResultSchema,
   type ZCodeMcpListResult,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   listMcpServerStatuses,
   omitMcpServers,

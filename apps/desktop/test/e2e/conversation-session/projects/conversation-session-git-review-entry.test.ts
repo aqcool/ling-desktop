@@ -2,7 +2,7 @@ import { waitForControlledReplay, releaseControlledReplay } from "#e2e/helpers/c
 import { openStatusCapsule } from "#e2e/helpers/status-capsule";
 import { open, rm, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { TID_GIT_PANE, TID_TASK_ITEM, testId } from "@zcode/shared/test-ids";
+import { TID_GIT_PANE, TID_TASK_ITEM, testId } from "@ling/shared/test-ids";
 import type { ChainablePromiseElement } from "webdriverio";
 import {
   DEFAULT_WORKSPACE,

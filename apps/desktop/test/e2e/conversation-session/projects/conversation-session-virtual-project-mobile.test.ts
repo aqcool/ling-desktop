@@ -4,14 +4,14 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { openMobilePairingPage } from "#e2e/helpers/mobile-pairing";
 import { selectNativeProjectDirectories } from "#e2e/helpers/project-sidebar";
-import { ServiceChannels } from "@zcode/shared";
+import { ServiceChannels } from "@ling/shared";
 import {
   TID_TASK_ITEM,
   TID_V4_COMPOSER_INPUT,
   TID_V4_COMPOSER_SEND,
   TID_COMPOSER_WORKSPACE_TRIGGER,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { join, basename } from "node:path";

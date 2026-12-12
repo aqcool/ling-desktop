@@ -1,38 +1,38 @@
 import { resolve } from "node:path";
-import { resolveWorkspaceHookTrustIdentityForWorkspace } from "@zcode/adapters/config";
-import type { SessionId } from "@zcode/contracts";
+import { resolveWorkspaceHookTrustIdentityForWorkspace } from "@ling/adapters/config";
+import type { SessionId } from "@ling/contracts";
 import {
   sessionLifecycleActivationParamsSchema,
   sessionLifecycleParamsSchema,
   sessionLifecycleSnapshotSchema,
   type ZCodeWorkspaceRef,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { querySessionDebug } from "./session-debug.js";
 import { getConversationContextComposition } from "./context-composition/index.js";
-import { createNodeNetworkCapture } from "@zcode/shared/node";
-import { networkCaptureControlSchema, zcodeProtocolNotifications } from "@zcode/shared";
+import { createNodeNetworkCapture } from "@ling/shared/node";
+import { networkCaptureControlSchema, zcodeProtocolNotifications } from "@ling/shared";
 import {
   zcodePluginsCancelOperationParamsSchema,
   zcodeProtocolMethods,
   zcodeRuntimeCapabilitiesParamsSchema,
   zcodeWorkspaceCancelGenerateTextParamsSchema,
   zcodeWorkspaceHookTrustGrantParamsSchema,
-} from "@zcode/shared";
-import type { BrowserControlPort } from "@zcode/contracts";
+} from "@ling/shared";
+import type { BrowserControlPort } from "@ling/contracts";
 import type {
   McpElicitationRequest,
   McpElicitationResult,
   McpServerNotification,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { requestMcpElicitation } from "./interaction-broker.js";
-import { InMemoryWorkspaceHookPolicyProvider } from "@zcode/session-runtime";
+import { InMemoryWorkspaceHookPolicyProvider } from "@ling/session-runtime";
 import {
   V4_METHODS,
   V4_NOTIFICATIONS,
   parseConversationTopic,
   parseSessionsIndexTopic,
   parseWorkspaceConfigTopic,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import type {
   ZCodeProtocolError,
   ZCodeProtocolMessage,
@@ -41,7 +41,7 @@ import type {
   ZCodeProtocolRequest,
   ZCodeProtocolRequestId,
   ZCodeProtocolResponse,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   cancelBackgroundTask,
   closeSession,
@@ -162,7 +162,7 @@ import {
   type ZCodeProtocolAgentServerContext,
   type ZCodeProtocolSessionRecord,
 } from "./server-types.js";
-import { createInMemorySessionEventStore } from "@zcode/contracts";
+import { createInMemorySessionEventStore } from "@ling/contracts";
 
 export type { ZCodeProtocolAgentDependencies, ZCodeProtocolSessionRecord };
 

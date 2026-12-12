@@ -1,5 +1,5 @@
 import { buildToolExposure } from "../../tool/search/exposure.js";
-import type { ToolSearchMcpState, ModelToolContract } from "@zcode/contracts";
+import type { ToolSearchMcpState, ModelToolContract } from "@ling/contracts";
 import type { RuntimeMessageEntry } from "../../agent/message-history.js";
 import type { ToolRegistry } from "../../tool/registry.js";
 import type { Model } from "../deps.js";

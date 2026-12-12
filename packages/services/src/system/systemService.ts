@@ -11,8 +11,8 @@ import type {
   IntranetProbeTcpTarget,
   IntranetProbeTcpTargetResult,
   SystemInfo,
-} from "@zcode/shared";
-import type { WindowsGitBashDiscoveryOptions } from "@zcode/shared/node";
+} from "@ling/shared";
+import type { WindowsGitBashDiscoveryOptions } from "@ling/shared/node";
 import type { ISystemService } from "./system.js";
 import { listIntegratedTerminalShellOptions } from "./integratedTerminalShells.js";
 

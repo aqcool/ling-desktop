@@ -34,8 +34,8 @@ import {
   type ZCodePluginsValidateResult,
   type ZCodePluginsWorkspaceTrustResult,
   isUserFacingPlugin,
-} from "@zcode/shared";
-import type { PluginDiagnostic, PluginMetadata } from "@zcode/contracts";
+} from "@ling/shared";
+import type { PluginDiagnostic, PluginMetadata } from "@ling/contracts";
 import {
   addZCodePluginMarketplace,
   configureZCodePlugin,
@@ -53,7 +53,7 @@ import {
   updateZCodePluginMarketplace,
   validateZCodePlugin,
 } from "../plugins.js";
-import { listInstalledPluginRecords } from "@zcode/adapters/plugins";
+import { listInstalledPluginRecords } from "@ling/adapters/plugins";
 import { setWorkspacePluginTrust } from "../workspace-plugin-trust/index.js";
 import { withPluginStorageLock } from "../lib/plugin-storage-lock.js";
 import { getCliStorageRoot, getPluginStorageRoot } from "../app/paths.js";
@@ -62,7 +62,7 @@ import {
   createConfigWithPluginMigrations,
   resolvePath,
   type ConfigResult,
-} from "@zcode/adapters/config";
+} from "@ling/adapters/config";
 import { parseParams, type ZCodeProtocolAgentServerContext } from "./server-types.js";
 
 // 把 CLI 的 PluginMetadata 投影成协议可序列化的 ZCodePluginInfo (只保留 UI 需要的字段)。

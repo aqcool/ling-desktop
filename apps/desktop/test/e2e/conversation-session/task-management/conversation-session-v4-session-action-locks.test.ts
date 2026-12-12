@@ -13,7 +13,7 @@ import {
   TID_V4_COMPOSER_SEND,
   TID_V4_FILE_REWIND_CONFIRM_LOCKED,
   TID_V4_FILE_SUMMARY_UNDO_LOCKED,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { releaseControlledReplay } from "#e2e/helpers/controlled-replay";
 import { waitForCompactMarkerStatus } from "#e2e/helpers/conversation-session-compact";
 import { clearAppData } from "#e2e/helpers/desktop-app";

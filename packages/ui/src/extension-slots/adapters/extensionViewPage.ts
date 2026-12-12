@@ -6,19 +6,19 @@ import type {
   ReadResourceResult,
 } from "@modelcontextprotocol/client";
 import { INVALID_PARAMS, ProtocolError } from "@modelcontextprotocol/client";
-import type { IExtensionViewsService } from "@zcode/services";
+import type { IExtensionViewsService } from "@ling/services";
 import type {
   ExtensionViewInput,
   ExtensionViewRequestMethod,
   ResolvedScope,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";
 import {
   MCP_APPS_HANDSHAKE_TIMEOUT_MS,
   MCP_APPS_HOST_NAME,
   MCP_APPS_HOST_VERSION,
   type PluginSandboxHandle,
   type PluginSandboxPlatformPort,
-} from "@zcode/shared/mcp-apps";
+} from "@ling/shared/mcp-apps";
 import {
   buildPluginUiHostCapabilities,
   buildPluginUiHostContext,

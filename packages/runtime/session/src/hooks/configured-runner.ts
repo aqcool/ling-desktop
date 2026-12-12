@@ -5,8 +5,8 @@ import {
   type HookInput,
   type HookSourceKind,
   type HookMatcherConfig,
-} from "@zcode/contracts";
-import { resolveWorkspaceHookMaxOutputBytes } from "@zcode/shared/workspace-hook-discovery";
+} from "@ling/contracts";
+import { resolveWorkspaceHookMaxOutputBytes } from "@ling/shared/workspace-hook-discovery";
 import { expandPluginVariables, resolveHookTimeoutMs } from "./configured-runner-input.js";
 import { createHookExecutionDescriptor } from "./display-metadata.js";
 import { InMemoryHookRunner } from "./runner.js";

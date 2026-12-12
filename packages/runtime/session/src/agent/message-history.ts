@@ -1,4 +1,4 @@
-import { genUiModelContextSchema, type GenUiModelContext } from "@zcode/shared/gen-ui";
+import { genUiModelContextSchema, type GenUiModelContext } from "@ling/shared/gen-ui";
 // ============================================================
 // Message History - Maintains conversation context across turns
 // ============================================================
@@ -20,7 +20,7 @@ import {
   type ModelReasoningContentBlock,
   type ModelTextContentBlock,
   type TokenUsageInfo,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   buildPromptAttachmentReminderBodies,
   type PromptAttachmentReminderInput,

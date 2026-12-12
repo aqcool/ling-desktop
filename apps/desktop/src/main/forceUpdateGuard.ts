@@ -8,7 +8,7 @@ import {
   type ForceUpdateRequirement,
   type Locale,
   type ZCodeJwtTokenResolver,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { requestForceAutoUpdate, type ForceAutoUpdateState } from "./autoUpdater.js";
 import { showForceUpdatePrompt } from "./forceUpdatePrompt.js";
 

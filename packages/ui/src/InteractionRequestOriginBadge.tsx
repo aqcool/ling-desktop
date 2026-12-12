@@ -1,4 +1,4 @@
-import type { ZCodeInteractionRequestOrigin } from "@zcode/shared";
+import type { ZCodeInteractionRequestOrigin } from "@ling/shared";
 import { cn } from "@/components/lib/utils.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 

@@ -1,4 +1,4 @@
-import { markUnparsedToolInput, type Logger } from "@zcode/contracts";
+import { markUnparsedToolInput, type Logger } from "@ling/contracts";
 
 interface NormalizeModelToolInputOptions {
   logger?: Logger;

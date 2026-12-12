@@ -1,6 +1,6 @@
-import type { Event } from "@zcode/rpc";
-import type { FileWatchEvent } from "@zcode/shared";
-import { ServiceChannels } from "@zcode/shared";
+import type { Event } from "@ling/rpc";
+import type { FileWatchEvent } from "@ling/shared";
+import { ServiceChannels } from "@ling/shared";
 import { createServiceDescriptor } from "../descriptors.js";
 
 /**

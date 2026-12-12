@@ -1,7 +1,7 @@
 import { useSuggestionPreview } from "@/components/kokonutui/ai-suggestions.js";
 import { UploadList } from "@/components/kokonutui/ai-upload.js";
 import { ComposerStatusRow } from "@/v4/ConversationStatusPanel.js";
-import type { SessionLifecycleSnapshot } from "@zcode/shared";
+import type { SessionLifecycleSnapshot } from "@ling/shared";
 import {
   WorkspaceHookPendingIndicator,
   WorkspaceMcpPendingIndicator,
@@ -44,7 +44,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { cn } from "@/components/lib/utils.js";
-import { type ZCodeProvider } from "@zcode/shared";
+import { type ZCodeProvider } from "@ling/shared";
 import {
   TID_CHAT_ATTACHMENT_BUTTON,
   TID_CHAT_ATTACHMENT_MENU_ITEM,
@@ -59,12 +59,12 @@ import {
   TID_V4_ATTACHMENT_UPLOAD_RETRY,
   TID_V4_STOP,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import type {
   AttachmentRef,
   ConversationSnapshot,
   SessionConfigState,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { ClipboardPenLineIcon, InfoIcon, XIcon } from "lucide-react";
 import { AIComposerAction } from "@/components/kokonutui/ai-composer.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
@@ -136,7 +136,7 @@ import {
   isWorkspaceFileAddToChatEvent,
 } from "@/lib/workspaceFileDrag.js";
 import { appendWorkspaceFileMentionToComposer } from "@/lib/workspaceFileComposer.js";
-import type { ModelSelectionView } from "@zcode/services";
+import type { ModelSelectionView } from "@ling/services";
 import type {
   ModelSelectionState,
   ModelSelectionRefreshResult,
@@ -239,7 +239,7 @@ export interface ConversationComposerSendOptions {
   attachments?: AttachmentRef[];
   /** Prompt 文本内携带的上下文附件数量；用于阻止 /goal 等本地命令误消费。 */
   contextAttachmentCount?: number;
-  conversationQuotes?: import("@zcode/shared").ConversationSelectionText[];
+  conversationQuotes?: import("@ling/shared").ConversationSelectionText[];
   /** renderer-only：ACK accepted 后由 SessionPane 绑定真实 commandId/sessionId。 */
   /** 本次 busy input 的一次性投递覆盖，不改 session 偏好。 */
   requestedDelivery?: "startNow" | "queue" | "guide";
@@ -247,7 +247,7 @@ export interface ConversationComposerSendOptions {
   onCommandCreated?: (commandId: string) => void;
   sharedContextRefs?: Array<{ kind: "shared_context_import"; context_id: string }>;
   /** 插件 UI 代发：随 sendText 持久化，用户消息卡片显示"来自插件 X"。 */
-  source?: import("@zcode/shared/zcode-protocol-v4").ConversationInputSource;
+  source?: import("@ling/shared/zcode-protocol-v4").ConversationInputSource;
 }
 
 export type ConversationComposerSendResult = "sent" | "blocked" | "confirmationRequired";

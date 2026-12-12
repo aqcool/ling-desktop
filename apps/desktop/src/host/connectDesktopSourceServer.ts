@@ -1,4 +1,4 @@
-import type { DynamicWorkflowMode } from "@zcode/shared";
+import type { DynamicWorkflowMode } from "@ling/shared";
 import {
   connectServerRemoteOverDuplex,
   type ServerRemoteConnection,

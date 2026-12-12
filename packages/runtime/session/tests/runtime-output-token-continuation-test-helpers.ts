@@ -1,4 +1,4 @@
-import { createSessionId, modelMessageContentToText } from "@zcode/contracts";
+import { createSessionId, modelMessageContentToText } from "@ling/contracts";
 import {
   type AgentRuntime,
   type AgentRuntimeConfig,

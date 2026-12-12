@@ -4,7 +4,7 @@ import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { SkillNotFoundError, type SkillLoadOutcome, type SkillRoot } from "@zcode/contracts";
+import { SkillNotFoundError, type SkillLoadOutcome, type SkillRoot } from "@ling/contracts";
 import {
   createCatalogSkillPort,
   createSkillCatalogLoader,

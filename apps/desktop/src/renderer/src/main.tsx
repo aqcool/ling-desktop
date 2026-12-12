@@ -15,9 +15,9 @@ import {
   createRemoteWorkspaceDisconnectedError,
   playTaskNotificationSound,
   setStreamClientId,
-} from "@zcode/ui";
-import "@zcode/ui/styles.css";
-import { connectViaMessagePort, createMessagePortServiceConnection } from "@zcode/client";
+} from "@ling/ui";
+import "@ling/ui/styles.css";
+import { connectViaMessagePort, createMessagePortServiceConnection } from "@ling/client";
 import {
   InternalChannels,
   DesktopCommandIds,
@@ -25,9 +25,9 @@ import {
   type DatabaseStartupControl,
   DEFAULT_LOCALE,
   isLocale,
-} from "@zcode/shared";
-import type { Locale } from "@zcode/shared";
-import type { IServiceAccessor } from "@zcode/services";
+} from "@ling/shared";
+import type { Locale } from "@ling/shared";
+import type { IServiceAccessor } from "@ling/services";
 import { createDesktopPlatform } from "./desktopPlatform.js";
 import { startPerformanceTimelineCleanup } from "./performanceTimelineCleanup.js";
 import { buildRemoteWorkspaceSessionServicesForRegistration } from "./remoteWorkspaceSessionServices.js";
@@ -54,7 +54,7 @@ function registerE2EStoreBridgesIfEnabled() {
     return;
   }
 
-  void import("@zcode/ui/e2e-store-bridge").then(({ registerE2EStoreBridges }) => {
+  void import("@ling/ui/e2e-store-bridge").then(({ registerE2EStoreBridges }) => {
     registerE2EStoreBridges();
   });
 }

@@ -1,4 +1,4 @@
-import type { BrowserClientTransport } from "@zcode/session-runtime/browser-client";
+import type { BrowserClientTransport } from "@ling/session-runtime/browser-client";
 
 export const NODE_REPL_BROWSER_BRIDGE_SYMBOL = Symbol.for("zcode.node-repl.browser-control-bridge");
 

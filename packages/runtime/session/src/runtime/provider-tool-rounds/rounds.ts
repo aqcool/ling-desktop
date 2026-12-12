@@ -9,7 +9,7 @@ import type {
   ModelReasoningContentBlock,
   ModelTextContentBlock,
   ModelToolCall,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   createRuntimeAssistantEntry,
   createRuntimeToolResultEntry,

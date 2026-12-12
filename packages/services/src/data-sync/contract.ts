@@ -9,8 +9,8 @@ import type {
   RemoteSyncWriteAccessResult,
   UserConfigSyncCategory,
   UserConfigSyncPayloadMap,
-} from "@zcode/shared";
-import { ServiceChannels } from "@zcode/shared";
+} from "@ling/shared";
+import { ServiceChannels } from "@ling/shared";
 import { createServiceDescriptor } from "#src/descriptors.js";
 
 /**

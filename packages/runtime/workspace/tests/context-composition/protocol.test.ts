@@ -5,8 +5,8 @@ import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createSqliteSessionStore } from "@zcode/adapters/storage";
-import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@zcode/shared";
+import { createSqliteSessionStore } from "@ling/adapters/storage";
+import { zcodeProtocolMethods, type ZCodeProtocolMessage } from "@ling/shared";
 import {
   V4_METHODS,
   V4_NOTIFICATIONS,
@@ -14,8 +14,8 @@ import {
   v4ConversationContextCompositionChangedSchema,
   v4ConversationContextCompositionResultSchema,
   type ContextCompositionChangedEvent,
-} from "@zcode/shared/zcode-protocol-v4";
-import type { SessionId } from "@zcode/contracts";
+} from "@ling/shared/zcode-protocol-v4";
+import type { SessionId } from "@ling/contracts";
 import { ZCodeProtocolAgentServer } from "../../src/zcode-protocol/server.js";
 import type { ZCodeProtocolAgentServerContext } from "../../src/zcode-protocol/server-types.js";
 import type { ZCodeApp } from "../../src/app/types.js";

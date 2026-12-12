@@ -1,11 +1,11 @@
 import { SelectedTab } from "@/components/kokonutui/smooth-tab.js";
-import { TID_TASK_ITEM, TID_TASK_ROW_WORKTREE_ICON, testId } from "@zcode/shared/test-ids";
+import { TID_TASK_ITEM, TID_TASK_ROW_WORKTREE_ICON, testId } from "@ling/shared/test-ids";
 import type { ProjectTask as ZCodeTaskMeta } from "@/project-sidebar/contract.js";
 import { memo, useContext, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import type { UniqueIdentifier } from "@dnd-kit/core";
-import { isCronTask, isOffPeakTask } from "@zcode/shared";
+import { isCronTask, isOffPeakTask } from "@ling/shared";
 import { ArrowUpToLine, Clock, GitBranch, ListTree, Moon, X } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
 import { formatWorktreeLabel } from "@/managed-worktrees/index.js";

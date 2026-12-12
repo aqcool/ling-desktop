@@ -2,7 +2,7 @@
  * workspace-plugin-declaration 对外契约：项目目录插件的声明摘要与发现准入。
  * 规格：docs/plugins/workspace-plugin-dir-trust.md。
  */
-import type { PluginWorkspaceTrust, WorkspacePluginDiscovery } from "@zcode/contracts";
+import type { PluginWorkspaceTrust, WorkspacePluginDiscovery } from "@ling/contracts";
 
 /** 读文本；文件不存在返回 undefined，其它错误向上抛。 */
 export type WorkspacePluginTextReader = (path: string) => Promise<string | undefined>;

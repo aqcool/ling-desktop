@@ -8,7 +8,7 @@ import {
   type HookInput,
   type SessionEvent,
   type WorkspaceHookBundleSnapshot,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   InMemoryWorkspaceHookPolicyProvider,
   WorkspaceHookTrustCoordinator,

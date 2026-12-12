@@ -1,6 +1,6 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { hostname } from "node:os";
-import { resolveServerOsUser } from "@zcode/shared/node";
+import { resolveServerOsUser } from "@ling/shared/node";
 import { serve } from "@hono/node-server";
 import { createNodeWebSocket } from "@hono/node-ws";
 import { Hono } from "hono";
@@ -13,18 +13,18 @@ import {
   ChannelServer,
   LoggingChannelServer,
   type ISocket,
-} from "@zcode/rpc";
+} from "@ling/rpc";
 import {
   createZCodeAgentConnectionScope,
   IProviderProvisioningTargetService,
   IZCodeAgentService,
   ServiceCollection,
-} from "@zcode/services";
+} from "@ling/services";
 import {
   createServiceLogger,
   SourceServerWorkspaceIdentityChannelServer,
   type SourceServerWorkspaceIdentityMapper,
-} from "@zcode/services/node";
+} from "@ling/services/node";
 import {
   SERVER_REMOTE_PROTOCOL_VERSION,
   serverRemoteInfoOutputSchema,
@@ -32,7 +32,7 @@ import {
   ZCODE_RPC_HOST_CAPABILITY_HEADER,
   ZCODE_VERSION,
   type ServerRemoteInfo,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { createHostCapabilityStore, type HostCapabilityStore } from "./hostCapability.js";
 
 export interface CoreHttpServer {

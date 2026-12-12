@@ -1,4 +1,4 @@
-import type { BrowserBackendDescriptor } from "@zcode/contracts";
+import type { BrowserBackendDescriptor } from "@ling/contracts";
 
 export function createManagedCdpDescriptor(
   browserId: string,

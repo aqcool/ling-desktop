@@ -15,9 +15,9 @@ import {
   userCandidates,
   type Candidate,
   type ProductContext,
-} from "@zcode/formal-proof/model";
-import type { SessionEvent } from "@zcode/contracts";
-import { SessionEventType } from "@zcode/contracts";
+} from "@ling/formal-proof/model";
+import type { SessionEvent } from "@ling/contracts";
+import { SessionEventType } from "@ling/contracts";
 import {
   ProductProjection,
   computeAvailability,

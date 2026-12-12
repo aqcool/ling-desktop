@@ -19,13 +19,13 @@ import {
   type SessionId,
   type TraceId,
   type TurnId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type {
   ActionAvailability,
   ConversationDelta,
   ConversationRow,
   ConversationRowTarget,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
 
 const BASE_TIMESTAMP_MS = 1_700_000_000_000;

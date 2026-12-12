@@ -1,13 +1,13 @@
 import {
   pluginUiToolResultNotificationSchema,
   type PluginUiToolResultNotification,
-} from "@zcode/shared/mcp-apps";
+} from "@ling/shared/mcp-apps";
 import { randomUUID } from "node:crypto";
 import {
   backgroundBashOutputResultSchema,
   v4BackgroundBashOutputParamsSchema,
   type BackgroundBashOutputResult,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 // V4 conversation 网关（host 通道层 CLI 侧）。
 // 职责：per-session ConversationTopicPublisher 注册表 + flushWindowMs 定时调度
 // + v4/command → CommandInbox → 宿主 executor 的收口。
@@ -30,15 +30,15 @@ import type {
   TargetChangedPayload,
   TurnId,
   FileSystemErrorCode,
-} from "@zcode/contracts";
-import type { ConversationSnapshot } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/contracts";
+import type { ConversationSnapshot } from "@ling/shared/zcode-protocol-v4";
 import {
   SessionEventType,
   isFileSystemPortError,
   slimRetainedModelRequest,
-} from "@zcode/contracts";
-import type { ZCodeWorkspaceRef } from "@zcode/shared";
-import { extractMarkdownArtifactImageRefs } from "@zcode/shared";
+} from "@ling/contracts";
+import type { ZCodeWorkspaceRef } from "@ling/shared";
+import { extractMarkdownArtifactImageRefs } from "@ling/shared";
 import type {
   CommandAck,
   AttachmentRef,
@@ -80,7 +80,7 @@ import type {
   ConversationTelemetryFact,
   CuaPermissionObservation,
   ConversationOpenTiming,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import {
   DELIVERY_PROFILES,
   PROTOCOL_V4_LIMITS,
@@ -133,7 +133,7 @@ import {
   v4ConversationResyncParamsSchema,
   v4ConversationSubscribeParamsSchema,
   v4ConversationUnsubscribeParamsSchema,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { AttachmentUploadRegistry } from "./attachment-upload-registry.js";
 import {
   ColdSessionResumeCoordinator,
@@ -191,7 +191,7 @@ interface PersistedEventsLoadResult {
   synthesized: boolean;
   /** durable transcript 重放后、live buffer 补回前注入的 store-verified child manifest。 */
   subagentsSeed?: SessionSubagentsSeed;
-  workflowActivityHistory?: import("@zcode/contracts").DynamicWorkflowActivityHistory | null;
+  workflowActivityHistory?: import("@ling/contracts").DynamicWorkflowActivityHistory | null;
   /** shared_context 不生成可见 row；只把脱敏 handover metadata 下发。 */
   sharedContextImport?: ConversationSnapshot["sharedContextImport"];
   /** memory eventStore 取快照时已包含的 raw sequence 水位。 */
@@ -254,11 +254,11 @@ export interface V4GatewayHost {
   emitConversationTelemetryFact?(fact: ConversationTelemetryFact): void;
   /** 接纳归属在原版 started 后独立通知，不扩展旧 strict fact。 */
   emitTurnAdmissionTelemetry?(
-    fact: import("@zcode/shared/zcode-protocol-v4").TurnAdmissionTelemetry,
+    fact: import("@ling/shared/zcode-protocol-v4").TurnAdmissionTelemetry,
   ): void;
   /** 当前进程 live 的模型请求指标；独立通知，不进 telemetry fact union。 */
   emitModelRequestMetrics?(
-    fact: import("@zcode/shared/zcode-protocol-v4").ModelRequestMetricsFact,
+    fact: import("@ling/shared/zcode-protocol-v4").ModelRequestMetricsFact,
   ): void;
   /** 当前进程 live request_access 权限事实；不缓存、不进入 topic replay。 */
   emitCuaPermissionObservation?(observation: CuaPermissionObservation): void;

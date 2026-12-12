@@ -2,7 +2,7 @@ import {
   buildRuntimeZCodeEndpointUrls,
   ZCODE_ENV,
   type RuntimeZCodeEndpointEnv,
-} from "@zcode/shared";
+} from "@ling/shared";
 
 interface RendererImportMetaEnv {
   VITE_ZCODE_BASE_URL?: string;

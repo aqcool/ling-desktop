@@ -23,14 +23,14 @@ import type {
   SourceServerConnectionState,
   SourceServerManagementSnapshot,
   RemoteWorkspaceSessionEntry,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   buildSshRemoteHostKey,
   createUuid,
   parseRemoteWorkspaceIdentity,
   stripRemoteTargetSecrets,
-} from "@zcode/shared";
-import type { IServiceAccessor } from "@zcode/services";
+} from "@ling/shared";
+import type { IServiceAccessor } from "@ling/services";
 import {
   bindRemoteWorkspaceIdentity,
   bindRemoteWorkspacePath,

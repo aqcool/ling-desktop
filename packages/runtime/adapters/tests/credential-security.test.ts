@@ -9,7 +9,7 @@ import {
   prepareServerCredentialStorage,
   createLegacyCredentialCipher,
   migrateCredentialRecord,
-} from "@zcode/shared/credential-security";
+} from "@ling/shared/credential-security";
 import { createSharedZCodeCredentialStore } from "../src/auth/shared-credentials.js";
 
 const dirs: string[] = [];

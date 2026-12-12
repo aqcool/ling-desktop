@@ -3,11 +3,11 @@ import { parseArgs } from "node:util";
 import {
   buildZCodeToolEnvPassthroughEnv,
   sanitizeZCodeRuntimeEnvInPlace,
-} from "@zcode/shared/runtime-env";
+} from "@ling/shared/runtime-env";
 import {
   STORAGE_MIGRATION_COMMAND,
   storageMigrationReportSchema,
-} from "@zcode/shared/sqlite-migrations";
+} from "@ling/shared/sqlite-migrations";
 import { createProtocolProcessLifecycle } from "./process/protocol-lifecycle.js";
 import { installProtocolStderrBoundary } from "./process/protocol-stderr.js";
 import { installStderrConsoleBoundary } from "./process/protocol-console.js";
@@ -43,8 +43,8 @@ async function main() {
     return;
   }
   if (argv.length === 1 && argv[0] === STORAGE_MIGRATION_COMMAND) {
-    const { createConfig, resolvePath } = await import("@zcode/adapters/config");
-    const { openStartupSqliteSessionStore } = await import("@zcode/adapters/storage");
+    const { createConfig, resolvePath } = await import("@ling/adapters/config");
+    const { openStartupSqliteSessionStore } = await import("@ling/adapters/storage");
     const store = await openStartupSqliteSessionStore({
       dbPath: resolvePath(createConfig({ env: process.env }).config.storage.sessionDbPath),
     });

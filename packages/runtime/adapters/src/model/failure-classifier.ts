@@ -5,7 +5,7 @@ import {
   type ModelErrorCode as ModelErrorCodeType,
   type ModelFailureReason,
   type ModelRetryReason,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   getApiCallResponseBody,
   getErrorCode,

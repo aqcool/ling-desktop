@@ -14,8 +14,8 @@ import type {
   SkillsPromptContext,
   SkillsListResult,
   SkillsCapability,
-} from "@zcode/shared";
-import { DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS, isRetiredOfficialPlugin } from "@zcode/shared";
+} from "@ling/shared";
+import { DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS, isRetiredOfficialPlugin } from "@ling/shared";
 import type { ISkillsService } from "./skills.js";
 import { SKILL_FILE_NAME, walkSkillMarkdownPaths } from "./skillDiscoveryWalk.js";
 import { readInstalledPluginRoots } from "#src/plugins/installedPluginRoots.js";

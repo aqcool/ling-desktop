@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { BUILTIN_MODEL_PROVIDER_IDS } from "@zcode/shared";
+import { BUILTIN_MODEL_PROVIDER_IDS } from "@ling/shared";
 import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
 import {
   ProviderFamilyHeader,

@@ -11,14 +11,14 @@ import { createServer } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { WebSocketServer } from "ws";
-import { ChannelServer, Emitter, Event, SocketProtocol, VSBuffer } from "@zcode/rpc";
+import { ChannelServer, Emitter, Event, SocketProtocol, VSBuffer } from "@ling/rpc";
 import {
   ISettingService,
   IMemoryService,
   IOnboardingRecordService,
   ServiceCollection,
-} from "@zcode/services";
-import { createSettingService } from "@zcode/services/node";
+} from "@ling/services";
+import { createSettingService } from "@ling/services/node";
 
 const repoRoot = fileURLToPath(new URL("../../../../../../../../", import.meta.url));
 const artifacts = resolve(repoRoot, "apps/desktop/.e2e-artifacts/memory-settings-mobile");
@@ -43,8 +43,8 @@ const entryId = resolve(repoRoot, "apps/desktop/memory-mobile-entry.js");
 const entry = `
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { connectViaWebSocket } from '@zcode/client';
-import { Event } from '@zcode/rpc';
+import { connectViaWebSocket } from '@ling/client';
+import { Event } from '@ling/rpc';
 import { ServiceProvider } from '@/hooks/useServices.js';
 import { PlatformProvider } from '@/hooks/usePlatform.js';
 import { StoreProvider } from '@/store/StoreProvider.js';

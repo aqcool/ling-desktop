@@ -1,10 +1,10 @@
-import { PiModelAdapter } from "@zcode/adapters/model";
+import { PiModelAdapter } from "@ling/adapters/model";
 import {
   ModelConfig,
   ModelOptionSpecsConfig,
   ModelPropertiesConfig,
   ProviderRegistry,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { ApiProviderModelRuntime } from "../../src/app/provider-registry-model-runtime.js";
 import { createApiKeyProviderConfig } from "../provider-config-fixtures.js";
 

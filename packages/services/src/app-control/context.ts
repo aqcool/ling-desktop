@@ -1,4 +1,4 @@
-import { SessionControlError, type AppTrustedContext } from "@zcode/session-control/contracts";
+import { SessionControlError, type AppTrustedContext } from "@ling/session-control/contracts";
 import type {
   AppControlBinding,
   AppControlClientBinding,

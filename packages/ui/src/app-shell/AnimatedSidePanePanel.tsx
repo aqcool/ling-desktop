@@ -3,7 +3,7 @@ import type { CreateTaskRequest } from "@/app-shell/types.js";
 import { ServiceProvider, useComposerClientNamespace } from "@/hooks/useServices.js";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { PanelImperativeHandle } from "react-resizable-panels";
-import type { IServiceAccessor } from "@zcode/services";
+import type { IServiceAccessor } from "@ling/services";
 import {
   closestCenter,
   DndContext,
@@ -18,7 +18,7 @@ import { horizontalListSortingStrategy, SortableContext } from "@dnd-kit/sortabl
 import {
   type BrowserViewScreenshotSurfacePreparePayload,
   type GitChangeSourceId,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { FileManagerPane } from "@/WorkspaceFileTree.js";
 import type { FileManagerTarget } from "@/lib/workspaceSidePane.js";
 import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";

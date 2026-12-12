@@ -2,7 +2,7 @@ import { openStatusCapsule } from "#e2e/helpers/status-capsule";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { setRendererViewport, clearRendererViewport } from "#e2e/helpers/renderer-viewport";
-import { TID_TASK_NEW_BUTTON } from "@zcode/shared/test-ids";
+import { TID_TASK_NEW_BUTTON } from "@ling/shared/test-ids";
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import {
   E2E_REPLY_TOKEN,

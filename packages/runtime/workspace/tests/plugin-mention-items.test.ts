@@ -7,16 +7,16 @@ import type {
   McpToolCallResult,
   McpToolDescriptor,
   PluginReferenceCatalog,
-} from "@zcode/contracts";
-import { CoreErrorType, createCoreError } from "@zcode/contracts";
-import type { McpAppsToolVisibility } from "@zcode/shared/mcp-apps";
+} from "@ling/contracts";
+import { CoreErrorType, createCoreError } from "@ling/contracts";
+import type { McpAppsToolVisibility } from "@ling/shared/mcp-apps";
 import {
   ZCODE_PLUGIN_MENTION_ERROR_CODES,
   zcodePluginsMentionItemsResultSchema,
   zcodeProtocolErrorCodes,
   zcodeProtocolMethods,
-} from "@zcode/shared";
-import { DefaultRuntimeConfig } from "@zcode/contracts";
+} from "@ling/shared";
+import { DefaultRuntimeConfig } from "@ling/contracts";
 import { createSessionFacade } from "../src/app/session-facade.js";
 import { getPluginMentionItems } from "../src/zcode-protocol/plugin-mention-items.js";
 import type {

@@ -9,7 +9,7 @@ import {
   SquareArrowOutUpRight,
   Trash2,
 } from "lucide-react";
-import type { EditorInfo, ManagedWorktreeError } from "@zcode/shared";
+import type { EditorInfo, ManagedWorktreeError } from "@ling/shared";
 import type {
   IManagedWorktreeService,
   ManagedWorktreeEntry,

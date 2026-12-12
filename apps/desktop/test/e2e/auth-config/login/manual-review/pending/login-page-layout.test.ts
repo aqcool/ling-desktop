@@ -7,7 +7,7 @@ import {
   TID_LOGIN_TRIGGER,
   TID_LOGIN_USE_API_KEY_BUTTON,
   TID_OAUTH_LOGIN_BUTTON,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData, clickTestIdByDom, waitForTestIdByDom } from "#e2e/helpers/desktop-app";
 import { clearRendererViewport, setRendererViewport } from "#e2e/helpers/renderer-viewport";
 

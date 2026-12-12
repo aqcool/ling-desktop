@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import type { FileApplicationInfo } from "@zcode/shared";
+import type { FileApplicationInfo } from "@ling/shared";
 import { ChevronDown, Copy, Download, Ellipsis, FolderOpen, MessageSquarePlus } from "lucide-react";
 import { Button } from "@/components/ui/button.js";
 import {

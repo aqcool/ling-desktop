@@ -6,19 +6,19 @@ import {
   type ZCodeWorkspaceRef,
   sessionLifecycleSnapshotSchema,
   sessionLifecycleResultSchema,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { ZCodeStorageStartupGate } from "#src/zcode-agent/zcodeStorageStartupGate.js";
-import { Emitter } from "@zcode/rpc";
-import { zcodePluginStartupDegradedSchema, zcodeProtocolNotifications } from "@zcode/shared";
-import type { IDisposable } from "@zcode/rpc";
+import { Emitter } from "@ling/rpc";
+import { zcodePluginStartupDegradedSchema, zcodeProtocolNotifications } from "@ling/shared";
+import type { IDisposable } from "@ling/rpc";
 import type {
   ZCodeProtocolMethod,
   ZCodeProtocolNotification,
   ZCodeProtocolRequest,
   ZCodeProtocolRequestId,
   ZCodeProtocolTrace,
-} from "@zcode/shared";
-import type { V4Method } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared";
+import type { V4Method } from "@ling/shared/zcode-protocol-v4";
 import type { z } from "zod";
 import type { ZCodeProtocolTransport } from "./zcodeProtocolTransport.js";
 

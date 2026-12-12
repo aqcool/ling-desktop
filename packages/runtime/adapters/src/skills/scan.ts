@@ -24,7 +24,7 @@ import type { Dirent } from "node:fs";
 
 import { lstat, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { SKILL_FILE_NAME, shouldWalkSkillDirectoryEntry } from "@zcode/shared";
+import { SKILL_FILE_NAME, shouldWalkSkillDirectoryEntry } from "@ling/shared";
 
 export interface ScanSkillFilesOptions {
   /**

@@ -5,14 +5,14 @@ import {
   createModelProviderId,
   type ModelEvent,
   type ModelInputMessage,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   createRegistryModelConfig,
   createRegistryProviderConfig,
   parseModelConfig,
   parseProviderConfig,
   parseZCodeBuiltinModelConfigRules,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { PiModelAdapter } from "../src/model/runner.js";
 
 // gpt-6.1-terra 不在 AI SDK 的推理模型名单里，SDK 不会自动补 include；用它证明 include 由 zcode 显式发送。

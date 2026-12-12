@@ -5,8 +5,8 @@ import {
   type HttpClientRunOptions,
   type TraceContext,
   type ExecutionContext,
-} from "@zcode/contracts";
-import { projectAccessTokenFingerprint } from "@zcode/shared";
+} from "@ling/contracts";
+import { projectAccessTokenFingerprint } from "@ling/shared";
 import { createCodingPlanApiKeyResolver } from "../src/auth/coding-plan-api-key.js";
 
 afterEach(() => vi.useRealTimers());

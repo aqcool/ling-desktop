@@ -1,10 +1,10 @@
-import type { ModelSelectionView, ProviderSettingsView } from "@zcode/services";
+import type { ModelSelectionView, ProviderSettingsView } from "@ling/services";
 import {
   resolveModelProviderFamilySpecByProviderId,
   type ProviderFamilyDomain,
   type ProviderFamilyConnectionSelection,
   type ZCodeProvider,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   type ModelSelectGroup,
   type ModelSelectGroupItem,

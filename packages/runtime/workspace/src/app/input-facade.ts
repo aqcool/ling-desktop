@@ -1,4 +1,4 @@
-import type { AgentRuntime, TurnAttachment, TurnResult } from "@zcode/session-runtime";
+import type { AgentRuntime, TurnAttachment, TurnResult } from "@ling/session-runtime";
 import {
   SessionEventType,
   traceContextToLogContext,
@@ -9,7 +9,7 @@ import {
   type SessionId,
   type ToolArtifactStorePort,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   externalizePromptAttachments,
   materializeInputHistoryEntry,

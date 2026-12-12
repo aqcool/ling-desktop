@@ -1,13 +1,13 @@
 import { piReply } from "./pi-wire.js";
 import { readFile } from "node:fs/promises";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { ModelMessageContentBlock } from "@zcode/contracts";
+import type { ModelMessageContentBlock } from "@ling/contracts";
 import {
   createRegistryModelConfig,
   createRegistryProviderConfig,
   parseProviderConfig,
   parseZCodeBuiltinModelConfigRules,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { PiModelAdapter } from "../src/model/runner.js";
 import { PiModelExecution } from "../src/model/model-execution.js";
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import type { SourceServerOperationLog } from "@zcode/shared";
+import type { SourceServerOperationLog } from "@ling/shared";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

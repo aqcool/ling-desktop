@@ -2,8 +2,8 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { platform, tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
-import { getDataBaseDir, setDataBaseDir } from "@zcode/services/node";
-import { createLegacyCredentialCipher } from "@zcode/shared/credential-security";
+import { getDataBaseDir, setDataBaseDir } from "@ling/services/node";
+import { createLegacyCredentialCipher } from "@ling/shared/credential-security";
 
 const fixture = vi.hoisted(() => ({ homeDir: "", credentialsFile: "" }));
 vi.mock("#e2e/helpers/desktop-app", () => ({ getE2EAppDataPaths: () => fixture }));

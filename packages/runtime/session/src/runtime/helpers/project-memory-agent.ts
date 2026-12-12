@@ -7,7 +7,7 @@ import type {
   ToolExecutionResult,
   TraceContext,
 } from "../deps.js";
-import type {  ModelApiOperation } from "@zcode/contracts";
+import type {  ModelApiOperation } from "@ling/contracts";
 import {
   PermissionService,
   createDenyPermissionBroker,

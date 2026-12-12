@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { TID_TASK_SETTINGS_BUTTON, TID_SETTINGS_SECTION_NAV, testId } from "@zcode/shared/test-ids";
+import { TID_TASK_SETTINGS_BUTTON, TID_SETTINGS_SECTION_NAV, testId } from "@ling/shared/test-ids";
 import { waitForWorkspaceApp, DEFAULT_WORKSPACE, clickTestIdByDom } from "#e2e/helpers/desktop-app";
 
 const toggle = () => $('[data-testid="font-smoothing-switch"]');

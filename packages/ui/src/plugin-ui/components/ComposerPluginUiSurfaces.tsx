@@ -5,7 +5,7 @@ import { useOptionalPlatform } from "@/hooks/usePlatform.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { useZCodeStoreWithDefault } from "@/store/StoreProvider.js";
 import { resolveTheme } from "@/useTheme.js";
-import { isRemoteWorkspaceIdentity, type ZCodePluginUiSurface } from "@zcode/shared";
+import { isRemoteWorkspaceIdentity, type ZCodePluginUiSurface } from "@ling/shared";
 import { ServerIcon } from "lucide-react";
 import { useLayoutEffect, useState } from "react";
 import { usePluginUiHost } from "../adapters/usePluginUiHost.js";

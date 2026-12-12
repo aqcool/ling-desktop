@@ -2,9 +2,9 @@ import { basename, relative } from "node:path";
 import {
   WORKSPACE_HOOK_REVIEW_TIMEOUT_MS,
   type WorkspaceHookBundleSnapshot,
-} from "@zcode/contracts";
-import type { WorkspaceHookReviewTarget, WorkspaceHookSnapshotEvaluation } from "@zcode/session-runtime";
-import type { WorkspaceHookReviewRequestPayload } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/contracts";
+import type { WorkspaceHookReviewTarget, WorkspaceHookSnapshotEvaluation } from "@ling/session-runtime";
+import type { WorkspaceHookReviewRequestPayload } from "@ling/shared/zcode-protocol-v4";
 import type { WorkspaceHookReviewHostPort } from "./workspace-hook-review-types.js";
 
 export function buildWorkspaceHookReviewRequest(input: {

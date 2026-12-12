@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
-import { createSqliteSessionStore } from "@zcode/adapters/storage";
+import { createSqliteSessionStore } from "@ling/adapters/storage";
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
   elideSessionSnapshotForIndex,
@@ -34,7 +34,7 @@ import {
   zcodeWorkspaceUpdateInteractionPreferencesResultSchema,
   type ZCodeProtocolMessage,
   type ZCodeProtocolNotification,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   V4_METHODS,
   V4_NOTIFICATIONS,
@@ -49,7 +49,7 @@ import {
   v4ConversationResyncResultSchema,
   v4UsageStatsResultSchema,
   workspaceConfigTopic,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import {
   SessionEventType,
   createTraceId,
@@ -67,15 +67,15 @@ import {
   type LoggerFactory,
   type McpPort,
   type McpServerConfig,
-} from "@zcode/contracts";
-import { InMemoryWorkspaceHookPolicyProvider } from "@zcode/session-runtime";
+} from "@ling/contracts";
+import { InMemoryWorkspaceHookPolicyProvider } from "@ling/session-runtime";
 import {
   ModelConfig,
   ModelOptionSpecsConfig,
   ModelPropertiesConfig,
   ProviderRegistry,
   type Provider,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { buildRuntimeUserEntriesFromTurn } from "../../session/src/runtime/helpers/conversation.js";
 import type { SendInputOptions } from "../src/app/types.js";
 import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";

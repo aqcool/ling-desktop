@@ -13,7 +13,7 @@ import {
   type ModelRequest,
   type ModelResult,
   type SessionId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import { activeSessionMessages } from "../src/agent/session-history-hydrator.js";
 import { createInMemoryHookRunner } from "../src/hooks/index.js";

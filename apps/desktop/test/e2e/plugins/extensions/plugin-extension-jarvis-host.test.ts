@@ -15,7 +15,7 @@
 // 运行时证据：Main 日志（[extension-host] / [extensions] 前缀与 fixture 写的 E2E_JARVISHOST_*）、视图标签页与页面 DOM。
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { ServiceChannels } from "@zcode/shared";
+import { ServiceChannels } from "@ling/shared";
 import {
   TID_CONFIRM_DIALOG_CONFIRM,
   TID_EXTENSION_GRANT_DIALOG,
@@ -29,7 +29,7 @@ import {
   TID_TASK_NEW_BUTTON,
   TID_TASK_SETTINGS_BUTTON,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,

@@ -7,8 +7,8 @@ import {
   type SessionId,
   type SessionStorePort,
   type TraceId,
-} from "@zcode/contracts";
-import { highspeedMessageMetaSchema } from "@zcode/shared";
+} from "@ling/contracts";
+import { highspeedMessageMetaSchema } from "@ling/shared";
 
 export interface PersistHighspeedMetricsInput {
   sessionStore: SessionStorePort;

@@ -1,6 +1,6 @@
-import type { ToolSearchDelivery } from "@zcode/contracts";
-import type { BackgroundBashOutputResult } from "@zcode/shared";
-import type { ModelToolContract, RuntimeInputPresentation } from "@zcode/contracts";
+import type { ToolSearchDelivery } from "@ling/contracts";
+import type { BackgroundBashOutputResult } from "@ling/shared";
+import type { ModelToolContract, RuntimeInputPresentation } from "@ling/contracts";
 import type {
   CompactPhase,
   CompactReason,
@@ -395,7 +395,7 @@ export interface AgentRuntimeTurnMethods {
     toModelLabel: string;
   }): void;
   persistPendingModelChangeTimeline(traceContext: TraceContext): Promise<void>;
-  recordPendingWorktreeCreation(fact: import("@zcode/contracts").WorktreeCreationFact): void;
+  recordPendingWorktreeCreation(fact: import("@ling/contracts").WorktreeCreationFact): void;
   persistPendingWorktreeCreationTimeline(traceContext: TraceContext): Promise<void>;
   persistSyntheticUserNotice(
     messageID: MessageId,

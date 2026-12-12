@@ -4,7 +4,7 @@
 // chat completions。所有断言读取上游请求体：system 与 messages 里都没有 `<total_tokens>`。
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { TID_V4_COMPOSER_INPUT } from "@zcode/shared/test-ids";
+import { TID_V4_COMPOSER_INPUT } from "@ling/shared/test-ids";
 import {
   clearAppData,
   DEFAULT_WORKSPACE,

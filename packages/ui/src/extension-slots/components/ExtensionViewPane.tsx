@@ -3,8 +3,8 @@ import {
   findStaticView,
   type ExtensionViewInput,
   type ResolvedScope,
-} from "@zcode/shared/extension-host";
-import { TID_EXTENSION_VIEW } from "@zcode/shared/test-ids";
+} from "@ling/shared/extension-host";
+import { TID_EXTENSION_VIEW } from "@ling/shared/test-ids";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import {

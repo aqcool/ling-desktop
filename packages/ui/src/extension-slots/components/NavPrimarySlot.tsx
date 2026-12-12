@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { TID_NAV_PRIMARY_ITEM } from "@zcode/shared/test-ids";
+import { TID_NAV_PRIMARY_ITEM } from "@ling/shared/test-ids";
 import { Button } from "@/components/ui/button.js";
 import { ControlHintTooltip } from "@/ControlHintTooltip.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

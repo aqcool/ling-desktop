@@ -8,8 +8,8 @@ import {
   V4_NOTIFICATIONS,
   v4ConversationContextCompositionChangedSchema,
   type ContextCompositionChangedEvent,
-} from "@zcode/shared/zcode-protocol-v4";
-import type { AgentRuntime } from "@zcode/session-runtime";
+} from "@ling/shared/zcode-protocol-v4";
+import type { AgentRuntime } from "@ling/session-runtime";
 import type { ZCodeProtocolAgentServerContext } from "../server-types.js";
 
 export class ContextCompositionRevisionTracker {

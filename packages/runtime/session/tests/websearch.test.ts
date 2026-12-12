@@ -11,7 +11,7 @@ import {
   createSessionId,
   type ModelSelection,
   type WebSearchBudgetCharge,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { registerBuiltInTools } from "../src/tool/handlers/index.js";

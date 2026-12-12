@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { markUnparsedToolInput, ModelErrorCode, readUnparsedToolInput } from "@zcode/contracts";
+import { markUnparsedToolInput, ModelErrorCode, readUnparsedToolInput } from "@ling/contracts";
 import type { AiSdkModelRuntime } from "../src/model/runner.js";
 import {
   TestPiModelAdapter as PiModelAdapter,

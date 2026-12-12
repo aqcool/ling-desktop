@@ -5,7 +5,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { arch, homedir, release } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import { CONTEXT_SOURCE_INSTRUCTIONS_READ_FAILED, formatLocalIsoDate } from "@zcode/contracts";
+import { CONTEXT_SOURCE_INSTRUCTIONS_READ_FAILED, formatLocalIsoDate } from "@ling/contracts";
 import type {
   ContextSourceDiagnostic,
   ContextSourcePort,
@@ -20,7 +20,7 @@ import type {
   ResolvedUserInstructionSource,
   ResolvedUserInstructions,
   UserInstructionsOptions,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { findGitRoot, resolveGitSnapshot, resolveIsGitRepository } from "./git-snapshot.js";
 
 const DEFAULT_PRIORITY_FILES = ["AGENTS.md"];

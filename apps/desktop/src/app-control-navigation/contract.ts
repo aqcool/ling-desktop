@@ -1,4 +1,4 @@
-import type { AppControlNavigationPort } from "@zcode/services/node";
+import type { AppControlNavigationPort } from "@ling/services/node";
 import { z } from "zod";
 
 export const APP_NAVIGATION_IPC = "zcode:app-control-navigation";
@@ -49,8 +49,8 @@ export const appNavigationRendererIpcSchema = z.discriminatedUnion("type", [
 
 export type AppNavigationOpenInput = Parameters<AppControlNavigationPort["openSession"]>[0];
 export type AppNavigationResult = Awaited<ReturnType<AppControlNavigationPort["openSession"]>>;
-import type { AppNavigationTarget } from "@zcode/shared";
-export type { AppNavigationTarget } from "@zcode/shared";
+import type { AppNavigationTarget } from "@ling/shared";
+export type { AppNavigationTarget } from "@ling/shared";
 export type AppNavigationHostMessage =
   | {
       type: "app-navigation-open";

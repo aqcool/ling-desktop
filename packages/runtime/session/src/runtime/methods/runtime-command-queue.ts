@@ -1,4 +1,4 @@
-import { createInputPreemptionAbortReason } from "@zcode/contracts";
+import { createInputPreemptionAbortReason } from "@ling/contracts";
 import {
   backgroundBatchTelemetryAttributes,
   telemetryInputOrigin,
@@ -7,7 +7,7 @@ import {
 import { traceContextToLogContext } from "../deps.js";
 import { refreshOffPeakWork } from "../off-peak/runtime.js";
 import type { RuntimeCommand, TaskNotificationRuntimeCommand } from "../command-queue.js";
-import { uuidv7 } from "@zcode/shared";
+import { uuidv7 } from "@ling/shared";
 import type { AgentRuntimeInternal } from "../internal.js";
 import {
   persistBackgroundTaskNotificationBatch,

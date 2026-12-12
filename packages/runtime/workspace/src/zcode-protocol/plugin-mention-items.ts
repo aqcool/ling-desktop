@@ -3,15 +3,15 @@
 // 只在内存里的会话上执行：不启动、不恢复会话，也不新建 MCP 连接。不设计取消（App 只采用最新 seq）。
 // 工具调用走与 MCP App 页面（mcp/uiCallTool）相同的授权链 callMcpToolForUi：schema 校验 →
 // PreToolUse hook → 权限规则 / 审批 → 连接代际复验。没有另开绕过审批的宿主调用路径。
-import { CoreErrorType, isCoreError } from "@zcode/contracts";
-import { findPluginReferenceCatalogEntry } from "@zcode/session-runtime";
+import { CoreErrorType, isCoreError } from "@ling/contracts";
+import { findPluginReferenceCatalogEntry } from "@ling/session-runtime";
 import {
   ZCODE_PLUGIN_MENTION_ERROR_CODES,
   zcodePluginMentionItemsSchema,
   zcodePluginsMentionItemsParamsSchema,
   type ZCodePluginMentionErrorCode,
   type ZCodePluginsMentionItemsResult,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   ProtocolRequestError,
   parseParams,

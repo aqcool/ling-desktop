@@ -16,12 +16,12 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import type { ZCodePluginComponentKind, ZCodePluginsDescribeResult } from "@zcode/shared";
+import type { ZCodePluginComponentKind, ZCodePluginsDescribeResult } from "@ling/shared";
 import {
   EXTENSION_GRANTS,
   normalizeGrants,
   type ExtensionGrant,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";
 import { ActionButton, Button } from "@/components/ui/button.js";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog.js";
 import { resolvePluginUiSurfaceTitle } from "@/plugin-ui/index.js";

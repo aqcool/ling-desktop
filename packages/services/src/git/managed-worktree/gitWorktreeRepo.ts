@@ -16,14 +16,14 @@ import type {
   PruneWorktreesRequest,
   RemoveManagedWorktreeRequest,
   RemoveManagedWorktreeResult,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   MANAGED_WORKTREE_SPOTLIGHT_MARKER,
   isSamePath,
   managedWorktreeDirectoryName,
   parseManagedWorktreePath,
   resolveManagedWorktreeRoot,
-} from "@zcode/shared/managed-worktree";
+} from "@ling/shared/managed-worktree";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import {
   DEFAULT_GIT_COMMAND_TIMEOUT_MS,

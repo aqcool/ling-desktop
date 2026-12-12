@@ -29,7 +29,7 @@ import {
   type ModelNetworkStatusEvent,
   type ModelStreamEvent,
   type ModelToolContract,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { executeAdapterGenerateText, executeAdapterStreamText } from "./test-adapter-model.js";
 
 describe("PiModelAdapter", () => {

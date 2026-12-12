@@ -1,6 +1,6 @@
 import { HookEventName, traceContextToLogContext } from "../deps.js";
 import type { HookRunResult, Model, TraceContext, TurnState } from "../deps.js";
-import type { HookEventName as HookEventNameType } from "@zcode/contracts";
+import type { HookEventName as HookEventNameType } from "@ling/contracts";
 import type { AgentRuntimeInternal } from "../internal.js";
 import {
   isRuntimeAttachmentEntry,

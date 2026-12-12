@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { PLUGIN_DISCOVERY_INPUT } from "@zcode/contracts";
-import type { CommandEnvelope } from "@zcode/shared/zcode-protocol-v4";
+import { PLUGIN_DISCOVERY_INPUT } from "@ling/contracts";
+import type { CommandEnvelope } from "@ling/shared/zcode-protocol-v4";
 import {
   inputIntentMetadata,
   inputIntentMetadataFromCanonical,

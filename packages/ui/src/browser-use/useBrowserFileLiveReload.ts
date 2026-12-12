@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { IFileService, IFileWatcherService } from "@zcode/services";
-import { browserPreviewSourceUrl, type FileWatchEvent } from "@zcode/shared";
+import type { IFileService, IFileWatcherService } from "@ling/services";
+import { browserPreviewSourceUrl, type FileWatchEvent } from "@ling/shared";
 import { getContainingDirectoryPath } from "@/lib/path.js";
 import { safeWebviewCall } from "@/embeddedBrowserHelpers.js";
 import { logger } from "@/logger.js";

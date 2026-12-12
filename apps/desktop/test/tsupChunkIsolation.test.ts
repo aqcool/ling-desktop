@@ -83,8 +83,8 @@ describe("desktop tsup chunk isolation", () => {
 
   it("main/host 应内联 Provider workspace 包，Electron 不能直接加载 TypeScript 源码", () => {
     for (const configName of ["main", "host"]) {
-      expect(getNoExternal(configName)).toContain("@zcode/provider");
-      expect(getNoExternal(configName)).toContain("@zcode/provider-node");
+      expect(getNoExternal(configName)).toContain("@ling/provider");
+      expect(getNoExternal(configName)).toContain("@ling/provider-node");
     }
   });
 

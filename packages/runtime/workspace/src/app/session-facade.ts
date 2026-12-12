@@ -1,4 +1,4 @@
-import { updateUiLocaleInFileConfig, type ConfigResult } from "@zcode/adapters/config";
+import { updateUiLocaleInFileConfig, type ConfigResult } from "@ling/adapters/config";
 import {
   McpResourceSubscribeUnsupportedError,
   resolveMcpToolVisibility,
@@ -21,15 +21,15 @@ import {
   type TurnInputIntentMetadata,
   type UiLocale,
   type UiThemePreference,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   createMcpAppProvidedToolEntry,
   createMcpToolEntry,
   toMcpToolName,
   type AgentRuntime,
-} from "@zcode/session-runtime";
-import { resolveLocale } from "@zcode/i18n";
-import { normalizeModelSelection, type ModelSelection } from "@zcode/provider";
+} from "@ling/session-runtime";
+import { resolveLocale } from "@ling/i18n";
+import { normalizeModelSelection, type ModelSelection } from "@ling/provider";
 import { listMcpServerStatuses } from "../mcp-config.js";
 import { loadSessionTranscriptFromStore } from "../session-transcript.js";
 import { getLocaleConfigPath } from "./locale-selection.js";

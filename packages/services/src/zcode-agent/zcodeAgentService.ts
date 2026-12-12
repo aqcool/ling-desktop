@@ -1,17 +1,17 @@
-import type { SubscriptionReasoningLevels } from "@zcode/shared/model-config";
+import type { SubscriptionReasoningLevels } from "@ling/shared/model-config";
 import {
   V4_SESSION_DELETION_PREVIEW_BATCH_MAX,
   v4SessionDeletionPreviewSchema,
   v4SessionDeletionPreviewBatchResultSchema,
   v4SessionDeletionResultSchema,
   type V4SessionDeletionPreviewBatchItem,
-} from "@zcode/shared/zcode-protocol-v4";
-import { sessionLifecycleSnapshotSchema, type SessionLifecycleSnapshot } from "@zcode/shared";
-import { credentialCipherRequestSchema } from "@zcode/shared";
+} from "@ling/shared/zcode-protocol-v4";
+import { sessionLifecycleSnapshotSchema, type SessionLifecycleSnapshot } from "@ling/shared";
+import { credentialCipherRequestSchema } from "@ling/shared";
 import {
   executeCredentialCipherRequest,
   type CredentialCipher,
-} from "@zcode/shared/credential-security";
+} from "@ling/shared/credential-security";
 import {
   getNetworkErrorCodes,
   isNetworkFailure,
@@ -21,16 +21,16 @@ import {
   ZCODE_PROVIDER_CONFIG_NETWORK_ERROR,
   ZCODE_PROVIDER_PROJECT_TOKEN_NETWORK_ERROR,
   zcodeProviderRuntimeHeadersErrorCode,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type { SubscriptionRequestAuthDecision } from "#src/model-provider/providerFacadeServices.js";
-import { isAuxiliarySessionKind } from "@zcode/shared";
+import { isAuxiliarySessionKind } from "@ling/shared";
 import { createAppControlReverseRpc } from "#src/app-control/index.js";
 import type { AppControlService } from "#src/app-control/contract.js";
-import { SessionControlError } from "@zcode/session-control/contracts";
+import { SessionControlError } from "@ling/session-control/contracts";
 import {
   pluginUiToolResultNotificationSchema,
   type PluginUiToolResultNotification,
-} from "@zcode/shared/mcp-apps";
+} from "@ling/shared/mcp-apps";
 import {
   supportsHistoryFirst,
   supportsPluginDiscoveryUi,
@@ -44,25 +44,25 @@ import {
   type RequestVerificationConfig,
   allowRequestVerificationHeaders,
   requestVerificationInteractionAvailable,
-} from "@zcode/shared";
-import { zcodeMcpUiSamplingResultSchema } from "@zcode/shared";
-import { MCP_APPS_SAMPLING_TRANSPORT_TIMEOUT_MS } from "@zcode/shared/mcp-apps";
-import { type ChannelReplyHostRequest, type ChannelReplyResult } from "@zcode/shared";
+} from "@ling/shared";
+import { zcodeMcpUiSamplingResultSchema } from "@ling/shared";
+import { MCP_APPS_SAMPLING_TRANSPORT_TIMEOUT_MS } from "@ling/shared/mcp-apps";
+import { type ChannelReplyHostRequest, type ChannelReplyResult } from "@ling/shared";
 import { requestPluginReferenceCatalog } from "#src/zcode-agent/pluginReferenceCatalogRequest.js";
-import { sessionDebugSnapshotSchema } from "@zcode/shared";
+import { sessionDebugSnapshotSchema } from "@ling/shared";
 /* oxlint-disable eslint(max-lines) -- ZCode Protocol transport、通知 wiring 和 app-facing session 方法必须共享同一个 client/emitter 上下文。 */
 import { ensureIndependentPlanSupport } from "./independentPlanSupport.js";
 import { isRemoteInputPredictionEnabled } from "./inputPredictionSwitch.js";
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { Emitter } from "@zcode/rpc";
-import type { IDisposable } from "@zcode/rpc";
+import { Emitter } from "@ling/rpc";
+import type { IDisposable } from "@ling/rpc";
 import type {
   AccountProviderConfigSnapshot,
   ModelSelectionView,
   ProviderSource,
-} from "@zcode/provider";
+} from "@ling/provider";
 import {
   subagentRuntimeConfigSchema,
   zcodeSubagentsReadRuntimeConfigParamsSchema,
@@ -168,7 +168,7 @@ import {
   normalizeDynamicWorkflowMode,
   type ProcessResourceCliLane,
   type ZCodePluginOperationProgressNotification,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import { createOfficialMcpIssuanceAudit } from "#src/official-mcp/officialMcpIssuanceAudit.js";
 import type {
@@ -194,7 +194,7 @@ import type {
   ZCodeWorkspacePresentation,
   ZCodeWorkspaceRef,
   ZCodeSessionRuntimePreferencesResult,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type {
   IZCodeAgentService,
   ZCodeAgentBackgroundBashOutputParams,
@@ -365,7 +365,7 @@ import {
   type SessionsIndexTopicWireCandidate,
   type WorkspaceConfigTopicWireCandidate,
   type CommandEnvelope,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import {
   readTrustedZCodeAgentV4Connection,
   readTrustedZCodeAgentV4UnsubscribeRoute,
@@ -394,7 +394,7 @@ import {
   zcodeMcpUiResourceSubscriptionResultSchema as mcpUiEmptyResultSchema,
   zcodeMcpUiCloseInstanceResultSchema,
   zcodeMcpUiOpenInstanceResultSchema,
-} from "@zcode/shared";
+} from "@ling/shared";
 const logger = createServiceLogger("zcode-agent-service");
 const PLUGIN_MANAGEMENT_WORKSPACE_DIR_NAME = "plugin-workspace";
 // 状态探测完成后释放闲置的 MCP 子进程；只作用于控制面，不回收会话进程。
@@ -1109,7 +1109,7 @@ interface CreateZCodeAgentServiceBaseOptions extends Omit<
   sessionRuntimePreferencesAuthority?: "local" | "external";
   prepareProjectExecution?: (
     projectId: string,
-  ) => Promise<import("@zcode/shared").ProjectExecutionSnapshot>;
+  ) => Promise<import("@ling/shared").ProjectExecutionSnapshot>;
   prepareSessionCreation?: (
     target: Omit<ZCodeAgentSessionTarget, "sessionId"> & {
       sessionId?: string;

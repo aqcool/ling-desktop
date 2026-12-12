@@ -5,7 +5,7 @@ import {
   transcript,
   endpoint,
   cost,
-} from "@zcode/adapters/pi-messages";
+} from "@ling/adapters/pi-messages";
 import { desktopEntries, projectPiMessages } from "./context.js";
 import { desktopDialogs } from "./dialogs.js";
 import { readFile } from "node:fs/promises";
@@ -39,7 +39,7 @@ import type {
   DesktopPiStream,
   MessageId,
   ModelRequestAuth,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { DesktopSession } from "./contract.js";
 
 type DesktopInput = Parameters<DesktopSession>[0];
@@ -123,7 +123,7 @@ export async function runDesktopSession(
   input: DesktopInput,
   config: { type: keyof typeof apis; baseUrl: string },
   persisted?: string,
-  subscription?: ReturnType<typeof import("@zcode/provider-node/pi-auth").createPiSubscription>,
+  subscription?: ReturnType<typeof import("@ling/provider-node/pi-auth").createPiSubscription>,
   agentDir = getAgentDir(),
 ) {
   const { cwd, signal, model } = input;

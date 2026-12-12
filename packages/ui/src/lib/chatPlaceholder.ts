@@ -1,4 +1,4 @@
-import type { ZCodeTaskRuntimeStatus } from "@zcode/shared";
+import type { ZCodeTaskRuntimeStatus } from "@ling/shared";
 
 type ChatPlaceholderMessageKey =
   | "chat.placeholder.newTask"

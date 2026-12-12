@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { EMBEDDED_BROWSER_DESIGN_BRIDGE, EmbeddedBrowserWebviewChannels } from "@zcode/shared";
+import { EMBEDDED_BROWSER_DESIGN_BRIDGE, EmbeddedBrowserWebviewChannels } from "@ling/shared";
 import {
   buildDesignPageSignalsScript,
   buildDesignRuntimeCommandScript,
@@ -12,7 +12,7 @@ import {
   type DesignPageSignals,
   type DesignRuntimeCommand,
   type DesignRuntimeEvent,
-} from "@zcode/design-runtime";
+} from "@ling/design-runtime";
 import { logger } from "@/logger.js";
 
 // 设计工具的宿主 ↔ 页面通信（docs/browser-use/2026-11-03-browser-design-mode-spec.md 第二节）。

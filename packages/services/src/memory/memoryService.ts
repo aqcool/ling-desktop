@@ -1,4 +1,4 @@
-import type { Memory, MemoryConfig } from "@zcode/shared";
+import type { Memory, MemoryConfig } from "@ling/shared";
 import {
   type IMemoryService,
   type ProjectMemoryFileSummary,

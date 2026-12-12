@@ -2,12 +2,12 @@ import { useZCodeSessionStore } from "@/store/zcodeSessionStore.js";
 import { clearBrowserRecentVisitsForTask } from "@/store/browserRecentVisitsStore.js";
 
 import { forgetWorkspaceConversation } from "@/v4/workspaceConnectionRegistry.js";
-import type { IDisposable } from "@zcode/rpc";
+import type { IDisposable } from "@ling/rpc";
 import type {
   IWindowControllerService,
   IZCodeTaskService,
   WindowHostTasksRemovedSignal,
-} from "@zcode/services";
+} from "@ling/services";
 import { useOptionalTabStore } from "@/store/TabStoreProvider.js";
 import {
   openFileManagerSidePane,
@@ -16,8 +16,8 @@ import {
 } from "@/lib/workspaceSidePane.js";
 /* eslint-disable max-lines */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { BROWSER_VIEW_DRAFT_SESSION_ID, createUuid } from "@zcode/shared";
-import type { EmbeddedBrowserOpenUrlRequest, IPlatformService } from "@zcode/shared";
+import { BROWSER_VIEW_DRAFT_SESSION_ID, createUuid } from "@ling/shared";
+import type { EmbeddedBrowserOpenUrlRequest, IPlatformService } from "@ling/shared";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";
 // 保活：side pane terminal 跨 workspace 会话上移到模块级 registry。
 // 关闭 terminal tab 时必须显式 release，杀掉 PTY，避免常驻 registry 造成孤儿进程。
@@ -111,7 +111,7 @@ import {
   queueOfficeViewerPendingOpen,
   resolveOfficeViewerDocumentPath,
 } from "@/plugin-ui/officeViewerOpen.js";
-import { isRemoteWorkspaceIdentity } from "@zcode/shared";
+import { isRemoteWorkspaceIdentity } from "@ling/shared";
 import { useOptionalPlatform } from "@/hooks/usePlatform.js";
 import { areWorkspaceFilePathsEqual } from "@/workspace-file-tree/model.js";
 import { logger } from "@/logger.js";

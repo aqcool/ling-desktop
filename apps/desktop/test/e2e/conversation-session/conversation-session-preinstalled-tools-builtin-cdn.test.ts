@@ -3,12 +3,12 @@ import { mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import type { IPlatformService } from "@zcode/shared";
+import type { IPlatformService } from "@ling/shared";
 import {
   preinstalledToolInstallationSchema,
   preinstalledToolsCatalogSchema,
   type PreinstalledToolState,
-} from "@zcode/shared/preinstalled-tools";
+} from "@ling/shared/preinstalled-tools";
 import { resolveE2EStorageRoot } from "#e2e/helpers/e2e-runtime-paths";
 import { preinstalledEntryPath } from "#e2e/helpers/preinstalled-tools-fixture";
 import {

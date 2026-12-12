@@ -1,17 +1,17 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { createDefaultFileWorkspaceHookTrustStore } from "@zcode/adapters/storage";
+import { createDefaultFileWorkspaceHookTrustStore } from "@ling/adapters/storage";
 import {
   getDefaultConfigPath,
   resolveWorkspaceHookTrustIdentityForWorkspace,
-} from "@zcode/adapters/config";
+} from "@ling/adapters/config";
 import {
   DefaultRuntimeConfig,
   createWorkspaceHookBundleSnapshot,
   isWorkspaceHookScriptUnavailable,
   type WorkspaceHookBundleSnapshot,
   type WorkspaceHookTrustRecord,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   buildWorkspaceHookBundleSnapshot,
   readWorkspaceHookProjectSources,
@@ -19,7 +19,7 @@ import {
   resolveWorkspaceHookRuntimeRoot,
   workspaceHooksConfigSchema,
   type WorkspaceHooksConfig,
-} from "@zcode/shared/workspace-hook-discovery";
+} from "@ling/shared/workspace-hook-discovery";
 
 export interface WorkspaceHookTrustCliTarget {
   workspacePath: string;

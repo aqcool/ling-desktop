@@ -1,4 +1,4 @@
-import type { CliMemoryDiagnostic, CliMemoryReading } from "@zcode/shared";
+import type { CliMemoryDiagnostic, CliMemoryReading } from "@ling/shared";
 
 export interface AllocationNode {
   id: number;

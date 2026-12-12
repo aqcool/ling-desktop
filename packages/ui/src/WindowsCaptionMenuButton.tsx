@@ -1,5 +1,5 @@
-import { DesktopCommandIds } from "@zcode/shared";
-import type { UpdateStatePayload } from "@zcode/shared";
+import { DesktopCommandIds } from "@ling/shared";
+import type { UpdateStatePayload } from "@ling/shared";
 import { useCallback, useEffect, useState } from "react";
 import { usePlatform } from "@/hooks/usePlatform.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

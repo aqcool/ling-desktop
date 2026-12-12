@@ -1,10 +1,10 @@
-import { projectAccessTokenRetryAfterMs } from "@zcode/shared";
+import { projectAccessTokenRetryAfterMs } from "@ling/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createHttpClientError,
   type HttpClientPort,
   type HttpClientRequest,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createCodingPlanApiKeyResolver } from "../src/auth/coding-plan-api-key.js";
 
 type Reply = { status: number; data: unknown; headers?: Record<string, string> };

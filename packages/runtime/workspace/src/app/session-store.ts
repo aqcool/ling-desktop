@@ -1,6 +1,6 @@
 import { isAbsolute, resolve } from "node:path";
-import { SqliteSessionStore } from "@zcode/adapters/storage";
-import { resolvePath, type ConfigResult } from "@zcode/adapters/config";
+import { SqliteSessionStore } from "@ling/adapters/storage";
+import { resolvePath, type ConfigResult } from "@ling/adapters/config";
 import {
   SESSION_ENTRY_MODEL_SELECTION,
   parseModelSelectionValue,
@@ -10,9 +10,9 @@ import {
   type InputHistoryStorePort,
   type LocalSettingStorePort,
   type ProjectId,
-} from "@zcode/contracts";
-import type { ModelSelection } from "@zcode/provider";
-import { isHighspeedProviderId } from "@zcode/shared";
+} from "@ling/contracts";
+import type { ModelSelection } from "@ling/provider";
+import { isHighspeedProviderId } from "@ling/shared";
 import { StartupTimer } from "../startup-logging.js";
 
 export function isClosableSessionStore(

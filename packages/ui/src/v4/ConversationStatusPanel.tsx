@@ -43,13 +43,13 @@ import {
   TID_V4_BACKGROUND_WORK_CANCEL,
   TID_V4_BACKGROUND_WORK_ITEM,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import type {
   GitChangeSourceId,
   GitRepositorySummary,
   ZCodeSessionRunningSubagent,
   ZCodeTaskChangeSummary,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type {
   BackgroundWorkSummary,
   ConversationSnapshot,
@@ -57,7 +57,7 @@ import type {
   GoalState,
   PlanState,
   WorkflowRunState,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { cn } from "@/components/lib/utils.js";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
 import { GitStatusRepositoryContext } from "@/hooks/useGitRepository.js";

@@ -18,7 +18,7 @@ import {
   type SessionId,
   type TraceId,
   type TurnId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { ConversationTopicPublisher, ProductProjection } from "../src/zcode-protocol-v4/index.js";
 import { TransactionalMap } from "../src/zcode-protocol-v4/product-projection.js";
 

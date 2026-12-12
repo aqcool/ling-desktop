@@ -1,14 +1,14 @@
 import { ipcMain, utilityProcess, type BrowserWindow, type UtilityProcess } from "electron";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
-import { PlatformChannels } from "@zcode/shared";
+import { PlatformChannels } from "@ling/shared";
 import {
   preinstalledToolsToMainSchema,
   preinstalledToolsCommandSchema,
   type PreinstalledToolsCommand,
   type MainToPreinstalledToolsMessage,
   type PreinstalledToolsState,
-} from "@zcode/shared/preinstalled-tools";
+} from "@ling/shared/preinstalled-tools";
 import { buildHostProcessEnv } from "@desktop/main/desktopRuntimeEnv.js";
 import { isMainApplicationWindowWebContents } from "@desktop/main/resourceManagerWindow.js";
 import type { PreinstalledToolsProcessHandle } from "@desktop/preinstalled-tools/contract.js";

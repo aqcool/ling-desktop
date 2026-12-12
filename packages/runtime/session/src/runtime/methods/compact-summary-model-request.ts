@@ -20,7 +20,7 @@ import {
   normalizeModelToolCallsForRuntime,
   normalizeStreamError,
 } from "../helpers/index.js";
-import type { DesktopPiStream } from "@zcode/contracts";
+import type { DesktopPiStream } from "@ling/contracts";
 import { projectedStream } from "./model.js";
 import type { RuntimeModelTextResult } from "../types.js";
 

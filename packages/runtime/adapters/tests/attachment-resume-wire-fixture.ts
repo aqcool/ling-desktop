@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createProjectId, createSessionId } from "@zcode/contracts";
+import { createProjectId, createSessionId } from "@ling/contracts";
 import { MessageHistoryImpl } from "../../session/src/agent/message-history.js";
 import { hydrateMessageHistoryFromSession } from "../../session/src/agent/session-history-hydrator.js";
 import { persistUserPrompt } from "../../session/src/runtime/methods/message-persistence.js";

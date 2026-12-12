@@ -1,4 +1,4 @@
-import type { Locale } from "@zcode/shared";
+import type { Locale } from "@ling/shared";
 import { readFile } from "node:fs/promises";
 import type { Menu } from "electron";
 import { readSettings, waitForDefaultWorkspaceReady } from "#e2e/helpers/desktop-app";

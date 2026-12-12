@@ -21,8 +21,8 @@ import {
   ISettingsSyncService,
   type IServiceAccessor,
   type ServiceDescriptor,
-} from "@zcode/services";
-import type { SourceServerConnectionState } from "@zcode/shared";
+} from "@ling/services";
+import type { SourceServerConnectionState } from "@ling/shared";
 
 export function shouldDetachSourceSettingsAttachment(state: SourceServerConnectionState): boolean {
   // 只有 online generation 可继续服务设置，updating 也可能已经 dispose 旧连接。

@@ -10,7 +10,7 @@ import type {
   SessionInfo,
   TraceContext,
   TurnId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { AgentRuntimeInternal } from "../internal.js";
 import type {
   StableConversationForkGoalBoundary,

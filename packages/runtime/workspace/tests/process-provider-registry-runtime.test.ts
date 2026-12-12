@@ -7,19 +7,19 @@ import {
   ProviderConfigMap,
   ZhipuAccountAccessConfig,
   createAccountProviderConfigSnapshot,
-} from "@zcode/provider";
-import { zcodeProviderUpdateAccountConfigParamsSchema } from "@zcode/shared";
+} from "@ling/provider";
+import { zcodeProviderUpdateAccountConfigParamsSchema } from "@ling/shared";
 import {
   ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
   ZCODE_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
   ZCODE_BUILTIN_RELEASE_SCHEMA_VERSION,
   createNodeModelSelectionFacade,
-} from "@zcode/provider-node";
+} from "@ling/provider-node";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createSharedZCodeCredentialStore,
   type SharedZCodeCredentialStore,
-} from "@zcode/adapters/auth";
+} from "@ling/adapters/auth";
 import {
   parseProcessAccountProviderConfigSnapshot,
   startProcessProviderRegistryRuntime,

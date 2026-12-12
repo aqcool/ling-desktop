@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
-import { createConfigWithPluginMigrations, resolvePath } from "@zcode/adapters/config";
-import { createNodeSkillAdapter } from "@zcode/adapters/skills";
-import type { Logger, SkillContent, SkillDiagnostic, SkillLoadOutcome } from "@zcode/contracts";
+import { createConfigWithPluginMigrations, resolvePath } from "@ling/adapters/config";
+import { createNodeSkillAdapter } from "@ling/adapters/skills";
+import type { Logger, SkillContent, SkillDiagnostic, SkillLoadOutcome } from "@ling/contracts";
 import { resolveBundledSkillRoots } from "./app/bundled-skills.js";
 import { getCliStorageRoot } from "./app/paths.js";
 import { filterVisualizeSkillRoots } from "./app/visualize-skill-gate.js";

@@ -3,8 +3,8 @@ import {
   createSessionId,
   InMemorySessionEventStore,
   type SessionStorePort,
-} from "@zcode/contracts";
-import { AgentRuntime } from "@zcode/session-runtime";
+} from "@ling/contracts";
+import { AgentRuntime } from "@ling/session-runtime";
 import {
   createRegistryModelConfig,
   createRegistryProviderConfig,
@@ -13,7 +13,7 @@ import {
   ModelPropertiesConfig,
   parseProviderConfig,
   type RegistryProviderConfig,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { createRuntimePiModelExecutionConfig } from "../src/model-config.js";
 import { createModelAdapter } from "../src/model-factory.js";
 

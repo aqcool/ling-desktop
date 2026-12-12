@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { EventId, SessionEvent, SessionId, TraceId, TurnId } from "@zcode/contracts";
-import { SessionEventType } from "@zcode/contracts";
+import type { EventId, SessionEvent, SessionId, TraceId, TurnId } from "@ling/contracts";
+import { SessionEventType } from "@ling/contracts";
 import { normalizeConversationEvent } from "../src/zcode-protocol-v4/event-normalizer.js";
 
 function event(

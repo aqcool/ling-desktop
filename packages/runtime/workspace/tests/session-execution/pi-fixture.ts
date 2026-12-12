@@ -1,6 +1,6 @@
 import { expect } from "vitest";
-import { PiModelAdapter } from "@zcode/adapters/model";
-import type { ModelRequest, TurnInputIntentMetadata } from "@zcode/contracts";
+import { PiModelAdapter } from "@ling/adapters/model";
+import type { ModelRequest, TurnInputIntentMetadata } from "@ling/contracts";
 import { firstFrame, visibleFrame, SSE_HEADERS } from "../helpers/fake-provider-wire.js";
 export function intent(id: string): TurnInputIntentMetadata {
   return {
@@ -65,7 +65,7 @@ export function fixture(...args: Parameters<typeof wireFixture>) {
   return adapter;
 }
 
-export function forkInput({ info }: import("@zcode/contracts").MessageWithParts) {
+export function forkInput({ info }: import("@ling/contracts").MessageWithParts) {
   const anchor = info.anchor!;
   return {
     sourceCommandId: "fork-" + info.id,

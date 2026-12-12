@@ -1,12 +1,12 @@
-import { reportedReasoningEffortSchema } from "@zcode/shared/model-config";
-import { clearPiSubscription, createPiSubscription } from "@zcode/provider-node/pi-auth";
+import { reportedReasoningEffortSchema } from "@ling/shared/model-config";
+import { clearPiSubscription, createPiSubscription } from "@ling/provider-node/pi-auth";
 import {
   describeSubscriptionTransportError,
   GROK_BUILD_SUBSCRIPTION,
   parseSubscriptionAuthorizationInput,
   SubscriptionOAuthExchangeError,
   type SubscriptionOAuthVendor,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { z } from "zod";
 import type { LocalCredentialService } from "#src/credential/credentialService.js";
 import { createServiceLogger } from "#src/logger/serviceLogger.js";

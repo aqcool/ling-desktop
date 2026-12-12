@@ -1,4 +1,4 @@
-import type { UnparsedToolInput } from "@zcode/contracts";
+import type { UnparsedToolInput } from "@ling/contracts";
 import type {
   ToolInputValidationIssue,
   ToolInputValidationPath,

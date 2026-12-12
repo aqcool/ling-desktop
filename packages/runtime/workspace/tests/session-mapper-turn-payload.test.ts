@@ -9,8 +9,8 @@ import {
   type TraceId,
   type TurnId,
   type TurnStartedPayloadBase,
-} from "@zcode/contracts";
-import { zcodeSessionEventSchema } from "@zcode/shared";
+} from "@ling/contracts";
+import { zcodeSessionEventSchema } from "@ling/shared";
 import { mapSessionEvent } from "../src/zcode-protocol/session-mapper.js";
 
 function turnEvent(type: SessionEventType, payload: Record<string, unknown>): SessionEvent {

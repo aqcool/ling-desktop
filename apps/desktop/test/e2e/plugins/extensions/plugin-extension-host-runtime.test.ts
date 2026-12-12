@@ -12,7 +12,7 @@ import {
   TID_SIDE_PANE_EXTENSIONS_STOPPED,
   TID_SIDE_PANE_EXTENSION_PROBLEM,
   TID_SIDE_PANE_EXTENSION_VIEW_ITEM,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,

@@ -1,7 +1,7 @@
-// 从 @zcode/session-runtime 根 barrel 导入会让 esbuild 追踪具有顶层副作用的 Agent/tool 模块，
+// 从 @ling/session-runtime 根 barrel 导入会让 esbuild 追踪具有顶层副作用的 Agent/tool 模块，
 // 把 Bash registry、subagent 和 runtime 一起打进官方插件。Browser 发布物只能依赖窄 subpath。
-import { setupBrowserRuntime as setupCoreBrowserRuntime } from "@zcode/session-runtime/browser-client";
-import { readNodeReplBrowserRuntimeBridge } from "@zcode/node-repl-host/runtime-bridge";
+import { setupBrowserRuntime as setupCoreBrowserRuntime } from "@ling/session-runtime/browser-client";
+import { readNodeReplBrowserRuntimeBridge } from "@ling/node-repl-host/runtime-bridge";
 
 export async function setupBrowserRuntime(input: {
   globals: Record<PropertyKey, unknown>;

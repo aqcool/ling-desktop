@@ -7,8 +7,8 @@ import {
   createSessionId,
   type Model,
   type ModelRequest,
-} from "@zcode/contracts";
-import type { CommandEnvelope } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/contracts";
+import type { CommandEnvelope } from "@ling/shared/zcode-protocol-v4";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import type { AgentRuntimeInternal } from "../../session/src/runtime/internal.js";
 import { createTestAgentRuntime } from "../../session/tests/test-agent-runtime.js";

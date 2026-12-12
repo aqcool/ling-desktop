@@ -1,4 +1,4 @@
-import type { Locale } from "@zcode/shared";
+import type { Locale } from "@ling/shared";
 import { readFile, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import {

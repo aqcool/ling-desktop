@@ -1,5 +1,5 @@
-import type { ExpertWorkflowRuntime } from "@zcode/session-runtime";
-import type { SessionId, TraceContext, WorkflowDefinition } from "@zcode/contracts";
+import type { ExpertWorkflowRuntime } from "@ling/session-runtime";
+import type { SessionId, TraceContext, WorkflowDefinition } from "@ling/contracts";
 import type { PrepareUserExecutionBoundary, ZCodeApp } from "./types.js";
 
 export type WorkflowFacade = Pick<

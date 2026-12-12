@@ -6,7 +6,7 @@ import {
   type ZCodeProtocolAgentServerContext,
 } from "../src/zcode-protocol/server-types.js";
 import type { ZCodeAppOptions } from "../src/app/types.js";
-import { ZCODE_REPLY_LANGUAGE_REQUEST_TIMEOUT_MS, zcodeProtocolMethods } from "@zcode/shared";
+import { ZCODE_REPLY_LANGUAGE_REQUEST_TIMEOUT_MS, zcodeProtocolMethods } from "@ling/shared";
 
 const workspace = {
   workspacePath: "/work",

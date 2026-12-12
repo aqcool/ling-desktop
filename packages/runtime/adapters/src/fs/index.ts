@@ -37,7 +37,7 @@ import {
   type FileSystemStatResult,
   type FileSystemWriteTextRequest,
   type FileSystemWriteTextResult,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   applyRequestedLineEndings,
   decodeTextBuffer,

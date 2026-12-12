@@ -16,8 +16,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createInMemorySessionEventStore, createSqliteSessionStore } from "@zcode/adapters/storage";
-import { conversationTopic } from "@zcode/shared/zcode-protocol-v4";
+import { createInMemorySessionEventStore, createSqliteSessionStore } from "@ling/adapters/storage";
+import { conversationTopic } from "@ling/shared/zcode-protocol-v4";
 import type {
   EventId,
   MessageId,
@@ -31,8 +31,8 @@ import type {
   SessionId,
   TraceId,
   TurnId,
-} from "@zcode/contracts";
-import { SessionEventType } from "@zcode/contracts";
+} from "@ling/contracts";
+import { SessionEventType } from "@ling/contracts";
 import { createConversationV4Gateway } from "../src/zcode-protocol/v4-bridge.js";
 import type {
   ZCodeProtocolAgentServerContext,

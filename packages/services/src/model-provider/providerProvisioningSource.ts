@@ -1,4 +1,4 @@
-import { createSystemCredentialCipher } from "@zcode/shared/credential-security";
+import { createSystemCredentialCipher } from "@ling/shared/credential-security";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import {
@@ -7,12 +7,12 @@ import {
   OAUTH_SESSION_REVISION_KEY,
   type ProviderProvisioningCredentialEntry,
   type ProviderProvisioningEnvelope,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type {
   PersonalProviderConfigRepository,
   ProviderConfigLayerSnapshot,
-} from "@zcode/provider";
-import { decodeProviderConfigFile, encodeProviderConfigFile } from "@zcode/provider-node";
+} from "@ling/provider";
+import { decodeProviderConfigFile, encodeProviderConfigFile } from "@ling/provider-node";
 import { type CredentialCipherProvider } from "../credential/providers/credentialCipherProvider.js";
 import type { ISettingService } from "../setting/setting.js";
 

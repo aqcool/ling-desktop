@@ -1,5 +1,5 @@
-import type { SessionStorePort } from "@zcode/contracts";
-import type { CommandAck } from "@zcode/shared/zcode-protocol-v4";
+import type { SessionStorePort } from "@ling/contracts";
+import type { CommandAck } from "@ling/shared/zcode-protocol-v4";
 import { queueItemIdForCommand } from "./command-inbox.js";
 
 /**

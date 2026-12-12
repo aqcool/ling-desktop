@@ -4,7 +4,7 @@ import {
   createLegacyServerCredentialCipher,
   resolveServerCredentialFile,
   ZCODE_CREDENTIALS_FILE_ENV,
-} from "@zcode/shared/credential-security";
+} from "@ling/shared/credential-security";
 import {
   createServerHostServices,
   disposeServiceResourcesAndWait,
@@ -12,9 +12,9 @@ import {
   getAppConfigDir,
   getCredentialsFilePath,
   ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
-} from "@zcode/services/node";
-import { IZCodeAgentService } from "@zcode/services";
-import { ZCODE_APP_VERSION_ENV, ZCODE_VERSION } from "@zcode/shared";
+} from "@ling/services/node";
+import { IZCodeAgentService } from "@ling/services";
+import { ZCODE_APP_VERSION_ENV, ZCODE_VERSION } from "@ling/shared";
 import { createCoreHttpServer } from "./http.js";
 import { createIngressToken } from "./ingressToken.js";
 import { installParentDisconnectHandler } from "./parentDisconnect.js";

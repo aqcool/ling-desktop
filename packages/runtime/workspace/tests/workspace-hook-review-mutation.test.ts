@@ -3,11 +3,11 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { afterEach, describe, expect, it } from "vitest";
-import { createWorkspaceHookBundleSnapshot } from "@zcode/contracts";
+import { createWorkspaceHookBundleSnapshot } from "@ling/contracts";
 import {
   buildWorkspaceHookBundleSnapshot,
   readWorkspaceHookProjectSources,
-} from "@zcode/shared/workspace-hook-discovery";
+} from "@ling/shared/workspace-hook-discovery";
 import { createWorkspaceHookReviewMutationPort } from "../src/app/workspace-hook-review-mutation.js";
 
 const roots: string[] = [];

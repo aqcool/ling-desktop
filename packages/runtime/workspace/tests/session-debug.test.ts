@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { SessionEventType, type SessionEvent } from "@zcode/contracts";
-import { sessionDebugSnapshotSchema } from "@zcode/shared";
+import { SessionEventType, type SessionEvent } from "@ling/contracts";
+import { sessionDebugSnapshotSchema } from "@ling/shared";
 import {
   observeSessionDebug,
   readSessionDebug,

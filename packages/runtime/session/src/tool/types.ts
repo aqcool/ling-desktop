@@ -4,9 +4,9 @@ import type {
   WaitForMcpServersOutput,
   InputPreemptionControl,
   InputPreemptionHandling,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { SessionControlBinding } from "./session-control/contract.js";
-import type { McpToolUiDescriptor } from "@zcode/shared/mcp-apps";
+import type { McpToolUiDescriptor } from "@ling/shared/mcp-apps";
 // ============================================================
 // Tool Types - Core tool types for registry and executor
 // ============================================================
@@ -65,7 +65,7 @@ import type {
   WorkflowWebSearchBudgetPort,
   WorkflowPort,
   WorkflowSubmitPort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { RuntimeTaskRegistry } from "../runtime-task/registry.js";
 import type { SystemReminderSource } from "../system-reminder/source.js";
 import type {

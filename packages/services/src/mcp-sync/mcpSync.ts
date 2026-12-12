@@ -8,8 +8,8 @@ import type {
   ZCodeMcpListResult,
   WorkspaceMcpTrustDecision,
   ZCodeWorkspaceMcpTrustResult,
-} from "@zcode/shared";
-import { ServiceChannels } from "@zcode/shared";
+} from "@ling/shared";
+import { ServiceChannels } from "@ling/shared";
 import type { IDataSyncCategoryService } from "../data-sync/contract.js";
 import { createServiceDescriptor } from "../descriptors.js";
 

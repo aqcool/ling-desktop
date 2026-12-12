@@ -1,5 +1,5 @@
 import { join, resolve } from "node:path";
-import { withFileLock } from "@zcode/shared/node";
+import { withFileLock } from "@ling/shared/node";
 
 export interface PluginStorageLock {
   readonly root: string;

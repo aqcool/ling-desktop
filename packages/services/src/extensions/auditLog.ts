@@ -4,7 +4,7 @@ import {
   EXTENSION_AUDIT_RETENTION_DAYS,
   extensionAuditEntrySchema,
   type ExtensionAuditEntry,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 
 // 审计日志（docs/plugins/extension-host.md §17.8）：`~/.zcode/v2/extensions/audit/<日期>.jsonl`，只由本服务写，

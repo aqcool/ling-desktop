@@ -7,7 +7,7 @@ import type {
   ModelRequest,
   ModelToolCall,
   ModelToolContract,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 import {
   createRuntimeAssistantEntry,

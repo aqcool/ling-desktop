@@ -10,7 +10,7 @@ import {
   type ModelInputMessage,
   type ModelRequest,
   type RuntimeInputPresentation,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import {
   TOTAL_TOKENS_SYSTEM_LINE,

@@ -8,7 +8,7 @@ import {
   type ModelRequest,
   type ModelResult,
   type ModelToolContract,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 import {
   evaluateMemoryAgentToolPolicy,

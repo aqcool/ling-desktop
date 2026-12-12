@@ -4,7 +4,7 @@ import type {
   IMemoryService,
   IServiceAccessor,
   ProjectMemoryWorkspaceSummary,
-} from "@zcode/services";
+} from "@ling/services";
 import { Alert, AlertDescription } from "@/components/ui/alert.js";
 import { Button } from "@/components/ui/button.js";
 import { ServiceProvider } from "@/hooks/useServices.js";
@@ -20,7 +20,7 @@ import {
 } from "@/settings-scope/index.js";
 import { PluginScopeMenu } from "@/settings/PluginScopeMenu.js";
 
-import { TID_SETTINGS_MEMORY_SWITCH } from "@zcode/shared/test-ids";
+import { TID_SETTINGS_MEMORY_SWITCH } from "@ling/shared/test-ids";
 import { MemorySwitch } from "@/components/kokonutui/ai-memory.js";
 import {
   MemorySettingsViewer,

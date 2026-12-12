@@ -9,7 +9,7 @@ import type {
   TodoItem,
   SessionStorePort,
   MessageWithParts,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 export function createRecordingSubagentSessionStore(): SessionStorePort {
   const sessions = new Map<SessionId, SessionInfo>();

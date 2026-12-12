@@ -1,12 +1,12 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { readE2ECredentialValue } from "#e2e/helpers/desktop-app";
-import { BIGMODEL_PROVIDER_ID, ZAI_PROVIDER_ID } from "@zcode/shared";
+import { BIGMODEL_PROVIDER_ID, ZAI_PROVIDER_ID } from "@ling/shared";
 import {
   TID_LOGIN_REGION_SWITCH,
   TID_LOGIN_TRIGGER,
   TID_OAUTH_ERROR,
   TID_OAUTH_LOGIN_BUTTON,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData, getE2EAppDataPaths, waitForTestIdByDom } from "#e2e/helpers/desktop-app";
 
 const OAUTH_CREDENTIAL_KEYS = [

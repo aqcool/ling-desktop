@@ -1,11 +1,11 @@
-import type { ToolSearchExecutionContext, ToolSearchMode } from "@zcode/contracts";
+import type { ToolSearchExecutionContext, ToolSearchMode } from "@ling/contracts";
 import type { SessionControlBinding } from "../tool/session-control/contract.js";
-import type { ExecutionState, RequestVerificationReason } from "@zcode/shared";
+import type { ExecutionState, RequestVerificationReason } from "@ling/shared";
 import type { GetAgentDefinitions, LoadAgentDefinitions } from "../subagent/definitions.js";
 import type {
   RuntimeInputPresentation,
   TurnExecutionModelFallbackReason,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 /* eslint-disable max-lines -- Runtime 类型集中承载 core/runtime 对外结构，拆分需要单独迁移。 */
 import { PermissionService, ToolScheduler } from "./deps.js";
 import type {
@@ -27,9 +27,9 @@ import type {
   WorkspaceId,
   PendingTurnAttachment,
   WorktreeCreationFact,
-} from "@zcode/contracts";
-import type { ZCodeProviderAccountAccess } from "@zcode/shared";
-import type { EffectiveModelSelectionResult } from "@zcode/shared/model-selection";
+} from "@ling/contracts";
+import type { ZCodeProviderAccountAccess } from "@ling/shared";
+import type { EffectiveModelSelectionResult } from "@ling/shared/model-selection";
 import type { RuntimeMessageEntry } from "../agent/message-history.js";
 import type { ProviderToolRound } from "./provider-tool-rounds/contract.js";
 import type {
@@ -594,7 +594,7 @@ export interface ExecuteTurnOptionsBase {
 }
 
 export type ExecuteTurnOptions = ExecuteTurnOptionsBase &
-  import("@zcode/contracts").TurnBackgroundAttribution;
+  import("@ling/contracts").TurnBackgroundAttribution;
 
 /**
  * Core prompt admission 的调用参数。Bootstrap 只提供输入事实和期望投递语义，
@@ -899,7 +899,7 @@ export interface ExecuteToolsOptions {
   signal?: AbortSignal;
   traceContext?: TraceContext;
   /** 仅透传给当前 turn 同步等待的 Agent child。 */
-  subagentModelOverride?: import("@zcode/contracts").SubagentRunOptions["modelOverride"];
+  subagentModelOverride?: import("@ling/contracts").SubagentRunOptions["modelOverride"];
   model?: Model;
   onBatchStart?: (toolCallIds: string[]) => Promise<void>;
 }

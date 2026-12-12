@@ -9,7 +9,7 @@ import {
   type CliMemoryAllocation,
   type CliMemoryDiagnostic,
   type CliMemoryReading,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type { AllocationNode, MemoryDiagnosticOptions, MemoryDiagnosticRecorder } from "./types.js";
 
 export const MEMORY_SAMPLE_INTERVAL_BYTES = 1024 * 1024;

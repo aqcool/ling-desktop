@@ -1,4 +1,4 @@
-import type { ZCodeWorkspaceRef } from "@zcode/shared";
+import type { ZCodeWorkspaceRef } from "@ling/shared";
 import {
   SessionLifecycleError,
   type SessionLifecycle,

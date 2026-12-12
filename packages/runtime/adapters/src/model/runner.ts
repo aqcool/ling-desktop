@@ -9,7 +9,7 @@ import {
   ModelErrorCode,
   ModelProtocolError,
   getCurrentModelInvocationContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type {
   Logger,
   Model,
@@ -19,8 +19,8 @@ import type {
   ModelRequestAuthSourceInput,
   ModelStatusSink,
   SessionId,
-} from "@zcode/contracts";
-import type { RegistryModelConfig, RegistryProviderConfig } from "@zcode/provider";
+} from "@ling/contracts";
+import type { RegistryModelConfig, RegistryProviderConfig } from "@ling/provider";
 import {
   PiModelExecution,
   type PiResolvedModel,
@@ -55,7 +55,7 @@ export interface PiModelAdapterOptions {
   observeTransport?: (transport: typeof globalThis.fetch) => typeof globalThis.fetch;
   defaultHeaders?: PiModelExecutionConfig["defaultHeaders"];
   requestSecurityState?: ModelRequestSecurityState;
-  endpointRoutingPort?: import("@zcode/contracts").ProviderEndpointRoutingPort;
+  endpointRoutingPort?: import("@ling/contracts").ProviderEndpointRoutingPort;
   network?: PiNetworkConfig;
   env?: EnvRecord;
   debugDir?: string;

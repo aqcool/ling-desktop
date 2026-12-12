@@ -14,7 +14,7 @@ import {
   getE2EAppDataPaths,
   setInputValueByTestIdDom,
 } from "#e2e/helpers/desktop-app";
-import { TID_CHAT_ATTACHMENT_BUTTON, TID_V4_COMPOSER_INPUT } from "@zcode/shared/test-ids";
+import { TID_CHAT_ATTACHMENT_BUTTON, TID_V4_COMPOSER_INPUT } from "@ling/shared/test-ids";
 import {
   clickV4SlashOption,
   getV4ComposerText,

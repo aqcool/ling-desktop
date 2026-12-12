@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { BUILTIN_PROVIDER_TEMPLATE_IDS } from "@zcode/shared";
-import { getDefaultConfigPath } from "@zcode/adapters/config";
+import { BUILTIN_PROVIDER_TEMPLATE_IDS } from "@ling/shared";
+import { getDefaultConfigPath } from "@ling/adapters/config";
 import {
   parseLegacyCliModelConfig,
   type LegacyCliModelConfigProjection,
@@ -17,7 +17,7 @@ import {
   type ProviderApiType,
   type ProviderConfigLayerUpdate,
   type ModelSelection,
-} from "@zcode/provider";
+} from "@ling/provider";
 
 interface LegacyCliPersonalProviderConfigImportInput {
   readonly input: unknown;

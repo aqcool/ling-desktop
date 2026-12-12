@@ -1,6 +1,6 @@
 import { ActionButton } from "@/components/ui/button.js";
 import { useMemo } from "react";
-import type { GitDiffResult } from "@zcode/shared";
+import type { GitDiffResult } from "@ling/shared";
 import { ChevronDownIcon, CopyIcon, FolderOpenIcon, ListTreeIcon } from "lucide-react";
 import { DiffViewer } from "@/components/ui/diff-viewer.js";
 import { cn } from "@/components/lib/utils.js";

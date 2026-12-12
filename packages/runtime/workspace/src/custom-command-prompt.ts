@@ -1,4 +1,4 @@
-import { expandCustomCommandPrompt } from "@zcode/contracts";
+import { expandCustomCommandPrompt } from "@ling/contracts";
 import { loadZCodeCustomCommand, type ListZCodeCustomCommandsOptions } from "./custom-commands.js";
 import { isReservedZCodeSlashCommandName } from "./slash-command-surface.js";
 

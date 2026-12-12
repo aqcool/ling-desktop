@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { isLocale, resolvePersistedUiLocale } from "@zcode/shared";
-import type { Locale } from "@zcode/shared";
+import { isLocale, resolvePersistedUiLocale } from "@ling/shared";
+import type { Locale } from "@ling/shared";
 
 /**
  * 与 settingService 的 resolveUserHomeDir 保持同一优先级：独立 Dev 实例用 ZCODE_DESKTOP_HOME_DIR，

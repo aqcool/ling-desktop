@@ -11,7 +11,7 @@ import {
   captureCredentialFileGuard,
   withCredentialFileRead,
   withFileLock,
-} from "@zcode/shared/node";
+} from "@ling/shared/node";
 import { createSharedZCodeCredentialStore } from "../src/auth/shared-credentials.js";
 
 vi.mock("node:fs/promises", async (original) => {

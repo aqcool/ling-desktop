@@ -1,6 +1,6 @@
-import type { SupportedLocale } from "@zcode/contracts";
+import type { SupportedLocale } from "@ling/contracts";
 
-export type { SupportedLocale, UiLocale } from "@zcode/contracts";
+export type { SupportedLocale, UiLocale } from "@ling/contracts";
 
 export interface ZCodeCopy {
   cli: CliCopy;

@@ -6,9 +6,9 @@ import type {
   ConversationRow,
   ConversationSnapshot,
   ConversationTopicFrame,
-} from "@zcode/shared/zcode-protocol-v4";
-import type { IServiceAccessor, IBroadcastService } from "@zcode/services";
-import type { IPlatformService } from "@zcode/shared";
+} from "@ling/shared/zcode-protocol-v4";
+import type { IServiceAccessor, IBroadcastService } from "@ling/services";
+import type { IPlatformService } from "@ling/shared";
 import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
 import { ConversationTimeline } from "@/v4/ConversationTimeline.js";

@@ -4,9 +4,9 @@ import { access, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs
 import { fileURLToPath } from "node:url";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import type { Readable, Writable } from "node:stream";
-import { isPublicZCodeErrorCode, ZCODE_VERSION } from "@zcode/shared";
-import { prepareServerCredentialFile } from "@zcode/shared/credential-security";
-import { SourceServerWorkspaceAliasRepo } from "@zcode/services/node";
+import { isPublicZCodeErrorCode, ZCODE_VERSION } from "@ling/shared";
+import { prepareServerCredentialFile } from "@ling/shared/credential-security";
+import { SourceServerWorkspaceAliasRepo } from "@ling/services/node";
 import {
   CORE_KILL_TIMEOUT_MS,
   CORE_READY_TIMEOUT_MS,

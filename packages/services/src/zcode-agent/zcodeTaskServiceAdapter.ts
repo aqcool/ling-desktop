@@ -1,10 +1,10 @@
-import { isAuxiliarySessionKind } from "@zcode/shared";
+import { isAuxiliarySessionKind } from "@ling/shared";
 /* oxlint-disable eslint(max-lines) -- 迁移期需要在一个门面里集中维护旧 task projection 到 ZCode session 的协议适配。 */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { Emitter, Event } from "@zcode/rpc";
+import { Emitter, Event } from "@ling/rpc";
 import {
   coalesceConsecutiveZCodeAssistants,
   createSessionTraceId,
@@ -109,7 +109,7 @@ import {
   type ZCodeUserInputRequestParams,
   type ZCodeUserInputResponse,
   type ZCodeAgentMcpServer,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type {
   ZCodeTaskListQuery,
   ZCodeTaskListResult,
@@ -145,7 +145,7 @@ import {
   errorAttributionSchema,
   type CommandAck,
   type CommandPayloadMap,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import {
   assertV4CommandAckOk,
   createHostCommandEnvelope,

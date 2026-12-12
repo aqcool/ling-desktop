@@ -3,8 +3,8 @@ import type {
   RemoteAssetInstallMode,
   RemoteTarget,
   SourceServerManagementSnapshot,
-} from "@zcode/shared";
-import { isValidWslUser, normalizeRemoteResourcePackageSelection } from "@zcode/shared";
+} from "@ling/shared";
+import { isValidWslUser, normalizeRemoteResourcePackageSelection } from "@ling/shared";
 import type { SSHAuthMethod } from "@/hooks/useRemoteConnectionForm.js";
 import type { RemoteWizardStep } from "@/RemoteConnectionWizardChrome.js";
 

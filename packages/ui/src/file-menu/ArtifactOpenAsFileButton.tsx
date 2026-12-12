@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FileApplicationInfo, IPlatformService } from "@zcode/shared";
+import type { FileApplicationInfo, IPlatformService } from "@ling/shared";
 import { ChevronDownIcon, CopyIcon, DownloadIcon, FolderOpenIcon } from "lucide-react";
 import { Button } from "@/components/ui/button.js";
 import {

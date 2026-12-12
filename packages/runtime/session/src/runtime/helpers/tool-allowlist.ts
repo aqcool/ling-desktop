@@ -9,7 +9,7 @@ import {
   RESUME_WORKFLOW_RUN_TOOL_NAME,
   SAVE_WORKFLOW_TOOL_NAME,
   type SessionTaskType,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { EXPLORE_AGENT_ALLOWED_TOOLS } from "../../subagent/explore-tools.js";
 import type { AgentRuntimeConfig } from "../types.js";
 import type { DynamicWorkflowToolSurfaceDeferral } from "../../tool/types.js";

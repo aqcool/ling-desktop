@@ -1,4 +1,4 @@
-import { EMBEDDED_BROWSER_DESIGN_BRIDGE, EmbeddedBrowserWebviewChannels } from "@zcode/shared";
+import { EMBEDDED_BROWSER_DESIGN_BRIDGE, EmbeddedBrowserWebviewChannels } from "@ling/shared";
 
 // 设计运行时页面 → 宿主的转发（docs/browser-use/2026-11-03-browser-design-mode-spec.md 第二节）。
 // 运行时在页面主世界 `window.postMessage({ __zcodeDesign: 1, events })`；这里在 preload 的隔离世界收下，

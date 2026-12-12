@@ -1,6 +1,6 @@
-import type { ConfigResult } from "@zcode/adapters/config";
-import type { PluginLoadOutcome } from "@zcode/contracts";
-import { ZCODE_OFFICIAL_PLUGIN_MARKETPLACE } from "@zcode/contracts";
+import type { ConfigResult } from "@ling/adapters/config";
+import type { PluginLoadOutcome } from "@ling/contracts";
+import { ZCODE_OFFICIAL_PLUGIN_MARKETPLACE } from "@ling/contracts";
 import {
   listZCodePlugins,
   setZCodePluginEnabled,

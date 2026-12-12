@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ModelConfigRules, ProviderConfigMap } from "@zcode/provider";
+import { ModelConfigRules, ProviderConfigMap } from "@ling/provider";
 import {
   importLegacyCliConfiguredDefault,
   importLegacyCliPersonalProviderConfig,

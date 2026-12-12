@@ -838,10 +838,10 @@ P0-10 已满足当前目标中的“详细描述、实际验证、promotion 转�
 
 以下记录对应 canonical direct-field 切换之前的实现，仅保留为历史证据：
 
-- `pnpm --filter @zcode/adapters test -- tests/runner-options.test.ts`
+- `pnpm --filter @ling/adapters test -- tests/runner-options.test.ts`
   - 结果：通过，40 个 test file passed，540 个 tests passed，2 个 skipped。
   - 结论：补充的 adapter 单测先复现了 `openaiCompatible.extra_body` 没有进入 OpenAI-compatible SDK provider namespace 的问题；修复后证明 GLM-5.2 的请求级 providerOptions 会同时保留 `openaiCompatible` 并复制到 SDK 实际读取的 provider namespace。
-- `pnpm --filter @zcode/adapters build && pnpm --filter @zcode/cli build`
+- `pnpm --filter @ling/adapters build && pnpm --filter @ling/cli build`
   - 结果：通过。
   - 结论：桌面 E2E 使用 `tools/zcode-cli/packages/cli/dist/zcode.cjs`，必须重建 agent bundle 后 formal replay 才能验证最新 adapter 行为。
 - `pnpm --filter @ling/desktop typecheck:e2e`

@@ -1,5 +1,5 @@
-import type { IDisposable } from "@zcode/rpc";
-import type { AppSessionRef } from "@zcode/session-control/contracts";
+import type { IDisposable } from "@ling/rpc";
+import type { AppSessionRef } from "@ling/session-control/contracts";
 import {
   EXTENSION_API_VERSION,
   ExtensionError,
@@ -16,7 +16,7 @@ import {
   type SessionReadRowsResult,
   type SessionRowsEvent,
   type SessionTargetInput,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";
 import {
   TopicWireFrameAssembler,
   V4_WIRE_PROTOCOL_VERSION,
@@ -27,7 +27,7 @@ import {
   type ConversationSnapshot,
   type ConversationTopicFrame,
   type ConversationTopicWireCandidate,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import type { IZCodeAgentService, ZCodeAgentWorkspaceTarget } from "#src/zcode-agent/zcodeAgent.js";
 import {

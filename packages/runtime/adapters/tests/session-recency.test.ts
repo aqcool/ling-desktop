@@ -8,7 +8,7 @@ import {
   createSessionId,
   type ModelId,
   type ModelProviderId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createSqliteSessionStore } from "../src/storage/index.js";
 
 describe("SQLite session recency", () => {

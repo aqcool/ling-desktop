@@ -3,9 +3,9 @@ import {
   TID_SETTINGS_SECTION_NAV,
   TID_TASK_SETTINGS_BUTTON,
   testId,
-} from "@zcode/shared/test-ids";
-import { ServiceChannels } from "@zcode/shared";
-import type { ProviderSettingsView } from "@zcode/provider";
+} from "@ling/shared/test-ids";
+import { ServiceChannels } from "@ling/shared";
+import type { ProviderSettingsView } from "@ling/provider";
 import {
   callHandoffHost,
   installHandoffRpcProbe,

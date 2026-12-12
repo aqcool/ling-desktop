@@ -5,7 +5,7 @@ import {
   TID_SIDE_PANE_TOGGLE,
   TID_WORKSPACE_HEADER,
   TID_WORKSPACE_TITLE,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import { listSystemProcesses } from "#e2e/helpers/e2e-process-cleanup";
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";

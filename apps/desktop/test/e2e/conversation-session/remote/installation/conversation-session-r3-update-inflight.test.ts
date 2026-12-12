@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { parseRemoteWorkspaceIdentity, type SourceServerManagementSnapshot } from "@zcode/shared";
+import { parseRemoteWorkspaceIdentity, type SourceServerManagementSnapshot } from "@ling/shared";
 import { clearAppData, readSettings, waitForDefaultWorkspaceReady } from "#e2e/helpers/desktop-app";
 import {
   disconnectRemoteSource,

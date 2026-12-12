@@ -1,4 +1,4 @@
-import { resolveZCodeRuntimeEnv } from "@zcode/shared";
+import { resolveZCodeRuntimeEnv } from "@ling/shared";
 
 export type EffectiveNodeEnv = "development" | "production";
 

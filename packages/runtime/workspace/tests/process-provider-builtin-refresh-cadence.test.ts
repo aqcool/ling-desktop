@@ -9,8 +9,8 @@ import {
   ZCODE_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
   downloadZCodeBuiltinRelease,
   type ZCodeBuiltinRefreshEvent,
-} from "@zcode/provider-node";
-import { createSharedZCodeCredentialStore } from "@zcode/adapters/auth";
+} from "@ling/provider-node";
+import { createSharedZCodeCredentialStore } from "@ling/adapters/auth";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { startProcessProviderRegistryRuntime } from "../src/app/process-provider-registry-runtime.js";
 

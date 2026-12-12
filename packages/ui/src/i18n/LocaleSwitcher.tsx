@@ -1,7 +1,7 @@
 import { ActionButton } from "@/components/ui/button.js";
 import { useCallback } from "react";
-import { SUPPORTED_LOCALES, type Locale } from "@zcode/shared";
-import { TID_LOCALE_TOGGLE } from "@zcode/shared/test-ids";
+import { SUPPORTED_LOCALES, type Locale } from "@ling/shared";
+import { TID_LOCALE_TOGGLE } from "@ling/shared/test-ids";
 import { useZCodeIntl } from "./IntlProvider.js";
 
 /** 按钮上的短标签用各语言本名缩写，不随界面语言翻译。 */

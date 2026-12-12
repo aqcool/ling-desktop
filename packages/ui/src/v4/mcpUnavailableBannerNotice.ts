@@ -2,8 +2,8 @@ import type {
   ConversationRow,
   ConversationRowsPartition,
   ToolCallRow,
-} from "@zcode/shared/zcode-protocol-v4";
-import type { OfficialMcpToolErrorCode } from "@zcode/shared";
+} from "@ling/shared/zcode-protocol-v4";
+import type { OfficialMcpToolErrorCode } from "@ling/shared";
 import { memoizeByRows } from "@/v4/conversationProjectionStore.js";
 
 /**

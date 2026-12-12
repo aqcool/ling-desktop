@@ -26,8 +26,8 @@ import {
   TID_CHAT_REASONING_TRIGGER,
   TID_V4_ROW,
   testId,
-} from "@zcode/shared/test-ids";
-import type { ReasoningRow, ToolCallRow } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/test-ids";
+import type { ReasoningRow, ToolCallRow } from "@ling/shared/zcode-protocol-v4";
 import { cn } from "@/components/lib/utils.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { useBottomFollowingScroll } from "@/mentions/components/scrollMask.js";

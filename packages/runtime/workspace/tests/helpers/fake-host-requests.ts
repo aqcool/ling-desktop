@@ -1,4 +1,4 @@
-import { zcodeProtocolMethods } from "@zcode/shared";
+import { zcodeProtocolMethods } from "@ling/shared";
 import type { ZCodeProtocolAgentServer } from "../../src/zcode-protocol/server.js";
 
 /**

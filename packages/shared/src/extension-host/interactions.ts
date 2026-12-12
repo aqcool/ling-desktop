@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { appClientSessionModeSchema } from "@zcode/session-control/contracts";
+import { appClientSessionModeSchema } from "@ling/session-control/contracts";
 import { commandPayloadSchemas } from "#src/zcode-protocol-v4/command.js";
 import { pendingInteractionSchema } from "#src/zcode-protocol-v4/snapshot.js";
 

@@ -9,14 +9,14 @@ import {
   CREDENTIAL_DECRYPT_ERROR_PREFIX,
   type CredentialCipherRequest,
   type CredentialCipherReply,
-} from "@zcode/shared";
+} from "@ling/shared";
 export {
   credentialCipherRequestSchema,
   credentialCipherReplySchema,
   credentialCipherResultSchema,
   type CredentialCipherRequest,
   type CredentialCipherReply,
-} from "@zcode/shared";
+} from "@ling/shared";
 
 /** 只走已建立的可信进程通道；系统主密钥始终留在 owner，不进入消息载荷。 */
 export function createCredentialCipherBridge(send: (request: CredentialCipherRequest) => void): {

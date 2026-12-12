@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { createRoot } from "react-dom/client";
-import type { IServiceAccessor, ModelSelectionView } from "@zcode/services";
-import type { IPlatformService, ZCodePermissionRequest } from "@zcode/shared";
+import type { IServiceAccessor, ModelSelectionView } from "@ling/services";
+import type { IPlatformService, ZCodePermissionRequest } from "@ling/shared";
 import { ServiceProvider } from "@/hooks/useServices.js";
 import { PlatformProvider } from "@/hooks/usePlatform.js";
 import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";

@@ -3,7 +3,7 @@
 // mcp/uiCallTool 与 plugins/mentionItems 共用这条授权链；调用方按 CoreError.type 区分「被拒绝」
 // 与其他失败，不读错误文本。
 import { describe, expect, it, vi } from "vitest";
-import { CoreErrorType, type McpPort, type PermissionBrokerResult } from "@zcode/contracts";
+import { CoreErrorType, type McpPort, type PermissionBrokerResult } from "@ling/contracts";
 import { createMcpToolEntry } from "../src/mcp/index.js";
 import { PermissionService, defaultPermissionConfig } from "../src/permission/service.js";
 import { ToolExecutorImpl } from "../src/tool/executor/impl.js";

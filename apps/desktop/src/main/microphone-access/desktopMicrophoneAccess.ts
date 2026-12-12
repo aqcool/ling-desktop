@@ -5,8 +5,8 @@ import type {
   MicrophoneAccessResetResult,
   MicrophoneAccessResult,
   MicrophoneSettingsTarget,
-} from "@zcode/shared";
-import { PlatformChannels } from "@zcode/shared";
+} from "@ling/shared";
+import { PlatformChannels } from "@ling/shared";
 import { app, ipcMain, shell, systemPreferences } from "electron";
 
 const execFileAsync = promisify(execFile);

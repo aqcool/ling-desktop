@@ -5,15 +5,15 @@ import type {
   ZCodeProtocolRequest,
   ZCodeProtocolRequestId,
   ZCodeProtocolResponse,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   networkCaptureControlSchema,
   zcodeProtocolMessageSchema,
   zcodeProtocolMethods,
   zcodeProtocolNotifications,
-} from "@zcode/shared";
-import { V4_METHODS } from "@zcode/shared/zcode-protocol-v4";
-import type { Logger } from "@zcode/contracts";
+} from "@ling/shared";
+import { V4_METHODS } from "@ling/shared/zcode-protocol-v4";
+import type { Logger } from "@ling/contracts";
 
 type ZCodeProtocolOutgoingMessage =
   | ZCodeProtocolError

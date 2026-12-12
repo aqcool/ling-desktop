@@ -9,7 +9,7 @@ import {
   type ToolArtifactReadRequest,
   type ToolArtifactStorePort,
   type ToolArtifactWriteRequest,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { bashHandler, bashToolEntry } from "../src/tool/handlers/bash.js";
 import { formatBashTimeoutDuration } from "../src/tool/handlers/bash-output.js";
 import { isErrorForToolResult } from "../src/runtime/helpers/tool-result.js";

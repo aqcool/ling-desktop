@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { isRemoteWorkspaceIdentity } from "@zcode/shared";
+import { isRemoteWorkspaceIdentity } from "@ling/shared";
 import {
   MENTION_ITEMS_ERROR_CODES,
   slotScopeKey,
   type MentionItemsResult,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";
 import { logger } from "@/logger.js";
 import {
   composerCommandScope,

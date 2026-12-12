@@ -25,4 +25,4 @@ export type {
   SessionResolveInteractionResult,
   SessionSetPermissionModeInput,
   SessionSetPermissionModeResult,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";

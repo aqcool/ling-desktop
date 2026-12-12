@@ -11,8 +11,8 @@ import {
   ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
   ZCODE_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
   type ZCodeBuiltinRefreshEvent,
-} from "@zcode/provider-node";
-import { ZCODE_ENV, ZCODE_VERSION } from "@zcode/shared";
+} from "@ling/provider-node";
+import { ZCODE_ENV, ZCODE_VERSION } from "@ling/shared";
 type CliEnv = NodeJS.ProcessEnv;
 
 export const SEA_ZCODE_BUILTIN_PROVIDER_CONFIG_ASSET_KEY = "zcode-provider/zcode-builtin.json";

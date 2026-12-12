@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { Emitter, type Event } from "@zcode/rpc";
-import { atomicWritePrivateTextFile, backupCorruptFile } from "@zcode/shared/node";
+import { Emitter, type Event } from "@ling/rpc";
+import { atomicWritePrivateTextFile, backupCorruptFile } from "@ling/shared/node";
 import {
   extensionActivationHoldSchema,
   extensionGrantSchema,
@@ -16,7 +16,7 @@ import {
   type ExtensionGrantsSnapshot,
   type ExtensionStaticTable,
   type StaticPlugin,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";
 import { z } from "zod";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 

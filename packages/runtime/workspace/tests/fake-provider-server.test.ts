@@ -16,8 +16,8 @@ import {
   type ModelNetworkStatusEvent,
   type ModelRequest,
   type ModelToolContract,
-} from "@zcode/contracts";
-import { AiSdkModelAdapterError } from "@zcode/adapters/model";
+} from "@ling/contracts";
+import { AiSdkModelAdapterError } from "@ling/adapters/model";
 import {
   startFakeProviderServer,
   type FakeProviderServer,

@@ -1,26 +1,26 @@
 import { tmpdir } from "node:os";
 import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
-import * as executionAdapters from "@zcode/adapters/exec";
-import { createSqliteSessionStore } from "@zcode/adapters/storage";
+import * as executionAdapters from "@ling/adapters/exec";
+import { createSqliteSessionStore } from "@ling/adapters/storage";
 import {
   SESSION_ENTRY_MODEL_SELECTION,
   createProjectId,
   createSessionId,
   type Model,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   ModelConfig,
   ModelOptionSpecsConfig,
   ModelPropertiesConfig,
   ProviderRegistry,
-} from "@zcode/provider";
+} from "@ling/provider";
 import { describe, expect, it, vi } from "vitest";
 import { createZCodeApp } from "../src/app/create-app.js";
 import { createApiKeyProviderConfig } from "./provider-config-fixtures.js";
 import { V4CommandExecutor } from "../src/zcode-protocol-v4/commands/executor.js";
 import type { V4SessionRecordView } from "../src/zcode-protocol-v4/commands/types.js";
-import type { CommandEnvelope } from "@zcode/shared/zcode-protocol-v4";
+import type { CommandEnvelope } from "@ling/shared/zcode-protocol-v4";
 
 const { createModelAdapterMock } = vi.hoisted(() => ({
   createModelAdapterMock: vi.fn(),

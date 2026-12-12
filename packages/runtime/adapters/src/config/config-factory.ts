@@ -11,26 +11,26 @@ import type {
   RuntimeConfig,
   RuntimeConfigPatch,
   WorkspaceHookBundleSnapshot,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   ConfigScope,
   DefaultRuntimeConfig,
   createWorkspaceHookBundleSnapshot,
-} from "@zcode/contracts";
-import { remoteWorkspaceTrustIdentity } from "@zcode/shared";
+} from "@ling/contracts";
+import { remoteWorkspaceTrustIdentity } from "@ling/shared";
 import {
   buildWorkspaceHookBundleSnapshot,
   readWorkspaceHookScriptStates,
   resolveWorkspaceHookRuntimeRoot,
   type WorkspaceHookScriptState,
   type WorkspaceHookRuntimeRoot,
-} from "@zcode/shared/workspace-hook-discovery";
+} from "@ling/shared/workspace-hook-discovery";
 import {
   parseManagedWorktreePath,
   resolveManagedWorktreeRoot,
   resolveWorkspaceHookTrustIdentity,
   type WorkspaceHookTrustIdentityFs,
-} from "@zcode/shared/managed-worktree";
+} from "@ling/shared/managed-worktree";
 import { createConfigPort } from "./index.js";
 import {
   loadFileConfig,
@@ -598,7 +598,7 @@ function summarizeOptionalProjectConfig(files: ProjectConfigFile[]): OptionalPat
 }
 
 // ── Hook Trust identity（docs/specs/workspace-hook-trust.md D23）──
-// 唯一 resolver 在 @zcode/shared/managed-worktree；这里只提供 Node 只读文件端口与数据根目录。
+// 唯一 resolver 在 @ling/shared/managed-worktree；这里只提供 Node 只读文件端口与数据根目录。
 
 const ZCODE_DATA_BASE_DIR_ENV_KEY = "ZCODE_DATA_BASE_DIR";
 

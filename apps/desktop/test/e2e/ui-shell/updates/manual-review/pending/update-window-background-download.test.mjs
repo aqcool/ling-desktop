@@ -310,7 +310,7 @@ test("普通更新窗口关闭、后台下载、快照恢复和退出", { timeou
         PRELOAD_PATH: JSON.stringify(preload),
         RENDERER_URL: JSON.stringify(vite.resolvedUrls.local[0]),
       },
-      alias: { "@zcode/shared": resolve(root, "packages/shared/src/index.ts") },
+      alias: { "@ling/shared": resolve(root, "packages/shared/src/index.ts") },
       plugins: [
         {
           name: "isolated-logger",

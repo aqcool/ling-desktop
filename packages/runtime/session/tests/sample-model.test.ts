@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { getCurrentModelInvocationContext, type ModelStatusSink } from "@zcode/contracts";
+import { getCurrentModelInvocationContext, type ModelStatusSink } from "@ling/contracts";
 import { sampleModel } from "../src/runtime/methods/sample-model.js";
 import { createModelStatusSink } from "../src/runtime/methods/model-status.js";
 import type { AgentRuntimeInternal } from "../src/runtime/internal.js";

@@ -18,7 +18,7 @@ import {
   zcodeProtocolMethods,
   type ZCodePluginMentionItem,
   type ZCodePluginsReadUserOptionsResult,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type { ZCodeAgentWorkspaceTarget } from "#src/zcode-agent/zcodeAgentPluginParams.js";
 import type { ZCodeProtocolClient } from "#src/zcode-agent/zcodeProtocolClient.js";
 

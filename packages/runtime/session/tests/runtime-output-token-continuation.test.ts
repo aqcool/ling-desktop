@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SessionEventType, createSessionId } from "@zcode/contracts";
+import { SessionEventType, createSessionId } from "@ling/contracts";
 import type { AgentRuntime } from "../src/runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import {

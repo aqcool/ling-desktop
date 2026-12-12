@@ -3,7 +3,7 @@ import type {
   MessagePart,
   MessageId,
   MessageWithParts,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { invalidateRuntimeTokenUsage } from "./message-history.js";
 
 export function compactActiveSessionMessages(

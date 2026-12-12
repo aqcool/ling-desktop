@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { TID_V4_FORK } from "@zcode/shared/test-ids";
+import { TID_V4_FORK } from "@ling/shared/test-ids";
 import { clearAppData, DEFAULT_WORKSPACE, clickTestIdByDom } from "#e2e/helpers/desktop-app";
 import {
   waitForUpstreamNetworkCapture,

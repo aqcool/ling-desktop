@@ -1,25 +1,25 @@
 import { describe, expect, it, vi } from "vitest";
-import { createSqliteSessionStore } from "@zcode/adapters/storage";
+import { createSqliteSessionStore } from "@ling/adapters/storage";
 import { createLegacySelectionStoreFixture } from "./helpers/legacy-selection-store.js";
-import { ProviderRegistry } from "@zcode/provider";
+import { ProviderRegistry } from "@ling/provider";
 import {
   createSessionId,
   createProjectId,
   createMessageId,
   createPartId,
   SESSION_ENTRY_MODEL_SELECTION,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   zcodeProtocolMethods,
   zcodeSessionForkResultSchema,
   zcodeSessionStateSnapshotSchema,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   V4_METHODS,
   conversationTopic,
   routedTopicWireFrameSchema,
   conversationTopicFrameSchema,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { ZCodeProtocolAgentServer } from "../src/zcode-protocol/server.js";
 import {
   createRegistryBackedTestApp,

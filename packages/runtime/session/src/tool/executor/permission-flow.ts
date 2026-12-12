@@ -7,7 +7,7 @@ import {
   type PermissionBrokerResult,
   type PermissionRuleset,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { HookRunResult } from "../../hooks/index.js";
 import type {
   ExecutableToolCall,

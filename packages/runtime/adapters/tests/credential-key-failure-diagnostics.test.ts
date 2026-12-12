@@ -8,7 +8,7 @@ import {
   migrateCredentialRecord,
   observeCredentialKeyFailures,
   type CredentialKeyFailureDiagnostic,
-} from "@zcode/shared/credential-security";
+} from "@ling/shared/credential-security";
 
 // 3.18.2 Windows 用户一直登录失败：Credential Manager 已满时 CredWrite 返回
 // ERROR_NOT_ENOUGH_MEMORY，但日志只有统一的“System credential storage is unavailable”，

@@ -1,5 +1,5 @@
 import { orderedAssistantItems } from "./transform.js";
-import { ModelErrorCode, markUnparsedToolInput } from "@zcode/contracts";
+import { ModelErrorCode, markUnparsedToolInput } from "@ling/contracts";
 import { AiSdkModelAdapterError } from "./errors.js";
 import type {
   Api,
@@ -13,7 +13,7 @@ import type {
   ModelEvent,
   ModelInputFormat,
   ModelInputMessage as InputMessage,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { z } from "zod";
 export const cost = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
 const asArguments = (value: unknown) => z.record(z.string(), z.json()).parse(value);

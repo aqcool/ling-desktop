@@ -1,5 +1,5 @@
-import type { SessionEvent } from "@zcode/contracts";
-import type { ConversationSnapshot } from "@zcode/shared/zcode-protocol-v4";
+import type { SessionEvent } from "@ling/contracts";
+import type { ConversationSnapshot } from "@ling/shared/zcode-protocol-v4";
 import type { ProductProjection } from "../product-projection.js";
 
 export interface CandidateHydrationInput {

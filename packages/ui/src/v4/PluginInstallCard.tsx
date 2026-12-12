@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { resolveLocalizedText } from "@zcode/shared";
-import type { PluginInstallRequestPayload } from "@zcode/shared/zcode-protocol-v4";
+import { resolveLocalizedText } from "@ling/shared";
+import type { PluginInstallRequestPayload } from "@ling/shared/zcode-protocol-v4";
 import { Button } from "@/components/ui/button.js";
 import { PluginIcon } from "@/components/PluginIcon.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";

@@ -253,7 +253,7 @@ manifest、desktop 构建脚本/配置、根 lockfile、Git HEAD 及 E2E build �
 缓存正确性补充（2026-07-17）：fingerprint 必须描述最终 bundle 的完整语义，不能只靠
 Git HEAD 和一份手写源码目录清单。默认输入从 `@ling/desktop` 沿
 `pnpm-workspace.yaml` 的 workspace 依赖图递归收集各 package manifest 与 `src`，因此
-`@zcode/server` 等被 tsup 内联的依赖与后续新增 workspace 依赖都会自动进入 key；根目录
+`@ling/server` 等被 tsup 内联的依赖与后续新增 workspace 依赖都会自动进入 key；根目录
 `.env`、`.env.local`、`.env.production`、`.env.production.local` 也作为 Vite/tsup
 生产构建的实际配置文件参与哈希。构建期环境至少覆盖 coverage、endpoint、OAuth、CDN、
 环境门禁和 build metadata 变量，并区分“未设置”和“显式空值”。控制流保持：

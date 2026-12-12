@@ -10,9 +10,9 @@ import {
   type ZCodePluginDiagnostic as SharedPluginDiagnostic,
   type ZCodePluginsReferenceCatalogResult,
   type ZCodePluginsResolveSuggestedReferenceResult,
-} from "@zcode/shared";
-import type { PluginReferenceCatalogEntry } from "@zcode/contracts";
-import { buildPluginReferenceCatalog } from "@zcode/session-runtime";
+} from "@ling/shared";
+import type { PluginReferenceCatalogEntry } from "@ling/contracts";
+import { buildPluginReferenceCatalog } from "@ling/session-runtime";
 import {
   enrichCachedClaudeMarketplaceIconsForOverview,
   getZCodePluginsOverview,

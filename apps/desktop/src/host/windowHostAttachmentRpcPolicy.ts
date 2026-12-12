@@ -1,4 +1,4 @@
-import { ProxyChannel, type IDisposable, type IChannelServer } from "@zcode/rpc";
+import { ProxyChannel, type IDisposable, type IChannelServer } from "@ling/rpc";
 import {
   ServiceCollection,
   type ITerminalService,
@@ -13,8 +13,8 @@ import {
   createWindowProjectChangesService,
   type ServiceExposurePolicy,
   type ZCodeAgentV4ClientMode,
-} from "@zcode/services";
-import { ServiceChannels } from "@zcode/shared";
+} from "@ling/services";
+import { ServiceChannels } from "@ling/shared";
 
 const WEB_REMOTE_REPLAYABLE_ALLOWED_CHANNELS = new Set<string>([
   ServiceChannels.File,

@@ -9,8 +9,8 @@ import {
   type IPlatformService,
   type UserInfo,
   type ZCodeTaskClientMode,
-} from "@zcode/shared";
-import type { IServiceAccessor } from "@zcode/services";
+} from "@ling/shared";
+import type { IServiceAccessor } from "@ling/services";
 import type {
   CreateTaskOptions,
   CreateTaskRequest,

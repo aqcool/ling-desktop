@@ -1,5 +1,5 @@
-import type { ImagePrepareForModelRequest } from "@zcode/contracts";
-import { createImageProcessorError } from "@zcode/contracts";
+import type { ImagePrepareForModelRequest } from "@ling/contracts";
+import { createImageProcessorError } from "@ling/contracts";
 
 export type ImageBudget = {
   maxBase64Bytes: number;

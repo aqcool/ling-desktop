@@ -1,5 +1,5 @@
-import type { ToolSearchDelivery } from "@zcode/contracts";
-import { OFF_PEAK_EXECUTION_TOOL_DENYLIST } from "@zcode/shared";
+import type { ToolSearchDelivery } from "@ling/contracts";
+import { OFF_PEAK_EXECUTION_TOOL_DENYLIST } from "@ling/shared";
 import type {
   CompactPhase,
   CompactReason,
@@ -14,7 +14,7 @@ import type {
   TurnId,
 } from "../deps.js";
 import type { ActiveTurnSteeringState } from "../types.js";
-import type { ModelToolContract, SubagentRunOptions } from "@zcode/contracts";
+import type { ModelToolContract, SubagentRunOptions } from "@ling/contracts";
 import type { DrainedPendingInputDiagnostics, ModelExecutionContext } from "../types.js";
 import type { TurnMachineImpl } from "../deps.js";
 import type { RuntimeAttachmentEntry, RuntimeMessageEntry } from "../../agent/message-history.js";

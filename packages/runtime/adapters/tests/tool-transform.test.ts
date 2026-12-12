@@ -3,7 +3,7 @@
 // ============================================================
 
 import { describe, expect, it } from "vitest";
-import type { ModelToolContract } from "@zcode/contracts";
+import type { ModelToolContract } from "@ling/contracts";
 import { projectTools } from "./pi-capture.js";
 
 function createClientToolContract(): ModelToolContract {

@@ -49,7 +49,7 @@ export const MENTION_ITEMS_ERROR_CODES = {
 const seqSchema = z.number().int().nonnegative();
 
 /**
- * 查询结果。错误不抛给 Renderer：@zcode/rpc 跨进程只带错误文本，Renderer 要按码分支。
+ * 查询结果。错误不抛给 Renderer：@ling/rpc 跨进程只带错误文本，Renderer 要按码分支。
  * - ok：候选项（最多 50 项，已按 schema 校验）。
  * - unsupported：旧 CLI 没有 plugins/mentionItems，这一组不显示。
  * - error：组内显示一行小字，不影响别的组。

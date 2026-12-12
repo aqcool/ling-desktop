@@ -1,4 +1,4 @@
-import { TID_CHAT_TOOL_CALL_BLOCK, testId } from "@zcode/shared/test-ids";
+import { TID_CHAT_TOOL_CALL_BLOCK, testId } from "@ling/shared/test-ids";
 
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import {

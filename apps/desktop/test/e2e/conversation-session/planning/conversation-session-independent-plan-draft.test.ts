@@ -3,7 +3,7 @@ import {
   TID_CHAT_MODE_SELECT_ITEM,
   TID_V4_COMPOSER_INPUT,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import { clearAppData } from "#e2e/helpers/desktop-app";
 import { prepareV4ConversationE2E, getV4ModelConfig } from "#e2e/helpers/v4-conversation";
 import { getUpstreamRequestRecordCount } from "#e2e/helpers/conversation-session-network";

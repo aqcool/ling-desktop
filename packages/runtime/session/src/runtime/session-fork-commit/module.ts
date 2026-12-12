@@ -1,5 +1,5 @@
-import { isHighspeedProviderId, resolveExecutionState } from "@zcode/shared";
-import type { ForkCommitBundle, ModelSelection } from "@zcode/contracts";
+import { isHighspeedProviderId, resolveExecutionState } from "@ling/shared";
+import type { ForkCommitBundle, ModelSelection } from "@ling/contracts";
 import {
   RewindStrategy,
   SESSION_ENTRY_MODEL_SELECTION,

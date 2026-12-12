@@ -20,7 +20,7 @@ import { AgentToolCallBlock } from "@/ToolCallBlocks/renderers/agent.js";
 import { ToolPresentationCapabilitiesProvider } from "@/ToolCallBlocks/presentationCapabilities.js";
 import { V4ConversationContext } from "@/v4/V4ConversationContext.js";
 import { useWorkflowRunJournalSummaries } from "@/hooks/useWorkflowRunJournalSummaries.js";
-import { subagentProjectionStateSchema } from "@zcode/shared/zcode-protocol-v4";
+import { subagentProjectionStateSchema } from "@ling/shared/zcode-protocol-v4";
 import { createRoot } from "react-dom/client";
 import { ZCodeIntlProvider } from "@/i18n/IntlProvider.js";
 import { ComposerStatusRow, StatusCapsule, ConversationStatusPanel } from "@/v4/ConversationStatusPanel.js";
@@ -131,7 +131,7 @@ before(async () => {
     resolve: {
       alias: {
         "@": join(root, "packages/ui/src"),
-        "@zcode/shared/zcode-protocol-v4": join(
+        "@ling/shared/zcode-protocol-v4": join(
           root,
           "packages/shared/src/zcode-protocol-v4/index.ts",
         ),

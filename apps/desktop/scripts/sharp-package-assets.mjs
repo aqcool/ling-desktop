@@ -160,9 +160,9 @@ function copyRuntimePackage(sourceRoot, targetRoot) {
  * Must be idempotent and safe to run for every desktop target platform.
  */
 /**
- * sharp 只服务于 Computer Use 截图（由 @zcode/zcode-cua 声明依赖）。
+ * sharp 只服务于 Computer Use 截图（由 @ling/zcode-cua 声明依赖）。
  * 构建使用不声明 sharp 的 Computer Use 占位包时，不暂存也不校验 sharp，安装包不携带 sharp/libvips。
- * 这里只读当前安装的 @zcode/zcode-cua 清单，不依赖包导出（其 exports 不含 package.json）。
+ * 这里只读当前安装的 @ling/zcode-cua 清单，不依赖包导出（其 exports 不含 package.json）。
  */
 export function isSharpRequiredByComputerUse({ desktopPackageRoot }) {
   for (let dir = resolve(desktopPackageRoot); ; dir = dirname(dir)) {

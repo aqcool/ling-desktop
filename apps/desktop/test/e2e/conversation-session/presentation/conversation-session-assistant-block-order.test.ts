@@ -11,7 +11,7 @@ import {
   TID_V4_FEEDBACK_LIKE,
   TID_V4_TIMELINE,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   clearAppData,
   DEFAULT_WORKSPACE,

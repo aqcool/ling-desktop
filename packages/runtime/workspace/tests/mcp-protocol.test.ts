@@ -1,16 +1,16 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { McpPort } from "@zcode/contracts";
+import type { McpPort } from "@ling/contracts";
 import { describe, expect, it, vi } from "vitest";
 import {
   zcodeMcpListResultSchema,
   zcodeMcpListParamsSchema,
   zcodeProtocolMethods,
   zcodeProtocolSessionMethodContracts,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { listMcpServers } from "../src/zcode-protocol/mcp.js";
-import { createMcpAdapter } from "@zcode/adapters/mcp";
+import { createMcpAdapter } from "@ling/adapters/mcp";
 import type { ZCodeProtocolAgentServerContext } from "../src/zcode-protocol/server-types.js";
 
 describe("mcp protocol contracts", () => {
@@ -243,7 +243,7 @@ describe("mcp/list connection revalidation", () => {
   });
 });
 
-import { convertToZCodeAgentMcpServer, zcodeProtocolMcpServerSchema } from "@zcode/shared";
+import { convertToZCodeAgentMcpServer, zcodeProtocolMcpServerSchema } from "@ling/shared";
 import { protocolMcpServersToRuntimeMcpConfig } from "../src/zcode-protocol/protocol-mcp-config.js";
 
 it("preserves workspace provenance and cwd from Host DTO to runtime; rejects arbitrary runtime source", () => {

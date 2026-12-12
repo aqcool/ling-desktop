@@ -1,7 +1,7 @@
 import {
   ZCODE_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY,
   ZCODE_MCP_NODE_REPL_CUA_APP_META_KEY,
-} from "@zcode/contracts/mcp";
+} from "@ling/contracts/mcp";
 const isOfficialCuaImageRefText = (_text: string) => false;
 const OFFICIAL_CUA_FRAME_INTEGRITY_META_KEY = "zcode/cuaFrameIntegrity";
 const CUA_APP_ASSOCIATIONS_META_KEY = "zcode/cuaAppAssociations";
@@ -9,7 +9,7 @@ import {
   matchBrowserScreenshotImageIndices,
   type NodeReplRunResult,
   type NodeReplStructuredResult,
-} from "@zcode/session-runtime/repl";
+} from "@ling/session-runtime/repl";
 import type { NodeReplCallFacts } from "./call-ledger/contract.js";
 import type { CallToolResult } from "@modelcontextprotocol/server";
 

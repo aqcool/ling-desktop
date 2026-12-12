@@ -1,5 +1,5 @@
-import type { ZCodeConfigOption, ZCodeTaskMeta } from "@zcode/shared";
-import { getZCodeAgentModeSelectOptions } from "@zcode/shared";
+import type { ZCodeConfigOption, ZCodeTaskMeta } from "@ling/shared";
+import { getZCodeAgentModeSelectOptions } from "@ling/shared";
 import {
   decodeCustomModelValue,
   encodeCustomModelValue,

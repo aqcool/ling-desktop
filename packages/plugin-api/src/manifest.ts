@@ -11,4 +11,4 @@ export type {
   ManifestSlots,
   ManifestSlotTarget,
   SlotTargetKind,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";

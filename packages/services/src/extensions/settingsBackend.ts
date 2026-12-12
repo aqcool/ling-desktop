@@ -1,10 +1,10 @@
-import type { Event, IDisposable } from "@zcode/rpc";
-import type { ZCodePluginUserConfigOption } from "@zcode/shared";
+import type { Event, IDisposable } from "@ling/rpc";
+import type { ZCodePluginUserConfigOption } from "@ling/shared";
 import {
   ExtensionError,
   type ExtensionSettings,
   type ExtensionSettingsUpdate,
-} from "@zcode/shared/extension-host";
+} from "@ling/shared/extension-host";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import type { IPluginManagementService } from "#src/plugins/pluginManagement.js";
 import type { PluginUserOptionsReader } from "#src/zcode-agent/pluginHostQueriesClient.js";

@@ -21,15 +21,15 @@ import {
   zcodeProviderRuntimeHeadersErrorCode,
   type HighspeedMessageMeta,
   type ZCodeApiRetryStatus,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   TID_CHAT_ASSISTANT_HISTORY_CONTENT,
   TID_CHAT_ASSISTANT_HISTORY_TRIGGER,
   TID_CHAT_BACKGROUND_RESULT_TITLE,
   TID_CHAT_LOADING,
   testId,
-} from "@zcode/shared/test-ids";
-import type { ApiRetryState, ConversationRowTarget } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/test-ids";
+import type { ApiRetryState, ConversationRowTarget } from "@ling/shared/zcode-protocol-v4";
 import { ChatLoading } from "@/components/kokonutui/ai-text-loading.js";
 import { ChatApiRetryStatus } from "@/chat-input-toolbar/display.js";
 import { cn } from "@/components/lib/utils.js";

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { zcodePluginUserConfigOptionSchema } from "@zcode/shared";
-import type { PluginManifest } from "@zcode/contracts";
+import { zcodePluginUserConfigOptionSchema } from "@ling/shared";
+import type { PluginManifest } from "@ling/contracts";
 import { isRecord } from "../helpers.js";
 
 const DEFAULT_VERSION = "0.0.0";

@@ -1,17 +1,17 @@
 /* eslint-disable max-lines -- Controller source 聚合、路由、订阅与生命周期属于同一个 Host 边界。 */
-import { Emitter, Event } from "@zcode/rpc";
-import type { ZCodeTaskMeta } from "@zcode/shared";
+import { Emitter, Event } from "@ling/rpc";
+import type { ZCodeTaskMeta } from "@ling/shared";
 import type {
   ControllerSubscribeParams,
   V4SessionDeletionPreviewBatchItem,
   WindowHostControllerTaskRow,
   WindowHostTaskAddress,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import {
   CONTROLLER_TASKS_INDEX_TOPIC,
   matchesTaskListMembershipKind,
   windowHostTaskAddressSchema,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import type {
   IWindowControllerService,
   ProjectDisplayOrderKey,
@@ -24,8 +24,8 @@ import type {
   WindowHostTasksRemovedSignal,
   ZCodeTaskListQuery,
   ZCodeTaskListWorkspaceScope,
-} from "@zcode/services";
-import { isArchivedTaskDeletionBatchUnsupported } from "@zcode/services";
+} from "@ling/services";
+import { isArchivedTaskDeletionBatchUnsupported } from "@ling/services";
 import {
   createWindowHostControllerProjection,
   type WindowHostControllerMutation,
@@ -85,7 +85,7 @@ function mutationParams(address: WindowHostTaskAddress) {
 }
 
 function sessionOverlay(
-  summary: import("@zcode/shared/zcode-protocol-v4").SessionSummary,
+  summary: import("@ling/shared/zcode-protocol-v4").SessionSummary,
 ): WindowHostControllerSessionOverlay {
   const liveStatus: WindowHostControllerSessionOverlay["liveStatus"] =
     summary.pendingInteraction ||
@@ -1146,7 +1146,7 @@ export function createWindowHostControllerRuntime(options: {
       taskId: string;
       workspacePath: string;
       workspaceIdentity?: string;
-      attachmentScope?: import("@zcode/shared").WindowHostAttachmentScope;
+      attachmentScope?: import("@ling/shared").WindowHostAttachmentScope;
       allowMissingTask?: boolean;
     }): Promise<WindowHostTaskAddress> {
       const remoteAttachmentScope =

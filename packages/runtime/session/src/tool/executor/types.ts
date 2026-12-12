@@ -1,4 +1,4 @@
-import type { ToolSearchExecutionContext } from "@zcode/contracts";
+import type { ToolSearchExecutionContext } from "@ling/contracts";
 import type { SessionControlBinding } from "../session-control/contract.js";
 import type {
   AutomationPort,
@@ -35,7 +35,7 @@ import type {
   WorkflowWebSearchBudgetPort,
   WorkflowPort,
   WorkflowSubmitPort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { HookRunner } from "../../hooks/index.js";
 import type { PermissionService } from "../../permission/service.js";
 import type { RuntimeTaskRegistry } from "../../runtime-task/registry.js";

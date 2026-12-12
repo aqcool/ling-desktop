@@ -1,4 +1,4 @@
-import type { FileSystemPort } from "@zcode/contracts";
+import type { FileSystemPort } from "@ling/contracts";
 
 import type { MemoryManifestEntry, RecalledMemory } from "./types.js";
 

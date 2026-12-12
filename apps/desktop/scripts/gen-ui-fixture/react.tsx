@@ -8,9 +8,9 @@ import { TabStoreProvider } from "../../../../packages/ui/src/store/TabStoreProv
 import { ZCodeIntlProvider } from "../../../../packages/ui/src/i18n/IntlProvider.js";
 import { useRemoteWorkspaceSessionStore } from "../../../../packages/ui/src/store/remoteWorkspaceSessionStore.js";
 import { registerPluginUiSessionActions } from "../../../../packages/ui/src/plugin-ui/hostPrimitives.js";
-import type { IServiceAccessor } from "@zcode/services";
-import type { GenUiStateChange } from "@zcode/shared/gen-ui";
-import type { PluginSandboxPortsEvent } from "@zcode/shared/mcp-apps";
+import type { IServiceAccessor } from "@ling/services";
+import type { GenUiStateChange } from "@ling/shared/gen-ui";
+import type { PluginSandboxPortsEvent } from "@ling/shared/mcp-apps";
 import { buildRemoteWorkspaceSessionServicesForRegistration } from "@desktop/renderer/src/remoteWorkspaceSessionServices.js";
 const harness = (window as any).harness;
 const ports = new Set<(event: PluginSandboxPortsEvent) => void>();

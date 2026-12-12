@@ -12,7 +12,7 @@ import { createTestRuntimeModel } from "../../session/tests/test-runtime-model.j
 import type { RuntimeMessageEntry } from "../../session/src/agent/message-history.js";
 import { expect, it } from "vitest";
 import { toolSearchHeaders } from "../src/model/tool-search.js";
-import { createSessionId, type Model } from "@zcode/contracts";
+import { createSessionId, type Model } from "@ling/contracts";
 import { createTestAgentRuntime } from "../../session/tests/test-agent-runtime.js";
 import { createTestModelFactory } from "../../session/tests/test-runtime-model.js";
 import { createTestSessionEventStore } from "../../session/tests/test-event-store.js";

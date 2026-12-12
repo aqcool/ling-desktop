@@ -7,8 +7,8 @@ import {
   type MentionItemsResult,
   type ProvideMentionItemsInput,
   type StaticSlotItem,
-} from "@zcode/shared/extension-host";
-import { zcodeProtocolErrorCodes } from "@zcode/shared";
+} from "@ling/shared/extension-host";
+import { zcodeProtocolErrorCodes } from "@ling/shared";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import {
   ZCODE_AGENT_RUNTIME_UNAVAILABLE_CODE,

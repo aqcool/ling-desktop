@@ -1,8 +1,8 @@
 import {
   parseToolResultDisplayPayload,
   ZCODE_MCP_NODE_REPL_CUA_APP_META_KEY,
-} from "@zcode/contracts";
-import { toolCallGetWorkflowRunDisplaySchema } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/contracts";
+import { toolCallGetWorkflowRunDisplaySchema } from "@ling/shared/zcode-protocol-v4";
 import { describe, expect, it } from "vitest";
 import {
   createMcpToolDisplay,

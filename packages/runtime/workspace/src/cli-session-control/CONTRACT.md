@@ -1,6 +1,6 @@
 # 独立 CLI 会话 runtime adapter
 
-依据 [会话工具设计](../../../../../docs/architecture/zcode-app-control-design.md) 的 CLI 端口及发起 runtime 托管策略。公开工厂 `createCliSessionControlRuntime({ workspace, sessionStore, createRootApp, limits? })` 返回 `control`、`attachRoot(app, provenance)`、`close()`；业务 DTO、8 操作和 wait 规则均复用 `@zcode/session-control`。
+依据 [会话工具设计](../../../../../docs/architecture/zcode-app-control-design.md) 的 CLI 端口及发起 runtime 托管策略。公开工厂 `createCliSessionControlRuntime({ workspace, sessionStore, createRootApp, limits? })` 返回 `control`、`attachRoot(app, provenance)`、`close()`；业务 DTO、8 操作和 wait 规则均复用 `@ling/session-control`。
 
 本 adapter 是本进程托管 roots 的生命周期 owner。可信独立 CLI 启动装配先创建 manager，再把 control 绑定到当前根，最后 attachRoot。来源标记由可信启动注入：`new-independent-root` 的当前主根可读写，`unverified-history` 只证明调用身份，不可写。独立 CLI 装配给根会话的可信上下文带 `readAnyLocalSession`：list/read 读本机 CLI 会话库（列表默认只列根会话，按最近更新排序，有界扫描），按 ID 可读任意会话；非托管会话 status 为 unknown、只宣称 readSession，读取不恢复 runtime、不认领 owner。正文只返回 active 分支，并按产品对话界面同一判据（`active-transcript`）过滤隐藏提醒。启动方必须核对该 sessionId 原本不存在；不能只依赖 resume=false。没有持久来源字段时，不把可能由 App 创建的历史认领为 CLI 目标。新根由注入的 App 工厂创建，manager 负责释放；borrowed root 由宿主释放。工厂参数只包含新 session ID、cwd、model、trace 和 resume（仅本 manager 新建的 fork），不包含 actor 权限、批准或 subagent 关系。可信启动方在工厂内把自己的 `permissionBroker` 传给新根：独立 TUI 的询问进入同一个审批队列并标明来源，headless 仍拒绝；这只共用询问通道，不共用批准结果。
 

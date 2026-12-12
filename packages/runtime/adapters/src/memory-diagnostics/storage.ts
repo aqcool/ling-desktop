@@ -6,8 +6,8 @@ import {
   CLI_MEMORY_MAX_FILE_BYTES,
   sanitizeCliMemoryDiagnostic,
   type CliMemoryDiagnostic,
-} from "@zcode/shared";
-import { acquireFileLock, atomicWritePrivateTextFile } from "@zcode/shared/node";
+} from "@ling/shared";
+import { acquireFileLock, atomicWritePrivateTextFile } from "@ling/shared/node";
 
 const RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 const LOCK_OWNERLESS_GRACE_MS = 100;

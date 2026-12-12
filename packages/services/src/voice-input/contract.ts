@@ -1,5 +1,5 @@
-import { ServiceChannels } from "@zcode/shared";
-import type { Event } from "@zcode/rpc";
+import { ServiceChannels } from "@ling/shared";
+import type { Event } from "@ling/rpc";
 import { createServiceDescriptor } from "../descriptors.js";
 
 /**

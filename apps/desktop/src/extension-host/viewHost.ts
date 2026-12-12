@@ -12,8 +12,8 @@ import {
   type ViewRequestInput,
   type ViewServerFactory,
   type McpServerLike,
-} from "@zcode/shared/extension-host";
-import { buildMcpAppsClientCapabilities } from "@zcode/shared/mcp-apps";
+} from "@ling/shared/extension-host";
+import { buildMcpAppsClientCapabilities } from "@ling/shared/mcp-apps";
 import { hostLog, runAsPlugin } from "#src/extension-host/runtime.js";
 import { createHelperViewServer } from "#src/extension-host/viewServer.js";
 

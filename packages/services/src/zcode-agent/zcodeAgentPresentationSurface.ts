@@ -1,4 +1,4 @@
-import type { ServiceAuthorityMode } from "@zcode/shared";
+import type { ServiceAuthorityMode } from "@ling/shared";
 
 export type ZCodeAgentPresentationSurface = "desktop";
 

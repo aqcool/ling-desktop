@@ -2,14 +2,14 @@ import { constants } from "node:fs";
 import { access, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import { gitBashPathToWindowsPath } from "@zcode/contracts";
+import { gitBashPathToWindowsPath } from "@ling/contracts";
 import { NodeExecutionAdapterLifecycle } from "./node-execution-adapter-lifecycle.js";
 import type { NodeExecutionAdapterOptions } from "./execution-adapter-types.js";
 import type {
   AdbExecutableRequest,
   AdbExecutableResolution,
   ExecutionPort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 
 export class NodeExecutionAdapter extends NodeExecutionAdapterLifecycle implements ExecutionPort {
   async resolveAdbExecutable(request: AdbExecutableRequest): Promise<AdbExecutableResolution> {

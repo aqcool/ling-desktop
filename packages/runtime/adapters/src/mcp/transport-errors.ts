@@ -1,5 +1,5 @@
 import { ProtocolError, SdkError, SdkErrorCode, SdkHttpError } from "@modelcontextprotocol/client";
-import type { McpServerConfig } from "@zcode/contracts";
+import type { McpServerConfig } from "@ling/contracts";
 import { getErrorCode, isNetworkFailure } from "../model/failure-inspection.js";
 
 /** 连续多少次网络层失败视为服务端不可达；任何 HTTP 响应都会清零。 */

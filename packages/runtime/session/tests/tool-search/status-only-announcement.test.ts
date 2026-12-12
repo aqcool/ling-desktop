@@ -4,7 +4,7 @@ import {
   createPartId,
   createSessionId,
   type MessageWithParts,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type {
   RuntimeAttachmentEntry,
   RuntimeMessageEntry,

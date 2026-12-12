@@ -13,10 +13,10 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { beforeAll, expect, it, vi } from "vitest";
-import { PiModelAdapter } from "@zcode/adapters/model";
+import { PiModelAdapter } from "@ling/adapters/model";
 import { successStream, SSE_HEADERS } from "./helpers/fake-provider-wire.js";
-import { createSqliteSessionStore } from "@zcode/adapters/storage";
-import { commandEnvelopeSchema, queueItemSchema } from "@zcode/shared/zcode-protocol-v4";
+import { createSqliteSessionStore } from "@ling/adapters/storage";
+import { commandEnvelopeSchema, queueItemSchema } from "@ling/shared/zcode-protocol-v4";
 import {
   inputIntentMetadata,
   inputIntentMetadataFromQueueItem,
@@ -28,7 +28,7 @@ import {
   createSessionId,
   type ModelRequest,
   type TurnInputIntentMetadata,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createAccountProviderConfig } from "./provider-config-fixtures.js";
 import {
   createRegistryBackedTestApp,
@@ -342,7 +342,7 @@ it("refreshes desktop account credentials before every Pi tool round", async () 
 }, 30000);
 
 it("migrates an encrypted subscription view and serializes Pi refresh across two runtimes", async () => {
-  const { createPiSubscription } = await import("@zcode/provider-node/pi-auth");
+  const { createPiSubscription } = await import("@ling/provider-node/pi-auth");
   const lockDirectory = await mkdtemp(join(tmpdir(), "pi-credential-lock-"));
   const key = "subscription-oauth:fixture";
   let raw: string | null = JSON.stringify({
@@ -394,7 +394,7 @@ it("migrates an encrypted subscription view and serializes Pi refresh across two
 
 it("reads desktop subscription auth in Pi without requesting a Host token", async () => {
   const { ProviderApiConfig, ProviderConfig, SubscriptionOAuthAccessConfig } =
-    await import("@zcode/provider");
+    await import("@ling/provider");
   const cwd = await mkdtemp(join(tmpdir(), "pi-subscription-"));
   const registry = createTestProviderRegistry();
   const provider = registry.getProvider("zai")!;
@@ -468,7 +468,7 @@ it("reads desktop subscription auth in Pi without requesting a Host token", asyn
 }, 30000);
 
 it("commits one Pi browser login and drops a cancelled device login", async () => {
-  const { createPiSubscription } = await import("@zcode/provider-node/pi-auth");
+  const { createPiSubscription } = await import("@ling/provider-node/pi-auth");
   const lockDirectory = await mkdtemp(join(tmpdir(), "pi-login-"));
   const records: Record<string, string | null> = {};
   let exchanges = 0;

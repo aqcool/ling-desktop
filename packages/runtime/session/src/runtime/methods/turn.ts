@@ -1,5 +1,5 @@
 import { runSessionTurn } from "#session-engine";
-import { PLUGIN_DISCOVERY_INPUT } from "@zcode/contracts";
+import { PLUGIN_DISCOVERY_INPUT } from "@ling/contracts";
 import { runtimeInputMetadata } from "../../agent/runtime-input-presentation.js";
 import {
   buildLifecycleHookContextEntry,

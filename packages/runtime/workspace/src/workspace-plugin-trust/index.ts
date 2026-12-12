@@ -5,11 +5,11 @@ import {
   createConfig,
   resolveWorkspaceHookTrustIdentityForWorkspace,
   type ConfigResult,
-} from "@zcode/adapters/config";
-import { inspectWorkspacePluginRoot, workspacePluginRootKey } from "@zcode/adapters/plugins";
-import { resolveWorkspaceHookTrustStorePath } from "@zcode/adapters/storage";
-import type { Logger, WorkspacePluginDiscovery } from "@zcode/contracts";
-import { atomicWritePrivateTextFile, withFileLock } from "@zcode/shared/node";
+} from "@ling/adapters/config";
+import { inspectWorkspacePluginRoot, workspacePluginRootKey } from "@ling/adapters/plugins";
+import { resolveWorkspaceHookTrustStorePath } from "@ling/adapters/storage";
+import type { Logger, WorkspacePluginDiscovery } from "@ling/contracts";
+import { atomicWritePrivateTextFile, withFileLock } from "@ling/shared/node";
 import type {
   WorkspacePluginTrustReasonCode,
   WorkspacePluginTrustTarget,

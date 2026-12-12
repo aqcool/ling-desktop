@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { createServiceLogger } from "@zcode/services/node";
-import { withFileLock } from "@zcode/shared/node";
+import { createServiceLogger } from "@ling/services/node";
+import { withFileLock } from "@ling/shared/node";
 import {
   releaseManifestSchema,
   SERVER_CREDENTIAL_FORMAT,

@@ -3,8 +3,8 @@ import {
   resolveWorkspaceKey,
   ZCODE_AGENT_PROVIDER,
   type ZCodeTaskMeta,
-} from "@zcode/shared";
-import type { SessionsIndexReconcileResult } from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared";
+import type { SessionsIndexReconcileResult } from "@ling/shared/zcode-protocol-v4";
 import type {
   TaskFactChange,
   TaskFactSource,

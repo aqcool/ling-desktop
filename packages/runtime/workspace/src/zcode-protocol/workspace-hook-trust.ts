@@ -1,14 +1,14 @@
 import { resolve } from "node:path";
-import { workspaceHookPolicySchema } from "@zcode/contracts";
-import { resolveWorkspaceHookTrustIdentityForWorkspace } from "@zcode/adapters/config";
-import type { WorkspaceHookPolicyProvider } from "@zcode/session-runtime";
+import { workspaceHookPolicySchema } from "@ling/contracts";
+import { resolveWorkspaceHookTrustIdentityForWorkspace } from "@ling/adapters/config";
+import type { WorkspaceHookPolicyProvider } from "@ling/session-runtime";
 import {
   zcodeWorkspaceHookTrustGrantParamsSchema,
   zcodeWorkspaceHookTrustGrantReasonCodeSchema,
   zcodeWorkspaceHookTrustGrantResultSchema,
   type ZCodeWorkspaceHookTrustGrantReasonCode,
   type ZCodeWorkspaceHookTrustGrantResult,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   grantWorkspaceHookTrust,
   type WorkspaceHookTrustCliStatus,

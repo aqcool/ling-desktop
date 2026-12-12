@@ -5,7 +5,7 @@ import type {
   McpPort,
   McpServerStatus,
   McpToolDescriptor,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { createBorrowedSubagentMcpAccess } from "../src/subagent/borrowed-mcp-port.js";
 
 describe("borrowed subagent MCP port", () => {

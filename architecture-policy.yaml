@@ -1839,9 +1839,8 @@ modules:
 
 global:
   newFileScopes: [packages, apps]
-  # 临时时间戳（2026-09-10）：unmanaged-new-file 只约束此日期之后首次入库的文件。
-  # 基于领先 staging 很多的分支开工时，merge-base 之前的"新增"文件不应被追溯。
-  newFilesEnforcedSince: "2026-09-10"
+  # LING 全仓重命名基线日期：unmanaged-new-file 只约束此日期之后首次入库的新文件。
+  newFilesEnforcedSince: "2026-12-13"
   acceptedUpstreamCommits: []
   maxFileLines: 800
   maxContractLines: 300
@@ -1952,7 +1951,7 @@ exceptions:
       - packages/ui/src/browser-use/EmbeddedBrowserPermissionPrompts.tsx
       - packages/ui/src/hooks/useStartPlanRecommendation.ts
       - packages/ui/src/settings/DynamicWorkflowModeSetting.tsx
-    reason: 已准入的存量文件只把 TID 导入从 @zcode/shared 根入口改为 @zcode/shared/test-ids 子路径（根入口不再导出 test-ids，以收窄受影响单测范围）；行为与模块边界不变，接管 ui 目录不在本次范围内。
+    reason: 已准入的存量文件只把 TID 导入从 @ling/shared 根入口改为 @ling/shared/test-ids 子路径（根入口不再导出 test-ids，以收窄受影响单测范围）；行为与模块边界不变，接管 ui 目录不在本次范围内。
   - id: settings-personalization-section-new-file
     rule: unmanaged-new-file
     paths: [packages/ui/src/settings/PersonalizationSection.tsx]

@@ -33,11 +33,11 @@ import {
   SHARED_ZCODE_CREDENTIAL_KEYS,
   type CliOAuthClient,
   type SharedZCodeCredentialStore,
-} from "@zcode/adapters";
-import { createConfig } from "@zcode/adapters/config";
-import { createNodeHttpClientAdapter } from "@zcode/adapters/http";
-import type { EnvRecord } from "@zcode/adapters/model";
-import { buildZCodeEndpointUrls, resolveRuntimeZCodeEndpointOrigin } from "@zcode/shared";
+} from "@ling/adapters";
+import { createConfig } from "@ling/adapters/config";
+import { createNodeHttpClientAdapter } from "@ling/adapters/http";
+import type { EnvRecord } from "@ling/adapters/model";
+import { buildZCodeEndpointUrls, resolveRuntimeZCodeEndpointOrigin } from "@ling/shared";
 import { setTimeout as delay } from "node:timers/promises";
 import {
   createStandaloneAccountIdentityFromSecret,
@@ -53,7 +53,7 @@ import {
   NodePersonalProviderConfigRepository,
   PERSONAL_PROVIDER_CONFIG_FILE_NAME,
   ZCODE_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
-} from "@zcode/provider-node";
+} from "@ling/provider-node";
 import { dirname, join } from "node:path";
 import { readLegacyCliPersonalProviderConfig } from "./app/legacy-cli-personal-provider-config-importer.js";
 import { throwIfAborted, waitWithAbort } from "./auth-login-abort.js";

@@ -7,7 +7,7 @@ import type {
   Logger,
   OfficialMcpAuthHeadersPort,
   OfficialMcpTrustedOriginRegistry,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   createOfficialMcpAuthFetch,
   mergeOfficialAuthHeaders,

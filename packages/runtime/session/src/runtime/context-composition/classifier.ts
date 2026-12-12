@@ -12,7 +12,7 @@ import {
   type ContextCompositionCategoryId,
   type ContextCompositionToolOrigin,
   type ContextCompositionUsageSource,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import {
   isKnownSystemReminderSource,
   isRuntimeAttachmentEntry,

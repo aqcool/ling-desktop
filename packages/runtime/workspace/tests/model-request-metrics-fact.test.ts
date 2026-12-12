@@ -1,10 +1,10 @@
 // 模型请求指标事实（docs/monitoring/conversation-telemetry-v4.md「模型请求指标」，扩展进程 §10）。
 import { describe, expect, it } from "vitest";
-import { SessionEventType, type SessionEvent } from "@zcode/contracts";
+import { SessionEventType, type SessionEvent } from "@ling/contracts";
 import {
   conversationTelemetryFactSchema,
   modelRequestMetricsFactSchema,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { ConversationTelemetryFactNormalizer } from "../src/zcode-protocol-v4/conversation-telemetry-facts.js";
 
 function event(type: SessionEvent["type"], payload: unknown, seq: number): SessionEvent {

@@ -1,4 +1,4 @@
-import type { McpPort, McpServerConfig } from "@zcode/contracts";
+import type { McpPort, McpServerConfig } from "@ling/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMcpAdapter } from "../src/mcp/index.js";
 import { createMcpConnectionPool } from "../src/mcp/pool.js";

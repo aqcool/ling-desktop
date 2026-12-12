@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { Emitter, type Event } from "@zcode/rpc";
+import { Emitter, type Event } from "@ling/rpc";
 import {
   ExtensionError,
   extensionGlobalId,
@@ -10,9 +10,9 @@ import {
   type IExtensionHostChannel,
   type ResolvedScope,
   type ScopeInput,
-} from "@zcode/shared/extension-host";
-import type { PluginSandboxHandle, PluginSandboxRegisterInput } from "@zcode/shared/mcp-apps";
-import { zcodeMcpReadResourceResultSchema } from "@zcode/shared";
+} from "@ling/shared/extension-host";
+import type { PluginSandboxHandle, PluginSandboxRegisterInput } from "@ling/shared/mcp-apps";
+import { zcodeMcpReadResourceResultSchema } from "@ling/shared";
 import { pickHtmlResource } from "#src/plugin-ui-bridge/index.js";
 import type { ServiceLogger } from "#src/logger/serviceLogger.js";
 import type { WorkbenchState } from "#src/extensions/workbenchState.js";

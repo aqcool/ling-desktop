@@ -1,6 +1,6 @@
 // 无状态的 conversation 投影视图与候选重放；状态仍由 publisher/ProductProjection 持有。
 import { Buffer } from "node:buffer";
-import { SessionEventType, type SessionEvent } from "@zcode/contracts";
+import { SessionEventType, type SessionEvent } from "@ling/contracts";
 import type {
   CommandEnvelope,
   ConversationDelta,
@@ -12,13 +12,13 @@ import type {
   ToolCallRow,
   V4ConversationPlansResult,
   V4ConversationRowsRangeResult,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import {
   DELIVERY_PROFILES,
   PROTOCOL_V4_LIMITS,
   filterConversationRowsForProfile,
   utf8JsonByteLength,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import type { ProductProjection } from "../product-projection.js";
 import { workflowRunDeltaGrowthUpperBound } from "../conversation-workflow-run-deltas.js";
 import type {

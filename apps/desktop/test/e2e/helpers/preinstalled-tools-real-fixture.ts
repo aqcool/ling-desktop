@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, open, readFile, stat, writeFile } from "node:fs/promise
 import { createServer, type ServerResponse } from "node:http";
 import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
-import type { PreinstalledToolResource } from "@zcode/shared/preinstalled-tools";
+import type { PreinstalledToolResource } from "@ling/shared/preinstalled-tools";
 
 type ResourceStream = {
   resource: PreinstalledToolResource;

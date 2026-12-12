@@ -6,8 +6,8 @@ import AgentLane, {
   useLaneWindow,
 } from "@/components/kokonutui/ai-agent-lanes.js";
 import { memo, useEffect, useMemo, useState } from "react";
-import type { ZCodeSessionEndedSubagent } from "@zcode/shared";
-import type { RunningSubagentSummary } from "@zcode/shared/zcode-protocol-v4";
+import type { ZCodeSessionEndedSubagent } from "@ling/shared";
+import type { RunningSubagentSummary } from "@ling/shared/zcode-protocol-v4";
 import { WorkflowAgentFace } from "@/components/workflow-timeline/WorkflowAgentFace.js";
 import { useToolPresentationCapabilities } from "@/ToolCallBlocks/presentationCapabilities.js";
 import { SUBAGENT_WORKFLOW_COLOR } from "@/lib/subagentColors.js";

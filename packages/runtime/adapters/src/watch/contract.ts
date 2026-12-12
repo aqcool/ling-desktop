@@ -2,7 +2,7 @@
  * live-config-watch 对外契约：打开的会话重读配置时共用的监听与读取原语。
  * 领域（MCP 配置源、Skill 实时目录）只提供加载器；何时重读、监听哪些锚点由这里决定。
  */
-import type { Logger } from "@zcode/contracts";
+import type { Logger } from "@ling/contracts";
 
 /** 加载器一次全量读取的结果；只有被采纳（成为当前快照）时才调用 commit。 */
 export interface WatchedLoad {

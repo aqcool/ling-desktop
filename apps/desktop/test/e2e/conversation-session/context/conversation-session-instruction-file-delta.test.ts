@@ -5,7 +5,7 @@ import { execFile } from "node:child_process";
 import { access, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { TID_V4_COMPOSER_INPUT } from "@zcode/shared/test-ids";
+import { TID_V4_COMPOSER_INPUT } from "@ling/shared/test-ids";
 import { assertProviderToolContracts } from "#e2e/helpers/provider-prefix";
 import {
   clearAppData,

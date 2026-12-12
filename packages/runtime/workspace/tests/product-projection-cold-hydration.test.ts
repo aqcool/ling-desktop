@@ -7,12 +7,12 @@ import {
   type SessionId,
   type TraceId,
   type TurnId,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type {
   ConversationDelta,
   ConversationRow,
   SubagentRow,
-} from "@zcode/shared/zcode-protocol-v4";
+} from "@ling/shared/zcode-protocol-v4";
 import { ProductProjection } from "../src/zcode-protocol-v4/index.js";
 
 interface ProductProjectionInternals {

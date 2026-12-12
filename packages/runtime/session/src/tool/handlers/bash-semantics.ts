@@ -1,4 +1,4 @@
-import type { ExecutionResult } from "@zcode/contracts";
+import type { ExecutionResult } from "@ling/contracts";
 import type { ToolInputValidationContext, ToolInputValidationResult } from "../types.js";
 import { supportsBashBackgroundLifecycle } from "./bash-background-lifecycle.js";
 import {

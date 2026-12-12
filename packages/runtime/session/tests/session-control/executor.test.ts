@@ -5,8 +5,8 @@ import {
   createSessionId,
   createToolCallId,
   createTurnId,
-} from "@zcode/contracts";
-import type { CliSessionControl } from "@zcode/session-control/contracts";
+} from "@ling/contracts";
+import type { CliSessionControl } from "@ling/session-control/contracts";
 import {
   createToolExecutor,
   createToolRegistry,

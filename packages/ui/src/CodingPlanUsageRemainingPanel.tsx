@@ -3,13 +3,13 @@ import type {
   UsageEntitlementSnapshot,
   ZCodeAccountAccess,
   ZCodeProviderAccountAccess,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   BIGMODEL_PROVIDER_ID,
   BUILTIN_MODEL_PROVIDER_IDS,
   type OAuthProviderId,
   ZAI_PROVIDER_ID,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { ChevronRightIcon } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
 import { useMemo } from "react";

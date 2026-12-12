@@ -11,8 +11,8 @@ import type {
   AccountProviderConnectionResult,
   ProviderConfigSnapshot,
   ProviderSource,
-} from "@zcode/provider";
-import { AccountProviderService, createAccountProviderConfigResolver } from "@zcode/provider";
+} from "@ling/provider";
+import { AccountProviderService, createAccountProviderConfigResolver } from "@ling/provider";
 import {
   resolveStartPlanFamilyFromOAuthProvider,
   type ApiClient,
@@ -20,7 +20,7 @@ import {
   type ProviderFamilyDomain,
   type ZCodeAccountAccess,
   type ZCodeProviderAccountAccess,
-} from "@zcode/shared";
+} from "@ling/shared";
 import type {
   CodingPlanAvailabilityProvider,
   CodingPlanAvailabilityResult,

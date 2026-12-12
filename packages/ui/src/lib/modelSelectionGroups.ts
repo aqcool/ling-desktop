@@ -4,9 +4,9 @@ import {
   zcodeProviderAccountAccessSchema,
   type ZCodeProviderAccountAccess,
   type ZCodeProvider,
-} from "@zcode/shared";
-import type { ModelSelectionView } from "@zcode/services";
-import type { ProviderConfigObject } from "@zcode/provider";
+} from "@ling/shared";
+import type { ModelSelectionView } from "@ling/services";
+import type { ProviderConfigObject } from "@ling/provider";
 import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/zcodeCustomModelValue.js";
 import { shouldShowModelVisionBadge } from "@/lib/modelVisionBadge.js";
 

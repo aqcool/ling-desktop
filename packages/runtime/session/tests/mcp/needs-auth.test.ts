@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 // 需要用户授权的 server：保留的目录仍在视图里，调用结果告诉模型去哪里授权。
-import type { McpServerToolSnapshot, ToolExecutionContext } from "@zcode/contracts";
+import type { McpServerToolSnapshot, ToolExecutionContext } from "@ling/contracts";
 import type { AgentRuntimeInternal } from "../../src/runtime/internal.js";
 import { createRuntime, mcpStatus, stdioServer, tool } from "../mcp-runtime-fixture.js";
 

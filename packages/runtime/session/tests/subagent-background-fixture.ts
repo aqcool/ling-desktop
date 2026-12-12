@@ -1,4 +1,4 @@
-import { createTurnId, type SessionId } from "@zcode/contracts";
+import { createTurnId, type SessionId } from "@ling/contracts";
 
 export function createDeferred<T>(): {
   promise: Promise<T>;

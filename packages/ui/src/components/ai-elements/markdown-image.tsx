@@ -1,8 +1,8 @@
 "use client";
 
 import { ActionButton } from "@/components/ui/button.js";
-import type { FileMediaPreview } from "@zcode/shared";
-import { decodeMarkdownArtifactImageSource } from "@zcode/shared";
+import type { FileMediaPreview } from "@ling/shared";
+import { decodeMarkdownArtifactImageSource } from "@ling/shared";
 import { ImageIcon, ImageOffIcon } from "lucide-react";
 import { Children, isValidElement } from "react";
 import type { ComponentProps, MouseEvent } from "react";

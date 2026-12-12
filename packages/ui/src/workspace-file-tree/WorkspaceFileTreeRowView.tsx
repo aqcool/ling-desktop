@@ -1,7 +1,7 @@
 import AIFileTreeRow from "@/components/kokonutui/ai-file-tree.js";
 import { SidebarNativeTooltip, ControlHintTooltip } from "@/ControlHintTooltip.js";
 /* eslint-disable max-lines -- 文件树行集中维护拖拽、打开方式、Git 状态与上下文菜单交互。 */
-import type { EditorInfo, OpenInEditorRemoteTarget } from "@zcode/shared";
+import type { EditorInfo, OpenInEditorRemoteTarget } from "@ling/shared";
 import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
 import {
   AlertCircle,
@@ -13,7 +13,7 @@ import {
   PanelRightIcon,
 } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { TID_WORKSPACE_FILE_TREE_ROW, testId } from "@zcode/shared/test-ids";
+import { TID_WORKSPACE_FILE_TREE_ROW, testId } from "@ling/shared/test-ids";
 import { cn } from "@/components/lib/utils.js";
 import {
   ContextMenu,

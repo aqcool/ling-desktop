@@ -15,7 +15,7 @@ import {
   type MessageWithParts,
   type SessionId,
   type SessionStorePort,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { hydrateReadFileStateFromSession } from "../src/agent/read-file-state-hydrator.js";
 import {
   createReadFileStateMetadataFromEntry,

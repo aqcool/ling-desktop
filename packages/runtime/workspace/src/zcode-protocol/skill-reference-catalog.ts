@@ -4,8 +4,8 @@ import {
   zcodeSkillsReferenceCatalogParamsSchema,
   type ZCodeSkillReferenceCatalogEntry,
   type ZCodeSkillsReferenceCatalogResult,
-} from "@zcode/shared";
-import type { SkillLoadOutcome, SkillMetadata } from "@zcode/contracts";
+} from "@ling/shared";
+import type { SkillLoadOutcome, SkillMetadata } from "@ling/contracts";
 import { listZCodeSkills } from "../skills.js";
 import {
   parseParams,

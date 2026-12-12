@@ -1,4 +1,4 @@
-import type { MessageWithParts, SessionEvent, SessionInfo } from "@zcode/contracts";
+import type { MessageWithParts, SessionEvent, SessionInfo } from "@ling/contracts";
 import { projectActiveSessionMessages } from "./index.js";
 
 /** 读取方先取持久消息、会话行与 rewind 事件，再投影 active 分支。 */

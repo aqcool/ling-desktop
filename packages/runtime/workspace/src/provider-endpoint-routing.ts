@@ -1,14 +1,14 @@
-import { createConfig, type ConfigResult } from "@zcode/adapters/config";
+import { createConfig, type ConfigResult } from "@ling/adapters/config";
 import {
   createSharedZCodeCredentialStore,
   SHARED_ZCODE_CREDENTIAL_KEYS,
   type SharedZCodeCredentialStore,
-} from "@zcode/adapters/auth";
-import { createNodeHttpClientAdapter } from "@zcode/adapters/http";
-import { createProviderEndpointRoutingPort } from "@zcode/adapters/model";
-import { createNodeLoggerFactory } from "@zcode/adapters/logging";
-import { resolveRuntimeZCodeEndpointOrigin } from "@zcode/shared";
-import type { Logger, LoggerFactory, ProviderEndpointRoutingPort } from "@zcode/contracts";
+} from "@ling/adapters/auth";
+import { createNodeHttpClientAdapter } from "@ling/adapters/http";
+import { createProviderEndpointRoutingPort } from "@ling/adapters/model";
+import { createNodeLoggerFactory } from "@ling/adapters/logging";
+import { resolveRuntimeZCodeEndpointOrigin } from "@ling/shared";
+import type { Logger, LoggerFactory, ProviderEndpointRoutingPort } from "@ling/contracts";
 import type { ModelProviderSourceTitle } from "./model-config.js";
 import { createProviderEndpointRoutingSourceHeaders } from "./provider-endpoint-routing-source-headers.js";
 

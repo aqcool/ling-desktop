@@ -1,5 +1,5 @@
-import type { WorkspaceHookBundleSnapshot } from "@zcode/contracts";
-import type { WorkspaceHookTrustCoordinator } from "@zcode/session-runtime";
+import type { WorkspaceHookBundleSnapshot } from "@ling/contracts";
+import type { WorkspaceHookTrustCoordinator } from "@ling/session-runtime";
 import type {
   WorkspaceHookReviewCommandResult,
   WorkspaceHookTrustStoreMutationPort,

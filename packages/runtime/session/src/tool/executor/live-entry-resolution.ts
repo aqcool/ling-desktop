@@ -3,7 +3,7 @@ import {
   createCoreError,
   traceContextToLogContext,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ExecutableToolCall, ToolEntry, ToolExecutionResult } from "../types.js";
 import { createErrorResult } from "./errors.js";
 import { emitToolCallError } from "./events.js";

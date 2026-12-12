@@ -1,5 +1,5 @@
-import { isBuiltinModelProviderId, isStartPlanModelProviderId } from "@zcode/shared";
-import type { ProviderSettingsView } from "@zcode/services";
+import { isBuiltinModelProviderId, isStartPlanModelProviderId } from "@ling/shared";
+import type { ProviderSettingsView } from "@ling/services";
 import { logger } from "@/logger.js";
 
 export interface AccountConnectionLoss {

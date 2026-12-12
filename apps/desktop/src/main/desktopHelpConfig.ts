@@ -6,7 +6,7 @@ import {
   resolveOptionalZCodeAuthorization,
   type ZCodeJwtTokenResolver,
   ZCODE_ENV,
-} from "@zcode/shared";
+} from "@ling/shared";
 
 export function createDesktopHelpConfigReader(options: {
   resolveEndpointOrigin: () => Promise<string>;

@@ -11,15 +11,15 @@
 import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { type Browser, type Page } from "playwright-core";
-import { ServiceChannels } from "@zcode/shared";
-import { EXTENSION_SESSION_CONSENT_REVISION } from "@zcode/shared/extension-host";
-import type { ProjectTask, ProjectTree } from "@zcode/services";
+import { ServiceChannels } from "@ling/shared";
+import { EXTENSION_SESSION_CONSENT_REVISION } from "@ling/shared/extension-host";
+import type { ProjectTask, ProjectTree } from "@ling/services";
 import {
   TID_EXTENSION_PERMISSIONS,
   TID_EXTENSION_PERMISSIONS_ACTION,
   TID_SETTINGS_BACK_BUTTON,
   TID_SETTINGS_PAGE,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   DEFAULT_WORKSPACE,
   clearAppData,

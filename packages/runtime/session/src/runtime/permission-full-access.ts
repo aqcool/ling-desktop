@@ -1,11 +1,11 @@
-import { permissionGrantCommittedReasons } from "@zcode/shared/zcode-protocol-v4";
+import { permissionGrantCommittedReasons } from "@ling/shared/zcode-protocol-v4";
 import {
   PERMISSION_FULL_ACCESS_ENTRY,
   permissionFullAccessReceiptSchema,
   SessionEventType,
   type SessionEvent,
   type SessionModeChangedPayload,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { AgentRuntimeInternal } from "./internal.js";
 import { buildExecutionStateEntry, readRuntimeExecutionState } from "./execution-state.js";
 import { getPendingSessionPersistence } from "./methods/events.js";

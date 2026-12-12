@@ -4,8 +4,8 @@ import {
   appControlCancelParamsSchema,
   type AppControlAction,
   type ZCodeProtocolRequest,
-} from "@zcode/shared";
-import { SessionControlError } from "@zcode/session-control/contracts";
+} from "@ling/shared";
+import { SessionControlError } from "@ling/session-control/contracts";
 import type { AppControlBinding, AppControlService } from "#src/app-control/contract.js";
 
 interface ReverseClient {

@@ -1,5 +1,5 @@
 import { realpath } from "node:fs/promises";
-import { getDefaultSessionDbPath, readSqliteSessionForMigration } from "@zcode/adapters";
+import { getDefaultSessionDbPath, readSqliteSessionForMigration } from "@ling/adapters";
 import {
   parseCompletedToolPartMetadata,
   parseToolResultDisplayPayload,
@@ -9,8 +9,8 @@ import {
   type SessionId,
   type SessionStorePort,
   type ToolResultDisplayPayload,
-} from "@zcode/contracts";
-import { getConversationMessageProjectionPolicy, isRemoteWorkspaceIdentity } from "@zcode/shared";
+} from "@ling/contracts";
+import { getConversationMessageProjectionPolicy, isRemoteWorkspaceIdentity } from "@ling/shared";
 import { isTranscriptVisibleMessage } from "./active-transcript/index.js";
 
 export type SessionTranscriptPart =

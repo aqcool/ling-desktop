@@ -9,13 +9,13 @@ import type {
   PluginManifest,
   PluginStoreListing,
   PluginStoreRegion,
-} from "@zcode/contracts";
-import { isOfficialMarketplaceId, ZCODE_OFFICIAL_PLUGIN_MARKETPLACE } from "@zcode/contracts";
+} from "@ling/contracts";
+import { isOfficialMarketplaceId, ZCODE_OFFICIAL_PLUGIN_MARKETPLACE } from "@ling/contracts";
 import {
   DEFAULT_PLUGIN_MARKETPLACES,
   isRetiredOfficialPlugin,
   sanitizeZCodeRuntimeEnv,
-} from "@zcode/shared";
+} from "@ling/shared";
 import { loadPluginMcpServerDefinitions, resolvePluginMcpServers } from "./mcp.js";
 import {
   appendPluginSourceCleanupError,

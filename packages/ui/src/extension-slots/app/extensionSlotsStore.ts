@@ -3,8 +3,8 @@ import {
   applyContributionMessage,
   type ContributionSnapshot,
   type ExtensionStaticTable,
-} from "@zcode/shared/extension-host";
-import type { ExtensionsContributionsMessage, IExtensionsService } from "@zcode/services";
+} from "@ling/shared/extension-host";
+import type { ExtensionsContributionsMessage, IExtensionsService } from "@ling/services";
 import { logger } from "@/logger.js";
 import type { ExtensionSlotsSources } from "@/extension-slots/contract.js";
 

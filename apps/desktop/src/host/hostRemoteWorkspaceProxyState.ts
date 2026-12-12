@@ -1,5 +1,5 @@
-import type { IDisposable } from "@zcode/rpc";
-import { resolveWorkspaceKey } from "@zcode/shared";
+import type { IDisposable } from "@ling/rpc";
+import { resolveWorkspaceKey } from "@ling/shared";
 
 export interface HostRemoteTaskMeta {
   taskId: string;

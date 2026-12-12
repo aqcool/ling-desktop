@@ -1,7 +1,7 @@
 import { ActionButton } from "@/components/ui/button.js";
 import { memo, useCallback, useEffect, useState } from "react";
-import type { ZCodeAgentRuntimeExitedEvent } from "@zcode/services";
-import { resolveWorkspaceKey } from "@zcode/shared";
+import type { ZCodeAgentRuntimeExitedEvent } from "@ling/services";
+import { resolveWorkspaceKey } from "@ling/shared";
 import { useServices } from "@/hooks/useServices.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 

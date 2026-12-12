@@ -4,7 +4,7 @@ import {
   detectImageMediaType,
   parseImageDataUrl,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ToolExecutionContext } from "../types.js";
 import { stripClaudeCodeHintLines } from "./bash-semantics.js";
 

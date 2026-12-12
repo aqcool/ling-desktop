@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { createRegistryProviderConfig, parseProviderConfig } from "@zcode/provider";
+import { createRegistryProviderConfig, parseProviderConfig } from "@ling/provider";
 import { PiModelAdapter } from "../src/model/runner.js";
 import { createTestModelProperties } from "./test-model-format.js";
 

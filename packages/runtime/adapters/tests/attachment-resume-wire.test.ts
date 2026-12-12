@@ -7,7 +7,7 @@ import {
   type AttachmentStorageMetadata,
   type ModelInputMessage,
   type TurnAttachment,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import { resolveTurnAttachments } from "../../session/src/runtime/helpers/attachments.js";
 import { buildRuntimeUserEntriesFromTurn } from "../../session/src/runtime/helpers/conversation.js";
 import { projectMessagesWithMediaAttachmentPaths } from "../../session/src/runtime/helpers/media-attachment-path.js";

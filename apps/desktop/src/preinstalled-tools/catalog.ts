@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import {
   resolvePreinstalledToolsCatalog,
   type PreinstalledToolConfiguration,
-} from "@zcode/shared/preinstalled-tools";
+} from "@ling/shared/preinstalled-tools";
 import preinstalledToolCatalog from "@desktop/preinstalled-tools/catalog.json" with { type: "json" };
 
 declare const __ZCODE_PREINSTALL_TEST_BUILD__: boolean;

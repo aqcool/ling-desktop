@@ -1,5 +1,5 @@
 import { basename, relative, sep } from "node:path";
-import type { FileSystemPort } from "@zcode/contracts";
+import type { FileSystemPort } from "@ling/contracts";
 import { parse as parseYaml } from "yaml";
 
 import {

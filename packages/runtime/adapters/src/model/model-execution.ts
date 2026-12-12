@@ -1,9 +1,9 @@
-import { withoutRequestVerificationHeaders } from "@zcode/shared";
+import { withoutRequestVerificationHeaders } from "@ling/shared";
 import {
   compileModelOptionMaps,
   type CompiledModelOptionMaps,
   type ModelOptionValues,
-} from "@zcode/model-option-map";
+} from "@ling/model-option-map";
 import {
   type Logger,
   type ModelId,
@@ -11,9 +11,9 @@ import {
   type ModelProviderId,
   type ModelRequestAuth,
   type ProviderEndpointRoutingPort,
-} from "@zcode/contracts";
-import { GROK_BUILD_SUBSCRIPTION, type RegistryProviderConfig } from "@zcode/provider";
-import { withOpenRouterAttributionHeaders } from "@zcode/shared";
+} from "@ling/contracts";
+import { GROK_BUILD_SUBSCRIPTION, type RegistryProviderConfig } from "@ling/provider";
+import { withOpenRouterAttributionHeaders } from "@ling/shared";
 import { createAnthropicCompatFetch } from "./anthropic-stream-compat.js";
 import { createModelRequestSecurityState } from "./request-security-edition/index.js";
 import type { ModelRequestSecurityState, ModelRequestSecurityPort } from "./request-security.js";

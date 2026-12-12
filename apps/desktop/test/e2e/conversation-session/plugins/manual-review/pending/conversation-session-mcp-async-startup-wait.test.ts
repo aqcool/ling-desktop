@@ -32,7 +32,7 @@ import {
   TID_MCP_OPEN_AUTHORIZATION_BUTTON,
   TID_SETTINGS_PAGE,
   testId,
-} from "@zcode/shared/test-ids";
+} from "@ling/shared/test-ids";
 import {
   clearAppData,
   DEFAULT_WORKSPACE,

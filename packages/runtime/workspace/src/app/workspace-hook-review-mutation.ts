@@ -2,18 +2,18 @@ import { basename, resolve } from "node:path";
 import {
   createWorkspaceHookBundleSnapshot,
   type WorkspaceHookBundleSnapshot,
-} from "@zcode/contracts";
-import { digestSummary, workspaceIdentitySummary } from "@zcode/session-runtime";
+} from "@ling/contracts";
+import { digestSummary, workspaceIdentitySummary } from "@ling/session-runtime";
 import {
   buildWorkspaceHookBundleSnapshot,
   readWorkspaceHookProjectSources,
   readWorkspaceHookScriptStates,
   type WorkspaceHookRuntimeRoot,
-} from "@zcode/shared/workspace-hook-discovery";
+} from "@ling/shared/workspace-hook-discovery";
 import {
   WorkspaceHookMutationError,
   writeWorkspaceHookConfiguredToggle,
-} from "@zcode/shared/workspace-hook-mutation";
+} from "@ling/shared/workspace-hook-mutation";
 import type { WorkspaceHookReviewMutationPort } from "./workspace-hook-review-controller.js";
 
 export interface WorkspaceHookReviewMutationPortOptions {

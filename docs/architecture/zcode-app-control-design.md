@@ -659,7 +659,7 @@ App read 元信息不启动 runtime；正文可按需启动只读 CLI，并允�
 
 ## 7. 解耦架构与独立测试设计
 
-本节把功能拆分落实为代码依赖边界。推荐新增一个轻量的 `@zcode/session-control` 包，包内保留 CLI、App 两个独立应用用例模块；真实环境适配器放回 CLI 与 services。这个包是可测试的业务核心，不是新增运行进程，也不接管会话存储。
+本节把功能拆分落实为代码依赖边界。推荐新增一个轻量的 `@ling/session-control` 包，包内保留 CLI、App 两个独立应用用例模块；真实环境适配器放回 CLI 与 services。这个包是可测试的业务核心，不是新增运行进程，也不接管会话存储。
 
 ### 7.1 运行调用与源码依赖
 
@@ -755,7 +755,7 @@ packages/ui/src/project-sidebar/useAppControlNavigation.ts  原导航 owner 的�
 
 初期只需一个新 workspace 包；架构上一个核心 managed module，加 CLI/App 两端 adapter 的受控边界，不把每个层或工具拆成包。核心 `requires: []`，适配器声明核心及实际 owner 模块依赖；UI 导航模块按仓库 UI 规则登记。两端 application 虽在同一层，仍须额外禁止互相导入，层级检查本身不能证明这一点。
 
-根 `pnpm-workspace.yaml` 已覆盖 `packages/*` 和 CLI 子包，直接消费包声明 `@zcode/session-control: workspace:*`。安装沿根 workspace，不能假设 CLI 子目录独立安装会发现根包。优先沿 `@zcode/model-option-map` 的源码 exports 先例，单测直接测源码；消费者实际 bundle/typecheck 必须验证。若改用 dist exports，需要显式补构建次序，不能让独立单测依赖完整桌面构建。
+根 `pnpm-workspace.yaml` 已覆盖 `packages/*` 和 CLI 子包，直接消费包声明 `@ling/session-control: workspace:*`。安装沿根 workspace，不能假设 CLI 子目录独立安装会发现根包。优先沿 `@ling/model-option-map` 的源码 exports 先例，单测直接测源码；消费者实际 bundle/typecheck 必须验证。若改用 dist exports，需要显式补构建次序，不能让独立单测依赖完整桌面构建。
 
 ### 7.3 端口按变化原因划分
 
@@ -873,8 +873,8 @@ sequenceDiagram
 独立核心已提供以下可执行命令：
 
 ```bash
-pnpm --filter @zcode/session-control test
-pnpm --filter @zcode/session-control typecheck
+pnpm --filter @ling/session-control test
+pnpm --filter @ling/session-control typecheck
 ```
 
 包内 `test` 固定执行自身 `vitest run --config vitest.config.ts`，收集 `test/**/*.test.ts` 和 `src/**/contract.test.ts`，不读取根应用 setup，也不启动构建链。包内 Node 测试证明无 UI/进程依赖；导入约束防止 Node 环境悄悄容许 `fs/process` 进入核心。

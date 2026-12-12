@@ -4,16 +4,16 @@ import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createNodeExecutionAdapter } from "@zcode/adapters/exec";
-import { createNodeFileSystemAdapter } from "@zcode/adapters/fs";
-import { createJimpImageProcessorAdapter } from "@zcode/adapters/image";
+import { createNodeExecutionAdapter } from "@ling/adapters/exec";
+import { createNodeFileSystemAdapter } from "@ling/adapters/fs";
+import { createJimpImageProcessorAdapter } from "@ling/adapters/image";
 import { createPdfProviderFixture } from "./helpers/pdf-provider-fixture.js";
-import { createPopplerPdfDocumentAdapter } from "@zcode/adapters/pdf";
+import { createPopplerPdfDocumentAdapter } from "@ling/adapters/pdf";
 import {
   createInMemorySessionEventStore,
   createNodeToolArtifactStore,
   createSqliteSessionStore,
-} from "@zcode/adapters/storage";
+} from "@ling/adapters/storage";
 import {
   createModelId,
   createModelProviderId,
@@ -23,8 +23,8 @@ import {
   createTurnId,
   type ImageProcessorPort,
   type PdfDocumentPort,
-} from "@zcode/contracts";
-import { AgentRuntime } from "@zcode/session-runtime";
+} from "@ling/contracts";
+import { AgentRuntime } from "@ling/session-runtime";
 
 const CHAT_MODEL = {
   providerId: createModelProviderId("pdf-capture"),

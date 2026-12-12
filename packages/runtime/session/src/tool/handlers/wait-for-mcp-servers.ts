@@ -12,7 +12,7 @@ import {
   WaitForMcpServersOutputJsonSchema,
   WaitForMcpServersOutputSchema,
   type ModelMessageContent,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ToolEntry, ToolHandler, ToolHandlerFailure } from "../types.js";
 
 /** 端口最多等 5 秒；留出分类与投影的余量。 */

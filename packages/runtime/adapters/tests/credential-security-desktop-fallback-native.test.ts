@@ -6,7 +6,7 @@ import {
   createSystemCredentialCipher,
   enablePrivateFileKeyFallback,
   type CredentialStoreResetEvent,
-} from "@zcode/shared/credential-security";
+} from "@ling/shared/credential-security";
 import { createSharedZCodeCredentialStore } from "../src/auth/shared-credentials.js";
 
 // 默认路径（不注入 KeyStore）才会创建原生条目对象；用 mock 替换原生模块。

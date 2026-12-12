@@ -1,6 +1,6 @@
 import { wireResult } from "./pi-capture.js";
 import { describe, expect, it } from "vitest";
-import { createRegistryProviderConfig, parseProviderConfig } from "@zcode/provider";
+import { createRegistryProviderConfig, parseProviderConfig } from "@ling/provider";
 import { PiModelExecution } from "../src/model/model-execution.js";
 
 const TOKEN = [

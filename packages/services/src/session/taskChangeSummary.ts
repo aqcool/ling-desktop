@@ -3,8 +3,8 @@ import type {
   ZCodeTaskChangeSummary,
   ZCodeTaskChangedFileSummary,
   ZCodeTaskMeta,
-} from "@zcode/shared";
-import { computeLineChangeStat } from "@zcode/shared";
+} from "@ling/shared";
+import { computeLineChangeStat } from "@ling/shared";
 
 interface AggregatedFileChange {
   path: string;

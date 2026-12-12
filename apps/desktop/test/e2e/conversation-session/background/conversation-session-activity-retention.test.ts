@@ -1,4 +1,4 @@
-import { BufferReader, BufferWriter, VSBuffer, deserialize, serialize } from "@zcode/rpc";
+import { BufferReader, BufferWriter, VSBuffer, deserialize, serialize } from "@ling/rpc";
 import { join } from "node:path";
 import { selectTaskById } from "#e2e/helpers/conversation-session";
 import { clearAppData, pinE2ELocale } from "#e2e/helpers/desktop-app";

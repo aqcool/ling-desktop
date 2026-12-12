@@ -10,7 +10,7 @@ import {
   type MessageWithParts,
   type Model,
   type TraceContext,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import {
   INTERRUPT_MARKER_SOURCE,
   OUTPUT_TOKEN_CONTINUATION_SOURCE,

@@ -1,4 +1,4 @@
-import { parseRuntimeInputPresentation } from "@zcode/contracts";
+import { parseRuntimeInputPresentation } from "@ling/contracts";
 import {
   INTERRUPT_MARKER_SOURCE,
   isKnownSystemReminderSource,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ResourceManagerAppProps, ResourceManagerTab } from "@/resource-manager/contract.js";
-import { type ResourceUsageCategory, type ResourceUsageSnapshot } from "@zcode/shared";
-import { TID_RESOURCE_MANAGER_TAB, testId } from "@zcode/shared/test-ids";
+import { type ResourceUsageCategory, type ResourceUsageSnapshot } from "@ling/shared";
+import { TID_RESOURCE_MANAGER_TAB, testId } from "@ling/shared/test-ids";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs.js";
 import { useZCodeIntl } from "@/i18n/index.js";
 import { StorageSection } from "./storage/StorageSection.js";

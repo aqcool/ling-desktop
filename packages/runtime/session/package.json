@@ -1,5 +1,5 @@
 {
-  "name": "@zcode/session-runtime",
+  "name": "@ling/session-runtime",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -43,10 +43,10 @@
   },
   "dependencies": {
     "@ling/pi-runtime": "workspace:*",
-    "@zcode/contracts": "workspace:*",
-    "@zcode/session-control": "workspace:*",
-    "@zcode/shared": "workspace:*",
-    "@zcode/shared-types": "workspace:*",
+    "@ling/contracts": "workspace:*",
+    "@ling/session-control": "workspace:*",
+    "@ling/shared": "workspace:*",
+    "@ling/shared-types": "workspace:*",
     "diff": "^9.0.0",
     "ipaddr.js": "1.9.1",
     "marked": "16.4.2",

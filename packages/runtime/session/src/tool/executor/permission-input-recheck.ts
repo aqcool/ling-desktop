@@ -1,4 +1,4 @@
-import { type CollaborationMode, type PermissionRuleset } from "@zcode/contracts";
+import { type CollaborationMode, type PermissionRuleset } from "@ling/contracts";
 
 import type { PermissionDecisionResult, PermissionContext } from "../../permission/service.js";
 import type {

@@ -5,19 +5,19 @@ import {
   type PluginDiscoveryCandidate,
   type PluginDiscoveryPort,
   type SessionId,
-} from "@zcode/contracts";
-import { boundPluginLocalizedText } from "@zcode/shared/zcode-protocol-v4";
-import { buildPluginReferenceCatalog } from "@zcode/session-runtime";
+} from "@ling/contracts";
+import { boundPluginLocalizedText } from "@ling/shared/zcode-protocol-v4";
+import { buildPluginReferenceCatalog } from "@ling/session-runtime";
 import {
   createConfig,
   createConfigWithPluginMigrations,
   resolvePath,
-} from "@zcode/adapters/config";
+} from "@ling/adapters/config";
 import {
   isDiscoverableOfficialPlugin,
   ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID,
   type ZCodeWorkspaceRef,
-} from "@zcode/shared";
+} from "@ling/shared";
 import {
   getZCodePluginsOverview,
   resolveZCodePlugins,

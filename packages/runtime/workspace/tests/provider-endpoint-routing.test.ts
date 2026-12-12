@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Logger } from "@zcode/contracts";
-import type { SharedZCodeCredentialStore } from "@zcode/adapters/auth";
+import type { Logger } from "@ling/contracts";
+import type { SharedZCodeCredentialStore } from "@ling/adapters/auth";
 import { resolveProcessProviderEndpointRoutingPort } from "../src/provider-endpoint-routing.js";
 
 describe("resolveProcessProviderEndpointRoutingPort", () => {

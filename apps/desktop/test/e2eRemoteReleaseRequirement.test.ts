@@ -65,7 +65,7 @@ describe("listSpecsRequiringRemoteRelease", () => {
     );
     await writeSource(
       "test/e2e/local/plain.test.ts",
-      'import { app } from "#e2e/helpers/desktop-app";\nimport { x } from "@zcode/shared";\n',
+      'import { app } from "#e2e/helpers/desktop-app";\nimport { x } from "@ling/shared";\n',
     );
 
     const required = await listSpecsRequiringRemoteRelease({

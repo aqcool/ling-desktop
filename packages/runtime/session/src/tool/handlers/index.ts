@@ -13,7 +13,7 @@ import {
   SUBMIT_RESULT_TOOL_NAME,
   WAIT_FOR_MCP_SERVERS_TOOL_NAME,
   type JsonSchema,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { ToolEntry } from "../types.js";
 import { deferredToolCallEntry } from "./deferred-tool-call.js";
 import { toolSearchToolEntry } from "./tool-search.js";

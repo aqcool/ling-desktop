@@ -1,7 +1,7 @@
 // 受管 worktree 新建会话的 "已创建 worktree"（docs/git/worktree.md §6.6.4）：
 // 只记录一次；首轮落盘为 worklog timeline part，并发出 WorktreeCreated 事件。
 import { describe, expect, it } from "vitest";
-import { SessionEventType } from "@zcode/contracts";
+import { SessionEventType } from "@ling/contracts";
 import {
   persistPendingWorktreeCreationTimeline,
   recordPendingWorktreeCreation,

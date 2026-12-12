@@ -1,13 +1,13 @@
 import { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
-import type { Locale, LocalePreference } from "@zcode/shared";
+import type { Locale, LocalePreference } from "@ling/shared";
 import {
   DEFAULT_LOCALE,
   isLocale,
   isLocalePreference,
   resolveLocaleFromLanguageTag,
-} from "@zcode/shared";
-import type { BroadcastMessage, IBroadcastService, ISettingService } from "@zcode/services";
+} from "@ling/shared";
+import type { BroadcastMessage, IBroadcastService, ISettingService } from "@ling/services";
 import { readNavigatorLanguage, readSafeLocalStorage, writeSafeLocalStorage } from "@/lib/browserEnvironment.js";
 import { LOCALE_MESSAGES as MESSAGES } from "./localeMessages.js";
 

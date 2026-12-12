@@ -2,7 +2,7 @@ import { createServer, type Server } from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import type { AddressInfo } from "node:net";
-import { TID_BROWSER_ADDRESS_INPUT, TID_TASK_ITEM, testId } from "@zcode/shared/test-ids";
+import { TID_BROWSER_ADDRESS_INPUT, TID_TASK_ITEM, testId } from "@ling/shared/test-ids";
 import { DEFAULT_WORKSPACE, clearAppData } from "#e2e/helpers/desktop-app";
 import { ensureProjectExpanded } from "#e2e/helpers/project-sidebar";
 import { openFirstBrowserTab } from "#e2e/helpers/browser-side-pane";

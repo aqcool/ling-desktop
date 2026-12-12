@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { createSessionId, type McpServerToolSnapshot } from "@zcode/contracts";
+import { createSessionId, type McpServerToolSnapshot } from "@ling/contracts";
 import type { AgentRuntimeInternal } from "../../src/runtime/internal.js";
 import { createRuntime, createSnapshotMcpPort, mcpStatus, tool } from "../mcp-runtime-fixture.js";
 import { createTestAgentRuntime } from "../test-agent-runtime.js";

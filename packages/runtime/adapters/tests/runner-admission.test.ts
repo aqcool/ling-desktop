@@ -8,7 +8,7 @@ import {
   type ModelRequestAdmission,
   type ModelRequestAdmissionTicket,
   type ModelStreamEvent,
-} from "@zcode/contracts";
+} from "@ling/contracts";
 import type { AiSdkModelRuntime } from "../src/model/runner-runtime.js";
 import { readAdmissionRetryCooldownMs } from "../src/model/request-admission.js";
 import {

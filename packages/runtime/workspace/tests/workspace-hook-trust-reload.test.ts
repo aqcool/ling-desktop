@@ -2,9 +2,9 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { HookEventName, SessionEventType, createWorkspaceHookBundleSnapshot } from "@zcode/contracts";
-import type { Logger } from "@zcode/contracts";
-import { buildRemoteWorkspaceIdentity } from "@zcode/shared";
+import { HookEventName, SessionEventType, createWorkspaceHookBundleSnapshot } from "@ling/contracts";
+import type { Logger } from "@ling/contracts";
+import { buildRemoteWorkspaceIdentity } from "@ling/shared";
 import { toWorkspaceHookReviewTarget } from "../src/app/workspace-hook-review-request.js";
 import { createWorkspaceHookRuntimeSecurity } from "../src/app/workspace-hook-trust.js";
 
