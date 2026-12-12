@@ -983,7 +983,7 @@ export const SQLITE_MIGRATIONS: readonly SqliteMigration[] = [
       alter table session add column last_outcome text;
     `,
   },
-  { ...SESSION_DATABASE_IDENTITY_MIGRATION, touchedTables: ["zcode_database_identity"] },
+  { ...SESSION_DATABASE_IDENTITY_MIGRATION, touchedTables: ["ling_database_identity"] },
   {
     id: "0025_session_permanent_deletion",
     appVersion: "0.17.1",
@@ -1093,7 +1093,7 @@ export const SQLITE_MIGRATIONS: readonly SqliteMigration[] = [
             (action) => `
         create trigger session_purge_reference_${table}_${column}_${action} before ${action}${action === "update" ? ` of ${column}` : ""} on ${table}
         when exists(select 1 from session_purge where state='deleting'
-          and instr(new.${column}, 'zcode-artifact://' || session_id || '/')>0)
+          and instr(new.${column}, 'ling-artifact://' || session_id || '/')>0)
         begin select raise(abort, 'session-data.deleting'); end;
       `,
           ),
