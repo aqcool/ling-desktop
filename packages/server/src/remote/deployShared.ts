@@ -4,7 +4,7 @@ import type { StdioStream } from "@ling/server/remote/backend.js";
 import { quotePosixPathArg } from "@ling/server/remote/posixShell.js";
 import type { RemoteAssetNetworkPort } from "@ling/server/remote/remoteAssetNetwork.js";
 
-export const REMOTE_BASE = "~/.zcode/server";
+export const REMOTE_BASE = "~/.ling/server";
 
 export interface RemoteAssetDeployOptions {
   /** 取消当前连接初始化；共享 cache 仍可独立完成，但不得继续写入远端 staging。 */

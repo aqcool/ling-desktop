@@ -31,12 +31,12 @@ test.each([true, false])("发行检查识别包内程序能否隔离旧 ZCode �
       join(resources, "glm/zcode.cjs"),
       `const fs = require('node:fs');
 const path = require('node:path');
-const root = process.env.ZCODE_DATA_BASE_DIR;
-const dir = path.join(root, ".zcode", "v2", "runtime", "provider", "fixture", "0.1.1");
+const root = process.env.LING_DATA_BASE_DIR;
+const dir = path.join(root, ".ling", "v2", "runtime", "provider", "fixture", "0.1.1");
 const file = path.join(dir, "models-dev-v1-production", "zcode-builtin.json");
 const legacy = path.join(dir, "endpoint-" + require("node:crypto").createHash("sha256")
-  .update(process.env.ZCODE_BASE_URL).digest("hex").slice(0, 32), "zcode-builtin.json");
-const bundled = JSON.parse(fs.readFileSync(process.env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE));
+  .update(process.env.LING_BASE_URL).digest("hex").slice(0, 32), "zcode-builtin.json");
+const bundled = JSON.parse(fs.readFileSync(process.env.LING_BUILTIN_PROVIDER_CONFIG_FILE));
 const source = !${isolates} && fs.existsSync(legacy) ? legacy : file;
 const active = fs.existsSync(source) ? JSON.parse(fs.readFileSync(source)) : bundled;
 fs.mkdirSync(path.dirname(file), { recursive: true });

@@ -19,7 +19,7 @@ afterEach(async () => {
 it("工作区直接 MCP 不得被当作用户可信配置", async () => {
   const root = await mkdtemp(join(tmpdir(), "workspace-mcp-trust-"));
   roots.push(root);
-  await mkdir(join(root, ".zcode"));
+  await mkdir(join(root, ".ling"));
   await writeFile(
     join(root, ".zcode/config.json"),
     JSON.stringify({
@@ -56,7 +56,7 @@ async function fixture(exitAfterCall = false) {
   const userConfigPath = join(root, "user.json");
   const marker = join(root, "started");
   const script = join(root, "server.mjs");
-  await mkdir(join(workspace, ".zcode"), { recursive: true });
+  await mkdir(join(workspace, ".ling"), { recursive: true });
   await writeFile(userConfigPath, JSON.stringify({ storage: { dir: join(root, "user-data") } }));
   await writeFile(
     script,

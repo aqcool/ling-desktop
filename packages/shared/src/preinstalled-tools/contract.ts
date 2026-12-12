@@ -4,7 +4,7 @@ import {
   validatePreinstalledCatalog,
 } from "#src/preinstalled-tools/validation.js";
 
-export const ZCODE_PREINSTALLED_TOOLS_AVAILABLE_ENV = "ZCODE_PREINSTALLED_TOOLS_AVAILABLE";
+export const LING_PREINSTALLED_TOOLS_AVAILABLE_ENV = "LING_PREINSTALLED_TOOLS_AVAILABLE";
 export const preinstalledToolsReleaseSchema = z.enum(["production", "preview", "development"]);
 export const preinstalledToolPlatformSchema = z.enum(["darwin", "win32", "linux"]);
 export const preinstalledToolArchSchema = z.enum(["x64", "arm64"]);

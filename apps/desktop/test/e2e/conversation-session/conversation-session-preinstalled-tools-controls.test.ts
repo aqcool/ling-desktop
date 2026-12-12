@@ -6,7 +6,7 @@ import { reloadElectronSessionPreservingBrowserProfile } from "#e2e/helpers/e2e-
 import { setPluginPresentation } from "#e2e/helpers/plugin-management-lifecycle";
 import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 
-const fixtureUrl = () => process.env.ZCODE_E2E_PREINSTALL_FIXTURE_URL!;
+const fixtureUrl = () => process.env.LING_E2E_PREINSTALL_FIXTURE_URL!;
 const fixtureStatus = async () =>
   (await fetch(`${fixtureUrl()}/status`)).json() as Promise<{
     requests: number;
@@ -76,13 +76,13 @@ async function visualMatrix(phase: string) {
       );
       await assertDialogFits();
       await browser.saveScreenshot(
-        `${process.env.ZCODE_E2E_ARTIFACT_DIR}/lop-controls-${phase}-${locale}-${theme}.png`,
+        `${process.env.LING_E2E_ARTIFACT_DIR}/lop-controls-${phase}-${locale}-${theme}.png`,
       );
     }
   await setPluginPresentation({ locale: "en-US", theme: "zai-light", width: 760, height: 640 });
   await assertDialogFits();
   await browser.saveScreenshot(
-    `${process.env.ZCODE_E2E_ARTIFACT_DIR}/lop-controls-${phase}-small.png`,
+    `${process.env.LING_E2E_ARTIFACT_DIR}/lop-controls-${phase}-small.png`,
   );
   await setPluginPresentation({ locale: "zh-CN", theme: "zai-dark", width: 1000, height: 760 });
   await browser.waitUntil(
@@ -241,7 +241,7 @@ describe("预装工具完整控制（待审核）", () => {
       timeoutMsg: "检查阶段的滚动指示条没有移动",
     });
     await writeFile(
-      join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "lop-indeterminate-motion.json"),
+      join(process.env.LING_E2E_ARTIFACT_DIR!, "lop-indeterminate-motion.json"),
       JSON.stringify({ phase: "checking", initialX, movedX: await indicatorX() }),
     );
     try {
@@ -327,7 +327,7 @@ describe("预装工具完整控制（待审核）", () => {
     expect(await readdir(join(root, "tools", "libreoffice", "versions"))).toEqual([]);
     expect(await readdir(join(root, "tools", "libreoffice", "staging"))).toEqual([]);
     await browser.saveScreenshot(
-      `${process.env.ZCODE_E2E_ARTIFACT_DIR}/lop-controls-publication-failed.png`,
+      `${process.env.LING_E2E_ARTIFACT_DIR}/lop-controls-publication-failed.png`,
     );
     await rm(recordPath, { recursive: true });
     await $('[data-testid="preinstalled-tools-retry"]').click();

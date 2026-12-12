@@ -1128,7 +1128,7 @@ function buildCodingPlanWebviewFixtureHtml(scenario: CodingPlanUpgradeMockScenar
           method: "POST",
           keepalive: true
         });
-        window.zcodeBridge.notifyPurchaseComplete({
+        window.lingBridge.notifyPurchaseComplete({
           provider: "bigmodel",
           timestamp: Date.now()
         });

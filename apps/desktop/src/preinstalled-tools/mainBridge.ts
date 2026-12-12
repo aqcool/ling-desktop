@@ -54,7 +54,7 @@ export function spawnPreinstalledToolsProcess(options: {
         execArgv: ["--no-warnings"],
         env: {
           ...buildHostProcessEnv(options.hostProcessLocalEnv),
-          ZCODE_PROCESS_LABEL: "preinstalled-tools",
+          LING_PROCESS_LABEL: "preinstalled-tools",
         },
       },
     );

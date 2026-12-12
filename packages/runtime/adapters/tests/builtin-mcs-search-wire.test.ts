@@ -21,28 +21,28 @@ describe("Published MCS and search final Anthropic wire", () => {
   it.each([
     [
       "account:zai-start-plan",
-      "https://zcode.z.ai/api/v1/zcode-plan/anthropic",
+      "https://ling.app/api/v1/zcode-plan/anthropic",
       "GLM-5.3-Flash",
       true,
       true,
     ],
     [
       "account:bigmodel-start-plan",
-      "https://zcode.z.ai/api/v1/zcode-plan/anthropic",
+      "https://ling.app/api/v1/zcode-plan/anthropic",
       "GLM-5.3-Flash",
       true,
       true,
     ],
     [
       "account:zai-offpeak-idle-plan",
-      "https://zcode.z.ai/api/v1/off-peak/anthropic",
+      "https://ling.app/api/v1/off-peak/anthropic",
       "GLM-5.3-Flash",
       true,
       false,
     ],
     [
       "account:bigmodel-offpeak-idle-plan",
-      "https://zcode.z.ai/api/v1/off-peak/anthropic",
+      "https://ling.app/api/v1/off-peak/anthropic",
       "GLM-5.3-Flash",
       true,
       false,

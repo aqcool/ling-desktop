@@ -1,7 +1,7 @@
 import type { IPlatformService } from "@ling/shared";
 import type { IntlInstance } from "@/i18n/IntlProvider.js";
 import { runExportLogsAction } from "@/lib/exportLogsAction.js";
-import { ZCODE_PRODUCT_DOCS_URL } from "@/lib/productDocs.js";
+import { LING_PRODUCT_DOCS_URL } from "@/lib/productDocs.js";
 
 export interface HelpMenuActionHandlers {
   openProductDocs: () => void;
@@ -17,7 +17,7 @@ export function createHelpMenuActionHandlers({
 }): HelpMenuActionHandlers {
   return {
     openProductDocs: () => {
-      platform.openExternal(ZCODE_PRODUCT_DOCS_URL);
+      platform.openExternal(LING_PRODUCT_DOCS_URL);
     },
     exportLogs: () => {
       void runExportLogsAction(platform, intl);

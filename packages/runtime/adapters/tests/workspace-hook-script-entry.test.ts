@@ -33,9 +33,9 @@ afterEach(async () => {
 
 async function writeHooks(workspace: string, hooks: WorkspaceHookDefinition[]): Promise<void> {
   await mkdir(join(workspace, ".git"), { recursive: true });
-  await mkdir(join(workspace, ".zcode"), { recursive: true });
+  await mkdir(join(workspace, ".ling"), { recursive: true });
   await writeFile(
-    join(workspace, ".zcode", "config.json"),
+    join(workspace, ".ling", "config.json"),
     JSON.stringify({ hooks: { enabled: true, events: { SessionStart: [{ hooks }] } } }),
     "utf8",
   );
@@ -79,7 +79,7 @@ describe("identifyWorkspaceHookScriptPath", () => {
     ["node .zcode/audit.mjs --log=.zcode/audit.log", ".zcode/audit.mjs"],
     ["python3 tools/check.py arg", "tools/check.py"],
     ['"$CLAUDE_PROJECT_DIR"/hooks/x.sh', "hooks/x.sh"],
-    ['bash "$ZCODE_PROJECT_DIR"/x.sh', "x.sh"],
+    ['bash "$LING_PROJECT_DIR"/x.sh', "x.sh"],
   ])("command %s → %s", (value, expected) => {
     expect(command(value)).toBe(expected);
     expect(command(value, true)).toBe(expected);
@@ -103,7 +103,7 @@ describe("identifyWorkspaceHookScriptPath", () => {
     "../x.sh",
     "bash ../x.sh",
     "./a/../x.sh",
-    "${ZCODE_PROJECT_DIR}/../x.sh",
+    "${LING_PROJECT_DIR}/../x.sh",
     "/bin/bash x.sh",
     "bash",
     "~/x.sh",
@@ -124,7 +124,7 @@ describe("identifyWorkspaceHookScriptPath", () => {
   // % 会被 cmd.exe 展开。第二轮 SG-01：含 : 的路径在 Windows 上是盘符相对路径或备用数据流。
   it.each([
     "bash .zcode/check.sh\u00a0run",
-    "./.zcode/check.sh\u00a0",
+    "./.ling/check.sh\u00a0",
     "bash\u3000good.sh",
     "bash good.sh\varg",
     "bash good.sh\farg",
@@ -187,9 +187,9 @@ describe("identifyWorkspaceHookScriptPath", () => {
   // cwd 中的 " $ 反引号仍会被 shell 解释。只保留由 shell 在引号内展开的 "$VAR"/ 写法。
   // 第五轮需确认项：解释器后的无路径名字可能是子命令（node inspect x.js 加载的是 x.js），须带扩展名。
   it.each([
-    "${ZCODE_PROJECT_DIR}/x.sh",
-    "$ZCODE_PROJECT_DIR/x.sh",
-    'bash "${ZCODE_PROJECT_DIR}"/x.sh',
+    "${LING_PROJECT_DIR}/x.sh",
+    "$LING_PROJECT_DIR/x.sh",
+    'bash "${LING_PROJECT_DIR}"/x.sh',
     "bash $CLAUDE_PROJECT_DIR/x.sh",
     "bash hook",
     "node inspect payload.js",
@@ -221,7 +221,7 @@ describe("identifyWorkspaceHookScriptPath", () => {
   it.each([
     [["node", [".zcode/audit.mjs", "--log=.zcode/audit.log"]], ".zcode/audit.mjs"],
     [["./scripts/x.sh", ["a b"]], "scripts/x.sh"],
-    [["${ZCODE_PROJECT_DIR}/x.sh", []], "x.sh"],
+    [["${LING_PROJECT_DIR}/x.sh", []], "x.sh"],
     [["bash", ["${CLAUDE_PROJECT_DIR}/x.sh"]], "x.sh"],
   ] as const)("process %j → %s", ([file, args], expected) => {
     expect(processHook(file, [...args])).toBe(expected);
@@ -269,8 +269,8 @@ describe("workspace hook snapshot 绑定入口脚本（D24）", () => {
       // process 写法在所有平台都绑定入口，Windows CI 上同样成立。
       { type: "process", command: "bash", args: [".zcode/hook.sh", "--log=.zcode/hook.log"] },
     ]);
-    await writeFile(join(workspace, ".zcode", "hook.sh"), "echo one\n", "utf8");
-    await writeFile(join(workspace, ".zcode", "hook.log"), "a\n", "utf8");
+    await writeFile(join(workspace, ".ling", "hook.sh"), "echo one\n", "utf8");
+    await writeFile(join(workspace, ".ling", "hook.log"), "a\n", "utf8");
 
     const before = await snapshotOf(workspace);
     expect(before.hooks[0]?.scriptEntry).toEqual({
@@ -278,11 +278,11 @@ describe("workspace hook snapshot 绑定入口脚本（D24）", () => {
       state: { kind: "file", sha256: expect.any(String) },
     });
 
-    await writeFile(join(workspace, ".zcode", "hook.log"), "a\nb\n", "utf8");
+    await writeFile(join(workspace, ".ling", "hook.log"), "a\nb\n", "utf8");
     const dataChanged = await snapshotOf(workspace);
     expect(dataChanged.hooks[0]?.hookDeclarationDigest).toBe(before.hooks[0]?.hookDeclarationDigest);
 
-    await writeFile(join(workspace, ".zcode", "hook.sh"), "echo two\n", "utf8");
+    await writeFile(join(workspace, ".ling", "hook.sh"), "echo two\n", "utf8");
     const scriptChanged = await snapshotOf(workspace);
     expect(scriptChanged.hooks[0]?.hookDeclarationDigest).not.toBe(
       before.hooks[0]?.hookDeclarationDigest,
@@ -349,7 +349,7 @@ describe("workspace hook snapshot 绑定入口脚本（D24）", () => {
     await writeFile(join(workspace, "hook.mjs"), "console.log(1)\n", "utf8");
     const options = {
       workingDirectory: workspace,
-      userConfigPath: join(home, ".zcode", "cli", "config.json"),
+      userConfigPath: join(home, ".ling", "cli", "config.json"),
       env: {},
     };
 

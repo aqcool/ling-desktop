@@ -259,9 +259,9 @@ function blocksText(content: unknown): string {
 
 // 在快照 system 的动态段末尾补上预算行。node:sqlite 只提供同步接口；调用时应用已退出，没有并发写入。
 function rewriteSnapshotWithLine(sessionId: string) {
-  const home = process.env.ZCODE_E2E_HOME_DIR;
-  if (!home) throw new Error("缺少 ZCODE_E2E_HOME_DIR");
-  const database = new DatabaseSync(join(home, ".zcode", "cli", "db", "db.sqlite"));
+  const home = process.env.LING_E2E_HOME_DIR;
+  if (!home) throw new Error("缺少 LING_E2E_HOME_DIR");
+  const database = new DatabaseSync(join(home, ".ling", "cli", "db", "db.sqlite"));
   try {
     const id = `${sessionId}:runtime-prompt-snapshot`;
     const row = database.prepare("select data from session_entry where id = ?").get(id) as

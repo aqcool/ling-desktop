@@ -6,8 +6,8 @@ project(zcode_preinstalled_entry_shim LANGUAGES C)
 if(NOT MSVC)
   message(FATAL_ERROR "ZCode preinstalled entry shim must be built with MSVC")
 endif()
-if(NOT DEFINED ZCODE_SHIM_OUTPUT_DIR)
-  message(FATAL_ERROR "Missing ZCODE_SHIM_OUTPUT_DIR")
+if(NOT DEFINED LING_SHIM_OUTPUT_DIR)
+  message(FATAL_ERROR "Missing LING_SHIM_OUTPUT_DIR")
 endif()
 
 # 静态链接 C 运行库：shim 复制到预装 bin 目录后独立运行，不依赖目标机器的 VC++ 运行库。
@@ -19,6 +19,6 @@ target_compile_definitions(zcode-preinstalled-entry-shim PRIVATE UNICODE _UNICOD
 target_compile_options(zcode-preinstalled-entry-shim PRIVATE /W4 /WX /utf-8 /guard:cf /Brepro)
 target_link_options(zcode-preinstalled-entry-shim PRIVATE /GUARD:CF /Brepro /SUBSYSTEM:CONSOLE)
 set_target_properties(zcode-preinstalled-entry-shim PROPERTIES
-  RUNTIME_OUTPUT_DIRECTORY "${ZCODE_SHIM_OUTPUT_DIR}"
-  RUNTIME_OUTPUT_DIRECTORY_RELEASE "${ZCODE_SHIM_OUTPUT_DIR}"
+  RUNTIME_OUTPUT_DIRECTORY "${LING_SHIM_OUTPUT_DIR}"
+  RUNTIME_OUTPUT_DIRECTORY_RELEASE "${LING_SHIM_OUTPUT_DIR}"
 )

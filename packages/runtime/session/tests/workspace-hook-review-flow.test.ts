@@ -21,7 +21,7 @@ function request(generation = 1): WorkspaceHookReviewRequestPayload {
     deadlineAt: generation * 1_000 + 10_000,
     sourceFiles: [
       {
-        path: "/workspace/.zcode/config.json",
+        path: "/workspace/.ling/config.json",
         displayPath: ".zcode/config.json",
         editable: true,
       },

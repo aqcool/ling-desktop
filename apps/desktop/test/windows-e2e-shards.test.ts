@@ -17,7 +17,7 @@ function createPlan(overrides: Record<string, unknown> = {}) {
   return createWindowsE2EShardPlan({
     args: [],
     desktopDir,
-    env: { ZCODE_E2E_RUN_ID: "local-full", ZCODE_E2E_SHARD_TOTAL: "2" },
+    env: { LING_E2E_RUN_ID: "local-full", LING_E2E_SHARD_TOTAL: "2" },
     platform: "win32",
     repoRoot,
     ...overrides,
@@ -33,13 +33,13 @@ describe("Windows E2E shard runner", () => {
     try {
       const firstPlan = createPlan({
         // 修复原因：默认 full run 已改为单 shard；路径隔离断言必须显式进入并发分片场景。
-        env: { ZCODE_E2E_SHARD_TOTAL: "2" },
+        env: { LING_E2E_SHARD_TOTAL: "2" },
         processId: 4242,
         runIdEntropy: "entropy-a",
         runIdTimestamp: timestamp,
       });
       const secondPlan = createPlan({
-        env: { ZCODE_E2E_SHARD_TOTAL: "2" },
+        env: { LING_E2E_SHARD_TOTAL: "2" },
         processId: 4242,
         runIdEntropy: "entropy-b",
         runIdTimestamp: timestamp,
@@ -47,9 +47,9 @@ describe("Windows E2E shard runner", () => {
 
       expect(firstPlan.runId).not.toBe(secondPlan.runId);
       for (const key of [
-        "ZCODE_E2E_HOME_DIR",
-        "ZCODE_E2E_ARTIFACT_DIR",
-        "ZCODE_E2E_NETWORK_CAPTURE_DIR",
+        "LING_E2E_HOME_DIR",
+        "LING_E2E_ARTIFACT_DIR",
+        "LING_E2E_NETWORK_CAPTURE_DIR",
       ] as const) {
         const firstPaths = new Set(firstPlan.children.map((child) => child.env[key]));
         const secondPaths = new Set(secondPlan.children.map((child) => child.env[key]));
@@ -57,7 +57,7 @@ describe("Windows E2E shard runner", () => {
       }
 
       const explicitPlan = createPlan({
-        env: { ZCODE_E2E_RUN_ID: "explicit-compatible-run" },
+        env: { LING_E2E_RUN_ID: "explicit-compatible-run" },
         processId: 4242,
         runIdEntropy: "ignored-entropy",
         runIdTimestamp: timestamp,
@@ -70,12 +70,12 @@ describe("Windows E2E shard runner", () => {
 
   it("plans a default full Windows run as a single shard", () => {
     const plan = createPlan({
-      env: { ZCODE_E2E_RUN_ID: "default-single" },
+      env: { LING_E2E_RUN_ID: "default-single" },
     });
     expect(plan.shardTotal).toBe(1);
     expect(plan.children).toHaveLength(1);
     expect(plan.children[0]?.args.some((arg) => arg.startsWith("--shard"))).toBe(false);
-    expect(plan.children[0]?.env.ZCODE_E2E_HOME_DIR).toBe(
+    expect(plan.children[0]?.env.LING_E2E_HOME_DIR).toBe(
       join(desktopDir, ".e2e-home-default-single"),
     );
   });
@@ -91,9 +91,9 @@ describe("Windows E2E shard runner", () => {
     expect(specs.some((spec) => spec.includes("conversation-session-ssh-remote"))).toBe(false);
 
     const sshSpecs = listDefaultFormalE2ESpecs(resolve(process.cwd(), "apps/desktop"), {
-      ZCODE_E2E_SSH_HOST: "ssh.example.test",
-      ZCODE_E2E_SSH_USERNAME: "root",
-      ZCODE_E2E_SSH_PASSWORD: "secret-from-test-env",
+      LING_E2E_SSH_HOST: "ssh.example.test",
+      LING_E2E_SSH_USERNAME: "root",
+      LING_E2E_SSH_PASSWORD: "secret-from-test-env",
     });
     // 只有 SSH 凭据、没有 harness 容器时，远程队列用例不能进入共享主机的分片。
     expect(sshSpecs.some((spec) => spec.includes("conversation-session-ssh-remote"))).toBe(false);
@@ -102,10 +102,10 @@ describe("Windows E2E shard runner", () => {
     );
 
     const harnessSpecs = listDefaultFormalE2ESpecs(resolve(process.cwd(), "apps/desktop"), {
-      ZCODE_E2E_SSH_HOST: "ssh.example.test",
-      ZCODE_E2E_SSH_USERNAME: "root",
-      ZCODE_E2E_SSH_PASSWORD: "secret-from-test-env",
-      ZCODE_E2E_SSH_CONTAINER: "zcode-r3-server-example",
+      LING_E2E_SSH_HOST: "ssh.example.test",
+      LING_E2E_SSH_USERNAME: "root",
+      LING_E2E_SSH_PASSWORD: "secret-from-test-env",
+      LING_E2E_SSH_CONTAINER: "zcode-r3-server-example",
     });
     expect(harnessSpecs).toContain(
       "./test/e2e/conversation-session/remote/connection/conversation-session-ssh-remote-connection-p0.test.ts",
@@ -143,7 +143,7 @@ describe("Windows E2E shard runner", () => {
     const plan = createPlan({ weightedSpecBuckets });
 
     expect(plan.distributionKind).toBe("historical-lpt");
-    expect(plan.children.map((child) => child.env.ZCODE_E2E_SPEC)).toEqual([
+    expect(plan.children.map((child) => child.env.LING_E2E_SPEC)).toEqual([
       "./test/e2e/infrastructure/smoke/smoke.test.ts",
       "./test/e2e/infrastructure/smoke/container-boot.test.ts",
     ]);
@@ -161,17 +161,17 @@ describe("Windows E2E shard runner", () => {
     expect(plan.children.map((child) => child.args.at(-1))).toEqual(["--shard=1/2", "--shard=2/2"]);
 
     for (const key of [
-      "ZCODE_E2E_HOME_DIR",
-      "ZCODE_E2E_RUN_ID",
-      "ZCODE_E2E_ARTIFACT_DIR",
-      "ZCODE_E2E_NETWORK_CAPTURE_DIR",
+      "LING_E2E_HOME_DIR",
+      "LING_E2E_RUN_ID",
+      "LING_E2E_ARTIFACT_DIR",
+      "LING_E2E_NETWORK_CAPTURE_DIR",
     ] as const) {
       expect(new Set(plan.children.map((child) => child.env[key])).size).toBe(2);
     }
 
     for (const child of plan.children) {
-      expect(child.env.ZCODE_E2E_SKIP_BUILD).toBe("1");
-      expect(child.env.ZCODE_E2E_SKIP_AGENT_BUILD).toBe("1");
+      expect(child.env.LING_E2E_SKIP_BUILD).toBe("1");
+      expect(child.env.LING_E2E_SKIP_AGENT_BUILD).toBe("1");
       expect(child.summaryPath).toBe(join(child.artifactDir, "summary.json"));
     }
   });
@@ -180,18 +180,18 @@ describe("Windows E2E shard runner", () => {
     const firstPlan = createPlan({
       // 修复原因：覆盖 env 会同时移除 createPlan 默认的 shard 数，需保留显式分片前提。
       env: {
-        ZCODE_E2E_RUN_ID: "concurrent-run-a",
-        ZCODE_E2E_SHARD_TOTAL: "2",
+        LING_E2E_RUN_ID: "concurrent-run-a",
+        LING_E2E_SHARD_TOTAL: "2",
       },
     });
     const secondPlan = createPlan({
       env: {
-        ZCODE_E2E_RUN_ID: "concurrent-run-b",
-        ZCODE_E2E_SHARD_TOTAL: "2",
+        LING_E2E_RUN_ID: "concurrent-run-b",
+        LING_E2E_SHARD_TOTAL: "2",
       },
     });
-    const firstHomes = new Set(firstPlan.children.map((child) => child.env.ZCODE_E2E_HOME_DIR));
-    const secondHomes = new Set(secondPlan.children.map((child) => child.env.ZCODE_E2E_HOME_DIR));
+    const firstHomes = new Set(firstPlan.children.map((child) => child.env.LING_E2E_HOME_DIR));
+    const secondHomes = new Set(secondPlan.children.map((child) => child.env.LING_E2E_HOME_DIR));
 
     expect([...firstHomes].filter((home) => secondHomes.has(home))).toEqual([]);
     expect([...firstHomes].every((home) => home.includes("concurrent-run-a"))).toBe(true);
@@ -202,26 +202,26 @@ describe("Windows E2E shard runner", () => {
     const explicitHomeRoot = resolve("C:/e2e-homes/single");
     const plan = createPlan({
       env: {
-        ZCODE_E2E_HOME_DIR: explicitHomeRoot,
-        ZCODE_E2E_RUN_ID: "explicit-single-home-run",
+        LING_E2E_HOME_DIR: explicitHomeRoot,
+        LING_E2E_RUN_ID: "explicit-single-home-run",
       },
     });
 
     expect(plan.shardTotal).toBe(1);
-    expect(plan.children[0]?.env.ZCODE_E2E_HOME_DIR).toBe(explicitHomeRoot);
+    expect(plan.children[0]?.env.LING_E2E_HOME_DIR).toBe(explicitHomeRoot);
   });
 
   it("adds run and shard identity below an explicit sharded HOME base", () => {
     const explicitHomeRoot = resolve("C:/e2e-homes");
     const plan = createPlan({
       env: {
-        ZCODE_E2E_HOME_DIR: explicitHomeRoot,
-        ZCODE_E2E_RUN_ID: "explicit-home-run",
-        ZCODE_E2E_SHARD_TOTAL: "2",
+        LING_E2E_HOME_DIR: explicitHomeRoot,
+        LING_E2E_RUN_ID: "explicit-home-run",
+        LING_E2E_SHARD_TOTAL: "2",
       },
     });
 
-    expect(plan.children.map((child) => child.env.ZCODE_E2E_HOME_DIR)).toEqual([
+    expect(plan.children.map((child) => child.env.LING_E2E_HOME_DIR)).toEqual([
       join(explicitHomeRoot, "explicit-home-run", "shard-1-of-2"),
       join(explicitHomeRoot, "explicit-home-run", "shard-2-of-2"),
     ]);
@@ -281,9 +281,9 @@ describe("Windows E2E shard runner", () => {
   });
 
   it("prepares the shim before a single Windows child but leaves other platforms alone", () => {
-    const windows = createPlan({ env: { ZCODE_E2E_RUN_ID: "single" } });
+    const windows = createPlan({ env: { LING_E2E_RUN_ID: "single" } });
     expect(windows.buildSteps.map((step) => step.id)).toEqual(["prepare-windows-entry-shim"]);
-    const mac = createPlan({ platform: "darwin", env: { ZCODE_E2E_RUN_ID: "single" } });
+    const mac = createPlan({ platform: "darwin", env: { LING_E2E_RUN_ID: "single" } });
     expect(mac.buildSteps).toEqual([]);
   });
 
@@ -291,25 +291,25 @@ describe("Windows E2E shard runner", () => {
     {
       label: "targeted CLI",
       args: ["--spec=./test/e2e/infrastructure/smoke/container-boot.test.ts", "--shards=10"],
-      env: { ZCODE_E2E_SHARD_TOTAL: "4" },
+      env: { LING_E2E_SHARD_TOTAL: "4" },
     },
     {
       label: "targeted env",
       args: ["--shards=10"],
       env: {
-        ZCODE_E2E_SPEC: "./test/e2e/infrastructure/smoke/container-boot.test.ts",
-        ZCODE_E2E_SHARD_TOTAL: "4",
+        LING_E2E_SPEC: "./test/e2e/infrastructure/smoke/container-boot.test.ts",
+        LING_E2E_SHARD_TOTAL: "4",
       },
     },
     {
       label: "capture",
       args: ["--shards=10"],
-      env: { E2E_PROVIDER_HTTP_MODE: "capture", ZCODE_E2E_SHARD_TOTAL: "4" },
+      env: { E2E_PROVIDER_HTTP_MODE: "capture", LING_E2E_SHARD_TOTAL: "4" },
     },
     {
       label: "manual review",
       args: ["--shards=10"],
-      env: { ZCODE_E2E_MANUAL_REVIEW: "1", ZCODE_E2E_SHARD_TOTAL: "4" },
+      env: { LING_E2E_MANUAL_REVIEW: "1", LING_E2E_SHARD_TOTAL: "4" },
     },
   ])("keeps $label runs single despite explicit shard overrides", ({ args, env }) => {
     const plan = createPlan({ args, env });
@@ -324,7 +324,7 @@ describe("Windows E2E shard runner", () => {
   it("validates explicit overrides and strips the runner-only option", () => {
     const plan = createPlan({
       args: ["--logLevel=warn", "--shards=3", "--mochaOpts.timeout=9000"],
-      env: { ZCODE_E2E_SHARD_TOTAL: "4", ZCODE_E2E_RUN_ID: "override" },
+      env: { LING_E2E_SHARD_TOTAL: "4", LING_E2E_RUN_ID: "override" },
     });
 
     expect(plan.shardTotal).toBe(3);
@@ -340,7 +340,7 @@ describe("Windows E2E shard runner", () => {
     expect(() =>
       resolveWindowsE2EShardTotal({
         args: [],
-        env: { ZCODE_E2E_SHARD_TOTAL: "two" },
+        env: { LING_E2E_SHARD_TOTAL: "two" },
         platform: "win32",
       }),
     ).toThrow("positive integer");
@@ -350,14 +350,14 @@ describe("Windows E2E shard runner", () => {
     expect(
       resolveWindowsE2EShardTotal({
         args: ["--shard=1/2"],
-        env: { ZCODE_E2E_SHARD_TOTAL: "4" },
+        env: { LING_E2E_SHARD_TOTAL: "4" },
         platform: "win32",
       }),
     ).toBe(1);
     expect(
       resolveWindowsE2EShardTotal({
         args: ["--shard=1/2", "--shards=3"],
-        env: { ZCODE_E2E_SHARD_TOTAL: "4" },
+        env: { LING_E2E_SHARD_TOTAL: "4" },
         platform: "win32",
       }),
     ).toBe(1);

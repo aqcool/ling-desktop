@@ -22,7 +22,7 @@ it("Windows 更新发布者来自已签名应用，并保留原更新配置", as
       status: 0,
       subject: "CN=Example Publisher, O=Example Company, C=US",
     }));
-    vi.stubEnv("ZCODE_WINDOWS_UPDATE_TRUSTED_PUBLISHER_DNS", "invalid retired setting");
+    vi.stubEnv("LING_WINDOWS_UPDATE_TRUSTED_PUBLISHER_DNS", "invalid retired setting");
     await writeWindowsUpdatePublisher({
       appOutDir: root,
       executableName: "Example",
@@ -140,7 +140,7 @@ it("安装包使用 desktop 依赖中的唯一 Electron 版本，并声明 macOS
 });
 
 it("无证书的 macOS 包仍签署完整应用，不能保留 Electron 链接器签名", async () => {
-  vi.stubEnv("ZCODE_ENABLE_MAC_SIGN", "0");
+  vi.stubEnv("LING_ENABLE_MAC_SIGN", "0");
   vi.stubEnv("LING_SIGNED_RELEASES", "0");
   vi.stubEnv("APPLE_SIGNING_IDENTITY", "Developer ID Application: Unused Developer");
   const { default: config } = await import("../electron-builder.config.js");
@@ -151,7 +151,7 @@ it("无证书的 macOS 包仍签署完整应用，不能保留 Electron 链接�
 });
 
 it("显式开启 Developer ID 发布时保留证书签名与公证", async () => {
-  vi.stubEnv("ZCODE_ENABLE_MAC_SIGN", "1");
+  vi.stubEnv("LING_ENABLE_MAC_SIGN", "1");
   vi.stubEnv("LING_SIGNED_RELEASES", "1");
   vi.stubEnv("APPLE_SIGNING_IDENTITY", "Developer ID Application: Example Developer (EXAMPLE)");
   const { default: config } = await import("../electron-builder.config.js");
@@ -163,7 +163,7 @@ it("显式开启 Developer ID 发布时保留证书签名与公证", async () =>
 });
 
 it("macOS afterExtract 从 app Resources 保留 Electron 原始许可", async () => {
-  vi.stubEnv("ZCODE_TARGET_OS", "darwin");
+  vi.stubEnv("LING_TARGET_OS", "darwin");
   const { default: config } = await import("../electron-builder.config.js");
   const root = await mkdtemp(join(tmpdir(), "zcode-electron-license-mac-"));
   const appName = "Electron.app";
@@ -191,7 +191,7 @@ it("macOS afterExtract 从 app Resources 保留 Electron 原始许可", async ()
 });
 
 it("Windows afterExtract 继续从 appOutDir 根目录保留 Electron 原始许可", async () => {
-  vi.stubEnv("ZCODE_TARGET_OS", "win32");
+  vi.stubEnv("LING_TARGET_OS", "win32");
   const { default: config } = await import("../electron-builder.config.js");
   const root = await mkdtemp(join(tmpdir(), "zcode-electron-license-win-"));
   const resources = join(root, "resources");
@@ -224,7 +224,7 @@ it("缺失生产依赖时打包必须失败", async () => {
 });
 
 it("Windows 打包关闭 Node Inspector，保留 Agent 所需的 RunAsNode", async () => {
-  vi.stubEnv("ZCODE_TARGET_OS", "win32");
+  vi.stubEnv("LING_TARGET_OS", "win32");
   const { default: config } = await import("../electron-builder.config.js");
 
   expect(config.electronFuses?.enableNodeCliInspectArguments).toBe(false);
@@ -233,7 +233,7 @@ it("Windows 打包关闭 Node Inspector，保留 Agent 所需的 RunAsNode", asy
 });
 
 it.each(["darwin", "linux"])("%s 保留现有 fuse 配置", async (platform) => {
-  vi.stubEnv("ZCODE_TARGET_OS", platform);
+  vi.stubEnv("LING_TARGET_OS", platform);
   const { default: config } = await import("../electron-builder.config.js");
 
   expect(config.electronFuses).toBeUndefined();

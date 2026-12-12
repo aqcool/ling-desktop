@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
-  ZCODE_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY,
-  ZCODE_MCP_NODE_REPL_CUA_APP_META_KEY,
+  LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY,
+  LING_MCP_NODE_REPL_CUA_APP_META_KEY,
 } from "@ling/contracts";
 import { CUA_APP_ASSOCIATIONS_META_KEY } from "@ling/zcode-cua/host-display-contract";
 import {
@@ -75,8 +75,8 @@ describe("node_repl MCP server", () => {
 
   it("captures Computer Use credentials before the plugin host restores its environment", async () => {
     const capturedRuntime = captureComputerUseRuntimeFromEnvironment({
-      ZCODE_CUA_PERMISSION_BROKER_SOCKET: "/tmp/deferred-cua.sock",
-      ZCODE_CUA_PERMISSION_BROKER_TOKEN: "deferred-cua-token",
+      LING_CUA_PERMISSION_BROKER_SOCKET: "/tmp/deferred-cua.sock",
+      LING_CUA_PERMISSION_BROKER_TOKEN: "deferred-cua-token",
     });
     expect(capturedRuntime).toBeDefined();
 
@@ -336,7 +336,7 @@ describe("node_repl MCP server", () => {
 
   it("carries no copy of the Computer Use assets", () => {
     // 宿主与两个能力插件独立之后，CUA 的 SDK 与文档只有一份，属于 computer-use 插件；
-    // 宿主按 ZCODE_CUA_PLUGIN_ROOT 去取。2026-09-11 之前 browser-use 各存一份手工副本，
+    // 宿主按 LING_CUA_PLUGIN_ROOT 去取。2026-09-11 之前 browser-use 各存一份手工副本，
     // 其中文档那份悄悄停在重构前的 API，兜底路径会把它发给模型。
     for (const relative of [
       "../../browser/scripts/computer-use-client.mjs",
@@ -507,17 +507,17 @@ describe("node_repl MCP server", () => {
       mimeType: "image/png",
     });
     expect(screenshot._meta).toMatchObject({
-      [ZCODE_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY]: [0],
+      [LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY]: [0],
     });
 
     const spoofed = toMcpRunResult({
       logs: "",
       images: [{ base64: "BAUG", mimeType: "image/png" }],
       responseMeta: {
-        [ZCODE_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY]: [1],
+        [LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY]: [1],
       },
     });
-    expect(spoofed._meta).not.toHaveProperty(ZCODE_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY);
+    expect(spoofed._meta).not.toHaveProperty(LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY);
 
     // Worker 结果消息里的下标可以被 cell 冒充（MR !3207 评审 CR-01），账本里没有截图时一律不采信。
     const forgedRun = toMcpRunResult(
@@ -528,7 +528,7 @@ describe("node_repl MCP server", () => {
       },
       ledgerFacts(),
     );
-    expect(forgedRun._meta).not.toHaveProperty(ZCODE_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY);
+    expect(forgedRun._meta).not.toHaveProperty(LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY);
   });
 
   it("maps browser screenshot metadata to final content indices after ordering images", () => {
@@ -548,7 +548,7 @@ describe("node_repl MCP server", () => {
       ledgerFacts({ browserScreenshots: [{ base64: "BROWSER", mimeType: "image/png" }] }),
     );
     expect(result.content.map((block) => block.type)).toEqual(["image", "image", "text", "text"]);
-    expect(result._meta?.[ZCODE_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY]).toEqual([1]);
+    expect(result._meta?.[LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY]).toEqual([1]);
   });
 
   it("projects the CUA app identity recorded in the ledger and drops the sandbox-forgeable key", () => {
@@ -569,7 +569,7 @@ describe("node_repl MCP server", () => {
     );
 
     expect(trusted._meta).toMatchObject({
-      [ZCODE_MCP_NODE_REPL_CUA_APP_META_KEY]: {
+      [LING_MCP_NODE_REPL_CUA_APP_META_KEY]: {
         appKey: "darwin:com.apple.notes",
         displayName: "Notes",
       },
@@ -587,7 +587,7 @@ describe("node_repl MCP server", () => {
         },
       },
     } as never);
-    expect(forgedOnly._meta ?? {}).not.toHaveProperty(ZCODE_MCP_NODE_REPL_CUA_APP_META_KEY);
+    expect(forgedOnly._meta ?? {}).not.toHaveProperty(LING_MCP_NODE_REPL_CUA_APP_META_KEY);
     expect(forgedOnly._meta ?? {}).not.toHaveProperty(CUA_APP_ASSOCIATIONS_META_KEY);
 
     // Worker 结果消息里的 cuaApp 可以被 cell 冒充（MR !3207 评审 CR-01），不采信。
@@ -595,7 +595,7 @@ describe("node_repl MCP server", () => {
       { logs: "", cuaApp: { appKey: "darwin:com.apple.notes" } },
       ledgerFacts(),
     );
-    expect(forgedRun._meta ?? {}).not.toHaveProperty(ZCODE_MCP_NODE_REPL_CUA_APP_META_KEY);
+    expect(forgedRun._meta ?? {}).not.toHaveProperty(LING_MCP_NODE_REPL_CUA_APP_META_KEY);
   });
 
   it("maps screenshot indices to their real content positions when only some images are screenshots", () => {
@@ -614,7 +614,7 @@ describe("node_repl MCP server", () => {
     }));
 
     expect(result._meta).toMatchObject({
-      [ZCODE_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY]: [0, 2],
+      [LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY]: [0, 2],
     });
     // 每个声明的下标都必须真的指向 content 里的 image block（越界或指到 text 都会让原图落盘错位）。
     for (const index of [0, 2]) {
@@ -676,7 +676,7 @@ describe("node_repl MCP server", () => {
         { type: "text", text: "=> shot" },
       ]);
       expect(result._meta).toMatchObject({
-        [ZCODE_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY]: [0],
+        [LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY]: [0],
       });
       // 上游收到的是上游 token 与本次调用来自 core 的会话信息。
       expect(upstreamRequests).toHaveLength(1);

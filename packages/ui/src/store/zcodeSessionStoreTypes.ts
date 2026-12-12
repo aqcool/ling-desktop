@@ -7,7 +7,7 @@ import type { DraftPluginUiOpenRequest } from "@/plugin-ui/contract.js";
  */
 import {
   buildNativeSupplierKey,
-  ZCODE_AGENT_PROVIDER,
+  LING_AGENT_PROVIDER,
   type ZCodeApiRetryStatus,
   type ModelSelectionGhostReason,
   type ModelSelectionResolution,
@@ -523,7 +523,7 @@ export const DEFAULT_WORKSPACE_INIT_STATE: WorkspaceInitState = {
   attempts: 0,
 };
 
-export const FALLBACK_PROVIDER: ZCodeProvider = ZCODE_AGENT_PROVIDER;
+export const FALLBACK_PROVIDER: ZCodeProvider = LING_AGENT_PROVIDER;
 
 export const DEFAULT_TASK_UI_STATE: TaskUiState = {
   permissionRequest: null,

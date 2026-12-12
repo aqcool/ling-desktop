@@ -37,7 +37,7 @@ coverage/
 z-work/
 openclaw/
 .run-logs/
-# 旧开发目录：开发版运行时已改名为 .zcode-runtime，老机器上残留的目录仍需忽略，避免误提交 Electron.app 副本。
+# 旧开发目录：开发版运行时已改名为 .ling-runtime，老机器上残留的目录仍需忽略，避免误提交 Electron.app 副本。
 .codex-runtime/
 .worktrees/
 .claude/worktrees/
@@ -72,7 +72,7 @@ apps/desktop/resources/macos-window-bounds/
 # Python 字节码
 __pycache__/
 *.pyc
-.zcode-runtime
+.ling-runtime
 
 # CR-01：afterPack 生成的 NSIS helper define，按架构命名，不得入库
 apps/desktop/build/generated/

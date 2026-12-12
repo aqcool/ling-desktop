@@ -213,7 +213,7 @@ export function createMarketplacePluginDataSyncService(
       return { hashes: {} };
     },
 
-    // marketplace 镜像写入 ~/.zcode/plugins，安装与配置写入 ~/.zcode/cli，与 inline 插件的预检目录相同。
+    // marketplace 镜像写入 ~/.ling/plugins，安装与配置写入 ~/.ling/cli，与 inline 插件的预检目录相同。
     checkSyncWriteAccess: () => services.pluginSyncService.checkSyncWriteAccess(),
 
     async exportSyncItems({ keys }) {

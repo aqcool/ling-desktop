@@ -460,7 +460,7 @@ JSON
   console.log("2) 在设置页「添加 marketplace」里填这个目录（注意是 marketplace 根目录，");
   console.log(`   不是插件目录）：${marketRoot}`);
   console.log("   然后在插件列表里找到 " + PLUGIN_NAME + " 并「安装」。");
-  console.log("   若之前用 plugins.dirs 挂过同名插件，先从 ~/.zcode/cli/config.json 的");
+  console.log("   若之前用 plugins.dirs 挂过同名插件，先从 ~/.ling/cli/config.json 的");
   console.log("   plugins.dirs 里移除，避免两个来源的同名插件互相干扰。\n");
   console.log("3) 安装后**启用**它——marketplace 安装的插件默认不启用，未启用时其 MCP 不会被解析：");
   console.log("   设置页直接打开开关即可；或写配置：");
@@ -480,7 +480,7 @@ console.log("plugins.dirs =",c.plugins.dirs);
 `);
   console.log("4) 带 dev 开关启动 desktop（值为逗号分隔的 loopback origin）：");
   console.log(`
-export ZCODE_OFFICIAL_MCP_DEV_TRUSTED_ORIGINS='${origin}'
+export LING_OFFICIAL_MCP_DEV_TRUSTED_ORIGINS='${origin}'
 pnpm dev:desktop
 `);
   console.log("   该开关只接受 http loopback，无法把凭证导向远端；不设置时一切 fail closed。");

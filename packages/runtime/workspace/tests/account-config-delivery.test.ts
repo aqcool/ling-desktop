@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProviderConfigMap, createAccountProviderConfigSnapshot } from "@ling/provider";
 import {
-  ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
-  ZCODE_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
+  LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
+  LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
 } from "@ling/provider-node";
 import { zcodeProtocolMethods } from "@ling/shared";
 import {
@@ -29,10 +29,10 @@ async function startRuntime(personal?: unknown) {
     await writeFile(personalPath, JSON.stringify(personal));
   }
   const started = await startProcessProviderRegistryRuntime({
-    [ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: fileURLToPath(
+    [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: fileURLToPath(
       new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
     ),
-    [ZCODE_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: personalPath,
+    [LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: personalPath,
   });
   cleanups.unshift(async () => started.dispose());
   return started;

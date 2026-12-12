@@ -40,7 +40,7 @@ import {
 } from "./index.js";
 import { findWorktreeRoot, resolveDefaultSkillRoots } from "./roots.js";
 
-const ZCODE_DIR = ".zcode";
+const LING_DIR = ".ling";
 const AGENTS_DIR = ".agents";
 
 export interface SkillCatalogSourceOptions {
@@ -222,7 +222,7 @@ async function createSharedSkillCatalogEntry(
     load: () => loader.load(),
     // 缺失目录只在这些边界之内向上找锚点：不监听用户目录这类大目录。
     bounds: [
-      join(home, ZCODE_DIR),
+      join(home, LING_DIR),
       join(home, AGENTS_DIR),
       projectBound,
       ...(options.additionalDirectories ?? []),

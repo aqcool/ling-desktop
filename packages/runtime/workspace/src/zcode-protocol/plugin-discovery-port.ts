@@ -15,7 +15,7 @@ import {
 } from "@ling/adapters/config";
 import {
   isDiscoverableOfficialPlugin,
-  ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID,
+  LING_OFFICIAL_PLUGIN_MARKETPLACE_ID,
   type ZCodeWorkspaceRef,
 } from "@ling/shared";
 import {
@@ -137,7 +137,7 @@ export function createProtocolPluginDiscoveryPort(
     resolve,
     refresh: async (request) => {
       const lastUpdated = (await getZCodePluginsOverview(options)).marketplaces.find(
-        (market) => market.id === ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID,
+        (market) => market.id === LING_OFFICIAL_PLUGIN_MARKETPLACE_ID,
       )?.lastUpdated;
       return officialPluginCatalogRefresh.ensure(
         storageRoot,
@@ -146,7 +146,7 @@ export function createProtocolPluginDiscoveryPort(
           const result = await updateZCodePluginMarketplace({
             ...options,
             pluginStorageRoot: storageRoot,
-            marketplace: ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID,
+            marketplace: LING_OFFICIAL_PLUGIN_MARKETPLACE_ID,
             abortSignal: signal,
           });
           invalidate();
@@ -173,7 +173,7 @@ export function createProtocolPluginDiscoveryPort(
               pluginStorageRoot: lock.root,
               pluginStorageLock: lock,
               pluginName: current.name,
-              marketplace: ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID,
+              marketplace: LING_OFFICIAL_PLUGIN_MARKETPLACE_ID,
               scope: "user",
               abortSignal: context.signal,
             });

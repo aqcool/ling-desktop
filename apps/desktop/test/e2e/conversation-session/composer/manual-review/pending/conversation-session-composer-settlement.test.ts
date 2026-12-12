@@ -173,11 +173,11 @@ describe("CST Composer 首发结算与提示交接", () => {
         pane: await getV4PaneSnapshot(),
       });
       await writeFile(
-        join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "composer-settlement.json"),
+        join(process.env.LING_E2E_ARTIFACT_DIR!, "composer-settlement.json"),
         JSON.stringify(evidence, null, 2),
       );
       await browser.saveScreenshot(
-        join(process.env.ZCODE_E2E_ARTIFACT_DIR!, `composer-settlement-${evidence.length}.png`),
+        join(process.env.LING_E2E_ARTIFACT_DIR!, `composer-settlement-${evidence.length}.png`),
       );
       await browser.execute(() => window.__composerSettlementProbe?.restore());
     }

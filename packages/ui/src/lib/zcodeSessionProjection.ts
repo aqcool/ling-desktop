@@ -24,7 +24,7 @@ import {
   formatModelPickerValue as formatSharedModelSelection,
   resolveZCodeVisibleSessionTitle,
   textFromZCodeMessageParts,
-  ZCODE_AGENT_PROVIDER,
+  LING_AGENT_PROVIDER,
   zcodeBackgroundTaskNotificationFailureText,
   zcodeBackgroundTaskNotificationToolUpdateStatus,
   appendZCodeStreamingToolInputDelta,
@@ -100,7 +100,7 @@ const STREAMING_TOOL_INPUT_INFO_LOG_LINE_BUCKET = 50;
 const streamingToolInputProjectionLogBuckets = new Map<string, number>();
 const COMPACTION_PROJECTION_DIAG_LIMIT = 200;
 const compactionProjectionDiagSignatures = new Set<string>();
-const ZCODE_AGENT_MODE_OPTIONS = getSharedAgentAvailableModes();
+const LING_AGENT_MODE_OPTIONS = getSharedAgentAvailableModes();
 
 export interface ZCodeSessionEventProjectionState extends ZCodeToolProjectionMemory {
   activePromptInputIdBySession?: Map<string, InputId>;
@@ -797,7 +797,7 @@ export function zcodeSessionSnapshotToTaskMeta(snapshot: ZCodeSessionStateSnapsh
     mode: fromZCodeMode(snapshot.session.mode),
     model: formatModelPickerValue(resolveTaskMetaModelSelectionFromSnapshot(snapshot)),
     thoughtLevel: snapshot.settings.thoughtLevel.current,
-    provider: ZCODE_AGENT_PROVIDER,
+    provider: LING_AGENT_PROVIDER,
     status: deriveZCodeTaskStatusFromSessionSnapshot(snapshot),
     lastError: snapshot.projection.lastError
       ? {
@@ -3336,7 +3336,7 @@ function fromZCodeMode(mode: ZCodeSessionMode): ZCodeTaskMode {
 }
 
 function getZCodeAgentModeSelectOptions(): NonNullable<ZCodeConfigOption["options"]> {
-  return ZCODE_AGENT_MODE_OPTIONS.map((mode) => ({
+  return LING_AGENT_MODE_OPTIONS.map((mode) => ({
     value: mode.id,
     name: mode.name,
     description: mode.description,
@@ -3344,7 +3344,7 @@ function getZCodeAgentModeSelectOptions(): NonNullable<ZCodeConfigOption["option
 }
 
 function getZCodeAgentAvailableModes(): ZCodeTaskModeInfo[] {
-  return ZCODE_AGENT_MODE_OPTIONS.map((mode) => ({ ...mode }));
+  return LING_AGENT_MODE_OPTIONS.map((mode) => ({ ...mode }));
 }
 
 function fromZCodeGoal(goal: unknown): ZCodeTaskGoal {

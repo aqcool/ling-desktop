@@ -110,7 +110,7 @@ function createGate() {
 async function bootServer(dbPath: string, dataBaseDir: string, gate?: Promise<void>) {
   const store = await createSqliteSessionStore({ dbPath });
   const apps: ZCodeApp[] = [];
-  const env = { ZCODE_DATA_BASE_DIR: dataBaseDir };
+  const env = { LING_DATA_BASE_DIR: dataBaseDir };
   const providerRegistry = createTestProviderRegistry([MODEL_IDENTITY]);
   const server = new ZCodeProtocolAgentServer({
     cwd: dataBaseDir,

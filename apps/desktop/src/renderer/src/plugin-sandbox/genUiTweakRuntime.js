@@ -459,7 +459,7 @@ export function installGenUiTweakRuntime(callTool) {
       dispose(panel);
     }
     observer.disconnect();
-    globalThis.removeEventListener("zcode:set_globals", onGlobals);
+    globalThis.removeEventListener("ling:set_globals", onGlobals);
     globalThis.removeEventListener("pointerdown", onPointerEvent, true);
     globalThis.removeEventListener("mousedown", onPointerEvent, true);
     globalThis.removeEventListener("click", onPointerEvent, true);
@@ -479,12 +479,12 @@ export function installGenUiTweakRuntime(callTool) {
   });
   if (callTool != null) {
     observer.observe(document, { childList: true, subtree: true });
-    globalThis.addEventListener("zcode:set_globals", onGlobals);
+    globalThis.addEventListener("ling:set_globals", onGlobals);
     globalThis.addEventListener("pointerdown", onPointerEvent, true);
     globalThis.addEventListener("mousedown", onPointerEvent, true);
     globalThis.addEventListener("click", onPointerEvent, true);
     globalThis.addEventListener("keydown", onKeyDown);
     globalThis.addEventListener("pagehide", onPageHide);
-    onGlobals({ detail: { globals: globalThis.zcode } });
+    onGlobals({ detail: { globals: globalThis.ling } });
   }
 }

@@ -35,7 +35,7 @@ function parseDeviceIdFromArgs(): string {
 }
 
 // 在 contextBridge 建立之前就暴露同步值，让 renderer 在 React 渲染前就能读到
-contextBridge.exposeInMainWorld("__ZCODE_DEVICE_ID__", parseDeviceIdFromArgs());
+contextBridge.exposeInMainWorld("__LING_DEVICE_ID__", parseDeviceIdFromArgs());
 
 import type {
   AppSettings,
@@ -256,7 +256,7 @@ window.addEventListener("DOMContentLoaded", updateRendererProcessTitle, {
  * 凭据管理已迁移到 host process 的 ICredentialService，
  * 通过 MessagePort RPC 访问，不再经过此 bridge。
  */
-contextBridge.exposeInMainWorld("zcode", {
+contextBridge.exposeInMainWorld("ling", {
   executePreinstalledToolsCommand: async (command: PreinstalledToolsCommand): Promise<void> => {
     await ipcRenderer.invoke(
       PlatformChannels.ExecutePreinstalledToolsCommand,
@@ -731,7 +731,7 @@ contextBridge.exposeInMainWorld("zcode", {
     payload: ExtensionNotificationPayload,
   ): Promise<NotificationsShowResult> =>
     ipcRenderer.invoke(PlatformChannels.ShowExtensionNotification, payload),
-  /** 导出日志：打包 ~/.zcode/v2 及外部 agent 日志为 zip 并在 Finder 中显示 */
+  /** 导出日志：打包 ~/.ling/v2 及外部 agent 日志为 zip 并在 Finder 中显示 */
   exportLogs: (): Promise<{
     success: boolean;
     path?: string;

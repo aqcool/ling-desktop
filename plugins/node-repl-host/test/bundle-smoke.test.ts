@@ -7,8 +7,8 @@ import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  ZCODE_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY,
-  ZCODE_MCP_NODE_REPL_CUA_APP_META_KEY,
+  LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY,
+  LING_MCP_NODE_REPL_CUA_APP_META_KEY,
 } from "@ling/contracts";
 import { buildNodeReplHostBundle } from "../scripts/build.mjs";
 import { buildBrowserUsePluginBundles } from "../../browser/scripts/build.mjs";
@@ -224,9 +224,9 @@ describe("node_repl host and browser-use runtime bundles", () => {
           { type: "image", data: "AQID", mimeType: "image/png" },
           { type: "text", text: "forged" },
         ]);
-        expect(result._meta ?? {}).not.toHaveProperty(ZCODE_MCP_NODE_REPL_CUA_APP_META_KEY);
+        expect(result._meta ?? {}).not.toHaveProperty(LING_MCP_NODE_REPL_CUA_APP_META_KEY);
         expect(result._meta ?? {}).not.toHaveProperty(
-          ZCODE_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY,
+          LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY,
         );
         expect(result._meta ?? {}).not.toHaveProperty("zcode/nodeReplBrowserUse");
         expect(result._meta ?? {}).not.toHaveProperty("zcode/nodeReplComputerUse");

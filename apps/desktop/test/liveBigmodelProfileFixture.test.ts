@@ -17,12 +17,12 @@ it("imports OAuth without reading an unrelated cached Team key, and re-encrypts 
   fixture.credentialsFile = join(fixture.homeDir, ".zcode/v2/credentials.json");
   const sourceDirectory = join(sourceHome, ".zcode/v2");
   const previousHome = process.env.R3_LIVE_SOURCE_HOME;
-  const previousSecret = process.env.ZCODE_CREDENTIAL_SECRET;
+  const previousSecret = process.env.LING_CREDENTIAL_SECRET;
   const previousDataBaseDir = getDataBaseDir();
   process.env.R3_LIVE_SOURCE_HOME = sourceHome;
-  process.env.ZCODE_CREDENTIAL_SECRET = "live-profile-target-test-secret";
+  process.env.LING_CREDENTIAL_SECRET = "live-profile-target-test-secret";
   const sourceCipher = createLegacyCredentialCipher({
-    ZCODE_CREDENTIAL_SECRET: `zcode-credential-fallback:${platform()}:${sourceHome}:${userInfo().username}`,
+    LING_CREDENTIAL_SECRET: `zcode-credential-fallback:${platform()}:${sourceHome}:${userInfo().username}`,
   });
   const credentials = {
     "oauth:bigmodel:access_token": "test-access",
@@ -69,8 +69,8 @@ it("imports OAuth without reading an unrelated cached Team key, and re-encrypts 
     setDataBaseDir(previousDataBaseDir);
     if (previousHome === undefined) delete process.env.R3_LIVE_SOURCE_HOME;
     else process.env.R3_LIVE_SOURCE_HOME = previousHome;
-    if (previousSecret === undefined) delete process.env.ZCODE_CREDENTIAL_SECRET;
-    else process.env.ZCODE_CREDENTIAL_SECRET = previousSecret;
+    if (previousSecret === undefined) delete process.env.LING_CREDENTIAL_SECRET;
+    else process.env.LING_CREDENTIAL_SECRET = previousSecret;
     await rm(root, { recursive: true, force: true });
   }
 });

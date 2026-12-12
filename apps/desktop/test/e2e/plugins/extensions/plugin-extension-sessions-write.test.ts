@@ -79,7 +79,7 @@ const CREATE_REQUEST_ID = "e2e-p3c-create";
 const SEND_REQUEST_ID = "e2e-p3c-send";
 const LABEL_SELECTOR = '[data-v4-user-input-source-kind="extension"]';
 const LABELS = { "zh-CN": `来自插件 ${PLUGIN}`, "en-US": `From plugin ${PLUGIN}` } as const;
-const artifacts = process.env.ZCODE_E2E_ARTIFACT_DIR ?? process.cwd();
+const artifacts = process.env.LING_E2E_ARTIFACT_DIR ?? process.cwd();
 
 interface SessionRef {
   kind: "app";

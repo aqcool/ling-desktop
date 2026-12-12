@@ -10,8 +10,8 @@ import {
 } from "../scripts/desktop-product-identity.mjs";
 
 describe("desktop product identity", () => {
-  it("ZCODE_ENV=test 使用可与生产版并排安装的 Preview 身份", () => {
-    expect(resolveDesktopProductIdentity({ ZCODE_ENV: "test" })).toEqual({
+  it("LING_ENV=test 使用可与生产版并排安装的 Preview 身份", () => {
+    expect(resolveDesktopProductIdentity({ LING_ENV: "test" })).toEqual({
       flavor: "preview",
       appId: "com.ling.zcode.preview",
       productName: "LING Preview",
@@ -21,49 +21,49 @@ describe("desktop product identity", () => {
     });
   });
 
-  it("ZCODE_PREVIEW_IDENTITY=1 让生产后端的构建改用 Preview 身份", () => {
+  it("LING_PREVIEW_IDENTITY=1 让生产后端的构建改用 Preview 身份", () => {
     // 身份与后端环境分轴：同一份 Preview 身份既可以连测试后端，也可以连生产后端。
     for (const flag of ["1", " 1 "]) {
-      const env = { ZCODE_ENV: "production", ZCODE_PREVIEW_IDENTITY: flag };
+      const env = { LING_ENV: "production", LING_PREVIEW_IDENTITY: flag };
       expect(resolveDesktopProductFlavor(env)).toBe("preview");
       expect(resolveDesktopProductIdentity(env)).toBe(desktopProductIdentities.preview);
     }
     for (const flag of ["", "0"]) {
-      const env = { ZCODE_ENV: "production", ZCODE_PREVIEW_IDENTITY: flag };
+      const env = { LING_ENV: "production", LING_PREVIEW_IDENTITY: flag };
       expect(resolveDesktopProductFlavor(env)).toBe("production");
     }
   });
 
   it("开关只认 1/0：其它拼写在构建期直接失败，不能在路由层漏匹配却在脚本层开启", () => {
     // CI workflow 规则与 release 门做 == "1" 精确比较；若脚本层再接受 true/yes/on，
-    // `ZCODE_PREVIEW_IDENTITY=true` 会落入 @electron/dev 生产验收目录却打出 Preview 身份包。
+    // `LING_PREVIEW_IDENTITY=true` 会落入 @electron/dev 生产验收目录却打出 Preview 身份包。
     for (const flag of ["true", "yes", "on", "false", "no", "off", "2"]) {
       expect(() =>
-        resolveDesktopProductFlavor({ ZCODE_ENV: "production", ZCODE_PREVIEW_IDENTITY: flag }),
+        resolveDesktopProductFlavor({ LING_ENV: "production", LING_PREVIEW_IDENTITY: flag }),
       ).toThrow(/expected 1 or 0/);
     }
   });
 
   it("测试后端永远是 Preview 身份，开关无法把它变成正式 LING", () => {
-    expect(resolveDesktopProductFlavor({ ZCODE_ENV: "test", ZCODE_PREVIEW_IDENTITY: "0" })).toBe(
+    expect(resolveDesktopProductFlavor({ LING_ENV: "test", LING_PREVIEW_IDENTITY: "0" })).toBe(
       "preview",
     );
-    expect(resolveDesktopProductFlavor({ ZCODE_ENV: "test", ZCODE_PREVIEW_IDENTITY: "1" })).toBe(
+    expect(resolveDesktopProductFlavor({ LING_ENV: "test", LING_PREVIEW_IDENTITY: "1" })).toBe(
       "preview",
     );
   });
 
   it("产物后缀只标记后端环境，生产后端的 Preview 包靠 productName 区分", () => {
-    expect(resolveDesktopArtifactSuffix({ ZCODE_ENV: "test" })).toBe("_TEST");
-    expect(resolveDesktopArtifactSuffix({ ZCODE_ENV: "production" })).toBe("");
+    expect(resolveDesktopArtifactSuffix({ LING_ENV: "test" })).toBe("_TEST");
+    expect(resolveDesktopArtifactSuffix({ LING_ENV: "production" })).toBe("");
     expect(
-      resolveDesktopArtifactSuffix({ ZCODE_ENV: "production", ZCODE_PREVIEW_IDENTITY: "1" }),
+      resolveDesktopArtifactSuffix({ LING_ENV: "production", LING_PREVIEW_IDENTITY: "1" }),
     ).toBe("");
     expect(resolveDesktopArtifactSuffix({})).toBe("_TEST");
   });
 
-  it("ZCODE_ENV=production 完整保留正式包身份", () => {
-    expect(resolveDesktopProductIdentity({ ZCODE_ENV: "production" })).toBe(
+  it("LING_ENV=production 完整保留正式包身份", () => {
+    expect(resolveDesktopProductIdentity({ LING_ENV: "production" })).toBe(
       desktopProductIdentities.production,
     );
     expect(desktopProductIdentities.production).toEqual({
@@ -78,18 +78,18 @@ describe("desktop product identity", () => {
 
   it("未注入或未知环境时不应误生成正式安装身份", () => {
     expect(resolveDesktopProductIdentity({}).flavor).toBe("preview");
-    expect(resolveDesktopProductIdentity({ ZCODE_ENV: "staging" }).flavor).toBe("preview");
+    expect(resolveDesktopProductIdentity({ LING_ENV: "staging" }).flavor).toBe("preview");
   });
 
   it("打包态 Windows AUMID 必须和 NSIS appId 保持一致", () => {
-    expect(resolveWindowsAppUserModelId({ ZCODE_ENV: "production" })).toBe(
+    expect(resolveWindowsAppUserModelId({ LING_ENV: "production" })).toBe(
       desktopProductIdentities.production.appId,
     );
-    expect(resolveWindowsAppUserModelId({ ZCODE_ENV: "test" })).toBe(
+    expect(resolveWindowsAppUserModelId({ LING_ENV: "test" })).toBe(
       desktopProductIdentities.preview.appId,
     );
     expect(
-      resolveWindowsAppUserModelId({ ZCODE_ENV: "production", ZCODE_PREVIEW_IDENTITY: "1" }),
+      resolveWindowsAppUserModelId({ LING_ENV: "production", LING_PREVIEW_IDENTITY: "1" }),
     ).toBe(desktopProductIdentities.preview.appId);
     // 主进程按编译期 flavor 取 AUMID，不依赖安装后机器上的环境变量。
     expect(resolveWindowsAppUserModelIdForFlavor("preview")).toBe(

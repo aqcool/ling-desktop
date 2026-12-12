@@ -24,7 +24,7 @@ describe("preinstalled entries in long-lived Agent child environments", () => {
         ...process.env,
         HOME: home,
         PATH: [bin, system, process.env.PATH].join(delimiter),
-        ZCODE_PREINSTALLED_TOOLS_AVAILABLE: "1",
+        LING_PREINSTALLED_TOOLS_AVAILABLE: "1",
       };
       const mcp = createMcpAdapter({ env });
       const execution = new NodeExecutionAdapter({

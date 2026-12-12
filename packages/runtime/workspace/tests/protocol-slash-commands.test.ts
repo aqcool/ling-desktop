@@ -11,8 +11,8 @@ describe("protocol slash command surface", () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "zcode-protocol-slash-"));
     const workspace = join(tempRoot, "workspace");
     const home = join(tempRoot, "home");
-    const projectCommands = join(workspace, ".zcode", "commands");
-    const userCommands = join(home, ".zcode", "commands");
+    const projectCommands = join(workspace, ".ling", "commands");
+    const userCommands = join(home, ".ling", "commands");
 
     try {
       await mkdir(projectCommands, { recursive: true });
@@ -43,7 +43,7 @@ describe("protocol slash command surface", () => {
             skillRoots: [],
           }),
         },
-        env: { ZCODE_ENV: "test", ZCODE_STORAGE_DIR: join(tempRoot, "storage") },
+        env: { LING_ENV: "test", LING_STORAGE_DIR: join(tempRoot, "storage") },
         homeDirectory: home,
         skipUserConfig: true,
         workingDirectory: workspace,
@@ -76,7 +76,7 @@ describe("protocol slash command surface", () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "zcode-custom-command-prompt-"));
     const workspace = join(tempRoot, "workspace");
     const home = join(tempRoot, "home");
-    const userCommands = join(home, ".zcode", "commands");
+    const userCommands = join(home, ".ling", "commands");
 
     try {
       await mkdir(workspace, { recursive: true });
@@ -87,7 +87,7 @@ describe("protocol slash command surface", () => {
       await writeCommand(userCommands, "plan", "Reserved Plan action", "Should not expand.");
 
       const options = {
-        env: { ZCODE_ENV: "test", ZCODE_STORAGE_DIR: join(tempRoot, "storage") },
+        env: { LING_ENV: "test", LING_STORAGE_DIR: join(tempRoot, "storage") },
         homeDirectory: home,
         skipUserConfig: true,
         workingDirectory: workspace,
@@ -120,13 +120,13 @@ describe("protocol slash command surface", () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "zcode-builtin-workflow-"));
     const workspace = join(tempRoot, "workspace");
     const home = join(tempRoot, "home");
-    const userCommands = join(home, ".zcode", "commands");
+    const userCommands = join(home, ".ling", "commands");
     try {
       await mkdir(workspace, { recursive: true });
       await mkdir(userCommands, { recursive: true });
       await writeCommand(userCommands, "workflow", "Shadowing workflow", "Should not expand.");
       const options = {
-        env: { ZCODE_ENV: "test", ZCODE_STORAGE_DIR: join(tempRoot, "storage") },
+        env: { LING_ENV: "test", LING_STORAGE_DIR: join(tempRoot, "storage") },
         homeDirectory: home,
         skipUserConfig: true,
         workingDirectory: workspace,
@@ -170,7 +170,7 @@ describe("protocol slash command surface", () => {
       expect(prompt).toContain("built-in /init command");
       expect(prompt).toContain("AGENTS.md");
       expect(prompt).toContain(join(workspace, "AGENTS.md"));
-      expect(prompt).toContain(join(workspace, ".zcode", "AGENTS.md"));
+      expect(prompt).toContain(join(workspace, ".ling", "AGENTS.md"));
       expect(prompt).toContain(join(workspace, ".agents", "AGENTS.md"));
       expect(prompt).toContain("they already have an instructions file");
       expect(prompt).not.toContain("Do not create CLAUDE.md or AGNENTS.md");
@@ -229,7 +229,7 @@ describe("protocol slash command surface", () => {
       // 项目配置会剥离 plugins.dirs（工作区不能引入插件根目录），测试插件只能经用户配置加载；
       // homeDirectory 指向临时目录，不读本机用户命令。
       const prompt = await resolveZCodeCustomCommandPrompt("/ralph-loop build demo", {
-        env: { ZCODE_ENV: "test", ZCODE_STORAGE_DIR: join(tempRoot, "storage") },
+        env: { LING_ENV: "test", LING_STORAGE_DIR: join(tempRoot, "storage") },
         homeDirectory: join(tempRoot, "home"),
         userConfigPath: configPath,
         workingDirectory: workspace,
@@ -250,7 +250,7 @@ describe("protocol slash command surface", () => {
   it("hands session variables to Bash and reports missing skill context without execution", async () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "zcode-command-runtime-context-"));
     const home = join(tempRoot, "home");
-    const commands = join(home, ".zcode", "commands");
+    const commands = join(home, ".ling", "commands");
     try {
       await mkdir(commands, { recursive: true });
       for (const variable of ["CLAUDE_SESSION_ID", "CLAUDE_SKILL_DIR"]) {
@@ -258,7 +258,7 @@ describe("protocol slash command surface", () => {
           "```!", `echo \"$${variable}\"`, "```",
         ].join("\n"));
         const prompt = await resolveZCodeCustomCommandPrompt("/runtime-context", {
-          env: { ZCODE_ENV: "test", ZCODE_STORAGE_DIR: join(tempRoot, "storage") },
+          env: { LING_ENV: "test", LING_STORAGE_DIR: join(tempRoot, "storage") },
           homeDirectory: home,
           skipUserConfig: true,
           workingDirectory: tempRoot,

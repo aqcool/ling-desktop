@@ -40,7 +40,7 @@ import {
 } from "./remoteWorkspaceServicePortBridge.js";
 
 type DesktopRendererImportMetaEnv = {
-  VITE_ZCODE_E2E_STORE_BRIDGE?: string;
+  VITE_LING_E2E_STORE_BRIDGE?: string;
 };
 
 startPerformanceTimelineCleanup();
@@ -50,7 +50,7 @@ registerE2EStoreBridgesIfEnabled();
 function registerE2EStoreBridgesIfEnabled() {
   const env = ((import.meta as ImportMeta & { env?: DesktopRendererImportMetaEnv }).env ??
     {}) as DesktopRendererImportMetaEnv;
-  if (env.VITE_ZCODE_E2E_STORE_BRIDGE !== "1") {
+  if (env.VITE_LING_E2E_STORE_BRIDGE !== "1") {
     return;
   }
 
@@ -100,9 +100,9 @@ document.documentElement.classList.toggle("platform-linux-desktop", isLinuxDeskt
 const isLocalDevelopmentRuntime =
   (
     globalThis as typeof globalThis & {
-      __ZCODE_LOCAL_DEVELOPMENT_RUNTIME__?: boolean;
+      __LING_LOCAL_DEVELOPMENT_RUNTIME__?: boolean;
     }
-  ).__ZCODE_LOCAL_DEVELOPMENT_RUNTIME__ === true;
+  ).__LING_LOCAL_DEVELOPMENT_RUNTIME__ === true;
 
 function readBooleanFlag(name: string, defaultValue: boolean): boolean {
   const value = new URLSearchParams(window.location.search).get(name);
@@ -255,7 +255,7 @@ function flushPendingRemoteWorkspaceServicePorts(): void {
 function StartupReadyNotifier() {
   useEffect(() => {
     // T5:React 首次 commit。供启动分阶段耗时计算 react_commit 段。
-    (window as Window & { __ZCODE_REACT_COMMIT_AT__?: number }).__ZCODE_REACT_COMMIT_AT__ =
+    (window as Window & { __LING_REACT_COMMIT_AT__?: number }).__LING_REACT_COMMIT_AT__ =
       Date.now();
     // HTML 启动壳的弹出动画结束时，React 首屏可能还没 commit，直接移除壳会露出空白。
     // 这里在 React commit 后通知 index.html，再由启动壳统一判断动画和 React ready 两个条件后退场。

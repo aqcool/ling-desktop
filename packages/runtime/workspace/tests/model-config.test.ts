@@ -21,7 +21,7 @@ describe("createRuntimePiModelExecutionConfig", () => {
       },
     };
     const config = createRuntimePiModelExecutionConfig(
-      { ZCODE_APP_VERSION: "3.9.0", ZCODE_ENV: "test" },
+      { LING_APP_VERSION: "3.9.0", LING_ENV: "test" },
       {
         endpointRoutingPort,
         network: {
@@ -56,7 +56,7 @@ describe("buildCliZCodeSourceHeaders", () => {
   it("生成运行时来源 Header，不根据模型或 Provider 推断", () => {
     expect(
       buildCliZCodeSourceHeaders(
-        { ZCODE_APP_VERSION: "3.9.0", ZCODE_ENV: "production" },
+        { LING_APP_VERSION: "3.9.0", LING_ENV: "production" },
         { sourceTitle: "cli" },
       ),
     ).toMatchObject({
@@ -68,7 +68,7 @@ describe("buildCliZCodeSourceHeaders", () => {
 
   it("X-Client-Language 优先使用 Desktop 下发的界面语言", () => {
     expect(
-      buildCliZCodeSourceHeaders({ ZCODE_CLIENT_LANGUAGE: " ja-JP " }, { sourceTitle: "electron" }),
+      buildCliZCodeSourceHeaders({ LING_CLIENT_LANGUAGE: " ja-JP " }, { sourceTitle: "electron" }),
     ).toMatchObject({ "X-Client-Language": "ja-JP" });
   });
 
@@ -76,7 +76,7 @@ describe("buildCliZCodeSourceHeaders", () => {
     const intlLocale = Intl.DateTimeFormat().resolvedOptions().locale;
     for (const value of ["", "  ", "ko\u0001KR"]) {
       expect(
-        buildCliZCodeSourceHeaders({ ZCODE_CLIENT_LANGUAGE: value }, { sourceTitle: "cli" }),
+        buildCliZCodeSourceHeaders({ LING_CLIENT_LANGUAGE: value }, { sourceTitle: "cli" }),
       ).toMatchObject({ "X-Client-Language": intlLocale });
     }
   });

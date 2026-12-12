@@ -1,6 +1,6 @@
 import type { ConfigResult } from "@ling/adapters/config";
 import type { PluginLoadOutcome } from "@ling/contracts";
-import { ZCODE_OFFICIAL_PLUGIN_MARKETPLACE } from "@ling/contracts";
+import { LING_OFFICIAL_PLUGIN_MARKETPLACE } from "@ling/contracts";
 import {
   listZCodePlugins,
   setZCodePluginEnabled,
@@ -70,7 +70,7 @@ function createPluginFacade(options: CreatePluginFacadeOptions): PluginFacade {
         enabledPlugins = next;
         // 内置（官方）插件卸载是写 suppressedBuiltins 标记；同步本地抑制集合，
         // 否则同一会话内后续 list 会用启动时的旧集合，把它重新解析出来。
-        if (removed.marketplace === ZCODE_OFFICIAL_PLUGIN_MARKETPLACE) {
+        if (removed.marketplace === LING_OFFICIAL_PLUGIN_MARKETPLACE) {
           if (!suppressedBuiltins.includes(removed.id)) {
             suppressedBuiltins = [...suppressedBuiltins, removed.id];
           }

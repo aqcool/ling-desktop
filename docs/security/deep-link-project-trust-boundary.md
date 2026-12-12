@@ -6,14 +6,14 @@
 
 ## 背景
 
-ZCode Desktop 支持 `zcode://workspace/open?path=...` 打开本地工作区，也会在项目发现范围内读取
+ZCode Desktop 支持 `ling://workspace/open?path=...` 打开本地工作区，也会在项目发现范围内读取
 `zcode.json`、`.zcode/config.json` 的 Hook 声明，以及 `.zcode/agents/*.md` 的 subagent profile。
 外部 deep link、repository 文件和远端 workspace 都不属于用户级可信配置：确认“打开目录”不等于确认
 “执行目录中的代码”。
 
 ## 安全边界
 
-- Windows `zcode://` 协议命令必须将外部 URL 放在 `--` 之后：生产态为
+- Windows `ling://` 协议命令必须将外部 URL 放在 `--` 之后：生产态为
   `"<ZCode.exe>" "--" "%1"`，开发态为 `"<electron.exe>" "<entry>" "--" "%1"`。
   `registerDeepLinkProtocol` 是注册 owner；每次正常启动都覆盖旧注册，避免保留不安全模板。
 - Windows 打包产物在签名前关闭 `enableNodeCliInspectArguments`，使旧注册尚未更新时的
@@ -21,7 +21,7 @@ ZCode Desktop 支持 `zcode://workspace/open?path=...` 打开本地工作区，�
   也不关闭 Agent 启动所需的 `runAsNode`。
 - 参数隔离必须发生在 Electron 原生启动解析之前。应用 JavaScript 中的 URL 校验和单实例锁
   不能替代这一边界；OAuth、支付、workspace、share 回调仍保留原有路由与校验。
-- `zcode://workspace/open` 是外部输入，不能等价于用户在应用内选择目录。
+- `ling://workspace/open` 是外部输入，不能等价于用户在应用内选择目录。
 - deep link 传入的 workspace path 必须在任何 filesystem probe 前拒绝 UNC / 网络路径。
 - deep link 打开本地目录前必须有用户确认；用户取消时不得缓存或投递 workspace path。
 - deep-link 确认只授权打开路径，不建立 Workspace Hook Trust。
@@ -48,7 +48,7 @@ ZCode Desktop 支持 `zcode://workspace/open?path=...` 打开本地工作区，�
   插件本身没有隔离；下面的 `permissionMode` 规则不能防御恶意插件。
 - subagent profile 的 frontmatter `permissionMode` 按来源处理。父会话为 guarded 时，任何来源的
   `bypassPermissions`、`dontAsk` 都先收紧为 guarded。
-  - 用户级（用户存储根下的 `agents/`，默认 `~/.zcode/agents`）：按声明生效。
+  - 用户级（用户存储根下的 `agents/`，默认 `~/.ling/agents`）：按声明生效。
   - 项目级 `.zcode/agents/*.md`（含附加目录）：忽略，子会话继承父会话模式。
   - 插件 agent（默认 `agents/` 目录与 manifest `agents` 声明的目录；官方与第三方同一规则）：
     只在比父会话模式更严格时生效，否则继承父会话模式。

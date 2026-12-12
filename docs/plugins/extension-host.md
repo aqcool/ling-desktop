@@ -92,7 +92,7 @@ Electron Main
 
 | 数据                                                             | 唯一 owner                                                                          | 其他方怎么拿                                                                                    |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 插件清单、启用状态、`userConfig` 值                              | CLI（`plugins/list`；普通值在 `~/.zcode/cli/config.json`，敏感值在私有文件，§16.7） | 清单与启用状态：Window Host 读出后推给扩展进程；设置值：扩展经能力 `settings.*` 按需读（§16.7） |
+| 插件清单、启用状态、`userConfig` 值                              | CLI（`plugins/list`；普通值在 `~/.ling/cli/config.json`，敏感值在私有文件，§16.7） | 清单与启用状态：Window Host 读出后推给扩展进程；设置值：扩展经能力 `settings.*` 按需读（§16.7） |
 | 插件清单「变了」                                                 | Window Host 的插件管理服务（安装、卸载、启停、配置都经过它）                        | Window Host 操作成功后重推                                                                      |
 | 静态声明：`slots`、命令、视图、清单状态（invalid、incompatible） | Window Host 的 `extensions-service`（§16.1）                                        | 带 `rev` 的整份静态表，推给 Renderer；合法兼容的扩展声明推给扩展进程                            |
 | 扩展运行状态（activating、active、failed）                       | 扩展进程                                                                            | 带 `gen`/`rev` 的整份快照，推给 Window Host，再推给 Renderer                                    |
@@ -522,7 +522,7 @@ Renderer                Window Host                 扩展进程
   - 同一视图在一个窗格只开一个标签。
 - **`views.open`**：Window Host 经 `IExtensionViewsService` 的事件请 Renderer 打开，Renderer 打开后回执。作用域是会话时，在显示该会话的窗格打开；不在屏幕上时，在焦点窗格打开。
 - **实例生命周期**：标签页组件挂载时创建实例，卸载时关闭。扩展进程换代（`gen` 变化）后旧实例全部失效，标签页按新代际重建。
-- **页面 API**：页面经现有的 MCP App 页面层（`window.zcode`）读写，与 MCP App 页面一致。页面不能直接调用 `ctx`。
+- **页面 API**：页面经现有的 MCP App 页面层（`window.ling`）读写，与 MCP App 页面一致。页面不能直接调用 `ctx`。
 
 实现（2b）：
 
@@ -530,7 +530,7 @@ Renderer                Window Host                 扩展进程
 - **实例**：Renderer 的标签页挂载时调 `IExtensionViewsService.prepareView({ viewId, scope, ownerWebContentsId })`。Window Host 生成实例 id，调扩展进程 `openView`（必要时按 `onView` 激活），扩展进程建 server 与进程内 Client、读 `ui://<pluginId>/<viewId>` 返回原始 contents；Window Host 用 MCP App 的同一套 HTML 挑选与限额（`pickHtmlResource`）取 HTML 与资源 `_meta`，再登记沙箱。返回 `{ instanceId, gen, sandbox }`。
 - **请求与通知**：页面的 `tools/list`、`tools/call`、`resources/list`、`resources/templates/list`、`resources/read`、`resources/subscribe`、`resources/unsubscribe`（`EXTENSION_VIEW_REQUEST_METHODS`，表外拒绝）经 `viewRequest` 按实例 id 转给该实例的 Client。server 的 `resources/updated`、`resources/list_changed`、`tools/list_changed` 经 `onDynamicViewNotifications({ instanceId })` 回页面。订阅在请求层记账，两种写法共用：`view.notify(uri)` 只在该实例订阅了 uri 时发出，Renderer 侧也只把 `resources/updated` 投给订阅了它的页面。
 - **取消**：不为单个请求设计取消方法。关闭实例（`closeView`）时 Client 关闭，在途请求随之失败。
-- **凭证与沙箱**：Window Host 签发实例凭证 `{ runtimeId: "extension-host:<gen>", generation: gen, appIdentity: sha256(["extension-view", pluginId]), token: 实例 id }`，登记 `contentKind: "extension"`，带 `pluginId`，不带 `sessionId` 与 `serverName`，也不能声明原生权限（camera 等）。`scopeId` 为 `extension-view:<实例 id>`。沙箱注入的 `window.zcode` 兼容层与 MCP App 相同。
+- **凭证与沙箱**：Window Host 签发实例凭证 `{ runtimeId: "extension-host:<gen>", generation: gen, appIdentity: sha256(["extension-view", pluginId]), token: 实例 id }`，登记 `contentKind: "extension"`，带 `pluginId`，不带 `sessionId` 与 `serverName`，也不能声明原生权限（camera 等）。`scopeId` 为 `extension-view:<实例 id>`。沙箱注入的 `window.ling` 兼容层与 MCP App 相同。
 - **SDK**：扩展进程用 `@modelcontextprotocol/client` 的 `Client` 与 `InMemoryTransport`，写法一用 `@modelcontextprotocol/server` 的低层 `Server`。Client 的读与列表一律不走 SDK 缓存（`cacheMode: "bypass"`），页面每次读到最新值。SDK 内联进扩展进程产物，不依赖安装包的 node_modules 布局。
 - **作用域**：产品只有一个侧栏。实例作用域跟随侧栏当前目标：焦点窗格的会话（草稿为预热会话），没有会话时为工作区。目标换到别的会话或别的工作区时，标签页按新作用域重建实例；草稿发送首条消息时会话 id 不变，实例保留。
   - 草稿首发交接期间窗格的会话不消失（§16.11 修复），标签页按目标直接派生作用域，不需要「沿用上一个会话」。
@@ -612,7 +612,7 @@ interface GenerationMetrics {
 
 > 迁移（2026-11-07，[插件发布](./plugin-publishing.md) §6）：源码在市场仓库 `zcode-plugins` 的 `ui-plugins/context-inspector`，从插件商店安装，插件 id 带市场 id。z-code 里的示例与用例 PLM-EXT-2C 已删除；它断言的宿主能力移到 fixture 用例 PLM-EXT-2B（对照表见 [覆盖矩阵](../testing/plugin-management-lifecycle-e2e-coverage-matrix.md) 的「示例插件迁出」）。插件自己的页面只做构建、清单校验与人工验收（[插件发布](./plugin-publishing.md) §6.1）。下文是它的设计，记录宿主能力怎么用。
 
-以前放 `examples/plugins/context-inspector/`，经 `~/.zcode/cli/config.json` 的 `plugins.dirs` 加载（用户决策：仓库内本地插件，不做内置），插件 id 是 `context-inspector@inline`。
+以前放 `examples/plugins/context-inspector/`，经 `~/.ling/cli/config.json` 的 `plugins.dirs` 加载（用户决策：仓库内本地插件，不做内置），插件 id 是 `context-inspector@inline`。
 
 - 输入框圆环左边显示当前会话主轮请求的 `tok/s`（`composer.status`，按会话作用域设置）。只显示请求结束后的准确值（`phase: "final"`，服务商报告的 output tokens ÷ 生成时长）；流式阶段的估算不显示，插槽保持上一次请求的准确值（用户决策，2026-11-06：输出过程中不用估算）。宿主的 `models.onDidGenerate` 仍推流式估算（§10），这是插件的选择。悬停说明是模型 id、速率、输出 token 数与首 token 时间，按 App 语言本地化（`ctx.env`：中文「输出 N tok · 首 token 用时 X 秒」，英文「N output tok · TTFT X s」）；语言变化时扩展按 `env.onDidChange` 重写每个会话最近一次的说明。点击执行命令，经 `ctx.views.open` 打开 context 视图。会话还没有生成过时不设置文字，插槽不显示（§6「只在设置了 `text` 时显示」）。
 - 启动页「扩展」分区打开「上下文组成」视图：模型、阶段（预演 / 最近请求）、估算总量与上下文窗口、剩余 token、按类别的比例条，以及类别列表（中英文名称、token、占比）。展开类别显示占用最多的条目（工具名、技能名、指令文件），默认 8 条，其余点「再显示 N 项」。草稿态显示首个请求的预演；正式会话换模型后显示下一个请求的预演；请求后显示该请求的组成。
@@ -661,9 +661,9 @@ interface GenerationMetrics {
 - Main 推给 Window Host 的状态：`starting`（正在启动：读网络设置、fork，还未就绪）、`running`、`restarting`（退避中）、`stopped`（预算耗尽）。
 - **崩溃预算**：5 分钟内最多自动重启 3 次，退避 1s、2s、4s；第 4 次崩溃时停止，不再自动重启。上限从退避表的长度推出，两者只有一个来源。
 - **存活探测**：Main 每 5 秒经 parentPort 发一次探测。连续 3 次（15 秒）没有回应，判为卡死：杀掉进程，计入崩溃预算。探测由扩展进程的事件循环回应，所以一个扩展写了死循环也能发现。所有构建行为相同（P1 不支持给扩展进程挂断点调试）。
-- **环境变量白名单**：扩展进程不继承 Window Host 的环境（里面有遥测凭据与 OAuth 配置，`main/desktopRuntimeEnv.ts:160-172`）。只传：`PATH`、`HOME`、`USERPROFILE`、`TMPDIR`、`TEMP`、`TMP`、`LANG`、`LC_ALL`、`LC_CTYPE`、`SystemRoot`、`windir`、`APPDATA`、`LOCALAPPDATA`、`NODE_ENV`，以及 `ZCODE_PROCESS_LABEL=extension-host`。白名单在监管器里一处定义。代理、No Proxy 与 `NODE_EXTRA_CA_CERTS` 不在白名单里，只由设置页注入（见下一条）。
+- **环境变量白名单**：扩展进程不继承 Window Host 的环境（里面有遥测凭据与 OAuth 配置，`main/desktopRuntimeEnv.ts:160-172`）。只传：`PATH`、`HOME`、`USERPROFILE`、`TMPDIR`、`TEMP`、`TMP`、`LANG`、`LC_ALL`、`LC_CTYPE`、`SystemRoot`、`windir`、`APPDATA`、`LOCALAPPDATA`、`NODE_ENV`，以及 `LING_PROCESS_LABEL=extension-host`。白名单在监管器里一处定义。代理、No Proxy 与 `NODE_EXTRA_CA_CERTS` 不在白名单里，只由设置页注入（见下一条）。
   - 事实：系统在子进程启动时还会注入少量键，不来自 Window Host 的环境，也不含凭据。macOS 上实测为 `MACH_PORT_RENDEZVOUS_PEER_VALDATION`（Chromium 子进程启动器）与 `__CF_USER_TEXT_ENCODING`（CoreFoundation）。白名单约束的是 Main 传给扩展进程的环境，不清理这些系统键。
-- **网络跟随设置页**（P4 H3，§18.1）：监管器每次启动扩展进程前，经 Main 的设置服务读一次设置页的 HTTP 代理、No Proxy 与自定义证书（与 Window Host 读的是同一个 `~/.zcode/v2/setting.json`）。翻译方式与 CLI 给工具子进程的相同（`packages/runtime/adapters/src/network/subprocess-env.ts`）：
+- **网络跟随设置页**（P4 H3，§18.1）：监管器每次启动扩展进程前，经 Main 的设置服务读一次设置页的 HTTP 代理、No Proxy 与自定义证书（与 Window Host 读的是同一个 `~/.ling/v2/setting.json`）。翻译方式与 CLI 给工具子进程的相同（`packages/runtime/adapters/src/network/subprocess-env.ts`）：
   - 代理：裸 `host:port` 补 `http://`，写 `HTTP_PROXY`、`HTTPS_PROXY` 与两个小写形式。No Proxy：按逗号拆开、去掉空项，写 `NO_PROXY`、`no_proxy`。证书路径写 `NODE_EXTRA_CA_CERTS`。
   - 只认设置页（用户决策，2026-11-05）：和 CLI 一样，代理、No Proxy 与证书只来自设置页；设置页留空就直连，不读 shell 环境里的同名变量。两种大小写都写（Node 的环境代理小写优先）；Windows 的变量名不分大小写，只写一份。读设置失败时记一条 warn，按留空处理（直连）。日志只记每项是否由设置页配置，不记地址与路径。
   - 扩展进程启动时、加载任何扩展之前调一次 `http.setGlobalProxyFromEnv()`（Electron 44 的 Node 24.21 提供，无需替代方案），全局 `fetch` 与 `http(s).request` 从此走环境代理并遵守 No Proxy。这是全局状态，只由宿主调。代理地址不合法时只记错误码，扩展照常加载，请求直连。`NODE_EXTRA_CA_CERTS` 由 Node 在进程启动时读取，utilityProcess 实测生效（Electron 44.7.0：自签 CA 的 https 请求在设置后成功，未设置时报 `UNABLE_TO_VERIFY_LEAF_SIGNATURE`；PLM-EXT-H3 里经 MITM 代理、环境里是另一个 CA 时报 `CERT_SIGNATURE_FAILURE`）。
@@ -674,7 +674,7 @@ interface GenerationMetrics {
 - **重新加载**：命令中心 `app` 分区加「重新加载扩展」（`packages/ui/src/quickpick/quickPickCommands.ts`），启动页「扩展已停止」一行也有这个操作。链路：Renderer → `IExtensionsService.reload()` → Window Host 经 parentPort 发给 Main → Main 做计划重启，并清零崩溃预算。不经过扩展进程，所以扩展进程卡死或已停止时也能用。开发插件时改完代码，用它代替重启整个 App。
 - **Window Host 断开**：能力调用返回 `host-unavailable`，订阅暂停。扩展代码照常运行，动态值保留在扩展进程内存里。Window Host 重新就绪后 Main 重新牵线，扩展进程推一份完整快照，并重新订阅仍在监听的能力。
 - **退出**：接入 `prepareAppQuit` 的并行收口（`main/index.ts:1287-1332`）。Main 发 dispose，扩展的 `deactivate` 共用 1 秒预算，Main 在 1.5 秒后强杀。
-- **日志**：扩展进程经 parentPort 发日志，Main 以 `[extension-host]` 前缀写进 `~/.zcode/v2/logs/<日期>.log`，照 `hostLogRelay.ts`。同一行同时进监管器的环形缓冲，供日志控制台使用（§16.8）。
+- **日志**：扩展进程经 parentPort 发日志，Main 以 `[extension-host]` 前缀写进 `~/.ling/v2/logs/<日期>.log`，照 `hostLogRelay.ts`。同一行同时进监管器的环形缓冲，供日志控制台使用（§16.8）。
 - **构建**：照 scheduler 加 tsup 目标（`tsup.config.ts:378-406`）、`tsconfig.extension-host.json`、dev ready 标记、E2E 产物清单（`scripts/ensure-e2e-desktop-build.mjs:30-66`）、`desktopRuntimeEnv.ts` 的模块路径。
   - `resourceManagerWindow.ts` 的资源角色登记推迟：新增角色要改共享的 `PROCESS_RESOURCE_ROLES`（`shared/src/processResourceTelemetry.ts`），即资源埋点的 `process_role` 取值，属于埋点变更，需单独按埋点流程验收。在此之前扩展进程的资源计入 `chromium_other`。
   - 事实：scheduler 现在有几处不一致——dev ready 标记的类型不含它（`tsup.config.ts:238`），`scripts/dev.mjs:14-16` 只等三个标记，生产构建清理列表没有它（`run-production-build.mjs:14-25`）。扩展进程不复制这些遗漏。
@@ -1030,7 +1030,7 @@ Renderer：selectSlotEntries(静态表, 快照, 扩展进程状态) → 插槽�
   - `onDidChange(pluginId)`：只推给该插件的订阅者；没有订阅者时不读值。订阅后不推初始值，扩展先调 `get`。
   - 不记任何值。日志只有插件 id 与键数。
 - **信号**：插件管理服务的成功信号带上动作、插件 id 与 scope：`onMutationSucceeded({ action, pluginId?, scope? })`（`action` 与遥测的动作名相同）。Window Host 收到后照旧重读静态表；动作是 `configure` 或 `reset_config`，且 scope 不是 `workspace`（扩展只认 user 层）时，再通知该插件的设置订阅者。通知串行执行（先读值再推），后一次排在前一次之后，订阅者最后收到的总是最新的值。
-- 不监听文件变化：直接改 `~/.zcode/cli/config.json`、`plugin-secrets.json`，或用 CLI 改设置，不触发 `onDidChange`（与静态表的重读时机一致）。
+- 不监听文件变化：直接改 `~/.ling/cli/config.json`、`plugin-secrets.json`，或用 CLI 改设置，不触发 `onDidChange`（与静态表的重读时机一致）。
 
 ```text
 设置页保存（PluginConfigControls → IPluginManagementService.configurePlugin，scope user）
@@ -1319,7 +1319,7 @@ sessionReads（每个连接一份，换代或断开时整体释放）
 }
 ```
 
-- 授权记录只由 `extensions-service` 保存：`~/.zcode/v2/extensions/grants.json`（`{ version, plugins: { <pluginId>: { grants, consentedVersion, consentedAt, consentRevision? } } }`）。没有记录就拒绝。卸载删除记录，禁用不删。`consentRevision` 是会话档位含义的版本：低于当前值的记录要重新确认（§17.12「已有授权要重新确认」）。
+- 授权记录只由 `extensions-service` 保存：`~/.ling/v2/extensions/grants.json`（`{ version, plugins: { <pluginId>: { grants, consentedVersion, consentedAt, consentRevision? } } }`）。没有记录就拒绝。卸载删除记录，禁用不删。`consentRevision` 是会话档位含义的版本：低于当前值的记录要重新确认（§17.12「已有授权要重新确认」）。
 - 扩展进程没有授予自己权限的入口：`extension-window` 只有 call 与 subscribe。授予与撤销只走 `IExtensionsService.grant / revoke`，它不在手机远控的白名单里。
 - 未授权（用户决策）：扩展照常激活，调用会话能力报 `not-granted`。启动页「扩展」分区显示「需要授权」，点击弹授权对话框。
 - 启用确认（用户决策）：只要已有扩展持有会话权限，再启用任何带代码的扩展，也要确认一次，并说明它的代码同样能用这些权限。
@@ -1352,7 +1352,7 @@ sessionReads（每个连接一份，换代或断开时整体释放）
 - **插件发的消息**：`conversationInputSourceSchema` 加 `{ kind: "extension", pluginId }`（`zcode-protocol-v4/input-intent.ts`）；`createSession.firstInput` 加 `source`。CLI 在 `runtime/capabilities` 声明 `extensionInputSource: true`，App 用 `ZCodeAgent.supportsExtensionInputSource` 读取；不支持时 app-control 报 `unavailable`，不退化成不标。消息行复用「来自插件 X」的文案，桌面与手机都显示。CLI 契约见 [会话输入来源](../../tools/zcode-cli/docs/design/v2/conversation-input-source.md)。
 - **插件建的会话**：放在插件项目里（§17.4），项目名就是标识。
 - **改名、置顶、归档、中断、打开**：进审计日志，插件详情页「最近操作」可见。
-- **审计日志**：`~/.zcode/v2/extensions/audit/<日期>.jsonl`，由 `extensions-service` 写，保留 30 天。写操作每次一行；读操作只记订阅的开始与结束（debug 级进普通日志）。字段：`v, ts, gen, pluginId, capability, grant, requestId, commandId, target{sourceServerId, sessionId, projectId}, outcome, errorCode, promptChars, durationMs`。不写提示词、标题、正文、路径、设置值、错误原文。pluginId 是扩展进程自报的，审计只用于归因（§7.3）。
+- **审计日志**：`~/.ling/v2/extensions/audit/<日期>.jsonl`，由 `extensions-service` 写，保留 30 天。写操作每次一行；读操作只记订阅的开始与结束（debug 级进普通日志）。字段：`v, ts, gen, pluginId, capability, grant, requestId, commandId, target{sourceServerId, sessionId, projectId}, outcome, errorCode, promptChars, durationMs`。不写提示词、标题、正文、路径、设置值、错误原文。pluginId 是扩展进程自报的，审计只用于归因（§7.3）。
   - 实现（P3a）：日期是本机日期；写入串行追加（0600）；日期变化后的第一次写清理 30 天以前的文件，不用定时器。授权与撤销各记一行：`capability` 为 `grants.grant` / `grants.revoke`，`grant` 为最高档位，`gen` 为当时连接的扩展进程代际（没有时为 `null`），`outcome: "ok"`。卸载删除记录也记 `grants.revoke`。四个读动作的调用只在普通日志里按 debug 记一行（不含入参）。
   - 实现（P3c-1）：八个写动作每次调用一行，在调用结束时写（成功或失败都写）。`capability` 为能力 id，`grant` 为 `sessions.write`，`gen` 为调用到达的代际。`requestId` 是这次实际用的值（插件传的或扩展进程补的）；`commandId` 只在结果带 `operation` 时记（`createSession`、`sendToSession`），其余动作的命令 id 由 app-control 派生，不复算。`target` 记 `sourceServerId`、`sessionId`（入参的 `sessionId`、入参引用或结果里的会话）、`projectId`（`createSession` 的项目或会话引用里的项目）。`promptChars` 只在 `createSession` / `sendToSession` 记提示词长度。`outcome`：调用抛错为 `error`，`errorCode` 是扩展错误码；正常返回但结果是 `rejected` / `unknown`（`status`、`creation` 或 `admission`）也记 `error`，`errorCode` 为 `result.rejected` / `result.unknown`；其余为 `ok`。结果里的 `reason` 可能是自由文本，不记。插件详情页「最近操作」把八个写动作显示成动作名（如「重命名会话」），失败加「失败」。
 
@@ -1483,8 +1483,8 @@ Window Host 会话镜像 ──► onDidChangeInteractions ──► 插件     
 | H3  | 扩展进程的网络跟随设置页：代理、No Proxy、自定义 CA 用与 CLI 相同的翻译注入扩展进程环境，只认设置页，留空直连（与 CLI 一致）；宿主在扩展进程启动时打开环境代理一次（插件不能自己调，它是全局的）。改设置后经「重新加载扩展」生效                                                                                                                            | Main 监管器                                                                         | GitLab（自建实例、自签证书） | 无                |
 | H4  | 图标白名单加 `git-pull-request` 等 GitLab 用到的图标，DESIGN.md 同步                                                                                                                                                                                                                                                                                        | `extension-slots`                                                                   | GitLab                       | 无                |
 | H5  | 视图声明 `scope: "app"`：标签不随焦点会话或工作区重建实例，跨工作区保留                                                                                                                                                                                                                                                                                     | `extension-host-protocol` + `extension-slots`                                       | Jarvis                       | 无                |
-| H6  | `ctx.extension.dataPath`：插件数据目录（CLI 已有的 `~/.zcode/cli/plugins/data/<id>/`）                                                                                                                                                                                                                                                                      | `extension-host-protocol` + `extensions-service`                                    | Jarvis                       | 无                |
-| H7  | 插件项目（§17.4）的唯一目录（主要目录）= `dataPath/workspace`，建项目时就给出，不走 0 目录项目自动建 `~/.zcode/workspace/<时间戳>` 的规则；扩展可以先在里面写好 `AGENTS.md` 再建会话                                                                                                                                                                        | `extensions-service`                                                                | Jarvis                       | P3c，已并入 §17.4 |
+| H6  | `ctx.extension.dataPath`：插件数据目录（CLI 已有的 `~/.ling/cli/plugins/data/<id>/`）                                                                                                                                                                                                                                                                      | `extension-host-protocol` + `extensions-service`                                    | Jarvis                       | 无                |
+| H7  | 插件项目（§17.4）的唯一目录（主要目录）= `dataPath/workspace`，建项目时就给出，不走 0 目录项目自动建 `~/.ling/workspace/<时间戳>` 的规则；扩展可以先在里面写好 `AGENTS.md` 再建会话                                                                                                                                                                        | `extensions-service`                                                                | Jarvis                       | P3c，已并入 §17.4 |
 | H8  | `notifications.show({ title ≤64, body ≤240, target?: { view } })` → `{ shown, reason? }`：清单申请 `grants: ["notifications"]`，授权对话框同意，详情页单独开关，全局通知开关优先；每插件每分钟 1 条、每天 20 条；窗口有焦点时不弹；标题由宿主加插件名前缀；不允许自定义图标、声音、按钮、回复框；点击只聚焦窗口并打开本插件已声明的视图；Web 与手机远控不弹 | ③ Renderer（检查偏好）→ 新的 preload 方法 → Main 弹出                               | Jarvis                       | P3a 的授权        |
 | H9  | `models.list()` → `[{ id: "provider/model", label, providerName }]`，过滤隐藏的 provider，`grant: none`（从 P5 提前）                                                                                                                                                                                                                                       | ① `IModelSelectionService.getView`                                                  | Jarvis 设置                  | 无                |
 | H10 | client 类调用方的 `sessions.sendToSession` 可带 `model`（模型看到的工具 schema 不变）                                                                                                                                                                                                                                                                       | session-control + app-control                                                       | Jarvis 给大脑换模型          | P3c               |
@@ -1520,7 +1520,7 @@ Window Host 会话镜像 ──► onDidChangeInteractions ──► 插件     
   - 插件被禁用：静态表里没有这个视图，标签显示「不可用」，实例释放（与其他扩展视图相同）；标签照样跟着切换工作区，直到用户关掉。
   - 标签页的 `data-extension-view-scope` 为 `app`。E2E：打开 app 视图，切换焦点会话、切换工作区再切回，实例 id 都不变。
 - **H6 `ctx.extension.dataPath`**：
-  - 路径只有一个定义：CLI 发现插件时算出的 `PluginMetadata.dataPath`（`<CLI 插件存储根>/data/<净化后的插件 id>`，与 MCP server 的 `${ZCODE_PLUGIN_DATA}` 同一个值）。CLI 的 `plugins/list` 每项多一个可选字段 `dataPath`（CLI 规格见 [插件兼容 · Storage Layout](../../tools/zcode-cli/docs/design/v2/plugin-compat.md#storage-layout)）；App 不自己拼路径。
+  - 路径只有一个定义：CLI 发现插件时算出的 `PluginMetadata.dataPath`（`<CLI 插件存储根>/data/<净化后的插件 id>`，与 MCP server 的 `${LING_PLUGIN_DATA}` 同一个值）。CLI 的 `plugins/list` 每项多一个可选字段 `dataPath`（CLI 规格见 [插件兼容 · Storage Layout](../../tools/zcode-cli/docs/design/v2/plugin-compat.md#storage-layout)）；App 不自己拼路径。
   - Window Host 读静态表时把它放进扩展声明（`extensionDeclarationSchema.dataPath`，只给扩展进程，不进推给 Renderer 的静态表）。
   - 扩展进程在调 `activate` 前 `mkdir -p` 这个目录，所以扩展拿到时目录已存在。声明里没有 `dataPath`（`plugins/list` 来自不报告它的旧 CLI）时激活失败，原因写明；建目录失败同样激活失败，日志只记错误码。
   - 插件卸载后由 CLI 按现有规则删除 `data` 目录（Storage Layout）；扩展进程不删。

@@ -46,7 +46,7 @@ export type {
   LegacyPersistedLocalePreference,
   PersistedSettingsLocaleFields,
 } from "./locale.js";
-export { ZCODE_VERSION, ZCODE_COMMIT, ZCODE_BUILD_TIME } from "./version.js";
+export { LING_VERSION, LING_COMMIT, LING_BUILD_TIME } from "./version.js";
 export type { HelloMessage, HelloAckMessage } from "./handshake.js";
 export type { ArmsRumEnv, ZCodeEnv, ZCodeProductFlavor } from "./env.js";
 export type { RemoteAssetInstallMode } from "./remoteAssetInstallMode.js";
@@ -79,13 +79,13 @@ export {
   serializeShortcutBinding,
 } from "./shortcutCommands.js";
 export {
-  ZCODE_ENV,
-  ZCODE_PRODUCT_FLAVOR,
-  ZCODE_APP_VERSION_ENV,
-  ZCODE_BUILD_COMMIT_ID_ENV,
-  ZCODE_CLIENT_LANGUAGE_ENV,
-  RUNTIME_ZCODE_DEBUG,
-  ZCODE_AUTO_UPDATE_ENABLED,
+  LING_ENV,
+  LING_PRODUCT_FLAVOR,
+  LING_APP_VERSION_ENV,
+  LING_BUILD_COMMIT_ID_ENV,
+  LING_CLIENT_LANGUAGE_ENV,
+  RUNTIME_LING_DEBUG,
+  LING_AUTO_UPDATE_ENABLED,
   mapZCodeEnvToArmsRumEnv,
   normalizeZCodeEnv,
   normalizeZCodeProductFlavor,
@@ -118,7 +118,7 @@ export * from "./zcode-slash-command-help.js";
 export * from "./zcodeEndpoint.js";
 export * from "./zcode-source-headers.js";
 export * from "./zcode-agent-policy.js";
-export * from "./zcode-media-policy.js";
+export * from "./ling-media-policy.js";
 export * from "./media-preview.js";
 export * from "./plugin-display-name.js";
 export * from "./zcode-agent-runtime.js";

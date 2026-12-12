@@ -5,7 +5,7 @@ import {
   createHelpAppConfigReader,
   resolveOptionalZCodeAuthorization,
   type ZCodeJwtTokenResolver,
-  ZCODE_ENV,
+  LING_ENV,
 } from "@ling/shared";
 
 export function createDesktopHelpConfigReader(options: {
@@ -37,7 +37,7 @@ export function createDesktopHelpConfigReader(options: {
           deviceMid: options.deviceMid,
           platform: process.platform,
           arch: process.arch,
-          releaseChannel: ZCODE_ENV,
+          releaseChannel: LING_ENV,
           sourceTitle: "electron",
         }),
       },

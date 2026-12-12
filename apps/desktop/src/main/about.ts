@@ -6,10 +6,10 @@ import {
   DEFAULT_LOCALE,
   toZhOrEnLocale,
   type Locale,
-  ZCODE_BUILD_TIME,
-  ZCODE_COMMIT,
-  ZCODE_ENV,
-  ZCODE_VERSION,
+  LING_BUILD_TIME,
+  LING_COMMIT,
+  LING_ENV,
+  LING_VERSION,
 } from "@ling/shared";
 import { createCustomAboutDialogHtml } from "./aboutWindow.js";
 
@@ -152,10 +152,10 @@ export function createAboutSnapshot(options: AboutSnapshotOptions = {}): AboutSn
   };
 
   return {
-    appVersion: normalizeValue(options.appVersion ?? buildMetadata?.appVersion ?? ZCODE_VERSION),
-    buildCommitId: normalizeValue(buildMetadata?.buildCommitId ?? ZCODE_COMMIT),
-    buildTime: normalizeValue(buildMetadata?.buildTime ?? ZCODE_BUILD_TIME),
-    environment: normalizeValue(options.environment ?? ZCODE_ENV),
+    appVersion: normalizeValue(options.appVersion ?? buildMetadata?.appVersion ?? LING_VERSION),
+    buildCommitId: normalizeValue(buildMetadata?.buildCommitId ?? LING_COMMIT),
+    buildTime: normalizeValue(buildMetadata?.buildTime ?? LING_BUILD_TIME),
+    environment: normalizeValue(options.environment ?? LING_ENV),
     electronVersion: normalizeValue(runtimeVersions.electron),
     electronBuilderVersion: resolveElectronBuilderVersion(buildMetadata),
     chromiumVersion: normalizeValue(runtimeVersions.chrome),

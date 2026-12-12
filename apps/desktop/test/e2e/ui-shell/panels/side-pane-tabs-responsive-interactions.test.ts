@@ -489,7 +489,7 @@ describe("Side Pane Tab responsive interactions", () => {
       expect(terminalTabStyle.gap).toBe("4px");
       await browser.saveScreenshot(
         join(
-          process.env.ZCODE_E2E_ARTIFACT_DIR || process.cwd(),
+          process.env.LING_E2E_ARTIFACT_DIR || process.cwd(),
           `independent-panels-${theme}.png`,
         ),
       );
@@ -1038,7 +1038,7 @@ describe("Side Pane Tab responsive interactions", () => {
     // 不真正关闭测试窗口；再次发出同一可取消事件，必须允许 Root 执行关窗 fallback。
     expect(
       await browser.execute(() =>
-        window.dispatchEvent(new Event("zcode:close-active-context-request", { cancelable: true })),
+        window.dispatchEvent(new Event("ling:close-active-context-request", { cancelable: true })),
       ),
     ).toBe(true);
     await ensureSidePaneExpanded();

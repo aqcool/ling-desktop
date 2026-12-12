@@ -51,7 +51,7 @@ export interface DesignChipTarget {
 
 function isLocalPage(url: string): boolean {
   try {
-    // 本机 HTML 在 webview 里是 zcode-html:// 预览地址，先还原成源 file:// 再判断
+    // 本机 HTML 在 webview 里是 ling-html:// 预览地址，先还原成源 file:// 再判断
     const { hostname, protocol } = new URL(browserPreviewSourceUrl(url));
     return (
       protocol === "file:" ||

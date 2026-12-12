@@ -10,7 +10,7 @@ import type {
   ZCodePluginComponentKind,
   ZCodePluginsDescribeResult,
 } from "@ling/shared";
-import { isPluginCommand, isUserCommand, ZCODE_COMMAND_AGENT_SOURCE } from "@ling/shared";
+import { isPluginCommand, isUserCommand, LING_COMMAND_AGENT_SOURCE } from "@ling/shared";
 import type { PluginComponentDisplayGroup } from "@/settings/PluginComponentGroups.js";
 
 export interface ResourceGroups<TLocal, TPlugin> {
@@ -181,7 +181,7 @@ export function groupCommandsByPlugin(
   for (const command of commands) {
     if (
       isUserCommand(command) &&
-      command.agentSource === ZCODE_COMMAND_AGENT_SOURCE &&
+      command.agentSource === LING_COMMAND_AGENT_SOURCE &&
       normalizedQueryMatches(query, [command.name, command.description, command.prompt])
     ) {
       local.push(command);

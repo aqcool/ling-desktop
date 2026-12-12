@@ -141,7 +141,7 @@ test.skipIf(process.platform !== "darwin")(
             TARGET_ARCH: process.arch,
             RELEASE_VERSION: "1.2.3",
             RELEASE_REVISION: "fixture",
-            ZCODE_AUTO_UPDATE: "0",
+            LING_AUTO_UPDATE: "0",
           },
         }),
       ).rejects.toMatchObject({ stderr: expect.stringContaining("invalid resource seal") });

@@ -144,7 +144,7 @@ async function build(outputDir, targetArch, source, deadline) {
         "Visual Studio 17 2022",
         "-A",
         targetArch === "arm64" ? "ARM64" : "x64",
-        `-DZCODE_SHIM_OUTPUT_DIR=${builtDir.replaceAll("\\", "/")}`,
+        `-DLING_SHIM_OUTPUT_DIR=${builtDir.replaceAll("\\", "/")}`,
       ],
       deadline,
     );
@@ -174,7 +174,7 @@ async function main(args) {
     throw new Error("--check and --ensure are mutually exclusive");
   const targetArch = (
     argument(args, "--arch") ??
-    process.env.ZCODE_TARGET_ARCH ??
+    process.env.LING_TARGET_ARCH ??
     arch()
   ).toLowerCase();
   if (targetArch !== "x64" && targetArch !== "arm64")

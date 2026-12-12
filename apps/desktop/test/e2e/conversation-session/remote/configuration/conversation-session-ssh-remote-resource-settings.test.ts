@@ -25,7 +25,7 @@ import { prepareV4ConversationE2E } from "#e2e/helpers/v4-conversation";
 const MARKER = "E2E_SSH_RESOURCE_SETTINGS";
 const resource = process.env.R3_RESOURCE_SETTINGS_CASE ?? "command";
 const artifactDir = resolve(
-  process.env.ZCODE_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/ssh-resource-settings",
+  process.env.LING_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/ssh-resource-settings",
 );
 const name = `ssh-guide-${resource}`;
 
@@ -87,13 +87,13 @@ describe(`${MARKER}: 同名同路径设备上的设置隔离`, () => {
           file,
           `---\nname: ${name}\ndescription: GUIDE_SKILL_${actor}\n---\n\nReturn GUIDE_SKILL_${actor}.\n`,
         );
-        expect((await runSSHCommand(target, `mkdir -p "$HOME/.zcode/skills/${name}"`)).code).toBe(
+        expect((await runSSHCommand(target, `mkdir -p "$HOME/.ling/skills/${name}"`)).code).toBe(
           0,
         );
         await uploadSSHFixtureFile(
           target,
           file,
-          `/home/${target.username}/.zcode/skills/${name}/SKILL.md`,
+          `/home/${target.username}/.ling/skills/${name}/SKILL.md`,
         );
       }
     }
@@ -156,10 +156,10 @@ describe(`${MARKER}: 同名同路径设备上的设置隔离`, () => {
       );
       await browser.waitUntil(
         async () =>
-          (await runSSHCommand(a, `test ! -e "$HOME/.zcode/skills/${name}/SKILL.md"`)).code === 0,
+          (await runSSHCommand(a, `test ! -e "$HOME/.ling/skills/${name}/SKILL.md"`)).code === 0,
       );
       expect(
-        (await runSSHCommand(b, `cat "$HOME/.zcode/skills/${name}/SKILL.md"`)).stdout,
+        (await runSSHCommand(b, `cat "$HOME/.ling/skills/${name}/SKILL.md"`)).stdout,
       ).toContain("GUIDE_SKILL_B");
       facts.deletedOnlyTargetSkill = true;
     } else {
@@ -183,7 +183,7 @@ describe(`${MARKER}: 同名同路径设备上的设置隔离`, () => {
         ).toBe(0);
         await uploadSSHFixtureFile(a, file, remoteFile);
         const installed = JSON.parse(
-          (await runSSHCommand(a, 'cat "$HOME/.zcode/server/current.json"')).stdout,
+          (await runSSHCommand(a, 'cat "$HOME/.ling/server/current.json"')).stdout,
         );
         await $('input[placeholder="my-mcp-server"]').setValue(name);
         await $('input[placeholder="npx"]').setValue(`${installed.releaseDir}/runtime/node`);

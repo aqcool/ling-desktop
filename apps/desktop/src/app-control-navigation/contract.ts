@@ -1,7 +1,7 @@
 import type { AppControlNavigationPort } from "@ling/services/node";
 import { z } from "zod";
 
-export const APP_NAVIGATION_IPC = "zcode:app-control-navigation";
+export const APP_NAVIGATION_IPC = "ling:app-control-navigation";
 const identifier = z.string().min(1).max(4096);
 const targetSchema = z.strictObject({
   workspacePath: identifier,

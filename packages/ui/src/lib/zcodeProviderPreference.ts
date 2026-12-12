@@ -1,9 +1,9 @@
 import {
   normalizeAgentProviderToZCodeAgent,
-  ZCODE_AGENT_PROVIDER,
+  LING_AGENT_PROVIDER,
   type ZCodeProvider,
 } from "@ling/shared";
-import { ZCODE_AGENT_PROVIDERS } from "./zcodeProviders.js";
+import { LING_AGENT_PROVIDERS } from "./zcodeProviders.js";
 
 interface StorageLike {
   getItem(key: string): string | null;
@@ -25,13 +25,13 @@ function getBrowserStorage(): StorageLike | null {
 }
 
 function isAgentProvider(value: unknown): value is ZCodeProvider {
-  return typeof value === "string" && ZCODE_AGENT_PROVIDERS.includes(value as ZCodeProvider);
+  return typeof value === "string" && LING_AGENT_PROVIDERS.includes(value as ZCodeProvider);
 }
 
 export function readLastSelectedAgentProvider(storage: StorageLike | null = getBrowserStorage()): ZCodeProvider | null {
   const rawValue = storage?.getItem(LAST_SELECTED_AGENT_PROVIDER_STORAGE_KEY);
   if (!isAgentProvider(rawValue)) {
-    return ZCODE_AGENT_PROVIDER;
+    return LING_AGENT_PROVIDER;
   }
 
   // Bugfix: 单 ZCode Agent 迁移后，旧本地存储里已移除的第三方 provider 值不能再参与首屏预热。

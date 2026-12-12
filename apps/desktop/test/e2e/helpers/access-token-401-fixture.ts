@@ -23,8 +23,8 @@ export async function prepareAccessToken401Fixture(options: {
   let rejected = false;
   let rejectionStatus = 401;
   let emptyRejection = false;
-  const preserveSession = process.env.ZCODE_E2E_AUTH_VALIDATION_HEADER === "1";
-  const ordinaryStatus = process.env.ZCODE_E2E_AUTH_EXPIRY_HTTP_STATUS === "200" ? 200 : 403;
+  const preserveSession = process.env.LING_E2E_AUTH_VALIDATION_HEADER === "1";
+  const ordinaryStatus = process.env.LING_E2E_AUTH_EXPIRY_HTTP_STATUS === "200" ? 200 : 403;
   let ordinaryBusinessRequestCount = 0;
   let rawIdentityRequestCount = 0;
   let rejectedIdentityHeaderCount = 0;
@@ -37,7 +37,7 @@ export async function prepareAccessToken401Fixture(options: {
   let loginCompletions = 0;
   let locationUnavailable = false;
   const provider =
-    sharedJwt || preserveSession || process.env.ZCODE_E2E_AUTH_EXPIRY_PROVIDER === "zai"
+    sharedJwt || preserveSession || process.env.LING_E2E_AUTH_EXPIRY_PROVIDER === "zai"
       ? "zai"
       : "bigmodel";
   const rejectResponse = (response: ServerResponse) => {
@@ -260,14 +260,14 @@ export async function prepareAccessToken401Fixture(options: {
     controlBaseUrl = `http://127.0.0.1:${controlAddress.port}`;
   }
   const envPatch = {
-    ZCODE_E2E_ACCESS_TOKEN_401_URL: baseUrl,
+    LING_E2E_ACCESS_TOKEN_401_URL: baseUrl,
     BIGMODEL_API_BASE_URL: baseUrl,
     BIGMODEL_OAUTH_USERINFO_URL: `${baseUrl}/api/biz/customer/getCustomerInfo`,
     ZAI_BUSINESS_BASE_URL: baseUrl,
     ZAI_OAUTH_USERINFO_URL: `${baseUrl}${preserveSession ? "/api/oauth/userinfo" : "/api/biz/customer/getCustomerInfo"}`,
-    ZCODE_BASE_URL: controlBaseUrl,
-    ZCODE_TEST_BASE_URL: controlBaseUrl,
-    ZCODE_ENDPOINT_ORIGIN: controlBaseUrl,
+    LING_BASE_URL: controlBaseUrl,
+    LING_TEST_BASE_URL: controlBaseUrl,
+    LING_ENDPOINT_ORIGIN: controlBaseUrl,
   };
   const previous = Object.fromEntries(Object.keys(envPatch).map((key) => [key, process.env[key]]));
   Object.assign(process.env, envPatch);

@@ -76,8 +76,8 @@ describe("BU-E2E-023：内置浏览器设备预设、导出、file:// 自动刷�
     await writeFile(join(tempDir, "index.html"), pageHtml(), "utf8");
     await writeFile(join(tempDir, "style.css"), styleCss("rgb(255, 0, 0)"), "utf8");
     await writeFile(join(tempDir, "unrelated.txt"), "v1", "utf8");
-    // 本机 HTML 经 zcode-html:// 预览协议加载，guest 的地址不是 file://
-    pagePrefix = "zcode-html://";
+    // 本机 HTML 经 ling-html:// 预览协议加载，guest 的地址不是 file://
+    pagePrefix = "ling-html://";
     site = await startFixtureServer((_request, response) => {
       response.setHeader("content-type", "text/html; charset=utf-8");
       response.end(`<!doctype html><title>${SITE_TITLE}</title><p>site</p>`);

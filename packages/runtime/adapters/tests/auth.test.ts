@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { HttpClientPort, HttpClientRequest, HttpClientResponse } from "@ling/contracts";
 import {
   CliOAuthError,
-  SHARED_ZCODE_CREDENTIAL_KEYS,
+  SHARED_LING_CREDENTIAL_KEYS,
   createBigmodelOAuthClient,
   createCliOAuthClient,
   createCodingPlanApiKeyResolver,
@@ -16,7 +16,7 @@ import {
 } from "../src/auth/index.js";
 
 const TEST_ENV = {
-  ZCODE_CREDENTIAL_SECRET: "test-secret",
+  LING_CREDENTIAL_SECRET: "test-secret",
 };
 
 afterEach(() => {
@@ -197,15 +197,15 @@ describe("shared ZCode credentials", () => {
       });
 
       const raw = JSON.parse(await readFile(store.filePath, "utf-8")) as Record<string, string>;
-      expect(store.filePath).toBe(join(dir, ".zcode", "v2", "credentials.json"));
-      expect(raw[SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken]?.startsWith("enc:v2:")).toBe(true);
-      expect(await store.load(SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider)).toBe("zai");
-      expect(await store.load(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken)).toBe(
+      expect(store.filePath).toBe(join(dir, ".ling", "v2", "credentials.json"));
+      expect(raw[SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken]?.startsWith("enc:v2:")).toBe(true);
+      expect(await store.load(SHARED_LING_CREDENTIAL_KEYS.activeProvider)).toBe("zai");
+      expect(await store.load(SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken)).toBe(
         "zai-access-token",
       );
-      expect(await store.load(SHARED_ZCODE_CREDENTIAL_KEYS.zcodeJwtToken)).toBe("zcode-jwt-token");
+      expect(await store.load(SHARED_LING_CREDENTIAL_KEYS.zcodeJwtToken)).toBe("zcode-jwt-token");
       expect(
-        await loadSharedZCodeCredential(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken, {
+        await loadSharedZCodeCredential(SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken, {
           baseDir: dir,
           env: TEST_ENV,
         }),
@@ -217,7 +217,7 @@ describe("shared ZCode credentials", () => {
 
   it("reads legacy plaintext credential values", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-auth-"));
-    const credentialsDir = join(dir, ".zcode", "v2");
+    const credentialsDir = join(dir, ".ling", "v2");
     const credentialsPath = join(credentialsDir, "credentials.json");
 
     try {
@@ -225,7 +225,7 @@ describe("shared ZCode credentials", () => {
       await writeFile(
         credentialsPath,
         JSON.stringify({
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken]: "legacy-token",
+          [SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken]: "legacy-token",
         }),
       );
 
@@ -234,7 +234,7 @@ describe("shared ZCode credentials", () => {
         env: TEST_ENV,
       });
 
-      expect(await store.load(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken)).toBe("legacy-token");
+      expect(await store.load(SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken)).toBe("legacy-token");
     } finally {
       await rm(dir, { force: true, recursive: true });
     }
@@ -385,15 +385,15 @@ describe("shared ZCode credentials", () => {
 });
 
 // ZCT-2120452663971209216：同机 Desktop 把共享库固定为系统库来源时，Source Server Core
-// 改用自有凭据库，并通过 ZCODE_CREDENTIALS_FILE 让其拉起的 Agent 读写同一文件。
+// 改用自有凭据库，并通过 LING_CREDENTIALS_FILE 让其拉起的 Agent 读写同一文件。
 describe("shared ZCode credentials path", () => {
-  const credentialsFileEnv = "ZCODE_CREDENTIALS_FILE";
+  const credentialsFileEnv = "LING_CREDENTIALS_FILE";
 
   it("uses the host-assigned credentials file before the data base dir", () => {
     const assigned = join(tmpdir(), "zcode-server-root", "credentials", "credentials.json");
     expect(
       resolveSharedZCodeCredentialsPath({
-        env: { [credentialsFileEnv]: assigned, ZCODE_DATA_BASE_DIR: join(tmpdir(), "other") },
+        env: { [credentialsFileEnv]: assigned, LING_DATA_BASE_DIR: join(tmpdir(), "other") },
       }),
     ).toBe(assigned);
   });
@@ -404,7 +404,7 @@ describe("shared ZCode credentials path", () => {
     const filePath = join(tmpdir(), "explicit", "credentials.json");
     const env = { [credentialsFileEnv]: assigned };
     expect(resolveSharedZCodeCredentialsPath({ baseDir, env })).toBe(
-      join(baseDir, ".zcode", "v2", "credentials.json"),
+      join(baseDir, ".ling", "v2", "credentials.json"),
     );
     expect(resolveSharedZCodeCredentialsPath({ baseDir, env, filePath })).toBe(filePath);
   });
@@ -413,9 +413,9 @@ describe("shared ZCode credentials path", () => {
     const dataBaseDir = join(tmpdir(), "zcode-data-base");
     expect(
       resolveSharedZCodeCredentialsPath({
-        env: { [credentialsFileEnv]: "  ", ZCODE_DATA_BASE_DIR: dataBaseDir },
+        env: { [credentialsFileEnv]: "  ", LING_DATA_BASE_DIR: dataBaseDir },
       }),
-    ).toBe(join(dataBaseDir, ".zcode", "v2", "credentials.json"));
+    ).toBe(join(dataBaseDir, ".ling", "v2", "credentials.json"));
   });
 
   it("rejects a relative host-assigned file instead of resolving it against cwd", () => {
@@ -428,7 +428,7 @@ describe("shared ZCode credentials path", () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-auth-assigned-file-"));
     const assigned = join(dir, "server", "credentials", "credentials.json");
     const dataBaseDir = join(dir, "home");
-    const env = { ...TEST_ENV, [credentialsFileEnv]: assigned, ZCODE_DATA_BASE_DIR: dataBaseDir };
+    const env = { ...TEST_ENV, [credentialsFileEnv]: assigned, LING_DATA_BASE_DIR: dataBaseDir };
     try {
       await mkdir(join(dir, "server", "credentials"), { recursive: true });
       const store = createSharedZCodeCredentialStore({ env });
@@ -440,7 +440,7 @@ describe("shared ZCode credentials path", () => {
       );
       expect(JSON.parse(await readFile(assigned, "utf-8"))).toHaveProperty("zcodejwttoken");
       await expect(
-        stat(join(dataBaseDir, ".zcode", "v2", "credentials.json")),
+        stat(join(dataBaseDir, ".ling", "v2", "credentials.json")),
       ).rejects.toMatchObject({ code: "ENOENT" });
     } finally {
       await rm(dir, { force: true, recursive: true });
@@ -772,8 +772,8 @@ describe("Coding Plan API key resolver", () => {
     });
   });
 
-  it("uses bigmodel.cn for BigModel API key resolution when ZCODE_ENV=test", async () => {
-    vi.stubEnv("ZCODE_ENV", "test");
+  it("uses bigmodel.cn for BigModel API key resolution when LING_ENV=test", async () => {
+    vi.stubEnv("LING_ENV", "test");
     const httpClient = new FakeHttpClient([
       customerInfoResponse(),
       jsonResponse({
@@ -841,8 +841,8 @@ describe("BigModel OAuth client", () => {
     );
   });
 
-  it("uses bigmodel.cn for authorize URL when ZCODE_ENV=test", () => {
-    vi.stubEnv("ZCODE_ENV", "test");
+  it("uses bigmodel.cn for authorize URL when LING_ENV=test", () => {
+    vi.stubEnv("LING_ENV", "test");
     const httpClient = new FakeHttpClient([]);
     const client = createBigmodelOAuthClient({
       appSecret: "test-secret",
@@ -857,8 +857,8 @@ describe("BigModel OAuth client", () => {
     expect(authorizeUrl).toContain("https://bigmodel.cn/login?");
   });
 
-  it("uses bigmodel.cn for token exchange when ZCODE_ENV=test", async () => {
-    vi.stubEnv("ZCODE_ENV", "test");
+  it("uses bigmodel.cn for token exchange when LING_ENV=test", async () => {
+    vi.stubEnv("LING_ENV", "test");
     const httpClient = new FakeHttpClient([
       jsonResponse({
         data: {

@@ -22,14 +22,14 @@ function writeLog(level: "info" | "warn" | "error", message: string, fields: unk
 
 async function resolveHelper(): Promise<string> {
   const resources = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath;
-  const candidates = process.env.ZCODE_RUNTIME_HOST_PATH
-    ? [process.env.ZCODE_RUNTIME_HOST_PATH]
+  const candidates = process.env.LING_RUNTIME_HOST_PATH
+    ? [process.env.LING_RUNTIME_HOST_PATH]
     : [
         ...(resources ? [join(resources, "tools/runtime-host/zcode-runtime-host.exe")] : []),
-        ...(process.env.ZCODE_SERVER_RUNTIME_ROOT
+        ...(process.env.LING_SERVER_RUNTIME_ROOT
           ? [
               join(
-                process.env.ZCODE_SERVER_RUNTIME_ROOT,
+                process.env.LING_SERVER_RUNTIME_ROOT,
                 "tools/runtime-host/zcode-runtime-host.exe",
               ),
             ]

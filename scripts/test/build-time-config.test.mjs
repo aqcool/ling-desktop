@@ -24,7 +24,7 @@ test("没有私有默认配置也没有环境变量时自动更新关闭", async
 
 test("私有默认配置启用自动更新", async () => {
   const defaultsPath = await writeDefaults("defaults.json", {
-    ZCODE_AUTO_UPDATE: "1",
+    LING_AUTO_UPDATE: "1",
   });
   assert.deepEqual(await resolveBuildTimeConfig({}, { defaultsPath }), {
     autoUpdateEnabled: true,
@@ -33,11 +33,11 @@ test("私有默认配置启用自动更新", async () => {
 
 test("环境变量优先于私有默认配置，显式空字符串关闭单项能力", async () => {
   const defaultsPath = await writeDefaults("override.json", {
-    ZCODE_AUTO_UPDATE: "true",
+    LING_AUTO_UPDATE: "true",
   });
   const config = await resolveBuildTimeConfig(
     {
-      ZCODE_AUTO_UPDATE: "0",
+      LING_AUTO_UPDATE: "0",
     },
     { defaultsPath },
   );
@@ -57,7 +57,7 @@ test("define 以 JSON 字面量注入", () => {
       autoUpdateEnabled: true,
     }),
     {
-      __ZCODE_AUTO_UPDATE_ENABLED__: "true",
+      __LING_AUTO_UPDATE_ENABLED__: "true",
     },
   );
 });

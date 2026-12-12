@@ -33,7 +33,7 @@ window.setTimeout = ((run: () => void, ms?: number, ...args: unknown[]) => {
   return nativeSetTimeout(run, ms, ...args);
 }) as typeof window.setTimeout;
 window.addEventListener("message", (event) => {
-  if (event.data?.type === "zcode:plugin-sandbox-ports")
+  if (event.data?.type === "ling:plugin-sandbox-ports")
     for (const handler of ports) handler({ ...event.data, port: event.ports[0] });
   if (event.data?.type === "fixture-notification")
     for (const handler of states) handler(event.data.payload);
@@ -111,12 +111,12 @@ void (async () => {
       opened.push(url);
     },
     pluginSandbox: {
-      supportsRetainedMove: window.zcodePluginSandbox?.supportsRetainedMove,
-      copyImage: (request) => window.zcodePluginSandbox!.copyImage!(request),
+      supportsRetainedMove: window.lingPluginSandbox?.supportsRetainedMove,
+      copyImage: (request) => window.lingPluginSandbox!.copyImage!(request),
       getOwnerWebContentsId: () => harness.owner(),
       disposeSandbox: (id: string, init: number) => harness.dispose(id, init),
       async consumeUserGesture(sandboxId: string) {
-        const allowed = await window.zcodePluginSandbox!.consumeUserGesture(sandboxId);
+        const allowed = await window.lingPluginSandbox!.consumeUserGesture(sandboxId);
         gesturePending = true;
         await gestureGate?.promise;
         gesturePending = false;

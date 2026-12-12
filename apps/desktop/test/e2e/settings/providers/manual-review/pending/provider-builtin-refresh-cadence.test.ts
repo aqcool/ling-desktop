@@ -47,7 +47,7 @@ describe("models.dev 目录自动刷新", () => {
       const root = join(paths.workspace, ".zcode-e2e", "builtin-cadence");
       await mkdir(root, { recursive: true });
       const artifacts = join(
-        process.env.ZCODE_E2E_ARTIFACT_DIR || join(process.cwd(), ".e2e-artifacts"),
+        process.env.LING_E2E_ARTIFACT_DIR || join(process.cwd(), ".e2e-artifacts"),
         "provider-builtin-refresh-cadence",
       );
       await mkdir(artifacts, { recursive: true });

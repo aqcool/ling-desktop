@@ -54,7 +54,7 @@ const { app, BrowserWindow } = require("electron");
 const { join } = require("node:path");
 const { pathToFileURL } = require("node:url");
 const __APP_MAIN_DIR__ = ${JSON.stringify(mainDir)};
-const APP_NAVIGATION_IPC = "zcode:app-control-navigation";
+const APP_NAVIGATION_IPC = "ling:app-control-navigation";
 const surfaces = new WeakMap();
 ${production}
 

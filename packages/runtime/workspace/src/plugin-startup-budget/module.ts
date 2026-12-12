@@ -38,7 +38,7 @@ export function createPluginStartupBudget(
     budget?.expired.resolve();
     options.onTimeout(
       Object.assign(new Error("Plugin startup timed out"), {
-        code: "ZCODE_PLUGIN_STARTUP_TIMEOUT",
+        code: "LING_PLUGIN_STARTUP_TIMEOUT",
       }),
     );
   }

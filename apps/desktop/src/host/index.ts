@@ -1,6 +1,6 @@
 import { resolvePreinstalledToolsRelease } from "@ling/shared/preinstalled-tools";
 import { resolvePreinstalledToolsBinDir } from "@ling/shared/preinstalled-tools/node";
-import { ZCODE_PRODUCT_FLAVOR, resolveZCodeRuntimeEnv } from "@ling/shared";
+import { LING_PRODUCT_FLAVOR, resolveZCodeRuntimeEnv } from "@ling/shared";
 import { normalizeRemoteConnectionError, sanitizeRemoteConnectionLog } from "@ling/shared";
 import { createCredentialCipherBridge } from "@ling/shared/credential-security";
 import { join } from "node:path";
@@ -232,7 +232,7 @@ const hostRemoteMediaRequestLimiter = {
   getState: () => ({ active: activeRemoteMediaRequests, limit: 4 }),
 };
 const remoteMediaRangePreviewEnabled =
-  process.env["ZCODE_REMOTE_MEDIA_RANGE_PREVIEW_ENABLED"] !== "0";
+  process.env["LING_REMOTE_MEDIA_RANGE_PREVIEW_ENABLED"] !== "0";
 
 type RemoteAssetDirs = import("./windowRemoteConnectionRegistry.js").WindowRemoteAssetDirs;
 
@@ -245,7 +245,7 @@ const hostNetworkCapture = createHostNetworkCapture(parentPort);
 
 // 进程检索体验优化：host 由 utilityProcess 拉起时外壳仍是 Electron Helper，
 // 这里根据 main 传入的窗口 label 补一层稳定的 zcode-* title，方便系统进程列表过滤。
-process.title = formatZCodeHostProcessName(process.env["ZCODE_PROCESS_LABEL"]);
+process.title = formatZCodeHostProcessName(process.env["LING_PROCESS_LABEL"]);
 
 type HostLogLevel = "info" | "warn" | "error";
 
@@ -2977,7 +2977,7 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
                 dataRoot: getZCodeDataRootDir(),
                 release: resolvePreinstalledToolsRelease({
                   runtimeEnv: resolveZCodeRuntimeEnv(process.env),
-                  productFlavor: ZCODE_PRODUCT_FLAVOR,
+                  productFlavor: LING_PRODUCT_FLAVOR,
                 }),
               }),
               onAppControlServiceCreated: (handle) => {
@@ -3312,7 +3312,7 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
           projects: services.get(IProjectService),
           // 能力 models.list（§18.1 H9）：与输入框模型选择器同一份视图。
           modelSelection: services.get(IModelSelectionService),
-          // 授权记录与审计（§17.7、§17.8）：~/.zcode/v2/extensions，只由扩展门面读写。
+          // 授权记录与审计（§17.7、§17.8）：~/.ling/v2/extensions，只由扩展门面读写。
           dataDir: join(getAppConfigDir(), "extensions"),
           postToMain: (message) => parentPort.postMessage(message),
         });

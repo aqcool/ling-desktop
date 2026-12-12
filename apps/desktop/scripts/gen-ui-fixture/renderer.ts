@@ -8,7 +8,7 @@ const harness = (window as any).harness;
 let portListener: ((event: PluginSandboxPortsEvent) => void) | undefined;
 let stateListener: ((event: GenUiStateChange) => void) | undefined;
 window.addEventListener("message", (event) => {
-  if (event.data?.type === "zcode:plugin-sandbox-ports")
+  if (event.data?.type === "ling:plugin-sandbox-ports")
     portListener?.({ ...event.data, port: event.ports[0] });
   if (event.data?.type === "fixture-notification") stateListener?.(event.data.payload);
 });
@@ -80,8 +80,8 @@ void (async () => {
         return prompt;
       },
       platform: {
-        supportsRetainedMove: window.zcodePluginSandbox?.supportsRetainedMove,
-        copyImage: (request) => window.zcodePluginSandbox!.copyImage!(request),
+        supportsRetainedMove: window.lingPluginSandbox?.supportsRetainedMove,
+        copyImage: (request) => window.lingPluginSandbox!.copyImage!(request),
         getOwnerWebContentsId: () => harness.owner(),
         disposeSandbox: (id, init) => harness.dispose(id, init),
         consumeUserGesture: () => harness.gesture(),

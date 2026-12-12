@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { HttpClientPort, HttpClientRequest, HttpClientResponse } from "@ling/contracts";
 import {
-  SHARED_ZCODE_CREDENTIAL_KEYS,
+  SHARED_LING_CREDENTIAL_KEYS,
   createSharedZCodeCredentialStore,
 } from "@ling/adapters/auth";
 import { BUILTIN_MODEL_PROVIDER_IDS } from "@ling/shared";
@@ -24,8 +24,8 @@ import {
 } from "../src/auth-login.js";
 
 const TEST_ENV = {
-  ZCODE_CREDENTIAL_SECRET: "bootstrap-test-secret",
-  ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: fileURLToPath(
+  LING_CREDENTIAL_SECRET: "bootstrap-test-secret",
+  LING_BUILTIN_PROVIDER_CONFIG_FILE: fileURLToPath(
     new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
   ),
 };
@@ -89,7 +89,7 @@ describe("ZCode CLI login", () => {
         code: "auth_failed",
       });
 
-      expect(httpClient.requests[0]?.url).toBe("https://zcode.z.ai/api/v1/oauth/cli/init");
+      expect(httpClient.requests[0]?.url).toBe("https://ling.app/api/v1/oauth/cli/init");
       // 登录失败前也会读取并迁移凭据，必须确实使用此测试的临时文件。
       const persisted = JSON.parse(await readFile(filePath, "utf8"));
       expect(persisted.fixture).toMatch(/^enc:v2:env:/);
@@ -225,10 +225,10 @@ describe("ZCode CLI login", () => {
           name: "Alice",
         },
       });
-      expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken)).toBe(
+      expect(await credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken)).toBe(
         "zai-access-token",
       );
-      expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.zcodeJwtToken)).toBe(
+      expect(await credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.zcodeJwtToken)).toBe(
         "jwt-token",
       );
       expect(
@@ -285,8 +285,8 @@ describe("ZCode CLI login", () => {
       const result = await logoutZCodeCli({ credentialStore, env: TEST_ENV });
 
       expect(result.credentialsPath).toBe(credentialStore.filePath);
-      expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken)).toBeNull();
-      expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider)).toBeNull();
+      expect(await credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken)).toBeNull();
+      expect(await credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.activeProvider)).toBeNull();
       expect(
         await credentialStore.load(
           standaloneAccountIdentityCredentialKey(
@@ -310,7 +310,7 @@ describe("ZCode CLI login", () => {
     });
     try {
       await credentialStore.saveMany({
-        [SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken]: "valid-oauth",
+        [SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken]: "valid-oauth",
         [standaloneAccountIdentityCredentialKey(providerId)]: "user",
         ...(source ? { [standaloneAccountAuthSourceCredentialKey(providerId)]: source } : {}),
       });
@@ -320,7 +320,7 @@ describe("ZCode CLI login", () => {
       await expect(logoutZCodeCli({ credentialStore, env: TEST_ENV })).resolves.toMatchObject({
         credentialsPath: credentialStore.filePath,
       });
-      expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken)).toBeNull();
+      expect(await credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken)).toBeNull();
       expect(
         await credentialStore.load(standaloneAccountIdentityCredentialKey(providerId)),
       ).toBeNull();
@@ -381,7 +381,7 @@ describe("ZCode CLI login", () => {
         credentialStore,
         env: {
           ...TEST_ENV,
-          ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: zcodeBuiltinProviderConfigPath,
+          LING_BUILTIN_PROVIDER_CONFIG_FILE: zcodeBuiltinProviderConfigPath,
         },
         personalProviderConfigPath,
         providerId: "bigmodel",
@@ -397,7 +397,7 @@ describe("ZCode CLI login", () => {
           credentialStore,
           env: {
             ...TEST_ENV,
-            ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: zcodeBuiltinProviderConfigPath,
+            LING_BUILTIN_PROVIDER_CONFIG_FILE: zcodeBuiltinProviderConfigPath,
           },
         }),
       ).resolves.toBe(true);
@@ -475,7 +475,7 @@ describe("ZCode CLI login", () => {
           await unlock();
           unlock = undefined;
           expect(await pending).toMatchObject({
-            error: { code: "ZCODE_CREDENTIAL_STORE_CHANGED" },
+            error: { code: "LING_CREDENTIAL_STORE_CHANGED" },
           });
           expect(await readFile(credentialStore.filePath, "utf8")).toBe("{}");
           expect(await readFile(personalProviderConfigPath, "utf8")).toBe(original);
@@ -606,13 +606,13 @@ describe("ZCode CLI login", () => {
           expect(completion).toMatchObject({
             error: {
               code: pauseAt === "config-lock" ? "config_update_failed" : "credential_write_failed",
-              cause: { code: "ZCODE_CREDENTIAL_STORE_CHANGED" },
+              cause: { code: "LING_CREDENTIAL_STORE_CHANGED" },
             },
           });
           expect(await readFile(credentialStore.filePath, "utf8")).toBe("{}");
           expect(await readFile(personalProviderConfigPath, "utf8")).toBe(originalConfig);
           await expect(loginZCodeCli(options())).resolves.toMatchObject({ providerId });
-          expect(await credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider)).toBe(
+          expect(await credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.activeProvider)).toBe(
             providerId,
           );
           expect(await readFile(personalProviderConfigPath, "utf8")).not.toBe(originalConfig);

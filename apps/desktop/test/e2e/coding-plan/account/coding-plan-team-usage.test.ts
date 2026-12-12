@@ -35,7 +35,7 @@ import { skipOccupationOnboardingIfPresent } from "#e2e/helpers/occupation-onboa
 
 // 修复原因：WDIO 为每个 run 注入隔离 HOME，但 os.homedir() 在 Node 进程中不会
 // 随环境变量动态变化。沿用 homedir() 会把场景设置和 provider seed 写到开发机的
-// ~/.zcode，Electron 读取的却是本轮隔离 HOME；同时新版 Personal Config 文件名是
+// ~/.ling，Electron 读取的却是本轮隔离 HOME；同时新版 Personal Config 文件名是
 // provider_config.json，不是旧的 config.json。统一复用 desktop-app 的路径合同，确保
 // 测试写入和应用读取的是同一份 fixture。
 const E2E_APP_DATA_PATHS = getE2EAppDataPaths();
@@ -88,7 +88,7 @@ describe("Team Plan 设置与使用统计 E2E", () => {
   it("CTP-13: Start balance 限流显示重试，恢复后展示套餐", async function () {
     this.timeout(120000);
     const evidenceDir =
-      process.env.ZCODE_E2E_ARTIFACT_DIR || join(process.cwd(), ".e2e-artifacts", "coding-plan");
+      process.env.LING_E2E_ARTIFACT_DIR || join(process.cwd(), ".e2e-artifacts", "coding-plan");
     await mkdir(evidenceDir, { recursive: true });
     await prepareScenario(
       "personalOnly",
@@ -335,7 +335,7 @@ describe("Team Plan 设置与使用统计 E2E", () => {
             return probe.samples as { client: number; scroll: number }[];
           });
           await writeFile(
-            join(process.env.ZCODE_E2E_ARTIFACT_DIR!, `provider-width-${width}-${theme}.json`),
+            join(process.env.LING_E2E_ARTIFACT_DIR!, `provider-width-${width}-${theme}.json`),
             JSON.stringify(samples, null, 2),
           );
           expect(samples.length).toBeGreaterThan(0);
@@ -398,13 +398,13 @@ describe("Team Plan 设置与使用统计 E2E", () => {
             providerId: process.env.E2E_PROVIDER_ID,
           });
           await browser.saveScreenshot(
-            join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "logout-" + width + "-" + theme + ".png"),
+            join(process.env.LING_E2E_ARTIFACT_DIR!, "logout-" + width + "-" + theme + ".png"),
           );
         }
     } finally {
       const diagnostic = await browser.execute(() => (window as any).__logoutBoundaryAuth?.());
       await writeFile(
-        join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "logout-boundary.json"),
+        join(process.env.LING_E2E_ARTIFACT_DIR!, "logout-boundary.json"),
         JSON.stringify({ auth: diagnostic, source: await readComposerTeamUsageSource() }),
       );
       await browser.execute(async () => {
@@ -486,7 +486,7 @@ describe("Team Plan 设置与使用统计 E2E", () => {
           );
           expect(trace.length).toBeGreaterThan(0);
           await writeFile(
-            join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "connection-" + mode + ".json"),
+            join(process.env.LING_E2E_ARTIFACT_DIR!, "connection-" + mode + ".json"),
             JSON.stringify(trace, null, 2),
           );
           if (mode === "cas")
@@ -508,7 +508,7 @@ describe("Team Plan 设置与使用统计 E2E", () => {
             };
           });
           await writeFile(
-            join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "boundary-" + mode + ".json"),
+            join(process.env.LING_E2E_ARTIFACT_DIR!, "boundary-" + mode + ".json"),
             JSON.stringify(diagnostics, null, 2),
           );
           await browser.execute((mode) => {
@@ -590,7 +590,7 @@ describe("Team Plan 设置与使用统计 E2E", () => {
             ),
           ).toBe(true);
           await writeFile(
-            join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "connection-retry-no-event.json"),
+            join(process.env.LING_E2E_ARTIFACT_DIR!, "connection-retry-no-event.json"),
             JSON.stringify(trace, null, 2),
           );
           await browser.execute(() => (window as any).__connectionBoundaryProbe.restore());
@@ -738,7 +738,7 @@ describe("Team Plan 设置与使用统计 E2E", () => {
     await team.waitForDisplayed({ timeout: 10000 });
     expect(await $('[aria-label="BigModel Unavailable Team"]').isExisting()).toBe(false);
     await browser.saveScreenshot(
-      join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "composer-connections-before.png"),
+      join(process.env.LING_E2E_ARTIFACT_DIR!, "composer-connections-before.png"),
     );
     await team.click();
     await browser.waitUntil(
@@ -763,7 +763,7 @@ describe("Team Plan 设置与使用统计 E2E", () => {
       return probe.samples;
     });
     await writeFile(
-      join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "composer-switch-state.json"),
+      join(process.env.LING_E2E_ARTIFACT_DIR!, "composer-switch-state.json"),
       JSON.stringify(samples, null, 2),
     );
     expect(samples.some((sample) => (sample as { loading?: boolean }).loading)).toBe(true);
@@ -793,7 +793,7 @@ describe("Team Plan 设置与使用统计 E2E", () => {
       projectId: "proj-team-a",
     });
     await browser.saveScreenshot(
-      join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "composer-connections-team.png"),
+      join(process.env.LING_E2E_ARTIFACT_DIR!, "composer-connections-team.png"),
     );
     const personal = $(
       `[data-model-provider-key="registry-provider:${BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan}"]`,
@@ -910,7 +910,7 @@ describe("Team Plan 设置与使用统计 E2E", () => {
         return { count: probe.count, samples: probe.samples };
       });
       await writeFile(
-        join(process.env.ZCODE_E2E_ARTIFACT_DIR!, `connection-loading-${direction}.json`),
+        join(process.env.LING_E2E_ARTIFACT_DIR!, `connection-loading-${direction}.json`),
         JSON.stringify(probe, null, 2),
       );
       expect(probe.count).toBe(2);
@@ -977,7 +977,7 @@ describe("Team Plan 设置与使用统计 E2E", () => {
       expect(await $('[role="alert"]').isExisting()).toBe(false);
       const after = await readSettings();
       await writeFile(
-        join(process.env.ZCODE_E2E_ARTIFACT_DIR!, `connection-effective-${target}.json`),
+        join(process.env.LING_E2E_ARTIFACT_DIR!, `connection-effective-${target}.json`),
         JSON.stringify(
           {
             before: {
@@ -1052,7 +1052,7 @@ describe("Team Plan 设置与使用统计 E2E", () => {
     const after = await readSettings();
     const label = await connection.getText();
     await writeFile(
-      join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "connection-other-window-team.json"),
+      join(process.env.LING_E2E_ARTIFACT_DIR!, "connection-other-window-team.json"),
       JSON.stringify(
         { teamA, afterClick, teamB, label, updatedAt: after.providerFamilyDomainUpdatedAt },
         null,
@@ -1116,7 +1116,7 @@ describe("Team Plan 设置与使用统计 E2E", () => {
       await browser.keys("Home");
       expect(await $('[data-testid="composer-provider-loading"]').isExisting()).toBe(false);
       await writeFile(
-        join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "reasoning-read-menu.json"),
+        join(process.env.LING_E2E_ARTIFACT_DIR!, "reasoning-read-menu.json"),
         JSON.stringify(
           await browser.execute(() => ({
             config: (document.querySelector('[data-testid="v4-model-config"]') as HTMLElement)
@@ -1946,7 +1946,7 @@ async function clearUsageEntitlementCache() {
   // 导致下一次打开 Usage 页时 Coding Plan tab 被误判为不存在。
   try {
     await browser.execute(() => {
-      const prefix = "zcode:usage-entitlement:";
+      const prefix = "ling:usage-entitlement:";
       for (const key of Object.keys(window.localStorage)) {
         if (key.startsWith(prefix)) {
           window.localStorage.removeItem(key);
@@ -2691,9 +2691,9 @@ async function readMockRequests(): Promise<MockRequest[]> {
 }
 
 function getMockBaseUrl() {
-  const baseUrl = process.env.ZCODE_E2E_CODING_PLAN_MOCK_URL?.trim();
+  const baseUrl = process.env.LING_E2E_CODING_PLAN_MOCK_URL?.trim();
   if (!baseUrl) {
-    throw new Error("ZCODE_E2E_CODING_PLAN_MOCK_URL 未配置");
+    throw new Error("LING_E2E_CODING_PLAN_MOCK_URL 未配置");
   }
   return baseUrl;
 }

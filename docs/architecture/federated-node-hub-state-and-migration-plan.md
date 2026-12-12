@@ -35,15 +35,15 @@
 3. 自定义分组当前存于单个 `tasks-index.sqlite` 的
    `task_groups / task_group_members / task_group_view_node_orders`，排序是用户显式顺序，
    不是时间排序；当前 Grouped 视图明确不聚合 remote endpoint。
-4. App 模型配置权威文件为 `~/.zcode/v2/config.json`。当前 Provider metadata、Base URL 和
+4. App 模型配置权威文件为 `~/.ling/v2/config.json`。当前 Provider metadata、Base URL 和
    自定义 API Key 仍混在同一配置 / registry snapshot 中。
 5. SSH / WSL 当前是混合权威：
    - 文件、Git、Terminal、Agent、Task、Skills、Plugins 在远端；
    - Settings、Credential、Model Provider 在 Desktop；
    - Subagent 设置服务仍在 Desktop，但远端 CLI runtime 实际读取远端定义和状态，存在事实源分裂。
 6. 旧 SSH Task 数据实际同时落在目标机的两套数据库：
-   - `~/.zcode/v2/tasks-index.sqlite`
-   - `~/.zcode/cli/db/db.sqlite`
+   - `~/.ling/v2/tasks-index.sqlite`
+   - `~/.ling/cli/db/db.sqlite`
 7. 旧 SSH workspace key 的格式为：
 
 ```text
@@ -237,7 +237,7 @@ MVP 可以让 Node Core、Hub Core 和 HTTP Gateway 同处一个 Node.js 进程�
 | per-window Remote Host                    | 窗口级 SSH / WSL pool，Docker dedicated         | app-wide Hub connector pool                               |
 | Desktop Main mobile bridge                | relay frame 接到某个窗口已有 Host               | relay device transport 接到 Hub logical attachment        |
 
-当前 Browser Web 只读取一个 `ZCODE_SERVER_WORKSPACE`，不能管理动态 workspace catalog；普通 Web
+当前 Browser Web 只读取一个 `LING_SERVER_WORKSPACE`，不能管理动态 workspace catalog；普通 Web
 也不能完整处理长文本临时附件。目标 Hub / Workspace Registry 和 Resource Store 必须先补齐这些合同，
 再开放跨 Node Web 管理，不能只把 UI 入口显示出来。
 
@@ -866,16 +866,16 @@ GlobalTaskRef      = { nodeId, workspaceId, taskId }
 
 ```text
 目标 Node
-├─ ~/.zcode/v2/tasks-index.sqlite
+├─ ~/.ling/v2/tasks-index.sqlite
 │  ├─ tasks
 │  ├─ task_group_members
 │  ├─ task_group_view_node_orders
 │  ├─ task_group_workspace_bootstraps
 │  ├─ automations
 │  └─ automation_runs
-├─ ~/.zcode/cli/db/db.sqlite
+├─ ~/.ling/cli/db/db.sqlite
 │  └─ session.workspace_id
-├─ ~/.zcode/v2/sessions/<legacyWorkspaceHash>/
+├─ ~/.ling/v2/sessions/<legacyWorkspaceHash>/
 ├─ workspace config / provider isolation hash directories
 └─ Hub / Desktop lastWorkspaceSession 与 connection credentials
 ```

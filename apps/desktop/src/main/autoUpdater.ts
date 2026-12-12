@@ -13,7 +13,7 @@ const LINUX_SUDO_PROBE_TIMEOUT_MS = 3_000;
 import {
   DEFAULT_LOCALE,
   PlatformChannels,
-  ZCODE_VERSION,
+  LING_VERSION,
   desktopMenuMessageIds,
   formatDesktopMenuMessage,
   getDesktopMenuMessage,
@@ -35,11 +35,11 @@ import {
 export const CHECK_FOR_UPDATE_MENU_ID = "check-for-update";
 const AUTO_UPDATE_POLL_INTERVAL_MS = 15 * 60 * 1000;
 const AUTO_UPDATE_VISIBLE_POLL_INTERVAL_MS = 2 * 60 * 1000;
-const UPDATE_FEED_URL_ENV = "ZCODE_UPDATE_FEED_URL";
+const UPDATE_FEED_URL_ENV = "LING_UPDATE_FEED_URL";
 const UPDATE_FEED_URL_SWITCH = "--zcode-update-feed-url";
-const DEV_AUTO_UPDATE_ENV = "ZCODE_AUTO_UPDATE_DEV";
+const DEV_AUTO_UPDATE_ENV = "LING_AUTO_UPDATE_DEV";
 const DEV_AUTO_UPDATE_SWITCH = "--zcode-auto-update-dev";
-const DEV_AUTO_UPDATE_VERSION_ENV = "ZCODE_AUTO_UPDATE_DEV_VERSION";
+const DEV_AUTO_UPDATE_VERSION_ENV = "LING_AUTO_UPDATE_DEV_VERSION";
 const DEV_AUTO_UPDATE_VERSION_SWITCH = "--zcode-auto-update-dev-version";
 let readyUpdateVersion: string | null = null;
 let readyUpdateReleaseNotes: PostUpdateReleaseNotesPayload | null = null;
@@ -195,7 +195,7 @@ function resolveDevAutoUpdateVersion(): string | null {
   const configuredVersion =
     process.env[DEV_AUTO_UPDATE_VERSION_ENV]?.trim() ||
     readCommandLineSwitchValue(DEV_AUTO_UPDATE_VERSION_SWITCH)?.trim() ||
-    ZCODE_VERSION;
+    LING_VERSION;
   const parsed = semver.parse(configuredVersion);
   if (!parsed) {
     logger.warn(`[auto-update] ignore invalid dev update version=${configuredVersion}`);
@@ -2184,7 +2184,7 @@ async function checkForLingInstaller(targetWindow: BrowserWindow) {
   };
   setAutoUpdaterMenuState({ kind: "checking", enabled: false });
   try {
-    const currentVersion = app.isPackaged ? app.getVersion() : ZCODE_VERSION || app.getVersion();
+    const currentVersion = app.isPackaged ? app.getVersion() : LING_VERSION || app.getVersion();
     const channel = await resolveUpdateReleaseChannel(autoUpdaterSettingService);
     const installer = await findLingInstaller(currentVersion, channel);
     if (!installer) {

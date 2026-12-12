@@ -1,6 +1,6 @@
 // PLM-EXT-P2B：插件入口——主导航 nav.primary 与文件查看器 file.viewer（docs/plugins/extension-host.md §16.3–§16.5）。
 // 隔离 HOME：两个纯 JS fixture 插件（test/e2e/fixtures/fs/plugins/plugin-extension-entries/）复制到 E2E HOME，
-// 经 ~/.zcode/cli/config.json 的 plugins.dirs 加载：
+// 经 ~/.ling/cli/config.json 的 plugins.dirs 加载：
 // - e2e-ext-entries（扩展）：nav.primary 的 view 条目，file.viewer 为 .E2EVIEW（大写，验证大小写不敏感）打开视图。
 // - e2e-mcp-viewer（只有 MCP App）：nav.primary 的 surface 条目，file.viewer 为 .e2edoc 打开页面并调 open_document。
 // 正式会话用 replay 创建：提示词带 upstream-e2e-ok，命中 plugin-extension-entries.json 的 plugin-extension-entries-1。
@@ -176,9 +176,9 @@ async function readMcpPanelPages(): Promise<Array<Record<string, string>>> {
   return (await browser.electron.execute(async (electron) => {
     const pages: Array<Record<string, string>> = [];
     for (const guest of electron.webContents.getAllWebContents()) {
-      if (guest.isDestroyed() || !guest.getURL().startsWith("zcode-sandbox://")) continue;
+      if (guest.isDestroyed() || !guest.getURL().startsWith("ling-sandbox://")) continue;
       for (const frame of guest.mainFrame.framesInSubtree) {
-        if (!frame.url.startsWith("zcode-sandbox://plugin-")) continue;
+        if (!frame.url.startsWith("ling-sandbox://plugin-")) continue;
         const dataset = (await frame
           .executeJavaScript(
             `document.querySelector("h1")?.textContent === "E2E MCP panel" ? { ...document.body.dataset } : null`,
@@ -315,7 +315,7 @@ async function stopExtensionHost(): Promise<string> {
 describe("PLM-EXT-P2B 插件入口：主导航与文件查看器", () => {
   after(async () => {
     await writeFile(
-      join(process.env.ZCODE_E2E_ARTIFACT_DIR ?? process.cwd(), "plm-ext-p2b-evidence.json"),
+      join(process.env.LING_E2E_ARTIFACT_DIR ?? process.cwd(), "plm-ext-p2b-evidence.json"),
       JSON.stringify(evidence, null, 2),
     ).catch(() => undefined);
     await clearAppData();

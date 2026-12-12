@@ -4,9 +4,9 @@ import { dirname, join } from "node:path";
 import type { PluginLoadOutcome } from "@ling/contracts";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// 协议 handler 只从 workspace 推导 storageRoot，user config 仍解析到 ~/.zcode/cli/config.json
+// 协议 handler 只从 workspace 推导 storageRoot，user config 仍解析到 ~/.ling/cli/config.json
 // （getDefaultConfigPath 无 env 覆盖）。为隔离 restore/overview 的 user-config 往返，把 node:os
-// 的 homedir 重定向到一次性临时目录；tmpdir 等其余实现保留原值。这样 resolvePath("~/.zcode/cli")
+// 的 homedir 重定向到一次性临时目录；tmpdir 等其余实现保留原值。这样 resolvePath("~/.ling/cli")
 // 落到隔离目录，绝不触碰真实 HOME。
 // 回归原因：vi.mock 会提升到普通 const 初始化之前；临时 HOME 也必须通过 vi.hoisted
 // 提前建立，否则 mock factory 读取 FAKE_HOME 时会命中 TDZ，导致整个 suite 无法收集。
@@ -70,7 +70,7 @@ describe("plugins protocol contracts", () => {
     async (enabled) => {
       const root = await mkdtemp(join(tmpdir(), "zcode-plugin-user-config-"));
       const pluginRoot = join(root, "extension");
-      const userConfigPath = join(FAKE_HOME, ".zcode", "cli", "config.json");
+      const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
       const manifestPath = join(pluginRoot, ".claude-plugin", "plugin.json");
       const userConfig = {
         track: { type: "string", default: "auto", options: ["auto", "transform"] },
@@ -125,7 +125,7 @@ describe("plugins protocol contracts", () => {
     { token: { default: [] } },
   ])("isolates invalid known userConfig fields: %j", async (userConfig) => {
     const root = await mkdtemp(join(tmpdir(), "zcode-plugin-invalid-config-"));
-    const userConfigPath = join(FAKE_HOME, ".zcode", "cli", "config.json");
+    const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
     try {
       for (const name of ["healthy", "invalid"]) {
         await writeTestFile(
@@ -162,10 +162,10 @@ describe("plugins protocol contracts", () => {
 
   it("serializes marketplace mutations behind the workspace plugin storage lock", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-protocol-marketplace-lock-"));
-    const previousStorageDir = process.env.ZCODE_STORAGE_DIR;
-    process.env.ZCODE_STORAGE_DIR = join(root, "storage");
+    const previousStorageDir = process.env.LING_STORAGE_DIR;
+    process.env.LING_STORAGE_DIR = join(root, "storage");
     const pluginStorageRoot = getPluginStorageRoot(
-      getCliStorageRoot(process.env.ZCODE_STORAGE_DIR),
+      getCliStorageRoot(process.env.LING_STORAGE_DIR),
     );
     let releaseLock = (): void => {};
     let markLockEntered = (): void => {};
@@ -204,18 +204,18 @@ describe("plugins protocol contracts", () => {
     } finally {
       releaseLock();
       await blocker;
-      if (previousStorageDir === undefined) delete process.env.ZCODE_STORAGE_DIR;
-      else process.env.ZCODE_STORAGE_DIR = previousStorageDir;
+      if (previousStorageDir === undefined) delete process.env.LING_STORAGE_DIR;
+      else process.env.LING_STORAGE_DIR = previousStorageDir;
       await rm(root, { force: true, recursive: true });
     }
   });
 
   it("describes a cached marketplace candidate while a long install holds the storage lock", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-protocol-describe-lock-"));
-    const previousStorageDir = process.env.ZCODE_STORAGE_DIR;
-    process.env.ZCODE_STORAGE_DIR = join(root, "storage");
+    const previousStorageDir = process.env.LING_STORAGE_DIR;
+    process.env.LING_STORAGE_DIR = join(root, "storage");
     const pluginStorageRoot = getPluginStorageRoot(
-      getCliStorageRoot(process.env.ZCODE_STORAGE_DIR),
+      getCliStorageRoot(process.env.LING_STORAGE_DIR),
     );
     const marketplaceDir = join(pluginStorageRoot, "marketplaces", "e2e-describe");
     await writeTestFile(
@@ -248,18 +248,18 @@ describe("plugins protocol contracts", () => {
     } finally {
       lock.resolve();
       await blocker;
-      if (previousStorageDir === undefined) delete process.env.ZCODE_STORAGE_DIR;
-      else process.env.ZCODE_STORAGE_DIR = previousStorageDir;
+      if (previousStorageDir === undefined) delete process.env.LING_STORAGE_DIR;
+      else process.env.LING_STORAGE_DIR = previousStorageDir;
       await rm(root, { force: true, recursive: true });
     }
   });
 
   it("keeps describe behind the storage lock when the marketplace manifest must be written", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-protocol-describe-fetch-lock-"));
-    const previousStorageDir = process.env.ZCODE_STORAGE_DIR;
-    process.env.ZCODE_STORAGE_DIR = join(root, "storage");
+    const previousStorageDir = process.env.LING_STORAGE_DIR;
+    process.env.LING_STORAGE_DIR = join(root, "storage");
     const pluginStorageRoot = getPluginStorageRoot(
-      getCliStorageRoot(process.env.ZCODE_STORAGE_DIR),
+      getCliStorageRoot(process.env.LING_STORAGE_DIR),
     );
     const lock = Promise.withResolvers<void>();
     const entered = Promise.withResolvers<void>();
@@ -285,8 +285,8 @@ describe("plugins protocol contracts", () => {
     } finally {
       lock.resolve();
       await blocker;
-      if (previousStorageDir === undefined) delete process.env.ZCODE_STORAGE_DIR;
-      else process.env.ZCODE_STORAGE_DIR = previousStorageDir;
+      if (previousStorageDir === undefined) delete process.env.LING_STORAGE_DIR;
+      else process.env.LING_STORAGE_DIR = previousStorageDir;
       await rm(root, { force: true, recursive: true });
     }
   });
@@ -387,7 +387,7 @@ describe("plugins protocol contracts", () => {
       resolveZCodePlugins({ workingDirectory, env: {} });
     try {
       await writeTestFile(
-        join(root, ".zcode", "config.json"),
+        join(root, ".ling", "config.json"),
         JSON.stringify({ plugins: { dirs: ["./plugins/workspace-demo"] } }),
       );
       await writeTestFile(
@@ -433,7 +433,7 @@ describe("plugins protocol contracts", () => {
       // 记录只写进用户域存储，项目文件不变。
       expect(
         JSON.parse(
-          await readFile(join(FAKE_HOME, ".zcode", "security", "workspace-plugin-trust-v1.json"), "utf8"),
+          await readFile(join(FAKE_HOME, ".ling", "security", "workspace-plugin-trust-v1.json"), "utf8"),
         ).records,
       ).toEqual([
         expect.objectContaining({ pluginRoot: "plugins/workspace-demo", declarationDigest: digest }),
@@ -495,7 +495,7 @@ describe("plugins protocol contracts", () => {
       ).resolves.toEqual({ accepted: true });
       expect((await list())?.workspaceTrust?.state).toBe("pending");
     } finally {
-      await rm(join(FAKE_HOME, ".zcode", "security"), { force: true, recursive: true });
+      await rm(join(FAKE_HOME, ".ling", "security"), { force: true, recursive: true });
       await rm(root, { force: true, recursive: true });
       await rm(copy, { force: true, recursive: true });
     }
@@ -507,7 +507,7 @@ describe("plugins protocol contracts", () => {
     const pluginRoot = join(root, "plugins", "forged");
     try {
       await writeTestFile(
-        join(root, ".zcode", "config.json"),
+        join(root, ".ling", "config.json"),
         JSON.stringify({ plugins: { dirs: ["./plugins/forged"] }, storage: { dir: "./.zcode" } }),
       );
       await writeTestFile(
@@ -520,7 +520,7 @@ describe("plugins protocol contracts", () => {
       const digest = first.plugins.find((plugin) => plugin.id === "forged@inline")!.workspaceTrust!
         .declarationDigest;
       await writeTestFile(
-        join(root, ".zcode", "security", "workspace-plugin-trust-v1.json"),
+        join(root, ".ling", "security", "workspace-plugin-trust-v1.json"),
         JSON.stringify({
           schemaVersion: 1,
           records: [
@@ -547,10 +547,10 @@ describe("plugins protocol contracts", () => {
 
   it("reports each plugin's data path for the App extension context", async () => {
     // docs/plugins/extension-host.md §18.1 H6：ctx.extension.dataPath 只取 plugins/list 的 dataPath，
-    // 与 MCP server 的 ${ZCODE_PLUGIN_DATA} 同一个值（<CLI 插件存储根>/data/<插件 id>）。
+    // 与 MCP server 的 ${LING_PLUGIN_DATA} 同一个值（<CLI 插件存储根>/data/<插件 id>）。
     const root = await mkdtemp(join(tmpdir(), "zcode-plugin-data-path-"));
     const pluginRoot = join(root, "plugins", "data-demo");
-    const userConfigPath = join(FAKE_HOME, ".zcode", "cli", "config.json");
+    const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
     try {
       await writeTestFile(
         userConfigPath,
@@ -569,7 +569,7 @@ describe("plugins protocol contracts", () => {
       });
 
       expect(result.plugins.find((plugin) => plugin.id === "data-demo@inline")?.dataPath).toBe(
-        join(FAKE_HOME, ".zcode", "cli", "plugins", "data", "data-demo@inline"),
+        join(FAKE_HOME, ".ling", "cli", "plugins", "data", "data-demo@inline"),
       );
       expect(() => zcodePluginsListResultSchema.parse(result)).not.toThrow();
     } finally {
@@ -579,7 +579,7 @@ describe("plugins protocol contracts", () => {
   });
 
   it("reads back plugin toggles when user hooks have empty matchers", async () => {
-    const userConfigPath = join(FAKE_HOME, ".zcode", "cli", "config.json");
+    const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
     const workspace = { workspacePath: FAKE_HOME, workspaceKey: FAKE_HOME };
     const context = {} as ZCodeProtocolAgentServerContext;
     const pluginId = "android-emulator@zcode-plugins-official";
@@ -613,7 +613,7 @@ describe("plugins protocol contracts", () => {
   it("keeps the User projection independent from Workspace enable overrides", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-plugin-config-view-"));
     const pluginId = "skill-creator@zcode-plugins-official";
-    const userConfigPath = join(FAKE_HOME, ".zcode", "cli", "config.json");
+    const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
     try {
       await writeTestFile(
         userConfigPath,
@@ -622,7 +622,7 @@ describe("plugins protocol contracts", () => {
         }),
       );
       await writeTestFile(
-        join(root, ".zcode", "config.json"),
+        join(root, ".ling", "config.json"),
         JSON.stringify({
           plugins: { enabledPlugins: { [pluginId]: false } },
         }),
@@ -665,7 +665,7 @@ describe("plugins protocol contracts", () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-plugin-option-source-view-"));
     const pluginRoot = join(root, "user-plugin");
     const pluginId = "option-source-view@inline";
-    const userConfigPath = join(FAKE_HOME, ".zcode", "cli", "config.json");
+    const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
     try {
       await writeTestFile(
         join(pluginRoot, ".claude-plugin", "plugin.json"),
@@ -710,8 +710,8 @@ describe("plugins protocol contracts", () => {
     "rejects degraded management $name (duringQuery=$duringQuery)",
     async ({ query, duringQuery }) => {
       const root = await mkdtemp(join(tmpdir(), "zcode-plugin-degraded-query-"));
-      const previousStorage = process.env.ZCODE_STORAGE_DIR;
-      process.env.ZCODE_STORAGE_DIR = join(root, "storage");
+      const previousStorage = process.env.LING_STORAGE_DIR;
+      process.env.LING_STORAGE_DIR = join(root, "storage");
       const preparation = createOfficialPluginPreparation({ startupTimeoutMs: 3000 });
       const pluginId = "skill-creator@zcode-plugins-official";
       const entered = Promise.withResolvers<void>();
@@ -722,7 +722,7 @@ describe("plugins protocol contracts", () => {
       };
       try {
         await writeTestFile(
-          join(root, ".zcode", "config.json"),
+          join(root, ".ling", "config.json"),
           JSON.stringify({ plugins: { enabledPlugins: { [pluginId]: true } } }),
         );
         const params = {
@@ -755,7 +755,7 @@ describe("plugins protocol contracts", () => {
           await vi.advanceTimersByTimeAsync(3000);
         }
         vi.useRealTimers();
-        expect(await result).toMatchObject({ error: { code: "ZCODE_PLUGIN_STARTUP_TIMEOUT" } });
+        expect(await result).toMatchObject({ error: { code: "LING_PLUGIN_STARTUP_TIMEOUT" } });
         expect(await readFile(markerPath, "utf8")).toBe(marker);
       } finally {
         vi.useRealTimers();
@@ -768,8 +768,8 @@ describe("plugins protocol contracts", () => {
           commandRoots: [],
         });
         await preparation.dispose();
-        if (previousStorage === undefined) delete process.env.ZCODE_STORAGE_DIR;
-        else process.env.ZCODE_STORAGE_DIR = previousStorage;
+        if (previousStorage === undefined) delete process.env.LING_STORAGE_DIR;
+        else process.env.LING_STORAGE_DIR = previousStorage;
         await rm(root, { force: true, recursive: true });
       }
     },
@@ -780,7 +780,7 @@ describe("plugins protocol contracts", () => {
     const pluginId = "missing-fixture@personal-market";
     try {
       await writeTestFile(
-        join(root, ".zcode", "config.json"),
+        join(root, ".ling", "config.json"),
         JSON.stringify({
           plugins: { enabledPlugins: { [pluginId]: true } },
         }),
@@ -810,8 +810,8 @@ describe("plugins protocol contracts", () => {
 
   it("hides the node-repl-host plugin and its host node_repl MCP from settings projections", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-browser-host-mcp-protocol-"));
-    const previousStorageDir = process.env.ZCODE_STORAGE_DIR;
-    process.env.ZCODE_STORAGE_DIR = join(root, "cli");
+    const previousStorageDir = process.env.LING_STORAGE_DIR;
+    process.env.LING_STORAGE_DIR = join(root, "cli");
 
     try {
       const result = await listPlugins({} as ZCodeProtocolAgentServerContext, {
@@ -831,8 +831,8 @@ describe("plugins protocol contracts", () => {
         ].map((plugin) => plugin.id),
       ).not.toContain(NODE_REPL_HOST_PLUGIN_ID);
     } finally {
-      if (previousStorageDir === undefined) delete process.env.ZCODE_STORAGE_DIR;
-      else process.env.ZCODE_STORAGE_DIR = previousStorageDir;
+      if (previousStorageDir === undefined) delete process.env.LING_STORAGE_DIR;
+      else process.env.LING_STORAGE_DIR = previousStorageDir;
       await rm(root, { force: true, recursive: true });
     }
   });
@@ -952,19 +952,19 @@ async function writeKnownMarketplaces(
 }
 
 // updatePlugin 走真实 bootstrap 路径：它从 workspace 的 config 推导 pluginStorageRoot，
-// 因此用 ZCODE_STORAGE_DIR 把存储根锚定到临时目录（storage.dir 以 "cli" 结尾时
+// 因此用 LING_STORAGE_DIR 把存储根锚定到临时目录（storage.dir 以 "cli" 结尾时
 // getCliStorageRoot 原样返回，故 pluginStorageRoot = <storageDir>/plugins）。
 describe("updatePlugin handler diagnostics", () => {
   const noopContext = {} as unknown as ZCodeProtocolAgentServerContext;
   let previousStorageDir: string | undefined;
 
   beforeEach(() => {
-    previousStorageDir = process.env.ZCODE_STORAGE_DIR;
+    previousStorageDir = process.env.LING_STORAGE_DIR;
   });
 
   afterEach(() => {
-    if (previousStorageDir === undefined) delete process.env.ZCODE_STORAGE_DIR;
-    else process.env.ZCODE_STORAGE_DIR = previousStorageDir;
+    if (previousStorageDir === undefined) delete process.env.LING_STORAGE_DIR;
+    else process.env.LING_STORAGE_DIR = previousStorageDir;
   });
 
   it("update returns diagnostics when a target fails to reinstall", async () => {
@@ -973,7 +973,7 @@ describe("updatePlugin handler diagnostics", () => {
     const pluginStorageRoot = getPluginStorageRoot(getCliStorageRoot(storageDir));
     const marketplaceRoot = join(root, "marketplace");
     const pluginRoot = join(marketplaceRoot, "plugins", "demo");
-    process.env.ZCODE_STORAGE_DIR = storageDir;
+    process.env.LING_STORAGE_DIR = storageDir;
 
     try {
       // Arrange: a directory marketplace declaring demo@1.0.0, installed into the
@@ -1040,12 +1040,12 @@ describe("plugins/overview extension summary", () => {
   let previousStorageDir: string | undefined;
 
   beforeEach(() => {
-    previousStorageDir = process.env.ZCODE_STORAGE_DIR;
+    previousStorageDir = process.env.LING_STORAGE_DIR;
   });
 
   afterEach(() => {
-    if (previousStorageDir === undefined) delete process.env.ZCODE_STORAGE_DIR;
-    else process.env.ZCODE_STORAGE_DIR = previousStorageDir;
+    if (previousStorageDir === undefined) delete process.env.LING_STORAGE_DIR;
+    else process.env.LING_STORAGE_DIR = previousStorageDir;
   });
 
   it("adds listing.extensionSummary only when the request asks for it", async () => {
@@ -1053,7 +1053,7 @@ describe("plugins/overview extension summary", () => {
     const storageDir = join(root, "cli");
     const pluginStorageRoot = getPluginStorageRoot(getCliStorageRoot(storageDir));
     const marketplaceRoot = join(root, "marketplace");
-    process.env.ZCODE_STORAGE_DIR = storageDir;
+    process.env.LING_STORAGE_DIR = storageDir;
     const summary = { engines: { zcode: "^1.4.0" }, grants: ["sessions.fullAccess"] };
 
     try {
@@ -1129,30 +1129,30 @@ describe("plugins/overview extension summary", () => {
   });
 });
 
-// restoreBuiltinPlugin / overview 走真实 bootstrap 路径：storageRoot 由 ZCODE_STORAGE_DIR
+// restoreBuiltinPlugin / overview 走真实 bootstrap 路径：storageRoot 由 LING_STORAGE_DIR
 // 锚定（storage.dir 以 "cli" 结尾时 getCliStorageRoot 原样返回，pluginStorageRoot =
 // <storageDir>/plugins）；suppressedBuiltins 必须写到 handler 实际解析的 user config，即
-// ~/.zcode/cli/config.json（文件头部已把 homedir 重定向到 FAKE_HOME，故落在隔离目录）。
+// ~/.ling/cli/config.json（文件头部已把 homedir 重定向到 FAKE_HOME，故落在隔离目录）。
 describe("restoreBuiltinPlugin handler", () => {
   const noopContext = {} as unknown as ZCodeProtocolAgentServerContext;
   const builtinId = "skill-creator@zcode-plugins-official";
-  const userConfigPath = join(FAKE_HOME, ".zcode", "cli", "config.json");
+  const userConfigPath = join(FAKE_HOME, ".ling", "cli", "config.json");
   let previousStorageDir: string | undefined;
 
   beforeEach(() => {
-    previousStorageDir = process.env.ZCODE_STORAGE_DIR;
+    previousStorageDir = process.env.LING_STORAGE_DIR;
   });
 
   afterEach(async () => {
-    if (previousStorageDir === undefined) delete process.env.ZCODE_STORAGE_DIR;
-    else process.env.ZCODE_STORAGE_DIR = previousStorageDir;
+    if (previousStorageDir === undefined) delete process.env.LING_STORAGE_DIR;
+    else process.env.LING_STORAGE_DIR = previousStorageDir;
     await rm(userConfigPath, { force: true });
   });
 
   it("restoreBuiltinPlugin clears suppression via protocol handler", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-restore-handler-"));
     const storageDir = join(root, "cli");
-    process.env.ZCODE_STORAGE_DIR = storageDir;
+    process.env.LING_STORAGE_DIR = storageDir;
 
     try {
       // Arrange: user config (the path the handler actually reads/writes) suppresses
@@ -1190,7 +1190,7 @@ describe("restoreBuiltinPlugin handler", () => {
   it("restores a suppressed bundled plugin through the locked install handler without deadlocking", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-bootstrap-install-handler-"));
     const storageDir = join(root, "cli");
-    process.env.ZCODE_STORAGE_DIR = storageDir;
+    process.env.LING_STORAGE_DIR = storageDir;
 
     try {
       await writeTestFile(

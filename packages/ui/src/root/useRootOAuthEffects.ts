@@ -6,7 +6,7 @@ import type {
   OAuthSessionCallbackResult,
   UserInfo,
 } from "@ling/shared";
-import { ZCODE_JWT_INVALID_BROADCAST_CHANNEL } from "@ling/shared";
+import { LING_JWT_INVALID_BROADCAST_CHANNEL } from "@ling/shared";
 import type { IServiceAccessor } from "@ling/services";
 import { useAlertDialog } from "@/hooks/useAlertDialog.js";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
@@ -175,7 +175,7 @@ export function useRootOAuthEffects({
     let disposed = false;
     let promptPending = false;
     const disposable = services.broadcastService.onMessage((message) => {
-      if (message.channel !== ZCODE_JWT_INVALID_BROADCAST_CHANNEL || disposed || promptPending) {
+      if (message.channel !== LING_JWT_INVALID_BROADCAST_CHANNEL || disposed || promptPending) {
         return;
       }
       promptPending = true;

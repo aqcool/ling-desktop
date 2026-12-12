@@ -46,7 +46,7 @@ const AUTH_ATTEMPT_SCRIPT = "/usr/local/bin/zcode-e2e-auth-attempt";
 const PAM_COUNT_LINE = `auth optional pam_exec.so quiet ${AUTH_ATTEMPT_SCRIPT}`;
 const PAM_DENY_LINE = "auth requisite pam_deny.so";
 const artifactDir = resolve(
-  process.env.ZCODE_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/ssh-remote-legacy-install-handoff",
+  process.env.LING_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/ssh-remote-legacy-install-handoff",
 );
 
 interface WizardState {
@@ -230,7 +230,7 @@ describe(`${MARKER}: 迁移的密码 SSH 项目首次安装`, () => {
       await execInRemoteContainer(container, [
         "sh",
         "-c",
-        `test -e /home/${config.username}/.zcode/server/bin/zcode && echo installed || echo absent`,
+        `test -e /home/${config.username}/.ling/server/bin/zcode && echo installed || echo absent`,
       ])
     ).stdout.trim();
   }
@@ -287,7 +287,7 @@ describe(`${MARKER}: 迁移的密码 SSH 项目首次安装`, () => {
           [
             "sh",
             "-c",
-            `pkill -9 -u ${config.username} -f '.zcode/server' || true; rm -rf /home/${config.username}/.zcode/server`,
+            `pkill -9 -u ${config.username} -f '.zcode/server' || true; rm -rf /home/${config.username}/.ling/server`,
           ],
           { user: "0" },
         );

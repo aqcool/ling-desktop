@@ -5,7 +5,7 @@ export const rewardsWebsiteFixture = `<!doctype html>
 </head><body><main data-embedded="app" data-app-auth="pending"><h1>Rewards bridge fixture</h1><p>Isolated protocol consumer, not production rewards data.</p></main>
 <script>
 function sync() {
-  const bridge = window.zcodeBridge;
+  const bridge = window.lingBridge;
   if (!bridge) return;
   const root = document.querySelector('main');
   const theme = bridge.getTheme() === 'zai-dark' ? 'dark' : 'light';

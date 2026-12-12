@@ -63,7 +63,7 @@ Execute ${name} instructions`,
   const app = await createRegistryBackedTestApp({
     desktopPi: runDesktopSession,
     sessionStore: store,
-    env: { ZCODE_STORAGE_DIR: dir, PI_CODING_AGENT_DIR: agentDir },
+    env: { LING_STORAGE_DIR: dir, PI_CODING_AGENT_DIR: agentDir },
     skipUserConfig: true,
     runtimeConfig: { workingDirectory: cwd },
     configuredDefaultModelSelection: { providerId: "zai", modelId: "glm-4.6" },

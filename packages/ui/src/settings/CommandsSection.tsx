@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button.js";
 import type { CommandConfig, UserCommand, ZCodeCommand } from "@ling/shared";
 import type { IServiceAccessor } from "@ling/services";
-import { isPluginCommand, isUserCommand, ZCODE_COMMAND_AGENT_SOURCE } from "@ling/shared";
+import { isPluginCommand, isUserCommand, LING_COMMAND_AGENT_SOURCE } from "@ling/shared";
 import { useZCodeIntl } from "@/i18n/IntlProvider.js";
 import { toast } from "@/components/ui/toast.js";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
@@ -98,7 +98,7 @@ export function CommandsSection({
     toggleCommand,
   } = useCommands({
     // 用户视图只列用户目录与插件命令；workspacePath 只是服务锚点（远端为 home，本机为任一项目）。
-    // Bug 原因：锚点被当作项目路径查询时，同一 ~/.zcode/commands 先被归为 project，按名称去重后
+    // Bug 原因：锚点被当作项目路径查询时，同一 ~/.ling/commands 先被归为 project，按名称去重后
     // 又被用户视图过滤，远端用户命令列表为空；锚点项目的同名命令也会遮住用户命令。
     workspacePath: scopeFilter === "user" ? undefined : (workspacePath ?? undefined),
     workspaceIdentity: scopeFilter === "user" ? undefined : workspaceIdentity,
@@ -196,7 +196,7 @@ export function CommandsSection({
         } else {
           await formServices.commandsService.writeCommandFile({
             config,
-            agentSource: ZCODE_COMMAND_AGENT_SOURCE,
+            agentSource: LING_COMMAND_AGENT_SOURCE,
             storageLevel,
             workspacePath: targetWorkspacePath,
           });
@@ -423,7 +423,7 @@ export function CommandsSection({
 
           <CommandForm
             initial={editingCommand ?? undefined}
-            agentSource={editingCommand?.agentSource ?? ZCODE_COMMAND_AGENT_SOURCE}
+            agentSource={editingCommand?.agentSource ?? LING_COMMAND_AGENT_SOURCE}
             scopeKey={formScopeKey}
             workspaceTabs={workspaceTabs}
             onScopeKeyChange={handleFormScopeKeyChange}

@@ -3,8 +3,8 @@ import {
   buildZCodeSourceHeadersFromContext,
   resolveOptionalZCodeAuthorization,
   type ZCodeJwtTokenResolver,
-  ZCODE_ENV,
-  ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
+  LING_ENV,
+  LING_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
 } from "@ling/shared";
 import {
   createSingleFeatureRollout,
@@ -12,7 +12,7 @@ import {
   type SingleFeatureRolloutLogger,
 } from "./singleFeatureRollout.js";
 
-export { ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV };
+export { LING_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV };
 
 export type DesktopContextPromptRolloutLogger = SingleFeatureRolloutLogger;
 export const DESKTOP_CONTEXT_PROMPT_REQUEST_TIMEOUT_MS = 3_000;
@@ -130,7 +130,7 @@ export function createElectronDesktopContextPromptConfigFetcher(options: {
         deviceMid: options.deviceMid,
         endpointOrigin,
         platform: process.platform,
-        releaseChannel: ZCODE_ENV,
+        releaseChannel: LING_ENV,
         sourceTitle: "electron",
       });
       for (const [name, value] of Object.entries(sourceHeaders)) {

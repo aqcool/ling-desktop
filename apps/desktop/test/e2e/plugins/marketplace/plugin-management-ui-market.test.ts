@@ -191,7 +191,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
             (await browser.electron.execute(async (electron) => {
               const guests = electron.webContents
                 .getAllWebContents()
-                .filter((guest) => guest.getURL().startsWith("zcode-sandbox://"));
+                .filter((guest) => guest.getURL().startsWith("ling-sandbox://"));
               for (const guest of guests) {
                 for (const frame of guest.mainFrame.frames) {
                   const ready = await frame
@@ -215,14 +215,14 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       await waitForV4Pane((snapshot) => snapshot.sessionId === "draft", "市场没有返回根草稿");
       const guestId = await browser.electron.execute(async (electron) => {
         for (const guest of electron.webContents.getAllWebContents()) {
-          if (!guest.getURL().startsWith("zcode-sandbox://")) continue;
+          if (!guest.getURL().startsWith("ling-sandbox://")) continue;
           for (const frame of guest.mainFrame.frames) {
             const ready = await frame
               .executeJavaScript('document.getElementById("market-ui-ready")?.textContent')
               .catch(() => null);
             if (ready !== "PLUGIN_MARKET_UI_READY") continue;
             await frame.executeJavaScript(
-              'void window.zcode.callTool("version_marker", {}).then(result => { window.__draftToolResult = result; }, error => { window.__draftToolResult = {error:String(error)}; })',
+              'void window.ling.callTool("version_marker", {}).then(result => { window.__draftToolResult = result; }, error => { window.__draftToolResult = {error:String(error)}; })',
             );
             await frame.executeJavaScript('window.__draftUiMarker = "unsaved"');
             return guest.id;
@@ -236,7 +236,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
           async (electron, id, code) => {
             const guest = electron.webContents.fromId(id);
             const frame = guest?.mainFrame.frames.find((item) =>
-              item.url.startsWith("zcode-sandbox://plugin-"),
+              item.url.startsWith("ling-sandbox://plugin-"),
             );
             if (!frame) throw new Error("原插件 frame 已释放");
             return frame.executeJavaScript(code);
@@ -250,7 +250,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
         { timeout: 15000, timeoutMsg: "批准后未收到工具结果" },
       );
       await evaluateGuest(
-        'void window.zcode.callTool("version_marker", {}).then(result => { window.__draftDeniedResult = result; }, error => { window.__draftDeniedResult = {error:String(error)}; })',
+        'void window.ling.callTool("version_marker", {}).then(result => { window.__draftDeniedResult = result; }, error => { window.__draftDeniedResult = {error:String(error)}; })',
       );
       await denyV4PermissionWithFeedback("deny draft test");
       await browser.waitUntil(
@@ -287,7 +287,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
         }
       };
       await evaluateGuest(
-        'void window.zcode.callTool("version_marker", {}).then(result => { window.__draftFullAccessResult = result; }, error => { window.__draftFullAccessResult = {error:String(error)}; })',
+        'void window.ling.callTool("version_marker", {}).then(result => { window.__draftFullAccessResult = result; }, error => { window.__draftFullAccessResult = {error:String(error)}; })',
       );
       await waitForV4PermissionDialog();
       // 新审批默认切换为 guarded；先显式选择完全访问，再验证风险确认和草稿不落盘。
@@ -317,7 +317,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       });
       expect(readDraftRows()).toEqual({ sessions: 0, entries: 0 });
       await evaluateGuest(
-        'void window.zcode.callTool("version_marker", {}).then(result => { window.__draftAfterGrantResult = result; })',
+        'void window.ling.callTool("version_marker", {}).then(result => { window.__draftAfterGrantResult = result; })',
       );
       await browser.waitUntil(
         async () =>
@@ -328,7 +328,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       );
       await step("06a-draft-full-access-without-task");
       await evaluateGuest(
-        'window.zcode.updateModelContext({content:[{type:"text",text:"draft-plugin-context"}]})',
+        'window.ling.updateModelContext({content:[{type:"text",text:"draft-plugin-context"}]})',
       );
       expect((await getV4PaneSnapshot()).sessionId).toBe("draft");
       expect((await getV4PaneSnapshot()).rowCount).toBe(0);
@@ -392,7 +392,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       expect((await getV4ConfigProjection()).mode).toBe("yolo");
       expect(readDraftRows().sessions).toBe(1);
       await evaluateGuest(
-        'void window.zcode.callTool("version_marker", {}).then(result => { window.__promotedToolResult = result; })',
+        'void window.ling.callTool("version_marker", {}).then(result => { window.__promotedToolResult = result; })',
       );
       await browser.waitUntil(
         async () =>

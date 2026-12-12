@@ -1,5 +1,5 @@
 import { SelectedTab } from "@/components/kokonutui/smooth-tab.js";
-import { ZCODE_AGENT_PROVIDER } from "@ling/shared";
+import { LING_AGENT_PROVIDER } from "@ling/shared";
 import { useSubagents } from "@/hooks/useSubagents.js";
 import { SUBAGENT_WORKFLOW_COLOR } from "@/lib/subagentColors.js";
 import {
@@ -616,7 +616,7 @@ function SubagentTabAvatar({
 }: {
   tab: Extract<WorkspaceSidePaneTab, { type: "subagent-session" }>;
 }) {
-  const { agents } = useSubagents(tab.workspacePath, ZCODE_AGENT_PROVIDER, tab.workspaceIdentity);
+  const { agents } = useSubagents(tab.workspacePath, LING_AGENT_PROVIDER, tab.workspaceIdentity);
   const key = tab.subagentType.trim().toLowerCase();
   const color = agents.find(
     (agent) => agent.name.trim().toLowerCase() === key || agent.id.trim().toLowerCase() === key,

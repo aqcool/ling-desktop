@@ -3,10 +3,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   resetCapturedZCodeCuaBrokerCredentialsForTest,
   sanitizeZCodeRuntimeEnv,
-  ZCODE_CUA_OFFICIAL_MCP_NAMESPACE_NAME,
-  ZCODE_CUA_OFFICIAL_PLUGIN_ID,
-  ZCODE_CUA_PLUGIN_AUTHORITY_ENV_KEY,
-  ZCODE_PLUGIN_ID_ENV_KEY,
+  LING_CUA_OFFICIAL_MCP_NAMESPACE_NAME,
+  LING_CUA_OFFICIAL_PLUGIN_ID,
+  LING_CUA_PLUGIN_AUTHORITY_ENV_KEY,
+  LING_PLUGIN_ID_ENV_KEY,
 } from "@ling/shared";
 import {
   ModelTransportKind,
@@ -395,19 +395,19 @@ describe("AgentRuntime MCP integration", () => {
     // 且执行期 live 解析要按同一投影规则比对名称。
     const TEST_PLUGIN_AUTHORITY = "test-plugin-authority";
     sanitizeZCodeRuntimeEnv({
-      ZCODE_CUA_PERMISSION_BROKER_SOCKET: "/tmp/zcode-cua-test.sock",
-      ZCODE_CUA_PERMISSION_BROKER_TOKEN: "test-broker-token",
-      [ZCODE_CUA_PLUGIN_AUTHORITY_ENV_KEY]: TEST_PLUGIN_AUTHORITY,
+      LING_CUA_PERMISSION_BROKER_SOCKET: "/tmp/zcode-cua-test.sock",
+      LING_CUA_PERMISSION_BROKER_TOKEN: "test-broker-token",
+      [LING_CUA_PLUGIN_AUTHORITY_ENV_KEY]: TEST_PLUGIN_AUTHORITY,
     });
     const sessionId = createSessionId("runtime-mcp-cached-cua");
     const cuaTool = {
-      serverName: ZCODE_CUA_OFFICIAL_MCP_NAMESPACE_NAME,
+      serverName: LING_CUA_OFFICIAL_MCP_NAMESPACE_NAME,
       toolName: "open_application",
       name: "mcp__plugin_zcode-cua_computer-use__open_application",
       inputSchema: { type: "object", properties: {} } as const,
     };
     const snapshot: Record<string, McpServerToolSnapshot> = {
-      [ZCODE_CUA_OFFICIAL_MCP_NAMESPACE_NAME]: { status: mcpStatus("connecting") },
+      [LING_CUA_OFFICIAL_MCP_NAMESPACE_NAME]: { status: mcpStatus("connecting") },
     };
     const runtime = createTestAgentRuntime(
       sessionId,
@@ -416,16 +416,16 @@ describe("AgentRuntime MCP integration", () => {
         mcp: {
           enabled: true,
           servers: {
-            [ZCODE_CUA_OFFICIAL_MCP_NAMESPACE_NAME]: {
+            [LING_CUA_OFFICIAL_MCP_NAMESPACE_NAME]: {
               type: "stdio",
               command: "zcode-cua",
               env: {
-                [ZCODE_PLUGIN_ID_ENV_KEY]: ZCODE_CUA_OFFICIAL_PLUGIN_ID,
-                [ZCODE_CUA_PLUGIN_AUTHORITY_ENV_KEY]: TEST_PLUGIN_AUTHORITY,
+                [LING_PLUGIN_ID_ENV_KEY]: LING_CUA_OFFICIAL_PLUGIN_ID,
+                [LING_CUA_PLUGIN_AUTHORITY_ENV_KEY]: TEST_PLUGIN_AUTHORITY,
               },
             },
           },
-          trustedOfficialCuaServerNames: [ZCODE_CUA_OFFICIAL_MCP_NAMESPACE_NAME],
+          trustedOfficialCuaServerNames: [LING_CUA_OFFICIAL_MCP_NAMESPACE_NAME],
         },
       },
       {
@@ -438,7 +438,7 @@ describe("AgentRuntime MCP integration", () => {
           prepare: () => ({
             lookup: {
               status: "complete",
-              byServer: { [ZCODE_CUA_OFFICIAL_MCP_NAMESPACE_NAME]: [cuaTool] },
+              byServer: { [LING_CUA_OFFICIAL_MCP_NAMESPACE_NAME]: [cuaTool] },
             },
             publish: () => {},
           }),
@@ -458,7 +458,7 @@ describe("AgentRuntime MCP integration", () => {
       "official_cua",
     );
 
-    snapshot[ZCODE_CUA_OFFICIAL_MCP_NAMESPACE_NAME] = {
+    snapshot[LING_CUA_OFFICIAL_MCP_NAMESPACE_NAME] = {
       status: mcpStatus("connected"),
       tools: [cuaTool],
       toolsVersion: "c1:1",

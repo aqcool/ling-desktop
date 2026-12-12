@@ -13,7 +13,7 @@ export type SidebarUsageCodingPlanSourceId =
   | `team:${string}`;
 
 const SIDEBAR_USAGE_CODING_PLAN_PROVIDER_STORAGE_KEY =
-  "zcode:sidebar-usage-coding-plan-provider";
+  "ling:sidebar-usage-coding-plan-provider";
 
 const SIDEBAR_USAGE_CODING_PLAN_PROVIDER_IDS: SidebarUsageCodingPlanProviderId[] = [
   BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan,

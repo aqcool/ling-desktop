@@ -49,7 +49,7 @@ import {
 import {
   createOfficialMcpTrustedOriginRegistry,
   OFFICIAL_MCP_DEV_TRUSTED_ORIGINS_ENV,
-  ZCODE_WORKSPACE_IDENTITY_ENV,
+  LING_WORKSPACE_IDENTITY_ENV,
   resolveRuntimeZCodeEndpointOrigin,
 } from "@ling/shared";
 import { ZCodeProtocolAgentServer } from "./zcode-protocol/server.js";
@@ -174,7 +174,7 @@ export async function runZCodeProtocolAgent(
     });
     pluginPrewarm = resolveZCodePlugins({
       pluginDiscovery,
-      workspaceIdentity: (options.env ?? process.env)[ZCODE_WORKSPACE_IDENTITY_ENV]?.trim(),
+      workspaceIdentity: (options.env ?? process.env)[LING_WORKSPACE_IDENTITY_ENV]?.trim(),
       env: options.env,
       logger,
       workingDirectory: options.cwd,
@@ -230,7 +230,7 @@ export async function runZCodeProtocolAgent(
     // 与下面 trustedOrigins 的 resolveZCodeApiOrigin 必须是同一个表达式，否则两侧判定分叉。
     const resolveZCodeApiOrigin = (): string =>
       resolveRuntimeZCodeEndpointOrigin(options.env ?? process.env);
-    const workspaceIdentity = (options.env ?? process.env)[ZCODE_WORKSPACE_IDENTITY_ENV]?.trim();
+    const workspaceIdentity = (options.env ?? process.env)[LING_WORKSPACE_IDENTITY_ENV]?.trim();
     const officialMcpAuth = {
       authHeadersPort: createOfficialMcpAuthHeadersPort({
         resolveContext: () => officialMcpAuthContext,

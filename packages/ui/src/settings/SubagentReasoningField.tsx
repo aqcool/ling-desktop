@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CircleHelp } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { ZCODE_AGENT_PROVIDER, type ZCodeConfigOption } from "@ling/shared";
+import { LING_AGENT_PROVIDER, type ZCodeConfigOption } from "@ling/shared";
 import { ThoughtLevelCycleControl } from "@/chat-input-toolbar/ThoughtLevelCycleControl.js";
 import type { useZCodeIntl } from "@/i18n/IntlProvider.js";
 
@@ -67,7 +67,7 @@ export function SubagentReasoningField({
     <ThoughtLevelCycleControl
       intl={intl}
       option={state.option}
-      provider={ZCODE_AGENT_PROVIDER}
+      provider={LING_AGENT_PROVIDER}
       onCurrentValueCommit={onValueCommit}
       showInvalidCurrentValue
       disabled={!interactive}

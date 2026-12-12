@@ -19,7 +19,7 @@ import { runOfficialMcpRoutingRuntime } from "#e2e/helpers/mcp-official-auth-rou
 const paths = getE2EAppDataPaths();
 const rowId = testId(TID_PLUGIN_MCP_SERVER_ROW, OFFICIAL_AUTH_ROUTING_SERVER);
 const artifactDir =
-  process.env.ZCODE_E2E_ARTIFACT_DIR ?? join(paths.homeDir, "official-mcp-artifacts");
+  process.env.LING_E2E_ARTIFACT_DIR ?? join(paths.homeDir, "official-mcp-artifacts");
 
 async function openSettings() {
   await clickTestIdByDom(TID_TASK_SETTINGS_BUTTON);
@@ -60,7 +60,7 @@ describe("官方 MCP 设置探测授权路由（候选）", () => {
         await browser.execute(() => document.body.innerText),
       );
     }
-    const fixtureUrl = process.env.ZCODE_E2E_OFFICIAL_AUTH_ROUTING_URL;
+    const fixtureUrl = process.env.LING_E2E_OFFICIAL_AUTH_ROUTING_URL;
     expect(fixtureUrl).toBeTruthy();
     const evidence = (await (await fetch(`${fixtureUrl}/__e2e/status`)).json()) as {
       requests: Array<{ method: string; authenticated: boolean }>;

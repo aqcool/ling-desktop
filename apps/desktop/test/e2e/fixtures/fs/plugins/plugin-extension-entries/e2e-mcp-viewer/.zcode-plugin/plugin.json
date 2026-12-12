@@ -6,7 +6,7 @@
     "viewer": {
       "type": "stdio",
       "command": "node",
-      "args": ["${ZCODE_PLUGIN_ROOT}/server.mjs"]
+      "args": ["${LING_PLUGIN_ROOT}/server.mjs"]
     }
   },
   "ui": {

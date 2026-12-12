@@ -11,7 +11,7 @@ import { createGenUiVendorResources, type GenUiVendorResources } from "./genUiVe
 
 /** 打包产物在 out/renderer 下的文件名（vite input 名 `plugin-sandbox`）。 */
 export const PLUGIN_SANDBOX_SHELL_HTML_FILE = "plugin-sandbox.html";
-/** 注入插件 HTML 顶部的 `window.zcode` 别名脚本；同源加载，避免依赖 inline nonce。 */
+/** 注入插件 HTML 顶部的 `window.ling` 别名脚本；同源加载，避免依赖 inline nonce。 */
 export const PLUGIN_SANDBOX_ALIAS_SCRIPT_PATH = "/__zcode__/alias.js";
 export const PLUGIN_SANDBOX_ALIAS_SCRIPT_FILE = "plugin-sandbox-alias.js";
 
@@ -21,7 +21,7 @@ export interface PluginSandboxSchemeRegistrar {
   ): void;
 }
 
-/** 与 zcode-media 必须在同一次 registerSchemesAsPrivileged 调用里注册（第二次调用会覆盖第一次）。 */
+/** 与 ling-media 必须在同一次 registerSchemesAsPrivileged 调用里注册（第二次调用会覆盖第一次）。 */
 export const PLUGIN_SANDBOX_PRIVILEGED_SCHEME = {
   scheme: PLUGIN_SANDBOX_SCHEME,
   privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: false },
@@ -51,7 +51,7 @@ export interface PluginSandboxRequestTarget {
   pathname: string;
 }
 
-/** 解析 zcode-sandbox:// URL；host 不匹配前缀、带凭据或端口一律 null。 */
+/** 解析 ling-sandbox:// URL；host 不匹配前缀、带凭据或端口一律 null。 */
 export function parsePluginSandboxUrl(rawUrl: string): PluginSandboxRequestTarget | null {
   let url: URL;
   try {
@@ -209,7 +209,7 @@ export function createPluginSandboxProtocolHandler(options: {
         "Permissions-Policy": buildPluginSandboxPermissionsPolicy(record.permissions, "shell"),
       };
       if (options.assets.devServerUrl) {
-        // dev：同源代理整个 shell 路径空间，vite 的模块脚本才能在 zcode-sandbox://shell-<id> 下解析。
+        // dev：同源代理整个 shell 路径空间，vite 的模块脚本才能在 ling-sandbox://shell-<id> 下解析。
         const upstreamPath =
           target.pathname === "/" || target.pathname === "/index.html"
             ? `/${PLUGIN_SANDBOX_SHELL_HTML_FILE}`
@@ -268,7 +268,7 @@ export function createPluginSandboxProtocolHandler(options: {
       let html =
         record.contentKind === "gen-ui"
           ? record.html.replace(
-              "__ZCODE_GEN_UI_RUNTIME__",
+              "__LING_GEN_UI_RUNTIME__",
               `/instance/${record.sandboxId}/__zcode__/gen-ui.js`,
             )
           : injectPluginSandboxAliasScript(themed, record.sandboxId);
@@ -281,7 +281,7 @@ export function createPluginSandboxProtocolHandler(options: {
           const decode = (value: Uint8Array) => new TextDecoder().decode(value);
           // bridge/Tweak 在作者脚本前，inner kit 在片段后；原手写 Widgets 改变了上游初始化语义。
           html = html.replace(
-            "<!--__ZCODE_GEN_UI_STYLES__-->",
+            "<!--__LING_GEN_UI_STYLES__-->",
             `<style>${decode(styles)}\n:root { --visualize-paint-gutter: 5px; --viz-fg: var(--foreground); }</style>`,
           );
           if (/\bviz-calendar\b/i.test(record.html)) {
@@ -291,7 +291,7 @@ export function createPluginSandboxProtocolHandler(options: {
               `<script>${calendar.replaceAll("</script", "<\\/script")}</script></head>`,
             );
           }
-          const marker = "<!--__ZCODE_GEN_UI_INNER_KIT__-->";
+          const marker = "<!--__LING_GEN_UI_INNER_KIT__-->";
           const index = html.lastIndexOf(marker);
           if (index < 0) throw new Error("Gen UI document is missing its runtime slot");
           html =

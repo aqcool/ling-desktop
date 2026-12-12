@@ -1,6 +1,6 @@
 import {
   normalizeUnknownError,
-  ZCODE_AGENT_PROVIDER_NOT_READY_CODE,
+  LING_AGENT_PROVIDER_NOT_READY_CODE,
   type ZCodeProvider,
   type ZCodeError,
 } from "@ling/shared";
@@ -23,7 +23,7 @@ export function buildModelConfigMissingUiError(): ModelConfigMissingUiError {
 
 export function isProviderNotReadyError(error: unknown): boolean {
   return (
-    normalizeUnknownError(error).code === ZCODE_AGENT_PROVIDER_NOT_READY_CODE
+    normalizeUnknownError(error).code === LING_AGENT_PROVIDER_NOT_READY_CODE
   );
 }
 

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { InProcessComputerUseBroker } from "@ling/zcode-cua/broker/in-process";
 import { BROKER_SOCKET_ENV, IN_PROCESS_BROKER_SOCKET } from "@ling/zcode-cua/broker/socketPath";
 import {
-  ZCODE_CUA_BROKER_SOCKET_ENV_KEY,
-  ZCODE_CUA_IN_PROCESS_BROKER_SOCKET,
+  LING_CUA_BROKER_SOCKET_ENV_KEY,
+  LING_CUA_IN_PROCESS_BROKER_SOCKET,
 } from "@ling/shared/runtime-env";
 import {
   captureComputerUseRuntimeFromEnvironment,
@@ -21,24 +21,24 @@ function abortedSignal(): AbortSignal {
 
 describe("in-process Computer Use runtime", () => {
   it("agrees with the CLI on the sentinel the CLI mints", () => {
-    expect(IN_PROCESS_BROKER_SOCKET).toBe(ZCODE_CUA_IN_PROCESS_BROKER_SOCKET);
-    expect(BROKER_SOCKET_ENV).toBe(ZCODE_CUA_BROKER_SOCKET_ENV_KEY);
+    expect(IN_PROCESS_BROKER_SOCKET).toBe(LING_CUA_IN_PROCESS_BROKER_SOCKET);
+    expect(BROKER_SOCKET_ENV).toBe(LING_CUA_BROKER_SOCKET_ENV_KEY);
   });
 
   it("uses the in-process path only for the sentinel socket", () => {
     expect(captureComputerUseRuntimeFromEnvironment({})).toBeUndefined();
     expect(
-      captureComputerUseRuntimeFromEnvironment({ ZCODE_CUA_PERMISSION_BROKER_SOCKET: "in-process" }),
+      captureComputerUseRuntimeFromEnvironment({ LING_CUA_PERMISSION_BROKER_SOCKET: "in-process" }),
     ).toBeDefined();
   });
 
   it("starts the broker on the first execute, not on construction or closeSession", async () => {
     const sockets: string[] = [];
     const runtime = createInProcessComputerUseRuntime(
-      { ZCODE_CUA_PERMISSION_BROKER_SOCKET: "in-process" },
+      { LING_CUA_PERMISSION_BROKER_SOCKET: "in-process" },
       async (socketPath, env) => {
         sockets.push(socketPath);
-        expect(env.ZCODE_CUA_PERMISSION_BROKER_SOCKET).toBeUndefined();
+        expect(env.LING_CUA_PERMISSION_BROKER_SOCKET).toBeUndefined();
         throw new Error("CUA native addon (ax_native.node) not found");
       },
     );

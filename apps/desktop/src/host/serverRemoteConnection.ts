@@ -3,7 +3,7 @@ import { RemoteServiceAccess } from "@ling/client";
 import { ChannelClient, Emitter, SocketProtocol, VSBuffer, type ISocket } from "@ling/rpc";
 import type { IServiceAccessor } from "@ling/services";
 import {
-  ZCODE_RPC_HOST_CAPABILITY_HEADER,
+  LING_RPC_HOST_CAPABILITY_HEADER,
   serverRemoteHostCapabilitySchema,
   serverRemoteInfoSchema,
   type ServerConnectOptions,
@@ -246,7 +246,7 @@ function connectNodeWebSocket(
     const socket = new WebSocket(authenticatedUrl(wsUrl, target), {
       headers: {
         ...(token ? { authorization: `Bearer ${token}` } : {}),
-        [ZCODE_RPC_HOST_CAPABILITY_HEADER]: capability,
+        [LING_RPC_HOST_CAPABILITY_HEADER]: capability,
       },
     });
     let settled = false;
@@ -371,7 +371,7 @@ export async function connectServerRemoteOverDuplex(
       url: endpoints.hostWsUrl,
       headers: {
         ...authorization,
-        [ZCODE_RPC_HOST_CAPABILITY_HEADER]: capability.data.capability,
+        [LING_RPC_HOST_CAPABILITY_HEADER]: capability.data.capability,
       },
       createConnection: options.createConnection,
       agent,

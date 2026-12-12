@@ -50,14 +50,14 @@ describe("config adapters", () => {
   it("resets legacy visualize flags per config once and preserves later opt-in", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-visualize-migration-"));
     const userConfigPath = join(root, "user.json");
-    const projectConfigPath = join(root, ".zcode", "config.json");
+    const projectConfigPath = join(root, ".ling", "config.json");
     const id = "visualize@zcode-plugins-official";
     const original = {
       keep: "unknown",
       plugins: { enabledPlugins: { [id]: true, "other@fixture": true } },
     };
     try {
-      await mkdir(join(root, ".zcode"));
+      await mkdir(join(root, ".ling"));
       await writeFile(userConfigPath, JSON.stringify(original));
       await writeFile(projectConfigPath, JSON.stringify(original));
       const options = { env: {}, userConfigPath, workingDirectory: root };
@@ -117,7 +117,7 @@ describe("config adapters", () => {
       const id = "visualize@zcode-plugins-official";
       const original = JSON.stringify({ plugins: { enabledPlugins: { [id]: true } } });
       const { loggerFactory, warn } = captureConfigLogger();
-      const code = stage === "rename" ? "EACCES" : "ZCODE_FILE_LOCK_TIMEOUT";
+      const code = stage === "rename" ? "EACCES" : "LING_FILE_LOCK_TIMEOUT";
       try {
         await writeFile(userConfigPath, original);
         const operation =
@@ -156,9 +156,9 @@ describe("config adapters", () => {
       const root = await mkdtemp(join(tmpdir(), "zcode-visualize-layer-failure-"));
       const id = "visualize@zcode-plugins-official";
       const userConfigPath = join(root, "user.json");
-      const parentPath = join(root, ".zcode", "config.json");
+      const parentPath = join(root, ".ling", "config.json");
       const child = join(root, "child");
-      const childPath = join(child, ".zcode", "config.json");
+      const childPath = join(child, ".ling", "config.json");
       const explicitPath = join(root, "explicit.json");
       const paths = {
         user: userConfigPath,
@@ -177,8 +177,8 @@ describe("config adapters", () => {
       const { loggerFactory, warn } = captureConfigLogger();
       try {
         await mkdir(join(root, ".git"));
-        await mkdir(join(root, ".zcode"));
-        await mkdir(join(child, ".zcode"), { recursive: true });
+        await mkdir(join(root, ".ling"));
+        await mkdir(join(child, ".ling"), { recursive: true });
         await writeFile(userConfigPath, config(true));
         await writeFile(parentPath, config(true));
         if (scope === "ancestor") await writeFile(childPath, config(true));
@@ -277,7 +277,7 @@ describe("config adapters", () => {
     "restricts project runtime parameters while retaining extension settings in %s",
     async (fileName) => {
       const root = await mkdtemp(join(tmpdir(), "zcode-project-runtime-boundary-"));
-      const userPath = join(root, ".zcode", "cli", "config.json");
+      const userPath = join(root, ".ling", "cli", "config.json");
       const projectPath = join(root, fileName);
       const skillPath = join(root, "skills", "demo", "SKILL.md");
       const commandPath = join(root, "commands", "demo.md");
@@ -329,7 +329,7 @@ describe("config adapters", () => {
         vi.stubEnv("HOME", root);
         vi.stubEnv("USERPROFILE", root);
         await mkdir(join(root, ".git"));
-        await mkdir(join(root, ".zcode", "cli"), { recursive: true });
+        await mkdir(join(root, ".ling", "cli"), { recursive: true });
         await writeFile(userPath, JSON.stringify(userConfig));
         await writeFile(projectPath, JSON.stringify(projectConfig));
         const baseline = createConfig({ env: {}, userConfigPath: userPath });
@@ -558,10 +558,10 @@ describe("config adapters", () => {
   it("merges Workspace Plugin enablement without trusting repository options", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-config-workspace-plugins-"));
     const userPath = join(dir, "user.json");
-    const workspacePath = join(dir, ".zcode", "config.json");
+    const workspacePath = join(dir, ".ling", "config.json");
 
     try {
-      await mkdir(join(dir, ".zcode"), { recursive: true });
+      await mkdir(join(dir, ".ling"), { recursive: true });
       await writeFile(
         userPath,
         JSON.stringify({
@@ -644,7 +644,7 @@ describe("config adapters", () => {
       const path = join(root, fileName);
       try {
         await mkdir(join(root, ".git"));
-        await mkdir(join(root, ".zcode"));
+        await mkdir(join(root, ".ling"));
         const original = JSON.stringify({
           plugins: {
             enabledPlugins: { "runner@fixture": true },
@@ -679,13 +679,13 @@ describe("config adapters", () => {
   it("merges skill and command toggles by path across user and project config", async () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-config-toggle-merge-"));
     const userPath = join(dir, "user.json");
-    const workspacePath = join(dir, ".zcode", "config.json");
+    const workspacePath = join(dir, ".ling", "config.json");
     const userSkill = join(dir, "user", "SKILL.md");
     const workspaceSkill = join(dir, "workspace", "SKILL.md");
     const userCommand = join(dir, "user", "command.md");
     const workspaceCommand = join(dir, "workspace", "command.md");
     try {
-      await mkdir(join(dir, ".zcode"), { recursive: true });
+      await mkdir(join(dir, ".ling"), { recursive: true });
       await writeFile(
         userPath,
         JSON.stringify({
@@ -727,7 +727,7 @@ describe("config adapters", () => {
       const projectConfigPath = join(dir, fileName);
       try {
         await mkdir(join(dir, ".git"));
-        await mkdir(join(dir, ".zcode"));
+        await mkdir(join(dir, ".ling"));
         await writeFile(
           projectConfigPath,
           JSON.stringify({ plugins: { dirs: ["./plugin", join(dir, "absolute-plugin")] } }),
@@ -757,9 +757,9 @@ describe("config adapters", () => {
     const dir = await mkdtemp(join(tmpdir(), "zcode-project-plugin-dirs-invalid-"));
     try {
       await mkdir(join(dir, ".git"));
-      await mkdir(join(dir, ".zcode"));
+      await mkdir(join(dir, ".ling"));
       await writeFile(
-        join(dir, ".zcode", "config.json"),
+        join(dir, ".ling", "config.json"),
         JSON.stringify({
           plugins: { dirs: "./plugin", enabledPlugins: { "demo@inline": false } },
           mcp: { servers: { local: { type: "stdio", command: "node" } } },
@@ -836,13 +836,13 @@ describe("config adapters", () => {
 
   it("parses the supported ZCODE environment surface", () => {
     const config = parseEnvConfig({
-      ZCODE_STORAGE_DIR: "/tmp/zcode",
-      ZCODE_HTTP_PROXY: "http://127.0.0.1:7890",
-      ZCODE_NO_PROXY: "localhost,127.0.0.1",
-      ZCODE_AGENT_CA_CERT: "/tmp/zcode-ca.pem",
-      ZCODE_HTTP_TIMEOUT: "1234",
-      ZCODE_LOCALE: "zh-CN",
-      ZCODE_LOG_FORMAT: "json",
+      LING_STORAGE_DIR: "/tmp/zcode",
+      LING_HTTP_PROXY: "http://127.0.0.1:7890",
+      LING_NO_PROXY: "localhost,127.0.0.1",
+      LING_AGENT_CA_CERT: "/tmp/zcode-ca.pem",
+      LING_HTTP_TIMEOUT: "1234",
+      LING_LOCALE: "zh-CN",
+      LING_LOG_FORMAT: "json",
     });
 
     expect(config.model).toBeUndefined();
@@ -888,12 +888,12 @@ describe("config adapters", () => {
   it("parses session database path environment overrides", () => {
     expect(
       parseEnvConfig({
-        ZCODE_SESSION_DB_PATH: "/tmp/zcode/db/db.sqlite",
+        LING_SESSION_DB_PATH: "/tmp/zcode/db/db.sqlite",
       }).storage?.sessionDbPath,
     ).toBe("/tmp/zcode/db/db.sqlite");
     expect(
       parseEnvConfig({
-        ZCODE_SESSION_DB: "/tmp/zcode/legacy.sqlite",
+        LING_SESSION_DB: "/tmp/zcode/legacy.sqlite",
       }).storage?.sessionDbPath,
     ).toBe("/tmp/zcode/legacy.sqlite");
   });
@@ -926,8 +926,8 @@ describe("config adapters", () => {
 
   it("ignores undeclared ZCODE environment switches", () => {
     const config = parseEnvConfig({
-      ZCODE_LOG_LEVEL: "debug",
-      ZCODE_UNDECLARED_FLAG: "1",
+      LING_LOG_LEVEL: "debug",
+      LING_UNDECLARED_FLAG: "1",
     });
 
     expect(config).toEqual({});
@@ -1674,7 +1674,7 @@ describe("config adapters", () => {
 
       const result = loadFileConfig(path);
       const merged = createConfig({
-        env: { ZCODE_LOG_DIR: logDir },
+        env: { LING_LOG_DIR: logDir },
         userConfigPath: path,
       });
 
@@ -1734,7 +1734,7 @@ describe("config adapters", () => {
       );
 
       const result = createConfig({
-        env: { ZCODE_LOG_DIR: logDir },
+        env: { LING_LOG_DIR: logDir },
         skipUserConfig: true,
         workingDirectory: root,
       });
@@ -1810,7 +1810,7 @@ describe("config adapters", () => {
   it("merges project configs from root to cwd with nearest config winning", async () => {
     const root = await mkdtemp(join(tmpdir(), "zcode-project-config-"));
     const cwd = join(root, "packages", "app");
-    const cwdConfigDir = join(cwd, ".zcode");
+    const cwdConfigDir = join(cwd, ".ling");
 
     try {
       await mkdir(join(root, ".git"));
@@ -2055,7 +2055,7 @@ describe("config adapters", () => {
 
     try {
       await mkdir(join(root, ".git"));
-      await mkdir(join(root, ".zcode"), { recursive: true });
+      await mkdir(join(root, ".ling"), { recursive: true });
       await writeFile(
         join(root, "zcode.json"),
         JSON.stringify({
@@ -2073,7 +2073,7 @@ describe("config adapters", () => {
         }),
       );
       await writeFile(
-        join(root, ".zcode", "config.json"),
+        join(root, ".ling", "config.json"),
         JSON.stringify({
           hooks: {
             enabled: true,
@@ -2101,7 +2101,7 @@ describe("config adapters", () => {
           (diagnostic) => diagnostic.code === "config_project_hooks_pending_trust",
         ),
       ).toHaveLength(2);
-      for (const configPath of [join(root, "zcode.json"), join(root, ".zcode", "config.json")]) {
+      for (const configPath of [join(root, "zcode.json"), join(root, ".ling", "config.json")]) {
         expect(result.sources.project.diagnostics).toContainEqual(
           expect.objectContaining({
             code: "config_project_hooks_pending_trust",
@@ -2125,7 +2125,7 @@ describe("config adapters", () => {
 
     try {
       await mkdir(join(root, ".git"));
-      await mkdir(join(root, ".zcode"), { recursive: true });
+      await mkdir(join(root, ".ling"), { recursive: true });
       await writeFile(
         userConfigPath,
         JSON.stringify({
@@ -2143,7 +2143,7 @@ describe("config adapters", () => {
         }),
       );
       await writeFile(
-        join(root, ".zcode", "config.json"),
+        join(root, ".ling", "config.json"),
         JSON.stringify({
           hooks: {
             enabled: true,

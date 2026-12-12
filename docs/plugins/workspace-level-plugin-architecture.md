@@ -10,13 +10,13 @@
 Workspace-level Plugin 支持项目启停与用户显式保存的项目选项。仓库文件只决定启停，运行时 options 由用户配置与 Host 私有项目配置决定，只支持两级 scope：
 
 ```text
-User       ~/.zcode/cli/config.json + plugin-secrets.json 的 user 条目
-Workspace  <workspace>/.zcode/config.json（启停）+ plugin-secrets.json 的 workspaces 条目（选项）
+User       ~/.ling/cli/config.json + plugin-secrets.json 的 user 条目
+Workspace  <workspace>/.ling/config.json（启停）+ plugin-secrets.json 的 workspaces 条目（选项）
 ```
 
 不实现以下内容：
 
-- `<workspace>/.zcode/config.local.json`；
+- `<workspace>/.ling/config.local.json`；
 - Host 外部 `plugins/assignments/workspaces/<hash>.json`；
 - Workspace 独立 package/cache/data；
 - 打开项目时自动安装 Plugin；
@@ -76,7 +76,7 @@ effectiveOptions[pluginId] = {
 权威文件：
 
 ```text
-<workspace>/.zcode/config.json
+<workspace>/.ling/config.json
 ```
 
 支持的 Plugin 配置包括：
@@ -94,17 +94,17 @@ Workspace 配置不保存 package bytes、安装完成态、Marketplace cache、
 ### 3.2 User/Host state
 
 ```text
-~/.zcode/cli/config.json
+~/.ling/cli/config.json
   plugins.enabledPlugins
   plugins.options
   plugins.suppressedBuiltins
   user-level plugins.dirs
 
-~/.zcode/cli/plugin-secrets.json
+~/.ling/cli/plugin-secrets.json
   user（敏感选项）
   workspaces[workspace root]（全部项目选项）
 
-~/.zcode/cli/plugins/
+~/.ling/cli/plugins/
   known_marketplaces.json
   installed_plugins.json
   marketplaces/
@@ -128,7 +128,7 @@ Plugin package、安装、更新、卸载、缓存和 data 仍是目标 Agent Ho
 读取 User config
           |
           v
-读取 <workspace>/.zcode/config.json
+读取 <workspace>/.ling/config.json
           |
           v
 剥离仓库 options，读取 Host 私有 workspace 选项
@@ -226,10 +226,10 @@ Source: User / Workspace
 
 ```text
 User scope:
-  patch ~/.zcode/cli/config.json#plugins.enabledPlugins[id]
+  patch ~/.ling/cli/config.json#plugins.enabledPlugins[id]
 
 Workspace scope:
-  patch <workspace>/.zcode/config.json#plugins.enabledPlugins[id]
+  patch <workspace>/.ling/config.json#plugins.enabledPlugins[id]
 ```
 
 Workspace 页面提供“恢复 User 配置”，行为是删除 Workspace 中的 key，而不是写入第三种 sentinel。
@@ -307,7 +307,7 @@ one window-scoped Local Host
 文件读写使用执行语义：
 
 ```text
-<target workspacePath>/.zcode/config.json
+<target workspacePath>/.ling/config.json
 ```
 
 缓存、Session、异步请求和状态隔离使用：
@@ -459,7 +459,7 @@ promotion、Docker admission 和三平台 CI。`WPL-005` 当前只用 Skill+MCP 
 ## 10. Acceptance gates
 
 1. Plugin 页面存在 User/Workspace selector，行为与 Skill/Command scope 一致。
-2. Workspace 启停写入 `<workspace>/.zcode/config.json`；全部项目选项写入 Host 用户私有文件，不创建 Local 文件。
+2. Workspace 启停写入 `<workspace>/.ling/config.json`；全部项目选项写入 Host 用户私有文件，不创建 Local 文件。
 3. Workspace `enabledPlugins` 对新 Session 生效，缺包不自动安装。
 4. Workspace options 按 option key 覆盖 User；普通、credential、secret 均可生效。
 5. sensitive 值允许持久化，但 UI、日志、diagnostic、provider capture、mobile replay 不泄露。

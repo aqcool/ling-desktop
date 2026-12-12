@@ -6,9 +6,9 @@ import {
 import { createServerCredentialCipher } from "@ling/shared/credential-security";
 import {
   parseServiceAuthorityMode,
-  ZCODE_REMOTE_HTTP_PROXY_ENV_KEY,
-  ZCODE_REMOTE_NO_PROXY_ENV_KEY,
-  ZCODE_REMOTE_RUNTIME_NETWORK_AUTHORITY_ENV_KEY,
+  LING_REMOTE_HTTP_PROXY_ENV_KEY,
+  LING_REMOTE_NO_PROXY_ENV_KEY,
+  LING_REMOTE_RUNTIME_NETWORK_AUTHORITY_ENV_KEY,
 } from "@ling/shared";
 
 export interface CreateStdioServicesOptions {
@@ -25,12 +25,12 @@ export interface RemoteAgentNetworkOptions {
 export function resolveRemoteAgentNetworkFromEnv(
   env: Record<string, string | undefined>,
 ): RemoteAgentNetworkOptions | undefined {
-  if (env[ZCODE_REMOTE_RUNTIME_NETWORK_AUTHORITY_ENV_KEY]?.trim() !== "1") {
+  if (env[LING_REMOTE_RUNTIME_NETWORK_AUTHORITY_ENV_KEY]?.trim() !== "1") {
     return undefined;
   }
   return {
-    httpProxy: env[ZCODE_REMOTE_HTTP_PROXY_ENV_KEY]?.trim() || undefined,
-    noProxy: env[ZCODE_REMOTE_NO_PROXY_ENV_KEY]?.trim() || undefined,
+    httpProxy: env[LING_REMOTE_HTTP_PROXY_ENV_KEY]?.trim() || undefined,
+    noProxy: env[LING_REMOTE_NO_PROXY_ENV_KEY]?.trim() || undefined,
   };
 }
 

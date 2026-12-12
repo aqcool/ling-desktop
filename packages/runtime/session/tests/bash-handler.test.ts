@@ -289,9 +289,9 @@ describe("bashHandler", () => {
   });
 
   it.each([
-    "sqlite3 /Users/test/.zcode/v2/tasks-index.sqlite .tables",
-    "cd ~/.zcode/v2 && sqlite3 tasks-index.sqlite .tables",
-    'db=~/.zcode/v2/tasks-index.sqlite; sqlite3 "$db" .tables',
+    "sqlite3 /Users/test/.ling/v2/tasks-index.sqlite .tables",
+    "cd ~/.ling/v2 && sqlite3 tasks-index.sqlite .tables",
+    'db=~/.ling/v2/tasks-index.sqlite; sqlite3 "$db" .tables',
   ])(
     "does not present shell text matching as a task database security boundary: %s",
     async (command) => {
@@ -372,8 +372,8 @@ describe("bashHandler", () => {
         CLAUDE_CODE_SESSION_ID: "sess_test",
         CLAUDE_PROJECT_DIR: projectRoot,
         CLAUDE_SESSION_ID: "sess_test",
-        ZCODE_PROJECT_DIR: projectRoot,
-        ZCODE_SESSION_ID: "sess_test",
+        LING_PROJECT_DIR: projectRoot,
+        LING_SESSION_ID: "sess_test",
       },
     });
     expect(capturedRequest?.timeoutMs).toBe(123);
@@ -538,7 +538,7 @@ describe("bashHandler", () => {
     expect(requests).toHaveLength(2);
     for (const request of requests) {
       expect(request.env?.set?.CLAUDE_PROJECT_DIR).toBe(projectRoot);
-      expect(request.env?.set?.ZCODE_SESSION_ID).toBe("sess_test");
+      expect(request.env?.set?.LING_SESSION_ID).toBe("sess_test");
     }
   });
 

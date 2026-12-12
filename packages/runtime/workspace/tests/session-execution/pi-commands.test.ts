@@ -42,7 +42,7 @@ it("restores native command state only along the selected branch and waits for e
       sessionId: id,
       sessionStore: store,
       resume,
-      env: { ZCODE_STORAGE_DIR: cwd, PI_CODING_AGENT_DIR: agentDir },
+      env: { LING_STORAGE_DIR: cwd, PI_CODING_AGENT_DIR: agentDir },
       skipUserConfig: true,
       runtimeConfig: { workingDirectory: cwd },
       configuredDefaultModelSelection: { providerId: "zai", modelId: "glm-4.6" },

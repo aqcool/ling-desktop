@@ -15,7 +15,7 @@ Renderer 模块，层序 `domain → app → adapters → components`；公开�
 - widgetState 仅接受页面主动提交，唯一内存 store 按逻辑键隔离；重建时在 `hostContext["zcode/widgetState"]` 下发。切位置不复制；手动重试、任务淘汰、来源撤销清除；应用重启为空。
 - MCP 页面仅在资源 `_meta.ui.backgroundRetention: true` 时申请后台保留；未声明恢复隐藏五分钟/容量回收。每窗口超过四个后台声明页时，按最久未活跃优先回收三十分钟未活跃且不忙的页面。四为软阈值；三十任务/六十四活页面准入保持，无可回收候选时拒绝新建。`PluginUiBackgroundRetention` 只持有 MCP 活跃时间与期限；Gen UI 仍使用原五分钟/容量规则。
 - owner 准入后立即启动；能力握手前临时提供非零承载面让 guest 首次挂载，握手后只有声明页保留 inert 后台表面。只有声明页申请目标 guest 活动。可见期、模型/App 工具、sampling 与交付真实工作的 `_meta["zcode/activity"]: true` 更新活跃时间；空轮询、绘制与重复结果不续期。新工具结果可恢复已回收页面，重复投影不能复活它。详见 [后台执行 spec](../../../../docs/plugin-ui-background-execution.md)。
-- 已获准的主动释放先按原 sandboxId 解除导航/崩溃监听，避免 Main 停止页面的 about:blank 导航误报崩溃；真实运行中的导航/崩溃仍进入 error，重试后重建。导航指 shell 主 frame 或插件 frame 自身（`zcode-sandbox:` 文档）的跨文档导航；插件文档内部的子 frame（如 srcdoc 预览）导航不是重载，不进入 error。
+- 已获准的主动释放先按原 sandboxId 解除导航/崩溃监听，避免 Main 停止页面的 about:blank 导航误报崩溃；真实运行中的导航/崩溃仍进入 error，重试后重建。导航指 shell 主 frame 或插件 frame 自身（`ling-sandbox:` 文档）的跨文档导航；插件文档内部的子 frame（如 srcdoc 预览）导航不是重载，不进入 error。
 - 自动回收、显式重载、任务删除、窗口关闭和来源/runtime 失效释放 MCP 页面。顺序：失效凭证、取消调用和登记、有界 resource-teardown、关闭端口/guest、释放 feed/lease。迟到 prepare、注销和锚点清理只作用于捕获的原实例。卡片卸载不切断保活页面的订阅。
 - `sendFollowUpMessage` 仍走既有会话动作和手势/可编辑确认；确认完成后验证实例。只读会话不登记动作。`updateModelContext` 只投递到该 workspace/session 的 composer，不是数据库状态。已附加的待发送上下文不随单个页面或连接失效清空；发送、任务删除或草稿 binding 失效才清理对应 session。
 - 上下文图片与网页元素截图共用 `useContextImageAttachments`：同 id 覆盖或移除时撤旧附件；撤销语义按调用方配置：插件上下文用当下的撤销函数（原行为）；网页元素截图切会话用附加当时的撤销函数（切走时撤旧会话里的截图，切回随条目重新附加，不重复；composer 卸载时撤掉它附加的截图，重挂后按条目重新附加一张）。截图选中即作为会话附件上传完成、不走跨机暂存，发送在途时撤销只移除输入框条目，不影响已发出的引用，所以不区分在途附件。

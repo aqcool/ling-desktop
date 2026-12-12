@@ -1,6 +1,6 @@
 // PLM-EXT-P2C：输入框 `@` 面板的插件分组 composer.mention（docs/plugins/extension-host.md §16.6）。
 // 隔离 HOME：两个纯 JS fixture 插件（test/e2e/fixtures/fs/plugins/plugin-extension-mention/）复制到 E2E HOME，
-// 经 ~/.zcode/cli/config.json 的 plugins.dirs 加载：
+// 经 ~/.ling/cli/config.json 的 plugins.dirs 加载：
 // - e2e-ext-mention（扩展）：条目 items 指向扩展命令 search。query 越短命令返回越慢（每少一个字多 1.5 秒），
 //   快速输入时旧结果晚到，验证只采用最新一次。
 // - e2e-mcp-mention（只有 MCP）：条目 docs 指向 app 可见的工具 mention_search，CLI plugins/mentionItems 调它。
@@ -292,7 +292,7 @@ async function capture(label: string): Promise<string> {
 describe("PLM-EXT-P2C 输入框 @ 面板的插件分组", () => {
   after(async () => {
     await writeFile(
-      join(process.env.ZCODE_E2E_ARTIFACT_DIR ?? process.cwd(), "plm-ext-p2c-evidence.json"),
+      join(process.env.LING_E2E_ARTIFACT_DIR ?? process.cwd(), "plm-ext-p2c-evidence.json"),
       JSON.stringify(evidence, null, 2),
     ).catch(() => undefined);
     await clearAppData();

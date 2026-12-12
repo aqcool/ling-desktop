@@ -454,7 +454,7 @@ describe("Assistant Preview Cards E2E", () => {
       () => document.querySelector<HTMLVideoElement>("video[controls]")?.currentSrc ?? "",
     );
     expect(mediaUrl).not.toBe("");
-    expect(new URL(mediaUrl).protocol).toBe("zcode-media:");
+    expect(new URL(mediaUrl).protocol).toBe("ling-media:");
     await assertPreviewVideoSurvivesResizeAndFullscreen();
     await assertLocalMediaPreviewLogs(logSnapshot);
   }).timeout(180_000);
@@ -1145,7 +1145,7 @@ async function materializeStaleSourceFiles() {
 }
 
 async function assertLocalMediaPreviewLogs(snapshot: Map<string, number>): Promise<void> {
-  const runtimeLogDir = process.env.ZCODE_E2E_RUNTIME_LOG_DIR?.trim();
+  const runtimeLogDir = process.env.LING_E2E_RUNTIME_LOG_DIR?.trim();
   if (!runtimeLogDir) {
     throw new Error("当前 E2E worker 没有配置 desktop runtime log 目录");
   }
@@ -1169,7 +1169,7 @@ async function assertLocalMediaPreviewLogs(snapshot: Map<string, number>): Promi
 }
 
 async function snapshotDesktopRuntimeLogs(): Promise<Map<string, number>> {
-  const runtimeLogDir = process.env.ZCODE_E2E_RUNTIME_LOG_DIR?.trim();
+  const runtimeLogDir = process.env.LING_E2E_RUNTIME_LOG_DIR?.trim();
   if (!runtimeLogDir) {
     throw new Error("当前 E2E worker 没有配置 desktop runtime log 目录");
   }

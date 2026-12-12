@@ -20,12 +20,12 @@ import {
   writeCredentialRecordLocked,
 } from "@ling/shared/credential-security";
 
-const ZCODE_DATA_BASE_DIR_ENV_KEY = "ZCODE_DATA_BASE_DIR";
+const LING_DATA_BASE_DIR_ENV_KEY = "LING_DATA_BASE_DIR";
 const ZAI_PROVIDER_ID = "zai";
 const WRITE_PROBE_VALUE = "zcode-credential-write-probe";
 const credentialChangeListeners = new Map<string, Set<() => void | Promise<void>>>();
 
-export const SHARED_ZCODE_CREDENTIAL_KEYS = {
+export const SHARED_LING_CREDENTIAL_KEYS = {
   activeProvider: "oauth:active_provider",
   sessionRevision: OAUTH_SESSION_REVISION_KEY,
   linkedBigModel: OAUTH_LINKED_BIGMODEL_KEY,
@@ -186,11 +186,11 @@ export function createSharedZCodeCredentialStore(
 
   const loadOAuthSessionSnapshot = async (): Promise<Record<string, string | null>> => {
     const raw = await readCurrent();
-    const activeRaw = raw[SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider];
+    const activeRaw = raw[SHARED_LING_CREDENTIAL_KEYS.activeProvider];
     const provider = activeRaw === undefined ? null : await cipher.decrypt(activeRaw);
     const keys = [
-      SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider,
-      SHARED_ZCODE_CREDENTIAL_KEYS.zcodeJwtToken,
+      SHARED_LING_CREDENTIAL_KEYS.activeProvider,
+      SHARED_LING_CREDENTIAL_KEYS.zcodeJwtToken,
       OAUTH_SESSION_REVISION_KEY,
       ...(provider
         ? [
@@ -228,14 +228,14 @@ export function createSharedZCodeCredentialStore(
       const expected = await loadOAuthSessionSnapshot();
       await updateMany(
         {
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken]: null,
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zaiRefreshToken]: null,
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zaiUserInfo]: null,
-          ...(expected[SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider] === ZAI_PROVIDER_ID
+          [SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken]: null,
+          [SHARED_LING_CREDENTIAL_KEYS.zaiRefreshToken]: null,
+          [SHARED_LING_CREDENTIAL_KEYS.zaiUserInfo]: null,
+          ...(expected[SHARED_LING_CREDENTIAL_KEYS.activeProvider] === ZAI_PROVIDER_ID
             ? {
-                [SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider]: null,
-                [SHARED_ZCODE_CREDENTIAL_KEYS.zcodeJwtToken]: null,
-                [SHARED_ZCODE_CREDENTIAL_KEYS.linkedBigModel]: null,
+                [SHARED_LING_CREDENTIAL_KEYS.activeProvider]: null,
+                [SHARED_LING_CREDENTIAL_KEYS.zcodeJwtToken]: null,
+                [SHARED_LING_CREDENTIAL_KEYS.linkedBigModel]: null,
               }
             : {}),
         },
@@ -376,12 +376,12 @@ export function createSharedZCodeCredentialStore(
       const committed = await updateMany(
         {
           ...Object.fromEntries(
-            Object.values(SHARED_ZCODE_CREDENTIAL_KEYS).map((key) => [key, null]),
+            Object.values(SHARED_LING_CREDENTIAL_KEYS).map((key) => [key, null]),
           ),
-          [SHARED_ZCODE_CREDENTIAL_KEYS.activeProvider]: ZAI_PROVIDER_ID,
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken]: payload.accessToken,
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zcodeJwtToken]: payload.jwtToken,
-          [SHARED_ZCODE_CREDENTIAL_KEYS.zaiUserInfo]: JSON.stringify(payload.user),
+          [SHARED_LING_CREDENTIAL_KEYS.activeProvider]: ZAI_PROVIDER_ID,
+          [SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken]: payload.accessToken,
+          [SHARED_LING_CREDENTIAL_KEYS.zcodeJwtToken]: payload.jwtToken,
+          [SHARED_LING_CREDENTIAL_KEYS.zaiUserInfo]: JSON.stringify(payload.user),
         },
         { expected: snapshot, assertCurrent },
       );
@@ -408,13 +408,13 @@ export function resolveSharedZCodeCredentialsPath(
 
   const env = options.env ?? process.env;
   if (options.baseDir === undefined) {
-    // Source Server Core 使用自有凭据库时经 ZCODE_CREDENTIALS_FILE 指定文件（ZCT-2120452663971209216），
+    // Source Server Core 使用自有凭据库时经 LING_CREDENTIALS_FILE 指定文件（ZCT-2120452663971209216），
     // 由其拉起的 Agent 必须读写同一文件；显式调用参数仍然优先。
     const assigned = readAssignedCredentialsFile(env);
     if (assigned) return assigned;
   }
-  const baseDir = options.baseDir ?? env[ZCODE_DATA_BASE_DIR_ENV_KEY] ?? homedir();
-  return join(resolveUserPath(baseDir), ".zcode", "v2", "credentials.json");
+  const baseDir = options.baseDir ?? env[LING_DATA_BASE_DIR_ENV_KEY] ?? homedir();
+  return join(resolveUserPath(baseDir), ".ling", "v2", "credentials.json");
 }
 
 async function readRawCredentialRecord(

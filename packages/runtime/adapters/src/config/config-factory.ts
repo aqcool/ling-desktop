@@ -51,7 +51,7 @@ import {
 } from "./project-config.adapter.js";
 
 export interface ConfigFactoryOptions {
-  /** Path to user config file (default: ~/.zcode/cli/config.json) */
+  /** Path to user config file (default: ~/.ling/cli/config.json) */
   userConfigPath?: string;
   /** Path to project config file */
   projectConfigPath?: string;
@@ -226,9 +226,9 @@ export async function createConfigWithPluginMigrations(
  *
  * Priority (lowest to highest):
  * 1. System defaults
- * 2. User config file (~/.zcode/cli/config.json)
+ * 2. User config file (~/.ling/cli/config.json)
  * 3. Project config files (root to cwd, then explicit projectConfigPath)
- * 4. Environment variables (ZCODE_*)
+ * 4. Environment variables (LING_*)
  * 5. CLI overrides
  */
 export function createConfig(options: ConfigFactoryOptions = {}): ConfigResult {
@@ -600,13 +600,13 @@ function summarizeOptionalProjectConfig(files: ProjectConfigFile[]): OptionalPat
 // ── Hook Trust identity（docs/specs/workspace-hook-trust.md D23）──
 // 唯一 resolver 在 @ling/shared/managed-worktree；这里只提供 Node 只读文件端口与数据根目录。
 
-const ZCODE_DATA_BASE_DIR_ENV_KEY = "ZCODE_DATA_BASE_DIR";
+const LING_DATA_BASE_DIR_ENV_KEY = "LING_DATA_BASE_DIR";
 
-/** 与 Host getDataBaseDir 同规则：ZCODE_DATA_BASE_DIR 优先，空值回落 homedir。 */
+/** 与 Host getDataBaseDir 同规则：LING_DATA_BASE_DIR 优先，空值回落 homedir。 */
 export function resolveZCodeDataBaseDir(
   env: Record<string, string | undefined> = process.env,
 ): string {
-  return env[ZCODE_DATA_BASE_DIR_ENV_KEY]?.trim() || homedir();
+  return env[LING_DATA_BASE_DIR_ENV_KEY]?.trim() || homedir();
 }
 
 const nodeTrustIdentityFs: WorkspaceHookTrustIdentityFs = {

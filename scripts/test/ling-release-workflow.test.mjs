@@ -38,7 +38,7 @@ printf '%s\\n%s\\n' "$*" "\${CUSTOM_DMGBUILD_PATH:-}" > "$PROBE_OUTPUT"
         PATH: `${bin}:${process.env.PATH}`,
         TARGET_OS: "mac",
         TARGET_ARCH: arch,
-        ZCODE_AUTO_UPDATE: "0",
+        LING_AUTO_UPDATE: "0",
         CSC_LINK: "",
         CSC_KEY_PASSWORD: "",
         CUSTOM_DMGBUILD_PATH: "",

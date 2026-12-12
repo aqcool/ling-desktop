@@ -804,7 +804,7 @@ const jaJP: Record<string, string> = {
   "manualClaimPlan.claim.share.copyImageSucceeded": "画像をコピーしました",
   "manualClaimPlan.claim.share.actionFailed": "共有操作に失敗しました。もう一度お試しください。",
   "manualClaimPlan.claim.share.twitterText":
-    "LING で {subtitle}を受け取りました。LING をダウンロード・インストールして、あなたも受け取りましょう。https://zcode.z.ai",
+    "LING で {subtitle}を受け取りました。LING をダウンロード・インストールして、あなたも受け取りましょう。https://ling.app",
   "manualClaimPlan.claim.share.twitterTextLabel": "Twitter/X 投稿テキスト",
   // Common
   "common.loading": "読み込み中...",
@@ -2953,7 +2953,7 @@ const jaJP: Record<string, string> = {
   "remote.connectingConfirmTitle": "現在の接続を中止しますか？",
   "remote.sourceServerInstallTitle": "LING Server のインストールが必要です",
   "remote.sourceServerInstallDescription":
-    "LING は対応するリリースをアップロードして ~/.zcode/server にインストールし、リモートサービスを起動します。既存の旧リモートファイルは保持されます。",
+    "LING は対応するリリースをアップロードして ~/.ling/server にインストールし、リモートサービスを起動します。既存の旧リモートファイルは保持されます。",
   "remote.sourceServerInstallConfirm": "インストールして続行",
   "remote.installTarget": "インストール先アカウント",
   "remote.installVersion": "インストールするバージョン",
@@ -5895,9 +5895,9 @@ const jaJP: Record<string, string> = {
   "settings.hooks.title": "フック",
   "settings.workspaceFileSearch.title": "ワークスペースの検索範囲",
   "settings.workspaceFileSearch.description":
-    "ワークスペースのファイル検索範囲を決める .zcodeignore ルール（gitignore 構文）を編集します。保存後の次回の検索から有効になります。",
+    "ワークスペースのファイル検索範囲を決める .lingignore ルール（gitignore 構文）を編集します。保存後の次回の検索から有効になります。",
   "settings.workspaceFileSearch.templateHint":
-    ".zcodeignore はまだ存在しません。以下の内容は初期プレビュー（.gitignore のコピー + デフォルトの除外）であり、保存したときにのみワークスペースに書き込まれます。",
+    ".lingignore はまだ存在しません。以下の内容は初期プレビュー（.gitignore のコピー + デフォルトの除外）であり、保存したときにのみワークスペースに書き込まれます。",
   "settings.workspaceFileSearch.editorLabel": "ワークスペース検索の除外ルールエディター",
   "settings.workspaceFileSearch.save": "保存",
   "settings.workspaceFileSearch.saved": "保存しました。次回の検索から有効になります",
@@ -5910,7 +5910,7 @@ const jaJP: Record<string, string> = {
     "セクション操作の適用に失敗しました。ログを確認してください",
   "settings.workspaceFileSearch.reveal": "ファイルの場所を表示",
   "settings.workspaceFileSearch.revealHint":
-    "先に保存してください。.zcodeignore はワークスペースのルートに配置されます",
+    "先に保存してください。.lingignore はワークスペースのルートに配置されます",
   "settings.workspaceFileSearch.unsaved": "未保存の変更",
   "settings.workspaceFileSearch.noWorkspace":
     "ワークスペースが開かれていないため、検索の除外ルールを構成できません。",
@@ -7224,7 +7224,7 @@ const jaJP: Record<string, string> = {
   "chat.toolCall.workflow.run.artifacts.nextVersion": "次のバージョン",
   "chat.toolCall.workflow.run.artifacts.open": "成果物を開く",
   // 动作。「下载」（存到用户挑的位置）仍缺席；「作为文件打开」
-  // 落的是宿主 ~/.zcode/tmp 下的副本，不是用户挑的位置。
+  // 落的是宿主 ~/.ling/tmp 下的副本，不是用户挑的位置。
   "chat.toolCall.workflow.run.artifacts.reveal": "ワークスペースで表示",
   "chat.toolCall.workflow.run.artifacts.copy": "コピー",
   "chat.toolCall.workflow.run.artifacts.copied": "コピーしました",
@@ -7768,9 +7768,9 @@ const jaJP: Record<string, string> = {
     "現在の画像の添付ファイルが大きすぎます。画像を削除または圧縮してから、もう一度お試しください。",
   "zcode.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
     "現在の動画の添付ファイルが大きすぎます。動画を削除または圧縮してから、もう一度お試しください。",
-  "zcode.error.ZCODE_RUNTIME_MODEL_UNAVAILABLE":
+  "zcode.error.LING_RUNTIME_MODEL_UNAVAILABLE":
     "現在のモデルは利用できなくなりました。続行するには、現在のモデル一覧から利用可能なモデルを選択してください。",
-  "zcode.error.ZCODE_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
+  "zcode.error.LING_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
     "現在のモデルは利用できません。現在のアカウントがプロジェクトのメンバー一覧に追加されているか確認してください。",
   "zcode.error.CLAUDE_UNKNOWN_COMMAND":
     "Claude Code は {command}を認識できません。コマンド名を確認するか、このコマンドをサポートするエージェント/スキルに切り替えてから、もう一度お試しください。",
@@ -8391,7 +8391,7 @@ const jaJP: Record<string, string> = {
   "globalNotice.highspeed.speedSummary": "HighSpeed · {duration}",
   "globalNotice.highspeed.lessWaiting": "待ち時間を {percent}% 短縮",
   "globalNotice.highspeed.copySummary":
-    "LING の Highspeed カードを使って {duration} 秒短縮しました。ぜひ試してみてください。LING のダウンロード: https://zcode.z.ai",
+    "LING の Highspeed カードを使って {duration} 秒短縮しました。ぜひ試してみてください。LING のダウンロード: https://ling.app",
   "globalNotice.highspeed.imageSummary": "{tokens} トークン · {duration}秒 短縮",
   "globalNotice.highspeed.close": "Highspeed の共有カードを閉じる",
   "remoteSync.title": "データ同期",
@@ -8402,7 +8402,7 @@ const jaJP: Record<string, string> = {
   "remoteSync.device.status.online": "接続済み",
   "remoteSync.empty.title": "接続済みのデバイスはありません",
   "remoteSync.empty.description":
-    "SSH、WSL、Docker のデバイスを接続すると、このデバイスの構成をその ~/.zcode ディレクトリにプッシュできます。",
+    "SSH、WSL、Docker のデバイスを接続すると、このデバイスの構成をその ~/.ling ディレクトリにプッシュできます。",
   "remoteSync.empty.connect": "リモートデバイスを接続",
   "remoteSync.device.neverSynced": "まだ同期されていません",
   "remoteSync.device.lastSynced.today": "今日 {time}に同期",
@@ -8467,7 +8467,7 @@ const jaJP: Record<string, string> = {
   "remoteSync.blocked.compatDirectory":
     "リモートの項目は ~/.agents 互換ディレクトリにあるため上書きできません",
   "remoteSync.blocked.externalDirectory":
-    "リモートにある同名のプラグインは ~/.zcode/plugins の外（開発用のチェックアウトなど）にあるため更新できません",
+    "リモートにある同名のプラグインは ~/.ling/plugins の外（開発用のチェックアウトなど）にあるため更新できません",
   "remoteSync.blocked.targetCompatConfig":
     "リモートデバイスは ~/.agents 互換構成を使用しています。プッシュするとその構成が無効になります",
   "remoteSync.blocked.sourceRemoved": "ソースが削除されたため同期できません",

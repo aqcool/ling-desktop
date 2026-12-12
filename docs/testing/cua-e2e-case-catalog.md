@@ -84,7 +84,7 @@ model-visible raster -> integer x/y only
 | CU-53 |  P0 | `request_access` permission observation is desktop-continuous/local only; history, recovery, mobile replayable and remote workspaces create no permission side effect | protocol/service delivery-boundary tests + Electron cold/mobile representative                 | consumer integration                          |
 | CU-54 |  P0 | Confirmation rechecks fresh status, opens only exact missing permissions, restarts Helper on return, and never replays or continues the task                        | permission coordinator unit + Electron manual-review                                            | consumer integration + live-macos             |
 | CU-55 |  P0 | Idle Helper has no periodic health probe or timer-triggered recovery; the next CUA resolve boundary performs the bounded on-demand check while agent spawn injects process-stable pure-data credentials with zero Helper IO, without restarting Agent | default services assembly contract + producer resolver health contracts; agentProxyEnv lazy-spawn source contract | consumer integration + live-macos/windows |
-| CU-56 |  P0 | Agent spawn credentials are process-stable pure data (MC-1/3/4/8): darwin stable socket + per-spawn authority; win32 stable pipe + ZCODE_CUA_WIN_HELPER_RECIPE; no Helper IO, no health verdict, no marker, no acquire; authorization-flow managed host does not feed spawn credentials | agentProxyEnv lazy-spawn source contract + stableCuaTransport pipe contracts | consumer integration + live-macos (win32 pending real-machine) |
+| CU-56 |  P0 | Agent spawn credentials are process-stable pure data (MC-1/3/4/8): darwin stable socket + per-spawn authority; win32 stable pipe + LING_CUA_WIN_HELPER_RECIPE; no Helper IO, no health verdict, no marker, no acquire; authorization-flow managed host does not feed spawn credentials | agentProxyEnv lazy-spawn source contract + stableCuaTransport pipe contracts | consumer integration + live-macos (win32 pending real-machine) |
 | CU-57 |  P1 | win32 settings getStatus truth chain (MC-9): probe stable pipe -> host fork -> permission_status truth; launch failure degrades to idle:true copy | stableCuaTransport pipe contracts; full chain owned by the live lane | live-windows (pending real-machine) |
 
 ## Deterministic application launch model lane
@@ -211,13 +211,13 @@ Retained evidence:
 - consumer dogfood report under
   `dogfood-output/cua-comprehensive-20260821/report.md`;
 - model I/O trace at
-  `~/.zcode/cli/debug/model-io-sess_3a199ff0-35cf-4f1f-969b-d3b0a8b9d633.jsonl`.
+  `~/.ling/cli/debug/model-io-sess_3a199ff0-35cf-4f1f-969b-d3b0a8b9d633.jsonl`.
 - canvas model traces at
-  `~/.zcode/cli/debug/model-io-sess_39975407-4287-4fc0-bbda-1ad2c2ef1fd4.jsonl`
+  `~/.ling/cli/debug/model-io-sess_39975407-4287-4fc0-bbda-1ad2c2ef1fd4.jsonl`
   and
-  `~/.zcode/cli/debug/model-io-sess_c2d24f67-4b69-4411-9c7a-46feaa3c49c8.jsonl`.
+  `~/.ling/cli/debug/model-io-sess_c2d24f67-4b69-4411-9c7a-46feaa3c49c8.jsonl`.
 - 0820 image-first/recovery trace at
-  `~/.zcode/cli/debug/model-io-sess_47b6badf-9faa-43c2-a252-1ad6e3c21612.jsonl`.
+  `~/.ling/cli/debug/model-io-sess_47b6badf-9faa-43c2-a252-1ad6e3c21612.jsonl`.
 
 Not executed on this machine: CU-14 true dual-display hardware switching,
 CU-41/CU-42/the Windows half of CU-43, and CU-45 Linux AT-SPI. Their platform

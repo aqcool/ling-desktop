@@ -6,7 +6,7 @@ import { pipeline } from "node:stream/promises";
 import { net } from "electron";
 import type { CustomPublishOptions, PackageFileInfo } from "builder-util-runtime";
 import {
-  DEFAULT_ZCODE_ENDPOINT_ORIGIN,
+  DEFAULT_LING_ENDPOINT_ORIGIN,
   normalizeZCodeEndpointOrigin,
   toBearerAuthorization,
   type ElectronReleaseChannel,
@@ -482,7 +482,7 @@ export class ManifestUpdateProvider extends Provider<UpdateInfo> {
   private readonly releasePlatform: string;
   private readonly linuxExtensions: readonly string[] | null;
   private readonly logger: AppUpdater["logger"];
-  private resolveBaseUrl = new URL(DEFAULT_ZCODE_ENDPOINT_ORIGIN);
+  private resolveBaseUrl = new URL(DEFAULT_LING_ENDPOINT_ORIGIN);
 
   constructor(
     options: ManifestUpdateProviderOptions,
@@ -495,7 +495,7 @@ export class ManifestUpdateProvider extends Provider<UpdateInfo> {
     this.linuxExtensions = getLinuxUpdateExtensions(updater);
     this.releasePlatform = options.releasePlatform?.trim() || getElectronReleasePlatform();
     this.resolveBaseUrl = new URL(
-      normalizeZCodeEndpointOrigin(options.endpointOrigin ?? DEFAULT_ZCODE_ENDPOINT_ORIGIN),
+      normalizeZCodeEndpointOrigin(options.endpointOrigin ?? DEFAULT_LING_ENDPOINT_ORIGIN),
     );
   }
 
@@ -560,7 +560,7 @@ export class ManifestUpdateProvider extends Provider<UpdateInfo> {
     const resolved =
       (await this.options.resolveEndpointOrigin?.()) ??
       this.options.endpointOrigin ??
-      DEFAULT_ZCODE_ENDPOINT_ORIGIN;
+      DEFAULT_LING_ENDPOINT_ORIGIN;
     return normalizeZCodeEndpointOrigin(resolved);
   }
 

@@ -21,16 +21,16 @@ export const E2E_HOOK_TRUST_LABELS = {
 /** HK18：入口脚本不存在的声明，没有可审核的内容，不能信任也不会执行（D24）。 */
 export const E2E_HOOK_TRUST_SCRIPT_MISSING_LABEL = "hook-trust-script-missing";
 
-const WORKSPACE_ZCODE_DIR = join(DEFAULT_WORKSPACE, ".zcode");
-const CONFIG_PATH = join(WORKSPACE_ZCODE_DIR, "config.json");
-const RECORDER_PATH = join(WORKSPACE_ZCODE_DIR, "hook-trust-e2e-recorder.mjs");
+const WORKSPACE_LING_DIR = join(DEFAULT_WORKSPACE, ".ling");
+const CONFIG_PATH = join(WORKSPACE_LING_DIR, "config.json");
+const RECORDER_PATH = join(WORKSPACE_LING_DIR, "hook-trust-e2e-recorder.mjs");
 const EVIDENCE_DIR = join(DEFAULT_WORKSPACE, ".hook-trust-e2e");
 const EVIDENCE_PATH = join(EVIDENCE_DIR, "executions.jsonl");
 // Trust store 位于隔离 E2E HOME（= DEFAULT_WORKSPACE 的上级目录）下，
 // 与 adapters 的 resolveWorkspaceHookTrustStorePath 默认值一致。
 const TRUST_STORE_PATH = join(
   dirname(DEFAULT_WORKSPACE),
-  ".zcode",
+  ".ling",
   "security",
   "workspace-hook-trust-v1.json",
 );
@@ -72,7 +72,7 @@ function missingScriptHook(): Record<string, unknown> {
 }
 
 export async function installHookTrustFixture(): Promise<void> {
-  await mkdir(WORKSPACE_ZCODE_DIR, { recursive: true });
+  await mkdir(WORKSPACE_LING_DIR, { recursive: true });
   await rm(EVIDENCE_DIR, { recursive: true, force: true });
 
   await writeFile(RECORDER_PATH, RECORDER_SOURCE, "utf8");

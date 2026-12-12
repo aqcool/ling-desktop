@@ -102,7 +102,7 @@ const HOOK_COMMAND = `echo ${HOOK_MARK} >> "$HOME/${HOOK_LOG}"`;
 // Core 的标准输出被 supervisor 丢弃，测试拿不到发布事件，只能从推送完成起等足规格的发布窗口再发下一轮。
 const SUBAGENT_PUBLISH_WINDOW_MS = 3_000;
 const artifactDir = resolve(
-  process.env.ZCODE_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/dsync-17-runtime-usage",
+  process.env.LING_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/dsync-17-runtime-usage",
   "dsync-17",
 );
 
@@ -144,7 +144,7 @@ async function writeText(path: string, content: string): Promise<void> {
 
 /** 本机准备六类内容：技能、子智能体、命令、MCP、钩子、inline 插件；config.json 读改写，保留已有字段。 */
 async function writeLocalContent(homeDir: string): Promise<void> {
-  const zcode = join(homeDir, ".zcode");
+  const zcode = join(homeDir, ".ling");
   await writeText(
     join(zcode, "skills", SKILL_NAME, "SKILL.md"),
     `---\nname: ${SKILL_NAME}\ndescription: ${SKILL_DESC} data sync runtime skill\n---\n\n${SKILL_BODY}\n`,
@@ -166,7 +166,7 @@ async function writeLocalContent(homeDir: string): Promise<void> {
         version: "1.0.0",
         description: "data sync runtime inline plugin",
         mcpServers: {
-          rt: { type: "stdio", command: "node", args: ["${ZCODE_PLUGIN_ROOT}/server.cjs"] },
+          rt: { type: "stdio", command: "node", args: ["${LING_PLUGIN_ROOT}/server.cjs"] },
         },
       },
       null,
@@ -505,7 +505,7 @@ describe(`${CASE_MARKER}: 推送内容在远端会话中的可用时机`, () => 
 
   after(async () => {
     await mkdir(artifactDir, { recursive: true });
-    // 诊断：结束时容器会被删除，先把远端 ~/.zcode 下的日志尾部拷进工件。
+    // 诊断：结束时容器会被删除，先把远端 ~/.ling 下的日志尾部拷进工件。
     if (container) {
       const logs = await execInRemoteContainer(container, [
         "sh",

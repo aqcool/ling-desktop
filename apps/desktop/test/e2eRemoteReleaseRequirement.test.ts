@@ -153,7 +153,7 @@ describe("assertRemoteReleaseStaged", () => {
   it("skips the check for packaged apps, which never read mock-cdn", () => {
     expect(() =>
       assertRemoteReleaseStaged("CASE-1", {
-        ZCODE_E2E_PACKAGED_APP_PATH: "/Applications/ZCode.app",
+        LING_E2E_PACKAGED_APP_PATH: "/Applications/ZCode.app",
       }),
     ).not.toThrow();
   });

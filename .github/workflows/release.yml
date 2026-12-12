@@ -74,14 +74,14 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     env:
-      ZCODE_ENV: production
-      ZCODE_DESKTOP_DIST_DIR: dist
+      LING_ENV: production
+      LING_DESKTOP_DIST_DIR: dist
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
       TARGET_OS: ${{ matrix.os }}
       TARGET_ARCH: ${{ matrix.arch }}
       RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
       RELEASE_REVISION: ${{ needs.prepare.outputs.revision }}
-      ZCODE_AUTO_UPDATE: ${{ needs.prepare.outputs.auto_update }}
+      LING_AUTO_UPDATE: ${{ needs.prepare.outputs.auto_update }}
       LING_SIGNED_RELEASES: ${{ needs.prepare.outputs.auto_update }}
     steps:
       - name: Enable Windows long paths
@@ -121,14 +121,14 @@ jobs:
           APPLE_TEAM_ID: ${{ runner.os == 'macOS' && needs.prepare.outputs.auto_update == '1' && secrets.LING_APPLE_TEAM_ID || '' }}
         run: |
           set -euo pipefail
-          if [[ "$TARGET_OS" == mac && "$ZCODE_AUTO_UPDATE" == 1 ]]; then
+          if [[ "$TARGET_OS" == mac && "$LING_AUTO_UPDATE" == 1 ]]; then
             : "${CSC_LINK:?Missing LING_MAC_CSC_LINK}"
             : "${CSC_KEY_PASSWORD:?Missing LING_MAC_CSC_KEY_PASSWORD}"
             : "${APPLE_SIGNING_IDENTITY:?Missing LING_MAC_SIGNING_IDENTITY}"
             : "${APPLE_ID:?Missing LING_APPLE_ID}"
             : "${APPLE_APP_SPECIFIC_PASSWORD:?Missing LING_APPLE_ID_PASSWORD}"
             : "${APPLE_TEAM_ID:?Missing LING_APPLE_TEAM_ID}"
-            export ZCODE_ENABLE_MAC_SIGN=1
+            export LING_ENABLE_MAC_SIGN=1
           elif [[ "$TARGET_OS" == mac ]]; then
             # ad-hoc 签名也会初始化证书配置；空 CSC_LINK 会被 Builder 当作项目目录导入并报 not a file。
             # 手动版必须移除变量，正式签名分支继续保留上面的非空凭据校验。
@@ -139,7 +139,7 @@ jobs:
             fi
           fi
           corepack pnpm --filter @ling/desktop run bundle --os "$TARGET_OS" --arch "$TARGET_ARCH"
-          if [[ "$TARGET_OS" == mac && "$ZCODE_AUTO_UPDATE" == 1 ]]; then
+          if [[ "$TARGET_OS" == mac && "$LING_AUTO_UPDATE" == 1 ]]; then
             image="apps/desktop/dist/LING-$RELEASE_VERSION-mac-$TARGET_ARCH.dmg"
             xcrun notarytool submit "$image" --apple-id "$APPLE_ID" \
               --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID" \
@@ -158,7 +158,7 @@ jobs:
           $env:Path = "$env:SystemRoot\System32;$env:Path"
           # The build invokes powershell.exe; use modules compatible with Windows PowerShell.
           $env:PSModulePath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\Modules"
-          if ($env:ZCODE_AUTO_UPDATE -eq "1" -and (-not $env:WIN_CSC_LINK -or -not $env:WIN_CSC_KEY_PASSWORD)) {
+          if ($env:LING_AUTO_UPDATE -eq "1" -and (-not $env:WIN_CSC_LINK -or -not $env:WIN_CSC_KEY_PASSWORD)) {
             throw "Missing LING_WIN_CSC_LINK or LING_WIN_CSC_KEY_PASSWORD"
           }
           corepack pnpm --filter @ling/desktop run bundle --os $env:TARGET_OS --arch $env:TARGET_ARCH

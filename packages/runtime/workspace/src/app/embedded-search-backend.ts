@@ -1,7 +1,7 @@
 import type { EmbeddedSearchBackend } from "@ling/contracts";
 import { getRuntimeToolRuntime } from "@ling/shared";
 
-const EMBEDDED_SEARCH_COMMAND_ENV = "ZCODE_EMBEDDED_SEARCH_COMMAND";
+const EMBEDDED_SEARCH_COMMAND_ENV = "LING_EMBEDDED_SEARCH_COMMAND";
 const INTERNAL_SEARCH_ENTRYPOINT = "__internal-search";
 
 export function resolveDefaultEmbeddedSearchBackend(input: {

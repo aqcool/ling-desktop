@@ -2180,7 +2180,7 @@ describe("background task per-tool provider lookup", () => {
       status: "failed",
       runStatus: "errored",
       error: "script threw TypeError",
-      scriptPath: "/tmp/.zcode/workflow-drafts/audit.dwf.ts",
+      scriptPath: "/tmp/.ling/workflow-drafts/audit.dwf.ts",
     });
 
     expect(text).toContain(
@@ -2209,7 +2209,7 @@ describe("background task per-tool provider lookup", () => {
       status: "cancelled",
       runStatus: "stopped",
       stopReason: "model",
-      scriptPath: "/tmp/.zcode/workflow-drafts/audit.dwf.ts",
+      scriptPath: "/tmp/.ling/workflow-drafts/audit.dwf.ts",
     });
 
     expect(text).toContain(

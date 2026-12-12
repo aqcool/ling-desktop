@@ -69,7 +69,7 @@ provider preset 时默认仍使用 DeepSeek v4 flash；只有显式设置
 capture artifact 默认写入：
 
 ```text
-apps/desktop/.e2e-home/.zcode/e2e-network-capture/upstream-provider.json
+apps/desktop/.e2e-home/.ling/e2e-network-capture/upstream-provider.json
 ```
 
 后续回放自定义 fixture 或 capture-derived fixture：

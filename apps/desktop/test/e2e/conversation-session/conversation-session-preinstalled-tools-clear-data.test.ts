@@ -31,7 +31,7 @@ describe("预装工具清除数据边界（待审核）", () => {
   it("LOP-28: 真实清除隔离 v2、退出写入方并冷启动复用资源", async function () {
     this.timeout(120000);
     await prepareV4ConversationE2E();
-    const fixture = process.env.ZCODE_E2E_PREINSTALL_FIXTURE_URL!;
+    const fixture = process.env.LING_E2E_PREINSTALL_FIXTURE_URL!;
     await fetch(`${fixture}/release`);
     await fetch(`${fixture}/finish-check`);
     await browser.waitUntil(
@@ -52,12 +52,12 @@ describe("预装工具清除数据边界（待审核）", () => {
     const recordPath = await preinstalledFixtureRecordPath(join(roots, (await readdir(roots))[0]!));
     const record = JSON.parse(await readFile(recordPath, "utf8"));
     const environment = await browser.electron.execute(() => ({
-      home: process.env.ZCODE_DESKTOP_HOME_DIR,
-      base: process.env.ZCODE_DATA_BASE_DIR,
+      home: process.env.LING_DESKTOP_HOME_DIR,
+      base: process.env.LING_DATA_BASE_DIR,
     }));
     expect(resolve(environment.home!)).toBe(resolve(resolveE2EHomeDir()));
     if (environment.base) expect(resolve(environment.base)).toBe(resolve(resolveE2EHomeDir()));
-    expect(storageRoot).toBe(join(resolveE2EHomeDir(), ".zcode"));
+    expect(storageRoot).toBe(join(resolveE2EHomeDir(), ".ling"));
     const sentinel = join(storageRoot, "v2", "lop-clear-canary.txt");
     await writeFile(sentinel, "must-be-cleared");
     const identities = await browser.electron.execute((electron) => {
@@ -129,7 +129,7 @@ describe("预装工具清除数据边界（待审核）", () => {
     expect(status.requests).toBe(1);
     expect(status.runtimeChecks).toBe(1);
     await writeFile(
-      join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "lop-clear-facts.json"),
+      join(process.env.LING_E2E_ARTIFACT_DIR!, "lop-clear-facts.json"),
       JSON.stringify(
         {
           ...identities,

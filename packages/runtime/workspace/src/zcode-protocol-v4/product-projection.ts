@@ -77,7 +77,7 @@ import {
 // 会在 packages/ui 的 Desktop 构建链解析失败，App 重启后打不开。）
 import {
   WORKFLOW_REFINE_PERMISSION_OPTION_ID,
-  ZCODE_FILE_STREAMING_TOOL_INPUT_PREVIEW_MIN_INTERVAL_MS,
+  LING_FILE_STREAMING_TOOL_INPUT_PREVIEW_MIN_INTERVAL_MS,
   extractPlanStepsFromToolInput,
   extractPlanStepsFromToolOutput,
   isHighspeedProviderId,
@@ -869,7 +869,7 @@ export class ProductProjection {
         if (
           state.lastPublishedAt !== null &&
           this.ms(event) - state.lastPublishedAt <
-            ZCODE_FILE_STREAMING_TOOL_INPUT_PREVIEW_MIN_INTERVAL_MS
+            LING_FILE_STREAMING_TOOL_INPUT_PREVIEW_MIN_INTERVAL_MS
         ) {
           return "";
         }
@@ -3642,7 +3642,7 @@ export class ProductProjection {
     const now = this.ms(event);
     if (
       state.lastPublishedAt !== null &&
-      now - state.lastPublishedAt < ZCODE_FILE_STREAMING_TOOL_INPUT_PREVIEW_MIN_INTERVAL_MS
+      now - state.lastPublishedAt < LING_FILE_STREAMING_TOOL_INPUT_PREVIEW_MIN_INTERVAL_MS
     ) {
       return [];
     }

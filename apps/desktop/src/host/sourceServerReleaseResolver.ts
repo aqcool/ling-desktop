@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import {
   SOURCE_SERVER_RELEASE_DESCRIPTOR_FILE_NAME,
   SOURCE_SERVER_DEVELOPMENT_RELEASE_UNAVAILABLE_ERROR_CODE,
-  ZCODE_VERSION,
+  LING_VERSION,
   normalizeRemoteAssetInstallMode,
   sourceServerReleaseDescriptorSchema,
   type RemoteTarget,
@@ -65,9 +65,9 @@ async function verifyArchive(path: string, archive: SourceServerReleaseArchive):
 
 function readDescriptor(text: string): SourceServerReleaseDescriptor {
   const descriptor = sourceServerReleaseDescriptorSchema.parse(JSON.parse(text));
-  if (descriptor.version !== ZCODE_VERSION) {
+  if (descriptor.version !== LING_VERSION) {
     throw new Error(
-      `Source Server descriptor version mismatch: expected ${ZCODE_VERSION}, received ${descriptor.version}`,
+      `Source Server descriptor version mismatch: expected ${LING_VERSION}, received ${descriptor.version}`,
     );
   }
   return descriptor;
@@ -125,7 +125,7 @@ async function resolveRemoteDescriptor(
   const releaseBases = buildReleaseBaseCandidates(
     remoteAssets.remoteCdnBaseUrls ??
       (remoteAssets.remoteCdnBaseUrl ? [remoteAssets.remoteCdnBaseUrl] : []),
-    ZCODE_VERSION,
+    LING_VERSION,
   );
   const descriptorUrls = buildReleaseAssetUrlCandidates(releaseBases, [
     SOURCE_SERVER_RELEASE_DESCRIPTOR_FILE_NAME,
@@ -274,7 +274,7 @@ async function resolveReleaseAsset(
       ? normalizeRemoteAssetInstallMode(remoteTarget.assetInstallMode)
       : "local-download-upload";
   const cacheRoot = remoteAssets.remoteCacheDir
-    ? join(remoteAssets.remoteCacheDir, "source-server", ZCODE_VERSION)
+    ? join(remoteAssets.remoteCacheDir, "source-server", LING_VERSION)
     : null;
 
   if (
@@ -284,7 +284,7 @@ async function resolveReleaseAsset(
     try {
       const local = remoteAssets.mockCdnDir
         ? await resolveLocalDescriptor(
-            join(remoteAssets.mockCdnDir, "releases", ZCODE_VERSION),
+            join(remoteAssets.mockCdnDir, "releases", LING_VERSION),
             target,
           )
         : null;
@@ -292,7 +292,7 @@ async function resolveReleaseAsset(
       return {
         localArchivePath: local.archivePath,
         target,
-        version: ZCODE_VERSION,
+        version: LING_VERSION,
         sha256: local.archive.sha256,
         sizeBytes: local.archive.sizeBytes,
         urls: local.archive.urls,
@@ -301,7 +301,7 @@ async function resolveReleaseAsset(
       // 本机安装包缺失或校验失败发生在下载前，保留原因供界面指导重新构建。
       const reason = error instanceof Error ? error.message : String(error);
       throw Object.assign(
-        new Error(`Local Source Server release ${ZCODE_VERSION} (${target}): ${reason}`),
+        new Error(`Local Source Server release ${LING_VERSION} (${target}): ${reason}`),
         {
           code: SOURCE_SERVER_DEVELOPMENT_RELEASE_UNAVAILABLE_ERROR_CODE,
           retryable: false,
@@ -314,7 +314,7 @@ async function resolveReleaseAsset(
     // Bug 原因：开发态曾直接信任 gitignore 的 dist-release；同版本源码变化后仍会部署旧包。
     // 现在只接受本轮 staging 写入 mock-cdn 且通过 descriptor SHA/size 校验的本地产物。
     const localReleaseDirs = remoteAssets.mockCdnDir
-      ? [join(remoteAssets.mockCdnDir, "releases", ZCODE_VERSION)]
+      ? [join(remoteAssets.mockCdnDir, "releases", LING_VERSION)]
       : [];
     for (const releaseDir of localReleaseDirs) {
       const local = await resolveLocalDescriptor(releaseDir, target);
@@ -322,7 +322,7 @@ async function resolveReleaseAsset(
       return {
         localArchivePath: local.archivePath,
         target,
-        version: ZCODE_VERSION,
+        version: LING_VERSION,
         sha256: local.archive.sha256,
         sizeBytes: local.archive.sizeBytes,
         urls: local.archive.urls,
@@ -341,7 +341,7 @@ async function resolveReleaseAsset(
   if (installMode === "remote-download" || options.metadataOnly) {
     return {
       target,
-      version: ZCODE_VERSION,
+      version: LING_VERSION,
       sha256: archive.sha256,
       sizeBytes: archive.sizeBytes,
       urls,
@@ -352,7 +352,7 @@ async function resolveReleaseAsset(
   return {
     localArchivePath: await downloadArchive(archive, urls, cacheRoot, remoteAssetNetwork, options),
     target,
-    version: ZCODE_VERSION,
+    version: LING_VERSION,
     sha256: archive.sha256,
     sizeBytes: archive.sizeBytes,
     urls,

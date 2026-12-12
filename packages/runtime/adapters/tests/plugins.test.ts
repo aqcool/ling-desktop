@@ -53,10 +53,10 @@ import {
 import { createNodeCustomCommandAdapter } from "../src/commands/index.js";
 import { createNodeSkillAdapter } from "../src/skills/index.js";
 import {
-  ZCODE_AGENT_CA_CERT_ENV_KEY,
-  ZCODE_HTTP_PROXY_ENV_KEY,
-  ZCODE_NO_PROXY_ENV_KEY,
-  ZCODE_TOOL_ENV_PASSTHROUGH_ENV_KEY,
+  LING_AGENT_CA_CERT_ENV_KEY,
+  LING_HTTP_PROXY_ENV_KEY,
+  LING_NO_PROXY_ENV_KEY,
+  LING_TOOL_ENV_PASSTHROUGH_ENV_KEY,
 } from "@ling/shared";
 
 const execFileAsync = promisify(execFile);
@@ -426,7 +426,7 @@ describe("NodePluginAdapter", () => {
             expect(result.reason).toMatchObject(
               action === "dispose"
                 ? { name: "AbortError" }
-                : { code: "ZCODE_PLUGIN_SOURCES_CHANGED" },
+                : { code: "LING_PLUGIN_SOURCES_CHANGED" },
             );
         }
       } finally {
@@ -460,7 +460,7 @@ describe("NodePluginAdapter", () => {
       expect(await reader.skillFiles(link, true)).toEqual([join(link, "SKILL.md")]);
       cache.invalidate();
       await expect(reader.skillFiles(root)).rejects.toMatchObject({
-        code: "ZCODE_PLUGIN_SOURCES_CHANGED",
+        code: "LING_PLUGIN_SOURCES_CHANGED",
       });
     } finally {
       cache.dispose();
@@ -715,7 +715,7 @@ describe("NodePluginAdapter", () => {
             },
           }),
         ).rejects.toMatchObject(
-          action === "dispose" ? { name: "AbortError" } : { code: "ZCODE_PLUGIN_SOURCES_CHANGED" },
+          action === "dispose" ? { name: "AbortError" } : { code: "LING_PLUGIN_SOURCES_CHANGED" },
         );
         expect(reads).toBe(action === "dispose" ? 1 : 3);
       } finally {
@@ -952,9 +952,9 @@ describe("NodePluginAdapter", () => {
           pluginCount: 0,
         },
       ]);
-      vi.stubEnv("ZCODE_HTTP_PROXY", "");
+      vi.stubEnv("LING_HTTP_PROXY", "");
       vi.stubEnv(
-        ZCODE_TOOL_ENV_PASSTHROUGH_ENV_KEY,
+        LING_TOOL_ENV_PASSTHROUGH_ENV_KEY,
         JSON.stringify({ HTTP_PROXY: await listenServer(proxy) }),
       );
 
@@ -1183,9 +1183,9 @@ describe("NodePluginAdapter", () => {
 
   it("injects explicit ZCode proxy env into marketplace Git commands", () => {
     const env = buildMarketplaceGitEnv({
-      [ZCODE_AGENT_CA_CERT_ENV_KEY]: "/tmp/root-ca.pem",
-      [ZCODE_HTTP_PROXY_ENV_KEY]: "127.0.0.1:7890",
-      [ZCODE_NO_PROXY_ENV_KEY]: "localhost,127.0.0.1",
+      [LING_AGENT_CA_CERT_ENV_KEY]: "/tmp/root-ca.pem",
+      [LING_HTTP_PROXY_ENV_KEY]: "127.0.0.1:7890",
+      [LING_NO_PROXY_ENV_KEY]: "localhost,127.0.0.1",
       PATH: "/usr/bin:/bin",
       http_proxy: "http://ambient-proxy:8080",
     });
@@ -1638,10 +1638,10 @@ describe("NodePluginAdapter", () => {
             "ios-simulator": {
               command: "bun",
               args: ["${CLAUDE_PLUGIN_ROOT}/src/mcp/server.ts"],
-              cwd: "${ZCODE_PROJECT_DIR}",
+              cwd: "${LING_PROJECT_DIR}",
               env: {
                 IOS_SIM_DEFAULT_DEVICE: "${user_config.default_device}",
-                IOS_SIM_PLUGIN_DATA: "${ZCODE_PLUGIN_DATA}",
+                IOS_SIM_PLUGIN_DATA: "${LING_PLUGIN_DATA}",
               },
             },
           },
@@ -2807,9 +2807,9 @@ describe("NodePluginAdapter", () => {
       let resolved: Awaited<ReturnType<typeof resolveZipPluginSource>> | undefined;
       try {
         const proxyBaseUrl = await listenLoopbackServer(proxy);
-        vi.stubEnv(ZCODE_HTTP_PROXY_ENV_KEY, proxied ? proxyBaseUrl : "");
-        vi.stubEnv(ZCODE_TOOL_ENV_PASSTHROUGH_ENV_KEY, "{}");
-        vi.stubEnv(ZCODE_NO_PROXY_ENV_KEY, "");
+        vi.stubEnv(LING_HTTP_PROXY_ENV_KEY, proxied ? proxyBaseUrl : "");
+        vi.stubEnv(LING_TOOL_ENV_PASSTHROUGH_ENV_KEY, "{}");
+        vi.stubEnv(LING_NO_PROXY_ENV_KEY, "");
         const download = resolveZipPluginSource({
           sha256: sha256Buffer(zipBuffer),
           url: proxied ? "http://127.0.0.2/reset.zip" : `${proxyBaseUrl}/reset.zip`,
@@ -2888,9 +2888,9 @@ describe("NodePluginAdapter", () => {
 
     try {
       const proxyBaseUrl = await listenLoopbackServer(proxy);
-      vi.stubEnv(ZCODE_HTTP_PROXY_ENV_KEY, "");
-      vi.stubEnv(ZCODE_NO_PROXY_ENV_KEY, "");
-      vi.stubEnv(ZCODE_TOOL_ENV_PASSTHROUGH_ENV_KEY, JSON.stringify({ HTTP_PROXY: proxyBaseUrl }));
+      vi.stubEnv(LING_HTTP_PROXY_ENV_KEY, "");
+      vi.stubEnv(LING_NO_PROXY_ENV_KEY, "");
+      vi.stubEnv(LING_TOOL_ENV_PASSTHROUGH_ENV_KEY, JSON.stringify({ HTTP_PROXY: proxyBaseUrl }));
 
       const sourceUrl = "http://127.0.0.2/captured-proxy.zip";
       resolved = await resolveZipPluginSource({
@@ -2934,7 +2934,7 @@ describe("NodePluginAdapter", () => {
         response.end();
       });
       const originBaseUrl = await listenLoopbackServer(origin);
-      vi.stubEnv(ZCODE_NO_PROXY_ENV_KEY, "127.0.0.1");
+      vi.stubEnv(LING_NO_PROXY_ENV_KEY, "127.0.0.1");
 
       resolved = await resolveZipPluginSource({
         headers: { "x-zcode-channel": "internal" },
@@ -2959,7 +2959,7 @@ describe("NodePluginAdapter", () => {
 
     try {
       const originBaseUrl = await listenLoopbackServer(origin);
-      vi.stubEnv(ZCODE_NO_PROXY_ENV_KEY, "127.0.0.1");
+      vi.stubEnv(LING_NO_PROXY_ENV_KEY, "127.0.0.1");
 
       await expect(
         resolveZipPluginSource({
@@ -3437,7 +3437,7 @@ describe("NodePluginAdapter", () => {
           pluginCount: 0,
         },
       ]);
-      vi.stubEnv("ZCODE_GIT_BINARY", join(dir, "missing-git"));
+      vi.stubEnv("LING_GIT_BINARY", join(dir, "missing-git"));
 
       expect(await updateMarketplace({ marketplace: "credential-market", storageRoot })).toEqual(
         [],
@@ -3690,19 +3690,19 @@ describe("NodePluginAdapter", () => {
         },
       ]);
       for (const key of [
-        ZCODE_HTTP_PROXY_ENV_KEY,
+        LING_HTTP_PROXY_ENV_KEY,
         "HTTP_PROXY",
         "HTTPS_PROXY",
         "ALL_PROXY",
         "http_proxy",
         "https_proxy",
         "all_proxy",
-        ZCODE_AGENT_CA_CERT_ENV_KEY,
+        LING_AGENT_CA_CERT_ENV_KEY,
         "NODE_EXTRA_CA_CERTS",
       ]) {
         vi.stubEnv(key, "");
       }
-      vi.stubEnv(ZCODE_TOOL_ENV_PASSTHROUGH_ENV_KEY, "{}");
+      vi.stubEnv(LING_TOOL_ENV_PASSTHROUGH_ENV_KEY, "{}");
       vi.stubGlobal(
         "fetch",
         vi.fn(async () => new Response("[]", { status: 200 })),
@@ -3874,19 +3874,19 @@ describe("NodePluginAdapter", () => {
         },
       ]);
       for (const key of [
-        ZCODE_HTTP_PROXY_ENV_KEY,
+        LING_HTTP_PROXY_ENV_KEY,
         "HTTP_PROXY",
         "HTTPS_PROXY",
         "ALL_PROXY",
         "http_proxy",
         "https_proxy",
         "all_proxy",
-        ZCODE_AGENT_CA_CERT_ENV_KEY,
+        LING_AGENT_CA_CERT_ENV_KEY,
         "NODE_EXTRA_CA_CERTS",
       ]) {
         vi.stubEnv(key, "");
       }
-      vi.stubEnv(ZCODE_TOOL_ENV_PASSTHROUGH_ENV_KEY, "{}");
+      vi.stubEnv(LING_TOOL_ENV_PASSTHROUGH_ENV_KEY, "{}");
       vi.stubGlobal(
         "fetch",
         vi.fn(async () => new Response("[]", { status: 200 })),
@@ -4684,7 +4684,7 @@ describe("NodePluginAdapter", () => {
             risky: {
               command: "node",
               env: {
-                TOKEN: "${ZCODE_MISSING_TOKEN}",
+                TOKEN: "${LING_MISSING_TOKEN}",
               },
             },
           },
@@ -4949,7 +4949,7 @@ describe("NodePluginAdapter", () => {
           local: {
             command: "node",
             env: {
-              TOKEN: "${ZCODE_PLUGIN_TOKEN}",
+              TOKEN: "${LING_PLUGIN_TOKEN}",
             },
           },
         },
@@ -6037,7 +6037,7 @@ async function writeTripletPluginFixture(
           command: "node",
           env: {
             PLUGIN_DATA: "${CLAUDE_PLUGIN_DATA}",
-            PROJECT_DIR: "${ZCODE_PROJECT_DIR}",
+            PROJECT_DIR: "${LING_PROJECT_DIR}",
           },
         },
       },

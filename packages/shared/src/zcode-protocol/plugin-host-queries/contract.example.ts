@@ -3,7 +3,7 @@
  * 或把失败的 data 按稳定码分支（不读错误文本）。
  */
 import {
-  ZCODE_PLUGIN_READ_USER_OPTIONS_ERROR_CODES,
+  LING_PLUGIN_READ_USER_OPTIONS_ERROR_CODES,
   zcodePluginQueryErrorDataSchema,
   zcodePluginsReadUserOptionsResultSchema,
   type ZCodePluginsReadUserOptionsResult,
@@ -17,6 +17,6 @@ export function exampleReadUserOptionsResult(raw: unknown): ZCodePluginsReadUser
 export function exampleIsPluginNotFound(errorData: unknown): boolean {
   const parsed = zcodePluginQueryErrorDataSchema.safeParse(errorData);
   return (
-    parsed.success && parsed.data.code === ZCODE_PLUGIN_READ_USER_OPTIONS_ERROR_CODES.pluginNotFound
+    parsed.success && parsed.data.code === LING_PLUGIN_READ_USER_OPTIONS_ERROR_CODES.pluginNotFound
   );
 }

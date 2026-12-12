@@ -62,7 +62,7 @@ export interface DesignElementEdit {
 /** 认作「自己写的」最近几次写回内容 */
 const OWN_WRITE_HISTORY = 4;
 
-/** 本机 HTML 文件才能写回（zcode-html:// 预览地址由 fileUrlToLocalPath 换回源文件）；其他页面为 null */
+/** 本机 HTML 文件才能写回（ling-html:// 预览地址由 fileUrlToLocalPath 换回源文件）；其他页面为 null */
 export function designSourcePath(pageUrl: string): string | null {
   const path = fileUrlToLocalPath(pageUrl);
   return path && /\.html?$/iu.test(path) ? path : null;

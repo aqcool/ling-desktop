@@ -76,13 +76,13 @@ import {
   isZaiCodingPlanProviderId,
   resolveBigModelApiOrigin,
   resolveZaiBusinessBaseUrl,
-  ZCODE_VERSION,
-  DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY,
+  LING_VERSION,
+  DEFAULT_LING_MODEL_CONTEXT_BUDGET_STRATEGY,
   createDynamicWorkflowClientConfig,
   normalizeDynamicWorkflowMode,
   resolveDynamicWorkflowClientConfig,
   DYNAMIC_WORKFLOW_MODE_ON_FETCH_FAILURE,
-  ZCODE_DYNAMIC_WORKFLOW_MODE_ENV,
+  LING_DYNAMIC_WORKFLOW_MODE_ENV,
 } from "@ling/shared";
 import type { ICredentialService } from "../credential/credential.js";
 import { readApiJson } from "../providers/api/apiJson.js";
@@ -95,11 +95,11 @@ import {
 
 const BIGMODEL_CODING_PLAN_API_PREFIX = "/api/biz";
 const ZAI_CODING_PLAN_PAY_API_PREFIX = "/api/pay";
-const ZCODE_CLIENT_CONFIG_API_PREFIX = "/api/v1/client/configs";
+const LING_CLIENT_CONFIG_API_PREFIX = "/api/v1/client/configs";
 const REQUEST_TIMEOUT_MS = 15_000;
 const CLIENT_CONFIG_CACHE_TTL_MS = 60 * 60 * 1000;
 const CODING_PLAN_ZAI_OVERSEAS_PAYMENT_REQUIRED = "coding_plan_zai_overseas_payment_required";
-const ZCODE_JWT_TOKEN_KEY = "zcodejwttoken";
+const LING_JWT_TOKEN_KEY = "zcodejwttoken";
 const log = createServiceLogger("codingPlanSubscription");
 
 // 合并时曾丢失秒到毫秒的边界转换，导致客户端用本机时间误判待生效权益。
@@ -269,9 +269,9 @@ export class BigModelCodingPlanSubscriptionProvider {
   }
 
   async getManualClaimPlanPreviews(): Promise<ManualClaimPlanPreviewSnapshot> {
-    const token = (await this.credentialService.load(ZCODE_JWT_TOKEN_KEY))?.trim();
+    const token = (await this.credentialService.load(LING_JWT_TOKEN_KEY))?.trim();
     const url = new URL(buildRuntimeZCodeApiUrl(process.env, "/api/v1/zcode-plan/billing/preview"));
-    url.searchParams.set("app_version", ZCODE_VERSION);
+    url.searchParams.set("app_version", LING_VERSION);
     url.searchParams.set("platform", resolveClientPlatformKey());
     const payload = await readCodingPlanApiJson<RemoteEnvelope<ManualClaimPlanPreviewPayload>>(
       this.apiClient,
@@ -329,7 +329,7 @@ export class BigModelCodingPlanSubscriptionProvider {
   }
 
   async claimManualPlan(request: ManualClaimPlanClaimRequest): Promise<ManualClaimPlanClaimResult> {
-    const token = (await this.credentialService.load(ZCODE_JWT_TOKEN_KEY))?.trim();
+    const token = (await this.credentialService.load(LING_JWT_TOKEN_KEY))?.trim();
     if (!token) {
       return { success: false, code: 401, message: "" };
     }
@@ -344,7 +344,7 @@ export class BigModelCodingPlanSubscriptionProvider {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
           ...requestVerificationClaimHeaders(request),
-          "X-ZCode-App-Version": ZCODE_VERSION,
+          "X-ZCode-App-Version": LING_VERSION,
           "X-Platform": resolveClientPlatformKey(),
         },
         body: JSON.stringify({ plan_id: request.planId }),
@@ -404,7 +404,7 @@ export class BigModelCodingPlanSubscriptionProvider {
   /**
    * 动态工作流灰度快照：复用
    * client/configs，零新增请求。三条边界：
-   *   1. 本地覆盖（ZCODE_DYNAMIC_WORKFLOW_MODE）在任何网络动作之前裁决，命中即返回——
+   *   1. 本地覆盖（LING_DYNAMIC_WORKFLOW_MODE）在任何网络动作之前裁决，命中即返回——
    *      preview 构建和开发者手测因此不受 1h 快照与首次 Host 竞态影响；
    *   2. forceRefresh 清掉快照后重拉（灰度翻转最长 1h 不可见）；
    *   3. 请求失败按需加载：返回 default（onDemand）并 warn，绝不把异常抛给调用方——
@@ -414,7 +414,7 @@ export class BigModelCodingPlanSubscriptionProvider {
     forceRefresh?: boolean;
   }): Promise<DynamicWorkflowClientConfig> {
     // 覆盖合法即短路：判据（normalize）与快照构造（resolve）都留在 shared，这里不复述取值域。
-    if (normalizeDynamicWorkflowMode(process.env[ZCODE_DYNAMIC_WORKFLOW_MODE_ENV])) {
+    if (normalizeDynamicWorkflowMode(process.env[LING_DYNAMIC_WORKFLOW_MODE_ENV])) {
       return resolveDynamicWorkflowClientConfig({ remote: undefined, env: process.env });
     }
     if (options?.forceRefresh) {
@@ -440,7 +440,7 @@ export class BigModelCodingPlanSubscriptionProvider {
 
   async getModelContextBudgetStrategy(): Promise<ZCodeModelContextBudgetStrategy> {
     // 3.12.2：预算统一为 preflight-v1；保留兼容方法，但不能再为每次建会话等待远端配置。
-    return DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY;
+    return DEFAULT_LING_MODEL_CONTEXT_BUDGET_STRATEGY;
   }
 
   async getBillingDiscount(): Promise<CodingPlanBillingDiscountConfig | undefined> {
@@ -811,10 +811,10 @@ export class BigModelCodingPlanSubscriptionProvider {
 
   private async getClientConfigs(): Promise<ZCodeClientConfigEnvelope> {
     const authorization = await resolveOptionalZCodeAuthorization(() =>
-      this.credentialService.load(ZCODE_JWT_TOKEN_KEY),
+      this.credentialService.load(LING_JWT_TOKEN_KEY),
     );
     const url = resolveCodingPlanClientConfigUrl(process.env);
-    url.searchParams.set("app_version", ZCODE_VERSION);
+    url.searchParams.set("app_version", LING_VERSION);
     url.searchParams.set("platform", resolveClientPlatformKey());
     const key = JSON.stringify([url.toString(), authorization]);
     // 登录、换号、退出或切换 endpoint 后不能沿用上一上下文的套餐配置。
@@ -1035,7 +1035,7 @@ export class BigModelCodingPlanSubscriptionProvider {
 }
 
 export function resolveCodingPlanClientConfigUrl(env: NodeJS.ProcessEnv): URL {
-  return new URL(buildRuntimeZCodeApiUrl(env, ZCODE_CLIENT_CONFIG_API_PREFIX));
+  return new URL(buildRuntimeZCodeApiUrl(env, LING_CLIENT_CONFIG_API_PREFIX));
 }
 
 function resolveFallbackEnterpriseTeamPlanProduct(

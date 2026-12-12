@@ -9,7 +9,7 @@ describe("server tsup config", () => {
     ["production", "zcode-builtin.json"],
     ["test", "zcode-builtin.test.json"],
   ])("reads the %s release from the provider package resources", async (environment, filename) => {
-    const result = await loadBuiltinProviderConfig({ env: { ZCODE_ENV: environment } });
+    const result = await loadBuiltinProviderConfig({ env: { LING_ENV: environment } });
     expect(result.environment).toBe(environment);
     expect(result.sourcePath).toBe(
       resolve(import.meta.dirname, "../../provider-node/resources", filename),
@@ -18,10 +18,10 @@ describe("server tsup config", () => {
 
   it("embeds the selected environment's Built-in config used by the HTTP entry", async () => {
     const expected = await loadBuiltinProviderConfig();
-    expect(JSON.parse(SERVER_HTTP_DEFINES.__ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__)).toBe(
+    expect(JSON.parse(SERVER_HTTP_DEFINES.__LING_BUILTIN_PROVIDER_CONFIG_JSON__)).toBe(
       expected.content,
     );
-    expect(JSON.parse(SERVER_HTTP_DEFINES.__ZCODE_ENV__)).toBe(expected.environment);
+    expect(JSON.parse(SERVER_HTTP_DEFINES.__LING_ENV__)).toBe(expected.environment);
   });
 
   it("externalizes CommonJS multipart dependencies for the ESM HTTP dev bundle", () => {

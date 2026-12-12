@@ -16,11 +16,11 @@ import {
   clampDesktopZoomLevel,
 } from "./desktopZoom.js";
 import {
-  HELP_TOGGLE_ZCODE_STDIO_TAP_MENU_ID,
+  HELP_TOGGLE_LING_STDIO_TAP_MENU_ID,
 } from "./desktopCommandHandlers.js";
 
-export const HELP_ZCODE_ENDPOINT_PRODUCTION_MENU_ID = "help.zcode-endpoint.production";
-export const HELP_ZCODE_ENDPOINT_TEST_MENU_ID = "help.zcode-endpoint.test";
+export const HELP_LING_ENDPOINT_PRODUCTION_MENU_ID = "help.zcode-endpoint.production";
+export const HELP_LING_ENDPOINT_TEST_MENU_ID = "help.zcode-endpoint.test";
 
 export function getDesktopMenuLabel(
   locale: Locale,
@@ -39,7 +39,7 @@ export function resolveSystemApplicationLocale(): Locale {
 
 export function updateZCodeStdioTapDevMenuState() {
   const menu = Menu.getApplicationMenu();
-  const item = menu?.getMenuItemById(HELP_TOGGLE_ZCODE_STDIO_TAP_MENU_ID);
+  const item = menu?.getMenuItemById(HELP_TOGGLE_LING_STDIO_TAP_MENU_ID);
   if (!item) {
     return;
   }

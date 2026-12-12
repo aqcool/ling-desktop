@@ -47,15 +47,15 @@ describe("desktop tsup chunk isolation", () => {
   it("预装清单覆盖只能由显式 E2E 构建开启，运行时变量和 test 后端不构成权限", () => {
     expect(
       resolvePreinstalledToolsTestBuild({
-        ZCODE_ENV: "test",
-        ZCODE_E2E_PREINSTALLED_TOOLS_CATALOG: "/tmp/fixture.json",
+        LING_ENV: "test",
+        LING_E2E_PREINSTALLED_TOOLS_CATALOG: "/tmp/fixture.json",
       }),
     ).toBe(false);
     expect(resolvePreinstalledToolsTestBuild({ NODE_ENV: "production" })).toBe(false);
     expect(
       resolvePreinstalledToolsTestBuild({
         NODE_ENV: "production",
-        VITE_ZCODE_E2E_STORE_BRIDGE: "1",
+        VITE_LING_E2E_STORE_BRIDGE: "1",
       }),
     ).toBe(true);
   });
@@ -108,7 +108,7 @@ describe("desktop tsup chunk isolation", () => {
     expect(
       resolveDesktopTsupBundleSecurityOptions({
         NODE_ENV: "production",
-        ZCODE_E2E_COVERAGE: "1",
+        LING_E2E_COVERAGE: "1",
       }),
     ).toEqual({
       keepNames: false,
@@ -139,12 +139,12 @@ describe("desktop tsup chunk isolation", () => {
   });
 
   it("安装包身份与后端环境作为两个编译期常量注入每个 bundle", () => {
-    // 打包后的应用不能依赖机器环境变量：ZCODE_PREVIEW_IDENTITY 在构建时折叠成 __ZCODE_PRODUCT_FLAVOR__。
+    // 打包后的应用不能依赖机器环境变量：LING_PREVIEW_IDENTITY 在构建时折叠成 __LING_PRODUCT_FLAVOR__。
     for (const entry of ["main", "host", "preload"] as const) {
       const defines = getDefines(entry);
-      expect(defines).toHaveProperty("__ZCODE_ENV__");
-      expect(defines).toHaveProperty("__ZCODE_PRODUCT_FLAVOR__");
-      expect(['"production"', '"preview"']).toContain(defines.__ZCODE_PRODUCT_FLAVOR__);
+      expect(defines).toHaveProperty("__LING_ENV__");
+      expect(defines).toHaveProperty("__LING_PRODUCT_FLAVOR__");
+      expect(['"production"', '"preview"']).toContain(defines.__LING_PRODUCT_FLAVOR__);
     }
   });
 

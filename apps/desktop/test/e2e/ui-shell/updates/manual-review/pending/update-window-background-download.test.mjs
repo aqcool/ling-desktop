@@ -95,10 +95,10 @@ async function runtime() {
       update: async () => {},
     },
   });
-  ipcMain.handle("zcode:open-update-status-window", () => openUpdateStatusWindow());
+  ipcMain.handle("ling:open-update-status-window", () => openUpdateStatusWindow());
   let holdNextSnapshot = false;
   let releaseSnapshot;
-  ipcMain.handle("zcode:get-update-state", () => {
+  ipcMain.handle("ling:get-update-state", () => {
     const state = getAutoUpdaterState();
     if (!holdNextSnapshot) return state;
     holdNextSnapshot = false;
@@ -109,10 +109,10 @@ async function runtime() {
       };
     });
   });
-  ipcMain.handle("zcode:get-auto-update-preferences", () => ({
+  ipcMain.handle("ling:get-auto-update-preferences", () => ({
     autoDownloadAndInstallUpdates: false,
   }));
-  ipcMain.handle("zcode:get-desktop-session-activity", () => ({ runningAgentSessionCount: 0 }));
+  ipcMain.handle("ling:get-desktop-session-activity", () => ({ runningAgentSessionCount: 0 }));
   const main = new BrowserWindow({
     width: 1100,
     height: 760,
@@ -235,16 +235,16 @@ test("普通更新窗口关闭、后台下载、快照恢复和退出", { timeou
         'const {contextBridge,ipcRenderer}=require("electron");',
         "const on=(channel,fn)=>{const handler=(_event,value)=>fn(value);ipcRenderer.on(channel,handler);return()=>ipcRenderer.removeListener(channel,handler)};",
         'contextBridge.exposeInMainWorld("updateFixture",{',
-        'getUpdateState:()=>ipcRenderer.invoke("zcode:get-update-state"),',
-        'onUpdateStateChanged:fn=>on("zcode:update-state-changed",fn),',
-        'onUpdateReady:fn=>on("zcode:update-ready",fn),',
-        'onApplicationLocaleChanged:fn=>on("zcode:application-locale-changed",fn),',
-        'getAutoUpdatePreferences:()=>ipcRenderer.invoke("zcode:get-auto-update-preferences"),',
-        'getDesktopSessionActivity:()=>ipcRenderer.invoke("zcode:get-desktop-session-activity"),',
-        'downloadUpdate:()=>ipcRenderer.invoke("zcode:download-update"),',
-        'cancelUpdateDownload:()=>ipcRenderer.invoke("zcode:cancel-update-download"),',
-        'quitAndInstallUpdate:()=>ipcRenderer.invoke("zcode:quit-and-install-update"),',
-        'openUpdateStatusWindow:()=>ipcRenderer.invoke("zcode:open-update-status-window"),',
+        'getUpdateState:()=>ipcRenderer.invoke("ling:get-update-state"),',
+        'onUpdateStateChanged:fn=>on("ling:update-state-changed",fn),',
+        'onUpdateReady:fn=>on("ling:update-ready",fn),',
+        'onApplicationLocaleChanged:fn=>on("ling:application-locale-changed",fn),',
+        'getAutoUpdatePreferences:()=>ipcRenderer.invoke("ling:get-auto-update-preferences"),',
+        'getDesktopSessionActivity:()=>ipcRenderer.invoke("ling:get-desktop-session-activity"),',
+        'downloadUpdate:()=>ipcRenderer.invoke("ling:download-update"),',
+        'cancelUpdateDownload:()=>ipcRenderer.invoke("ling:cancel-update-download"),',
+        'quitAndInstallUpdate:()=>ipcRenderer.invoke("ling:quit-and-install-update"),',
+        'openUpdateStatusWindow:()=>ipcRenderer.invoke("ling:open-update-status-window"),',
         "openExternal:()=>{},",
         "});",
       ].join("\n"),

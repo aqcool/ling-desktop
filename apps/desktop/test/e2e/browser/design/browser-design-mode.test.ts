@@ -54,8 +54,8 @@ import { clickV4Send, prepareV4ConversationE2E } from "#e2e/helpers/v4-conversat
 // 页面里的点击用 main 侧 sendInputEvent 发真实鼠标事件，与用户在 guest 里点击同一条路径。
 
 const MOD = process.platform === "darwin" ? Key.Command : Key.Control;
-/** 本机 HTML 经 zcode-html:// 预览协议加载 */
-const LOCAL_GUEST_PREFIX = "zcode-html://";
+/** 本机 HTML 经 ling-html:// 预览协议加载 */
+const LOCAL_GUEST_PREFIX = "ling-html://";
 
 const PLAIN_HTML = `<!doctype html><html><head><title>E2E plain page</title></head>
 <body><p id="plain">E2E_PLAIN</p></body></html>`;
@@ -156,7 +156,7 @@ describe("BU-E2E-021：内置浏览器设计工具", () => {
       throw new Error("普通页面不应出现设计工具行");
     }
 
-    // 本机 HTML 没有 data-zcode-design、只有 :root 变量：经 zcode-html:// 预览打开也算本机页面，自动出现设计工具（!3450 CR-01）
+    // 本机 HTML 没有 data-zcode-design、只有 :root 变量：经 ling-html:// 预览打开也算本机页面，自动出现设计工具（!3450 CR-01）
     const variablesFile = join(localDir, "variables.html");
     await writeFile(
       variablesFile,
@@ -800,7 +800,7 @@ describe("BU-E2E-021：内置浏览器设计工具", () => {
       w.__e2eDispatch = window.dispatchEvent.bind(window);
       // 「加引用」事件不派发、按没人收下返回（dispatchEvent 未被 preventDefault 时返回 true）
       window.dispatchEvent = (event: Event) =>
-        event.type === "zcode:web-element-context-add-to-chat" ? true : w.__e2eDispatch(event);
+        event.type === "ling:web-element-context-add-to-chat" ? true : w.__e2eDispatch(event);
       new MutationObserver((records) => {
         for (const record of records) {
           for (const node of record.addedNodes) {
@@ -843,7 +843,7 @@ describe("BU-E2E-021：内置浏览器设计工具", () => {
     await browser.execute(() => {
       const w = window as unknown as { __e2eDispatch: typeof window.dispatchEvent };
       window.dispatchEvent = (event: Event) =>
-        event.type === "zcode:web-element-context-add-to-chat" &&
+        event.type === "ling:web-element-context-add-to-chat" &&
         JSON.stringify((event as CustomEvent).detail ?? {}).includes("E2E_B")
           ? true
           : w.__e2eDispatch(event);

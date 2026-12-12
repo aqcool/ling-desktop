@@ -772,7 +772,7 @@ const koKR: Record<string, string> = {
   "manualClaimPlan.claim.share.copyImageSucceeded": "이미지가 복사되었습니다",
   "manualClaimPlan.claim.share.actionFailed": "공유 작업에 실패했습니다. 다시 시도하세요.",
   "manualClaimPlan.claim.share.twitterText":
-    "LING에서 {subtitle}을(를) 받았어요. LING를 다운로드하고 설치해서 받아 보세요. https://zcode.z.ai",
+    "LING에서 {subtitle}을(를) 받았어요. LING를 다운로드하고 설치해서 받아 보세요. https://ling.app",
   "manualClaimPlan.claim.share.twitterTextLabel": "Twitter/X 게시물 텍스트",
   // Common
   "common.loading": "로드 중...",
@@ -2870,7 +2870,7 @@ const koKR: Record<string, string> = {
   "remote.connectingConfirmTitle": "현재 연결을 중지하시겠습니까?",
   "remote.sourceServerInstallTitle": "LING Server 설치 필요",
   "remote.sourceServerInstallDescription":
-    "LING가 일치하는 릴리스를 업로드하여 ~/.zcode/server에 설치하고 원격 서비스를 시작합니다. 기존 레거시 원격 파일은 보존됩니다.",
+    "LING가 일치하는 릴리스를 업로드하여 ~/.ling/server에 설치하고 원격 서비스를 시작합니다. 기존 레거시 원격 파일은 보존됩니다.",
   "remote.sourceServerInstallConfirm": "설치 후 계속",
   "remote.installTarget": "대상 계정",
   "remote.installVersion": "설치 버전",
@@ -5757,9 +5757,9 @@ const koKR: Record<string, string> = {
   "settings.hooks.title": "훅",
   "settings.workspaceFileSearch.title": "워크스페이스 검색 범위",
   "settings.workspaceFileSearch.description":
-    "워크스페이스 파일 검색 범위를 정하는 .zcodeignore 규칙(gitignore 구문)을 편집합니다. 저장 후 다음 검색부터 적용됩니다.",
+    "워크스페이스 파일 검색 범위를 정하는 .lingignore 규칙(gitignore 구문)을 편집합니다. 저장 후 다음 검색부터 적용됩니다.",
   "settings.workspaceFileSearch.templateHint":
-    ".zcodeignore가 아직 없습니다. 아래 내용은 초기 미리 보기(.gitignore 복사본 + 기본 제외 항목)이며, 저장한 후에만 워크스페이스에 기록됩니다.",
+    ".lingignore가 아직 없습니다. 아래 내용은 초기 미리 보기(.gitignore 복사본 + 기본 제외 항목)이며, 저장한 후에만 워크스페이스에 기록됩니다.",
   "settings.workspaceFileSearch.editorLabel": "워크스페이스 검색 무시 규칙 편집기",
   "settings.workspaceFileSearch.save": "저장",
   "settings.workspaceFileSearch.saved": "저장되었습니다. 다음 검색부터 적용됩니다",
@@ -5771,7 +5771,7 @@ const koKR: Record<string, string> = {
     "섹션 작업을 적용하지 못했습니다. 로그를 확인하세요",
   "settings.workspaceFileSearch.reveal": "파일 위치 표시",
   "settings.workspaceFileSearch.revealHint":
-    "먼저 저장하세요. .zcodeignore는 워크스페이스 루트에 있습니다",
+    "먼저 저장하세요. .lingignore는 워크스페이스 루트에 있습니다",
   "settings.workspaceFileSearch.unsaved": "저장되지 않은 변경 사항",
   "settings.workspaceFileSearch.noWorkspace":
     "열린 워크스페이스가 없어 검색 무시 규칙을 구성할 수 없습니다.",
@@ -7056,7 +7056,7 @@ const koKR: Record<string, string> = {
   "chat.toolCall.workflow.run.artifacts.nextVersion": "다음 버전",
   "chat.toolCall.workflow.run.artifacts.open": "산출물 열기",
   // 动作。「下载」（存到用户挑的位置）仍缺席；「作为文件打开」
-  // 落的是宿主 ~/.zcode/tmp 下的副本，不是用户挑的位置。
+  // 落的是宿主 ~/.ling/tmp 下的副本，不是用户挑的位置。
   "chat.toolCall.workflow.run.artifacts.reveal": "워크스페이스에서 표시",
   "chat.toolCall.workflow.run.artifacts.copy": "복사",
   "chat.toolCall.workflow.run.artifacts.copied": "복사됨",
@@ -7586,9 +7586,9 @@ const koKR: Record<string, string> = {
     "현재 이미지 첨부 파일이 너무 큽니다. 이미지를 제거하거나 압축한 후 다시 시도하세요.",
   "zcode.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
     "현재 동영상 첨부 파일이 너무 큽니다. 동영상을 제거하거나 압축한 후 다시 시도하세요.",
-  "zcode.error.ZCODE_RUNTIME_MODEL_UNAVAILABLE":
+  "zcode.error.LING_RUNTIME_MODEL_UNAVAILABLE":
     "현재 모델을 더 이상 사용할 수 없습니다. 계속하려면 현재 모델 목록에서 사용 가능한 모델을 선택하세요.",
-  "zcode.error.ZCODE_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
+  "zcode.error.LING_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
     "현재 모델을 사용할 수 없습니다. 현재 계정이 프로젝트 구성원 목록에 추가되었는지 확인하세요.",
   "zcode.error.CLAUDE_UNKNOWN_COMMAND":
     "Claude Code가 {command}을(를) 인식하지 못합니다. 명령 이름을 확인하거나, 이를 지원하는 에이전트/스킬로 전환한 후 다시 시도하세요.",
@@ -8191,7 +8191,7 @@ const koKR: Record<string, string> = {
   "globalNotice.highspeed.speedSummary": "HighSpeed · {duration}",
   "globalNotice.highspeed.lessWaiting": "대기 시간 {percent}% 단축",
   "globalNotice.highspeed.copySummary":
-    "LING Highspeed 카드로 {duration}초를 절약했습니다. 한번 사용해 보세요. LING 다운로드 https://zcode.z.ai",
+    "LING Highspeed 카드로 {duration}초를 절약했습니다. 한번 사용해 보세요. LING 다운로드 https://ling.app",
   "globalNotice.highspeed.imageSummary": "{tokens} 토큰 · {duration}초 절약",
   "globalNotice.highspeed.close": "Highspeed 공유 카드 닫기",
   "remoteSync.title": "데이터 동기화",
@@ -8202,7 +8202,7 @@ const koKR: Record<string, string> = {
   "remoteSync.device.status.online": "연결됨",
   "remoteSync.empty.title": "연결된 기기가 없습니다",
   "remoteSync.empty.description":
-    "SSH, WSL 또는 Docker 기기를 연결하여 이 기기의 구성을 해당 기기의 ~/.zcode 디렉터리로 푸시하세요.",
+    "SSH, WSL 또는 Docker 기기를 연결하여 이 기기의 구성을 해당 기기의 ~/.ling 디렉터리로 푸시하세요.",
   "remoteSync.empty.connect": "원격 기기 연결",
   "remoteSync.device.neverSynced": "아직 동기화되지 않음",
   "remoteSync.device.lastSynced.today": "오늘 {time}에 동기화됨",
@@ -8267,7 +8267,7 @@ const koKR: Record<string, string> = {
   "remoteSync.blocked.compatDirectory":
     "원격 항목이 ~/.agents 호환 디렉터리에 있어 덮어쓸 수 없습니다",
   "remoteSync.blocked.externalDirectory":
-    "같은 이름의 원격 플러그인이 ~/.zcode/plugins 외부(예: 개발용 체크아웃)에 있어 업데이트할 수 없습니다",
+    "같은 이름의 원격 플러그인이 ~/.ling/plugins 외부(예: 개발용 체크아웃)에 있어 업데이트할 수 없습니다",
   "remoteSync.blocked.targetCompatConfig":
     "원격 기기가 ~/.agents 호환 구성을 사용합니다. 푸시하면 해당 구성이 비활성화됩니다",
   "remoteSync.blocked.sourceRemoved": "원본이 제거되어 동기화할 수 없습니다",

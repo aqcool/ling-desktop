@@ -29,7 +29,7 @@ function snapshot(
     discoveredAt: "2026-08-06T00:00:00.000Z",
     sourceFiles: [
       {
-        canonicalPath: "/workspace/.zcode/config.json",
+        canonicalPath: "/workspace/.ling/config.json",
         baseDir: "/workspace",
         discoveryOrder: 0,
         configFileKind: ".zcode/config.json",

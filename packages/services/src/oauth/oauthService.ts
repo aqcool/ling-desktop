@@ -50,7 +50,7 @@ import {
 const OAUTH_TIMEOUT_MS = 5 * 60 * 1000;
 const OAUTH_PROFILE_TIMEOUT_MS = 10_000;
 const COMPLETED_POLLING_STATE_GRACE_MS = 30 * 1000;
-const ZCODE_JWT_TOKEN_KEY = "zcodejwttoken";
+const LING_JWT_TOKEN_KEY = "zcodejwttoken";
 const log = (...args: unknown[]) =>
   console.log(formatLogPrefix("oauthService", process.pid), ...args);
 const serviceLog = createServiceLogger("oauthService");
@@ -314,7 +314,7 @@ export class OAuthService implements IOAuthService {
     }
 
     const tokens = [
-      ZCODE_JWT_TOKEN_KEY,
+      LING_JWT_TOKEN_KEY,
       ...(activeProvider === ZAI_CN_PROVIDER_ID ? [] : [`oauth:${activeProvider}:access_token`]),
     ].map((key) => ({
       key,
@@ -397,7 +397,7 @@ export class OAuthService implements IOAuthService {
     expectedProfile: OAuthUserProfile,
     expectedJwt: string,
     expectedSnapshot: Readonly<Record<string, string | null>>,
-    credentialKey = ZCODE_JWT_TOKEN_KEY,
+    credentialKey = LING_JWT_TOKEN_KEY,
   ): Promise<boolean> {
     const invalidated = await this.runSessionMutation(async () => {
       const snapshot = await this.repo.loadSessionSnapshot();
@@ -703,7 +703,7 @@ export class OAuthService implements IOAuthService {
           activeProvider,
           {
             ...tokenSet,
-            zcodeJwtToken: tokenSet.zcodeJwtToken ?? snapshot[ZCODE_JWT_TOKEN_KEY] ?? undefined,
+            zcodeJwtToken: tokenSet.zcodeJwtToken ?? snapshot[LING_JWT_TOKEN_KEY] ?? undefined,
           },
           withProviderProfileSchema(activeProvider, profile),
         ))
@@ -801,7 +801,7 @@ export class OAuthService implements IOAuthService {
     }
     if (provider === BIGMODEL_PROVIDER_ID) {
       // BigModel CLI callback 的失败页会截断原有 Desktop deep link 回调体验。
-      // flow 仍由 Host 轮询，但浏览器回调恢复到官网中转页，再透传到 zcode://oauth/callback。
+      // flow 仍由 Host 轮询，但浏览器回调恢复到官网中转页，再透传到 ling://oauth/callback。
       authorizeUrl.searchParams.set("redirect", buildDesktopOAuthRedirectUriFromEnv(this.env));
     } else if (isZaiOAuthProvider(provider)) {
       // 国内渠道曾漏过中转改写；显式传渠道，避免官网把国内授权码送往海外回调。

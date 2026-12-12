@@ -1,4 +1,4 @@
-import { ZCODE_PREINSTALLED_TOOLS_AVAILABLE_ENV } from "@ling/shared/preinstalled-tools";
+import { LING_PREINSTALLED_TOOLS_AVAILABLE_ENV } from "@ling/shared/preinstalled-tools";
 import {
   createRemoteProjectService,
   IRemoteProjectService,
@@ -84,12 +84,12 @@ import {
   type DynamicWorkflowMode,
   type ProviderProvisioningSourceTrigger,
   toBearerAuthorization,
-  ZCODE_CLIENT_LANGUAGE_ENV,
+  LING_CLIENT_LANGUAGE_ENV,
 } from "@ling/shared";
 
 export {
   materializeZCodeBuiltinProviderConfig,
-  ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
+  LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
 } from "@ling/provider-node";
 import { randomUUID } from "node:crypto";
 import { IVoiceInputService } from "#src/voice-input/contract.js";
@@ -119,8 +119,8 @@ export {
   parseFsFaultRulesFromEnvValue,
   resetProcessFsFaultInjectorForTests,
   setFsFaultInjectorForTests,
-  ZCODE_E2E_FS_FAULTS_ALLOW_ENV,
-  ZCODE_E2E_FS_FAULTS_ENV,
+  LING_E2E_FS_FAULTS_ALLOW_ENV,
+  LING_E2E_FS_FAULTS_ENV,
 } from "./fs/fsFaultInjection.js";
 export type {
   FsFaultCheckInput,
@@ -148,7 +148,7 @@ export {
   getGitCheckpointIndexRootDir,
   copyDataDirectory,
   validateDataBaseDirTarget,
-  ZCODE_WINDOWS_APP_INSTALL_DIR_ENV,
+  LING_WINDOWS_APP_INSTALL_DIR_ENV,
 } from "./paths.js";
 export { createGitService } from "./git/gitService.js";
 export { GitCommitMessageGenerator } from "./git/gitCommitMessageGenerator.js";
@@ -518,8 +518,8 @@ import {
   OFFICIAL_MCP_DEV_TRUSTED_ORIGINS_ENV,
 } from "@ling/shared";
 import {
-  DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY,
-  ZCODE_JWT_INVALID_BROADCAST_CHANNEL,
+  DEFAULT_LING_MODEL_CONTEXT_BUDGET_STRATEGY,
+  LING_JWT_INVALID_BROADCAST_CHANNEL,
   formatLogPrefix,
   isCredentialDecryptError,
   isBuiltinOAuthProvider,
@@ -532,12 +532,12 @@ import {
   type BrowserBackendDescriptor,
   type BrowserClientMode,
   type BrowserCommand,
-  ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
+  LING_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
   ZAI_PROVIDER_ID,
   zcodeAccountAccessSchema,
   zcodeProviderAccountAccessSchema,
-  ZCODE_VERSION,
-  ZCODE_ENV,
+  LING_VERSION,
+  LING_ENV,
   buildRuntimeZCodeApiUrl,
 } from "@ling/shared";
 
@@ -764,7 +764,7 @@ export function createLocalServices(options: {
   initializeRuntimeProcessEnv(options?.runtimeProcessEnvPatch);
 
   const desktopContextPromptEnabledRaw =
-    process.env[ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV]?.trim();
+    process.env[LING_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV]?.trim();
   const desktopContextPromptEnabled =
     desktopContextPromptEnabledRaw === "1"
       ? true
@@ -1020,8 +1020,8 @@ export function createLocalServices(options: {
   const builtinPaths = resolveZCodeBuiltinCachePaths({
     environmentConfigRoot: resolveAppConfigDir(),
     platform: resolveClientConfigPlatform(),
-    modelsDevEnvironment: ZCODE_ENV,
-    appVersion: ZCODE_VERSION,
+    modelsDevEnvironment: LING_ENV,
+    appVersion: LING_VERSION,
   });
   const providerConfigRuntime = createProviderConfigRuntime({
     zcodeBuiltinFilePath: options.zcodeBuiltinProviderConfigFilePath,
@@ -1709,8 +1709,8 @@ export function createLocalServices(options: {
       // 先拿到尚不存在的 provider_config.json 并发布短暂空 Registry。
       await providerConfigRuntime.start();
       return {
-        ...(imagegenBridge ? { ZCODE_IMAGEGEN_BRIDGE: await imagegenBridge.environment() } : {}),
-        [ZCODE_PREINSTALLED_TOOLS_AVAILABLE_ENV]:
+        ...(imagegenBridge ? { LING_IMAGEGEN_BRIDGE: await imagegenBridge.environment() } : {}),
+        [LING_PREINSTALLED_TOOLS_AVAILABLE_ENV]:
           !isDesktopAttachedRemote && options.preinstalledToolsBinDir ? "1" : undefined,
         ...(!isDesktopAttachedRemote && options.preinstalledToolsBinDir
           ? { PATH: prependPathEntries(process.env.PATH ?? "", [options.preinstalledToolsBinDir]) }
@@ -1750,7 +1750,7 @@ export function createLocalServices(options: {
           resolveSessionRuntimePreferences: async (scope) => {
             // 预算已统一，不能把可选远端配置作为本地/手机 shared-host 建会话的前置条件。
             const settings = await settingService.get();
-            const modelContextBudgetStrategy = DEFAULT_ZCODE_MODEL_CONTEXT_BUDGET_STRATEGY;
+            const modelContextBudgetStrategy = DEFAULT_LING_MODEL_CONTEXT_BUDGET_STRATEGY;
             return {
               askUserQuestionAutoResolutionEnabled:
                 settings.askUserQuestionAutoResolutionEnabled !== false,
@@ -1935,7 +1935,7 @@ export function createLocalServices(options: {
         // 401 分类后可能已完成新登录；只有队列内真正清理的旧会话才广播过期。
         if (invalidated) {
           void broadcastService.send({
-            channel: ZCODE_JWT_INVALID_BROADCAST_CHANNEL,
+            channel: LING_JWT_INVALID_BROADCAST_CHANNEL,
             payload: {},
           });
         }
@@ -2051,7 +2051,7 @@ export function createLocalServices(options: {
         resolveZcodeJwtToken: () => credentialService.load("zcodejwttoken"),
         resolveRequestContext: async () => ({
           endpointOrigin: await resolveCurrentZCodeEndpointOrigin(),
-          appVersion: ZCODE_VERSION,
+          appVersion: LING_VERSION,
           platform: `${process.platform}-${process.arch}`,
         }),
       }),
@@ -2417,5 +2417,5 @@ export { localRuntimeNetworkCapture } from "./zcode-agent/localRuntimeNetworkCap
 /** 只下发可打印 ASCII 的界面语言；缺失时不写该键，Agent 回落自身 Intl。 */
 function buildAgentClientLanguageEnv(locale: string | undefined): Record<string, string> {
   const value = locale?.trim();
-  return value && /^[\x20-\x7e]+$/.test(value) ? { [ZCODE_CLIENT_LANGUAGE_ENV]: value } : {};
+  return value && /^[\x20-\x7e]+$/.test(value) ? { [LING_CLIENT_LANGUAGE_ENV]: value } : {};
 }

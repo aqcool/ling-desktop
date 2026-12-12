@@ -11,10 +11,10 @@ import {
   OAuthCredentialRepo,
 } from "@ling/services/node";
 
-const base = process.env.ZCODE_DATA_BASE_DIR;
+const base = process.env.LING_DATA_BASE_DIR;
 if (!base?.includes("oauth-provisioning-e2e-"))
   throw new Error("isolated provisioning HOME required");
-const configDir = join(base, ".zcode", "v2");
+const configDir = join(base, ".ling", "v2");
 const personalConfigFilePath = join(configDir, "provider_config.json");
 const configRuntime = createProviderConfigRuntime({
   zcodeBuiltinFilePath: resolve("../../packages/provider-node/resources/zcode-builtin.json"),

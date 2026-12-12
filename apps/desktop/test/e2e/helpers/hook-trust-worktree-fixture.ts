@@ -15,8 +15,8 @@ import { DEFAULT_WORKSPACE } from "./desktop-app.js";
 export const HOOK_TRUST_WORKTREE_ENTRY_LABEL = "hook-trust-worktree-entry";
 
 const execGit = promisify(execFile);
-const ZCODE_DIR = join(DEFAULT_WORKSPACE, ".zcode");
-const CONFIG_RELATIVE_PATH = join(".zcode", "config.json");
+const LING_DIR = join(DEFAULT_WORKSPACE, ".ling");
+const CONFIG_RELATIVE_PATH = join(".ling", "config.json");
 // 相对路径的 node 入口会被识别为直接入口脚本，内容参与 digest（D24）。
 const SCRIPT_RELATIVE_PATH = ".zcode/hook-trust-worktree.mjs";
 
@@ -25,7 +25,7 @@ async function git(...args: string[]): Promise<void> {
 }
 
 export async function installHookTrustWorktreeFixture(): Promise<void> {
-  await mkdir(ZCODE_DIR, { recursive: true });
+  await mkdir(LING_DIR, { recursive: true });
   await writeFile(
     join(DEFAULT_WORKSPACE, CONFIG_RELATIVE_PATH),
     `${JSON.stringify(

@@ -51,7 +51,7 @@ function historyOptions(
   return {
     desktopPi: runDesktopSession,
     sessionStore,
-    env: { ZCODE_STORAGE_DIR: cwd },
+    env: { LING_STORAGE_DIR: cwd },
     skipUserConfig: true,
     runtimeConfig: { workingDirectory: cwd },
     configuredDefaultModelSelection: { providerId: "zai", modelId: "glm-4.6" },
@@ -422,7 +422,7 @@ it("reads desktop subscription auth in Pi without requesting a Host token", asyn
   const app = await createRegistryBackedTestApp({
     desktopPi: runDesktopSession,
     sessionStore: store,
-    env: { ZCODE_CREDENTIALS_FILE: join(cwd, "credentials.json") },
+    env: { LING_CREDENTIALS_FILE: join(cwd, "credentials.json") },
     skipUserConfig: true,
     providerRegistry: registry,
     runtimeConfig: { workingDirectory: cwd },

@@ -2,7 +2,7 @@
 import { createInMemorySessionEventStore } from "@ling/adapters/storage";
 import type { ModelSelection } from "@ling/contracts";
 import {
-  ZCODE_REPLY_LANGUAGE_REQUEST_TIMEOUT_MS,
+  LING_REPLY_LANGUAGE_REQUEST_TIMEOUT_MS,
   zcodeProtocolMethods,
   zcodeProviderTestModelConnectivityParamsSchema,
   zcodeSessionReadReplyLanguageResultSchema,
@@ -154,7 +154,7 @@ function createReplyLanguageReader(
       {
         signal,
         trace: protocolTraceFromTraceContext(traceContext),
-        timeoutMs: ZCODE_REPLY_LANGUAGE_REQUEST_TIMEOUT_MS,
+        timeoutMs: LING_REPLY_LANGUAGE_REQUEST_TIMEOUT_MS,
       },
     );
     return result.language;

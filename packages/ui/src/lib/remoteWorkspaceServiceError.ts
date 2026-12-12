@@ -1,5 +1,5 @@
 import { isPublicZCodeErrorCode } from "@ling/shared";
-export const REMOTE_WORKSPACE_DISCONNECTED_ERROR_CODE = "ZCODE_REMOTE_WORKSPACE_DISCONNECTED";
+export const REMOTE_WORKSPACE_DISCONNECTED_ERROR_CODE = "LING_REMOTE_WORKSPACE_DISCONNECTED";
 
 export function createRemoteWorkspaceDisconnectedError(): Error & {
   code: typeof REMOTE_WORKSPACE_DISCONNECTED_ERROR_CODE;

@@ -24,9 +24,9 @@ describe("Todo104 CLI 同文件默认选择", () => {
     directories.push(directory);
     const personalPath = join(directory, "injected-personal.json");
     const env = {
-      ZCODE_CREDENTIAL_SECRET: "todo104-fixture-only",
-      ZCODE_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
-      ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: fileURLToPath(
+      LING_CREDENTIAL_SECRET: "todo104-fixture-only",
+      LING_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
+      LING_BUILTIN_PROVIDER_CONFIG_FILE: fileURLToPath(
         new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
       ),
     };
@@ -92,10 +92,10 @@ describe("Todo104 CLI 同文件默认选择", () => {
     const oldInput = JSON.stringify({ model: "fixture/model-a" });
     await writeFile(legacyPath, oldInput);
     const env = {
-      ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: fileURLToPath(
+      LING_BUILTIN_PROVIDER_CONFIG_FILE: fileURLToPath(
         new URL("../../../provider-node/resources/zcode-builtin.json", import.meta.url),
       ),
-      ZCODE_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
+      LING_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
     };
     // 不读取测试机账号凭据，只有迁移和正式文件读写参与本用例。
     const credentialStore = { loadMany: async () => ({}) } as unknown as SharedZCodeCredentialStore;

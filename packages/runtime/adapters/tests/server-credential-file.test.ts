@@ -26,12 +26,12 @@ afterEach(async () => {
 async function setup(options: { pinOs?: boolean } = {}) {
   const home = await mkdtemp(join(tmpdir(), "zcode-server-credential-file-"));
   dirs.push(home);
-  const sharedDir = join(home, ".zcode", "v2");
+  const sharedDir = join(home, ".ling", "v2");
   await mkdir(sharedDir, { recursive: true });
   if (options.pinOs ?? true) {
     await writeFile(join(sharedDir, "credential-source"), "os\n", { mode: 0o600 });
   }
-  const serverRoot = join(home, ".zcode", "server");
+  const serverRoot = join(home, ".ling", "server");
   await mkdir(serverRoot, { recursive: true });
   return {
     serverRoot,
@@ -112,7 +112,7 @@ describe("Server-owned credential file (ZCT-2120452663971209216)", () => {
 
   it("keeps a shared store that the explicit Server secret can read", async () => {
     const layout = await setup();
-    const env = { ZCODE_CREDENTIAL_SECRET: "e".repeat(40) };
+    const env = { LING_CREDENTIAL_SECRET: "e".repeat(40) };
     const writer = createSystemCredentialCipher({
       filePath: layout.sharedFilePath,
       env,
@@ -133,7 +133,7 @@ describe("Server-owned credential file (ZCT-2120452663971209216)", () => {
 
   it("still isolates an explicit-secret host whose shared store holds no Server-readable v2 data", async () => {
     const layout = await setup();
-    const env = { ZCODE_CREDENTIAL_SECRET: "e".repeat(40) };
+    const env = { LING_CREDENTIAL_SECRET: "e".repeat(40) };
     await expect(prepareServerCredentialFile({ ...layout, env })).resolves.toBe(
       layout.serverFilePath,
     );

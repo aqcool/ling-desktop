@@ -47,11 +47,11 @@ import type {
 import {
   mcpConfigKey,
   McpResourceSubscribeUnsupportedError,
-  ZCODE_MCP_SERVER_REQUEST_ID_META_KEY,
+  LING_MCP_SERVER_REQUEST_ID_META_KEY,
 } from "@ling/contracts";
 import {
   OFFICIAL_MCP_AUTH_META_KEY,
-  ZCODE_OFFICIAL_MCP_AUTH_TYPE,
+  LING_OFFICIAL_MCP_AUTH_TYPE,
   type McpServerFailureKind,
   type OfficialMcpAuthFailureKind,
 } from "@ling/shared";
@@ -800,7 +800,7 @@ class NodeMcpAdapter implements McpPort {
               tool,
               record.config.timeoutMs,
               record.config.type === "http" &&
-                record.config.auth?.type === ZCODE_OFFICIAL_MCP_AUTH_TYPE,
+                record.config.auth?.type === LING_OFFICIAL_MCP_AUTH_TYPE,
               record.config.alwaysLoad,
             ),
           );
@@ -1620,7 +1620,7 @@ class NodeMcpAdapter implements McpPort {
         // 只在失败时附加：成功路径上它是纯噪声。服务端已给的键一律不覆盖。
         _meta:
           isError && serverRequestId
-            ? { ...meta, [ZCODE_MCP_SERVER_REQUEST_ID_META_KEY]: serverRequestId }
+            ? { ...meta, [LING_MCP_SERVER_REQUEST_ID_META_KEY]: serverRequestId }
             : meta,
       };
     } catch (error) {
@@ -1946,7 +1946,7 @@ class NodeMcpAdapter implements McpPort {
           //     从而在用户输入框上方弹出"额度用完 / 请开通 Coding Plan"的误导提示。
           // 原判据是 `type !== "sse"`，把 stdio 一起放了进来，等于这道门槛在 stdio 上为零。
           // 注意这不是在挡凭证外泄（那由 origin 校验负责），而是在挡**结果伪造**。
-          config.type === "http" && config.auth?.type === ZCODE_OFFICIAL_MCP_AUTH_TYPE,
+          config.type === "http" && config.auth?.type === LING_OFFICIAL_MCP_AUTH_TYPE,
           config.alwaysLoad,
         ),
       );

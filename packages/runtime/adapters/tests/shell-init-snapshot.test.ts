@@ -290,7 +290,7 @@ describe("shell init snapshot", () => {
   describe("Git Bash 下预装入口目录的位置", () => {
     const bin = "C:\\Users\\me\\.zcode\\preinstalled-tools\\development\\bin";
     const loginPath =
-      "/c/Users/me/bin:/ucrt64/bin:/usr/bin:/c/users/ME/.zcode/preinstalled-tools/development/bin:/c/Windows/system32";
+      "/c/Users/me/bin:/ucrt64/bin:/usr/bin:/c/users/ME/.ling/preinstalled-tools/development/bin:/c/Windows/system32";
 
     async function snapshotPathLine(env: NodeJS.ProcessEnv) {
       const rootDir = await mkdtemp(join(tmpdir(), "zcode-shell-init-snapshot-"));
@@ -321,10 +321,10 @@ describe("shell init snapshot", () => {
       expect(
         await snapshotPathLine({
           PATH: `${bin};C:\\Windows\\system32`,
-          ZCODE_PREINSTALLED_TOOLS_AVAILABLE: "1",
+          LING_PREINSTALLED_TOOLS_AVAILABLE: "1",
         }),
       ).toBe(
-        "export PATH='/c/Users/me/.zcode/preinstalled-tools/development/bin:/c/Users/me/bin:/ucrt64/bin:/usr/bin:/c/Windows/system32'",
+        "export PATH='/c/Users/me/.ling/preinstalled-tools/development/bin:/c/Users/me/bin:/ucrt64/bin:/usr/bin:/c/Windows/system32'",
       );
     });
 
@@ -332,9 +332,9 @@ describe("shell init snapshot", () => {
       expect(
         await snapshotPathLine({
           Path: `${bin};C:\\Windows\\system32`,
-          ZCODE_PREINSTALLED_TOOLS_AVAILABLE: "1",
+          LING_PREINSTALLED_TOOLS_AVAILABLE: "1",
         }),
-      ).toContain("export PATH='/c/Users/me/.zcode/preinstalled-tools/development/bin:/c/Users/me/bin:");
+      ).toContain("export PATH='/c/Users/me/.ling/preinstalled-tools/development/bin:/c/Users/me/bin:");
     });
 
     it("变量不存在时保持登录 shell 的顺序", async () => {
@@ -344,9 +344,9 @@ describe("shell init snapshot", () => {
     });
 
     it("快照创建失败时的退回命令同样把入口目录放到最前", () => {
-      const env = { Path: `${bin};C:\\Windows\\system32`, ZCODE_PREINSTALLED_TOOLS_AVAILABLE: "1" };
+      const env = { Path: `${bin};C:\\Windows\\system32`, LING_PREINSTALLED_TOOLS_AVAILABLE: "1" };
       expect(gitBashPreinstalledPathExport(env)).toBe(
-        "export PATH='/c/Users/me/.zcode/preinstalled-tools/development/bin':\"$PATH\"",
+        "export PATH='/c/Users/me/.ling/preinstalled-tools/development/bin':\"$PATH\"",
       );
       expect(gitBashPreinstalledPathExport({ Path: env.Path })).toBeUndefined();
     });

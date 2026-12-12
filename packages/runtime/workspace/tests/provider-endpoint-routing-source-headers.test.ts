@@ -18,7 +18,7 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
       join(tmpdir(), "zcode-routing-source-headers-"),
     );
     tempDirs.push(dataBaseDir);
-    const stateDir = join(dataBaseDir, ".zcode", "v2");
+    const stateDir = join(dataBaseDir, ".ling", "v2");
     await mkdir(stateDir, { recursive: true });
     await writeFile(
       join(stateDir, "telemetry-state.json"),
@@ -29,9 +29,9 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
     const headers = await createProviderEndpointRoutingSourceHeaders({
       appVersion: "1.2.3",
       env: {
-        ZCODE_DATA_BASE_DIR: dataBaseDir,
-        ZCODE_ENV: "test",
-        ZCODE_TEST_BASE_URL: "https://routing-config.example.test",
+        LING_DATA_BASE_DIR: dataBaseDir,
+        LING_ENV: "test",
+        LING_TEST_BASE_URL: "https://routing-config.example.test",
       },
       sourceTitle: "electron",
     });
@@ -60,14 +60,14 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
 
     const headers = await createProviderEndpointRoutingSourceHeaders({
       env: {
-        ZCODE_DATA_BASE_DIR: dataBaseDir,
-        ZCODE_ENV: "production",
-        ZCODE_APP_VERSION: "2.0.0",
+        LING_DATA_BASE_DIR: dataBaseDir,
+        LING_ENV: "production",
+        LING_APP_VERSION: "2.0.0",
       },
     });
 
     expect(headers).toMatchObject({
-      "HTTP-Referer": "https://zcode.z.ai",
+      "HTTP-Referer": "https://ling.app",
       "User-Agent": "ZCode/2.0.0",
       "X-Release-Channel": "production",
       "X-Title": "Z Code@cli",
@@ -79,7 +79,7 @@ describe("createProviderEndpointRoutingSourceHeaders", () => {
     const dataBaseDir = await mkdtemp(join(tmpdir(), "zcode-routing-client-language-"));
     tempDirs.push(dataBaseDir);
     const headers = await createProviderEndpointRoutingSourceHeaders({
-      env: { ZCODE_CLIENT_LANGUAGE: "ru-RU", ZCODE_DATA_BASE_DIR: dataBaseDir },
+      env: { LING_CLIENT_LANGUAGE: "ru-RU", LING_DATA_BASE_DIR: dataBaseDir },
     });
     expect(headers["X-Client-Language"]).toBe("ru-RU");
   });

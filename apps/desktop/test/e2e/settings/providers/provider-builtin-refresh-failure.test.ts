@@ -35,7 +35,7 @@ describe("Builtin 下载失败时的套餐操作", () => {
 
   it("BR117-F01：models.dev 下载失败后有效本地配置保留 Team 连接和 Start 模型选择", async function () {
     this.timeout(180_000);
-    const upstream = process.env.ZCODE_E2E_CODING_PLAN_MOCK_URL;
+    const upstream = process.env.LING_E2E_CODING_PLAN_MOCK_URL;
     if (!upstream) throw new Error("Missing isolated account control plane");
     const team = {
       kind: "team-coding-plan" as const,
@@ -45,7 +45,7 @@ describe("Builtin 下载失败时的套餐操作", () => {
     };
     const paths = getE2EAppDataPaths();
     const artifacts = join(
-      process.env.ZCODE_E2E_ARTIFACT_DIR || join(process.cwd(), ".e2e-artifacts"),
+      process.env.LING_E2E_ARTIFACT_DIR || join(process.cwd(), ".e2e-artifacts"),
       "builtin-refresh-failure",
     );
     await mkdir(artifacts, { recursive: true });
@@ -154,7 +154,7 @@ describe("Builtin 下载失败时的套餐操作", () => {
 });
 
 async function readRuntimeLogs(configDir: string): Promise<string> {
-  const dir = process.env.ZCODE_E2E_RUNTIME_LOG_DIR?.trim() || join(configDir, "logs");
+  const dir = process.env.LING_E2E_RUNTIME_LOG_DIR?.trim() || join(configDir, "logs");
   const files = await readdir(dir).catch(() => []);
   return (
     await Promise.all(

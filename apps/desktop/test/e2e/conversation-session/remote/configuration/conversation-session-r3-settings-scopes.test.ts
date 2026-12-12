@@ -49,7 +49,7 @@ import { prepareV4ConversationE2E, startNewV4Draft } from "#e2e/helpers/v4-conve
 
 const CASE_MARKER = "E2E_R3_SETTINGS_SCOPES";
 const artifactDir = resolve(
-  process.env.ZCODE_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/r3-settings-scopes",
+  process.env.LING_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/r3-settings-scopes",
 );
 const AGENT_NAME = "r3-remote-conversation-agent";
 const AGENT_NAME_PROJECT = "r3-remote-project-agent";
@@ -324,7 +324,7 @@ describe(`${CASE_MARKER}: 远端 Source 在线时设置 scope 与子智能体落
     provider = await createSSHLifecycleProvider(config, CASE_MARKER, { tunnelUsername: "tunnel" });
     await runSSHCommand(
       config,
-      `rm -f "$HOME/.zcode/agents/${AGENT_NAME}.md" "${workspaceA}/.zcode/agents/${AGENT_NAME_PROJECT}.md"`,
+      `rm -f "$HOME/.ling/agents/${AGENT_NAME}.md" "${workspaceA}/.ling/agents/${AGENT_NAME_PROJECT}.md"`,
     );
 
     // Source 在线，先激活远程项目 B；远程无项目入口已退役。
@@ -398,7 +398,7 @@ describe(`${CASE_MARKER}: 远端 Source 在线时设置 scope 与子智能体落
     await createSubagent(AGENT_NAME, provider.id, SSH_LIFECYCLE_MODEL_ID);
     const remoteConversationFile = await runSSHCommand(
       config,
-      `test -f "${conversation.workspacePath}/.zcode/agents/${AGENT_NAME}.md" && echo FOUND; test ! -f "$HOME/.zcode/agents/${AGENT_NAME}.md" && echo USER_UNCHANGED`,
+      `test -f "${conversation.workspacePath}/.ling/agents/${AGENT_NAME}.md" && echo FOUND; test ! -f "$HOME/.ling/agents/${AGENT_NAME}.md" && echo USER_UNCHANGED`,
     );
     facts.remoteConversationFile = remoteConversationFile.stdout.trim();
     expect(remoteConversationFile.stdout).toContain("FOUND");
@@ -448,11 +448,11 @@ describe(`${CASE_MARKER}: 远端 Source 在线时设置 scope 与子智能体落
     await browser.pause(3_000);
     const remoteProjectFile = await runSSHCommand(
       config,
-      `test -f "${workspaceA}/.zcode/agents/${AGENT_NAME_PROJECT}.md" && echo FOUND || echo MISSING; find "$HOME/.zcode" "${workspaceA}" -name "${AGENT_NAME_PROJECT}.md" 2>/dev/null`,
+      `test -f "${workspaceA}/.ling/agents/${AGENT_NAME_PROJECT}.md" && echo FOUND || echo MISSING; find "$HOME/.zcode" "${workspaceA}" -name "${AGENT_NAME_PROJECT}.md" 2>/dev/null`,
     );
     facts.remoteProjectAgentFile = remoteProjectFile.stdout.trim().split("\n");
     facts.localProjectAgentFileExists = await localFileExists(
-      join(DEFAULT_WORKSPACE, ".zcode", "agents", `${AGENT_NAME_PROJECT}.md`),
+      join(DEFAULT_WORKSPACE, ".ling", "agents", `${AGENT_NAME_PROJECT}.md`),
     );
     facts.localStorageProjectAgentFileExists = await localFileExists(
       join(resolveE2EStorageRoot(), "agents", `${AGENT_NAME_PROJECT}.md`),

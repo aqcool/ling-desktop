@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { DEFAULT_WORKSPACE, clearAppData, waitForWorkspaceApp } from "#e2e/helpers/desktop-app";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart-runtime";
 
-const home = process.env.ZCODE_E2E_HOME_DIR!;
+const home = process.env.LING_E2E_HOME_DIR!;
 const prefix = "e2e-bulk-archive-";
 const control = `${prefix}active`;
 // prefix0 的附件被保留的普通任务引用；prefix24 有待处理输入，本次无法删除。
@@ -213,7 +213,7 @@ describe("TSL39：一键删除全部归档任务", () => {
       expect.stringMatching(/本次无法删除\s*• E2E_BULK_ARCHIVE_24 · .*任务仍在运行或有待处理输入/u),
     );
     await browser.saveScreenshot(
-      join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "delete-all-archived-tasks-preflight.png"),
+      join(process.env.LING_E2E_ARTIFACT_DIR!, "delete-all-archived-tasks-preflight.png"),
     );
     await confirmButton.click();
     // 永久删除走存储控制面，无需冷恢复 24 个 Agent runtime。
@@ -240,7 +240,7 @@ describe("TSL39：一键删除全部归档任务", () => {
     expect(visitsAfterDelete.retained).not.toBeNull();
     expect(await $$('[data-testid="archive-group"]').length).toBe(1);
     await browser.saveScreenshot(
-      join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "delete-all-archived-tasks.png"),
+      join(process.env.LING_E2E_ARTIFACT_DIR!, "delete-all-archived-tasks.png"),
     );
   });
 });

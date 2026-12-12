@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import {
   createCodingPlanApiKeyResolver,
-  SHARED_ZCODE_CREDENTIAL_KEYS,
+  SHARED_LING_CREDENTIAL_KEYS,
   type SharedZCodeCredentialStore,
 } from "@ling/adapters/auth";
 import { createNodeHttpClientAdapter } from "@ling/adapters/http";
@@ -17,7 +17,7 @@ import {
 } from "@ling/provider";
 import {
   NodeZCodeBuiltinProviderConfigSource,
-  ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
+  LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
 } from "@ling/provider-node";
 import type { ProviderFamilyDomain } from "@ling/shared";
 
@@ -54,9 +54,9 @@ async function readStandaloneCodingPlanCatalog(
           : [];
       }),
     };
-  const filePath = env[ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV]?.trim();
+  const filePath = env[LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]?.trim();
   if (!filePath) {
-    throw new Error(`${ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV} is required for login`);
+    throw new Error(`${LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV} is required for login`);
   }
   const source = new NodeZCodeBuiltinProviderConfigSource({
     bundledFilePath: filePath,
@@ -96,8 +96,8 @@ export function standaloneAccountAuthSourceCredentialKey(providerId: string): st
 }
 function oauthCredentialKey(family: ProviderFamilyDomain): string {
   return family === "zai"
-    ? SHARED_ZCODE_CREDENTIAL_KEYS.zaiAccessToken
-    : SHARED_ZCODE_CREDENTIAL_KEYS.bigmodelAccessToken;
+    ? SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken
+    : SHARED_LING_CREDENTIAL_KEYS.bigmodelAccessToken;
 }
 
 /** Standalone Credential Store 私有键；不得进入 Provider Config、Model 或 Protocol。 */

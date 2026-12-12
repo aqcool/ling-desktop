@@ -3,7 +3,7 @@ import { hostname } from "node:os";
 import {
   createLegacyServerCredentialCipher,
   resolveServerCredentialFile,
-  ZCODE_CREDENTIALS_FILE_ENV,
+  LING_CREDENTIALS_FILE_ENV,
 } from "@ling/shared/credential-security";
 import {
   createServerHostServices,
@@ -11,10 +11,10 @@ import {
   materializeZCodeBuiltinProviderConfig,
   getAppConfigDir,
   getCredentialsFilePath,
-  ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
+  LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
 } from "@ling/services/node";
 import { IZCodeAgentService } from "@ling/services";
-import { ZCODE_APP_VERSION_ENV, ZCODE_VERSION } from "@ling/shared";
+import { LING_APP_VERSION_ENV, LING_VERSION } from "@ling/shared";
 import { createCoreHttpServer } from "./http.js";
 import { createIngressToken } from "./ingressToken.js";
 import { installParentDisconnectHandler } from "./parentDisconnect.js";
@@ -27,7 +27,7 @@ import {
 } from "../contracts.js";
 import { resolveServerLayout } from "../runtime/paths.js";
 
-declare const __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__: string | undefined;
+declare const __LING_BUILTIN_PROVIDER_CONFIG_JSON__: string | undefined;
 
 function dnsError(code: string, host: string): NodeJS.ErrnoException {
   return Object.assign(new Error(`Android DNS ${code} ${host}`), { code, hostname: host });
@@ -75,11 +75,11 @@ function createAndroidDnsLookup(socketName: string): LookupFunction {
 }
 
 export async function runServerCore(generation: number): Promise<void> {
-  // Bug 原因：Agent 的模型请求头从 ZCODE_APP_VERSION 读 App 版本，缺失时回退到 CLI 包版本
+  // Bug 原因：Agent 的模型请求头从 LING_APP_VERSION 读 App 版本，缺失时回退到 CLI 包版本
   // （0.17.0）。本地由 Desktop main 注入；远端 Core 由 SSH/WSL/Docker exec → Supervisor fork 拉起，
   // 整条链都没有这个 env，远端请求于是报 0.17.0（按客户端版本拦截的网关会拒绝）。升级时旧 Supervisor
   // 会拉起新 release 的 Core，所以只能由 Core 用自身编译期版本写入，Agent spawn 时继承。
-  process.env[ZCODE_APP_VERSION_ENV] = ZCODE_VERSION;
+  process.env[LING_APP_VERSION_ENV] = LING_VERSION;
   let shutdown: ((reason: string) => Promise<void>) | undefined;
   let parentDisconnected = false;
   let disposeParentDisconnectHandler = (): void => undefined;
@@ -87,7 +87,7 @@ export async function runServerCore(generation: number): Promise<void> {
     if (shutdown) void shutdown("parent-disconnected");
     else parentDisconnected = true;
   });
-  const layout = resolveServerLayout(process.env.ZCODE_SERVER_ROOT?.trim());
+  const layout = resolveServerLayout(process.env.LING_SERVER_ROOT?.trim());
   // Bug 原因（ZCT-2120452663971209216）：共享库被同机 Desktop 固定为系统库后，Core 读不到其密钥。
   // 准备命令此时已创建 Server 自有库；Core 只读该事实，并在任何凭据读写方创建前写入或清除
   // 进程环境，Core 内的凭据服务、兼容 cipher 和拉起的 Agent 由此指向同一文件。
@@ -96,26 +96,26 @@ export async function runServerCore(generation: number): Promise<void> {
     serverFilePath: layout.serverCredentialsFile,
   });
   if (credentialsFile === layout.serverCredentialsFile) {
-    process.env[ZCODE_CREDENTIALS_FILE_ENV] = credentialsFile;
+    process.env[LING_CREDENTIALS_FILE_ENV] = credentialsFile;
   } else {
-    delete process.env[ZCODE_CREDENTIALS_FILE_ENV];
+    delete process.env[LING_CREDENTIALS_FILE_ENV];
   }
   const explicitZCodeBuiltinProviderConfigFilePath =
-    process.env[ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV]?.trim();
-  // Built-in Config 物化到所属 Environment 配置根（~/.zcode/v2）而不是 release 自带的 runtime 目录：
+    process.env[LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]?.trim();
+  // Built-in Config 物化到所属 Environment 配置根（~/.ling/v2）而不是 release 自带的 runtime 目录：
   // release 目录是不可变的，同一 releaseId 重装时 assertExistingReleaseMatches 会重算整棵树的
   // 内容哈希，多出的物化文件会让校验失败。
   const zcodeBuiltinProviderConfigFilePath = explicitZCodeBuiltinProviderConfigFilePath
     ? explicitZCodeBuiltinProviderConfigFilePath
-    : typeof __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__ === "string"
+    : typeof __LING_BUILTIN_PROVIDER_CONFIG_JSON__ === "string"
       ? await materializeZCodeBuiltinProviderConfig({
           environmentConfigRoot: getAppConfigDir(),
-          content: __ZCODE_BUILTIN_PROVIDER_CONFIG_JSON__,
+          content: __LING_BUILTIN_PROVIDER_CONFIG_JSON__,
         })
       : undefined;
   if (!zcodeBuiltinProviderConfigFilePath) {
     throw new Error(
-      `当前构建未嵌入 ZCode Built-in Provider Config，且未设置 ${ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV}`,
+      `当前构建未嵌入 ZCode Built-in Provider Config，且未设置 ${LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV}`,
     );
   }
   const sourceServerId = (await resolveCoreServerId()) ?? hostname() ?? "zcode-server";
@@ -125,7 +125,7 @@ export async function runServerCore(generation: number): Promise<void> {
   const credentialCipherProvider = legacyUpdateOwner
     ? await createLegacyServerCredentialCipher({ filePath: getCredentialsFilePath() })
     : undefined;
-  const androidDnsSocket = process.env.ZCODE_ANDROID_DNS_SOCKET;
+  const androidDnsSocket = process.env.LING_ANDROID_DNS_SOCKET;
   const { services, workspaceIdentityMapper, migrationFailedPathCount } =
     await createServerHostServices({
       sourceServerId,
@@ -159,9 +159,9 @@ export async function runServerCore(generation: number): Promise<void> {
     type: "ready",
     host: http.host,
     port: http.port,
-    version: ZCODE_VERSION,
-    ...(process.env.ZCODE_SERVER_RELEASE_ID?.trim()
-      ? { releaseId: process.env.ZCODE_SERVER_RELEASE_ID.trim() }
+    version: LING_VERSION,
+    ...(process.env.LING_SERVER_RELEASE_ID?.trim()
+      ? { releaseId: process.env.LING_SERVER_RELEASE_ID.trim() }
       : {}),
     generation,
   });

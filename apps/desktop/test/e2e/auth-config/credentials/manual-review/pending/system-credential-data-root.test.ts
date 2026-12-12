@@ -114,11 +114,11 @@ describe("System credential storage across a data directory change", () => {
     this.timeout(CASE_TIMEOUT_MS);
     const paths = getE2EAppDataPaths();
     const customBaseDir = join(paths.homeDir, "scs-data-root-custom");
-    const customCredentialsFile = join(customBaseDir, ".zcode", "v2", "credentials.json");
+    const customCredentialsFile = join(customBaseDir, ".ling", "v2", "credentials.json");
     const bootstrapSettingsFile = join(paths.appDataDir, "setting.json");
     const keychainLink = join(paths.homeDir, "Library", "Keychains");
     const accounts = [paths.credentialsFile, customCredentialsFile].map(accountFor);
-    expect(await browser.electron.execute(() => Boolean(process.env.ZCODE_CREDENTIAL_SECRET))).toBe(
+    expect(await browser.electron.execute(() => Boolean(process.env.LING_CREDENTIAL_SECRET))).toBe(
       false,
     );
     try {

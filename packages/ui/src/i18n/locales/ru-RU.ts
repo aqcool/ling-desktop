@@ -793,7 +793,7 @@ const ruRU: Record<string, string> = {
   "manualClaimPlan.claim.share.copyImageSucceeded": "Изображение скопировано",
   "manualClaimPlan.claim.share.actionFailed": "Не удалось поделиться. Повторите попытку.",
   "manualClaimPlan.claim.share.twitterText":
-    "Я получил {subtitle} в LING. Скачайте и установите LING, чтобы получить свой. https://zcode.z.ai",
+    "Я получил {subtitle} в LING. Скачайте и установите LING, чтобы получить свой. https://ling.app",
   "manualClaimPlan.claim.share.twitterTextLabel": "Текст поста для Twitter/X",
   // Common
   "common.loading": "Загрузка...",
@@ -2925,7 +2925,7 @@ const ruRU: Record<string, string> = {
   "remote.connectingConfirmTitle": "Прервать текущее подключение?",
   "remote.sourceServerInstallTitle": "Требуется установка LING Server",
   "remote.sourceServerInstallDescription":
-    "LING загрузит подходящий релиз, установит его в ~/.zcode/server и запустит удалённый сервис. Существующие старые удалённые файлы сохранятся.",
+    "LING загрузит подходящий релиз, установит его в ~/.ling/server и запустит удалённый сервис. Существующие старые удалённые файлы сохранятся.",
   "remote.sourceServerInstallConfirm": "Установить и продолжить",
   "remote.installTarget": "Целевой аккаунт",
   "remote.installVersion": "Устанавливаемая версия",
@@ -5873,9 +5873,9 @@ const ruRU: Record<string, string> = {
   "settings.hooks.title": "Хуки",
   "settings.workspaceFileSearch.title": "Область поиска в рабочем пространстве",
   "settings.workspaceFileSearch.description":
-    "Редактируйте правила .zcodeignore (синтаксис gitignore), ограничивающие поиск файлов в рабочем пространстве. Вступают в силу при следующем поиске после сохранения.",
+    "Редактируйте правила .lingignore (синтаксис gitignore), ограничивающие поиск файлов в рабочем пространстве. Вступают в силу при следующем поиске после сохранения.",
   "settings.workspaceFileSearch.templateHint":
-    "Файла .zcodeignore пока нет: ниже показан исходный вариант (копия .gitignore + исключения по умолчанию); в рабочее пространство он будет записан только после сохранения.",
+    "Файла .lingignore пока нет: ниже показан исходный вариант (копия .gitignore + исключения по умолчанию); в рабочее пространство он будет записан только после сохранения.",
   "settings.workspaceFileSearch.editorLabel":
     "Редактор правил исключения для поиска в рабочем пространстве",
   "settings.workspaceFileSearch.save": "Сохранить",
@@ -5889,7 +5889,7 @@ const ruRU: Record<string, string> = {
     "Не удалось применить операцию с разделом; проверьте логи",
   "settings.workspaceFileSearch.reveal": "Показать расположение файла",
   "settings.workspaceFileSearch.revealHint":
-    "Сначала сохраните; .zcodeignore находится в корне рабочего пространства",
+    "Сначала сохраните; .lingignore находится в корне рабочего пространства",
   "settings.workspaceFileSearch.unsaved": "Несохранённые изменения",
   "settings.workspaceFileSearch.noWorkspace":
     "Рабочее пространство не открыто, поэтому правила исключения для поиска настроить нельзя.",
@@ -7196,7 +7196,7 @@ const ruRU: Record<string, string> = {
   "chat.toolCall.workflow.run.artifacts.nextVersion": "Следующая версия",
   "chat.toolCall.workflow.run.artifacts.open": "Открыть артефакт",
   // 动作。「下载」（存到用户挑的位置）仍缺席；「作为文件打开」
-  // 落的是宿主 ~/.zcode/tmp 下的副本，不是用户挑的位置。
+  // 落的是宿主 ~/.ling/tmp 下的副本，不是用户挑的位置。
   "chat.toolCall.workflow.run.artifacts.reveal": "Показать в рабочем пространстве",
   "chat.toolCall.workflow.run.artifacts.copy": "Копировать",
   "chat.toolCall.workflow.run.artifacts.copied": "Скопировано",
@@ -7735,9 +7735,9 @@ const ruRU: Record<string, string> = {
     "Текущие изображения слишком велики. Удалите или сожмите изображения и повторите попытку.",
   "zcode.error.MEDIA_BUDGET_CURRENT_VIDEO_TOO_LARGE":
     "Текущие видео слишком велики. Удалите или сожмите видео и повторите попытку.",
-  "zcode.error.ZCODE_RUNTIME_MODEL_UNAVAILABLE":
+  "zcode.error.LING_RUNTIME_MODEL_UNAVAILABLE":
     "Текущая модель больше недоступна. Чтобы продолжить, выберите доступную модель из текущего списка.",
-  "zcode.error.ZCODE_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
+  "zcode.error.LING_BIGMODEL_TEAM_PLAN_MEMBER_REQUIRED":
     "Текущая модель недоступна. Проверьте, добавлен ли текущий аккаунт в список участников проекта.",
   "zcode.error.CLAUDE_UNKNOWN_COMMAND":
     "Claude Code не распознаёт {command}. Проверьте имя команды или переключитесь на агент/навык, который её поддерживает, и повторите попытку.",
@@ -8352,7 +8352,7 @@ const ruRU: Record<string, string> = {
   "globalNotice.highspeed.speedSummary": "HighSpeed · {duration}",
   "globalNotice.highspeed.lessWaiting": "На {percent}% меньше ожидания",
   "globalNotice.highspeed.copySummary":
-    "Я воспользовался картой LING Highspeed и сэкономил {duration} с. Попробуйте и вы. Скачать LING: https://zcode.z.ai",
+    "Я воспользовался картой LING Highspeed и сэкономил {duration} с. Попробуйте и вы. Скачать LING: https://ling.app",
   "globalNotice.highspeed.imageSummary": "Токенов: {tokens} · сэкономлено {duration} с",
   "globalNotice.highspeed.close": "Закрыть карточку Highspeed",
   "remoteSync.title": "Синхронизация данных",
@@ -8363,7 +8363,7 @@ const ruRU: Record<string, string> = {
   "remoteSync.device.status.online": "Подключено",
   "remoteSync.empty.title": "Нет подключённых устройств",
   "remoteSync.empty.description":
-    "Подключите устройство SSH, WSL или Docker, чтобы отправить конфигурацию этого устройства в его каталог ~/.zcode.",
+    "Подключите устройство SSH, WSL или Docker, чтобы отправить конфигурацию этого устройства в его каталог ~/.ling.",
   "remoteSync.empty.connect": "Подключить удалённое устройство",
   "remoteSync.device.neverSynced": "Ещё не синхронизировано",
   "remoteSync.device.lastSynced.today": "Синхронизировано сегодня в {time}",
@@ -8430,7 +8430,7 @@ const ruRU: Record<string, string> = {
   "remoteSync.blocked.compatDirectory":
     "Удалённый элемент находится в каталоге совместимости ~/.agents, перезаписать его нельзя",
   "remoteSync.blocked.externalDirectory":
-    "Удалённый плагин с тем же именем находится вне ~/.zcode/plugins (например, рабочая копия для разработки), обновить его нельзя",
+    "Удалённый плагин с тем же именем находится вне ~/.ling/plugins (например, рабочая копия для разработки), обновить его нельзя",
   "remoteSync.blocked.targetCompatConfig":
     "Удалённое устройство использует конфигурацию совместимости ~/.agents; отправка отключит её",
   "remoteSync.blocked.sourceRemoved": "Источник удалён, синхронизация невозможна",

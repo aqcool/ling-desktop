@@ -63,12 +63,12 @@ const scenario = process.env.R3_HISTORY_CASE ?? "single";
 // conflict：canonical 与 source 的身份冲突；conflict-sources：canonical 不含该任务，两个 source 之间冲突。
 const conflictScenario = scenario === "conflict" || scenario === "conflict-sources";
 const artifactDir = resolve(
-  process.env.ZCODE_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/ssh-upgrade-history",
+  process.env.LING_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/ssh-upgrade-history",
 );
 
 async function replaceRunApplication(base: string) {
   const desktopRoot = resolve(import.meta.dirname, "../../../../../../..");
-  const runId = process.env.ZCODE_E2E_RUN_ID;
+  const runId = process.env.LING_E2E_RUN_ID;
   if (!runId) throw new Error("缺少隔离应用路径");
   const cache = join(desktopRoot, ".e2e-cache", runId);
   const copies: Array<[string, string]> = [
@@ -188,7 +188,7 @@ async function readHistoryStore(
   await writeFile(
     script,
     `import { DatabaseSync } from 'node:sqlite';
-const db = new DatabaseSync(process.env.HOME+'/.zcode/v2/tasks-index.sqlite');
+const db = new DatabaseSync(process.env.HOME+'/.ling/v2/tasks-index.sqlite');
 db.exec('PRAGMA busy_timeout=5000');
 if(process.argv[2]==='conflict') {
  const first=db.prepare('SELECT * FROM tasks WHERE task_id=?').get(process.argv[3]);
@@ -225,7 +225,7 @@ db.close();process.stdout.write(JSON.stringify(result));\n`,
   // 冲突必须在旧程序停止后、当前程序启动前注入；旧主链没有 Server runtime，不能先偷跑迁移。
   const node = mode.startsWith("conflict")
     ? await prepareSSHHistoryFixtureNode(config, remoteRoot)
-    : `${JSON.parse((await runSSHCommand(config, 'cat "$HOME/.zcode/server/current.json"')).stdout).releaseDir}/runtime/node`;
+    : `${JSON.parse((await runSSHCommand(config, 'cat "$HOME/.ling/server/current.json"')).stdout).releaseDir}/runtime/node`;
   const result = await runSSHCommand(
     config,
     `'${node}' '${remoteRoot}/history-store.mjs' '${mode}' '${firstId}' '${secondId}'`,
@@ -252,7 +252,7 @@ db.close();process.stdout.write(JSON.stringify(result));\n`,
 async function listMigrationBackups(config: SSHConnectionConfig): Promise<string> {
   const result = await runSSHCommand(
     config,
-    'find "$HOME/.zcode/server/migration-backups" -name tasks-index.sqlite -type f 2>/dev/null || true',
+    'find "$HOME/.ling/server/migration-backups" -name tasks-index.sqlite -type f 2>/dev/null || true',
   );
   return result.stdout.trim();
 }
@@ -594,7 +594,7 @@ describe(`${MARKER}: staging 自然历史升级与回退`, () => {
       expect(store.ledgers.some((ledger) => ledger.status === "completed")).toBe(true);
       const backups = await runSSHCommand(
         prepared.config,
-        'find "$HOME/.zcode/server/migration-backups" -name tasks-index.sqlite -type f',
+        'find "$HOME/.ling/server/migration-backups" -name tasks-index.sqlite -type f',
       );
       expect(backups.stdout.trim()).not.toBe("");
       facts.mergeLedgerAndBackups = store;

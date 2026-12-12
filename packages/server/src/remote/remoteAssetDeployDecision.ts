@@ -1,4 +1,4 @@
-import { ZCODE_VERSION } from "@ling/shared";
+import { LING_VERSION } from "@ling/shared";
 import type { IRemoteBackend, RemoteEnvironment } from "@ling/server/remote/backend.js";
 import {
   REMOTE_BASE,
@@ -300,7 +300,7 @@ async function resolveComponentManifest(
         remoteCdnBaseUrl: options.remoteCdnBaseUrl,
         remoteCdnBaseUrls: options.remoteCdnBaseUrls,
         remoteCacheDir: options.remoteCacheDir,
-        version: ZCODE_VERSION,
+        version: LING_VERSION,
         platformArch: `${env.platform}-${env.arch}`,
         manifestRequestTimeoutMs: options.manifestRequestTimeoutMs,
         remoteAssetNetwork: options.remoteAssetNetwork,

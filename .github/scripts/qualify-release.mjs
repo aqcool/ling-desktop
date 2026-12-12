@@ -18,7 +18,7 @@ const {
   TARGET_ARCH: arch,
   RELEASE_VERSION: version,
   RELEASE_REVISION: revision,
-  ZCODE_AUTO_UPDATE: autoUpdate,
+  LING_AUTO_UPDATE: autoUpdate,
 } = process.env;
 const target = `${os}-${arch}`;
 const dist = resolve("source/apps/desktop/dist");

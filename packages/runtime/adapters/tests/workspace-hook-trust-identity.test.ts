@@ -1,5 +1,5 @@
 // Hook Trust identity 的 CLI adapter（docs/specs/workspace-hook-trust.md D23）。
-// 用真实 git 临时仓库 + 受管 worktree 布局 <dataBaseDir>/.zcode/worktrees/<4hex>/<repo> 验证：
+// 用真实 git 临时仓库 + 受管 worktree 布局 <dataBaseDir>/.ling/worktrees/<4hex>/<repo> 验证：
 // - adapter 与共享 resolver 得到同一个 Trust identity；
 // - Runtime snapshot（createConfig）在 worktree 中归一为源仓库路径，bundleDigest 与源仓库一致；
 // - 伪造反向链接不继承；远程 identity 保留 host 命名空间、路径取执行目录（CR-01）。
@@ -41,12 +41,12 @@ async function managedWorktreeFixture() {
   roots.push(root);
   const source = join(root, "projects", REPO);
   const dataBaseDir = join(root, "data");
-  const worktree = join(dataBaseDir, ".zcode", "worktrees", BUCKET, REPO);
-  await mkdir(join(source, ".zcode"), { recursive: true });
+  const worktree = join(dataBaseDir, ".ling", "worktrees", BUCKET, REPO);
+  await mkdir(join(source, ".ling"), { recursive: true });
   await mkdir(join(source, "packages", "app"), { recursive: true });
   await writeFile(join(source, "packages", "app", "README.md"), "app\n");
   await writeFile(
-    join(source, ".zcode", "config.json"),
+    join(source, ".ling", "config.json"),
     JSON.stringify({
       hooks: {
         enabled: true,
@@ -61,9 +61,9 @@ async function managedWorktreeFixture() {
   await git(source, "init", "-q");
   await git(source, "add", ".");
   await git(source, "commit", "-q", "-m", "init");
-  await mkdir(join(dataBaseDir, ".zcode", "worktrees", BUCKET), { recursive: true });
+  await mkdir(join(dataBaseDir, ".ling", "worktrees", BUCKET), { recursive: true });
   await git(source, "worktree", "add", "-q", "--detach", worktree);
-  return { dataBaseDir, env: { ZCODE_DATA_BASE_DIR: dataBaseDir }, root, source, worktree };
+  return { dataBaseDir, env: { LING_DATA_BASE_DIR: dataBaseDir }, root, source, worktree };
 }
 
 describe("resolveWorkspaceHookTrustIdentityForWorkspace", () => {
@@ -87,11 +87,11 @@ describe("resolveWorkspaceHookTrustIdentityForWorkspace", () => {
         env: value.env,
       }),
     ).resolves.toBe(value.source);
-    // ZCODE_DATA_BASE_DIR 指向别处时，同一路径不在受管根目录下，不继承。
+    // LING_DATA_BASE_DIR 指向别处时，同一路径不在受管根目录下，不继承。
     await expect(
       resolveWorkspaceHookTrustIdentityForWorkspace({
         workspacePath: value.worktree,
-        env: { ZCODE_DATA_BASE_DIR: join(value.root, "other-data") },
+        env: { LING_DATA_BASE_DIR: join(value.root, "other-data") },
       }),
     ).resolves.toBe(value.worktree);
   });

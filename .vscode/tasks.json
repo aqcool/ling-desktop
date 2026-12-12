@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "zcode: tsup watch (debug)",
+      "label": "ling: tsup watch (debug)",
       "type": "process",
       "command": "node",
       "args": [
@@ -31,7 +31,7 @@
       }
     },
     {
-      "label": "zcode: vite dev",
+      "label": "ling: vite dev",
       "type": "process",
       "command": "node",
       "args": [
@@ -60,15 +60,15 @@
       }
     },
     {
-      "label": "zcode: prepare desktop debug",
+      "label": "ling: prepare desktop debug",
       "dependsOn": [
-        "zcode: tsup watch (debug)",
-        "zcode: vite dev"
+        "ling: tsup watch (debug)",
+        "ling: vite dev"
       ],
       "dependsOrder": "parallel"
     },
     {
-      "label": "zcode: start electron (debug)",
+      "label": "ling: start electron (debug)",
       "type": "process",
       "command": "node",
       "args": [
@@ -79,7 +79,7 @@
       },
       "isBackground": true,
       "dependsOn": [
-        "zcode: prepare desktop debug"
+        "ling: prepare desktop debug"
       ],
       "presentation": {
         "reveal": "always",
@@ -100,7 +100,7 @@
       }
     },
     {
-      "label": "zcode: start electron (debug with host inspect)",
+      "label": "ling: start electron (debug with host inspect)",
       "type": "process",
       "command": "node",
       "args": [
@@ -112,7 +112,7 @@
       },
       "isBackground": true,
       "dependsOn": [
-        "zcode: prepare desktop debug"
+        "ling: prepare desktop debug"
       ],
       "presentation": {
         "reveal": "always",

@@ -287,7 +287,7 @@ describe("v4 M4/B09 门禁：queue 单项管理与冻结编辑", () => {
   });
 });
 
-const artifactDir = resolve(process.env.ZCODE_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/queue-edit");
+const artifactDir = resolve(process.env.LING_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/queue-edit");
 
 async function saveVisualEvidence(label: string, samples: unknown) {
   await mkdir(artifactDir, { recursive: true });

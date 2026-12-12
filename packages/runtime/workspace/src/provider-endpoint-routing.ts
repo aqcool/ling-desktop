@@ -1,7 +1,7 @@
 import { createConfig, type ConfigResult } from "@ling/adapters/config";
 import {
   createSharedZCodeCredentialStore,
-  SHARED_ZCODE_CREDENTIAL_KEYS,
+  SHARED_LING_CREDENTIAL_KEYS,
   type SharedZCodeCredentialStore,
 } from "@ling/adapters/auth";
 import { createNodeHttpClientAdapter } from "@ling/adapters/http";
@@ -72,7 +72,7 @@ export function resolveProcessProviderEndpointRoutingPort(
     logger: options.logger.child({
       module: "adapters.model.provider_endpoint_routing",
     }),
-    readZCodeJwt: () => credentialStore.load(SHARED_ZCODE_CREDENTIAL_KEYS.zcodeJwtToken),
+    readZCodeJwt: () => credentialStore.load(SHARED_LING_CREDENTIAL_KEYS.zcodeJwtToken),
     sourceHeaders: () =>
       createProviderEndpointRoutingSourceHeaders({
         appVersion: options.appVersion,

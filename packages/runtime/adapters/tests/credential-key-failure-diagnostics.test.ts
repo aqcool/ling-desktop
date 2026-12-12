@@ -152,8 +152,8 @@ describe("system credential key failure diagnostics", () => {
     const cipher = createSystemCredentialCipher({
       filePath: await credentialFile(),
       env: {
-        ZCODE_CREDENTIAL_SECRET: "explicit-secret-0123456789-0123456789",
-        ZCODE_CREDENTIAL_SECRET_FILE: "credential-secret-file",
+        LING_CREDENTIAL_SECRET: "explicit-secret-0123456789-0123456789",
+        LING_CREDENTIAL_SECRET_FILE: "credential-secret-file",
       },
     });
     expect((await failureOf(cipher.encrypt("x"))).diagnostic).toEqual({ stage: "config" });

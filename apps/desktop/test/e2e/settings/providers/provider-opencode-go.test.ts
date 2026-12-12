@@ -27,7 +27,7 @@ describe("Todo149 OpenCode Go 模板创建", () => {
   it("G149-01：按协议创建并保存假 Key，保留成员和个人身份", async function () {
     this.timeout(150_000);
     const builtinPath =
-      process.env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE?.trim() ||
+      process.env.LING_BUILTIN_PROVIDER_CONFIG_FILE?.trim() ||
       resolve(process.cwd(), "../../packages/provider-node/resources/zcode-builtin.json");
     const release = decodeZCodeBuiltinRelease(JSON.parse(await readFile(builtinPath, "utf8")));
     const repository = new NodePersonalProviderConfigRepository({

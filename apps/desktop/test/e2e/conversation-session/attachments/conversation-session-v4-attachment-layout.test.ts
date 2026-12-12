@@ -153,7 +153,7 @@ async function dispatchComposerContexts(): Promise<void> {
     const workspacePath = tabState?.activeWorkspacePath;
     if (!workspacePath) return false;
     window.dispatchEvent(
-      new CustomEvent("zcode:code-comment-add-to-chat", {
+      new CustomEvent("ling:code-comment-add-to-chat", {
         cancelable: true,
         detail: {
           id: "e2e-comment",
@@ -168,7 +168,7 @@ async function dispatchComposerContexts(): Promise<void> {
       }),
     );
     window.dispatchEvent(
-      new CustomEvent("zcode:web-element-context-add-to-chat", {
+      new CustomEvent("ling:web-element-context-add-to-chat", {
         detail: {
           id: "e2e-web",
           workspacePath,
@@ -181,7 +181,7 @@ async function dispatchComposerContexts(): Promise<void> {
       }),
     );
     window.dispatchEvent(
-      new CustomEvent("zcode:pptx-element-reference-add-to-chat", {
+      new CustomEvent("ling:pptx-element-reference-add-to-chat", {
         detail: {
           id: "e2e-pptx",
           workspacePath,

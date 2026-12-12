@@ -149,7 +149,7 @@ describe("workspace Hook Trust protocol operation", () => {
 
   it("redacts absolute paths and arbitrary implementation messages from protocol reasonCode", async () => {
     const internalMessage =
-      "Unable to read Workspace Hook config: /Users/alice/private/repo/.zcode/config.json";
+      "Unable to read Workspace Hook config: /Users/alice/private/repo/.ling/config.json";
     const result = await grantWorkspaceHookTrustForProtocol(
       {
         workspace: { workspacePath: "/repo", workspaceKey: "/repo" },

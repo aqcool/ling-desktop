@@ -101,7 +101,7 @@ export function classifyRemoteConnectionError(input: {
       category = "authentication";
       primaryAction = "edit-auth";
       break;
-    case "ZCODE_REMOTE_WORKSPACE_DISCONNECTED":
+    case "LING_REMOTE_WORKSPACE_DISCONNECTED":
       category = "disconnected";
       titleId = "remote.conversation.sendUnavailable";
       primaryAction = "connect";

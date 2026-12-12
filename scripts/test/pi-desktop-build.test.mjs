@@ -34,9 +34,9 @@ test(
       env: {
         HOME: home,
         USERPROFILE: home,
-        ZCODE_DATA_BASE_DIR: home,
-        ZCODE_SESSION_DB: dbPath,
-        ZCODE_STORAGE_DIR: home,
+        LING_DATA_BASE_DIR: home,
+        LING_SESSION_DB: dbPath,
+        LING_STORAGE_DIR: home,
       },
       stdin: true,
       stdout: true,

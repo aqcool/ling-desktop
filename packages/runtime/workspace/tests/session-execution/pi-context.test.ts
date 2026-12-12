@@ -51,7 +51,7 @@ it("uses the Pi request context once and restores only committed extension messa
       sessionId: id,
       sessionStore: store,
       resume,
-      env: { ZCODE_STORAGE_DIR: cwd, PI_CODING_AGENT_DIR: agentDir },
+      env: { LING_STORAGE_DIR: cwd, PI_CODING_AGENT_DIR: agentDir },
       skipUserConfig: true,
       runtimeConfig: { workingDirectory: cwd, memory: { extractionEnabled: false } },
       configuredDefaultModelSelection: { providerId: "zai", modelId: "glm-4.6" },

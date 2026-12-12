@@ -1273,7 +1273,7 @@
             },
             "api": {
               "type": "anthropic-messages",
-              "baseUrl": "https://zcode.z.ai/api/v1/zcode-plan/anthropic"
+              "baseUrl": "https://ling.app/api/v1/zcode-plan/anthropic"
             },
             "logo": {
               "type": "builtin",
@@ -1346,7 +1346,7 @@
             },
             "api": {
               "type": "anthropic-messages",
-              "baseUrl": "https://zcode.z.ai/api/v1/zcode-plan/anthropic"
+              "baseUrl": "https://ling.app/api/v1/zcode-plan/anthropic"
             },
             "logo": {
               "type": "builtin",
@@ -1371,7 +1371,7 @@
             },
             "api": {
               "type": "anthropic-messages",
-              "baseUrl": "https://zcode.z.ai/api/v1/highspeed/anthropic"
+              "baseUrl": "https://ling.app/api/v1/highspeed/anthropic"
             },
             "logo": {
               "type": "builtin",
@@ -1396,7 +1396,7 @@
             },
             "api": {
               "type": "anthropic-messages",
-              "baseUrl": "https://zcode.z.ai/api/v1/highspeed/anthropic"
+              "baseUrl": "https://ling.app/api/v1/highspeed/anthropic"
             },
             "logo": {
               "type": "builtin",

@@ -11,7 +11,7 @@ import type {
  * 旧 preload 没有 zcodePluginSandbox 时返回 undefined，UI 按"不支持插件 UI"回退。
  */
 export function createDesktopPluginSandboxPlatform(): PluginSandboxPlatformPort | undefined {
-  const bridge = window.zcodePluginSandbox;
+  const bridge = window.lingPluginSandbox;
   if (!bridge) return undefined;
   return {
     supportsRetainedMove: bridge.supportsRetainedMove,

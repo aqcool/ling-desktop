@@ -213,8 +213,8 @@ export const MARKDOWN_CONTINUE_CASES: readonly MarkdownContinueCaseDefinition[] 
   {
     id: "zcode-file-citation",
     partial: `::zcode-file-citation{path="${FIXTURE_DIR_RELATIVE}/cita`,
-    continuation: 'tion.txt" purpose="output"}\n\nZCODE_FILE_CITATION_DONE',
-    finalAnchor: "ZCODE_FILE_CITATION_DONE",
+    continuation: 'tion.txt" purpose="output"}\n\nLING_FILE_CITATION_DONE',
+    finalAnchor: "LING_FILE_CITATION_DONE",
   },
 ];
 

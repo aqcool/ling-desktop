@@ -7,7 +7,7 @@ import shared from "../packages/shared/package.json" with { type: "json" };
 const root = resolve(import.meta.dirname, "..");
 
 export function buildPiWorker({ outfile, entryPoint = "packages/runtime/workspace/src/desktop.ts" }) {
-  const coverage = process.env.ZCODE_E2E_COVERAGE === "1";
+  const coverage = process.env.LING_E2E_COVERAGE === "1";
   return build({
     absWorkingDir: root,
     entryPoints: [entryPoint],

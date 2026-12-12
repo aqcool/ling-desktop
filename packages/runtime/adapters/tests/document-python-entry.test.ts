@@ -59,7 +59,7 @@ describe.skipIf(process.platform === "win32")("document plugin Python entry sele
       try {
         await expect(
           exec("/bin/bash", [join(pluginsDir, entry)], {
-            env: { PATH: bin, HOME: root, ZCODE_PREINSTALLED_TOOLS_AVAILABLE: "1" },
+            env: { PATH: bin, HOME: root, LING_PREINSTALLED_TOOLS_AVAILABLE: "1" },
           }),
         ).rejects.toMatchObject({
           code: 1,
@@ -102,7 +102,7 @@ describe.skipIf(process.platform === "win32")("document plugin Python entry sele
         pluginsDir,
         `${plugin.name}/skills/${plugin.skill}/env_setup/env_check.sh`,
       );
-      const env = { PATH: f.bin, HOME: f.root, ZCODE_PREINSTALLED_TOOLS_AVAILABLE: "1" };
+      const env = { PATH: f.bin, HOME: f.root, LING_PREINSTALLED_TOOLS_AVAILABLE: "1" };
       try {
         const interpreter = await readFile(join(f.bin, "python3"), "utf8");
         await rm(join(f.bin, "python3"));

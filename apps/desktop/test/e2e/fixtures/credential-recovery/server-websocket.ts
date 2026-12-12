@@ -7,14 +7,14 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { Emitter, VSBuffer, SocketProtocol, type ISocket, type IServerChannel } from "@ling/rpc";
-import { ZCODE_RPC_HOST_CAPABILITY_HEADER } from "@ling/shared";
+import { LING_RPC_HOST_CAPABILITY_HEADER } from "@ling/shared";
 
 const childMode = process.argv.includes("--stdio-child");
 const home = childMode
-  ? process.env.ZCODE_DATA_BASE_DIR!
+  ? process.env.LING_DATA_BASE_DIR!
   : await mkdtemp(join(tmpdir(), "credential-rpc-"));
-process.env.ZCODE_DATA_BASE_DIR = home;
-process.env.ZCODE_DESKTOP_HOME_DIR = home;
+process.env.LING_DATA_BASE_DIR = home;
+process.env.LING_DESKTOP_HOME_DIR = home;
 const { createHttpServer } = await import("@ling/server");
 const { createStdioServer } = await import("@ling/server/stdio");
 const { createCoreHttpServer } =
@@ -24,7 +24,7 @@ const { exposeWindowHostAttachmentServices } =
 const { ServiceCollection, ICredentialService } = await import("@ling/services");
 const { createCredentialService } = await import("@ling/services/node");
 const { connectViaProtocol } = await import("@ling/client");
-const file = join(home, ".zcode", "v2", "credentials.json");
+const file = join(home, ".ling", "v2", "credentials.json");
 const raw = Buffer.from('{"unfinished":');
 const token = "synthetic-ingress-token";
 
@@ -38,12 +38,12 @@ if (childMode) {
   await server.stop();
   process.exit(0);
 }
-await mkdir(join(home, ".zcode", "v2"), { recursive: true });
+await mkdir(join(home, ".ling", "v2"), { recursive: true });
 
 async function snapshot() {
   return {
     bytes: (await readFile(file)).toString("base64"),
-    files: await readdir(join(home, ".zcode", "v2")),
+    files: await readdir(join(home, ".ling", "v2")),
     generation: await readFile(`${file}.recovery-generation`, "utf8").catch(() => null),
   };
 }
@@ -128,11 +128,11 @@ try {
       const response = await fetch(`${base}/api/rpc-host-capability${auth}`, { method: "POST" });
       assert.equal(response.status, 200);
       const capability = (await response.json()) as { capability: string };
-      const hostHeaders = { [ZCODE_RPC_HOST_CAPABILITY_HEADER]: capability.capability };
+      const hostHeaders = { [LING_RPC_HOST_CAPABILITY_HEADER]: capability.capability };
       await assert.rejects(connect(`${base.replace("http:", "ws:")}/ws/host${auth}`), /401/);
       await assert.rejects(
         connect(`${base.replace("http:", "ws:")}/ws/host${auth}`, {
-          [ZCODE_RPC_HOST_CAPABILITY_HEADER]: "synthetic-forged-ticket",
+          [LING_RPC_HOST_CAPABILITY_HEADER]: "synthetic-forged-ticket",
         }),
         /401/,
       );

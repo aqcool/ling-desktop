@@ -65,7 +65,7 @@ function observeContentSize() {
     void app
       .sendSizeChanged({ width: next.width, height: Math.ceil(next.height) })
       .catch((error) =>
-        window.dispatchEvent(new CustomEvent("zcode:error", { detail: String(error) })),
+        window.dispatchEvent(new CustomEvent("ling:error", { detail: String(error) })),
       );
   };
   const schedule = () => {
@@ -146,7 +146,7 @@ const ready = app.connect(new PostMessageTransport(window.parent, window.parent)
   else observeContentSize();
 });
 void ready.catch((error) =>
-  window.dispatchEvent(new CustomEvent("zcode:error", { detail: String(error) })),
+  window.dispatchEvent(new CustomEvent("ling:error", { detail: String(error) })),
 );
 let saves = Promise.resolve();
 const api = Object.freeze({
@@ -191,7 +191,7 @@ const openAnchor = (event: MouseEvent) => {
   void api
     .openExternal({ href })
     .catch((error) =>
-      window.dispatchEvent(new CustomEvent("zcode:error", { detail: String(error) })),
+      window.dispatchEvent(new CustomEvent("ling:error", { detail: String(error) })),
     );
 };
 window.addEventListener("click", openAnchor);

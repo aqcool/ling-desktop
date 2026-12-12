@@ -4,9 +4,9 @@ import { join } from "node:path";
 import {
   NodeZCodeBuiltinProviderConfigSource,
   ZCodeBuiltinRemoteSynchronizer,
-  ZCODE_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE_ENV,
-  ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
-  ZCODE_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
+  LING_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE_ENV,
+  LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV,
+  LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV,
   downloadZCodeBuiltinRelease,
   type ZCodeBuiltinRefreshEvent,
 } from "@ling/provider-node";
@@ -313,7 +313,7 @@ describe("Built-in 远端刷新节奏", () => {
       const remote = await createRemote();
       const events: ZCodeBuiltinRefreshEvent[] = [];
       const credentialStore = createSharedZCodeCredentialStore({
-        env: { ZCODE_DATA_BASE_DIR: remote.root },
+        env: { LING_DATA_BASE_DIR: remote.root },
       });
       const request = vi.fn(async () =>
         Response.json({
@@ -321,9 +321,9 @@ describe("Built-in 远端刷新节奏", () => {
         }),
       );
       const env = {
-        [ZCODE_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: remote.active,
-        [ZCODE_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: join(remote.root, "personal.json"),
-        [ZCODE_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE_ENV]: remote.bundled,
+        [LING_BUILTIN_PROVIDER_CONFIG_FILE_ENV]: remote.active,
+        [LING_PERSONAL_PROVIDER_CONFIG_FILE_ENV]: join(remote.root, "personal.json"),
+        [LING_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE_ENV]: remote.bundled,
       };
       const start = () =>
         startProcessProviderRegistryRuntime(env, {

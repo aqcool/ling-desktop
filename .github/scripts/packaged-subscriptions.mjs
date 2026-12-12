@@ -22,11 +22,11 @@ export async function verifyPackagedSubscriptions({ executable, resources }) {
   const env = {
     ...process.env,
     ELECTRON_RUN_AS_NODE: "1",
-    ZCODE_DATA_BASE_DIR: root,
-    ZCODE_BASE_URL: "http://127.0.0.1:9",
-    ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: configFile,
-    ZCODE_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE: "",
-    ZCODE_PERSONAL_PROVIDER_CONFIG_FILE: "",
+    LING_DATA_BASE_DIR: root,
+    LING_BASE_URL: "http://127.0.0.1:9",
+    LING_BUILTIN_PROVIDER_CONFIG_FILE: configFile,
+    LING_BUILTIN_PROVIDER_BUNDLED_CONFIG_FILE: "",
+    LING_PERSONAL_PROVIDER_CONFIG_FILE: "",
   };
   const start = async () => {
     const result = execute(executable, [join(resources, "glm/zcode.cjs"), "app-server"], {
@@ -52,7 +52,7 @@ export async function verifyPackagedSubscriptions({ executable, resources }) {
     legacy.config.providerConfigRules.templateRules = templatesOf(legacy).filter(
       (template) => !subscriptionIds.includes(template.templateId),
     );
-    const legacyKey = createHash("sha256").update(env.ZCODE_BASE_URL).digest("hex").slice(0, 32);
+    const legacyKey = createHash("sha256").update(env.LING_BASE_URL).digest("hex").slice(0, 32);
     const legacyDir = join(dirname(dirname(activeFile)), `endpoint-${legacyKey}`);
     await mkdir(legacyDir, { recursive: true });
     const legacyFile = join(legacyDir, "zcode-builtin.json");

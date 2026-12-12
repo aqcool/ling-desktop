@@ -32,7 +32,7 @@ import AIUpload from "@/components/kokonutui/ai-upload.js";
 import {
   buildCustomSupplierKey,
   isRemoteWorkspaceIdentity,
-  ZCODE_AGENT_PROVIDER,
+  LING_AGENT_PROVIDER,
 } from "@ling/shared";
 import { TID_CHAT_EMPTY, TID_V4_SESSION_PANE, testId } from "@ling/shared/test-ids";
 import type {
@@ -3055,7 +3055,7 @@ export function SessionPane({
         setSendSubmissionError({
           code:
             getRemoteConnectionFailureCode(error) ??
-            (runtimeModelUnavailable ? "ZCODE_RUNTIME_MODEL_UNAVAILABLE" : "SEND_FAILED"),
+            (runtimeModelUnavailable ? "LING_RUNTIME_MODEL_UNAVAILABLE" : "SEND_FAILED"),
           message: runtimeModelUnavailable
             ? detail
             : intl.formatMessage({ id: "chat.error.sendFailed" }),
@@ -3804,7 +3804,7 @@ export function SessionPane({
       if (!decoded?.providerId) {
         return;
       }
-      const displayProvider = provider ?? ZCODE_AGENT_PROVIDER;
+      const displayProvider = provider ?? LING_AGENT_PROVIDER;
       let modelValue = value;
       if (!decoded.modelName) {
         const fallbackModel =
@@ -4025,7 +4025,7 @@ export function SessionPane({
         await zcodeTaskService.restartWorkspaceProcess({
           workspacePath,
           workspaceIdentity,
-          provider: provider ?? ZCODE_AGENT_PROVIDER,
+          provider: provider ?? LING_AGENT_PROVIDER,
           bumpRuntimeEpoch: true,
         });
         await lease?.store.retry();
@@ -4688,7 +4688,7 @@ export function SessionPane({
 
   const { agents: presentationAgents } = useSubagents(
     workspacePath,
-    ZCODE_AGENT_PROVIDER,
+    LING_AGENT_PROVIDER,
     workspaceIdentity,
   );
   const agentPresentationCapabilities = useMemo(

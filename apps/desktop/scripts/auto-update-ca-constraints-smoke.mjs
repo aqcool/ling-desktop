@@ -348,11 +348,11 @@ if (appArg < 0) {
 const env = {
   ...process.env,
   HOME: home,
-  ZCODE_DATA_BASE_DIR: home,
-  ZCODE_DESKTOP_HOME_DIR: home,
-  ZCODE_DESKTOP_USER_DATA_DIR: resolve(artifact, "user-data"),
-  ZCODE_DESKTOP_SESSION_DATA_DIR: resolve(artifact, "session"),
-  ZCODE_DESKTOP_APPLICATION_NAME: "ZCode CA Constraints Acceptance",
+  LING_DATA_BASE_DIR: home,
+  LING_DESKTOP_HOME_DIR: home,
+  LING_DESKTOP_USER_DATA_DIR: resolve(artifact, "user-data"),
+  LING_DESKTOP_SESSION_DATA_DIR: resolve(artifact, "session"),
+  LING_DESKTOP_APPLICATION_NAME: "ZCode CA Constraints Acceptance",
 };
 delete env.ELECTRON_RUN_AS_NODE;
 let application;

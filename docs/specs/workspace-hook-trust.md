@@ -104,7 +104,7 @@ effectiveRunnable  本次上下文中是否实际允许执行
 
 ```text
 <dir>/zcode.json
-<dir>/.zcode/config.json
+<dir>/.ling/config.json
 ```
 
 并按 root 到 cwd 的顺序合并；显式 `projectConfigPath`（目前主要由测试和少数构造链路透传）在 discovery files 之后追加，属于前向兼容能力，不作为 V1 UI 主路径。
@@ -470,7 +470,7 @@ V1 不提供 `Always trust this workspace`，也不提供对未来新增 Hook �
 建议逻辑位置：
 
 ```text
-~/.zcode/security/workspace-hook-trust.json
+~/.ling/security/workspace-hook-trust.json
 ```
 
 实际路径必须通过现有用户数据目录/CLI storage root resolver 生成，不能在业务代码中直接硬编码 `$HOME`。
@@ -1158,8 +1158,8 @@ Trust / 信任当前 Hook 声明
 - command 字符串中，除下面的目录变量前缀外，只要出现安全字符集 `[A-Za-z0-9_./@+=:,-]` 以外的字符
   （引号、`$`、`%`、`;`、`|`、`&`、`<`、`>`、反引号、括号、`*`、`?`、`~`、`\`、换行、NBSP 等非 ASCII 空白），整条不识别。
   只按 shell 默认分词使用的 ASCII 空格与 tab 切分，其余空白字符留在 token 内被拒绝，保证识别结果与 shell 的分词一致。
-- 脚本路径允许以目录变量开头。process 写法用 `${ZCODE_PROJECT_DIR}/`（Runtime 按文本展开为 cwd，作为单个 argv）；
-  command 写法只接受 `"$ZCODE_PROJECT_DIR"/`（由 shell 在引号内展开，cwd 含空格或元字符也不会被拆开）；两者都含对应的
+- 脚本路径允许以目录变量开头。process 写法用 `${LING_PROJECT_DIR}/`（Runtime 按文本展开为 cwd，作为单个 argv）；
+  command 写法只接受 `"$LING_PROJECT_DIR"/`（由 shell 在引号内展开，cwd 含空格或元字符也不会被拆开）；两者都含对应的
   `CLAUDE_PROJECT_DIR` 写法。command 中未加引号的 `$VAR/`、文本替换的 `${VAR}/` 与 `"${VAR}"/` 不识别：前者会被 shell
   按空格拆开，后两者替换进命令后 cwd 中的 `"`、`$`、反引号仍会被 shell 解释。去掉前缀后按相对 cwd 处理。
 - 直接执行位置（第 1 个 token 或 process `command`）的路径必须含 `/` 或带目录变量前缀；裸名字走 PATH 查找，不识别。
@@ -1799,8 +1799,8 @@ zcode hooks trust revoke --workspace <path-or-identity> [--hook-digest <sha256>|
 V1 不支持：
 
 ```text
-ZCODE_TRUST_WORKSPACE_HOOKS=1
-ZCODE_ALWAYS_ALLOW_PROJECT_HOOKS=1
+LING_TRUST_WORKSPACE_HOOKS=1
+LING_ALWAYS_ALLOW_PROJECT_HOOKS=1
 ```
 
 如果未来引入 automation token，必须是短期、绑定 workspace identity 与精确 declaration digest set、可撤销且可审计的能力，而不是全局布尔值。
@@ -2336,7 +2336,7 @@ HookRunBlocked
 | CFG31 | 只改非入口参数指向的数据文件                                                                                                   | digest 不变，Trust 保持                                                                                                                                  |
 | CFG32 | 管道、`&&`、`cd` 前缀、引号、解释器启动选项、`npx`、自定义 shell                                                               | 不识别入口；digest 与修订前逐字节相同，不新增阻断                                                                                                        |
 | CFG33 | 入口含 `..`、绝对路径或裸名字                                                                                                  | 不识别入口                                                                                                                                               |
-| CFG34 | process `${ZCODE_PROJECT_DIR}/x.sh`、command `"$ZCODE_PROJECT_DIR"/x.sh`（仅 macOS / Linux）；command 未加引号或 `${VAR}` 写法 | 前两者识别入口，按相对 cwd 处理；后者不识别                                                                                                              |
+| CFG34 | process `${LING_PROJECT_DIR}/x.sh`、command `"$LING_PROJECT_DIR"/x.sh`（仅 macOS / Linux）；command 未加引号或 `${VAR}` 写法 | 前两者识别入口，按相对 cwd 处理；后者不识别                                                                                                              |
 | CFG35 | 入口不存在                                                                                                                     | 状态 `missing`；admission blocked(`workspace_hook_script_unavailable`)，不计入 pending；设置页不显示“信任”；Review/Settings/CLI 授权整体拒绝，不写 store |
 | CFG36 | 入口为目录、FIFO、超大文件、读取出错或超时                                                                                     | 状态 `unverifiable`，行为同 CFG35；不阻塞 discovery                                                                                                      |
 | CFG38 | 入口原本不存在，之后被创建                                                                                                     | 下一次 discovery 按实际内容生成新 digest，该条变为 pending，由用户首次信任                                                                               |

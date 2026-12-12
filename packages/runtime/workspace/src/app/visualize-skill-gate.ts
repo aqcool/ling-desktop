@@ -1,6 +1,6 @@
-import { ZCODE_OFFICIAL_PLUGIN_MARKETPLACE, type SkillRoot } from "@ling/contracts";
+import { LING_OFFICIAL_PLUGIN_MARKETPLACE, type SkillRoot } from "@ling/contracts";
 
-const VISUALIZE_PLUGIN_ID = `visualize@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`;
+const VISUALIZE_PLUGIN_ID = `visualize@${LING_OFFICIAL_PLUGIN_MARKETPLACE}`;
 
 export function filterVisualizeSkillRoots(
   roots: readonly SkillRoot[],

@@ -28,7 +28,7 @@ export async function createToolSearchCliFixture(
   const repoRoot = resolve(process.cwd(), "../..");
   const root = await mkdtemp(join(tmpdir(), "zcode-toolsearch-process-"));
   const workspace = join(root, "workspace");
-  const configPath = join(root, ".zcode", "cli", "config.json");
+  const configPath = join(root, ".ling", "cli", "config.json");
   const personalPath = join(root, "provider.json");
   const requests: CliWireRequest[] = [];
   const active = new Set<ReturnType<typeof spawn>>();
@@ -60,7 +60,7 @@ export async function createToolSearchCliFixture(
   if (!address || typeof address === "string") throw new Error("CLI fixture failed to listen");
   const port = address.port;
   await mkdir(workspace, { recursive: true });
-  await mkdir(join(root, ".zcode", "cli"), { recursive: true });
+  await mkdir(join(root, ".ling", "cli"), { recursive: true });
   let config = {
     features: { memory: false, skill: false, mcp: false, subagent: false },
     permission: { mode: "yolo", allowedTools: [] as string[], disallowedTools: [] as string[] },
@@ -91,16 +91,16 @@ export async function createToolSearchCliFixture(
     resolve(
       process.cwd(),
       ".e2e-cache",
-      process.env.ZCODE_E2E_RUN_ID ?? "",
+      process.env.LING_E2E_RUN_ID ?? "",
       "official-plugin-cache-home",
     ),
-    ".zcode",
+    ".ling",
     "cli",
     "plugins",
     "cache",
     "zcode-plugins-official",
   );
-  if (process.env.ZCODE_E2E_RUN_ID && existsSync(pluginCacheTemplate)) {
+  if (process.env.LING_E2E_RUN_ID && existsSync(pluginCacheTemplate)) {
     await cp(
       pluginCacheTemplate,
       join(root, "storage", "cli", "plugins", "cache", "zcode-plugins-official"),
@@ -120,10 +120,10 @@ export async function createToolSearchCliFixture(
     USERPROFILE: root,
     TMPDIR: process.env.TMPDIR,
     NODE_ENV: "test",
-    ...(options.modelIo ? { ZCODE_RUNTIME_ENV: "development" } : {}),
-    ZCODE_DATA_BASE_DIR: root,
-    ZCODE_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
-    ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: join(repoRoot, "packages/provider-node/resources/zcode-builtin.json"),
+    ...(options.modelIo ? { LING_RUNTIME_ENV: "development" } : {}),
+    LING_DATA_BASE_DIR: root,
+    LING_PERSONAL_PROVIDER_CONFIG_FILE: personalPath,
+    LING_BUILTIN_PROVIDER_CONFIG_FILE: join(repoRoot, "packages/provider-node/resources/zcode-builtin.json"),
   };
   return {
     root,

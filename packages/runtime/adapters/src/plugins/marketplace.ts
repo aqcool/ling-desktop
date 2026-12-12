@@ -10,7 +10,7 @@ import type {
   PluginStoreListing,
   PluginStoreRegion,
 } from "@ling/contracts";
-import { isOfficialMarketplaceId, ZCODE_OFFICIAL_PLUGIN_MARKETPLACE } from "@ling/contracts";
+import { isOfficialMarketplaceId, LING_OFFICIAL_PLUGIN_MARKETPLACE } from "@ling/contracts";
 import {
   DEFAULT_PLUGIN_MARKETPLACES,
   isRetiredOfficialPlugin,
@@ -68,7 +68,7 @@ const MARKETPLACE_JSON_MAX_REDIRECTS = 5;
 const MARKETPLACE_JSON_TIMEOUT_MS = 180_000;
 const claudeIconMigrationAttempts = new Set<string>();
 const CLAUDE_MARKETPLACE_FILE = join(".claude-plugin", "marketplace.json");
-const ZCODE_MANIFEST_PATH = join(".zcode-plugin", "plugin.json");
+const LING_MANIFEST_PATH = join(".zcode-plugin", "plugin.json");
 const CLAUDE_MANIFEST_PATH = join(".claude-plugin", "plugin.json");
 const CODEX_MANIFEST_PATH = join(".codex-plugin", "plugin.json");
 const DEFAULT_VERSION = "0.0.0";
@@ -456,11 +456,11 @@ export async function addMarketplace(input: {
       );
     }
     if (
-      input.trustedId === ZCODE_OFFICIAL_PLUGIN_MARKETPLACE &&
-      loaded.manifest.name !== ZCODE_OFFICIAL_PLUGIN_MARKETPLACE
+      input.trustedId === LING_OFFICIAL_PLUGIN_MARKETPLACE &&
+      loaded.manifest.name !== LING_OFFICIAL_PLUGIN_MARKETPLACE
     ) {
       throw new Error(
-        `Official marketplace source must provide ${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}, received ${loaded.manifest.name}`,
+        `Official marketplace source must provide ${LING_OFFICIAL_PLUGIN_MARKETPLACE}, received ${loaded.manifest.name}`,
       );
     }
     const iconSources = iconSourcesPromise ? await iconSourcesPromise : new Map<string, string>();
@@ -470,7 +470,7 @@ export async function addMarketplace(input: {
         : loaded.manifest.raw;
     const enrichedManifest = parseRequiredMarketplaceManifest(enrichedRaw);
     const persistedManifest =
-      loaded.manifest.name === ZCODE_OFFICIAL_PLUGIN_MARKETPLACE
+      loaded.manifest.name === LING_OFFICIAL_PLUGIN_MARKETPLACE
         ? parseRequiredMarketplaceManifest(
             await writeCdnOfficialMarketplacePartition({
               manifest: loaded.manifest.raw,
@@ -488,7 +488,7 @@ export async function addMarketplace(input: {
         persistedManifest.raw,
         operationSignal,
       );
-    } else if (loaded.manifest.name !== ZCODE_OFFICIAL_PLUGIN_MARKETPLACE) {
+    } else if (loaded.manifest.name !== LING_OFFICIAL_PLUGIN_MARKETPLACE) {
       marketplaceActivation = await stageMarketplaceManifest(
         input.storageRoot,
         loaded.manifest.name,
@@ -1943,7 +1943,7 @@ async function execGitCommand(args: string[], signal?: AbortSignal): Promise<voi
   try {
     // 显式二进制覆盖既支持非标准 Git 安装位置，也让跨进程 E2E 能把 Git 指向不存在的
     // 绝对路径，真实证明 Archive 主链路不依赖开发机上偶然存在的 Git。
-    const gitBinary = process.env.ZCODE_GIT_BINARY?.trim() || "git";
+    const gitBinary = process.env.LING_GIT_BINARY?.trim() || "git";
     await execFileAsync(gitBinary, args, {
       env: buildMarketplaceGitEnv(),
       killSignal: "SIGTERM",
@@ -2284,7 +2284,7 @@ function normalizeMarketplaceManifest(
 }
 
 function omitRetiredPlugin(manifest: PluginMarketplaceManifest): PluginMarketplaceManifest {
-  if (manifest.name !== ZCODE_OFFICIAL_PLUGIN_MARKETPLACE) return manifest;
+  if (manifest.name !== LING_OFFICIAL_PLUGIN_MARKETPLACE) return manifest;
   const isActive = (name: string) => !isRetiredOfficialPlugin(`${name}@${manifest.name}`);
   const plugins = manifest.plugins.filter(({ name }) => isActive(name));
   const featured = manifest.featured?.filter(isActive);
@@ -2450,7 +2450,7 @@ function findMarketplaceManifestPath(rootPath: string, explicitPath?: string): s
 }
 
 function findPluginManifestPath(rootPath: string): string | null {
-  for (const candidate of [ZCODE_MANIFEST_PATH, CLAUDE_MANIFEST_PATH, CODEX_MANIFEST_PATH]) {
+  for (const candidate of [LING_MANIFEST_PATH, CLAUDE_MANIFEST_PATH, CODEX_MANIFEST_PATH]) {
     const path = join(rootPath, candidate);
     if (fileExists(path)) return path;
   }

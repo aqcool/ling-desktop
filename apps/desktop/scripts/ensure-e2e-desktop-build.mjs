@@ -79,22 +79,22 @@ export const E2E_DESKTOP_BUILD_ENV_NAMES = [
   "VITE_REWARDS_WEBVIEW_ORIGIN",
   "VITE_ZAI_OAUTH_CLIENT_ID",
   "VITE_ZAI_OAUTH_ORIGIN",
-  "VITE_ZCODE_BASE_URL",
-  "VITE_ZCODE_E2E_STORE_BRIDGE",
-  "VITE_ZCODE_ENDPOINT_ORIGIN",
+  "VITE_LING_BASE_URL",
+  "VITE_LING_E2E_STORE_BRIDGE",
+  "VITE_LING_ENDPOINT_ORIGIN",
   "ZAI_BUSINESS_BASE_URL",
   "ZAI_BUSINESS_LOGIN_URL",
   "ZAI_OAUTH_CLIENT_ID",
   "ZAI_OAUTH_ORIGIN",
-  "ZCODE_BASE_URL",
-  "ZCODE_COMMIT",
-  "ZCODE_CUA_HELPER_BUILD_ID",
-  "ZCODE_ENDPOINT_ORIGIN",
-  "ZCODE_ENV",
-  "ZCODE_E2E_COVERAGE",
-  "ZCODE_E2E_KEEP_BUILD_CACHE",
-  "ZCODE_PRODUCTION_BASE_URL",
-  "ZCODE_TEST_BASE_URL",
+  "LING_BASE_URL",
+  "LING_COMMIT",
+  "LING_CUA_HELPER_BUILD_ID",
+  "LING_ENDPOINT_ORIGIN",
+  "LING_ENV",
+  "LING_E2E_COVERAGE",
+  "LING_E2E_KEEP_BUILD_CACHE",
+  "LING_PRODUCTION_BASE_URL",
+  "LING_TEST_BASE_URL",
 ];
 
 const WORKSPACE_DEPENDENCY_FIELDS = [
@@ -107,25 +107,25 @@ const WORKSPACE_DEPENDENCY_FIELDS = [
 /**
  * E2E 桌面包固定按 test 环境构建。
  *
- * bug 根因：从 ZCode 客户端拉起的 shell 里带有应用自身环境（实测 ZCODE_ENV=production、
- * ZCODE_BASE_URL=https://zcode.z.ai）。这些变量被 tsup 当作构建输入编译进 main/host 包，
+ * bug 根因：从 ZCode 客户端拉起的 shell 里带有应用自身环境（实测 LING_ENV=production、
+ * LING_BASE_URL=https://ling.app）。这些变量被 tsup 当作构建输入编译进 main/host 包，
  * 于是 `resolveZCodeEndpointOrigin` 走 production 分支、忽略 settings 里的 endpoint，
  * spec 用 fixture 起的本地 mock server 全部收不到请求，表现为大批配置类用例失败。
- * 构建前统一归一，runner 与本脚本共用同一结果；ZCODE_BASE_URL 等运行时变量也不能进入构建。
+ * 构建前统一归一，runner 与本脚本共用同一结果；LING_BASE_URL 等运行时变量也不能进入构建。
  */
 export const E2E_DESKTOP_BUILD_INHERITED_ENV_NAMES = [
-  "ZCODE_BASE_URL",
-  "ZCODE_RUNTIME_ENV",
-  "ZCODE_APP_VERSION",
-  "ZCODE_BUILD_COMMIT_ID",
-  "ZCODE_PROCESS_LABEL",
-  "ZCODE_DESKTOP_CONTEXT_PROMPT_ENABLED",
-  "ZCODE_CUA_BUNDLED_HELPER_APP_PATH",
-  "ZCODE_CUA_LAUNCHER_PID",
+  "LING_BASE_URL",
+  "LING_RUNTIME_ENV",
+  "LING_APP_VERSION",
+  "LING_BUILD_COMMIT_ID",
+  "LING_PROCESS_LABEL",
+  "LING_DESKTOP_CONTEXT_PROMPT_ENABLED",
+  "LING_CUA_BUNDLED_HELPER_APP_PATH",
+  "LING_CUA_LAUNCHER_PID",
 ];
 
 export function normalizeE2EDesktopBuildEnv(env = process.env) {
-  const normalized = { ...env, ZCODE_ENV: "test" };
+  const normalized = { ...env, LING_ENV: "test" };
   for (const name of E2E_DESKTOP_BUILD_INHERITED_ENV_NAMES) {
     delete normalized[name];
   }
@@ -278,7 +278,7 @@ export function ensureE2EDesktopBuild({
     // apps/desktop/out。fingerprint 与 cache hit 必须在获得共享写锁后重新计算和检查。
     const buildEnv = normalizeE2EDesktopBuildEnv(env);
     const fingerprint = createE2EDesktopBuildFingerprint({ ...fingerprintOptions, env: buildEnv });
-    const forceBuild = env.ZCODE_E2E_FORCE_DESKTOP_BUILD === "1";
+    const forceBuild = env.LING_E2E_FORCE_DESKTOP_BUILD === "1";
     if (
       !forceBuild &&
       isE2EDesktopBuildCacheHit({

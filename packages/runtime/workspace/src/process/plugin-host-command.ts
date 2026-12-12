@@ -2,26 +2,26 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-  ZCODE_OFFICIAL_PLUGIN_MARKETPLACE,
-  ZCODE_PLUGIN_HOST_COMMAND,
+  LING_OFFICIAL_PLUGIN_MARKETPLACE,
+  LING_PLUGIN_HOST_COMMAND,
 } from "@ling/contracts/plugins";
 import {
   getCapturedImagegenBridge,
   getCapturedZCodeCuaBrokerCredentials,
-  ZCODE_CUA_BROKER_SOCKET_ENV_KEY,
-  ZCODE_CUA_NODE_REPL_HOST_ENV_KEY,
+  LING_CUA_BROKER_SOCKET_ENV_KEY,
+  LING_CUA_NODE_REPL_HOST_ENV_KEY,
 } from "@ling/shared/runtime-env";
-import { ZCODE_CUA_OFFICIAL_PLUGIN_ID, ZCODE_PLUGIN_ID_ENV_KEY } from "@ling/shared/mcp";
+import { LING_CUA_OFFICIAL_PLUGIN_ID, LING_PLUGIN_ID_ENV_KEY } from "@ling/shared/mcp";
 import type { RunContext } from "@ling/shared-types";
 
-const HOST_USAGE = `${ZCODE_PLUGIN_HOST_COMMAND} <server-path> [-- <server-arg>...]`;
+const HOST_USAGE = `${LING_PLUGIN_HOST_COMMAND} <server-path> [-- <server-arg>...]`;
 
 type HostedPluginModule = {
   main?: unknown;
 };
 
 export function isPluginHostInvocation(argv: readonly string[]): boolean {
-  return argv[0] === ZCODE_PLUGIN_HOST_COMMAND;
+  return argv[0] === LING_PLUGIN_HOST_COMMAND;
 }
 
 // __zcode-plugin-host 在 agent 子进程里运行 official plugin 的 MCP server（server.js）。
@@ -56,16 +56,16 @@ export async function runPluginHostCommand(ctx: RunContext, argv: string[]): Pro
     }
 
     const originalArgv = process.argv;
-    const originalBrokerSocket = process.env[ZCODE_CUA_BROKER_SOCKET_ENV_KEY];
+    const originalBrokerSocket = process.env[LING_CUA_BROKER_SOCKET_ENV_KEY];
     // shared node_repl 把同一凭据组恢复到环境，由 broker bridge 读取；旧的独立 CUA
     // MCP 不再拥有执行入口。
     process.argv = [process.execPath, serverPath, ...serverArgs];
-    if (capturedBrokerCredentials.socket && process.env[ZCODE_CUA_NODE_REPL_HOST_ENV_KEY] === "1") {
-      process.env[ZCODE_CUA_BROKER_SOCKET_ENV_KEY] = capturedBrokerCredentials.socket;
+    if (capturedBrokerCredentials.socket && process.env[LING_CUA_NODE_REPL_HOST_ENV_KEY] === "1") {
+      process.env[LING_CUA_BROKER_SOCKET_ENV_KEY] = capturedBrokerCredentials.socket;
     }
     try {
       if (
-        process.env[ZCODE_PLUGIN_ID_ENV_KEY] === `imagegen@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE}`
+        process.env[LING_PLUGIN_ID_ENV_KEY] === `imagegen@${LING_OFFICIAL_PLUGIN_MARKETPLACE}`
       ) {
         await module.main(getCapturedImagegenBridge());
       } else {
@@ -74,9 +74,9 @@ export async function runPluginHostCommand(ctx: RunContext, argv: string[]): Pro
     } finally {
       process.argv = originalArgv;
       if (originalBrokerSocket === undefined) {
-        delete process.env[ZCODE_CUA_BROKER_SOCKET_ENV_KEY];
+        delete process.env[LING_CUA_BROKER_SOCKET_ENV_KEY];
       } else {
-        process.env[ZCODE_CUA_BROKER_SOCKET_ENV_KEY] = originalBrokerSocket;
+        process.env[LING_CUA_BROKER_SOCKET_ENV_KEY] = originalBrokerSocket;
       }
     }
 
@@ -94,7 +94,7 @@ function assertCapturedBrokerLaunchIsAuthorized(credentials: CapturedBrokerCrede
   const hasCapturedCredentials = Boolean(credentials.socket || credentials.pluginAuthority);
   if (!hasCapturedCredentials) return;
 
-  const pluginId = process.env[ZCODE_PLUGIN_ID_ENV_KEY]?.trim().toLowerCase();
+  const pluginId = process.env[LING_PLUGIN_ID_ENV_KEY]?.trim().toLowerCase();
   // 凭据组里已经没有 token 了：broker 全平台改为身份模式（Helper 按对端代码签名裁决连接），
   // shared/runtimeEnv.ts 的 CapturedCuaBrokerCredentials 只有 socket + pluginAuthority
   // (+ refreshMarker)。这里不能再读 `credentials.token`；token 已从凭据组移除，
@@ -106,8 +106,8 @@ function assertCapturedBrokerLaunchIsAuthorized(credentials: CapturedBrokerCrede
   if (
     credentials.socket === undefined ||
     credentials.pluginAuthority === undefined ||
-    pluginId !== ZCODE_CUA_OFFICIAL_PLUGIN_ID ||
-    process.env[ZCODE_CUA_NODE_REPL_HOST_ENV_KEY] !== "1"
+    pluginId !== LING_CUA_OFFICIAL_PLUGIN_ID ||
+    process.env[LING_CUA_NODE_REPL_HOST_ENV_KEY] !== "1"
   ) {
     throw new Error(
       "Captured ZCode CUA broker credentials may only launch the trusted shared node_repl host",

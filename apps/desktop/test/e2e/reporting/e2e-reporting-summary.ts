@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 
 function createE2EReportViewerUrl(options: { summaryJsonPath: string; baseUrl?: string }): string {
   const baseUrl =
-    options.baseUrl ?? process.env.ZCODE_E2E_REPORT_VIEWER_BASE_URL ?? "http://127.0.0.1:4173/";
+    options.baseUrl ?? process.env.LING_E2E_REPORT_VIEWER_BASE_URL ?? "http://127.0.0.1:4173/";
   const url = new URL(baseUrl);
   const absolutePath = resolve(options.summaryJsonPath).replace(/\\/gu, "/");
   url.searchParams.set("summary", absolutePath.startsWith("/") ? `/@fs${absolutePath}` : `/@fs/${absolutePath}`);

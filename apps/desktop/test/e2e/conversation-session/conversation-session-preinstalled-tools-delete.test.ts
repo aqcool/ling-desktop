@@ -39,9 +39,9 @@ import {
   waitForResourceManagerReady,
 } from "#e2e/helpers/resource-manager";
 
-const fixtureUrl = () => process.env.ZCODE_E2E_PREINSTALL_FIXTURE_URL!;
+const fixtureUrl = () => process.env.LING_E2E_PREINSTALL_FIXTURE_URL!;
 const screenshot = (name: string) =>
-  browser.saveScreenshot(`${process.env.ZCODE_E2E_ARTIFACT_DIR}/lop-delete-${name}.png`);
+  browser.saveScreenshot(`${process.env.LING_E2E_ARTIFACT_DIR}/lop-delete-${name}.png`);
 async function openDialog() {
   await $('[data-testid="workspace-help-menu-trigger"]').click();
   await $('[data-testid="workspace-help-menu-preinstalled-tools"]').click();
@@ -123,7 +123,7 @@ describe("预装工具删除与存储（待审核）", () => {
       await openDialog();
       await waitStatus("ready");
       const storageRoot = resolveE2EStorageRoot();
-      expect(storageRoot).toBe(join(resolveE2EHomeDir(), ".zcode"));
+      expect(storageRoot).toBe(join(resolveE2EHomeDir(), ".ling"));
       const roots = join(storageRoot, "preinstalled-tools");
       const release = (await readdir(roots))[0]!;
       const root = join(roots, release);
@@ -354,7 +354,7 @@ describe("预装工具删除与存储（待审核）", () => {
       await switchToElectronRendererTarget(isMainRendererUrl);
 
       await writeFile(
-        join(process.env.ZCODE_E2E_ARTIFACT_DIR!, "lop-delete-facts.json"),
+        join(process.env.LING_E2E_ARTIFACT_DIR!, "lop-delete-facts.json"),
         JSON.stringify(
           {
             release,

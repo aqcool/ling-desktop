@@ -32,7 +32,7 @@ async function snapshotFor(
   value: unknown,
   options: { projectConfigPath?: string; workspaceIdentity?: string } = {},
 ) {
-  const path = join(root, ".zcode", "config.json");
+  const path = join(root, ".ling", "config.json");
   await writeJson(path, value);
   const result = createConfig({
     env: {},
@@ -53,7 +53,7 @@ describe("workspace hook trust phase 1 discovery", () => {
         projectHooks({ type: "command", command: "echo ancestor", async: true }),
       );
       await writeJson(
-        join(root, ".zcode", "config.json"),
+        join(root, ".ling", "config.json"),
         projectHooks({ type: "process", command: "node", args: ["hook.mjs"] }),
       );
 
@@ -198,7 +198,7 @@ describe("workspace hook trust phase 1 discovery", () => {
   it("configured gates 只改变 bundle digest，且 hooks.enabled 缺省遵循 Runtime 语义", async () => {
     const root = await createWorkspace();
     try {
-      const configPath = join(root, ".zcode", "config.json");
+      const configPath = join(root, ".ling", "config.json");
       await writeJson(configPath, {
         hooks: {
           events: {
@@ -247,8 +247,8 @@ describe("workspace hook trust phase 1 discovery", () => {
   it("JSON 空白/key 排列不影响 digest，显式 projectConfigPath 进入 provenance", async () => {
     const root = await createWorkspace();
     try {
-      const configPath = join(root, ".zcode", "config.json");
-      await mkdir(join(root, ".zcode"), { recursive: true });
+      const configPath = join(root, ".ling", "config.json");
+      await mkdir(join(root, ".ling"), { recursive: true });
       await writeFile(
         configPath,
         '{"hooks":{"events":{"SessionStart":[{"hooks":[{"command":"echo stable","type":"command"}]}]},"enabled":true}}',
@@ -295,7 +295,7 @@ describe("workspace hook trust phase 1 discovery", () => {
         projectHooks({ type: "command", command: "echo parent" }),
       );
       await writeJson(
-        join(child, ".zcode", "config.json"),
+        join(child, ".ling", "config.json"),
         projectHooks({ type: "command", command: "echo child" }),
       );
 
@@ -310,7 +310,7 @@ describe("workspace hook trust phase 1 discovery", () => {
   it("无效 project Hook schema fail closed，不创建 snapshot", async () => {
     const root = await createWorkspace();
     try {
-      const configPath = join(root, ".zcode", "config.json");
+      const configPath = join(root, ".ling", "config.json");
       await writeJson(configPath, projectHooks({ type: "process", command: "" }));
       const result = createConfig({ env: {}, skipUserConfig: true, workingDirectory: root });
 

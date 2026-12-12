@@ -7,13 +7,13 @@ export interface DefaultPluginMarketplace {
   lastUpdated?: string;
 }
 
-export const ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID = "zcode-plugins-official";
+export const LING_OFFICIAL_PLUGIN_MARKETPLACE_ID = "zcode-plugins-official";
 
 const RETIRED_OFFICIAL_PLUGIN_IDS = new Set([
   // 旧缓存可能仍标为启用，必须在发现阶段拦截，避免恢复输入框入口与 MCP 审批。
-  `server-ops@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID}`,
-  `zcode-site@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID}`,
-  `restore-legacy-sessions@${ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID}`,
+  `server-ops@${LING_OFFICIAL_PLUGIN_MARKETPLACE_ID}`,
+  `zcode-site@${LING_OFFICIAL_PLUGIN_MARKETPLACE_ID}`,
+  `restore-legacy-sessions@${LING_OFFICIAL_PLUGIN_MARKETPLACE_ID}`,
 ]);
 
 export function isRetiredOfficialPlugin(pluginId: string): boolean {
@@ -35,7 +35,7 @@ export const DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS: ReadonlySet<string> = new Set(
 export const DEFAULT_PLUGIN_MARKETPLACES: DefaultPluginMarketplace[] = [];
 
 // 商店「公开」分段只有一个 ZCode 官方市场 id，内置与 CDN 不再拆分身份。
-export const PUBLIC_STORE_MARKETPLACE_IDS = [ZCODE_OFFICIAL_PLUGIN_MARKETPLACE_ID] as const;
+export const PUBLIC_STORE_MARKETPLACE_IDS = [LING_OFFICIAL_PLUGIN_MARKETPLACE_ID] as const;
 
 export function isPublicStoreMarketplaceId(id: string): boolean {
   return (PUBLIC_STORE_MARKETPLACE_IDS as readonly string[]).includes(id);

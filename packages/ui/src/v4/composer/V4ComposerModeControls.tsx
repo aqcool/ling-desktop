@@ -2,7 +2,7 @@ import { modeTriggerColor } from "@/chat-input-toolbar/display-help.js";
 import { memo, useCallback, useMemo } from "react";
 import { BotIcon, LightbulbIcon, XIcon, ChevronDownIcon } from "lucide-react";
 import {
-  ZCODE_AGENT_PROVIDER,
+  LING_AGENT_PROVIDER,
   getZCodeAgentAvailableModes,
   type ZCodeConfigOption,
 } from "@ling/shared";
@@ -72,7 +72,7 @@ function V4ComposerModeSwitchImpl({
     },
     [confirmMode, onSwitchMode],
   );
-  const displayProvider = provider ?? ZCODE_AGENT_PROVIDER;
+  const displayProvider = provider ?? LING_AGENT_PROVIDER;
   const modeShortcutLabel = useShortcutCommandLabel("cycleSessionMode");
   const modes = getZCodeAgentAvailableModes();
   const permissions = modes.filter((mode) => mode.id !== "plan");

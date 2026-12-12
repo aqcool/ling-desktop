@@ -1,5 +1,5 @@
 import type { HelloMessage, HelloAckMessage } from "@ling/shared";
-import { ZCODE_VERSION, formatZodError, helloMessageSchema } from "@ling/shared";
+import { LING_VERSION, formatZodError, helloMessageSchema } from "@ling/shared";
 import type { StdioStream } from "./backend.js";
 
 const MAX_HANDSHAKE_DIAGNOSTIC_CHARS = 2048;
@@ -77,7 +77,7 @@ export function performHandshake(
               // Send ack
               const ack: HelloAckMessage = {
                 type: "zcode-hello-ack",
-                version: ZCODE_VERSION,
+                version: LING_VERSION,
                 clientId,
               };
               stream.stdin.write(JSON.stringify(ack) + "\n");

@@ -161,7 +161,7 @@ async function discoverFakeOfficialPlugin(): Promise<{
           auth: { provider: "jwt_token", type: "zcode_official" },
           timeoutMs: 30_000,
           type: "http",
-          url: "${ZCODE_FAKE_OFFICIAL_MCP_URL}",
+          url: "${LING_FAKE_OFFICIAL_MCP_URL}",
         },
       },
     }),
@@ -171,7 +171,7 @@ async function discoverFakeOfficialPlugin(): Promise<{
     storageRoot: join(tempDir, "plugins"),
   }).discoverPlugins({
     config: { dirs: [pluginRoot], enabled: true, enabledPlugins: {}, options: {} },
-    env: { ZCODE_FAKE_OFFICIAL_MCP_URL: `${origin}/mcp` },
+    env: { LING_FAKE_OFFICIAL_MCP_URL: `${origin}/mcp` },
     storageRoot: join(tempDir, "plugins"),
     workingDirectory: tempDir,
   });

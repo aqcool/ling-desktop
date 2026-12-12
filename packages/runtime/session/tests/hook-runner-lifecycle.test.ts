@@ -24,7 +24,7 @@ const visibleDescriptor: HookExecutionDescriptor = {
   executionMode: "foreground",
   executionType: "process",
   sourceKind: "user",
-  sourcePath: "/Users/example/.zcode/cli/config.json",
+  sourcePath: "/Users/example/.ling/cli/config.json",
   timeoutMs: 60_000,
 };
 
@@ -239,7 +239,7 @@ describe("Hook runner lifecycle", () => {
               hooks: [
                 {
                   type: "process",
-                  command: "${ZCODE_PLUGIN_ROOT}/hooks/check.mjs",
+                  command: "${LING_PLUGIN_ROOT}/hooks/check.mjs",
                   // 带空格的值：参数先逐个加引号再脱敏，整段遮住，不会只遮第一个词。
                   args: ["--token", "secret value"],
                   timeoutMs: 5_000,

@@ -1,13 +1,13 @@
 import {
-  ZCODE_AGENT_PROVIDER,
-  ZCODE_AGENT_PROVIDER_LABEL,
+  LING_AGENT_PROVIDER,
+  LING_AGENT_PROVIDER_LABEL,
   type ZCodeProvider,
 } from "@ling/shared";
 
-export const ZCODE_AGENT_PROVIDERS: ZCodeProvider[] = [ZCODE_AGENT_PROVIDER];
+export const LING_AGENT_PROVIDERS: ZCodeProvider[] = [LING_AGENT_PROVIDER];
 
-export const ZCODE_AGENT_PROVIDER_LABELS: Record<ZCodeProvider, string> = {
-  glm: ZCODE_AGENT_PROVIDER_LABEL,
+export const LING_AGENT_PROVIDER_LABELS: Record<ZCodeProvider, string> = {
+  glm: LING_AGENT_PROVIDER_LABEL,
 };
 
 export function supportsZCodeSessionFork(provider: ZCodeProvider): boolean {

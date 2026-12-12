@@ -18,12 +18,12 @@ describe("custom OpenAI Provider E2E seed", () => {
 
   it("只写版本化 Personal Config，不再制造旧 Provider 事实来源", async () => {
     const homeDir = await mkdtemp(join(tmpdir(), "zcode-provider-seed-"));
-    const cliConfigFile = join(homeDir, ".zcode", "cli", "config.json");
+    const cliConfigFile = join(homeDir, ".ling", "cli", "config.json");
     await writeFileWithParents(
       cliConfigFile,
       JSON.stringify({ mcp: { example: { command: "example" } } }),
     );
-    vi.stubEnv("ZCODE_E2E_HOME_DIR", homeDir);
+    vi.stubEnv("LING_E2E_HOME_DIR", homeDir);
     vi.stubEnv("E2E_PROVIDER_RUNTIME_BASE_URL", "http://127.0.0.1:43123");
 
     const { seedCustomOpenAIChatCompletionsProvider } =
@@ -36,7 +36,7 @@ describe("custom OpenAI Provider E2E seed", () => {
     });
 
     const personalConfig = JSON.parse(
-      await readFile(join(homeDir, ".zcode", "v2", "provider_config.json"), "utf-8"),
+      await readFile(join(homeDir, ".ling", "v2", "provider_config.json"), "utf-8"),
     ) as { config: { modelConfigRules: unknown } };
     const personal = decodeProviderConfigFile(personalConfig);
     const resolved = new ProviderConfigResolver().resolve({
@@ -91,7 +91,7 @@ describe("custom OpenAI Provider E2E seed", () => {
       }),
     );
 
-    await expect(stat(join(homeDir, ".zcode", "v2", "model-providers.json"))).rejects.toMatchObject(
+    await expect(stat(join(homeDir, ".ling", "v2", "model-providers.json"))).rejects.toMatchObject(
       { code: "ENOENT" },
     );
     expect(JSON.parse(await readFile(cliConfigFile, "utf-8"))).toEqual({
@@ -119,9 +119,9 @@ describe("custom OpenAI Provider E2E seed", () => {
 
   it("E2E 观察保留 Coding Plan API Key，而不把已保存凭据投影为空", async () => {
     const homeDir = await mkdtemp(join(tmpdir(), "zcode-provider-key-read-"));
-    vi.stubEnv("ZCODE_E2E_HOME_DIR", homeDir);
+    vi.stubEnv("LING_E2E_HOME_DIR", homeDir);
     await writeFileWithParents(
-      join(homeDir, ".zcode", "v2", "provider_config.json"),
+      join(homeDir, ".ling", "v2", "provider_config.json"),
       JSON.stringify({
         schemaVersion: 1,
         config: {
@@ -153,7 +153,7 @@ describe("custom OpenAI Provider E2E seed", () => {
   it("E2E 诊断不再读取旧 Provider Store", async () => {
     const homeDir = await mkdtemp(join(tmpdir(), "zcode-provider-read-"));
     await writeFileWithParents(
-      join(homeDir, ".zcode", "v2", "model-providers.json"),
+      join(homeDir, ".ling", "v2", "model-providers.json"),
       JSON.stringify([
         {
           id: "legacy-provider",
@@ -162,7 +162,7 @@ describe("custom OpenAI Provider E2E seed", () => {
         },
       ]),
     );
-    vi.stubEnv("ZCODE_E2E_HOME_DIR", homeDir);
+    vi.stubEnv("LING_E2E_HOME_DIR", homeDir);
 
     const { readModelProviders } = await import("./e2e/helpers/desktop-app.js");
     expect(await readModelProviders()).toEqual([]);

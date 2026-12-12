@@ -183,7 +183,7 @@ describe("Desktop private file key fallback", () => {
     const unavailable = unavailableKeyStore();
     const cipher = createSystemCredentialCipher({
       filePath: fixture.file,
-      env: { ZCODE_CREDENTIAL_SECRET: "explicit-managed-secret-0123456789" },
+      env: { LING_CREDENTIAL_SECRET: "explicit-managed-secret-0123456789" },
       ...unavailable,
     });
     expect(await cipher.encrypt("token")).toMatch(/^enc:v2:env:/);
@@ -519,7 +519,7 @@ describe("new OS ciphertext requires an OS source marker", () => {
     expect(await reset).toMatchObject({ status: "reset", diagnostic: { stage: "missing" } });
     await desktop.save("new", "desktop-login");
     deliver();
-    expect(await stale).toBe("ZCODE_CREDENTIAL_STORE_CHANGED");
+    expect(await stale).toBe("LING_CREDENTIAL_STORE_CHANGED");
     expect(await desktop.load("new")).toBe("desktop-login");
     // 重试换用当前密钥。
     await writer.save("new", "retried-value");
@@ -533,7 +533,7 @@ describe("new OS ciphertext requires an OS source marker", () => {
       filePath: fixture.file,
       cipher: createSystemCredentialCipher({
         filePath: fixture.file,
-        env: { ZCODE_CREDENTIAL_SECRET: "explicit-managed-secret-0123456789" },
+        env: { LING_CREDENTIAL_SECRET: "explicit-managed-secret-0123456789" },
       }),
     });
     await store.save("server", "value");
@@ -549,7 +549,7 @@ describe("new OS ciphertext requires an OS source marker", () => {
       filePath: fixture.file,
       cipher: createSystemCredentialCipher({
         filePath: fixture.file,
-        env: { ZCODE_CREDENTIAL_SECRET: "explicit-managed-secret-0123456789" },
+        env: { LING_CREDENTIAL_SECRET: "explicit-managed-secret-0123456789" },
       }),
     });
     await store.save("server", "value");

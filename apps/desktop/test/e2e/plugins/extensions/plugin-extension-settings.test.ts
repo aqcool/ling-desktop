@@ -63,7 +63,7 @@ const evidence: Record<string, unknown> = {};
 const log = createExtensionLog();
 
 function cliPath(...segments: string[]): string {
-  return join(getE2EAppDataPaths().homeDir, ".zcode", "cli", ...segments);
+  return join(getE2EAppDataPaths().homeDir, ".ling", "cli", ...segments);
 }
 
 async function seedFixtures(): Promise<void> {
@@ -82,14 +82,14 @@ async function readJson(path: string): Promise<Record<string, unknown>> {
   return JSON.parse(await readFile(path, "utf8").catch(() => "{}")) as Record<string, unknown>;
 }
 
-/** `~/.zcode/cli/config.json` 里本插件 user 层的选项。 */
+/** `~/.ling/cli/config.json` 里本插件 user 层的选项。 */
 async function readConfigOptions(): Promise<Record<string, unknown>> {
   const config = await readJson(cliPath("config.json"));
   const plugins = (config.plugins ?? {}) as { options?: Record<string, Record<string, unknown>> };
   return plugins.options?.[PLUGIN_ID] ?? {};
 }
 
-/** `~/.zcode/cli/plugin-secrets.json` 里本插件 user 层的敏感值。 */
+/** `~/.ling/cli/plugin-secrets.json` 里本插件 user 层的敏感值。 */
 async function readSecretOptions(): Promise<Record<string, unknown>> {
   const secrets = (await readJson(cliPath("plugin-secrets.json"))) as {
     user?: Record<string, Record<string, unknown>>;
@@ -215,13 +215,13 @@ async function findFilesContaining(root: string, needle: string): Promise<string
 async function scanLeaks(needle: string): Promise<{ roots: string[]; hits: string[] }> {
   const { homeDir, appDataDir } = getE2EAppDataPaths();
   const roots = [
-    ...new Set([homeDir, appDataDir, process.env.ZCODE_E2E_RUNTIME_LOG_DIR ?? ""]),
+    ...new Set([homeDir, appDataDir, process.env.LING_E2E_RUNTIME_LOG_DIR ?? ""]),
   ].filter(Boolean);
   const hits = (await Promise.all(roots.map((root) => findFilesContaining(root, needle)))).flat();
   return { roots, hits: [...new Set(hits)] };
 }
 
-/** `~/.zcode/cli/config.json` 里另一个插件 user 层的选项。 */
+/** `~/.ling/cli/config.json` 里另一个插件 user 层的选项。 */
 async function readOtherConfigOptions(): Promise<Record<string, unknown>> {
   const config = await readJson(cliPath("config.json"));
   const plugins = (config.plugins ?? {}) as { options?: Record<string, Record<string, unknown>> };
@@ -245,8 +245,8 @@ async function callAccountTool(name: string, args: Record<string, unknown>): Pro
   );
   const raw = await evaluateInViewPage<string>(
     pane.sandbox!,
-    `window.zcode.ready()
-      .then(() => window.zcode.callTool(${JSON.stringify(name)}, ${JSON.stringify(args)}))
+    `window.ling.ready()
+      .then(() => window.ling.callTool(${JSON.stringify(name)}, ${JSON.stringify(args)}))
       .then((result) => JSON.stringify(result))`,
   );
   if (!raw) throw new Error(`the account view did not answer the ${name} tool call`);
@@ -256,7 +256,7 @@ async function callAccountTool(name: string, args: Record<string, unknown>): Pro
 describe("PLM-EXT-P2D 插件设置与扩展的 settings 能力", () => {
   after(async () => {
     await writeFile(
-      join(process.env.ZCODE_E2E_ARTIFACT_DIR ?? process.cwd(), "plm-ext-p2d-evidence.json"),
+      join(process.env.LING_E2E_ARTIFACT_DIR ?? process.cwd(), "plm-ext-p2d-evidence.json"),
       JSON.stringify(evidence, null, 2),
     ).catch(() => undefined);
     await clearAppData();

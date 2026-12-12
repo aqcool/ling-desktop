@@ -17,7 +17,7 @@ import {
   waitForV4UserMessageContaining,
 } from "#e2e/helpers/v4-conversation";
 
-const artifactDir = resolve(process.env.ZCODE_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/composer-width");
+const artifactDir = resolve(process.env.LING_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/composer-width");
 let completedTaskId: string;
 
 const WIDE_VIEWPORT = { width: 1800, height: 1000 };
