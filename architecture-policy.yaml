@@ -2255,11 +2255,6 @@ exceptions:
     rule: unmanaged-new-file
     paths: [packages/ui/src/settings/FileTreeHtmlOpenSetting.tsx]
     reason: The opt-in "open HTML in the built-in browser on click" switch (docs/browser-use/2026-11-03-browser-element-screenshot-and-live-reload-spec.md) is a self-contained settings row rendered by the existing unmanaged BrowserSettingsSection, following the ProactiveSuggestionsSetting pattern; adopting packages/ui/src/settings needs a separate module boundary refactor.
-  - id: request-verification-config-recovery-presentation
-    rule: unmanaged-new-file
-    paths:
-      - packages/ui/src/request-security-edition/errors.ts
-    reason: 在现有官方版本安全校验展示入口补充配置读取失败的分类与本地化，不改变状态 owner 或模块边界；公共 errors.ts 入口及其开源占位实现承接同一契约，沿用本条精确路径准入；接管整个 UI 安全校验目录不属于本次网络恢复修复。
   - id: node-repl-no-progress-hint-unmanaged-edit
     rule: unmanaged-new-file
     paths:

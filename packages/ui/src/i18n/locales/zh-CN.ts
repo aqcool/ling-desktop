@@ -1,4 +1,3 @@
-import { requestSecurityMessagesZhCN } from "@/request-security-edition/messages.js";
 /** 中文翻译 */
 const zhCN: Record<string, string> = {
   "preinstalledTools.purpose.python": "用于运行文档插件的脚本，并提供表格、Word、PDF 处理库",
@@ -8358,7 +8357,6 @@ const zhCN: Record<string, string> = {
   "voiceInput.error.upstream_timeout": "语音识别超时，请重试。",
   "voiceInput.error.audio_limit_exceeded": "已达到单次录音时长上限，已保留识别到的文字。",
   "voiceInput.error.failed": "语音识别失败，请重试。",
-  ...requestSecurityMessagesZhCN,
 };
 
 export default zhCN;

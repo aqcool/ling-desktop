@@ -6,7 +6,6 @@ import { ToolPresentationCapabilitiesProvider } from "@/ToolCallBlocks/presentat
 import { V4_PRIMARY_PANE_ID } from "@/v4/paneLayoutStore.js";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
 import { useSessionRuntimeRestart } from "@/app-shell/useWorkspaceSessionReload.js";
-import { isRequestVerificationConfigNetworkError } from "@/request-security-edition/errors.js";
 import { useShallow } from "zustand/react/shallow";
 import { remoteHostIdFromWorkspaceIdentity } from "@zcode/shared";
 import { useRemoteConversationAvailable } from "@/v4/RemoteConversationAvailability.js";
@@ -5059,21 +5058,10 @@ export function SessionPane({
   const retryConfigReadRow = snapshot?.rows.window.findLast(
     (row) => row.kind === "userInput" && row.origin === "realUser",
   );
-  const retryConfigReadEnabled =
-    retryActionsEnabled &&
-    !isRunning &&
-    isRequestVerificationConfigNetworkError(composerError) &&
-    retryConfigReadRow?.actions?.canEdit === true &&
-    Boolean(retryConfigReadRow.entityId);
+  const retryConfigReadEnabled = false;
   const handleRetryConfigRead = useCallback(() => {
     const current = snapshotRef.current;
-    if (
-      !retryActionsEnabled ||
-      !current ||
-      current.control.canStop ||
-      !isRequestVerificationConfigNetworkError(current.control.lastError)
-    )
-      return;
+    if (!retryActionsEnabled || !current || current.control.canStop) return;
     const row = current.rows.window.findLast(
       (item) => item.kind === "userInput" && item.origin === "realUser",
     );

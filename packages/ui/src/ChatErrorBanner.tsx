@@ -1,4 +1,3 @@
-import { resolveRequestSecurityErrorMessageId } from "@/request-security-edition/errors.js";
 import { getRemoteConnectionFailureCode } from "@/lib/remoteWorkspaceServiceError.js";
 import { formatRemoteConnectionError } from "@/lib/remoteConnectionPresentation.js";
 /**
@@ -34,7 +33,6 @@ import { getProviderBusinessErrorMessageId } from "@/lib/providerBusinessError.j
 import {
   isSuspiciousEmptyModelResultMessage,
   resolveOffPeakTicketExpiredBusinessCode,
-  resolveRequestVerificationBusinessCode,
 } from "@/lib/providerBusinessError.js";
 import type { ZCodeUiError } from "@/lib/zcodeUiError.js";
 
@@ -143,11 +141,7 @@ export function resolveChatErrorBannerDisplayMessage(
         );
   }
 
-  const requestSecurityMessageId = resolveRequestSecurityErrorMessageId(error);
-  if (requestSecurityMessageId) return intl.formatMessage({ id: requestSecurityMessageId });
-
   const providerBusinessCode =
-    resolveRequestVerificationBusinessCode(error.code, error.message) ??
     resolveOffPeakTicketExpiredBusinessCode(error.code, error.message) ??
     error.code;
   const providerBusinessMessageId = getProviderBusinessErrorMessageId(providerBusinessCode);
@@ -203,7 +197,7 @@ export function ChatErrorBanner({
   const { intl } = useZCodeIntl();
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
   const actionButtonClassName = "shrink-0";
-  const requestConfigError = Boolean(resolveRequestSecurityErrorMessageId(error));
+  const requestConfigError = false;
   const iconButtonClassName = "shrink-0";
   const localizedErrorMessage = resolveChatErrorBannerDisplayMessage(
     error,
