@@ -175,6 +175,11 @@ const desktopNodeRuntimeExternals = [
   "node-forge",
   // ZIP 解包器内部依赖 CommonJS require("fs")，不能内联到 ESM main/host 产物。
   "yauzl",
+  // Bugfix: Pi SDK (@earendil-works/pi-coding-agent) 及其子依赖 cross-spawn 含有 CommonJS
+  // require("child_process")，内联进 ESM main/host bundle 后 Electron 启动会报
+  // Dynamic require of "child_process" is not supported。作为运行时外部依赖保留。
+  "@earendil-works/pi-coding-agent",
+  "cross-spawn",
 ];
 
 function createDevReadyMarkerHook(target: "main" | "host" | "preload" | "extension-host"): string {
