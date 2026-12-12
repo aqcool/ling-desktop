@@ -142,5 +142,3 @@ CREATE TRIGGER task_purge_insert_guard BEFORE INSERT ON tasks
 CREATE TRIGGER task_purge_restore_guard BEFORE UPDATE OF archived ON tasks
       WHEN new.archived=0 AND EXISTS(SELECT 1 FROM task_purge WHERE workspace_key=new.workspace_key AND task_id=new.task_id)
       BEGIN SELECT RAISE(ABORT, 'task.permanent-deletion-pending'); END;
-
-
