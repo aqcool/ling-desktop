@@ -6,6 +6,8 @@ export interface SqliteMigration {
   id: string;
   /** 开发分支迁移后移时沿用旧记账；所有已存在别名必须具有相同 SQL checksum。 */
   previousIds?: readonly string[];
+  /** 仅校验当前 ID 的既有账本，登记曾发布的精确 checksum；新记录仍以 sql 计算。 */
+  acceptedHistoricalChecksums?: readonly string[];
   appVersion: string;
   sql: string;
   touchedTables: readonly string[];

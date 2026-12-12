@@ -9,6 +9,7 @@ CLI 与 Host 共用的 SQLite 升级基础设施；不理解 session、project �
 - 备份、校验、恢复逐行处理；仅单行数据进入 JS，排序使用有界页缓存的临时 SQLite 文件。新备份 version=2 按排序后的行 SHA-256 摘要增量哈希，保留重复行；恢复兼容 version=1 的原排序/哈希格式。格式与大表验收见 [启动规格](../../../../docs/desktop/database-migration-startup-gate-plan.md)。
 - touchedTables 缺失、为空或含非法表名在任何 SQL 写入前拒绝。Host 可指定 tasks_schema_migration，保留其 time_applied 与无 app_version 的历史形状；备份元数据记录 journal，恢复只清理对应账本。
 - previousIds 仅用于开发分支迁移后移：所有已存在 ID 校验同一 SQL checksum，旧 ID 已完成时复制记账到新 ID，不重跑转换，不改旧记录。
+- 已误发不同 SQL 的同一迁移 ID，可显式接受已发布的历史 checksum；只用于校验该 ID 下的既有记录，不适用 previousIds，不改账本，也不影响新库写入的 checksum。
 - 空间不足尝试后续卷；全部不足记录 skipped，调用者必须提示。正常读取及正常降级不消费备份。
 - 恢复保留加法 schema，新列取默认；恢复后删除相应 migration 记录。未知迁移 ID 保留。
 - 唯一副作用入口为 migrate / restore；index.ts 是启动组合入口，contract.ts 是稳定端口。SQLite 使用 Node 唯一可用的同步 API，文件系统操作均异步。
