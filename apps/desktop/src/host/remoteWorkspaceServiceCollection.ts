@@ -22,7 +22,6 @@ import {
   IUsageStatsService,
   ICodingPlanSubscriptionService,
   IClientConfigService,
-  IClientScenesService,
   ISkillsService,
   ISkillSyncService,
   IMcpSyncService,
@@ -84,7 +83,6 @@ export const REMOTE_WORKSPACE_RPC_REGISTRATIONS = [
   ["sourceServerWorkspaceService", ISourceServerWorkspaceService],
   ["usageStatsService", IUsageStatsService],
   ["codingPlanSubscriptionService", ICodingPlanSubscriptionService],
-  ["clientScenesService", IClientScenesService],
   ["skillsService", ISkillsService],
   ["skillSyncService", ISkillSyncService],
   ["mcpSyncService", IMcpSyncService],
@@ -200,7 +198,6 @@ export function createServerRemoteWorkspaceServiceCollection(params: {
       params.connectionServices.codingPlanSubscriptionService,
     )
     .register(IClientConfigService, params.clientConfigService)
-    .register(IClientScenesService, params.connectionServices.clientScenesService)
     .register(ISkillsService, params.connectionServices.skillsService)
     .register(ISkillSyncService, params.connectionServices.skillSyncService)
     .register(IMcpSyncService, params.connectionServices.mcpSyncService)

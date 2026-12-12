@@ -5,7 +5,6 @@
   "apps/desktop/test/bundledNpmAssets.test.ts",
   "apps/desktop/test/cdnPreloadScript.test.ts",
   "apps/desktop/test/chromedriverPreflight.test.ts",
-  "apps/desktop/test/clientScenesMockServer.test.ts",
   "apps/desktop/test/codeCommandRecorder.test.ts",
   "apps/desktop/test/codingPlanDataPlaneResponse.test.ts",
   "apps/desktop/test/codingPlanE2EMockEnv.test.ts",

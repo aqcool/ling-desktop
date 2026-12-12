@@ -24,7 +24,6 @@ export const REMOTE_WORKSPACE_RPC_CHANNELS = [
   "sourceServerWorkspaceService",
   "usageStatsService",
   "codingPlanSubscriptionService",
-  "clientScenesService",
   "skillsService",
   "skillSyncService",
   "mcpSyncService",

@@ -221,14 +221,6 @@ export type { IStorageService, StorageRootSpec } from "./storage/contract.js";
 
 // CodingPlanSubscription service — ICodingPlanSubscriptionService is both a type (interface) and value (descriptor)
 export { ICodingPlanSubscriptionService } from "./coding-plan-subscription/codingPlanSubscription.js";
-export {
-  IClientScenesService,
-  type ClientSceneConfig,
-  type ClientSceneItem,
-  type ClientSceneOption,
-  type ClientSceneResponseBody,
-  type ClientScenesResponse,
-} from "./client-scenes/clientScenes.js";
 // 闲时任务管理服务（与 automation 服务面独立）；接口/描述符 browser-safe。
 
 // Skills service — ISkillsService is both a type (interface) and value (descriptor)

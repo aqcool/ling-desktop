@@ -34,7 +34,6 @@ import {
   IUsageStatsService,
   ICodingPlanSubscriptionService,
   IClientConfigService,
-  IClientScenesService,
   IHighspeedCardService,
   ISkillsService,
   ISkillSyncService,
@@ -107,7 +106,6 @@ export class RemoteServiceAccess implements IServiceAccessor {
   readonly usageStatsService: IUsageStatsService;
   readonly codingPlanSubscriptionService: ICodingPlanSubscriptionService;
   readonly clientConfigService: IClientConfigService;
-  readonly clientScenesService: IClientScenesService;
   readonly highspeedCardService: IHighspeedCardService;
   readonly skillsService: ISkillsService;
   readonly skillSyncService: ISkillSyncService;
@@ -283,9 +281,6 @@ export class RemoteServiceAccess implements IServiceAccessor {
     );
     this.clientConfigService = ProxyChannel.toService<IClientConfigService>(
       channelClient.getChannel(IClientConfigService.channelName),
-    );
-    this.clientScenesService = ProxyChannel.toService<IClientScenesService>(
-      channelClient.getChannel(IClientScenesService.channelName),
     );
     this.highspeedCardService = ProxyChannel.toService<IHighspeedCardService>(
       channelClient.getChannel(IHighspeedCardService.channelName),
