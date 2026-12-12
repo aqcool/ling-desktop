@@ -20,7 +20,7 @@ import {
   readRawFinishReason,
 } from "../helpers/index.js";
 import type { RuntimeModelTextResult } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { isOutputTokenLimitFinishReason } from "./turn-output-token-continuation.js";
 
 export function createCompactPromptTooLongError(options: {
@@ -74,7 +74,7 @@ function isCompactEmptyLengthFinish(result: RuntimeModelTextResult): boolean {
  * 线上只能靠抓包发现。判定与 Output-limit Continue 相同（normalized length 或 raw max_tokens 等）。
  */
 export function warnCompactSummaryOutputLimit(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   result: RuntimeModelTextResult,
   context: { maxOutputTokens: number; traceContext: TraceContext; trigger: CompactTrigger },
 ): void {
@@ -99,7 +99,7 @@ export function warnCompactSummaryOutputLimit(
 }
 
 export async function persistCompactTimelineEvent(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   type: SessionEventType,
   payload: CompactTimelinePayload,
   traceContext: TraceContext,
@@ -117,7 +117,7 @@ export async function persistCompactTimelineEvent(
  * 回复里已有的摘要文本也被丢掉。规则见 docs/design/v2/compact/README.md「摘要文本的选取」。
  */
 export function formatCompactSummaryOrThrow(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   result: RuntimeModelTextResult,
   traceContext?: TraceContext,
 ): string {

@@ -35,7 +35,7 @@ export async function waitForSqliteTable(
     let database: SqliteReadinessDatabase | null = null;
     try {
       // Bug 根因：renderer ready 早于 Agent SQLite migration 完成。只用只读方式探测，
-      // 避免 fixture 抢先创建空 db.sqlite，再让 Agent 在错误的初始状态上跑 migration。
+      // 避免 fixture 抢先创建空 catalog.sqlite，再让 Agent 在错误的初始状态上跑 migration。
       database = openDatabase(databasePath);
       const ready = database
         .prepare("select 1 as ready from sqlite_master where type = 'table' and name = ?")

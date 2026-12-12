@@ -2,15 +2,11 @@ import { createHash } from "node:crypto";
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
 import {
   SESSION_TASK_TYPES,
-  type ClaimLegacySessionWorkspaceInput,
   type CreateSessionInput,
-  type FileDiff,
   type ListSessionsInput,
-  type RepairLegacyRemoteSessionWorkspaceInput,
   type RepairRemoteSessionPathsInput,
   type SessionId,
   type SessionInfo,
-  type SessionRevert,
   type UpdateSessionInput,
   type SessionTaskType,
   type SessionDeletionSnapshot,
@@ -76,10 +72,7 @@ export function createSession(db: DatabaseSync, input: CreateSessionInput): Sess
   return mustGetSession(db, input.id);
 }
 
-export async function updateSession(
-  db: DatabaseSync,
-  input: UpdateSessionInput,
-): Promise<SessionInfo> {
+export function updateSession(db: DatabaseSync, input: UpdateSessionInput): SessionInfo {
   const fields: string[] = [];
   const values: SQLInputValue[] = [];
   const set = (column: string, value: SQLInputValue | undefined) => {
@@ -133,24 +126,15 @@ export function softDeleteSession(
   sessionID: SessionId,
   timeDeleted: number,
 ): void {
-  // 软删除保持幂等，并保留 message/part 及活动时间；旧 create/upsert 不能清除此字段。
+  // 软删除保持幂等，并保留 Pi 历史及活动时间；旧 create/upsert 不能清除此字段。
   db.prepare("update session set time_deleted = coalesce(time_deleted, ?) where id = ?").run(
     timeDeleted,
     sessionID,
   );
 }
 
-/**
- * 只沿「附属会话」展开后代：subagent / workflow / 侧边问答的子会话随父会话存在。
- * fork 的 parent_id 也指向源会话，但它是用户可见的独立任务（可能已归入别的项目），
- * 删除源会话时绝不能连带删除；interactive / workflow_parent 同理不展开。
- */
-const OWNED_CHILD_TASK_TYPES: readonly SessionTaskType[] = [
-  "selection_side_chat",
-  "workflow_child",
-  "subagent_child",
-  "nested_workflow_child",
-];
+// fork 独立于源会话。只沿附属会话的 parent_id 展开删除树。
+const OWNED_CHILD_TASK_TYPES = ["selection_side_chat", "subagent_child"] as const;
 const SQL_ID_CHUNK = 400;
 
 function chunked<T>(items: readonly T[]): T[][] {
@@ -167,8 +151,7 @@ export function listOwnedSessionTrees(
 ): Map<SessionId, SessionId[]> {
   const exists = db.prepare("select 1 from session where id = ?");
   const children = db.prepare(
-    `select id from session where parent_id = ? and task_type in (${OWNED_CHILD_TASK_TYPES.map(() => "?").join(",")})
-     union select child_session_id as id from session_task_link where parent_session_id = ?`,
+    `select id from session where parent_id = ? and task_type in (${OWNED_CHILD_TASK_TYPES.map(() => "?").join(",")})`,
   );
   const trees = new Map<SessionId, SessionId[]>();
   for (const root of sessionIDs) {
@@ -180,7 +163,7 @@ export function listOwnedSessionTrees(
     const queue = [root];
     while (queue.length) {
       const current = queue.shift()!;
-      for (const row of children.all(current, ...OWNED_CHILD_TASK_TYPES, current) as Array<{
+      for (const row of children.all(current, ...OWNED_CHILD_TASK_TYPES) as Array<{
         id: SessionId;
       }>) {
         if (seen.has(row.id)) continue;
@@ -198,7 +181,7 @@ const ARTIFACT_URI_SESSION = /ling-artifact:\/\/([^/"\\\s]+)\//g;
 
 /**
  * 每个目标会话 → 仍引用其附件（`ling-artifact://<目标>/…`）的其他未删除会话。
- * fork、回退与工作流转录按值复制 part，URI 仍指向源会话的附件目录；按 part 内容判定，
+ * fork、回退与工作流转录按值复制 part，URI 仍指向源会话的附件目录；按 Pi 提交的附件引用判定，
  * 不依赖 fork 谱系，任何复制路径都能覆盖。只在彻底删除时调用，一次全表扫描可接受。
  */
 export function listArtifactReferrers(
@@ -210,10 +193,13 @@ export function listArtifactReferrers(
   if (!targets.size) return new Map();
   const rows = db
     .prepare(
-      `select p.session_id, p.data from part p join session s on s.id = p.session_id
-       where s.time_deleted is null and instr(p.data, ?) > 0`,
+      `select e.session_id, e.data from session_entry e join session s on s.id=e.session_id
+       where s.time_deleted is null and e.type='pi/history-v1' and instr(e.data,?) > 0`,
     )
-    .iterate(ARTIFACT_URI_SCHEME) as Iterable<{ session_id: SessionId; data: string }>;
+    .iterate(ARTIFACT_URI_SCHEME) as Iterable<{
+    session_id: SessionId;
+    data: string;
+  }>;
   for (const row of rows) {
     for (const match of row.data.matchAll(ARTIFACT_URI_SESSION)) {
       const target = decodeURIComponent(match[1]!) as SessionId;
@@ -225,8 +211,7 @@ export function listArtifactReferrers(
 }
 
 /**
- * 彻底删除会话及其附属后代的全部行。message/part/todo/usage 等经外键级联；
- * input_history、dwf_run、workflow_run 对 session 没有级联外键，必须显式删除，否则留下孤儿行。
+ * 彻底删除会话及其附属后代的全部行。todo/usage 等经外键级联；
  * 调用方负责先删除会话文件：文件失败时不调用本函数，下次重试仍能按会话找到它们。
  */
 export function purgeSessions(db: DatabaseSync, sessionIDs: readonly SessionId[]): void {
@@ -238,9 +223,6 @@ export function purgeSessions(db: DatabaseSync, sessionIDs: readonly SessionId[]
   try {
     for (const chunk of chunked(ids)) {
       const marks = chunk.map(() => "?").join(",");
-      db.prepare(`delete from input_history where session_id in (${marks})`).run(...chunk);
-      db.prepare(`delete from dwf_run where parent_session_id in (${marks})`).run(...chunk);
-      db.prepare(`delete from workflow_run where parent_session_id in (${marks})`).run(...chunk);
       db.prepare(`delete from session where id in (${marks})`).run(...chunk);
     }
     db.exec("commit");
@@ -317,54 +299,6 @@ export async function listSessions(
   return rows.map(decodeSessionRow);
 }
 
-export function claimLegacySessionWorkspace(
-  db: DatabaseSync,
-  input: ClaimLegacySessionWorkspaceInput,
-): number {
-  const sessionIDs = [...new Set(input.sessionIDs)];
-  if (sessionIDs.length === 0) return 0;
-  // 3.3.6 的 SSH/WSL session 没有 workspace_id，3.4 sessions-index 又按完整
-  // identity 严格查询，升级后历史任务全部不可见。这里只认 host tasks-index 给出的精确
-  // taskId allowlist，并叠加实际目录和 NULL identity，不能退化成按路径批量认领。
-  const result = db
-    .prepare(
-      `update session
-       set workspace_id = ?
-       where workspace_id is null
-         and directory = ?
-         and id in (${sessionIDs.map(() => "?").join(", ")})`,
-    )
-    .run(input.workspaceID, input.directory, ...sessionIDs);
-  return Number(result.changes);
-}
-
-export function repairLegacyRemoteSessionWorkspace(
-  db: DatabaseSync,
-  input: RepairLegacyRemoteSessionWorkspaceInput,
-): boolean {
-  // 3.4.2 把 WSL identity 当成执行路径，生产路径还可能先被 path.resolve
-  // 拼到真实 cwd 后落库。只按单 session 和完整旧目录精确迁移，禁止模糊搜索或批量认领。
-  const result = db
-    .prepare(
-      `update session
-       set project_id = ?, workspace_id = ?, directory = ?, path = ?
-       where id = ?
-         and workspace_id is null
-         and directory = ?
-         and (path is null or path = ?)`,
-    )
-    .run(
-      input.projectID,
-      input.workspaceID,
-      input.workspacePath,
-      input.workspacePath,
-      input.sessionID,
-      input.legacyWorkspaceDirectory,
-      input.legacyWorkspaceDirectory,
-    );
-  return Number(result.changes) === 1;
-}
-
 export function repairRemoteSessionPaths(
   db: DatabaseSync,
   input: RepairRemoteSessionPathsInput,
@@ -391,36 +325,6 @@ export function repairRemoteSessionPaths(
       input.expectedPath,
     );
   return Number(result.changes) === 1;
-}
-
-export async function setRevert(
-  db: DatabaseSync,
-  input: {
-    sessionID: SessionId;
-    revert: SessionRevert;
-    summary?: { additions: number; deletions: number; files: number; diffs?: FileDiff[] };
-  },
-): Promise<void> {
-  await updateSession(db, {
-    id: input.sessionID,
-    revert: input.revert,
-    summary: input.summary
-      ? {
-          additions: input.summary.additions,
-          deletions: input.summary.deletions,
-          files: input.summary.files,
-          diffs: input.summary.diffs,
-        }
-      : undefined,
-  });
-}
-
-export async function clearRevert(db: DatabaseSync, sessionID: SessionId): Promise<void> {
-  await updateSession(db, {
-    id: sessionID,
-    revert: null,
-    summary: null,
-  });
 }
 
 export function touchSession(db: DatabaseSync, sessionID: SessionId, timeUpdated: number): void {
@@ -454,35 +358,17 @@ export interface SessionDeletionInspectTarget {
   scanArtifactReferences?: boolean;
 }
 
-/** 引用可能藏在旧分支、输入队列、工具结果或工作流元数据，不能只按 fork 谱系查。 */
+/** 引用可能藏在旧分支、输入队列、工具结果或回退信息，不能只按 fork 谱系查。 */
 function artifactReferenceQueries(): string[] {
   const sources = [
-    ["part", "session_id", "data"],
-    ["message", "session_id", "data"],
     ["session_input", "session_id", "payload"],
     ["session_entry", "session_id", "data"],
     ["session", "id", "revert"],
-    ["input_history", "session_id", "attachments"],
   ] as const;
   const queries: string[] = sources.map(
     ([table, id, data]) =>
       `select t.${id} as session_id,t.${data} as body,s.title from ${table} t join session s on s.id=t.${id} where s.time_deleted is null and instr(t.${data}, 'ling-artifact://')>0`,
   );
-  // 工作流 journal 里的产物不一定进入消息 part，必须沿 run 的会话归属检查。
-  for (const [table, owner, columns] of [
-    ["dwf_run", null, ["args_json", "result_json", "failure_json"]],
-    ["workflow_run", null, ["args_json", "stats_json", "failure_json"]],
-    ["dwf_node", "dwf_run", ["input_json", "result_json", "error_json"]],
-    ["dwf_event", "dwf_run", ["payload_json"]],
-    ["dwf_actor", "dwf_run", ["persona_json"]],
-    ["workflow_activity", "workflow_run", ["prompt", "opts_json", "result_json", "error_json"]],
-    ["workflow_event", "workflow_run", ["payload_json"]],
-  ] as const) {
-    const body = columns.map((column) => `coalesce(t.${column},'')`).join(" || ' ' || ");
-    queries.push(
-      `select s.id as session_id,${body} as body,s.title from ${table} t ${owner ? `join ${owner} r on r.id=t.run_id` : ""} join session s on s.id=${owner ? "r" : "t"}.parent_session_id where s.time_deleted is null and instr(${body},'ling-artifact://')>0`,
-    );
-  }
   return queries;
 }
 
@@ -499,12 +385,12 @@ export function inspectSessionDeletion(
 /**
  * 一批根的删除预检，结果按入参顺序，与逐个调用 inspectSessionDeletion 对同一数据完全一致。
  *
- * 修复原因：原实现逐个根各跑一遍 13 条 `instr(body,'ling-artifact://')` 全表扫描，
+ * 修复原因：原实现逐个根各跑一遍 3 条 `instr(body,'ling-artifact://')` 全表扫描，
  * 外加 fork 与 runtime presence 全表读取；259 个归档会话的预检要扫数千次全表，同步 SQLite
  * 阻塞 Agent 事件循环，弹窗停在“正在检查 0/N”，其他会话也变卡。
  * 修法：fork、presence 与引用 SQL 对整批只跑一遍，命中按被引用会话归属到各自根；
  * “树外”仍以单个根的视角判定（引用方不在该根 owned tree 内即外部引用，同批其他根也算）。
- * 没有产物文件的根不需要引用扫描，整批都不需要时 13 条 SQL 一条也不跑。
+ * 没有产物文件的根不需要引用扫描，整批都不需要时 3 条 SQL 一条也不跑。
  */
 export function inspectSessionDeletions(
   db: DatabaseSync,

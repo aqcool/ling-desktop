@@ -1,7 +1,7 @@
 # 选区注释
 
 一条注释 = 一段被选原文 + 可选评论。本模块提供注释输入/编辑浮层、正文编号标记与共用的编号气泡；
-调用方（`v4/ConversationSelectionTooltip.tsx`）冻结被选原文、文字锚点与浮层位置，评论随同一条对话引用的
+调用方（`conversation/ConversationSelectionTooltip.tsx`）冻结被选原文、文字锚点与浮层位置，评论随同一条对话引用的
 `comment` 发给模型。
 
 不变量：

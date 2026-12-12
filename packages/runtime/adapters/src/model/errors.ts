@@ -40,21 +40,21 @@ export function createLocalProviderConfigurationErrorContext(
   };
 }
 
-export interface AiSdkModelAdapterErrorOptions {
+export interface PiModelAdapterErrorOptions {
   cause?: unknown;
   context?: Record<string, unknown>;
   usage?: ModelUsage;
 }
 
-export class AiSdkModelAdapterError extends Error {
+export class PiModelAdapterError extends Error {
   readonly code: ModelErrorCode;
   readonly cause?: unknown;
   readonly context?: Record<string, unknown>;
   readonly usage?: ModelUsage;
 
-  constructor(code: ModelErrorCode, message: string, options?: AiSdkModelAdapterErrorOptions) {
+  constructor(code: ModelErrorCode, message: string, options?: PiModelAdapterErrorOptions) {
     super(message);
-    this.name = "AiSdkModelAdapterError";
+    this.name = "PiModelAdapterError";
     this.code = code;
     this.cause = options?.cause;
     this.context = options?.context;

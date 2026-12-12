@@ -52,7 +52,7 @@ widget state 的最新值仍由 Desktop Host 管理；某次输入的模型上�
 
 | 改动           | 位置与职责                                                                                                                                                                                 | 不增加的机制                                                      |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| 分开正文与快照 | `packages/ui/src/v4/SessionPane.tsx`：移除 `text += context`，发送独立字段；保留现有状态采集时点和作用域                                                                                   | 不在队列面板、消息组件分别补过滤                                  |
+| 分开正文与快照 | `packages/ui/src/conversation/pane/SessionPane.tsx`：移除 `text += context`，发送独立字段；保留现有状态采集时点和作用域                                                                                   | 不在队列面板、消息组件分别补过滤                                  |
 | 定义有界数据   | `packages/shared/src/gen-ui/contract.ts`、`ling-protocol-v4/command.ts`、`input-intent.ts`：增加可选 `genUiContext` schema/type，校验 JSON、条数及大小                                    | shared 只承担协议与纯数据约束，不放新的显示解析器或 reminder 业务 |
 | 完整传递并保存 | CLI `contracts/.../session.port.ts`、bootstrap 的 `commands/input-intent.ts`、`session-flow.ts`、`canonical-intent-replay.ts`，Core 的 `input-intent-persistence.ts`：所有显式映射保留字段 | 复用现有输入账本及消息 metadata，不新增表或旁路存储               |
 | 统一模型组装   | CLI `core/src/system-reminder/source.ts` 登记 `gen_ui_state`；普通发送、`steering.ts`、`session-history-hydrator.ts` 共用一个函数把快照挂到输入 entry 上，投影排序后派生                   | 不新增上下文插件框架，不把页面数据提升为可信系统指令              |

@@ -6,12 +6,6 @@ import { createAgentStateId } from "./subagents-types.js";
 export const subagentRuntimeStateSchema = z
   .object({
     disabledAgentIds: z.array(z.string()),
-    builtInModelSelectionOverrides: z
-      .object({
-        Explore: modelSelectionSchema.optional(),
-        "general-purpose": modelSelectionSchema.optional(),
-      })
-      .strict(),
     pluginAgentModelSelectionOverrides: z.record(z.string(), modelSelectionSchema),
   })
   .strict();
@@ -22,14 +16,12 @@ export const subagentRuntimeConfigSchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("ready"),
-      profiles: z.array(agentProfileSchema.refine((profile) => profile.source !== "built-in")),
-      builtInModelSelectionOverrides:
-        subagentRuntimeStateSchema.shape.builtInModelSelectionOverrides,
+      profiles: z.array(agentProfileSchema),
       pluginAgentModelSelectionOverrides:
         subagentRuntimeStateSchema.shape.pluginAgentModelSelectionOverrides,
     })
     .strict(),
-  z.object({ kind: z.literal("built-in-fallback") }).strict(),
+  z.object({ kind: z.literal("unavailable") }).strict(),
 ]);
 export type SubagentRuntimeConfig = z.infer<typeof subagentRuntimeConfigSchema>;
 
@@ -45,7 +37,6 @@ export function resolveSubagentRuntimeProfiles(
         profile.source !== "user" ||
         !disabled.has(createAgentStateId({ name: profile.name, scope: "user", source: "user" })),
     ),
-    builtInModelSelectionOverrides: state.builtInModelSelectionOverrides,
     pluginAgentModelSelectionOverrides: state.pluginAgentModelSelectionOverrides,
   };
 }

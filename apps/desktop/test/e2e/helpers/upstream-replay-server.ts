@@ -24,8 +24,6 @@ const LATEST_AGENT_ID_REPLAY_TOKEN = "{{latestAgentId}}";
 const LATEST_BASH_TASK_ID_REPLAY_TOKEN = "{{latestBashTaskId}}";
 const MEMORY_ROOT_REPLAY_TOKEN = "{{memoryRoot}}";
 const LATEST_AUTOMATION_ID_REPLAY_TOKEN = "{{latestAutomationId}}";
-const LATEST_WORKFLOW_RUN_ID_REPLAY_TOKEN = "{{latestWorkflowRunId}}";
-const LATEST_WORKFLOW_QUESTION_ID_REPLAY_TOKEN = "{{latestWorkflowQuestionId}}";
 const BROWSER_FIXTURE_URL_REPLAY_TOKEN = "{{browserFixtureUrl}}";
 const LATEST_BROWSER_TAB_ID_REPLAY_TOKEN = "{{latestBrowserTabId}}";
 const LATEST_BROWSER_TAB_A_ID_REPLAY_TOKEN = "{{latestBrowserTabAId}}";
@@ -107,10 +105,8 @@ interface ReplayVariables {
   latestBashTaskId?: string;
   memoryRoot?: string;
   latestAutomationId?: string;
-  latestWorkflowRunId?: string;
   appControlTargetRef?: Record<string, unknown>;
   appControlResults?: Record<string, unknown>;
-  latestWorkflowQuestionId?: string;
 }
 
 interface UpstreamReplayResponseChunk {
@@ -435,7 +431,6 @@ async function handleReplayRequest(
     );
     if (
       resolvedBody.body.includes(BROWSER_FIXTURE_URL_REPLAY_TOKEN) ||
-      resolvedBody.body.includes(LATEST_WORKFLOW_RUN_ID_REPLAY_TOKEN) ||
       /\{\{appControl(?:Target(?:Project)?Ref|Result:[^}]+)\}\}/u.test(resolvedBody.body)
     ) {
       // 修复原因：动态 URL marker 缺失或格式错误时保留模板会让 Browser tool
@@ -446,9 +441,7 @@ async function handleReplayRequest(
           error: {
             message: resolvedBody.body.includes(BROWSER_FIXTURE_URL_REPLAY_TOKEN)
               ? "Missing E2E_BROWSER_FIXTURE_URL replay variable"
-              : /\{\{appControl(?:Target(?:Project)?Ref|Result:[^}]+)\}\}/u.test(resolvedBody.body)
-                ? "Missing authoritative App session ref replay variable"
-                : "Missing workflow-hole run ID replay variable",
+              : "Missing authoritative App session ref replay variable",
           },
         }),
         headers: { "content-type": "application/json; charset=utf-8" },
@@ -577,16 +570,6 @@ function extractReplayVariables(requestText: string, requestJson: unknown): Repl
     latestBashTaskId: readLatestBashTaskId(requestContent),
     memoryRoot: readMemoryRoot(requestContent),
     latestAutomationId: readLatestAutomationId(requestJson),
-    // Workflow run ID 由真实工具生成；只取最新留白通知，不能把随机 ID 写死在夹具中。
-    latestWorkflowRunId: [
-      ...requestContent.matchAll(/<workflow-hole>[\s\S]*?<run-id>([^<]+)<\/run-id>/gu),
-    ].at(-1)?.[1],
-    // 升级问题 id（`dwfq-…`）同样由真实 run 生成；只取最新的 `<workflow-escalation>` 通知。
-    latestWorkflowQuestionId: [
-      ...requestContent.matchAll(
-        /<workflow-escalation>[\s\S]*?<question-id>([^<]+)<\/question-id>/gu,
-      ),
-    ].at(-1)?.[1],
   };
 }
 
@@ -892,16 +875,6 @@ function applyReplayVariablesToString(value: string, variables: ReplayVariables)
   }
   if (variables.latestAutomationId !== undefined) {
     resolved = resolved.split(LATEST_AUTOMATION_ID_REPLAY_TOKEN).join(variables.latestAutomationId);
-  }
-  if (variables.latestWorkflowRunId !== undefined) {
-    resolved = resolved
-      .split(LATEST_WORKFLOW_RUN_ID_REPLAY_TOKEN)
-      .join(variables.latestWorkflowRunId);
-  }
-  if (variables.latestWorkflowQuestionId !== undefined) {
-    resolved = resolved
-      .split(LATEST_WORKFLOW_QUESTION_ID_REPLAY_TOKEN)
-      .join(variables.latestWorkflowQuestionId);
   }
   if (variables.browserFixtureUrl !== undefined) {
     resolved = resolved.split(BROWSER_FIXTURE_URL_REPLAY_TOKEN).join(variables.browserFixtureUrl);

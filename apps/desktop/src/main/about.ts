@@ -54,10 +54,8 @@ interface AboutSnapshotOptions {
 }
 
 const ABOUT_APPLICATION_NAME = "LING";
-// 自定义 About 内容本体是 256x280；原生窗口如果同尺寸会让内容贴满透明窗口边界。
-// 这里给 BrowserWindow 额外留出背景呼吸空间，避免正式 About 看起来比 demo 更局促。
-const ABOUT_WINDOW_WIDTH = 256;
-const ABOUT_WINDOW_HEIGHT = 312;
+const ABOUT_WINDOW_WIDTH = 304;
+const ABOUT_WINDOW_HEIGHT = 260;
 // 关于窗口只内置中英；其它界面语言用英文（以前回退 DEFAULT_LOCALE 会显示中文）。
 const ABOUT_MESSAGES: Record<
   "zh-CN" | "en-US",
@@ -70,7 +68,7 @@ const ABOUT_MESSAGES: Record<
   }
 > = {
   "zh-CN": {
-    aboutTitle: "关于灵创",
+    aboutTitle: "关于 LING",
     versionLabel: "版本",
     okButtonLabel: "确定",
     optimizedForAppleSilicon: "已针对 Apple Silicon 优化。",
@@ -78,7 +76,7 @@ const ABOUT_MESSAGES: Record<
   },
   "en-US": {
     aboutTitle: "About LING",
-    versionLabel: "version",
+    versionLabel: "Version",
     okButtonLabel: "OK",
     optimizedForAppleSilicon: "Optimized for Apple Silicon.",
     copyright: (year) => `Copyright © ${year} LING.`,
@@ -239,7 +237,8 @@ export async function showAboutDialog(
 ): Promise<MessageBoxReturnValue> {
   const { app, BrowserWindow } = await import("electron");
   const snapshot = createAboutSnapshot({
-    appVersion: app.getVersion(),
+    // 开发时桌面包没有独立版本号，Electron 会返回自身版本，须使用构建注入的产品版本。
+    appVersion: app.isPackaged ? app.getVersion() : LING_VERSION,
     buildMetadata: readBuildMetadata(),
   });
   const aboutMessages = getAboutMessages(locale);
@@ -275,9 +274,6 @@ export async function showAboutDialog(
     `data:text/html;charset=utf-8,${encodeURIComponent(
       createCustomAboutDialogHtml({
         applicationName: ABOUT_APPLICATION_NAME,
-        iconDataUrl: existsSync(iconPath)
-          ? `data:image/png;base64,${readFileSync(iconPath).toString("base64")}`
-          : undefined,
         appVersion: snapshot.appVersion,
         copyright: formatAboutCopyright(undefined, locale),
         optimizationLine: formatAboutOptimizationLine(snapshot, locale),

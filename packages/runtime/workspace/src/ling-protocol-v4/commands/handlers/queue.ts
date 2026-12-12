@@ -166,7 +166,7 @@ async function editQueueItem(
     host.deleteQueuedTurnExecution?.(record.app.sessionId, queueItem.sourceCommandId);
   }
   // 编辑提交同时解锁；冻结的若是队首，需要重评自动续跑。
-  await host.afterLegacyStateMutation?.(record, "queue_item_edited");
+  await host.onSessionMutation?.(record, "queue_item_edited");
   return undefined;
 }
 
@@ -234,7 +234,7 @@ async function releaseQueueItemEdit(
   const released = await record.app.releaseQueueItemEdit(payload.queueItemId);
   if (!released) throw new V4CommandNoopError("queue.editLockMissing");
   // 冻结的可能正是队首：解锁后必须重评自动续跑，否则空闲会话会一直停在这里。
-  await host.afterLegacyStateMutation?.(record, "queue_edit_lock_released");
+  await host.onSessionMutation?.(record, "queue_edit_lock_released");
   return undefined;
 }
 
@@ -268,7 +268,7 @@ async function setAutoDrain(
   if (payload.autoDrain) {
     // 不能只翻授权位：idle 暂停队列没有 active turn 可替它启动队首。复用 CLI
     // 权威 ready hook，busy 时只武装，idle 时立即按 sendQueuedNow 原子路径提升。
-    await host.afterLegacyStateMutation?.(record, "queue_auto_drain_resumed");
+    await host.onSessionMutation?.(record, "queue_auto_drain_resumed");
   }
   return undefined;
 }
@@ -480,7 +480,7 @@ async function sendQueuedNow(
       // no-op compact 可能在 promoting 项删除前就完成；它的 ready hook 此时看见的
       // 仍是 dispatch=promoting，无法继续消费下一条 typed intent。删除后再过一次 mutation
       // 边界可关闭这个竞态；正常慢 compact 因 active controller 存在不会重复 drain。
-      await host.afterLegacyStateMutation?.(record, "queue_compact_promoted");
+      await host.onSessionMutation?.(record, "queue_compact_promoted");
     }
     return undefined;
   } finally {

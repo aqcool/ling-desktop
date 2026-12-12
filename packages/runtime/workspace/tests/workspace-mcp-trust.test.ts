@@ -455,7 +455,8 @@ it("reconcile 期间调用工作区 server，等它重新连接后执行", async
   const raw = createMcpAdapter();
   raw.connectConfiguredServers = async (servers) => {
     // 与租约相同：不在新集合里的 server 立即释放，握手结束后才连上。
-    for (const name of [...connected]) if (!Object.hasOwn(servers, name)) connected.delete(name);
+    for (const name of Array.from(connected))
+      if (!Object.hasOwn(servers, name)) connected.delete(name);
     if (Object.hasOwn(servers, "slow")) reconcileStarted.resolve();
     await handshake;
     for (const name of Object.keys(servers)) connected.add(name);
@@ -670,10 +671,7 @@ it.each(["environment", "windows-command", "isolation"])(
 
 it("空项目 MCP map 使用 fallback；坏邻项不阻止有效声明审核", async () => {
   const f = await fixture();
-  await writeFile(
-    join(f.workspace, ".ling/config.json"),
-    JSON.stringify({ mcp: { servers: {} } }),
-  );
+  await writeFile(join(f.workspace, ".ling/config.json"), JSON.stringify({ mcp: { servers: {} } }));
   await mkdir(join(f.workspace, ".agents"));
   const { source: _source, ...config } = f.config;
   await writeFile(
@@ -838,7 +836,7 @@ it("准入事件发布串行，授权后的刷新不会被旧 pending 结果覆�
 });
 
 import type { ConfigResult } from "@ling/adapters/config";
-import type { AgentRuntimeConfig } from "@ling/session-runtime";
+import type { SessionConfig } from "@ling/session-runtime";
 import type { Logger, PluginLoadOutcome } from "@ling/contracts";
 import { createAppMcpConfigurationSource } from "../src/app/dynamic-mcp-config.js";
 
@@ -848,7 +846,7 @@ async function connectSessionSnapshot(f: Awaited<ReturnType<typeof fixture>>) {
   const source = await createAppMcpConfigurationSource({
     options: { env: {}, skipUserConfig: true, pluginStorageRoot: join(f.root, "plugins") },
     configResult,
-    runtimeFeatures: {} as AgentRuntimeConfig["runtimeFeatures"],
+    runtimeFeatures: {} as SessionConfig["runtimeFeatures"],
     pluginOutcome: { plugins: [] } as unknown as PluginLoadOutcome,
     builtInMcpServers: {},
     cliStorageRoot: join(f.root, "user-data"),

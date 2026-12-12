@@ -17,18 +17,20 @@ import { toast } from "@/components/ui/toast.js";
 import { useConfirmDialogStore } from "@/store/confirmDialogStore.js";
 import { TID_V4_COMPOSER_EDIT_SWITCH_DIALOG } from "@ling/shared/test-ids";
 import { logger } from "@/logger.js";
-import { v4QueuedCommandText } from "@/v4/slashCommands.js";
-import { splitUserInputEpilogue } from "@/v4/ConversationUserInputEpilogue.js";
-import { parseComposerPromptContexts } from "@/v4/composer/composerPromptContexts.js";
-import { persistV4ComposerDraft, type V4ComposerDraft } from "@/v4/composer/composerDraftStore.js";
+import { queuedCommandText } from "@/composer/slashCommands.js";
+import { parseComposerPromptContexts } from "@/composer/composerPromptContexts.js";
+import { persistComposerDraft, type ComposerDraft } from "@/sessions/composerDraftStore.js";
 import {
   replaceComposerAttachmentsForScope,
   setComposerAttachmentPreviewUrlForScope,
-} from "@/v4/composer/useComposerAttachments.js";
-import type { ConversationAttachmentReadParams, ConversationTransport } from "@/v4/transport.js";
-import { seedCodeCommentContextsForScope } from "@/v4/composer/useCodeCommentContexts.js";
-import { seedWebElementContextsForScope } from "@/v4/composer/useWebElementContexts.js";
-import { seedPptxElementReferencesForScope } from "@/v4/composer/usePptxElementReferences.js";
+} from "@/composer/useComposerAttachments.js";
+import type {
+  ConversationAttachmentReadParams,
+  ConversationTransport,
+} from "@/transport/transport.js";
+import { seedCodeCommentContextsForScope } from "@/composer/useCodeCommentContexts.js";
+import { seedWebElementContextsForScope } from "@/composer/useWebElementContexts.js";
+import { seedPptxElementReferencesForScope } from "@/composer/usePptxElementReferences.js";
 import { composerEditSessionKey } from "./contract.js";
 import { ensureEditorIdentity, useEditorIdentity } from "./editorIdentity.js";
 import type {
@@ -48,7 +50,7 @@ type DispatchCommand = (
   sessionId: string,
 ) => Promise<CommandAck>;
 
-type DraftConfig = Pick<V4ComposerDraft, "mode" | "planEnabled" | "modelSelection">;
+type DraftConfig = Pick<ComposerDraft, "mode" | "planEnabled" | "modelSelection">;
 
 interface EditContent {
   inputKind: "sendText" | "sendGoalCommand";
@@ -123,7 +125,7 @@ function createEnterEditScope({
       workspaceIdentity,
     });
     const visibleText = parsed.visibleContent;
-    persistV4ComposerDraft(workspacePath, workspaceIdentity, scopeId, {
+    persistComposerDraft(workspacePath, workspaceIdentity, scopeId, {
       text: visibleText,
       ...content.config,
     });
@@ -415,7 +417,7 @@ export function useComposerEditMode(params: {
       const row = current?.rows.window.find((candidate) => candidate.rowId === target.rowId);
       if (!row || row.kind !== "userInput" || !row.actions?.canEdit || !row.entityId) return;
       const entityId = row.entityId;
-      const { body } = splitUserInputEpilogue(row.text, row.epilogueStart);
+      const body = row.text;
       runWithSwitchGuard(() => {
         releaseCurrentQueueLock();
         enterEditScope(
@@ -485,7 +487,7 @@ export function useComposerEditMode(params: {
             { kind: "queueItem", queueItemId },
             {
               inputKind: source.kind === "sendGoalCommand" ? "sendGoalCommand" : "sendText",
-              text: v4QueuedCommandText(
+              text: queuedCommandText(
                 source.kind === "sendGoalCommand" ? "sendGoalCommand" : "sendText",
                 source.text,
               ),

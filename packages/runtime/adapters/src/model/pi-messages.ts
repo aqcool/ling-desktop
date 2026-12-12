@@ -1,6 +1,6 @@
 import { orderedAssistantItems } from "./transform.js";
 import { ModelErrorCode, markUnparsedToolInput } from "@ling/contracts";
-import { AiSdkModelAdapterError } from "./errors.js";
+import { PiModelAdapterError } from "./errors.js";
 import type {
   Api,
   AssistantMessage,
@@ -88,7 +88,7 @@ const openAIReasoning = z.object({
 });
 function toolName(name: unknown, id: unknown, api: Api) {
   if (typeof name !== "string" || typeof id !== "string" || !id.trim())
-    throw new AiSdkModelAdapterError(
+    throw new PiModelAdapterError(
       ModelErrorCode.InvalidModelRequest,
       "Tool model messages require toolCallId and toolName",
     );

@@ -46,6 +46,19 @@ describe("chat input mention navigation", () => {
     await clearAppData();
   });
 
+  it("previews the local microphone without changing the draft", async () => {
+    await waitForDefaultWorkspaceReady(30000);
+    const composer = $('[data-ai-chat-composer="stacked"]');
+    await composer.waitForDisplayed();
+    const text = await getComposerText();
+    const mic = composer.$("[data-voice-preview]");
+    await mic.click();
+    await composer.$('[role="timer"]').waitForDisplayed();
+    await browser.keys("Escape");
+    await composer.$('[role="timer"]').waitForExist({ reverse: true });
+    expect(await getComposerText()).toBe(text);
+  });
+
   it("keeps a file mention when typing after Option+ArrowRight moves across it", async () => {
     await waitForDefaultWorkspaceReady(30000);
     await setChatInputFileMentionState();

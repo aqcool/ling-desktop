@@ -75,7 +75,7 @@ describe("会话区首发和完成态 E2E", () => {
         getE2EAppDataPaths().storageRoot,
         "cli",
         "db",
-        "db.sqlite.pi-sessions",
+        "catalog.sqlite.pi-sessions",
         `${firstSnapshot.sessionId}.jsonl`,
       ),
       "utf8",

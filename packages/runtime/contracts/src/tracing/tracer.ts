@@ -18,10 +18,7 @@ export interface TraceContext {
   parentSpanId?: string;
   parentId?: string;
   sessionId?: SessionId;
-  /**
-   * Top-level session that spawned this one (subagent, workflow actor); absent on a top-level
-   * session. Set where a child session is spawned and inherited by every child context below it.
-   */
+
   rootSessionId?: SessionId;
   turnId?: TurnId;
   attributes?: Record<string, string | number | boolean>;

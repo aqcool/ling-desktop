@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { rm } from "node:fs/promises";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -159,7 +159,9 @@ describe("node_repl MCP server", () => {
       expect(text).toMatch(/^Browser Use and Computer Use only\./);
       expect(text).toContain("runs unsandboxed with the Ling agent's privileges");
       expect(text).toContain("skips Bash's dangerous-command approval");
-      expect(text).toContain("never use it for shell, file, package inspection, or data processing work");
+      expect(text).toContain(
+        "never use it for shell, file, package inspection, or data processing work",
+      );
       expect(text).not.toContain("start processes");
       expect(text).not.toContain("Import only");
       expect(text).not.toContain("bare package specifiers");
@@ -528,7 +530,9 @@ describe("node_repl MCP server", () => {
       },
       ledgerFacts(),
     );
-    expect(forgedRun._meta).not.toHaveProperty(LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY);
+    expect(forgedRun._meta).not.toHaveProperty(
+      LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY,
+    );
   });
 
   it("maps browser screenshot metadata to final content indices after ordering images", () => {
@@ -561,7 +565,10 @@ describe("node_repl MCP server", () => {
         responseMeta: {
           [CUA_APP_ASSOCIATIONS_META_KEY]: {
             schemaVersion: 1,
-            primary: { appKey: "darwin:com.apple.systempreferences", displayName: "System Settings" },
+            primary: {
+              appKey: "darwin:com.apple.systempreferences",
+              displayName: "System Settings",
+            },
           },
         },
       },
@@ -599,19 +606,22 @@ describe("node_repl MCP server", () => {
   });
 
   it("maps screenshot indices to their real content positions when only some images are screenshots", () => {
-    const result = toMcpRunResult({
-      logs: "",
-      images: [
-        { base64: "AAAA", mimeType: "image/png" },
-        { base64: "BBBB", mimeType: "image/png" },
-        { base64: "CCCC", mimeType: "image/png" },
-      ],
-    }, ledgerFacts({
-      browserScreenshots: [
-        { base64: "AAAA", mimeType: "image/png" },
-        { base64: "CCCC", mimeType: "image/png" },
-      ],
-    }));
+    const result = toMcpRunResult(
+      {
+        logs: "",
+        images: [
+          { base64: "AAAA", mimeType: "image/png" },
+          { base64: "BBBB", mimeType: "image/png" },
+          { base64: "CCCC", mimeType: "image/png" },
+        ],
+      },
+      ledgerFacts({
+        browserScreenshots: [
+          { base64: "AAAA", mimeType: "image/png" },
+          { base64: "CCCC", mimeType: "image/png" },
+        ],
+      }),
+    );
 
     expect(result._meta).toMatchObject({
       [LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY]: [0, 2],

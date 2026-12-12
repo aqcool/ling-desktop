@@ -49,8 +49,6 @@ const LING_PLUGIN_MANIFEST_PATH = join(".ling-plugin", "plugin.json");
 const CLAUDE_PLUGIN_MANIFEST_PATH = join(".claude-plugin", "plugin.json");
 const CODEX_PLUGIN_MANIFEST_PATH = join(".codex-plugin", "plugin.json");
 
-/** 对齐 packages/runtime/adapters/src/skills/index.ts:19 */
-const MAX_DESCRIPTION_LENGTH = 1024;
 function resolveUserHomeDir() {
   const envHome = process.env.HOME?.trim() || process.env.USERPROFILE?.trim();
   return envHome && envHome.length > 0 ? envHome : homedir();
@@ -639,9 +637,7 @@ function readBooleanRecord(value: unknown): Record<string, boolean> {
 
 function readStorageDirFromConfig(config: Record<string, unknown>): string {
   const storage = isObjectRecord(config.storage) ? config.storage : {};
-  return typeof storage.dir === "string" && storage.dir.trim().length > 0
-    ? storage.dir
-    : "~/.ling";
+  return typeof storage.dir === "string" && storage.dir.trim().length > 0 ? storage.dir : "~/.ling";
 }
 
 function resolveConfigPath(path: string): string {
@@ -940,18 +936,8 @@ async function discoverSkills(params: {
         continue;
       }
 
+      // 第三方技能可能包含较长的折叠描述，按长度跳过会导致整个技能从目录消失。
       const description = parsed.hasFrontmatter ? parsed.description.trim() : "";
-      if (description.length > MAX_DESCRIPTION_LENGTH) {
-        diagnostics.push({
-          code: "skill_description_too_long",
-          severity: "error",
-          message: `Skill description is too long (>${MAX_DESCRIPTION_LENGTH}): ${resolvedName}`,
-          path: skillPath,
-          skillName: resolvedName,
-        });
-        continue;
-      }
-
       // frontmatter 扩展字段通常来自不同 skill 生态的元信息。
       // 这些字段不影响 Ling 读取 name/description，继续报 warning 只会制造无操作价值的噪音。
 
@@ -1253,5 +1239,4 @@ export function createSkillsService(options?: SkillsServiceOptions): ISkillsServ
 export const __INTERNAL__ = {
   discoverSkills,
   readFrontmatter,
-  MAX_DESCRIPTION_LENGTH,
 };

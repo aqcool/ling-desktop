@@ -43,7 +43,7 @@ const customAppDataDir = join(customDataBaseDir, ".ling", "v2");
 const oldTasksIndex = join(paths.appDataDir, "tasks-index.sqlite");
 const customTasksIndex = join(customAppDataDir, "tasks-index.sqlite");
 const bootstrapSettingsFile = join(paths.appDataDir, "setting.json");
-const cliDatabase = join(paths.homeDir, ".ling", "cli", "db", "db.sqlite");
+const cliDatabase = join(paths.homeDir, ".ling", "cli", "db", "catalog.sqlite");
 const customCliRoot = join(customDataBaseDir, ".ling", "cli");
 const projectCanary = join(paths.workspace, ".ling", "e2e-cdd01-project-canary.txt");
 

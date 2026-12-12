@@ -9,7 +9,7 @@ import { PlatformProvider } from "@/hooks/usePlatform.js";
 import { ServiceProvider } from "@/hooks/useServices.js";
 import { LingIntlProvider, useLingIntl } from "@/i18n/IntlProvider.js";
 import { SubagentReasoningField } from "@/settings/SubagentReasoningField.js";
-import { useToolbarShortcutBindings } from "@/v4/composer/toolbarShortcuts.js";
+import { useToolbarShortcutBindings } from "@/composer/toolbarShortcuts.js";
 import "@/styles.css";
 
 const params = new URLSearchParams(location.search);

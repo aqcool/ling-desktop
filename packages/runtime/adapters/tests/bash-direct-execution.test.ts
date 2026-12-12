@@ -592,9 +592,9 @@ describe.each(shells)("temporary Bash output $display.name", (shell) => {
         ready = resolve;
       });
       const original = BashFileOutput.prototype.prepare;
-      let file!: BashFileOutput;
+      const prepared: { file?: BashFileOutput } = {};
       vi.spyOn(BashFileOutput.prototype, "prepare").mockImplementation(async function () {
-        file = this;
+        prepared.file = this;
         await original.call(this);
         ready();
         await gate;
@@ -621,6 +621,8 @@ describe.each(shells)("temporary Bash output $display.name", (shell) => {
       expect(await running).toMatchObject({ kind: "foreground", result: { status: "cancelled" } });
       await closing;
       expect(events.some((event) => event.type === "started")).toBe(false);
+      const file = prepared.file;
+      if (!file) throw new Error("prepare was not called");
       expect(file.fd).toBeUndefined();
       await expect(fsPromises.stat(file.path)).rejects.toMatchObject({ code: "ENOENT" });
     },

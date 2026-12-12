@@ -3,11 +3,12 @@ import type {
   ExecutionShellSelection,
   Model,
   ModelToolContract,
-  ToolCall,
+  ToolCallId,
+  ToolDependency,
   ToolExecutionResult,
   TraceContext,
 } from "../deps.js";
-import type {  ModelApiOperation } from "@ling/contracts";
+import type { ModelApiOperation } from "@ling/contracts";
 import {
   PermissionService,
   createDenyPermissionBroker,
@@ -17,9 +18,9 @@ import {
 } from "../deps.js";
 import type { RuntimeMessageEntry } from "../../agent/message-history.js";
 import type { ReadFileStateMap } from "../../tool/types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { getSessionShellSelectionFromConfig } from "../methods/session-shell-environment.js";
-import { scheduleTools } from "../methods/tools.js";
+import { ToolScheduler } from "../../tool/scheduler.js";
 import { prepareRuntimeProviderRequest } from "./runtime-provider-request-messages.js";
 import { createRefreshRuntimeHeadersBeforeModelAttempt } from "../methods/model-runtime-headers.js";
 import { createRuntimeModel, withModelInvocationContext } from "../methods/runtime-model.js";
@@ -29,7 +30,7 @@ export interface ProjectMemoryAgentContext {
   bashShellSelection: ExecutionShellSelection | undefined;
   memoryRoot: string;
   providerEntries: readonly RuntimeMessageEntry[];
-  midConversationSystem: AgentRuntimeInternal["config"]["midConversationSystem"];
+  midConversationSystem: SessionContext["config"]["midConversationSystem"];
   model: Model;
   operation: ModelApiOperation;
   readFileState: ReadFileStateMap;
@@ -40,7 +41,7 @@ export interface ProjectMemoryAgentContext {
 }
 
 export function captureProjectMemoryAgentContext(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: {
     memoryRoot: string;
     /** Extraction 继承产生该工作的 Turn Model。 */
@@ -119,17 +120,38 @@ export function renderProjectMemoryAgentRequest(
   ).request;
 }
 
-/** Memory Agent 的工具按 Main 的调度执行：concurrentSafe 的并行，其余按顺序。 */
+/** 项目记忆后台任务单独调度工具：concurrentSafe 的并行，其余按顺序。 */
 export function createProjectMemoryAgentToolRunner(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   context: ProjectMemoryAgentContext,
 ) {
+  const scheduler = new ToolScheduler({
+    maxConcurrency: runtime.config.toolConcurrency?.maxConcurrency,
+  });
   const executor = createProjectMemoryAgentToolExecutor(runtime, context);
   return async (
     toolCalls: ExecutableToolCall[],
     options: { abortSignal?: AbortSignal },
   ): Promise<ToolExecutionResult[]> => {
-    const schedule = await scheduleTools.call(runtime, toolCalls as ToolCall[]);
+    const dependencies: ToolDependency[] = toolCalls.map((tc) => {
+      const entry = runtime.registry.get(tc.name);
+      const metadata = entry?.metadata;
+      const sideEffectScope = entry?.permission?.sideEffectScope ?? metadata?.sideEffectScope;
+      return {
+        toolCallId: tc.id as ToolCallId,
+        toolName: tc.name,
+        dependsOn: [],
+        readOnly:
+          metadata?.readOnly === undefined
+            ? undefined
+            : metadata.readOnly && sideEffectScope === "none",
+        destructive: metadata?.destructive,
+        concurrentSafe: metadata?.concurrentSafe,
+        sideEffectScope,
+      };
+    });
+
+    const schedule = scheduler.schedule(dependencies);
     const run = executor.executeSchedule(toolCalls, schedule, {
       signal: options.abortSignal,
       traceContext: context.traceContext,
@@ -142,7 +164,7 @@ export function createProjectMemoryAgentToolRunner(
 }
 
 function createProjectMemoryAgentToolExecutor(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   context: ProjectMemoryAgentContext,
 ) {
   return createToolExecutor({

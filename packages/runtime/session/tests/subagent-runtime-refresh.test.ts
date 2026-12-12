@@ -9,7 +9,6 @@ import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import { createRecordingSubagentSessionStore } from "./subagent-test-store.js";
-import { TurnPhase } from "../src/agent/turn-state.js";
 import {
   createTurnAgentDefinitions,
   type AgentDefinitionsSnapshot,
@@ -265,7 +264,7 @@ describe("subagent turn snapshot", () => {
       (event) => event.type === SessionEventType.TurnError,
     );
     expect(failed).toHaveLength(1);
-    expect(failed[0]!.payload).toMatchObject({ turnPhase: TurnPhase.ProcessingInput });
+    expect(failed[0]!.payload).toMatchObject({ turnPhase: "target_accounting" });
     expect(JSON.stringify(failed[0]!.payload)).toContain("config unavailable");
     await runtime.executeTurn("second");
     expect(children).toBe(1);

@@ -49,6 +49,9 @@ describe("本地项目原生多目录选择", () => {
       );
     const previousOrder = await readProjectOrder();
     expect(previousOrder.length).toBeGreaterThan(0);
+    if (!(await $$('[data-testid="project-section"] [data-project-id]').length)) {
+      await $('[data-testid="virtual-project-add"]').waitForDisplayed();
+    }
     await $('[data-testid="project-section"]').moveTo();
     await $('[data-testid="virtual-project-add"]').click();
     await $('[data-testid="virtual-project-name"]').setValue("E2E_NATIVE_PROJECT_PICKER");

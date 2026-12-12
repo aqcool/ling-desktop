@@ -5,7 +5,6 @@ import {
   SERVICE_AUTHORITY_MODE_ENV,
   LING_APP_VERSION_ENV,
   LING_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
-  LING_DYNAMIC_WORKFLOW_MODE_ENV,
   formatLogPrefix,
   LING_REMOTE_HTTP_PROXY_ENV_KEY,
   LING_REMOTE_NO_PROXY_ENV_KEY,
@@ -73,7 +72,6 @@ const REMOTE_RUNTIME_ENV_KEYS = [
   LING_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
   // 同上：本地覆盖由 Desktop Main 按构建档位写定（buildHostProcessEnv），
   // 透传后 SSH/WSL/Docker 远端 Host 与本地 Host 得到同一档位。
-  LING_DYNAMIC_WORKFLOW_MODE_ENV,
 ] as const;
 
 export type RemoteRuntimeEnvKey = (typeof REMOTE_RUNTIME_ENV_KEYS)[number];

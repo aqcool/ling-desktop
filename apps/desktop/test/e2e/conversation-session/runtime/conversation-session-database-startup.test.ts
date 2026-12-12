@@ -16,11 +16,11 @@ describe("global database migration startup gate", () => {
     await clearAppData();
   });
 
-  it("旧库被另一连接占用时持续显示等待；窗口 reload 不放行；COMMIT 后迁移并进入", async function () {
+  it("目录库被另一连接占用时持续显示等待；窗口 reload 不放行；COMMIT 后迁移并进入", async function () {
     this.timeout(180_000);
     await prepareV4ConversationE2E();
     await quitElectronAppGracefully();
-    const dbPath = join(getE2EAppDataPaths().storageRoot, "cli", "db", "db.sqlite");
+    const dbPath = join(getE2EAppDataPaths().storageRoot, "cli", "db", "catalog.sqlite");
     const db = new DatabaseSync(dbPath);
     try {
       db.exec("PRAGMA foreign_keys=ON");
@@ -36,29 +36,9 @@ describe("global database migration startup gate", () => {
         1,
         2,
       );
-      db.prepare(
-        "INSERT INTO message(id,session_id,time_created,time_updated,data,sequence) VALUES(?,?,?,?,?,?)",
-      ).run(
-        "E2E_DBSTART_USER",
-        "E2E_DBSTART",
-        1,
-        2,
-        JSON.stringify({
-          role: "user",
-          model: { providerID: "custom", modelID: "fixture", variant: "high" },
-        }),
-        1,
+      db.exec(
+        "DELETE FROM schema_migration WHERE id='0024_session_database_identity'; BEGIN IMMEDIATE",
       );
-      // 只回退本用例要验证的三条迁移。0025_session_permanent_deletion 用裸
-      // create table/create trigger（无 apply 守卫、无 IF NOT EXISTS），在已迁移的库上
-      // 重放会报 "table session_purge already exists"，让启动门永久停在 sql_failed。
-      // 产品契约（shared/src/sqlite-migrations/contract.ts）不要求迁移可重放，
-      // 所以这里按确切的迁移 id 删除，而不是删掉全部 >= '0020'。
-      db.exec(`DELETE FROM schema_migration WHERE id IN (
-        '0020_provider_model_selection',
-        '0021_official_glm_selection',
-        '0022_backfilled_session_reasoning'
-      ); BEGIN IMMEDIATE`);
       await browser.reloadSession();
       await reloadE2EElectronServiceBridge(browser);
       const loading = await $('[data-testid="database-startup-status"]');
@@ -75,7 +55,7 @@ describe("global database migration startup gate", () => {
         "waiting_for_lock",
       );
       if (
-        db.prepare("SELECT 1 FROM schema_migration WHERE id='0020_provider_model_selection'").get()
+        db.prepare("SELECT 1 FROM schema_migration WHERE id='0024_session_database_identity'").get()
       )
         throw new Error("迁移在持锁期间错误完成");
       db.exec("COMMIT");
@@ -87,17 +67,17 @@ describe("global database migration startup gate", () => {
         async () =>
           Boolean(
             db
-              .prepare(
-                "SELECT 1 FROM schema_migration WHERE id='0022_backfilled_session_reasoning'",
-              )
+              .prepare("SELECT 1 FROM schema_migration WHERE id='0024_session_database_identity'")
               .get(),
           ),
         { timeout: 30_000 },
       );
-      const row = db.prepare("SELECT data FROM message WHERE id='E2E_DBSTART_USER'").get();
-      const data = JSON.parse(String(row?.data));
-      if (data.model?.providerID !== "custom" || data.modelSelection?.modelId !== "fixture")
-        throw new Error("迁移未保留旧字段或生成新选择");
+      expect(db.prepare("SELECT id FROM session WHERE id='E2E_DBSTART'").get()?.id).toBe(
+        "E2E_DBSTART",
+      );
+      expect(
+        db.prepare("SELECT name FROM sqlite_schema WHERE name IN ('message','part')").all(),
+      ).toEqual([]);
     } finally {
       if (db.isTransaction) db.exec("ROLLBACK");
       db.close();

@@ -66,7 +66,6 @@ import type {
   ManualClaimPlanClaimResult,
   ManualClaimPlanPreviewSnapshot,
   LingModelContextBudgetStrategy,
-  DynamicWorkflowClientConfig,
 } from "@ling/shared";
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
@@ -78,11 +77,6 @@ import {
   resolveZaiBusinessBaseUrl,
   LING_VERSION,
   DEFAULT_LING_MODEL_CONTEXT_BUDGET_STRATEGY,
-  createDynamicWorkflowClientConfig,
-  normalizeDynamicWorkflowMode,
-  resolveDynamicWorkflowClientConfig,
-  DYNAMIC_WORKFLOW_MODE_ON_FETCH_FAILURE,
-  LING_DYNAMIC_WORKFLOW_MODE_ENV,
 } from "@ling/shared";
 import type { ICredentialService } from "../credential/credential.js";
 import { readApiJson } from "../providers/api/apiJson.js";
@@ -168,11 +162,6 @@ interface LingClientConfigEnvelope {
           startPlanPreview?: StartPlanPreviewConfig | null;
           modelContextBudget?: {
             strategy?: unknown;
-          } | null;
-          // 动态工作流灰度：mode 的取值域由
-          // shared 的 normalizeDynamicWorkflowMode 裁决，这里保持 unknown，不在类型层假设服务端合法。
-          dynamicWorkflow?: {
-            mode?: unknown;
           } | null;
         })
       | null;
@@ -399,43 +388,6 @@ export class BigModelCodingPlanSubscriptionProvider {
         }),
       },
     };
-  }
-
-  /**
-   * 动态工作流灰度快照：复用
-   * client/configs，零新增请求。三条边界：
-   *   1. 本地覆盖（LING_DYNAMIC_WORKFLOW_MODE）在任何网络动作之前裁决，命中即返回——
-   *      preview 构建和开发者手测因此不受 1h 快照与首次 Host 竞态影响；
-   *   2. forceRefresh 清掉快照后重拉（灰度翻转最长 1h 不可见）；
-   *   3. 请求失败按需加载：返回 default（onDemand）并 warn，绝不把异常抛给调用方——
-   *      调用方在 session create/client 就绪路径上，灰度读失败不能阻断普通聊天。
-   */
-  async getDynamicWorkflowClientConfig(options?: {
-    forceRefresh?: boolean;
-  }): Promise<DynamicWorkflowClientConfig> {
-    // 覆盖合法即短路：判据（normalize）与快照构造（resolve）都留在 shared，这里不复述取值域。
-    if (normalizeDynamicWorkflowMode(process.env[LING_DYNAMIC_WORKFLOW_MODE_ENV])) {
-      return resolveDynamicWorkflowClientConfig({ remote: undefined, env: process.env });
-    }
-    if (options?.forceRefresh) {
-      this.clientConfigSnapshot = null;
-      this.clientConfigSnapshotExpiresAt = 0;
-    }
-    try {
-      const payload = await this.getClientConfigs();
-      return resolveDynamicWorkflowClientConfig({
-        remote: payload.data?.configs?.dynamicWorkflow,
-        env: process.env,
-      });
-    } catch (error) {
-      // 请求失败（断网、HTTP 报错、远程设备连不上服务端）不代表服务端要关闭，按需加载提供：
-      // 入口都在，十个工作流工具推迟到 /workflow 才注册（alwaysOn 每个新会话首轮就注册，太占上下文）。
-      // 过去这里按 disabled 处理，离线启动时界面没有工作流入口。key 缺失仍走上面的 resolve → disabled。
-      log.warn(undefined, "动态工作流灰度配置读取失败，按需加载处理", {
-        errorMessage: error instanceof Error ? error.message : String(error),
-      });
-      return createDynamicWorkflowClientConfig(DYNAMIC_WORKFLOW_MODE_ON_FETCH_FAILURE, "default");
-    }
   }
 
   async getModelContextBudgetStrategy(): Promise<LingModelContextBudgetStrategy> {

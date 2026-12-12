@@ -1,10 +1,10 @@
 import { createMessageId, traceContextToLogContext } from "../deps.js";
 import type { TraceContext } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { ActiveTurnSteeringState } from "../types.js";
 
 export async function recordGoalStateChangeReminder(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: {
     text: string;
     traceContext?: TraceContext;
@@ -33,7 +33,7 @@ export function openGoalStateChangeReminderDeferral(
 }
 
 export async function closeGoalStateChangeReminderDeferral(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   activeTurn: ActiveTurnSteeringState | undefined,
   traceContext: TraceContext,
 ): Promise<void> {
@@ -62,7 +62,7 @@ export async function closeGoalStateChangeReminderDeferral(
 }
 
 async function materializeGoalStateChangeReminder(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   text: string,
   traceContext: TraceContext,
 ): Promise<void> {

@@ -12,8 +12,6 @@ import type { Logger, PluginMetadata } from "@ling/contracts";
 import {
   createPluginAgentStateId,
   parsePluginSubagentModelSelectionOverrides,
-  modelSelectionSchema,
-  type BuiltInSubagentModelSelectionOverrides,
   type PluginSubagentModelSelectionOverrides,
 } from "@ling/shared";
 
@@ -25,7 +23,6 @@ interface LoadLingAgentProfilesInput {
 }
 
 interface LoadLingAgentProfilesResult {
-  builtInModelSelectionOverrides: BuiltInSubagentModelSelectionOverrides;
   pluginAgentModelSelectionOverrides: PluginSubagentModelSelectionOverrides;
   diagnostics: AgentProfileParseDiagnostic[];
   profiles: AgentProfile[];
@@ -44,8 +41,6 @@ interface ParsedPluginAgentProfile {
   plugin: PluginMetadata;
   profile: AgentProfile;
 }
-
-const RESERVED_AGENT_NAMES = new Set(["general-purpose", "Explore"]);
 
 export async function loadLingAgentProfiles(
   input: LoadLingAgentProfilesInput,
@@ -136,10 +131,7 @@ export function resolvePluginAgentProfiles(
 ): LoadLingAgentProfilesResult {
   const diagnostics = [...templates.diagnostics];
   const parsedProfiles = templates.profiles;
-  const reservedProfileNames = new Set([
-    ...RESERVED_AGENT_NAMES,
-    ...(input.reservedProfileNames ?? []),
-  ]);
+  const reservedProfileNames = new Set(input.reservedProfileNames ?? []);
   const bareNameCounts = countBareProfileNames(parsedProfiles);
   const profiles: AgentProfile[] = [];
   for (const parsed of parsedProfiles) {
@@ -177,7 +169,6 @@ export function resolvePluginAgentProfiles(
   });
 
   return {
-    builtInModelSelectionOverrides: {},
     pluginAgentModelSelectionOverrides: {},
     diagnostics,
     profiles,
@@ -236,10 +227,6 @@ function namespacePluginAgentProfile(parsed: ParsedPluginAgentProfile): AgentPro
   };
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function countBareProfileNames(
   parsedProfiles: readonly ParsedPluginAgentProfile[],
 ): Map<string, number> {
@@ -252,23 +239,18 @@ function countBareProfileNames(
 }
 
 async function readAgentState(storageRoot: string): Promise<{
-  builtInModelSelectionOverrides: BuiltInSubagentModelSelectionOverrides;
   pluginAgentModelSelectionOverrides: PluginSubagentModelSelectionOverrides;
   disabledAgentIds: Set<string>;
 }> {
   try {
     const raw = await readFile(join(storageRoot, "v2", "agents-state.json"), "utf8");
     const parsed = JSON.parse(raw) as {
-      builtInModelSelectionOverrides?: unknown;
       pluginAgentModelSelectionOverrides?: unknown;
       disabledAgentIds?: unknown;
     };
     return {
       pluginAgentModelSelectionOverrides: parsePluginSubagentModelSelectionOverrides(
         parsed.pluginAgentModelSelectionOverrides,
-      ),
-      builtInModelSelectionOverrides: normalizeBuiltInSelectionOverrides(
-        parsed.builtInModelSelectionOverrides,
       ),
       disabledAgentIds: new Set(
         Array.isArray(parsed.disabledAgentIds)
@@ -280,23 +262,10 @@ async function readAgentState(storageRoot: string): Promise<{
     };
   } catch {
     return {
-      builtInModelSelectionOverrides: {},
       pluginAgentModelSelectionOverrides: {},
       disabledAgentIds: new Set(),
     };
   }
-}
-
-function normalizeBuiltInSelectionOverrides(
-  structured: unknown,
-): BuiltInSubagentModelSelectionOverrides {
-  const result: BuiltInSubagentModelSelectionOverrides = {};
-  const structuredRecord = isRecord(structured) ? structured : {};
-  const generalPurpose = modelSelectionSchema.safeParse(structuredRecord["general-purpose"]);
-  const explore = modelSelectionSchema.safeParse(structuredRecord.Explore);
-  if (generalPurpose.success) result["general-purpose"] = generalPurpose.data;
-  if (explore.success) result.Explore = explore.data;
-  return result;
 }
 
 async function listMarkdownFiles(root: string): Promise<string[]> {

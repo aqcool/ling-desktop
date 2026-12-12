@@ -9,7 +9,6 @@ import { join } from "node:path";
 import {
   CoreErrorType,
   type HttpClientPort,
-  type McpPort,
   type SkillContent,
   type SkillLoadOutcome,
   type SkillPort,
@@ -18,7 +17,6 @@ import {
   SessionEventType,
   type SessionId,
   type SessionEvent,
-  type SessionStorePort,
   createModelId,
   createModelProviderId,
   createSessionEvent,
@@ -32,7 +30,7 @@ import {
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { toMcpToolName } from "../src/mcp/index.js";
 import { PermissionService } from "../src/permission/index.js";
-import { createExploreSubagentPort } from "../src/subagent/runner.js";
+import { createSubagentPort } from "../src/subagent/runner.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import {
   createTestModelFactory,
@@ -107,10 +105,10 @@ describe("Explore subagent", () => {
       const traceId = createTraceId();
       const outputRootDir = await mkdtemp(join(tmpdir(), "ling-subagent-usage-"));
       const normalUsage = { inputTokens: 3, outputTokens: 1, totalTokens: 4 };
-      const port = createExploreSubagentPort({
+      const port = createSubagentPort({
         outputRootDir,
         async emitParentEvent() {},
-        async runExploreAgent(request) {
+        async runSubagent(request) {
           return {
             response: "recovered",
             traceId,
@@ -168,14 +166,14 @@ describe("Explore subagent", () => {
   it("fails a foreground run after the child runner stays inactive", async () => {
     const outputRootDir = await mkdtemp(join(tmpdir(), "ling-subagent-inactive-"));
     const emittedEvents: any[] = [];
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_inactive",
       inactivityTimeoutMs: 20,
       outputRootDir,
       async emitParentEvent(event) {
         emittedEvents.push(event);
       },
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         return new Promise(() => {});
       },
@@ -226,14 +224,14 @@ describe("Explore subagent", () => {
     const outputRootDir = await mkdtemp(join(tmpdir(), "ling-subagent-pre-ready-inactive-"));
     const emittedEvents: SessionEvent[] = [];
     const childStarted = createDeferred<void>();
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_pre_ready_inactive",
       inactivityTimeoutMs: 20,
       outputRootDir,
       async emitParentEvent(event) {
         emittedEvents.push(event);
       },
-      runExploreAgent: async () => {
+      runSubagent: async () => {
         childStarted.resolve();
         return new Promise(() => {});
       },
@@ -280,13 +278,13 @@ describe("Explore subagent", () => {
     const outputRootDir = await mkdtemp(join(tmpdir(), "ling-subagent-abort-"));
     const abortController = new AbortController();
     const emittedEvents: any[] = [];
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_unresponsive",
       outputRootDir,
       async emitParentEvent(event) {
         emittedEvents.push(event);
       },
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         return new Promise(() => {});
       },
@@ -344,13 +342,13 @@ describe("Explore subagent", () => {
     const abortController = new AbortController();
     const emittedEvents: SessionEvent[] = [];
     const childStarted = createDeferred<void>();
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_pre_ready_abort",
       outputRootDir,
       async emitParentEvent(event) {
         emittedEvents.push(event);
       },
-      runExploreAgent: async () => {
+      runSubagent: async () => {
         childStarted.resolve();
         return new Promise(() => {});
       },
@@ -1465,7 +1463,6 @@ describe("Explore subagent", () => {
     const eventStore = createTestSessionEventStore();
     const parentRequests: any[] = [];
     const childRequests: any[] = [];
-    const childObservations: TestModelExecutionObservation[] = [];
     const webFetchProcessingRequests: any[] = [];
     let parentCallCount = 0;
     let childCallCount = 0;
@@ -1501,7 +1498,7 @@ describe("Explore subagent", () => {
         eventStore,
         httpClientPort,
         modelFactory: createTestModelFactory({
-          async generateText(request: any, observation) {
+          async generateText(request: any, _observation) {
             const toolNames = (request.tools ?? []).map((tool: any) => tool.name);
             if (toolNames.includes("Agent")) {
               parentRequests.push(request);
@@ -5088,12 +5085,12 @@ describe("session-owned subagent shutdown", () => {
       const sessionId = createSessionId("owned-close");
       let childSignal: AbortSignal | undefined;
       let runs = 0;
-      const port = createExploreSubagentPort({
+      const port = createSubagentPort({
         outputRootDir,
         autoBackgroundMs: mode === "auto-background" ? 1 : undefined,
         emitParentEvent: async () => undefined,
         enqueueParentTaskNotification: () => undefined,
-        runExploreAgent: async (request, options) => {
+        runSubagent: async (request, options) => {
           if (mode === "resume" && runs++ === 0)
             return { response: "done", events: [], traceId: request.traceContext.traceId };
           childSignal = options?.signal;
@@ -5149,11 +5146,11 @@ describe("session-owned subagent shutdown", () => {
     const outputRootDir = await mkdtemp(join(tmpdir(), "ling-owner-isolation-"));
     const signals: AbortSignal[] = [];
     const makeOwner = () =>
-      createExploreSubagentPort({
+      createSubagentPort({
         outputRootDir,
         emitParentEvent: async () => undefined,
         enqueueParentTaskNotification: () => undefined,
-        runExploreAgent: async (request, options) => {
+        runSubagent: async (request, options) => {
           const signal = options!.signal!;
           signals.push(signal);
           await request.onSessionReady?.();

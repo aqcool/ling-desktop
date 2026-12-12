@@ -1,3 +1,5 @@
+// 帧传输由统一协议包校验，业务 schema 继续由桌面协议定义。
+export { topicWireFrameCandidateSchema } from "@ling/protocol";
 import { reportedReasoningEffortSchema } from "../model-config.js";
 import { requestVerificationReasons } from "../request-security-edition/verification-policy.js";
 import { lingProtocolTraceSchema } from "./trace.js";
@@ -47,9 +49,9 @@ export type { ModelExecutionSelectionFallback } from "../model-execution.js";
 export * from "../off-peak-execution.js";
 import { modelSelectionSchema } from "../model-selection.js";
 import { APP_USAGE_RANGES, appUsageSnapshotSchema } from "../usage-stats.js";
-import { DYNAMIC_WORKFLOW_MODES } from "../dynamic-workflow-feature.js";
+
 import { errorAttributionSchema } from "../ling-protocol-v4/snapshot.js";
-import { workflowLaunchMetaSchema } from "../ling-protocol-v4/workflow-row-meta.js";
+
 // 后台详情共享精简的只读响应 schema，不携带命令或计时元数据。
 export * from "../background-bash-output.js";
 export * from "../process-diagnostic.js";
@@ -220,183 +222,7 @@ export const lingNodeReplImageToolResultDisplaySchema = z
   })
   .strict();
 
-// 同理：CreateWorkflow 的类型检查诊断也是 display 通道，必须在协议边界限长，
-// 避免大量诊断把 continuous/replayable 消息扩成无界载荷。
-// causalityGraph 在工具输出边界已限长，这里镜像同一组上界（与 v4 rows 保持一致）。
-// 图的词汇表刻意很小：step 卡片 + actor 车道 + 一种箭头（runs after，`back` 只标回边）+
-// 返回物标记。分析器的 kind / certainty / exact / region 不进载荷。
-// 名字只在运行时成形（`` agent(`研究员${i + 1}`) ``）时静态能拿到的形状：第一个洞之前的
-// 字面量（head）与最后一个洞之后的字面量（tail）。至少一个在场，两者都已 trim 且含实义字符。
-// Bug 修复：这两个字段随 0a8b059f40 落进 contracts 与 v4 镜像，v3 这份漏改——.strict()
-// 之下带插值名的工作流会让整个 display 验证失败、图整块消失，所以这里必须与 v4 逐字段对齐。
-const lingWorkflowNamePatternSchema = z
-  .object({
-    head: z.string().min(1).max(128).optional(),
-    tail: z.string().min(1).max(128).optional(),
-  })
-  .strict();
-
 // 一条边 = runs after；step 边与阶段边同形，`back` 只标循环回边。
-const lingWorkflowEdgeSchema = z
-  .object({
-    from: z.string().min(1).max(64),
-    to: z.string().min(1).max(64),
-    back: z.literal(true).optional(),
-  })
-  .strict();
-
-const lingCreateWorkflowCausalityGraphDisplaySchema = z
-  .object({
-    steps: z
-      .array(
-        z
-          .object({
-            id: z.string().min(1).max(64),
-            // `hole`：开着的留白自己的站点（docs/dynamic-workflow/presentation.md「Holes on the timeline」）；镜像 v4。
-            kind: z.enum(["ask", "world-read", "hole"]),
-            label: z.string().min(1).max(128),
-            // 内联 `agent()` receiver 让 label 落到兜底串时，那个名字的静态形状。
-            labelPattern: lingWorkflowNamePatternSchema.optional(),
-            line: z.number().int().positive().optional(),
-            column: z.number().int().positive().optional(),
-            lane: z.string().min(1).max(64),
-            lanes: z.array(z.string().min(1).max(64)).max(32).optional(),
-            // 展开自的站点 id，只出现在 may-set 车道展开的拷贝上（实时叠加的关联键）；
-            // 加字段是 additive 的，不带它的旧载荷照常通过 .strict()。
-            source: z.string().min(1).max(64).optional(),
-            // 作者用 `phase("…")` 标记划入的阶段。
-            // 与图的 phases / phaseEdges / exits 同进同退：全在场或全缺席。
-            phase: z.string().min(1).max(64).optional(),
-            repeat: z.enum(["stack", "serial"]).optional(),
-            // 这个站点是某次补全写进来的：值是那个留白的站点 id；镜像 v4。
-            fill: z.string().min(1).max(64).optional(),
-          })
-          .strict(),
-      )
-      .max(64),
-    lanes: z
-      .array(
-        z
-          .object({
-            id: z.string().min(1).max(64),
-            name: z.string().min(1).max(128).optional(),
-            // `name` 缺席而 agent() 首参是带洞的模板串时的静态形状；与 name 互斥。
-            namePattern: lingWorkflowNamePatternSchema.optional(),
-            line: z.number().int().positive().optional(),
-            column: z.number().int().positive().optional(),
-          })
-          .strict(),
-      )
-      .max(32),
-    // 参与者与交接；镜像 v4。
-    participants: z
-      .array(
-        z
-          .object({
-            id: z.string().min(1).max(64),
-            phase: z.string().min(1).max(64),
-            lane: z.string().min(1).max(64),
-            steps: z.array(z.string().min(1).max(64)).min(1).max(64),
-            member: z
-              .object({ index: z.number().int().nonnegative(), of: z.number().int().positive() })
-              .strict()
-              .optional(),
-            many: z.literal(true).optional(),
-          })
-          .strict(),
-      )
-      .max(64),
-    handoffs: z
-      .array(
-        lingWorkflowEdgeSchema
-          .extend({ types: z.array(z.string().min(1).max(128)).min(1).max(8).optional() })
-          .strict(),
-      )
-      .max(256),
-    // 阶段词汇表：作者施加的分组结构，主画面以它为节点。与 phaseEdges / exits / Step.phase
-    // 全有或全无——零标记脚本全缺席，UI 据此退回 step/车道视图。零成员阶段也在表里。
-    // `unphased` 无 name，显示名由 UI 本地化。
-    phases: z
-      .array(
-        z
-          .object({
-            id: z.string().min(1).max(64),
-            name: z.string().min(1).max(128).optional(),
-            line: z.number().int().positive().optional(),
-            column: z.number().int().positive().optional(),
-            // 进入本阶段时还在跑的其他阶段（它们的 strand 尚未 join），阶段表序，不含自己，
-            // 为空时缺席。是节点事实而不是边——控制没有从那里转移过来，所以不进 phaseEdges。
-            // 时间轴据此把相邻阶段折成一条分叉的「带」，侧栏迷你轨道画成双线段。
-            alongside: z.array(z.string().min(1).max(64)).min(1).max(32).optional(),
-            // 这个阶段是某次补全写进来的：值是那个留白的站点 id；镜像 v4。
-            fill: z.string().min(1).max(64).optional(),
-          })
-          .strict(),
-      )
-      .max(32)
-      .optional(),
-    phaseEdges: z.array(lingWorkflowEdgeSchema).max(128).optional(),
-    // 阶段流（docs/dynamic-workflow/presentation.md「Streams」）：两端互为 alongside 的 data 边，
-    // 只有 {from, to}——不是 runs after，不进 phaseEdges、不带 back。与词汇表同进同退。
-    phaseStreams: z
-      .array(z.object({ from: z.string().min(1).max(64), to: z.string().min(1).max(64) }).strict())
-      .max(128)
-      .optional(),
-    // 还开着的留白，源码序（docs/dynamic-workflow/authoring.md「Holes」）；镜像 v4。
-    holes: z
-      .array(
-        z
-          .object({
-            siteId: z.string().min(1).max(64),
-            name: z.string().min(1).max(128),
-            type: z.string().min(1).max(128),
-            phase: z.string().min(1).max(64).optional(),
-            tail: z.boolean().optional(),
-          })
-          .strict(),
-      )
-      .max(32)
-      .optional(),
-    // 控制流可在其后正常完成的阶段（阶段视图的「阶段 → 返回物」箭头）；组内可为空数组。
-    exits: z.array(z.string().min(1).max(64)).max(32).optional(),
-    sink: z.array(z.string().min(1).max(64)).max(64).optional(),
-    truncated: z.boolean().optional(),
-  })
-  .strict();
-
-export const lingCreateWorkflowToolResultDisplaySchema = z
-  .object({
-    kind: z.literal("create_workflow"),
-    ok: z.boolean(),
-    errorCount: z.number().int().nonnegative(),
-    diagnostics: z
-      .array(
-        z
-          .object({
-            line: z.number().int().nonnegative(),
-            column: z.number().int().nonnegative(),
-            code: z.number().int().nonnegative(),
-            message: z.string().min(1).max(2_048),
-          })
-          .strict(),
-      )
-      .max(100),
-    causalityGraph: lingCreateWorkflowCausalityGraphDisplaySchema.optional(),
-    truncated: z.boolean().optional(),
-    // FillWorkflowHole 行补的是哪处留白（docs/dynamic-workflow/presentation.md「The fill row」）；镜像 v4。
-    // 修复原因：dwf-recursive 只给 contracts 与 v4 加了留白字段，v3 的 .strict() 拒掉整条 tool.updated，
-    // 桌面端 v3 订阅于是把含留白的 CreateWorkflow / FillWorkflowHole 结果当无效事件丢掉。
-    fill: z
-      .object({
-        siteId: z.string().min(1).max(64),
-        name: z.string().min(1).max(128),
-        draftPath: z.string().min(1).max(1_024).optional(),
-        line: z.number().int().positive().optional(),
-      })
-      .strict()
-      .optional(),
-  })
-  .strict();
 
 const lingToolResultObjectSchema = jsonObjectSchema.superRefine((result, context) => {
   const display = result.display;
@@ -406,7 +232,7 @@ const lingToolResultObjectSchema = jsonObjectSchema.superRefine((result, context
   const kind = (display as Record<string, unknown>).kind;
   const schemaByKind: Record<string, z.ZodTypeAny> = {
     node_repl_images: lingNodeReplImageToolResultDisplaySchema,
-    create_workflow: lingCreateWorkflowToolResultDisplaySchema,
+
     bash_output: bashOutputDisplaySchema,
   };
   const schema = typeof kind === "string" ? schemaByKind[kind] : undefined;
@@ -755,9 +581,7 @@ export const lingProcessChildProcessesResultSchema = z
   })
   .strict();
 export type LingProcessChildProcess = z.infer<typeof lingProcessChildProcessSchema>;
-export type LingProcessChildProcessesResult = z.infer<
-  typeof lingProcessChildProcessesResultSchema
->;
+export type LingProcessChildProcessesResult = z.infer<typeof lingProcessChildProcessesResultSchema>;
 
 export type LingDeliveryKind = z.infer<typeof lingDeliveryKindSchema>;
 // TurnStarted 与持久 message 必须共用同一来源词表；否则 live event 能通过而 cold
@@ -1103,15 +927,11 @@ export const lingMcpUiRegisterAppToolsParamsSchema = z
     tools: z.array(mcpAppsAppToolDescriptorSchema).max(MCP_APPS_APP_TOOLS_MAX_PER_INSTANCE),
   })
   .strict();
-export type LingMcpUiRegisterAppToolsParams = z.infer<
-  typeof lingMcpUiRegisterAppToolsParamsSchema
->;
+export type LingMcpUiRegisterAppToolsParams = z.infer<typeof lingMcpUiRegisterAppToolsParamsSchema>;
 export const lingMcpUiRegisterAppToolsResultSchema = z
   .object({ tools: z.array(z.object({ name: z.string(), modelName: z.string() }).strict()) })
   .strict();
-export type LingMcpUiRegisterAppToolsResult = z.infer<
-  typeof lingMcpUiRegisterAppToolsResultSchema
->;
+export type LingMcpUiRegisterAppToolsResult = z.infer<typeof lingMcpUiRegisterAppToolsResultSchema>;
 export const lingMcpUiUnregisterAppToolsParamsSchema = z
   .object(lingMcpUiAppToolInstanceShape)
   .strict();
@@ -1130,9 +950,7 @@ export const lingMcpUiClaimAppToolCallParamsSchema = z
     callId: nonEmptyString.max(MCP_APPS_APP_TOOL_CALL_ID_MAX_CHARS),
   })
   .strict();
-export type LingMcpUiClaimAppToolCallParams = z.infer<
-  typeof lingMcpUiClaimAppToolCallParamsSchema
->;
+export type LingMcpUiClaimAppToolCallParams = z.infer<typeof lingMcpUiClaimAppToolCallParamsSchema>;
 export const lingMcpUiAppToolAcceptedResultSchema = z.object({ accepted: z.boolean() }).strict();
 export type LingMcpUiAppToolAcceptedResult = z.infer<typeof lingMcpUiAppToolAcceptedResultSchema>;
 export const lingMcpUiResolveAppToolCallParamsSchema = z
@@ -1621,10 +1439,6 @@ export const lingTurnStartedEventPayloadSchema = z
     isFirstMessage: z.boolean().optional(),
     // CLI 的高精度执行时间可含小数；漏声明会使 strict 校验丢弃整条开始事件，Bot 因此无法清空上一轮回复。
     executionStartedAt: z.number().nonnegative().optional(),
-    // Bugfix：CLI TurnStartedPayloadBase 新增的统计来源、工作流启动元数据与尾注下标漏声明时，
-    // strict 校验丢弃整条 turn.started，Bot 收不到 task_run_started，上一轮正文会串进下一轮投递。
-    workflowLaunch: workflowLaunchMetaSchema.optional(),
-    epilogueStart: z.number().int().nonnegative().optional(),
     turnNumber: z.number().int().nonnegative(),
     input: z.string(),
     inputId: nonEmptyString.optional(),
@@ -1649,7 +1463,7 @@ export const lingTurnStartedEventPayloadSchema = z
     attachments: z.array(jsonObjectSchema).optional(),
   })
   .strict();
-const lingTurnSteerSourceSchema = z.enum(["plan_approval_feedback", "workflow_refine_feedback"]);
+const lingTurnSteerSourceSchema = z.enum(["plan_approval_feedback"]);
 const lingTurnSteerCommandKindSchema = z.enum(["sendText", "sendGoalCommand", "compact"]);
 const lingTurnSteerDeliverySchema = z.enum(["queue", "guide"]);
 
@@ -2026,8 +1840,6 @@ export const lingSessionSubagentsResultSchema = z
   })
   .strict();
 export type LingSessionSubagentsResult = z.infer<typeof lingSessionSubagentsResultSchema>;
-/** 服务端 feature key 的取值域在协议里的 zod 形态（packages/shared/src/dynamic-workflow-feature.ts）。 */
-export const lingDynamicWorkflowModeSchema = z.enum(DYNAMIC_WORKFLOW_MODES);
 
 export const lingSessionCreateParamsSchema = z
   .object({
@@ -2047,12 +1859,6 @@ export const lingSessionCreateParamsSchema = z
     // host 只按本地服务装配/远程/端形态决定是否注册工具，不读取灰度；
     // 缺省不下发 = 不注册；灰度与套餐准入在实际创建的 Host handler 校验。
     offPeakToolEnabled: z.boolean().optional(),
-    // 动态工作流灰度：与 offPeakToolEnabled 同一
-    // 模式——host 裁决后下发，缺省不下发 = 不注册工作流工具簇（fail-closed）。
-    dynamicWorkflowEnabled: z.boolean().optional(),
-    // 灰度 mode 随布尔同行下发（launch.md「On demand: activation」）：`onDemand` 让 CLI 把十个
-    // 工具推迟到会话首次 `/workflow` 才注册；缺席 = 按布尔行事（alwaysOn），供旧 Host 配对。
-    dynamicWorkflowMode: lingDynamicWorkflowModeSchema.optional(),
   })
   .strict();
 export type LingSessionCreateParams = z.infer<typeof lingSessionCreateParamsSchema>;
@@ -2070,9 +1876,6 @@ export const lingSessionResumeParamsSchema = z
     toolDenylist: z.array(nonEmptyString).optional(),
     // 与 create 同语义；resume 不带会导致冷恢复丢 Off-Peak 工具面。
     offPeakToolEnabled: z.boolean().optional(),
-    // 与 create 同语义；resume 不带会导致冷恢复丢工作流工具簇。
-    dynamicWorkflowEnabled: z.boolean().optional(),
-    dynamicWorkflowMode: lingDynamicWorkflowModeSchema.optional(),
   })
   .strict();
 export type LingSessionResumeParams = z.infer<typeof lingSessionResumeParamsSchema>;
@@ -2646,14 +2449,10 @@ export const lingWorkspaceGenerateTextResultSchema = z
       .optional(),
   })
   .strict();
-export type LingWorkspaceGenerateTextParams = z.infer<
-  typeof lingWorkspaceGenerateTextParamsSchema
->;
+export type LingWorkspaceGenerateTextParams = z.infer<typeof lingWorkspaceGenerateTextParamsSchema>;
 export type LingWorkspaceModelMessage = z.infer<typeof lingWorkspaceModelMessageSchema>;
 export type LingWorkspaceModelTool = z.infer<typeof lingWorkspaceModelToolSchema>;
-export type LingWorkspaceGenerateTextResult = z.infer<
-  typeof lingWorkspaceGenerateTextResultSchema
->;
+export type LingWorkspaceGenerateTextResult = z.infer<typeof lingWorkspaceGenerateTextResultSchema>;
 export const lingWorkspaceCancelGenerateTextParamsSchema = z
   .object({ operationId: nonEmptyString })
   .strict();
@@ -2813,30 +2612,6 @@ export const lingWorkspaceUpdateOffPeakToolPolicyResultSchema = z
   .strict();
 export type LingWorkspaceUpdateOffPeakToolPolicyResult = z.infer<
   typeof lingWorkspaceUpdateOffPeakToolPolicyResultSchema
->;
-
-// 动态工作流灰度门禁：workspace 级事实，
-// 与 Off-Peak 同一套 host→CLI 同步模式；旧 CLI method-not-found → host 降级忽略。
-export const lingWorkspaceUpdateDynamicWorkflowPolicyParamsSchema = z
-  .object({
-    workspace: lingWorkspaceRefSchema,
-    enabled: z.boolean(),
-    // launch.md「On demand: activation」：mode 与布尔同行；缺席时 CLI 按布尔行事（alwaysOn）。
-    mode: lingDynamicWorkflowModeSchema.optional(),
-  })
-  .strict();
-export type LingWorkspaceUpdateDynamicWorkflowPolicyParams = z.infer<
-  typeof lingWorkspaceUpdateDynamicWorkflowPolicyParamsSchema
->;
-
-export const lingWorkspaceUpdateDynamicWorkflowPolicyResultSchema = z
-  .object({
-    workspace: lingWorkspaceRefSchema,
-    enabled: z.boolean(),
-  })
-  .strict();
-export type LingWorkspaceUpdateDynamicWorkflowPolicyResult = z.infer<
-  typeof lingWorkspaceUpdateDynamicWorkflowPolicyResultSchema
 >;
 
 export const lingPermissionRequestParamsSchema = z
@@ -3243,15 +3018,11 @@ export type LingPluginsListResult = z.infer<typeof lingPluginsListResultSchema>;
 export const lingPluginsListUiSurfacesParamsSchema = z
   .object({ workspace: lingWorkspaceRefSchema })
   .strict();
-export type LingPluginsListUiSurfacesParams = z.infer<
-  typeof lingPluginsListUiSurfacesParamsSchema
->;
+export type LingPluginsListUiSurfacesParams = z.infer<typeof lingPluginsListUiSurfacesParamsSchema>;
 export const lingPluginsListUiSurfacesResultSchema = z
   .object({ surfaces: z.array(lingPluginUiSurfaceSchema) })
   .strict();
-export type LingPluginsListUiSurfacesResult = z.infer<
-  typeof lingPluginsListUiSurfacesResultSchema
->;
+export type LingPluginsListUiSurfacesResult = z.infer<typeof lingPluginsListUiSurfacesResultSchema>;
 
 // ── Plugin 对话引用 catalog（docs/plugin-reference-mention.md）──
 // Session-scoped 只读投影：带 sessionId → 该 Session 创建时冻结的身份 catalog；
@@ -3283,9 +3054,7 @@ export const lingPluginReferenceCatalogEntrySchema = z
     subagentNames: z.array(nonEmptyString).default([]),
   })
   .strict();
-export type LingPluginReferenceCatalogEntry = z.infer<
-  typeof lingPluginReferenceCatalogEntrySchema
->;
+export type LingPluginReferenceCatalogEntry = z.infer<typeof lingPluginReferenceCatalogEntrySchema>;
 
 export const lingPluginsReferenceCatalogParamsSchema = z
   .object({
@@ -3346,352 +3115,11 @@ export type LingSkillsReferenceCatalogResult = z.infer<
   typeof lingSkillsReferenceCatalogResultSchema
 >;
 
-// ── 已保存工作流的 GUI 中枢──
-// workspace 级、无会话的五个方法，照 skills/referenceCatalog 的先例：每次调用现扫
-// `<cwd>/.ling/workflows/`（挂载时快照会漏掉手改的文件）。形状与 @ling/contracts 的
-// saved-workflow.ts 逐字对齐——依赖方向是 contracts → shared，所以这里结构化地再声明一遍，
-// 而不是 import；两边的 strict 形状由 bootstrap 侧的协议测试互相钉住。
-export const lingSavedWorkflowArgTypeSchema = z.enum(["string", "number", "boolean", "json"]);
-export type LingSavedWorkflowArgType = z.infer<typeof lingSavedWorkflowArgTypeSchema>;
-export const lingSavedWorkflowArgDeclarationSchema = z
-  .object({
-    type: lingSavedWorkflowArgTypeSchema,
-    description: z.string().optional(),
-    required: z.boolean().optional(),
-    default: z.unknown().optional(),
-  })
-  .strict();
-export type LingSavedWorkflowArgDeclaration = z.infer<
-  typeof lingSavedWorkflowArgDeclarationSchema
->;
-export const lingSavedWorkflowArgsDeclarationSchema = z.record(
-  z.string(),
-  lingSavedWorkflowArgDeclarationSchema,
-);
-export type LingSavedWorkflowArgsDeclaration = z.infer<
-  typeof lingSavedWorkflowArgsDeclarationSchema
->;
-export const lingSavedWorkflowMetaSchema = z
-  .object({
-    description: nonEmptyString,
-    whenToUse: nonEmptyString.optional(),
-    args: lingSavedWorkflowArgsDeclarationSchema.optional(),
-  })
-  .strict();
-export type LingSavedWorkflowMeta = z.infer<typeof lingSavedWorkflowMetaSchema>;
-// 作用域两档：项目档落 `<cwd>/.ling/workflows/`、全局档落 agent 机器的 `~/.ling/workflows/`。作用域由文件所在目录推得，frontmatter 不存 scope。
-export const lingSavedWorkflowScopeSchema = z.enum(["project", "global"]);
-export type LingSavedWorkflowScope = z.infer<typeof lingSavedWorkflowScopeSchema>;
-export const lingSavedWorkflowEntrySchema = z
-  .object({
-    name: nonEmptyString,
-    description: z.string(),
-    whenToUse: z.string().optional(),
-    args: lingSavedWorkflowArgsDeclarationSchema.optional(),
-    scope: lingSavedWorkflowScopeSchema,
-    path: nonEmptyString,
-  })
-  .strict();
-export type LingSavedWorkflowEntry = z.infer<typeof lingSavedWorkflowEntrySchema>;
-export const lingSavedWorkflowInvalidEntrySchema = z
-  .object({ path: nonEmptyString, reason: nonEmptyString })
-  .strict();
-export type LingSavedWorkflowInvalidEntry = z.infer<typeof lingSavedWorkflowInvalidEntrySchema>;
 /** 名字非法 / 未找到 / frontmatter 坏 / 读错——与 core store 的 resolve 失败四态逐字对应。 */
-export const lingSavedWorkflowFailureReasonSchema = z.enum([
-  "invalid_name",
-  "not_found",
-  "parse_error",
-  "read_error",
-]);
-export type LingSavedWorkflowFailureReason = z.infer<typeof lingSavedWorkflowFailureReasonSchema>;
-const lingSavedWorkflowFailureSchema = z
-  .object({
-    ok: z.literal(false),
-    reason: lingSavedWorkflowFailureReasonSchema,
-    detail: z.string().optional(),
-  })
-  .strict();
 
-export const lingWorkflowsListParamsSchema = z
-  .object({
-    workspace: lingWorkspaceRefSchema,
-    // 缺省即 `project`（本项目档）。给 `global` 时改扫本机 `~/.ling/workflows/`；此时 `workspace`
-    // 仍必填，但只是**载体运行时**——协议处理器对全局档不读它的路径。
-    scope: lingSavedWorkflowScopeSchema.optional(),
-  })
-  .strict();
-export type LingWorkflowsListParams = z.infer<typeof lingWorkflowsListParamsSchema>;
-export const lingWorkflowsListResultSchema = z
-  .object({
-    workflows: z.array(lingSavedWorkflowEntrySchema),
-    invalid: z.array(lingSavedWorkflowInvalidEntrySchema),
-    // 扫过的目录（本地绝对路径），即使目录还不存在也回：GUI 的文件监听靠它 watch。
-    dir: nonEmptyString,
-  })
-  .strict();
-export type LingWorkflowsListResult = z.infer<typeof lingWorkflowsListResultSchema>;
-
-export const lingWorkflowsGetParamsSchema = z
-  .object({
-    workspace: lingWorkspaceRefSchema,
-    name: nonEmptyString,
-    // 缺省 `project`；`global` 时只查本机全局根。`workspace` 语义同 list（全局档只当载体）。
-    scope: lingSavedWorkflowScopeSchema.optional(),
-  })
-  .strict();
-export type LingWorkflowsGetParams = z.infer<typeof lingWorkflowsGetParamsSchema>;
-export const lingWorkflowsGetResultSchema = z.union([
-  z
-    .object({
-      ok: z.literal(true),
-      name: nonEmptyString,
-      path: nonEmptyString,
-      scope: lingSavedWorkflowScopeSchema,
-      meta: lingSavedWorkflowMetaSchema,
-      /** 脚本本体（frontmatter 之后逐字节），即被类型检查与执行的那一份。 */
-      script: z.string(),
-    })
-    .strict(),
-  lingSavedWorkflowFailureSchema,
-]);
-export type LingWorkflowsGetResult = z.infer<typeof lingWorkflowsGetResultSchema>;
-
-export const lingWorkflowsUpdateMetaParamsSchema = z
-  .object({
-    workspace: lingWorkspaceRefSchema,
-    name: nonEmptyString,
-    meta: lingSavedWorkflowMetaSchema,
-    // 缺省 `project`；`global` 时只写本机全局根那一份。`workspace` 语义同 list。
-    scope: lingSavedWorkflowScopeSchema.optional(),
-  })
-  .strict();
-export type LingWorkflowsUpdateMetaParams = z.infer<typeof lingWorkflowsUpdateMetaParamsSchema>;
-export const lingWorkflowsUpdateMetaResultSchema = z.union([
-  z.object({ ok: z.literal(true), path: nonEmptyString }).strict(),
-  lingSavedWorkflowFailureSchema,
-]);
-export type LingWorkflowsUpdateMetaResult = z.infer<typeof lingWorkflowsUpdateMetaResultSchema>;
-
-export const lingWorkflowsDeleteParamsSchema = z
-  .object({
-    workspace: lingWorkspaceRefSchema,
-    name: nonEmptyString,
-    // 缺省 `project`；`global` 时按 scope 选根删除（不再写死 roots[0]）。`workspace` 语义同 list。
-    scope: lingSavedWorkflowScopeSchema.optional(),
-  })
-  .strict();
-export type LingWorkflowsDeleteParams = z.infer<typeof lingWorkflowsDeleteParamsSchema>;
-export const lingWorkflowsDeleteResultSchema = z.union([
-  z.object({ ok: z.literal(true), path: nonEmptyString }).strict(),
-  lingSavedWorkflowFailureSchema,
-]);
-export type LingWorkflowsDeleteResult = z.infer<typeof lingWorkflowsDeleteResultSchema>;
-
-export const LING_WORKFLOWS_RUNS_MAX_LIMIT = 50;
-export const lingWorkflowsRunsParamsSchema = z
-  .object({
-    workspace: lingWorkspaceRefSchema,
-    /** 只要这个名字的 run（`dwf_run.name` 字面等值）；缺省即本项目全部 run。 */
-    name: nonEmptyString.optional(),
-    limit: z.number().int().min(1).max(LING_WORKFLOWS_RUNS_MAX_LIMIT),
-    // 缺省 `project`：只查 `dwf_run.cwd === workspacePath` 的 run。`global` 时**不**按 cwd 过滤，
-    // 跨所有项目取该名字的运行历史（全局工作流在任何项目里跑，历史因此跨 cwd）；结果行带 `cwd`
-    // 供 GUI 标项目。`workspace` 语义同 list（全局档只当载体）。
-    scope: lingSavedWorkflowScopeSchema.optional(),
-  })
-  .strict();
-export type LingWorkflowsRunsParams = z.infer<typeof lingWorkflowsRunsParamsSchema>;
 // 三终态词汇：errored = 脚本之错，stopped = 被停下（可恢复）。
-export const lingSavedWorkflowRunStatusSchema = z.enum([
-  "pending",
-  "running",
-  "completed",
-  "errored",
-  "stopped",
-]);
-export type LingSavedWorkflowRunStatus = z.infer<typeof lingSavedWorkflowRunStatusSchema>;
-export const lingSavedWorkflowRunStopReasonSchema = z.enum([
-  "user",
-  "model",
-  "provider",
-  "interrupted",
-  "superseded",
-]);
-export const lingSavedWorkflowRunSchema = z
-  .object({
-    runId: nonEmptyString,
-    name: z.string().optional(),
-    status: lingSavedWorkflowRunStatusSchema,
-    // `status === "stopped"` 才在场。
-    stopReason: lingSavedWorkflowRunStopReasonSchema.optional(),
-    createdAt: z.number(),
-    updatedAt: z.number(),
-    spentTokens: z.number(),
-    /** 发起它的会话与 CreateWorkflow 工具调用：有这两个才能从中枢打开实例详情。老行可缺。 */
-    parentSessionId: z.string().optional(),
-    toolCallId: z.string().optional(),
-    args: z.record(z.string(), z.unknown()).optional(),
-    // 实际运行的项目目录（`dwf_run.cwd`）。全局档的 `workflows/runs` 跨 cwd 查询，GUI 用它给
-    // 每行标项目；项目档变体里它恒等于 workspacePath，GUI 可忽略。老行可缺。
-    cwd: z.string().optional(),
-    // 这次运行发布的**用户面产物**：中枢的运行历史行在
-    // 状态词之后画一串 kind chips，详情页头部的「最近产物」条取最近一次 completed run 的这一份。
-    // ⚠ 术语：这里的 artifact 是脚本经 `artifact.*` 发布给用户看的产出，不是脚本的顶层返回值。
-    // 只带 chip 画得下的字段（≤ 8 件，取最新版的元数据）；字节与条目经 v4 查询按需读。
-    // optional，照上面 `cwd` 的先例：老 CLI 不发，少一个键是退化不是错误。
-    artifacts: z
-      .array(
-        z
-          .object({
-            id: nonEmptyString,
-            kind: z.enum(["file", "markdown", "chart", "table", "metrics", "board"]),
-            title: z.string().optional(),
-            version: z.number(),
-            contentType: z.string().optional(),
-          })
-          .strict(),
-      )
-      .max(8)
-      .optional(),
-  })
-  .strict();
-export type LingSavedWorkflowRun = z.infer<typeof lingSavedWorkflowRunSchema>;
-export const lingWorkflowsRunsResultSchema = z
-  .object({
-    runs: z.array(lingSavedWorkflowRunSchema),
-    /** 为真时才在场：还有更多 run 没进这一页（多取一条判定，不是 length === limit）。 */
-    truncated: z.literal(true).optional(),
-  })
-  .strict();
-export type LingWorkflowsRunsResult = z.infer<typeof lingWorkflowsRunsResultSchema>;
 
-// workflows/move：把本机全局根的同名文件搬到 `workspace` 项目根。**只此一向**：项目→全局不是搬文件而是模型的概括（「提升为
-// 全局」在该项目开新会话、经 SaveWorkflow 另存），所以没有 `to` 参数。同机同用户，rename 优先、EXDEV
-// 回落 copy+unlink；逐字节搬，不改内容（frontmatter 不存 scope）；`move` 不覆盖——目标已存在即拒绝
-// （覆盖是 SaveWorkflow 经确认窗才有的动作，不变式 7）。`workspace` 既是载体运行时也是目标项目。
-export const lingWorkflowsMoveParamsSchema = z
-  .object({
-    workspace: lingWorkspaceRefSchema,
-    name: nonEmptyString,
-  })
-  .strict();
-export type LingWorkflowsMoveParams = z.infer<typeof lingWorkflowsMoveParamsSchema>;
-export const lingWorkflowsMoveResultSchema = z.union([
-  z
-    .object({
-      ok: z.literal(true),
-      /** 源落点路径（全局根，搬走前）。 */
-      from: nonEmptyString,
-      /** 目标落点路径（项目根，搬到处）。 */
-      to: nonEmptyString,
-    })
-    .strict(),
-  z
-    .object({
-      ok: z.literal(false),
-      // target_exists：目标档已有同名（move 不覆盖）；not_found：源档没有这个名字；
-      // read_error / write_error：搬运时的 I/O 失败；invalid_name：名字先验没过。
-      reason: z.enum(["invalid_name", "not_found", "target_exists", "read_error", "write_error"]),
-      path: z.string().optional(),
-      detail: z.string().optional(),
-    })
-    .strict(),
-]);
-export type LingWorkflowsMoveResult = z.infer<typeof lingWorkflowsMoveResultSchema>;
-
-// ── 从一次 run 保存工作流（docs/dynamic-workflow/transcript-and-notifications.md「Saving the
-// run, and running it again」）──
-// 完成卡的「直接保存」走这条：**不收脚本，只收 runId**——要写的那份正文是这次 run 实际执行的
-// 脚本，agent 从 journal 记录（`scriptText`）里读。脚本不经 GUI 走一圈有两个后果值得写下来：
-// 修订过的 run 存下的是**结算它的**那一份，而工具行入参被快照裁成预览的老对话也照样存得出
-// 同样的字节。名字合法性、覆盖、遮��与类型检查全部复用 SaveWorkflow 的同一套实现（不变式 3）。
-/** 另一档已有同名定义（遮蔽事实）；与 contracts 的 SavedWorkflowShadowing 逐字对齐。 */
-export const lingSavedWorkflowShadowingSchema = z.enum(["hides_global", "hidden_by_project"]);
-export type LingSavedWorkflowShadowing = z.infer<typeof lingSavedWorkflowShadowingSchema>;
-
-export const lingWorkflowsSaveParamsSchema = z
-  .object({
-    // 两用：既是载体运行时，也是这次 run 的项目——journal 在它那里，项目根也在它那里。
-    // 全局档同样带它（与 list/get 的「全局只当载体」不同）：脚本必须从这个 agent 的 journal 读。
-    workspace: lingWorkspaceRefSchema,
-    runId: nonEmptyString,
-    name: nonEmptyString,
-    meta: lingSavedWorkflowMetaSchema,
-    // 缺省 `project`。
-    scope: lingSavedWorkflowScopeSchema.optional(),
-    // 只有 GUI 已经把覆盖警告摆给用户看过时才为 true；缺省即「目标已存在就拒绝」——
-    // 覆盖是用户的决定，不是一次保存的副作用（与 `workflows/move` 不覆盖同一条纪律）。
-    overwrite: z.boolean().optional(),
-  })
-  .strict();
-export type LingWorkflowsSaveParams = z.infer<typeof lingWorkflowsSaveParamsSchema>;
-export const lingWorkflowsSaveResultSchema = z.union([
-  z
-    .object({
-      ok: z.literal(true),
-      name: nonEmptyString,
-      scope: lingSavedWorkflowScopeSchema,
-      path: nonEmptyString,
-      /** 写的那一刻重新判定，不回抄入参里的 `overwrite`（与 SaveWorkflow 的 `overwritten` 同源）。 */
-      overwritten: z.boolean(),
-      shadowing: lingSavedWorkflowShadowingSchema.optional(),
-    })
-    .strict(),
-  z
-    .object({
-      ok: z.literal(false),
-      // run_not_found：journal 里没有这条 run；script_missing：老记录没存脚本原文；
-      // target_exists：目标已存在而调用方没说覆盖；compile_failed：类型检查没过，一个字节都没写。
-      reason: z.enum([
-        "invalid_name",
-        "run_not_found",
-        "script_missing",
-        "target_exists",
-        "compile_failed",
-        "write_error",
-      ]),
-      path: z.string().optional(),
-      detail: z.string().optional(),
-    })
-    .strict(),
-]);
-export type LingWorkflowsSaveResult = z.infer<typeof lingWorkflowsSaveResultSchema>;
-
-// ── 一次 run 对应哪个已保存工作流 ──
-// 完成卡的「已保存」芯片与「再次运行」都问这一个问题，而答案**推导得来、不记在卡上**：重开
-// 会话、换一个窗口保存、在对话里保存，都走同一条判定。判定住在 agent 一侧，因为两份事实
-// （run 的 journal 记录与磁盘上的定义）都在那里；返回解析好的 entry，用户后来删掉的那一份
-// 因此会自动不再算数。
-/** 转写自对话的候选：模型用 `SaveWorkflow` 存过、并在入参里认领了这次 run。 */
-export const lingWorkflowsForRunCandidateSchema = z
-  .object({ name: nonEmptyString, scope: lingSavedWorkflowScopeSchema.optional() })
-  .strict();
-export type LingWorkflowsForRunCandidate = z.infer<typeof lingWorkflowsForRunCandidateSchema>;
 /** 候选上界：一次 run 在一段对话里被存过的次数远小于它。 */
-export const LING_WORKFLOWS_FOR_RUN_MAX_CANDIDATES = 8;
-export const lingWorkflowsForRunParamsSchema = z
-  .object({
-    workspace: lingWorkspaceRefSchema,
-    runId: nonEmptyString,
-    candidates: z
-      .array(lingWorkflowsForRunCandidateSchema)
-      .max(LING_WORKFLOWS_FOR_RUN_MAX_CANDIDATES)
-      .optional(),
-  })
-  .strict();
-export type LingWorkflowsForRunParams = z.infer<typeof lingWorkflowsForRunParamsSchema>;
-export const lingWorkflowsForRunResultSchema = z
-  .object({
-    /** 命中的定义；缺席即这次 run 还没有对应的已保存工作流。 */
-    entry: lingSavedWorkflowEntrySchema.optional(),
-    /** 命中的是哪一条规则（诊断与测试用；UI 只看 entry 在不在）。 */
-    match: z.enum(["candidate", "script", "name"]).optional(),
-    /** 这次 run 跑时用的实参（journal 原样），供「再次运行」预填实参窗。 */
-    runArgs: z.record(z.string(), z.unknown()).optional(),
-  })
-  .strict();
-export type LingWorkflowsForRunResult = z.infer<typeof lingWorkflowsForRunResultSchema>;
 
 // 推荐 Prompt 的可信插件解析：UI 不拆解 stableId，也不从旧目录快照推断可安装性。
 export const lingPluginSuggestedReferenceStatusSchema = z.enum([
@@ -3770,9 +3198,7 @@ export const lingPluginsWorkspaceTrustResultSchema = z
       .optional(),
   })
   .strict();
-export type LingPluginsWorkspaceTrustResult = z.infer<
-  typeof lingPluginsWorkspaceTrustResultSchema
->;
+export type LingPluginsWorkspaceTrustResult = z.infer<typeof lingPluginsWorkspaceTrustResultSchema>;
 
 /**
  * 目录条目的扩展摘要（docs/plugins/plugin-publishing.md §4.2–4.3）：插件要求的插件 API 版本范围与
@@ -4045,9 +3471,7 @@ export const lingPluginsRestoreBuiltinResultSchema = z
     diagnostics: z.array(lingPluginDiagnosticSchema),
   })
   .strict();
-export type LingPluginsRestoreBuiltinResult = z.infer<
-  typeof lingPluginsRestoreBuiltinResultSchema
->;
+export type LingPluginsRestoreBuiltinResult = z.infer<typeof lingPluginsRestoreBuiltinResultSchema>;
 
 export const lingPluginsConfigureParamsSchema = z
   .object({
@@ -4292,9 +3716,7 @@ export const lingAutomationCheckTaskBindingParamsSchema = z
 export type LingAutomationCheckTaskBindingProtocolParams = z.infer<
   typeof lingAutomationCheckTaskBindingParamsSchema
 >;
-export const lingAutomationCheckTaskBindingResultSchema = z
-  .object({ bound: z.boolean() })
-  .strict();
+export const lingAutomationCheckTaskBindingResultSchema = z.object({ bound: z.boolean() }).strict();
 export type LingAutomationCheckTaskBindingProtocolResult = z.infer<
   typeof lingAutomationCheckTaskBindingResultSchema
 >;
@@ -4319,13 +3741,7 @@ export type LingAutomationPauseProtocolResult = z.infer<typeof lingAutomationPau
 // 与 automation 兄弟并列（独立域，禁止互相复用标记/表）。workspace 由 host 端从
 // 当前 session 的已协商 workspace 注入。permissionMode 只开放产品
 // 四档词表（D29-4）；缺省解析在 host 端（D49-4：yolo / allowed_models 末位 / 最高推理档）。
-export const lingOffPeakPermissionModeSchema = z.enum([
-  "build",
-  "edit",
-  "plan",
-  "yolo",
-  "guarded",
-]);
+export const lingOffPeakPermissionModeSchema = z.enum(["build", "edit", "plan", "yolo", "guarded"]);
 export type LingOffPeakProtocolPermissionMode = z.infer<typeof lingOffPeakPermissionModeSchema>;
 
 export const lingOffPeakCreateParamsSchema = z
@@ -4491,8 +3907,6 @@ export const lingProtocolMethods = {
   // Off-Peak 工具面门禁是 workspace 级事实（灰度 + 本地/远程），由 host 在 agent 就绪时同步；
   // CLI 对 legacy create/resume 与 v4 冷恢复统一读取。旧 CLI method-not-found → host 降级忽略。
   workspaceUpdateOffPeakToolPolicy: "workspace/updateOffPeakToolPolicy",
-  // 动态工作流灰度门禁：同 Off-Peak 的同步模式。
-  workspaceUpdateDynamicWorkflowPolicy: "workspace/updateDynamicWorkflowPolicy",
   // LLM 执行面在 CLI，直连不可行；消费仅 services 内部
   // （commit message），待 v4 workspace 查询/命令面覆盖后移除。
   workspaceGenerateText: "workspace/generateText",
@@ -4523,18 +3937,9 @@ export const lingProtocolMethods = {
   pluginsListUiSurfaces: "plugins/listUiSurfaces",
   pluginsReferenceCatalogWithCategory: "plugins/referenceCatalogWithCategory",
   skillsReferenceCatalog: "skills/referenceCatalog",
-  // 已保存工作流的 GUI 中枢：workspace 级、无会话。
-  workflowsList: "workflows/list",
-  workflowsGet: "workflows/get",
-  workflowsUpdateMeta: "workflows/updateMeta",
-  workflowsDelete: "workflows/delete",
-  workflowsRuns: "workflows/runs",
+
   // 在项目档 / 全局档之间移动同名文件。
-  workflowsMove: "workflows/move",
-  // 完成卡的「直接保存」与「已保存」判定（docs/dynamic-workflow/transcript-and-notifications.md）：
-  // 前者按 runId 从 journal 取脚本落盘，后者回答「这次 run 对应哪个已保存工作流」。
-  workflowsSave: "workflows/save",
-  workflowsForRun: "workflows/forRun",
+
   pluginsResolveSuggestedReference: "plugins/resolveSuggestedReference",
   pluginsSetEnabled: "plugins/setEnabled",
   pluginsWorkspaceTrust: "plugins/workspaceTrust",

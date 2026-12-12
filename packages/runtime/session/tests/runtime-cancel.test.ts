@@ -19,7 +19,7 @@ import {
 } from "../src/runtime/methods/interrupt-marker.js";
 import { createExternalTurnFaultError } from "../src/runtime/helpers/turn-errors.js";
 
-describe("AgentRuntime turn cancellation", () => {
+describe("SessionCoordinator turn cancellation", () => {
   // Bugfix 回归：用户主动取消（TurnCancelled）属于正常结束，事件流应以 TurnComplete(cancelled)
   // 结尾、绝不出现 TurnError，避免被下游映射成 turn.failed。
   it("emits TurnComplete(cancelled) instead of TurnError when the turn is aborted", async () => {

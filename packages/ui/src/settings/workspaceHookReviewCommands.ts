@@ -11,8 +11,8 @@ import {
   waitForWorkspaceHookReviewBindingForItem,
   type WorkspaceHookCommandBinding,
 } from "@/store/workspaceHookReviewStore.js";
-import { createCommandEnvelope } from "@/v4/commandFactory.js";
-import { pendingCommandRegistry } from "@/v4/pendingCommandRegistry.js";
+import { createCommandEnvelope } from "@/transport/commandFactory.js";
+import { pendingCommandRegistry } from "@/sessions/pendingCommandRegistry.js";
 
 export async function sendWorkspaceHookCommand<T extends CommandType>(
   binding: Pick<WorkspaceHookCommandBinding, "sendCommand" | "onCommandSettled">,

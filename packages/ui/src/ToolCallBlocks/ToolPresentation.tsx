@@ -44,7 +44,7 @@ export function ToolPresentation({
       ...toolCallNode,
       toolCall: { ...toolCallNode.toolCall, output, raw: { ...raw, rawOutput: output } },
     };
-  }, [capabilities.normalizeOutputText, toolCallNode]);
+  }, [toolCallNode, capabilities]);
   const { toolCall } = normalizedNode;
   const state = mapToolStatus(toolCall.status);
   const displayModel = useMemo(() => buildToolDisplayModel(toolCall, ""), [toolCall]);

@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { MarkdownSelectionTooltip } from "@/v4/MarkdownSelectionTooltip.js";
+import { MarkdownSelectionTooltip } from "@/conversation/MarkdownSelectionTooltip.js";
 import type { MarkdownSelectionTarget } from "@/lib/conversationSelectionReference.js";
 import { MessageResponse } from "@/components/ai-elements/message.js";
 import type { CodePreviewSettings } from "@/lib/codePreviewSettings.js";
@@ -32,7 +32,13 @@ export function MarkdownPreviewContent({
 }: MarkdownPreviewContentProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const selectionScope = useMemo(
-    () => ({}),
+    () => ({
+      content,
+      sourceKey,
+      workspaceKey: selectionTarget?.workspaceKey,
+      sourcePath,
+      sessionId: selectionTarget?.sessionId,
+    }),
     [content, sourceKey, sourcePath, selectionTarget?.workspaceKey, selectionTarget?.sessionId],
   );
   return (

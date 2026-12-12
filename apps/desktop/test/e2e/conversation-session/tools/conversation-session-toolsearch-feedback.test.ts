@@ -1,6 +1,6 @@
+import { piMessages } from "#e2e/helpers/pi-history";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { createToolSearchCliFixture } from "#e2e/helpers/toolsearch-cli-process";
 import { toolSearchBlocks } from "#e2e/helpers/toolsearch-provider";
 import {
@@ -77,19 +77,12 @@ describe("ToolSearch 结果、纠错、提醒和 MCP 短名（真实 CLI / HTTP�
             expect(definitionsFor(cold, id)).toEqual([]);
           }
         }
-        const db = new DatabaseSync(join(fixture.root, "session.sqlite"), { readOnly: true });
-        try {
-          const rows = db
-            .prepare(
-              "select data from part where json_extract(data, '$.callID') in ('batch_one', 'batch_two')",
-            )
-            .all();
-          expect(rows).toHaveLength(2);
-          expect(JSON.stringify(rows)).toContain("tool_reference");
-          expect(JSON.stringify(rows)).not.toContain("Tool loaded.");
-        } finally {
-          db.close();
-        }
+        const rows = (await piMessages(join(fixture.root, "session.sqlite"), sessionId))
+          .flatMap((row) => row.parts)
+          .filter((part) => part.callID === "batch_one" || part.callID === "batch_two");
+        expect(rows).toHaveLength(2);
+        expect(JSON.stringify(rows)).toContain("tool_reference");
+        expect(JSON.stringify(rows)).not.toContain("Tool loaded.");
       } finally {
         try {
           await saveSearchEvidence(`result-${mode}`, fixture);
@@ -127,7 +120,7 @@ describe("ToolSearch 结果、纠错、提醒和 MCP 短名（真实 CLI / HTTP�
                   : `${mode}-unloaded`;
           replyStage(fixture, body, response, stage);
         });
-        await runFeedback(fixture, mode, "E2E_TOOLSEARCH_FEEDBACK_VALIDATE");
+        const sessionId = await runFeedback(fixture, mode, "E2E_TOOLSEARCH_FEEDBACK_VALIDATE");
         const requests = fixture.requests.slice(before);
         expect(requests).toHaveLength(5);
         expect(requests.every(({ body }) => body.stream === true)).toBe(true);
@@ -157,22 +150,17 @@ describe("ToolSearch 结果、纠错、提醒和 MCP 短名（真实 CLI / HTTP�
         expect(known).not.toContain("select:TodoRead");
         expect(known).not.toContain("For reference, this tool's input schema is:");
         expect(resultFor(requests[4]!.body, "good").is_error).not.toBe(true);
-        const db = new DatabaseSync(join(fixture.root, "session.sqlite"), { readOnly: true });
-        try {
-          const rows = db
-            .prepare("select data from part where json_extract(data, '$.callID') = 'good'")
-            .all() as { data: string }[];
-          expect(rows).toHaveLength(1);
-          const part = JSON.parse(rows[0]!.data);
-          expect(part).toMatchObject({
-            tool: "TodoRead",
-            state: { status: "completed", output: '{"todos":[]}' },
-          });
-          // toMatchObject 里的 {} 能匹配任何对象；严格比较才能发现 Local 包装字段混入 input。
-          expect(part.state.input).toEqual({});
-        } finally {
-          db.close();
-        }
+        const rows = (await piMessages(join(fixture.root, "session.sqlite"), sessionId))
+          .flatMap((row) => row.parts)
+          .filter((part) => part.callID === "good");
+        expect(rows).toHaveLength(1);
+        const part = rows[0]!;
+        expect(part).toMatchObject({
+          tool: "TodoRead",
+          state: { status: "completed", output: '{"todos":[]}' },
+        });
+        // toMatchObject 里的 {} 能匹配任何对象；严格比较才能发现 Local 包装字段混入 input。
+        expect((part.state as { input: unknown }).input).toEqual({});
       } finally {
         try {
           await saveSearchEvidence(`validation-${mode}`, fixture);
@@ -183,7 +171,7 @@ describe("ToolSearch 结果、纠错、提醒和 MCP 短名（真实 CLI / HTTP�
     });
 
     for (const mcs of [false, true]) {
-      it(`TS12-REMINDER: 公告 wire 和旧历史冷恢复 ${mode}/MCS=${mcs}`, async function () {
+      it(`TS12-REMINDER: 公告 wire 和Pi 历史冷恢复 ${mode}/MCS=${mcs}`, async function () {
         this.timeout(120_000);
         const fixture = await createToolSearchCliFixture(feedbackCase, { modelIo: true });
         try {
@@ -194,29 +182,23 @@ describe("ToolSearch 结果、纠错、提醒和 MCP 短名（真实 CLI / HTTP�
             mode,
             "E2E_TOOLSEARCH_FEEDBACK_ANNOUNCEMENT",
           );
-          // 完成首轮后重启 CLI，验证旧公告恢复时仍沿用对应的 MCS 投影。
-          const db = new DatabaseSync(join(fixture.root, "session.sqlite"));
-          let announcement = "";
-          try {
-            const rows = db
-              .prepare(
-                "select id, data from part where json_extract(data, '$.metadata.runtimeMessage.toolSearchAnnouncement') is not null",
-              )
-              .all() as { id: string; data: string }[];
-            expect(rows).toHaveLength(1);
-            const part = JSON.parse(rows[0]!.data);
-            announcement = part.text;
-            expect(part.metadata.runtimeMessage.source).toBe("tool_search_announcement");
-            // 旧记录 fixture 只改变存储表示，不改生产恢复入口。
-            part.text = `<system-reminder>\n${part.text}\n</system-reminder>`;
-            part.metadata.runtimeMessage.source = "legacy_synthetic";
-            db.prepare("update part set data = ? where id = ?").run(
-              JSON.stringify(part),
-              rows[0]!.id,
-            );
-          } finally {
-            db.close();
-          }
+          const announcements = async () =>
+            (await piMessages(join(fixture.root, "session.sqlite"), sessionId))
+              .flatMap((row) => row.parts)
+              .filter(
+                (part) =>
+                  (
+                    part.metadata as
+                      | { runtimeMessage?: { toolSearchAnnouncement?: unknown } }
+                      | undefined
+                  )?.runtimeMessage?.toolSearchAnnouncement != null,
+              );
+          const rows = await announcements();
+          expect(rows).toHaveLength(1);
+          const announcement = String(rows[0]!.text);
+          expect(rows[0]!.metadata).toMatchObject({
+            runtimeMessage: { source: "tool_search_announcement" },
+          });
           await runFeedback(fixture, mode, "E2E_TOOLSEARCH_FEEDBACK_COLD", ["--resume", sessionId]);
           const before = fixture.requests[0]!.body;
           const after = fixture.requests[1]!.body;
@@ -249,18 +231,7 @@ describe("ToolSearch 结果、纠错、提醒和 MCP 短名（真实 CLI / HTTP�
               );
             }
           }
-          const readDb = new DatabaseSync(join(fixture.root, "session.sqlite"), { readOnly: true });
-          try {
-            expect(
-              readDb
-                .prepare(
-                  "select count(*) as count from part where json_extract(data, '$.metadata.runtimeMessage.toolSearchAnnouncement') is not null",
-                )
-                .get(),
-            ).toMatchObject({ count: 1 });
-          } finally {
-            readDb.close();
-          }
+          expect(await announcements()).toHaveLength(1);
         } finally {
           try {
             await saveSearchEvidence(`reminder-${mode}-${mcs}`, fixture);

@@ -7,7 +7,7 @@ import {
   traceContextToLogContext,
 } from "../deps.js";
 import type { SessionEvent, TraceContext } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import {
   ErrorPayloadRole,
   projectExecutionErrorPayload,
@@ -146,7 +146,7 @@ export function createTurnCancelledError(error: unknown) {
 // 这里统一收口：取消时改发 TurnComplete(resultType:"cancelled") 让状态干净回到 idle，真实错误才发 TurnError。
 // 调用方仍负责向上 throw coreError 与记录 usage。
 export async function appendTurnOutcomeEvent(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   params: {
     coreError: ReturnType<typeof createTurnFailureError>;
     events: SessionEvent[];
@@ -161,7 +161,7 @@ export async function appendTurnOutcomeEvent(
     logLabel: string;
     preserveQueueAutoDrainOnCancel?: boolean;
     backgroundSubagentResultConsumed?: boolean;
-    workflowResultConsumed?: boolean;
+
     historyRoundCount?: number;
   },
 ): Promise<void> {
@@ -185,7 +185,7 @@ export async function appendTurnOutcomeEvent(
           ...(params.backgroundSubagentResultConsumed
             ? { backgroundSubagentResultConsumed: true }
             : {}),
-          ...(params.workflowResultConsumed ? { workflowResultConsumed: true } : {}),
+
           ...(params.preserveQueueAutoDrainOnCancel
             ? { preserveQueueAutoDrainOnCancel: true }
             : {}),
@@ -218,7 +218,6 @@ export async function appendTurnOutcomeEvent(
           ...(params.backgroundSubagentResultConsumed
             ? { backgroundSubagentResultConsumed: true }
             : {}),
-          ...(params.workflowResultConsumed ? { workflowResultConsumed: true } : {}),
         },
         traceContext,
       );

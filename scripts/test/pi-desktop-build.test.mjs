@@ -23,7 +23,9 @@ test(
     assert.ok(sources.some((path) => path.includes("@earendil-works/pi-coding-agent/")));
     assert.deepEqual(
       sources.filter((path) =>
-        /tools\/ling-cli\/|\/methods\/turn-loop\.[jt]s$|\/tool\/handlers\/index\.[jt]s$/.test(path),
+        /\/agent\/turn-machine\.[jt]s$|tools\/ling-cli\/|\/methods\/turn-loop\.[jt]s$|\/tool\/handlers\/index\.[jt]s$/.test(
+          path,
+        ),
       ),
       [],
     );
@@ -75,18 +77,24 @@ test("desktop CJS loads the Pi SDK and runs a model request without installed Pi
     );
     const outfile = join(directory, "pi.cjs");
     await buildPiWorker({ outfile, entryPoint: "packages/runtime/src/index.ts" });
-    const { runDesktopSession } = await import(pathToFileURL(outfile).href);
+    const { createPiRuntime } = await import(pathToFileURL(outfile).href);
     for (const [type, path] of [
       ["openai-chat-completions", "/v1/chat/completions"],
       ["openai-responses", "/v1/responses"],
     ]) {
       let calls = 0;
       const baseUrl = "https://fixture.test/v1";
-      await runDesktopSession(
+      const publications = [];
+      const runtime = createPiRuntime(async (entries, branch, turn) => {
+        publications.push({ entries, branch, turn });
+        return "published";
+      });
+      const turn = await runtime.run(
         {
           cwd: directory,
           sessionId: "bundle",
-          history: [],
+          compactWindow: 48000,
+          compactReserve: 8192,
           prompt: "hello",
           readOnly: type === "openai-responses",
           signal: new AbortController().signal,
@@ -100,7 +108,8 @@ test("desktop CJS loads the Pi SDK and runs a model request without installed Pi
           userMessageId: "bundle-user",
           takeSteering: () => [],
           canUseTool: () => true,
-          async projectRequest(messages, tools, stream) {
+          async projectRequest(messages, tools, stream, context) {
+            assert.deepEqual(context, { contextWindow: 48000, autoCompactThresholdTokens: 39808 });
             assert.ok(messages.length > 0);
             assert.ok(tools.some((t) => t.name === "read"));
             assert.equal(
@@ -114,6 +123,8 @@ test("desktop CJS loads the Pi SDK and runs a model request without installed Pi
             let answer = "";
             for await (const part of stream({
               maxTokens: 4096,
+              providerRetries: 0,
+              maxRetryDelayMs: 0,
               attempt: () => ({
                 signal: new AbortController().signal,
                 next: (iterator) => iterator.next(),
@@ -195,10 +206,23 @@ test("desktop CJS loads the Pi SDK and runs a model request without installed Pi
           },
         },
         { type, baseUrl },
-        undefined,
+        JSON.stringify({
+          type: "session",
+          version: 3,
+          id: "bundle",
+          cwd: directory,
+          timestamp: new Date().toISOString(),
+        }) + "\n",
         undefined,
         agentDir,
       );
+      const commit = turn.commit();
+      assert.equal(turn.commit(), commit);
+      await commit;
+      assert.equal(publications.length, 1);
+      assert.deepEqual(publications[0].turn, { inputId: "bundle-user" });
+      assert.ok(publications[0].entries.length > 0);
+      await runtime.close();
       assert.equal(calls, 1);
     }
   } finally {

@@ -1,10 +1,10 @@
 import { SessionEventType } from "../deps.js";
 import type { ModelUsage, ToolExecutionResult, TraceContext } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { RegularTurnLoopState } from "./turn-loop-state.js";
 
 export async function emitNestedModelUsageEvents(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: {
     events: RegularTurnLoopState["events"];
     results: ToolExecutionResult[];

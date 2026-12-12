@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ConversationDraftEmptyState } from "@/v4/ConversationDraftEmptyState.js";
+import { ConversationDraftEmptyState } from "@/composer/ConversationDraftEmptyState.js";
 import { LingIntlProvider, useLingIntl } from "@/i18n/IntlProvider.js";
 import "@/styles.css";
 

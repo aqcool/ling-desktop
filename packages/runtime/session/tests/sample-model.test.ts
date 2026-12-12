@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getCurrentModelInvocationContext, type ModelStatusSink } from "@ling/contracts";
 import { sampleModel } from "../src/runtime/methods/sample-model.js";
 import { createModelStatusSink } from "../src/runtime/methods/model-status.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 
 const input = {
   request: {
@@ -48,7 +48,7 @@ function fixture() {
       upsertTurnUsage: vi.fn(),
       upsertToolUsage: vi.fn(),
     },
-  } as unknown as AgentRuntimeInternal;
+  } as unknown as SessionContext;
   return {
     runtime,
     model,

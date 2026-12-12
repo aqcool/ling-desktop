@@ -2,7 +2,7 @@ import { createChildTraceContext, createQueryId, createTurnId } from "../deps.js
 import type { QueryId, TurnInputIntentMetadata } from "../deps.js";
 import type { PromptRuntimeCommand } from "../command-queue.js";
 import { createRuntimeCommandId } from "../command-queue.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { enqueueCancellableRuntimeCommand } from "./runtime-command-submit.js";
 import { acceptSubmissionModelSelection, captureHighspeedFallbackSelection } from "./turn-model.js";
 import type {
@@ -14,14 +14,14 @@ import type {
 } from "../types.js";
 
 /**
- * 每个 AgentRuntime 自己完成 prompt 的 admission：检查 busy 边界、建立 reservation、
+ * 每个 SessionCoordinator 自己完成 prompt 的 admission：检查 busy 边界、建立 reservation、
  * 把 command 放进该 runtime 的 FIFO。Bootstrap 不应把这些步骤拆开，否则 reservation
  * 建立前的异步窗口会让同一 session 产生第二条 turn。
  */
 export async function admitPrompt(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: string,
-  attachments?: Parameters<AgentRuntimeInternal["executeTurn"]>[1],
+  attachments?: Parameters<SessionContext["executeTurn"]>[1],
   options?: PromptAdmissionOptions,
 ): Promise<PromptAdmissionReceipt> {
   if (options?.requireQueue === true) {

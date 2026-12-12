@@ -33,7 +33,7 @@ UI 纠偏：分区复用 WorkspacePurposeSection 和原折叠/顺序偏好；项
 
 有源文件夹的新建（含恢复）在 Host 成员登记和 saveProject 前显示本次目录信任确认，展示所选设备及完整 roots。ProjectEditor 是唯一草稿和确认请求 owner；取消保留表单，隐藏/卸载令旧查询与确认失效，单次保存以在途引用去重。确认只授权本次创建，不持久化、不改变 Hook Trust；重复使用目录仍确认，本地零 roots 直接创建。编辑和添加已有远程项目保持原行为；已保存项目的入口登记重试复用 created，不再次创建或确认。见 docs/specs/project-creation-folder-confirmation.md。
 
-本地项目行根据 roots 数量和展开态显示文件夹：0/1 root 使用 Folder/FolderOpen，多个 root 使用 Folders/FoldersOpen。composer 当前项目和菜单候选复用同一数量规则，保持收起图标。图标直接派生自当前项目，不维护副本。远程项目行复用连接展示模型的五态图标，已连接为中性云，展开/收起不改变设备图标。不显示独立箭头；连接进度与错误诊断沿用原有入口。hover/focus/touch 保留更多、查看文件、新建任务三个入口，右键复用相同操作定义；按钮不触发行折叠。查看文件沿用现有 WorkspaceFileTree，多 root 先选择，空 root 禁用；远端经现有连接/身份绑定，手机经 shared-host 切换，迟到结果不能覆盖新目标。
+本地项目行根据 roots 数量和展开态显示文件夹：0/1 root 使用 Folder/FolderOpen，多个 root 使用 Folders/FoldersOpen。composer 当前项目和菜单候选复用同一数量规则，保持收起图标。图标直接派生自当前项目，不维护副本。远程项目行复用连接展示模型的五态图标，已连接为中性云，展开/收起不改变设备图标。不显示独立箭头；连接进度与错误诊断沿用原有入口。项目行悬停、聚焦和触屏操作只显示更多与新建任务，按钮不触发行折叠。查看文件仅在项目右键菜单按目录列出，空项目不显示文件项，沿用 WorkspaceFileTree。远端经现有连接/身份绑定，手机经 shared-host 切换，迟到结果不能覆盖新目标。
 
 每个 Host + project ID 的折叠状态归常驻侧栏，项目行只接收值与切换命令；文件树替换列表后返回不能重置折叠状态。
 
@@ -61,7 +61,7 @@ ProjectNode 从同一 dnd-kit active/over 派生项目插入蓝线的位置；�
 
 拖拽 context 仅进入 ProjectNode 排序外壳；菜单/标题/任务内容通过 memo 浅比较复用，活动项只在 activator attributes 变化时更新。内容仍由原项目投影和回调驱动，不维护第二份排序/项目状态。
 
-主目录可用性见 `docs/project-primary-root-availability.md`：所属 Host 在 readTree/readProjects 中异步探测主目录，返回可选 primaryRootStatus，不写库、不持久缓存；prepareSession 再次检查，失效直接拒绝，不复活或替换 cwd。侧栏消费同一投影置灰标题并禁用新建与查看文件入口（含多 root 菜单和右键），标题仍可展开已有任务并读取历史，focus 刷新沿用请求序号；空项目与附加目录失效不误禁用，远端仅经已有 owner attachment 检查。
+主目录可用性见 `docs/project-primary-root-availability.md`：所属 Host 在 readTree/readProjects 中异步探测主目录，返回可选 primaryRootStatus，不写库、不持久缓存；prepareSession 再次检查，失效直接拒绝，不复活或替换 cwd。侧栏消费同一投影置灰标题并禁用新建与右键菜单中的查看文件入口，标题仍可展开已有任务并读取历史，focus 刷新沿用请求序号；空项目与附加目录失效不误禁用，远端仅经已有 owner attachment 检查。
 
 分区标题兼作折叠与拖拽入口，操作按钮保持独立；PurposeSections 持有 dnd-kit 暂态并限制纵轴，WorkspacePurposeSection 从 active/over 派生目标蓝线。提交只写原 renderer-local sectionOrder，取消不写；侧栏滚动容器禁止横向滚动。见 `docs/ui/sidebar-purpose-section-order.md`。
 
@@ -120,7 +120,7 @@ Root 的原项目完成 guard 从成员目录异步复验 entryId、membershipId
 草稿 placement 独立于项目选择；普通项目选择与聊天远程目录确认均沿用原草稿分组，既有会话不读取残留草稿分组。创建 ACK 后，权威目录确认同时触发 UI 提升与独立幂等入组；组织请求不占用共享目录读取，辅助分组重读不进入首发屏障。导航取消立即结束 UI 等待，尚未确认的组织回调继续由原目录 owner 保留，确认后只执行一次；迟到结果不得重新打开详情。
 分组手工移动提交节点/来源/锚点，Host 事务处理并广播刷新。`grouped/` 的嵌套 view 只做展示和当前手势预览，不恢复旧任务事实缓存或整表 applyOrder。吸顶浮层位于统一渐隐容器之外，Hash/收起全部操作挂在既有列表工具栏。关闭草稿行只从 Composer 草稿 owner 清除分组意图。
 
-Composer 头部通过 `ProjectComposerMenu.showEditProject` 启用当前项目 Plus 编辑入口；`children` 放置分支等既有控件，顺序为项目、children、编辑按钮。当前项目解析仍由菜单持有。复用 ProjectEditor 与目录服务，在线且非 legacySingleRoot 才能编辑；Host/project 身份、会话或草稿切换使已打开编辑器失效。保存/删除仅刷新目录，不调用导航；其他选择器默认不启用入口。
+Composer 头部由 ProjectComposerMenu 解析当前项目，children 放置分支等控件。项目编辑由项目管理入口提供。
 
 设置项目管理行菜单同样复用 ProjectEditor，页面只保存 Host + projectId 键，当前项目与在线/解析状态从共享目录派生。离线、移除或 legacy 能力使旧编辑器失效；保存和编辑器内删除刷新目录，不导航。窄屏和触屏保留可点击的行菜单。
 

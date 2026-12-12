@@ -151,7 +151,7 @@ describe(`${MARKER}: 单个目录失效不影响设备与其他项目`, () => {
       );
       const create = failedProject.$('[data-testid="virtual-project-create-task"]');
       expect(await create.isEnabled()).toBe(false);
-      expect(await failedProject.$('[data-testid="virtual-project-files"]').isEnabled()).toBe(
+      expect(await failedProject.$('[data-testid="virtual-project-files"]').isExisting()).toBe(
         false,
       );
       await create.parentElement().moveTo();

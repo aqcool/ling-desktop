@@ -1,3 +1,4 @@
+import { seedPiUserMessage } from "#e2e/helpers/pi-history";
 import { restartIntoWorkspacePreservingProfile } from "#e2e/helpers/model-provider-restart-runtime";
 import { selectNativeProjectDirectories } from "#e2e/helpers/project-sidebar";
 import { DatabaseSync } from "node:sqlite";
@@ -53,7 +54,7 @@ describe("项目主目录失效", () => {
     await project.waitForDisplayed();
     let toggle = project.$('[data-testid="virtual-project-toggle"]');
     expect(await toggle.isEnabled()).toBe(true);
-    expect(await project.$('[data-testid="virtual-project-files"]').isEnabled()).toBe(true);
+    expect(await project.$('[data-testid="virtual-project-files"]').isExisting()).toBe(false);
     await openEditor("E2E_SINGLE_PRIMARY");
     await chooseRoot(singlePrimary);
     await $('[data-testid="virtual-project-save"]').click();
@@ -61,7 +62,7 @@ describe("项目主目录失效", () => {
     await $('[data-testid="project-folder-trust-confirm"]').click();
     let single = $(SINGLE_PROJECT);
     await single.waitForDisplayed();
-    expect(await single.$('[data-testid="virtual-project-files"]').isEnabled()).toBe(true);
+    expect(await single.$('[data-testid="virtual-project-files"]').isExisting()).toBe(false);
     // 先回到本例要验证的主项目再冷启动准备历史；不让第二个对照项目的空草稿决定恢复目标。
     await project.$('[data-testid="virtual-project-create-task"]').click();
     await waitForWorkspaceApp(primary, 30_000);
@@ -69,7 +70,7 @@ describe("项目主目录失效", () => {
     // 同时在 Host 退出后写历史，两库准备完成再冷启，不能写运行中的索引假装快照已刷新。
     await restartIntoWorkspacePreservingProfile(primary, {
       afterElectronProcessExit: async () => {
-        seedHistory(primary);
+        await seedHistory(primary);
         const db = new DatabaseSync(
           join(process.env.LING_E2E_HOME_DIR!, ".ling/v2/tasks-index.sqlite"),
         );
@@ -109,16 +110,12 @@ describe("项目主目录失效", () => {
       await project.moveTo();
       const create = project.$('[data-testid="virtual-project-create-task"]');
       expect(await create.isEnabled()).toBe(false);
-      const files = project.$('[data-testid="virtual-project-files"]');
-      const singleFiles = single.$('[data-testid="virtual-project-files"]');
-      expect(await files.isEnabled()).toBe(false);
-      expect(await singleFiles.isEnabled()).toBe(false);
       expect(await toggle.getAttribute("aria-expanded")).toBe("false");
       expect(await toggle.isEnabled()).toBe(true);
       expect(await toggle.getAttribute("aria-disabled")).toBe("false");
       expect(await empty.$('[data-testid="virtual-project-toggle"]').isEnabled()).toBe(true);
       expect(await empty.$('[data-testid="virtual-project-create-task"]').isEnabled()).toBe(true);
-      expect(await empty.$('[data-testid="virtual-project-files"]').isEnabled()).toBe(false);
+      expect(await empty.$('[data-testid="virtual-project-files"]').isExisting()).toBe(false);
       for (const theme of ["zai-dark", "zai-light"]) {
         await browser.execute(
           (value) => (window as TestWindow).__testActions!.setTheme(value),
@@ -137,31 +134,6 @@ describe("项目主目录失效", () => {
         await browser.saveScreenshot(
           join(process.env.LING_E2E_ARTIFACT_DIR!, `missing-primary-create-${theme}.png`),
         );
-        for (const [name, button] of [
-          ["multi", files],
-          ["single", singleFiles],
-        ] as const) {
-          await leaveTooltip();
-          await button.parentElement().moveTo({ xOffset: -2 });
-          await button.parentElement().moveTo({ xOffset: 2 });
-          await waitForReason();
-          await browser.saveScreenshot(
-            join(process.env.LING_E2E_ARTIFACT_DIR!, `missing-primary-files-${name}-${theme}.png`),
-          );
-          await browser.execute(
-            (selector) => {
-              document
-                .querySelector<HTMLButtonElement>(
-                  `${selector} [data-testid="virtual-project-files"]`,
-                )!
-                .click();
-            },
-            name === "multi" ? PROJECT : SINGLE_PROJECT,
-          );
-          expect(await $('[data-testid="virtual-project-files-0"]').isExisting()).toBe(false);
-          expect(await project.isDisplayed()).toBe(true);
-          expect(await readActive()).toBe(activeBefore);
-        }
       }
       // 目录失效阻止新建和文件入口；标题仍通过原折叠状态打开真实历史。
       await browser.execute((selector) => {
@@ -260,7 +232,7 @@ describe("项目主目录失效", () => {
       await $(PROJECT).waitForDisplayed({ timeout: 45_000 });
       expect(await $(PROJECT).$('[data-testid="virtual-project-toggle"]').isEnabled()).toBe(true);
       expect(await $(PROJECT).getAttribute("data-primary-root-status")).toBe("missing");
-      expect(await $(PROJECT).$('[data-testid="virtual-project-files"]').isEnabled()).toBe(false);
+      expect(await $(PROJECT).$('[data-testid="virtual-project-files"]').isExisting()).toBe(false);
       await rename(moved, primary);
       await rename(singleMoved, singlePrimary);
       await rm(extra, { recursive: true });
@@ -275,10 +247,6 @@ describe("项目主目录失效", () => {
       await $(PROJECT).moveTo();
       const recoveredCreate = $(PROJECT).$('[data-testid="virtual-project-create-task"]');
       expect(await recoveredCreate.isEnabled()).toBe(true);
-      expect(await $(PROJECT).$('[data-testid="virtual-project-files"]').isEnabled()).toBe(true);
-      expect(await $(SINGLE_PROJECT).$('[data-testid="virtual-project-files"]').isEnabled()).toBe(
-        true,
-      );
       await recoveredCreate.click();
       await waitForWorkspaceApp(primary, 30_000);
       for (const action of ["button", "shortcut"] as const) {
@@ -324,11 +292,7 @@ describe("项目主目录失效", () => {
           (value) => (window as TestWindow).__testActions!.setTheme(value),
           theme,
         );
-        for (const testId of [
-          "virtual-project-toggle",
-          "virtual-project-create-task",
-          "virtual-project-files",
-        ]) {
+        for (const testId of ["virtual-project-toggle", "virtual-project-create-task"]) {
           await browser.keys("Escape");
           await browser.waitUntil(() =>
             browser.execute(() => !document.querySelector('[data-slot="tooltip-content"]')),
@@ -485,9 +449,7 @@ async function waitForReason() {
         }),
         PROJECT,
       );
-      await browser.saveScreenshot(
-        join(process.env.LING_E2E_ARTIFACT_DIR!, "tooltip-failure.png"),
-      );
+      await browser.saveScreenshot(join(process.env.LING_E2E_ARTIFACT_DIR!, "tooltip-failure.png"));
       throw new Error(JSON.stringify(state), { cause: error });
     });
 }
@@ -501,12 +463,12 @@ async function leaveTooltip() {
   await browser.waitUntil(async () => !(await $('[data-slot="tooltip-content"]').isExisting()));
 }
 
-function seedHistory(workspacePath: string) {
+async function seedHistory(workspacePath: string) {
   // 只写 runner 的隔离 HOME；复用真实 Host/CLI 两库数据合同，不 mock 消息或目录状态。
   const home = process.env.LING_E2E_HOME_DIR;
   if (!home || !DEFAULT_WORKSPACE.startsWith(home)) throw new Error("isolated HOME required");
   const app = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
-  const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
+  const cli = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"));
   try {
     const projectId = app
       .prepare("SELECT project_id FROM project_roots WHERE root_path=? LIMIT 1")
@@ -526,29 +488,12 @@ function seedHistory(workspacePath: string) {
         now,
         now,
       );
-    cli
-      .prepare(
-        "INSERT INTO message(id,session_id,time_created,time_updated,data,sequence) VALUES(?,?,?,?,?,0)",
-      )
-      .run(
-        `${HISTORY_ID}_message`,
-        HISTORY_ID,
-        now,
-        now,
-        JSON.stringify({ role: "user", time: { created: now }, agent: "build" }),
-      );
-    cli
-      .prepare(
-        "INSERT INTO part(id,message_id,session_id,time_created,time_updated,data,sequence) VALUES(?,?,?,?,?,?,0)",
-      )
-      .run(
-        `${HISTORY_ID}_part`,
-        `${HISTORY_ID}_message`,
-        HISTORY_ID,
-        now,
-        now,
-        JSON.stringify({ type: "text", text: HISTORY_BODY }),
-      );
+    await seedPiUserMessage(
+      join(home, ".ling/cli/db/catalog.sqlite"),
+      HISTORY_ID,
+      now,
+      HISTORY_BODY,
+    );
     app
       .prepare(
         "INSERT INTO tasks(workspace_key,workspace_path,task_id,title,provider,mode,created_at,updated_at,host_id,root_path,project_id,cli_title,cli_title_source,cli_created_at,cli_updated_at,cli_last_outcome,cli_deleted,meta_json) VALUES(?,?,?,?,'glm','default',?,?,'local',?,?,?,'custom',?,?,'completed',0,?)",

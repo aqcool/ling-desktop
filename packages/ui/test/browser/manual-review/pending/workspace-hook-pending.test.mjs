@@ -16,7 +16,7 @@ const fixture = `
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { LingIntlProvider } from "@/i18n/IntlProvider.js";
-import { WorkspaceHookPendingIndicator, WorkspaceMcpPendingIndicator } from "@/v4/WorkspaceHookPendingBanner.js";
+import { WorkspaceHookPendingIndicator, WorkspaceMcpPendingIndicator } from "@/conversation/WorkspaceHookPendingBanner.js";
 import "@/styles.css";
 const query = new URLSearchParams(location.search);
 const theme = query.get("theme");

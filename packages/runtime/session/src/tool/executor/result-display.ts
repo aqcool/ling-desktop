@@ -1,4 +1,6 @@
 import {
+  LIST_MODELS_TOOL_NAME,
+  ListModelsOutputSchema,
   RESPOND_TO_COORDINATOR_TOOL_NAME,
   RespondToCoordinatorOutputSchema,
   MCP_TOOL_DISPLAY_MAX_DESCRIPTION_CHARS,
@@ -22,11 +24,7 @@ import {
 import { createBashResultDisplay } from "./bash-result-display.js";
 import { countPatchLines } from "../diff.js";
 import { boundDisplayText } from "./display-text.js";
-import { createCreateWorkflowDisplay } from "./create-workflow-display.js";
-import { createWorkflowObservationDisplay } from "./workflow-observation-display.js";
 
-// 拆到 create-workflow-display.ts 后保持既有导出面（handlers/create-workflow.ts 仍从这里 import）。
-export { createCreateWorkflowDisplay } from "./create-workflow-display.js";
 import { isRecord } from "./utils.js";
 import { parseOfficialMcpToolError, type OfficialMcpToolErrorCode } from "@ling/shared";
 import {
@@ -177,6 +175,7 @@ export function createToolResultDisplay(
   },
 ): ToolResultDisplayPayload | undefined {
   if (toolName === "Bash") return createBashResultDisplay(output);
+  if (toolName === LIST_MODELS_TOOL_NAME) return createListModelsDisplay(output);
 
   const cuaToolName = readCuaToolName(toolName);
   if (cuaToolName) {
@@ -185,12 +184,6 @@ export function createToolResultDisplay(
 
   const nodeReplDisplay = createNodeReplDisplay(toolName, output);
   if (nodeReplDisplay) return nodeReplDisplay;
-
-  const createWorkflow = createCreateWorkflowDisplay(toolName, output);
-  if (createWorkflow) return createWorkflow;
-
-  const workflowObservation = createWorkflowObservationDisplay(toolName, output);
-  if (workflowObservation) return workflowObservation;
 
   if (options?.mcp) {
     // 结果级构造：官方 MCP 的不可用标识只能从本次结果里读，因此把 output 一起传进去。
@@ -415,9 +408,7 @@ function safeJson(value: unknown): string {
  */
 function readNodeReplCuaApp(output: Record<string, unknown>): NodeReplCuaAppDisplay | undefined {
   const meta = isRecord(output._meta) ? output._meta : undefined;
-  const parsed = nodeReplCuaAppDisplaySchema.safeParse(
-    meta?.[LING_MCP_NODE_REPL_CUA_APP_META_KEY],
-  );
+  const parsed = nodeReplCuaAppDisplaySchema.safeParse(meta?.[LING_MCP_NODE_REPL_CUA_APP_META_KEY]);
   return parsed.success ? parsed.data : undefined;
 }
 
@@ -525,4 +516,45 @@ function boundDiffHunks(hunks: DiffHunk[]): { patch: DiffHunk[]; truncated: bool
   }
 
   return { patch: bounded, truncated };
+}
+
+function createListModelsDisplay(output: unknown): ToolResultDisplayPayload | undefined {
+  const parsed = ListModelsOutputSchema.safeParse(output);
+  if (!parsed.success) return undefined;
+
+  const data = parsed.data;
+  let truncated = false;
+
+  const boundMeta = (value: string | undefined): string | undefined => {
+    if (value === undefined) return undefined;
+    const bounded = boundDisplayText(value, 2048);
+    if (bounded.truncated) truncated = true;
+    return bounded.value;
+  };
+
+  const models = data.models.slice(0, 100).map((model) => {
+    const providerLabel = boundMeta(model.providerLabel);
+    const disabledReason = boundMeta(model.disabledReason);
+    return {
+      id: model.id,
+      providerId: model.providerId,
+      modelId: model.modelId,
+      ...(providerLabel === undefined ? {} : { providerLabel }),
+      reasoningLevels: [...model.reasoningLevels],
+      ...(model.defaultReasoningLevel === undefined
+        ? {}
+        : { defaultReasoningLevel: model.defaultReasoningLevel }),
+      ...(model.contextWindow === undefined ? {} : { contextWindow: model.contextWindow }),
+      ...(disabledReason === undefined ? {} : { disabledReason }),
+    };
+  });
+  if (models.length < data.models.length) truncated = true;
+
+  return {
+    kind: "list_models",
+    // 目录里一条都没标 current 时缺席（同工具输出：会话的选择可能指向一个已删掉的 provider）。
+    ...(data.current === undefined ? {} : { current: data.current }),
+    models,
+    ...(truncated ? { truncated: true } : {}),
+  };
 }

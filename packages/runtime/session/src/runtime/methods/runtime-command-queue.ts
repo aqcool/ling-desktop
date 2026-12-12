@@ -5,21 +5,20 @@ import {
   TELEMETRY_INPUT_ORIGIN_ATTRIBUTE,
 } from "./input-intent-persistence.js";
 import { traceContextToLogContext } from "../deps.js";
-import { refreshOffPeakWork } from "../off-peak/runtime.js";
 import type { RuntimeCommand, TaskNotificationRuntimeCommand } from "../command-queue.js";
 import { uuidv7 } from "@ling/shared";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import {
   persistBackgroundTaskNotificationBatch,
   shouldSuppressTaskNotificationRuntimeCommand,
 } from "./background-notifications.js";
 import { persistSubagentMessageCommand } from "./subagent-messages.js";
-import { runControlOnlyTurnCommand } from "./control-only-turn.js";
+
 import { createTurnCancelledError } from "../helpers/index.js";
 import { executeTargetContinuationCommand } from "./target.js";
 import { runActiveTargetContinuationLoop } from "./target-continuation-loop.js";
 import { isStaleBranchRuntimeCommand } from "./runtime-command-generation.js";
-import { noteWorkflowReminderCommandStarted } from "./dynamic-workflow-blocked-reminder.js";
+
 import type {
   AcquireForegroundPromotionLeaseResult,
   ActiveForegroundExecutionState,
@@ -28,18 +27,7 @@ import type {
   StopActiveForegroundExecutionResult,
 } from "../types.js";
 
-export function enqueueRuntimeCommand(this: AgentRuntimeInternal, command: RuntimeCommand): void {
-  const sourceTaskId =
-    command.mode === "task-notification"
-      ? command.taskId
-      : command.mode === "subagent-message"
-        ? command.agentId
-        : undefined;
-  // 任务卡取消封住该执行的迟到通知；聊天 Stop 不设置此标记，保持原有唤起行为。
-  if (sourceTaskId && this.runtimeTaskRegistry.get(sourceTaskId)?.offPeakCancelled) return;
-  const offPeakExecutionId =
-    sourceTaskId && this.runtimeTaskRegistry.get(sourceTaskId)?.offPeakExecutionId;
-  if (offPeakExecutionId) command = { ...command, offPeakExecutionId };
+export function enqueueRuntimeCommand(this: SessionContext, command: RuntimeCommand): void {
   this.runtimeCommandQueue.enqueue(command);
   if (command.mode === "task-notification") {
     this.logger?.info?.("Background task notification enqueued into runtime command queue", {
@@ -53,7 +41,7 @@ export function enqueueRuntimeCommand(this: AgentRuntimeInternal, command: Runti
   void this.drainRuntimeCommandQueue();
 }
 
-export async function drainRuntimeCommandQueue(this: AgentRuntimeInternal): Promise<void> {
+export async function drainRuntimeCommandQueue(this: SessionContext): Promise<void> {
   if (this.runtimeCommandDrainActive) return;
 
   this.runtimeCommandDrainActive = true;
@@ -63,7 +51,7 @@ export async function drainRuntimeCommandQueue(this: AgentRuntimeInternal): Prom
     while ((commands = dequeueNextRunnableBatch.call(this)).length > 0) {
       const firstCommand = commands[0];
       if (!firstCommand) continue;
-      noteWorkflowReminderCommandStarted(this, firstCommand);
+
       if (firstCommand.mode === "task-notification") {
         const notificationCommands = commands.filter(
           (command): command is TaskNotificationRuntimeCommand =>
@@ -82,19 +70,15 @@ export async function drainRuntimeCommandQueue(this: AgentRuntimeInternal): Prom
     }
   } finally {
     this.runtimeCommandDrainActive = false;
-    refreshOffPeakWork(this);
   }
 
   if (this.runtimeCommandQueue.hasPending() && this.foregroundPromotionLease === undefined) {
     await this.drainRuntimeCommandQueue();
     return;
   }
-  // 空闲沿：队列排空，且没有任何在跑 / 排着 / 预留的回合（持着晋升租约、或 prompt 已预留未入队时不算，
-  // 那一轮自己排空时会再走到这里）。「run 还欠着决定」的提醒钟从这里起算。
-  if (!hasActiveOrQueuedTurnWork.call(this)) this.workflowBlockedReminder?.sessionIdle();
 }
 
-function dequeueNextRunnableBatch(this: AgentRuntimeInternal): readonly RuntimeCommand[] {
+function dequeueNextRunnableBatch(this: SessionContext): readonly RuntimeCommand[] {
   const lease = this.foregroundPromotionLease;
   if (!lease) return this.runtimeCommandQueue.dequeueNextBatch();
 
@@ -122,7 +106,7 @@ function runtimeCommandInputId(command: RuntimeCommand): string | undefined {
   return undefined;
 }
 
-export function hasActiveOrQueuedTurnWork(this: AgentRuntimeInternal): boolean {
+export function hasActiveOrQueuedTurnWork(this: SessionContext): boolean {
   return (
     this.foregroundPromotionLease !== undefined ||
     this.activeForegroundExecution !== undefined ||
@@ -134,7 +118,7 @@ export function hasActiveOrQueuedTurnWork(this: AgentRuntimeInternal): boolean {
 }
 
 export function acquireForegroundPromotionLease(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     leaseId: string;
     mode: ForegroundPromotionLeaseMode;
@@ -164,10 +148,7 @@ export function acquireForegroundPromotionLease(
   return { kind: "acquired", leaseId: options.leaseId };
 }
 
-export function releaseForegroundPromotionLease(
-  this: AgentRuntimeInternal,
-  leaseId: string,
-): boolean {
+export function releaseForegroundPromotionLease(this: SessionContext, leaseId: string): boolean {
   if (this.foregroundPromotionLease?.leaseId !== leaseId) return false;
   this.foregroundPromotionLease = undefined;
   // 启动前失败时 B 可能已在 lease 后等待；释放必须主动恢复 drain，不能等下一条 enqueue。
@@ -176,10 +157,10 @@ export function releaseForegroundPromotionLease(
 }
 
 async function runPostCommandActiveTargetLoop(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   command: RuntimeCommand,
   abortSignal: AbortSignal,
-): Promise<Awaited<ReturnType<AgentRuntimeInternal["continueActiveTargetLoop"]>> | null> {
+): Promise<Awaited<ReturnType<SessionContext["continueActiveTargetLoop"]>> | null> {
   if (command.mode === "prompt" && command.options?.continueActiveTargetAfterTurn === true) {
     const originalTrace = command.options.traceContext ?? command.traceContext;
     const inputOrigin = telemetryInputOrigin(command.options.intent, originalTrace.attributes);
@@ -219,10 +200,7 @@ async function runPostCommandActiveTargetLoop(
   return null;
 }
 
-async function runRuntimeCommand(
-  this: AgentRuntimeInternal,
-  command: RuntimeCommand,
-): Promise<void> {
+async function runRuntimeCommand(this: SessionContext, command: RuntimeCommand): Promise<void> {
   if (command.mode === "task-notification") {
     await runTaskNotificationBatch.call(this, [command]);
     return;
@@ -304,7 +282,6 @@ async function runRuntimeCommand(
       });
       const messageId = await persistSubagentMessageCommand.call(this, command);
       await this.executeTurnCommand(command.text, undefined, {
-        offPeakExecutionId: command.offPeakExecutionId,
         abortSignal: foregroundExecution.controller.signal,
         inputSource: "subagent_message",
         inputVisibility: "model-only",
@@ -323,10 +300,6 @@ async function runRuntimeCommand(
         queueSize: this.runtimeCommandQueue.size(),
         responseId: command.responseId,
       });
-      return;
-    }
-    if (command.mode === "control-only-turn") {
-      await runControlOnlyTurnCommand.call(this, command);
       return;
     }
   } catch (error) {
@@ -351,7 +324,7 @@ async function runRuntimeCommand(
 }
 
 async function runTaskNotificationBatch(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   commands: readonly TaskNotificationRuntimeCommand[],
 ): Promise<void> {
   const eligibleCommands = commands.filter(
@@ -386,7 +359,6 @@ async function runTaskNotificationBatch(
       module: "core.runtime",
     });
     await this.executeTurnCommand(persisted.text, undefined, {
-      offPeakExecutionId: firstCommand.offPeakExecutionId,
       // wake 缺 inputId，telemetry 借用了持久化 msg_*，与普通 main turn 分叉。
       // 每个独立 batch 使用同一 UUID v7 规则；持久化消息仍使用 recordedInputMessageId。
       inputId: uuidv7(),
@@ -396,10 +368,6 @@ async function runTaskNotificationBatch(
         (command) =>
           command.originMeta?.backgroundSource === "subagent" &&
           command.originMeta.subagentStall === undefined,
-      ),
-      // 同一规则的 workflow 维度：run 的完成 / 提问通知在批里。
-      workflowResultConsumed: eligibleCommands.some(
-        (command) => command.originMeta?.backgroundSource === "workflow",
       ),
       ...(persisted.backgroundSource ? { backgroundSource: persisted.backgroundSource } : {}),
       inputSource: "background_task",
@@ -440,7 +408,7 @@ async function runTaskNotificationBatch(
 }
 
 function beginForegroundExecution(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   command: RuntimeCommand,
 ): ActiveForegroundExecutionState {
   const controller = new AbortController();
@@ -469,7 +437,7 @@ function beginForegroundExecution(
 }
 
 function finishForegroundExecution(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   state: ActiveForegroundExecutionState,
 ): void {
   state.disposeParentAbort();
@@ -490,7 +458,7 @@ function runtimeCommandAbortSignal(command: RuntimeCommand): AbortSignal | undef
 }
 
 export function stopActiveForegroundExecution(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: StopActiveForegroundExecutionOptions = {},
 ): StopActiveForegroundExecutionResult {
   const active = this.activeForegroundExecution;
@@ -524,6 +492,6 @@ export function stopActiveForegroundExecution(
   };
 }
 
-export function getActiveForegroundExecutionId(this: AgentRuntimeInternal): string | undefined {
+export function getActiveForegroundExecutionId(this: SessionContext): string | undefined {
   return this.activeForegroundExecution?.foregroundExecutionId;
 }

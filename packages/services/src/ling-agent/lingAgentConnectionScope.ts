@@ -5,7 +5,6 @@ import { Emitter, Event as RpcEvent, type Event, type IDisposable } from "@ling/
 import {
   V4_WIRE_PROTOCOL_VERSION,
   clientHelloSchema,
-  clientSupportsWorkflowRunDeltas,
   conversationTopic,
   sessionsIndexTopic,
   workspaceConfigTopic,
@@ -30,12 +29,6 @@ export interface LingAgentV4ConnectionContext {
   connectionId: string;
   clientMode: LingAgentV4ClientMode;
   role?: "terminal-client" | "trusted-host-relay";
-  /**
-   * 这条连接的 clientHello 声明了认得 `workflowRun.*` 键级增量。与 `clientMode` 同族：
-   * 由本 facade 从握手事实写出，订阅入参里的同名字段一律被清掉——一个客户端认不认得增量
-   * 是**连接**的事实，不是某一次订阅可以自选的口味。缺席 = 按旧消费者处理。
-   */
-  workflowRunDeltas?: boolean;
   pluginDiscoveryUi?: boolean;
   historyFirst?: boolean;
 }
@@ -87,7 +80,7 @@ export function readTrustedLingAgentV4Connection(
     connectionId: context.connectionId,
     clientMode: context.clientMode,
     // 只认 true：缺席与 false 都是「旧消费者」，键在场与否是下游读端的判据。
-    ...(context.workflowRunDeltas === true ? { workflowRunDeltas: true } : {}),
+
     ...(context.pluginDiscoveryUi === true ? { pluginDiscoveryUi: true } : {}),
     ...(context.historyFirst === true ? { historyFirst: true } : {}),
   };
@@ -108,7 +101,7 @@ function withTrustedConnection<T extends object>(
   delete forwarded["deliveryProfile"];
   delete forwarded["subscriberScope"];
   // 与 clientMode 同族的可信位：UI 面的 subscribe 不能自己挑增量编码。
-  delete forwarded["workflowRunDeltas"];
+
   delete forwarded["pluginDiscoveryUi"];
   delete forwarded["historyFirst"];
   forwarded[TRUSTED_CONNECTION_FIELD] = context;
@@ -240,9 +233,6 @@ function createHello(context: LingAgentV4ConnectionContext): HelloMessage {
       workspaceHookReview: true,
       independentPlanState: true,
       genUiContext: true,
-      // 本 Host 会转发 `workflowRun.*` 键级增量；客户端见到它才能在 clientHello 里回声明
-      // （那个 capabilities 是 .strict() 的，反过来会让老 Host 握不上手）。
-      workflowRunDeltas: true,
       pluginDiscovery: true,
       historyFirst: true,
       // 手机远控输入预测：受 Host 开关控制；缺席/false 时手机不得发起 inputPrediction。
@@ -280,7 +270,7 @@ export function createLingAgentConnectionScope(
   let helloIssued = role === "trusted-host-relay";
   let boundClientId: string | null = null;
   /** clientHello 里的增量声明；trusted relay 没有自己的 clientHello，只搬运下游的。 */
-  let clientWorkflowRunDeltas = false;
+
   let pluginDiscoveryUiSupported = false;
   let clientHistoryFirst = false;
   let commandQueryWorkspaceKey: string | null = null;
@@ -299,7 +289,7 @@ export function createLingAgentConnectionScope(
         connectionId: namespaceRelayConnectionId(context.connectionId, downstream.connectionId),
         clientMode: downstream.clientMode,
         // 增量位属于**下游那一端**：relay 自己不消费帧，只把下游 clientHello 的声明带上去。
-        ...(downstream.workflowRunDeltas === true ? { workflowRunDeltas: true } : {}),
+
         ...(downstream.pluginDiscoveryUi === true ? { pluginDiscoveryUi: true } : {}),
         ...(downstream.historyFirst === true ? { historyFirst: true } : {}),
       };
@@ -307,7 +297,7 @@ export function createLingAgentConnectionScope(
     return {
       connectionId: context.connectionId,
       clientMode: context.clientMode,
-      ...(clientWorkflowRunDeltas ? { workflowRunDeltas: true } : {}),
+
       ...(role === "terminal-client" && pluginDiscoveryUiSupported
         ? { pluginDiscoveryUi: true }
         : {}),
@@ -711,8 +701,8 @@ export function createLingAgentConnectionScope(
             for (const entry of owned.values()) {
               if (workspaceKey(entry.target) === key && entry.topic === topic) forget(entry);
             }
-            for (const group of [...pendingByOwnership.values()]) {
-              for (const pending of [...group]) {
+            for (const group of Array.from(pendingByOwnership.values())) {
+              for (const pending of Array.from(group)) {
                 if (workspaceKey(pending.target) !== key || pending.topic !== topic) continue;
                 pending.invalidatedByRuntimeRestart = true;
                 removePendingOwnership(pending);
@@ -737,7 +727,7 @@ export function createLingAgentConnectionScope(
         throw new Error("fault.connection.clientChanged");
       }
       boundClientId = parsed.clientId;
-      clientWorkflowRunDeltas = clientSupportsWorkflowRunDeltas(parsed);
+
       pluginDiscoveryUiSupported = parsed.capabilities?.pluginDiscoveryUi === true;
       clientHistoryFirst = parsed.capabilities?.historyFirst === true;
       handshakeComplete = true;
@@ -1076,7 +1066,7 @@ export function createLingAgentConnectionScope(
       handshakeComplete = false;
       helloIssued = false;
       boundClientId = null;
-      clientWorkflowRunDeltas = false;
+
       const entries = Array.from(owned.values());
       owned.clear();
       routeKeyByOwnership.clear();

@@ -543,32 +543,6 @@ function createFakeAdapter(serverName: string): McpPort {
   };
 }
 
-function createFakeAdapterWithStatus(
-  serverName: string,
-  transport: McpServerStatus["transport"],
-  statusKind: McpServerStatus["status"],
-): McpPort {
-  const status: McpServerStatus = {
-    status: statusKind,
-    toolCount: statusKind === "connected" ? 1 : 0,
-    transport,
-    updatedAt: new Date(0).toISOString(),
-  };
-  return {
-    callTool: vi.fn(async () => ({ content: [{ text: "ok", type: "text" }] })),
-    close: vi.fn(async () => undefined),
-    connectConfiguredServers: vi.fn(async () => ({
-      statuses: { [serverName]: status },
-      tools: [],
-    })),
-    connectServer: vi.fn(async () => status),
-    disconnectServer: vi.fn(async () => ({ ...status, status: "disconnected" })),
-    listTools: vi.fn(async () => []),
-    status: vi.fn(async () => ({ [serverName]: status })),
-    getToolSnapshot: () => ({ [serverName]: { status, tools: [], toolsVersion: "1" } }),
-  };
-}
-
 it("cancels one session waiter without cancelling the pooled connection or another waiter", async () => {
   const connected = Promise.withResolvers<McpServerStatus>();
   let signal: AbortSignal | undefined;

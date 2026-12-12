@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createSessionId } from "@ling/contracts";
-import { AgentRuntime } from "../src/runtime.js";
+import { SessionCoordinator } from "../src/runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
 
@@ -15,7 +15,7 @@ function deferred<T>() {
 }
 
 function createRuntime(sessionKey: string, generateText: (input: unknown) => Promise<unknown>) {
-  return new AgentRuntime(
+  return new SessionCoordinator(
     createSessionId(sessionKey),
     {
       mode: "build",
@@ -40,7 +40,7 @@ function admissionOptions(inputId: string) {
   } as never;
 }
 
-describe("AgentRuntime prompt admission", () => {
+describe("SessionCoordinator prompt admission", () => {
   it("keeps requireQueue input queued even when the runtime is idle", async () => {
     let modelCalls = 0;
     const runtime = createRuntime("prompt-admission-require-queue", async () => {
@@ -120,7 +120,7 @@ describe("AgentRuntime prompt admission", () => {
   it("keeps the queued Submission Selection after the Session Selection changes", async () => {
     const firstRequestGate = deferred<unknown>();
     const requests: Array<{ providerId: string; reasoningLevel: unknown; context: string }> = [];
-    const runtime = new AgentRuntime(
+    const runtime = new SessionCoordinator(
       createSessionId("prompt-admission-frozen-submission-selection"),
       {
         mode: "build",

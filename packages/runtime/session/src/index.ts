@@ -25,11 +25,6 @@ export {
   type BackgroundTaskWaiterExecutionPort,
   type BashBackgroundLifecycleExecutionPort,
 } from "./tool/handlers/bash-background-lifecycle.js";
-// dwf driver 的 submit profile 运行时守卫要把 typed 声明换回通用声明。
-export {
-  createSubmitResultToolEntry,
-  submitResultToolEntry,
-} from "./tool/handlers/submit-result.js";
 export {
   DEFAULT_BASH_MAX_TIMEOUT_MS,
   DEFAULT_BASH_TIMEOUT_MS,
@@ -78,12 +73,6 @@ export * from "./subagent/index.js";
 // Runtime task components
 export * from "./runtime-task/index.js";
 
-// Workflow components
-export * from "./workflow/definition.js";
-export * from "./workflow/expert.js";
-export * from "./workflow/lifecycle.js";
-export * from "./workflow/scheduler.js";
-
 // Permission components
 export {
   DenyPermissionBroker,
@@ -103,13 +92,9 @@ export type {
 export type { PermissionConfig } from "./permission/index.js";
 
 // Runtime
-export { AgentRuntime } from "./runtime.js";
+export { SessionCoordinator } from "./runtime.js";
 export { createExternalTurnFaultError } from "./runtime/helpers/turn-errors.js";
 export { repairPersistedRemoteSessionPaths } from "./runtime/helpers/persisted-remote-session-path-repair.js";
-// 「按值把一段转录复制进另一个会话」的克隆器。fork 之外的第二个消费者是 dwf 的 amend-resume
-// 转录截断（bootstrap 的 workflow-actor-transcript.ts）：同一个动作——新会话用本地 id 续写，
-// parentID / part 内嵌锚点随之重映射。导出而不是让它再写一份，是因为漏掉任何一处重映射的症状
-// （悬空 parentID、指向父会话的锚点）离成因都很远。
 export { cloneMessageForFork, clonePartForFork } from "./runtime/helpers/steering.js";
 // context 组成：bootstrap 的 v4 contextComposition 处理器消费查询结果类型。
 export type {
@@ -138,8 +123,8 @@ export type {
 } from "./runtime/helpers/child-client-ports.js";
 export type {
   ActiveTurnInfo,
-  AgentRuntimeConfig,
-  AgentRuntimeDeps,
+  SessionConfig,
+  SessionDependencies,
   ConversationRewindResult,
   EditPendingInputOptions,
   EditPendingInputResult,
@@ -152,10 +137,7 @@ export type {
   ProviderRuntimeHeadersPort,
   ResumeSessionOptions,
   ResumeSessionResult,
-  StartSavedWorkflowRunResult,
   StableConversationForkTargetCwd,
-  AmendWorkflowRunSettingsInput,
-  AmendWorkflowRunSettingsResult,
   TurnResult,
   WorkspaceGenerateTextInput,
   WorkspaceGenerateTextResult,

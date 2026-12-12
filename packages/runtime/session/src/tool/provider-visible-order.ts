@@ -29,7 +29,7 @@ const SORTED_PROVIDER_TOOL_NAMES = new Set([
   "WaitForMcpServers",
   "WebFetch",
   "WebSearch",
-  "Workflow",
+
   "Write",
 ]);
 

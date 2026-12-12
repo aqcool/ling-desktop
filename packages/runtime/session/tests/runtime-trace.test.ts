@@ -7,8 +7,6 @@ import {
   SessionEventType,
   type LogContext,
   type Logger,
-  type McpConnectionSnapshot,
-  type McpPort,
   type SessionEvent,
   type SessionEventSink,
   type SessionEventStorePort,
@@ -56,7 +54,7 @@ function providerMessagesToText(messages: readonly { content?: unknown }[] | und
   return (messages ?? []).map((message) => providerContentToText(message.content)).join("\n");
 }
 
-describe("AgentRuntime trace propagation", () => {
+describe("SessionCoordinator trace propagation", () => {
   it("uses one trace id for turn, model, and session events", async () => {
     let capturedTraceContext: TraceContext | undefined;
     let capturedMetadata: Record<string, unknown> | undefined;
@@ -269,7 +267,7 @@ describe("AgentRuntime trace propagation", () => {
     const traceContext = createRootTraceContext({ sessionId });
     const eventStore = createTestSessionEventStore();
     const logger = new CapturingLogger();
-    let runtime: AgentRuntime;
+    let runtime: SessionCoordinator;
     let modelCallCount = 0;
 
     runtime = createTestAgentRuntime(
@@ -279,7 +277,7 @@ describe("AgentRuntime trace propagation", () => {
         eventStore,
         logger,
         modelFactory: createTestModelFactory({
-          async generateText(request) {
+          async generateText() {
             modelCallCount++;
             if (modelCallCount === 1) {
               const activeTurn = runtime.getActiveTurnInfo();
@@ -1500,7 +1498,7 @@ describe("AgentRuntime trace propagation", () => {
         eventSink,
         eventStore,
         modelFactory: createTestModelFactory({
-          async generateText(request) {
+          async generateText() {
             return {
               finishReason: "stop",
               providerMetadata: undefined,
@@ -1704,7 +1702,7 @@ describe("AgentRuntime trace propagation", () => {
         eventSink,
         eventStore,
         modelFactory: createTestModelFactory({
-          async generateText(request) {
+          async generateText() {
             return {
               finishReason: "stop",
               providerMetadata: undefined,
@@ -1779,13 +1777,6 @@ class CapturingLogger implements Logger {
       error,
     });
   }
-}
-
-function emptyMcpSnapshot(): McpConnectionSnapshot {
-  return {
-    statuses: {},
-    tools: [],
-  };
 }
 
 function createDeferred<T>() {

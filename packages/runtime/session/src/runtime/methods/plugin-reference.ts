@@ -16,11 +16,11 @@ import type { TurnRequestState } from "./turn-loop-state.js";
 import type { McpSessionView } from "../../mcp/runtime/session.js";
 import { createMessageId, traceContextToLogContext } from "../deps.js";
 import type { TraceContext } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { currentSkillCatalog } from "./context.js";
 
 function collectLiveMcpServers(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   view: McpSessionView | undefined,
   toolDisallowlist: readonly string[] | undefined,
 ): LivePluginMcpServer[] {
@@ -50,7 +50,7 @@ function collectLiveMcpServers(
   }));
 }
 
-function collectLivePluginSkills(runtime: AgentRuntimeInternal): LivePluginSkill[] {
+function collectLivePluginSkills(runtime: SessionContext): LivePluginSkill[] {
   const skills: LivePluginSkill[] = [];
   for (const skill of currentSkillCatalog(runtime)?.skills ?? []) {
     if (skill.source !== "plugin") continue;
@@ -65,7 +65,7 @@ function collectLivePluginSkills(runtime: AgentRuntimeInternal): LivePluginSkill
   return skills;
 }
 
-function collectLivePluginSubagents(runtime: AgentRuntimeInternal): LivePluginSubagent[] {
+function collectLivePluginSubagents(runtime: SessionContext): LivePluginSubagent[] {
   const subagents: LivePluginSubagent[] = [];
   for (const profile of runtime.getAgentDefinitions().activeAgents) {
     const name = profile.name.trim();
@@ -79,7 +79,7 @@ function collectLivePluginSubagents(runtime: AgentRuntimeInternal): LivePluginSu
 }
 
 export async function injectPluginReferenceReminderFromTurn(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   userInput: string,
   traceContext: TraceContext,
   requestState: TurnRequestState,

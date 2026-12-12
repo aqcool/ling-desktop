@@ -8,7 +8,7 @@ import type {
 import { createPluginUiSessionActions } from "@/plugin-ui/adapters/pluginUiSessionBinding.js";
 import { registerPluginUiSessionActions } from "@/plugin-ui/adapters/pluginUiSessionActions.js";
 import { usePluginUiResourceDeltaFeed } from "@/plugin-ui/adapters/pluginUiResourceDeltaFeed.js";
-import type { ConversationProjectionStore } from "@/v4/conversationProjectionStore.js";
+import type { ConversationProjectionStore } from "@/sessions/conversationProjectionStore.js";
 
 const WorkspaceActions = createContext<((request: OpenPluginUiSideTabRequest) => void) | undefined>(
   undefined,

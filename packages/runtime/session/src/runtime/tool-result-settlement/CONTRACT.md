@@ -11,4 +11,4 @@
 - 持久化失败不能留下仅有调用、没有结果的进程内历史；取消沿用现有整批收尾规则。
 - 本次登记不改变桌面 continuous 或手机 replayable 投递。
 
-运行时回归位于 `tests/runtime-tool-result-settlement.test.ts` 和 `tests/runtime-streaming-tool-part-identity.test.ts`。
+运行时回归位于 `tests/runtime-tool-result-settlement.test.ts` 和 `packages/runtime/workspace/tests/desktop-pi.test.ts`。

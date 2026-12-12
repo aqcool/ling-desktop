@@ -1,4 +1,7 @@
-import { SummaryPreviewContext, SummaryIconOnlyContext } from "@/v4/conversationRowContext.js";
+import {
+  SummaryPreviewContext,
+  SummaryIconOnlyContext,
+} from "@/conversation/conversationRowContext.js";
 import { memo, useContext, type ReactNode, useEffect, useRef, useState } from "react";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible.js";
 import { Button } from "@/components/ui/button.js";

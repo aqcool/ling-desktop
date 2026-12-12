@@ -165,7 +165,7 @@ import {
   type WindowRemoteConnectionCloseEvent,
   type WindowRemoteConnectionHandle,
 } from "./windowRemoteConnectionRegistry.js";
-import { connectDesktopSourceServer } from "./connectDesktopSourceServer.js";
+import { connectServerRemoteOverDuplex } from "./serverRemoteConnection.js";
 import { prepareRemoteWorkspaceIdentity } from "./remoteWorkspacePreparation.js";
 import { createWindowHostControllerRuntime } from "./windowHostControllerService.js";
 import { SourceServerDirectory } from "./sourceServerDirectory.js";
@@ -532,9 +532,7 @@ function isLingTaskMeta(value: unknown): value is LingTaskMeta {
   );
 }
 
-function isRemoteMirrorableStreamEvent(
-  event: LingStreamEvent,
-): event is TaskStreamMirrorableEvent {
+function isRemoteMirrorableStreamEvent(event: LingStreamEvent): event is TaskStreamMirrorableEvent {
   return event.type !== "task_stream_mirror_batch" && event.type !== "task_snapshot_updated";
 }
 
@@ -1040,13 +1038,7 @@ async function ensureSourceServerConnectionManager(): Promise<SourceServerConnec
       onProjectChange: notifyProjectChange,
       logWarn: (message, error) => logger.warn(message, error),
       sourceServerArtifactPolicy,
-      connectServer: (options) =>
-        connectDesktopSourceServer(options, {
-          readDynamicWorkflowMode: async () =>
-            (await activeServices?.get(ISettingService).get())?.dynamicWorkflowMode,
-          onModeSyncError: (error) =>
-            logger.warn("remote dynamic workflow user mode push failed", error),
-        }),
+      connectServer: connectServerRemoteOverDuplex,
     });
     sourceServerConnectionManager = manager;
     return manager;
@@ -3198,12 +3190,9 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
         });
         const lingTaskService = services.getOptional(ILingTaskService);
         if (lingTaskService) {
-          const reportingLingTaskService = createReportingRemoteLingTaskService(
-            lingTaskService,
-            {
-              reportRunningPromptCount: false,
-            },
-          );
+          const reportingLingTaskService = createReportingRemoteLingTaskService(lingTaskService, {
+            reportRunningPromptCount: false,
+          });
           services.register(ILingTaskService, reportingLingTaskService);
         }
         sourceServerDirectory = new SourceServerDirectory({

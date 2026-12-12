@@ -8,8 +8,8 @@ import {
   type ModelRequest,
   type ModelResult,
 } from "@ling/contracts";
-import type { AgentRuntimeConfig } from "../src/runtime/types.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionConfig } from "../src/runtime/types.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
@@ -30,7 +30,7 @@ const announcementCount = (request: ModelRequest) =>
 
 function fixture(
   respond: (request: ModelRequest, index: number) => Promise<ModelResult> | ModelResult = done,
-  config: Partial<AgentRuntimeConfig> = {},
+  config: Partial<SessionConfig> = {},
 ) {
   const requests: ModelRequest[] = [];
   const factory = createTestModelFactory({
@@ -56,17 +56,17 @@ function fixture(
     },
     { eventStore: createTestSessionEventStore(), modelFactory: (input) => wrap(factory(input)) },
   );
-  const internal = runtime as unknown as AgentRuntimeInternal;
+  const internal = runtime as unknown as SessionContext;
   return { runtime, internal, requests };
 }
 
-function announcements(internal: AgentRuntimeInternal) {
+function announcements(internal: SessionContext) {
   return internal.messageHistory
     .toRuntimeEntries()
     .filter((e) => e.metadata?.toolSearchAnnouncement);
 }
 
-function addLateTool(internal: AgentRuntimeInternal) {
+function addLateTool(internal: SessionContext) {
   const registry = internal.getToolRegistry();
   registerReadOnlyTool(registry, LATE_TOOL, "done");
   const entry = registry.get(LATE_TOOL)!;

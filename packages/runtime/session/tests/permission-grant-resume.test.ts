@@ -8,7 +8,7 @@ import {
   type SessionInfo,
   type SessionStorePort,
 } from "@ling/contracts";
-import { AgentRuntime } from "../src/runtime.js";
+import { SessionCoordinator } from "../src/runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import {
   createTestModelFactory,
@@ -109,7 +109,7 @@ function fixture(data?: unknown) {
   const factory = vi.fn(createTestModelFactory({ generateText }));
   const runHook = vi.fn(async () => ({ additionalContexts: [] }));
   // 直接构造生产 Runtime，不能让通用测试 helper 注入默认模型掩盖未绑定场景。
-  const runtime = new AgentRuntime(
+  const runtime = new SessionCoordinator(
     sessionId,
     {
       workingDirectory: session.directory,

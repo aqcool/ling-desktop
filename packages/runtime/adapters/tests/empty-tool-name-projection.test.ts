@@ -1,7 +1,7 @@
 import { wireProvider, wireResult } from "./pi-capture.js";
 import { ModelErrorCode } from "@ling/contracts";
 import { describe, expect, it } from "vitest";
-import { AiSdkModelAdapterError } from "../src/model/errors.js";
+import { PiModelAdapterError } from "../src/model/errors.js";
 import { piHistory } from "./pi-capture.js";
 
 const TOOL_CALL_ID = "call_empty_name";
@@ -64,7 +64,7 @@ describe("empty tool name provider projection", () => {
         } catch (caught) {
           error = caught;
         }
-        expect(error).toBeInstanceOf(AiSdkModelAdapterError);
+        expect(error).toBeInstanceOf(PiModelAdapterError);
         expect(error).toMatchObject({
           code: ModelErrorCode.InvalidModelRequest,
           message: "Tool model messages require toolCallId and toolName",

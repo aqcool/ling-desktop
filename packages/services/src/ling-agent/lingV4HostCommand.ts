@@ -1,6 +1,6 @@
 // host（services 层）侧的 v4 命令信封构造与 ACK 收口共用件（send/交互回执收敛）。
 //
-// 与 renderer 的 packages/ui/src/v4/commandFactory.ts 平行：renderer 走浏览器
+// 与 renderer 的 packages/ui/src/transport/commandFactory.ts 平行：renderer 走浏览器
 // localStorage 持久化 clientId；host 进程用进程内稳定 clientId（host 重启 = 新提交端，
 // 幂等表以 commandId 为键不受影响）。不合并成一个实现的原因：ui 包不能被 services 反向依赖。
 import { randomBytes, randomUUID } from "node:crypto";
@@ -130,7 +130,7 @@ export function assertV4CommandAckOk(
  * CAS 命令的 host 侧提交（配置写下沉）：host services 没有本地 v4 投影，
  * 拿不到当前 conversation revision——「stale ACK 必带 revisionAtDecision」
  * 用服务端回报的最新 revision 收敛重试，与 renderer 的 dispatchConfigCas 同构
- * （packages/ui/src/v4/SessionPane.tsx）。首发 baseRevision=0 作探测，典型路径一次
+ * （packages/ui/src/conversation/pane/SessionPane.tsx）。首发 baseRevision=0 作探测，典型路径一次
  * stale 即命中；每次尝试新 commandId（stale 裁决不进幂等表，语义等价且避免歧义）。
  * 旧 facade 从不带 expectedRevision（无 CAS），这里 stale 仅意味着并发推进而非冲突，
  * 重试即为「无 CAS 提交」语义的保真；连续用尽仅在病态并发下出现，按拒绝抛出。

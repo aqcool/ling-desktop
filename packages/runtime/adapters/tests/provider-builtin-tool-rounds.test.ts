@@ -23,7 +23,7 @@ import {
 import { createSqliteSessionStore } from "../src/storage/session-store/sqlite-session-store.js";
 import { PiModelAdapter } from "../src/model/runner.js";
 import { createTestModelProperties } from "./test-model-format.js";
-import { AgentRuntime } from "../../session/src/runtime.js";
+import { SessionCoordinator } from "../../session/src/runtime.js";
 import { OUTPUT_TOKEN_CONTINUE_PROMPT } from "../../session/src/runtime/methods/turn-output-token-continuation.js";
 import { PROVIDER_TOOL_INTERRUPTED_RESULT } from "../../session/src/runtime/provider-tool-rounds/contract.js";
 import { MessageHistoryImpl } from "../../session/src/agent/message-history.js";
@@ -108,7 +108,7 @@ function createRuntime(
   );
   if (!provider.ok || !model.ok) throw new Error("Invalid model fixture config");
   const adapter = new PiModelAdapter({ env: {}, retry: { maxAttempts: 1 } });
-  return new AgentRuntime(
+  return new SessionCoordinator(
     sessionID,
     {
       mode: "build",
@@ -160,7 +160,7 @@ describe("provider built-in tool rounds", () => {
       const bodies: WireBody[] = [];
       let store = await createSqliteSessionStore({ dbPath: join(root, "session.sqlite") });
       const events = new InMemorySessionEventStore({ retention: "unbounded" });
-      let runtime: AgentRuntime | undefined;
+      let runtime: SessionCoordinator | undefined;
       try {
         vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
           bodies.push(await new Request(input, init).json());

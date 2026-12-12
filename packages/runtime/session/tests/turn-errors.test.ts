@@ -231,7 +231,7 @@ describe("projectExecutionErrorPayload", () => {
           statusCode: 503,
           transport: "sse",
         },
-        name: "AiSdkModelAdapterError",
+        name: "PiModelAdapterError",
       },
     );
     const turnError = createTurnFailureError(modelError, undefined, "Turn execution failed");
@@ -276,7 +276,7 @@ describe("projectExecutionErrorPayload", () => {
         requestId: "request-allowed-models",
         source: "provider",
       },
-      name: "AiSdkModelAdapterError",
+      name: "PiModelAdapterError",
     });
     const turnError = createTurnFailureError(modelError, undefined, "Turn execution failed");
 

@@ -9,7 +9,7 @@ import type {
 } from "@ling/shared";
 import { useState } from "react";
 import { TID_WORKSPACE_HEADER } from "@ling/shared/test-ids";
-import type { ConversationDropTargetController } from "@/v4/composer/conversationDropTarget.js";
+import type { ConversationDropTargetController } from "@/composer/conversationDropTarget.js";
 import { cn } from "@/components/lib/utils.js";
 import {
   WorkspaceHeaderActionSection,

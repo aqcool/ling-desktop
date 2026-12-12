@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BackgroundBashOutput, BackgroundBashOutputResult } from "@ling/shared";
 import { useLingAgentService } from "@/hooks/useLingAgentService.js";
-import { ensureAgentV4ConnectionHandshake } from "@/v4/agentV4ConnectionHandshake.js";
+import { ensureAgentConnectionHandshake } from "@/transport/agentConnectionHandshake.js";
 import { logger } from "@/logger.js";
 
 export interface BackgroundBashOutputTarget {
@@ -37,7 +37,7 @@ export function useBackgroundBashOutput(target: BackgroundBashOutputTarget, visi
       if (inFlight.current) await inFlight.current.catch(() => undefined);
       if (disposed) return;
       const request = (async () => {
-        await ensureAgentV4ConnectionHandshake(service);
+        await ensureAgentConnectionHandshake(service);
         return service.backgroundBashOutputV4({
           workspacePath,
           workspaceIdentity,

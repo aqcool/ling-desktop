@@ -237,33 +237,6 @@ describe("SR87 当前有效选择与原意图", () => {
   });
 });
 
-function readAutomationSelections(title: string): {
-  original?: ModelSelection;
-  run?: ModelSelection;
-} {
-  const db = new DatabaseSync(join(getE2EAppDataPaths().appDataDir, "tasks-index.sqlite"), {
-    readOnly: true,
-  });
-  try {
-    const original = db
-      .prepare("SELECT automation_id, model_selection FROM automations WHERE title = ?")
-      .get(title) as { automation_id: string; model_selection: string | null } | undefined;
-    const run =
-      original &&
-      (db
-        .prepare(
-          "SELECT model_selection FROM automation_runs WHERE automation_id = ? ORDER BY created_at DESC LIMIT 1",
-        )
-        .get(original.automation_id) as { model_selection: string | null } | undefined);
-    return {
-      original: original?.model_selection ? JSON.parse(original.model_selection) : undefined,
-      run: run?.model_selection ? JSON.parse(run.model_selection) : undefined,
-    };
-  } finally {
-    db.close();
-  }
-}
-
 async function selectConnection(key: string) {
   await clickTestIdByDom(TID_TASK_SETTINGS_BUTTON, { timeout: 15000 });
   await clickTestIdByDom(testId(TID_SETTINGS_SECTION_NAV, "modelProvider"), { timeout: 15000 });
@@ -327,7 +300,7 @@ async function expectAcceptedSelection(expected: ModelSelection) {
     "接纳后的会话未完成",
   );
   // 空正文不保存 Composer 草稿；接纳结果以 CLI 会话持久化为准。
-  const db = new DatabaseSync(join(getE2EAppDataPaths().storageRoot, "cli/db/db.sqlite"), {
+  const db = new DatabaseSync(join(getE2EAppDataPaths().storageRoot, "cli/db/catalog.sqlite"), {
     readOnly: true,
   });
   try {
@@ -337,7 +310,7 @@ async function expectAcceptedSelection(expected: ModelSelection) {
       )
       .get(state.sessionId!);
     expect(row).toBeDefined();
-    expect(JSON.parse(String(row!.data)).modelSelection).toEqual(expected);
+    expect(JSON.parse(String(row!.data))).toEqual(expected);
   } finally {
     db.close();
   }

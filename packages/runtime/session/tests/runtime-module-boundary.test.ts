@@ -4,11 +4,8 @@ import { describe, expect, it } from "vitest";
 
 const repoRoot = join(import.meta.dirname, "..", "..", "..");
 const maxRuntimeSourceLines = 800;
-const lineCountExemptFiles = new Set([
-  // 现存大文件是显式重构债务；边界测试继续阻止新增未登记的大文件。
-  ...[
-    "agent-runtime.ts",
-    "internal-turn-methods.ts",
+const lineCountExemptFiles = new Set(
+  [
     "types.ts",
     "methods/background.ts",
     "methods/compact-active.ts",
@@ -29,7 +26,6 @@ const lineCountExemptFiles = new Set([
     "methods/subagent.ts",
     "methods/target-completion-verification.ts",
     "methods/target.ts",
-    "methods/turn-model-step.ts",
     "methods/turn-tools.ts",
     "methods/turn.ts",
     "methods/usage-observability.ts",
@@ -37,7 +33,7 @@ const lineCountExemptFiles = new Set([
     "helpers/compact-selection.ts",
     "helpers/provider-request-messages.ts",
   ].map((file) => join(repoRoot, "packages/core/src/runtime", file)),
-]);
+);
 
 async function collectTypeScriptFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -63,6 +59,14 @@ function countLines(content: string): number {
 }
 
 describe("runtime module boundary", () => {
+  it("declares coordinator actions without prototype injection", async () => {
+    const source = await readFile(
+      join(import.meta.dirname, "../src/runtime/methods/index.ts"),
+      "utf8",
+    );
+    expect(source).not.toMatch(/\.prototype|installSessionCoordinatorMethods/);
+  });
+
   it("keeps runtime source modules below the file-size ceiling", async () => {
     const files = [
       join(repoRoot, "packages/core/src/runtime.ts"),

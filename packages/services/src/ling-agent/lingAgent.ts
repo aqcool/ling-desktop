@@ -26,7 +26,7 @@ import type {
 import type { Event, IDisposable } from "@ling/rpc";
 import { ServiceChannels } from "@ling/shared";
 import type { AppUsageRange, AppUsageSnapshot, LingTaskTokenUsageResult } from "@ling/shared";
-import type { DynamicWorkflowMode } from "@ling/shared";
+
 import type {
   LingStorageStartupState,
   LingDeliveryKind,
@@ -60,14 +60,6 @@ import type {
   LingMcpUiUnregisterAppToolsResult,
   LingMcpUiListResourceTemplatesResult,
   LingPluginsListUiSurfacesResult,
-  LingWorkflowsDeleteResult,
-  LingWorkflowsForRunResult,
-  LingWorkflowsGetResult,
-  LingWorkflowsListResult,
-  LingWorkflowsMoveResult,
-  LingWorkflowsRunsResult,
-  LingWorkflowsSaveResult,
-  LingWorkflowsUpdateMetaResult,
   LingPluginsUninstallResult,
   LingPluginsRestoreBuiltinResult,
   LingPluginsConfigureResult,
@@ -127,13 +119,6 @@ import type {
   V4ConversationFileRewindPreviewResult,
   V4ConversationInputPredictionResult,
   V4ConversationPlansResult,
-  V4ConversationWorkflowRunEventsResult,
-  V4ConversationWorkflowRunArtifactDataResult,
-  V4ConversationWorkflowRunArtifactReadResult,
-  V4ConversationWorkflowRunArtifactsResult,
-  V4ConversationWorkflowRunNodeResultResult,
-  V4ConversationWorkflowRunWorkspaceResult,
-  V4ConversationWorkflowRunsResult,
   V4ConversationRowsRangeResult,
   V4ConversationResyncResult,
   V4ConversationSubscribeResult,
@@ -149,7 +134,7 @@ import type {
 import { createServiceDescriptor } from "../descriptors.js";
 
 export * from "./lingAgentPluginParams.js";
-export * from "./lingAgentWorkflowParams.js";
+
 export type { LingAgentContextCompositionParams } from "#src/ling-agent/contextCompositionClient.js";
 export type {
   LingAgentPluginMentionItemsParams,
@@ -187,16 +172,6 @@ import type {
   LingAgentValidatePluginParams,
   LingAgentWorkspaceTarget,
 } from "./lingAgentPluginParams.js";
-import type {
-  LingAgentDeleteSavedWorkflowParams,
-  LingAgentFindSavedWorkflowForRunParams,
-  LingAgentGetSavedWorkflowParams,
-  LingAgentListSavedWorkflowRunsParams,
-  LingAgentListSavedWorkflowsParams,
-  LingAgentMoveSavedWorkflowParams,
-  LingAgentSaveSavedWorkflowFromRunParams,
-  LingAgentUpdateSavedWorkflowMetaParams,
-} from "./lingAgentWorkflowParams.js";
 
 export interface LingAgentSessionTarget extends LingAgentWorkspaceTarget {
   sessionId: string;
@@ -258,8 +233,7 @@ export interface LingAgentRuntimeExitedEvent extends LingAgentWorkspaceTarget {
   exitedAt: number;
 }
 
-export type LingAgentCuaPermissionObservation = CuaPermissionObservation &
-  LingAgentWorkspaceTarget;
+export type LingAgentCuaPermissionObservation = CuaPermissionObservation & LingAgentWorkspaceTarget;
 
 export interface LingAgentCreateSessionParams extends LingAgentWorkspaceTarget {
   projectId?: string | null;
@@ -484,57 +458,11 @@ export interface LingAgentConversationInputPredictionParams extends LingAgentSes
   requestId?: string;
 }
 
-/** workflow run 的事件日志分页（详情页审计面）；cursor = journal sequence。 */
-export interface LingAgentConversationWorkflowRunEventsParams extends LingAgentSessionTarget {
-  runId: string;
-  afterSequence?: number;
-  limit?: number;
-}
-
-/** dwf run 的枚举（重启后的发现查询）。 */
-export interface LingAgentConversationWorkflowRunsParams extends LingAgentSessionTarget {
-  limit?: number;
-}
-
-// ── dwf 用户面产物──
-// ⚠ 术语：artifact = 脚本经 `artifact.*` 发布给**用户**看的产出（文件 / markdown / 预置看板），
-// 不是 run 的顶层返回值（引擎内部对后者的同名叫法）。
-
-/** 产物清单；UI 冷恢复与中枢详情的 durable 读法。 */
-export interface LingAgentConversationWorkflowRunArtifactsParams extends LingAgentSessionTarget {
-  runId: string;
-}
-
 /** 预置看板的取数面；cursor = journal sequence（严格大于）。 */
-export interface LingAgentConversationWorkflowRunArtifactDataParams extends LingAgentSessionTarget {
-  runId: string;
-  artifactId: string;
-  afterSequence?: number;
-  limit?: number;
-}
 
 /** 内容产物的字节，一次一块（≤ 512 KiB，形状逐字照 attachmentRead）。 */
-export interface LingAgentConversationWorkflowRunArtifactReadParams extends LingAgentSessionTarget {
-  runId: string;
-  artifactId: string;
-  version: number;
-  offset: number;
-  limit: number;
-}
-
-// ── dwf 工作区 transcript──
-/** 轻行清单：一个 run 的 files.* / git.* / world.run 行，不带正文。 */
-export interface LingAgentConversationWorkflowRunWorkspaceParams extends LingAgentSessionTarget {
-  runId: string;
-}
 
 /** 一个工作区节点的正文，按 maxBytes 保形有界化（缺省与上限在 CLI 网关侧）。 */
-export interface LingAgentConversationWorkflowRunNodeResultParams extends LingAgentSessionTarget {
-  runId: string;
-  siteId: string;
-  ordinal: number;
-  maxBytes?: number;
-}
 
 export interface LingAgentBackgroundBashOutputParams extends LingAgentSessionTarget {
   workId: string;
@@ -702,13 +630,6 @@ export interface ILingAgentService {
    * 同步 App 全局运行时偏好到所有已活动 workspace；不得为此启动空闲 Agent。
    */
   syncAppRuntimePreferences(preferences: LingAgentAppRuntimePreferences): Promise<void>;
-  /**
-   * 动态工作流用户选择变化的信号（docs/dynamic-workflow/launch.md「The user's choice」）：Host 重新计算
-   * 生效模式并串行重发 workspace/updateDynamicWorkflowPolicy。有本机设置权威的 Host 以设置文件为准；
-   * desktop-attached remote Host 以传入值为准（缺席 = 跟随服务端）。不得为此启动空闲 Agent。
-   * Host 记下选择即返回，不等 CLI 应答；返回后重读的可用性快照已是新模式。
-   */
-  syncDynamicWorkflowUserMode(params: { mode?: DynamicWorkflowMode }): Promise<void>;
   getWorkspaceRuntimeIdentity(
     params: LingAgentWorkspaceTarget,
   ): Promise<LingAgentWorkspaceRuntimeIdentity>;
@@ -749,9 +670,7 @@ export interface ILingAgentService {
   supportsConversationQuoteComment?(target: LingAgentWorkspaceTarget): Promise<boolean>;
   getTaskTokenUsage(params: LingAgentTaskTokenUsageParams): Promise<LingTaskTokenUsageResult>;
   readSession(params: LingAgentReadSessionParams): Promise<LingSessionStateSnapshot>;
-  readSessionMessages(
-    params: LingAgentReadSessionMessagesParams,
-  ): Promise<LingMessageWithParts[]>;
+  readSessionMessages(params: LingAgentReadSessionMessagesParams): Promise<LingMessageWithParts[]>;
   readSessionDebug(params: LingAgentSessionTarget): Promise<SessionDebugSnapshot>;
   readSessionEvents(params: LingAgentReadSessionEventsParams): Promise<LingSessionEvent[]>;
   readWorkspacePresentation(
@@ -830,34 +749,11 @@ export interface ILingAgentService {
     params: LingAgentResolveAppToolCallForUiParams,
   ): Promise<LingMcpUiAppToolAcceptedResult>;
   /** 插件 UI 工作区级面板入口（已启用插件清单 `ui.surfaces[]`）。 */
-  listPluginUiSurfaces(
-    params: LingAgentWorkspaceTarget,
-  ): Promise<LingPluginsListUiSurfacesResult>;
-  // 已保存工作流的 GUI 中枢：workspace 级、无会话，每次调用现扫 `<cwd>/.ling/workflows/`。
-  // 全局档传 `scope: "global"`：带 workspace 就用它当载体，不带则由 services 层自选本机载体运行时。
-  listSavedWorkflows(params: LingAgentListSavedWorkflowsParams): Promise<LingWorkflowsListResult>;
-  getSavedWorkflow(params: LingAgentGetSavedWorkflowParams): Promise<LingWorkflowsGetResult>;
-  updateSavedWorkflowMeta(
-    params: LingAgentUpdateSavedWorkflowMetaParams,
-  ): Promise<LingWorkflowsUpdateMetaResult>;
-  deleteSavedWorkflow(
-    params: LingAgentDeleteSavedWorkflowParams,
-  ): Promise<LingWorkflowsDeleteResult>;
-  listSavedWorkflowRuns(
-    params: LingAgentListSavedWorkflowRunsParams,
-  ): Promise<LingWorkflowsRunsResult>;
+  listPluginUiSurfaces(params: LingAgentWorkspaceTarget): Promise<LingPluginsListUiSurfacesResult>;
+
   // 在项目档 / 全局档之间移动同名文件：
   // `workspace` 是载体（移到项目传目标项目、移到全局传源项目），`to` 是落点档；不覆盖已存在的目标。
-  moveSavedWorkflow(params: LingAgentMoveSavedWorkflowParams): Promise<LingWorkflowsMoveResult>;
-  // 完成卡的「直接保存」（docs/dynamic-workflow/transcript-and-notifications.md）：按 runId 从
-  // journal 取这次 run 实际跑过的脚本落盘，不经模型回合。两者都必带 workspace（journal 在那里）。
-  saveSavedWorkflowFromRun(
-    params: LingAgentSaveSavedWorkflowFromRunParams,
-  ): Promise<LingWorkflowsSaveResult>;
-  /** 这次 run 对应哪个已保存工作流（推导，不记忆）；顺带回 run 的实参供「再次运行」预填。 */
-  findSavedWorkflowForRun(
-    params: LingAgentFindSavedWorkflowForRunParams,
-  ): Promise<LingWorkflowsForRunResult>;
+
   resolveSuggestedPluginReference(
     params: LingAgentResolveSuggestedPluginReferenceParams,
   ): Promise<import("@ling/shared").LingPluginsResolveSuggestedReferenceResult>;
@@ -892,9 +788,7 @@ export interface ILingAgentService {
     params: LingAgentRestoreBuiltinPluginParams,
   ): Promise<LingPluginsRestoreBuiltinResult>;
   configurePlugin(params: LingAgentConfigurePluginParams): Promise<LingPluginsConfigureResult>;
-  resetPluginConfig(
-    params: LingAgentResetPluginConfigParams,
-  ): Promise<LingPluginsConfigureResult>;
+  resetPluginConfig(params: LingAgentResetPluginConfigParams): Promise<LingPluginsConfigureResult>;
   validatePlugin(params: LingAgentValidatePluginParams): Promise<LingPluginsValidateResult>;
   describePlugin(params: LingAgentDescribePluginParams): Promise<LingPluginsDescribeResult>;
   setPluginEnabled(params: LingAgentSetPluginEnabledParams): Promise<LingPluginsSetEnabledResult>;
@@ -992,41 +886,17 @@ export interface ILingAgentService {
   conversationRowsRangeV4(
     params: LingAgentConversationRowsRangeParams,
   ): Promise<V4ConversationRowsRangeResult>;
-  conversationPlansV4(
-    params: LingAgentConversationPlansParams,
-  ): Promise<V4ConversationPlansResult>;
+  conversationPlansV4(params: LingAgentConversationPlansParams): Promise<V4ConversationPlansResult>;
   /** 输入预测：只读、无状态；Host 开关关闭 / 无运行时 / 失败一律回空结果，不抛错。 */
   conversationInputPredictionV4(
     params: LingAgentConversationInputPredictionParams,
   ): Promise<V4ConversationInputPredictionResult>;
-  /** workflow run 事件日志分页；与 plans 同族（只读、无状态、超时重发安全）。 */
-  conversationWorkflowRunEventsV4(
-    params: LingAgentConversationWorkflowRunEventsParams,
-  ): Promise<V4ConversationWorkflowRunEventsResult>;
-  /** workflow run 枚举；journal-backed 的重启后发现面。 */
-  conversationWorkflowRunsV4(
-    params: LingAgentConversationWorkflowRunsParams,
-  ): Promise<V4ConversationWorkflowRunsResult>;
-  /** workflow run 的用户面产物清单；与 plans 同族（只读、无状态、超时重发安全）。 */
-  conversationWorkflowRunArtifactsV4(
-    params: LingAgentConversationWorkflowRunArtifactsParams,
-  ): Promise<V4ConversationWorkflowRunArtifactsResult>;
   /** 预置看板的条目分页；hook 以 itemCount 变化为信号增量拉取。 */
-  conversationWorkflowRunArtifactDataV4(
-    params: LingAgentConversationWorkflowRunArtifactDataParams,
-  ): Promise<V4ConversationWorkflowRunArtifactDataResult>;
+
   /** 内容产物的字节，一次一块；授权在 CLI 侧（journal 行才是取字节的依据）。 */
-  conversationWorkflowRunArtifactReadV4(
-    params: LingAgentConversationWorkflowRunArtifactReadParams,
-  ): Promise<V4ConversationWorkflowRunArtifactReadResult>;
-  /** dwf 工作区 transcript 的清单。 */
-  conversationWorkflowRunWorkspaceV4(
-    params: LingAgentConversationWorkflowRunWorkspaceParams,
-  ): Promise<V4ConversationWorkflowRunWorkspaceResult>;
+
   /** 一个工作区节点的有界正文。 */
-  conversationWorkflowRunNodeResultV4(
-    params: LingAgentConversationWorkflowRunNodeResultParams,
-  ): Promise<V4ConversationWorkflowRunNodeResultResult>;
+
   backgroundBashOutputV4(
     params: LingAgentBackgroundBashOutputParams,
   ): Promise<BackgroundBashOutputResult>;

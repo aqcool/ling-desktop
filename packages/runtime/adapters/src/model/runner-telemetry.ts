@@ -67,7 +67,7 @@ function classifyModelFailureExceptionKind(
   if (error instanceof Error && "responseStatus" in error) return "api_call";
 
   const name = errorName(error);
-  if (name === "AiSdkModelAdapterError" || name === "ModelProtocolError") return "protocol";
+  if (name === "PiModelAdapterError" || name === "ModelProtocolError") return "protocol";
   if (name === "TypeError") return "type_error";
   if (name && /validation|zod|parseerror|jsonparse/iu.test(name)) return "validation";
   return "generic";

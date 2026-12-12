@@ -15,7 +15,7 @@ import type {
   TraceId,
   TurnId,
 } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 interface PersistedWorkspaceEvent {
   eventId: string;
@@ -26,7 +26,7 @@ interface PersistedWorkspaceEvent {
 }
 
 export async function persistWorkspaceCheckpointEntry(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   event: SessionEvent,
   traceContext: TraceContext,
 ): Promise<void> {
@@ -61,7 +61,7 @@ export async function persistWorkspaceCheckpointEntry(
 }
 
 export async function persistWorkspaceFileRewindEntry(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   event: SessionEvent,
   traceContext: TraceContext,
 ): Promise<void> {
@@ -99,7 +99,7 @@ export async function persistWorkspaceFileRewindEntry(
 }
 
 export async function restoreWorkspaceCheckpointEntries(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   traceContext: TraceContext,
 ): Promise<void> {
   if (!runtime.sessionStore?.sessionEntries) return;
@@ -170,7 +170,7 @@ export async function restoreWorkspaceCheckpointEntries(
 }
 
 export async function restoreWorkspaceFileRewindEntries(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   traceContext: TraceContext,
 ): Promise<void> {
   if (!runtime.sessionStore?.sessionEntries) return;

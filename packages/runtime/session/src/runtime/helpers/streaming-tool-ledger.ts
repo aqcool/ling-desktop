@@ -12,7 +12,7 @@ import type {
   ToolCallId,
   TraceContext,
 } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 const END_OF_STREAM_ATTEMPT_SUFFIX = "end-of-stream";
 const TOOL_RESULT_ANCHOR_SUFFIX = "tool-result";
@@ -59,7 +59,7 @@ export function createStreamRecoveryAnchorId(
 }
 
 export async function emitStreamingToolLedgerUpdate(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   events: SessionEvent[],
   traceContext: TraceContext,
   options: EmitLedgerUpdateOptions,
@@ -90,7 +90,7 @@ export async function emitStreamingToolLedgerUpdate(
 }
 
 export async function emitStreamRecoveryAnchor(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   events: SessionEvent[],
   traceContext: TraceContext,
   options: EmitRecoveryAnchorOptions,
@@ -118,7 +118,7 @@ export async function emitStreamRecoveryAnchor(
 }
 
 function getLedgerToolMetadata(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   toolName: string,
 ): LedgerToolMetadata {
   const entry = runtime.registry.get(toolName);

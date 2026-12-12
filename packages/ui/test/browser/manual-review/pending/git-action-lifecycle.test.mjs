@@ -18,7 +18,7 @@ import { createRoot } from "react-dom/client";
 import { LingIntlProvider } from "@/i18n/IntlProvider.js";
 import { ServiceProvider } from "@/hooks/useServices.js";
 import { GitBranchActionsHost } from "@/GitBranchSwitcher.js";
-import { ComposerStatusRow, ConversationStatusPanel } from "@/v4/ConversationStatusPanel.js";
+import { ComposerStatusRow, ConversationStatusPanel } from "@/conversation/ConversationStatusPanel.js";
 import { GitStatusRepositoryContext } from "@/hooks/useGitRepository.js";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
 import "@/styles.css";

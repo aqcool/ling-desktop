@@ -2,7 +2,7 @@ import { z } from "zod";
 import { modelSelectionSchema, type ModelSelection } from "./model-selection.js";
 import type { AgentPermissionMode } from "./subagents-types.js";
 
-export type AgentProfileSource = "built-in" | "project" | "user";
+export type AgentProfileSource = "project" | "user";
 export type AgentMemoryScope = "user" | "project" | "local";
 
 export interface AgentProfile {
@@ -45,7 +45,7 @@ export const agentProfileSchema = z
   .object({
     name: z.string().min(1),
     description: z.string(),
-    source: z.enum(["built-in", "project", "user"]),
+    source: z.enum(["project", "user"]),
     systemPrompt: z.string(),
     path: z.string().optional(),
     modelSelection: modelSelectionSchema.optional(),

@@ -1,3 +1,4 @@
+import type { BackgroundTaskSnapshot } from "./background-task-registry.js";
 import {
   SessionEventType,
   traceContextToLogContext,
@@ -13,37 +14,19 @@ import type { ToolExecutorDeps } from "./types.js";
 import { isRecord } from "./utils.js";
 import { formatTaskNotification } from "../../runtime-task/notification.js";
 import { isTerminalRuntimeTask } from "../../runtime-task/registry.js";
-import { describeWorkflowScriptPath } from "../handlers/workflow-script-path.js";
+
 import {
   claimRuntimeBackgroundTaskNotification,
-  isDynamicWorkflowRunDispatchToolName,
   registerRuntimeBackgroundTask,
   releaseRuntimeBackgroundTaskNotification,
   removeRuntimeBackgroundTask,
   updateRuntimeBackgroundTask,
 } from "./background-task-registry.js";
 import { backgroundTaskOutputMetadata } from "./background-task-output.js";
-import {
-  buildWorkflowReportsNotificationSection,
-  type BackgroundTaskSnapshot,
-  buildWorkflowTaskSummary,
-  workflowSnapshotTerminal,
-  workflowTaskSubject,
-  runtimeString,
-  buildWorkflowNotificationOriginMeta,
-  workflowSnapshotScriptPath,
-  workflowSnapshotReports,
-  workflowSnapshotReportCount,
-  workflowSnapshotArtifacts,
-  serializeWorkflowArtifact,
-} from "./workflow-artifact.js";
+
 // ⚠ 两个 artifact：上面那个是脚本的**顶层返回值**（引擎内部的 `RunSettlement.artifact`，进
 // `<result>`），下面这个是脚本经 `artifact.*` **发布给用户看的产出**（进 `<artifacts>`）。
 // 两者在同一条完成通知里并列出现，所以模块也分开。
-import {
-  buildWorkflowArtifactsNotificationSection,
-  WORKFLOW_ARTIFACTS_NOTIFICATION_MAX_LINES,
-} from "./workflow-published-artifacts.js";
 
 type BackgroundTaskWaiter = {
   waitForBackgroundTask(
@@ -52,22 +35,6 @@ type BackgroundTaskWaiter = {
   ): Promise<BackgroundTaskSnapshot | undefined>;
 };
 
-type WorkflowTaskWaiter = {
-  waitForTask(
-    taskId: string,
-    options?: { signal?: AbortSignal },
-  ): Promise<BackgroundTaskSnapshot | undefined>;
-};
-
-/**
- * 一个工具的后台生命周期提供者。这五件事若按工具名散在五处 `if (toolCall.name === …)`，
- * 每接一个后台工具就要记得同时改齐五处——`canCancelBackgroundTask` 对 legacy `Workflow`
- * 硬返回 false 就会是漏改的现场：它让 started payload 的 cancellable 恒假，取消入口直接死掉。
- * 按工具名查一次表拿到这个结构，五处分派退化成读它的字段。
- *
- * 缺省语义（字段缺席）与泛化前逐字一致：无 getSnapshot → 无快照提供者（不起 1s 轮询）；
- * 无 waitForTerminal → 无直接等待者；cancellable 缺省 false。
- */
 interface BackgroundTaskLifecycleProvider {
   /** 1s 轮询的快照源。 */
   getSnapshot?: (taskId: string) => Promise<BackgroundTaskSnapshot | undefined>;
@@ -422,17 +389,8 @@ export class BackgroundTaskTracker {
       childSessionId: outputMetadata.childSessionId,
       cancellable: status === "running" && this.canCancelBackgroundTask(toolCall),
       command: typeof input.command === "string" ? input.command : undefined,
-      // CreateWorkflow 的输入 schema 里没有 `description`（只有 `{name?, script}`，
-      // contracts/src/tools/create-workflow.ts），走通用的 input.description → snapshot.description
-      // 链会整字段缺席，Workflows 分区的题名于是退到 toolName，每个 run 都显示成
-      // "CreateWorkflow"。展示名与完成通知共用同一条兜底链（含 input.name），所以直接复用
-      // workflowTaskSubject。它最后一环是 taskId（≡ runId）：投影会把它原样当题名，与缺席时
-      // 退 toolName 并不相同——UI 侧约定 title ≡ workId 视同「无名」并换用 fallbackName，
-      // 所以这一环到不了用户眼前，同时保住了「description 恒非空」的简单性。
-      // dwf 分派名扩到 ResumeWorkflowRun：同一条兜底链（它也只有 run_id，无 description）。
-      description: isDynamicWorkflowRunDispatchToolName(toolCall.name)
-        ? workflowTaskSubject(toolCall, taskId, snapshot, output)
-        : typeof input.description === "string"
+      description:
+        typeof input.description === "string"
           ? input.description
           : snapshot && "description" in snapshot
             ? snapshot.description
@@ -508,24 +466,6 @@ export class BackgroundTaskTracker {
       return;
     }
 
-    // 被修订替代的 run 不发终态通知：
-    // 停下它的那次 AmendWorkflow 的工具结果就是模型对这次停止的
-    // 全部所知，再来一条「你停了 run A，现在去修订它」会把模型送进循环。仍然 claim：让稍后的
-    // TaskOutput 读取不把它当成一条没送达的通知。
-    if (workflowSnapshotTerminal(status, snapshot)?.stopReason === "superseded") {
-      claimRuntimeBackgroundTaskNotification(this.deps, toolCall, taskId);
-      this.deps.logger?.info?.("Background task notification suppressed: run superseded", {
-        ...traceContextToLogContext(traceContext),
-        event: "background_task.notification.suppressed",
-        module: "core.tool.executor",
-        reason: "workflow_run_superseded",
-        taskId,
-        taskStatus: status,
-        toolName: toolCall.name,
-      });
-      return;
-    }
-
     if (
       this.deps.shouldEnqueueBackgroundTaskNotification?.({
         runtimeScope: this.deps.runtimeScope,
@@ -583,21 +523,7 @@ export class BackgroundTaskTracker {
               },
             }
           : {}),
-        // workflow run 的终态回合要渲染成后台结果头，而不是退化成一条裸 model-only 消息，
-        // 所以 originMeta 必须带上（workId ≡ runId）。CreateWorkflow 与 ResumeWorkflowRun
-        // 两个入口同构（分派见 isDynamicWorkflowRunDispatchToolName）。manifest 载荷
-        // （workflowNotification）在此处发射侧铸造：GUI 渲染的唯一数据源，随 originMeta 走全管线。
-        ...(isDynamicWorkflowRunDispatchToolName(toolCall.name)
-          ? {
-              originMeta: buildWorkflowNotificationOriginMeta(
-                toolCall,
-                taskId,
-                status,
-                snapshot,
-                output,
-              ),
-            }
-          : {}),
+
         taskId,
         text,
         toolName: toolCall.name,
@@ -630,12 +556,6 @@ export class BackgroundTaskTracker {
     snapshot: BackgroundTaskSnapshot | undefined,
     output?: Record<string, unknown>,
   ): string | undefined {
-    // workflow run 复用 legacy Workflow 的通知格式（复用 formatWorkflowTaskNotification）。
-    // legacy "Workflow" 保持独立并列：它没有 dwf 的产物/reports 语义，只在共享格式器里
-    // 走自己的 output.response 回退分支。
-    if (toolCall.name === "Workflow" || isDynamicWorkflowRunDispatchToolName(toolCall.name)) {
-      return this.formatWorkflowTaskNotification(toolCall, taskId, status, snapshot, output);
-    }
     if (toolCall.name !== "Bash") return undefined;
 
     const input = isRecord(toolCall.input) ? toolCall.input : {};
@@ -658,91 +578,6 @@ export class BackgroundTaskTracker {
       summary,
       taskId,
       taskType: "local_bash",
-      toolUseId: toolCall.id,
-    });
-  }
-
-  private formatWorkflowTaskNotification(
-    toolCall: ExecutableToolCall,
-    taskId: string,
-    status: string,
-    snapshot: BackgroundTaskSnapshot | undefined,
-    launchOutput?: Record<string, unknown>,
-  ): string {
-    const output =
-      snapshot && "output" in snapshot && isRecord(snapshot.output)
-        ? snapshot.output
-        : launchOutput;
-    const subject = workflowTaskSubject(toolCall, taskId, snapshot, output);
-    const notificationStatus = normalizeBackgroundTaskNotificationStatus(status);
-    // dwf 的三终态词与停止原因从快照读：run service 把
-    // journal 里的 `stopReason` 投影到 `snapshot.stopReason`，所以「谁停的」不再只活在 registry。
-    // registry 的 stopInitiator 只作兼容兜底（老端口 / stub 不发 stopReason 时）。
-    const terminal = workflowSnapshotTerminal(status, snapshot);
-    const stopReason =
-      terminal?.stopReason ??
-      (status === "cancelled"
-        ? this.deps.runtimeTaskRegistry?.get(taskId)?.stopInitiator
-        : undefined);
-    const summary = buildWorkflowTaskSummary({
-      lost: status === "lost",
-      status: notificationStatus,
-      runStatus: terminal?.runStatus,
-      stopReason,
-      subject,
-    });
-    // dwf 与 legacy `Workflow` 在**结果**这一项上分道：
-    //   - dwf 的产物是脚本的任意顶层返回值，取 `snapshot.output` 原值并统一序列化，且**绝不**
-    //     回退到 launch output——后者的 `response` 是「run 已在后台启动」的陈旧散文，
-    //     回退过去比缺席更糟（桌面实测 bug 的第二种表现）。
-    //   - legacy `Workflow` 的 `output.response` 真实存在，launchOutput 回退是它自己的契约，
-    //     逐字节保留。
-    // subject 仍走上面那个 record 门控的 output（展示名不涉及产物形状）。
-    // dwf 分派名扩到 ResumeWorkflowRun：恢复的 run 与新启动的 run 在通知形状上同构。
-    const result = isDynamicWorkflowRunDispatchToolName(toolCall.name)
-      ? serializeWorkflowArtifact(snapshot && "output" in snapshot ? snapshot.output : undefined)
-      : stringField(output, "response");
-    // 渐进产物（`report(item)`）只属于 dwf：legacy `Workflow` 没有这个概念，它的通知逐字节不变。
-    // **三个终态一律携带**（completed / failed / cancelled）：一个死在第 12 个 ask 上的 run
-    // 仍然做完了 11 个 ask 的活，只报一句「失败」等于把它全扔了——那正是 report 存在的理由。
-    // 条目来自 journal 的 kind="report" 行（run service 放在快照上），不是 memory-only 的投影。
-    const isDynamicWorkflow = isDynamicWorkflowRunDispatchToolName(toolCall.name);
-    const reports = isDynamicWorkflow
-      ? buildWorkflowReportsNotificationSection(
-          workflowSnapshotReports(snapshot),
-          workflowSnapshotReportCount(snapshot),
-        )
-      : undefined;
-    // 用户面产物同样只属于 dwf（legacy `Workflow` 没有这个概念，通知逐字节不变）。三个终态
-    // 一律携带：一个失败的 run 已经发布的产物仍然摆在用户面前，通知不提它，模型就会重述一遍。
-    const artifacts = isDynamicWorkflow
-      ? buildWorkflowArtifactsNotificationSection(
-          workflowSnapshotArtifacts(snapshot),
-          WORKFLOW_ARTIFACTS_NOTIFICATION_MAX_LINES,
-        )
-      : undefined;
-    // 脚本文件同样只属于 dwf：呈现指引据它把
-    // 下一步说成「就地编辑那个文件」。journal 存的是绝对路径，模型面给工作区相对写法——
-    // 它接下来要 Edit 这个文件，而那正是它在别处读写文件时用的那一种路径。
-    const scriptPath = isDynamicWorkflow ? workflowSnapshotScriptPath(snapshot) : undefined;
-    return formatTaskNotification({
-      description: subject,
-      // 交付物呈现指引同样只属于 dwf。
-      ...(isDynamicWorkflow ? { deliveryGuidance: true } : {}),
-      ...(scriptPath === undefined
-        ? {}
-        : { scriptPath: describeWorkflowScriptPath(scriptPath, this.deps.getWorkingDirectory()) }),
-      error: snapshot && "error" in snapshot ? runtimeString(snapshot.error) : undefined,
-      ...(reports === undefined ? {} : { reports }),
-      ...(artifacts === undefined ? {} : { artifacts }),
-      result,
-      status: notificationStatus,
-      ...(terminal?.runStatus === undefined ? {} : { runStatus: terminal.runStatus }),
-      ...(stopReason === undefined ? {} : { stopReason }),
-      ...(terminal?.failure === undefined ? {} : { failure: terminal.failure }),
-      summary,
-      taskId,
-      taskType: "local_workflow",
       toolUseId: toolCall.id,
     });
   }
@@ -785,36 +620,6 @@ export class BackgroundTaskTracker {
         // 修复原因：background Agent 的停止入口在 subagentPort.stopTask；
         // started payload 不能沿用 Bash 的 executionPort 能力判断。
         cancellable: Boolean(deps.subagentPort?.stopTask),
-      };
-    }
-
-    if (isDynamicWorkflowRunDispatchToolName(toolCall.name)) {
-      // workflow run：快照/等待/取消全部来自窄端口 DynamicWorkflowRunPort（runId ≡ taskId ≡ workId）。
-      // 取消能力以 cancel 方法存在为准，而不是硬编码——端口在场即可取消，这正是详情页
-      // Cancel 按钮与后台面板停止共用的那条唯一路径的前提。CreateWorkflow（新启动）与
-      // ResumeWorkflowRun（恢复）共用同一 provider：registry 条目重臂时经 existing 合并
-      // 语义沿用原始工具行的 parentToolCallId，两条入口对 tracker 完全同构。
-      const port = deps.dynamicWorkflowRunPort;
-      if (port === undefined) return {};
-      return {
-        getSnapshot: (taskId: string) => port.getTask(taskId),
-        ...(typeof port.waitForTask === "function"
-          ? { waitForTerminal: (taskId: string) => port.waitForTask(taskId) }
-          : {}),
-        cancellable: typeof port.cancel === "function",
-      };
-    }
-
-    if (toolCall.name === "Workflow") {
-      // legacy Workflow：只有快照与等待，没有取消——停止入口从未接过（保持泛化前的 false）。
-      const getTask = deps.workflowPort?.getTask;
-      const waiter = getWorkflowTaskWaiter(deps.workflowPort);
-      return {
-        ...(getTask
-          ? { getSnapshot: (taskId: string) => getTask.call(deps.workflowPort, taskId) }
-          : {}),
-        ...(waiter ? { waitForTerminal: (taskId: string) => waiter.waitForTask(taskId) } : {}),
-        cancellable: false,
       };
     }
 
@@ -913,25 +718,9 @@ function getBackgroundTaskWaiter(
     : undefined;
 }
 
-function getWorkflowTaskWaiter(workflowPort: unknown): WorkflowTaskWaiter | undefined {
-  const candidate = workflowPort as Partial<WorkflowTaskWaiter> | undefined;
-  return typeof candidate?.waitForTask === "function"
-    ? (candidate as WorkflowTaskWaiter)
-    : undefined;
-}
-
-/**
- * 后台任务的展示类别（面板分组与图标）。`taskKind` 只是装饰：生命周期语义已经由
- * per-tool 的 lifecycleProvider 分派，所以这里的分类改动不会影响观察/等待/取消。
- *
- * legacy `Workflow`（script workflow）刻意仍归 "bash"：它不可取消、面板上也没有详情页，
- * 与 workflow run 是两种不同的东西，共用一个类别会让面板把两者混在一起。
- */
-function backgroundTaskKind(toolName: string): "bash" | "subagent" | "workflow" {
+function backgroundTaskKind(toolName: string): "bash" | "subagent" {
   if (isSubagentDispatchToolName(toolName)) return "subagent";
-  // dwf 的两个入口（CreateWorkflow / ResumeWorkflowRun）同归 "workflow"：同一个 run 的
-  // 生命周期延续，面板分组与图标不该因入口不同而换类。
-  return isDynamicWorkflowRunDispatchToolName(toolName) ? "workflow" : "bash";
+  return "bash";
 }
 
 function backgroundExecutionLogFields(

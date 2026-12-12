@@ -261,7 +261,7 @@ function blocksText(content: unknown): string {
 function rewriteSnapshotWithLine(sessionId: string) {
   const home = process.env.LING_E2E_HOME_DIR;
   if (!home) throw new Error("缺少 LING_E2E_HOME_DIR");
-  const database = new DatabaseSync(join(home, ".ling", "cli", "db", "db.sqlite"));
+  const database = new DatabaseSync(join(home, ".ling", "cli", "db", "catalog.sqlite"));
   try {
     const id = `${sessionId}:runtime-prompt-snapshot`;
     const row = database.prepare("select data from session_entry where id = ?").get(id) as

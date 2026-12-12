@@ -1,3 +1,4 @@
+import { piMessages } from "./pi-history.js";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { homedir } from "node:os";
@@ -40,7 +41,7 @@ export async function seedSessionPaneRetentionFixture(options: {
     });
   }
   // node:sqlite 只有同步 API；此处仅离线播种测试 fixture，不在产品 IO 路径执行。
-  const db = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
+  const db = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"));
   try {
     for (let index = 0; index < 8; index++) {
       const sessionId = `sess_probe_retention_${index}`;
@@ -64,16 +65,13 @@ export async function seedSessionPaneRetentionFixture(options: {
         },
         time: { start: at, end: at + 10 },
       };
-      db.prepare(
-        "INSERT INTO part(id,message_id,session_id,time_created,time_updated,data) VALUES(?,?,?,?,?,?)",
-      ).run(
-        `part_tool_${sessionId}`,
-        `msg_assistant_${sessionId}`,
-        sessionId,
-        at,
-        at + 10,
-        JSON.stringify(part),
-      );
+      const path = join(home, ".ling/cli/db/catalog.sqlite");
+      const messages = await piMessages(path, sessionId);
+      const assistant = messages.find((row) => row.info.role === "assistant");
+      if (!assistant) throw new Error("Missing Pi assistant");
+      await piMessages(path, sessionId, [
+        { info: assistant.info, parts: [{ ...part, id: "part_tool_" + sessionId }] },
+      ]);
       db.prepare(
         "INSERT INTO session_entry(id,session_id,type,time_created,time_updated,data) VALUES(?,?,?,?,?,?)",
       ).run(
@@ -82,7 +80,7 @@ export async function seedSessionPaneRetentionFixture(options: {
         "runtime/model_selection",
         at,
         at,
-        JSON.stringify({ modelSelection: { providerId: "probe-local", modelId: "probe-model" } }),
+        JSON.stringify({ providerId: "probe-local", modelId: "probe-model" }),
       );
     }
   } finally {

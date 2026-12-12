@@ -188,9 +188,12 @@ async function seedAckProvider() {
 }
 
 async function expectPersistedThought(sessionId: string, thought: string) {
-  const db = new DatabaseSync(join(getE2EAppDataPaths().storageRoot, "cli", "db", "db.sqlite"), {
-    readOnly: true,
-  });
+  const db = new DatabaseSync(
+    join(getE2EAppDataPaths().storageRoot, "cli", "db", "catalog.sqlite"),
+    {
+      readOnly: true,
+    },
+  );
   try {
     await browser.waitUntil(
       () => {
@@ -199,9 +202,7 @@ async function expectPersistedThought(sessionId: string, thought: string) {
             "SELECT data FROM session_entry WHERE session_id=? AND type='runtime/model_selection' ORDER BY id DESC LIMIT 1",
           )
           .get(sessionId) as { data: string } | undefined;
-        return Boolean(
-          row && JSON.parse(row.data).modelSelection?.options?.reasoningLevel === thought,
-        );
+        return Boolean(row && JSON.parse(row.data)?.options?.reasoningLevel === thought);
       },
       { timeout: 10000, timeoutMsg: "仅切换档位未写入 Session Selection" },
     );
@@ -396,8 +397,8 @@ describe("v4 M5 门禁：composer 工具条与 slash 候选面板", () => {
         const acks = await browser
           .execute(() =>
             JSON.stringify(
-              (window as Window & { __lingV4CommandAcksE2E?: unknown[] })
-                .__lingV4CommandAcksE2E ?? [],
+              (window as Window & { __lingV4CommandAcksE2E?: unknown[] }).__lingV4CommandAcksE2E ??
+                [],
             ),
           )
           .catch(() => "acks unavailable");
@@ -1303,7 +1304,7 @@ describe("v4 M5 门禁：composer 工具条与 slash 候选面板", () => {
         expect((await readProbe()).sends).toBe(1);
         // Node SQLite 只提供同步接口；只读一条实际请求归属，不以工具栏展示替代请求断言。
         const db = new DatabaseSync(
-          join(getE2EAppDataPaths().storageRoot, "cli", "db", "db.sqlite"),
+          join(getE2EAppDataPaths().storageRoot, "cli", "db", "catalog.sqlite"),
           { readOnly: true },
         );
         try {

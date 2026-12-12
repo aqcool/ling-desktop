@@ -14,7 +14,7 @@ export function buildPiWorker({ outfile, entryPoint = "packages/runtime/workspac
     outfile,
     bundle: true,
     metafile: true,
-    conditions: ["ling-source", "ling-desktop"],
+    conditions: ["ling-source"],
     platform: "node",
     target: "node24",
     format: "cjs",

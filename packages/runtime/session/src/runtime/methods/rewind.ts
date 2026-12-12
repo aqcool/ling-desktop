@@ -30,11 +30,11 @@ import {
   appendTurnOutcomeEvent,
 } from "../helpers/index.js";
 import type { TurnResult, WorkspaceRewindResult, ParsedRewindCommand } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { recordTurnUsageFact } from "./usage-observability.js";
 
 export async function executeRewindCommand(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: string,
   command: ParsedRewindCommand,
   turnId: TurnId,
@@ -182,7 +182,7 @@ export async function executeRewindCommand(
   });
 }
 
-export async function formatRewindStatus(this: AgentRuntimeInternal): Promise<string> {
+export async function formatRewindStatus(this: SessionContext): Promise<string> {
   const projection = await this.rebuildProjection();
   const checkpoint = projection.lastCheckpoint;
   if (!checkpoint) {
@@ -200,7 +200,7 @@ export async function formatRewindStatus(this: AgentRuntimeInternal): Promise<st
 }
 
 export async function rewindWorkspaceToCheckpoint(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     events: SessionEvent[];
@@ -343,7 +343,7 @@ export async function rewindWorkspaceToCheckpoint(
 }
 
 export async function finishUnavailableRewind(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     checkpoint?: CheckpointCreatedPayload;
     evaluation?: RewindTargetEvaluation;

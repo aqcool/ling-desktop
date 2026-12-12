@@ -4,8 +4,8 @@ export const conversationUserInputPresentationModule = {
   requires: ["ui", "shared", "image-preview-editor", "kokonut-ui"],
   provides: ["conversation-user-input-presentation"],
   publicEntrypoints: [
-    "../v4/BotGroupSourceLabel.tsx",
+    "../conversation/BotGroupSourceLabel.tsx",
     "contract.ts",
-    "../v4/ConversationUserInputBubble.tsx",
+    "../conversation/ConversationUserInputBubble.tsx",
   ],
 } as const;

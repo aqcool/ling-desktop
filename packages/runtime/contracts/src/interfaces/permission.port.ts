@@ -38,17 +38,8 @@ export type PermissionUpdate = {
   rules: PermissionRuleValue[];
 };
 
-// 修改原因：workflow Refine 与 plan 反馈同构——
-// deny + reason 只有携带专用 source 才允许被升级为真实 user message。
-export type PermissionBrokerReasonSource = "plan_approval_feedback" | "workflow_refine_feedback";
+export type PermissionBrokerReasonSource = "plan_approval_feedback";
 
-/**
- * Narrows the option set a permission ask may offer. `no-always-allow` drops the
- * persistent project rule option: some tools carry different code on every call
- * (CreateWorkflow scripts), so "always allow" would permanently disable the gate
- * rather than remember a comparable decision. `session-always-allow` replaces the
- * persistent rule with a session-scoped one that lives only in the runtime's memory.
- */
 export type PermissionOptionsPolicy = "no-always-allow" | "session-always-allow";
 
 export interface PermissionBrokerRequest {
@@ -85,13 +76,7 @@ export interface PermissionBrokerResult {
    * by the broker on the answer side because the wire option schema is strict.
    */
   sessionPermissionUpdates?: PermissionUpdate[];
-  /**
-   * Fields the user changed in the confirmation window before approving, keyed by the tool's own
-   * input field names; `null` means "back to the field's default". Carried only on an allow and
-   * applied only by a tool that declares `applyInputAdjustments` (CreateWorkflow and
-   * AmendWorkflow: docs/dynamic-workflow/launch.md「Adjusting the settings in the window」).
-   * Synthesized by the broker from the v4 answer's `content`.
-   */
+
   inputAdjustments?: Readonly<Record<string, unknown>>;
   resolvedAt?: Date;
 }

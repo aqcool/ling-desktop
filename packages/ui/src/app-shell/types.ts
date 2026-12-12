@@ -1,5 +1,5 @@
 import type { FileManagerTarget } from "@/lib/workspaceSidePane.js";
-import type { ComposerDraftHandoff } from "@/v4/composer/composerDraftWorkspaceTransfer.js";
+import type { ComposerDraftHandoff } from "@/composer/composerDraftWorkspaceTransfer.js";
 import type { RefObject } from "react";
 import type {
   LingProvider,
@@ -27,10 +27,6 @@ import type {
   OpenBackgroundBashSideTabRequest,
   OpenSelectionSideChatRequest,
   OpenScopedPlanDetailSideTabRequest,
-  OpenScopedWorkflowRunSideTabRequest,
-  OpenScopedWorkflowActorSessionSideTabRequest,
-  OpenScopedWorkflowArtifactSideTabRequest,
-  OpenScopedWorkflowWorkspaceSideTabRequest,
   WorkspaceSidePaneState,
 } from "@/lib/workspaceSidePane.js";
 import type { WorkspaceLingUIState } from "@/store/lingSessionStore.js";
@@ -38,7 +34,7 @@ import type { RemoteConnectionLogEntry } from "@/hooks/useRemoteConnectionLogs.j
 import type {
   ChatSearchResultHighlightRequest,
   ConversationFindMatchState,
-} from "@/v4/legacyChatViewTypes.js";
+} from "@/conversation/conversationFindTypes.js";
 import type { ComposerMentionPrefill } from "@/store/lingSessionStoreTypes.js";
 import type { TaskFindDialogProps } from "@/quickpick/TaskFindDialog.js";
 import type { AutomationsNavigationTab, OpenAutomationsMain } from "@/lib/taskNavigationHistory.js";
@@ -333,7 +329,6 @@ export interface WorkspaceShellLayoutProps extends AppProps {
   handleOpenFileManager: (target?: FileManagerTarget) => void;
   handleNavigateFileManager: (tabId: string, source: CodeViewerSource) => void;
   handleCodeViewerFocusRequestApplied: (tabId: string, requestId: string) => void;
-  handleOpenPluginMarket: () => void;
   handleOpenTerminalTab: () => void;
   handleToggleGit: () => void;
   handleOpenGitReview: (sourceId?: GitChangeSourceId) => void;
@@ -351,13 +346,7 @@ export interface WorkspaceShellLayoutProps extends AppProps {
   ) => void;
   handleOpenSelectionSideChat: (request: OpenSelectionSideChatRequest) => void;
   handleOpenPlanDetail: (request: OpenScopedPlanDetailSideTabRequest) => void;
-  handleOpenWorkflowRun: (request: OpenScopedWorkflowRunSideTabRequest) => void;
-  handleOpenWorkflowRunDirectory: (
-    request: import("@/lib/workspaceSidePane.js").OpenScopedWorkflowRunDirectorySideTabRequest,
-  ) => void;
-  handleOpenWorkflowActorSession: (request: OpenScopedWorkflowActorSessionSideTabRequest) => void;
-  handleOpenWorkflowWorkspace: (request: OpenScopedWorkflowWorkspaceSideTabRequest) => void;
-  handleOpenWorkflowArtifact: (request: OpenScopedWorkflowArtifactSideTabRequest) => void;
+
   handleCloseCodeViewer: () => void;
   handleCloseGit: () => void;
   handleOpenNewSidePaneTab: () => void;

@@ -3,7 +3,7 @@ import { createSessionId, type ModelSelection } from "@ling/contracts";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
-import { AgentRuntime } from "../src/runtime.js";
+import { SessionCoordinator } from "../src/runtime.js";
 
 describe("Subagent 有效选择到实际执行", () => {
   afterEach(() => vi.restoreAllMocks());
@@ -27,7 +27,7 @@ describe("Subagent 有效选择到实际执行", () => {
         effectiveSelection: kind === "unavailable" || kind === "override" ? null : effective,
       }));
       let mainCalls = 0;
-      const executeTurnSpy = vi.spyOn(AgentRuntime.prototype, "executeTurn");
+      const executeTurnSpy = vi.spyOn(SessionCoordinator.prototype, "executeTurn");
       const runtime = createTestAgentRuntime(
         createSessionId(`effective-child-${kind}`),
         {

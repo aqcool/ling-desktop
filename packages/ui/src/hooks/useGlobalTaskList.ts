@@ -8,10 +8,10 @@ import { logger } from "@/logger.js";
 import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import type { WorkspaceTabState } from "@/store/tabStore.js";
 import { selectWorkspaceLingState, useLingSessionStore } from "@/store/lingSessionStore.js";
-import { attachTaskListRowActivity } from "@/v4/taskListRowActivity.js";
-import { stabilizeTaskListItems } from "@/v4/taskListItemStabilization.js";
-import { getWindowControllerTaskListRegistry } from "@/v4/windowControllerTaskListRegistry.js";
-import type { WindowControllerTaskListVersion } from "@/v4/windowControllerTaskListRegistry.js";
+import { attachTaskListRowActivity } from "@/sessions/taskListRowActivity.js";
+import { stabilizeTaskListItems } from "@/sessions/taskListItemStabilization.js";
+import { getWindowControllerTaskListRegistry } from "@/sessions/windowControllerTaskListRegistry.js";
+import type { WindowControllerTaskListVersion } from "@/sessions/windowControllerTaskListRegistry.js";
 
 type GlobalTaskListItem = WindowHostControllerTaskListItem;
 

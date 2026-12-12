@@ -1,9 +1,9 @@
 import type { ToolExecutionResult, TraceContext } from "../deps.js";
 import type { UsageStorePort } from "@ling/contracts";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 export async function recordToolUsageFromResult(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   result: ToolExecutionResult,
   traceContext: TraceContext,
 ): Promise<void> {
@@ -59,7 +59,7 @@ export async function recordToolUsageFromResult(
   }
 }
 
-function usageStoreFor(runtime: AgentRuntimeInternal): UsageStorePort | undefined {
+function usageStoreFor(runtime: SessionContext): UsageStorePort | undefined {
   const candidate = runtime.sessionStore as Partial<UsageStorePort> | undefined;
   return candidate?.recordModelUsage && candidate.upsertTurnUsage && candidate.upsertToolUsage
     ? (candidate as UsageStorePort)

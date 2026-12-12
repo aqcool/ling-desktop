@@ -103,14 +103,6 @@ import {
   lingMcpUiListResourceTemplatesResultSchema,
   lingMcpUiResourceSubscriptionResultSchema,
   lingPluginsListUiSurfacesResultSchema,
-  lingWorkflowsDeleteResultSchema,
-  lingWorkflowsForRunResultSchema,
-  lingWorkflowsGetResultSchema,
-  lingWorkflowsListResultSchema,
-  lingWorkflowsMoveResultSchema,
-  lingWorkflowsRunsResultSchema,
-  lingWorkflowsSaveResultSchema,
-  lingWorkflowsUpdateMetaResultSchema,
   lingPluginsResolveSuggestedReferenceResultSchema,
   lingPluginOperationProgressNotificationSchema,
   lingPluginsRestoreBuiltinResultSchema,
@@ -156,16 +148,6 @@ import {
   lingWorkspaceUpdateModelIoPreferencesResultSchema,
   lingProviderUpdateAccountConfigResultSchema,
   type LingSessionStateSnapshot,
-  type LingAutomation,
-  lingWorkspaceUpdateDynamicWorkflowPolicyResultSchema,
-  type DynamicWorkflowClientConfig,
-  type DynamicWorkflowMode,
-  applyDynamicWorkflowUserMode,
-  createDynamicWorkflowClientConfig,
-  DEFAULT_DYNAMIC_WORKFLOW_MODE,
-  DYNAMIC_WORKFLOW_MODE_ON_FETCH_FAILURE,
-  isDynamicWorkflowModeEnabled,
-  normalizeDynamicWorkflowMode,
   type ProcessResourceCliLane,
   type LingPluginOperationProgressNotification,
 } from "@ling/shared";
@@ -189,7 +171,6 @@ import type {
   LingProviderRuntimeHeadersCancelled,
   LingSessionEvent,
   LingSessionRuntimePreferencesScope,
-  LingSavedWorkflowScope,
   LingStateUpdatedNotification,
   LingWorkspacePresentation,
   LingWorkspaceRef,
@@ -248,15 +229,6 @@ import type {
   LingAgentRegisterAppToolsForUiParams,
   LingAgentResolveAppToolCallForUiParams,
   LingAgentMcpResourceSubscriptionForUiParams,
-  LingAgentDeleteSavedWorkflowParams,
-  LingAgentFindSavedWorkflowForRunParams,
-  LingAgentGetSavedWorkflowParams,
-  LingAgentListSavedWorkflowRunsParams,
-  LingAgentListSavedWorkflowsParams,
-  LingAgentMoveSavedWorkflowParams,
-  LingAgentSaveSavedWorkflowFromRunParams,
-  LingAgentSavedWorkflowTarget,
-  LingAgentUpdateSavedWorkflowMetaParams,
   LingAgentResolveSuggestedPluginReferenceParams,
   LingAgentPluginViewParams,
   LingAgentUninstallPluginParams,
@@ -282,13 +254,6 @@ import type {
   LingAgentConversationRowsRangeParams,
   LingAgentConversationPlansParams,
   LingAgentConversationInputPredictionParams,
-  LingAgentConversationWorkflowRunEventsParams,
-  LingAgentConversationWorkflowRunArtifactDataParams,
-  LingAgentConversationWorkflowRunArtifactReadParams,
-  LingAgentConversationWorkflowRunArtifactsParams,
-  LingAgentConversationWorkflowRunNodeResultParams,
-  LingAgentConversationWorkflowRunWorkspaceParams,
-  LingAgentConversationWorkflowRunsParams,
   LingAgentConversationResyncParams,
   LingAgentConversationSubscribeParams,
   LingAgentConversationUnsubscribeParams,
@@ -317,7 +282,7 @@ import {
   sessionsIndexTopic,
   sessionsIndexReconcileResultSchema,
   sessionsIndexTopicWireCandidateSchema,
-  MAX_LEGACY_TASK_IDS_PER_SUBSCRIBE,
+  MAX_WORKTREE_SESSION_IDS_PER_SUBSCRIBE,
   V4_METHODS,
   V4_NOTIFICATIONS,
   v4AttachmentAbortResultSchema,
@@ -339,13 +304,6 @@ import {
   v4ConversationPlansResultSchema,
   v4ConversationInputPredictionResultSchema,
   emptyInputPredictionResult,
-  v4ConversationWorkflowRunEventsResultSchema,
-  v4ConversationWorkflowRunArtifactDataResultSchema,
-  v4ConversationWorkflowRunArtifactReadResultSchema,
-  v4ConversationWorkflowRunArtifactsResultSchema,
-  v4ConversationWorkflowRunNodeResultResultSchema,
-  v4ConversationWorkflowRunWorkspaceResultSchema,
-  v4ConversationWorkflowRunsResultSchema,
   v4ConversationResyncResultSchema,
   v4ConversationSubscribeResultSchema,
   v4ConversationUsageResultSchema,
@@ -379,10 +337,7 @@ import {
 } from "#src/ling-agent/lingAgentErrors.js";
 import { LingAgentProcessManager } from "./lingAgentProcessManager.js";
 import type { LingAgentProcessManagerOptions } from "./lingAgentProcessManager.js";
-import {
-  LingProtocolRequestTimeoutError,
-  type LingProtocolClient,
-} from "./lingProtocolClient.js";
+import { LingProtocolRequestTimeoutError, type LingProtocolClient } from "./lingProtocolClient.js";
 import { getDataBaseDir } from "../paths.js";
 import {
   collectBrowserAmbientContext,
@@ -431,17 +386,13 @@ type SessionCreateCompatField =
   | "mcpServers"
   | "toolAllowlist"
   | "toolDenylist"
-  | "offPeakToolEnabled"
-  | "dynamicWorkflowEnabled"
-  | "dynamicWorkflowMode";
+  | "offPeakToolEnabled";
 type SessionResumeCompatField =
   | "thoughtLevel"
   | "mcpServers"
   | "toolAllowlist"
   | "toolDenylist"
-  | "offPeakToolEnabled"
-  | "dynamicWorkflowEnabled"
-  | "dynamicWorkflowMode";
+  | "offPeakToolEnabled";
 type SessionSendCompatField =
   | "browserAmbientContext"
   | "automationId"
@@ -460,11 +411,7 @@ const SESSION_CREATE_OPTIONAL_COMPAT_FIELDS = new Set<SessionCreateCompatField>(
   "toolDenylist",
   // Off-Peak 工具面 flag 同为可降级字段；旧 app-server 不认时省略重试（工具随之不注册，fail-closed）。
   "offPeakToolEnabled",
-  // 动态工作流灰度 flag 同理：旧 CLI 不认时
-  // 省略重试，工作流工具簇随之不注册，绝不让整个 create 硬失败。
-  "dynamicWorkflowEnabled",
   // 灰度 mode（launch.md「On demand: activation」）：只认布尔的 CLI 省略它后按 alwaysOn 行事。
-  "dynamicWorkflowMode",
 ]);
 const SESSION_RESUME_OPTIONAL_COMPAT_FIELDS = new Set<SessionResumeCompatField>([
   "thoughtLevel",
@@ -473,8 +420,6 @@ const SESSION_RESUME_OPTIONAL_COMPAT_FIELDS = new Set<SessionResumeCompatField>(
   "toolAllowlist",
   "toolDenylist",
   "offPeakToolEnabled",
-  "dynamicWorkflowEnabled",
-  "dynamicWorkflowMode",
 ]);
 const SESSION_SEND_OPTIONAL_COMPAT_FIELDS = new Set<SessionSendCompatField>([
   "browserAmbientContext",
@@ -493,16 +438,6 @@ const SESSION_SUBSCRIBE_RETRY_BASE_DELAY_MS = 500;
 const SESSION_SUBSCRIBE_RETRY_MAX_DELAY_MS = 5_000;
 const SESSION_SUBSCRIBE_MAX_ATTEMPTS = 8;
 const MAX_TRACKED_SESSION_EVENT_IDS = 10_000;
-const SSH_REMOTE_WORKSPACE_IDENTITY_PREFIX = "remote:ssh:";
-const WSL_REMOTE_WORKSPACE_IDENTITY_PREFIX = "remote:wsl:";
-
-export function supportsLegacyRemoteTaskAllowlist(workspaceIdentity: string | undefined): boolean {
-  return Boolean(
-    workspaceIdentity?.startsWith(SSH_REMOTE_WORKSPACE_IDENTITY_PREFIX) ||
-    workspaceIdentity?.startsWith(WSL_REMOTE_WORKSPACE_IDENTITY_PREFIX),
-  );
-}
-
 function isClosedStdioTransportError(error: unknown): boolean {
   return error instanceof Error && error.message === "Ling agent stdio transport is closed";
 }
@@ -548,21 +483,7 @@ function coldResumeWorkspace(params: LingAgentWorkspaceTarget): {
     : { workspace: buildWorkspaceRef(params) };
 }
 
-// 已保存工作流的 target 是否带 workspace：项目档、以及
-// GUI 项目组里明说 `scope:"global"` 的动作都带 workspacePath；只给 `{ scope: "global" }` 的
-// 全局组动作不带，交给 services 自选载体。
-function savedWorkflowTargetHasWorkspace(
-  params: LingAgentSavedWorkflowTarget,
-): params is LingAgentWorkspaceTarget & { scope?: LingSavedWorkflowScope } {
-  return typeof (params as Partial<LingAgentWorkspaceTarget>).workspacePath === "string";
-}
-
 // 只在 `scope` 有定义时下推到 RPC params：不给 scope 的项目档保持与今天逐字一致的线上形状。
-function savedWorkflowScopeParam(params: LingAgentSavedWorkflowTarget): {
-  scope?: LingSavedWorkflowScope;
-} {
-  return params.scope === undefined ? {} : { scope: params.scope };
-}
 
 function ensurePluginManagementWorkspacePath(): string {
   const workspacePath = join(getDataBaseDir(), ".ling", PLUGIN_MANAGEMENT_WORKSPACE_DIR_NAME);
@@ -712,8 +633,6 @@ function assertV4AttachmentNdjsonEnvelope(method: string, params: unknown): void
 function buildSessionCreateParams(
   params: LingAgentCreateSessionParams & {
     offPeakToolEnabled?: boolean;
-    dynamicWorkflowEnabled?: boolean;
-    dynamicWorkflowMode?: DynamicWorkflowMode;
   },
   omittedFields: ReadonlySet<SessionCreateCompatField> = new Set(),
 ) {
@@ -761,12 +680,6 @@ function buildSessionCreateParams(
     ...(params.offPeakToolEnabled === true && !omittedFields.has("offPeakToolEnabled")
       ? { offPeakToolEnabled: true }
       : {}),
-    // 动态工作流灰度：同 Off-Peak 的下发形状，
-    // 关闭时不写字段——CLI 的缺省就是不注册那九个工具。
-    ...(params.dynamicWorkflowEnabled === true && !omittedFields.has("dynamicWorkflowEnabled")
-      ? { dynamicWorkflowEnabled: true }
-      : {}),
-    ...buildDynamicWorkflowModeField(params, omittedFields),
   };
 }
 
@@ -774,23 +687,10 @@ function buildSessionCreateParams(
  * 灰度 mode 与布尔同行（launch.md「On demand: activation」）：只在开启时写，且只在布尔也在写时
  * 写——mode 单独出现对 CLI 没有意义。旧 CLI strict schema 不认时经 compat 省略，按 alwaysOn 行事。
  */
-function buildDynamicWorkflowModeField(
-  params: { dynamicWorkflowEnabled?: boolean; dynamicWorkflowMode?: DynamicWorkflowMode },
-  omittedFields: ReadonlySet<SessionCreateCompatField | SessionResumeCompatField>,
-): { dynamicWorkflowMode?: DynamicWorkflowMode } {
-  return params.dynamicWorkflowEnabled === true &&
-    params.dynamicWorkflowMode !== undefined &&
-    !omittedFields.has("dynamicWorkflowEnabled") &&
-    !omittedFields.has("dynamicWorkflowMode")
-    ? { dynamicWorkflowMode: params.dynamicWorkflowMode }
-    : {};
-}
 
 function buildSessionResumeParams(
   params: LingAgentResumeSessionParams & {
     offPeakToolEnabled?: boolean;
-    dynamicWorkflowEnabled?: boolean;
-    dynamicWorkflowMode?: DynamicWorkflowMode;
   },
   omittedFields: ReadonlySet<SessionResumeCompatField> = new Set(),
 ) {
@@ -824,11 +724,6 @@ function buildSessionResumeParams(
     ...(params.offPeakToolEnabled === true && !omittedFields.has("offPeakToolEnabled")
       ? { offPeakToolEnabled: true }
       : {}),
-    // 同因：resume 不带该 flag 会让冷恢复丢掉工作流工具簇。
-    ...(params.dynamicWorkflowEnabled === true && !omittedFields.has("dynamicWorkflowEnabled")
-      ? { dynamicWorkflowEnabled: true }
-      : {}),
-    ...buildDynamicWorkflowModeField(params, omittedFields),
   };
 }
 
@@ -981,11 +876,6 @@ interface ActiveWorkspaceClient {
    */
   modelExecutionEnabled: boolean;
   workspace: LingAgentWorkspaceTarget;
-  /**
-   * 该 CLI 进程当前持有的动态工作流策略（launch.md「The user's choice」）。CLI 启动时缺省关闭，
-   * 只在 workspace/updateDynamicWorkflowPolicy 成功后更新；重同步据此跳过没有变化的请求。
-   */
-  dynamicWorkflowPolicyMode: DynamicWorkflowMode;
 }
 
 function requiresProviderRegistryRefresh(commandType: string): boolean {
@@ -1075,8 +965,7 @@ type AccountRequestAuthOptions =
       readRequestVerificationConfig: () => Promise<RequestVerificationConfig | null>;
     };
 
-type CreateLingAgentServiceOptions = CreateLingAgentServiceBaseOptions &
-  AccountRequestAuthOptions;
+type CreateLingAgentServiceOptions = CreateLingAgentServiceBaseOptions & AccountRequestAuthOptions;
 
 interface CreateLingAgentServiceBaseOptions extends Omit<
   LingAgentProcessManagerOptions,
@@ -1134,20 +1023,8 @@ interface CreateLingAgentServiceBaseOptions extends Omit<
   resolveSessionRuntimePreferences?: (
     scope: LingSessionRuntimePreferencesScope,
   ) => Promise<LingSessionRuntimePreferencesResult>;
-  /** manual run 落库后由当前 host 直接派发；返回时 prompt 必须已被 session 接受。 */
-  /**
-   * 动态工作流灰度快照。Host 是唯一裁决者：
-   * 结果既作为 workspace 级事实下发给 CLI，也决定 session create/resume/v4 是否带
-   * dynamicWorkflowEnabled。缺省不传（纯 CLI 装配）= 永远关闭，与 CLI 缺省一致。
-   */
-  resolveDynamicWorkflowClientConfig?: () => Promise<DynamicWorkflowClientConfig | undefined>;
-  /**
-   * 用户选择的读取点（launch.md「The user's choice」）：拥有设置权威的 Host 注入，每次使用时读取
-   * 设置文件。desktop-attached remote Host 不注入，改用 desktop 推来的值（syncDynamicWorkflowUserMode）。
-   */
-  resolveDynamicWorkflowUserMode?: () => Promise<DynamicWorkflowMode | undefined>;
   /** 用户选择同步后交给装配层转发（Desktop Host 推给本窗口的远程 Host）；值取自本机设置。 */
-  forwardDynamicWorkflowUserMode?: (mode: DynamicWorkflowMode | undefined) => void;
+
   /**
    * browser-use 执行桥：把 agent 的 interaction/browserExecute 反向请求转发到 main
    * （WebContentsView+CDP）。desktop host 装配时注入；缺省（纯 CLI/远控无 main）则
@@ -1197,28 +1074,6 @@ interface CreateLingAgentServiceBaseOptions extends Omit<
   };
   /** 已连接的内置 CLI 复用宿主加解密，不直接访问桌面系统钥匙串。 */
   credentialCipherProvider?: CredentialCipher;
-}
-
-function toProtocolAutomation(automation: LingAutomation) {
-  return {
-    automationId: automation.automationId,
-    title: automation.title,
-    cronExpr: automation.cronExpr,
-    prompt: automation.prompt,
-    modelSelection: automation.modelSelection,
-    mode: automation.mode,
-    targetTaskId: automation.targetTaskId,
-    enabled: automation.enabled,
-    lifecycleStatus: automation.lifecycleStatus,
-    nextRunAt: automation.nextRunAt,
-    lastRunAt: automation.lastRunAt,
-    runCount: automation.runCount,
-    recurring: automation.recurring,
-    maxRuns: automation.maxRuns,
-    // 透传权威 scheduleRule；会话卡片必须读到本字段才能展示 cron 无法表达的真实间隔
-    // （如每50小时、每40天），否则只能从兼容 cronExpr 推断出「每小时的第00分」等错误展示。
-    scheduleRule: automation.scheduleRule,
-  };
 }
 
 export const OFF_PEAK_INTERNAL_ERROR_MESSAGE = "Internal off-peak service error";
@@ -1370,10 +1225,7 @@ export function createLingAgentService(
   });
   const sessionEventSequenceStates = new Map<string, SessionEventSequenceState>();
   const wiredClients = new WeakSet<LingProtocolClient>();
-  const clientWorkspaces = new WeakMap<
-    LingProtocolClient,
-    Map<string, LingAgentWorkspaceTarget>
-  >();
+  const clientWorkspaces = new WeakMap<LingProtocolClient, Map<string, LingAgentWorkspaceTarget>>();
   const clientSessions = new WeakMap<LingProtocolClient, Map<string, string>>();
 
   function rememberClientTarget(
@@ -1482,12 +1334,8 @@ export function createLingAgentService(
   const activeClientsByWorkspaceKey = new Map<string, ActiveWorkspaceClient>();
   const interactionPreferenceSyncByClient = new WeakMap<LingProtocolClient, Promise<void>>();
   let latestAppRuntimePreferences: LingAgentAppRuntimePreferences | undefined;
-  /** 服务端「提供」的进程内单次读取；见 resolveDynamicWorkflowGate 的注释。 */
-  let dynamicWorkflowOffer: Promise<DynamicWorkflowClientConfig | undefined> | undefined;
-  /** desktop 推来的用户选择；只在没有本机设置权威（未注入 resolveDynamicWorkflowUserMode）时使用。 */
-  let pushedDynamicWorkflowUserMode: DynamicWorkflowMode | undefined;
   /** 每个物理 CLI 的策略同步链：后入队的步骤在前一步落地后才读取生效模式并发送。 */
-  const dynamicWorkflowPolicySyncByClient = new WeakMap<LingProtocolClient, Promise<void>>();
+
   const waitingWorkspaceStartups = new Map<string, WaitingWorkspaceStartup>();
   /** 在 runtime/capabilities 中声明 worktreeCwd 的 CLI 连接（docs/git/worktree.md §9.3）。 */
   const worktreeCwdClients = new WeakSet<LingProtocolClient>();
@@ -2311,10 +2159,7 @@ export function createLingAgentService(
     return rememberBoundedEventId(state.liveEventIds, state.liveEventIdOrder, event.eventId);
   }
 
-  function handleSessionEvent(
-    workspace: LingAgentWorkspaceTarget,
-    event: LingSessionEvent,
-  ): void {
+  function handleSessionEvent(workspace: LingAgentWorkspaceTarget, event: LingSessionEvent): void {
     const normalizedEvent = normalizeSessionEventSeq(workspace, event);
     if (!shouldDeliverLiveSessionEvent(workspace, normalizedEvent)) {
       return;
@@ -2761,9 +2606,7 @@ export function createLingAgentService(
               workspaceKey: resolveWorkspaceKey(workspace),
             });
           };
-          const parsed = lingSessionRequestRuntimePreferencesParamsSchema.safeParse(
-            request.params,
-          );
+          const parsed = lingSessionRequestRuntimePreferencesParamsSchema.safeParse(request.params);
           if (!parsed.success) {
             void client
               .respondError(request.id, {
@@ -3353,7 +3196,6 @@ export function createLingAgentService(
       client,
       modelExecutionEnabled: false,
       workspace: params,
-      dynamicWorkflowPolicyMode: "disabled",
     };
     activeClientsByWorkspaceKey.set(workspaceKey, entry);
     const interactionPreferencesReady = (async () => {
@@ -3368,15 +3210,6 @@ export function createLingAgentService(
         appliedSnapshot = snapshot;
       }
     })();
-    // Off-Peak 本地支持能力是 workspace 级事实，在允许任何 session 工作前同步到 CLI，
-    // 让 v4 冷恢复（没有 per-request flag 通道）也能拿到工具面。旧 CLI method-not-found 降级忽略。
-    // CLI 缺省即 false；共享池仅包含本地工作区，支持条件一致。门禁关闭时不发请求（对未实现该
-    // 方法的旧 CLI/测试假客户端零打扰）。
-    // 动态工作流灰度门禁：与 Off-Peak 同一
-    // 模式的 workspace 级事实，在允许任何 session 工作前同步给 CLI，v4 冷恢复也才拿得到工具面。
-    // 生效模式为关闭时不发请求（CLI 缺省即关闭，对旧 CLI/测试假客户端零打扰）；之后用户改选择时
-    // 经同一条 workspace 串行链重发（launch.md「The user's choice」）。
-    const dynamicWorkflowPolicyReady = enqueueDynamicWorkflowPolicySync(entry);
     // 复用启动屏障：回调与元数据只在双方确认能力后携带目录来源，旧 Host 不收新字段。
     const directorySourceReady = (async () => {
       try {
@@ -3418,7 +3251,6 @@ export function createLingAgentService(
       options?.prepareRuntimeWorkspace?.(params),
       directorySourceReady,
       interactionPreferencesReady,
-      dynamicWorkflowPolicyReady,
     ]).then(() => undefined);
     try {
       // 新建或重启 runtime 在允许任何 session 工作前追平缓存；同步期间的新开关
@@ -3578,16 +3410,6 @@ export function createLingAgentService(
     return client;
   }
 
-  // 全局工作流的载体运行时选择：
-  // 调用方只给 `{ scope: "global" }` 不带 workspace 时，先复用任一已活跃的**本地** runtime
-  // （existing-only 语义：只看 activeClientsByWorkspaceKey，绝不为此拉起新进程），否则回落到
-  // 管理面 workspace——照 getPluginManagementClient 先例用专用 pluginProcessManager 拉一个控制面
-  // runtime。选它而非 getOrStartReadOnlyClient 的理由：workflows/* 是无会话、不依赖 provider/model
-  // 就绪的 workspace 级方法，管理面进程正是为这种「不寄居真实项目」的控制面能力准备的，且不会因
-  // 真实 workspace 生命周期被 watchdog 回收；getOrStartReadOnlyClient 反而会把这个合成 workspace
-  // 塞进 activeClientsByWorkspaceKey 并跑一遍交互偏好同步，污染会话 client map。两条路径都在本机，
-  // homedir() 即用户家目录，全局根 `~/.ling/workflows/` 因此解析到真实目录。
-  // 远程 runtime（SSH/WSL identity 或带 remoteSessionId）的 home 不是本机，绝不选它当载体。
   function isLocalActiveWorkspaceClient(workspace: LingAgentWorkspaceTarget): boolean {
     return (
       !workspace.remoteSessionId &&
@@ -3602,37 +3424,6 @@ export function createLingAgentService(
     return isLocalActiveWorkspaceClient(workspace)
       ? await getReadOnlyClient(workspace, "existing-only").catch(() => getPluginManagementClient())
       : await getReadOnlyClient(workspace, "existing-only");
-  }
-
-  async function resolveGlobalSavedWorkflowCarrier(): Promise<{
-    client: LingProtocolClient;
-    workspace: LingWorkspaceRef;
-  }> {
-    for (const active of activeClientsByWorkspaceKey.values()) {
-      if (!isLocalActiveWorkspaceClient(active.workspace)) {
-        continue;
-      }
-      // disposed / stale entry 的清理语义与 getReadOnlyClient(existing-only) 一致：
-      // isReusableActiveClientEntry 会顺手清掉已回收的 entry，然后我们跳过它继续找。
-      if (!isReusableActiveClientEntry(active.workspace, active)) {
-        continue;
-      }
-      return { client: active.client, workspace: buildWorkspaceRef(active.workspace) };
-    }
-    const managementWorkspace = { workspacePath: ensurePluginManagementWorkspacePath() };
-    const client = await getPluginManagementClient();
-    return { client, workspace: buildWorkspaceRef(managementWorkspace) };
-  }
-
-  // 五个 workflows/* 方法的载体：带 workspace 就直通（项目档，或 GUI 项目组里明说 scope 的动作），
-  // 只给 `scope:"global"` 时交给 services 自选本机载体。
-  async function resolveSavedWorkflowCarrier(
-    params: LingAgentSavedWorkflowTarget,
-  ): Promise<{ client: LingProtocolClient; workspace: LingWorkspaceRef }> {
-    if (savedWorkflowTargetHasWorkspace(params)) {
-      return { client: await getReadOnlyClient(params), workspace: buildWorkspaceRef(params) };
-    }
-    return resolveGlobalSavedWorkflowCarrier();
   }
 
   // mcp/list 专用：与插件管理命令隔离进程，见 mcpStatusProcessManager 处的说明。
@@ -3700,115 +3491,9 @@ export function createLingAgentService(
     runtimeLifecycleDisposable.dispose();
   }
 
-  // 3.12.2：远端灰度读取不能放进客户端就绪与创建命令：失败时串行重试会阻塞普通聊天。
-  // 注册只判断本地支持能力；灰度、套餐与模型准入仍由 offPeak/create handler 在取号前校验。
-
-  /**
-   * 服务端「提供」（docs/dynamic-workflow/launch.md「Gray release」）：Host 读取一次并在本进程内固定。
-   * 三点理由：
-   *   1. 判定落在 client 就绪路径上，不能每次建会话都等远端——3.12.2 已因此回归过一次；
-   *   2. 读取失败按需加载（DYNAMIC_WORKFLOW_MODE_ON_FETCH_FAILURE = onDemand）闩住且不再重试，
-   *      避免离线时每条 create 都赔上一次请求超时；代价是离线启动的 Host 到重启前都是 onDemand；
-   *   3. 服务端翻转灰度按设计在下一个 Host 进程生效（provider 侧另有 1h 快照与 forceRefresh）。
-   * 与 Off-Peak 不同：远程 workspace 同样可用，所以这里不看 workspaceIdentity / remoteSessionId。
-   */
-  function resolveDynamicWorkflowOffer(): Promise<DynamicWorkflowClientConfig | undefined> {
-    const resolve = options?.resolveDynamicWorkflowClientConfig;
-    if (!resolve) return Promise.resolve(undefined);
-    dynamicWorkflowOffer ??= (async () => {
-      try {
-        return await resolve();
-      } catch (error) {
-        // 读取抛错说明不了服务端意图，与 provider 的请求失败同一裁决：按需加载提供。
-        // 过去返回 undefined 再在 gate 回落 disabled，离线启动的 Host 会关掉工作流入口和工具；
-        // 不用 alwaysOn 是因为它让每个新会话首轮就注册十个工作流工具，太占上下文。
-        logger.warn(undefined, "动态工作流灰度读取失败，按需加载处理", {
-          errorMessage: error instanceof Error ? error.message : String(error),
-        });
-        return createDynamicWorkflowClientConfig(DYNAMIC_WORKFLOW_MODE_ON_FETCH_FAILURE, "default");
-      }
-    })();
-    return dynamicWorkflowOffer;
-  }
-
   /** 用户选择（launch.md「The user's choice」）：本机设置权威每次现读；否则用 desktop 推来的值。 */
-  async function resolveDynamicWorkflowUserMode(): Promise<DynamicWorkflowMode | undefined> {
-    const read = options?.resolveDynamicWorkflowUserMode;
-    if (!read) return pushedDynamicWorkflowUserMode;
-    try {
-      return normalizeDynamicWorkflowMode(await read());
-    } catch (error) {
-      // 设置读失败不能把功能关掉，也不能阻断建会话：按「跟随服务端」处理。
-      logger.warn(undefined, "动态工作流用户选择读取失败，按跟随服务端处理", {
-        errorMessage: error instanceof Error ? error.message : String(error),
-      });
-      return undefined;
-    }
-  }
-
-  /**
-   * 生效模式 = 闩住的「提供」+ 此刻的用户选择。策略同步与三条创建路径同源调用，所以不会出现
-   * "策略说开、create 说关"的裂口；选择不闩，改设置后下一次建会话立刻拿到新值。
-   * `onDemand` 原样送到 CLI：它决定十个工具是首请求就注册还是等首次 `/workflow`。
-   *
-   * 用户选择永远生效（launch.md「The user's choice」）：提供读取失败时按 onDemand（见
-   * resolveDynamicWorkflowOffer），resolver 没给值时按缺省 disabled，再套用户选择。
-   * 没装配 resolver 的 Host 不接这个功能，选择不生效。
-   */
-  async function resolveDynamicWorkflowGate(): Promise<DynamicWorkflowMode> {
-    if (!options?.resolveDynamicWorkflowClientConfig) return "disabled";
-    const offer =
-      (await resolveDynamicWorkflowOffer()) ??
-      createDynamicWorkflowClientConfig(DEFAULT_DYNAMIC_WORKFLOW_MODE, "default");
-    return applyDynamicWorkflowUserMode(offer, await resolveDynamicWorkflowUserMode()).mode;
-  }
-
-  /**
-   * 把生效模式同步给一个 workspace 的 CLI（launch.md「The user's choice」）。同一 CLI 串行：
-   * 每一步在执行时才读生效模式，后入队的步骤必然读到更新的选择，慢请求不会在新结论之后落地。
-   * 与 CLI 已持有的策略相同就不发；关闭时发 enabled:false，让在线 CLI 的斜杠目录去掉 workflow。
-   */
-  function enqueueDynamicWorkflowPolicySync(entry: ActiveWorkspaceClient): Promise<void> {
-    const workspaceKey = resolveWorkspaceKey(entry.workspace);
-    const previous = dynamicWorkflowPolicySyncByClient.get(entry.client) ?? Promise.resolve();
-    const current = previous.then(async () => {
-      const mode = await resolveDynamicWorkflowGate();
-      if (mode === entry.dynamicWorkflowPolicyMode) return;
-      const enabled = isDynamicWorkflowModeEnabled(mode);
-      try {
-        await entry.client.request(
-          lingProtocolMethods.workspaceUpdateDynamicWorkflowPolicy,
-          // mode 与布尔同行（launch.md「On demand: activation」）；只认布尔的旧 CLI 的 strict
-          // schema 会拒绝 mode，走下面的 warn 分支保持缺省关闭——与其它非 -32601 错误同判。
-          { workspace: buildWorkspaceRef(entry.workspace), enabled, ...(enabled ? { mode } : {}) },
-          lingWorkspaceUpdateDynamicWorkflowPolicyResultSchema,
-        );
-        entry.dynamicWorkflowPolicyMode = mode;
-      } catch (error) {
-        // 与 Off-Peak 同判据：-32601 是旧 CLI 的正常降级（其 z.object 也会丢掉 session flag，
-        // 整体退回 disabled）；其它错误只记 warn，不阻断客户端就绪。
-        if (!isProtocolMethodNotFoundError(error)) {
-          logger.warn(undefined, "动态工作流策略同步失败，CLI 维持原策略", {
-            workspaceKey,
-            errorMessage: error instanceof Error ? error.message : String(error),
-          });
-        }
-      }
-    });
-    dynamicWorkflowPolicySyncByClient.set(entry.client, current);
-    return current;
-  }
 
   /** 三条创建路径共用：布尔 + mode 的下发对（关闭时两者都缺席）。 */
-  async function resolveDynamicWorkflowSessionFlags(): Promise<{
-    dynamicWorkflowEnabled: boolean;
-    dynamicWorkflowMode?: DynamicWorkflowMode;
-  }> {
-    const mode = await resolveDynamicWorkflowGate();
-    return isDynamicWorkflowModeEnabled(mode)
-      ? { dynamicWorkflowEnabled: true, dynamicWorkflowMode: mode }
-      : { dynamicWorkflowEnabled: false };
-  }
 
   async function buildConversationCommandEnvelope(
     params: LingAgentConversationCommandParams,
@@ -3818,8 +3503,6 @@ export function createLingAgentService(
     // 渲染进程与手机经 RPC 传来的 JSON 无法携带 Symbol 键，因此不能伪造。
     if (!isHostWorktreeCommand(params)) assertNoHostOnlyWorktreeFields(envelope);
     if (envelope.type === "createSession") {
-      const { dynamicWorkflowEnabled, dynamicWorkflowMode } =
-        await resolveDynamicWorkflowSessionFlags();
       const payload = commandPayloadSchemas.createSession.parse(envelope.payload);
       if (params.projectId !== undefined && !options?.prepareSessionCreation)
         throw new Error("project.creation-unavailable");
@@ -3838,7 +3521,7 @@ export function createLingAgentService(
         ...envelope,
         payload: {
           ...payload,
-          ...(dynamicWorkflowEnabled ? { dynamicWorkflowEnabled: true, dynamicWorkflowMode } : {}),
+
           ...(sessionId ? { sessionId } : {}),
           ...(additionalDirectories !== undefined ? { additionalDirectories } : {}),
         },
@@ -3927,25 +3610,6 @@ export function createLingAgentService(
       }
     },
 
-    async syncDynamicWorkflowUserMode(params: { mode?: DynamicWorkflowMode }): Promise<void> {
-      // launch.md「The user's choice」：本机有设置权威时传入值只是变更信号，以设置文件为准；
-      // desktop-attached remote Host 没有本机设置，推来的值就是选择。
-      pushedDynamicWorkflowUserMode = normalizeDynamicWorkflowMode(params.mode);
-      options?.forwardDynamicWorkflowUserMode?.(await resolveDynamicWorkflowUserMode());
-      // 修复原因：这里原先 await 每个在线 CLI 的策略应答。CLI 正忙（如在途的 readPresentation）
-      // 或还在启动时，调用迟迟不返回，renderer 的可用性快照就一直停在旧模式——用户选「关闭」后
-      // 自动化页仍显示「工作流」标签（DWG-23）。快照只由 Host 的服务端提供与用户选择算出，与 CLI
-      // 无关，所以选择记下即返回；CLI 重发仍走各自的串行链，不等它。
-      for (const entry of activeClientsByWorkspaceKey.values()) {
-        enqueueDynamicWorkflowPolicySync(entry).catch((error: unknown) => {
-          logger.warn(undefined, "动态工作流策略重发失败", {
-            workspaceKey: resolveWorkspaceKey(entry.workspace),
-            errorMessage: error instanceof Error ? error.message : String(error),
-          });
-        });
-      }
-    },
-
     async syncAppRuntimePreferences(preferences: LingAgentAppRuntimePreferences): Promise<void> {
       const normalizedPreferences: LingAgentAppRuntimePreferences = {
         ...preferences,
@@ -4005,11 +3669,11 @@ export function createLingAgentService(
         workspacePath: params.workspacePath,
       });
       // 灰度在 client 就绪时已判定，这里是进程内已解析 promise 的再次 await（不打远端）。
-      const dynamicWorkflowFlags = await resolveDynamicWorkflowSessionFlags();
+
       try {
         const snapshot = await client.request(
           lingProtocolMethods.sessionCreate,
-          buildSessionCreateParams({ ...params, ...dynamicWorkflowFlags }),
+          buildSessionCreateParams({ ...params }),
           lingSessionStateSnapshotSchema,
           sessionTraceId ? { trace: { traceId: sessionTraceId } } : undefined,
         );
@@ -4049,7 +3713,7 @@ export function createLingAgentService(
         // 可选字段降级重试，避免 thoughtLevel/persistence 版本差阻塞首发创建。
         const snapshot = await client.request(
           lingProtocolMethods.sessionCreate,
-          buildSessionCreateParams({ ...params, ...dynamicWorkflowFlags }, new Set(compatFields)),
+          buildSessionCreateParams({ ...params }, new Set(compatFields)),
           lingSessionStateSnapshotSchema,
           sessionTraceId ? { trace: { traceId: sessionTraceId } } : undefined,
         );
@@ -4110,8 +3774,6 @@ export function createLingAgentService(
         refreshRegistry: true,
       });
       const cachedTraceId = getSessionTraceId(params);
-      // 冷恢复同样按 Host 的灰度判定下发，否则恢复出来的会话会丢掉工作流工具簇。
-      const dynamicWorkflowFlags = await resolveDynamicWorkflowSessionFlags();
       logger.info(cachedTraceId, "开始请求 Ling Protocol session/resume", {
         mcpServerCount: getMcpServerCount(params),
         mcpServerNames: getMcpServerNames(params),
@@ -4123,7 +3785,7 @@ export function createLingAgentService(
       try {
         const snapshot = await client.request(
           lingProtocolMethods.sessionResume,
-          buildSessionResumeParams({ ...params, ...dynamicWorkflowFlags }),
+          buildSessionResumeParams({ ...params }),
           lingSessionStateSnapshotSchema,
         );
         const sessionTraceId = rememberSessionTrace(params, snapshot) ?? cachedTraceId;
@@ -4159,7 +3821,7 @@ export function createLingAgentService(
         });
         const snapshot = await client.request(
           lingProtocolMethods.sessionResume,
-          buildSessionResumeParams({ ...params, ...dynamicWorkflowFlags }, new Set(compatFields)),
+          buildSessionResumeParams({ ...params }, new Set(compatFields)),
           lingSessionStateSnapshotSchema,
         );
         const sessionTraceId = rememberSessionTrace(params, snapshot) ?? cachedTraceId;
@@ -4310,8 +3972,7 @@ export function createLingAgentService(
     },
 
     async measureSessionData(params) {
-      // 只读测量：和全局工作流同一载体选择（本机已活跃 runtime，否则管理面进程）。
-      const { client } = await resolveGlobalSavedWorkflowCarrier();
+      const client = await getPluginManagementClient();
       return client.request(
         V4_METHODS.sessionDataMeasure,
         { sessionIds: params.sessionIds, directories: params.directories },
@@ -4935,103 +4596,9 @@ export function createLingAgentService(
       );
     },
 
-    // 已保存工作流的 GUI 中枢：与 Skill catalog 同一条
-    // workspace agent client 路径；文件在 workspace 里，远程 workspace 就在远端进程里扫。
-    // 全局档：载体由 resolveSavedWorkflowCarrier 选，
-    // `scope` 只在有定义时下推。
-    async listSavedWorkflows(params: LingAgentListSavedWorkflowsParams) {
-      const { client, workspace } = await resolveSavedWorkflowCarrier(params);
-      return client.request(
-        lingProtocolMethods.workflowsList,
-        { workspace, ...savedWorkflowScopeParam(params) },
-        lingWorkflowsListResultSchema,
-      );
-    },
-
-    async getSavedWorkflow(params: LingAgentGetSavedWorkflowParams) {
-      const { client, workspace } = await resolveSavedWorkflowCarrier(params);
-      return client.request(
-        lingProtocolMethods.workflowsGet,
-        { workspace, name: params.name, ...savedWorkflowScopeParam(params) },
-        lingWorkflowsGetResultSchema,
-      );
-    },
-
-    async updateSavedWorkflowMeta(params: LingAgentUpdateSavedWorkflowMetaParams) {
-      const { client, workspace } = await resolveSavedWorkflowCarrier(params);
-      return client.request(
-        lingProtocolMethods.workflowsUpdateMeta,
-        { workspace, name: params.name, meta: params.meta, ...savedWorkflowScopeParam(params) },
-        lingWorkflowsUpdateMetaResultSchema,
-      );
-    },
-
-    async deleteSavedWorkflow(params: LingAgentDeleteSavedWorkflowParams) {
-      const { client, workspace } = await resolveSavedWorkflowCarrier(params);
-      return client.request(
-        lingProtocolMethods.workflowsDelete,
-        { workspace, name: params.name, ...savedWorkflowScopeParam(params) },
-        lingWorkflowsDeleteResultSchema,
-      );
-    },
-
-    async listSavedWorkflowRuns(params: LingAgentListSavedWorkflowRunsParams) {
-      const { client, workspace } = await resolveSavedWorkflowCarrier(params);
-      return client.request(
-        lingProtocolMethods.workflowsRuns,
-        {
-          workspace,
-          ...(params.name === undefined ? {} : { name: params.name }),
-          limit: params.limit,
-          ...savedWorkflowScopeParam(params),
-        },
-        lingWorkflowsRunsResultSchema,
-      );
-    },
-
     // 把全局档搬回项目档（只此一向）：
     // `workspace` 必带，既是载体又是目标项目（协议处理器据它算项目根），因此走
     // getReadOnlyClient(params) 直通，不经全局载体选择。
-    async moveSavedWorkflow(params: LingAgentMoveSavedWorkflowParams) {
-      const client = await getReadOnlyClient(params);
-      return client.request(
-        lingProtocolMethods.workflowsMove,
-        { workspace: buildWorkspaceRef(params), name: params.name },
-        lingWorkflowsMoveResultSchema,
-      );
-    },
-
-    // 完成卡的「直接保存」（docs/dynamic-workflow/transcript-and-notifications.md）：必须打到
-    // **这次 run 所属 workspace** 的 agent client——脚本从那个进程的 journal 里读，全局档也一样
-    // （落点由 agent 按 scope 算，与载体无关）。因此走 getReadOnlyClient 直通，不经全局载体选择。
-    async saveSavedWorkflowFromRun(params: LingAgentSaveSavedWorkflowFromRunParams) {
-      const client = await getReadOnlyClient(params);
-      return client.request(
-        lingProtocolMethods.workflowsSave,
-        {
-          workspace: buildWorkspaceRef(params),
-          runId: params.runId,
-          name: params.name,
-          meta: params.meta,
-          ...(params.scope === undefined ? {} : { scope: params.scope }),
-          ...(params.overwrite === undefined ? {} : { overwrite: params.overwrite }),
-        },
-        lingWorkflowsSaveResultSchema,
-      );
-    },
-
-    async findSavedWorkflowForRun(params: LingAgentFindSavedWorkflowForRunParams) {
-      const client = await getReadOnlyClient(params);
-      return client.request(
-        lingProtocolMethods.workflowsForRun,
-        {
-          workspace: buildWorkspaceRef(params),
-          runId: params.runId,
-          ...(params.candidates === undefined ? {} : { candidates: [...params.candidates] }),
-        },
-        lingWorkflowsForRunResultSchema,
-      );
-    },
 
     async resolveSuggestedPluginReference(params: LingAgentResolveSuggestedPluginReferenceParams) {
       const client = await getPluginManagementClient();
@@ -6066,9 +5633,6 @@ export function createLingAgentService(
           workspaceHookReview: true,
           independentPlanState: true,
           genUiContext: true,
-          // 与 connection scope 的 hello 同一份能力集：直连 base service 的宿主内部消费者
-          // 也能收到 `workflowRun.*` 增量（是否真收由它自己的 clientHello 决定）。
-          workflowRunDeltas: true,
           historyFirst: true,
           residentRowsRange: true,
         },
@@ -6154,7 +5718,7 @@ export function createLingAgentService(
           // 与 clientMode 同族的可信位（10 §3.1）：只由这里从连接的 clientHello 注入。
           // 缺席即 CLI 按旧消费者发整键 patch，并先裁到旧界——重订阅、recovery、手机
           // relay attachment 都走这一条 subscribe，所以这一处写全即可。
-          ...(connection.workflowRunDeltas === true ? { workflowRunDeltas: true } : {}),
+
           ...(connection.pluginDiscoveryUi && (await supportsPluginDiscoveryUi(client))
             ? { pluginDiscoveryUi: true }
             : {}),
@@ -6623,123 +6187,11 @@ export function createLingAgentService(
       }
     },
 
-    // workflow run 事件日志：同样是只读 query，沿现有 workspace attachment 透传。
-    // 分页发生在存储层（JournalStorePort.listEvents 带 afterSequence/limit），这里不切片；
-    // 在 RPC 层切等于每翻一页把整条 journal 读进内存。
-    async conversationWorkflowRunEventsV4(params: LingAgentConversationWorkflowRunEventsParams) {
-      const client = await getReadOnlyClient(params);
-      return client.request(
-        V4_METHODS.conversationWorkflowRunEvents,
-        {
-          ...coldResumeWorkspace(params),
-          sessionId: params.sessionId,
-          runId: params.runId,
-          ...(params.afterSequence !== undefined ? { afterSequence: params.afterSequence } : {}),
-          ...(params.limit !== undefined ? { limit: params.limit } : {}),
-        },
-        v4ConversationWorkflowRunEventsResultSchema,
-      );
-    },
-
-    // workflow run 枚举：journal-backed 的重启后发现面（workflowRuns 投影跨进程不存活）。
-    async conversationWorkflowRunsV4(params: LingAgentConversationWorkflowRunsParams) {
-      const client = await getReadOnlyClient(params);
-      return client.request(
-        V4_METHODS.conversationWorkflowRuns,
-        {
-          ...coldResumeWorkspace(params),
-          sessionId: params.sessionId,
-          ...(params.limit !== undefined ? { limit: params.limit } : {}),
-        },
-        v4ConversationWorkflowRunsResultSchema,
-      );
-    },
-
-    // dwf 用户面产物的三条读面。
-    // ⚠ 术语：artifact = 脚本发布给用户看的产出，不是 run 的顶层返回值。
-    // 三条与 plans / workflowRunEvents 同族：只读、无状态、超时重发安全，走只读客户端。
-    async conversationWorkflowRunArtifactsV4(
-      params: LingAgentConversationWorkflowRunArtifactsParams,
-    ) {
-      const client = await getReadOnlyClient(params);
-      return client.request(
-        V4_METHODS.conversationWorkflowRunArtifacts,
-        { ...coldResumeWorkspace(params), sessionId: params.sessionId, runId: params.runId },
-        v4ConversationWorkflowRunArtifactsResultSchema,
-      );
-    },
-
     // 看板取数：limit 的缺省与钳制在 CLI 网关侧，这里只透传——两处各钳一次，
     // 同一个 limit 迟早会在两层上得到不同的页大小。
-    async conversationWorkflowRunArtifactDataV4(
-      params: LingAgentConversationWorkflowRunArtifactDataParams,
-    ) {
-      const client = await getReadOnlyClient(params);
-      return client.request(
-        V4_METHODS.conversationWorkflowRunArtifactData,
-        {
-          ...coldResumeWorkspace(params),
-          sessionId: params.sessionId,
-          runId: params.runId,
-          artifactId: params.artifactId,
-          ...(params.afterSequence !== undefined ? { afterSequence: params.afterSequence } : {}),
-          ...(params.limit !== undefined ? { limit: params.limit } : {}),
-        },
-        v4ConversationWorkflowRunArtifactDataResultSchema,
-      );
-    },
 
     // 字节：一次一块（≤ 512 KiB），拼接归 renderer 的 hook。授权全在 CLI 侧——
     // 这里传下去的 id 只用于在 journal 里查行，绝不成为路径。
-    async conversationWorkflowRunArtifactReadV4(
-      params: LingAgentConversationWorkflowRunArtifactReadParams,
-    ) {
-      const client = await getReadOnlyClient(params);
-      return client.request(
-        V4_METHODS.conversationWorkflowRunArtifactRead,
-        {
-          ...coldResumeWorkspace(params),
-          sessionId: params.sessionId,
-          runId: params.runId,
-          artifactId: params.artifactId,
-          version: params.version,
-          offset: params.offset,
-          limit: params.limit,
-        },
-        v4ConversationWorkflowRunArtifactReadResultSchema,
-      );
-    },
-
-    // dwf 工作区 transcript 的两条读面。同族：
-    // 只读、无状态、超时重发安全，走只读客户端。maxBytes 的缺省与钳制在 CLI 网关侧。
-    async conversationWorkflowRunWorkspaceV4(
-      params: LingAgentConversationWorkflowRunWorkspaceParams,
-    ) {
-      const client = await getReadOnlyClient(params);
-      return client.request(
-        V4_METHODS.conversationWorkflowRunWorkspace,
-        { ...coldResumeWorkspace(params), sessionId: params.sessionId, runId: params.runId },
-        v4ConversationWorkflowRunWorkspaceResultSchema,
-      );
-    },
-
-    async conversationWorkflowRunNodeResultV4(
-      params: LingAgentConversationWorkflowRunNodeResultParams,
-    ) {
-      const client = await getReadOnlyClient(params);
-      return client.request(
-        V4_METHODS.conversationWorkflowRunNodeResult,
-        {
-          ...coldResumeWorkspace(params),
-          sessionId: params.sessionId,
-          runId: params.runId,
-          siteId: params.siteId,
-          ordinal: params.ordinal,
-          ...(params.maxBytes !== undefined ? { maxBytes: params.maxBytes } : {}),
-        },
-        v4ConversationWorkflowRunNodeResultResultSchema,
-      );
-    },
 
     async backgroundBashOutputV4(params: LingAgentBackgroundBashOutputParams) {
       if (!readTrustedLingAgentV4Connection(params))
@@ -6870,32 +6322,6 @@ export function createLingAgentService(
       const client = await getReadOnlyClient(params, params.runtimePolicy);
       const connection = resolveV4Connection(params, v4ConnectionIdFor(params.subscriberScope));
       const topic = sessionsIndexTopic(resolveWorkspaceKey(params));
-      // 3.3.6 的 CLI session 未写 remote workspace_id，但同版本 host task index
-      // 已按完整 identity 隔离。升级时必须用当前 workspaceKey 下的 taskId 作归属证明；
-      // 禁止只把 workspacePath 传给 CLI，否则同路径不同 SSH/WSL authority 会互相认领历史。
-      let legacyTaskIds: string[] = [];
-      if (supportsLegacyRemoteTaskAllowlist(params.workspaceIdentity)) {
-        try {
-          legacyTaskIds = (
-            await taskIndexReader.listTaskMetas({
-              workspacePath: params.workspacePath,
-              workspaceIdentity: params.workspaceIdentity,
-              provider: "glm",
-            })
-          )
-            .slice(0, MAX_LEGACY_TASK_IDS_PER_SUBSCRIBE)
-            .map((task) => task.taskId);
-        } catch (error) {
-          // 归属证明只用于升级迁移；task index 不可用时仍要让已有完整
-          // identity 的 3.4 会话走严格查询，不能让兼容读取故障变成整个列表不可用。
-          logger.warn(undefined, "读取远端历史任务归属证明失败，继续按严格 identity 订阅", {
-            error: error instanceof Error ? error.message : String(error),
-            event: "sessions_index.legacy_remote_allowlist_read_failed",
-            workspaceIdentity: params.workspaceIdentity,
-            workspacePath: params.workspacePath,
-          });
-        }
-      }
       // 本地 worktree 任务的 cwd 不是 workspace 目录，CLI 按 directory 冷扫描看不到它们；
       // 从 tasks-index 精确提供 id（docs/git/worktree.md §6.6.2）。读取失败只影响这些任务的摘要。
       let worktreeSessionIds: string[] = [];
@@ -6908,7 +6334,7 @@ export function createLingAgentService(
             })
           )
             .filter((task) => Boolean(task.worktreeRoot))
-            .slice(0, MAX_LEGACY_TASK_IDS_PER_SUBSCRIBE)
+            .slice(0, MAX_WORKTREE_SESSION_IDS_PER_SUBSCRIBE)
             .map((task) => task.taskId);
         } catch (error) {
           logger.warn(
@@ -6928,7 +6354,6 @@ export function createLingAgentService(
           topic,
           connectionId: connection.connectionId,
           clientMode: connection.clientMode,
-          ...(legacyTaskIds.length > 0 ? { legacyTaskIds } : {}),
           ...(worktreeSessionIds.length > 0 ? { worktreeSessionIds } : {}),
           ...(params.base ? { base: params.base } : {}),
           ...(params.visibility ? { visibility: params.visibility } : {}),
@@ -7128,10 +6553,7 @@ export function createLingAgentService(
  * Window Host 进程内的插件 user 层设置读取（含敏感值），键是 createLingAgentService 返回的对象。
  * WeakMap 条目不是任何对象的属性，RPC 的 ProxyChannel 无法按名字触达。
  */
-const inProcessPluginUserOptionsReaders = new WeakMap<
-  ILingAgentService,
-  PluginUserOptionsReader
->();
+const inProcessPluginUserOptionsReaders = new WeakMap<ILingAgentService, PluginUserOptionsReader>();
 
 /** 只由 node.ts 的 Local Host 装配调用；远端或测试替身的 agent 服务没有条目，返回 undefined。 */
 export function getInProcessPluginUserOptionsReader(

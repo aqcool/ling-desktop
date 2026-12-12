@@ -15,7 +15,6 @@ import {
   type AgentsCapability,
   type AgentsListResult,
   type AgentSummary,
-  type BuiltInSubagentName,
   type ModelSelection,
   type SubAgentConfig,
 } from "@ling/shared";
@@ -54,8 +53,8 @@ import {
 import { resolveModelThoughtOption } from "@/lib/modelThoughtOption.js";
 import { parseModelPickerValue } from "@/lib/lingSessionProjection.js";
 import { encodeCustomModelValue } from "@/lib/lingCustomModelValue.js";
-import { WorkflowAgentFace } from "@/components/workflow-timeline/WorkflowAgentFace.js";
-import { SUBAGENT_COLORS, SUBAGENT_WORKFLOW_COLOR } from "@/lib/subagentColors.js";
+import { AgentFace } from "@/ToolCallBlocks/session/contract.js";
+import { SUBAGENT_COLORS, SUBAGENT_FACE_COLOR } from "@/lib/subagentColors.js";
 import { SettingsResourceGroupHeader } from "@/settings/SettingsResourceGroupHeader.js";
 import { SettingsResourceHeaderActions } from "@/settings/SettingsResourceHeaderActions.js";
 import { SettingsBreadcrumbReporter } from "@/settings/SettingsHeaderBreadcrumb.js";
@@ -101,7 +100,6 @@ const TOOL_OPTION_SET = new Set<string>(TOOL_OPTIONS);
 const RISKY_TOOLS = new Set<string>(["Bash", "Edit", "Write"]);
 
 interface AgentGroups {
-  builtIn: AgentSummary[];
   plugin: AgentSummary[];
   user: AgentSummary[];
 }
@@ -147,23 +145,8 @@ function supportsEnabledToggle(agent: AgentSummary): boolean {
   return isEditableUserAgent(agent) && agent.scope === "user";
 }
 
-function isBuiltInAgent(agent: AgentSummary): boolean {
-  return agent.scope === "built-in" || agent.source === "built-in";
-}
-
-/**
- * 内置 general-purpose / Explore 与插件 agent 都是只读 profile，配置入口统一为行内
- * model / effort 覆盖控件；插件 md 属于插件安装目录，升级会覆写，所以不能像 user agent 那样改文件。
- */
 function supportsModelOverride(agent: AgentSummary): boolean {
-  return getBuiltInSubagentName(agent) !== null || agent.source === "plugin";
-}
-
-function getBuiltInSubagentName(agent: AgentSummary): BuiltInSubagentName | null {
-  if (!isBuiltInAgent(agent)) {
-    return null;
-  }
-  return agent.name === "general-purpose" || agent.name === "Explore" ? agent.name : null;
+  return agent.source === "plugin";
 }
 
 function getKnownTools(values: readonly string[] | undefined): string[] {
@@ -372,14 +355,12 @@ function AgentBadge({ children, className }: { children: string; className?: str
 }
 
 function groupAgentsByScope(agents: readonly AgentSummary[]): AgentGroups {
-  const groups: AgentGroups = { builtIn: [], plugin: [], user: [] };
+  const groups: AgentGroups = { plugin: [], user: [] };
   for (const agent of agents) {
     if (isEditableUserAgent(agent)) {
       groups.user.push(agent);
     } else if (agent.source === "plugin") {
       groups.plugin.push(agent);
-    } else {
-      groups.builtIn.push(agent);
     }
   }
   return groups;
@@ -513,10 +494,10 @@ function AgentListRow({
             item={pluginIconItem}
             className="size-9 bg-background"
             fallbackIcon={
-              <WorkflowAgentFace
+              <AgentFace
                 avatarIndex={undefined}
                 name={agent.name}
-                color={agent.color ? SUBAGENT_WORKFLOW_COLOR[agent.color] : undefined}
+                color={agent.color ? SUBAGENT_FACE_COLOR[agent.color] : undefined}
                 idle
                 status={undefined}
                 className="size-5"
@@ -525,10 +506,10 @@ function AgentListRow({
           />
         ) : (
           <div className="flex size-9 items-center justify-center rounded-xl bg-background text-foreground-subtle">
-            <WorkflowAgentFace
+            <AgentFace
               avatarIndex={undefined}
               name={agent.name}
-              color={agent.color ? SUBAGENT_WORKFLOW_COLOR[agent.color] : undefined}
+              color={agent.color ? SUBAGENT_FACE_COLOR[agent.color] : undefined}
               idle
               status={undefined}
               className="size-5"
@@ -538,10 +519,10 @@ function AgentListRow({
         {pluginIconItem ? (
           // 插件保留品牌图标，身份头像只放在右下角；绝对定位不改变列表行高度。
           <span className="absolute -bottom-1 -right-1 inline-flex size-5 items-center justify-center rounded-lg border border-card bg-card leading-none">
-            <WorkflowAgentFace
+            <AgentFace
               avatarIndex={undefined}
               name={agent.name}
-              color={agent.color ? SUBAGENT_WORKFLOW_COLOR[agent.color] : undefined}
+              color={agent.color ? SUBAGENT_FACE_COLOR[agent.color] : undefined}
               idle
               status={undefined}
               className="size-4 min-h-4! min-w-4!"
@@ -609,7 +590,7 @@ function AgentListRow({
   );
 }
 
-/** 内置与插件 subagent 共用的行内 model / effort 覆盖控件，即改即存。 */
+/** 插件 subagent 共用的行内 model / effort 覆盖控件，即改即存。 */
 function SubagentModelOverrideControl({
   agent,
   disabled,
@@ -659,7 +640,7 @@ function SubagentModelOverrideControl({
     modelAvailable &&
     !isSubagentThoughtLevelAvailable(thoughtLevelState, config.thoughtLevel),
   );
-  // Coding Plan 连接切换后，Builtin 的旧模型可能不再属于当前候选；仅隐藏 reasoning
+  // Coding Plan 连接切换后，插件的旧模型可能不再属于当前候选；仅隐藏 reasoning
   // 会让用户误以为模型仍有效，因此触发器改用“选择模型”提示，候选列表仍只展示当前连接。
   const triggerLabel =
     value === INHERIT_MODEL_VALUE
@@ -697,7 +678,7 @@ function SubagentModelOverrideControl({
         setPending(false);
       }
     },
-    [agent, onModelOverrideChange, pending],
+    [agent, onModelOverrideChange, pending, config],
   );
   const handleValueChange = useCallback(
     (nextValue: string) => {
@@ -733,7 +714,7 @@ function SubagentModelOverrideControl({
   const footerActions = useMemo<ModelAction[]>(
     () => [
       {
-        key: "subagent-model:built-in-default",
+        key: "subagent-model:plugin-default",
         label: defaultLabel,
         onSelect: () => handleValueChange(INHERIT_MODEL_VALUE),
         selected: value === INHERIT_MODEL_VALUE,
@@ -816,10 +797,7 @@ function SubagentForm({
 }) {
   const { intl } = useLingIntl();
   const initialFormStateKey = createSubagentFormInitialStateKey(initial);
-  const initialFormState = useMemo(
-    () => createSubagentFormInitialState(initial),
-    [initial, initialFormStateKey],
-  );
+  const initialFormState = useMemo(() => createSubagentFormInitialState(initial), [initial]);
   const previousInitialFormStateKeyRef = useRef(initialFormStateKey);
   const [name, setName] = useState(initialFormState.name);
   const [description, setDescription] = useState(initialFormState.description);
@@ -1081,10 +1059,10 @@ function SubagentForm({
                 className="relative z-10 flex size-6 items-center justify-center rounded-lg outline-none transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => setColor(option)}
               >
-                <WorkflowAgentFace
+                <AgentFace
                   avatarIndex={undefined}
                   name={name}
-                  color={SUBAGENT_WORKFLOW_COLOR[option]}
+                  color={SUBAGENT_FACE_COLOR[option]}
                   status={undefined}
                   idle
                   className="size-5"
@@ -1338,7 +1316,7 @@ export function SubagentsSection({
   // 子智能体及插件投影必须统一使用 target-scoped services，连接恢复前暂停 RPC。
   const { pluginManagementService, subagentsService } = targetServiceResolution.services;
   const activeScope = selectedWorkspace ? "workspace" : "user";
-  // Provider/Model 事实属于目标 Environment：内置模型覆盖必须读 Scope target 自己的
+  // Provider/Model 事实属于目标 Environment：插件模型覆盖必须读 Scope target 自己的
   // Registry 视图，等待远端连接期间不能回退到 Base Host 的模型列表。
   // Bug 原因：远端「用户」的服务来自该设备的 source-settings attachment，Host 按 R3 §8.2 不注册
   // model-selection；旧实现照常读取，Host 1s 后回 Unknown channel，页面显示"模型列表加载失败"且重试必败。
@@ -1595,19 +1573,14 @@ export function SubagentsSection({
 
   const handleModelOverrideChange = useCallback(
     async (agent: AgentSummary, config: { model?: string; thoughtLevel?: string }) => {
-      const agentName = getBuiltInSubagentName(agent);
-      if (!agentName && agent.source !== "plugin") {
+      if (agent.source !== "plugin") {
         return;
       }
       markAgentOperating(agent.id, true);
       try {
         const modelSelection = toSubagentModelSelection(config.model, config.thoughtLevel);
-        if (agentName) {
-          await subagentsService.setBuiltInModelOverride({ agentName, modelSelection });
-        } else {
-          // 稳定 ID 不含插件版本；升级换目录后继续读取同一份用户 Selection 覆盖。
-          await subagentsService.setPluginAgentModelOverride({ agentId: agent.id, modelSelection });
-        }
+        // 稳定 ID 不含插件版本；升级换目录后继续读取同一份用户 Selection 覆盖。
+        await subagentsService.setPluginAgentModelOverride({ agentId: agent.id, modelSelection });
       } catch (changeError) {
         toast(changeError instanceof Error ? changeError.message : String(changeError));
         markAgentOperating(agent.id, false);
@@ -1653,7 +1626,7 @@ export function SubagentsSection({
       if (activeScope === "user") {
         if (agent.scope === "workspace") return false;
       } else {
-        if (isBuiltInAgent(agent) || agent.scope !== "workspace") return false;
+        if (agent.scope !== "workspace") return false;
         if (agent.source === "plugin" && agent.projectPath !== targetWorkspacePath) return false;
         if (
           agent.source !== "plugin" &&
@@ -1702,8 +1675,7 @@ export function SubagentsSection({
       ),
     [pluginListingById, plugins],
   );
-  const filteredAgentCount =
-    groupedAgents.user.length + groupedAgents.plugin.length + groupedAgents.builtIn.length;
+  const filteredAgentCount = groupedAgents.user.length + groupedAgents.plugin.length;
   const currentEditingAgent = useMemo(() => {
     if (!editingAgent) {
       return null;
@@ -1920,17 +1892,6 @@ export function SubagentsSection({
               {renderAgentList(items)}
             </section>
           ))}
-          {groupedAgents.builtIn.length > 0 ? (
-            <section className="space-y-4">
-              <SettingsResourceGroupHeader
-                count={groupedAgents.builtIn.length}
-                title={intl.formatMessage({
-                  id: "settings.subagents.group.builtIn",
-                })}
-              />
-              {renderAgentList(groupedAgents.builtIn)}
-            </section>
-          ) : null}
         </div>
       )}
     </div>

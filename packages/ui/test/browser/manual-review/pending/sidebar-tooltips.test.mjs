@@ -34,7 +34,7 @@ before(async () => {
             return "const confirm=async()=>true; export const useConfirmDialog=()=>confirm;";
           if (id.endsWith("/hooks/useWebRemoteControlStatus.ts"))
             return "export const useWebRemoteControlStatus=()=>({mobileConnected:false});";
-          if (id.endsWith("/v4/useWorkspaceSessionsIndexItems.ts"))
+          if (id.endsWith("/sessions/useWorkspaceSessionsIndexItems.ts"))
             return "const result={items:[]}; export const useWorkspaceSessionsIndexItems=()=>result;";
           if (id.endsWith("/settings/CodingPlanUpgradeDialogProvider.tsx"))
             return "export const useCodingPlanUpgradeDialog=()=>({openCodingPlanUpgrade:()=>{}}); export const useOptionalCodingPlanUpgradeDialog=()=>null;";
@@ -124,7 +124,6 @@ for (const width of [390, 1200])
           await project.getByTestId("virtual-project-row").hover();
           const targets = [
             project.getByTestId("virtual-project-menu"),
-            project.getByTestId("virtual-project-files"),
             project.getByTestId("virtual-project-create-task").locator(".."),
             page.getByTestId("virtual-project-add"),
             page.getByTestId("virtual-project-new-task"),

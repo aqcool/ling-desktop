@@ -13,12 +13,9 @@ export function debugCounts(db: DatabaseSync, sessionID?: SessionId): SessionSto
   const values = sessionID ? [sessionID] : [];
   return {
     sessions: count(db, "session", sessionID ? " where id = ?" : "", values),
-    messages: count(db, "message", scoped, values),
-    parts: count(db, "part", scoped, values),
     todos: count(db, "todo", scoped, values),
     targets: count(db, "session_target", scoped, values),
     sessionEntries: count(db, "session_entry", scoped, values),
-    permissions: count(db, "permission", "", []),
     localSettings: count(db, "local_setting", "", []),
     schemaMigrations: count(db, "schema_migration", "", []),
     inputHistory: count(db, "input_history", scoped, values),

@@ -2058,7 +2058,7 @@ packages/runtime/session/src/hooks/workspace-hook-admission.ts
 
 主要位置：
 
-- `packages/runtime/session/src/runtime/methods/hooks.ts`
+- `packages/runtime/src/session.ts`
 - `packages/runtime/session/src/runtime/methods/turn.ts`
 - `packages/runtime/session/src/runtime/methods/resume.ts`
 - `packages/runtime/session/src/hooks/configured-runner-input.ts`
@@ -2138,7 +2138,7 @@ packages/runtime/session/src/hooks/workspace-hook-admission.ts
 - `packages/ui/src/settings/HooksSection.tsx`
 - `packages/ui/src/settings/HooksList.tsx`
 - `packages/ui/src/settings/useWorkspaceHookInlineTrust.ts`
-- `packages/ui/src/v4/composer/useDraftSessionPrewarm.ts`
+- `packages/ui/src/composer/useDraftSessionPrewarm.ts`
 
 改动：
 
@@ -2146,7 +2146,7 @@ packages/runtime/session/src/hooks/workspace-hook-admission.ts
 - 在 `SessionPane` 的 `conversationBottomDock` 新增 `WorkspaceHookPendingBanner` 常驻提示条（`role="status"`、border/bg-surface、主操作[去审核]+次操作[忽略]），显示条件为 `snapshot.workspaceHookAdmission?.pendingCount > 0` 且未被忽略；
 - [去审核] = `setPendingSettingsSectionIntent("hooks")` + `openSettingsTab()` + 经 `findWorkspaceHookCommandBinding` 发送 `requestWorkspaceHookReview` 命令；
 - [忽略] = renderer 本地 dismiss，key 为 `sessionId + bundleDigest`；bundle 变化后提示条重新出现；
-- 删除 `V4InteractionDialogs.tsx` 的强制跳转（`presentedWorkspaceHookReviewInteractions` Set + `setPendingSettingsSectionIntent/openSettingsTab`）；保留 store connect/upsert/clear；
+- 删除 `InteractionDialogs.tsx` 的强制跳转（`presentedWorkspaceHookReviewInteractions` Set + `setPendingSettingsSectionIntent/openSettingsTab`）；保留 store connect/upsert/clear；
 - `chatLoadingVisibility.ts`：`workspaceHookReview` 不再是 chat-loading blocker；
 - `SessionPane` 的 `blockingInteractionId` 推导必须排除 `workspaceHookReview`；
 - 删除独立 settings review panel、批量选择与状态徽章；
@@ -2611,7 +2611,7 @@ Phase 2 安全结论：
    - 每次 Hook dispatch 禁止等待该 Promise、读取文件、访问网络、重新 discovery 或重新计算 digest。
 
 2. **Core 使用显式 Runtime admission port，不依赖 Adapter**
-   - `AgentRuntimeDeps` 只接收 Core 定义的 `WorkspaceHookRuntimeAdmissionPort`；
+   - `SessionDependencies` 只接收 Core 定义的 `WorkspaceHookRuntimeAdmissionPort`；
    - Bootstrap 负责把 immutable snapshot、Trust coordinator 与 readiness Promise 组合成 port；
    - Core Hook runner 只消费 admission port 的同步 per-entry decision，不直接读取 Trust store 或 project config。
 
@@ -2697,7 +2697,7 @@ Phase 3 安全结论：
 3. **Desktop continuous 使用专用 SessionEvent / projection，不复用通用 Dialog**
    - 新增 workspace Hook review requested/resolved/superseded/config-error lifecycle event，由 conversation projection 映射为 `pendingInteractions[kind=workspaceHookReview]`；
    - Desktop renderer 从 continuous snapshot 得到当前 generation；软门禁下不再自动导航，改为聊天底部常驻提示条，用户主动点击「去审核」才打开 `设置 → 钩子 → 工作区`；关闭设置、切 tab 或 renderer reload 均不发送 decision；
-   - `V4InteractionDialogs` 继续明确跳过该 kind，Settings 面板通过小型 workspace review store 消费 projection，不复制 Runtime 权威状态。
+   - `InteractionDialogs` 继续明确跳过该 kind，Settings 面板通过小型 workspace review store 消费 projection，不复制 Runtime 权威状态。
 
 4. **Decision 使用独立 v4 command，不走 `resolveInteraction`**
    - 新增 `respondWorkspaceHookReview` command，payload 必须包含 `workspaceIdentity + bundleDigest + reviewFlowId + generation + interactionId` 与 decision；

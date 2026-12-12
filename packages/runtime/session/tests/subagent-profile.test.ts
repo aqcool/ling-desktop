@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  createBuiltInExploreAgentProfile,
-  createBuiltInGeneralPurposeAgentProfile,
   formatAgentProfilesForPrompt,
-  isBuiltInExploreAgentProfile,
   normalizeAgentProfiles,
   parseAgentProfileFromMarkdown,
 } from "../src/subagent/profile.js";
@@ -234,7 +231,7 @@ tools:
     expect(result.profile?.tools).toBeUndefined();
   });
 
-  it("formats available profiles for Agent tool descriptions with built-in default agents", () => {
+  it("formats available profiles for Agent tool descriptions without default agents", () => {
     const prompt = formatAgentProfilesForPrompt([
       {
         name: "ling-reviewer",
@@ -247,22 +244,12 @@ tools:
     ]);
 
     expect(prompt).toContain("Available agent types and the tools they have access to:");
-    expect(prompt).toContain("general-purpose");
-    expect(prompt).toContain("Explore");
+    expect(prompt).not.toContain("general-purpose");
+    expect(prompt).not.toContain("Explore");
     expect(prompt).toContain("- ling-reviewer: 检查实现边界。 (Tools: Read)");
     expect(prompt).not.toContain("tools: Read");
     expect(prompt).not.toContain("background: true");
     expect(prompt).not.toContain("model:");
-  });
-
-  it("assigns explicit identity colors to built-in agents", () => {
-    expect(createBuiltInGeneralPurposeAgentProfile().color).toBe("blue");
-    expect(createBuiltInExploreAgentProfile().color).toBe("cyan");
-  });
-
-  it("uses explicit AGENTS.md injection defaults for built-in agents", () => {
-    expect(createBuiltInGeneralPurposeAgentProfile().injectAgentsMd).toBe(true);
-    expect(createBuiltInExploreAgentProfile().injectAgentsMd).toBe(false);
   });
 
   it("parses explicit AGENTS.md injection while leaving missing custom values unset", () => {
@@ -288,37 +275,17 @@ Review carefully.`,
     expect(missing.profile?.injectAgentsMd).toBeUndefined();
   });
 
-  it("identifies Explore by both name and loader-owned source", () => {
-    expect(isBuiltInExploreAgentProfile({ name: "Explore", source: "built-in" })).toBe(true);
-    expect(isBuiltInExploreAgentProfile({ name: "Explore", source: "user" })).toBe(false);
-    expect(isBuiltInExploreAgentProfile({ name: "Explore", source: "project" })).toBe(false);
-    expect(isBuiltInExploreAgentProfile({ name: "general-purpose", source: "built-in" })).toBe(
-      false,
-    );
-  });
-
-  it("keeps a custom Explore profile intact when it overrides the built-in profile", () => {
-    const profiles = normalizeAgentProfiles(
-      [
-        {
-          name: "Explore",
-          description: "Custom mutable explorer",
-          source: "project",
-          systemPrompt: "Use the project workflow.",
-          modelSelection: { providerId: "custom-openai", modelId: "gpt-5.4" },
-          tools: ["Write", "mcp__local-tools__query"],
-        },
-      ],
+  it("keeps a custom Explore profile intact", () => {
+    const profiles = normalizeAgentProfiles([
       {
-        builtInModelSelectionOverrides: {
-          Explore: {
-            providerId: "custom-openai",
-            modelId: "glm-5.2",
-            options: { reasoningLevel: "max" },
-          },
-        },
+        name: "Explore",
+        description: "Custom mutable explorer",
+        source: "project",
+        systemPrompt: "Use the project workflow.",
+        modelSelection: { providerId: "custom-openai", modelId: "gpt-5.4" },
+        tools: ["Write", "mcp__local-tools__query"],
       },
-    );
+    ]);
 
     expect(profiles.find((profile) => profile.name === "Explore")).toMatchObject({
       source: "project",
@@ -342,66 +309,5 @@ Review carefully.`,
       "- Explore: Custom mutable explorer (Tools: Write, mcp__local-tools__query)",
     );
     expect(prompt).not.toContain("Tools: Read, Bash, WebFetch, WebSearch, TodoWrite");
-  });
-
-  it("leaves built-in Explore on inherited model by default", () => {
-    expect(createBuiltInExploreAgentProfile().modelSelection).toBeUndefined();
-    expect(
-      normalizeAgentProfiles([]).find((profile) => profile.name === "Explore")?.modelSelection,
-    ).toBeUndefined();
-  });
-
-  it("applies built-in model overrides without changing custom profile precedence", () => {
-    const profiles = normalizeAgentProfiles(
-      [
-        {
-          name: "code-reviewer",
-          description: "Review code",
-          source: "user",
-          systemPrompt: "Review carefully.",
-          modelSelection: { providerId: "custom-openai", modelId: "gpt-5.4" },
-        },
-      ],
-      {
-        builtInModelSelectionOverrides: {
-          Explore: {
-            providerId: "custom-openai",
-            modelId: "glm-5.2",
-            options: { reasoningLevel: "max" },
-          },
-          "general-purpose": {
-            providerId: "custom-openai",
-            modelId: "gpt-5.4",
-            options: { reasoningLevel: "high" },
-          },
-        },
-      },
-    );
-
-    expect(profiles.find((profile) => profile.name === "general-purpose")?.modelSelection).toEqual({
-      providerId: "custom-openai",
-      modelId: "gpt-5.4",
-      options: { reasoningLevel: "high" },
-    });
-    expect(profiles.find((profile) => profile.name === "Explore")?.modelSelection).toEqual({
-      providerId: "custom-openai",
-      modelId: "glm-5.2",
-      options: { reasoningLevel: "max" },
-    });
-    expect(profiles.find((profile) => profile.name === "code-reviewer")?.modelSelection).toEqual({
-      providerId: "custom-openai",
-      modelId: "gpt-5.4",
-    });
-  });
-
-  it("formats built-in Explore tools for the embedded search branch", () => {
-    const prompt = formatAgentProfilesForPrompt([], {
-      embeddedSearchEnabled: true,
-    });
-
-    expect(prompt).toContain("Explore");
-    expect(prompt).toContain("Tools: Read, Bash, WebFetch, WebSearch, TodoWrite");
-    expect(prompt).not.toContain("Glob");
-    expect(prompt).not.toContain("Grep");
   });
 });

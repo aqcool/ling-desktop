@@ -193,8 +193,8 @@ export default defineConfig(({ command, mode }) => {
   const codingPlanWebviewOrigin =
     env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? process.env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? "";
   const plugins = [
-    // 仅开发服务器装配，所有 build 都不注入；后端 LING_ENV 不决定是否开启开发工具。
-    ...(command === "serve" && mode !== "production" && env.LING_REACT_SCAN !== "0"
+    // React Scan 会自动挂载 FPS 工具栏，仅在显式开启渲染诊断时注入。
+    ...(command === "serve" && mode !== "production" && env.LING_REACT_SCAN === "1"
       ? [createReactScanDevPlugin()]
       : []),
     ...(e2eCoverageEnabled ? [createE2EUIRendererCoveragePlugin(repoRoot)] : []),

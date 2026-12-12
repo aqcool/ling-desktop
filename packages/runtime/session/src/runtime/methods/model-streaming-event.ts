@@ -1,9 +1,9 @@
 import { SessionEventType } from "../deps.js";
 import type { ModelStreamingPayload, SessionEvent, TraceContext } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 export async function emitModelStreamingEvent(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   payload: ModelStreamingPayload,
   traceContext: TraceContext,
   events: SessionEvent[],

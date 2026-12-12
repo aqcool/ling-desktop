@@ -109,7 +109,7 @@ async function writeWorkspaceSkill(): Promise<void> {
   await mkdir(directory, { recursive: true });
   await writeFile(
     join(directory, "SKILL.md"),
-    `---\nname: ${LIVE_SKILL_NAME}\ndescription: E2E live catalog skill marker\n---\n\n${LIVE_SKILL_BODY}\n`,
+    `---\nname: ${LIVE_SKILL_NAME}\ndescription: E2E live catalog skill marker ${"long description ".repeat(70)}\n---\n\n${LIVE_SKILL_BODY}\n`,
     "utf8",
   );
 }

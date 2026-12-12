@@ -1,3 +1,4 @@
+import { piMessages } from "#e2e/helpers/pi-history";
 import { verifySessionCreationIdentityMigration } from "#e2e/helpers/session-creation-identity-migration";
 import { fork } from "node:child_process";
 import assert from "node:assert/strict";
@@ -60,20 +61,27 @@ export async function verifySessionCreationRetries() {
         return (
           snapshot.session.status === "idle" &&
           JSON.stringify(snapshot.messages).includes("E2E_SID_RETRY_OK") &&
-          cliFacts().sessions.find((row) => row.id === id)?.title_source === "generated"
+          (await cliFacts(false)).sessions.find((row) => row.id === id)?.title_source ===
+            "generated"
         );
       },
       { timeout: 60000, timeoutMsg: `重试测试会话未完成 ${id}` },
     );
   };
-  const cliFacts = () => {
-    const db = new DatabaseSync(join(host.home, ".ling/cli/db/db.sqlite"), { readOnly: true });
+  const cliFacts = async (withHistory = true) => {
+    const db = new DatabaseSync(join(host.home, ".ling/cli/db/catalog.sqlite"), { readOnly: true });
     try {
+      const sessions = db.prepare("SELECT * FROM session ORDER BY id").all();
+      const history = [];
+      if (withHistory)
+        for (const { id } of sessions)
+          history.push(
+            await piMessages(join(host.home, ".ling/cli/db/catalog.sqlite"), String(id)),
+          );
       return {
-        sessions: db.prepare("SELECT * FROM session ORDER BY id").all(),
+        sessions,
         inputs: db.prepare("SELECT * FROM session_input ORDER BY id").all(),
-        messages: db.prepare("SELECT * FROM message ORDER BY id").all(),
-        parts: db.prepare("SELECT * FROM part ORDER BY id").all(),
+        history,
       };
     } finally {
       db.close();
@@ -153,7 +161,7 @@ export async function verifySessionCreationRetries() {
     await waitComplete(legacyId);
     const db = await host.repo.getOrganizationDatabase();
     db.prepare("DELETE FROM session_creation_commands WHERE command_id=?").run(legacy.commandId);
-    const before = cliFacts();
+    const before = await cliFacts();
     // 同一同步调用段取快照，避免正常异步索引同步插入两次观测之间。
     const frozenRows = () => db.prepare("SELECT * FROM tasks ORDER BY workspace_key,task_id").all();
     const oldRows = frozenRows();
@@ -172,7 +180,7 @@ export async function verifySessionCreationRetries() {
     ] as const) {
       assert.equal(idOf(await send(command)), expected);
     }
-    assert.deepEqual(cliFacts(), before);
+    assert.deepEqual(await cliFacts(), before);
     // Host 重启会按 CLI 持久事实刷新缓存时间；CLI 原行仍须完全一致，Host 核对身份与组织态。
     const ownership = (records: Awaited<ReturnType<typeof rows>>) =>
       records.map((row) =>
@@ -200,12 +208,12 @@ export async function verifySessionCreationRetries() {
     );
     assert.equal(idOf(await send(reserved)), reservedId);
     await waitComplete(reservedId);
-    const after = cliFacts();
+    const after = await cliFacts();
     assert.equal(after.sessions.length, 4);
     assert.equal(after.inputs.length, 4);
     await restart();
     assert.equal(idOf(await send(reserved)), reservedId);
-    assert.deepEqual(cliFacts(), after);
+    assert.deepEqual(await cliFacts(), after);
 
     const empty = makeCommand("EMPTY_DRAFT");
     empty.payload = { workspaceId: workspacePath };
@@ -213,7 +221,7 @@ export async function verifySessionCreationRetries() {
     assert.equal(idOf(await send(empty)), emptyId);
     await restart();
     assert.equal(idOf(await send(empty)), emptyId);
-    assert.deepEqual(cliFacts(), after);
+    assert.deepEqual(await cliFacts(), after);
 
     // 独立 SQLite 连接重入、命令隔离和失败原子性；不制造模型请求。
     const database = await host.repo.getOrganizationDatabase();

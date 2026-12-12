@@ -24,7 +24,7 @@ it.each([
   { stripMedia: true, large: true },
 ])(
   "serializes native references and schemas (stripMedia=$stripMedia, large=$large)",
-  async ({ stripMedia, large }) => {
+  async ({ large }) => {
     const names = large
       ? Array.from({ length: 2_000 }, (_, i) =>
           `mcp__demo__lookup_${String(i).padStart(4, "0")}_`.padEnd(64, "x"),
@@ -43,7 +43,7 @@ it.each([
         );
       },
     });
-    const options = { stripMedia, providerKind: "anthropic" as const, toolSearchEnabled: true };
+
     await expect(
       wireResult({
         model: provider("test"),
@@ -109,10 +109,6 @@ it("keeps one announcement in native Anthropic bodies through continuation and t
   });
   const factory = createTestModelFactory({
     async generateText(request) {
-      const options = {
-        providerKind: "anthropic" as const,
-        toolSearchEnabled: request.toolSearchEnabled,
-      };
       await expect(
         wireResult({
           model: provider("test"),
@@ -234,7 +230,7 @@ it.each(["anthropic", "openai-compatible"] as const)(
       providerKind === "anthropic"
         ? wireProvider("anthropic", options)("test")
         : wireProvider("openai-compatible", { ...options, name: "fixture" })("test");
-    const transform = { providerKind, toolSearchEnabled: request.toolSearchEnabled };
+
     await expect(
       wireResult({
         model: provider,

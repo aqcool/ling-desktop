@@ -1,3 +1,4 @@
+import { piMessages } from "#e2e/helpers/pi-history";
 // 统一 runner 与旧手工入口均使用隔离 HOME；不能因 runId 前缀不同拒绝安全夹具。
 import { isE2EHomeDirName } from "#e2e/helpers/e2e-runtime-paths";
 import {
@@ -164,7 +165,7 @@ describe("虚拟项目", () => {
     await browser.waitUntil(async () => (await opacity()) === "0");
     await row.moveTo();
     await browser.waitUntil(async () => (await opacity()) === "1");
-    for (const icon of ["ellipsis", "list-tree", "message-circle-plus"])
+    for (const icon of ["ellipsis", "message-circle-plus"])
       expect(await row.$(`svg.lucide-${icon}`).isExisting()).toBe(true);
     await browser.saveScreenshot(
       join(process.env.LING_E2E_ARTIFACT_DIR!, "VP20-project-row-hover.png"),
@@ -175,8 +176,9 @@ describe("虚拟项目", () => {
     await $('[role="dialog"]').waitForExist({ reverse: true });
     expect(await toggle.getAttribute("aria-expanded")).toBe("false");
     await row.moveTo();
-    await row.$('[data-testid="virtual-project-files"]').click();
-    await $('[data-testid="virtual-project-files-1"]').click();
+    expect(await row.$('[data-testid="virtual-project-files"]').isExisting()).toBe(false);
+    await row.click({ button: "right" });
+    await $('[data-testid="virtual-project-context-files-1"]').click();
     const panel = $('[data-testid="workspace-file-tree-panel"]');
     await panel.waitForDisplayed();
     await browser.waitUntil(async () => (await panel.getText()).includes("E2E_PROJECT_ROW_1.txt"));
@@ -601,7 +603,7 @@ describe("虚拟项目", () => {
       throw new Error("isolated temporary E2E HOME required");
     for (const [path, migrationId] of [
       [join(testHome, ".ling", "v2", "tasks-index.sqlite"), "0005_projects"],
-      [join(testHome, ".ling", "cli", "db", "db.sqlite"), "0023_session_soft_delete_outcome"],
+      [join(testHome, ".ling", "cli", "db", "catalog.sqlite"), "0023_session_soft_delete_outcome"],
     ] as const) {
       const db = new DatabaseSync(path, { readOnly: true });
       try {
@@ -934,9 +936,8 @@ describe("虚拟项目", () => {
         "remote owner",
       );
       await renamed.moveTo();
-      await renamed.$('[data-testid="virtual-project-files"]').click();
-      const fileRoot = $('[data-testid="virtual-project-files-0"]');
-      if (await fileRoot.isExisting()) await fileRoot.click();
+      await renamed.click({ button: "right" });
+      await $('[data-testid="virtual-project-context-files-0"]').click();
       const remoteFiles = $('[data-testid="workspace-file-tree-panel"]');
       await remoteFiles.waitForDisplayed();
       await browser.waitUntil(async () =>
@@ -1130,7 +1131,7 @@ describe("虚拟项目", () => {
       await waitForWorkspaceApp(DEFAULT_WORKSPACE, 30_000);
       await removeRemoteProjectEntryForRow('[data-project-name="E2E_VP08_URL_RENAMED"]');
       await renamed.waitForDisplayed({ reverse: true });
-      const cliDb = new DatabaseSync(join(serverHome, ".ling", "cli", "db", "db.sqlite"), {
+      const cliDb = new DatabaseSync(join(serverHome, ".ling", "cli", "db", "catalog.sqlite"), {
         readOnly: true,
       });
       try {
@@ -1138,10 +1139,7 @@ describe("虚拟项目", () => {
           cliDb.prepare("SELECT directory FROM session WHERE id=?").get(remoteTaskId)?.directory,
         ).toBe(join(serverHome, "work", "repo"));
         expect(
-          Number(
-            cliDb.prepare("SELECT count(*) AS n FROM message WHERE session_id=?").get(remoteTaskId)
-              ?.n,
-          ),
+          (await piMessages(join(serverHome, ".ling/cli/db/catalog.sqlite"), remoteTaskId)).length,
         ).toBeGreaterThanOrEqual(4);
       } finally {
         cliDb.close();

@@ -89,7 +89,9 @@ function trustedCoordinator(hookSnapshot: WorkspaceHookBundleSnapshot) {
 function executionPort(commands: string[]): ExecutionPort {
   return {
     async run(request) {
-      commands.push(request.command.mode === "shell" ? request.command.command : request.command.file);
+      commands.push(
+        request.command.mode === "shell" ? request.command.command : request.command.file,
+      );
       const now = new Date("2026-11-13T00:00:00.000Z");
       return {
         status: "completed",
@@ -284,7 +286,7 @@ describe("Hook runner 派发前复核的取消与超时（D24）", () => {
     expect(ran).toBe(false);
     expect(observedAbort).toBe(true);
     expect(events.map((event) => event.type)).toEqual([SessionEventType.HookRunBlocked]);
-    expect((events[0]?.payload as HookRunLifecyclePayload).errorCode).toBe(
+    expect((events[0]?.payload as HookRunLifecyclePayload)?.errorCode).toBe(
       "workspace_hook_script_unavailable",
     );
   });
@@ -312,7 +314,7 @@ describe("Hook runner 派发前复核的取消与超时（D24）", () => {
     });
     await runner.run(sessionStartInput(), { signal: controller.signal });
     expect(ran).toBe(false);
-    expect((events[0]?.payload as HookRunLifecyclePayload).errorCode).toBe(
+    expect((events[0]?.payload as HookRunLifecyclePayload)?.errorCode).toBe(
       "workspace_hook_script_unavailable",
     );
   });
@@ -513,7 +515,7 @@ describe("发现阶段入口不可用（D24）", () => {
       expect(value.commands).toEqual([]);
       expect(value.result.permissionBehavior).toBeUndefined();
       expect(value.events[0]?.type).toBe(SessionEventType.HookRunBlocked);
-      expect((value.events[0]?.payload as HookRunLifecyclePayload).errorCode).toBe(
+      expect((value.events[0]?.payload as HookRunLifecyclePayload)?.errorCode).toBe(
         "workspace_hook_script_unavailable",
       );
     },
@@ -542,7 +544,7 @@ describe("发现阶段入口不可用（D24）", () => {
       corrupt: true,
     });
     expect(value.result.permissionBehavior).toBeUndefined();
-    expect((value.events[0]?.payload as HookRunLifecyclePayload).errorCode).toBe(
+    expect((value.events[0]?.payload as HookRunLifecyclePayload)?.errorCode).toBe(
       "workspace_hooks_blocked_untrusted",
     );
   });

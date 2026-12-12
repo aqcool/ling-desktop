@@ -6,7 +6,7 @@ import {
   createSessionId,
   type ModelSelection,
 } from "@ling/contracts";
-import type { AgentRuntime } from "@ling/session-runtime";
+import type { SessionCoordinator } from "@ling/session-runtime";
 import { createSessionFacade } from "../src/app/session-facade.js";
 
 describe("session facade shutdown", () => {
@@ -89,7 +89,7 @@ describe("session facade shutdown", () => {
         },
         closeOwnedWork,
         getModelRef: () => ({ providerId: "builtin:zai", modelId: "GLM-5" }),
-      } as unknown as AgentRuntime,
+      } as unknown as SessionCoordinator,
       sessionId: createSessionId("session-facade-memory-drain"),
       sessionStore: {
         close() {
@@ -121,80 +121,6 @@ describe("session facade shutdown", () => {
       "mcp",
       "store",
     ]);
-  });
-
-  // 卡住或抛错的 dwf 关闭不能吃掉资源关闭：最坏情况是留一行孤儿 run，下次构造时被收敛，
-  // 而资源没关会漏子进程、MCP 连接与 sqlite 句柄。
-  it("still closes owned resources when closing dynamic workflow runs throws", async () => {
-    const calls: string[] = [];
-    const warn = vi.fn();
-    const facade = createSessionFacade({
-      closeDynamicWorkflowRuns: async () => {
-        calls.push("dwf");
-        throw new Error("engine refused to stop");
-      },
-      configResult: {
-        config: DefaultRuntimeConfig,
-        configPort: {} as never,
-        sources: {} as never,
-      },
-      getConfiguredMcpServers: () => ({}),
-      executionPort: {
-        async close() {
-          calls.push("execution");
-        },
-      } as never,
-      logger: { warn } as never,
-      loggerFactory: {} as never,
-      mcpPort: {
-        async close() {
-          calls.push("mcp");
-        },
-      } as never,
-      modelAdapter: {} as never,
-      modelConfig: undefined,
-      ownsExecutionPort: true,
-      ownsMcpPort: true,
-      ownsSessionStore: true,
-      prepareResume: async () => {},
-      prepareUserExecutionBoundary: async () => {},
-      projectID: createProjectId("session-facade-dwf-close-throws"),
-      resolveUiLocale: () => "en-US",
-      runtime: {
-        beginShutdown: () => {
-          calls.push("shutdown");
-        },
-        closeBrowserSession: async () => {
-          calls.push("browser");
-        },
-        closeOwnedWork: async () => {
-          calls.push("drain");
-        },
-      } as unknown as AgentRuntime,
-      sessionId: createSessionId("session-facade-dwf-close-throws"),
-      sessionStore: {
-        close() {
-          calls.push("store");
-        },
-      } as never,
-      traceContext: {} as never,
-      untrustedProjectMcpServers: new Set(),
-      workingDirectory: "/workspace",
-    });
-
-    await expect(facade.close?.()).rejects.toBeInstanceOf(AggregateError);
-
-    expect(calls).toEqual([
-      "shutdown",
-      "drain",
-      "dwf",
-      "shutdown",
-      "browser",
-      "execution",
-      "mcp",
-      "store",
-    ]);
-    expect(warn).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -267,7 +193,7 @@ describe("session facade model selection", () => {
         markContextCompositionChanged,
         updateConfig: vi.fn(),
         recordPendingModelChange: vi.fn(),
-      } as unknown as AgentRuntime,
+      } as unknown as SessionCoordinator,
       sessionId: createSessionId("session-facade-selection"),
       sessionStore: { saveSessionEntry } as never,
       traceContext: { traceId: "trace-selection" } as never,
@@ -375,7 +301,7 @@ describe("session facade model selection", () => {
         markContextCompositionChanged: vi.fn(),
         updateConfig: vi.fn(),
         recordPendingModelChange: vi.fn(),
-      } as unknown as AgentRuntime,
+      } as unknown as SessionCoordinator,
       sessionId: createSessionId("session-facade-deferred-selection"),
       sessionStore: { saveSessionEntry } as never,
       traceContext: { traceId: "trace-deferred-selection" } as never,

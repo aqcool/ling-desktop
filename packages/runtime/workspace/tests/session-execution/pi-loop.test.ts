@@ -1,4 +1,3 @@
-import { runDesktopSession } from "@ling/pi-runtime";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -46,7 +45,6 @@ it("lets Pi stream and continue past text responses until its final settlement",
   const sessionId = createSessionId("loop");
   const store = await createSqliteSessionStore({ dbPath });
   const app = await createRegistryBackedTestApp({
-    desktopPi: runDesktopSession,
     sessionId,
     sessionStore: store,
     env: { LING_STORAGE_DIR: cwd, PI_CODING_AGENT_DIR: agentDir },
@@ -115,7 +113,6 @@ it("asks Pi to continue truncated text once and commits the final response", asy
   const requests: ModelRequest[] = [];
   const store = await createSqliteSessionStore({ dbPath: join(cwd, "history.sqlite") });
   const app = await createRegistryBackedTestApp({
-    desktopPi: runDesktopSession,
     sessionStore: store,
     env: { LING_STORAGE_DIR: cwd, PI_CODING_AGENT_DIR: join(cwd, "agent") },
     skipUserConfig: true,
@@ -174,7 +171,6 @@ it.each(["before", "after"])(
       },
     });
     const app = await createRegistryBackedTestApp({
-      desktopPi: runDesktopSession,
       sessionStore: store,
       env: { LING_STORAGE_DIR: cwd, PI_CODING_AGENT_DIR: join(cwd, "agent") },
       skipUserConfig: true,
@@ -209,12 +205,18 @@ it.each(["before", "after"])(
       expect(requests[1].messages).toEqual(requests[0].messages);
       expect(events.map((e) => e.type)).toEqual([
         "model_request_started",
-        "model_retry_scheduled",
-        "model_request_started",
         "model_request_completed",
       ]);
-      expect(events[0].requestId).not.toBe(events[2].requestId);
-      expect(events[3]).toMatchObject({ attempt: 2, usage: { outputTokens: 2 } });
+      // 普通请求的传输重试归 Pi provider。两次 HTTP 请求共用一次准入，历史只提交一轮。
+      expect(events[0].requestId).toBe(events[1].requestId);
+      expect(events[1]).toMatchObject({ attempt: 1, usage: { outputTokens: 2 } });
+      const pi = SessionManager.open(
+        join(cwd, "history.sqlite.pi-sessions", app.sessionId + ".jsonl"),
+      );
+      expect(pi.buildSessionContext().messages.map((message) => message.role)).toEqual([
+        "user",
+        "assistant",
+      ]);
     } finally {
       await app.close();
       store.close();

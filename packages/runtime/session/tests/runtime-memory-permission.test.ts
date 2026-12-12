@@ -251,7 +251,7 @@ describe("project Memory foreground permission", () => {
             },
           },
           modelFactory: createTestModelFactory({
-            async generateText(request) {
+            async generateText() {
               modelCallCount += 1;
               if (modelCallCount === 1) {
                 return {
@@ -319,10 +319,6 @@ function apply(
     workingDirectory: "/workspace",
     workspaceRoot: "/workspace",
   });
-}
-
-function allowDecision(ruleId: string): PermissionDecisionResult {
-  return decision("allow", ruleId);
 }
 
 function askDecision(ruleId: string): PermissionDecisionResult {

@@ -1,6 +1,6 @@
 import type { ConfigResult } from "@ling/adapters/config";
 import { discoverNodePlugins } from "@ling/adapters/plugins";
-import type { AgentRuntimeConfig } from "@ling/session-runtime";
+import type { SessionConfig } from "@ling/session-runtime";
 import type { Logger, McpServerConfig, PluginLoadOutcome } from "@ling/contracts";
 import { resolvePluginSecretsPath, withPluginSecrets } from "../plugin-secrets.js";
 import type { StartupTimer } from "../startup-logging.js";
@@ -205,7 +205,7 @@ export function completeAppStartup(input: {
 export function debugRuntimeConfigResolved(input: {
   configResult: ConfigResult;
   logger: Logger;
-  runtimeConfig: AgentRuntimeConfig;
+  runtimeConfig: SessionConfig;
 }): void {
   input.logger.debug("Runtime config resolved", {
     mode: input.runtimeConfig.mode,

@@ -3,7 +3,7 @@ import type { ToolSearchMcpState, ModelToolContract } from "@ling/contracts";
 import type { RuntimeMessageEntry } from "../../agent/message-history.js";
 import type { ToolRegistry } from "../../tool/registry.js";
 import type { Model } from "../deps.js";
-import type { AgentRuntimeConfig } from "../types.js";
+import type { SessionConfig } from "../types.js";
 import {
   buildProviderRequestMessages,
   type ProviderRequestMessageProjectionResult,
@@ -11,7 +11,7 @@ import {
 
 /** 本次请求是否走 MCS 的唯一判断：provider 投影与 system prompt 的 Harness 文案共用。 */
 export function shouldUseMidConversationSystem(
-  config: Pick<AgentRuntimeConfig, "midConversationSystem">,
+  config: Pick<SessionConfig, "midConversationSystem">,
   model: Pick<Model, "properties">,
 ): boolean {
   return (
@@ -30,7 +30,7 @@ function requestCapabilityProjectionOptions(model: Pick<Model, "requestCapabilit
 
 type RequestRuntime = {
   readonly mcpServerStatusFacts?: ToolSearchMcpState;
-  readonly config: Pick<AgentRuntimeConfig, "midConversationSystem" | "toolSearch">;
+  readonly config: Pick<SessionConfig, "midConversationSystem" | "toolSearch">;
 };
 
 interface MessageProjectionInput {

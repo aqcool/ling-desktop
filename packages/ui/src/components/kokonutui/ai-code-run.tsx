@@ -18,7 +18,7 @@ export default function AICodeRun({ className, ...props }: ComponentProps<"div">
     <div
       data-kokonut-code=""
       className={cn(
-        "group relative w-full overflow-hidden rounded-2xl bg-background text-foreground ring-1 ring-inset ring-border/80 shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_2px_8px_rgb(0_0_0/0.04)]",
+        "group relative w-full overflow-hidden rounded-workbench bg-card text-foreground ring-1 ring-inset ring-border/80",
         className,
       )}
       {...props}
@@ -29,7 +29,7 @@ export function CodeRunHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex min-w-0 items-center justify-between gap-3 border-b border-border/65 bg-linear-to-b from-surface/80 to-surface/40 px-3 py-2 text-ui-base text-foreground-subtle",
+        "flex min-w-0 items-center justify-between gap-3 border-b border-border/65 bg-surface/70 px-3 py-2 text-ui-sm text-foreground-subtle",
         className,
       )}
       {...props}

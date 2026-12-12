@@ -1,4 +1,4 @@
-import { DatabaseSync } from "node:sqlite";
+import { piMessages } from "#e2e/helpers/pi-history";
 import { join } from "node:path";
 import { homedir } from "node:os";
 import { clearAppData, DEFAULT_WORKSPACE } from "#e2e/helpers/desktop-app";
@@ -124,73 +124,52 @@ function readTurns() {
   );
 }
 
-function seedManualFailedHistory(sessionId: string, tail: string) {
-  const db = new DatabaseSync(join(homedir(), ".ling/cli/db/db.sqlite"));
-  try {
-    const message = db
-      .prepare(
-        "SELECT id FROM message WHERE session_id=? AND json_extract(data,'$.role')='assistant' ORDER BY time_created DESC LIMIT 1",
-      )
-      .get(sessionId) as { id: string } | undefined;
-    if (!message) throw new Error("缺少真实 seed assistant");
-    const at = Date.now();
-    const parts = [
-      {
-        type: "reasoning",
-        text: "MANUAL_COMPACT_BEFORE_THOUGHT",
-        time: { start: at, end: at + 1 },
+async function seedManualFailedHistory(sessionId: string, tail: string) {
+  const path = join(homedir(), ".ling/cli/db/catalog.sqlite");
+  const messages = await piMessages(path, sessionId);
+  const message = messages.findLast(({ info }) => info.role === "assistant");
+  if (!message) throw new Error("缺少真实 seed assistant");
+  const at = Date.now();
+  const parts = [
+    {
+      type: "reasoning",
+      text: "MANUAL_COMPACT_BEFORE_THOUGHT",
+      time: { start: at, end: at + 1 },
+    },
+    {
+      type: "tool",
+      callID: "manual-split-read",
+      tool: "Read",
+      state: {
+        status: "completed",
+        input: { file_path: "README.md" },
+        output: "MANUAL_COMPACT_READ_RESULT",
+        title: "Read README.md",
+        metadata: {},
+        time: { start: at + 2, end: at + 3 },
       },
-      {
-        type: "tool",
-        callID: "manual-split-read",
-        tool: "Read",
-        state: {
-          status: "completed",
-          input: { file_path: "README.md" },
-          output: "MANUAL_COMPACT_READ_RESULT",
-          title: "Read README.md",
-          metadata: {},
-          time: { start: at + 2, end: at + 3 },
-        },
-      },
-      {
-        type: "timeline",
-        timelineType: "context_compaction",
-        display: "separator",
-        status: "failed",
-        operationId: "op-manual-split-failed",
-        sourceCommandId: "command-manual-split-failed",
-        trigger: "manual",
-        phase: "mid_turn",
-        reason: "E2E persisted compact failure",
-        time: { start: at + 4, end: at + 5 },
-      },
-      {
-        type: "reasoning",
-        text: "MANUAL_COMPACT_AFTER_THOUGHT",
-        time: { start: at + 6, end: at + 7 },
-      },
-      { type: "text", text: tail, time: { start: at + 8, end: at + 9 } },
-    ];
-    db.exec("BEGIN IMMEDIATE");
-    db.prepare("DELETE FROM part WHERE message_id=?").run(message.id);
-    const insert = db.prepare(
-      "INSERT INTO part(id,message_id,session_id,time_created,time_updated,data) VALUES(?,?,?,?,?,?)",
-    );
-    for (const [index, part] of parts.entries())
-      insert.run(
-        `part_manual_split_${index}`,
-        message.id,
-        sessionId,
-        at + index * 2,
-        at + index * 2 + 1,
-        JSON.stringify(part),
-      );
-    db.prepare(
-      "UPDATE message SET data=json_set(data,'$.content',?,'$.time.completed',?),time_updated=? WHERE id=?",
-    ).run(tail, at + 10, at + 10, message.id);
-    db.exec("COMMIT");
-  } finally {
-    db.close();
-  }
+    },
+    {
+      type: "timeline",
+      timelineType: "context_compaction",
+      display: "separator",
+      status: "failed",
+      operationId: "op-manual-split-failed",
+      sourceCommandId: "command-manual-split-failed",
+      trigger: "manual",
+      phase: "mid_turn",
+      reason: "E2E persisted compact failure",
+      time: { start: at + 4, end: at + 5 },
+    },
+    {
+      type: "reasoning",
+      text: "MANUAL_COMPACT_AFTER_THOUGHT",
+      time: { start: at + 6, end: at + 7 },
+    },
+    { type: "text", text: tail, time: { start: at + 8, end: at + 9 } },
+  ];
+  message.parts = parts.map((part, index) => ({ ...part, id: `part_manual_split_${index}` }));
+  message.info.content = tail;
+  message.info.time = { ...(message.info.time as object), completed: at + 10 };
+  await piMessages(path, sessionId, messages, true);
 }

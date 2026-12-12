@@ -19,7 +19,7 @@ export interface ProjectMigrationContext {
   warn?: (message: string, details?: Record<string, unknown>) => void;
 }
 
-/** Host 数据库的版本化迁移端口；不读取或修改 CLI db.sqlite。 */
+/** Host 数据库的版本化迁移端口；不读取或修改 CLI catalog.sqlite。 */
 export interface ProjectStorageContract {
   /** 加法升级后同事务交接旧版本新增行/删除/标题意图；每次启动调用，不重算已处理的 NULL。 */
   migrate(db: DatabaseSync, context: ProjectMigrationContext): Promise<MigrationResult>;

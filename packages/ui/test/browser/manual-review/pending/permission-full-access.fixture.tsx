@@ -1,9 +1,9 @@
-import { V4InteractionDialogs } from "@/v4/V4InteractionDialogs.js";
+import { InteractionDialogs } from "@/conversation/InteractionDialogs.js";
 import {
-  V4ConversationContext,
-  type V4ConversationContextValue,
-} from "@/v4/V4ConversationContext.js";
-import { initializeNewTaskDraft } from "@/v4/composer/newTaskDraft.js";
+  ConversationContext,
+  type ConversationContextValue,
+} from "@/conversation/ConversationContext.js";
+import { initializeNewTaskDraft } from "@/composer/newTaskDraft.js";
 import type { ConversationSnapshot } from "@ling/shared/ling-protocol-v4";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -12,7 +12,7 @@ import { PermissionDialog } from "@/PermissionDialog.js";
 import { LingIntlProvider } from "@/i18n/IntlProvider.js";
 import { isLocale, type LingPermissionRequest } from "@ling/shared";
 import "@/styles.css";
-import { pendingCommandRegistry } from "@/v4/pendingCommandRegistry.js";
+import { pendingCommandRegistry } from "@/sessions/pendingCommandRegistry.js";
 import type { CommandAck } from "@ling/shared/ling-protocol-v4";
 const params = new URLSearchParams(location.search);
 const requestedLocale = params.get("locale");
@@ -122,7 +122,7 @@ function MobileProjectApproval() {
       }
       return ack;
     },
-  } as V4ConversationContextValue;
+  } as ConversationContextValue;
   const open = (projectId: string) =>
     setMode(
       initializeNewTaskDraft(
@@ -134,9 +134,9 @@ function MobileProjectApproval() {
       ).draft.mode!,
     );
   return (
-    <V4ConversationContext.Provider value={transport}>
+    <ConversationContext.Provider value={transport}>
       {!settled && (
-        <V4InteractionDialogs
+        <InteractionDialogs
           sessionId="s"
           workspacePath="/example"
           isWebRemoteControl={innerWidth < 600}
@@ -160,7 +160,7 @@ function MobileProjectApproval() {
         </>
       )}
       <ConfirmDialogHost />
-    </V4ConversationContext.Provider>
+    </ConversationContext.Provider>
   );
 }
 

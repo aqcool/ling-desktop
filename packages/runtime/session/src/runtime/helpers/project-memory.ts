@@ -1,8 +1,8 @@
-import type { AgentRuntimeConfig } from "../types.js";
+import type { SessionConfig } from "../types.js";
 import { resolveProjectMemoryRoot } from "../../memory/project-root.js";
 
 export function resolveEnabledProjectMemoryRoot(
-  config: AgentRuntimeConfig,
+  config: SessionConfig,
   workspacePath: string,
 ): string | undefined {
   const memory = config.memory;
@@ -17,12 +17,11 @@ export function resolveEnabledProjectMemoryRoot(
   });
 }
 
-export function isMainMemoryTaskType(taskType: AgentRuntimeConfig["taskType"]): boolean {
+export function isMainMemoryTaskType(taskType: SessionConfig["taskType"]): boolean {
   return (
     taskType === undefined ||
     taskType === "interactive" ||
     taskType === "fork" ||
-    taskType === "selection_side_chat" ||
-    taskType === "workflow_parent"
+    taskType === "selection_side_chat"
   );
 }

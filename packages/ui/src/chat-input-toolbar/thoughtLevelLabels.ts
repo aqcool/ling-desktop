@@ -1,4 +1,3 @@
-// 纯展示词表：工作流分享页不可经工具栏组件引入 Desktop 状态和服务。
 const THOUGHT_LEVEL_LABEL_IDS: Record<string, string> = {
   disabled: "chat.toolbar.thoughtLevel.value.off",
   false: "chat.toolbar.thoughtLevel.value.off",
@@ -23,10 +22,6 @@ const THOUGHT_LEVEL_LABEL_IDS: Record<string, string> = {
   ultra: "chat.toolbar.thoughtLevel.value.ultra",
 };
 
-/**
- * 档位值 → 词条 id；表里没有的值返回 undefined（调用方原样显示 provider 自己的档位名）。
- * 工具条之外也有人要说这个词（工作流的子代理模型），两处必须查同一张表。
- */
 export function thoughtLevelLabelId(value: string): string | undefined {
   const normalized = value.trim().toLowerCase();
   return Object.hasOwn(THOUGHT_LEVEL_LABEL_IDS, normalized)

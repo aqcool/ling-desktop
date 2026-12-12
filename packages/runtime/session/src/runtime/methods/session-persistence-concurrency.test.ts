@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { ensureSessionPersisted } from "./events.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 it("merges first sampling and main-task persistence; a failed attempt can be retried", async () => {
   const gate = Promise.withResolvers<never>();
   const createSession = vi.fn(() => gate.promise);
@@ -10,7 +10,7 @@ it("merges first sampling and main-task persistence; a failed attempt can be ret
     config: { mode: "build" },
     workingDirectory: "/fixture",
     sessionId: "task",
-  } as unknown as AgentRuntimeInternal;
+  } as unknown as SessionContext;
   const trace = { traceId: "trace", spanId: "span" } as never;
   const a = ensureSessionPersisted.call(runtime, "sampling", trace);
   const b = ensureSessionPersisted.call(runtime, "main", trace);

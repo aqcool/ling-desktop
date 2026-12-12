@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { createSessionId, type McpServerToolSnapshot } from "@ling/contracts";
-import type { AgentRuntimeInternal } from "../../src/runtime/internal.js";
+import type { SessionContext } from "../../src/runtime/internal.js";
 import { createRuntime, createSnapshotMcpPort, mcpStatus, tool } from "../mcp-runtime-fixture.js";
 import { createTestAgentRuntime } from "../test-agent-runtime.js";
 import { createTestSessionEventStore } from "../test-event-store.js";
@@ -35,7 +35,7 @@ it.each(["missing", "connected", "failed", "empty", "pending"])(
       },
     });
     try {
-      const session = (runtime as unknown as AgentRuntimeInternal).mcpSession!;
+      const session = (runtime as unknown as SessionContext).mcpSession!;
       session.start();
       expect(session.read().tools.map((item) => item.toolName)).toEqual(
         status === "pending" ? ["cached"] : [],
@@ -57,7 +57,7 @@ it("reports background recovery only as pending and does not classify authorizat
   });
   try {
     await runtime.executeTurn("first");
-    expect((runtime as unknown as AgentRuntimeInternal).mcpServerStatusFacts).toMatchObject({
+    expect((runtime as unknown as SessionContext).mcpServerStatusFacts).toMatchObject({
       pending: ["local"],
       failed: [],
     });
@@ -71,7 +71,7 @@ it("reports background recovery only as pending and does not classify authorizat
       }),
     };
     await runtime.executeTurn("authorization required");
-    expect((runtime as unknown as AgentRuntimeInternal).mcpServerStatusFacts).toMatchObject({
+    expect((runtime as unknown as SessionContext).mcpServerStatusFacts).toMatchObject({
       pending: [],
       needsAuth: ["local"],
       failed: [],
@@ -91,7 +91,7 @@ it("compares normalized connection diagnostics before deciding whether to repeat
   });
   try {
     await runtime.executeTurn("first");
-    const before = (runtime as unknown as AgentRuntimeInternal).mcpServerStatusFacts;
+    const before = (runtime as unknown as SessionContext).mcpServerStatusFacts;
     expect(before.failed).toEqual([
       { name: "local", errorCode: "ECONNRESET", error: "socket closed" },
     ]);
@@ -100,7 +100,7 @@ it("compares normalized connection diagnostics before deciding whether to repeat
       errorCode: "ECONNRESET",
     });
     await runtime.executeTurn("same fact");
-    expect((runtime as unknown as AgentRuntimeInternal).mcpServerStatusFacts).toEqual(before);
+    expect((runtime as unknown as SessionContext).mcpServerStatusFacts).toEqual(before);
   } finally {
     runtime.beginShutdown();
   }
@@ -126,7 +126,7 @@ it("reads new connection records before notifications without publishing from re
       tools: [tool("local", "fresh")],
       toolsVersion: "1",
     };
-    const session = (runtime as unknown as AgentRuntimeInternal).mcpSession!;
+    const session = (runtime as unknown as SessionContext).mcpSession!;
     expect(session.read().tools.map((item) => item.toolName)).toEqual(["fresh"]);
     session.read();
     expect(publish).not.toHaveBeenCalled();
@@ -144,12 +144,12 @@ it("registers the wait tool only with an MCP session and offers it only while a 
   );
   try {
     expect(
-      (runtime as unknown as AgentRuntimeInternal).registry.get("WaitForMcpServers"),
+      (runtime as unknown as SessionContext).registry.get("WaitForMcpServers"),
     ).toBeDefined();
     // 没有 server 在连接、也没有发送过：工具名单与没有该工具时相同。
     expect(runtime.getTools().map((entry) => entry.name)).not.toContain("WaitForMcpServers");
     expect(
-      (withoutMcp as unknown as AgentRuntimeInternal).registry.get("WaitForMcpServers"),
+      (withoutMcp as unknown as SessionContext).registry.get("WaitForMcpServers"),
     ).toBeUndefined();
   } finally {
     runtime.beginShutdown();
@@ -183,7 +183,7 @@ it("preserves an injected port's directory when the parent does not own server c
     { eventStore: createTestSessionEventStore(), ...access.deps },
   );
   try {
-    expect((child as unknown as AgentRuntimeInternal).mcpSession!.read().tools).toEqual([
+    expect((child as unknown as SessionContext).mcpSession!.read().tools).toEqual([
       tool("local", "ping"),
     ]);
   } finally {
@@ -206,7 +206,7 @@ it("a fork owns its connection even though its history has a parent", async () =
     },
   );
   try {
-    await (runtime as unknown as AgentRuntimeInternal).mcpSession!.start();
+    await (runtime as unknown as SessionContext).mcpSession!.start();
     expect(connectConfiguredServers).toHaveBeenCalledOnce();
   } finally {
     runtime.beginShutdown();
@@ -221,7 +221,7 @@ it("a view without a catalog publisher does not subscribe to connection notifica
     mcpPort: { onSnapshotChanged: subscribe },
   });
   try {
-    (runtime as unknown as AgentRuntimeInternal).mcpSession!.start();
+    (runtime as unknown as SessionContext).mcpSession!.start();
     expect(subscribe).not.toHaveBeenCalled();
   } finally {
     runtime.beginShutdown();
@@ -235,7 +235,7 @@ it("target check follows the live connection and rejects only a missing tool or 
   };
   const { runtime } = createRuntime({ label: "target-admission", snapshot });
   try {
-    const admission = await (runtime as unknown as AgentRuntimeInternal).mcpSession!.resolve(
+    const admission = await (runtime as unknown as SessionContext).mcpSession!.resolve(
       target,
     );
     if (!("checkTarget" in admission)) throw new Error("Tool admission failed");
@@ -271,7 +271,7 @@ it.each(["failed", "connecting", "disabled"] as const)(
     };
     const { runtime } = createRuntime({ label: `unavailable-${status}`, snapshot });
     try {
-      const resolved = await (runtime as unknown as AgentRuntimeInternal).mcpSession!.resolve(
+      const resolved = await (runtime as unknown as SessionContext).mcpSession!.resolve(
         tool("local", "run"),
       );
       expect(resolved).toMatchObject({

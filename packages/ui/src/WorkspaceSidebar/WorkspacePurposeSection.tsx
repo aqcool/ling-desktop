@@ -20,6 +20,7 @@ export function WorkspacePurposeSection({
   sortableId,
   dragHandleLabel,
   inset = false,
+  showAction = false,
 }: {
   title: string;
   open: boolean;
@@ -30,6 +31,7 @@ export function WorkspacePurposeSection({
   sortableId: string;
   dragHandleLabel: string;
   inset?: boolean;
+  showAction?: boolean;
 }) {
   const {
     attributes,
@@ -92,7 +94,7 @@ export function WorkspacePurposeSection({
               type="button"
               aria-description={dragHandleLabel}
               data-purpose-section-drag-trigger={sortableId}
-              className="flex h-7 min-w-0 flex-1 touch-none items-center gap-1 px-2.5 text-left text-ui-base font-medium text-foreground-subtlest outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
+              className="flex h-7 min-w-0 flex-1 touch-none items-center gap-1 px-2.5 text-left text-ui-sm font-medium text-foreground-subtle outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
             >
               <span className="min-w-0 truncate">{title}</span>
               {open ? (
@@ -111,7 +113,13 @@ export function WorkspacePurposeSection({
             </ActionButton>
           </CollapsibleTrigger>
           {/* 标题操作缺少项目行的 4px 间距，会让倒数第二个按钮向右偏移。 */}
-          <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover/purpose-section:opacity-100 group-focus-within/purpose-section:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100">
+          <div
+            className={cn(
+              "flex shrink-0 items-center gap-1 transition-opacity duration-150 motion-reduce:transition-none",
+              !showAction &&
+                "opacity-0 group-hover/purpose-section:opacity-100 group-focus-within/purpose-section:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100",
+            )}
+          >
             {action}
           </div>
         </div>

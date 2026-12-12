@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createSessionId } from "@ling/contracts";
-import type { AgentRuntime } from "../src/runtime.js";
+import type { SessionCoordinator } from "../src/runtime.js";
 import { createToolRegistry } from "../src/tool/registry.js";
 import {
   OUTPUT_TOKEN_CONTINUE_PROMPT,
@@ -12,7 +12,7 @@ import {
   stopResult,
 } from "./runtime-output-token-continuation-test-helpers.js";
 
-describe("AgentRuntime output-token continuation boundaries", () => {
+describe("SessionCoordinator output-token continuation boundaries", () => {
   it("lets a complete non-streaming tool call take precedence over length", async () => {
     const registry = createToolRegistry();
     const requests: any[] = [];
@@ -187,7 +187,7 @@ describe("AgentRuntime output-token continuation boundaries", () => {
 
   it("defers an inline guide until recovery completes", async () => {
     const requests: string[] = [];
-    let runtime!: AgentRuntime;
+    let runtime!: SessionCoordinator;
     runtime = createRuntime({
       id: "output-token-atomic-recovery",
       modelAdapter: {
@@ -218,7 +218,7 @@ describe("AgentRuntime output-token continuation boundaries", () => {
     const registry = createToolRegistry();
     registerReadOnlyTool(registry, "RecoveryBoundary", "tool done");
     const requests: string[] = [];
-    let runtime!: AgentRuntime;
+    let runtime!: SessionCoordinator;
     runtime = createRuntime({
       id: "output-token-deferred-notices",
       config: { mode: "yolo" },

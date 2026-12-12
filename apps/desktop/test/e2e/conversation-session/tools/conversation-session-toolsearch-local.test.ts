@@ -1,6 +1,6 @@
+import { piMessages } from "#e2e/helpers/pi-history";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import {
   ensureToolSearchTuiBuild,
   startToolSearchTerminal,
@@ -138,28 +138,19 @@ describe("Local ToolSearch CLI 请求与恢复", () => {
           expect(toolNames(first)).toContain("DeferredToolCall");
           expect(toolNames(first)).not.toContain("TodoRead");
           const sessionId = (JSON.parse(result.stdout) as { sessionId: string }).sessionId;
-          const db = new DatabaseSync(join(fixture.root, "session.sqlite"), { readOnly: true });
-          try {
-            const parts = db
-              .prepare(
-                "select data from part where json_extract(data, '$.callID') in ('local_bad', 'local_good')",
-              )
-              .all() as { data: string }[];
-            expect(parts).toHaveLength(2);
-            for (const row of parts) {
-              const part = JSON.parse(row.data);
-              expect(part.tool).toBe("TodoRead");
-              expect(part.metadata.modelCallWrapper).toBe("DeferredToolCall");
-              expect(part.metadata).not.toHaveProperty("modelToolCall");
-              // TodoRead 的合法输入恒为 {}，用 local_bad 的非法输入证明包装调用的 input
-              // 原样透传到目标工具，且包装字段 name 不混入。
-              expect(part.state.input).toEqual(
-                part.callID === "local_good" ? {} : { todos: "invalid" },
-              );
-              expect(part.state.status).toBe(part.callID === "local_good" ? "completed" : "error");
-            }
-          } finally {
-            db.close();
+          const parts = (await piMessages(join(fixture.root, "session.sqlite"), sessionId))
+            .flatMap((row) => row.parts)
+            .filter((part) => part.callID === "local_bad" || part.callID === "local_good");
+          expect(parts).toHaveLength(2);
+          for (const part of parts) {
+            const state = part.state as { input: unknown; status: string };
+            expect(part.tool).toBe("TodoRead");
+            expect(part.metadata).toMatchObject({ modelCallWrapper: "DeferredToolCall" });
+            expect(part.metadata).not.toHaveProperty("modelToolCall");
+            // TodoRead 的合法输入恒为 {}，用 local_bad 的非法输入证明包装调用的 input
+            // 原样透传到目标工具，且包装字段 name 不混入。
+            expect(state.input).toEqual(part.callID === "local_good" ? {} : { todos: "invalid" });
+            expect(state.status).toBe(part.callID === "local_good" ? "completed" : "error");
           }
           for (const coldMode of [
             "off",

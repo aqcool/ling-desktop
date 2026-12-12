@@ -56,7 +56,7 @@ function makeHost(
   const legacyMutations: string[] = [];
   return {
     getRecord: (id) => (id === "s1" ? record : undefined),
-    afterLegacyStateMutation: async (_r, reason) => {
+    onSessionMutation: async (_r, reason) => {
       legacyMutations.push(reason);
     },
     ...overrides,
@@ -194,7 +194,7 @@ describe("v4 原生 compact", () => {
       app: makeApp({ submitPrompt: vi.fn().mockReturnValue(compactGate) }),
     });
     const host = makeHost(record, {
-      afterLegacyStateMutation: async () => {
+      onSessionMutation: async () => {
         mutationStarted();
         await mutationGate;
       },

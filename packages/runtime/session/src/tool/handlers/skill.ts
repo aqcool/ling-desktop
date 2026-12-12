@@ -9,7 +9,6 @@ import {
   SkillOutputJsonSchema,
   SkillOutputSchema,
   createCoreError,
-  DYNAMIC_WORKFLOW_SKILL_NAME,
   SkillNotFoundError,
   type SkillContent,
   type SkillPort,
@@ -17,7 +16,6 @@ import {
 } from "@ling/contracts";
 import { levenshteinDistance } from "../levenshtein.js";
 import type {
-  DynamicWorkflowToolSurfaceDeferral,
   ToolEntry,
   ToolExecutionContext,
   ToolHandler,
@@ -27,13 +25,6 @@ import type {
 
 /** 技能正文的默认字节上限；超出部分由 adapter 从尾部截掉。 */
 export const MAX_SKILL_BYTES = 100_000;
-
-/**
- * `dynamic-workflows` 技能的字节上限（docs/dynamic-workflow/authoring.md「The skill」）。
- * 2026-09-30 放宽：这份技能从 09-22 起一直贴在 100 000 上，每加一个功能都得先删掉已有的指导。
- * 判据是请求里的名字，与技能门认的是同一个（workflow-skill-gate.ts）。
- */
-export const WORKFLOW_SKILL_MAX_BYTES = 200_000;
 
 /** 结果外壳（`<skill_content>` 标签、标题、Base directory 行）的余量；工具级预算要装得下它。 */
 export const SKILL_RESULT_WRAPPER_BYTES = 4_096;
@@ -45,49 +36,7 @@ const SKILL_UNKNOWN_CODE = 2;
 /** 相近名称建议的最大编辑距离。 */
 const SKILL_SUGGESTION_MAX_DISTANCE = 2;
 
-/**
- * onDemand 会话在激活之前加载 `dynamic-workflows` 技能时，排在 `<skill_content>` 之前的提示
- * （docs/dynamic-workflow/launch.md「On demand: activation」）。
- *
- * 修复原因：onDemand 下技能仍在列表里（`/workflow` 的 `skills:` 预加载要读得到它），用户只用文字说
- * 「用工作流做 X」时模型会加载它；正文要求点名工作流就必须调 CreateWorkflow，而十个工作流工具在激活前
- * 没有注册——模型卡住，或悄悄改用 Agent，用户不知道该发 `/workflow`。
- *
- * 为什么放在 Skill 结果里：只有真的加载这份技能的那一次调用才付这段 token，没提工作流的会话的工具声明、
- * 系统提示、技能列表逐字不变。`/workflow` 命令路径读不到它：命令的激活发生在展开处，早于 `skills:`
- * 预加载，那时探针已经是 false。文字请求仍然不是激活触发条件，这里只告知、不激活。
- */
-export const DYNAMIC_WORKFLOW_TOOLS_DEFERRED_NOTICE =
-  "Note: the workflow tools (CreateWorkflow and the others this skill names) were not enabled in this session at the moment this skill was loaded, so the instructions below cannot be followed yet. Do not try to call those tools, and do not stand in for a workflow with the Agent tool. Tell the user, in the user's language, to send a message that starts with `/workflow` to enable workflows in this session; the tools appear after that.";
-
-/**
- * 子 runtime 版本的提示（Agent 子代理、`/expert` 等 workflow 子会话）。修复原因（评审 CR-01）：子 runtime
- * 的工具面是创建时从父配置带来的，它没有 `/workflow` 入口，用户在父会话发命令也不会让工具出现在这个已经
- * 启动的子会话里。上面那段话在这里是一条无法兑现的恢复步骤，所以它只被告知「这里跑不了工作流、把限制
- * 报告给父代理」，由有命令入口的父会话去转告用户。
- */
-export const DYNAMIC_WORKFLOW_TOOLS_DEFERRED_SUBAGENT_NOTICE =
-  "Note: the workflow tools (CreateWorkflow and the others this skill names) are not available in this child agent session and will not become available in it, so the instructions below cannot be followed here. Do not try to call those tools, and do not stand in for a workflow with the Agent tool. Report this limitation in your result to the parent agent: workflows can only be started from the main session, after the user sends a message there that starts with `/workflow`.";
-
-/** 未激活形态 → 提示；`none` 没有提示。 */
-const DEFERRED_NOTICE_BY_DEFERRAL: Record<DynamicWorkflowToolSurfaceDeferral, string> = {
-  none: "",
-  session: DYNAMIC_WORKFLOW_TOOLS_DEFERRED_NOTICE,
-  subagent: DYNAMIC_WORKFLOW_TOOLS_DEFERRED_SUBAGENT_NOTICE,
-};
-
-/** 工具级结果预算是静态的，所以取最大的正文上限，再加外壳与较长的那段未激活提示。 */
-const MAX_SKILL_RESULT_BYTES =
-  WORKFLOW_SKILL_MAX_BYTES +
-  SKILL_RESULT_WRAPPER_BYTES +
-  Math.max(
-    Buffer.byteLength(DYNAMIC_WORKFLOW_TOOLS_DEFERRED_NOTICE, "utf8"),
-    Buffer.byteLength(DYNAMIC_WORKFLOW_TOOLS_DEFERRED_SUBAGENT_NOTICE, "utf8"),
-  );
-
-function skillMaxBytes(skill: string): number {
-  return skill === DYNAMIC_WORKFLOW_SKILL_NAME ? WORKFLOW_SKILL_MAX_BYTES : MAX_SKILL_BYTES;
-}
+const MAX_SKILL_RESULT_BYTES = MAX_SKILL_BYTES + SKILL_RESULT_WRAPPER_BYTES;
 
 export const skillHandler: ToolHandler = async (input, context) => {
   const { skill } = SkillInputSchema.parse(input) as SkillRuntimeInput;
@@ -113,7 +62,7 @@ export const skillHandler: ToolHandler = async (input, context) => {
       {
         name: skill,
         workingDirectory: context.workingDirectory,
-        maxBytes: skillMaxBytes(skill),
+        maxBytes: MAX_SKILL_BYTES,
         trace: skillTrace(context),
       },
       { signal: context.abortSignal },
@@ -132,14 +81,7 @@ export const skillHandler: ToolHandler = async (input, context) => {
     source: loaded.metadata.source,
   });
 
-  // 判据是请求里的名字，与字节上限、技能门认的是同一个；探针缺席时不加提示。
-  const deferredNotice =
-    skill === DYNAMIC_WORKFLOW_SKILL_NAME
-      ? DEFERRED_NOTICE_BY_DEFERRAL[context.getDynamicWorkflowToolSurfaceDeferral?.() ?? "none"]
-      : "";
-
   return [
-    deferredNotice,
     `<skill_content name="${loaded.metadata.name}">`,
     `# Skill: ${loaded.metadata.name}`,
     "",

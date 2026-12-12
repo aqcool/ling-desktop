@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import {
   useConversationDropTarget,
   type RegisterConversationDropTarget,
-} from "@/v4/composer/conversationDropTarget.js";
+} from "@/composer/conversationDropTarget.js";
 
 function Owner({
   name,

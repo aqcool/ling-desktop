@@ -7,8 +7,15 @@ export function useLingAgentService(
   preferredRemoteSessionId?: string | null,
   workspaceIdentity?: string | null,
 ): ILingAgentService {
-  const services = workspacePath
-    ? useWorkspaceServices(workspacePath, preferredRemoteSessionId, workspaceIdentity)
-    : useServices();
+  // 路径可在同一组件中从空变为已选，两个 Hook 必须保持相同调用顺序。
+  const current = useServices();
+  const scoped = useWorkspaceServices(
+    workspacePath,
+    preferredRemoteSessionId,
+    workspaceIdentity,
+    undefined,
+    { forceUnscoped: !workspacePath, unscopedServices: current },
+  );
+  const services = workspacePath ? scoped : current;
   return services.lingAgentService;
 }

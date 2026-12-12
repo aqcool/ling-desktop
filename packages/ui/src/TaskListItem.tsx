@@ -2,18 +2,9 @@ import { SelectedTab } from "@/components/kokonutui/smooth-tab.js";
 import { RemoteTaskDeviceLabel } from "@/remote-connection/RemoteTaskDeviceLabel.js";
 /* eslint-disable max-lines -- task item 同时承载默认列表和 timeline 两行布局的共享交互，先保持动作链路集中避免归档/置顶回归。 */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Archive,
-  Clock,
-  CloudUpload,
-  GitBranch,
-  ListTree,
-  Moon,
-  Pin,
-  Smartphone,
-} from "lucide-react";
+import { Archive, CloudUpload, GitBranch, ListTree, Pin, Smartphone } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
-import { isCronTask, isOffPeakTask, type LingTaskMeta } from "@ling/shared";
+import { type LingTaskMeta } from "@ling/shared";
 import {
   TID_TASK_ARCHIVE,
   TID_TASK_ITEM,
@@ -37,22 +28,25 @@ import {
   getTaskListAttention,
   getTaskListRowActivity,
   isTaskListRowRunning,
-} from "@/v4/taskListRowActivity.js";
+} from "@/sessions/taskListRowActivity.js";
 import { TaskListItemContextMenu } from "@/TaskListItemContextMenu.js";
 import { TaskInteractionBadge } from "@/TaskInteractionBadge.js";
 import { useTaskListItemContextActions } from "@/useTaskListItemContextActions.js";
 import { useModelTrajectoryStore } from "@/store/modelTrajectoryStore.js";
 import { toast } from "@/components/ui/toast.js";
 import { buildTaskWorkspaceKey } from "@/lib/taskQueryCache.js";
-import { useV4SplitPaneEntry } from "@/v4/splitPaneEntryContext.js";
-import { buildWorkbenchSessionKey, useWorkbenchGroupStore } from "@/v4/workbenchGroupStore.js";
+import { useSplitPaneEntry } from "@/workbench/splitPaneEntryContext.js";
+import {
+  buildWorkbenchSessionKey,
+  useWorkbenchGroupStore,
+} from "@/workbench/workbenchGroupStore.js";
 import { useTaskInteractionAutoResolutionSnooze } from "@/hooks/useTaskInteractionAutoResolutionSnooze.js";
 import {
   WORKBENCH_SESSION_DRAG_MIME,
   clearActiveWorkbenchSessionDragPayload,
   serializeWorkbenchSessionDragPayload,
   setActiveWorkbenchSessionDragPayload,
-} from "@/v4/workbenchDragDrop.js";
+} from "@/workbench/workbenchDragDrop.js";
 import { useOptionalTabStore } from "@/store/TabStoreProvider.js";
 import { isWorkspaceReadOnly } from "@/store/tabStore.js";
 import { TaskTitleOverflowText } from "@/components/TaskTitleOverflowText.js";
@@ -241,7 +235,7 @@ export const MemoTaskItem = memo(function TaskListItem({
     };
   }, [isArchiveConfirming, onCancelArchiveConfirm]);
 
-  const splitPaneEntryEnabled = useV4SplitPaneEntry().enabled;
+  const splitPaneEntryEnabled = useSplitPaneEntry().enabled;
   const taskWorkspaceScope = useMemo(
     () => ({
       workspacePath,
@@ -404,10 +398,6 @@ export const MemoTaskItem = memo(function TaskListItem({
     () => deriveTaskLeadingIndicator(task, taskActivity),
     [task, taskActivity],
   );
-  const isTaskCron = isCronTask(task);
-  // 月亮身份改为持久 meta 标记判断；off-peak store 反查在任务被删除后会丢失
-  // 会话溯源，且让每一行多背一个全局 store 订阅。
-  const isTaskOffPeak = isOffPeakTask(task);
   // worktree 标识只读任务的 worktree 根目录（tasks-index worktree_root，docs/git/worktree.md §3.7）。
   const worktreeLabel = formatWorktreeLabel(intl, task.worktreeRoot);
   const worktreeIcon = worktreeLabel ? (
@@ -451,8 +441,7 @@ export const MemoTaskItem = memo(function TaskListItem({
   const taskTitleWithChanges = formatTaskTitleWithChanges(taskTitle, taskChangeSummary, intl);
   const workspaceLabel = getPathLeaf(task.workspacePath);
   const taskItemKey = `${buildTaskWorkspaceKey(task.workspacePath, task.workspaceIdentity)}:${task.taskId}`;
-  const hasWorkflowRunLines = false;
-  const workflowRunLinesNode = null;
+
   const changeSummaryNode =
     !hasPendingInteraction && taskChangeSummary ? (
       <span className="shrink-0 text-ui-base">
@@ -597,12 +586,7 @@ export const MemoTaskItem = memo(function TaskListItem({
       }}
       className={cn(
         "group/task-item relative isolate flex cursor-pointer gap-2 rounded-xl pl-2.5 pr-1 py-1 transition-[background-color,border-color,box-shadow]",
-        // 默认行 32px 时前置槽整行居中；长出工作流运行行后行体是两行的纵向列，槽改为对齐首行。
-        variant === "timeline"
-          ? "items-start py-1.5"
-          : hasWorkflowRunLines
-            ? "items-start"
-            : "items-center",
+        variant === "timeline" ? "items-start py-1.5" : "items-center",
         isActive ? "font-medium" : hoverEnabled && "hover:bg-surface-hover",
       )}
     >
@@ -615,7 +599,7 @@ export const MemoTaskItem = memo(function TaskListItem({
         className={cn(
           "relative flex size-4 shrink-0 items-center justify-center",
           // 行体是纵向列（标题行 + 运行行）时前置槽对齐首行而不是整行：默认 24px 首行居中 = 上留 4px。
-          variant === "timeline" ? "mt-0.5" : hasWorkflowRunLines ? "mt-1" : undefined,
+          variant === "timeline" ? "mt-0.5" : undefined,
         )}
       >
         <span
@@ -724,25 +708,7 @@ export const MemoTaskItem = memo(function TaskListItem({
                       ·
                     </span>
                   ) : null}
-                  {isTaskCron ? (
-                    // Bugfix: 定时任务 icon 不能占用左侧状态槽；未读、运行中、置顶 hover 都会接管那里。
-                    // 放在时间前面，与其它元信息同列，状态变化时也不会丢。
-                    <Clock
-                      data-cron-task-icon="true"
-                      aria-label={intl.formatMessage({
-                        id: "taskList.cronTaskLabel",
-                      })}
-                      className="size-3.5 shrink-0"
-                    />
-                  ) : isTaskOffPeak ? (
-                    <Moon
-                      data-off-peak-task-icon="true"
-                      aria-label={intl.formatMessage({
-                        id: "taskList.offPeakTaskLabel",
-                      })}
-                      className="size-3.5 shrink-0"
-                    />
-                  ) : null}
+
                   {worktreeIcon}
                   <span className="mr-1">{taskTimeLabel}</span>
                 </span>
@@ -750,7 +716,6 @@ export const MemoTaskItem = memo(function TaskListItem({
               {taskActionGroupNode}
             </div>
           </div>
-          {workflowRunLinesNode}
         </div>
       ) : (
         <div className="flex min-w-0 flex-1 flex-col">
@@ -778,7 +743,7 @@ export const MemoTaskItem = memo(function TaskListItem({
                   </span>
                 </ControlHintTooltip>
               ) : null}
-              {/* 默认行与 timeline 共用远程断连投影，工作流多行布局不改变连接状态。 */}
+
               {remoteConnectionBadge}
               <TaskTitleOverflowText
                 className="text-ui-base text-foreground"
@@ -821,22 +786,6 @@ export const MemoTaskItem = memo(function TaskListItem({
                   isArchiveConfirming || shouldSuppressWorkspaceTaskMetadata ? "hidden" : undefined,
                 )}
               >
-                {isTaskCron ? (
-                  // 定时任务 icon 归属时间元信息，而不是左侧状态位；否则 unread/loading 会把 icon 顶掉。
-                  <Clock
-                    data-cron-task-icon="true"
-                    aria-label={intl.formatMessage({
-                      id: "taskList.cronTaskLabel",
-                    })}
-                    className="size-3.5 shrink-0"
-                  />
-                ) : isTaskOffPeak ? (
-                  <Moon
-                    data-off-peak-task-icon="true"
-                    aria-label={intl.formatMessage({ id: "taskList.offPeakTaskLabel" })}
-                    className="size-3.5 shrink-0"
-                  />
-                ) : null}
                 {worktreeIcon}
                 {taskTimeLabel}
               </span>
@@ -844,7 +793,6 @@ export const MemoTaskItem = memo(function TaskListItem({
 
             {taskActionGroupNode}
           </div>
-          {workflowRunLinesNode}
         </div>
       )}
     </li>

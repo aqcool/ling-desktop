@@ -12,15 +12,7 @@
 
 import { ChevronRight, FileText, Search } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
-import {
-  memo,
-  useContext,
-  useEffect,
-  useId,
-  useState,
-  createContext,
-  type ReactNode,
-} from "react";
+import { memo, useContext, useEffect, useId, useState, createContext, type ReactNode } from "react";
 import {
   TID_CHAT_REASONING_CONTENT,
   TID_CHAT_REASONING_TRIGGER,
@@ -34,9 +26,9 @@ import { useBottomFollowingScroll } from "@/mentions/components/scrollMask.js";
 import {
   reasoningKind,
   type ConversationAssistantWorkRenderItem,
-} from "@/v4/conversationAssistantWorkItems.js";
-import { SummaryGroupBoundaryContext } from "@/v4/conversationRowContext.js";
-import { toolCallRowToLegacyNode } from "@/v4/toolCallRowAdapter.js";
+} from "@/conversation/conversationAssistantWorkItems.js";
+import { SummaryGroupBoundaryContext } from "@/conversation/conversationRowContext.js";
+import { toolCallRowToLegacyNode } from "@/conversation/toolCallRowAdapter.js";
 
 import { ActionButton } from "./command-button.js";
 export interface ReasoningSource {
@@ -164,7 +156,7 @@ export default function AIReasoning({
             setAutoFold(false);
             setExpanded(!open);
           }}
-          className="group flex min-h-7 max-w-full items-center gap-2 rounded-md text-left outline-hidden enabled:cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-500/40"
+          className="group flex min-h-7 max-w-full items-center gap-2 rounded-md text-left text-ui-sm outline-hidden enabled:cursor-pointer focus-visible:ring-2 focus-visible:ring-input-border-focused/40"
         >
           <ReasoningGlyph streaming={streaming} />
           <AnimatePresence initial={false} mode="popLayout">
@@ -174,7 +166,7 @@ export default function AIReasoning({
               initial={reduce ? false : { opacity: 0, y: 4, filter: "blur(2px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               exit={reduce ? undefined : { opacity: 0, y: -4, filter: "blur(2px)" }}
-              transition={{ duration: reduce ? 0 : 0.2, ease: EASE_OUT }}
+              transition={{ duration: reduce ? 0 : 0.16, ease: EASE_OUT }}
               className="shrink-0 font-medium text-foreground-subtle group-hover:text-foreground"
             >
               {streaming ? <Shimmer>{thinking}</Shimmer> : summary}
@@ -276,7 +268,7 @@ function SourceChips({
         return (
           <motion.a
             animate={{ opacity: 1, transform: "translateY(0px)" }}
-            className="flex h-6 max-w-full items-center gap-1.5 rounded-full bg-card pr-2.5 pl-1 text-ui-sm text-foreground-subtle shadow-xs outline-hidden ring-1 ring-border transition-colors duration-150 hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-teal-500/40"
+            className="flex h-6 max-w-full items-center gap-1.5 rounded-full bg-card pr-2.5 pl-1 text-ui-sm text-foreground-subtle shadow-xs outline-hidden ring-1 ring-border transition-colors duration-150 hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-input-border-focused/40"
             href={source.url}
             data-reasoning-source=""
             onClick={

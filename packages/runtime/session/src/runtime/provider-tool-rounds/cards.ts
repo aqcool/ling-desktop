@@ -10,7 +10,7 @@ import {
   type ToolCallId,
   type TraceContext,
 } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { PROVIDER_EXECUTED_TOOL_PART_METADATA_KEY, type ProviderToolRound } from "./rounds.js";
 import { hasAssistantReasoningContent } from "../methods/turn-output-token-continuation.js";
 import { persistTextBlockParts } from "../methods/message-persistence.js";
@@ -33,7 +33,7 @@ interface ProviderToolCardContext {
  * 实时回放与冷恢复都得到 tool_use + 错误结果。返回是否有轮次被收口。
  */
 export async function settleUnfinishedProviderToolCards(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   context: ProviderToolCardContext,
   rounds: readonly ProviderToolRound[],
   startedAtByCallId: ReadonlyMap<string, number>,
@@ -55,7 +55,7 @@ export async function settleUnfinishedProviderToolCards(
 }
 
 export async function persistProviderToolRoundContent(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   context: ProviderToolCardContext,
   round: ProviderToolRound,
   startedAt: number,
@@ -90,7 +90,7 @@ export async function persistProviderToolRoundContent(
 }
 
 export async function startProviderToolCard(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   context: ProviderToolCardContext,
   toolCall: ModelToolCall,
   startedAt: number,
@@ -116,7 +116,7 @@ export async function startProviderToolCard(
 }
 
 export async function finishProviderToolCard(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   context: ProviderToolCardContext,
   round: ProviderToolRound & { result: NonNullable<ProviderToolRound["result"]> },
   startedAt: number,
@@ -180,7 +180,7 @@ function toRecord(value: unknown): Record<string, unknown> {
 }
 
 async function appendEvent(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   context: ProviderToolCardContext,
   type: SessionEventType,
   payload: unknown,

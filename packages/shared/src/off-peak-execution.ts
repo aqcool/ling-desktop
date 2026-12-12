@@ -62,12 +62,5 @@ export type OffPeakLifecycleState = z.infer<typeof offPeakLifecycleStateSchema>;
 export type OffPeakOutcome = z.infer<typeof offPeakOutcomeSchema>;
 export type OffPeakControlParams = z.infer<typeof offPeakControlParamsSchema>;
 export type OffPeakControlResult = z.infer<typeof offPeakControlResultSchema>;
-/** 闲时允许 Agent/Bash/SendMessage；工作流运行器和递归派发尚不归本票据管理。 */
-export const OFF_PEAK_EXECUTION_TOOL_DENYLIST = [
-  "OffPeakCreate",
-  "Workflow",
-  "CreateWorkflow",
-  "AmendWorkflow",
-  "ResumeWorkflowRun",
-  "EvalWorkflowSnippet",
-] as const;
+
+export const OFF_PEAK_EXECUTION_TOOL_DENYLIST = ["OffPeakCreate"] as const;

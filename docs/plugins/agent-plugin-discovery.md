@@ -54,7 +54,7 @@ Agent 搜索、推荐卡片发布、用户应答与确认后的安装终态复�
 | 场景                | 入口与共享实现                                                   | 权威 owner / 提交落点                     | 默认与校验                   | 平台边界 / 隔离                         |
 | ------------------- | ---------------------------------------------------------------- | ----------------------------------------- | ---------------------------- | --------------------------------------- |
 | Agent 发现插件      | runtime tools -> PluginDiscoveryPort -> plugins overview         | 官方 canonical catalog                    | 官方 ID、商店可见性、分页    | 目标 Host；不混入个人市场               |
-| 推荐安装            | V4InteractionDialogs -> 插件卡片 -> resolveInteraction           | CLI interaction registry / plugin storage | 明确安装或跳过；User 安装    | 桌面 continuous，手机 snapshot/gap 恢复 |
+| 推荐安装            | InteractionDialogs -> 插件卡片 -> resolveInteraction           | CLI interaction registry / plugin storage | 明确安装或跳过；User 安装    | 桌面 continuous，手机 snapshot/gap 恢复 |
 | 原商店与推荐 Prompt | PluginStoreListView / ConversationDraftSuggestedPromptsContainer | 既有 plugin management                    | 保持现有安装、恢复、启用行为 | 不改变草稿与自动发送语义                |
 
 | 分级           | 关系与证据                                                     | 处理                               |

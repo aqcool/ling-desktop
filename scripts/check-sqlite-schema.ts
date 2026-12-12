@@ -40,7 +40,7 @@ try {
   const schemas = [
     ["packages/services/src/project-storage/schema.baseline.sql", appSql],
     [
-      "packages/runtime/adapters/src/storage/session-store/schema.baseline.sql",
+      "packages/runtime/adapters/src/storage/session-store/catalog.baseline.sql",
       dumpSqliteSchema(cli),
     ],
   ];

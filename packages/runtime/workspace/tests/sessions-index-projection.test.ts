@@ -192,11 +192,13 @@ describe("SessionsIndexProjection 黄金测试（L1）", () => {
         activeWorks: [{ kind: "goalVerifier" as const, startedAt: 1 }],
       },
     };
-    expect(deriveSessionSummary(otherActiveWork, {
-      workspaceId: "ws-1",
-      createdAt: 1,
-      lastActivityAt: 2,
-    })).toMatchObject({ hasCompactWork: false });
+    expect(
+      deriveSessionSummary(otherActiveWork, {
+        workspaceId: "ws-1",
+        createdAt: 1,
+        lastActivityAt: 2,
+      }),
+    ).toMatchObject({ hasCompactWork: false });
   });
 
   it("old sessions-index summary without hasCompactWork remains valid and means false", () => {
@@ -218,18 +220,24 @@ describe("SessionsIndexProjection 黄金测试（L1）", () => {
     expect(parsed.sessions[0]).not.toHaveProperty("hasCompactWork");
     const index = new SessionsIndexProjection("ws-1", "epoch-1");
     index.seed(parsed.sessions[0]!);
-    expect(index.upsertFromConversation(projectionFor("s-old", []).getSnapshot(), {
-      createdAt: 1,
-      lastActivityAt: 2,
-    })).toEqual([]);
-    expect(sessionsIndexSnapshotSchema.parse({
-      ...parsed,
-      sessions: [{ ...oldSummary, hasCompactWork: true }],
-    }).sessions[0]).toMatchObject({ hasCompactWork: true });
-    expect(sessionsIndexSnapshotSchema.safeParse({
-      ...parsed,
-      sessions: [{ ...oldSummary, hasCompactWork: "true" }],
-    }).success).toBe(false);
+    expect(
+      index.upsertFromConversation(projectionFor("s-old", []).getSnapshot(), {
+        createdAt: 1,
+        lastActivityAt: 2,
+      }),
+    ).toEqual([]);
+    expect(
+      sessionsIndexSnapshotSchema.parse({
+        ...parsed,
+        sessions: [{ ...oldSummary, hasCompactWork: true }],
+      }).sessions[0],
+    ).toMatchObject({ hasCompactWork: true });
+    expect(
+      sessionsIndexSnapshotSchema.safeParse({
+        ...parsed,
+        sessions: [{ ...oldSummary, hasCompactWork: "true" }],
+      }).success,
+    ).toBe(false);
   });
 
   it("hasBackgroundWork：有 running 后台任务时为 true", () => {
@@ -252,108 +260,6 @@ describe("SessionsIndexProjection 黄金测试（L1）", () => {
       lastActivityAt: 2,
     });
     expect(summary.hasBackgroundWork).toBe(true);
-  });
-
-  it("workflowActivity：从 workflowRuns + workflow 后台工作派生；活动时间不变时只改 node 的事件判等，phase 翻转必产帧", () => {
-    const runProgress = (
-      push: (type: SessionEventTypeUnion, payload: unknown) => void,
-      sequence: number,
-      eventType: string,
-      payload: Record<string, unknown>,
-    ) =>
-      push(SessionEventType.DynamicWorkflowRunProgress, {
-        runId: "run-1",
-        toolCallId: "tool-1",
-        sequence,
-        eventType,
-        payload,
-      });
-    const events = buildEvents("s-wf", (push) => {
-      push(SessionEventType.SessionCreated, { mode: "default", contextWindow: 200_000 });
-      push(SessionEventType.BackgroundTaskStarted, {
-        taskId: "run-1",
-        toolName: "CreateWorkflow",
-        taskKind: "workflow",
-        description: "Deep research",
-        status: "running",
-      });
-      runProgress(push, 0, "run-started", { runId: "run-1", caps: { maxConcurrency: 4 } });
-      runProgress(push, 1, "run-launched", {
-        inputId: "in-1",
-        phaseNames: ["Research", "Write"],
-        // 进入 Write 时 Research 的 strand 还在跑：侧栏据此把两站之间画成双线段。
-        phaseAlongside: [[], [0]],
-      });
-      runProgress(push, 2, "phase-entered", { name: "Research", ordinal: 1 });
-      runProgress(push, 3, "actor-created", {
-        actor: { siteId: "actor#1", ordinal: 1 },
-        name: "Scout",
-      });
-      runProgress(push, 4, "node-queued", {
-        instance: { siteId: "ask#1", ordinal: 1 },
-        kind: "ask",
-        actor: { siteId: "actor#1", ordinal: 1 },
-      });
-      runProgress(push, 5, "node-executing", { instance: { siteId: "ask#1", ordinal: 1 } });
-    });
-    const projection = projectionFor("s-wf", events);
-    const summary = deriveSessionSummary(projection.getSnapshot(), {
-      workspaceId: "ws-1",
-      createdAt: 1,
-      lastActivityAt: 2,
-    });
-    expect(summary.hasBackgroundWork).toBe(true);
-    expect(summary.workflowActivity).toEqual({
-      runs: [
-        {
-          runId: "run-1",
-          toolCallId: "tool-1",
-          name: "Deep research",
-          status: "running",
-          startedAt: expect.any(Number),
-          phases: [
-            { name: "Research", status: "running" },
-            { name: "Write", status: "pending", alongside: [0] },
-          ],
-          currentPhase: "Research",
-          agentsWorking: 1,
-        },
-      ],
-    });
-
-    // 同一 run 再来只改 node / 用量、不改 phase / status / 子代理数的事件：摘要判等，不产侧栏帧。
-    const index = new SessionsIndexProjection("ws-1", "epoch-1");
-    expect(
-      index.upsertFromConversation(projection.getSnapshot(), { createdAt: 1, lastActivityAt: 2 }),
-    ).toHaveLength(1);
-    const nodeOnly = buildEvents("s-wf", (push) => {
-      runProgress(push, 6, "node-queued", {
-        instance: { siteId: "ask#2", ordinal: 1 },
-        kind: "ask",
-        actor: { siteId: "actor#1", ordinal: 1 },
-      });
-      runProgress(push, 7, "usage-updated", { spentTokens: 120 });
-    });
-    for (const event of nodeOnly) projection.applyEvent(event);
-    expect(
-      index.upsertFromConversation(projection.getSnapshot(), { createdAt: 1, lastActivityAt: 2 }),
-    ).toEqual([]);
-    // 进入下一个 phase 则产 delta，且站点灯随之翻转。
-    const [phase] = buildEvents("s-wf", (push) =>
-      runProgress(push, 8, "phase-entered", { name: "Write", ordinal: 1 }),
-    );
-    projection.applyEvent(phase!);
-    const deltas = index.upsertFromConversation(projection.getSnapshot(), {
-      createdAt: 1,
-      lastActivityAt: 2,
-    });
-    expect(deltas).toHaveLength(1);
-    const delta = deltas[0]!;
-    if (delta.op !== "session.upserted") throw new Error("expected upsert");
-    expect(delta.session.workflowActivity?.runs[0]?.phases.map((p) => p.status)).toEqual([
-      "done",
-      "running",
-    ]);
   });
 
   it("projects the head interaction auto-resolution state into the lightweight summary", () => {

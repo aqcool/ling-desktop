@@ -283,8 +283,8 @@ const jaJP: Record<string, string> = {
   "taskGroup.rename": "グループの名前を変更",
   "taskGroup.ungroup": "グループを解除",
   "taskGroup.empty": "このグループにタスクをドラッグしてください",
-  "taskGroup.cron": "スケジュールタスク",
-  "taskGroup.offPeak": "オフピークタスク",
+
+  "taskGroup.legacy": "過去のタスク",
   "taskGroup.color.gray": "グレー",
   "taskGroup.color.red": "レッド",
   "taskGroup.color.orange": "オレンジ",
@@ -573,8 +573,7 @@ const jaJP: Record<string, string> = {
   "occupationOnboarding.migration": "会話を移行",
   "occupationOnboarding.migrationDescription": "Claude Code から会話履歴を移行します",
   "occupationOnboarding.memory": "ワークスペースメモリを有効にする",
-  "occupationOnboarding.memoryDescription":
-    "LING があなたの好みや作業のコンテキストを記憶します。",
+  "occupationOnboarding.memoryDescription": "LING があなたの好みや作業のコンテキストを記憶します。",
   "occupationOnboarding.suggestions": "タスクの提案を有効にする",
   "occupationOnboarding.suggestionsDescription":
     "新しい会話で提案を表示します。クリックすると入力欄に入力されます。",
@@ -659,9 +658,6 @@ const jaJP: Record<string, string> = {
 
   "purchase.entry.loading": "プランを読み込み中…",
   "purchase.entry.retry": "プランを読み込めませんでした。再試行",
-  "bots.runtime.deliveryFailed": "ボットの返信を配信できませんでした",
-  "bots.runtime.deliveryFailedDescription":
-    "メッセージを配信できませんでした。トラブルシューティングのため、以下の詳細を共有してください。この通知は次回送信に成功すると消えます。",
   "chat.selections.previewSideBlocked":
     "先にメインタスクまたはサイド会話で保留中のリクエストを解決してください。",
   "chat.selections.previewSideUnavailable":
@@ -675,14 +671,11 @@ const jaJP: Record<string, string> = {
   "chat.composer.capabilityShortcut": "機能を選択",
   "chat.composer.skillShortcut": "スキルを選択",
   "chat.composer.addSection": "追加",
-  "chat.composer.addWorkflow": "ワークフロー",
+
   "chat.composer.attachment": "添付ファイル",
   "chat.permission.feedback.ariaLabel": "拒否時にモデルへ伝えるフィードバック（任意）",
   "chat.permission.feedback.placeholder": "代わりに何をすべきかモデルに伝えてください...",
-  "offPeak.chatCreated.defaultTitle": "アイドル時間タスク",
-  "offPeak.chatCreated.queued": "アイドル時間の計算リソースを待機中",
-  "offPeak.chatCreated.queuedAt": "待ち順 #{position}",
-  "offPeak.chatCreated.open": "アイドル時間タスクへ移動",
+
   "settings.computerUse.disabledToast":
     "Computer Use を無効にしました。既存の会話に反映するには LING の再起動が必要です。",
   "settings.modelProvider.connectionUnavailableNotice": "現在のプランは利用できません。",
@@ -704,46 +697,6 @@ const jaJP: Record<string, string> = {
     "結果を確認できませんでした。後で特典をご確認ください。重複送信を避けるため、このセッションではこの操作を再試行しません。",
   "marketingTouch.succeeded": "操作に成功しました",
   "workspace.context.lastActivity": "最終アクティブ {time}",
-  "bots.privateDelivery.retry": "返信を再送",
-  "bots.privateDelivery.retryHint":
-    "返信全体をテキストとして再送します。受信済みの内容が重複する場合があります。",
-  "bots.privateDelivery.retryFailed":
-    "送信に失敗しました。再試行する前にエラーの詳細を確認してください。",
-  "bots.boundGroups.title": "バインド済みグループ",
-  "bots.boundGroups.count": "{count} 件のトピック",
-  "bots.boundGroups.countOne": "{count} 件のトピック",
-  "bots.boundGroups.toggle": "グループを有効にする: {name}",
-  "bots.boundGroups.loading": "グループを読み込み中…",
-  "bots.boundGroups.empty":
-    "バインド済みのグループはありません。グループでボットをメンションして /enable を送ると、ここに追加されます。",
-  "bots.boundGroups.botOff":
-    "ボットはオフです。グループのスイッチを変更するにはボットを有効にしてください。",
-  "bots.boundGroups.loadFailed": "グループを読み込めませんでした。更新して再試行してください。",
-  "bots.boundGroups.saveFailed":
-    "グループの変更を確認できませんでした。更新して再試行してください。",
-  "bots.boundGroups.refresh": "更新",
-  "bots.topic.open": "Feishu / Lark でトピックを開く",
-  "bots.topic.details": "トピックの詳細",
-  "bots.topic.loading": "コンテキストを読み込み中…",
-  "bots.topic.unavailable":
-    "コンテキストを利用できません。しばらくしてからもう一度お試しください。",
-  "bots.topic.coverage":
-    "{count} 件のディスカッションメッセージをアーカイブしました。既読の範囲のみ対象です。",
-  "bots.topic.gap":
-    "{count} 件のディスカッションメッセージをアーカイブしました。一部の履歴は対象外です。",
-  "bots.topic.historyOn": "次回のメンションで、トピックの新しいディスカッションを読み込みます。",
-  "bots.topic.historyOff":
-    "トピック履歴はオフです。現在のリクエストと明示的な参照のみ送信されます。",
-  "bots.topic.context": "ターンの背景と要約",
-  "bots.topic.correction": "訂正は新しいリクエストとして送信してください。元の記録は保持されます。",
-  "bots.group.syncing": "返信は Feishu/Lark グループに同期されます",
-  "bots.group.paused": "グループの同期は一時停止中です",
-  "bots.group.sharedWorkspace": "メンバーはワークスペースのファイルを共有します。",
-  "bots.group.deliveryUnknown": "Feishu への配信は未確認です",
-  "bots.group.deliveryFailed": "Feishu への配信に失敗しました",
-  "bots.group.confirmReceived": "確認済み: 受信あり",
-  "bots.group.confirmNotReceived": "確認済み: 受信なし",
-  "bots.group.resend": "結果を再送",
 
   "bots.group.provider.feishu": "Feishu",
   "manualClaimPlan.banner.aria": "受け取り可能なトライアルプラン",
@@ -845,9 +798,7 @@ const jaJP: Record<string, string> = {
   "conversationShare.artifact.previewFailed":
     "プレビューに失敗しました。ファイルを開いてみてください",
   "conversationShare.artifact.loading": "読み込み中…",
-  "conversationShare.workflowUnavailable": "ワークフローのスナップショットを利用できません",
-  "conversationShare.workflowPartial":
-    "このスナップショットでは一部のワークフローデータを利用できません",
+
   "conversationShare.capturedSnapshot": "共有時点のスナップショット",
   "conversationShare.readonly.computerUse": "Computer Use",
   "conversationShare.readonly.explore": "探索",
@@ -856,8 +807,7 @@ const jaJP: Record<string, string> = {
   "conversationShare.readonly.artifactPreview": "ファイルをダウンロード",
   "conversation.row.unreadable": "この内容の表示には新しいバージョンの LING が必要です",
   "conversationShare.readonly.unsupportedRows": "一部の内容は新しいバージョンの LING が必要です",
-  "conversationShare.workflowSnapshot":
-    "ツール実行時点のスナップショット。リアルタイムには更新されません",
+
   "conversationShare.shareTitle": "共有タイトル",
   "conversationShare.permissionLabel": "アクセス権",
   "conversationShare.permission.private": "自分のみ",
@@ -1231,325 +1181,6 @@ const jaJP: Record<string, string> = {
   "taskList.deleteAllArchivedError":
     "操作または一覧の更新に失敗しました。更新して残りのタスクを確認してください。",
   "taskList.noArchivedTasks": "アーカイブ済みのタスクはありません",
-  "bots.title": "ボット",
-  "bots.description": "外部チャットや Webhook を LING ボットに接続します。",
-  "bots.listTitle": "ボット",
-  "bots.addBot": "新しいボット",
-  "bots.addBinding": "バインドを追加",
-  "bots.setup.chooseBot": "ボットを選択",
-  "bots.setup.createBot": "ボットを作成",
-  "bots.setup.createAndTest": "テストして続行",
-  "bots.setup.bindBot": "ボットをバインド",
-  "bots.setup.setBot": "ボットを設定",
-  "bots.setup.next": "次へ",
-  "bots.setup.finish": "完了",
-  "bots.setup.bindDescription":
-    "バインドコードを作成し、ボットとのプライベートチャットでバインドコマンドを送信してください。",
-  "bots.setup.bindCodeCreating": "バインドコードを作成中...",
-  "bots.setup.bindExpiresIn": "バインドコードの有効期限: あと {time}",
-  "bots.setup.bindRegenerating":
-    "バインドコードの有効期限が切れました。新しいコードを作成しています...",
-  "bots.setup.refreshBindCode": "コードを更新",
-  "bots.setup.bound":
-    "{count} 人のユーザーがバインドされました。続けてこのボットを構成してください。",
-  "bots.setup.bindAdvanceIn": "{seconds} 秒後に続行します。",
-  "bots.setup.allowedWorkspaces": "許可するワークスペース",
-  "bots.setup.allowedAll": "すべてのワークスペースを許可 (*)",
-  "bots.setup.allowedSelected": "選択したワークスペースのみ許可",
-  "bots.setup.allowedAllShort": "すべて",
-  "bots.setup.allowedSelectedShort": "選択済み",
-  "bots.setup.allowedAllDescription":
-    "このボットは構成済みのすべてのワークスペースを使用できます。",
-  "bots.setupDescription.chooseBot": "接続するサードパーティのチャットボットを選択してください。",
-  "bots.setupDescription.createBot":
-    "ボットまたは Webhook の認証情報を入力してください。次のステップでまず接続をテストします。",
-  "bots.setupDescription.bindBot":
-    "バインドコードを作成し、ボットとのプライベートチャットでアカウントをバインドします。",
-  "bots.setupDescription.setBot":
-    "デフォルトのコンテキスト、許可するワークスペース、サードパーティへの返信の詳細度を設定します。",
-  "bots.setup.guide.createTitle": "準備ガイド",
-  "bots.setup.guide.bindTitle": "バインドガイド",
-  "bots.setup.guide.createNote":
-    "先にサードパーティ側の準備を済ませてから、ここに戻って「テストして続行」をクリックしてください。",
-  "bots.setup.callbackUrlTitle": "コールバック URL",
-  "bots.setup.callbackUrlDescription.webhook":
-    "外部システムは受信メッセージのコールバックをこのアドレスに送信してください。非同期の返信は引き続き左側で入力した Webhook URL に送信されます。",
-  "bots.setup.callbackUrlDescription.webhookBind":
-    "Webhook のバインドも同じエンドポイントを使います: text = /bind <code> のプライベートコールバックリクエストをここに送信してください。",
-  "bots.setup.guide.telegram.create.1": "Telegram で @BotFather を開き、新しいボットを作成します。",
-  "bots.setup.guide.telegram.create.2":
-    "BotFather から返された HTTP API トークンをコピーし、このフォームに貼り付けます。",
-  "bots.setup.guide.telegram.create.3":
-    "バインドコマンドはボットとのプライベートチャットで送信する必要があるため、今のうちに開いておくと便利です。",
-  "bots.setup.guide.telegram.bind.1":
-    "Telegram に戻り、作成したボットとのプライベートチャットを開きます。",
-  "bots.setup.guide.telegram.bind.2":
-    "チャットを開始していない場合は、先に「Start」を押すか任意のメッセージを送信してから {command}を送信します。",
-  "bots.setup.guide.telegram.bind.3":
-    "Telegram でバインド成功が確認できたら、ここに戻ってください。",
-  "bots.setup.guide.weixin.create.1":
-    "Weixin の QR サインインを開始し、Weixin で QR コードをスキャンしてから、スマートフォンで確認します。",
-  "bots.setup.guide.weixin.create.2":
-    "LING は iLink から返された bot_token を自動で保存します。スキャン後、Weixin でボットに任意のメッセージを送信してチャットを有効化してください。",
-  "bots.setup.guide.weixin.create.3":
-    "LING は内蔵の iLink クライアントを使用します: ロングポーリングに `/ilink/bot/getupdates`、返信に `/ilink/bot/sendmessage` を使います。",
-  "bots.setup.guide.weixin.bind.1": "バインドしたい Weixin の個別チャットを開きます。",
-  "bots.setup.guide.weixin.bind.2": "{command}を送信します。",
-  "bots.setup.guide.weixin.bind.3":
-    "バインドに成功したらここに戻り、ワークスペースと CLI のデフォルト設定を完了してください。",
-  "bots.setup.guide.feishu.create.1":
-    "Feishu/Lark の開発者コンソールで自社開発アプリを作成し、ボット機能を有効にします。",
-  "bots.setup.guide.feishu.create.2":
-    "App ID と App Secret をコピーし、`im.message.receive_v1` とカードアクションの常時接続イベントを有効にします。",
-  "bots.setup.guide.feishu.create.3":
-    "ここで対応する Feishu または Lark のドメインを選択し、認証情報をフォームに貼り付けます。",
-  "bots.setup.guide.feishu.bind.1":
-    "アプリをテナントにインストールし、ボットとの個別チャットを開きます。",
-  "bots.setup.guide.feishu.bind.2": "その個別チャットで {command}を送信します。",
-  "bots.setup.guide.feishu.bind.3":
-    "バインドに成功したらここに戻り、ワークスペースと CLI のデフォルト設定を完了してください。",
-  "bots.setup.guide.webhook.create.1":
-    "Webhook モードではサードパーティ製品側にネイティブボットは不要です。連携先は LING にメッセージを POST するだけで済みます。",
-  "bots.setup.guide.webhook.create.2":
-    "まず共有シークレットを設定します。非同期の返信をプッシュしたい場合は、送信用 Webhook URL も追加してください。",
-  "bots.setup.guide.webhook.create.3":
-    "バインドや以降のコンテキストが同じ人物に紐づくよう、外部ユーザーごとに固定の userId を使ってください。",
-  "bots.setup.guide.webhook.bind.1":
-    "LING の `/api/bots/webhook` エンドポイントにプライベートメッセージのコールバックを POST します。",
-  "bots.setup.guide.webhook.bind.2":
-    'ペイロードには少なくともこの botId、固定の userId、`chatType: "private"` を含め、text を {command}に設定してください。',
-  "bots.setup.guide.webhook.bind.3":
-    "ボットがシークレットを使用する場合は `x-ling-bot-secret` も送信し、バインドに成功したらここに戻ってください。",
-  "bots.setup.footer.choose": "続行するには対応しているボットを選択してください。",
-  "bots.setup.footer.create": "バインドの前に接続テストに合格する必要があります。",
-  "bots.setup.testSuccess": "接続テストに合格しました",
-  "bots.setup.testFailed": "接続テストに失敗しました",
-  "bots.setup.footer.bind":
-    "バインドコードは最初はすべてのワークスペースを許可します。最終的な範囲は次のステップで保存されます。",
-  "bots.setup.footer.set": "「完了」を押すとボットが有効になり、追加済みの一覧に戻ります。",
-  "bots.setup.discardTitle": "このボットを破棄しますか？",
-  "bots.setup.discardDescription":
-    "セットアップはまだ完了していません。一時的なボットは削除されます。",
-  "bots.setup.discardConfirm": "セットアップを破棄",
-  "bots.refresh": "ボットを更新",
-  "bots.namePlaceholder": "ボット名",
-  "bots.credentialPlaceholder": "ボットを連携",
-  "bots.weixinBotTokenPlaceholder":
-    "QR サインイン後に保存されます。bot_token を手動で貼り付けることもできます",
-  "bots.webhookSecretPlaceholder": "Webhook シークレット",
-  "bots.webhookUrlPlaceholder": "送信用 Webhook URL",
-  "bots.feishuAppIdPlaceholder": "Feishu App ID",
-  "bots.feishuAppSecretPlaceholder": "Feishu App Secret",
-  "bots.callbackSecretPlaceholder": "コールバックシークレット",
-  "bots.feishuRegistrationTitle": "スキャンしてアプリを作成",
-  "bots.feishuRegistrationDescription": "スキャンしてアプリを作成し、認証情報を保存します。",
-  "bots.feishuRegistrationButton": "スキャン",
-  "bots.feishuRegistrationQrAlt": "Feishu アプリ登録用 QR コード",
-  "bots.feishuRegistrationScanHint": "Feishu/Lark でスキャンし、アプリの作成を確認してください。",
-  "bots.feishuRegistrationScanHint.feishu": "Feishu でスキャンし、アプリの作成を確認してください。",
-  "bots.feishuRegistrationScanHint.lark": "Lark でスキャンし、アプリの作成を確認してください。",
-  "bots.feishuRegistrationStarted": "Feishu の登録を開始しました",
-  "bots.feishuRegistrationSuccess": "Feishu アプリの認証情報を入力しました",
-  "bots.feishuRegistrationFailed": "Feishu の登録を開始できませんでした: {error}",
-  "bots.feishuRegistrationExpired": "QR コードの有効期限が切れました。もう一度開始してください。",
-  "bots.feishuRegistration.access_denied": "登録が拒否されました。",
-  "bots.feishuRegistration.expired": "QR コードの有効期限が切れました。もう一度開始してください。",
-  "bots.feishuRegistration.error": "登録に失敗しました。",
-  "bots.enabledToggle": "{name}を有効にする",
-  "bots.replyGranularity": "ボットの返信の詳細度",
-  "bots.replyGranularity.description": "メッセージの詳細レベル。",
-  "bots.replyGranularity.assistantChanges": "標準の返信",
-  "bots.replyGranularity.assistantChanges.description":
-    "アシスタントのテキストとファイル変更を送信します。ツール呼び出しの進捗は含みません。",
-  "bots.replyGranularity.assistantToolcallsChanges": "完全な返信",
-  "bots.replyGranularity.assistantToolcallsChanges.description":
-    "アシスタントのテキスト、ツール呼び出しの進捗、ファイル変更を送信します。",
-  "bots.replyGranularity.summaryChanges": "要約の返信",
-  "bots.replyGranularity.summaryChanges.description":
-    "最終結果と変更の要約のみを送信し、通知を控えめにします。",
-  "bots.replyGranularity.streamingCard": "ストリーミングカード",
-  "bots.replyGranularity.streamingCard.description":
-    "Feishu/Lark は Card JSON 2.0 のストリーミングカードのみに対応し、ツール呼び出しは折りたたまれた要約としてのみ表示されます。",
-  "bots.add": "追加",
-  "bots.channel.telegram": "Telegram",
-  "bots.channel.weixin": "Weixin",
-  "bots.channel.feishu": "Feishu",
-  "bots.channel.lark": "Lark",
-  "bots.channel.dingding": "DingTalk",
-  "bots.channel.discord": "Discord",
-  "bots.channel.wecom": "WeCom",
-  "bots.channel.webhook": "Webhook",
-  "bots.newBot.title": "新しいボット",
-  "bots.newBot.chooseChannel": "チャネルを選択",
-  "bots.newBot.description":
-    "このボットがメッセージを受信する場所を選択してください。チャネルを選択したら、認証情報、バインド、許可するワークスペース、デフォルト設定を構成します。",
-  "bots.newBot.selectProviderHint": "右側でチャネルを選択してボットを作成します。",
-  "bots.newBot.fallbackName": "新しいボット",
-  "bots.newBot.comingSoon": "近日公開",
-  "bots.newBot.providerDescription.telegram": "ボットを作成し、メッセージでバインドします。",
-  "bots.newBot.providerDescription.weixin":
-    "スキャンしてサインインし、最初のメッセージで有効化します。",
-  "bots.newBot.providerDescription.feishu":
-    "スキャンしてアプリを作成し、メッセージでバインドします。",
-  "bots.newBot.providerDescription.lark":
-    "スキャンしてアプリを作成し、メッセージでバインドします。",
-  "bots.newBot.providerDescription.dingding": "DingTalk ボット連携は対応予定です。",
-  "bots.newBot.providerDescription.webhook":
-    "自社システムからのコールバックを受信し、必要に応じて返信をプッシュします。",
-  "bots.newBot.providerDescription.discord": "Discord ボット連携は対応予定です。",
-  "bots.newBot.providerDescription.wecom": "WeCom ボット連携は対応予定です。",
-  "bots.empty": "ボットが構成されていません。",
-  "bots.name": "ボット名",
-  "bots.provider": "チャネル",
-  "bots.enabled": "有効",
-  "bots.enabled.description": "このボットのオン/オフを切り替え、実行時の状態をクリアします。",
-  "bots.credential": "認証情報",
-  "bots.webhookSecret": "Webhook シークレット",
-  "bots.webhookUrl": "Webhook URL",
-  "bots.providerSettings": "チャネル設定",
-  "bots.providerSettings.telegram": "BotFather のトークンを保存します。",
-  "bots.providerSettings.weixin":
-    "認証情報はスキャン後に保存されます。Weixin で最初のメッセージを送るとチャットが有効になります。",
-  "bots.providerSettings.feishu": "スキャンしてアプリの認証情報を取得します。",
-  "bots.providerSettings.lark": "スキャンしてアプリの認証情報を取得します。",
-  "bots.providerSettings.webhook":
-    "Webhook は受信リクエストにコールバックシークレットを、返信には任意の送信用 URL を使用します。",
-  "bots.providerSettings.discord": "Discord にはまだ対応していません。",
-  "bots.providerSettings.wecom": "WeCom にはまだ対応していません。",
-  "bots.telegramBotToken": "ボットを連携",
-  "bots.weixinRegistrationTitle": "Weixin QR サインイン",
-  "bots.weixinRegistrationDescription":
-    "スキャンしてサインインし、Weixin で任意のメッセージを送信してチャットを有効にします。",
-  "bots.weixinRegistrationButton": "スキャン",
-  "bots.weixinRegistrationQrAlt": "Weixin サインイン用 QR コード",
-  "bots.weixinRegistrationScanHint": "Weixin でスキャンし、サインインを確認してください。",
-  "bots.weixinRegistrationStarted": "Weixin QR サインインを開始しました",
-  "bots.weixinRegistrationSuccess":
-    "Weixin ボットを連携しました。Weixin で任意のメッセージを送信して有効にしてください。",
-  "bots.weixinActivationHint":
-    "Weixin でボットに任意のメッセージを送信してください。最初のメッセージにはウェルカムメッセージとコマンドガイドが返信されます。",
-  "bots.weixinRegistrationFailed": "Weixin QR サインインを開始できませんでした: {error}",
-  "bots.weixinRegistration.pending": "スキャン待ち",
-  "bots.weixinRegistration.scanned": "スキャン済み、確認待ち",
-  "bots.weixinRegistration.success": "サインインに成功しました",
-  "bots.weixinRegistration.expired": "QR コードの有効期限が切れました。もう一度開始してください。",
-  "bots.weixinRegistration.error": "サインインに失敗しました。",
-  "bots.weixinBotToken": "Weixin bot_token",
-  "bots.feishuAppSecret": "Feishu App Secret",
-  "bots.callbackSecret": "コールバックシークレット",
-  "bots.webhookOutboundUrl": "送信用 Webhook URL",
-  "bots.webhookAuthHeaderName": "認証ヘッダー名",
-  "bots.feishuAppId": "Feishu App ID",
-  "bots.saveSecrets": "シークレットを保存",
-  "bots.saveSecret": "保存",
-  "bots.removeSecret": "シークレットを削除",
-  "bots.removeSecretFailed": "シークレットを削除できませんでした: {error}",
-  "bots.botToken": "ボットを連携",
-  "bots.botTokenDescription.telegram": "BotFather のトークンを保存します。",
-  "bots.botTokenDescription.feishu": "スキャンしてアプリの認証情報を取得します。",
-  "bots.botTokenDescription.lark": "スキャンしてアプリの認証情報を取得します。",
-  "bots.botTokenDescription.weixin": "認証情報はスキャン後に保存されます。",
-  "bots.botTokenDescription.webhook": "この Webhook ボットの接続に使用します。",
-  "bots.telegramBotFatherQrAlt": "Telegram BotFather の QR コード",
-  "bots.telegramBotFatherScanHint":
-    "スキャンして BotFather を開き、ボットを作成してトークンを貼り付けます。",
-  "bots.openBotFather": "BotFather を開く",
-  "bots.connected": "接続済み",
-  "bots.notConnected": "未接続",
-  "bots.runtime.telegramLongPollingRunning": "Telegram のロングポーリングを実行中です。",
-  "bots.runtime.telegramLongPollingStarting": "Telegram のロングポーリングを開始しています。",
-  "bots.runtime.telegramLongPollingStopped": "Telegram のロングポーリングは停止しています。",
-  "bots.runtime.telegramLongPollingHandledElsewhere":
-    "Telegram のロングポーリングは別の LING ウィンドウで処理されています。",
-  "bots.runtime.telegramTokenMissing": "Telegram ボットの認証情報がありません。",
-  "bots.runtime.telegramPollingFailedRetrying":
-    "Telegram のポーリングに失敗しました。再試行しています。",
-  "bots.runtime.feishuWebSocketStarting": "Feishu WebSocket を開始しています。",
-  "bots.runtime.feishuWebSocketConnecting": "Feishu WebSocket に接続しています。",
-  "bots.runtime.feishuWebSocketRunning": "Feishu WebSocket を実行中です。",
-  "bots.runtime.feishuWebSocketStopped": "Feishu WebSocket は停止しています。",
-  "bots.runtime.connectionFailed": "ボットの接続に失敗しました",
-  "bots.runtime.feishuConnectionFailed": "Feishu への接続に失敗しました",
-  "bots.runtime.larkConnectionFailed": "Lark への接続に失敗しました",
-  "bots.runtime.cannotConnectFeishu": "Feishu に接続できません",
-  "bots.runtime.cannotConnectLark": "Lark に接続できません",
-  "bots.runtime.feishuConnectionInterrupted": "Feishu との接続が中断されました",
-  "bots.runtime.larkConnectionInterrupted": "Lark との接続が中断されました",
-  "bots.runtime.boundConnectionInterrupted": "切断されました",
-  "bots.runtime.boundConnectionInterruptedDescription":
-    "ボットはバインド済みですが、常時接続が中断されています。",
-  "bots.runtime.credentialsSavedConnectionFailedDescription":
-    "アプリの認証情報は保存されていますが、常時接続に失敗しました。",
-  "bots.runtime.connectionBlocksBinding":
-    "ボットがメッセージを受信できないため、現在バインドできません。",
-  "bots.runtime.feishuConnectionRecoverySuggestion":
-    "長時間接続の上限に達したか、Feishu が混雑している可能性があります。しばらくしてからもう一度お試しください。問題が続く場合は、新しいボットをバインドしてください。",
-  "bots.runtime.larkConnectionRecoverySuggestion":
-    "長時間接続の上限に達したか、Lark が混雑している可能性があります。しばらくしてからもう一度お試しください。問題が続く場合は、新しいボットをバインドしてください。",
-  "bots.runtime.errorCode": "エラーコード",
-  "bots.runtime.errorDetail": "詳細",
-  "bots.runtime.unknownError": "不明な接続エラー",
-  "bots.runtime.weixinLongPollingRunning": "Weixin のロングポーリングを実行中です。",
-  "bots.runtime.weixinLongPollingStarting": "Weixin のロングポーリングを開始しています。",
-  "bots.runtime.weixinLongPollingStopped": "Weixin のロングポーリングは停止しています。",
-  "bots.runtime.botDisabled": "ボットは無効です。",
-  "bots.scanQrCode": "QR コードをスキャン",
-  "bots.authorizationQr": "認証用 QR",
-  "bots.bindCommand": "バインドコマンド",
-  "bots.binding": "バインド",
-  "bots.allowedCommands": "許可するコマンド",
-  "bots.unbound": "未バインド",
-  "bots.generateBindCode": "バインドコードを生成",
-  "bots.resetState": "状態をリセット",
-  "bots.allowedWorkspaces": "プロジェクトへのアクセス",
-  "bots.allowedWorkspaces.all": "すべて",
-  "bots.allowedWorkspaces.mode.all": "すべてのプロジェクト",
-  "bots.allowedWorkspaces.mode.selected": "選択したプロジェクト",
-  "bots.allowedWorkspaces.allDescription":
-    "このボットは構成済みのどのプロジェクトでも使用できます。",
-  "bots.allowedWorkspaces.selectedDescription":
-    "このボットは選択した {count} 個のプロジェクトを使用できます。",
-  "bots.botMeta": "バインド済みユーザー {users} 人 · ワークスペース {workspace}",
-  "bots.botSummary": "ユーザー {users} 人 · ワークスペース {workspaces} 個 · {workspace}",
-  "bots.userCount": "{count} 人のユーザー",
-  "bots.editDescription":
-    "実行時の状態、デフォルトのコンテキスト、返信の詳細度、バインド済みユーザーを確認します。",
-  "bots.edit.basicSettings": "基本設定",
-  "bots.edit.binding": "バインド済みユーザー",
-  "bots.edit.emptyUsers":
-    "バインド済みのユーザーはまだいません。バインドコードを作成し、ボットとのプライベートチャットでバインドコマンドを送信してください。",
-  "bots.edit.userWorkspaces": "{count} 個のワークスペースを許可",
-  "bots.test": "テスト",
-  "bots.bind": "バインド",
-  "bots.unbind": "バインド解除",
-  "bots.delete": "ボットを削除",
-  "bots.delete.description": "このボットを削除します。",
-  "bots.deleteConfirmTitle": "ボット「{name}」を削除しますか？",
-  "bots.deleteConfirmDescription":
-    "ボットの構成、認証情報、バインド状態が削除されます。この操作は元に戻せません。",
-  "bots.bindCode": "バインドコード",
-  "bots.bindHint": "ボットとのプライベートチャットで {command}を送信してください。",
-  "bots.bindCodeExpires": "バインドコードの有効期限: あと {time}",
-  "bots.bindCodeExpired": "バインドコードの有効期限が切れました。新しいコードを生成してください。",
-  "bots.bindSuccess": "バインドに成功しました",
-  "bots.copyBindCommand": "バインドコマンドをコピー",
-  "bots.bindCommandGuide":
-    "下のバインドコマンドをコピーし、プライベートチャットでボットに送信してください。",
-  "bots.bindCommandStep.copy": "バインドコマンドをコピー",
-  "bots.bindCommandStep.openChat": "ボットとのプライベートチャットを開く",
-  "bots.bindCommandStep.send": "貼り付けて送信し、現在のワークスペースをバインド",
-  "bots.bindCommandCopied":
-    "バインドコマンドをコピーしました。ボットとのプライベートチャットを開き、貼り付けて送信してください。",
-  "bots.bindCommandCopyFailed": "バインドコマンドをコピーできませんでした: {error}",
-  "bots.loadFailed": "ボットを読み込めませんでした: {error}",
-  "bots.saveSuccess": "ボットを保存しました",
-  "bots.saveFailed": "ボットを保存できませんでした: {error}",
-  "bots.testFailed": "ボットのテストに失敗しました: {error}",
-  "bots.bindCodeCreated": "バインドコードを作成しました",
-  "bots.bindCodeFailed": "バインドコードを作成できませんでした: {error}",
-  "bots.unbindSuccess": "ボットのバインドを解除しました",
-  "bots.unbindFailed": "ボットのバインドを解除できませんでした: {error}",
-  "bots.deleteFailed": "ボットを削除できませんでした: {error}",
 
   // Welcome / Login
   "welcome.title": "LING へようこそ",
@@ -1815,11 +1446,7 @@ const jaJP: Record<string, string> = {
   "sidePane.subagent": "サブエージェント",
   "sidePane.subagentDirectory": "サブエージェント",
   "sidePane.selectionChat": "サイド会話",
-  "sidePane.workflowRun": "ワークフローの実行",
-  "sidePane.workflowDirectory": "ワークフローの実行履歴",
-  "sidePane.workflowActor": "ワークフローのサブエージェント",
-  "sidePane.workflowScript": "スクリプトのステップ",
-  "sidePane.workflowArtifact": "成果物",
+
   "subagentDirectory.title": "サブエージェント",
   "subagentDirectory.running": "実行中",
   "subagentDirectory.runningEmpty": "実行中のサブエージェントはありません",
@@ -1833,14 +1460,7 @@ const jaJP: Record<string, string> = {
   "subagentDirectory.status.failed": "失敗",
   "subagentDirectory.status.cancelled": "キャンセル済み",
   "subagentDirectory.status.lost": "消失",
-  "workflowDirectory.title": "ワークフローの実行履歴",
-  "workflowDirectory.running": "実行中",
-  "workflowDirectory.runningEmpty": "実行中のワークフローはありません",
-  "workflowDirectory.ended": "終了",
-  "workflowDirectory.endedEmpty": "終了したワークフローはまだありません",
-  "workflowDirectory.empty": "この会話ではまだワークフローが実行されていません",
-  "workflowDirectory.truncated": "最新の {count} 件の実行のみ表示しています",
-  "workflowDirectory.unavailable": "この会話のワークフロー実行履歴は一覧表示できません",
+
   "chat.selections.addToTask": "チャットに追加",
   "chat.selections.askInSideChat": "サイドチャットに追加",
   "chat.selections.comment": "注釈",
@@ -1876,8 +1496,6 @@ const jaJP: Record<string, string> = {
   "sidePane.launcher.terminal": "コマンドを実行して出力を確認します。",
   "sidePane.launcher.browser": "Web サイトを閲覧し、アプリをプレビューします。",
   "sidePane.launcher.developer-tools": "アプリを検査・デバッグします。",
-  "sidePane.launcher.viewAllPlugins": "すべてのプラグインを表示",
-  "sidePane.launcher.empty": "おすすめのアプリプラグインはまだありません",
   "sidePane.openFile": "ファイルを開く",
   "sidePane.openFileDescription": "現在のワークスペースのファイルをサイドパネルで開きます。",
   "sidePane.openFilePlaceholder": "現在のワークスペースのファイルを検索...",
@@ -3320,12 +2938,12 @@ const jaJP: Record<string, string> = {
     "Reload the task runtime, preserving history and stopping current execution.",
   "taskList.markAsUnread": "未読にする",
   "chat.toolCall.agent.openInSidePane": "サイドペインで開く",
-  "v4Pane.renamePlaceholder": "セッションの名前を変更…",
-  "v4Pane.renameSession": "セッションの名前を変更",
-  "v4Pane.deleteSession": "セッションを削除",
-  "v4Pane.closePane": "ペインを閉じる",
-  "v4Pane.closePaneTitle": "ペインを閉じる（セッションは実行を継続）",
-  "v4Pane.remote": "リモート",
+  "conversationPane.renamePlaceholder": "セッションの名前を変更…",
+  "conversationPane.renameSession": "セッションの名前を変更",
+  "conversationPane.deleteSession": "セッションを削除",
+  "conversationPane.closePane": "ペインを閉じる",
+  "conversationPane.closePaneTitle": "ペインを閉じる（セッションは実行を継続）",
+  "conversationPane.remote": "リモート",
   "taskList.markAsUnreadFailed": "タスクを未読にできませんでした",
   "taskList.viewModelTrajectory": "モデルの軌跡を表示",
   "taskList.untitled": "新しいタスク",
@@ -3729,20 +3347,7 @@ const jaJP: Record<string, string> = {
   "settings.askUserQuestionAutoResolution": "質問を自動で続行",
   "settings.askUserQuestionAutoResolutionDescription":
     "有効にすると、エージェントの質問に 5 分間回答がない場合に自動で続行します。無効にすると、現在および今後の質問はあなたの回答を待ちます。",
-  "settings.dynamicWorkflow": "動的ワークフロー",
-  "settings.dynamicWorkflowDescription":
-    "モデルが多数のサブエージェントを並列で編成できるようにし、複雑なタスクに取り組んで完成度の高い結果を出せるようにします。",
-  "settings.dynamicWorkflow.option.disabled": "オフ",
-  "settings.dynamicWorkflow.option.disabled.description":
-    "ワークフローをオフにします。モデルは新しいワークフローを開始できず、「ワークフロー」タブは自動化ページから消えます。会話内の既存のワークフローは引き続き閲覧できます。",
-  "settings.dynamicWorkflow.option.onDemand": "コマンド時のみ",
-  "settings.dynamicWorkflow.option.onDemand.description":
-    "/workflow と入力したときのみ、モデルがワークフローを開始します。",
-  "settings.dynamicWorkflow.option.alwaysOn": "常にオン",
-  "settings.dynamicWorkflow.option.alwaysOn.description":
-    "/workflow と入力できるほか、リクエストに必要な場合はモデルが自らワークフローを開始することもできます。",
-  "settings.dynamicWorkflow.defaultTag": "デフォルト",
-  "settings.dynamicWorkflow.saveError": "動的ワークフローの設定を保存できませんでした",
+
   "settings.modelIoFullRetention": "モデルの入出力を完全に保持",
   "settings.modelIoFullRetentionDescription":
     "圧縮、サイズ制限、自動削除なしで、モデルのリクエストと応答を完全に保持します。",
@@ -5377,8 +4982,6 @@ const jaJP: Record<string, string> = {
     "`name` には小文字 / 数字 / ハイフンのみ使用できます",
   "settings.skills.diagnostics.code.skill_missing_description":
     "frontmatter に `description` フィールドがありません",
-  "settings.skills.diagnostics.code.skill_description_too_long":
-    "`description` が 1024 文字を超えています",
   "settings.skills.diagnostics.code.skill_unknown_frontmatter": "認識できない frontmatter キーです",
   "settings.skills.diagnostics.code.skill_duplicate_name": "重複したスキル名は無視されました",
   "settings.skills.diagnostics.code.skill_too_large":
@@ -5406,10 +5009,6 @@ const jaJP: Record<string, string> = {
   "settings.subagents.group.plugin": "プラグインのサブエージェント",
   "settings.subagents.group.plugin.hint":
     "プラグインのプロファイルは有効なプラグインから読み込まれます。ここで上書きできるのはモデルと推論の強度のみです。",
-  "settings.subagents.group.builtIn": "組み込みサブエージェント",
-  "settings.subagents.group.builtIn.hint":
-    "組み込みプロファイルはランタイムの既定値であり、ここでは編集できません。",
-  "settings.subagents.scope.builtIn": "組み込み",
   "settings.subagents.scope.plugin": "プラグイン",
   "settings.subagents.scope.workspace": "ワークスペース",
   "settings.subagents.scope.label": "スコープ",
@@ -6202,7 +5801,6 @@ const jaJP: Record<string, string> = {
   "chat.message.mailbox.from": "{sessionId}からの新しいメッセージ",
   "chat.message.expand": "展開",
   "chat.message.collapse": "折りたたむ",
-  "chat.userInput.epilogue.label": "ワークフローエンジンの指示",
   "chat.message.bodyPreview.notice":
     "この返信は大きいため、プレビューのみ表示しています（{previewBytes} / {fullBytes}）。",
   "chat.message.bodyPreview.loadFull": "メッセージ全体を表示",
@@ -6606,11 +6204,6 @@ const jaJP: Record<string, string> = {
   "chat.toolCall.respondToCoordinator.failed": "返信に失敗しました",
   "chat.toolCall.respondToCoordinator.denied": "返信が拒否されました",
   "chat.toolCall.respondToCoordinator.stopped": "返信が停止されました",
-  "chat.toolCall.submitResult.submitting": "結果を提出中",
-  "chat.toolCall.submitResult.submitted": "結果を提出しました",
-  "chat.toolCall.submitResult.rejected": "提出が拒否されました",
-  "chat.toolCall.submitResult.stopped": "提出が停止されました",
-  "chat.toolCall.submitResult.resultHeading": "提出された結果",
   "chat.toolCall.taskOutput.fetching": "出力を取得中",
   "chat.toolCall.taskOutput.completed": "完了",
   "chat.toolCall.taskOutput.retrieved": "出力を取得しました",
@@ -6638,697 +6231,37 @@ const jaJP: Record<string, string> = {
   "chat.toolCall.skill.args": "引数",
   "chat.toolCall.skill.unknown": "不明なスキル",
   "chat.toolCall.skill.noOutput": "出力はありません。",
-  "chat.toolCall.workflow.writing": "ワークフローを作成中",
-  "chat.toolCall.workflow.revising": "ワークフローを修正中",
-  "chat.toolCall.workflow.draft": "ワークフローの下書き",
-  "chat.toolCall.workflow.draftOrdinal": "下書き {ordinal}",
-  "chat.toolCall.workflow.awaitingConfirmation": "ワークフローの確認待ち",
-  "chat.toolCall.workflow.amend.writing": "ワークフローを変更中",
-  "chat.toolCall.workflow.amend.revising": "変更内容を修正中",
-  "chat.toolCall.workflow.amend.draft": "変更の下書き",
-  "chat.toolCall.workflow.amend.awaitingConfirmation": "変更の確認待ち",
-  "chat.toolCall.workflow.amend.ran": "ワークフローの変更",
-  "chat.toolCall.workflow.amend.amended": "ワークフローを変更しました",
-  "chat.toolCall.workflow.amend.amends": "変更対象の実行",
-  "chat.toolCall.workflow.amend.scriptUnchanged": "スクリプトは変更なし",
-  "chat.toolCall.workflow.running": "ワークフローを検証中",
-  "chat.toolCall.workflow.ran": "ワークフロー",
-  "chat.toolCall.workflow.fallbackName": "ワークフロースクリプト",
-  "chat.toolCall.workflow.feedback": "コンパイラーのフィードバック",
-  "chat.toolCall.workflow.feedback.lede":
-    "型チェックに通らなかったため、何も実行されませんでした。フィードバックはモデルに返され、修正して再提出されます。",
-  "chat.toolCall.workflow.feedback.lede.saved":
-    "保存済みのワークフローファイルが型チェックに通らなかったため、何も実行されませんでした。フィードバックはモデルに返され、ファイルを修正するか修正版を保存します。",
-  "chat.toolCall.workflow.feedback.count": "{count} 件の指摘",
-  "chat.toolCall.workflow.feedback.countOne": "{count} 件の指摘",
-  "chat.toolCall.workflow.feedback.rule": "ルール {code}",
-  "chat.toolCall.workflow.compiled": "コンパイル済み",
-  "chat.toolCall.workflow.toFix": "{count} 件要修正",
-  "chat.toolCall.workflow.notRun": "未実行",
-  "chat.toolCall.workflow.truncated": "一部の診断は省略されました。",
-  "chat.toolCall.workflow.noScript": "ワークフロースクリプトが指定されていません。",
-  "chat.toolCall.workflow.graph.truncated":
-    "グラフが大きすぎるため、一部の参加者は省略されました。",
-  "chat.toolCall.workflow.graph.lane.script": "スクリプト",
-  "chat.toolCall.workflow.graph.lane.unresolved": "未解決",
-  "chat.toolCall.workflow.graph.lane.anonymous": "匿名サブエージェント",
-  "chat.toolCall.workflow.graph.lane.anonymousIndexed": "匿名サブエージェント {index}",
-  "chat.toolCall.workflow.graph.card.tasks": "{count} 件のタスク",
-  "chat.toolCall.workflow.graph.card.reads": "{count} 件の読み取り",
-  "chat.toolCall.workflow.graph.status.running": "実行中",
-  "chat.toolCall.workflow.graph.status.done": "完了",
-  "chat.toolCall.workflow.graph.status.failed": "失敗",
-  "chat.toolCall.workflow.graph.status.pending": "保留中",
-  "chat.toolCall.workflow.graph.phase.unphased": "グループなし",
-  "chat.toolCall.workflow.graph.phase.workflow": "ワークフロー",
-  "chat.toolCall.workflow.timeline.rounds": "{count} 回訪問",
-  "chat.toolCall.workflow.timeline.openAgent": "{name}のトランスクリプトを開く",
-  "chat.toolCall.workflow.timeline.openScript": "{phase}のスクリプトのステップを開く",
-  "chat.toolCall.workflow.timeline.roster.done": "{count} 件完了",
-  "chat.toolCall.workflow.timeline.roster.running": "{count} 件実行中",
-  "chat.toolCall.workflow.timeline.roster.failed": "{count} 件失敗",
-  "chat.toolCall.workflow.timeline.roster.pending": "{count} 件保留中",
-  "chat.toolCall.workflow.timeline.roster.more": "ほか {count} 件",
-  "chat.toolCall.workflow.timeline.roster.moreTitle":
-    "ほか {count} 個のサブエージェント · 実行ペインで全員を表示",
-  "chat.toolCall.workflow.timeline.roster.door.list":
-    "ほか {count} 個のサブエージェント · ここに一覧表示",
-  "chat.toolCall.workflow.timeline.roster.door.fold":
-    "ほか {count} 個のサブエージェント · 折りたたむ",
-  // 门后名单末尾的那一行：被淘汰的子代理没有行，差额在这里说明（本仓的轻量 intl 无 ICU 复数）。
-  "chat.toolCall.workflow.timeline.roster.unlisted.one":
-    "一覧にないエージェントがほかに 1 個あります",
-  "chat.toolCall.workflow.timeline.roster.unlisted.many":
-    "一覧にないエージェントがほかに {count} 個あります",
-  "chat.toolCall.workflow.timeline.ledge.earlier": "以前のフェーズ {count} 個（表示範囲外）",
-  "chat.toolCall.workflow.timeline.ledge.later": "以降のフェーズ {count} 個（表示範囲外）",
-  "chat.toolCall.workflow.timeline.scrollbar": "タイムラインのスクロール位置",
-  "chat.toolCall.workflow.card.started": "ワークフローを開始しました",
-  "chat.toolCall.workflow.card.running": "ワークフローを実行中",
-  "chat.toolCall.workflow.card.completed": "ワークフローが完了しました",
-  "chat.toolCall.workflow.card.errored": "ワークフローでエラーが発生しました",
-  "chat.toolCall.workflow.card.stopped": "ワークフローが停止しました",
-  "chat.toolCall.workflow.card.superseded": "ワークフローが置き換えられました",
-  "chat.toolCall.workflow.card.ended": "ワークフローが終了しました",
-  "chat.toolCall.workflow.card.steps": "{done}/{total} ステップ",
-  "chat.toolCall.workflow.card.phase": "{count} フェーズ",
-  "chat.toolCall.workflow.card.phases": "{count} フェーズ",
-  "chat.toolCall.workflow.card.agent": "{count} 個のエージェント",
-  "chat.toolCall.workflow.card.agents": "{count} 個のエージェント",
-  "chat.toolCall.workflow.card.agentWorking": "{count} 個のエージェントが作業中",
-  "chat.toolCall.workflow.card.agentsWorking": "{count} 個のエージェントが作業中",
-  "chat.toolCall.workflow.card.tokens": "{count} トークン",
-  "chat.toolCall.workflow.card.round": "ラウンド {count}",
-  "chat.toolCall.workflow.card.rounds": "{count} ラウンド",
-  "chat.toolCall.workflow.card.artifact": "{count} 個の成果物",
-  "chat.toolCall.workflow.card.artifacts": "{count} 個の成果物",
-  "chat.toolCall.workflow.digest.question": "{count} 件の質問",
-  "chat.toolCall.workflow.digest.questions": "{count} 件の質問",
-  // ── Holes (docs/dynamic-workflow/presentation.md "Holes on the timeline", transcript-and-notifications.md "The hole row's live state") ──
-  "chat.toolCall.workflow.digest.hole": "埋める空欄 {count} 個",
-  "chat.toolCall.workflow.digest.holes": "埋める空欄 {count} 個",
-  "chat.toolCall.workflow.card.hole": "空欄 {count} 個",
-  "chat.toolCall.workflow.card.holes": "空欄 {count} 個",
-  "chat.toolCall.workflow.hole.waiting": "待機中",
-  "chat.toolCall.workflow.hole.head.title": "空欄「{name}」· エージェントが埋めました · {time}",
-  "chat.toolCall.workflow.hole.head.title.untimed": "空欄「{name}」· エージェントが埋めました",
-  "chat.toolCall.workflow.hole.open": "「{name}」の穴埋めを開く",
-  // Kind words of the FillWorkflowHole row (same table as CreateWorkflow / AmendWorkflow).
-  "chat.toolCall.workflow.hole.writing": "空欄を埋めています",
-  "chat.toolCall.workflow.hole.revising": "空欄の記入を修正中",
-  "chat.toolCall.workflow.hole.draft": "空欄の下書き",
-  "chat.toolCall.workflow.hole.awaitingConfirmation": "空欄の記入の確認待ち",
-  "chat.toolCall.workflow.hole.ran": "空欄の記入",
-  "chat.toolCall.workflow.hole.filled": "空欄を埋めました",
-  "chat.toolCall.workflow.hole.phasesAdded": "{count} フェーズ",
-  // The notification row's expanded body.
-  "chat.toolCall.workflow.hole.stands.between":
-    "空欄は「{before}」の後、「{after}」の前にあります。",
-  "chat.toolCall.workflow.hole.stands.after": "空欄は「{before}」の後にあります。",
-  "chat.toolCall.workflow.hole.stands.before": "空欄は「{after}」の前にあります。",
-  "chat.toolCall.workflow.hole.draftPath": "下書き",
-  "chat.toolCall.workflow.hole.waited": "待機中 · {time}",
-  "chat.backgroundResult.workflow.hole.waiting": "ワークフローがコードを待っています",
-  "chat.backgroundResult.workflow.hole.filled": "空欄を埋めました",
-  "chat.backgroundResult.workflow.hole.left": "ワークフローに空欄が残っています",
-  // The run pane.
-  "chat.toolCall.workflow.run.hole.waitingFor": "エージェントが埋めるのを待っています",
-  "chat.toolCall.workflow.run.hole.filledAt": "埋めました · {time}",
-  // The confirmation window.
-  "chat.permission.workflow.hole.title": "この空欄を埋めますか？",
-  "chat.permission.workflow.holes.label": "空欄",
-  "chat.permission.workflow.holes.note":
-    "実行は、エージェントが空欄を埋めるまでその箇所で一時停止します。",
-  // The sidebar run line.
-  "taskList.workflowRun.holeWaiting": "{name} · 待機中",
-  "chat.toolCall.workflow.digest.showAgents": "サブエージェントを表示",
-  "chat.toolCall.workflow.digest.hideAgents": "サブエージェントを非表示",
-  "chat.toolCall.workflow.completion.time": "時間",
-  "chat.toolCall.workflow.completion.tokens": "トークン",
-  "chat.toolCall.workflow.completion.subagents": "サブエージェント",
-  "chat.toolCall.workflow.completion.phases": "フェーズ",
-  "chat.toolCall.workflow.completion.unavailable": "利用できません",
-  "chat.toolCall.workflow.completion.moreArtifacts": "ほか {count} 件",
-  "chat.toolCall.workflow.run.phase.expand": "フェーズ {name}を表示",
-  "chat.toolCall.workflow.run.phase.collapse": "フェーズ {name}を非表示",
-  "chat.workflowLaunch.scope.project": "プロジェクト",
-  "chat.workflowLaunch.scope.global": "グローバル",
-  "chat.workflowLaunch.startedByYou": "ワークフローハブからあなたが開始しました",
-  "chat.workflowLaunch.settingsChangedByYou": "あなたが設定を変更しました",
-  "chat.workflowLaunch.settings.model": "サブエージェントのモデル",
-  "chat.workflowLaunch.settings.limit": "最大同時実行数",
-  "chat.workflowLaunch.settings.sessionModel": "セッションのモデル",
-  "chat.workflowLaunch.settings.defaultLimit": "デフォルト",
-  "chat.workflowLaunch.settings.defaultLimitValue": "デフォルト {n}",
-  // ── 可复用工作流（docs/dynamic-workflow/launch.md）：SaveWorkflow / ListSavedWorkflows
-  // 的聊天卡。overwrite 这个词由保存确认窗共用——同一次保存在两个面上必须同名，
-  // 照 run 卡复用 chat.toolCall.workflow.run.status.* 词汇表的同一条先例。
-  "chat.toolCall.workflow.save.saving": "ワークフローを保存中",
-  "chat.toolCall.workflow.save.saved": "ワークフローを保存しました",
-  "chat.toolCall.workflow.save.overwrite": "上書き",
-  "chat.toolCall.workflow.save.scope.label": "スコープ",
-  "chat.toolCall.workflow.save.scope.project": "プロジェクト",
-  "chat.toolCall.workflow.save.scope.global": "グローバル · すべてのプロジェクトから表示",
-  "chat.toolCall.workflow.save.scope.hidesGlobal":
-    "同じ名前のグローバルワークフローは、このワークフローによって隠されます",
-  "chat.toolCall.workflow.save.scope.hiddenByProject":
-    "このプロジェクトには同じ名前のワークフローがすでにあり、ここではそちらがこのワークフローを隠します",
-  "chat.toolCall.workflow.scope.global": "グローバル",
-  "chat.toolCall.workflow.list.listing": "保存済みのワークフローを一覧表示中",
-  "chat.toolCall.workflow.list.listed": "保存済みのワークフロー",
-  "chat.toolCall.workflow.list.count": "{count} 個のワークフロー",
-  "chat.toolCall.workflow.list.countOne": "{count} 個のワークフロー",
-  "chat.toolCall.workflow.list.empty": "このプロジェクトには保存済みのワークフローがありません",
-  "chat.toolCall.workflow.list.invalid": "{count} 個のファイルを読み取れませんでした",
-  "chat.toolCall.workflow.list.invalidOne": "{count} 個のファイルを読み取れませんでした",
-  "chat.toolCall.workflow.models.listing": "モデルを一覧表示中",
-  "chat.toolCall.workflow.models.listed": "利用可能なモデル",
-  "chat.toolCall.workflow.models.count": "{count} 個のモデル",
-  "chat.toolCall.workflow.models.countOne": "{count} 個のモデル",
-  "chat.toolCall.workflow.models.empty": "このホストにはモデルが構成されていません",
-  "chat.toolCall.workflow.models.provider": "プロバイダー",
-  "chat.toolCall.workflow.models.current": "現在",
-  "chat.toolCall.workflow.models.levels": "思考レベル: {levels}（デフォルト {default}）",
-  "chat.toolCall.workflow.models.levelsNoDefault": "思考レベル: {levels}",
-  "chat.toolCall.workflow.models.noLevels": "思考レベルなし",
-  "chat.toolCall.workflow.models.truncated": "一部のモデルは表示されていません",
 
-  "automations.pageTab.ariaLabel": "オートメーションページ",
-  "automations.pageTab.automation": "オートメーション",
-  "automations.pageTab.workflow": "ワークフロー",
-  "workflows.hub.description":
-    "開いているプロジェクトに保存されたワークフローです。引数を入力して再実行できます。",
-  "workflows.hub.sectionTitle": "保存済みのワークフロー",
-  "workflows.hub.refresh": "更新",
-  "workflows.hub.openSettings": "ワークフローの設定",
-  "workflows.hub.createViaChat": "チャットで作成",
-  "workflows.hub.group.current": "現在",
-  "workflows.hub.global.title": "グローバル",
-  "workflows.hub.global.hint": "すべてのプロジェクトから表示",
-  "workflows.hub.global.empty":
-    "グローバルワークフローはまだありません。ディープリサーチなど、特定のプロジェクトに依存しないフローに適しています。",
-  "workflows.hub.global.unsupported":
-    "現在のエージェントはグローバルワークフローをサポートしていません。",
-  "workflows.hub.global.noLocalRuntime":
-    "ローカルエージェントに接続できなかったため、グローバルワークフローは利用できません。",
-  "workflows.hub.empty.title": "開いているプロジェクトに保存済みのワークフローはまだありません",
-  "workflows.hub.empty.hint":
-    "チャットで LING と一緒にワークフローを設計し、動作したらプロジェクトに保存してもらいましょう。開いていないプロジェクトはここに表示されません。",
-  "workflows.hub.noWorkspace": "ワークスペースを開くと、そのワークフローを表示できます。",
-  "workflows.hub.loadError": "ワークフローを読み取れませんでした: {error}",
-  "workflows.hub.invalid": "{count} 個のファイルを読み取れませんでした",
-  "workflows.hub.invalidOne": "{count} 個のファイルを読み取れませんでした",
-  "workflows.hub.card.run": "実行",
-  "workflows.hub.card.menu": "その他の操作",
-  "workflows.hub.card.open": "詳細を表示",
-  "workflows.hub.card.revise": "チャットで修正",
-  "workflows.hub.card.copyPath": "パスをコピー",
-  "workflows.hub.card.promoteToGlobal": "グローバルに昇格",
-  "workflows.hub.card.moveToProject": "プロジェクトに移動…",
-  "workflows.hub.card.delete": "ワークフローを削除",
-  "workflows.hub.card.argsMore": "+{count}",
-  "workflows.hub.lastRun.never": "未実行",
-  "workflows.hub.lastRun.completed": "完了",
-  "workflows.hub.lastRun.errored": "エラー",
-  "workflows.hub.lastRun.running": "実行中",
-  "workflows.hub.lastRun.stopped": "停止",
-  "workflows.hub.copied": "パスをコピーしました",
-  "workflows.hub.delete.title": "ワークフロー「{name}」を削除しますか？",
-  "workflows.hub.delete.description":
-    "プロジェクトから {path}を削除します。既存の実行記録は保持されます。",
-  "workflows.hub.delete.confirm": "削除",
-  "workflows.hub.deleted": "ワークフロー「{name}」を削除しました",
-  "workflows.hub.deleteFailed": "削除に失敗しました: {reason}",
-  "workflows.hub.promote.failed": "昇格に失敗しました: {reason}",
-  "workflows.hub.move.toast.project": "{project}に移動しました",
-  "workflows.hub.move.targetExists": "移動先に同じ名前のワークフローがすでに存在します",
-  "workflows.hub.move.failed": "移動に失敗しました: {reason}",
-  "workflows.hub.moveDialog.title": "プロジェクトに移動",
-  "workflows.hub.moveDialog.noLocalProject":
-    "このワークフローを移動するには、ローカルプロジェクトを開いてください",
-  "workflows.hub.moveDialog.submit": "移動",
-  "workflows.hub.launch.title": "{name}を実行",
-  "workflows.hub.launch.target": "実行先",
-  "workflows.hub.launch.noLocalProject":
-    "このワークフローを実行するには、ローカルプロジェクトを開いてください",
-  "workflows.hub.launch.required": "必須",
-  "workflows.hub.launch.scope.project": "プロジェクト",
-  "workflows.hub.launch.scope.global": "グローバル",
-  "workflows.hub.launch.note": "{project}の新しいセッションですぐに開始します",
-  "workflows.hub.launch.cancel": "キャンセル",
-  "workflows.hub.launch.submit": "実行",
-  "workflows.hub.launch.error.required": "必須",
-  "workflows.hub.launch.error.invalid_number": "数値を入力してください",
-  "workflows.hub.launch.error.invalid_json": "有効な JSON ではありません",
-  "workflows.hub.launch.error.invalid_name": "ワークフロー名が無効です",
-  "workflows.hub.launch.error.not_found": "このワークフローが見つかりませんでした",
-  "workflows.hub.launch.error.invalid_args": "一部の引数が無効です",
-  "workflows.hub.launch.error.compile_failed": "ワークフロースクリプトをコンパイルできませんでした",
-  "workflows.hub.launch.error.session_busy": "セッションが使用中です。もう一度お試しください",
-  "workflows.hub.launch.error.start_failed": "ワークフローを開始できませんでした",
-  "workflows.hub.launch.error.unsupported":
-    "現在のエージェントはワークフローの直接実行をサポートしていません",
-  "workflows.hub.launch.error.generic": "ワークフローを開始できませんでした",
-  "workflows.hub.detail.tab.definition": "定義",
-  "workflows.hub.detail.tab.history": "実行履歴",
-  "workflows.hub.detail.projectColumn": "プロジェクト",
-  "workflows.hub.detail.copyPath": "パスをコピー",
-  "workflows.hub.detail.run": "実行",
-  "workflows.hub.detail.basics": "基本情報",
-  "workflows.hub.detail.description": "説明",
-  "workflows.hub.detail.whenToUse": "使用するタイミング",
-  "workflows.hub.detail.whenToUse.help":
-    "LING 向けのルーティングのヒントです。このワークフローが適しているのはどんなときかを記述します。",
-  "workflows.hub.detail.args": "引数",
-  "workflows.hub.detail.args.name": "名前",
-  "workflows.hub.detail.args.type": "型",
-  "workflows.hub.detail.args.required": "必須",
-  "workflows.hub.detail.args.default": "デフォルト",
-  "workflows.hub.detail.args.description": "説明",
-  "workflows.hub.detail.args.add": "引数を追加",
-  "workflows.hub.detail.args.remove": "引数を削除",
-  "workflows.hub.detail.args.error.empty_name": "引数には名前が必要です",
-  "workflows.hub.detail.args.error.duplicate_name": "引数名が重複しています",
-  "workflows.hub.detail.args.error.invalid_default": "デフォルト値が型と一致しません",
-  "workflows.hub.detail.meta.note":
-    "変更されるのはファイル先頭のメタデータのみで、スクリプト本体はそのまま保持されます。",
-  "workflows.hub.detail.meta.discard": "変更を破棄",
-  "workflows.hub.detail.meta.save": "メタデータを保存",
-  "workflows.hub.detail.meta.saved": "メタデータを保存しました",
-  "workflows.hub.detail.meta.saveFailed": "保存に失敗しました: {reason}",
-  "workflows.hub.detail.meta.descriptionRequired": "説明は必須です",
-  "workflows.hub.detail.script": "スクリプト",
-  "workflows.hub.detail.script.note":
-    "スクリプトは読み取り専用です。変更するには、チャットで LING と一緒に修正し、新しいバージョンを保存してください。",
-  "workflows.hub.detail.script.copy": "スクリプトをコピー",
-  "workflows.hub.detail.loadError": "このワークフローを読み取れませんでした: {reason}",
-  "workflows.hub.detail.notFound": "このワークフローはプロジェクト内に存在しなくなりました。",
-  "workflows.hub.history.empty": "まだ実行されていません。",
-  "workflows.hub.history.open": "実行を開く",
-  "workflows.hub.history.note":
-    "実行記録はこのプロジェクトのワークフロージャーナルから取得され、再起動後も保持されます。「実行を開く」を選ぶと、その実行を開始したチャットに戻り、実行の詳細が開きます。",
-  "workflows.hub.history.tokens": "{tokens} トークン",
-  "workflows.hub.artifacts.latest": "最新の成果物",
-  "workflows.hub.reason.invalid_name": "名前が無効です",
-  "workflows.hub.reason.not_found": "ファイルが見つかりません",
-  "workflows.hub.reason.parse_error": "ファイル先頭のメタデータを解析できませんでした",
-  "workflows.hub.reason.read_error": "ファイルを読み取れませんでした",
-  "workflows.hub.time.duration.seconds": "{seconds}秒",
-  "workflows.hub.time.duration.minutes": "{minutes}分 {seconds}秒",
+  // 门后名单末尾的那一行：被淘汰的子代理没有行，差额在这里说明（本仓的轻量 intl 无 ICU 复数）。
+
+  // The notification row's expanded body.
+
+  // The run pane.
+
+  // The confirmation window.
+
+  // The sidebar run line.
+
   // ── Observation tool cards  ──
-  "chat.toolCall.workflow.getRun.fetching": "ワークフローの状態を確認中",
-  "chat.toolCall.workflow.getRun.runningNodes": "実行中のノード {count} 個",
-  "chat.toolCall.workflow.getRun.fetched": "ワークフローの状態",
-  "chat.toolCall.workflow.getRun.nodesLine":
-    "{observed} ノード · {done} 完了 · {running} 実行中 · {failed} 失敗",
-  "chat.toolCall.workflow.getRun.section.actors": "サブエージェント",
-  "chat.toolCall.workflow.getRun.section.logTail": "ログ",
-  "chat.toolCall.workflow.getRun.section.result": "結果",
-  "chat.toolCall.workflow.getRun.section.error": "エラー",
-  "chat.toolCall.workflow.getRun.logEmpty": "ログはまだありません",
-  "chat.toolCall.workflow.getRun.interruptedHint":
-    "このセッションでは、この実行がまだ動作中か確認できません。中断された可能性があります。",
-  "chat.toolCall.workflow.getRun.age": "{age}前",
-  "chat.toolCall.workflow.getRun.truncated": "一部の行はこのカードに表示されていません。",
-  "chat.toolCall.workflow.getRun.questionsUnknown":
-    "このセッションでは、この実行の保留中の質問を確認できません。実行を再開すると、サブエージェントが必要としている質問が再度行われます。",
-  "chat.toolCall.workflow.getRun.phase.state.done": "完了",
-  "chat.toolCall.workflow.getRun.phase.state.current": "現在",
-  "chat.toolCall.workflow.getRun.phase.state.ahead": "今後",
-  "chat.toolCall.workflow.getRun.phase.state.unfinished": "未完了",
-  "chat.toolCall.workflow.getRun.phase.rounds": "{count} ラウンド",
-  "chat.toolCall.workflow.getRun.phase.roundsOne": "{count} ラウンド",
-  "chat.toolCall.workflow.getRun.phase.settled": "{count} 件確定",
-  "chat.toolCall.workflow.getRun.phase.running": "{count} 件実行中",
-  "chat.toolCall.workflow.getRun.phase.unfinished": "{count} 件未完了",
-  "chat.toolCall.workflow.getRun.phase.soFar": "これまで {duration}",
-  "chat.toolCall.workflow.getRun.subagent.state.idle": "アイドル",
-  "chat.toolCall.workflow.getRun.subagent.state.executing": "実行中",
-  "chat.toolCall.workflow.getRun.subagent.state.waiting": "待機中",
-  "chat.toolCall.workflow.getRun.subagent.state.parked": "停留中",
-  "chat.toolCall.workflow.getRun.subagent.state.done": "完了",
-  "chat.toolCall.workflow.getRun.subagent.state.failed": "失敗",
-  "chat.toolCall.workflow.getRun.subagent.state.unfinished": "未完了",
-  "chat.toolCall.workflow.getRun.subagent.phase": "フェーズ {name}",
-  "chat.toolCall.workflow.getRun.subagent.parkedOn": "質問 {qid}で停留中",
-  "chat.toolCall.workflow.getRun.subagent.waitingSlot": "スロット待ち",
-  "chat.toolCall.workflow.getRun.subagent.waitingBackoff": "バックオフ中",
-  "chat.toolCall.workflow.getRun.subagent.waitedFor": "{age} 間",
-  "chat.toolCall.workflow.getRun.subagent.retryIn": "{duration} 後に再試行",
-  "chat.toolCall.workflow.getRun.subagent.inFlightAtStop": "停止時に処理中でした",
-  "chat.toolCall.workflow.getRun.subagent.onStep": "このステップで {age}",
-  "chat.toolCall.workflow.getRun.subagent.turn": "ターン {count}",
-  "chat.toolCall.workflow.getRun.subagent.toolCalls": "ツール呼び出し {count} 回",
-  "chat.toolCall.workflow.getRun.subagent.toolCallsOne": "ツール呼び出し {count} 回",
-  "chat.toolCall.workflow.getRun.subagent.lastTool": "最後: {name}",
-  "chat.toolCall.workflow.getRun.subagent.steps": "{count} ステップ",
-  "chat.toolCall.workflow.getRun.subagent.stepsOne": "{count} ステップ",
-  "chat.toolCall.workflow.getRun.subagent.stepsFailed": "{count} 件失敗",
-  "chat.toolCall.workflow.getRun.subagent.task": "タスク: {task}",
-  "chat.toolCall.workflow.getRun.health.lastProgress": "最後の進捗は {age}前",
-  "chat.toolCall.workflow.getRun.health.concurrency": "同時実行数 {effective}/{cap}",
-  "chat.toolCall.workflow.getRun.health.concurrencySince": "{age}前から",
-  "chat.toolCall.workflow.getRun.health.stalled": "{age}前から停滞中",
-  "chat.toolCall.workflow.getRun.health.stalledNoClock": "停滞中",
-  "chat.toolCall.workflow.getRun.health.notStalled": "停滞なし",
-  "chat.toolCall.workflow.getRun.health.failures": "{count} 回連続で失敗",
-  "chat.toolCall.workflow.getRun.health.failuresOne": "{count} 回連続で失敗",
-  "chat.toolCall.workflow.getRun.health.cachedSteps": "キャッシュ済みステップ {count} 個",
-  "chat.toolCall.workflow.getRun.health.cachedStepsOne": "キャッシュ済みステップ {count} 個",
-  "chat.toolCall.workflow.getRun.health.leftover":
-    "以下の実行中と表示されている {count} 個のステップは、終了したプロセスの残りであり、実際に動作しているものではありません。",
-  "chat.toolCall.workflow.getRun.health.leftoverOne":
-    "以下の実行中と表示されているステップは、終了したプロセスの残りであり、実際に動作しているものではありません。",
-  "chat.toolCall.workflow.resumeRun.resuming": "ワークフローの実行を再開中",
-  "chat.toolCall.workflow.resumeRun.label": "ワークフローの実行を再開しました",
-  "chat.toolCall.workflow.resumeRun.inBackground": "バックグラウンドで実行中",
-  "chat.toolCall.workflow.resumeRun.hint":
-    "実行は同じ実行 ID で継続されます。完了したステップはジャーナルから再生され、未完了のステップは再度ディスパッチされます。最終出力を含む完了通知が届きます。",
-  "chat.toolCall.workflow.listRuns.listing": "ワークフローの実行を一覧表示中",
-  "chat.toolCall.workflow.listRuns.listed": "ワークフローの実行",
-  "chat.toolCall.workflow.listRuns.count": "{count} 件の実行",
-  "chat.toolCall.workflow.listRuns.countOne": "{count} 件の実行",
-  "chat.toolCall.workflow.listRuns.empty": "ワークフローの実行はまだありません",
-  "chat.toolCall.workflow.listRuns.truncated": "最新の実行のみ表示しています",
-  "chat.toolCall.workflow.listRuns.ownSession": "このセッション",
-  "chat.toolCall.workflow.listRuns.interrupted": "中断された可能性あり",
-  "chat.toolCall.workflow.snippet.validating": "ワークフロースニペットを実行中",
-  "chat.toolCall.workflow.snippet.ran": "ワークフロースニペット",
-  "chat.toolCall.workflow.snippet.passed": "PASS",
-  "chat.toolCall.workflow.snippet.section.code": "コード",
-  "chat.toolCall.workflow.snippet.section.logs": "ログ",
-  "chat.toolCall.workflow.snippet.section.response": "戻り値",
-  "chat.toolCall.workflow.snippet.logsEmpty": "ログはありません",
-  "chat.backgroundResult.workflow.completed": "ワークフローが完了しました",
-  "chat.backgroundResult.workflow.errored": "ワークフローでエラーが発生しました",
-  "chat.backgroundResult.workflow.stopped": "ワークフローが停止しました",
+
   // run 级停滞通知：run 还在跑，只是没有进展。
-  "chat.backgroundResult.workflow.stall": "ワークフローがモデルを待っています",
-  "chat.backgroundResult.workflow.stall.body":
-    "この実行では {minutes} 分間、モデルリクエストが 1 件も成功していません。実行は継続中で、バックオフしながら再試行しています。不要であれば実行カードから停止してください。",
-  "chat.backgroundResult.workflow.stall.reason": "再試行の理由",
-  "chat.backgroundResult.workflow.stall.cap": "最大同時実行数",
+
   // 主代理闲着、run 还欠着决定时的提醒：计数词复用 digest.question(s) / card.hole(s)。
-  "chat.backgroundResult.workflow.blocked": "ワークフローがエージェントを待っています",
-  "chat.backgroundResult.workflow.blocked.openFor": "{minutes} 分間未対応",
-  "chat.backgroundResult.workflow.waiting": "サブエージェントが回答を待っています",
-  "chat.backgroundResult.workflow.answered": "サブエージェントの質問に回答しました",
-  "chat.backgroundResult.workflow.asked": "サブエージェントが質問しました",
-  "chat.backgroundResult.workflow.artifacts.more": "+{count}",
-  // ── Escalation tool cards ──
-  // escalate：子代理把阻塞问题升级给主代理，停驻等答案。asking 相可能持续很久，措辞要平静。
-  "chat.toolCall.workflow.escalate.asking": "メインエージェントに質問中",
-  "chat.toolCall.workflow.escalate.asked": "メインエージェントに質問しました",
-  "chat.toolCall.workflow.escalate.question": "質問",
-  "chat.toolCall.workflow.escalate.context": "コンテキスト",
-  "chat.toolCall.workflow.escalate.answer": "回答",
-  "chat.toolCall.workflow.escalate.fallbackName": "質問",
-  "chat.toolCall.workflow.resolveQuestion.answering": "質問に回答中",
-  "chat.toolCall.workflow.resolveQuestion.answered": "質問に回答しました",
-  "chat.toolCall.workflow.resolveQuestion.questionId": "質問 ID",
-  "chat.toolCall.workflow.resolveQuestion.answer": "回答",
-  "chat.toolCall.workflow.resolveQuestion.outcome": "結果",
-  "chat.toolCall.workflow.resolveQuestion.fallbackName": "回答",
-  "chat.toolCall.workflow.openRunDetails": "実行の詳細を開く",
-  "chat.toolCall.workflow.run.status.pending": "保留中",
-  "chat.toolCall.workflow.run.status.running": "実行中",
-  "chat.toolCall.workflow.run.status.completed": "完了",
-  "chat.toolCall.workflow.run.status.errored": "エラー",
-  "chat.toolCall.workflow.run.status.stopped": "停止",
+
   // stopped 的原因词，跟在状态词后。
-  "chat.toolCall.workflow.run.stopReason.user": "あなたによる",
-  "chat.toolCall.workflow.run.stopReason.model": "エージェントによる",
-  "chat.toolCall.workflow.run.stopReason.provider": "モデルエラー",
-  "chat.toolCall.workflow.run.stopReason.interrupted": "プロセス終了",
-  "chat.toolCall.workflow.run.stopReason.superseded": "置き換え済み",
-  "chat.toolCall.workflow.run.resumable": "再開可能",
-  "chat.toolCall.workflow.run.amends": "変更対象の実行",
-  "chat.toolCall.workflow.run.supersededBy": "置き換え先の実行",
-  "chat.toolCall.workflow.run.outcome.ok": "ok",
-  "chat.toolCall.workflow.run.outcome.failed": "失敗",
-  "chat.toolCall.workflow.run.outcome.cancelled": "キャンセル",
-  "chat.toolCall.workflow.run.usage.label": "使用量",
-  "chat.toolCall.workflow.run.usage.tokens": "{tokens} トークン",
-  "chat.toolCall.workflow.run.usage.value": "{tokens} トークン · {steps} ステップ",
-  // 实例表撞界后卡与详情页各有的那一句：停的是每一步的**详情**，不是 run，
-  // 它上面那些计数已经把表外的实例算进来了（docs/dynamic-workflow/presentation.md）。
-  "chat.toolCall.workflow.run.truncated": "{total} ステップ中 {shown} ステップの詳細を表示",
-  "chat.toolCall.workflow.run.cancel": "実行を停止",
-  "chat.toolCall.workflow.run.cancelling": "停止中…",
-  "chat.toolCall.workflow.run.cancelDisabled": "停止できるのは実行中のワークフローのみです。",
-  "chat.toolCall.workflow.run.stopHint": "後で再開できます。完了したステップは保持されます。",
-  "chat.toolCall.workflow.run.rejection.cancel.not_found":
-    "この実行はこのエージェントで実行されていないため、何も停止されませんでした。",
-  "chat.toolCall.workflow.run.rejection.cancel.not_running":
-    "この実行はすでに終了しているため、何も停止されませんでした。",
-  "chat.toolCall.workflow.run.rejection.cancel.cancel_not_supported":
-    "この実行はここから停止できません。",
-  "chat.toolCall.workflow.run.rejection.cancel.unsupported":
-    "このエージェントはワークフローの実行を停止できません。",
-  "chat.toolCall.workflow.run.rejection.cancel.generic": "実行を停止できませんでした（{code}）。",
-  "chat.toolCall.workflow.run.rejection.resume.compile_failed":
-    "保存されたスクリプトは、このバージョンのワークフローファサードではコンパイルできなくなっています。再開する代わりに、エージェントにワークフローの変更を依頼してください。",
-  "chat.toolCall.workflow.run.rejection.resume.not_found":
-    "この実行はこのセッションのジャーナルにありません。",
-  "chat.toolCall.workflow.run.rejection.resume.not_resumable":
-    "再開できるのは停止した実行のみです。",
-  "chat.toolCall.workflow.run.rejection.resume.superseded":
-    "変更後の実行がこの実行を置き換えました。代わりに後続の実行を開いてください。",
-  "chat.toolCall.workflow.run.rejection.resume.already_running": "この実行はすでに処理中です。",
-  "chat.toolCall.workflow.run.rejection.resume.script_missing":
-    "この実行には再実行用に保存されたスクリプトがありません。",
-  "chat.toolCall.workflow.run.rejection.resume.script_mismatch":
-    "保存されたスクリプトが記録されたハッシュと一致しなくなっています。",
-  "chat.toolCall.workflow.run.rejection.resume.unsupported":
-    "このエージェントはワークフローの実行を再開できません。",
-  "chat.toolCall.workflow.run.rejection.resume.generic": "実行を再開できませんでした（{code}）。",
-  "chat.toolCall.workflow.run.resume": "実行を再開",
-  "chat.toolCall.workflow.run.resumeHint":
-    "停止した箇所から続行します。完了したステップは再利用され、中断されたステップは再実行されます。",
-  // 「配置」弹层（docs/dynamic-workflow/presentation.md「The settings popover」）：改子代理模型与最大并发数，
-  // 应用即一次 GUI 修订（新 run 接着跑，旧 run 停下，已完成的步骤作缓存带过去）。
-  // 完成卡与 run 侧板上的「保存 / 再次运行」（docs/dynamic-workflow/transcript-and-notifications.md
-  // 「Saving the run, and running it again」）。两条路：交给 Ling 提炼，或按原样直接写下去。
-  "chat.toolCall.workflow.saveRun.action": "保存",
-  "chat.toolCall.workflow.saveRun.runAgain": "再実行",
-  "chat.toolCall.workflow.saveRun.starting": "開始中…",
-  "chat.toolCall.workflow.saveRun.chip": "保存済み",
-  "chat.toolCall.workflow.saveRun.chip.hint": "ワークフローハブで表示",
-  "chat.toolCall.workflow.saveRun.announce.project": "プロジェクトに保存しました",
-  "chat.toolCall.workflow.saveRun.announce.global": "グローバルワークフローとして保存しました",
-  "chat.toolCall.workflow.saveRun.title": "ワークフローを保存",
-  "chat.toolCall.workflow.saveRun.lead": "LING に改善して保存してもらう",
-  "chat.toolCall.workflow.saveRun.lead.hint":
-    "LING が再利用可能なワークフローを抽出し、確認を求めます。",
-  "chat.toolCall.workflow.saveRun.lead.sending": "LING に渡しました…",
-  "chat.toolCall.workflow.saveRun.lead.unsupported": "このエージェントは直接保存できません。",
-  "chat.toolCall.workflow.saveRun.or": "またはそのまま保存",
-  "chat.toolCall.workflow.saveRun.name": "名前",
-  "chat.toolCall.workflow.saveRun.name.placeholder": "pr-layered-review",
-  "chat.toolCall.workflow.saveRun.name.helper": "英字、数字、- _ . のみ、最大 64 文字",
-  "chat.toolCall.workflow.saveRun.name.invalid": "英字、数字、- _ . のみ使用できます",
-  "chat.toolCall.workflow.saveRun.scope.remoteOnly":
-    "リモートプロジェクトはプロジェクト内にのみ保存できます。",
-  "chat.toolCall.workflow.saveRun.description": "説明",
-  "chat.toolCall.workflow.saveRun.description.helper":
-    "使用するタイミングと引数は、後でワークフローハブで追加できます。",
-  "chat.toolCall.workflow.saveRun.consequence":
-    "{path}に書き込みます。以後は「オートメーション › ワークフロー」から名前を指定して再実行できます。",
-  "chat.toolCall.workflow.saveRun.overwrite":
-    "このプロジェクトには同じ名前のワークフローがすでにあり、保存すると上書きされます。その実行記録は保持されます。",
-  "chat.toolCall.workflow.saveRun.shadowing": "{text}。",
-  "chat.toolCall.workflow.saveRun.submit": "そのまま保存",
-  "chat.toolCall.workflow.saveRun.submit.overwrite": "上書きしてそのまま保存",
-  "chat.toolCall.workflow.saveRun.submit.saving": "保存中…",
-  "chat.toolCall.workflow.saveRun.error.invalid_name": "英字、数字、- _ . のみ使用できます",
-  "chat.toolCall.workflow.saveRun.error.run_not_found":
-    "この実行の記録がここにないため、直接保存できません。",
-  "chat.toolCall.workflow.saveRun.error.script_missing":
-    "この実行はスクリプトを保持していないため、上の方法を使用してください。",
-  "chat.toolCall.workflow.saveRun.error.target_exists":
-    "同じ名前のワークフローが存在します。上書きを確認してから、もう一度保存してください。",
-  "chat.toolCall.workflow.saveRun.error.compile_failed":
-    "スクリプトが型チェックに通らなかったため、何も書き込まれませんでした。",
-  "chat.toolCall.workflow.saveRun.error.write_error":
-    "書き込みに失敗したため、何も保存されませんでした。",
-  "chat.toolCall.workflow.saveRun.error.generic": "保存に失敗しました。",
-  "chat.toolCall.workflow.run.configure": "構成",
-  "chat.toolCall.workflow.run.settings.title": "ワークフローを構成",
-  "chat.toolCall.workflow.run.settings.model": "サブエージェントのモデル",
-  "chat.toolCall.workflow.run.settings.model.session": "セッションのモデル",
-  "chat.toolCall.workflow.run.settings.model.sessionFallback": "セッションのモデル",
-  "chat.toolCall.workflow.run.settings.model.unavailable": "利用不可",
-  "chat.toolCall.workflow.run.settings.model.noCatalog":
-    "このエージェントにはモデルカタログがないため、サブエージェントはセッションのモデルを使い続けます。",
-  "chat.toolCall.workflow.run.settings.limit": "最大同時実行数",
-  "chat.toolCall.workflow.run.settings.limit.default": "デフォルト {n}",
-  "chat.toolCall.workflow.run.settings.limit.atDefault": "= デフォルト",
-  "chat.toolCall.workflow.run.settings.limit.decrease": "最大同時実行数を下げる",
-  "chat.toolCall.workflow.run.settings.limit.increase": "最大同時実行数を上げる",
-  "chat.toolCall.workflow.run.settings.consequence.running":
-    "この実行を停止し、この設定で新しい実行を開始します。完了したステップは保持されます。",
-  "chat.toolCall.workflow.run.settings.consequence.pending":
-    "この設定で新しい実行を開始します。この実行はまだどのステップも開始していません。",
-  "chat.toolCall.workflow.run.settings.consequence.stopped":
-    "この設定で新しい実行として続行します。完了したステップは保持されます。",
-  "chat.toolCall.workflow.run.settings.consequence.errored":
-    "この設定で新しい実行として再試行します。完了したステップは保持されます。",
-  // 只改并发上限、而且运行正在跑：就地生效（docs/dynamic-workflow/concurrency.md）。
-  "chat.toolCall.workflow.run.settings.consequence.concurrencyLive":
-    "この実行にすぐ適用されます。新しい実行は開始されません。",
-  "chat.toolCall.workflow.run.settings.apply": "適用",
-  "chat.toolCall.workflow.run.settings.applying": "適用中…",
-  "chat.toolCall.workflow.run.settings.rejection.not_found":
-    "この実行はこの会話の記録にありません。",
-  "chat.toolCall.workflow.run.settings.rejection.not_configurable":
-    "この実行はもう構成できません。",
-  "chat.toolCall.workflow.run.settings.rejection.unchanged": "これは実行の現在の設定です。",
-  "chat.toolCall.workflow.run.settings.rejection.script_missing":
-    "この実行には保存されたスクリプトがないため、ここで設定を変更できません。",
-  "chat.toolCall.workflow.run.settings.rejection.model_unavailable":
-    "そのモデルは現在このエージェントで利用できません。",
-  "chat.toolCall.workflow.run.settings.rejection.compile_failed":
-    "保存されたスクリプトは、このバージョンのワークフローファサードではコンパイルできなくなっています。エージェントにワークフローの変更を依頼してください。",
-  "chat.toolCall.workflow.run.settings.rejection.missing_boundaries":
-    "この実行の記録は古すぎるため、完了した作業を引き継げません。",
-  "chat.toolCall.workflow.run.settings.rejection.start_failed":
-    "新しい実行を開始できませんでした（{message}）。",
-  "chat.toolCall.workflow.run.settings.rejection.unsupported":
-    "このエージェントはここからワークフローの設定を変更できません。",
-  "chat.toolCall.workflow.run.settings.rejection.generic": "設定を変更できませんでした（{code}）。",
-  "chat.toolCall.workflow.settingsChange.kind": "設定を変更しました",
-  "chat.toolCall.workflow.settingsChange.model": "サブエージェントは {model}を使用",
-  "chat.toolCall.workflow.settingsChange.modelSession":
-    "サブエージェントはセッションのモデルに戻りました",
-  "chat.toolCall.workflow.settingsChange.limit": "同時に最大 {n} 個",
-  "chat.toolCall.workflow.settingsChange.limitDefault": "上限をデフォルトに戻しました",
-  "chat.toolCall.workflow.run.result.title": "結果",
-  "chat.toolCall.workflow.run.result.completedHint":
-    "この実行は完了しました。結果はバックグラウンド結果メッセージとして会話に届けられました。",
-  "chat.toolCall.workflow.run.result.erroredTitle": "実行でエラーが発生しました",
-  "chat.toolCall.workflow.run.result.stoppedTitle": "実行が停止しました",
-  "chat.toolCall.workflow.run.result.noError": "エラーの詳細は記録されていません。",
-  "chat.toolCall.workflow.run.artifacts.title": "成果物",
-  "chat.toolCall.workflow.run.artifacts.expand": "成果物を表示",
-  "chat.toolCall.workflow.run.artifacts.collapse": "成果物を非表示",
-  "chat.toolCall.workflow.run.artifacts.kind.file": "ファイル",
-  "chat.toolCall.workflow.run.artifacts.kind.markdown": "ドキュメント",
-  "chat.toolCall.workflow.run.artifacts.kind.chart": "グラフ",
-  "chat.toolCall.workflow.run.artifacts.kind.table": "テーブル",
-  "chat.toolCall.workflow.run.artifacts.kind.metrics": "メトリクス",
-  "chat.toolCall.workflow.run.artifacts.kind.board": "ボード",
-  "chat.toolCall.workflow.run.artifacts.version": "v{version}",
-  "chat.toolCall.workflow.run.artifacts.versionTail": "v{version}",
-  "chat.toolCall.workflow.run.artifacts.versionOf": "v{version} / {total}",
-  "chat.toolCall.workflow.run.artifacts.previousVersion": "前のバージョン",
-  "chat.toolCall.workflow.run.artifacts.nextVersion": "次のバージョン",
-  "chat.toolCall.workflow.run.artifacts.open": "成果物を開く",
+
   // 动作。「下载」（存到用户挑的位置）仍缺席；「作为文件打开」
   // 落的是宿主 ~/.ling/tmp 下的副本，不是用户挑的位置。
-  "chat.toolCall.workflow.run.artifacts.reveal": "ワークスペースで表示",
-  "chat.toolCall.workflow.run.artifacts.copy": "コピー",
-  "chat.toolCall.workflow.run.artifacts.copied": "コピーしました",
-  "chat.toolCall.workflow.run.artifacts.openAsFile": "ファイルとして開く",
-  "chat.toolCall.workflow.run.artifacts.openAsFileFailed":
-    "この成果物をファイルとして開けませんでした",
-  "chat.toolCall.workflow.run.artifacts.openInBrowser": "ブラウザで開く",
-  "chat.toolCall.workflow.run.artifacts.openInBrowserNote":
-    "このバージョンに固定された内容ではなく、ワークスペース内のコピーを開きます。",
-  "chat.toolCall.workflow.run.artifacts.localOnly":
-    "プレビューはローカルワークスペースでのみ利用できます。",
-  "chat.toolCall.workflow.run.artifacts.loading": "成果物を読み込み中…",
-  "chat.toolCall.workflow.run.artifacts.missing": "この成果物は利用できなくなりました。",
-  "chat.toolCall.workflow.run.artifacts.loadError": "この成果物の読み込みに失敗しました。",
-  "chat.toolCall.workflow.run.artifacts.unsupported":
-    "このファイル形式はプレビューできません。ワークスペースでは引き続き利用できます。",
-  "chat.toolCall.workflow.run.artifacts.presetInvalid":
-    "このダッシュボード定義はレンダリングできません。",
-  "chat.toolCall.workflow.run.artifacts.unavailable": "この会話では成果物の詳細を利用できません。",
-  "chat.toolCall.workflow.run.artifacts.preset.otherColumn": "その他",
-  "chat.toolCall.workflow.run.artifacts.preset.empty": "データはまだありません",
-  "chat.toolCall.workflow.run.artifacts.preset.items": "{count} 項目",
+
   // 待答问题区（升级问答）：actor 停驻在自己那次 ask 里等
   // 主代理回话。只读——应答者是主代理，不是用户，所以文案不能读起来像在请用户作答。
-  "chat.toolCall.workflow.run.questions.title": "回答を待っています",
-  "chat.toolCall.workflow.run.graph.unavailable":
-    "ワークフローのグラフは、この会話の表示可能な履歴にありません。",
-  "chat.toolCall.workflow.run.untracked.title": "ライブ追跡は終了しました",
-  "chat.toolCall.workflow.run.untracked.body":
-    "この実行は、ライブ状態を保持する最新の実行の範囲外です。記録は引き続き完全な状態で残っています。",
-  "chat.toolCall.workflow.script.title": "スクリプト",
-  "chat.toolCall.workflow.script.notStarted.title": "スクリプトはまだ何も実行していません",
-  "chat.toolCall.workflow.script.notStarted.body":
-    "スクリプトがプロジェクトにアクセスすると、読み取り、検索、コマンドがすぐにここに表示されます。",
-  "chat.toolCall.workflow.script.summary.phases": "{count} フェーズ",
-  "chat.toolCall.workflow.script.summary.phases.one": "1 フェーズ",
-  "chat.toolCall.workflow.script.summary.steps": "{count} ステップ",
-  "chat.toolCall.workflow.script.summary.steps.one": "1 ステップ",
-  "chat.toolCall.workflow.script.verb.read": "読み取り",
-  "chat.toolCall.workflow.script.verb.searched": "検索",
-  "chat.toolCall.workflow.script.search.in": "対象:",
-  "chat.toolCall.workflow.script.startedAgo": "{ago}前に開始",
-  "chat.toolCall.workflow.script.now": "現在",
-  "chat.toolCall.workflow.script.result.more": "… ほか {count} 件",
-  "chat.toolCall.workflow.script.unavailable":
-    "このセッションではスクリプトのステップを表示できません。表示するには CLI を更新してください。",
-  "chat.toolCall.workflow.script.loadFailed": "スクリプトのステップを読み込めませんでした: {error}",
-  "chat.toolCall.workflow.script.listTruncated": "最初の {count} ステップのみ表示しています。",
-  "chat.toolCall.workflow.script.kind.step": "ステップ",
-  "chat.toolCall.workflow.script.status.exit": "終了コード {code}",
-  "chat.toolCall.workflow.script.status.timedOut": "タイムアウト",
-  "chat.toolCall.workflow.script.status.replayed": "再生",
-  "chat.toolCall.workflow.script.status.replayedHint":
-    "以前の実行のジャーナルから再生されました。コマンドは再実行されていません。",
-  "chat.toolCall.workflow.script.result.files": "{count} 個のファイル",
-  "chat.toolCall.workflow.script.result.matches": "{count} 件の一致",
-  "chat.toolCall.workflow.script.result.lines": "{count} 行",
-  "chat.toolCall.workflow.script.result.empty": "一致するものはありません。",
-  "chat.toolCall.workflow.script.result.loading": "読み込み中…",
-  "chat.toolCall.workflow.script.result.loadFailed": "結果を読み込めませんでした: {error}",
-  "chat.toolCall.workflow.script.result.truncated":
-    "{total} 件中最初の {shown} 件を表示しています。完全な結果はジャーナルに残っています。",
-  "chat.toolCall.workflow.script.result.stderr": "stderr",
-  "chat.toolCall.workflow.script.args.truncated": "引数はジャーナルに記録する前に短縮されました。",
-  "chat.toolCall.workflow.run.actor.notStarted.title": "未開始",
-  "chat.toolCall.workflow.run.actor.notStarted.body":
-    "このサブエージェントにはまだ何も依頼されていません。最初のステップがディスパッチされると、ここにトランスクリプトが表示されます。",
-  "chat.toolCall.workflow.run.event.runStarted": "実行を開始",
-  "chat.toolCall.workflow.run.event.actorCreated": "サブエージェントを作成",
-  "chat.toolCall.workflow.run.event.nodeQueued": "キューに追加",
-  "chat.toolCall.workflow.run.event.nodeDispatched": "ディスパッチ",
-  "chat.toolCall.workflow.run.event.nodeRepairing": "修復中（試行 {attempt}）",
-  "chat.toolCall.workflow.run.event.nodeNudged": "催促",
-  "chat.toolCall.workflow.run.event.nodeSettled": "確定 · {outcome}",
-  "chat.toolCall.workflow.run.event.nodeSettledCached": "確定 · {outcome}（キャッシュ）",
-  "chat.toolCall.workflow.run.event.usageUpdated": "使用量を更新",
-  "chat.toolCall.workflow.run.event.log": "ログ",
+
   // amend-resume: the first workspace write closed the predecessor cache; later steps run live.
-  "chat.toolCall.workflow.run.event.importCacheClosed":
-    "ワークスペースへの書き込みによりキャッシュがクローズされました",
-  "chat.toolCall.workflow.run.event.report": "報告",
-  "chat.toolCall.workflow.run.event.phaseEntered": "フェーズに入りました",
-  "chat.toolCall.workflow.run.event.escalationRaised": "メインエージェントに質問",
-  "chat.toolCall.workflow.run.event.escalationResolved": "回答済み",
-  "chat.toolCall.workflow.run.event.runSettled": "実行が確定 · {status}",
-  "chat.toolCall.workflow.run.event.unknown": "{type}",
-  "chat.toolCall.workflow.run.event.nodeWaitingSlot": "スロット待ち",
-  "chat.toolCall.workflow.run.event.nodeWaitingBackoff":
-    "プロバイダーを待機中（{reason}）· {seconds}秒後に再試行",
-  "chat.toolCall.workflow.run.event.nodeExecuting": "リクエストを送信しました",
-  "chat.toolCall.workflow.run.event.concurrencyChanged": "同時実行数 {previous} → {next}",
+
   // 上一条是治理器在压共享桶；这一条是用户改了这次 run 自己的上限（就地生效，不另起一次运行）。
-  "chat.toolCall.workflow.run.event.runCapsChanged": "同時実行数の上限 {previous} → {next}",
-  "chat.toolCall.workflow.run.throttle.reason.rateLimited": "レート制限",
-  "chat.toolCall.workflow.run.throttle.reason.overloaded": "過負荷",
-  "chat.toolCall.workflow.run.throttle.reason.offpeak": "オフピークキュー",
-  "chat.toolCall.workflow.run.throttle.reason.transient": "一時的なエラー",
+
   // 芯片上的数是一条界（min(共享 cap, 本 run 的 limit)），不是此刻在跑的个数。
-  "chat.toolCall.workflow.run.concurrency.label": "最大同時実行数 {cap}",
-  "chat.toolCall.workflow.run.concurrency.cooldown": "{time}までクールダウン中",
-  "chat.toolCall.workflow.run.subagentModel.label": "サブエージェント {model}",
-  "chat.toolCall.workflow.subagentModel.withLevel": "{model} · 思考 {level}",
-  "chat.toolCall.workflow.subagentModel.tooltip":
-    "サブエージェントは {model}で実行されます。メインエージェントはセッションのモデルのままです。",
+
   "chat.toolCall.todo.updating": "ToDo を更新中",
   "chat.toolCall.todo.updated": "ToDo を更新しました",
   "chat.toolCall.search.find": "検索",
@@ -7589,69 +6522,7 @@ const jaJP: Record<string, string> = {
   "chat.permission.keyboardHint": "Tab / 矢印キーで選択し、Enter で確定します",
   "chat.permission.scope.commandPrefix": "コマンドのプレフィックス",
   "chat.permission.scope.exactCommand": "完全一致のコマンドのみ",
-  "chat.permission.workflow.title": "このワークフローを実行しますか？",
-  "chat.permission.workflow.showScript": "スクリプト全体を表示",
-  "chat.permission.workflow.hideScript": "スクリプト全体を非表示",
-  "chat.permission.workflow.refine": "改善",
-  "chat.permission.workflow.refine.placeholder":
-    "ワークフローをどのように変更するか記述してください…",
-  "chat.permission.workflow.allowForSession": "このセッションで常に許可",
-  "chat.permission.workflow.allowForSession.description":
-    "このセッションでは、ワークフローについて今後確認しません",
-  "chat.permission.workflow.amend.title": "このワークフローを変更しますか？",
-  "chat.permission.workflow.amends": "変更対象の実行",
-  "chat.permission.workflow.amends.running": "まだ実行中のため、停止されます",
-  "chat.permission.workflow.amends.scriptUnchanged": "スクリプトは変更なし",
-  "chat.permission.workflow.maxConcurrency": "同時に最大 {count} 個のサブエージェント",
-  "chat.permission.workflow.subagentModel": "サブエージェントは {model}で実行",
-  // 脚本给某些子代理点名了模型时（docs/dynamic-workflow/launch.md「Models the script names」）：那些
-  // 名字不列（作者模型的选择），这一句只改口「默认」——它不再替每一个子代理说话。
-  "chat.permission.workflow.subagentModelDefault":
-    "デフォルトでは、サブエージェントは {model}で実行",
-  // 确认窗里可调的两句（docs/dynamic-workflow/presentation.md「The confirmation window」）：句中的值
-  // 就是控件，所以句子被拆成控件前后的两截；改过的那一行句尾多一截「· 原为 X ↺」。
-  "chat.permission.workflow.settings.model.lead": "サブエージェントの実行モデル:",
-  "chat.permission.workflow.settings.model.noCatalog": "サブエージェントはセッションのモデルのまま",
-  "chat.permission.workflow.settings.model.noCatalogReason":
-    "このエージェントにはモデルカタログがありません",
-  "chat.permission.workflow.settings.model.leadDefault":
-    "デフォルトのサブエージェントの実行モデル:",
-  "chat.permission.workflow.settings.model.noCatalogDefault":
-    "デフォルトでは、サブエージェントはセッションのモデルのまま",
-  "chat.permission.workflow.settings.limit.lead": "同時に最大",
-  "chat.permission.workflow.settings.limit.trail": "個のサブエージェント",
-  "chat.permission.workflow.settings.limit.none": "独自の上限なし",
-  "chat.permission.workflow.settings.was": "変更前: {value}",
-  "chat.permission.workflow.settings.reset": "提案された値に戻す",
-  // 改过设置后前两个选项换描述（docs/dynamic-workflow/launch.md「The options」）：会话免确认只管
-  // 「以后不再问」，调整只随这一次应答走。
-  "chat.permission.workflow.allowOnce.adjusted": "調整した設定で 1 回実行",
-  "chat.permission.workflow.allowForSession.adjusted":
-    "調整した設定で今回実行し、以降の実行は確認せずそれぞれの設定を使用します",
-  // ── 可复用工作流（docs/dynamic-workflow/launch.md）──
-  // saved 来源徽标（运行确认窗）：只说明脚本来自哪个文件、带了什么实参。
-  // 它不表达任何信任——保存不产生信任，已保存的工作流照样过完整的运行确认。
-  "chat.permission.workflow.saved.badge": "保存済みのワークフロー",
-  "chat.permission.workflow.saved.scope.project": "プロジェクト",
-  "chat.permission.workflow.saved.args": "引数",
-  "chat.permission.workflow.save.title": "このワークフローをプロジェクトに保存しますか？",
-  "chat.permission.workflow.save.overwriteTitle": "既存の保存済みワークフローを上書きしますか？",
-  "chat.permission.workflow.save.overwriteHint":
-    "このパスには同じ名前のワークフローがすでに存在します。保存するとファイル全体が置き換えられます。",
-  "chat.permission.workflow.save.path": "パス",
-  "chat.permission.workflow.save.description": "説明",
-  "chat.permission.workflow.save.whenToUse": "使用するタイミング",
-  "chat.permission.workflow.save.args": "引数",
-  "chat.permission.workflow.save.args.name": "名前",
-  "chat.permission.workflow.save.args.type": "型",
-  "chat.permission.workflow.save.args.required": "必須",
-  "chat.permission.workflow.save.args.requiredYes": "必須",
-  "chat.permission.workflow.save.args.requiredNo": "任意",
-  "chat.permission.workflow.save.args.default": "デフォルト",
-  "chat.permission.workflow.save.args.showAll": "{count} 個の引数をすべて表示",
-  "chat.permission.workflow.save.args.showFewer": "表示する引数を減らす",
-  "chat.permission.workflow.save.showMore": "さらに表示",
-  "chat.permission.workflow.save.showLess": "表示を減らす",
+
   "chat.interactionOrigin.subagent": "サブエージェント",
   "chat.interactionOrigin.subagent.title": "サブエージェントからのリクエスト: {agentType}",
   "chat.interactionOrigin.subagent.named": "サブエージェント · {description}",
@@ -7792,12 +6663,7 @@ const jaJP: Record<string, string> = {
     "システムが混雑しています。モデルを切り替えるか、Coding Plan サブスクリプションに切り替えるか、しばらくしてからもう一度お試しください。",
   "ling.error.providerBusiness.3010":
     "システムが混雑しています。モデルを切り替えるか、Coding Plan サブスクリプションに切り替えるか、しばらくしてからもう一度お試しください。",
-  "ling.error.providerBusiness.3102":
-    "このタスクがキューの先頭に来たとき、デバイスがオフラインでした。クォータは返却されました。デバイスをオンラインのままにして、新しいアイドル時間タスクを作成してください。",
-  "ling.error.providerBusiness.3106":
-    "この実行は 1 回あたりの最大実行時間を超えました。続行するには、新しいアイドル時間タスクを作成してください。",
-  "ling.error.offPeakTicketExpired":
-    "このアイドル時間タスクは続行できなくなりました。新しいアイドル時間タスクを作成してください。",
+
   "ling.error.providerBusiness.2007":
     "上流サービスが一時的に利用できません。しばらくしてからもう一度お試しください。",
   "ling.error.providerBusiness.429":
@@ -7866,202 +6732,12 @@ const jaJP: Record<string, string> = {
   "forms.validation.agentDescriptionHint": "サブエージェントの目的を簡潔に記述してください",
   "forms.validation.agentSystemPromptHint": "サブエージェントの動作と機能を定義してください",
   "forms.validation.fileExists": "ファイル {fileName}はすでに存在します",
-  // ---- Scheduled tasks / Automations ----
-  "taskList.cronTaskLabel": "スケジュールタスク",
-  "taskList.offPeakTaskLabel": "アイドル時間タスク",
-  "taskList.workflowRun.ariaLabel": "ワークフローの実行 {name}: {status}",
-  "taskList.workflowRun.moreRuns": "ほか {count} 件",
-  "taskList.workflowRun.moreStations": "+{count}",
-  "taskList.workflowRun.liveCount": "{count} 個のワークフローを実行中",
-  "taskGroup.cronGroupName": "スケジュールタスク",
-  "workspace.openScheduledSettings": "オートメーション",
-  "settings.automations.title": "オートメーション",
-  "automations.breadcrumbLabel": "オートメーションのパス",
-  "settings.automations.betaBadge": "Beta",
-  "automations.noWorkspace": "ワークスペースを開くと、そのスケジュールタスクを管理できます。",
-  "automations.workspace.label": "プロジェクト",
-  "automations.description":
-    "定期的なタスクをスケジュールしたり、アイドル時間に実行するバックグラウンド作業をキューに入れたりできます。",
-  "automations.description.populated":
-    "スケジュールに沿って、または必要なときにいつでもタスクを実行します。",
-  "automations.refresh": "更新",
-  "automations.refreshing": "更新中…",
-  "automations.create": "作成",
-  "automations.createViaChat": "チャットで作成",
-  "automations.createViaChat.prompt":
-    "平日の毎朝 9 時に、このプロジェクトのコード変更とフォローアップ事項をまとめてください。",
-  "automations.createManually": "スケジュールタスクを作成",
-  "automations.list.title": "スケジュールタスク",
-  "automations.createdLabel": "タスクを作成しました",
-  "offPeak.notify.completed.title": "アイドル時間タスクが終了しました",
-  "offPeak.notify.completed.body": "「{title}」が正常に完了しました。",
-  "offPeak.notify.failed.title": "アイドル時間タスクが失敗しました",
-  "offPeak.notify.failed.body": "「{title}」はエラーで停止しました。",
-  "offPeak.sidebar.groupTitle": "アイドル時間タスク",
-  "offPeak.newTask.bannerText":
-    "サブスクリプション会員向けの新機能:「アイドル時間タスク」を作成すると、計算リソースに余裕がある時間帯に、割り当てたタスクを無料で完了します。",
-  "offPeak.newTask.bannerTipText":
-    "この機能はサブスクリプションプランのクォータを消費せず、サブスクリプション会員のみご利用いただけます。",
-  "offPeak.newTask.carousel.goToSlide": "アイドル時間タスクのテンプレート {index}に移動",
-  "offPeak.newTask.template.customize.title": "カスタマイズ",
-  "offPeak.newTask.template.customize.description":
-    "テンプレートを使わず、やりたいことを直接伝えてください。",
-  "offPeak.tabs.scheduled": "スケジュールタスク",
-  "offPeak.tabs.idle": "アイドル時間タスク",
-  "automations.statusFilter.all": "すべて",
-  "automations.statusFilter.inProgress": "進行中",
-  "automations.statusFilter.completed": "完了",
-  "automations.statusFilter.failed": "失敗",
-  "automations.statusFilter.empty": "このフィルターに一致するタスクはありません",
-  "offPeak.keepAwakeBanner":
-    "LING がチャットを実行している間は、コンピューターをスリープさせないでください。",
-  "offPeak.sectionTitle": "アイドル時間タスク",
-  "offPeak.createButton": "アイドル時間タスクを作成",
-  "offPeak.templates.sectionTitle": "アイドル時間タスクのテンプレート",
-  "offPeak.list.empty":
-    "アイドル時間タスクはまだありません。作成すると、オフピーク時間に追加料金なしで実行されます。",
-  "offPeak.badge.pausedPosition": "#{position} 一時停止中",
-  "offPeak.action.pauseHint": "キューの待機時間を超えて一時停止したタスクは、キューに戻されます",
-  "offPeak.action.continueHint":
-    "キューのチケットの有効期限が切れている場合、「続行」を押すとタスクはキューの最後尾に再登録されます。",
-  "offPeak.badge.queuePosition": "キューの {position} 番目",
-  "offPeak.status.queued": "アイドル状態の計算リソースを待っています",
-  "offPeak.status.paused": "一時停止中",
-  "offPeak.status.running": "実行中",
-  "offPeak.status.completed": "成功",
-  "offPeak.status.failed": "失敗",
-  "offPeak.status.cancelled": "キャンセル済み",
-  "offPeak.goToSession": "セッションに移動",
-  "offPeak.boundSession.label": "実行先: {title}",
-  "offPeak.nav.listUnavailable":
-    "アイドル時間タスクの一覧を読み込めませんでした。更新してもう一度お試しください。",
-  "offPeak.boundSession.hint":
-    "そのセッションで実行されます。タスクの実行中にセッションを停止するとキャンセルされます。",
-  "offPeak.chatCreated.boundHint": "このセッションで実行",
-  "offPeak.action.pause": "一時停止",
-  "offPeak.action.continue": "続行",
-  "offPeak.action.cancel": "タスクをキャンセル",
-  "offPeak.cancel.title": "アイドル時間タスクをキャンセルしますか？",
-  "offPeak.cancel.description":
-    "「{title}」の実行を停止します。すでに変更されたファイルは保持されます。",
-  "offPeak.delete.title": "このアイドル時間タスクを削除しますか？",
-  "offPeak.delete.description":
-    "この操作は元に戻せません。タスクがキューにある場合や実行中の場合は、すぐに停止します。",
-  "offPeak.delete.confirm": "アイドル時間タスクを削除",
-  "offPeak.error.quota": "無料枠の上限に達しました。しばらくしてからもう一度お試しください。",
-  "offPeak.error.unavailable":
-    "アイドル時間タスクのサービスは一時的に利用できません。しばらくしてからもう一度お試しください。",
-  "offPeak.error.generic": "アイドル時間タスクの操作に失敗しました。",
-  "offPeak.create.title": "新しいアイドル時間タスク",
-  "offPeak.create.subtitle":
-    "指示内容と、アイドル時間にこのタスクをどのように実行するかを構成します。",
-  "offPeak.create.defaultTitle": "無題",
-  "offPeak.edit.title": "アイドル時間タスクを編集",
-  "offPeak.edit.subtitle":
-    "指示内容と、アイドル時間にこのタスクをどのように実行するかを更新します。",
-  "offPeak.modelSelection.repairRequired":
-    "モデルの構成を更新する必要があります。もう一度モデルを選択して保存してください。",
+
   "modelSelection.invalidated.fallback":
     "以前に選択したモデルは利用できなくなりました。現在のデフォルトに切り替えたので、続行する前に確認してください。",
   "modelSelection.invalidated.reselect":
     "以前に選択したモデルは利用できなくなりました。もう一度モデルを選択してください。",
-  "offPeak.create.submit": "アイドル時間タスクを作成",
-  "offPeak.edit.save": "保存",
-  "offPeak.edit.peakHoursWarning":
-    "このタスクはピーク時間帯に実行されるため、エラーが発生する可能性があります。",
-  "offPeak.form.soonestAvailable": "最も早い空き時間",
-  "offPeak.form.titleLabel": "タスクのタイトル",
-  "offPeak.form.titlePlaceholder": "例: 夜間のリファクタリング",
-  "offPeak.form.instructionsLabel": "指示",
-  "offPeak.form.instructionsPlaceholder":
-    "LING がバックグラウンドで作業できるタスクを、期待する結果や制約も含めて記述してください…",
-  "offPeak.form.permissionWarning":
-    "アイドル時間の実行は無人で行われます。確認が必要な操作があると、応答するまでタスクは一時停止します。",
-  "offPeak.form.modelLabel": "モデル",
-  "offPeak.thought.max": "最大",
-  "offPeak.thought.high": "高",
-  "offPeak.thought.low": "低",
-  "offPeak.thought.enabled": "有効",
-  "offPeak.thought.off": "オフ",
-  "offPeak.thought.nothink": "思考なし",
-  "offPeak.form.keepAwakeLabel": "コンピューターを起動したままにする",
-  "offPeak.form.keepAwakeHint":
-    "アイドル時のスリープを防止します（デスクトップ全体のスイッチで、「設定 → 一般」からも変更できます）。",
-  "offPeak.tab.settings": "設定",
-  "offPeak.tab.history": "履歴",
-  "offPeak.history.empty": "履歴はまだありません。",
-  "offPeak.history.col.instructions": "指示",
-  "offPeak.history.delete": "履歴を削除",
-  "offPeak.history.durationMinutes": "{count} 分",
-  "offPeak.form.fullAccessHint": "タスクの失敗を減らすには、権限をフルアクセスに切り替えてください",
-  "offPeak.discard.title": "アイドル時間タスクの下書きを破棄しますか？",
-  "offPeak.discard.description": "現在のアイドル時間タスクへの変更は失われます。",
-  "offPeak.discard.confirm": "破棄",
-  "offPeak.create.codingPlanOnly": "Coding Plan ユーザー限定",
-  "offPeak.create.availabilityUnavailable":
-    "利用可否を確認できませんでした。更新してもう一度お試しください。",
-  "offPeak.create.limitReachedAt":
-    "無料枠の上限に達しました。{time} 後に別のタスクを作成できます。",
-  "offPeak.create.remaining.hoursMinutes": "{hours} 時間 {minutes} 分",
-  "offPeak.create.remaining.hours": "{hours} 時間",
-  "offPeak.create.remaining.minutes": "{minutes} 分",
-  "offPeak.create.remaining.lessThanMinute": "1 分未満",
-  "offPeak.create.codingPlanToast":
-    "アイドル時間タスクは Coding Plan のサブスクリプション会員のみご利用いただけます。",
-  "automations.moreIdeas": "スケジュールタスクのテンプレート",
-  "automations.templates.unavailable": "利用可能なテンプレートはありません",
-  "automations.runNow": "今すぐ実行",
-  "automations.runNowQueued": "トリガーしました。まもなく開始します",
-  "automations.runNowAlreadyRunning": "すでに実行中です",
-  "automations.runNowFailed": "実行をトリガーできませんでした",
-  "automations.runNowHostMismatch":
-    "このタスクは別のデバイスに属しているため、ここでは実行できません",
-  "automations.error.create": "タスクを作成できませんでした。もう一度お試しください。",
-  "automations.error.createLimit":
-    "スケジュールタスクは、一時停止、完了、失敗したものを含めて最大 {limit} 件まで保持できます。新しく作成する前に 1 件削除してください。",
-  "automations.error.update": "変更を保存できませんでした。もう一度お試しください。",
-  "automations.error.toggle": "タスクのステータスを更新できませんでした。もう一度お試しください。",
-  "automations.error.restart": "タスクを再開できませんでした。もう一度お試しください。",
-  "automations.error.delete": "タスクを削除できませんでした。もう一度お試しください。",
-  "automations.error.targetNotFound":
-    "このスケジュールタスクが見つかりませんでした。削除された可能性があります。",
-  "automations.edit.newTask": "新しいタスク",
-  "automations.edit.createSubtitle":
-    "このタスクをいつ実行し、何を行い、どのように動作するかを構成します。",
-  "automations.edit.editSubtitle":
-    "このタスクをいつ実行し、何を行い、どのように動作するかを調整します。",
-  "automations.edit.tab.settings": "設定",
-  "automations.edit.tab.history": "履歴",
-  "automations.edit.createButton": "スケジュールタスクを作成",
-  "automations.edit.titlePlaceholder": "無題のオートメーション",
-  "automations.edit.promptPlaceholder":
-    "例: 過去 24 時間のコミットをレビューし、考えられるバグと修正方法をまとめる",
-  "automations.empty.title": "スケジュールタスクはまだありません。",
-  "automations.empty.description":
-    "タスクを作成すると、プロンプトを定期的なスケジュールで実行できます。",
-  "automations.empty.createManually": "手動で作成",
-  "automations.lifecycle.active": "有効",
-  "automations.lifecycle.paused": "一時停止中",
-  "automations.lifecycle.completed": "完了",
-  "automations.lifecycle.failed": "失敗",
-  "automations.retryQueued": "再試行 #{attempt}がキューにあります",
-  "automations.nextRun": "次回の実行 {when}",
-  "automations.runCount": "{count} 回実行",
-  "automations.runCountLimited": "{count}/{max} 回実行",
-  "automations.pause": "一時停止",
-  "automations.resume": "続行",
-  "automations.restart": "再開",
-  "automations.moreActions": "その他の操作",
-  "automations.edit": "編集",
-  "automations.viewHistory": "履歴を表示",
-  "automations.delete": "削除",
-  "automations.delete.title": "スケジュールタスクを削除",
-  "automations.delete.description": "「{title}」を削除しますか？この操作は元に戻せません。",
-  "automations.frequency.hourly": "1 時間ごと",
-  "automations.frequency.daily": "毎日",
-  "automations.frequency.weekdays": "平日の毎日",
-  "automations.frequency.weekly": "毎週",
-  "automations.frequency.monthly": "毎月",
+
   "automations.frequency.custom": "カスタム",
   "automations.weekday.0": "日",
   "automations.weekday.1": "月",
@@ -8078,13 +6754,13 @@ const jaJP: Record<string, string> = {
   "automations.schedule.monthly": "毎月 {day} 日の {time}",
   "automations.schedule.customMinutes": "{interval} 分ごと",
   "automations.schedule.customHourly": "{interval} 時間ごとの {time} 分",
-  "automations.schedule.customDaily": "{interval} 日ごとの {time}",
+
   "automations.schedule.custom": "{interval} {unit}ごとの {time}",
   "automations.schedule.customWeekly": "{interval} 週ごとの {days}の {time}",
   "automations.schedule.customMonthlyDates": "{interval} か月ごとの {days} 日の {time}",
   "automations.schedule.customMonthlyWeekday": "{interval} か月ごとの最初の {day}の {time}",
   "automations.schedule.customYearly": "{interval} 年ごとの {month}/{day}の {time}",
-  "automations.schedule.once": "1 回のみ",
+
   "automations.time.soon": "まもなく",
   "automations.time.justNow": "たった今",
   "automations.time.minutes": "{value}分",
@@ -8092,86 +6768,15 @@ const jaJP: Record<string, string> = {
   "automations.time.days": "{value}日",
   "automations.time.in": "{amount}後",
   "automations.time.ago": "{amount}前",
-  "automations.trigger.schedule": "スケジュール",
-  "automations.trigger.manual": "手動",
+
   "automations.chatCreated.defaultTitle": "スケジュールタスク",
   "automations.chatCreated.scheduleFallback": "作成済み",
-  "automations.chatCreated.open": "スケジュールタスクに移動",
-  "automations.form.createTitle": "新しいスケジュールタスク",
-  "automations.form.editTitle": "スケジュールタスクを編集",
-  "automations.form.status.label": "ステータス",
-  "automations.form.title.label": "タスクのタイトル",
-  "automations.form.title.placeholder": "例: 毎日のスタンドアップのまとめ",
-  "automations.form.project.localRequired": "先にローカルプロジェクトを開いてください",
-  "automations.form.schedule.label": "スケジュール",
-  "automations.form.schedule.preview": "実行タイミング: {summary}",
-  "automations.form.schedule.at": "時刻",
-  "automations.form.schedule.monthDayValue": "{month}/{day}",
-  "automations.form.schedule.yearDateLabel": "月と日を選択",
-  "automations.form.schedule.minutePrefix": "毎時",
-  "automations.form.schedule.minuteSuffix": "分",
-  "automations.form.schedule.weekdaysLabel": "曜日を選択",
-  "automations.customRepeat.title": "カスタムの繰り返し",
-  "automations.customRepeat.frequency": "繰り返しの頻度",
-  "automations.customRepeat.ends": "終了",
-  "automations.customRepeat.neverEnds": "終了しない",
-  "automations.customRepeat.endsOption": "指定日",
-  "automations.customRepeat.hours": "時間",
-  "automations.customRepeat.days": "日",
-  "automations.customRepeat.minutes": "分",
-  "automations.customRepeat.every": "{interval} ごと",
-  "automations.customRepeat.compactFrequency": "{interval} {unit}ごと",
-  "automations.customRepeat.unit.minute": "分",
-  "automations.customRepeat.unit.hour": "時間",
+
   "automations.customRepeat.unit.day": "日",
-  "automations.customRepeat.unit.week": "週",
-  "automations.customRepeat.unit.month": "か月",
-  "automations.customRepeat.unit.year": "年",
-  "automations.customRepeat.rule": "繰り返しのルール",
-  "automations.customRepeat.byDate": "日付で指定",
-  "automations.customRepeat.byWeekday": "曜日で指定",
-  "automations.customRepeat.previousMonth": "前の月",
-  "automations.customRepeat.nextMonth": "次の月",
-  "automations.customRepeat.monthLabel": "{year}/{month}",
-  "automations.form.dayOfMonth": "{day} 日",
-  "automations.form.prompt.label": "指示",
-  "automations.form.prompt.placeholder": "このタスクは実行のたびに何を行いますか？",
-  "automations.form.model.label": "モデル",
-  "automations.form.model.previewRetry": "モデル情報を読み込めませんでした。再試行",
-  "automations.form.workspaceUnavailableLabel": "利用可能なプロジェクトがありません",
-  "automations.form.workspaceUnavailable":
-    "スケジュールタスクを作成する前に、利用可能なプロジェクトを開いてください。",
-  "automations.form.recurring.label": "無期限に繰り返す",
-  "automations.form.recurring.hint": "オフにすると、指定した回数の実行後に停止します。",
-  "automations.form.maxRuns.label": "最大実行回数",
-  "automations.form.maxRuns.placeholder": "例: 5",
-  "automations.form.cancel": "キャンセル",
-  "automations.form.save": "保存",
-  "automations.form.saving": "保存中…",
-  "automations.unsaved.title": "スケジュールタスクの下書きを破棄しますか？",
-  "automations.unsaved.description": "このスケジュールタスクへの変更は失われます",
-  "automations.unsaved.discard": "破棄",
-  "automations.unsaved.save": "保存",
-  "automations.runs.title": "実行履歴",
-  "automations.runs.awakeHint":
-    "スケジュールタスクは、コンピューターがスリープしていない間のみ実行されます。",
-  "automations.runs.empty": "まだ実行されていません。",
-  "automations.runs.col.triggered": "トリガー日時",
-  "automations.runs.col.trigger": "ソース",
-  "automations.runs.col.status": "ステータス",
-  "automations.runs.col.duration": "所要時間",
-  "automations.runs.status.running": "進行中",
-  "automations.runs.status.succeeded": "成功",
-  "automations.runs.status.failed": "失敗",
-  "automations.runs.errorUnavailable": "エラーの詳細はありません",
-  "automations.runs.status.stopped": "停止",
-  "automations.runs.status.skipped": "スキップ",
-  "automations.runs.openSession": "セッションに移動",
+
   "automations.runs.openSessionFailed":
     "対象のプロジェクトが接続されていないため、このセッションを開けません。",
-  "automations.runs.delete": "実行を削除",
-  "automations.runs.prevPage": "前へ",
-  "automations.runs.nextPage": "次へ",
+
   // CUA (Computer Use)
   "chat.cuaReadiness.toolsNotLoaded":
     "LING Computer Use はまだ準備中です。ツールはまだ読み込まれていません（{count} 個読み込み済み）。以下の権限を許可してください。ヘルパーの準備ができるとツールが表示されます。",
@@ -8485,11 +7090,6 @@ const jaJP: Record<string, string> = {
   "remoteSync.dependency.missingSkills": "リモートにないスキル: {names}",
   "remoteSync.dependency.nameSeparator": "、",
   "remoteSync.dependency.groupSeparator": "；",
-  "remoteSync.subagents.builtInModel": "組み込み · モデル {model}",
-  "remoteSync.subagents.builtInModelWithReasoning":
-    "組み込み · モデル {model} · 推論の強度 {level}",
-  "remoteSync.subagents.targetModel": "リモート: {model}",
-  "remoteSync.subagents.targetModelWithReasoning": "リモート: {model} · 推論の強度 {level}",
   "remoteSync.error.offline": "プッシュ中にデバイスが切断されました。プッシュは完了していません。",
   "remoteSync.error.preflightTimeout":
     "リモートへの書き込み権限の確認がタイムアウトしました。何も書き込まれていません。",

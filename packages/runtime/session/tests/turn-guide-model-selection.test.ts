@@ -158,7 +158,7 @@ function createModel(providerId: string, modelId: string, reasoningLevel?: strin
     async generateText() {
       throw new Error("not used");
     },
-    async *streamText() {
+    streamText(): never {
       throw new Error("not used");
     },
   };

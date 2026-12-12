@@ -10,7 +10,7 @@ import {
 } from "@ling/contracts";
 import type { CommandEnvelope } from "@ling/shared/ling-protocol-v4";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
-import type { AgentRuntimeInternal } from "../../session/src/runtime/internal.js";
+import type { SessionContext } from "../../session/src/runtime/internal.js";
 import { createTestAgentRuntime } from "../../session/tests/test-agent-runtime.js";
 import { createTestModelFactory } from "../../session/tests/test-runtime-model.js";
 import { createTestSessionEventStore } from "../../session/tests/test-event-store.js";
@@ -166,7 +166,7 @@ it.each([
       ).toBe(true);
       await reopen();
       const history = JSON.stringify(
-        (runtime as unknown as AgentRuntimeInternal).messageHistory.toRuntimeEntries(),
+        (runtime as unknown as SessionContext).messageHistory.toRuntimeEntries(),
       );
       expect(history.split(INPUT)).toHaveLength(2);
       expect(history.split("GEN_UI_RETRY_SNAPSHOT")).toHaveLength(2);

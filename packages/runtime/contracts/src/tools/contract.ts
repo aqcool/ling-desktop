@@ -13,18 +13,8 @@ export type ToolSideEffectScope =
   | "session"
   | "userInteraction";
 
-/**
- * 会改写工作区的副作用范围：文件系统、git、
- * 以及无法证明只读的 shell / 宿主执行。`network`、`session`、`userInteraction`、`none` 不碰工作区。
- * dynamic-workflow 的导入缓存据此判「第一笔写入」——一次工具调用在解析后的能力上 `readOnly !== true`
- * 且范围落在这个集合里，就是一笔写入。判定放在 contracts 是因为产生标记的执行器（core）与消费它的
- * driver（bootstrap）都要用同一条规则。
- */
-export const WORKSPACE_MUTATING_SIDE_EFFECT_SCOPES: ReadonlySet<ToolSideEffectScope> = new Set<ToolSideEffectScope>([
-  "workspace",
-  "git",
-  "system",
-]);
+export const WORKSPACE_MUTATING_SIDE_EFFECT_SCOPES: ReadonlySet<ToolSideEffectScope> =
+  new Set<ToolSideEffectScope>(["workspace", "git", "system"]);
 
 /** 一次工具调用（按解析后的能力）是否会改写工作区。缺席的范围按会改写处理（保守：未声明即不可信）。 */
 export function isWorkspaceMutatingToolCall(capability: {
@@ -37,14 +27,8 @@ export function isWorkspaceMutatingToolCall(capability: {
     : WORKSPACE_MUTATING_SIDE_EFFECT_SCOPES.has(capability.sideEffectScope);
 }
 
-/**
- * 只服务于协议本身、不看也不动外部世界的副作用范围：`session` 是把结果 / 问题交回调用方
- * （dynamic-workflow 的 `submit_result`、`escalate` 就在这一档），`userInteraction` 是问用户。
- */
-const PROTOCOL_ONLY_SIDE_EFFECT_SCOPES: ReadonlySet<ToolSideEffectScope> = new Set<ToolSideEffectScope>([
-  "session",
-  "userInteraction",
-]);
+const PROTOCOL_ONLY_SIDE_EFFECT_SCOPES: ReadonlySet<ToolSideEffectScope> =
+  new Set<ToolSideEffectScope>(["session", "userInteraction"]);
 
 /**
  * 一次工具调用是否**看或动了外部世界**（读文件、跑命令、访问网络……）。
@@ -189,12 +173,7 @@ export interface ToolContractDeclaration {
   providerNative?: ProviderNativeToolSpec;
   inputSchema: Record<string, unknown>;
   outputSchema: Record<string, unknown>;
-  /**
-   * 声明 `inputSchema` **有资格**走 provider 的严格模式（Anthropic `strict: true`：constrained
-   * decoding 保证 tool_use.input 恰好满足 schema）。只是资格，不是命令：adapter 按 provider /
-   * model 决定是否真的下发，并负责把 strict 子集表达不了的关键字折进 description。缺席即不严格。
-   * 首个使用者是 dwf mono 子代理的 typed `submit_result`。
-   */
+
   strict?: boolean;
   requiresUserInteraction?: boolean;
   permission: ToolPermissionSpec;

@@ -254,40 +254,6 @@ export interface TuiCopy {
       thinking: string;
     };
     title: string;
-    workflow: {
-      actors: string;
-      actorRow(input: { name: string; status: string }): string;
-      usage(input: { spentTokens: number }): string;
-      collapsed(input: {
-        label: string;
-        status: string;
-        nodesSettled: number;
-        nodesTotal: number;
-      }): string;
-      error(message: string): string;
-      expandHint: string;
-      collapseHint: string;
-      log: string;
-      nodes(input: { nodesSettled: number; nodesTotal: number }): string;
-      result(preview: string): string;
-      status: {
-        completed: string;
-        errored: string;
-        pending: string;
-        running: string;
-        stopped: string;
-      };
-      /** `stopped` 的原因词。 */
-      stopReason: {
-        user: string;
-        model: string;
-        provider: string;
-        interrupted: string;
-        superseded: string;
-      };
-      truncated: string;
-      interruptedNotice(input: { label: string; runId: string }): string;
-    };
   };
   selection: {
     defaultHelp: string;

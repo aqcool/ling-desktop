@@ -302,7 +302,7 @@ async function startPromptTurnAfterPreflight(
       previousOffPeakTaskId,
       previousBotDeliveryTarget,
     );
-    await host.afterLegacyStateMutation?.(record, "prompt_failed");
+    await host.onSessionMutation?.(record, "prompt_failed");
     throw error;
   }
 
@@ -347,7 +347,7 @@ async function startPromptTurnAfterPreflight(
         previousOffPeakTaskId,
         previousBotDeliveryTarget,
       );
-      await host.afterLegacyStateMutation?.(record, mutationReason);
+      await host.onSessionMutation?.(record, mutationReason);
     }
   });
   void completion.catch(() => undefined);
@@ -427,8 +427,5 @@ export function turnBackgroundAttributionOf(params: {
 }
 
 const AUTOMATION_MUTATION_TOOL_NAMES = ["CronCreate", "CronUpdate", "CronDelete"] as const;
-// 独立常量，绝不并入 AUTOMATION_MUTATION_TOOL_NAMES（cron 轮放行 OffPeakCreate）。
-// 与 core turn-loop-state 同值——闲时轮同时隐藏 SendMessage / Workflow（两者会在本轮
-// modelExecution 之外重启子 Agent）。
 const OFF_PEAK_INPUT_ID_PREFIX = "offpeak-";
 const OFF_PEAK_MUTATION_TOOL_NAMES = OFF_PEAK_EXECUTION_TOOL_DENYLIST;

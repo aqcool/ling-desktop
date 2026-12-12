@@ -18,7 +18,6 @@ const memoryBytesSchema = z
   .object({ workspacePath: z.string().min(1), bytes: bytesSchema })
   .strict();
 
-/** 会话大小含其附属后代会话（subagent / workflow / 侧边问答）的文件。 */
 export const v4SessionDataMeasureResultSchema = z
   .object({ sessions: z.array(sessionBytesSchema), memory: z.array(memoryBytesSchema) })
   .strict();

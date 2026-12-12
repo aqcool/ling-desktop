@@ -144,7 +144,7 @@ export function useRemoteConnectionForm({
     if (!preserveDraftOnOpen && preferredWslDistro !== undefined) {
       setWslDistro(preferredWslDistro);
     }
-  }, [availableKinds, open, preferredKind, preferredWslDistro]);
+  }, [availableKinds, open, preferredKind, preferredWslDistro, preserveDraftOnOpen]);
 
   const refreshDockerContainers = useCallback(
     ({ clearContainersOnError = true }: { clearContainersOnError?: boolean } = {}) => {

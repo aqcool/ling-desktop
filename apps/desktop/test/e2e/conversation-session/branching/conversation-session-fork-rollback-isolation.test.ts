@@ -39,7 +39,7 @@ describe("FX13：fork 回滚后的会话隔离与桌面冷恢复", () => {
             "tsx",
             worker,
             "seed",
-            join(homedir(), ".ling", "cli", "db", "db.sqlite"),
+            join(homedir(), ".ling", "cli", "db", "catalog.sqlite"),
             DEFAULT_WORKSPACE,
           ],
           { env: { ...process.env, NODE_NO_WARNINGS: "1" } },

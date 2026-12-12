@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 // 需要用户授权的 server：保留的目录仍在视图里，调用结果告诉模型去哪里授权。
 import type { McpServerToolSnapshot, ToolExecutionContext } from "@ling/contracts";
-import type { AgentRuntimeInternal } from "../../src/runtime/internal.js";
+import type { SessionContext } from "../../src/runtime/internal.js";
 import { createRuntime, mcpStatus, stdioServer, tool } from "../mcp-runtime-fixture.js";
 
 const TOOL_NAME = "mcp__remote__search";
@@ -21,7 +21,7 @@ function connectedRemote(): Record<string, McpServerToolSnapshot> {
 
 async function resolveReady(runtime: ReturnType<typeof createRuntime>["runtime"]) {
   await runtime.executeTurn("prepare");
-  const entry = (runtime as unknown as AgentRuntimeInternal).registry.get(TOOL_NAME)!;
+  const entry = (runtime as unknown as SessionContext).registry.get(TOOL_NAME)!;
   const live = await entry.resolveForExecution!({});
   if (live.status !== "ready") throw new Error(`expected a ready tool, got ${live.status}`);
   return live.entry;
@@ -42,7 +42,7 @@ it("keeps retained tools of a server whose authorization ended without completin
   });
   try {
     // 修复前视图只列 connected/connecting 的工具：授权失败后工具离开视图，产生撤销提醒。
-    const view = (runtime as unknown as AgentRuntimeInternal).mcpSession!.read();
+    const view = (runtime as unknown as SessionContext).mcpSession!.read();
     expect(view.tools.map((item) => item.toolName)).toEqual(["search"]);
   } finally {
     runtime.beginShutdown();

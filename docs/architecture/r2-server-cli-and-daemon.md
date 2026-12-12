@@ -368,12 +368,6 @@ staging 由 `packages/ling-server-cli/src/packaging/stage.ts` 实现，
   `LING_SERVER_RUNTIME_ROOT` 解析；`runtime/packages` 包含当前官方插件定义中需要 seed 的七个
   plugin（browser-use、document-skills、skill-creator、ling-guide、android-emulator、
   ios-simulator）。
-- 内置技能包不变量：`stageRelease` 从独立的 `bundledSkillsDir` 参数发布
-  `runtime/packages/bundled-skills`（生产入口传入 `tools/ling-cli/packages/bundled-skills`），
-  只复制 `README.md` 与 `skills/`，排除其他顶层文件。Agent 在
-  `ling.cjs` 旁按官方插件同款候选目录原地读取它，`/workflow` 依赖的 `dynamic-workflows` 技能
-  只在这里。它只属于 `agent-runtime` 组件并参与其内容哈希与归档，不写入 manifest 的 `plugins`。
-  官方插件目录不提供也不覆盖技能包，发布不依赖插件缓存中是否存在同名目录。
   `stageRelease` 按 Agent 的必需文件清单 fail-closed 校验，缺任一文件时 staging 失败。
 - 官方插件 MCP runtime 不变量：凡 `plugin.json` 的 `mcpServers` 通过 `${LING_PLUGIN_ROOT}/...`
   引用的文件（当前为 android-emulator、ios-simulator、browser-use 的 `dist/mcp/server.js`）必须随

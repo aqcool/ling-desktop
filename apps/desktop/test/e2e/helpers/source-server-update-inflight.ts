@@ -37,13 +37,13 @@ export async function connectDuringNextSourceUpdate(input: {
   await browser.execute(
     (channel, sourceId, target, logsRequest) => {
       const original = MessagePort.prototype.postMessage;
-      let port: MessagePort | undefined;
+      const capture: { port?: MessagePort } = {};
       const probe: UpdateInflightProbe = {
         updatingSeen: false,
         responses: [],
         restore() {
           MessagePort.prototype.postMessage = original;
-          port?.removeEventListener("message", receive);
+          capture.port?.removeEventListener("message", receive);
           delete window.__updateInflightProbe;
         },
       };
@@ -70,10 +70,10 @@ export async function connectDuringNextSourceUpdate(input: {
         );
       }
       MessagePort.prototype.postMessage = function (message: unknown, options?: unknown) {
-        if (!port && message instanceof Uint8Array) {
+        if (!capture.port && message instanceof Uint8Array) {
           const text = new TextDecoder().decode(message);
           if (text.includes(channel) && text.includes("updateSource")) {
-            port = this;
+            capture.port = this;
             this.addEventListener("message", receive);
           }
         }

@@ -18,7 +18,7 @@ const PDF_CONTENT = new Uint8Array(Buffer.from("%PDF-1.7\nfixture"));
 const TOOL_CALL_ID = "read-pdf";
 
 describe.each(["interactive", "subagent_child"] as const)(
-  "AgentRuntime PDF dependency wiring (%s)",
+  "SessionCoordinator PDF dependency wiring (%s)",
   (taskType) => {
     it("returns rendered page images to the model through the injected PDF port", async () => {
       const renderPages = vi.fn<PdfDocumentPort["renderPages"]>(async () =>

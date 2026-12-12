@@ -57,9 +57,7 @@ declare global {
     lingPluginSandbox?: {
       supportsRetainedMove?: boolean;
       setExecutionActive?(sandboxId: string, initId: number, active: boolean): Promise<void>;
-      copyImage?(
-        input: import("@ling/shared/mcp-apps").PluginSandboxCaptureRequest,
-      ): Promise<void>;
+      copyImage?(input: import("@ling/shared/mcp-apps").PluginSandboxCaptureRequest): Promise<void>;
       getOwnerWebContentsId(): Promise<number>;
       disposeSandbox(sandboxId: string, initId?: number): Promise<void>;
       consumeUserGesture(sandboxId: string): Promise<boolean>;
@@ -123,10 +121,6 @@ declare global {
       ): Promise<import("@ling/shared").CaptureBrowserGuestPageResult>;
       /** 从系统拖拽/文件输入得到的 Web File 解析真实本地路径 */
       getPathForFile?(file: File): string | null;
-      /** dwf 产物「作为文件打开」：把某一版的字节落成本机副本，返回其路径 */
-      materializeWorkflowArtifactFile(
-        payload: import("@ling/shared").MaterializeWorkflowArtifactFileRequest,
-      ): Promise<import("@ling/shared").MaterializeWorkflowArtifactFileResult>;
       /** 订阅当前窗口内远程连接过程日志，返回 disposer */
       onRemoteConnectionLog(handler: (entry: RemoteConnectionRuntimeLog) => void): () => void;
       /** 订阅远程 workspace session 关闭事件，返回 disposer */

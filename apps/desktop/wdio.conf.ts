@@ -191,13 +191,6 @@ import {
   resolveEnvironmentGatedFormalSpecExcludes,
 } from "./scripts/e2e-formal-spec-selection.mjs";
 import {
-  applyDynamicWorkflowConfigMockEnv,
-  clearDynamicWorkflowConfigMockEnv,
-  resolveDynamicWorkflowConfigMockScenario,
-  startDynamicWorkflowConfigMockServer,
-  type DynamicWorkflowConfigMockServer,
-} from "./test/e2e/helpers/dynamic-workflow-config-mock-server.js";
-import {
   resolveModelContextBudgetConfigMockScenario,
   startModelContextBudgetConfigMockServer,
   type ModelContextBudgetConfigMockServer,
@@ -510,9 +503,7 @@ const E2E_PROVIDER_PRESETS = {
   },
 } as const;
 type E2EProviderPresetName = keyof typeof E2E_PROVIDER_PRESETS;
-const upstreamE2EContextWindowOverride = readPositiveIntegerEnv(
-  "LING_E2E_UPSTREAM_CONTEXT_WINDOW",
-);
+const upstreamE2EContextWindowOverride = readPositiveIntegerEnv("LING_E2E_UPSTREAM_CONTEXT_WINDOW");
 const upstreamE2EMaxOutputTokensOverride = readPositiveIntegerEnv(
   "LING_E2E_UPSTREAM_MAX_OUTPUT_TOKENS",
 );
@@ -703,7 +694,6 @@ let codingPlanTeamMockBaseUrl = "";
 let codingPlanDataPlaneProxy: E2ENetworkCaptureProxy | null = null;
 let codingPlanUpgradeMockServer: CodingPlanUpgradeMockServer | null = null;
 let modelContextBudgetConfigMockServer: ModelContextBudgetConfigMockServer | null = null;
-let dynamicWorkflowConfigMockServer: DynamicWorkflowConfigMockServer | null = null;
 let stopOAuthCompletionRaceFixture: (() => Promise<void>) | null = null;
 let stopWebRemoteControlAuthGateFixture: (() => Promise<void>) | null = null;
 let stopAccessToken401Fixture: (() => Promise<void>) | null = null;
@@ -926,7 +916,7 @@ function readE2EProviderPresetName(): E2EProviderPresetName {
   );
 }
 
-function resolveActiveE2EProviderEnv(specs: string[] = configuredE2ESpecs) {
+function resolveActiveE2EProviderEnv(_specs: string[] = configuredE2ESpecs) {
   return {
     providerId: e2eProviderPreset.providerId,
     providerName: e2eProviderPreset.providerName,
@@ -2824,29 +2814,6 @@ async function stopModelContextBudgetConfigE2EMock() {
   delete process.env.LING_ENDPOINT_ORIGIN;
 }
 
-async function startDynamicWorkflowConfigE2EMock(specs: string[] = []) {
-  const scenario = resolveDynamicWorkflowConfigMockScenario(specs);
-  if (!scenario) {
-    await stopDynamicWorkflowConfigE2EMock();
-    return;
-  }
-  if (dynamicWorkflowConfigMockServer?.scenario !== scenario) {
-    await stopDynamicWorkflowConfigE2EMock();
-    dynamicWorkflowConfigMockServer = await startDynamicWorkflowConfigMockServer(scenario);
-  }
-  applyDynamicWorkflowConfigMockEnv(process.env, dynamicWorkflowConfigMockServer.baseUrl);
-}
-
-async function stopDynamicWorkflowConfigE2EMock() {
-  if (!dynamicWorkflowConfigMockServer) {
-    return;
-  }
-  const baseUrl = dynamicWorkflowConfigMockServer.baseUrl;
-  await dynamicWorkflowConfigMockServer.stop();
-  dynamicWorkflowConfigMockServer = null;
-  clearDynamicWorkflowConfigMockEnv(process.env, baseUrl);
-}
-
 async function startPluginCdnZipFixtureIfNeeded(specs: string[] = []) {
   if (!shouldUsePluginCdnZipMarketplaceFixture(specs)) {
     return;
@@ -3326,7 +3293,6 @@ function forceFinalizeE2ERunnerFromGuard() {
       await stopCodingPlanUpgradeE2EMock();
       await stopRequestSecurityFixture();
       await stopModelContextBudgetConfigE2EMock();
-      await stopDynamicWorkflowConfigE2EMock();
       await stopPluginCdnZipFixture();
       await cleanupE2EElectronProcesses("finalization-guard");
       // 失败保留诊断现场（同 onComplete-home 条件）：guard 路径本身就是失败收尾。
@@ -5258,13 +5224,6 @@ export const config: WebdriverIO.Config = {
         // 原因：onPrepare 与 Electron launcher 不在同一进程，动态端口只能在
         // worker 的 beforeSession 中注入，才会被 Main -> Host 环境链继承。
         await startModelContextBudgetConfigE2EMock(specs);
-        // 动态工作流灰度同样只能在 worker 的 beforeSession 注入动态端口，Main -> Host 的
-        // 环境链才会继承到 case-local 的 /client/configs 网关。
-        await startDynamicWorkflowConfigE2EMock(specs);
-        // 此 SSH 用例验证会话归属；在 Electron 启动前设置开启前置，避免把本机 mock 的 loopback 交给远端。
-        if (specs.some((spec) => spec.endsWith("conversation-session-r3-subagent.test.ts"))) {
-          process.env.LING_DYNAMIC_WORKFLOW_MODE = "alwaysOn";
-        }
         const fixtureCredentialSecret = resolveE2ECredentialSecret(
           specs,
           process.env.LING_CREDENTIAL_SECRET,
@@ -5526,7 +5485,6 @@ export const config: WebdriverIO.Config = {
           e2eChromedriverServer = undefined;
           await stopRequestSecurityFixture();
           await stopModelContextBudgetConfigE2EMock();
-          await stopDynamicWorkflowConfigE2EMock();
           currentE2EElectronAppPid = null;
           await stopOAuthCompletionRaceFixture?.();
           stopOAuthCompletionRaceFixture = null;
@@ -5619,7 +5577,6 @@ export const config: WebdriverIO.Config = {
           await stopCodingPlanUpgradeE2EMock();
           await stopRequestSecurityFixture();
           await stopModelContextBudgetConfigE2EMock();
-          await stopDynamicWorkflowConfigE2EMock();
           await stopOAuthCompletionRaceFixture?.();
           stopOAuthCompletionRaceFixture = null;
           await stopWebRemoteControlAuthGateFixture?.();

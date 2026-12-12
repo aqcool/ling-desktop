@@ -325,7 +325,7 @@ view=messages ─▶ Host 转发 CLI 的 session/messages
 - 标题由运行侧按 `sessionId` 解析，解析不到时依次回落到持久化的旧 `title`、再到 `sessionId`。这样既拿到当前标题，又保留来源会话不可达（已删除、跨项目未加载）时的可读性。
 - 来源提示可点击跳转到该会话。跳转所需的 `workspacePath` 与标题同源——都来自渲染侧已加载的任务缓存；解析不到就不可点击，不猜路径、不跨 Host 探测。
 - **为什么不把快照改成「发送时的历史事实」保留下来**：`default` 档的标题是提示词原文，不是人给这个会话起的名字，作为历史事实没有价值，反而让用户以为是 bug。真正的历史事实是 `sessionId`。
-- **行只发意图，导航仍由既有 owner 执行**。会话行到 App 顶层隔着 `SessionPane` / `WorkbenchPane` / `V4ChatPane` 等多层，逐层传回调会把一个展示组件绑死在壳层结构上。改为复用导航事件模块发一条请求，由 `useWorkspaceTaskNavigation`（`handleSelectTask` 的唯一持有者）订阅并执行——与 App 控制工具的 `OpenSession` 走同一条「外部请求 → 既有导航 owner」的形状。唯一 owner 不变，不新增第二条导航路径。
+- **行只发意图，导航仍由既有 owner 执行**。会话行到 App 顶层隔着 `SessionPane` / `WorkbenchPane` / `ChatPane` 等多层，逐层传回调会把一个展示组件绑死在壳层结构上。改为复用导航事件模块发一条请求，由 `useWorkspaceTaskNavigation`（`handleSelectTask` 的唯一持有者）订阅并执行——与 App 控制工具的 `OpenSession` 走同一条「外部请求 → 既有导航 owner」的形状。唯一 owner 不变，不新增第二条导航路径。
 
 未来修改约束：
 
@@ -938,7 +938,7 @@ pnpm --filter @ling/session-control typecheck
 - 产品 task/session 同 ID：`packages/shared/src/ling-task-types-core.ts:276`；主任务过滤：`packages/services/src/ling-agent/lingTaskIndexSyncer.ts:1677`。
 - 创建稳定身份：`packages/services/src/ling-agent/lingAgentService.ts:3868`；firstInput：`packages/shared/src/ling-protocol-v4/command.ts:54`。
 - Controller：`packages/services/src/window-controller/windowController.ts:62`；实际导航：`packages/ui/src/project-sidebar/useProjectTaskNavigation.ts:15`。
-- 完整 Submission 校验：`packages/ui/src/v4/composer/composerSubmissionConfig.ts:13`；发送：`packages/services/src/ling-agent/lingAgentService.ts:6249`。
+- 完整 Submission 校验：`packages/ui/src/composer/composerSubmissionConfig.ts:13`；发送：`packages/services/src/ling-agent/lingAgentService.ts:6249`。
 - ACK 与 turn 完成：`packages/shared/src/ling-protocol-v4/command.ts:435`；`packages/shared/src/ling-protocol-v4/rows.ts:68`。
 - 反向 RPC 先例：`packages/runtime/workspace/src/ling-protocol/automation-port.ts:35`；`packages/services/src/ling-agent/lingAgentService.ts:2964`。
 - response 与请求队列：`packages/runtime/workspace/src/ling-protocol/transport.ts:218`；`packages/runtime/workspace/src/ling-protocol/transport.ts:293`。

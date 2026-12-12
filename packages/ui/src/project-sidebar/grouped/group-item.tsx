@@ -141,10 +141,10 @@ export function GroupItem({
   const isOffPeakGroup = node.group.id === OFF_PEAK_DEFAULT_GROUP_ID;
   const isSystemGroup = isCronGroup || isOffPeakGroup;
   // 系统分组的标题按语言环境本地化展示，忽略 DB 里存的固定占位标题（'cron' / 'off-peak'）。
-  const displayTitle = getTaskGroupDisplayTitle(node.group, {
-    cron: intl.formatMessage({ id: "taskGroup.cronGroupName" }),
-    offPeak: intl.formatMessage({ id: "offPeak.sidebar.groupTitle" }),
-  });
+  const displayTitle = getTaskGroupDisplayTitle(
+    node.group,
+    intl.formatMessage({ id: "taskGroup.legacy" }),
+  );
   const dragging = activeDragGroupId === node.group.id;
   const groupDraggable = useDraggable({
     id: `group:${node.group.id}`,
@@ -185,19 +185,23 @@ export function GroupItem({
       groupId: node.group.id,
     },
   });
+  const groupDraggableSetNodeRef = groupDraggable.setNodeRef;
+  const expandedGroupHeaderDroppableSetNodeRef = expandedGroupHeaderDroppable.setNodeRef;
   const setGroupHeaderNodeRef = useCallback(
     (element: HTMLDivElement | null) => {
-      groupDraggable.setNodeRef(element);
-      expandedGroupHeaderDroppable.setNodeRef(element);
+      groupDraggableSetNodeRef(element);
+      expandedGroupHeaderDroppableSetNodeRef(element);
     },
-    [expandedGroupHeaderDroppable.setNodeRef, groupDraggable.setNodeRef],
+    [expandedGroupHeaderDroppableSetNodeRef, groupDraggableSetNodeRef],
   );
+  const groupOverDroppableSetNodeRef = groupOverDroppable.setNodeRef;
+  const collapsedGroupDroppableSetNodeRef = collapsedGroupDroppable.setNodeRef;
   const setGroupItemNodeRef = useCallback(
     (element: HTMLDivElement | null) => {
-      collapsedGroupDroppable.setNodeRef(element);
-      groupOverDroppable.setNodeRef(element);
+      collapsedGroupDroppableSetNodeRef(element);
+      groupOverDroppableSetNodeRef(element);
     },
-    [collapsedGroupDroppable.setNodeRef, groupOverDroppable.setNodeRef],
+    [collapsedGroupDroppableSetNodeRef, groupOverDroppableSetNodeRef],
   );
   useLayoutEffect(() => {
     if (!renaming) {

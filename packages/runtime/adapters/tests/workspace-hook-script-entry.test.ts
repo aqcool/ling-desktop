@@ -48,7 +48,7 @@ async function snapshotOf(workspace: string) {
     workspaceIdentity: workspace,
     workspacePath: workspace,
     sources,
-    runtimeRoot: resolveWorkspaceHookRuntimeRoot([...sources.map((source) => source.hooks)]),
+    runtimeRoot: resolveWorkspaceHookRuntimeRoot(sources.map((source) => source.hooks)),
     scriptStates,
   })!;
 }
@@ -280,7 +280,9 @@ describe("workspace hook snapshot 绑定入口脚本（D24）", () => {
 
     await writeFile(join(workspace, ".ling", "hook.log"), "a\nb\n", "utf8");
     const dataChanged = await snapshotOf(workspace);
-    expect(dataChanged.hooks[0]?.hookDeclarationDigest).toBe(before.hooks[0]?.hookDeclarationDigest);
+    expect(dataChanged.hooks[0]?.hookDeclarationDigest).toBe(
+      before.hooks[0]?.hookDeclarationDigest,
+    );
 
     await writeFile(join(workspace, ".ling", "hook.sh"), "echo two\n", "utf8");
     const scriptChanged = await snapshotOf(workspace);
@@ -293,7 +295,7 @@ describe("workspace hook snapshot 绑定入口脚本（D24）", () => {
     const workspace = makeRoot();
     await writeHooks(workspace, [{ type: "command", command: "cd .ling && ./hook.sh" }]);
     const { sources } = await readWorkspaceHookProjectSources({ workingDirectory: workspace });
-    const runtimeRoot = resolveWorkspaceHookRuntimeRoot([...sources.map((s) => s.hooks)]);
+    const runtimeRoot = resolveWorkspaceHookRuntimeRoot(sources.map((s) => s.hooks));
     const withStates = await snapshotOf(workspace);
     const withoutStates = buildWorkspaceHookBundleSnapshot({
       workspaceIdentity: workspace,
@@ -334,7 +336,7 @@ describe("workspace hook snapshot 绑定入口脚本（D24）", () => {
       workspaceIdentity: workspace,
       workspacePath: workspace,
       sources,
-      runtimeRoot: resolveWorkspaceHookRuntimeRoot([...sources.map((s) => s.hooks)]),
+      runtimeRoot: resolveWorkspaceHookRuntimeRoot(sources.map((s) => s.hooks)),
     })!;
     expect(snapshot.hooks[0]?.scriptEntry).toEqual({
       path: "x.sh",

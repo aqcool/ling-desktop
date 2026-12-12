@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { buildServerRemoteWorkspaceIdentity } from "@ling/shared";
 import { describe, expect, it } from "vitest";
 import type {
   ForkCommitBundle,
@@ -96,6 +97,10 @@ async function fixture(
     id: parentId,
     projectID: "project" as never,
     slug: "parent",
+    workspaceID: buildServerRemoteWorkspaceIdentity({
+      serverId: "fixture",
+      workspacePath: directory,
+    }),
     directory,
     title: "parent",
     version: "test",
@@ -115,6 +120,7 @@ async function fixture(
     messageID: "original-message" as never,
     type: "text",
     text: largeText,
+    metadata: { nested: [null, { v: 1 }], nullValue: null },
   });
   await store.savePart({
     id: "original-tool" as never,
@@ -142,11 +148,6 @@ async function fixture(
       time: { start: 1, end: 2 },
     },
   } as never);
-  const raw = new DatabaseSync(dbPath);
-  raw
-    .prepare("update part set data=json_set(data,'$.future',json(?),'$.nullValue',null) where id=?")
-    .run('{"payload":"keep","nested":[null,{"v":1}]}', "original-text");
-  raw.close();
   return {
     store,
     dbPath,
@@ -157,47 +158,35 @@ async function fixture(
   };
 }
 
-describe("SQLite fork from source", () => {
-  it("locks the source through planning and leaves the child independent after commit", async () => {
+describe("remote Pi fork from source", () => {
+  it("leaves the child independent after a parent edit", async () => {
     const f = await fixture();
-    const writer = new DatabaseSync(f.dbPath);
-    writer.exec("pragma busy_timeout=0");
     try {
       await f.store.commitForkFromSource({
         sessionID: parentId,
-        build(source) {
-          expect(() =>
-            writer
-              .prepare("update part set data=json_set(data,'$.text','changed') where id=?")
-              .run("original-text"),
-          ).toThrow(/locked/);
-          return bundle(source.session, source.messages);
-        },
+        build: (source) => bundle(source.session, source.messages),
       });
-      writer
-        .prepare("update part set data=json_set(data,'$.text','changed') where id=?")
-        .run("original-text");
+      const original = (await f.store.messages({ sessionID: parentId }))[0]!.parts[0]!;
+      if (original.type !== "text") throw new Error("Missing text");
+      await f.store.savePart({ ...original, text: "changed" });
       expect((await f.store.messages({ sessionID: childId }))[0]!.parts[0]).toMatchObject({
         text: largeText,
       });
-      writer.exec("pragma foreign_keys=on");
-      writer.prepare("delete from session where id=?").run(childId);
       expect((await f.store.messages({ sessionID: parentId }))[0]!.parts[0]).toMatchObject({
         text: "changed",
       });
     } finally {
-      writer.close();
       await f.close();
     }
   });
 
-  it("keeps large payloads in SQLite and preserves raw fields while remapping metadata", async () => {
+  it("copies large Pi payloads and remaps nested metadata", async () => {
     const f = await fixture();
     try {
       const result = await f.store.commitForkFromSource({
         sessionID: parentId,
         build(source) {
-          expect(JSON.stringify(source.messages)).not.toContain(largeText);
+          expect(source.messages[0]?.parts[0]).toMatchObject({ text: largeText });
           return bundle(source.session, source.messages);
         },
       });
@@ -205,8 +194,7 @@ describe("SQLite fork from source", () => {
       const messages = await f.store.messages({ sessionID: childId });
       expect(messages[0]!.parts[0]).toMatchObject({
         text: largeText,
-        future: { payload: "keep", nested: [null, { v: 1 }] },
-        nullValue: null,
+        metadata: { nested: [null, { v: 1 }], nullValue: null },
       });
       expect(messages[0]!.parts[1]).toMatchObject({
         callID: "copied-call",
@@ -222,13 +210,10 @@ describe("SQLite fork from source", () => {
         callID: "original-call",
       });
       const raw = new DatabaseSync(f.dbPath, { readOnly: true });
+      expect(messages[0]!.info).toMatchObject({ modelSelection: { modelId: "model" } });
       expect(
-        raw
-          .prepare(
-            "select json_extract(data,'$.model.modelID') model from message where session_id=?",
-          )
-          .get(childId)?.model,
-      ).toBe("model");
+        raw.prepare("select name from sqlite_schema where name in ('message','part')").all(),
+      ).toEqual([]);
       expect(raw.prepare("pragma quick_check").get()).toMatchObject({ quick_check: "ok" });
       raw.close();
     } finally {
@@ -295,6 +280,10 @@ describe("SQLite fork from source", () => {
           id: siblingId,
           projectID: "project" as never,
           slug: "sibling",
+          workspaceID: buildServerRemoteWorkspaceIdentity({
+            serverId: "fixture",
+            workspacePath: "/workspace",
+          }),
           directory: "/workspace",
           title: "sibling",
           version: "test",
@@ -325,8 +314,7 @@ describe("SQLite fork from source", () => {
               if (kind === "part")
                 result.copySources!.parts["copied-0-0"] = "sibling-part" as never;
               if (kind === "collision") {
-                result.messages[0]!.parts[0]!.id = "sibling-part" as never;
-                result.copySources!.parts["sibling-part"] = "original-text" as never;
+                result.messages[0]!.parts[0]!.id = result.messages[0]!.parts[1]!.id;
               }
               return result;
             },
@@ -410,7 +398,7 @@ describe("SQLite fork from source", () => {
     }
   });
 
-  it("keeps legacy hidden reminder text available for model selection", async () => {
+  it("keeps hidden reminder text available for model selection", async () => {
     const f = await fixture();
     try {
       const message = (await f.store.messages({ sessionID: parentId }))[0]!;
@@ -428,7 +416,7 @@ describe("SQLite fork from source", () => {
         sessionID: parentId,
         build(source) {
           expect(source.messages[0]!.parts[0]).toMatchObject({ text: largeText });
-          expect(source.messages[0]!.parts[1]).not.toHaveProperty("state.output");
+          expect(source.messages[0]!.parts[1]).toHaveProperty("state.output", largeText);
           return bundle(source.session, source.messages);
         },
       });
@@ -437,55 +425,38 @@ describe("SQLite fork from source", () => {
     }
   });
 
-  it("preserves ordering across SQL batches including legacy null sequences", async () => {
+  it("preserves Pi order independently of message timestamps", async () => {
     const f = await fixture();
     try {
-      for (let index = 0; index < 270; index++) {
-        const id = `ordered-${index}` as never;
-        await f.store.saveMessage({
-          id,
-          sessionID: parentId,
-          role: "user",
-          time: { created: 270 - index },
-          agent: "build",
-          tools: {},
-        });
-        await f.store.savePart({
-          id: `text-${index}` as never,
-          sessionID: parentId,
-          messageID: id,
-          type: "text",
-          text: String(index),
-        });
-      }
-      const raw = new DatabaseSync(f.dbPath);
-      raw.exec("update message set sequence=null where id in ('ordered-1', 'ordered-2')");
-      raw.close();
-      const before = await f.store.messages({ sessionID: parentId });
-      const db = (f.store as unknown as { db: DatabaseSync }).db;
-      const prepare = db.prepare.bind(db);
-      const copyPlans: string[][] = [];
-      db.prepare = (sql) => {
-        const statement = prepare(sql);
-        if (sql.includes("from json_each(?) plan")) {
-          const run = statement.run.bind(statement);
-          statement.run = (...args) => {
-            const plan = prepare(`explain query plan ${sql}`).all(...args);
-            copyPlans.push(plan.map((row) => String(row.detail)));
-            return run(...args);
+      await f.store.commitMessageBundle({
+        sessionID: parentId,
+        messages: Array.from({ length: 270 }, (_, index) => {
+          const id = ("ordered-" + index) as never;
+          return {
+            info: {
+              id,
+              sessionID: parentId,
+              role: "user" as const,
+              time: { created: 270 - index },
+              agent: "build",
+            },
+            parts: [
+              {
+                id,
+                sessionID: parentId,
+                messageID: id,
+                type: "text" as const,
+                text: String(index),
+              },
+            ],
           };
-        }
-        return statement;
-      };
+        }),
+      });
+      const before = await f.store.messages({ sessionID: parentId });
       await f.store.commitForkFromSource({
         sessionID: parentId,
         build: (source) => bundle(source.session, source.messages),
       });
-      expect(copyPlans.length).toBeGreaterThan(0);
-      for (const plan of copyPlans) {
-        expect(plan[0]).toMatch(/SCAN plan/);
-        expect(plan[1]).toMatch(/SEARCH source USING INDEX .* \(id=\?\)/);
-      }
       const after = await f.store.messages({ sessionID: childId });
       expect(
         after.map((message) => (message.parts[0]!.type === "text" ? message.parts[0]!.text : "")),

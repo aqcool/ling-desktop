@@ -1,3 +1,4 @@
+import { piMessages } from "#e2e/helpers/pi-history";
 import { access, mkdir, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -28,7 +29,7 @@ describe("TSL39：一键删除全部归档任务", () => {
     await restartIntoWorkspacePreservingProfile(DEFAULT_WORKSPACE, {
       afterElectronProcessExit: async () => {
         const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
-        const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
+        const cli = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"));
         try {
           const project = db
             .prepare("SELECT project_id FROM project_roots WHERE root_path=? LIMIT 1")
@@ -71,19 +72,18 @@ describe("TSL39：一键删除全部归档任务", () => {
             );
           }
           // 普通任务引用 prefix0 的附件：预检须列出保留附件，删除后文件仍在。
-          cli
-            .prepare(
-              "INSERT INTO message(id,session_id,time_created,time_updated,data) VALUES('e2e-bulk-ref-msg',?,1,1,?)",
-            )
-            .run(control, JSON.stringify({ role: "user" }));
-          cli
-            .prepare(
-              "INSERT INTO part(id,message_id,session_id,time_created,time_updated,data) VALUES('e2e-bulk-ref-part','e2e-bulk-ref-msg',?,1,1,?)",
-            )
-            .run(
-              control,
-              JSON.stringify({ type: "file", url: `ling-artifact://${sharedOwner}/shared` }),
-            );
+          await piMessages(join(home, ".ling/cli/db/catalog.sqlite"), control, [
+            {
+              info: { id: "e2e-bulk-ref-msg", role: "user", time: { created: 1 } },
+              parts: [
+                {
+                  id: "e2e-bulk-ref-part",
+                  type: "file",
+                  url: `ling-artifact://${sharedOwner}/shared`,
+                },
+              ],
+            },
+          ]);
           await mkdir(artifactDir, { recursive: true });
           await writeFile(join(artifactDir, "shared.png"), "E2E_BULK_SHARED_ATTACHMENT");
           await writeFile(join(artifactDir, "private.txt"), "E2E_BULK_PRIVATE_ATTACHMENT");
@@ -123,7 +123,7 @@ describe("TSL39：一键删除全部归档任务", () => {
       { removed: removedVisitKey, retained: retainedVisitKey },
     );
     // 第二批（第 20 项之后）里的一项有待处理输入，预检必须逐项列为无法删除。
-    const pendingDb = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
+    const pendingDb = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"));
     try {
       pendingDb
         .prepare(
@@ -247,7 +247,7 @@ describe("TSL39：一键删除全部归档任务", () => {
 
 function readCounts() {
   const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"), { readOnly: true });
-  const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"), { readOnly: true });
+  const cli = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"), { readOnly: true });
   try {
     return {
       ...(db

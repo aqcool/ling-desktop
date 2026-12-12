@@ -8,7 +8,7 @@ import {
   type SessionInfo,
   type SessionStorePort,
 } from "@ling/contracts";
-import { AgentRuntime } from "../src/runtime.js";
+import { SessionCoordinator } from "../src/runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import {
   createTestModelFactory,
@@ -75,7 +75,7 @@ describe("未绑定模型的 Session 历史恢复", () => {
     const factory = vi.fn(createTestModelFactory({ generateText }));
     const runHook = vi.fn(async () => ({ additionalContexts: [] }));
     // 直接构造生产 Runtime，不能让通用测试 helper 注入默认模型掩盖未绑定场景。
-    const runtime = new AgentRuntime(
+    const runtime = new SessionCoordinator(
       sessionId,
       {
         workingDirectory: session.directory,
@@ -115,7 +115,7 @@ describe("未绑定模型的 Session 历史恢复", () => {
 
   it("未选择模型的执行失败不调用 Factory，也不制造默认 Selection", async () => {
     const factory = vi.fn(createTestModelFactory({}));
-    const runtime = new AgentRuntime(
+    const runtime = new SessionCoordinator(
       createSessionId("unbound-send"),
       {
         workingDirectory: "/workspace/project",

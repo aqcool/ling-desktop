@@ -35,7 +35,7 @@ interface BrowserConnection {
 interface ProtocolBrowserBrokerState {
   scopedBackends: Set<string>;
   connectionsBySession: Map<string, Map<string, BrowserConnection>>;
-  /** 客户端不认识的子会话（dwf / core Agent 子代理）→ 发起它的客户端会话。只由 forChildSession 写入。 */
+
   childSessionParents: Map<string, { parentSessionId: string }>;
   /** 以父会话为 tab 归属的子会话（core Agent 子代理，tabOwner: "parent"）。 */
   parentTabOwnerChildren: Set<string>;
@@ -331,9 +331,6 @@ function buildBrowserRequestContext(
     traceContext?: TraceContext;
   },
 ) {
-  // 子会话的 workspace / clientMode 取发起它的客户端会话；下发的 sessionId 是桌面 browser scope 的
-  // tab 归属，不是路由身份（docs/ling-protocol-model-backed-control-requests.md 契约 4）：dwf 子代理用
-  // 子会话自己的，core Agent 子代理用父会话的。没有登记就按原 id 找，找不到即拒。
   const parentSessionId = state.childSessionParents.get(input.sessionId)?.parentSessionId;
   const record = requireSession(context, parentSessionId ?? input.sessionId);
   const workspaceIdentity = record.workspace.workspaceIdentity?.trim() || undefined;

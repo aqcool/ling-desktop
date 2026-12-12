@@ -1,17 +1,13 @@
-import { realpath } from "node:fs/promises";
-import { getDefaultSessionDbPath, readSqliteSessionForMigration } from "@ling/adapters";
 import {
   parseCompletedToolPartMetadata,
   parseToolResultDisplayPayload,
-  selectActiveConversationBranch,
   type MessagePart,
   type MessageWithParts,
   type SessionId,
   type SessionStorePort,
   type ToolResultDisplayPayload,
 } from "@ling/contracts";
-import { getConversationMessageProjectionPolicy, isRemoteWorkspaceIdentity } from "@ling/shared";
-import { isTranscriptVisibleMessage } from "./active-transcript/index.js";
+import { getConversationMessageProjectionPolicy } from "@ling/shared";
 
 export type SessionTranscriptPart =
   | {
@@ -38,41 +34,6 @@ export interface SessionTranscriptMessage {
   content: string;
   parts?: SessionTranscriptPart[];
   role: "agent" | "user";
-}
-
-export async function readLegacySessionForMigration(
-  id: string,
-  dbPath = getDefaultSessionDbPath(),
-) {
-  const sourceDbPath = await realpath(dbPath);
-  const source = readSqliteSessionForMigration(sourceDbPath, id as SessionId);
-  if (!source) throw new Error("Ling session is missing or deleted.");
-  const { session, messages } = source;
-  if (session.workspaceID && isRemoteWorkspaceIdentity(session.workspaceID)) {
-    throw new Error("Only local Ling sessions can be imported.");
-  }
-  // 与 V4 冷恢复使用同一个分支投影，避免漏掉 branch cut 之后追加的新消息。
-  const activeMessages = selectActiveConversationBranch(messages, {
-    branchCutAfterMessageId: session.revert?.branchCutAfterMessageID,
-    rewindCreatedMessageId: session.revert?.createdMessageID,
-    rewindKeptMessageIds: session.revert?.keptMessageIDs,
-    rewindTargetMessageId: session.revert?.targetMessageID,
-  });
-  return {
-    sourceDbPath,
-    title: session.title,
-    directory: session.directory,
-    createdAt: session.time.created,
-    messages: activeMessages.filter(isTranscriptVisibleMessage).flatMap((message) => {
-      const parts = message.parts.map((part) =>
-        part.type === "file" ? { ...part, filename: part.filename || "attachment" } : part,
-      );
-      return projectSessionTranscript([{ ...message, parts }]).map((row) => ({
-        ...row,
-        timestamp: message.info.time.created,
-      }));
-    }),
-  };
 }
 
 export async function loadSessionTranscriptFromStore(input: {

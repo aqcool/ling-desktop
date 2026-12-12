@@ -1,7 +1,6 @@
 import { mcpUiInstances } from "../src/ling-protocol/mcp-ui/instances.js";
 import { createMcpUiHandlers } from "../src/ling-protocol/mcp-ui/index.js";
 import { createExampleSessionAccess } from "../src/ling-protocol/mcp-ui/contract.example.js";
-import { DatabaseSync } from "node:sqlite";
 // M5 冷恢复（打开历史会话）验收网：CLI 重启后内存注册表为空，v4 订阅历史会话
 // 必须经 host.resumePersistedSession 把 record 拉起来，而不是抛
 // "Session is not active"（真 bug：桌面重启后点侧栏历史会话永远"连接中"）。
@@ -833,7 +832,7 @@ function takeInitialFrameParams(
 }
 
 async function saveUserTextMessage(
-  store: TestSessionStore,
+  store: Pick<TestSessionStore, "saveMessage" | "savePart">,
   sessionId: SessionId,
   messageId: MessageId,
   text: string,
@@ -862,7 +861,7 @@ async function saveUserTextMessage(
 }
 
 async function saveAssistantTextMessage(
-  store: TestSessionStore,
+  store: Pick<TestSessionStore, "saveMessage" | "savePart">,
   sessionId: SessionId,
   messageId: MessageId,
   parentMessageId: MessageId,
@@ -895,7 +894,6 @@ async function saveAssistantTextMessage(
 
 /** 冷恢复集成用最小 fake app（子集自 ling-protocol.test.ts createFakeApp）。 */
 interface ColdFakeAppProbe {
-  getWorkflowActivityHistory?: LingApp["getWorkflowActivityHistory"];
   pluginDiscoveryInputs?: boolean[];
   resumeGate?: Promise<void>;
   failResume?: boolean;
@@ -955,9 +953,6 @@ function createColdFakeApp(
   let models = [...baseModels];
 
   return {
-    ...(probe?.getWorkflowActivityHistory
-      ? { getWorkflowActivityHistory: probe.getWorkflowActivityHistory }
-      : {}),
     clearTarget: async () => false,
     close: async () => {
       if (probe?.closeCalls !== undefined) probe.closeCalls += 1;
@@ -1038,7 +1033,7 @@ function createColdFakeApp(
       hasActiveOrQueuedTurnWork: () => false,
       hasRunningBackgroundTasks: () => false,
       hasResidencyBlockingWork: () => false,
-      // 合并后 sendText 的 afterLegacyStateMutation 会经 auto-drain 读前台执行位；
+      // 合并后 sendText 的 onSessionMutation 会经 auto-drain 读前台执行位；
       // 与上面同一条论证：fake 必须显式声明没有前台工作，而不是让属性缺席变成 TypeError。
       getActiveForegroundExecutionId: () => undefined,
       getSessionModelSelection: () => {
@@ -1201,13 +1196,8 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
   async function seedPersistedSession(
     dbPath: string,
     workspaceIdentity?: WorkspaceId,
-    taskType:
-      | "interactive"
-      | "fork"
-      | "subagent_child"
-      | "workflow_child"
-      | "nested_workflow_child"
-      | "selection_side_chat" = "interactive",
+    taskType: "interactive" | "fork" | "subagent_child" | "selection_side_chat" = "interactive",
+    directory?: string,
   ): Promise<void> {
     const store = await createSqliteSessionStore({ dbPath });
     try {
@@ -1218,8 +1208,8 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         projectID: "project_cold_resume" as ProjectId,
         ...(workspaceIdentity ? { workspaceID: workspaceIdentity } : {}),
         slug: "cold-resume-session",
-        directory: WORKSPACE_PATH,
-        path: WORKSPACE_PATH,
+        directory: directory ?? WORKSPACE_PATH,
+        path: directory ?? WORKSPACE_PATH,
         title: "Cold resume session",
         version: "test-version",
         time: { created: 1, updated: 4 },
@@ -1440,18 +1430,6 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
   });
 
   // 模型恢复须走真实 App，不能让生命周期测试替身复制生产迁移逻辑。
-  function prepareLegacySelectionUpgrade(dbPath: string) {
-    // 旧格式 fixture 必须走首次升级；新版 Reader 不再通过读取消息隐式补迁会话选择。
-    const db = new DatabaseSync(dbPath);
-    try {
-      db.exec(
-        "DELETE FROM schema_migration WHERE id IN ('0020_provider_model_selection','0021_official_glm_selection','0022_backfilled_session_reasoning')",
-      );
-    } finally {
-      db.close();
-    }
-  }
-
   async function bootRealRestartedServer(dbPath: string, registry = createColdProviderRegistry()) {
     const store = await createSqliteSessionStore({ dbPath });
     const apps: LingApp[] = [];
@@ -1784,81 +1762,74 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     }
   });
 
-  it.each(["direct", "resolved"] as const)(
-    "带 workspace 的恢复入口兼容旧 WSL %s 记录并拒绝其他用户",
-    async (shape) => {
-      const path = "/home/dev/project";
-      const identity = "remote:wsl:Debian:dev:/home/dev/project" as WorkspaceId;
-      const target = { workspacePath: path, workspaceKey: identity, workspaceIdentity: identity };
-      const legacy = shape === "direct" ? identity : `${path}/${identity}`;
-      const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "wsl.db") });
-      const apps: string[] = [];
-      const server = new LingProtocolAgentServer({
-        cwd: path,
-        sessionStore: store,
-        createLingApp: (options) => {
-          apps.push(options?.runtimeConfig?.workingDirectory ?? "");
-          return createColdFakeApp(options, []);
-        },
-      });
-      try {
-        for (const method of [
-          lingProtocolMethods.sessionResume,
-          lingProtocolMethods.sessionLifecycleEnsureReady,
-          lingProtocolMethods.sessionLifecycleRestart,
-          V4_METHODS.conversationSubscribe,
-        ]) {
-          const id = `sess_legacy_${method.replaceAll("/", "_")}` as SessionId;
-          await store.createSession({
-            id,
-            projectID: "legacy" as ProjectId,
-            slug: id,
-            directory: legacy,
-            path: legacy,
-            title: "Legacy",
-            version: "3.4.2",
-            time: { created: 1, updated: 2 },
-          });
-          const params =
-            method === V4_METHODS.conversationSubscribe
-              ? {
-                  topic: conversationTopic(id),
-                  connectionId: id,
-                  clientMode: "desktop-continuous",
-                  workspace: target,
-                }
-              : { sessionId: id, workspace: target };
-          const wrongIdentity = "remote:wsl:Debian:other:/home/dev/project";
-          const response = await server.handleMessage({
-            id: `${id}-wrong`,
-            method,
-            params: {
-              ...params,
-              workspace: {
-                ...target,
-                workspaceKey: wrongIdentity,
-                workspaceIdentity: wrongIdentity,
-              },
+  it.each(["direct", "resolved"] as const)("远端恢复拒绝无身份的 WSL %s 记录", async (shape) => {
+    const path = "/home/dev/project";
+    const identity = "remote:wsl:Debian:dev:/home/dev/project" as WorkspaceId;
+    const target = { workspacePath: path, workspaceKey: identity, workspaceIdentity: identity };
+    const legacy = shape === "direct" ? identity : `${path}/${identity}`;
+    const store = await createSqliteSessionStore({ dbPath: join(tempRoot, "wsl.db") });
+    const apps: string[] = [];
+    const server = new LingProtocolAgentServer({
+      cwd: path,
+      sessionStore: store,
+      createLingApp: (options) => {
+        apps.push(options?.runtimeConfig?.workingDirectory ?? "");
+        return createColdFakeApp(options, []);
+      },
+    });
+    try {
+      for (const method of [
+        lingProtocolMethods.sessionResume,
+        lingProtocolMethods.sessionLifecycleEnsureReady,
+        lingProtocolMethods.sessionLifecycleRestart,
+        V4_METHODS.conversationSubscribe,
+      ]) {
+        const id = `sess_legacy_${method.replaceAll("/", "_")}` as SessionId;
+        await store.createSession({
+          id,
+          projectID: "legacy" as ProjectId,
+          slug: id,
+          directory: legacy,
+          path: legacy,
+          title: "Legacy",
+          version: "3.4.2",
+          time: { created: 1, updated: 2 },
+        });
+        const params =
+          method === V4_METHODS.conversationSubscribe
+            ? {
+                topic: conversationTopic(id),
+                connectionId: id,
+                clientMode: "desktop-continuous",
+                workspace: target,
+              }
+            : { sessionId: id, workspace: target };
+        const wrongIdentity = "remote:wsl:Debian:other:/home/dev/project";
+        const response = await server.handleMessage({
+          id: `${id}-wrong`,
+          method,
+          params: {
+            ...params,
+            workspace: {
+              ...target,
+              workspaceKey: wrongIdentity,
+              workspaceIdentity: wrongIdentity,
             },
-          });
-          expect(response).toHaveProperty("error");
-          expect(await store.getSession(id)).toMatchObject({
-            path: legacy,
-            workspaceID: undefined,
-          });
-          await requestResult(server, { id, method, params });
-          expect(await store.getSession(id)).toMatchObject({
-            path,
-            directory: path,
-            workspaceID: identity,
-          });
-        }
-        expect(apps).toEqual([path, path, path, path]);
-      } finally {
-        store.close();
+          },
+        });
+        expect(response).toHaveProperty("error");
+        expect(await store.getSession(id)).toMatchObject({
+          path: legacy,
+          workspaceID: undefined,
+        });
+        expect(await server.handleMessage({ id, method, params })).toHaveProperty("error");
+        expect((await store.getSession(id))?.workspaceID).toBeUndefined();
       }
-    },
-  );
+      expect(apps).toEqual([]);
+    } finally {
+      store.close();
+    }
+  });
 
   it.each(["desktop-continuous", "web-remote-replayable"] as const)(
     "V4 %s 冷恢复登记 workspace 后才进入启动，拒绝冲突加入",
@@ -1922,237 +1893,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     },
   );
 
-  it("冷恢复 3.4.2 遗留的 WSL 显式用户任务时修复真实工作目录", async () => {
-    const dbPath = join(tempRoot, "sessions.db");
-    const legacySessionId = "sess_wsl_explicit_user_legacy" as SessionId;
-    const unrelatedSessionId = "sess_wsl_explicit_user_unrelated" as SessionId;
-    const workspacePath = "/home/dev/coding/DEMO-ERP-NEW";
-    const workspaceIdentity =
-      "remote:wsl:Ubuntu-24.04:dev:/home/dev/coding/DEMO-ERP-NEW" as WorkspaceId;
-    const unrelatedWorkspaceIdentity =
-      "remote:wsl:Ubuntu-24.04:other:/home/dev/coding/DEMO-ERP-NEW" as WorkspaceId;
-    const seedStore = await createSqliteSessionStore({ dbPath });
-    try {
-      await seedStore.createSession({
-        id: legacySessionId,
-        projectID: "project_wsl_explicit_user_legacy" as ProjectId,
-        slug: "wsl-explicit-user-legacy",
-        directory: workspaceIdentity,
-        path: workspaceIdentity,
-        title: "WSL legacy task",
-        version: "3.4.2",
-        time: { created: 1, updated: 2 },
-      });
-      await seedStore.createSession({
-        id: unrelatedSessionId,
-        projectID: "project_wsl_explicit_user_unrelated" as ProjectId,
-        slug: "wsl-explicit-user-unrelated",
-        directory: unrelatedWorkspaceIdentity,
-        path: unrelatedWorkspaceIdentity,
-        title: "Unrelated WSL legacy task",
-        version: "3.4.2",
-        time: { created: 3, updated: 4 },
-      });
-    } finally {
-      seedStore.close();
-    }
-
-    const store = await createSqliteSessionStore({ dbPath });
-    const resumedWorkingDirectories: string[] = [];
-    const server = new LingProtocolAgentServer({
-      createLingApp: (options) => {
-        resumedWorkingDirectories.push(options?.runtimeConfig?.workingDirectory ?? "");
-        return createColdFakeApp(options, []);
-      },
-      cwd: workspacePath,
-      sessionStore: store,
-    });
-    try {
-      await requestResult(server, {
-        id: "wsl-legacy-resume",
-        method: V4_METHODS.conversationSubscribe,
-        params: {
-          topic: conversationTopic(legacySessionId),
-          connectionId: "conn-wsl-legacy-resume",
-          clientMode: "desktop-continuous",
-        },
-      });
-
-      expect(resumedWorkingDirectories).toEqual([workspacePath]);
-      await expect(store.getSession(legacySessionId)).resolves.toMatchObject({
-        directory: workspacePath,
-        path: workspacePath,
-        workspaceID: workspaceIdentity,
-      });
-      await expect(store.getSession(unrelatedSessionId)).resolves.toMatchObject({
-        directory: unrelatedWorkspaceIdentity,
-        path: unrelatedWorkspaceIdentity,
-        workspaceID: undefined,
-      });
-    } finally {
-      store.close();
-    }
-  });
-
-  it("冷恢复被 path.resolve 拼接过 remote identity 的 3.4.2 WSL 任务", async () => {
-    const dbPath = join(tempRoot, "sessions.db");
-    const legacySessionId = "sess_wsl_resolved_identity_legacy" as SessionId;
-    const workspacePath = "/home/dev/coding/DEMO-ERP-NEW";
-    const workspaceIdentity =
-      "remote:wsl:Ubuntu-24.04:dev:/home/dev/coding/DEMO-ERP-NEW" as WorkspaceId;
-    const resolvedLegacyDirectory = `${workspacePath}/${workspaceIdentity}`;
-    const seedStore = await createSqliteSessionStore({ dbPath });
-    try {
-      await seedStore.createSession({
-        id: legacySessionId,
-        projectID: "project_wsl_resolved_identity_legacy" as ProjectId,
-        slug: "wsl-resolved-identity-legacy",
-        directory: resolvedLegacyDirectory,
-        path: resolvedLegacyDirectory,
-        title: "WSL resolved identity legacy task",
-        version: "3.4.2",
-        time: { created: 1, updated: 2 },
-      });
-    } finally {
-      seedStore.close();
-    }
-
-    const store = await createSqliteSessionStore({ dbPath });
-    const resumedWorkingDirectories: string[] = [];
-    const server = new LingProtocolAgentServer({
-      createLingApp: (options) => {
-        resumedWorkingDirectories.push(options?.runtimeConfig?.workingDirectory ?? "");
-        return createColdFakeApp(options, []);
-      },
-      cwd: workspacePath,
-      sessionStore: store,
-    });
-    try {
-      await requestResult(server, {
-        id: "wsl-resolved-legacy-resume",
-        method: V4_METHODS.conversationSubscribe,
-        params: {
-          topic: conversationTopic(legacySessionId),
-          connectionId: "conn-wsl-resolved-legacy-resume",
-          clientMode: "desktop-continuous",
-        },
-      });
-
-      expect(resumedWorkingDirectories).toEqual([workspacePath]);
-      await expect(store.getSession(legacySessionId)).resolves.toMatchObject({
-        directory: workspacePath,
-        path: workspacePath,
-        workspaceID: workspaceIdentity,
-      });
-    } finally {
-      store.close();
-    }
-  });
-
-  it("NULL identity 原子修复未命中且重读仍污染时禁止物化 runtime", async () => {
-    const dbPath = join(tempRoot, "sessions.db");
-    const sessionId = "sess_wsl_failed_atomic_repair" as SessionId;
-    const workspacePath = "/home/dev/project";
-    const workspaceIdentity = "remote:wsl:Debian:dev:/home/dev/project" as WorkspaceId;
-    const store = await createSqliteSessionStore({ dbPath });
-    await store.createSession({
-      id: sessionId,
-      projectID: "project_wsl_failed_atomic_repair" as ProjectId,
-      slug: "wsl-failed-atomic-repair",
-      directory: workspaceIdentity,
-      path: workspaceIdentity,
-      title: "WSL failed atomic repair",
-      version: "3.4.2",
-      time: { created: 1, updated: 2 },
-    });
-    store.repairLegacyRemoteSessionWorkspace = vi.fn(async () => false);
-    const resumedWorkingDirectories: string[] = [];
-    const server = new LingProtocolAgentServer({
-      createLingApp: (options) => {
-        resumedWorkingDirectories.push(options?.runtimeConfig?.workingDirectory ?? "");
-        return createColdFakeApp(options, []);
-      },
-      cwd: workspacePath,
-      sessionStore: store,
-    });
-    try {
-      const response = await server.handleMessage({
-        id: "wsl-failed-atomic-repair",
-        method: V4_METHODS.conversationSubscribe,
-        params: {
-          topic: conversationTopic(sessionId),
-          connectionId: "conn-wsl-failed-atomic-repair",
-          clientMode: "desktop-continuous",
-        },
-      });
-
-      expect(response).toMatchObject({
-        error: { message: expect.stringContaining("workspace repair") },
-      });
-      expect(resumedWorkingDirectories).toEqual([]);
-      await expect(store.getSession(sessionId)).resolves.toMatchObject({
-        directory: workspaceIdentity,
-        path: workspaceIdentity,
-        workspaceID: undefined,
-      });
-    } finally {
-      store.close();
-    }
-  });
-
-  it("NULL identity 原子修复返回未命中但并发请求已完整修复时继续恢复", async () => {
-    const dbPath = join(tempRoot, "sessions.db");
-    const sessionId = "sess_wsl_concurrent_atomic_repair" as SessionId;
-    const workspacePath = "/home/dev/project";
-    const workspaceIdentity = "remote:wsl:Debian:dev:/home/dev/project" as WorkspaceId;
-    const store = await createSqliteSessionStore({ dbPath });
-    await store.createSession({
-      id: sessionId,
-      projectID: "project_wsl_concurrent_atomic_repair" as ProjectId,
-      slug: "wsl-concurrent-atomic-repair",
-      directory: workspaceIdentity,
-      path: workspaceIdentity,
-      title: "WSL concurrent atomic repair",
-      version: "3.4.2",
-      time: { created: 1, updated: 2 },
-    });
-    const persistRepair = store.repairLegacyRemoteSessionWorkspace.bind(store);
-    store.repairLegacyRemoteSessionWorkspace = vi.fn(async (input) => {
-      await persistRepair(input);
-      return false;
-    });
-    const resumedWorkingDirectories: string[] = [];
-    const server = new LingProtocolAgentServer({
-      createLingApp: (options) => {
-        resumedWorkingDirectories.push(options?.runtimeConfig?.workingDirectory ?? "");
-        return createColdFakeApp(options, []);
-      },
-      cwd: workspacePath,
-      sessionStore: store,
-    });
-    try {
-      await requestResult(server, {
-        id: "wsl-concurrent-atomic-repair",
-        method: V4_METHODS.conversationSubscribe,
-        params: {
-          topic: conversationTopic(sessionId),
-          connectionId: "conn-wsl-concurrent-atomic-repair",
-          clientMode: "desktop-continuous",
-        },
-      });
-
-      expect(resumedWorkingDirectories).toEqual([workspacePath]);
-      await expect(store.getSession(sessionId)).resolves.toMatchObject({
-        directory: workspacePath,
-        path: workspacePath,
-        workspaceID: workspaceIdentity,
-      });
-    } finally {
-      store.close();
-    }
-  });
-
-  it("SSH 冷订阅 sessions-index：只迁移 task-index allowlist 证明归属的 3.3.6 历史会话", async () => {
+  it("SSH 冷订阅 sessions-index：只读取严格匹配的工作区身份", async () => {
     const dbPath = join(tempRoot, "sessions.db");
     const seedStore = await createSqliteSessionStore({ dbPath });
     const currentSessionId = "sess_current_remote_index" as SessionId;
@@ -2217,7 +1958,6 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           topic: sessionsIndexTopic(remoteWorkspaceIdentity),
           connectionId: "conn-remote-index",
           clientMode: "desktop-continuous",
-          legacyTaskIds: [SESSION_ID],
         },
       });
       const frame = sessionsIndexTopicFrameSchema.parse(
@@ -2233,22 +1973,13 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           workspaceId: remoteWorkspaceIdentity,
           title: "Current remote index session",
         }),
-        expect.objectContaining({
-          sessionId: SESSION_ID,
-          workspaceId: remoteWorkspaceIdentity,
-          title: "Remote index session",
-        }),
       ]);
-      await expect(store.getSession(SESSION_ID)).resolves.toMatchObject({
-        workspaceID: remoteWorkspaceIdentity,
-      });
+      expect((await store.getSession(SESSION_ID))?.workspaceID).toBeUndefined();
       expect((await store.getSession(unprovenLegacySessionId))?.workspaceID).toBeUndefined();
       await expect(store.getSession(foreignSessionId)).resolves.toMatchObject({
         workspaceID: foreignWorkspaceIdentity,
       });
 
-      // 未被当前 identity 的 task index 证明归属的空 identity 会话不得迁移；
-      // 同一���据库里的本地路径订阅仍只能看到这条未归属记录。
       await requestResult(server, {
         id: "local-index-after-remote",
         method: V4_METHODS.conversationSubscribe,
@@ -2264,9 +1995,9 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       if (localFrame.payload.kind !== "snapshot") {
         throw new Error("Expected local sessions-index snapshot frame");
       }
-      expect(localFrame.payload.snapshot.sessions).toEqual([
-        expect.objectContaining({ sessionId: unprovenLegacySessionId }),
-      ]);
+      expect(localFrame.payload.snapshot.sessions.map((item) => item.sessionId).sort()).toEqual(
+        [SESSION_ID, unprovenLegacySessionId].sort(),
+      );
     } finally {
       store.close();
     }
@@ -2312,7 +2043,6 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           connectionId: "conn-local-index",
           clientMode: "desktop-continuous",
           // 防御旧/混合版本客户端误传：本地 topic 必须完全忽略远端迁移 allowlist。
-          legacyTaskIds: [SESSION_ID],
         },
       });
       const frame = sessionsIndexTopicFrameSchema.parse(
@@ -2340,7 +2070,6 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     const seedStore = await createSqliteSessionStore({ dbPath });
     const rootSessionId = "sess_index_root" as SessionId;
     const forkSessionId = "sess_index_fork" as SessionId;
-    const workflowParentSessionId = "sess_index_workflow_parent" as SessionId;
     try {
       const fixtures = [
         { id: rootSessionId, taskType: "interactive" as const },
@@ -2348,10 +2077,6 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           id: forkSessionId,
           parentID: rootSessionId,
           taskType: "fork" as const,
-        },
-        {
-          id: workflowParentSessionId,
-          taskType: "workflow_parent" as const,
         },
         {
           id: "sess_index_selection_side_chat" as SessionId,
@@ -2362,16 +2087,6 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           id: "sess_index_subagent_child" as SessionId,
           parentID: rootSessionId,
           taskType: "subagent_child" as const,
-        },
-        {
-          id: "sess_index_workflow_child" as SessionId,
-          parentID: workflowParentSessionId,
-          taskType: "workflow_child" as const,
-        },
-        {
-          id: "sess_index_nested_workflow_child" as SessionId,
-          parentID: workflowParentSessionId,
-          taskType: "nested_workflow_child" as const,
         },
       ];
       for (const [index, fixture] of fixtures.entries()) {
@@ -2422,7 +2137,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
         throw new Error("Expected sessions-index snapshot frame");
       }
       expect(frame.payload.snapshot.sessions.map((session) => session.sessionId).sort()).toEqual(
-        [rootSessionId, forkSessionId, workflowParentSessionId].sort(),
+        [rootSessionId, forkSessionId].sort(),
       );
       expect(
         frame.payload.snapshot.sessions.find((session) => session.sessionId === forkSessionId),
@@ -2435,7 +2150,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     }
   });
 
-  for (const childKind of ["subagent_child", "workflow_child", "nested_workflow_child"] as const) {
+  for (const childKind of ["subagent_child"] as const) {
     for (const clientMode of ["desktop-continuous", "web-remote-replayable"] as const) {
       for (const lifecycle of ["warm", "grace", "parent-release", "cold"] as const) {
         it(`SAT27/SAT28: ${clientMode} ${childKind} ${lifecycle} 重开保持隐藏且拒绝用户输入`, async () => {
@@ -2591,7 +2306,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     }
   }
 
-  it.each(["subagent_child", "workflow_child", "nested_workflow_child"] as const)(
+  it.each(["subagent_child"] as const)(
     "SAT28: legacy session/send 同样拒绝 %s 续聊",
     async (childKind) => {
       const dbPath = join(tempRoot, "sessions.db");
@@ -2708,17 +2423,13 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     }
   });
 
-  describe.each([
-    "subagent_child",
-    "workflow_child",
-    "selection_side_chat",
-    "nested_workflow_child",
-  ] as const)("SAT30 %s", (childKind) => {
+  describe.each(["subagent_child", "selection_side_chat"] as const)("SAT30 %s", (childKind) => {
     it.each(["desktop-continuous", "web-remote-replayable"] as const)(
       "SAT30: restarted %s child carries its directory source through cold materialization",
       async (clientMode) => {
         const dbPath = join(tempRoot, "directory-source.db");
-        await seedPersistedSession(dbPath, undefined, childKind);
+        // 旧 Agent 把 Bash cd 后的 cwd 存作目录。模拟首次导入前的实际目录，不能篡改已绑定的 Pi 文件身份。
+        await seedPersistedSession(dbPath, undefined, childKind, `${WORKSPACE_PATH}/src`);
         const seed = await createSqliteSessionStore({ dbPath });
         await seed.createSession({
           id: PARENT_SESSION_ID,
@@ -2732,12 +2443,6 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           version: "test",
         });
         seed.close();
-        // 旧 Agent 在 Bash cd 后把执行 cwd 当成绑定目录；父链仍完整。
-        const legacy = new DatabaseSync(dbPath);
-        legacy
-          .prepare("UPDATE session SET path=?, directory=? WHERE id=?")
-          .run(`${WORKSPACE_PATH}/src`, `${WORKSPACE_PATH}/src`, SESSION_ID);
-        legacy.close();
         for (let lifetime = 0; lifetime < 2; lifetime += 1) {
           const apps: LingAppOptions[] = [];
           const { server, store } = await bootRestartedServer(dbPath, [], undefined, apps);
@@ -2934,15 +2639,15 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     );
   });
 
-  it.each(["interactive", "fork", "workflow_parent"] as const)(
+  it.each(["interactive", "fork"] as const)(
     "SAT30: nested children stop directory inheritance at %s",
     async (ownerKind) => {
       const dbPath = join(tempRoot, "directory-owner.db");
-      await seedPersistedSession(dbPath, REMOTE_WORKSPACE_IDENTITY, "nested_workflow_child");
+      await seedPersistedSession(dbPath, REMOTE_WORKSPACE_IDENTITY, "subagent_child");
       const { server, store } = await bootRestartedServer(dbPath, []);
       try {
         for (const [id, parentID, taskType] of [
-          [PARENT_SESSION_ID, "directory-owner", "workflow_child"],
+          [PARENT_SESSION_ID, "directory-owner", "subagent_child"],
           ["directory-owner", "missing-upstream", ownerKind],
         ] as const) {
           await store.createSession({
@@ -3110,7 +2815,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       expect(sentInputs).toEqual([{ text: "重启后的新问题" }]);
 
       // sessions-index 联动：恢复后的会话进入 live 注册表，列表订阅可见。
-      const indexResult = v4SessionsIndexSubscribeResultSchema.parse(
+      v4SessionsIndexSubscribeResultSchema.parse(
         await requestResult(server, {
           id: 4,
           method: V4_METHODS.conversationSubscribe,
@@ -3221,25 +2926,6 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       const apps: LingAppOptions[] = [];
       // 存储迁移已异步化；新增历史用例必须等待夹具就绪，不能解构尚未完成的 Promise。
       const { server, store } = await bootRestartedServer(dbPath, [], probe, apps);
-      const journal = store.workflowJournalStore();
-      journal.createRun({
-        runId: "history-success",
-        parentSessionId: SESSION_ID,
-        cwd: WORKSPACE_PATH,
-        scriptText: "return 1",
-        scriptHash: "test-hash",
-        caps: { maxConcurrency: 1 },
-        spentTokens: 0,
-        status: "completed",
-      });
-      probe.getWorkflowActivityHistory = async () =>
-        (
-          journal as typeof journal & {
-            getActivityHistory(
-              id: string,
-            ): Awaited<ReturnType<NonNullable<LingApp["getWorkflowActivityHistory"]>>>;
-          }
-        ).getActivityHistory(SESSION_ID);
       const originalTime = (await store.getSession(SESSION_ID))?.time;
       const messages = vi.spyOn(store, "messages");
       let observed: ConversationSnapshot | undefined;
@@ -3286,7 +2972,6 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       };
       try {
         const initial = await subscribe("first");
-        expect(initial.completedActivityCount).toBeNull();
         expect(probe.resumeCalls).toBe(0);
         expect(initial.runtimeInitialization?.status).toBe("initializing");
         expect(JSON.stringify(initial.rows)).toContain("历史回答二");
@@ -3299,17 +2984,14 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
           messages.mock.calls.filter(([input]) => input.sessionID === SESSION_ID),
         ).toHaveLength(1);
         const failed = latest()!;
-        expect(failed.completedActivityCount).toBeNull();
         expect(JSON.stringify(failed.rows)).toContain("历史回答二");
         const reconnect = await subscribe("reconnect");
         expect(reconnect.runtimeInitialization?.status).toBe("failed");
-        expect(reconnect.completedActivityCount).toBeNull();
         expect(apps).toHaveLength(1);
         probe.failResume = false;
         await subscribe("retry", failed.runtimeInitialization!.attemptId);
         await vi.waitFor(() => expect(latest()?.runtimeInitialization?.status).toBe("ready"));
         expect(apps).toHaveLength(2);
-        expect(latest()?.completedActivityCount).toBe(1);
         expect(latest()!.seq).toBeGreaterThan(initial.seq);
         expect(latest()!.rows.totalCount).toBe(initial.rows.totalCount);
         expect(
@@ -3549,7 +3231,7 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     }
   });
 
-  it("重启后冷订阅：旧 fork 消息缺档位时不借用相邻消息的档位", async () => {
+  it("重启后冷订阅：分叉不从消息推断缺失的模型选择", async () => {
     const dbPath = join(tempRoot, "sessions.db");
     const legacyForkSessionId = "sess_legacy_fork_thought" as SessionId;
     const parentSessionId = "sess_legacy_fork_parent";
@@ -3641,7 +3323,6 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       seedStore.close();
     }
 
-    prepareLegacySelectionUpgrade(dbPath);
     const { server, close } = await bootRealRestartedServer(dbPath);
     try {
       await requestResult(server, {
@@ -3658,8 +3339,8 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       );
       if (frame.payload.kind !== "snapshot") throw new Error("Expected snapshot frame");
       expect(frame.payload.snapshot.config).toMatchObject({
-        model: "glm-4-air",
-        provider: "glm",
+        model: "",
+        provider: "",
         thought: "",
       });
     } finally {
@@ -3817,10 +3498,9 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
     },
   );
 
-  it("重启后冷订阅：旧 transcript 无档位时留空，不读取 task-index 提示", async () => {
+  it("重启后冷订阅：无会话选择时留空，不读取 task-index 提示", async () => {
     const dbPath = join(tempRoot, "sessions.db");
     await seedPersistedSession(dbPath);
-    prepareLegacySelectionUpgrade(dbPath);
 
     const { server, close } = await bootRealRestartedServer(dbPath);
     try {
@@ -3840,10 +3520,9 @@ describe("v4 冷恢复（集成：真 sqlite + server + binder）", () => {
       );
       if (frame.payload.kind !== "snapshot") throw new Error("Expected snapshot frame");
       expect(frame.payload.snapshot.config).toMatchObject({
-        model: "glm-4-air",
-        provider: "glm",
+        model: "",
+        provider: "",
         thought: "",
-        thoughtLevels: ["medium", "deep"],
       });
     } finally {
       await close();

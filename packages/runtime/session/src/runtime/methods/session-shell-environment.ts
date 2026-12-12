@@ -1,11 +1,10 @@
 import { countContextPrefixMessages } from "../deps.js";
 import type { ExecutionShellSelection } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
-import type { AgentRuntimeConfig } from "../types.js";
+import type { SessionContext } from "../internal.js";
+import type { SessionConfig } from "../types.js";
 import { rebuildContextPrefix } from "./context-refresh.js";
-import { refreshBranchAwareBuiltInTools } from "./embedded-search-branch.js";
 
-type SessionShellConfig = Pick<AgentRuntimeConfig, "bashShellSelection">;
+type SessionShellConfig = Pick<SessionConfig, "bashShellSelection">;
 
 export type SessionShellEnvironmentCandidate =
   | ExecutionShellSelection
@@ -23,7 +22,7 @@ export function getSessionShellSelectionFromConfig(
 }
 
 export function getSessionShellEnvironment(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
 ): SessionShellEnvironment | undefined {
   const selection = getSessionShellSelectionFromConfig(runtime.config);
   if (!selection) return undefined;
@@ -34,19 +33,19 @@ export function getSessionShellEnvironment(
 }
 
 export function getSessionShellSelection(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
 ): ExecutionShellSelection | undefined {
   return getSessionShellEnvironment(runtime)?.selection;
 }
 
 export function getContextSourceShellDisplayName(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
 ): string | undefined {
   return getSessionShellEnvironment(runtime)?.promptShell;
 }
 
 export function initializeSessionShellEnvironmentIfNeeded(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   candidate: SessionShellEnvironmentCandidate,
 ): boolean {
   if (getSessionShellEnvironment(runtime)) {
@@ -58,7 +57,6 @@ export function initializeSessionShellEnvironmentIfNeeded(
   // candidate 可以是 lazy resolver，已初始化的 runtime 不会在外层重复探测 shell。
   const selection = resolveSessionShellCandidate(candidate);
   runtime.config.bashShellSelection = selection;
-  refreshBranchAwareBuiltInTools(runtime);
   refreshPreConversationShellContext(runtime, selection);
   return true;
 }
@@ -91,7 +89,7 @@ export function applySessionShellToEnvInfo<T extends { shell?: string }>(
 }
 
 function refreshPreConversationShellContext(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   selection: ExecutionShellSelection | undefined,
 ): void {
   if (

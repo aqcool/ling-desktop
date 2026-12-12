@@ -35,7 +35,7 @@ import { createRuntimeCommandId } from "../src/runtime/command-queue.js";
 import type { PromptRuntimeCommand } from "../src/runtime/command-queue.js";
 import { createTurnFailureError } from "../src/runtime/helpers/turn-errors.js";
 import { createInMemoryHookRunner } from "../src/hooks/index.js";
-import { createExploreSubagentPort } from "../src/subagent/runner.js";
+import { createSubagentPort } from "../src/subagent/runner.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
 
@@ -589,7 +589,7 @@ describe("subagent background notifications", () => {
           } as never),
           sessionStore: sessionStore as unknown as SessionStorePort,
         },
-      ) as unknown as AgentRuntime & {
+      ) as unknown as SessionCoordinator & {
         drainRuntimeCommandQueue(): Promise<void>;
         enqueueBackgroundTaskNotification(notification: {
           originMeta?: BackgroundResultOriginMeta;
@@ -702,7 +702,7 @@ describe("subagent background notifications", () => {
           } as never),
           sessionStore: sessionStore as unknown as SessionStorePort,
         },
-      ) as AgentRuntime & {
+      ) as SessionCoordinator & {
         enqueueBackgroundTaskNotification(notification: {
           taskId?: string;
           text: string;
@@ -875,7 +875,7 @@ describe("subagent background notifications", () => {
         modelFactory: createTestModelFactory({ generateText } as never),
         sessionStore: sessionStore as unknown as SessionStorePort,
       },
-    ) as unknown as AgentRuntime & {
+    ) as unknown as SessionCoordinator & {
       drainPendingRuntimeCommandsForActiveLoop(): Promise<{
         consumedCommandIds: readonly string[];
         drained: number;
@@ -958,7 +958,7 @@ describe("subagent background notifications", () => {
         modelFactory: createTestModelFactory({ generateText: vi.fn() } as never),
         sessionStore: sessionStore as unknown as SessionStorePort,
       },
-    ) as unknown as AgentRuntime & {
+    ) as unknown as SessionCoordinator & {
       branchGeneration: number;
       drainPendingRuntimeCommandsForActiveLoop(): Promise<{
         consumedCommandIds: readonly string[];
@@ -1029,7 +1029,7 @@ describe("subagent background notifications", () => {
         modelFactory: createTestModelFactory({ generateText: vi.fn() } as never),
         sessionStore: sessionStore as unknown as SessionStorePort,
       },
-    ) as unknown as AgentRuntime & {
+    ) as unknown as SessionCoordinator & {
       drainPendingRuntimeCommandsForActiveLoop(): Promise<{
         consumedCommandIds: readonly string[];
         drained: number;
@@ -1102,7 +1102,7 @@ describe("subagent background notifications", () => {
         modelFactory: createTestModelFactory({ generateText: vi.fn() } as never),
         sessionStore: sessionStore as unknown as SessionStorePort,
       },
-    ) as unknown as AgentRuntime & {
+    ) as unknown as SessionCoordinator & {
       drainPendingRuntimeCommandsForActiveLoop(): Promise<{
         consumedCommandIds: readonly string[];
         drained: number;
@@ -1163,7 +1163,7 @@ describe("subagent background notifications", () => {
         modelFactory: createTestModelFactory({ generateText } as never),
         sessionStore: sessionStore as unknown as SessionStorePort,
       },
-    ) as unknown as AgentRuntime & {
+    ) as unknown as SessionCoordinator & {
       backgroundTaskNotificationsSealed: boolean;
       drainRuntimeCommandQueue(): Promise<void>;
       enqueueBackgroundTaskNotification(notification: {
@@ -1242,7 +1242,7 @@ describe("subagent background notifications", () => {
         } as never),
         sessionStore: sessionStore as unknown as SessionStorePort,
       },
-    ) as unknown as AgentRuntime & {
+    ) as unknown as SessionCoordinator & {
       branchGeneration: number;
       drainRuntimeCommandQueue(): Promise<void>;
       enqueueBackgroundTaskNotification(notification: {
@@ -1357,7 +1357,7 @@ describe("subagent background notifications", () => {
         } as never),
         sessionStore: sessionStore as unknown as SessionStorePort,
       },
-    ) as unknown as AgentRuntime & {
+    ) as unknown as SessionCoordinator & {
       enqueueBackgroundTaskNotification(notification: {
         text: string;
         traceContext: {
@@ -1396,14 +1396,14 @@ describe("subagent background notifications", () => {
     const turnId = createTurnId("subagent-auto-background-turn");
     const childGate = createDeferred<void>();
     const notifications: Array<Record<string, unknown>> = [];
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       autoBackgroundMs: 1,
       createAgentId: () => "agent_auto_background",
       emitParentEvent: async () => {},
       enqueueParentTaskNotification: (notification) => {
         notifications.push(notification);
       },
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         await childGate.promise;
         return {
@@ -1456,10 +1456,10 @@ describe("subagent background notifications", () => {
         providerCode: "AccountRateLimitExceeded",
         statusCode: 429,
       },
-      name: "AiSdkModelAdapterError",
+      name: "PiModelAdapterError",
     });
     const turnError = createTurnFailureError(providerError, undefined, "Turn execution failed");
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_background_rate_limit",
       emitParentEvent: async (event) => {
         emittedEvents.push(event);
@@ -1468,7 +1468,7 @@ describe("subagent background notifications", () => {
         notifications.push(text);
         notificationOriginMetas.push(originMeta);
       },
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         throw turnError;
       },
@@ -1514,13 +1514,13 @@ describe("subagent background notifications", () => {
     // 回归：后台失败通知原来不带 <result>。现在取本次运行最近一段非空 step 正文，
     // 原样放进 <result>（不套框架）；sink 转发的其他 session 事件不算。
     const notifications: string[] = [];
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_background_partial",
       emitParentEvent: async () => {},
       enqueueParentTaskNotification: ({ text }) => {
         notifications.push(text);
       },
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         request.onEvent?.(subagentModelStep(request.sessionId, "Interim findings: module A."));
         request.onEvent?.(subagentModelStep(request.sessionId, ""));
@@ -1549,14 +1549,14 @@ describe("subagent background notifications", () => {
     // 转后台前写的正文也属于本次运行，转后台后失败时同样带上。
     const childGate = createDeferred<void>();
     const notifications: string[] = [];
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       autoBackgroundMs: 1,
       createAgentId: () => "agent_auto_background_partial",
       emitParentEvent: async () => {},
       enqueueParentTaskNotification: ({ text }) => {
         notifications.push(text);
       },
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         request.onEvent?.(subagentModelStep(request.sessionId, "Findings before backgrounding."));
         await childGate.promise;
@@ -1583,11 +1583,11 @@ describe("subagent background notifications", () => {
     // child session 上同时跑两个 runtime。child 结束后同一 agentId 可以正常恢复。
     const prompts: string[] = [];
     let releaseFirstRun!: () => void;
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_stop_then_send",
       emitParentEvent: async () => {},
       enqueueParentTaskNotification: () => {},
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         prompts.push(request.prompt);
         await request.onSessionReady?.();
         if (prompts.length > 1) {
@@ -1638,7 +1638,7 @@ describe("subagent background notifications", () => {
     const completionEventMayFinish = createDeferred<void>();
     const observed: string[] = [];
     let childRuntimeBackground: boolean | undefined;
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_notification_before_completion_event",
       emitParentEvent: async (event) => {
         observed.push(`event:${event.type}`);
@@ -1650,7 +1650,7 @@ describe("subagent background notifications", () => {
       enqueueParentTaskNotification: () => {
         observed.push("notification");
       },
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         childRuntimeBackground = request.background;
         await childGate.promise;
@@ -1689,14 +1689,14 @@ describe("subagent background notifications", () => {
     const turnId = createTurnId("subagent-auto-background-timeout-ref-turn");
     const childGate = createDeferred<void>();
     const notifications: Array<Record<string, unknown>> = [];
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       autoBackgroundMs: 1,
       createAgentId: () => "agent_auto_background_timeout_ref",
       emitParentEvent: async () => {},
       enqueueParentTaskNotification: (notification) => {
         notifications.push(notification);
       },
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         await childGate.promise;
         return {
@@ -1743,10 +1743,10 @@ describe("subagent background notifications", () => {
     const sessionId = createSessionId("subagent-notification-queue-missing");
     const turnId = createTurnId("subagent-notification-queue-missing-turn");
     const childGate = createDeferred<void>();
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_notification_queue_missing",
       emitParentEvent: async () => {},
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         await childGate.promise;
         return {
@@ -1781,13 +1781,13 @@ describe("subagent background notifications", () => {
     const sessionId = createSessionId("subagent-notification-enqueue-fails");
     const turnId = createTurnId("subagent-notification-enqueue-fails-turn");
     const childGate = createDeferred<void>();
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_notification_enqueue_fails",
       emitParentEvent: async () => {},
       enqueueParentTaskNotification: () => {
         throw new Error("parent queue unavailable");
       },
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         await childGate.promise;
         return {
@@ -1822,13 +1822,13 @@ describe("subagent background notifications", () => {
     const sessionId = createSessionId("subagent-no-auto-background");
     const turnId = createTurnId("subagent-no-auto-background-turn");
     const notifications: string[] = [];
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_no_auto_background",
       emitParentEvent: async () => {},
       enqueueParentTaskNotification: ({ text }) => {
         notifications.push(text);
       },
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         return {
           events: [],
@@ -1852,7 +1852,7 @@ describe("subagent background notifications", () => {
     async (kind) => {
       const gate = createDeferred<void>();
       const calls: unknown[] = [];
-      const port = createExploreSubagentPort({
+      const port = createSubagentPort({
         createAgentId: () => "idle-background",
         ...(kind === "timeout" ? { autoBackgroundMs: 1 } : {}),
         emitParentEvent: async () => {},
@@ -1866,7 +1866,7 @@ describe("subagent background notifications", () => {
             background: kind === "profile",
           },
         ],
-        runExploreAgent: async (request, options) => {
+        runSubagent: async (request, options) => {
           calls.push(options);
           await request.onSessionReady?.();
           await gate.promise;
@@ -1900,10 +1900,10 @@ describe("subagent background notifications", () => {
   it("rejects background launch when an execution model override is present", async () => {
     const sessionId = createSessionId("subagent-background-turn-execution-model");
     const turnId = createTurnId("subagent-background-turn-execution-model-turn");
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_background_turn_execution_model",
       emitParentEvent: async () => {},
-      runExploreAgent: async () => {
+      runSubagent: async () => {
         throw new Error("background child must not start");
       },
     });
@@ -1929,7 +1929,7 @@ describe("subagent background notifications", () => {
   it("rejects a profile-configured background agent when an execution model override is present", async () => {
     const sessionId = createSessionId("subagent-profile-background-turn-execution-model");
     const turnId = createTurnId("subagent-profile-background-turn-execution-model-turn");
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_profile_background_turn_execution_model",
       emitParentEvent: async () => {},
       profiles: [
@@ -1942,7 +1942,7 @@ describe("subagent background notifications", () => {
           tools: ["Read"],
         },
       ],
-      runExploreAgent: async () => {
+      runSubagent: async () => {
         throw new Error("profile background child must not start");
       },
     });
@@ -1966,10 +1966,10 @@ describe("subagent background notifications", () => {
 
   it("starts an always-background launch in the background without a background request", async () => {
     const gate = createDeferred<void>();
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       createAgentId: () => "agent_always_background",
       emitParentEvent: async () => {},
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         await gate.promise;
         return { events: [], response: "done", traceId: "trace_always_background" };
@@ -2004,7 +2004,7 @@ describe("subagent background notifications", () => {
         background: "deny" as const,
       };
       const calls: unknown[] = [];
-      const port = createExploreSubagentPort({
+      const port = createSubagentPort({
         createAgentId: () => "agent_always_background_denied",
         emitParentEvent: async () => {},
         profiles: [
@@ -2017,7 +2017,7 @@ describe("subagent background notifications", () => {
             tools: ["Read"],
           },
         ],
-        runExploreAgent: async (request, options) => {
+        runSubagent: async (request, options) => {
           calls.push(options);
           await request.onSessionReady?.();
           return {

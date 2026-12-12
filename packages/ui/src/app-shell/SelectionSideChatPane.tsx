@@ -2,9 +2,9 @@ import { memo, useCallback, useMemo } from "react";
 import type { MessageFileLinkTarget } from "@/components/ai-elements/message.js";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";
 import type { SelectionSideChatPaneTab } from "@/lib/workspaceSidePane.js";
-import type { PaneWorkspaceScope } from "@/v4/paneLayoutStore.js";
-import { SessionPane } from "@/v4/SessionPane.js";
-import { V4PaneConversationProvider } from "@/v4/V4ConversationContext.js";
+import type { PaneWorkspaceScope } from "@/workbench/paneLayoutStore.js";
+import { SessionPane } from "@/conversation/pane/index.js";
+import { PaneConversationProvider } from "@/conversation/ConversationContext.js";
 
 export const SelectionSideChatPane = memo(function SelectionSideChatPane({
   tab,
@@ -33,7 +33,7 @@ export const SelectionSideChatPane = memo(function SelectionSideChatPane({
   // 破坏 onUnavailable 引用稳定性；由叶子按稳定 tab id 收口回调。
   const handleUnavailable = useCallback(() => onUnavailable(tab.id), [onUnavailable, tab.id]);
   return (
-    <V4PaneConversationProvider scope={scope}>
+    <PaneConversationProvider scope={scope}>
       <SessionPane
         paneId={tab.id}
         sessionId={tab.childSessionId}
@@ -48,6 +48,6 @@ export const SelectionSideChatPane = memo(function SelectionSideChatPane({
         onOpenFileLink={onOpenFileLink}
         onSelectionSideChatUnavailable={handleUnavailable}
       />
-    </V4PaneConversationProvider>
+    </PaneConversationProvider>
   );
 });

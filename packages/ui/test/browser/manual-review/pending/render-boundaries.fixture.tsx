@@ -4,23 +4,23 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { Streamdown } from "streamdown";
 import { LingIntlProvider } from "@/i18n/IntlProvider.js";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
-import { ConversationTurnNavigator } from "@/v4/ConversationTurnNavigator.js";
-import { createConversationTurnRenderUnitsSelector } from "@/v4/conversationTurnRenderUnits.js";
-import { getConversationRowsPartition } from "@/v4/conversationProjectionStore.js";
-import { useDraftConfigControl } from "@/v4/composer/useDraftConfigControl.js";
+import { ConversationTurnNavigator } from "@/conversation/ConversationTurnNavigator.js";
+import { createConversationTurnRenderUnitsSelector } from "@/conversation/conversationTurnRenderUnits.js";
+import { getConversationRowsPartition } from "@/sessions/conversationProjectionStore.js";
+import { useDraftConfigControl } from "@/composer/useDraftConfigControl.js";
 import {
-  clearV4ComposerDraftTaskGroup,
-  persistV4ComposerDraft,
-  readV4ComposerDraft,
+  clearComposerDraftTaskGroup,
+  persistComposerDraft,
+  readComposerDraft,
   resolveComposerScope,
-  V4_DRAFT_SCOPE_ROOT,
-} from "@/v4/composer/composerDraftStore.js";
+  DRAFT_SCOPE_ROOT,
+} from "@/sessions/composerDraftStore.js";
 import { useLingSessionStore } from "@/store/lingSessionStore.js";
 import { AssistantCodeCommentFeatureProvider } from "@/AssistantCodeCommentFeatureProvider.js";
 import { projectAssistantCodeComments } from "@/lib/assistantCodeComment.js";
-import { useConversationTimelineFind } from "@/v4/useConversationTimelineFind.js";
+import { useConversationTimelineFind } from "@/conversation/useConversationTimelineFind.js";
 import type { ConversationRow } from "@ling/shared/ling-protocol-v4";
-import type { ConversationFindMatchState } from "@/v4/legacyChatViewTypes.js";
+import type { ConversationFindMatchState } from "@/conversation/conversationFindTypes.js";
 import "@/styles.css";
 
 const params = new URLSearchParams(location.search);
@@ -31,10 +31,10 @@ if (params.get("group") === "1")
   useLingSessionStore
     .getState()
     .startDraft(workspace, undefined, undefined, { taskGroupId: "group-a" });
-persistV4ComposerDraft(
+persistComposerDraft(
   workspace,
   undefined,
-  V4_DRAFT_SCOPE_ROOT,
+  DRAFT_SCOPE_ROOT,
   { text: "", mode: "build", updatedAt: 0 },
   resolveComposerScope(null),
 );
@@ -65,13 +65,13 @@ function DraftOwner() {
       mode: () => owner.handleDraftSwitchMode("yolo"),
       switch: () => setSessionId((value) => (value ? null : "another")),
       read: () =>
-        readV4ComposerDraft(workspace, undefined, V4_DRAFT_SCOPE_ROOT, resolveComposerScope(null)),
+        readComposerDraft(workspace, undefined, DRAFT_SCOPE_ROOT, resolveComposerScope(null)),
       owner: () => owner.composerDraft,
       capture: (text: string) => owner.captureComposerSubmissionDraftTransaction({ text }),
       promote: () => owner.promoteComposerDraft("created"),
       lifecycle: () => owner.captureComposerContentLifecycleCommit(),
       clearGroup: () => {
-        clearV4ComposerDraftTaskGroup(workspace, undefined, resolveComposerScope(null));
+        clearComposerDraftTaskGroup(workspace, undefined, resolveComposerScope(null));
         useLingSessionStore.getState().clearDraftTaskGroup(workspace);
       },
     },

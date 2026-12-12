@@ -8,7 +8,7 @@ import type {
 } from "@ling/shared";
 import { logger } from "@/logger.js";
 import { useServices } from "@/hooks/useServices.js";
-import { useLingSessionService } from "@/hooks/useLingSessionService.js";
+
 import { invalidateDeferredDraftSessionForSkillChange } from "@/lib/lingDraftSkillInvalidation.js";
 import type { SettingsSyncUiState, SettingsSyncUiTask } from "@/settings-sync/types.js";
 
@@ -201,11 +201,7 @@ function applyTaskResults(
 
 export function useSettingsSync(params: { workspacePath?: string; workspaceIdentity?: string }) {
   const { settingsSyncService } = useServices();
-  const lingSessionService = useLingSessionService(
-    params.workspacePath,
-    undefined,
-    params.workspaceIdentity,
-  );
+
   const runningImportRef = useRef(0);
   const discoveryRequestRef = useRef(0);
   const [state, setState] = useState<SettingsSyncUiState>(createInitialState);
@@ -595,7 +591,6 @@ export function useSettingsSync(params: { workspacePath?: string; workspaceIdent
       params.workspaceIdentity,
       params.workspacePath,
       settingsSyncService,
-      lingSessionService,
       state.discovery,
       state.selectedKeys,
     ],

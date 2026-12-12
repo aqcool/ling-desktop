@@ -20,7 +20,7 @@ describe("desktop e2e SQLite readiness", () => {
       };
     });
 
-    await waitForSqliteTable("/e2e/cli/db/db.sqlite", "local_setting", {
+    await waitForSqliteTable("/e2e/cli/db/catalog.sqlite", "local_setting", {
       delay: async (ms) => {
         clock += ms;
       },
@@ -41,7 +41,7 @@ describe("desktop e2e SQLite readiness", () => {
     });
 
     await expect(
-      waitForSqliteTable("/e2e/cli/db/db.sqlite", "local_setting", {
+      waitForSqliteTable("/e2e/cli/db/catalog.sqlite", "local_setting", {
         delay: async (ms) => {
           clock += ms;
         },
@@ -51,7 +51,7 @@ describe("desktop e2e SQLite readiness", () => {
         timeoutMs: 20,
       }),
     ).rejects.toThrow(
-      "SQLite fixture 等待超时: path=/e2e/cli/db/db.sqlite, table=local_setting, lastError=database is locked",
+      "SQLite fixture 等待超时: path=/e2e/cli/db/catalog.sqlite, table=local_setting, lastError=database is locked",
     );
   });
 });

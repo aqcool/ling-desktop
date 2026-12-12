@@ -34,17 +34,18 @@ export function PluginUiCard(props: PluginUiCardProps) {
       return bindPluginUiPage(props.pageKey, node, props.fill === true);
   }, [props.pageKey, props.fill, props.visible]);
 
+  const propsOnWidthChange = props.onWidthChange;
   useLayoutEffect(() => {
     const node = containerRef.current;
-    if (!node || !props.onWidthChange || typeof ResizeObserver === "undefined") return;
+    if (!node || !propsOnWidthChange || typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver((entries) => {
       const width = entries[0]?.contentRect.width;
-      if (typeof width === "number") props.onWidthChange?.(width);
+      if (typeof width === "number") propsOnWidthChange?.(width);
     });
     observer.observe(node);
-    props.onWidthChange(node.clientWidth);
+    propsOnWidthChange(node.clientWidth);
     return () => observer.disconnect();
-  }, [props.onWidthChange]);
+  }, [propsOnWidthChange]);
 
   const showError = props.phase === "error";
   return (

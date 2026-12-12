@@ -44,8 +44,6 @@ import type {
   FileApplicationTarget,
   CreateTempTextAttachmentRequest,
   CreateTempTextAttachmentResult,
-  MaterializeWorkflowArtifactFileRequest,
-  MaterializeWorkflowArtifactFileResult,
   SaveFileRequest,
   SaveFileResult,
   PrintPageToPdfResult,
@@ -216,8 +214,6 @@ export const PlatformChannels = {
   SelectFiles: "ling:select-files",
   /** Renderer → Main：写入宿主 ~/.ling 临时文本附件 */
   CreateTempTextAttachment: "ling:create-temp-text-attachment",
-  /** Renderer → Main：把 dwf 产物某一版的字节落成本机副本（「作为文件打开」） */
-  MaterializeWorkflowArtifactFile: "ling:materialize-workflow-artifact-file",
   /** Renderer → Main：通过原生另存为对话框保存文件 */
   SaveFile: "ling:save-file",
   /** Renderer → Main：用 Chromium 打印引擎把当前页面 print 媒体版面导出为 PDF */
@@ -826,10 +822,7 @@ export interface PlatformChannelMap {
     request: CreateTempTextAttachmentRequest;
     response: CreateTempTextAttachmentResult;
   };
-  [PlatformChannels.MaterializeWorkflowArtifactFile]: {
-    request: MaterializeWorkflowArtifactFileRequest;
-    response: MaterializeWorkflowArtifactFileResult;
-  };
+
   [PlatformChannels.SaveFile]: {
     request: SaveFileRequest;
     response: SaveFileResult;

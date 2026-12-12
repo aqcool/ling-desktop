@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import { createSessionId, type Model, type ModelRequest } from "@ling/contracts";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import { piHistory } from "../../adapters/tests/pi-capture.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import { collectDiscoveredTools } from "../src/tool/search/history.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
@@ -83,7 +83,7 @@ it("keeps a SQLite goal active when the no-tool verifier rejects completion afte
     });
     expect(
       collectDiscoveredTools(
-        (runtime as unknown as AgentRuntimeInternal).messageHistory.borrowReadOnlyRuntimeEntries(),
+        (runtime as unknown as SessionContext).messageHistory.borrowReadOnlyRuntimeEntries(),
       ),
     ).toContain("TaskOutput");
     const parts = (await store.messages({ sessionID: sessionId })).flatMap((row) => row.parts);

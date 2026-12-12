@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import { useLingSessionStore } from "@/store/lingSessionStore.js";
 import type { CreateTaskOptions } from "@/app-shell/types.js";
 import type { IPlatformService, LingTaskClientMode } from "@ling/shared";
-import { readV4ComposerDraft, V4_DRAFT_SCOPE_ROOT } from "@/v4/composer/composerDraftStore.js";
-import { readComposerWorkspaceScope } from "@/v4/composer/composerDraftStore.js";
+import { readComposerDraft, DRAFT_SCOPE_ROOT } from "@/sessions/composerDraftStore.js";
+import { readComposerWorkspaceScope } from "@/sessions/composerDraftStore.js";
 import { useComposerClientNamespace } from "@/hooks/useServices.js";
 import { isWorkspaceTab, type TabStoreState, type WindowTabState } from "@/store/tabStore.js";
 import { useTabStore } from "@/store/TabStoreProvider.js";
@@ -35,11 +35,8 @@ export function useRootPlatformEffects({
   locale,
   localeResolved = true,
   tabs,
-  activeWorkspacePath,
-  activeWorkspaceIdentity,
   hasCompletedFullTabRestore = true,
   intl,
-  isRestoringOAuthSession,
 }: {
   initialWorkspaceAbsPath?: string;
   initialWorkspaceIdentity?: string;
@@ -116,10 +113,10 @@ export function useRootPlatformEffects({
       // 手机重建 Root 时 bridge 只有地址；项目意图随已有浏览器草稿恢复，先于 prewarm。
       const savedDraft =
         clientMode === "web-remote-replayable" && !initialTaskId && !initialTaskDraft
-          ? readV4ComposerDraft(
+          ? readComposerDraft(
               initialWorkspaceAbsPath,
               initialWorkspaceIdentity,
-              V4_DRAFT_SCOPE_ROOT,
+              DRAFT_SCOPE_ROOT,
               savedScope,
             )
           : null;
@@ -285,7 +282,16 @@ export function useRootPlatformEffects({
       disposeNotificationClick();
       disposeUpdateCheckResult();
     };
-  }, [platform, startNewTaskFromActiveWorkspace]);
+  }, [
+    platform,
+    startNewTaskFromActiveWorkspace,
+    intl,
+    openWorkspace,
+    setWorkspaceActionError,
+    activateTabByPath,
+    openWorkspacePath,
+    allowOpenWorkspace,
+  ]);
 
   useEffect(() => {
     if (!isDesktop || !hasCompletedFullTabRestore) {

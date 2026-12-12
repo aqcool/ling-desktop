@@ -3,7 +3,7 @@ import { modelSelectionSchema, type ModelSelection } from "@ling/shared/model-se
 import { submissionModeSchema, type SubmissionMode } from "@ling/shared/ling-protocol-v4";
 import type { ModelSelectionView } from "@ling/services";
 import { logger } from "@/logger.js";
-import { composerScopeKey, type ComposerScope } from "@/v4/composer/composerDraftStore.js";
+import { composerScopeKey, type ComposerScope } from "@/sessions/composerDraftStore.js";
 
 // 沿用旧 key，读取时兼容只保存 ModelSelection 的历史记录。
 const COMPOSER_RECENT_KEY_PREFIX = "ling-model-selection-recent-v1";

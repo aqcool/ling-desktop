@@ -94,11 +94,7 @@ function useElicitationCountdownSeconds(autoResolution: InteractionAutoResolutio
       window.removeEventListener("focus", schedule);
       document.removeEventListener("visibilitychange", schedule);
     };
-  }, [
-    autoResolution?.state,
-    autoResolution?.startedAt,
-    autoResolution?.state === "snoozed" ? autoResolution.snoozedAt : autoResolution?.deadlineAt,
-  ]);
+  }, [autoResolution]);
 
   return getElicitationCountdownSeconds(autoResolution, clockNow);
 }

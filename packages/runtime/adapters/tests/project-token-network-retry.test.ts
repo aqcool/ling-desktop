@@ -1,13 +1,7 @@
-// project-token-network-retry：冷缓存换证遇到断网/超时时，Host 原先以 headersApplied:false 应答，
-// Agent 把 RuntimeHeadersRefreshError 一律视为不可重试，整轮在首次模型尝试前失败
-// （反馈 ZCT-2122890271808978944 等，`reason=unknown retryable=false`）。
-// 真实链路：PiModelAdapter → runner-stream / runner-generate → resolveModelForAttempt；
-// 只替换外部边界：Host 的 refreshRuntimeHeadersBeforeAttempt 端口与模型 runtime。
-import { HttpFailure } from "./provider-errors.js";
 import { ModelErrorCode, type ModelStatusEvent } from "@ling/contracts";
 import { LING_PROVIDER_PROJECT_TOKEN_NETWORK_ERROR } from "@ling/shared";
 import { describe, expect, it } from "vitest";
-import type { AiSdkModelRuntime } from "../src/model/runner.js";
+import { piReply } from "./pi-wire.js";
 import {
   TestPiModelAdapter as PiModelAdapter,
   TestProviderConfigFixture,
@@ -36,24 +30,6 @@ function refreshFailingTimes(failures: number, message: string, code: number) {
   };
 }
 
-function runtime(upstream: { calls: number }): AiSdkModelRuntime {
-  return {
-    async generateText() {
-      upstream.calls += 1;
-      return { text: "done", finishReason: "stop", usage: usage(), totalUsage: usage() } as never;
-    },
-    streamText() {
-      upstream.calls += 1;
-      return {
-        fullStream: (async function* () {
-          yield { type: "text-delta", id: "t1", text: "done" };
-          yield { type: "finish", finishReason: "stop", totalUsage: usage() };
-        })(),
-      } as never;
-    },
-  };
-}
-
 function adapterFor(upstream: { calls: number }, maxAttempts: number) {
   return new PiModelAdapter({
     registry: new TestProviderConfigFixture({
@@ -66,7 +42,10 @@ function adapterFor(upstream: { calls: number }, maxAttempts: number) {
       },
     }),
     retry: { baseDelayMs: 0, jitter: false, maxAttempts, maxDelayMs: 0 },
-    runtime: runtime(upstream),
+    transport: async () => {
+      upstream.calls++;
+      return piReply("anthropic-messages", "GLM-5.3", "done");
+    },
   });
 }
 
@@ -195,27 +174,10 @@ describe("项目 Token 网络/超时失败复用模型重试预算", () => {
         },
       }),
       retry: { baseDelayMs: 0, jitter: false, maxAttempts: 3, maxDelayMs: 0 },
-      runtime: {
-        async generateText() {
-          modelCalls += 1;
-          if (modelCalls === 1)
-            throw new HttpFailure({
-              message: "Unauthorized",
-              statusCode: 401,
-              url: "https://open.bigmodel.cn/api/anthropic",
-              requestBodyValues: {},
-            });
-          return {
-            text: "done",
-            finishReason: "stop",
-            usage: usage(),
-            totalUsage: usage(),
-          } as never;
-        },
-        streamText() {
-          throw new Error("not used");
-        },
-      },
+      transport: async () =>
+        ++modelCalls === 1
+          ? new Response("Unauthorized", { status: 401 })
+          : piReply("anthropic-messages", "GLM-5.3", "done"),
     });
     const calls: { rejected: boolean; expectedScope: boolean }[] = [];
     let recoveryFailed = false;
@@ -270,7 +232,10 @@ describe("项目 Token 网络/超时失败复用模型重试预算", () => {
       }),
       // 首次失败后进入 60 秒退避；取消必须立即结束，而不是等到下一次换证。
       retry: { baseDelayMs: 60_000, jitter: false, maxAttempts: 3, maxDelayMs: 60_000 },
-      runtime: runtime(upstream),
+      transport: async () => {
+        upstream.calls++;
+        return piReply("anthropic-messages", "GLM-5.3", "done");
+      },
     });
     const request = executeAdapterGenerateText(adapter, {
       providerId: PROVIDER_ID as never,
@@ -293,17 +258,3 @@ describe("项目 Token 网络/超时失败复用模型重试预算", () => {
     expect(upstream.calls).toBe(0);
   });
 });
-
-function usage() {
-  return {
-    inputTokens: 1,
-    outputTokens: 1,
-    totalTokens: 2,
-    inputTokenDetails: {
-      noCacheTokens: 1,
-      cacheReadTokens: undefined,
-      cacheWriteTokens: undefined,
-    },
-    outputTokenDetails: { textTokens: 1, reasoningTokens: undefined },
-  };
-}

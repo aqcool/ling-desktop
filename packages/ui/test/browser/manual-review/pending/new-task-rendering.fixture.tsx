@@ -20,7 +20,7 @@ import { useRootWorkspaceActions } from "@/root/useRootWorkspaceActions.js";
 import { useLingSessionStore } from "@/store/lingSessionStore.js";
 import type { ProjectTree, ProjectSidebarProps } from "@/project-sidebar/contract.js";
 import type { IServiceAccessor } from "@ling/services";
-import { attachTaskListRowActivity } from "@/v4/taskListRowActivity.js";
+import { attachTaskListRowActivity } from "@/sessions/taskListRowActivity.js";
 import "@/styles.css";
 
 const params = new URLSearchParams(location.search);

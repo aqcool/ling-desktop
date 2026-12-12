@@ -1,4 +1,4 @@
-import { FACE_COLORS } from "@/components/workflow-timeline/WorkflowAgentFace.js";
+import { FACE_COLORS } from "@/ToolCallBlocks/session/contract.js";
 import type { AgentColor } from "@ling/shared";
 
 export const SUBAGENT_COLORS: AgentColor[] = [
@@ -12,8 +12,7 @@ export const SUBAGENT_COLORS: AgentColor[] = [
   "pink",
 ];
 
-// 配置标识保持兼容，色值与 workflow 共用，选择器、头像和名称不能各自维护色阶。
-export const SUBAGENT_WORKFLOW_COLOR: Record<AgentColor, string> = {
+export const SUBAGENT_FACE_COLOR: Record<AgentColor, string> = {
   yellow: FACE_COLORS[1],
   red: FACE_COLORS[8],
   orange: FACE_COLORS[5],

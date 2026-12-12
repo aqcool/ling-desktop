@@ -11,7 +11,7 @@ import {
 } from "@ling/contracts";
 import { applyConversationDeltas } from "@ling/shared/ling-protocol-v4";
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
-import type { AgentRuntimeInternal } from "../../session/src/runtime/internal.js";
+import type { SessionContext } from "../../session/src/runtime/internal.js";
 import { createToolRegistry } from "../../session/src/tool/registry.js";
 import { toolSearchToolEntry } from "../../session/src/tool/handlers/tool-search.js";
 import { createTestAgentRuntime } from "../../session/tests/test-agent-runtime.js";
@@ -169,7 +169,7 @@ it.each([
       runtime = makeRuntime();
       await runtime.resumeFromStore();
       const history = (
-        runtime as unknown as AgentRuntimeInternal
+        runtime as unknown as SessionContext
       ).messageHistory.toRuntimeEntries();
       expect(
         history.flatMap((entry) =>

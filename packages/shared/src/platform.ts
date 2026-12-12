@@ -308,27 +308,6 @@ export interface CreateTempTextAttachmentResult {
   sizeBytes: number;
 }
 
-/**
- * dwf 产物「作为文件打开」：把某一版产物的字节落成宿主本机上的一份副本
- * （docs/dynamic-workflow/authoring.md「How the user sees them」）。
- *
- * ⚠ 术语：artifact = 脚本经 `artifact.*` 发布给用户看的产出，不是引擎的 `RunSettlement.artifact`。
- */
-export interface MaterializeWorkflowArtifactFileRequest {
-  runId: string;
-  artifactId: string;
-  /** 这份字节属于哪一版；副本按版本分目录，一版一份。 */
-  version: number;
-  /** 期望的文件名（含扩展名，扩展名决定系统用哪个 App 打开）；宿主会再清洗一次。 */
-  fileName: string;
-  bytes: Uint8Array;
-}
-
-export interface MaterializeWorkflowArtifactFileResult {
-  /** 副本在宿主本机上的绝对路径。 */
-  localPath: string;
-}
-
 export type SaveFileRequest =
   | {
       data: ArrayBuffer;
@@ -862,14 +841,6 @@ export interface IPlatformService {
   createTempTextAttachment?(
     payload: CreateTempTextAttachmentRequest,
   ): Promise<CreateTempTextAttachmentResult>;
-
-  /**
-   * 把 dwf 产物某一版的字节写成宿主本机上的一份副本（只在路径为空时写），返回其路径。
-   * 仅 Desktop 实现：手机远控与普通 Web 端没有「用本机 App 打开文件」的能力，缺席即不出入口。
-   */
-  materializeWorkflowArtifactFile?(
-    payload: MaterializeWorkflowArtifactFileRequest,
-  ): Promise<MaterializeWorkflowArtifactFileResult>;
 
   /** 订阅当前窗口内远程连接过程日志，返回 disposer */
   onRemoteConnectionLog(handler: (entry: RemoteConnectionRuntimeLog) => void): () => void;

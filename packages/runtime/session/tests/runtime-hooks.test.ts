@@ -19,7 +19,7 @@ import { createTestModelFactory } from "./test-runtime-model.js";
 import { createRuntimeCommandId } from "../src/runtime/command-queue.js";
 import { createToolRegistry } from "../src/tool/registry.js";
 
-describe("AgentRuntime lifecycle hooks", () => {
+describe("SessionCoordinator lifecycle hooks", () => {
   it("queues deferred input as TurnSteerQueued when no active turn is steerable", async () => {
     const sessionId = createSessionId("runtime-deferred-input");
     const eventStore = createTestSessionEventStore();

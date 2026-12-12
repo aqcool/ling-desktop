@@ -6,7 +6,7 @@ import type {
   SessionEvent,
   TraceContext,
 } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 interface ModelStatusSinkOptions {
   /** Sampling 不投影到主会话；保留网络日志和内存用量事件。 */
@@ -30,7 +30,7 @@ class ScopedModelStatusSink implements ModelStatusSink, Disposable {
 }
 
 export function createModelStatusSink(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
   events: SessionEvent[],
   options: ModelStatusSinkOptions = {},
@@ -48,7 +48,7 @@ export function createModelStatusSink(
 }
 
 export function logModelNetworkStatus(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   statusEvent: ModelNetworkStatusEvent,
   traceContext: TraceContext,
 ): void {

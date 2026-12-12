@@ -4,7 +4,7 @@ import type { ConversationRow } from "@ling/shared/ling-protocol-v4";
 import { LingIntlProvider } from "@/i18n/IntlProvider.js";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
-import { ConversationTimeline } from "@/v4/ConversationTimeline.js";
+import { ConversationTimeline } from "@/conversation/ConversationTimeline.js";
 import "@/styles.css";
 
 const query = new URLSearchParams(location.search);

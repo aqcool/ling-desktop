@@ -21,8 +21,6 @@ import {
   createNodeToolArtifactStore,
   createSqliteSessionStore,
 } from "@ling/adapters/storage";
-import { createNodeWorkflowStore } from "@ling/adapters/workflow";
-import { DEFAULT_EXPERT_WORKFLOW_STRATEGY } from "@ling/session-runtime";
 import {
   createNodeProviderRuntimePathEnv,
   encodeProviderConfigFile,
@@ -45,7 +43,6 @@ import {
   type ExecutionPort,
   type ExecutionShellSelection,
   type TargetChangedPayload,
-  type WorkflowRunSnapshot,
 } from "@ling/contracts";
 import { resolveLatestSession, runLingProtocolAgent } from "../src/index.js";
 import { ProductProjection } from "../src/ling-protocol-v4/product-projection.js";
@@ -607,13 +604,7 @@ describe("session persistence", () => {
   it("filters skills disabled through skills path config during app startup", async () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-skill-disable-"));
     const configPath = join(tempRoot, "config.json");
-    const enabledSkillPath = join(
-      tempRoot,
-      ".ling",
-      "skills",
-      "enabled-runtime-skill",
-      "SKILL.md",
-    );
+    const enabledSkillPath = join(tempRoot, ".ling", "skills", "enabled-runtime-skill", "SKILL.md");
     const disabledSkillPath = join(
       tempRoot,
       ".ling",
@@ -1324,239 +1315,6 @@ describe("session persistence", () => {
     }
   });
 
-  it("uses the current model for new expert workflow child sessions after a model switch", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-workflow-model-switch-"));
-    const dbPath = join(tempRoot, "session.sqlite");
-    const store = await createSqliteSessionStore({ dbPath });
-    const requestModels: string[] = [];
-
-    try {
-      let switched = false;
-      let app: Awaited<ReturnType<typeof createLingApp>>;
-      app = await createLingApp({
-        configuredDefaultModelSelection: {
-          providerId: "zai",
-          modelId: "glm-main",
-          options: { reasoningLevel: "high" },
-        },
-        env: {
-          LING_STORAGE_DIR: tempRoot,
-        },
-        modelExecutor: {
-          setModelIoFullRetentionEnabled() {},
-          async generateText(
-            _request: unknown,
-            execution: { model: { modelId: string; providerId: string } },
-          ) {
-            requestModels.push(`${execution.providerId}/${execution.modelId}`);
-            if (!switched) {
-              switched = true;
-              await app.setModel("deepseek/deepseek-v4-pro");
-              await app.setThoughtLevel("high");
-            }
-            return {
-              finishReason: "stop",
-              text: JSON.stringify({
-                reasoning: "ok",
-                verdict: "pass",
-              }),
-              usage: {
-                inputTokens: 1,
-                outputTokens: 1,
-                totalTokens: 2,
-              },
-            };
-          },
-        } as never,
-        providerRegistry: createTestProviderRegistry([
-          { providerId: "zai", modelId: "glm-main" },
-          { providerId: "deepseek", modelId: "deepseek-v4-pro" },
-        ]),
-        runtimeConfig: {
-          workingDirectory: tempRoot,
-        },
-        sessionId: createSessionId("bootstrap-workflow-model-switch"),
-        sessionStore: store,
-        skipUserConfig: true,
-      });
-
-      const result = await app.runExpertWorkflow({
-        task: "verify workflow model switching",
-      });
-
-      expect(result.status).toBe("completed");
-      expect(requestModels[0]).toBe("zai/glm-main");
-      expect(requestModels.slice(1)).toContain("deepseek/deepseek-v4-pro");
-      expect(result.snapshot?.sessionLinks.map((link) => link.model)).toContain(
-        "deepseek/deepseek-v4-pro",
-      );
-    } finally {
-      store.close();
-      await rm(tempRoot, { recursive: true, force: true });
-    }
-  });
-
-  it("initializes the Bash shell before direct expert workflow child sessions", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-workflow-shell-"));
-    const configPath = join(tempRoot, "config.json");
-    const shellDir = join(tempRoot, "bin");
-    const zshPath = join(shellDir, "zsh");
-    const dbPath = join(tempRoot, "session.sqlite");
-    const store = await createSqliteSessionStore({ dbPath });
-    const requestTexts: string[] = [];
-
-    try {
-      await mkdir(shellDir, { recursive: true });
-      await writeFile(zshPath, "#!/bin/sh\n");
-      await chmod(zshPath, 0o755);
-      await writeFile(
-        configPath,
-        JSON.stringify({
-          provider: {
-            zai: {
-              kind: "openai-compatible",
-              options: {
-                apiKey: "zai-secret",
-                baseURL: "https://api.z.ai/api/coding/v1",
-              },
-              models: {
-                "glm-main": {},
-              },
-            },
-          },
-          model: "zai/glm-main",
-        }),
-      );
-
-      const app = await createLingApp({
-        env: {
-          PATH: shellDir,
-          SHELL: join(shellDir, "fish"),
-          LING_STORAGE_DIR: tempRoot,
-        },
-        modelExecutor: {
-          setModelIoFullRetentionEnabled() {},
-          async generateText(request: { messages: Array<{ content: unknown }> }) {
-            requestTexts.push(JSON.stringify(request.messages));
-            return {
-              finishReason: "stop",
-              text: JSON.stringify({
-                reasoning: "ok",
-                verdict: "pass",
-              }),
-              usage: {
-                inputTokens: 1,
-                outputTokens: 1,
-                totalTokens: 2,
-              },
-            };
-          },
-        } as never,
-        projectConfigPath: configPath,
-        runtimeConfig: {
-          workingDirectory: tempRoot,
-        },
-        sessionId: createSessionId("bootstrap-workflow-shell-snapshot"),
-        sessionStore: store,
-        skipUserConfig: true,
-      });
-
-      await app.runExpertWorkflow({
-        task: "verify workflow shell snapshot",
-      });
-
-      const providerText = requestTexts.join("\n");
-      expect(providerText).toContain("- Shell: zsh");
-      expect(providerText).not.toContain("- Shell: fish");
-    } finally {
-      store.close();
-      await rm(tempRoot, { recursive: true, force: true });
-    }
-  });
-
-  it("reads built-in expert workflow snapshots without requiring an external expert definition file", async () => {
-    const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-workflow-builtin-"));
-    const workflowStore = createNodeWorkflowStore({
-      rootDir: join(tempRoot, "cli", "workflows"),
-    });
-    const runId = "wf_expert_builtin_snapshot";
-    const timestamp = new Date(0).toISOString();
-    const snapshot: WorkflowRunSnapshot = {
-      activities: [],
-      artifacts: [],
-      createdAt: timestamp,
-      cwd: tempRoot,
-      definitionId: "expert",
-      definitionVersion: "2",
-      graph: {
-        edges: [],
-        nodes: [
-          {
-            dependsOn: [],
-            id: "phase:exec",
-            kind: "phase",
-            phase: "exec",
-            status: "completed",
-            title: "Exec",
-          },
-        ],
-      },
-      kind: "expert",
-      phaseOrder: ["exec"],
-      phases: [
-        {
-          phase: "exec",
-          status: "completed",
-        },
-      ],
-      runId,
-      schemaVersion: 1,
-      status: "completed",
-      strategy: DEFAULT_EXPERT_WORKFLOW_STRATEGY,
-      task: "status existing expert workflow",
-      updatedAt: timestamp,
-    };
-
-    try {
-      await workflowStore.writeSnapshot(snapshot);
-      const app = await createLingApp({
-        env: {
-          LING_STORAGE_DIR: tempRoot,
-        },
-        modelExecutor: {
-          setModelIoFullRetentionEnabled() {},
-          async generateText() {
-            return {
-              finishReason: "stop",
-              text: "unused",
-              usage: {
-                inputTokens: 1,
-                outputTokens: 1,
-                totalTokens: 2,
-              },
-            };
-          },
-        } as never,
-        runtimeConfig: {
-          workingDirectory: tempRoot,
-        },
-        sessionId: createSessionId("bootstrap-workflow-builtin"),
-        skipUserConfig: true,
-      });
-
-      await expect(app.workflowStatus?.({ runId, workflowKind: "expert" })).resolves.toMatchObject({
-        runId,
-        snapshot: {
-          definitionId: "expert",
-          kind: "expert",
-        },
-        status: "completed",
-      });
-    } finally {
-      await rm(tempRoot, { recursive: true, force: true });
-    }
-  });
-
   it("opens the default session store from the configured db path", async () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "ling-bootstrap-session-db-"));
     const dbPath = join(tempRoot, "db", "db.sqlite");
@@ -1588,7 +1346,7 @@ describe("session persistence", () => {
         time_applied integer not null
       );
       insert into schema_migration (id, checksum, app_version, time_applied)
-      values ('0001_base_session_store', 'not-the-current-checksum', '0.2.0', 1);
+      values ('0001_session_catalog', 'not-the-current-checksum', '0.2.0', 1);
     `);
     db.close();
 
@@ -1603,7 +1361,7 @@ describe("session persistence", () => {
           },
           skipUserConfig: true,
         }),
-      ).rejects.toThrow(/SQLite migration checksum mismatch for 0001_base_session_store/);
+      ).rejects.toThrow(/SQLite migration checksum mismatch for 0001_session_catalog/);
     } finally {
       await rm(tempRoot, { recursive: true, force: true });
     }
@@ -1621,7 +1379,7 @@ describe("session persistence", () => {
         time_applied integer not null
       );
       insert into schema_migration (id, checksum, app_version, time_applied)
-      values ('0001_base_session_store', 'not-the-current-checksum', '0.2.0', 1);
+      values ('0001_session_catalog', 'not-the-current-checksum', '0.2.0', 1);
     `);
     db.close();
     const output = createMemoryWritable();
@@ -1637,7 +1395,7 @@ describe("session persistence", () => {
           input: createNeverEndingReadable(),
           output,
         }),
-      ).rejects.toThrow(/SQLite migration checksum mismatch for 0001_base_session_store/);
+      ).rejects.toThrow(/SQLite migration checksum mismatch for 0001_session_catalog/);
       // 启动控制面允许迁移进度；业务协议尚未连接，不能混入其它消息或普通 stdout。
       const states = readStorageStartupStates(output.output());
       expect(states.at(-1)).toMatchObject({ phase: "failed", errorCode: "checksum_mismatch" });
@@ -2632,7 +2390,6 @@ describe("session persistence", () => {
     }
   });
 });
-
 
 async function createProtocolProviderEnv(root: string): Promise<Record<string, string>> {
   const lingBuiltinFilePath = join(root, "ling-builtin.json");

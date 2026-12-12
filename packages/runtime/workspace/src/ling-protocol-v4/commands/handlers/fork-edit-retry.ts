@@ -109,7 +109,7 @@ async function submitConversationRewind(
   if (result.strategy !== RewindStrategy.ActiveChain) {
     throw new Error(`conversation rewind unavailable for ${anchorMessageId}: ${result.strategy}`);
   }
-  await host.afterLegacyStateMutation?.(record, "session_rewound");
+  await host.onSessionMutation?.(record, "session_rewound");
 }
 
 /**

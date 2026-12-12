@@ -124,7 +124,10 @@ describe("bounded CLI memory evidence", () => {
     await f.recorder.start();
     f.profiler.read.mockResolvedValueOnce({
       ...profile,
-      head: { ...profile.head, children: new Array(4100).fill(profile.head.children[0]) },
+      head: {
+        ...profile.head,
+        children: Array.from({ length: 4100 }, () => profile.head.children[0]),
+      },
     });
     await f.recorder.sample();
     await f.recorder.sample();

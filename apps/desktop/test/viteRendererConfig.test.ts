@@ -186,7 +186,7 @@ describe("desktop React Scan development tools", () => {
 
   it("serves Scan before React only in the main development entry", async () => {
     vi.stubEnv("LING_ENV", "production");
-    vi.stubEnv("LING_REACT_SCAN", undefined);
+    vi.stubEnv("LING_REACT_SCAN", "1");
     const plugin = await loadReactScanPlugin("serve", "development");
     expect(plugin).toBeDefined();
     const server = await createServer({
@@ -213,8 +213,8 @@ describe("desktop React Scan development tools", () => {
     }
   });
 
-  it("allows opting out of development instrumentation", async () => {
-    vi.stubEnv("LING_REACT_SCAN", "0");
+  it.each([undefined, "0"])("omits Scan unless opted in (%s)", async (flag) => {
+    vi.stubEnv("LING_REACT_SCAN", flag);
     expect(await loadReactScanPlugin("serve", "development")).toBeUndefined();
   });
 

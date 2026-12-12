@@ -734,44 +734,14 @@ describe("resolveAppRuntimeConfig", () => {
     ]);
   });
 
-  it("merges built-in subagent model overrides with explicit runtime config taking precedence", () => {
+  it("keeps an empty subagent catalog empty", () => {
     const resolved = resolveAppRuntimeConfig({
       cliStorageRoot: "/tmp/ling-cli",
       configResult: createConfigResult(),
-      builtInSubagentModelSelectionOverrides: {
-        Explore: {
-          providerId: "custom-openai",
-          modelId: "glm-5.2",
-          options: { reasoningLevel: "max" },
-        },
-        "general-purpose": {
-          providerId: "custom-openai",
-          modelId: "gpt-5.4",
-          options: { reasoningLevel: "high" },
-        },
-      },
-      options: {
-        runtimeConfig: {
-          subagents: {
-            builtInModelSelectionOverrides: {
-              Explore: { providerId: "custom-openai", modelId: "explicit-explore" },
-            },
-          },
-        },
-      },
-      subagentOutputRootDir: "/tmp/ling-cli/agents-output",
       subagentProfiles: [],
       workingDirectory,
     });
-
-    expect(resolved.runtimeConfig.subagents?.builtInModelSelectionOverrides).toEqual({
-      Explore: { providerId: "custom-openai", modelId: "explicit-explore" },
-      "general-purpose": {
-        providerId: "custom-openai",
-        modelId: "gpt-5.4",
-        options: { reasoningLevel: "high" },
-      },
-    });
+    expect(resolved.runtimeConfig.subagents?.profiles).toEqual([]);
   });
 });
 

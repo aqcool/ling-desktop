@@ -25,7 +25,7 @@ before(async () => {
   const baseline = new Map();
   if (process.env.LING_RETENTION_BASELINE_REF) {
     for (const path of [
-      "packages/ui/src/v4/ConversationComposer.tsx",
+      "packages/ui/src/composer/ConversationComposer.tsx",
       "packages/ui/src/LexicalChatInput.tsx",
       "packages/ui/src/hooks/useWebRemoteControlStatus.ts",
     ]) {

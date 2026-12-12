@@ -20,10 +20,7 @@ function Content(props: Props & { scopeRef: PluginUiScopeRef }) {
 
 /** 模块组装入口：将只读会话适配器与纯视图连接。 */
 export const PluginUiSidePane = memo(function PluginUiSidePane(props: Props) {
-  const scopeRef = useMemo(
-    () => readPluginUiScopeRef(props.tab),
-    [props.tab.surfaceId, props.tab.toolCallId, props.tab.instanceId],
-  );
+  const scopeRef = useMemo(() => readPluginUiScopeRef(props.tab), [props.tab]);
   if (!scopeRef) return null;
   return (
     <PluginUiConversationScope tab={props.tab}>

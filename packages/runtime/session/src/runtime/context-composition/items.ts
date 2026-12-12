@@ -6,10 +6,10 @@ import {
   formatProjectMemoryIndexContent,
   MEMORY_INDEX_FILE_NAME,
 } from "../../memory/index-content.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { ContextCompositionNamedSize } from "./classifier.js";
 
-export function collectContextCompositionItems(runtime: AgentRuntimeInternal): {
+export function collectContextCompositionItems(runtime: SessionContext): {
   skillItems: ContextCompositionNamedSize[];
   instructionItems: ContextCompositionNamedSize[];
 } {
@@ -23,7 +23,7 @@ export function collectContextCompositionItems(runtime: AgentRuntimeInternal): {
   };
 }
 
-function collectInstructionItems(runtime: AgentRuntimeInternal): ContextCompositionNamedSize[] {
+function collectInstructionItems(runtime: SessionContext): ContextCompositionNamedSize[] {
   const instructions = runtime.contextSourceSnapshot?.userInstructions;
   const items: ContextCompositionNamedSize[] = instructions
     ? normalizedInstructionSources(instructions)

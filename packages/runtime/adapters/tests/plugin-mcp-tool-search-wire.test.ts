@@ -125,10 +125,7 @@ it.each(["file", "manifest"] as const)(
             );
           },
         });
-        const options = {
-          providerKind: "anthropic" as const,
-          toolSearchEnabled: prepared.toolSearchEnabled,
-        };
+
         await expect(
           wireResult({
             model: provider("test"),

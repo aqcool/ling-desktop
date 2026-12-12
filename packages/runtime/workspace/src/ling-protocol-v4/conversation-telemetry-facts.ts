@@ -1,7 +1,6 @@
 /* eslint-disable max-lines -- 八类 strict telemetry fact 的同源归一集中维护，避免 privacy allowlist 分叉。 */
 import type {
   CompactLifecyclePayload,
-  DynamicWorkflowRunProgressPayload,
   ModelCompletePayload,
   ModelNetworkStatusPayload,
   ModelStreamingPayload,
@@ -28,7 +27,7 @@ import {
   SuggestPluginInstallOutputSchema,
 } from "@ling/contracts";
 import { parseAutomationRunId, sanitizeTelemetrySkillName } from "@ling/shared";
-import { workflowLifecycleFactFromProgress } from "./conversation-telemetry-workflow-facts.js";
+
 import {
   conversationTelemetryFactSchema,
   modelRequestMetricsFactSchema,
@@ -292,14 +291,7 @@ function modelRequestQueueKey(sessionId: string, querySource: string | undefined
 }
 
 function isStepUsageQuerySource(querySource: string | undefined): boolean {
-  // `workflow_child`：动态工作流子代理。
-  // 该来源必须放行，否则子代理的 token 进不了业务埋点。
-  return (
-    querySource === undefined ||
-    querySource === "main_turn" ||
-    querySource === "subagent" ||
-    querySource === "workflow_child"
-  );
+  return querySource === undefined || querySource === "main_turn" || querySource === "subagent";
 }
 
 function isStepUsageModelComplete(payload: ModelCompletePayload): boolean {
@@ -414,9 +406,7 @@ export class ConversationTelemetryFactNormalizer {
       case SessionEventType.TurnStarted: {
         const payload = event.payload as TurnStartedPayload;
         const backgroundSource =
-          payload.backgroundSource === "bash" ||
-          payload.backgroundSource === "subagent" ||
-          payload.backgroundSource === "workflow"
+          payload.backgroundSource === "bash" || payload.backgroundSource === "subagent"
             ? payload.backgroundSource
             : undefined;
         // 用户轮与 background wake 均由 admission 提供 inputId，不混用持久化 messageId。
@@ -703,14 +693,7 @@ export class ConversationTelemetryFactNormalizer {
           cacheWriteTokens: nonNegative(usage.cacheWriteTokens) ?? 0,
         });
       }
-      case SessionEventType.DynamicWorkflowRunProgress: {
-        // 动态工作流子代理的归属事实：actor-created 登记、
-        // run-settled 结算；其余引擎事件不进埋点。
-        return workflowLifecycleFactFromProgress(
-          base,
-          event.payload as DynamicWorkflowRunProgressPayload,
-        );
-      }
+
       case SessionEventType.SubagentSpawned:
       case SessionEventType.SubagentStopped: {
         const payload = recordValue(event.payload);
@@ -759,7 +742,6 @@ export class ConversationTelemetryFactNormalizer {
           ...(payload.backgroundSubagentResultConsumed
             ? { backgroundSubagentResultConsumed: true }
             : {}),
-          ...(payload.workflowResultConsumed ? { workflowResultConsumed: true } : {}),
         });
         this.clearTurn(turnKey);
         return fact;
@@ -780,7 +762,7 @@ export class ConversationTelemetryFactNormalizer {
           ...(payload.backgroundSubagentResultConsumed
             ? { backgroundSubagentResultConsumed: true }
             : {}),
-          ...(payload.workflowResultConsumed ? { workflowResultConsumed: true } : {}),
+
           turnPhase: payload.turnPhase,
         });
         this.clearTurn(turnKey);
@@ -899,11 +881,16 @@ export class PluginDiscoveryFactNormalizer {
         if (toolName !== SEARCH_PLUGINS_TOOL_NAME && toolName !== SUGGEST_PLUGIN_INSTALL_TOOL_NAME)
           return null;
         this.calls.set(key, { toolName });
-        if (this.calls.size > MAX_TRACKED_PLUGIN_CALLS) this.calls.delete(this.calls.keys().next().value!);
+        if (this.calls.size > MAX_TRACKED_PLUGIN_CALLS)
+          this.calls.delete(this.calls.keys().next().value!);
         return null;
       }
       case SessionEventType.PluginInstallRequested: {
-        const request = payload.request as { pluginId: string; action: "install" | "enable"; toolCallId: string };
+        const request = payload.request as {
+          pluginId: string;
+          action: "install" | "enable";
+          toolCallId: string;
+        };
         const call = this.calls.get(`${sessionId}\0${request.toolCallId}`);
         if (call) Object.assign(call, { pluginId: request.pluginId, action: request.action });
         return conversationTelemetryFactSchema.parse({

@@ -1,6 +1,7 @@
 /* oxlint-disable eslint(max-lines) -- 输入壳同时收口 Lexical 同步、拖拽和工具栏插槽，暂不拆组件。 */
 // 输入展示壳：纯 props 组件、无 store/协议依赖；mention 面板通过 enableMentionPanel 透传。
-import AIComposer, { AIComposerAction } from "@/components/kokonutui/ai-composer.js";
+import { Composer } from "@/components/kokonutui/ai-chat.js";
+import { AIComposerAction } from "@/components/kokonutui/ai-composer.js";
 import type {
   KeyboardEventHandler,
   DragEventHandler,
@@ -287,7 +288,14 @@ export function ChatPromptEditor({
 
       onDragOver?.(event);
     },
-    [enableExternalFileDrop, enableWorkspaceFileDrop, onDragOver],
+    [
+      enableExternalFileDrop,
+      enableWorkspaceFileDrop,
+      onDragOver,
+      setInternalDragging,
+      setWorkspaceFileDragging,
+      setExternalFileDragging,
+    ],
   );
 
   const handleDragLeave: DragEventHandler<HTMLDivElement> = useCallback(
@@ -300,7 +308,7 @@ export function ChatPromptEditor({
       setInternalDragging(false);
       onDragLeave?.(event);
     },
-    [onDragLeave],
+    [onDragLeave, setInternalDragging],
   );
 
   const handleDrop: DragEventHandler<HTMLDivElement> = useCallback(
@@ -341,6 +349,9 @@ export function ChatPromptEditor({
       resolvedInputApiRef,
       workspaceIdentity,
       workspacePath,
+      setInternalDragging,
+      setWorkspaceFileDragging,
+      setExternalFileDragging,
     ],
   );
 
@@ -356,7 +367,11 @@ export function ChatPromptEditor({
 
   const editorNode = (
     // 单行时输入区至少占一半宽度，上下留白与 h-7 控件对齐；两行布局下 contents 不改变原有排版。
-    <div className={isInline ? "min-w-1/2 flex-1 py-1 [&_[contenteditable]]:min-h-5" : "contents"}>
+    <div
+      className={
+        isInline ? "min-w-1/2 flex-1 py-1 [&_[contenteditable]]:min-h-5" : "min-w-0 flex-1 px-1.5"
+      }
+    >
       <LexicalChatInput
         extraPlugins={extraPlugins}
         placeholder={placeholder}
@@ -415,13 +430,12 @@ export function ChatPromptEditor({
           className="absolute inset-x-0 bottom-full z-20"
         />
       )}
-      <AIComposer
-        data-composer-layout={layout}
+      <Composer
+        layout={layout}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          isInline && "flex-row flex-wrap items-end gap-2 p-2",
           (isWorkspaceFileDropActive || isExternalFileDropActive) &&
             "border-brand bg-input-focused ring-1 ring-brand/30",
           shellClassName,
@@ -452,9 +466,12 @@ export function ChatPromptEditor({
         )}
         <div
           ref={toolbarRef}
-          className={cn("group/toolbar flex items-end gap-3", isInline && "shrink-0 gap-1.5")}
+          className={cn("group/toolbar flex items-center gap-3", isInline && "shrink-0 gap-1.5")}
         >
-          <div className="flex min-w-0 flex-1 items-center" data-composer-leading-actions>
+          <div
+            className="flex min-w-0 flex-1 items-center group-has-[[data-voice-preview=playing]]/toolbar:hidden"
+            data-composer-leading-actions
+          >
             <div className="flex shrink-0 items-center gap-1" data-composer-leading-content>
               {isInline ? null : actionMenuNode}
               {/* Bugfix：权限/模式选择曾作为 leadingActions 先于动作菜单渲染，导致常驻顺序与产品规范相反。 */}
@@ -497,7 +514,7 @@ export function ChatPromptEditor({
             )}
           </div>
         </div>
-      </AIComposer>
+      </Composer>
     </form>
   );
 }

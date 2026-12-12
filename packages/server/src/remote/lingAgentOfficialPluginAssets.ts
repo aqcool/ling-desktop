@@ -2,9 +2,7 @@ import { posix } from "node:path";
 
 export const REMOTE_AGENT_OFFICIAL_PLUGIN_DIR_NAME = "packages";
 
-export const REMOTE_AGENT_OFFICIAL_PLUGIN_PACKAGE_NAMES = [
-  "browser-use-plugin",
-] as const;
+export const REMOTE_AGENT_OFFICIAL_PLUGIN_PACKAGE_NAMES = ["browser-use-plugin"] as const;
 
 export const REMOTE_AGENT_OFFICIAL_PLUGIN_INCLUDED_TOP_LEVEL_PATHS = [
   ".mcp.json",
@@ -36,10 +34,6 @@ const officeInvocationPaths = [
 ] as const;
 
 export const REMOTE_AGENT_OFFICIAL_PLUGIN_REQUIRED_RELATIVE_PATHS = [
-  // 工作流技能已迁出插件；远端复用仍必须检查这份 Agent 必需资产。
-  "bundled-skills/skills/dynamic-workflows/SKILL.md",
-  "bundled-skills/skills/dynamic-workflows/patterns.md",
-  "bundled-skills/skills/dynamic-workflows/examples.md",
   ...REMOTE_AGENT_OFFICIAL_PLUGIN_PACKAGE_NAMES.map(
     (packageName) => `${packageName}/.ling-plugin/plugin.json`,
   ),
@@ -81,7 +75,7 @@ export const REMOTE_AGENT_OFFICIAL_PLUGIN_REQUIRED_RELATIVE_PATHS = [
   "browser-use-plugin/docs/overview.md",
   // 远端缓存若缺少 recording 正文，documents.json 仍会错误宣告该 lookup 可用。
   "browser-use-plugin/docs/recording.md",
-  "browser-use-plugin/docs/workflow.md",
+
   "browser-use-plugin/scripts/browser-client.mjs",
   "browser-use-plugin/skills/control-browser/SKILL.md",
   "browser-use-plugin/skills/web-gui-tester/SKILL.md",

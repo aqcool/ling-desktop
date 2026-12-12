@@ -289,7 +289,7 @@ describe("permission responder race (executor integration)", () => {
       SessionEventType.ToolCallStarted,
       SessionEventType.ToolCallResult,
     ]);
-    expect((harness.events[1]?.payload as { decision?: string }).decision).toBe("allow");
+    expect((harness.events[1]?.payload as { decision?: string })?.decision).toBe("allow");
   });
 
   it("lets a hook deny win the race and aborts the broker wait", async () => {
@@ -319,7 +319,7 @@ describe("permission responder race (executor integration)", () => {
       SessionEventType.PermissionRequested,
       SessionEventType.PermissionResolved,
     ]);
-    expect((harness.events[1]?.payload as { decision?: string }).decision).toBe("deny");
+    expect((harness.events[1]?.payload as { decision?: string })?.decision).toBe("deny");
   });
 
   it("lets a hook allow win the race and executes the tool", async () => {

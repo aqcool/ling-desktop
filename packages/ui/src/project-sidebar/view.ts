@@ -12,14 +12,14 @@ import type {
   WindowHostTaskAddress,
   WindowHostControllerTaskActivity,
 } from "@/project-sidebar/contract.js";
-import { attachTaskListRowActivity } from "@/v4/taskListRowActivity.js";
+import { attachTaskListRowActivity } from "@/sessions/taskListRowActivity.js";
 import { compareTaskListItemsByTime, compareLingTaskListItems } from "@/lib/taskListOrdering.js";
 import { buildTaskEntityKey } from "@/lib/taskQueryCache.js";
 import { LEGACY_SINGLE_ROOT_PROJECT_PREFIX } from "@/project-sidebar/contract.js";
 import {
   areStabilizedValuesEquivalent,
   stabilizeTaskListItems,
-} from "@/v4/taskListItemStabilization.js";
+} from "@/sessions/taskListItemStabilization.js";
 
 /** 活动态只覆盖已有行的 UI sidecar；Controller 快照不能替代项目树的行集合和事实。 */
 export function applyProjectTaskActivities(

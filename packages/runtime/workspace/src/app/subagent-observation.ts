@@ -6,7 +6,7 @@ import {
   type SessionStorePort,
 } from "@ling/contracts";
 import { resolvePath, type ConfigResult } from "@ling/adapters/config";
-import type { AgentRuntime } from "@ling/session-runtime";
+import type { SessionCoordinator } from "@ling/session-runtime";
 import type { LingSessionSubagentsResult } from "@ling/shared";
 import { projectSessionTranscript, type SessionTranscriptMessage } from "../session-transcript.js";
 import {
@@ -28,7 +28,7 @@ export interface SubagentTranscriptSnapshot {
 type ObservationDeps = {
   sessionId: SessionId;
   sessionStore: SessionStorePort;
-  runtime: AgentRuntime;
+  runtime: SessionCoordinator;
   /** 用来定位子代理输出目录（与 create-app 写入时同一规则），读上一代遗留 Agent 的 metadata.json。 */
   configResult?: ConfigResult;
 };

@@ -3,6 +3,7 @@ import type { ManagedWorktreeCreation, SessionCreateSource } from "@ling/shared"
 /* eslint-disable max-lines -- workspace 级状态动作集中在同一 slice，先保持收口便于维护。 */
 import {
   buildNativeSupplierKey,
+  LING_AGENT_PROVIDER,
   normalizeAgentProviderToLingAgent,
   type LingConfigOption,
   type ModelSelectionResolution,
@@ -545,23 +546,15 @@ export function createWorkspaceSlice(set: SetFn) {
         createSource?: SessionCreateSource;
       },
     ) => {
-      const normalizedProvider = provider
-        ? normalizeAgentProviderToLingAgent(provider)
-        : undefined;
-      if (normalizedProvider) {
-        persistLastSelectedAgentProvider(normalizedProvider);
-      }
+      if (provider) persistLastSelectedAgentProvider();
 
       set((state) =>
         updateWorkspaceState(
           state,
           workspacePath,
           (current) => {
-            const nextSelectedProvider = normalizeAgentProviderToLingAgent(
-              normalizedProvider ?? current.selectedProvider,
-            );
             const shouldResetSupplierForDraftProvider =
-              Boolean(normalizedProvider) && nextSelectedProvider !== current.selectedProvider;
+              Boolean(provider) && LING_AGENT_PROVIDER !== current.selectedProvider;
             const shouldClearSlashCommands =
               current.activeTaskId !== null || shouldResetSupplierForDraftProvider;
             const shouldInheritActiveTaskConfig =
@@ -629,13 +622,13 @@ export function createWorkspaceSlice(set: SetFn) {
               // 但以前这里每次“新建任务”都无条件清空，草稿态重复点击会把命令列表清空且不会触发回填。
               // 仅在“从 task 切到 draft”或“provider 真正切换”时清空，避免同草稿态重复点击误伤。
               ...(shouldClearSlashCommands ? { slashCommands: [] } : {}),
-              ...(normalizedProvider ? { selectedProvider: nextSelectedProvider } : {}),
+              ...(provider ? { selectedProvider: LING_AGENT_PROVIDER } : {}),
               ...(shouldResetSupplierForDraftProvider
                 ? {
                     // 某些“新建任务”入口会把当前 selectedProvider 透传回 startDraft。
                     // 如果 provider 实际没变化却强制重置 supplier，会出现“显示 custom 模型但 custom 选项被锁”的撕裂态。
                     // 这里只在 provider 真正切换时才回到 native，避免同 provider 新建草稿误伤现有 supplier 上下文。
-                    selectedSupplierKey: buildNativeSupplierKey(nextSelectedProvider),
+                    selectedSupplierKey: buildNativeSupplierKey(LING_AGENT_PROVIDER),
                     isGhostSupplier: false,
                     supplierMismatchReason: null,
                   }

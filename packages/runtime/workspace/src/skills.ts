@@ -1,9 +1,8 @@
 import { resolve } from "node:path";
-import { createConfigWithPluginMigrations, resolvePath } from "@ling/adapters/config";
+import { createConfigWithPluginMigrations } from "@ling/adapters/config";
 import { createNodeSkillAdapter } from "@ling/adapters/skills";
 import type { Logger, SkillContent, SkillDiagnostic, SkillLoadOutcome } from "@ling/contracts";
-import { resolveBundledSkillRoots } from "./app/bundled-skills.js";
-import { getCliStorageRoot } from "./app/paths.js";
+
 import { filterVisualizeSkillRoots } from "./app/visualize-skill-gate.js";
 import { resolveLingPlugins, type ResolveLingPluginsOptions } from "./plugins.js";
 import { collectDisabledPaths } from "./skill-command-overrides.js";
@@ -120,10 +119,6 @@ async function createSkillDiscovery(options: ListLingSkillsOptions): Promise<
   });
 
   // 内置技能包与插件技能根并列注入：`ling skills list`、引用目录与 runtime 看到同一份发现结果。
-  const bundledSkillRoots = resolveBundledSkillRoots({
-    cliStorageRoot: getCliStorageRoot(resolvePath(configResult.config.storage.dir)),
-    logger: options.logger,
-  });
 
   return {
     enabled: true,
@@ -131,7 +126,6 @@ async function createSkillDiscovery(options: ListLingSkillsOptions): Promise<
       extraRoots: configResult.config.skills.roots,
       extraResolvedRoots: [
         ...filterVisualizeSkillRoots(pluginOutcome.skillRoots, options.includeVisualize),
-        ...bundledSkillRoots,
       ],
       disabledPaths: collectDisabledPaths(configResult.config.skillOverrides),
     }),

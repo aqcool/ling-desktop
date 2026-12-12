@@ -16,7 +16,7 @@ import {
   TID_CHAT_ERROR_BANNER,
   TID_CHAT_ERROR_HOOK_ICON,
 } from "@ling/shared/test-ids";
-import { AnchorIcon, CopyIcon, InfoIcon, SettingsIcon, X } from "lucide-react";
+import { AnchorIcon, InfoIcon, SettingsIcon, X } from "lucide-react";
 import { useLingIntl } from "./i18n/IntlProvider.js";
 import type { IntlInstance } from "./i18n/IntlProvider.js";
 import { Button } from "./components/ui/button.js";
@@ -30,10 +30,7 @@ import {
 import { cn } from "./components/lib/utils.js";
 import { toast } from "./components/ui/toast.js";
 import { getProviderBusinessErrorMessageId } from "@/lib/providerBusinessError.js";
-import {
-  isSuspiciousEmptyModelResultMessage,
-  resolveOffPeakTicketExpiredBusinessCode,
-} from "@/lib/providerBusinessError.js";
+import { isSuspiciousEmptyModelResultMessage } from "@/lib/providerBusinessError.js";
 import type { LingUiError } from "@/lib/lingUiError.js";
 
 const HISTORICAL_MODEL_UNAVAILABLE_MESSAGES = [
@@ -141,10 +138,7 @@ export function resolveChatErrorBannerDisplayMessage(
         );
   }
 
-  const providerBusinessCode =
-    resolveOffPeakTicketExpiredBusinessCode(error.code, error.message) ??
-    error.code;
-  const providerBusinessMessageId = getProviderBusinessErrorMessageId(providerBusinessCode);
+  const providerBusinessMessageId = getProviderBusinessErrorMessageId(error.code?.trim());
   if (providerBusinessMessageId) {
     return intl.formatMessage({ id: providerBusinessMessageId });
   }
@@ -182,7 +176,6 @@ export function ChatErrorBanner({
   onOpenModelSettings,
   modelConfigTarget = "local",
   onReconnect,
-  remoteKind,
 }: {
   error: LingUiError;
   onReconnect?: () => void;

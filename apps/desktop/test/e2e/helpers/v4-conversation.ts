@@ -1122,7 +1122,6 @@ export function getV4BackgroundWorks(): Promise<Array<{ workId: string; status: 
 /** 读取 Composer 当前 session 的后台任务计数与响应式展示形态；无入口返回 null。 */
 export function getV4ComposerBackgroundWorkCounts(): Promise<{
   bashCount: number;
-  workflowCount: number;
   subagentCount: number;
   totalCount: number;
   /** Activity 入口统一打开浮层，再由条目打开详情。 */
@@ -1139,7 +1138,6 @@ export function getV4ComposerBackgroundWorkCounts(): Promise<{
     const compact = label ? getComputedStyle(label).visibility === "hidden" : false;
     return {
       bashCount: Number(trigger.dataset.backgroundBashCount ?? "0"),
-      workflowCount: Number(trigger.dataset.backgroundWorkflowCount ?? "0"),
       subagentCount: Number(trigger.dataset.backgroundSubagentCount ?? "0"),
       totalCount: Number(trigger.dataset.backgroundTotalCount ?? "0"),
       typedVisible: !compact,

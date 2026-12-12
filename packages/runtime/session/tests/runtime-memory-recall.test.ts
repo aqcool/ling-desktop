@@ -24,7 +24,7 @@ const CLI_STORAGE_ROOT = "/storage/cli";
 const WORKSPACE_PATH = "/workspace/project";
 const RELEVANT_MEMORY_SOURCE = "relevant_memory";
 
-describe("AgentRuntime default project Memory branch", () => {
+describe("SessionCoordinator default project Memory branch", () => {
   it("does not start Selector or inject relevant_memory across a Main tool continuation", async () => {
     let mainRequestCount = 0;
     let selectorRequestCount = 0;
@@ -220,7 +220,7 @@ function createRecallRuntime(input: {
   sessionName: string;
   taskType?: SessionTaskType;
   workspaceIdentity?: string;
-}): AgentRuntime {
+}): SessionCoordinator {
   const rootDir = resolveProjectMemoryRoot({
     cliStorageRoot: CLI_STORAGE_ROOT,
     workspaceIdentity: input.workspaceIdentity,

@@ -21,7 +21,7 @@ import { getPathLeaf } from "@/lib/path.js";
 import { logger } from "@/logger.js";
 import type { TaskChatMessage } from "@/lib/taskChatMessageTypes.js";
 import type { TreemappingSidePaneSource } from "@/lib/workspaceSidePane.js";
-import { useTreemappingConversationMessage } from "@/v4/useTreemappingConversationMessage.js";
+import { useTreemappingConversationMessage } from "@/conversation/useTreemappingConversationMessage.js";
 
 interface TreemappingFileNode extends TreemappingFileActivity {
   type: "file";

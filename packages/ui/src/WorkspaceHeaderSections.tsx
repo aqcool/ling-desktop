@@ -40,10 +40,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
-import {
-  formatRemoteWorkspaceDisplayLabel,
-  formatRemoteWorkspaceHeaderHostLabel,
-} from "@/lib/remoteWorkspaceHistory.js";
+import { formatRemoteWorkspaceHeaderHostLabel } from "@/lib/remoteWorkspaceHistory.js";
 import { resolveWorkspaceHeaderProvider } from "@/lib/workspaceHeaderProvider.js";
 import { toast } from "@/components/ui/toast.js";
 import { useModelTrajectoryStore } from "@/store/modelTrajectoryStore.js";
@@ -219,7 +216,6 @@ export function WorkspaceHeaderTitleSection({
   const remoteStatusLabel = presentation.recovery
     ? intl.formatMessage({ id: presentation.recovery.messageId }, presentation.recovery.values)
     : intl.formatMessage({ id: presentation.shortMessageId });
-  const workspaceDisplayLabel = formatRemoteWorkspaceDisplayLabel(projectName, remoteTarget);
   const remoteDeviceName =
     formatRemoteDeviceName(remoteTarget ?? directoryTarget ?? undefined, sourceServerDisplayName) ??
     intl.formatMessage({ id: "workspaceSidebar.remoteProject" });
@@ -229,7 +225,7 @@ export function WorkspaceHeaderTitleSection({
       ? formatWorktreeLabel(intl, activeTaskMeta?.worktreeRoot)
       : null;
   const managedWorktree = managedWorktreeLabel !== null;
-  const workspaceContextLabel = managedWorktreeLabel ?? workspaceDisplayLabel;
+  const workspaceContextLabel = managedWorktreeLabel ?? projectName;
   const workspaceBranchLabel = gitSummary.isRepository
     ? resolveGitBranchTriggerLabel({
         headRefType: gitSummary.headRefType,

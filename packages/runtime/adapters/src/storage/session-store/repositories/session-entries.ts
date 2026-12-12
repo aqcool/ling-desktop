@@ -11,11 +11,8 @@ import type { SessionEntryRow } from "../rows.js";
 import { touchSession } from "./sessions.js";
 
 export function saveSessionEntry(db: DatabaseSync, input: SessionEntryInfo): void {
-  const isModelSelection = input.type === SESSION_ENTRY_MODEL_SELECTION;
-  // 旧版读取 data 的平铺身份；新版 port 仍传逻辑 Selection，包装只属于存储 adapter。
-  // undefined 与既有 fork 的 null 都写成明确空值，防止重启重新导入旧字段。
   const encoded = encodeJson(
-    isModelSelection ? { modelSelection: input.data ?? null } : input.data,
+    input.type === SESSION_ENTRY_MODEL_SELECTION ? (input.data ?? null) : input.data,
   );
   if (!encoded) {
     throw new Error("Session entry data must be JSON-serializable");
@@ -29,23 +26,9 @@ export function saveSessionEntry(db: DatabaseSync, input: SessionEntryInfo): voi
         session_id = excluded.session_id,
         type = excluded.type,
         time_updated = excluded.time_updated,
-        data = case
-          when ? and session_entry.type = excluded.type
-            and session_entry.session_id = excluded.session_id
-            and json_type(session_entry.data) = 'object'
-          then json_set(session_entry.data, '$.modelSelection', json_extract(excluded.data, '$.modelSelection'))
-          else excluded.data
-        end
+        data = excluded.data
       `,
-  ).run(
-    input.id,
-    input.sessionID,
-    input.type,
-    input.time.created,
-    input.time.updated,
-    encoded,
-    Number(isModelSelection),
-  );
+  ).run(input.id, input.sessionID, input.type, input.time.created, input.time.updated, encoded);
   if (input.touchSession !== false) {
     touchSession(db, input.sessionID, input.time.updated);
   }

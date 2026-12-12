@@ -31,7 +31,7 @@ import {
   formatConversationForkNoticeBody,
   slugify,
 } from "../helpers/index.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { readRuntimeExecutionState } from "../execution-state.js";
 import { cloneModelSelection } from "../model-selection.js";
 import { buildSyntheticUserNoticePartMetadata } from "../methods/synthetic-notice-metadata.js";
@@ -51,7 +51,7 @@ import type { ForkIdentityInput, ForkIdentityMap } from "./contract.js";
  * （cwd 没有变化时不产生工作目录这一行）。
  */
 export function buildForkEnvironmentUpdate(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   sourceMessages: readonly MessageWithParts[],
   childSessionId: SessionId,
   modelSelection: ModelSelection | undefined,
@@ -104,7 +104,7 @@ export function stableForkError(message: string, context: Record<string, unknown
 }
 
 export function buildForkedSessionInput(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   parentSession: SessionInfo,
   forkedSessionId: SessionId,
   kind: "fork" | "selection_side_chat" = "fork",
@@ -335,7 +335,7 @@ export function cloneVerifierEntryForAtomicFork(
 }
 
 export function buildAtomicForkNotice(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   options: {
     identities: ForkIdentityMap;
     modelSelection?: ModelSelection;
@@ -482,7 +482,7 @@ const SELECTION_SIDE_CHAT_BOUNDARY = [
 ].join(" ");
 
 export function buildSelectionSideChatBoundary(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   childSessionId: SessionId,
   modelSelection: ModelSelection | undefined,
 ): MessageWithParts {

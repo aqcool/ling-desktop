@@ -1,9 +1,6 @@
 import { Cpu } from "lucide-react";
 import { useCallback, useMemo } from "react";
-import {
-  getModelProviderFamilySpec,
-  resolveModelProviderFamilyIdByProviderId,
-} from "@ling/shared";
+import { getModelProviderFamilySpec, resolveModelProviderFamilyIdByProviderId } from "@ling/shared";
 // 分享页通过 ToolPresentation 复用本渲染器；从 thoughtLevelOptions 引入会经 display → CodingPlan 拉进
 // @ling/provider 闭包，导致 web-share 构建失败，因此直接依赖纯词表模块。
 import { thoughtLevelLabelId } from "@/chat-input-toolbar/thoughtLevelLabels.js";
@@ -22,7 +19,7 @@ type FormatMessage = (
   values?: Record<string, string | number>,
 ) => string;
 
-/** providerId → 会话模型清单里的 provider 名；查不到即缺席（见 useWorkflowSubagentModelProviderName）。 */
+/** providerId → 会话模型清单里的 provider 名；查不到即缺席（见 useSubagentModelProviderName）。 */
 type ProviderNameLookup = ((providerId: string) => string | undefined) | undefined;
 
 interface ListModelsEntryView {
@@ -112,12 +109,6 @@ function readResultRecord(value: unknown): ListModelsResult | null {
   };
 }
 
-/**
- * 结果读取顺序与 list-saved-workflows 同一条：**display 通道优先**（`list_models` kind——
- * v4 wire 上 output.text 是 formatModelContent 的 `<models>` 投影，下面的 JSON 探针对它永不
- * 命中，正是今天掉进 raw 兜底卡的根因）；legacy JSON 探针兜老会话与非 v4 宿主。一个都读不
- * 出来就回 null——「这台机器没有模型」与「读不懂这次结果」必须可分辨。
- */
 export function readListModelsResult(
   toolCall: ToolCallBlockRenderContext["toolCallNode"]["toolCall"],
 ): ListModelsResult | null {
@@ -174,7 +165,7 @@ function listModelsGroupName(
   if (resolved !== undefined && resolved.length > 0 && resolved !== providerId) {
     return resolved;
   }
-  return formatMessage({ id: "chat.toolCall.workflow.models.provider" });
+  return formatMessage({ id: "chat.toolCall.models.provider" });
 }
 
 /**
@@ -205,16 +196,16 @@ function levelWord(level: string, formatMessage: FormatMessage): string {
 function listModelsRowTooltip(model: ListModelsEntryView, formatMessage: FormatMessage): string {
   let levelsLine: string;
   if (model.reasoningLevels.length === 0) {
-    levelsLine = formatMessage({ id: "chat.toolCall.workflow.models.noLevels" });
+    levelsLine = formatMessage({ id: "chat.toolCall.models.noLevels" });
   } else {
     const levels = model.reasoningLevels
       .map((level) => levelWord(level, formatMessage))
       .join(" · ");
     levelsLine =
       model.defaultReasoningLevel === undefined
-        ? formatMessage({ id: "chat.toolCall.workflow.models.levelsNoDefault" }, { levels })
+        ? formatMessage({ id: "chat.toolCall.models.levelsNoDefault" }, { levels })
         : formatMessage(
-            { id: "chat.toolCall.workflow.models.levels" },
+            { id: "chat.toolCall.models.levels" },
             { default: levelWord(model.defaultReasoningLevel, formatMessage), levels },
           );
   }
@@ -260,22 +251,16 @@ export function ListModelsToolCallBlock(context: ToolCallBlockRenderContext) {
   const result = useMemo(() => readListModelsResult(toolCall), [toolCall]);
 
   const kindLabel = intl.formatMessage({
-    id: context.isRunning
-      ? "chat.toolCall.workflow.models.listing"
-      : "chat.toolCall.workflow.models.listed",
+    id: context.isRunning ? "chat.toolCall.models.listing" : "chat.toolCall.models.listed",
   });
-  const emptyLabel = intl.formatMessage({ id: "chat.toolCall.workflow.models.empty" });
-  const currentLabel = intl.formatMessage({ id: "chat.toolCall.workflow.models.current" });
-  const truncatedLabel = intl.formatMessage({ id: "chat.toolCall.workflow.models.truncated" });
+  const emptyLabel = intl.formatMessage({ id: "chat.toolCall.models.empty" });
+  const currentLabel = intl.formatMessage({ id: "chat.toolCall.models.current" });
+  const truncatedLabel = intl.formatMessage({ id: "chat.toolCall.models.truncated" });
 
   const modelCount = result?.models.length ?? 0;
-  // 轻量 intl 没有 ICU 复数，单复数各用独立 message key（同 workflow.list.count 的先例）。
   const countLabel = intl.formatMessage(
     {
-      id:
-        modelCount === 1
-          ? "chat.toolCall.workflow.models.countOne"
-          : "chat.toolCall.workflow.models.count",
+      id: modelCount === 1 ? "chat.toolCall.models.countOne" : "chat.toolCall.models.count",
     },
     { count: modelCount },
   );

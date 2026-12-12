@@ -123,14 +123,24 @@ describe("设置项模糊搜索", () => {
     await browser.keys("Enter");
     await expectLocated("settings.uiFontSize");
     expect(await page().getAttribute("data-active-section")).toBe("appearance");
-    const themeTrigger = anchor("settings.themeMode").$('[role="combobox"]');
-    expect(await themeTrigger.getAttribute("data-kokonut-theme")).toMatch(/^(system|dark|light)$/);
-    await themeTrigger.click();
-    await $('[role="listbox"]').waitForDisplayed();
-    expect(await $$('[role="listbox"] [role="option"]').length).toBe(3);
-    await browser.keys("Escape");
-    await $('[role="listbox"]').waitForDisplayed({ reverse: true });
-    expect(await themeTrigger.isFocused()).toBe(true);
+    const modes = anchor("settings.themeMode").$('[role="radiogroup"]');
+    const radios = modes.$$('input[type="radio"]');
+    expect(await radios.map((radio) => radio.getValue())).toEqual([
+      "system",
+      "zai-light",
+      "zai-dark",
+    ]);
+    expect(await modes.$$("input:checked").length).toBe(1);
+    const option = (value: string) => modes.$(`input[value="${value}"]`);
+    const original = await modes.$("input:checked").getValue();
+    try {
+      await option("zai-light").click();
+      await browser.waitUntil(() => option("zai-light").isSelected());
+      await browser.keys("ArrowRight");
+      await browser.waitUntil(() => option("zai-dark").isSelected());
+    } finally {
+      await option(original).click();
+    }
     await openSearch();
     await input().setValue("界面字号");
     await browser.keys("Enter");

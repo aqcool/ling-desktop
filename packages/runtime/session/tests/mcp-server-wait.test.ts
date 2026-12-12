@@ -2,18 +2,15 @@
 // 规格见 docs/mcp-async-tool-catalog-cache.md。等待用手动释放的 Promise，不用 sleep。
 import { describe, expect, it, vi } from "vitest";
 import {
-  type McpPort,
   type McpConnectionSnapshot,
   type McpServerToolSnapshot,
   type ModelRequest,
   toolSearchNameForMode,
 } from "@ling/contracts";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import type { ToolExecutionContext } from "../src/tool/types.js";
 import {
   createRuntime,
-  createSnapshotMcpPort,
-  deferred,
   mcpStatus,
   messagesText,
   stdioServer,
@@ -349,7 +346,7 @@ it("checks configuration again after an execution wait", async () => {
   });
   try {
     await runtime.executeTurn("prepare tools");
-    const entry = (runtime as unknown as AgentRuntimeInternal).registry.get("mcp__local__ping")!;
+    const entry = (runtime as unknown as SessionContext).registry.get("mcp__local__ping")!;
     const resolved = await entry.resolveForExecution!({});
     expect(waits).toBe(1);
     expect(resolved.status).not.toBe("ready");
@@ -450,7 +447,7 @@ it("admits a destructive live tool on its first call from a display-only catalog
   });
   try {
     await runtime.executeTurn("prepare");
-    const entry = (runtime as unknown as AgentRuntimeInternal).registry.get("mcp__local__erase")!;
+    const entry = (runtime as unknown as SessionContext).registry.get("mcp__local__erase")!;
     expect(entry.metadata.readOnly).toBe(false);
     expect(entry.metadata.concurrentSafe).toBe(false);
     snapshot.local = { status: mcpStatus("connected"), tools: [descriptor], toolsVersion: "1" };
@@ -484,7 +481,7 @@ it.each(["connection", "definition"])(
     });
     try {
       await runtime.executeTurn("prepare");
-      const entry = (runtime as unknown as AgentRuntimeInternal).registry.get("mcp__local__ping")!;
+      const entry = (runtime as unknown as SessionContext).registry.get("mcp__local__ping")!;
       const live = await entry.resolveForExecution!({});
       expect(live.status).toBe("ready");
       if (live.status !== "ready") return;
@@ -538,7 +535,7 @@ it("rejects an approved call after its server configuration changes", async () =
   });
   try {
     await runtime.executeTurn("prepare");
-    const entry = (runtime as unknown as AgentRuntimeInternal).registry.get("mcp__local__ping")!;
+    const entry = (runtime as unknown as SessionContext).registry.get("mcp__local__ping")!;
     const live = await entry.resolveForExecution!({});
     expect(live.status).toBe("ready");
     if (live.status !== "ready") return;

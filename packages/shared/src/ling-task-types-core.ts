@@ -472,7 +472,7 @@ export type LingStreamEvent = (
   | TaskStreamMirrorBatch
   | LingTaskSnapshotUpdated
 ) & { inputId?: InputId };
-export type LingTurnSteerSource = "plan_approval_feedback" | "workflow_refine_feedback";
+export type LingTurnSteerSource = "plan_approval_feedback";
 export type LingTurnSteerCommandKind = "sendText" | "sendGoalCommand" | "compact";
 export interface LingTurnSteerQueued {
   type: "turn_steer_queued";

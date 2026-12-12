@@ -8,9 +8,9 @@ import { logger } from "@/logger.js";
 import { loadPluginCreatorPrefill } from "@/settings/pluginCreatorPrefill.js";
 import { isWorkspaceReadOnly } from "@/store/tabStore.js";
 import { useTabStore, useTabStoreApi } from "@/store/TabStoreProvider.js";
-import { INITIAL_PANE_LAYOUT, usePaneLayoutStore } from "@/v4/paneLayoutStore.js";
+import { INITIAL_PANE_LAYOUT, usePaneLayoutStore } from "@/workbench/paneLayoutStore.js";
 import { resolveWorkbenchNewTaskTarget } from "@/conversation-workspace-target/workbenchTarget.js";
-import { useWorkbenchGroupStore } from "@/v4/workbenchGroupStore.js";
+import { useWorkbenchGroupStore } from "@/workbench/workbenchGroupStore.js";
 
 export function usePluginCreator(
   onCreateTask: ((request?: CreateTaskRequest) => void) | undefined,
@@ -37,7 +37,14 @@ export function usePluginCreator(
     target?.workspaceIdentity,
   );
   const scope = useMemo(
-    () => ({ active: true }),
+    () => ({
+      rpcReady: resolution.rpcReady,
+      services: resolution.services,
+      remoteSessionId: resolution.remoteSessionId,
+      onCreateTask,
+      targetKey,
+      active: true,
+    }),
     [targetKey, resolution.services, resolution.remoteSessionId, resolution.rpcReady, onCreateTask],
   );
   useEffect(() => {

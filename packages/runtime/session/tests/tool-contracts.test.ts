@@ -12,7 +12,6 @@ import { orderProviderVisibleToolContracts } from "../src/tool/provider-visible-
 import { writeToolEntry } from "../src/tool/handlers/write.js";
 import { formatTaskNotification } from "../src/runtime-task/notification.js";
 import { createToolRegistry } from "../src/tool/registry.js";
-import { buildExploreSystemPrompt } from "../src/subagent/explore.js";
 
 const DIRECT_BRANCH_REFERENCE_SEARCH_DESCRIPTIONS = {
   Glob: 'Fast file pattern matching. Supports glob patterns like "**/*.js" or "src/**/*.ts". Returns matching file paths sorted by modification time.',
@@ -150,13 +149,7 @@ describe("tool contract declarations", () => {
         { name: "mcp__alpha__read" },
         { name: "Read" },
       ]).map((tool) => tool.name),
-    ).toEqual([
-      "Bash",
-      "Read",
-      "mcp__alpha__read",
-      "mcp__alpha__write",
-      "mcp__beta__search",
-    ]);
+    ).toEqual(["Bash", "Read", "mcp__alpha__read", "mcp__alpha__write", "mcp__beta__search"]);
   });
 
   it("sorts MCP tools by the same rule whatever the process locale is", () => {
@@ -804,7 +797,7 @@ describe("tool contract declarations", () => {
     expect(askDescription).toContain("Do NOT use this tool to ask");
   });
 
-  it("projects preview guidance and direct Explore search instructions", () => {
+  it("projects preview guidance", () => {
     const registry = createToolRegistry();
     registerBuiltInTools(registry, {
       includeAgent: true,
@@ -828,23 +821,6 @@ describe("tool contract declarations", () => {
     expect(previewDescription).toBe(
       "Optional preview content rendered when this option is focused. Use for mockups, code snippets, or visual comparisons that help users compare options. See the tool description for the expected content format.",
     );
-
-    const explorePrompt = buildExploreSystemPrompt({
-      workingDirectory: "/workspace/project",
-      workspaceRoot: "/workspace/project",
-      envInfo: {
-        isGitRepository: true,
-        platform: "darwin",
-        shell: "zsh",
-        osVersion: "Darwin 24.3.0",
-      },
-      modelName: "Haiku 4.5",
-    });
-    expect(explorePrompt).toContain("Use Glob for broad file pattern matching");
-    expect(explorePrompt).toContain("Use Grep for searching file contents with regex");
-    expect(explorePrompt).not.toContain("Use WebSearch");
-    expect(explorePrompt).not.toContain("exact model ID");
-    expect(explorePrompt).not.toContain("Assistant knowledge cutoff");
   });
 
   it("keeps built-in tool input JSON schemas provider-compatible", () => {

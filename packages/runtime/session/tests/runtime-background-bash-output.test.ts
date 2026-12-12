@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { readBackgroundBashOutput } from "../src/runtime/methods/background-bash-output.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 
 describe("background Bash execution owner routing", () => {
   it.each([undefined, "child"])(
@@ -10,7 +10,7 @@ describe("background Bash execution owner routing", () => {
       const runtime = {
         sessionId: "root",
         executionPort: { readBackgroundBashOutput: read },
-      } as unknown as AgentRuntimeInternal;
+      } as unknown as SessionContext;
       expect(await readBackgroundBashOutput.call(runtime, "work", sessionId)).toEqual({
         kind: "unavailable",
         workId: "work",
@@ -19,7 +19,7 @@ describe("background Bash execution owner routing", () => {
     },
   );
   it("reports unsupported without creating an execution port", async () => {
-    const runtime = { sessionId: "root" } as unknown as AgentRuntimeInternal;
+    const runtime = { sessionId: "root" } as unknown as SessionContext;
     expect(await readBackgroundBashOutput.call(runtime, "work")).toEqual({
       kind: "unsupported",
       workId: "work",

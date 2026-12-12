@@ -11,7 +11,7 @@ import {
   type PdfDocumentPort,
 } from "@ling/contracts";
 import { PermissionService, defaultPermissionConfig } from "../src/permission/service.js";
-import { type AgentRuntime } from "../src/runtime.js";
+import { type SessionCoordinator } from "../src/runtime.js";
 import { createTurnModel } from "../src/runtime/methods/turn-model.js";
 import { createToolExecutor } from "../src/tool/executor.js";
 import { readToolEntry } from "../src/tool/handlers/read.js";
@@ -167,7 +167,7 @@ describe("Read PDF executor schema", () => {
 });
 
 function readTool(
-  runtime: AgentRuntime,
+  runtime: SessionCoordinator,
   capabilities: { supportsPdf?: boolean; supportsImages?: boolean },
 ) {
   const tool = runtime

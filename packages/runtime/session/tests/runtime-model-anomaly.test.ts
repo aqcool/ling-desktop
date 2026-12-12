@@ -10,7 +10,7 @@ import { createToolRegistry } from "../src/tool/registry.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
 
-describe("AgentRuntime model anomaly guards", () => {
+describe("SessionCoordinator model anomaly guards", () => {
   it("passes model capability through on main model requests", async () => {
     const sessionId = createSessionId("runtime-max-output-tokens");
     const eventStore = createTestSessionEventStore();
@@ -78,7 +78,7 @@ describe("AgentRuntime model anomaly guards", () => {
       {
         eventStore,
         modelFactory: createTestModelFactory({
-          async generateText(request: any) {
+          async generateText() {
             return {
               finishReason: "error",
               providerMetadata: { finishReason: "error" },
@@ -174,7 +174,7 @@ describe("AgentRuntime model anomaly guards", () => {
       {
         eventStore,
         modelFactory: createTestModelFactory({
-          async generateText(request: any) {
+          async generateText() {
             return {
               finishReason: "error",
               providerMetadata: {
@@ -387,7 +387,7 @@ describe("AgentRuntime model anomaly guards", () => {
         eventStore,
         toolRegistry: registry,
         modelFactory: createTestModelFactory({
-          async generateText(request: any) {
+          async generateText() {
             modelCallCount += 1;
             if (modelCallCount === 1) {
               return toolCallResponse({

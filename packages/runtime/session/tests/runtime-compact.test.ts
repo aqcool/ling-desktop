@@ -13,8 +13,6 @@ import {
   MicrocompactStrategy,
   MicrocompactTrigger,
   ModelErrorCode,
-  type McpConnectionSnapshot,
-  type McpPort,
   SessionEventType,
   createMessageId,
   createPartId,
@@ -537,7 +535,7 @@ describe("runtime compact helpers", () => {
   });
 });
 
-describe("AgentRuntime manual compact", () => {
+describe("SessionCoordinator manual compact", () => {
   it("applies force MCS to Full Compact when the Active Model property is false", async () => {
     const compactRequests: ModelRequest[] = [];
     const runtime = createTestAgentRuntime(
@@ -1078,7 +1076,7 @@ describe("AgentRuntime manual compact", () => {
         eventStore: createTestSessionEventStore(),
         modelFactory: createTestModelFactory(
           withStreamTextFromGenerateText({
-            async generateText(request) {
+            async generateText() {
               return {
                 finishReason: "stop",
                 providerMetadata: undefined,
@@ -2601,7 +2599,7 @@ describe("AgentRuntime manual compact", () => {
         eventStore: createTestSessionEventStore(),
         modelFactory: createTestModelFactory(
           withStreamTextFromGenerateText({
-            async generateText(request) {
+            async generateText() {
               return {
                 finishReason: "stop",
                 text: "normal response",
@@ -2672,7 +2670,7 @@ describe("AgentRuntime manual compact", () => {
         eventStore,
         modelFactory: createTestModelFactory(
           withStreamTextFromGenerateText({
-            async generateText(request) {
+            async generateText() {
               return {
                 finishReason: "stop",
                 text: "normal response after resume",
@@ -2722,7 +2720,7 @@ describe("AgentRuntime manual compact", () => {
         eventStore: createTestSessionEventStore(),
         modelFactory: createTestModelFactory(
           withStreamTextFromGenerateText({
-            async generateText(request) {
+            async generateText() {
               return {
                 finishReason: "stop",
                 text: "normal response",
@@ -2794,7 +2792,7 @@ describe("AgentRuntime manual compact", () => {
         eventStore,
         modelFactory: createTestModelFactory(
           withStreamTextFromGenerateText({
-            async generateText(request) {
+            async generateText() {
               return {
                 finishReason: "stop",
                 text: "normal response after resume",
@@ -5620,7 +5618,7 @@ describe("AgentRuntime manual compact", () => {
     const events = await eventStore.getEvents(sessionId);
     const boundary = events.find((event) => event.type === SessionEventType.CompactBoundary)
       ?.payload as CompactBoundaryPayload | undefined;
-    const compactRequests = requests.filter((request) => request.kind === "compact");
+
     const compactModelRetries = events
       .filter((event) => event.type === SessionEventType.ModelRequest)
       .map((event) => event.payload as any)
@@ -6599,13 +6597,6 @@ function createStartPlanBusyError(providerId: string): Error {
     retryable: false,
   };
   return error;
-}
-
-function emptyMcpSnapshot(): McpConnectionSnapshot {
-  return {
-    statuses: {},
-    tools: [],
-  };
 }
 
 interface RecordingSessionStore extends SessionStorePort {

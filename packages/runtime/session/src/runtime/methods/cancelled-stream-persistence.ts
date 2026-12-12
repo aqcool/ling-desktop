@@ -1,12 +1,12 @@
 import { createPartId } from "../deps.js";
 import type { MessageId, TraceContext } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { RuntimeModelStreamSnapshot } from "../types.js";
 import { persistTextBlockParts } from "./message-persistence.js";
 import { hasAssistantReasoningContent } from "./turn-output-token-continuation.js";
 
 export async function persistCancelledStreamSnapshot(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   options: {
     assistantCreatedAt: number;
     assistantMessageId: MessageId;

@@ -5,7 +5,7 @@ import {
   type BackgroundSubagentStallReminder,
 } from "../../subagent/background-stall.js";
 import type { RuntimeTaskSnapshot } from "../../runtime-task/registry.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 /**
  * 父 runtime 的后台 Agent 停滞钟（构造函数里调一次）。钟只从 registry 派生在跑的后台 Agent，
@@ -13,7 +13,7 @@ import type { AgentRuntimeInternal } from "../internal.js";
  * 正忙时在回合内插入。
  */
 export function createSubagentStallReminder(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
 ): BackgroundSubagentStallClock {
   const options = runtime.config.subagents;
   const clock = new BackgroundSubagentStallClock(
@@ -46,7 +46,7 @@ export function createSubagentStallReminder(
   return clock;
 }
 
-function liveBackgroundAgents(runtime: AgentRuntimeInternal): RuntimeTaskSnapshot[] {
+function liveBackgroundAgents(runtime: SessionContext): RuntimeTaskSnapshot[] {
   return Object.values(runtime.runtimeTaskRegistry.all()).filter(
     (task) =>
       task.type === "local_agent" &&
@@ -59,7 +59,7 @@ function liveBackgroundAgents(runtime: AgentRuntimeInternal): RuntimeTaskSnapsho
 }
 
 function enqueueStallReminder(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   reminder: BackgroundSubagentStallReminder,
 ): void {
   runtime.logger?.info?.("Background subagent stall reminder sent", {

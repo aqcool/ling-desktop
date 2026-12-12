@@ -278,8 +278,6 @@ export const TID_VIRTUAL_PROJECT_TASKS = "virtual-project-tasks";
 export const TID_VIRTUAL_PROJECT_ACTIONS = "virtual-project-actions";
 /** 项目行更多菜单触发器 */
 export const TID_VIRTUAL_PROJECT_MENU = "virtual-project-menu";
-/** 项目行打开文件树按钮（多 root 时为下拉触发器） */
-export const TID_VIRTUAL_PROJECT_FILES = "virtual-project-files";
 /** 项目行新建任务按钮（cwd = 项目主要目录） */
 export const TID_VIRTUAL_PROJECT_CREATE_TASK = "virtual-project-create-task";
 /** 项目行菜单 / 右键动作前缀，见 virtualProjectActionTestId */

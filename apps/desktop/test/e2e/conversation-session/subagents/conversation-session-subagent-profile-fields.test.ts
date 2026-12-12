@@ -1,3 +1,4 @@
+import { piMessages } from "#e2e/helpers/pi-history";
 // 原因：本用例的回放 Provider 只声明 high/max；保留两个不同合法档位验证配置更新与隔离。
 import {
   useEnglishSubagentSettings,
@@ -12,7 +13,8 @@ import {
   readChildSessionIds,
   readSubagentId,
 } from "#e2e/helpers/subagent-refresh-capture";
-import { clearAppData } from "#e2e/helpers/desktop-app";
+import { join } from "node:path";
+import { clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
 import {
   saveRefreshProfile,
   updateRefreshProfileField,
@@ -59,7 +61,7 @@ describe("Subagent 单字段更新", () => {
     const agentId = readSubagentId(seed);
     assertProfile(await record("spf-seed-child"), profile);
     let childCount = 1;
-    let timelineCount = readHistory(original).filter(
+    let timelineCount = (await readHistory(original)).filter(
       (p) => p.timelineType === "model_change",
     ).length;
     expect(timelineCount).toBe(1);
@@ -67,7 +69,7 @@ describe("Subagent 单字段更新", () => {
     try {
       for (const field of ["effort", "prompt", "tools"] as const) {
         const stage = field.toUpperCase();
-        const history = readHistory(original);
+        const history = await readHistory(original);
         if (field === "effort") profile.effort = "max";
         if (field === "prompt") profile.prompt = UPDATED_PROMPT;
         if (field === "tools") profile.tools = ["Grep"];
@@ -88,7 +90,7 @@ describe("Subagent 单字段更新", () => {
             ORIGINAL_PROMPT,
           );
         expect(readChildren(parent)).toHaveLength(childCount);
-        const after = readHistory(original);
+        const after = await readHistory(original);
         // 旧 part 全部按 id/正文保留，不能仅凭两段 marker 宣称历史完整。
         expect(after.filter((p) => history.some((old) => old.id === p.id))).toEqual(history);
         expect(after.filter((p) => p.timelineType === "model_change")).toHaveLength(
@@ -149,17 +151,16 @@ async function turn(stage: string, instruction: string) {
   await sendV4PromptAndWaitAccepted(`${marker}: ${instruction}`, marker, `未接收 ${marker}`);
   await finishSubagentTurn(`${marker}_DONE`, 60000);
 }
-function readHistory(child: string): Array<Record<string, unknown>> {
-  return query(
-    "SELECT id, data FROM part WHERE session_id = ? ORDER BY time_created, id",
-    child,
-  ).map((r) => ({ id: String(r.id), ...JSON.parse(String(r.data)) }));
+async function readHistory(child: string) {
+  return (
+    await piMessages(join(getE2EAppDataPaths().storageRoot, "cli/db/catalog.sqlite"), child)
+  ).flatMap((row) => row.parts);
 }
 function readSelection(child: string) {
   return query(
     "SELECT data FROM session_entry WHERE session_id = ? AND type = 'runtime/model_selection'",
     child,
-  ).map((r) => JSON.parse(String(r.data)).modelSelection)[0];
+  ).map((r) => JSON.parse(String(r.data)))[0];
 }
 
 const record = (id: string) => waitForSubagentRequest(id, 60000);

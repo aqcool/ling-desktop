@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AgentRuntime } from "../src/runtime/agent-runtime.js";
+import { SessionCoordinator } from "../src/runtime/session-coordinator.js";
 afterEach(() => vi.useRealTimers());
 
 describe("runtime Memory Extraction drain", () => {
@@ -7,7 +7,7 @@ describe("runtime Memory Extraction drain", () => {
     vi.useFakeTimers();
     const completion = Promise.withResolvers<void>();
     let finished = false;
-    const draining = AgentRuntime.prototype.drainMemoryExtractions
+    const draining = SessionCoordinator.prototype.drainMemoryExtractions
       .call({ memoryExtractionScheduler: { drain: () => completion.promise } } as never, null)
       .then(() => {
         finished = true;
@@ -23,7 +23,7 @@ describe("runtime Memory Extraction drain", () => {
 
   it("returns immediately when there is no scheduled work", async () => {
     await expect(
-      AgentRuntime.prototype.drainMemoryExtractions.call({} as never, null),
+      SessionCoordinator.prototype.drainMemoryExtractions.call({} as never, null),
     ).resolves.toBeUndefined();
   });
 
@@ -33,7 +33,7 @@ describe("runtime Memory Extraction drain", () => {
     [{ enabled: true, cliStorageRoot: "/storage", use: false }, false],
   ] as const)("reports effective Memory enablement for preflight", (memory, expected) => {
     expect(
-      AgentRuntime.prototype.isProjectMemoryEnabled.call({
+      SessionCoordinator.prototype.isProjectMemoryEnabled.call({
         config: { memory },
         workspaceRoot: "/workspace",
       } as never),

@@ -1,4 +1,4 @@
-import {  useState } from "react";
+import { useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -9,7 +9,7 @@ import {
   Package,
   RefreshCw,
 } from "lucide-react";
-import type { DataSyncBlockedReason, DataSyncModelOverrideSummary } from "@ling/shared";
+import type { DataSyncBlockedReason } from "@ling/shared";
 import { ActionButton, Button } from "@/components/ui/button.js";
 import { Checkbox } from "@/components/ui/checkbox.js";
 import {
@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dialog.js";
 import { cn } from "@/components/lib/utils.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
-import { useOptionalPlatform } from "@/hooks/usePlatform.js";
+
 import { logger } from "@/logger.js";
 import { DialogFooterBar } from "@/data-sync/ui/DataSyncDialogFooter.js";
 import {
@@ -30,9 +30,7 @@ import {
 } from "@/data-sync/ui/DataSyncMinimizedProgress.js";
 import { DATA_SYNC_CATEGORIES, DATA_SYNC_OVERVIEW_ICON } from "@/data-sync/app/categories.js";
 import type { DataSyncCategoryId, DataSyncDialogProps } from "@/data-sync/contract.js";
-import {
-  DATA_SYNC_STOPPED_ERROR,
-} from "@/data-sync/app/marketplacePluginSync.js";
+import { DATA_SYNC_STOPPED_ERROR } from "@/data-sync/app/marketplacePluginSync.js";
 import {
   findMissingDataSyncDependencies,
   resolveDataSyncCheckState,
@@ -100,20 +98,6 @@ function formatItemError(formatMessage: FormatMessage, error: DataSyncItemError)
         { id: "remoteSync.item.failed" },
         { error: error.message ?? formatMessage({ id: "remoteSync.item.unknownError" }) },
       );
-}
-
-/** 内置智能体模型覆盖行：说明行用 builtInModel，「差异」行的远端模型用 targetModel；没有档位时省略档位。 */
-function formatModelOverride(
-  formatMessage: FormatMessage,
-  id: "remoteSync.subagents.builtInModel" | "remoteSync.subagents.targetModel",
-  summary: DataSyncModelOverrideSummary,
-): string {
-  return summary.reasoningLevel
-    ? formatMessage(
-        { id: `${id}WithReasoning` },
-        { model: summary.modelId, level: summary.reasoningLevel },
-      )
-    : formatMessage({ id }, { model: summary.modelId });
 }
 
 /** 多个缺失项合并为一行：同类名称之间、MCP 与技能两组之间各用本地化分隔符。 */
@@ -611,26 +595,8 @@ function CategoryPanel(props: {
                     <span className="mt-0.5 block break-words text-ui-sm text-foreground-subtle">
                       {row.note.kind === "blocked"
                         ? formatMessage({ id: BLOCKED_REASON_MESSAGE_ID[row.note.reason] })
-                        : row.builtInModelOverride
-                          ? formatModelOverride(
-                              formatMessage,
-                              "remoteSync.subagents.builtInModel",
-                              row.builtInModelOverride.source,
-                            )
-                          : (row.description ?? "")}
+                        : (row.description ?? "")}
                     </span>
-                    {row.builtInModelOverride?.target ? (
-                      <span
-                        data-testid={`remote-sync-row-target-model-${row.key}`}
-                        className="mt-0.5 block break-words text-ui-sm text-foreground-subtle"
-                      >
-                        {formatModelOverride(
-                          formatMessage,
-                          "remoteSync.subagents.targetModel",
-                          row.builtInModelOverride.target,
-                        )}
-                      </span>
-                    ) : null}
                     {missingDependencies ? (
                       <span
                         data-testid={`remote-sync-row-hint-${row.key}`}

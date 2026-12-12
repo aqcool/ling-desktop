@@ -1,16 +1,3 @@
-// ============================================================
-// Anthropic strict 工具 schema：资格判定 + 子集折叠
-// ============================================================
-// Anthropic `strict: true` 用 constrained decoding 保证 tool_use.input 恰好满足 input_schema，
-// 但只接受 JSON Schema 的一个子集（API 文档「JSON Schema Limitations」）：
-//   支持：object/array/string/integer/number/boolean/null、enum/const/anyOf/allOf、
-//         一组 string format、`additionalProperties: false`（所有 object 必填）。
-//   不支持：数值约束（minimum/maximum/multipleOf）、字符串长度约束、复杂数组约束、递归 $ref、
-//         `additionalProperties` 取 false 以外的值。
-// 本模块把一份普通 schema 变成严格子集里的等价物：能折的约束**折进 description**（模型仍读得到，
-// 引擎侧校验器仍强制），折不了的形状返回 undefined（调用方原样发送、不带 strict）。
-// 首个使用者是 dwf mono 子代理的 typed `submit_result`。
-
 import type { JsonSchema } from "@ling/contracts";
 
 /** strict 模式认识的 string format；其余 format 折进 description。 */

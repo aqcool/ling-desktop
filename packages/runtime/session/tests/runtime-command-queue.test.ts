@@ -5,7 +5,7 @@ import type {
   RuntimeCommandId,
   RuntimeCommandPriority,
 } from "../src/runtime/command-queue.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import {
   acquireForegroundPromotionLease,
   drainRuntimeCommandQueue,
@@ -182,7 +182,7 @@ describe("RuntimeCommandQueue", () => {
       foregroundPromotionLease: undefined,
       runtimeCommandDrainActive: false,
       runtimeCommandQueue: createRuntimeCommandQueue(),
-    } as unknown as AgentRuntimeInternal;
+    } as unknown as SessionContext;
 
     expect(
       acquireForegroundPromotionLease.call(runtime, {
@@ -212,7 +212,7 @@ describe("RuntimeCommandQueue", () => {
       foregroundPromotionLease: undefined,
       runtimeCommandDrainActive: false,
       runtimeCommandQueue: createRuntimeCommandQueue(),
-    } as unknown as AgentRuntimeInternal;
+    } as unknown as SessionContext;
     runtime.runtimeCommandQueue.enqueue(promptCommand("notification-b", "next"));
 
     expect(

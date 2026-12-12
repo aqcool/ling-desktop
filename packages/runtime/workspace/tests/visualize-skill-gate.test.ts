@@ -6,7 +6,6 @@ import { createNodeSkillAdapter } from "@ling/adapters/skills";
 import { createSqliteSessionStore } from "@ling/adapters/storage";
 import type { Logger } from "@ling/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createWorkflowChildSkillPort } from "../src/app/script-workflow-child-runtime.js";
 import { resolveStartupPlugins } from "../src/app/startup-marks.js";
 import type { LingApp, LingAppOptions } from "../src/app/types.js";
 import { setLingPluginEnabled } from "../src/plugins.js";
@@ -101,7 +100,7 @@ describe("visualize protocol-only skill discovery", () => {
   );
 
   it.each([undefined, false, true])(
-    "startup and workflow child agree with includeVisualize=%s",
+    "startup discovers skills with includeVisualize=%s",
     async (includeVisualize) => {
       const configResult = createConfig({
         env,
@@ -118,19 +117,12 @@ describe("visualize protocol-only skill discovery", () => {
         startupTimer: new StartupTimer(logger, {}),
         workingDirectory: root,
       });
-      const parentPort = createNodeSkillAdapter({ extraResolvedRoots: plugins.skillRoots });
-      const childPort = createWorkflowChildSkillPort({
-        appOptions,
-        configResult,
-        pluginSkillRoots: plugins.skillRoots,
-      });
-      for (const port of [parentPort, childPort!]) {
-        const outcome = await port.discoverSkills({ workingDirectory: root });
-        expect(outcome.skills.some((skill) => skill.pluginId === VISUALIZE_PLUGIN_ID)).toBe(
-          includeVisualize === true,
-        );
-        expect(outcome.skills.some((skill) => skill.name === "pdf")).toBe(true);
-      }
+      const port = createNodeSkillAdapter({ extraResolvedRoots: plugins.skillRoots });
+      const outcome = await port.discoverSkills({ workingDirectory: root });
+      expect(outcome.skills.some((skill) => skill.pluginId === VISUALIZE_PLUGIN_ID)).toBe(
+        includeVisualize === true,
+      );
+      expect(outcome.skills.some((skill) => skill.name === "pdf")).toBe(true);
     },
   );
 

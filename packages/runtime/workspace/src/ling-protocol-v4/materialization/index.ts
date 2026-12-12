@@ -20,7 +20,7 @@ import {
   utf8JsonByteLength,
 } from "@ling/shared/ling-protocol-v4";
 import type { ProductProjection } from "../product-projection.js";
-import { workflowRunDeltaGrowthUpperBound } from "../conversation-workflow-run-deltas.js";
+
 import type {
   CandidateHydrationInput,
   CandidateHydrationResult,
@@ -246,16 +246,7 @@ export function applyConversationEvent(
   } else {
     let candidateBytes = 0;
     let nextUpperBound = 0;
-    deltas = projection.applyEventAtomically(event, (snapshot, produced) => {
-      // dwf 快路径：这条事件只产键级增量时，它们的字节数就是快照增长的上界（一条 upsert
-      // 最多把自己那点内容加进去，removed 只会让快照变小），不必把整份快照再序列化一遍
-      // ——那一次 JSON.stringify 是每条引擎事件都要付的 MB 级开销，也是这次改造的另一半。
-      // 判据用的是**实际产出**而不是预演，所以 diff 退化出的整键 patch 自然落回精确路径。
-      const growth = workflowRunDeltaGrowthUpperBound(produced);
-      if (growth !== null && bytesUpperBound + growth <= projectionLimit) {
-        nextUpperBound = bytesUpperBound + growth;
-        return true;
-      }
+    deltas = projection.applyEventAtomically(event, (snapshot) => {
       candidateBytes = measureWireSnapshot(conversationWireSnapshot(snapshot));
       nextUpperBound = candidateBytes;
       return candidateBytes <= projectionLimit;
@@ -299,9 +290,7 @@ export function hydrateConversationCandidate({
           delta.op === "pluginUi.instanceClosed"
         )
           return false;
-        // 键级增量作用在状态键上，不在 60 行 wire tail 里——没有「已滑出窗口所以不计」这一说，
-        // 与 state.updated 同规一律计入。
-        if (delta.op === "workflowRun.updated" || delta.op === "workflowRun.removed") return true;
+
         wireRowIds ??= new Set(
           snapshot.rows.window
             .slice(-PROTOCOL_V4_LIMITS.snapshotTailWindowRows)

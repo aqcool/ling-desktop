@@ -18,7 +18,7 @@ import {
   type RuntimeMessageEntry,
   type RuntimeMessageMetadata,
 } from "../../agent/message-history.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 /** 普通 user 文本的隐藏记录：正文是消息原文，不是 system-reminder 附件。 */
 const PLAIN_TEXT_REMINDER_SOURCES: ReadonlySet<string> = new Set([
@@ -31,7 +31,7 @@ const PLAIN_TEXT_REMINDER_SOURCES: ReadonlySet<string> = new Set([
  * 返回带时间的条目：行的 time.created 与条目时间相同，调用方提交这一份，冷恢复读回的条目与 live 相同。
  */
 export async function persistRuntimeReminderMessage<T extends RuntimeMessageEntry>(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   entry: T,
   traceContext: TraceContext,
   options: RuntimeReminderMessageOptions = {},
@@ -59,7 +59,7 @@ interface RuntimeReminderMessageOptions {
 
 /** 只构建隐藏提醒记录，不写入；compact 用它把整组记录交给同一事务。 */
 export function buildRuntimeReminderMessage(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   entry: RuntimeMessageEntry,
   options: RuntimeReminderMessageOptions = {},
 ): MessageWithParts | undefined {
@@ -113,7 +113,7 @@ export function buildRuntimeReminderMessage(
   };
 }
 
-export function resolvePersistedReminderModel(runtime: AgentRuntimeInternal, model?: Model) {
+export function resolvePersistedReminderModel(runtime: SessionContext, model?: Model) {
   if (model) return { providerId: model.providerId, modelId: model.modelId };
   const selection = runtime.getSessionModelSelection();
   return selection
@@ -125,7 +125,7 @@ export function resolvePersistedReminderModel(runtime: AgentRuntimeInternal, mod
 }
 
 export async function removeRuntimePersistenceMessagesBestEffort(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   messageIds: readonly MessageId[],
   traceContext: TraceContext,
 ): Promise<void> {

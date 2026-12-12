@@ -17,7 +17,6 @@ import {
   type OpenInEditorOptions,
   type SaveCliMcpToUserDirectoryRequest,
   type CreateTempTextAttachmentRequest,
-  type MaterializeWorkflowArtifactFileRequest,
   type UpdateStatePayload,
   type WindowControlsOverlayReadyPayload,
 } from "@ling/shared";
@@ -57,7 +56,7 @@ import {
   saveCliMcpToUserDirectory,
 } from "./mcpUserDirectory/index.js";
 import { createTempTextAttachment } from "./tempTextAttachment.js";
-import { materializeWorkflowArtifactFile } from "./workflowArtifactFile.js";
+
 import { registerDesktopSaveFileIpcHandler } from "./desktopSaveFile.js";
 import { registerDesktopPrintToPdfIpcHandler } from "./desktopPrintToPdf.js";
 import { registerDesktopMicrophoneIpcHandlers } from "./microphone-access/index.js";
@@ -161,13 +160,6 @@ export function registerPlatformIpcHandlers(options: {
     PlatformChannels.CreateTempTextAttachment,
     async (_event, payload: CreateTempTextAttachmentRequest) => {
       return createTempTextAttachment(payload);
-    },
-  );
-
-  ipcMain.handle(
-    PlatformChannels.MaterializeWorkflowArtifactFile,
-    async (_event, payload: MaterializeWorkflowArtifactFileRequest) => {
-      return materializeWorkflowArtifactFile(payload);
     },
   );
 

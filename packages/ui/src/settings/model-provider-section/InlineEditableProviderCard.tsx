@@ -372,7 +372,7 @@ export function InlineEditableProviderCard({
         await target([...modelIds]);
       });
     },
-    [provider.providerId, runSaveOperation],
+    [runSaveOperation],
   );
   const optimisticModelOrder = useOptimisticReorder({
     authoritativeIds: authoritativeModelIds,
@@ -470,11 +470,11 @@ export function InlineEditableProviderCard({
   };
 
   useEffect(() => {
+    const getCleanupAction = () =>
+      resolveProviderDraftCleanupAction({ deleteRequested: deleteRequestedRef.current });
     return () => {
       cancelIdleDraftSave();
-      const cleanupAction = resolveProviderDraftCleanupAction({
-        deleteRequested: deleteRequestedRef.current,
-      });
+      const cleanupAction = getCleanupAction();
       if (cleanupAction === "skip-delete") {
         // 确认删除会触发详情卡片卸载；如果 cleanup 继续补保存草稿，
         // 被删除的 provider 会在 delete 后又被 save 重新创建。

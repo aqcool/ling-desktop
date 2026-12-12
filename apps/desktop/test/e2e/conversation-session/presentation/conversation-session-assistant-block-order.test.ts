@@ -3,7 +3,6 @@
 // 运行时指定 LING_E2E_UPSTREAM_CONTEXT_WINDOW=128000，避免待审默认小窗口插入自动压缩。
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { chromium } from "playwright-core";
 import {
   TID_CHAT_ASSISTANT_HISTORY_TRIGGER,
@@ -326,7 +325,7 @@ describe("I76 assistant block order", () => {
     expect(assistant?.tool_calls?.map((call) => call.id)).toEqual(["call_bo_oa_1"]);
   });
 
-  it("sends an old-format message in the old layout and only appends new messages after it", async function () {
+  it("preserves the Pi block order across appends and cold restarts", async function () {
     this.timeout(300_000);
     await mkdir(fixtureRoot, { recursive: true });
     await writeFile(join(fixtureRoot, "a.txt"), "BO_FILE_A\n");
@@ -335,19 +334,18 @@ describe("I76 assistant block order", () => {
 
     await sendV4Prompt("E2E_BO_LEG go");
     await waitForV4TimelineContaining("E2E_BO_LEG_DONE", 60_000);
-    await waitForV4Pane((state) => !state.canStop, "旧消息会话首轮未结束");
+    await waitForV4Pane((state) => !state.canStop, "首轮会话首轮未结束");
     const sessionId = (
       await waitForV4Pane(
         (state) => Boolean(state.sessionId) && state.sessionId !== "draft",
-        "旧消息会话没有 session",
+        "首轮会话没有 session",
       )
     ).sessionId!;
 
-    // 应用退出后、重启前改写存储，重启后这条消息按旧数据读取。
-    await restartAppAndRestoreSession(sessionId, () => rewriteAsLegacyMessages(sessionId));
-    await sendV4Prompt("E2E_BO_LEG_FOLLOW_OLD 旧格式续发。");
+    await restartAppAndRestoreSession(sessionId);
+    await sendV4Prompt("E2E_BO_LEG_FOLLOW_OLD 冷恢复后续发。");
     await waitForV4TimelineContaining("E2E_BO_LEG_FOLLOW_OLD_DONE", 60_000);
-    await waitForV4Pane((state) => !state.canStop, "旧格式续发未结束");
+    await waitForV4Pane((state) => !state.canStop, "冷恢复续发未结束");
 
     await sendV4Prompt("E2E_BO_LEGNEW go");
     await browser.waitUntil(
@@ -370,13 +368,10 @@ describe("I76 assistant block order", () => {
     const old = await requestFor("block-order-leg-follow-old", "E2E_BO_LEG_FOLLOW_OLD");
     const live = await requestFor("block-order-leg-follow-live", "E2E_BO_LEG_FOLLOW_LIVE");
     const cold = await requestFor("block-order-leg-follow-cold", "E2E_BO_LEG_FOLLOW_COLD");
-    // 旧布局：[全部思考, 一段文字, 全部 tool_use]；旧数据里两段文字已经直接拼接成一段。
-    const legacyLayout = ["A", "B", "PE2E_BO_LEG_TEXT_Q", "toolu_bo_leg_1"];
-    expect(assistantCodesByMarker(old, "E2E_BO_LEG_")).toEqual(legacyLayout);
-    expect(assistantCodesByMarker(cold, "E2E_BO_LEG_")).toEqual(legacyLayout);
-    // 新消息按流顺序发送。
+    const firstLayout = ["A", "P", "B", "Q", "toolu_bo_leg_1"];
+    expect(assistantCodesByMarker(old, "E2E_BO_LEG_")).toEqual(firstLayout);
+    expect(assistantCodesByMarker(cold, "E2E_BO_LEG_")).toEqual(firstLayout);
     expect(assistantCodesByMarker(cold, "E2E_BO_LEGNEW_")).toEqual(["A", "P", "B", "Q"]);
-    // 追加新消息和冷恢复都不改变已发送的消息，旧消息的字节不变。
     expect(stripCacheControl(live.messages.slice(0, old.messages.length))).toEqual(
       stripCacheControl(old.messages),
     );
@@ -385,56 +380,6 @@ describe("I76 assistant block order", () => {
     );
   });
 });
-
-// 把会话里的 assistant 消息改写成改动前的存储格式：part 没有 blockIndex，多个文字块直接拼接成
-// 一个 text part，工具 part 带 declarationIndex。node:sqlite 只提供同步接口；调用时应用已退出，没有并发写入。
-function rewriteAsLegacyMessages(sessionId: string) {
-  const home = process.env.LING_E2E_HOME_DIR;
-  if (!home) throw new Error("缺少 LING_E2E_HOME_DIR");
-  const database = new DatabaseSync(join(home, ".ling", "cli", "db", "db.sqlite"));
-  try {
-    database.exec("begin immediate");
-    const messages = database
-      .prepare("select id, data from message where session_id = ?")
-      .all(sessionId) as Array<{ id: string; data: string }>;
-    for (const message of messages) {
-      if ((JSON.parse(message.data) as { role?: string }).role !== "assistant") continue;
-      const parts = (
-        database
-          .prepare("select id, data from part where message_id = ?")
-          .all(message.id) as Array<{
-          id: string;
-          data: string;
-        }>
-      )
-        .map((row) => ({ id: row.id, data: JSON.parse(row.data) as Record<string, unknown> }))
-        .filter((part) => Number.isInteger(part.data.blockIndex))
-        .sort((left, right) => Number(left.data.blockIndex) - Number(right.data.blockIndex));
-      const texts = parts.filter((part) => part.data.type === "text");
-      for (const extra of texts.slice(1)) {
-        database.prepare("delete from part where id = ?").run(extra.id);
-      }
-      if (texts[0]) texts[0].data.text = texts.map((part) => String(part.data.text)).join("");
-      parts
-        .filter((part) => part.data.type === "tool")
-        .forEach((part, declarationIndex) => {
-          part.data.declarationIndex = declarationIndex;
-        });
-      for (const part of parts.filter((item) => item.data.type !== "text" || item === texts[0])) {
-        delete part.data.blockIndex;
-        database
-          .prepare("update part set data = ? where id = ?")
-          .run(JSON.stringify(part.data), part.id);
-      }
-    }
-    database.exec("commit");
-  } catch (error) {
-    database.exec("rollback");
-    throw error;
-  } finally {
-    database.close();
-  }
-}
 
 const OA_MODEL_ID = "e2e-bo-openai-model";
 const OA_PROVIDER_ID = "e2e-bo-openai-provider";

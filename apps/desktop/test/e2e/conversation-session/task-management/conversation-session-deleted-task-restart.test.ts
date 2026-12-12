@@ -1,3 +1,4 @@
+import { piMessages } from "#e2e/helpers/pi-history";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -63,7 +64,7 @@ describe("TSL20：永久删除后冷启动不复活", () => {
 
     // 归档永久删除已改为物理删除；同时核对索引和正文，避免只删列表行也通过。
     expect(readTaskIndexState(taskId)).toBeNull();
-    expect(readCliSessionState(taskId)).toEqual({ session: 0, message: 0, part: 0 });
+    expect(await readCliSessionState(taskId)).toEqual({ session: 0, message: 0, part: 0 });
 
     await $('[data-testid="settings-back-button"]').click();
     await startDraftFromProject(DEFAULT_WORKSPACE);
@@ -85,7 +86,7 @@ describe("TSL20：永久删除后冷启动不复活", () => {
     );
 
     // 先核对持久事实，再展开列表做负向检查；删除的 CLI session 不再作为 # 候选展示。
-    expect(readCliSessionState(taskId)).toEqual({ session: 0, message: 0, part: 0 });
+    expect(await readCliSessionState(taskId)).toEqual({ session: 0, message: 0, part: 0 });
 
     await setInputValueByTestIdDom(TID_V4_COMPOSER_INPUT, "#", {
       stabilizeLexicalCaretAtEnd: true,
@@ -103,7 +104,7 @@ describe("TSL20：永久删除后冷启动不复活", () => {
     await toggleArchivedView();
     await waitForArchivedRow(taskId, false, "CLI summary 已恢复后 deleted task 在 Archived 复活");
     expect(readTaskIndexState(taskId)).toBeNull();
-    expect(readCliSessionState(taskId)).toEqual({ session: 0, message: 0, part: 0 });
+    expect(await readCliSessionState(taskId)).toEqual({ session: 0, message: 0, part: 0 });
   });
 });
 
@@ -201,19 +202,17 @@ function readTaskIndexState(taskId: string): {
   }
 }
 
-function readCliSessionState(taskId: string) {
-  const database = new DatabaseSync(join(homedir(), ".ling", "cli", "db", "db.sqlite"), {
+async function readCliSessionState(taskId: string) {
+  const database = new DatabaseSync(join(homedir(), ".ling", "cli", "db", "catalog.sqlite"), {
     readOnly: true,
   });
   try {
+    const messages = await piMessages(join(homedir(), ".ling/cli/db/catalog.sqlite"), taskId);
     return {
       session: database.prepare("SELECT count(*) AS count FROM session WHERE id = ?").get(taskId)
         ?.count,
-      message: database
-        .prepare("SELECT count(*) AS count FROM message WHERE session_id = ?")
-        .get(taskId)?.count,
-      part: database.prepare("SELECT count(*) AS count FROM part WHERE session_id = ?").get(taskId)
-        ?.count,
+      message: messages.length,
+      part: messages.flatMap((row) => row.parts).length,
     };
   } finally {
     database.close();

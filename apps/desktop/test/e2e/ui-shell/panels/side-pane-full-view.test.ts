@@ -395,6 +395,10 @@ describe("Side Pane 完整视图（SPFV）", () => {
     expect(timeline.height).toBeGreaterThan(100);
     // 滚动容器（含滚动条）止于输入框上方，不再延伸到输入框后面。
     expect(timeline.bottom).toBeLessThanOrEqual((await readRect(COMPOSER_DOCK)).top - 8);
+    const greeting = await readRect(`${HOST} [data-testid="chat-empty"]`);
+    expect(
+      Math.abs(greeting.top + greeting.height / 2 - timeline.top - timeline.height / 2),
+    ).toBeLessThan(20);
     await saveThemeScreenshots("spfv-expanded");
 
     await startHostMotionProbe();

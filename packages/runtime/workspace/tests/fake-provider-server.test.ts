@@ -17,7 +17,7 @@ import {
   type ModelRequest,
   type ModelToolContract,
 } from "@ling/contracts";
-import { AiSdkModelAdapterError } from "@ling/adapters/model";
+import { PiModelAdapterError } from "@ling/adapters/model";
 import {
   startFakeProviderServer,
   type FakeProviderServer,
@@ -130,13 +130,13 @@ async function collectStream(
   return events;
 }
 
-async function rejectionOf(work: () => Promise<unknown>): Promise<AiSdkModelAdapterError> {
+async function rejectionOf(work: () => Promise<unknown>): Promise<PiModelAdapterError> {
   const rejection = await work().then(
     () => undefined,
     (error: unknown) => error,
   );
-  expect(rejection).toBeInstanceOf(AiSdkModelAdapterError);
-  return rejection as AiSdkModelAdapterError;
+  expect(rejection).toBeInstanceOf(PiModelAdapterError);
+  return rejection as PiModelAdapterError;
 }
 
 function toolCallsOf(events: ModelEvent[]): { name: string; input: unknown }[] {

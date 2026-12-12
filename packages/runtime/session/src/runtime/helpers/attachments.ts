@@ -9,7 +9,6 @@ import type {
   TraceContext,
   TurnAttachment,
   TurnAttachmentMeta,
-  TurnState,
   TurnId,
 } from "../deps.js";
 import { readTextFileForModel } from "../../tool/handlers/read-text.js";
@@ -48,7 +47,7 @@ type ResolveAttachmentOptions = {
  * 缺省按 path basename / 扩展名 / data URL 头 / content 长度兜底。
  */
 export function summarizeTurnAttachmentsForEvent(
-  attachments: TurnState["attachments"],
+  attachments: TurnAttachment[] | undefined,
 ): TurnAttachmentMeta[] | undefined {
   if (!attachments || attachments.length === 0) return undefined;
   return attachments.map((attachment, index) => {
@@ -84,7 +83,7 @@ export function summarizeTurnAttachmentsForEvent(
 }
 
 export async function resolveTurnAttachments(
-  attachments: TurnState["attachments"],
+  attachments: TurnAttachment[] | undefined,
   options: ResolveAttachmentOptions,
 ): Promise<ResolvedTurnAttachment[]> {
   const resolved: ResolvedTurnAttachment[] = [];

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CoreErrorType, HookEventName, SessionEventType, createSessionId } from "@ling/contracts";
 import { createInMemoryHookRunner } from "../src/hooks/index.js";
-import { type AgentRuntime } from "../src/runtime.js";
+import { type SessionCoordinator } from "../src/runtime.js";
 import {
   commitAssistantToTurnRequest,
   commitTurnRequestEntries,
@@ -36,7 +36,7 @@ function stopResult(text: string) {
 describe("output-token continuation control-flow boundaries", () => {
   it("persists reasoning-only partial output before Continue", async () => {
     const requests: any[] = [];
-    let runtime!: AgentRuntime;
+    let runtime!: SessionCoordinator;
     runtime = createTestAgentRuntime(
       createSessionId("output-token-reasoning-partial"),
       { titleGeneration: { enabled: false } },

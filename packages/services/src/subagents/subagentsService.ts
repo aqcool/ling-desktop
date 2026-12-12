@@ -2,12 +2,10 @@
 import { access, lstat, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import {
-  createAgentStateId,
   createPluginAgentStateId,
   parsePluginSubagentModelSelectionOverrides,
   DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS,
   LING_OFFICIAL_PLUGIN_MARKETPLACE_ID,
-  modelSelectionSchema,
   type SubagentRuntimeConfig,
   type AgentCreateParams,
   type AgentDeleteParams,
@@ -17,8 +15,6 @@ import {
   type AgentUpdateParams,
   type AgentsCapability,
   type AgentsListResult,
-  type BuiltInSubagentModelOverrideParams,
-  type BuiltInSubagentModelSelectionOverrides,
   type PluginSubagentModelOverrideParams,
   type PluginSubagentModelSelectionOverrides,
   type SubAgentConfig,
@@ -49,12 +45,8 @@ import { createSubagentRuntimeConfigCache } from "./subagentRuntimeConfig.js";
 const subagentLogger = createServiceLogger("subagents");
 
 interface AgentsStateFile {
-  builtInModelSelectionOverrides: BuiltInSubagentModelSelectionOverrides;
   pluginAgentModelSelectionOverrides: PluginSubagentModelSelectionOverrides;
   disabledAgentIds: string[];
-  // 仅供旧版本回滚保留；新版存在选择字段后，禁止再从这两个字段恢复覆盖。
-  builtInModelOverrides?: unknown;
-  builtInThoughtLevelOverrides?: unknown;
 }
 
 interface InstalledPluginsStateFile {
@@ -83,67 +75,14 @@ interface PluginAgentDiscovery {
   runtimeAgents: AgentSummary[];
 }
 
-const BUILT_IN_AGENT_NAMES = new Set(["general-purpose", "Explore"]);
 const PLUGIN_MANIFEST_PATHS = [
   join(".ling-plugin", "plugin.json"),
   join(".claude-plugin", "plugin.json"),
   join(".codex-plugin", "plugin.json"),
 ] as const;
 
-function createBuiltInAgents(
-  modelSelectionOverrides: BuiltInSubagentModelSelectionOverrides = {},
-): AgentSummary[] {
-  const generalPurposeOverride = modelSelectionOverrides["general-purpose"];
-  const exploreOverride = modelSelectionOverrides.Explore;
-  return [
-    {
-      id: createAgentStateId({
-        name: "general-purpose",
-        scope: "built-in",
-        source: "built-in",
-      }),
-      name: "general-purpose",
-      description:
-        "General-purpose agent for researching complex questions, searching for code, and executing multi-step tasks.",
-      // 内置子智能体使用显式身份色，避免 UI 按名称 hash 后把 general-purpose 显示为红色。
-      color: "blue",
-      injectAgentsMd: true,
-      modelSelection: generalPurposeOverride,
-      modelSelectionOverride: generalPurposeOverride,
-      systemPrompt: "",
-      tools: ["*"],
-      path: "built-in:general-purpose",
-      scope: "built-in",
-      source: "built-in",
-      enabled: true,
-      readOnly: true,
-    },
-    {
-      id: createAgentStateId({
-        name: "Explore",
-        scope: "built-in",
-        source: "built-in",
-      }),
-      name: "Explore",
-      description: "Read-only search agent for broad fan-out searches.",
-      color: "cyan",
-      injectAgentsMd: false,
-      modelSelection: exploreOverride,
-      modelSelectionOverride: exploreOverride,
-      systemPrompt: "",
-      tools: ["Bash", "Glob", "Grep", "Read", "WebFetch", "WebSearch", "TodoWrite"],
-      path: "built-in:Explore",
-      scope: "built-in",
-      source: "built-in",
-      enabled: true,
-      readOnly: true,
-    },
-  ];
-}
-
 function emptyAgentsState(): AgentsStateFile {
   return {
-    builtInModelSelectionOverrides: {},
     pluginAgentModelSelectionOverrides: {},
     disabledAgentIds: [],
   };
@@ -167,16 +106,11 @@ async function readAgentStateAtPath(stateFile: string): Promise<AgentsStateFile>
   try {
     const raw = await readFile(stateFile, "utf-8");
     const parsed = JSON.parse(raw) as {
-      builtInModelSelectionOverrides?: unknown;
       pluginAgentModelSelectionOverrides?: unknown;
-      builtInModelOverrides?: unknown;
-      builtInThoughtLevelOverrides?: unknown;
       disabledAgentIds?: unknown;
     };
-    const selections = normalizeBuiltInSelectionOverrides(parsed.builtInModelSelectionOverrides);
     return {
       ...parsed,
-      builtInModelSelectionOverrides: selections,
       pluginAgentModelSelectionOverrides: parsePluginSubagentModelSelectionOverrides(
         parsed.pluginAgentModelSelectionOverrides,
       ),
@@ -369,7 +303,7 @@ async function discoverPluginAgents(params: {
     }
   }
 
-  const reservedNames = new Set([...BUILT_IN_AGENT_NAMES, ...params.reservedNames]);
+  const reservedNames = new Set(params.reservedNames);
   const bareNameCounts = new Map<string, number>();
   for (const parsed of parsedAgents) {
     bareNameCounts.set(parsed.bareName, (bareNameCounts.get(parsed.bareName) ?? 0) + 1);
@@ -542,19 +476,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** 内置覆盖的正式读取规则：每项单独校验，非法项丢弃。数据同步按同一规则读取两端。 */
-export function normalizeBuiltInSelectionOverrides(
-  structured: unknown,
-): BuiltInSubagentModelSelectionOverrides {
-  const result: BuiltInSubagentModelSelectionOverrides = {};
-  const structuredRecord = isRecord(structured) ? structured : {};
-  const generalPurpose = modelSelectionSchema.safeParse(structuredRecord["general-purpose"]).data;
-  const explore = modelSelectionSchema.safeParse(structuredRecord.Explore).data;
-  if (generalPurpose) result["general-purpose"] = generalPurpose;
-  if (explore) result.Explore = explore;
-  return result;
-}
-
 export function createSubagentsService(options?: SubagentsServiceOptions): ISubagentsService & {
   /** Host 启动/重启 Agent 前准备配置，不暴露为 Renderer RPC。 */
   prepareRuntimeState(workspace?: {
@@ -631,7 +552,6 @@ export function createSubagentsService(options?: SubagentsServiceOptions): ISuba
           });
       }
       const state = await readAgentStateFile(storageOptions);
-      const builtInAgents = createBuiltInAgents(state.builtInModelSelectionOverrides);
       const fileAgents = await discoverFileAgents({
         diagnostics,
         includeUserAgents: capability.userScopeAvailable,
@@ -650,7 +570,6 @@ export function createSubagentsService(options?: SubagentsServiceOptions): ISuba
         diagnostics,
         state,
         reservedNames: [
-          ...builtInAgents.map((agent) => agent.name),
           ...sortedUserAgents.map((agent) => agent.name),
           ...sortedWorkspaceAgents.map((agent) => agent.name),
         ],
@@ -658,9 +577,8 @@ export function createSubagentsService(options?: SubagentsServiceOptions): ISuba
       });
       const discoveredAgents =
         mode === "settingsUserOnly"
-          ? [...builtInAgents, ...sortedUserAgents]
+          ? sortedUserAgents
           : applyRuntimePrecedence([
-              ...builtInAgents,
               ...sortedUserAgents,
               ...sortedWorkspaceAgents,
               ...pluginAgentDiscovery.runtimeAgents,
@@ -687,30 +605,6 @@ export function createSubagentsService(options?: SubagentsServiceOptions): ISuba
         }
         state.disabledAgentIds = [...previous].sort();
         await writeAgentStateFile(state, storageOptions);
-      };
-
-      await mutate(runUpdate);
-    },
-
-    async setBuiltInModelOverride(params: BuiltInSubagentModelOverrideParams): Promise<void> {
-      const runUpdate = async () => {
-        const state = await readAgentStateFile(storageOptions);
-        const builtInModelSelectionOverrides = {
-          ...state.builtInModelSelectionOverrides,
-        };
-        const modelSelection = normalizeSubagentModelSelection(params.modelSelection);
-        if (modelSelection) {
-          builtInModelSelectionOverrides[params.agentName] = modelSelection;
-        } else {
-          delete builtInModelSelectionOverrides[params.agentName];
-        }
-        await writeAgentStateFile(
-          {
-            ...state,
-            builtInModelSelectionOverrides,
-          },
-          storageOptions,
-        );
       };
 
       await mutate(runUpdate);
@@ -743,7 +637,6 @@ export function createSubagentsService(options?: SubagentsServiceOptions): ISuba
 
     async createAgent(params: AgentCreateParams): Promise<{ agent: AgentSummary }> {
       validateUserAgentConfig(params.config);
-      assertNotBuiltInName(params.config.name);
 
       const scope = params.scope ?? "user";
       const agentDir =
@@ -765,7 +658,6 @@ export function createSubagentsService(options?: SubagentsServiceOptions): ISuba
 
     async updateAgent(params: AgentUpdateParams): Promise<{ agent: AgentSummary }> {
       validateUserAgentConfig(params.config);
-      assertNotBuiltInName(params.config.name);
 
       const scope = params.scope ?? "user";
       const agentDir =
@@ -826,12 +718,6 @@ function validateUserAgentConfig(config: SubAgentConfig): void {
   }
   if (config.systemPrompt.trim().length === 0) {
     throw new Error("System prompt is required");
-  }
-}
-
-function assertNotBuiltInName(name: string): void {
-  if (BUILT_IN_AGENT_NAMES.has(name.trim())) {
-    throw new Error(`Agent name "${name.trim()}" is reserved by a built-in agent`);
   }
 }
 

@@ -4,7 +4,7 @@ import {
   InMemorySessionEventStore,
   type SessionStorePort,
 } from "@ling/contracts";
-import { AgentRuntime } from "@ling/session-runtime";
+import { SessionCoordinator } from "@ling/session-runtime";
 import {
   createRegistryModelConfig,
   createRegistryProviderConfig,
@@ -276,7 +276,7 @@ describe("模型请求默认 Header：Bootstrap → Adapter → 真实 SDK", () 
       }),
       updateSession,
     } as unknown as SessionStorePort;
-    const runtime = new AgentRuntime(
+    const runtime = new SessionCoordinator(
       sessionId,
       {
         modelSelection: {

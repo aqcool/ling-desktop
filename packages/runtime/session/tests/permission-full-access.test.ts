@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import { applyRuntimeExecutionState } from "../src/runtime/execution-state.js";
 import { grantPermissionMode } from "../src/runtime/permission-full-access.js";
 
@@ -46,7 +46,7 @@ function fixture() {
   return {
     runtime,
     grant: (mode: "guarded" | "yolo" = "yolo") =>
-      grantPermissionMode.call(runtime as unknown as AgentRuntimeInternal, "permission-1", mode),
+      grantPermissionMode.call(runtime as unknown as SessionContext, "permission-1", mode),
   };
 }
 
@@ -74,7 +74,7 @@ describe("审批框完全访问", () => {
     });
     runtime.eventStore.getEvents.mockImplementation(async () => published);
     await applyRuntimeExecutionState(
-      runtime as unknown as AgentRuntimeInternal,
+      runtime as unknown as SessionContext,
       { mode: "build", planEnabled: false },
       { source: "command" },
     );
@@ -165,7 +165,7 @@ describe("审批框完全访问", () => {
     });
     runtime.eventStore.getEvents.mockImplementation(async () => published);
     await applyRuntimeExecutionState(
-      runtime as unknown as AgentRuntimeInternal,
+      runtime as unknown as SessionContext,
       { mode: "build", planEnabled: false },
       { source: "command" },
     );

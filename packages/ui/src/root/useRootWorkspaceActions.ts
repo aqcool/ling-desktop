@@ -1,4 +1,4 @@
-import { stageV4ComposerDraftAttachments } from "@/v4/composer/composerDraftWorkspaceTransfer.js";
+import { stageComposerDraftAttachments } from "@/composer/composerDraftWorkspaceTransfer.js";
 import { readProjectSidebarView } from "@/project-sidebar/index.js";
 /* eslint-disable max-lines -- Root workspace action hook 集中编排项目、远程和 conversation 入口；合并期保持动作边界完整，后续按领域拆分。 */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -17,7 +17,7 @@ import type {
   RemoteConnectionOpenPreference,
 } from "@/app-shell/types.js";
 import { useConfirmDialog } from "@/hooks/useConfirmDialog.js";
-import { resolveLogoutProviderFamilyDomain } from "@/lib/providerFamilyDomainSettings.js";
+import { providerLogoutPatch } from "@/lib/providerFamilyDomainSettings.js";
 import { isRendererReloadNavigation } from "@/lib/rendererNavigation.js";
 import { parseWslUncWorkspacePath } from "@/lib/wslUncWorkspace.js";
 import { logger } from "@/logger.js";
@@ -29,22 +29,25 @@ import {
   bindPendingTaskDraft,
   rememberComposerWorkspaceScope,
   readComposerWorkspaceScope,
-} from "@/v4/composer/composerDraftStore.js";
+} from "@/sessions/composerDraftStore.js";
 import { openFolderFromWorkspaceEntry } from "@/root/openWorkspaceFolderEntry.js";
 import { useConversationWorkspaceActions } from "@/root/useConversationWorkspaceActions.js";
 import { useLingSessionStore } from "@/store/lingSessionStore.js";
 import { notifyTaskNavigationCommitted } from "@/store/lingSessionStoreNavigation.js";
 import { type TabStore, type TabStoreState } from "@/store/tabStore.js";
 import type { RootProps } from "@/root/types.js";
-import { hadPersistedPaneLayoutAtModuleLoad, usePaneLayoutStore } from "@/v4/paneLayoutStore.js";
+import {
+  hadPersistedPaneLayoutAtModuleLoad,
+  usePaneLayoutStore,
+} from "@/workbench/paneLayoutStore.js";
 import { resolveWorkbenchNewTaskTarget } from "@/conversation-workspace-target/workbenchTarget.js";
 import type { WorkbenchNewTaskTarget } from "@/conversation-workspace-target/workbenchTarget.js";
-import { useWorkbenchGroupStore } from "@/v4/workbenchGroupStore.js";
+import { useWorkbenchGroupStore } from "@/workbench/workbenchGroupStore.js";
 import {
-  persistV4ComposerDraft,
-  readV4ComposerDraft,
-  V4_DRAFT_SCOPE_ROOT,
-} from "@/v4/composer/composerDraftStore.js";
+  persistComposerDraft,
+  readComposerDraft,
+  DRAFT_SCOPE_ROOT,
+} from "@/sessions/composerDraftStore.js";
 
 /** 新任务落点：identity 缺省一律归一化为 null，供只读校验、focus/addTab 统一消费。 */
 export interface NewTaskTargetResolution {
@@ -52,10 +55,6 @@ export interface NewTaskTargetResolution {
   workspaceIdentity: string | null;
 }
 
-/**
- * 解析新任务落点：请求显式带 targetWorkspace 时（跨项目发起已保存工作流）直接采用它，不再询问 workbench 焦点；
- * 否则惰性回退到 resolveWorkbenchNewTaskTarget。identity 缺省归一化为 null。
- */
 export function resolveNewTaskTargetFromRequest(
   request: CreateTaskRequest | undefined,
   resolveFallback: () => WorkbenchNewTaskTarget | null,
@@ -97,7 +96,6 @@ export function useRootWorkspaceActions({
   setUser,
   onProviderFamilyDomainClearedAfterLogout,
   setLogoutRelaunchPending,
-  userId,
   onOpenRemoteConnection,
   openRemoteProjectWorkspace,
   openMobileProjectDraft,
@@ -179,10 +177,10 @@ export function useRootWorkspaceActions({
           : (readComposerWorkspaceScope(workspacePath, workspaceIdentity, composerClientNamespace)
               ?.projectId ?? null);
       const scope = resolveComposerScope(projectId, workspaceIdentity, composerClientNamespace);
-      const savedDraft = readV4ComposerDraft(
+      const savedDraft = readComposerDraft(
         workspacePath,
         workspaceIdentity,
-        V4_DRAFT_SCOPE_ROOT,
+        DRAFT_SCOPE_ROOT,
         scope,
       );
       const taskGroupId =
@@ -191,10 +189,10 @@ export function useRootWorkspaceActions({
           : (savedDraft?.taskGroupId ?? null);
       rememberComposerWorkspaceScope(workspacePath, workspaceIdentity, scope);
       if (options?.draftId) bindPendingTaskDraft(scope, options.draftId, workspacePath);
-      persistV4ComposerDraft(
+      persistComposerDraft(
         workspacePath,
         workspaceIdentity,
-        V4_DRAFT_SCOPE_ROOT,
+        DRAFT_SCOPE_ROOT,
         {
           text: "",
           ...(options?.initialComposerDraft?.draft ?? savedDraft),
@@ -214,7 +212,7 @@ export function useRootWorkspaceActions({
           taskGroupId,
         });
       if (options?.initialComposerDraft) {
-        stageV4ComposerDraftAttachments(
+        stageComposerDraftAttachments(
           workspacePath,
           workspaceIdentity,
           useLingSessionStore.getState().getWorkspaceState(workspacePath, workspaceIdentity)
@@ -226,10 +224,10 @@ export function useRootWorkspaceActions({
       const initialPrompt = options?.initialPrompt;
       if (initialPrompt?.trim()) {
         const mention = options?.initialPromptMention;
-        persistV4ComposerDraft(
+        persistComposerDraft(
           workspacePath,
           workspaceIdentity,
-          V4_DRAFT_SCOPE_ROOT,
+          DRAFT_SCOPE_ROOT,
           {
             text: initialPrompt,
             projectId,
@@ -451,6 +449,7 @@ export function useRootWorkspaceActions({
       openMobileProjectDraft,
       workbenchGroupClientMode,
       startDraftInWorkspace,
+      services.taskGroupService,
     ],
   );
 
@@ -494,18 +493,8 @@ export function useRootWorkspaceActions({
       return;
     }
 
-    // Bug 原因：telemetry 是辅助链路；等待网络重试会延迟退出登录，甚至在旧的无超时实现里
-    // 无限阻塞主流程。这里只调度事件，Main 侧负责有界重试与退出 drain。
-    const settingsBeforeLogout = await services.settingService.get();
-    const nextProviderFamilyDomain = resolveLogoutProviderFamilyDomain({
-      currentDomain: settingsBeforeLogout.providerFamilyDomain,
-    });
     await services.oauthService.logout();
-    await updateAppSettings({
-      providerFamilyDomain: (nextProviderFamilyDomain ?? "") as AppSettings["providerFamilyDomain"],
-      providerFamilyDomainUpdatedAt: Date.now(),
-      providerFamilyDomainMigrated: true,
-    });
+    await updateAppSettings(providerLogoutPatch());
     // Bug 原因：OAuth flow 只保存在当前 Host 内存中。旧流程在下面打开登录页、setUser(null) 后就露出
     // 登录入口，约 1.5 秒后才执行 RelaunchApp；用户在这段时间发起的登录随 Host 退出丢失，浏览器
     // 授权完成后新进程只能报“OAuth state 不匹配或已过期”。桌面端在登录入口出现之前进入退出中
@@ -513,9 +502,7 @@ export function useRootWorkspaceActions({
     // 不丢失仅存于内存的界面状态。Web 的 RelaunchApp 是 no-op，退出后直接展示登录入口，不进入阻断态。
     if (isDesktop) setLogoutRelaunchPending(true);
     try {
-      if (!nextProviderFamilyDomain) {
-        onProviderFamilyDomainClearedAfterLogout?.();
-      }
+      onProviderFamilyDomainClearedAfterLogout?.();
       // ZAI/BigModel provider 已恢复为 App 登录镜像。
       // 派生 Coding/Start key 由 OAuth logout 的 host hook 统一清理，Root 只负责刷新展示态。
       setOAuthError(null);
@@ -539,13 +526,10 @@ export function useRootWorkspaceActions({
     onProviderFamilyDomainClearedAfterLogout,
     platform,
     services.oauthService,
-    services.modelSelectionService,
-    services.settingService,
     setLogoutRelaunchPending,
     setOAuthError,
     setUser,
     updateAppSettings,
-    userId,
   ]);
 
   const handleSelectProject = useCallback(

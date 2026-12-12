@@ -3,7 +3,7 @@ import { createSessionId } from "@ling/contracts";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 
 describe("Runtime 固定预算策略", () => {
   it.each(["legacy", "preflight-v1", undefined] as const)(
@@ -34,7 +34,7 @@ describe("Runtime 固定预算策略", () => {
           }),
         },
       );
-      expect((runtime as unknown as AgentRuntimeInternal).config.modelContextBudgetStrategy).toBe(
+      expect((runtime as unknown as SessionContext).config.modelContextBudgetStrategy).toBe(
         "preflight-v1",
       );
       await runtime.executeTurn("x".repeat(210_000));

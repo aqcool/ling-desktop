@@ -299,7 +299,7 @@ export class SourceServerWorkspaceAliasRepo {
   public constructor(options: SourceServerWorkspaceAliasRepoOptions = {}) {
     this.taskDbPath = options.taskDbPath ?? getTasksIndexDatabasePath();
     this.sessionDbPath =
-      options.sessionDbPath ?? join(getDataBaseDir(), ".ling", "cli", "db", "db.sqlite");
+      options.sessionDbPath ?? join(getDataBaseDir(), ".ling", "cli", "db", "catalog.sqlite");
     this.backupRoot =
       options.backupRoot ?? join(getDataBaseDir(), ".ling", "server", "migration-backups");
     this.now = options.now ?? Date.now;
@@ -559,7 +559,7 @@ export class SourceServerWorkspaceAliasRepo {
     const migrationId = this.createMigrationId();
     const migrationDir = join(this.backupRoot, migrationId);
     const taskBackupPath = join(migrationDir, "tasks-index.sqlite");
-    const sessionBackupPath = sessionDb ? join(migrationDir, "db.sqlite") : null;
+    const sessionBackupPath = sessionDb ? join(migrationDir, "catalog.sqlite") : null;
     const sessionDatabaseGeneration = sessionDb
       ? (this.readSessionDatabaseGeneration(sessionDb) ?? randomUUID())
       : null;

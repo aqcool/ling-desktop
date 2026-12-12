@@ -17,12 +17,9 @@ export interface SqliteSessionStoreOptions {
 
 export interface SessionStoreDebugCounts {
   sessions: number;
-  messages: number;
-  parts: number;
   todos: number;
   targets: number;
   sessionEntries: number;
-  permissions: number;
   localSettings: number;
   schemaMigrations: number;
   inputHistory: number;

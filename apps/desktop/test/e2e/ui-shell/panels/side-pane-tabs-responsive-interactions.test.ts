@@ -1,5 +1,5 @@
-import { join } from "node:path";
 import { release } from "node:os";
+import { join } from "node:path";
 import {
   TID_TERMINAL_TOGGLE,
   TID_SIDE_PANE_TOGGLE,
@@ -53,7 +53,6 @@ async function typeInBottomTerminal(command: string): Promise<void> {
 
 function expectedWorkspacePanelRadiusPx(): number {
   if (process.platform === "win32") return 6;
-  // Darwin 25 起对应 Tahoe，Sequoia 及旧系统的工作区使用更小的内层圆角。
   if (process.platform === "darwin") return Number.parseInt(release(), 10) >= 25 ? 12 : 6;
   return 12;
 }
@@ -488,10 +487,7 @@ describe("Side Pane Tab responsive interactions", () => {
       expect(terminalTabStyle.closePosition).toBe("static");
       expect(terminalTabStyle.gap).toBe("4px");
       await browser.saveScreenshot(
-        join(
-          process.env.LING_E2E_ARTIFACT_DIR || process.cwd(),
-          `independent-panels-${theme}.png`,
-        ),
+        join(process.env.LING_E2E_ARTIFACT_DIR || process.cwd(), `independent-panels-${theme}.png`),
       );
     }
     await terminalToggle.click();

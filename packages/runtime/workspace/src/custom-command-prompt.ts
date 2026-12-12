@@ -10,8 +10,6 @@ export async function resolveLingCustomCommandPrompt(
   options: ListLingCustomCommandsOptions = {},
 ): Promise<string | undefined> {
   const invocation = parsePromptCustomCommandInvocation(input);
-  // 保留名（含内置 `workflow`）在这里直接返回 undefined，与「命令不存在」同形：内置命令由
-  // builtin-prompt-command.ts 先行展开，这里拒绝的是借同名自定义命令绕过内置语义（或灰度门）的路径。
   if (!invocation || isReservedLingSlashCommandName(invocation.name)) {
     return undefined;
   }

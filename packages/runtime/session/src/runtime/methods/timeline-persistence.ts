@@ -15,10 +15,10 @@ import type {
   TraceContext,
 } from "../deps.js";
 import { emptyTokenUsageInfo } from "../helpers/index.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 export function recordPendingModelChange(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: {
     fromModel?: ModelSelection;
     fromModelLabel?: string;
@@ -44,7 +44,7 @@ export function recordPendingModelChange(
 }
 
 export async function persistPendingModelChangeTimeline(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
 ): Promise<void> {
   const pending = this.pendingModelChangeTimeline;
@@ -89,7 +89,7 @@ export async function persistPendingModelChangeTimeline(
 }
 
 export function recordPendingWorktreeCreation(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   fact: WorktreeCreationFact,
 ): void {
   // 只在新建会话首轮之前记录一次；重复调用（例如命令重试）保持第一次的事实。
@@ -102,7 +102,7 @@ export function recordPendingWorktreeCreation(
  * 与 model_change 一样不进入模型上下文（providerVisibility = hidden）。
  */
 export async function persistPendingWorktreeCreationTimeline(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
 ): Promise<void> {
   const fact = this.pendingWorktreeCreation;
@@ -130,7 +130,7 @@ export async function persistPendingWorktreeCreationTimeline(
 }
 
 export async function persistAssistantTimelinePartForSession(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     sessionId: SessionId;
     messageID?: MessageId;

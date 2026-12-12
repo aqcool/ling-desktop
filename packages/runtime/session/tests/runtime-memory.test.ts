@@ -11,7 +11,7 @@ const CLI_STORAGE_ROOT = "/storage/cli";
 const WORKSPACE_PATH = "/workspace/project";
 let runtimeSequence = 0;
 
-describe("AgentRuntime project Memory context", () => {
+describe("SessionCoordinator project Memory context", () => {
   it.each<SessionTaskType>(["interactive", "fork", "selection_side_chat", "workflow_parent"])(
     "injects the frozen Main Memory section for %s even with an empty root",
     async (taskType) => {

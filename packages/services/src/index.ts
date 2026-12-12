@@ -161,7 +161,6 @@ export type {
   LingAgentProviderRuntimeHeadersRequest,
   LingAgentResumeSessionParams,
   LingAgentRunAutomationNowResult,
-  LingAgentSavedWorkflowTarget,
   LingAgentSendPromptParams,
   LingAgentServiceEvent,
   LingAgentSessionSubscribeParams,

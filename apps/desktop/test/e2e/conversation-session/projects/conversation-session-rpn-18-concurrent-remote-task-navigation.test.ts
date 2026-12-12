@@ -20,7 +20,7 @@ import { clearAppData, clickTestIdByDom } from "#e2e/helpers/desktop-app";
 import { getToastMessages } from "#e2e/helpers/conversation-session-toast";
 import {
   ensureProjectExpanded,
-  projectSectionSelector,
+  projectRowSelector,
   selectRemoteProjectDirectory,
   startDraftFromProject,
 } from "#e2e/helpers/project-sidebar";
@@ -518,7 +518,7 @@ const startConnect = (index: number) =>
   browser.electron.execute((_electron, i) => globalThis.__rpn18ConnectProbe?.start(i), index);
 const releaseConnect = (index: number) =>
   browser.electron.execute((_electron, i) => globalThis.__rpn18ConnectProbe?.release(i), index);
-const armNavHold = () => browser.electron.execute(() => globalThis.__rpn18ConnectProbe?.armNav());
+
 const readSessionOrder = () => browser.execute(() => [...(window.__rpn21SessionOrder ?? [])]);
 
 /** 走手机远控的“重连 workspace”请求：桌面 renderer 按同一 reconnect helper 发起项目重连。 */
@@ -565,32 +565,10 @@ async function waitForFileTreeRow(path: string, timeoutMsg: string, timeout = 30
   );
 }
 
-async function clickFileTreeRow(path: string) {
-  await browser.waitUntil(
-    () =>
-      browser.execute(
-        (rowTestId) => {
-          const row = Array.from(document.querySelectorAll<HTMLElement>("[data-testid]")).find(
-            (element) => element.dataset.testid === rowTestId,
-          );
-          row?.click();
-          return Boolean(row);
-        },
-        testId(TID_WORKSPACE_FILE_TREE_ROW, path),
-      ),
-    { timeout: 10_000, timeoutMsg: `${CASE_MARKER}: 文件树没有可点击行 ${path}` },
-  );
+async function openProjectFiles(path: string) {
+  await $(projectRowSelector(path)).click({ button: "right" });
+  await $('[data-testid="virtual-project-context-files-0"]').click();
 }
-
-/** 悬停层会拦截 WebDriver 点击，查看文件按钮按 DOM 点击。 */
-const clickProjectFilesButton = (path: string) =>
-  browser.execute((selector) => {
-    const button = document.querySelector<HTMLElement>(
-      `${selector} [data-testid="virtual-project-files"]`,
-    );
-    button?.click();
-    return Boolean(button);
-  }, projectSectionSelector(path));
 
 /** 统计侧栏导航发出的 connectHost 请求，作为“后续点击已走到连接阶段”的确定信号。 */
 async function countConnectHostRequests() {
@@ -1083,22 +1061,6 @@ describe(`${CASE_MARKER}: 连接在途时并发打开同设备下的远程任务
   });
 
   /** 项目 tab 已连接后在设置页主动断开设备：tab 保留但没有 owner，设备离线。返回 Source id。 */
-  async function disconnectProjectTab(project: typeof projectA) {
-    await resetRemoteTabs([projectA.identity, projectB.identity]);
-    await startDraftFromProject(project.path, { workspaceIdentity: project.identity });
-    await waitForRemoteTab({
-      caseMarker: CASE_MARKER,
-      expectedIdentity: project.identity,
-      expectedPath: project.path,
-    });
-    const sourceId = parseRemoteWorkspaceIdentity(project.identity)?.sourceServerId;
-    if (!sourceId) throw new Error(`${CASE_MARKER}: 无法从 identity 解析 Source`);
-    await disconnectRemoteSource(sourceId, CASE_MARKER, {
-      workspaceIdentities: [project.identity],
-    });
-    expect((await readRemoteTabSnapshot(project.identity)).remoteSessionId).toBeNull();
-    return sourceId;
-  }
 
   it("RPN-22 Source 恢复换代失败后点击任务：恢复失败按普通点击处理，任务打开", async function () {
     this.timeout(10 * 60_000);
@@ -1210,7 +1172,7 @@ describe(`${CASE_MARKER}: 连接在途时并发打开同设备下的远程任务
 
     await countReaddirBySession();
     await ensureProjectExpanded(projectB.path);
-    expect(await clickProjectFilesButton(projectB.path)).toBe(true);
+    await openProjectFiles(projectB.path);
     await waitForFileTreeRow(
       `${projectB.path}/E2E_RPN23_ROOT.txt`,
       "迟到 ready 后查看文件没有读到远端文件",
@@ -1246,7 +1208,7 @@ describe(`${CASE_MARKER}: 连接在途时并发打开同设备下的远程任务
     await ensureProjectExpanded(projectA.path);
     const requestsBefore = await connectHostRequests();
     const callsBefore = (await connectProbe()).calls;
-    expect(await clickProjectFilesButton(projectA.path)).toBe(true);
+    await openProjectFiles(projectA.path);
     // 前提：A 的查看停在等重连，没有连接设备。
     await browser.pause(3_000);
     expect(await connectHostRequests()).toBe(requestsBefore);
@@ -1254,7 +1216,7 @@ describe(`${CASE_MARKER}: 连接在途时并发打开同设备下的远程任务
 
     // B 没有 tab：查看文件自建连接；from-reconnect 模式扣住结果，等它完成后单独放行。
     await ensureProjectExpanded(projectB.path);
-    expect(await clickProjectFilesButton(projectB.path)).toBe(true);
+    await openProjectFiles(projectB.path);
     const nav = await waitForConnectCall(
       (entry, index) => index > pendingIndex && !entry.connectTrigger,
       "查看 B 的文件没有发起连接",
@@ -1291,13 +1253,13 @@ describe(`${CASE_MARKER}: 连接在途时并发打开同设备下的远程任务
 
     const requestsBefore = await connectHostRequests();
     await ensureProjectExpanded(projectA.path);
-    expect(await clickProjectFilesButton(projectA.path)).toBe(true);
+    await openProjectFiles(projectA.path);
     await browser.waitUntil(async () => (await connectProbe()).held === 1, {
       timeout: 120_000,
       timeoutMsg: `${CASE_MARKER}: 查看 A 的文件没有完成真实连接`,
     });
     await ensureProjectExpanded(projectB.path);
-    expect(await clickProjectFilesButton(projectB.path)).toBe(true);
+    await openProjectFiles(projectB.path);
     await browser.waitUntil(async () => (await connectHostRequests()) >= requestsBefore + 2, {
       timeout: 30_000,
       timeoutMsg: `${CASE_MARKER}: 查看 B 的文件没有走到连接阶段`,

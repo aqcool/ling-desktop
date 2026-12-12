@@ -10,16 +10,14 @@ import {
   type ModelRequestPayload,
   type ModelResult,
 } from "@ling/contracts";
-import { TurnMachineImpl } from "../src/agent/turn-machine.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
-import type { AgentRuntimeConfig } from "../src/runtime/types.js";
+import type { SessionContext } from "../src/runtime/internal.js";
+import type { SessionConfig } from "../src/runtime/types.js";
 import { createToolRegistry } from "../src/tool/registry.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import {
   countContinuePrompts,
-  OUTPUT_TOKEN_CONTINUE_PROMPT,
   registerReadOnlyTool,
   requestText,
 } from "./runtime-output-token-continuation-test-helpers.js";
@@ -46,7 +44,7 @@ const withoutCacheControl = (messages: ModelRequest["messages"]) =>
 afterEach(() => vi.restoreAllMocks());
 
 function fixture(
-  config: Partial<AgentRuntimeConfig>,
+  config: Partial<SessionConfig>,
   respond: (request: ModelRequest, index: number) => ModelResult,
 ) {
   const sessionId = createSessionId("toolsearch-request-recording");
@@ -106,9 +104,8 @@ function fixture(
 }
 
 it.each(cases)(
-  "retains success hints in continuation records and turn snapshots ($mode, streaming=$modelStreaming)",
+  "retains success hints in continuation records ($mode, streaming=$modelStreaming)",
   async ({ mode, modelStreaming }) => {
-    const snapshots = vi.spyOn(TurnMachineImpl.prototype, "startModelRequest");
     const { runtime, requests, recordedRequests } = fixture(
       { toolSearch: { mode }, modelStreaming },
       (_request, index) =>
@@ -134,11 +131,8 @@ it.each(cases)(
         // 记录与实际请求是同一份消息。
         const expected = withoutCacheControl(request.messages);
         expect(withoutCacheControl(records[index]!.messages)).toEqual(expected);
-        expect(
-          withoutCacheControl(snapshots.mock.results[index]!.value.modelRequest.messages),
-        ).toEqual(expected);
       }
-      const internal = runtime as unknown as AgentRuntimeInternal;
+      const internal = runtime as unknown as SessionContext;
       expect(JSON.stringify(internal.messageHistory.toRuntimeEntries())).not.toContain(
         SUCCESS_MESSAGE,
       );
@@ -212,9 +206,8 @@ it.each(
 );
 
 it.each(cases)(
-  "keeps repeated-search feedback stable in Continue, records and snapshots ($mode/$modelStreaming)",
+  "keeps repeated-search feedback stable in Continue, records ($mode/$modelStreaming)",
   async ({ mode, modelStreaming }) => {
-    const snapshots = vi.spyOn(TurnMachineImpl.prototype, "startModelRequest");
     const { runtime, requests, recordedRequests } = fixture(
       { toolSearch: { mode }, modelStreaming },
       (_request, index) => {
@@ -244,9 +237,6 @@ it.each(cases)(
       for (const [index, request] of requests.entries()) {
         const expected = withoutCacheControl(request.messages);
         expect(withoutCacheControl(records[index]!.messages)).toEqual(expected);
-        expect(
-          withoutCacheControl(snapshots.mock.results[index]!.value.modelRequest.messages),
-        ).toEqual(expected);
       }
     } finally {
       await runtime.closeBrowserSession();
@@ -267,7 +257,7 @@ it.each([CompactTrigger.Manual, CompactTrigger.Reactive])(
     try {
       await runtime.executeTurn("Load lookup.");
       await runtime.executeTurn("Keep working.");
-      const internal = runtime as unknown as AgentRuntimeInternal;
+      const internal = runtime as unknown as SessionContext;
       for (let pass = 0; pass < 2; pass++) {
         const result = await internal.compactActiveConversation(
           undefined,
@@ -308,7 +298,7 @@ it.each(["cancel", "persist failure"])(
     try {
       await runtime.executeTurn("Load lookup.");
       await runtime.executeTurn("Keep working.");
-      const internal = runtime as unknown as AgentRuntimeInternal;
+      const internal = runtime as unknown as SessionContext;
       const before = internal.messageHistory.toRuntimeEntries();
       if (failure === "persist failure")
         vi.spyOn(internal, "persistCompactSummary").mockRejectedValue(new Error("persist failed"));

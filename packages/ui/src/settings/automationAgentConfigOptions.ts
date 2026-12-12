@@ -12,7 +12,7 @@ import {
   type ModelProviderGroupLabelOptions,
 } from "@/lib/modelSelectionGroups.js";
 import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/lingCustomModelValue.js";
-import { resolveV4ModelTriggerLabel } from "@/v4/composer/modelTriggerDisplay.js";
+import { resolveModelTriggerLabel } from "@/composer/modelTriggerDisplay.js";
 
 // 定时任务表单必须是纯本地草稿，不能借用 workspace 默认配置写接口来获取选项；
 // 否则仅打开或取消编辑也会改掉当前项目和 draft session 的运行配置。
@@ -119,7 +119,7 @@ export function resolveAutomationModelTriggerLabel(params: {
   // Automations 曾自行截断 provider/model 协议值，只显示最后一级模型名，
   // 导致同一模型在会话侧和定时任务侧身份文案不一致。这里直接复用会话侧规则，
   // 同时保留内置 family 与失效值的统一裁剪语义。
-  return resolveV4ModelTriggerLabel({
+  return resolveModelTriggerLabel({
     modelGroups: params.modelGroups,
     normalizedValue: selectedItem.value,
     fallbackLabel: params.fallbackLabel,

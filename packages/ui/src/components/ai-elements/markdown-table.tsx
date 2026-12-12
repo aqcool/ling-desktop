@@ -58,10 +58,10 @@ type MarkdownTableObservedRect = {
 const MARKDOWN_TABLE_ROOT_SELECTOR =
   '[data-markdown-table-layout-root="true"], [data-testid="chat-view"]';
 const MARKDOWN_TABLE_STICKY_DISABLED_SELECTOR = '[data-markdown-table-sticky-scrollbar="disabled"]';
-const MARKDOWN_TABLE_V4_COMPOSER_DOCK_SELECTOR = '[data-v4-composer-dock="true"]';
-const MARKDOWN_TABLE_V4_BACK_TO_BOTTOM_SELECTOR =
+const MARKDOWN_TABLE_COMPOSER_DOCK_SELECTOR = '[data-v4-composer-dock="true"]';
+const MARKDOWN_TABLE_BACK_TO_BOTTOM_SELECTOR =
   '[data-v4-back-to-bottom-anchor="composer-dock"] button';
-const MARKDOWN_TABLE_V4_BACK_TO_BOTTOM_GAP_PX = 8;
+const MARKDOWN_TABLE_BACK_TO_BOTTOM_GAP_PX = 8;
 const MARKDOWN_TABLE_CONTENT_PADDING_DEFAULT_PX = 32;
 const MARKDOWN_TABLE_CONTENT_PADDING_LG_PX = 16;
 const MARKDOWN_TABLE_CONTENT_PADDING_MD_PX = 8;
@@ -208,17 +208,16 @@ function readMarkdownTableDockHeight(root: HTMLElement | null) {
   // V4 composer dock 位于 timeline 滚动视口内部，但不再设置旧 ChatView 的
   // CSS 变量。直接读取真实 dock 高度，避免吸底滚动条被输入区覆盖。
   return (
-    root
-      ?.querySelector<HTMLElement>(MARKDOWN_TABLE_V4_COMPOSER_DOCK_SELECTOR)
-      ?.getBoundingClientRect().height ?? 0
+    root?.querySelector<HTMLElement>(MARKDOWN_TABLE_COMPOSER_DOCK_SELECTOR)?.getBoundingClientRect()
+      .height ?? 0
   );
 }
 
 function readMarkdownTableBackToBottomClearance(root: HTMLElement | null) {
-  const button = root?.querySelector<HTMLElement>(MARKDOWN_TABLE_V4_BACK_TO_BOTTOM_SELECTOR);
+  const button = root?.querySelector<HTMLElement>(MARKDOWN_TABLE_BACK_TO_BOTTOM_SELECTOR);
   if (!button) return 0;
 
-  return button.getBoundingClientRect().height + MARKDOWN_TABLE_V4_BACK_TO_BOTTOM_GAP_PX;
+  return button.getBoundingClientRect().height + MARKDOWN_TABLE_BACK_TO_BOTTOM_GAP_PX;
 }
 
 function resolveMarkdownTableVerticalViewport(
@@ -923,7 +922,7 @@ export function MarkdownTable({ className, children, node: _node, ...props }: Ma
       typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleStickyOffset);
     const syncDockObservation = () => {
       const nextDock =
-        root?.querySelector<HTMLElement>(MARKDOWN_TABLE_V4_COMPOSER_DOCK_SELECTOR) ?? null;
+        root?.querySelector<HTMLElement>(MARKDOWN_TABLE_COMPOSER_DOCK_SELECTOR) ?? null;
       // MutationObserver 也负责感知 dock 内回到底部按钮的挂载/卸载；即使 dock
       // 节点本身未变化也必须安排一次几何更新。
       if (nextDock === observedDock) {

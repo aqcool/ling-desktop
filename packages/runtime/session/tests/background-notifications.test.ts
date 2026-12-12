@@ -45,29 +45,4 @@ describe("resolveBackgroundTaskNotificationOriginMeta", () => {
     const resolved = resolveBackgroundTaskNotificationOriginMeta([makeCommand(workflowOriginMeta)]);
     expect(resolved).toEqual(workflowOriginMeta);
   });
-
-  it("批量轮：合成 title，刻意丢弃 workflowNotification（退回三基字段）", () => {
-    const resolved = resolveBackgroundTaskNotificationOriginMeta([
-      makeCommand(workflowOriginMeta),
-      makeCommand({
-        backgroundSource: "workflow",
-        title: "hourly sweep",
-        workId: "dwfrun-2",
-        workflowNotification: {
-          kind: "escalation",
-          qid: "dwfq-2",
-          actor: "poet",
-          question: "继续吗？",
-        },
-      }),
-    ]);
-    // 复用首个任务的展示锚点，title 合成 `a · b`。
-    expect(resolved).toEqual({
-      backgroundSource: "workflow",
-      title: "nightly audit · hourly sweep",
-      workId: "dwfrun-1",
-    });
-    // 载荷不得随批量轮搭车——「一轮一张 manifest」在批量下不成立。
-    expect(resolved?.workflowNotification).toBeUndefined();
-  });
 });

@@ -15,7 +15,6 @@ import { clearAppData, switchToWorkspaceRendererWindow } from "#e2e/helpers/desk
 import { reloadElectronSessionPreservingBrowserProfile } from "#e2e/helpers/e2e-electron-reload";
 import {
   getUpstreamRequestRecordCount,
-  getUpstreamRequestEvidence,
   waitForUpstreamRequest,
 } from "#e2e/helpers/conversation-session-network";
 import {
@@ -39,7 +38,6 @@ import {
   runSSHCommand,
 } from "#e2e/helpers/ssh-remote-p0";
 import {
-  approveV4Permission,
   clickFirstV4Fork,
   waitForV4Fork,
   clickV4StopInPane,
@@ -57,7 +55,6 @@ import {
 } from "#e2e/helpers/v4-conversation";
 
 const CASE_MARKER = "E2E_R3_SUBAGENT";
-// 远端用例前置：Server 启动时设置 LING_DYNAMIC_WORKFLOW_MODE=alwaysOn；WDIO 也为本文件开启。
 // 常驻 Server 不继承客户端环境；本用例验证会话归属，灰度另有专用用例。
 const artifactDir = resolve(process.env.LING_E2E_ARTIFACT_DIR ?? ".e2e-artifacts/r3-subagent");
 const REMOTE_RELEASE_DIR = "/home/dev/r3-workspace-a/.ling-e2e/r3-subagent";
@@ -104,7 +101,7 @@ async function readPanes(): Promise<
   );
 }
 
-describe(`${CASE_MARKER}: 远端 Agent、工作流 actor 与辅助对话的项目归属`, () => {
+describe(`${CASE_MARKER}: 远端 Agent 与辅助对话的项目归属`, () => {
   let provider: SSHLifecycleProvider | null = null;
   const facts: Record<string, unknown> = {};
 
@@ -117,11 +114,8 @@ describe(`${CASE_MARKER}: 远端 Agent、工作流 actor 与辅助对话的项�
     await clearAppData();
   });
 
-  it("R3A-TASK-06 子会话与父 task 同 Source、独立 session；从 Agent 行打开子会话；父 task 停止后父/子状态收口；工作流 actor 可读、辅助对话可续发", async function () {
+  it("R3A-TASK-06 子会话与父 task 同 Source、独立 session；从 Agent 行打开子会话；父 task 停止后父/子状态收口；辅助对话可续发", async function () {
     this.timeout(30 * 60_000);
-    expect(await browser.electron.execute(() => process.env.LING_DYNAMIC_WORKFLOW_MODE)).toBe(
-      "alwaysOn",
-    );
     const prepared = { config: readSSHRuntimeConfig(CASE_MARKER) };
     await prepareV4ConversationE2E({ skipProvider: true });
     expect(await readHostProcesses()).toHaveLength(1);
@@ -135,17 +129,10 @@ describe(`${CASE_MARKER}: 远端 Agent、工作流 actor 与辅助对话的项�
         baseURL: `${tunnel.baseURL}/anthropic`,
         modelId: SSH_LIFECYCLE_MODEL_ID,
         providerId: `e2e-ssh-remote-lifecycle-${Date.now()}`,
-        providerName: "SSH workflow lifecycle",
+        providerName: "SSH subagent lifecycle",
       }),
     );
-    // 主/子模型在同一次刷新、首连同步前配置，确保远端 Agent 启动时拥有完整 provider 配置。
-    await seedCustomAnthropicMessagesProvider({
-      baseURL: `${provider.tunnel.baseURL}/anthropic`,
-      modelId: "GLM-5.3",
-      providerId: "e2e-workflow-actors",
-      providerName: "Workflow actors",
-    });
-    await refreshSeededOpenAIProvidersThroughSettings([provider.name, "Workflow actors"]);
+    await refreshSeededOpenAIProvidersThroughSettings([provider.name]);
     const [workspaceA] = prepared.config.workspacePaths;
     await runSSHCommand(
       prepared.config,
@@ -262,7 +249,7 @@ describe(`${CASE_MARKER}: 远端 Agent、工作流 actor 与辅助对话的项�
         });
         const remoteLog = await runSSHCommand(
           prepared.config,
-          'F=$(ls -t ~/.ling/cli/log/*.jsonl | head -n1); grep -c "\"Agent\"" "$F" || true; grep -o "\"event\":\"[a-z_.]*subagent[a-z_.]*\"" "$F" | sort | uniq -c | tail -n 8',
+          'F=$(ls -t ~/.ling/cli/log/*.jsonl | head -n1); grep -c ""Agent"" "$F" || true; grep -o ""event":"[a-z_.]*subagent[a-z_.]*"" "$F" | sort | uniq -c | tail -n 8',
         );
         facts.remoteSubagentLog = remoteLog.stdout.trim().split("\n");
         throw error;
@@ -385,45 +372,6 @@ describe(`${CASE_MARKER}: 远端 Agent、工作流 actor 与辅助对话的项�
     );
     expect(await childPane.$(`[data-testid="${TID_V4_RETRY_SUBSCRIBE}"]`).isExisting()).toBe(false);
 
-    // 同一远端项目里的工作流 actor 没有 tasks 行，必须沿真实 CLI 父链打开正文。
-    await sendV4Prompt("/workflow E2E_R3_WORKFLOW_START");
-    await approveV4Permission();
-    await waitForV4TimelineContaining("R3_WORKFLOW_STARTED", 120_000);
-    await browser.waitUntil(
-      async () =>
-        browser.execute(() => {
-          const pill = document.querySelector<HTMLElement>(
-            '[data-testid="workflow-agent-pill"][data-agent-open="true"][data-agent-status="done"]',
-          );
-          if (!pill) return false;
-          pill.click();
-          return true;
-        }),
-      { timeout: 120_000, timeoutMsg: "工作流 actor 没有完成或没有详情入口" },
-    );
-    let actorSessionId = "";
-    await browser.waitUntil(
-      async () => {
-        const actor = (await readPanes()).find((pane) => pane.sessionId?.startsWith("sess_dwf-"));
-        actorSessionId = actor?.sessionId ?? "";
-        return Boolean(actor?.projectionSeq && actor.rowCount > 0 && !actor.subscriptionFailed);
-      },
-      { timeout: 30_000, timeoutMsg: "远端工作流 actor 详情没有加载" },
-    );
-    const actorPane = $(`[data-session-id="${actorSessionId}"]`);
-    expect(await actorPane.getText()).toContain("R3_WORKFLOW_CHILD_DONE");
-    expect(await actorPane.$(`[data-testid="${TID_V4_COMPOSER_INPUT}"]`).isExisting()).toBe(false);
-    const actorRequests = await getUpstreamRequestEvidence({
-      lastUserMessageIncludes: ["E2E_R3_WORKFLOW_CHILD"],
-    });
-    expect(
-      actorRequests.some(
-        (request) => (request.requestJson as { model?: string })?.model === "GLM-5.3",
-      ),
-    ).toBe(true);
-    facts.workflowActor = { actorSessionId, model: "GLM-5.3", panes: await readPanes() };
-
-    // 辅助对话也继承项目，但保留用户输入；不能跟工作流一起被设为只读。
     await sendV4Prompt("/side E2E_R3_SIDE_CHAT");
     let sideSessionId = "";
     await browser.waitUntil(
@@ -432,7 +380,6 @@ describe(`${CASE_MARKER}: 远端 Agent、工作流 actor 与辅助对话的项�
           (entry) =>
             entry.sessionId !== taskA.taskId &&
             entry.sessionId !== childSessionId &&
-            entry.sessionId !== actorSessionId &&
             Boolean(entry.projectionSeq) &&
             !entry.subscriptionFailed,
         );
@@ -602,7 +549,7 @@ describe(`${CASE_MARKER}: 远端 Agent、工作流 actor 与辅助对话的项�
     expect(await $(`[data-testid="${testId(TID_TASK_ITEM, taskA.taskId)}"]`).isExisting()).toBe(
       true,
     );
-    for (const hiddenId of [childSessionId, actorSessionId, sideSessionId]) {
+    for (const hiddenId of [childSessionId, sideSessionId]) {
       expect(await $(`[data-testid="${testId(TID_TASK_ITEM, hiddenId)}"]`).isExisting()).toBe(
         false,
       );

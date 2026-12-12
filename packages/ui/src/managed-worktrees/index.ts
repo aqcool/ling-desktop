@@ -1,7 +1,7 @@
 export type * from "./contract.js";
 export { ForkDestinationMenu } from "./ForkDestinationMenu.js";
 export { ManagedWorktreeCreationView } from "./ManagedWorktreeCreationView.js";
-export { WorktreeBranchPicker, WorktreeToggle } from "./WorktreeComposerControls.js";
+export { DraftGitMenu } from "./WorktreeComposerControls.js";
 export { WorktreeCreatedMarker } from "./WorktreeCreatedMarker.js";
 export {
   ForkDestinationContext,

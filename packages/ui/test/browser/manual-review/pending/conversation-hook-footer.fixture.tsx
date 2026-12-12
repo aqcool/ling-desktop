@@ -3,8 +3,8 @@ import type { ConversationRow } from "@ling/shared/ling-protocol-v4";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
 import { LingIntlProvider } from "@/i18n/IntlProvider.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
-import { ConversationTurnGroup } from "@/v4/ConversationTurnGroup.js";
-import { buildConversationTurnRenderUnits } from "@/v4/conversationTurnRenderUnits.js";
+import { ConversationTurnGroup } from "@/conversation/ConversationTurnGroup.js";
+import { buildConversationTurnRenderUnits } from "@/conversation/conversationTurnRenderUnits.js";
 import "@/styles.css";
 
 const query = new URLSearchParams(location.search);

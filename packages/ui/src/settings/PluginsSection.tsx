@@ -8,7 +8,7 @@ import {
 /* eslint-disable max-lines -- 共享能力外壳聚合 Scope，并承载 Plugin tabs 与独立 Commands 入口。 */
 import { PluginAddMenu } from "@/conversation-workspace-target/PluginAddMenu.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Monitor, Plus, UploadCloud } from "lucide-react";
+import { Plus, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button.js";
 import { toast } from "@/components/ui/toast.js";
 import { invalidateDeferredDraftSessionForRuntimeChange } from "@/lib/lingDraftSkillInvalidation.js";
@@ -125,9 +125,6 @@ function PluginList({
   target,
   configScope,
   searchQuery,
-  isDesktop,
-  isMacDesktop,
-  isWindowsDesktop,
   isWebRemoteControl,
   onAdd,
   onCreateTask,
@@ -361,6 +358,7 @@ function PluginList({
       plugins,
       setEnabled,
       storeItemById,
+      usePluginManagementStore,
     ],
   );
   const handleTrustWorkspacePlugin = useCallback(
@@ -413,7 +411,15 @@ function PluginList({
       }
       toast(intl.formatMessage({ id: "settings.plugins.scope.restored" }, { plugin: pluginLabel }));
     },
-    [intl, locale, pluginManagementService, plugins, resetPluginConfig, storeItemById],
+    [
+      intl,
+      locale,
+      pluginManagementService,
+      plugins,
+      resetPluginConfig,
+      storeItemById,
+      usePluginManagementStore,
+    ],
   );
   const uninstall = usePluginUninstall({
     store: usePluginManagementStore,
@@ -429,7 +435,7 @@ function PluginList({
       if (usePluginManagementStore.getState().error) return;
       await refreshAfterPluginChange();
     },
-    [pluginManagementService, refreshAfterPluginChange, updatePlugin],
+    [pluginManagementService, refreshAfterPluginChange, updatePlugin, usePluginManagementStore],
   );
   const [updatingAll, setUpdatingAll] = useState(false);
   const updateAllAbortRef = useRef<AbortController | null>(null);
@@ -1071,45 +1077,32 @@ export function PluginsSection({
     setCommandFormScopeKey(null);
   }, [commandEditorWorkspaceMissing]);
 
-  const selectedTargetKey = target ? workspaceKey(target) : "";
   // 选中设备离线或 attachment 未就绪时不渲染任何列表：读写一律失败并提示，不显示旧快照。
   const scopeBlocked = resolveSettingsScopeBlock(scope, selectedScope.kind === "user");
   const blockedNotice = scopeBlocked ? (
     <SettingsScopeBlockedNotice state={scopeBlocked} device={scope.device} />
   ) : null;
 
-  const updatePluginCount = useCallback(
-    (count: number) => {
-      setCapabilityCounts((current) =>
-        current.plugins === count ? current : { ...current, plugins: count },
-      );
-    },
-    [selectedScope.key, selectedTargetKey],
-  );
-  const updateMcpCount = useCallback(
-    (count: number) => {
-      setCapabilityCounts((current) =>
-        current.mcps === count ? current : { ...current, mcps: count },
-      );
-    },
-    [selectedScope.key, selectedTargetKey],
-  );
-  const updateSkillCount = useCallback(
-    (count: number) => {
-      setCapabilityCounts((current) =>
-        current.skills === count ? current : { ...current, skills: count },
-      );
-    },
-    [selectedScope.key, selectedTargetKey],
-  );
-  const updateCommandCount = useCallback(
-    (count: number) => {
-      setCapabilityCounts((current) =>
-        current.commands === count ? current : { ...current, commands: count },
-      );
-    },
-    [selectedScope.key, selectedTargetKey],
-  );
+  const updatePluginCount = useCallback((count: number) => {
+    setCapabilityCounts((current) =>
+      current.plugins === count ? current : { ...current, plugins: count },
+    );
+  }, []);
+  const updateMcpCount = useCallback((count: number) => {
+    setCapabilityCounts((current) =>
+      current.mcps === count ? current : { ...current, mcps: count },
+    );
+  }, []);
+  const updateSkillCount = useCallback((count: number) => {
+    setCapabilityCounts((current) =>
+      current.skills === count ? current : { ...current, skills: count },
+    );
+  }, []);
+  const updateCommandCount = useCallback((count: number) => {
+    setCapabilityCounts((current) =>
+      current.commands === count ? current : { ...current, commands: count },
+    );
+  }, []);
   const handleMcpEditorOpenChange = useCallback((open: boolean) => {
     setMcpEditorOpen(open);
     if (!open) setMcpFormScopeKey(null);

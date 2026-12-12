@@ -11,7 +11,7 @@ import type {
   TraceContext,
   TurnId,
 } from "@ling/contracts";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type {
   StableConversationForkGoalBoundary,
   StableConversationForkTarget,
@@ -59,7 +59,7 @@ export interface AtomicConversationForkOptions {
 }
 
 /** 保留现有 runtime 参数，不引入新的 owner 或端口实现。 */
-export type ForkCommitRuntime = AgentRuntimeInternal;
+export type ForkCommitRuntime = SessionContext;
 export interface ForkIdentityInput {
   childSessionId: SessionId;
   entries: readonly SessionEntryInfo[];

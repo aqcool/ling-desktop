@@ -35,7 +35,7 @@ import {
   buildPluginUiHostContext,
 } from "@/plugin-ui/domain/buildPluginUiHostContext.js";
 
-import { acquireWorkspaceConnection } from "@/v4/workspaceConnectionRegistry.js";
+import { acquireWorkspaceConnection } from "@/sessions/workspaceConnectionRegistry.js";
 import type { IServiceAccessor } from "@ling/services";
 import type { IPlatformService } from "@ling/shared";
 import { buildPluginUiSessionKey } from "../contract.js";

@@ -17,7 +17,7 @@ import {
   buildRuntimeOutputStyleReminderBody,
 } from "../helpers/runtime-reminders.js";
 import { prepareRuntimeProviderRequest } from "../helpers/runtime-provider-request-messages.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import {
   baselineCurrentEnvironment,
   buildRequestAnnouncements,
@@ -26,12 +26,11 @@ import {
   latestAnnouncedEnvironment,
   previewSessionContextAnnouncement,
 } from "../methods/context-refresh.js";
-import { AUTOMATION_SELF_PAUSE_TOOL_NAME } from "../methods/turn-loop-state.js";
 import { classifyContextComposition, type ContextCompositionBreakdown } from "./classifier.js";
 import { collectContextCompositionItems } from "./items.js";
 
 export async function previewContextComposition(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: { model: Model; traceContext: TraceContext },
 ): Promise<ContextCompositionBreakdown> {
   const { model, traceContext } = input;
@@ -39,10 +38,7 @@ export async function previewContextComposition(
   await runtime.ensureContextInitialized(traceContext, model);
   await runtime.initializeMcp(traceContext);
   const contextResult = buildPreviewContextResult(runtime, model);
-  // 普通用户轮里 CronPauseSelf 在请求边界隐藏（turn-tool-visibility.ts）；预演按普通轮处理。
-  const tools = runtime
-    .getTools(model)
-    .filter((tool) => tool.name !== AUTOMATION_SELF_PAUSE_TOOL_NAME);
+  const tools = runtime.getTools(model);
   const canonical = runtime.messageHistory.borrowReadOnlyRuntimeEntries();
   const entries = simulateRequestEntries(runtime, {
     contextResult,
@@ -75,7 +71,7 @@ export async function previewContextComposition(
  * 不改 contextBuilder / latestContextBuildResult / 历史，也不把 envInfo 写回 config。
  */
 function buildPreviewContextResult(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   model: Model,
 ): ContextBuildResult {
   const snapshot =
@@ -92,7 +88,7 @@ function buildPreviewContextResult(
 
 /** 输入附件与请求前公告，顺序同 turn-loop.ts 的 collectInputAttachments 与 appendRequestAnnouncements。 */
 function simulateRequestEntries(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: {
     contextResult: ContextBuildResult;
     entries: RuntimeMessageEntry[];

@@ -4,7 +4,6 @@ import type {
   Logger,
   McpConfigurationSnapshot,
   McpServerConfig,
-  PluginMetadata,
   PluginDiagnostic,
 } from "@ling/contracts";
 import { DefaultRuntimeConfig } from "@ling/contracts";

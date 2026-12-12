@@ -1,17 +1,13 @@
 import { SessionEventType, traceContextToLogContext } from "../deps.js";
 import type { SessionEvent } from "../deps.js";
 import type { RuntimeCommand } from "../command-queue.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 export function isStaleBranchRuntimeCommand(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   command: RuntimeCommand,
 ): boolean {
-  if (
-    command.mode !== "task-notification" &&
-    command.mode !== "subagent-message" &&
-    command.mode !== "control-only-turn"
-  ) {
+  if (command.mode !== "task-notification" && command.mode !== "subagent-message") {
     return false;
   }
   if (command.branchGeneration === runtime.branchGeneration) return false;
@@ -30,7 +26,7 @@ export function isStaleBranchRuntimeCommand(
 }
 
 export function isStaleBranchRuntimeTaskEvent(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   event: SessionEvent,
 ): boolean {
   if (

@@ -7,13 +7,7 @@ import {
   type RuntimeAttachmentEntry,
   type RuntimeMessageMessageEntry,
 } from "../../agent/message-history.js";
-import type {
-  ModelMessageContent,
-  ToolCallId,
-  ToolRegistry,
-  ToolSchedule,
-  ToolExecutionResult,
-} from "../deps.js";
+import type { ModelMessageContent, ToolRegistry, ToolExecutionResult } from "../deps.js";
 
 export function emptyTokenUsageInfo(): ReturnType<typeof toTokenUsageInfo> {
   return {
@@ -139,8 +133,4 @@ export function parseMcpToolName(
     serverName,
     toolName: toolParts.join("__"),
   };
-}
-
-export function findParallelGroupIndex(schedule: ToolSchedule, toolCallId: ToolCallId): number {
-  return schedule.parallelGroups.findIndex((group) => group.includes(toolCallId));
 }

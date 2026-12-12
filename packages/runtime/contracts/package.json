@@ -76,11 +76,6 @@
       "types": "./dist/plugins/index.d.ts",
       "import": "./dist/plugins/index.js"
     },
-    "./workflow": {
-      "ling-source": "./src/workflow/index.ts",
-      "types": "./dist/workflow/index.d.ts",
-      "import": "./dist/workflow/index.js"
-    },
     "./tools": {
       "ling-source": "./src/tools/index.ts",
       "types": "./dist/tools/index.d.ts",

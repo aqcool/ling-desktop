@@ -523,12 +523,6 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
-function removeUndefined<T extends Record<string, unknown>>(value: T): Partial<T> {
-  return Object.fromEntries(
-    Object.entries(value).filter(([, entryValue]) => entryValue !== undefined),
-  ) as Partial<T>;
-}
-
 function serializeError(error: unknown): Record<string, unknown> {
   if (error instanceof Error) {
     return {

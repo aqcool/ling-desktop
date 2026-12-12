@@ -61,11 +61,7 @@ import {
   toBashOutput,
   type BashProgressTiming,
 } from "./bash-output.js";
-import {
-  attachToolExecutionTelemetry,
-  classifyCommand,
-  classifySafeCommandIdentity,
-} from "./tool-perf.js";
+import { attachToolExecutionTelemetry } from "./tool-perf.js";
 import { applyBashReadFileStateEffects } from "./bash-read-file-state.js";
 import {
   prepareBashPermissionMatcherForCommand,
@@ -194,11 +190,7 @@ async function executeBashHandler(
     runInBackground: parsed.run_in_background === true,
     startedLogged: false,
   };
-  const runOptions = createExecutionRunOptions(
-    context,
-    progressTiming,
-    processLog,
-  );
+  const runOptions = createExecutionRunOptions(context, progressTiming, processLog);
   // 闲时后台归属由 Runtime 生命周期保留，Bash 复用普通显式/超时后台路径。
   const eligibleForAutoBackground = isBashAutoBackgroundEligible(parsed);
   const backgroundLifecyclePort = supportsBashBackgroundLifecycle(executionPort)

@@ -27,10 +27,10 @@ import {
   resolveForkHistoryEndIndex,
 } from "./session-fork.js";
 import type { WorkspaceRewindRestoredFile, WorkspaceForkResult } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 export async function restoreWorkspaceCheckpointFiles(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   files: WorkspaceCheckpointArtifact["files"],
   traceContext: TraceContext,
   abortSignal?: AbortSignal,
@@ -81,7 +81,7 @@ export async function restoreWorkspaceCheckpointFiles(
 }
 
 export async function forkWorkspaceAtMessage(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     forkedSessionId?: SessionId;

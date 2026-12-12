@@ -122,6 +122,7 @@ Default light and dark CSS variables still exist as fallback foundations, but ne
 
 - **Desktop Resize Handle**: `--color-resize-handle` uses sky-500 in light themes and sky-400 in dark themes. Use only for desktop workspace resize indicators; retain the existing geometry and interaction states.
 
+- **Voice preview**: use `--color-voice-preview-surface` and `--color-voice-preview-wave` for the local Pi microphone demo. Keep the timer in the default foreground.
 - **Voice Input Recording**: `--color-voice-input-surface` (sky-100 `#e0f2fe` in light themes, sky-950 `#082f49` in dark themes) and `--color-voice-input-wave` (sky-600 `#0284c7` light, sky-300 `#7dd3fc` dark). The tokens hold these hex values directly, because Tailwind 4's oklch sky palette renders slightly different colors. Use only for the composer voice input recording pill: the surface fills the pill, the wave colors the level bars and the stop square.
 
 - **Border**: `--color-border`
@@ -161,28 +162,6 @@ Use `*-surface` for translucent state chips and banners; pair it with the matchi
   Use for all waiting badges, including `AskUserQuestion`, permission, and `ExitPlanMode`.
 
 Waiting badges use one green confirmation treatment so identical waiting copy does not appear as different states. Do not substitute `--color-success` for a waiting confirmation.
-
-### Workflow timeline colors
-
-The dynamic-workflow timeline (spec: `docs/dynamic-workflow/presentation.md`) draws with a
-feature-scoped token family:
-
-- **Rule**: `--color-workflow-rule`
-  Sub-hairline for repeated furniture. Weaker than `--color-border`; do not use it as a
-  general separator.
-- **Trace / Trace Strong**: `--color-workflow-trace`, `--color-workflow-trace-strong`
-  Rail and arc stroke ramp: not yet taken vs control has passed. The marching segment
-  overlays `--color-warning` dashes; there is no third stroke colour.
-- **Fill frame**: a filled hole's frame is drawn in `--color-workflow-trace` (1px), and in
-  `--color-warning` (1.5px) only for the two seconds after the fill joins; never a tinted
-  surface (spec: `docs/dynamic-workflow/presentation.md`, "Holes on the timeline").
-- Station lamps and agent pills use the semantic status colours (`--color-success`,
-  `--color-warning` for running, `--color-destructive`); agent avatars use the fixed nine-color HEX palette defined in the workflow spec,
-  assigned by instance index (name hash fallback), and never encode status.
-- A compile-feedback row (a script that did not compile, so nothing ran) uses a hollow lamp:
-  `--color-warning` while it is the latest draft, `--color-foreground-subtlest` once a newer
-  draft exists. Never `--color-destructive`, which on this feature belongs to a run that errored
-  (spec: `docs/dynamic-workflow/presentation.md`, "Compiler feedback").
 
 ### Overlay and utility colors
 
@@ -295,11 +274,11 @@ only for graph **axis furniture** — timebase tick labels, channel codes, and u
 suffixes in the workflow timeline — never for content, labels, or metadata.
 Treat any other use as a design-system defect.
 
-The shared Settings section heading uses `text-ui-settings-title` with
-`lg:text-ui-settings-title-lg`: `--ui-font-size + 10px` / `+ 16px` (24px / 30px
-at the default setting), with line-height ratios of `4 / 3` / `1.2` (32px / 36px
+The shared Settings and marketplace heading uses `text-ui-settings-title` with
+`lg:text-ui-settings-title-lg`: `--ui-font-size + 6px` / `+ 10px` (20px / 24px
+at the default setting), with line-height ratios of `4 / 3` / `1.2` (26.7px / 28.8px
 by default). These tokens preserve the larger responsive heading while following
-the interface font setting. They are reserved for this page heading; ordinary
+the interface font setting. They are reserved for these page headings; ordinary
 section titles and controls retain the standard scale.
 
 `text-mobile-input-safe` is a fixed 16px platform-compatibility token. It is

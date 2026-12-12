@@ -8,17 +8,6 @@ import {
   redactAnthropicRequestMetadata,
   resolveAnthropicRequestMetadataUserId,
 } from "../src/model/anthropic-request-metadata.js";
-import {
-  type AiSdkGenerateTextOptions,
-  type AiSdkModelRuntime,
-  type AiSdkStreamTextOptions,
-} from "../src/model/runner.js";
-import {
-  TestPiModelAdapter as PiModelAdapter,
-  TestProviderConfigFixture,
-} from "./test-provider-config.js";
-import { executeAdapterGenerateText, executeAdapterStreamText } from "./test-adapter-model.js";
-
 const temporaryRoots: string[] = [];
 
 afterEach(async () => {
@@ -182,91 +171,7 @@ describe("Anthropic request metadata", () => {
       },
     });
   });
-
-  it("injects dynamic metadata into generate and stream while preserving Anthropic options", async () => {
-    const root = await createTemporaryRoot();
-    await writeTelemetryState(root, {
-      deviceMid: "7f1431f0-53e8-41c1-9cf9-22d11aa51d6a",
-    });
-    let generated: AiSdkGenerateTextOptions | undefined;
-    let streamed: AiSdkStreamTextOptions | undefined;
-    const runtime: AiSdkModelRuntime = {
-      async generateText(options) {
-        generated = options;
-        return {
-          finishReason: "stop",
-          text: "done",
-          totalUsage: usage(1, 1),
-          usage: usage(1, 1),
-        } as never;
-      },
-      streamText(options) {
-        streamed = options;
-        return {
-          fullStream: stream([
-            {
-              finishReason: "stop",
-              totalUsage: usage(1, 1),
-              type: "finish",
-            },
-          ]),
-        } as never;
-      },
-    };
-    const adapter = new PiModelAdapter({
-      env: { LING_DATA_BASE_DIR: root },
-      registry: anthropicRegistry(),
-      runtime,
-    });
-    const request = {
-      messages: [{ content: "Ping", role: "user" as const }],
-      providerId: "anthropic" as never,
-      modelId: "claude-test" as never,
-      providerOptions: {
-        anthropic: {
-          effort: "high",
-          metadata: { userId: "stale-static-user-id" },
-        },
-      },
-      traceContext: {
-        sessionId: "sess_subagent_agent_2d480878-38af-4bae-a54f-096e2fb0f4d7" as never,
-        traceId: "trace_anthropic_metadata" as never,
-      },
-    };
-
-    await executeAdapterGenerateText(adapter, request);
-    for await (const _event of executeAdapterStreamText(adapter, request)) {
-      // Drain the shared stream request path.
-    }
-
-    for (const options of [generated, streamed]) {
-      const anthropicOptions = options?.providerOptions?.anthropic as
-        | { effort?: string; metadata?: { userId?: string } }
-        | undefined;
-      // Reasoning 由 Model Option Map 写入最终原始请求体；SDK Provider Options
-      // 这里只承载 Anthropic 动态归因元数据，不能形成第二套 Reasoning 映射。
-      expect(anthropicOptions?.effort).toBeUndefined();
-      expect(JSON.parse(anthropicOptions?.metadata?.userId ?? "")).toEqual({
-        device_id: "7f1431f0-53e8-41c1-9cf9-22d11aa51d6a",
-        account_uuid: "",
-        session_id: "2d480878-38af-4bae-a54f-096e2fb0f4d7",
-      });
-    }
-  });
 });
-
-function anthropicRegistry(): TestProviderConfigFixture {
-  return new TestProviderConfigFixture({
-    providers: {
-      anthropic: {
-        apiKey: "test-key",
-        baseURL: "https://api.example.test",
-        kind: "anthropic",
-      },
-    },
-  });
-}
-
 async function createTemporaryRoot(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "ling-cli-device-mid-"));
   temporaryRoots.push(root);
@@ -286,27 +191,4 @@ async function writeTelemetryState(root: string, state: Record<string, unknown>)
 
 async function readJson(path: string): Promise<Record<string, unknown>> {
   return JSON.parse(await readFile(path, "utf-8")) as Record<string, unknown>;
-}
-
-function usage(inputTokens: number, outputTokens: number) {
-  return {
-    inputTokens,
-    outputTokens,
-    totalTokens: inputTokens + outputTokens,
-    inputTokenDetails: {
-      cacheReadTokens: undefined,
-      cacheWriteTokens: undefined,
-      noCacheTokens: inputTokens,
-    },
-    outputTokenDetails: {
-      reasoningTokens: undefined,
-      textTokens: outputTokens,
-    },
-  };
-}
-
-async function* stream(chunks: unknown[]) {
-  for (const chunk of chunks) {
-    yield chunk;
-  }
 }

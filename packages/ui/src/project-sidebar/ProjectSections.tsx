@@ -42,8 +42,10 @@ export function ProjectSections({
   const localTasks = selectProjectRows(tree, { kind: "project", projectId: null }).filter(
     (task) => task.hostId === "local" && !foreignHosts.has(task.hostId),
   );
+  const unpinnedProjects = projects.filter((project) => !project.pinned);
   return (
     <PurposeSections
+      emptyProjects={!loading && unpinnedProjects.length === 0}
       onAdd={onAddProject}
       hasExpandedProjects={hasExpandedProjects}
       canToggleProjects={canToggleProjects}
@@ -51,7 +53,7 @@ export function ProjectSections({
       onCreate={onCreate}
       projects={
         <SortableProjects
-          projects={projects.filter((project) => !project.pinned)}
+          projects={unpinnedProjects}
           renderProject={renderProject}
           onReorder={onReorder}
         />

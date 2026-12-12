@@ -29,7 +29,6 @@ import {
   type LingProtocolRequest,
   type LingProtocolRequestId,
   type LingProtocolTrace,
-  type LingSessionMode,
   type LingSessionPersistence,
   type LingWorkspaceRef,
 } from "@ling/shared";
@@ -37,7 +36,6 @@ import type { LingApp, LingAppOptions } from "../app/types.js";
 import type { V4InteractionRegistry } from "../ling-protocol-v4/interaction-registry.js";
 import type { ConversationV4Gateway } from "../ling-protocol-v4/v4-gateway.js";
 import type { SessionResidentPool, SessionResidentPoolOptions } from "./session-resident-pool.js";
-import type { DynamicWorkflowMode } from "@ling/shared";
 
 export interface ParamsSchema<T> {
   parse(input: unknown): T;
@@ -112,11 +110,8 @@ export interface LingProtocolSessionRecord {
   modelContextBudgetStrategy: LingModelContextBudgetStrategy;
   createdAt: number;
   deliveryKind?: LingDeliveryKind;
-  /**
-   * 旧 session/subscribe 没有 unsubscribe RPC；只在真正 subscribe 时置位，不能用
-   * 会被 session/read 写入的 deliveryKind 代替。连接结束会销毁整个 CLI 进程。
-   */
-  legacyStreamSubscribed?: boolean;
+  /** 只有显式订阅才接收事件；session/read 的展示偏好不能更改投递目标。 */
+  eventSubscription?: LingDeliveryKind;
   eventStore: SessionEventStorePort;
   parentSessionId?: SessionId;
   persistence: LingSessionPersistence;
@@ -165,17 +160,6 @@ export interface LingProtocolAgentServerContext {
     modelIoFullRetentionEnabled: boolean;
     /** host 同步的 Off-Peak 工具面门禁；缺省 false（fail-closed），供 v4 冷恢复等无 host 参数的路径读取。 */
     offPeakToolEnabled: boolean;
-    /**
-     * host 同步的动态工作流灰度门。
-     * 缺省 false（fail-closed）：不认识该方法的旧 Host 或还没来得及同步的启动窗口里，
-     * 工作流工具面、`/workflow` 与 dynamic-workflows 技能一律不露出。
-     */
-    dynamicWorkflowEnabled: boolean;
-    /**
-     * 与 dynamicWorkflowEnabled 同行到达的灰度 mode（launch.md「On demand: activation」）。
-     * 缺席（旧 Host 只发布尔）= alwaysOn；`onDemand` 让 createRecord 写 runtimeConfig.dynamicWorkflowToolsOnDemand。
-     */
-    dynamicWorkflowMode?: DynamicWorkflowMode;
   };
   // 竖切：v4 conversation 通道（订阅/帧/命令），与旧 session/* 方法并存。
   // 构造顺序问题（gateway 闭包持有 context）用可选字段收口，server 构造完立即赋值。
@@ -227,9 +211,7 @@ export function isRequest(message: LingProtocolMessage): message is LingProtocol
   return "method" in message && "id" in message;
 }
 
-export function isNotification(
-  message: LingProtocolMessage,
-): message is LingProtocolNotification {
+export function isNotification(message: LingProtocolMessage): message is LingProtocolNotification {
   return "method" in message && !("id" in message);
 }
 

@@ -29,11 +29,8 @@ function hashes(db: DatabaseSync) {
 function seedBase(db: DatabaseSync) {
   db.exec(`INSERT INTO session(id,project_id,slug,directory,title,version,time_created,time_updated)
     VALUES('session','project','slug','/repo','Title','0.2.0',1,2);
-    INSERT INTO message VALUES('message','session',1,2,'{"role":"user","time":{"created":1}}');
-    INSERT INTO part VALUES('part','message','session',1,2,'{"type":"text","text":"keep"}');
-    INSERT INTO permission VALUES('project',1,2,'[{"permission":"read","pattern":"*","action":"allow"}]');
     INSERT INTO todo VALUES('session','keep','pending','normal',0,1,2);
-    INSERT INTO input_history VALUES('input','project','session','keep','prompt',1);
+    INSERT INTO input_history VALUES('input','project','session','prompt',1);
     INSERT INTO session_entry VALUES('entry','session','checkpoint',1,2,'{}');`);
 }
 
@@ -47,8 +44,6 @@ describe("each CLI migration writes only its declared tables", () => {
         db.exec(
           "PRAGMA foreign_keys=ON; CREATE TABLE untouched(id TEXT PRIMARY KEY,value TEXT); INSERT INTO untouched VALUES('sentinel','keep')",
         );
-        // 前序迁移必须经 runner 回放：0022 的 SQL JOIN schema_migration 读取 0020 的记账时间，
-        // 裸 exec 不建 journal 会在 0023 之后的每条迁移上报 no such table。
         const options = {
           database: "cli",
           backupDirectories: [directory],

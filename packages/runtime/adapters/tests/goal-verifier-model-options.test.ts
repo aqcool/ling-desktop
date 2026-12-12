@@ -9,7 +9,7 @@ import {
   createSessionId,
   type ModelOptions,
 } from "@ling/contracts";
-import { AgentRuntime } from "../../session/src/runtime.js";
+import { SessionCoordinator } from "../../session/src/runtime.js";
 import { createModel } from "../src/model/model.js";
 import { createSqliteSessionStore } from "../src/storage/session-store/sqlite-session-store.js";
 import { createTestModelProperties } from "./test-model-format.js";
@@ -31,9 +31,9 @@ describe("Goal Verifier bound model options", () => {
       modelId: "model",
       ...(level ? { options: { reasoningLevel: level } } : {}),
     };
-    let runtime: AgentRuntime | undefined;
+    let runtime: SessionCoordinator | undefined;
     try {
-      runtime = new AgentRuntime(
+      runtime = new SessionCoordinator(
         sessionId,
         {
           mode: "build",
@@ -81,7 +81,7 @@ describe("Goal Verifier bound model options", () => {
                     usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
                   };
                 },
-                async *streamText() {
+                streamText(): never {
                   throw new Error("Unexpected streaming request");
                 },
               },

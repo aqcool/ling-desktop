@@ -1,5 +1,5 @@
 import type { LingTaskMeta } from "@ling/shared";
-import { isTaskListRowActive } from "@/v4/taskListRowActivity.js";
+import { isTaskListRowActive } from "@/sessions/taskListRowActivity.js";
 
 export type TaskListTimeSortBy = "created" | "updated";
 
@@ -33,14 +33,6 @@ export function compareTaskListItemsByTime(
   return right.taskId.localeCompare(left.taskId);
 }
 
-/**
- * 两层任务排序：运行任务整体置顶并按创建时间稳定排序，非运行任务再服从用户的时间偏好。
- *
- * 并发运行的原 task 与 fork child 会交替刷新 updatedAt。若 running 层仍读取
- * updatedAt（包括次级排序），每个流式/工具事件都会让两行互换位置。
- * 运行层的成员既包括回合在跑的 task，也包括挂着后台工作（如动态工作流 run）的 task：
- * 后者回合已收口但活动时间仍被后台事件推进，不进运行层就会重演同一类换位。
- */
 export function compareTaskListItemsWithRunningFirst<T extends TaskListSortableItem>(
   left: T,
   right: T,

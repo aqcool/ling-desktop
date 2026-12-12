@@ -36,7 +36,7 @@ import {
   isCoarseTouchDevice,
   shouldRestoreChatInputFocusAfterPickerClose,
 } from "@/lib/pickerFocus.js";
-import { ChevronDownIcon, GitBranchIcon, GitGraph, PlusIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon, GitBranchIcon, GitGraph, PlusIcon } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
 
 interface GitBranchSwitcherProps {
@@ -179,6 +179,7 @@ function GitBranchSwitcherView({
     commitAndSwitchBranch,
   } = controller;
 
+  const TrailingIcon = popoverSide === "right" ? ChevronRightIcon : ChevronDownIcon;
   const isVisible = gitSummary.isGitAvailable && gitSummary.isRepository;
   const displayedCurrentBranchName = branchesResult?.currentBranchName ?? gitSummary.branchName;
   const triggerLabel = useMemo(
@@ -301,7 +302,7 @@ function GitBranchSwitcherView({
                         className="size-3.5 text-foreground-subtle"
                       />
                     ) : (
-                      <ChevronDownIcon
+                      <TrailingIcon
                         data-branch-switcher-trailing-icon="true"
                         className="size-3.5 text-foreground-subtle"
                       />
@@ -311,7 +312,7 @@ function GitBranchSwitcherView({
               </Button>
             </PopoverTrigger>
             <PopoverContent
-              align="start"
+              align={popoverSide === "right" ? "end" : "start"}
               side={popoverSide}
               avoidCollisions={avoidPopoverCollisions}
               className={cn("w-80 gap-0 bg-menu p-0", popoverClassName)}

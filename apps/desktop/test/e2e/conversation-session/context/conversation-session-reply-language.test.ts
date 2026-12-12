@@ -1,3 +1,4 @@
+import { piMessages } from "#e2e/helpers/pi-history";
 // RL01–RL09 Agent 回复语言（docs/conversation-session-case-catalog.md「Agent 回复语言」）。
 // 回复语言是「行为与工具」里的自由文本设置（默认留空），由 Main 持有并推送给每个窗口的 Host；
 // 只经 language 输入附件到达模型，值变化才公告；system 前缀不变。
@@ -5,7 +6,6 @@
 // non-MCS 与 MCS 两种投影各跑一遍：公告分别在 user 侧 <system-reminder> 与 role: system 消息里。
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { TID_V4_COMPOSER_INPUT } from "@ling/shared/test-ids";
 import {
   clearAppData,
@@ -148,7 +148,7 @@ describe("RL Agent 回复语言", () => {
       expectStrictPrefix(r3, r4, "RL03 → RL04");
 
       // RL05：手动 compact 后，首个请求恰好一条重述的公告。
-      const announcedBeforeCompact = languagePartIds(sessionId);
+      const announcedBeforeCompact = await languagePartIds(sessionId);
       await setInputValueByTestIdDom(TID_V4_COMPOSER_INPUT, "/compact", {
         timeout: 15_000,
         timeoutMsg: "composer 输入框没有出现",
@@ -158,7 +158,7 @@ describe("RL Agent 回复语言", () => {
       await idleSessionId("compact 后没有回到空闲态");
       // 发下一轮之前库里就多出一条语言公告：它来自 compaction 重述，不是下一轮收集补发的。
       expect(
-        languagePartIds(sessionId).filter((id) => !announcedBeforeCompact.includes(id)),
+        (await languagePartIds(sessionId)).filter((id) => !announcedBeforeCompact.includes(id)),
       ).toHaveLength(1);
       const r5 = await send("compacted", "FIFTH: after compact.");
       expectAnnounced(r5, ["日本語"]);
@@ -337,21 +337,15 @@ function stripCacheControl<T>(value: T): T {
 }
 
 /** 会话里语言公告的 part id（持久化的提醒 part 带 metadata.source）。 */
-function languagePartIds(sessionId: string): string[] {
-  // Node SQLite 只提供同步 API；只读隔离 E2E DB，不改写运行中的 session。
-  const db = new DatabaseSync(
-    join(getE2EAppDataPaths().homeDir, ".ling", "cli", "db", "db.sqlite"),
-    { readOnly: true },
+async function languagePartIds(sessionId: string) {
+  const rows = await piMessages(
+    join(getE2EAppDataPaths().storageRoot, "cli/db/catalog.sqlite"),
+    sessionId,
   );
-  try {
-    return db
-      .prepare("select id, data from part where session_id = ?")
-      .all(sessionId)
-      .filter((part) => JSON.parse(String(part.data)).metadata?.source === "language")
-      .map((part) => String(part.id));
-  } finally {
-    db.close();
-  }
+  return rows
+    .flatMap((row) => row.parts)
+    .filter((part) => (part.metadata as { source?: string } | undefined)?.source === "language")
+    .map((part) => part.id);
 }
 
 function artifactPath(name: string): string {

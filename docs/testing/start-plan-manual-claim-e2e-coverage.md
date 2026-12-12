@@ -214,7 +214,7 @@ Desktop Renderer 使用不同的 instrumentation/source-map 粒度，不能直�
 | `manualClaimPlanModelSelection.ts`         |                          16 / 16 |
 | 官方版本安全校验 runtime                   |                          29 / 30 |
 | `SessionPane.tsx`                          |                          17 / 17 |
-| `V4ComposerToolbar.tsx`                    |                          10 / 11 |
+| `ComposerToolbar.tsx`                    |                          10 / 11 |
 | **Total**                                  |          **118 / 122（96.72%）** |
 
 未覆盖的 4 行只位于分享失败反馈、安全校验 duplicate 的错误拒绝语句和一个 Composer guide 条件行；对应用户行为

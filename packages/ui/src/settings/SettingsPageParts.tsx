@@ -74,7 +74,7 @@ export function ThemePreviewCard({
   } as CSSProperties;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
+    <div className="overflow-hidden rounded-workbench border border-card-border bg-card">
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div>
           <div className="text-ui-base font-semibold text-foreground">{title}</div>
@@ -131,7 +131,7 @@ export function SettingsRow({
       data-settings-search-id={searchId}
       data-settings-search-highlighted={highlighted || undefined}
       className={cn(
-        "border-t border-border/70 px-4 py-3.5 first:border-t-0",
+        "border-t border-border/70 px-workbench py-3 first:border-t-0",
         highlighted && "bg-accent ring-1 ring-inset ring-input-border-focused",
       )}
     >
@@ -140,7 +140,7 @@ export function SettingsRow({
           spec：docs/settings-narrow-layout.md */}
       <div
         className={cn(
-          "grid items-center gap-4",
+          "grid items-center gap-workbench",
           controlLayout === "wide"
             ? "grid-cols-1 sm:grid-cols-[minmax(0,1fr)_280px]"
             : "grid-cols-[minmax(0,1fr)_192px] compact-web:flex compact-web:flex-wrap compact-web:gap-x-4 compact-web:gap-y-3",

@@ -104,4 +104,4 @@ export {
   ensurePendingTaskDraft,
   readPendingTaskDraft,
   readComposerWorkspaceScope,
-} from "@/v4/composer/composerDraftStore.js";
+} from "@/sessions/composerDraftStore.js";

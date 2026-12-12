@@ -1,3 +1,4 @@
+import { resolveModelStreamIdleTimeoutMs } from "../src/model/stream-idle-timeout.js";
 import { expect, it, vi } from "vitest";
 import { createRegistryProviderConfig, parseProviderConfig } from "@ling/provider";
 import { PiModelAdapter } from "../src/model/runner.js";
@@ -109,3 +110,28 @@ it.each(["openai-chat-completions", "anthropic-messages"] as const)(
     );
   },
 );
+
+it("does not multiply the provider retry budget in the desktop adapter", async () => {
+  const send = vi.fn(async () => new Response("unavailable", { status: 503 }));
+  await expect(fixture(send, "openai-chat-completions", 2).generateText(prompt)).rejects.toThrow();
+  expect(send).toHaveBeenCalledTimes(2);
+});
+it("extends SSE idle timeout by 30 seconds for each retry", () => {
+  expect(resolveModelStreamIdleTimeoutMs({})).toBe(600_000);
+  expect(resolveModelStreamIdleTimeoutMs({ retryNumber: 1 })).toBe(630_000);
+  expect(resolveModelStreamIdleTimeoutMs({ retryNumber: 2 })).toBe(660_000);
+  expect(resolveModelStreamIdleTimeoutMs({ baseTimeoutMs: 0, retryNumber: 2 })).toBe(0);
+});
+
+it("recovers on the next Pi attempt after a transient response", async () => {
+  const send = vi
+    .fn(async () => reply())
+    .mockResolvedValueOnce(new Response("unavailable", { status: 503 }));
+  expect(await fixture(send, undefined, 2).generateText(prompt)).toMatchObject({ text: "pong" });
+  expect(send).toHaveBeenCalledTimes(2);
+});
+it("stops on invalid API credentials", async () => {
+  const send = vi.fn(async () => new Response("unauthorized", { status: 401 }));
+  await expect(fixture(send, undefined, 3).generateText(prompt)).rejects.toThrow();
+  expect(send).toHaveBeenCalledTimes(1);
+});

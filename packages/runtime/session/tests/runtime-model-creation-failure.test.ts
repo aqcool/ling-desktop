@@ -48,7 +48,7 @@ function lifecycleEvents(events: SessionEvent[]): SessionEvent[] {
   return events.filter((event) => LIFECYCLE_EVENT_TYPES.has(event.type));
 }
 
-describe("AgentRuntime model creation failure lifecycle", () => {
+describe("SessionCoordinator model creation failure lifecycle", () => {
   // Bug 回归：创建错误已经确定后仍初始化 Context，Context I/O 会在 TurnStarted 前覆盖原始错误，
   // 使 edit/retry 的 replacement input 再次消失。失败轮必须直接进入可持久化的 Turn 主链。
   it("persists the accepted input without initializing context after model creation fails", async () => {

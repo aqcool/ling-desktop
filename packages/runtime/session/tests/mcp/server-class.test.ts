@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import type { McpServerToolSnapshot } from "@ling/contracts";
 import { classifyServer } from "../../src/mcp/runtime/session.js";
-import type { AgentRuntimeInternal } from "../../src/runtime/internal.js";
+import type { SessionContext } from "../../src/runtime/internal.js";
 import { createRuntime, mcpStatus, stdioServer, tool } from "../mcp-runtime-fixture.js";
 
 it.each([
@@ -51,7 +51,7 @@ it("a child waits only for its scoped servers that are still connecting", async 
     mcpPort: { waitForServer },
   });
   try {
-    void (runtime as unknown as AgentRuntimeInternal).mcpSession!.start();
+    void (runtime as unknown as SessionContext).mcpSession!.start();
     // 启动始终未完成：修复前 child 等整个父启动，与自己无关的慢 server 会卡住 child 创建。
     const unscoped = await runtime.createChildMcpAccess();
     expect(unscoped.snapshot?.tools.map((item) => item.toolName)).toEqual(["ping"]);

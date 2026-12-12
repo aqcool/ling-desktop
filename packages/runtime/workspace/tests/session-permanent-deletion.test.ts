@@ -17,6 +17,16 @@ import {
   executeSessionDeletionWith,
   type SessionDeletionHost,
 } from "../src/ling-protocol/session-data/permanent-deletion.js";
+function refPart(url: string, id = "p") {
+  return {
+    id: id as never,
+    sessionID: "fork" as SessionId,
+    messageID: "m" as never,
+    type: "file" as const,
+    mime: "text/plain",
+    url,
+  };
+}
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0)) await cleanup();
@@ -47,12 +57,15 @@ async function setup() {
       parentID: parentID as SessionId | undefined,
       taskType,
     });
-  db.prepare(
-    "INSERT INTO message(id,session_id,time_created,time_updated,data) VALUES('m','fork',1,1,'{}')",
-  ).run();
-  db.prepare(
-    "INSERT INTO part(id,message_id,session_id,time_created,time_updated,data) VALUES('p','m','fork',1,1,?)",
-  ).run(JSON.stringify({ url: "ling-artifact://root/shared" }));
+  const sessionID = "fork" as SessionId;
+  await store.saveMessage({
+    id: "m" as never,
+    sessionID,
+    role: "user",
+    agent: "build",
+    time: { created: 1 },
+  });
+  await store.savePart(refPart("ling-artifact://root/shared"));
   const dir = join(root, "artifacts", "root");
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, "shared.png"), "shared");
@@ -76,24 +89,30 @@ async function setup() {
 describe("归档永久删除执行面", () => {
   it("保留 fork 和引用文件，物理删除正文，重复请求返回已完成", async () => {
     const { root, host, store, dir, execute, db } = await setup();
-    // 用真实正文验证行级清理，不能只以 getSession 隐藏了记录作为永久删除证据。
     for (const id of ["root", "child"]) {
-      db.prepare(
-        "INSERT INTO message(id,session_id,time_created,time_updated,data) VALUES(?,?,1,1,?)",
-      ).run(`${id}-message`, id, '{"role":"user","text":"E2E_PRIVATE_BODY"}');
-      db.prepare(
-        "INSERT INTO part(id,message_id,session_id,time_created,time_updated,data) VALUES(?,?,?,1,1,?)",
-      ).run(`${id}-part`, `${id}-message`, id, '{"type":"text","text":"E2E_PRIVATE_BODY"}');
+      const sessionID = id as SessionId;
+      const messageID = (id + "-message") as never;
+      await store.saveMessage({
+        id: messageID,
+        sessionID,
+        role: "user",
+        agent: "build",
+        time: { created: 1 },
+      });
+      await store.savePart({
+        id: (id + "-part") as never,
+        sessionID,
+        messageID,
+        type: "text",
+        text: "E2E_PRIVATE_BODY",
+      });
     }
-    db.exec(
-      "INSERT INTO input_history(id,project_id,session_id,text,kind,time_created) VALUES('history','project','root','E2E_PRIVATE_INPUT','prompt',1)",
-    );
-    db.exec(
-      "INSERT INTO dwf_run(id,parent_session_id,caps_max_concurrency,status,time_created,time_updated) VALUES('owned-run','root',1,'completed',1,1)",
-    );
-    db.exec(
-      `INSERT INTO dwf_event(run_id,sequence,type,payload_json,time_created) VALUES('owned-run',1,'result','{"text":"E2E_PRIVATE_WORKFLOW"}',1)`,
-    );
+    await store.recordInputHistory({
+      projectID: "project" as never,
+      sessionID: "root" as SessionId,
+      text: "E2E_PRIVATE_INPUT",
+      kind: "prompt",
+    });
     await writeFile(join(root, "workspace-file.txt"), "E2E_KEEP_WORKSPACE");
     const preview = await previewSessionDeletionWith(host, params);
     expect(preview.forks.map((f) => f.sessionId)).toEqual(["fork"]);
@@ -116,19 +135,31 @@ describe("归档永久删除执行面", () => {
     ).toBe("shared");
     await expect(readFile(join(dir, "private.txt"))).rejects.toThrow();
     expect(db.prepare("SELECT 1 FROM session WHERE id IN ('root','child')").get()).toBeUndefined();
-    for (const table of ["message", "part", "input_history"])
-      expect(
-        db.prepare(`SELECT 1 FROM ${table} WHERE session_id IN ('root','child')`).get(),
-      ).toBeUndefined();
-    expect(db.prepare("SELECT 1 FROM dwf_event WHERE run_id='owned-run'").get()).toBeUndefined();
+    expect(
+      db.prepare("select 1 from input_history where session_id in ('root','child')").get(),
+    ).toBeUndefined();
+    for (const id of ["root", "child"]) {
+      await expect(
+        readFile(join(root, "db.sqlite.pi-sessions", id + ".jsonl")),
+      ).rejects.toMatchObject({ code: "ENOENT" });
+    }
     expect(await readFile(join(root, "workspace-file.txt"), "utf8")).toBe("E2E_KEEP_WORKSPACE");
     expect((await execute(preview.revision)).status).toBe("deleted");
   });
-  it("其他会话的工作流产物记录引用也保留附件", async () => {
-    const { host, db } = await setup();
-    db.exec(`UPDATE part SET data='{}';
-      INSERT INTO dwf_run(id,parent_session_id,caps_max_concurrency,status,time_created,time_updated) VALUES('run','fork',1,'completed',1,1);
-      INSERT INTO dwf_event(run_id,sequence,type,payload_json,time_created) VALUES('run',1,'artifact','{"uri":"ling-artifact://root/shared"}',1);`);
+  it("其他会话的待执行输入引用也保留附件", async () => {
+    const { host, store } = await setup();
+    await store.removePart({
+      sessionID: "fork" as SessionId,
+      messageID: "m" as never,
+      partID: "p" as never,
+    });
+    await store.saveSessionInput({
+      id: "ref",
+      sessionID: "fork" as SessionId,
+      kind: "sendText",
+      delivery: "queue",
+      payload: { text: "ling-artifact://root/shared" },
+    });
     expect(
       (await previewSessionDeletionWith(host, params)).retainedArtifacts.map(
         (file) => file.fileName,
@@ -152,29 +183,23 @@ describe("归档永久删除执行面", () => {
   it("预检后新增外部引用要求重查，准入后拒绝迟到引用", async () => {
     const { host, db, store, execute } = await setup();
     const preview = await previewSessionDeletionWith(host, params);
-    db.prepare("UPDATE part SET data=? WHERE id='p'").run(
-      JSON.stringify({
-        url: "ling-artifact://root/private",
-      }),
-    );
+    await store.savePart(refPart("ling-artifact://root/private"));
     expect(await execute(preview.revision)).toMatchObject({ status: "blocked", reason: "changed" });
     expect(db.prepare("SELECT 1 FROM session_purge").get()).toBeUndefined();
     const fresh = await store.inspectSessionDeletion("root" as SessionId);
     await store.beginSessionDeletion("root" as SessionId, fresh.revision, "op", []);
-    expect(() =>
-      db.prepare("UPDATE part SET data=? WHERE id='p'").run(
-        JSON.stringify({
-          url: "ling-artifact://root/shared",
-        }),
-      ),
-    ).toThrow("session-data.deleting");
-    expect(() =>
-      db
-        .prepare(
-          "INSERT INTO dwf_run(id,parent_session_id,caps_max_concurrency,status,time_created,time_updated) VALUES('late-run','root',1,'running',1,1)",
-        )
-        .run(),
-    ).toThrow("session-data.deleting");
+    await expect(store.savePart(refPart("ling-artifact://root/shared"))).rejects.toThrow(
+      "session-data.deleting",
+    );
+    await expect(
+      store.saveSessionInput({
+        id: "late",
+        sessionID: "root" as SessionId,
+        kind: "sendText",
+        delivery: "queue",
+        payload: { text: "late" },
+      }),
+    ).rejects.toThrow("session-data.deleting");
   });
   it("文件清理后数据库失败，新存储连接凭持久凭据续删", async () => {
     const { host, store, dir, dbPath, execute } = await setup();
@@ -209,13 +234,15 @@ describe("归档永久删除执行面", () => {
     expect((await execute(preview.revision)).status).toBe("incomplete");
     expect(await store.getSession("root" as SessionId)).toBeNull();
     expect(db.prepare("SELECT 1 FROM session WHERE id='root'").get()).toBeDefined();
-    expect(() =>
-      db
-        .prepare(
-          "INSERT INTO message(id,session_id,time_created,time_updated,data) VALUES('late','root',1,1,'{}')",
-        )
-        .run(),
-    ).toThrow("session-data.deleting");
+    await expect(
+      store.saveMessage({
+        id: "late" as never,
+        sessionID: "root" as SessionId,
+        role: "user",
+        agent: "build",
+        time: { created: 1 },
+      }),
+    ).rejects.toThrow("session-data.deleting");
     host.files.removeSession = remove;
     expect((await execute(preview.revision)).status).toBe("deleted");
   });
@@ -253,11 +280,7 @@ describe("归档永久删除批量预检", () => {
       version: "1",
       taskType: "interactive",
     });
-    context.db
-      .prepare(
-        "INSERT INTO part(id,message_id,session_id,time_created,time_updated,data) VALUES('p-lost','m','fork',1,1,?)",
-      )
-      .run(JSON.stringify({ url: "ling-artifact://other/lost" }));
+    await context.store.savePart(refPart("ling-artifact://other/lost", "p-lost"));
     const scans: Array<{ sessionId: string; scanArtifactReferences?: boolean }> = [];
     const inspect = context.store.inspectSessionDeletions.bind(context.store);
     context.host.store = {

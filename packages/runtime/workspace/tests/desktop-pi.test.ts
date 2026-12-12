@@ -1,4 +1,3 @@
-import { runDesktopSession } from "@ling/pi-runtime";
 import {
   forkInput,
   intent,
@@ -16,11 +15,6 @@ import { beforeAll, expect, it, vi } from "vitest";
 import { PiModelAdapter } from "@ling/adapters/model";
 import { successStream, SSE_HEADERS } from "./helpers/fake-provider-wire.js";
 import { createSqliteSessionStore } from "@ling/adapters/storage";
-import { commandEnvelopeSchema, queueItemSchema } from "@ling/shared/ling-protocol-v4";
-import {
-  inputIntentMetadata,
-  inputIntentMetadataFromQueueItem,
-} from "../src/ling-protocol-v4/commands/input-intent.js";
 import { ProductProjection } from "../src/ling-protocol-v4/index.js";
 import { synthesizeEventsFromMessages } from "../src/ling-protocol-v4/transcript-hydration.js";
 import {
@@ -49,7 +43,6 @@ function historyOptions(
   sessionStore: Awaited<ReturnType<typeof createSqliteSessionStore>>,
 ) {
   return {
-    desktopPi: runDesktopSession,
     sessionStore,
     env: { LING_STORAGE_DIR: cwd },
     skipUserConfig: true,
@@ -108,7 +101,6 @@ it("runs native Pi tools without default prompts or per-input engine flags", asy
   const approvals: string[] = [];
   const store = await createSqliteSessionStore({ dbPath: join(cwd, "history.sqlite") });
   const app = await createRegistryBackedTestApp({
-    desktopPi: runDesktopSession,
     sessionStore: store,
     env: { PI_CODING_AGENT_DIR: join(cwd, "agent") },
     skipUserConfig: true,
@@ -190,8 +182,19 @@ it("restores the active Pi branch without the SQLite message projection after re
             .map((e) => e.message.role),
         ).toEqual(["user", "assistant"]);
         const db = new DatabaseSync(dbPath);
-        db.prepare("delete from part where session_id=?").run(sessionId);
-        db.prepare("delete from message where session_id=?").run(sessionId);
+        expect(
+          db.prepare("select name from sqlite_schema where name in ('message','part')").all(),
+        ).toEqual([]);
+        expect(
+          JSON.stringify(
+            db.prepare("select payload from session_input where session_id=?").all(sessionId),
+          ),
+        ).not.toContain("initial");
+        expect(
+          JSON.stringify(
+            db.prepare("select * from input_history where session_id=?").all(sessionId),
+          ),
+        ).not.toContain("initial");
         db.close();
       }
       const store = await createSqliteSessionStore({ dbPath });
@@ -241,32 +244,6 @@ it("restores the active Pi branch without the SQLite message projection after re
   }
 }, 30000);
 
-it("keeps queue promotion independent from the retired per-input engine flag", () => {
-  const command = commandEnvelopeSchema.parse({
-    commandId: "one",
-    sessionId: "session",
-    clientId: "desktop",
-    type: "sendText",
-    payload: { text: "hello" },
-    inputOrigin: "desktop",
-    issuedAt: Date.now(),
-    workspace: { workspacePath: "/workspace", workspaceKey: "/workspace" },
-  });
-  const { admissionSeq, requestedDelivery, admittedDelivery, ...admitted } = inputIntentMetadata(
-    command,
-    { text: "hello", requestedDelivery: "queue" },
-  );
-  const queued = queueItemSchema.parse({
-    ...admitted,
-    desktopPi: runDesktopSession,
-    delivery: { requested: requestedDelivery, admitted: admittedDelivery },
-    order: { admissionSeq },
-    steer: { state: "notRequested" },
-    dispatch: { state: "queued" },
-  });
-  expect(inputIntentMetadataFromQueueItem(queued, "hello")).not.toHaveProperty("desktopPi");
-});
-
 it("refreshes desktop account credentials before every Pi tool round", async () => {
   const cwd = await mkdtemp(join(tmpdir(), "pi-auth-"));
   const registry = createTestProviderRegistry();
@@ -288,7 +265,6 @@ it("refreshes desktop account credentials before every Pi tool round", async () 
   const keys: string[] = [];
   const store = await createSqliteSessionStore({ dbPath: join(cwd, "history.sqlite") });
   const app = await createRegistryBackedTestApp({
-    desktopPi: runDesktopSession,
     sessionStore: store,
     env: {},
     skipUserConfig: true,
@@ -420,7 +396,6 @@ it("reads desktop subscription auth in Pi without requesting a Host token", asyn
   let hostCalls = 0;
   const store = await createSqliteSessionStore({ dbPath: join(cwd, "history.sqlite") });
   const app = await createRegistryBackedTestApp({
-    desktopPi: runDesktopSession,
     sessionStore: store,
     env: { LING_CREDENTIALS_FILE: join(cwd, "credentials.json") },
     skipUserConfig: true,
@@ -602,17 +577,14 @@ it("forks a native Pi prefix once, keeps both histories independent and refuses 
     expect(await readFile(path(sessionId), "utf8")).toBe(original);
     expect(await readFile(childFile, "utf8")).toContain("child-only");
     const cache = new DatabaseSync(dbPath);
-    cache
-      .prepare(
-        "update part set data=json_set(data,'$.text','stale projection') where session_id=? and json_extract(data,'$.type')='text'",
-      )
-      .run(forkedSessionId);
+    expect(
+      cache.prepare("select name from sqlite_schema where name in ('message','part')").all(),
+    ).toEqual([]);
     cache.close();
     const rebuilt = await createSqliteSessionStore({ dbPath });
     try {
       const history = JSON.stringify(await rebuilt.messages({ sessionID: forkedSessionId }));
       expect(history).toContain("child-only");
-      expect(history).not.toContain("stale projection");
     } finally {
       rebuilt.close();
     }
@@ -635,7 +607,10 @@ it("compacts via Pi, restores the checkpoint and reuses the original tree after 
   const cwd = await mkdtemp(join(tmpdir(), "pi-compact-"));
   const dbPath = join(cwd, "history.sqlite");
   const sessionId = createSessionId("compact-tree");
-  await writeFile(join(process.env.PI_CODING_AGENT_DIR!, "settings.json"), '{"compaction":{"keepRecentTokens":8}}');
+  await writeFile(
+    join(process.env.PI_CODING_AGENT_DIR!, "settings.json"),
+    '{"compaction":{"keepRecentTokens":8}}',
+  );
   const file = join(dbPath + ".pi-sessions", sessionId + ".jsonl");
   const requests: ModelRequest[] = [];
   let store = await createSqliteSessionStore({ dbPath });
@@ -654,12 +629,18 @@ it("compacts via Pi, restores the checkpoint and reuses the original tree after 
   try {
     await app.submitPrompt("old-input " + "retired context ".repeat(10), { intent: intent("one") });
     const prefix = await store.messages({ sessionID: sessionId });
-    await app.submitPrompt("next-input " + "retained context ".repeat(10), { intent: intent("two") });
+    await app.submitPrompt("next-input " + "retained context ".repeat(10), {
+      intent: intent("two"),
+    });
     const compact = (id: string) =>
       app.submitPrompt("/compact keep names", { intent: { ...intent(id), kind: "compact" } });
     await expect(compact("short")).rejects.toThrow();
     const read = () => SessionManager.open(file);
-    expect(read().getBranch().some((e) => e.type === "compaction")).toBe(false);
+    expect(
+      read()
+        .getBranch()
+        .some((e) => e.type === "compaction"),
+    ).toBe(false);
     await compact("full");
     const prompt = JSON.stringify(requests[3].messages);
     expect(prompt).toContain("old-input");
@@ -701,18 +682,27 @@ it("compacts via Pi, restores the checkpoint and reuses the original tree after 
     await app.close();
     store.close();
     const cache = new DatabaseSync(dbPath);
-    cache.prepare("delete from part where session_id=?").run(sessionId);
-    cache.prepare("delete from message where session_id=?").run(sessionId);
+    expect(
+      cache.prepare("select name from sqlite_schema where name in ('message','part')").all(),
+    ).toEqual([]);
     cache.close();
     store = await createSqliteSessionStore({ dbPath });
     await store.clearRevert(sessionId);
     expect(messageIds()).toEqual(branch);
-    expect(read().getEntries().filter((entry) => entry.type === "compaction")).toEqual([checkpoint]);
+    expect(
+      read()
+        .getEntries()
+        .filter((entry) => entry.type === "compaction"),
+    ).toEqual([checkpoint]);
     app = await open(true);
     await app.submitPrompt("incremental context ".repeat(12), { intent: intent("material") });
     const firstSummaryRequest = requests.length;
     await compact("incremental");
-    const update = requests.slice(firstSummaryRequest).map(({ messages }) => JSON.stringify(messages)).find((body) => body.includes("<previous-summary>")) ?? "";
+    const update =
+      requests
+        .slice(firstSummaryRequest)
+        .map(({ messages }) => JSON.stringify(messages))
+        .find((body) => body.includes("<previous-summary>")) ?? "";
     expect(update.match(/pi-checkpoint/g)).toHaveLength(1);
   } finally {
     await app.close();
@@ -727,7 +717,10 @@ it.each(["automatic", "reactive"])(
   async (mode) => {
     const reactive = mode === "reactive";
     const cwd = await mkdtemp(join(tmpdir(), "pi-auto-"));
-    await writeFile(join(process.env.PI_CODING_AGENT_DIR!, "settings.json"), '{"compaction":{"keepRecentTokens":12}}');
+    await writeFile(
+      join(process.env.PI_CODING_AGENT_DIR!, "settings.json"),
+      '{"compaction":{"keepRecentTokens":12}}',
+    );
     const dbPath = join(cwd, "history.sqlite");
     const store = await createSqliteSessionStore({ dbPath });
     const requests: ModelRequest[] = [];
@@ -749,9 +742,14 @@ it.each(["automatic", "reactive"])(
             reactive ? '"input_tokens":20' : '"input_tokens":59500',
           );
         const body = JSON.stringify(requests.at(-1)?.messages);
-        return textStream(/<conversation>|Create a concise checkpoint/.test(body)
-          ? ["auto-checkpoint", ...["keep-recent", "recent-input"].filter((word) => body.includes(word))].join(" ")
-          : "answer-" + i);
+        return textStream(
+          /<conversation>|Create a concise checkpoint/.test(body)
+            ? [
+                "auto-checkpoint",
+                ...["keep-recent", "recent-input"].filter((word) => body.includes(word)),
+              ].join(" ")
+            : "answer-" + i,
+        );
       }),
     });
     const read = (id: string) => SessionManager.open(join(dbPath + ".pi-sessions", id + ".jsonl"));
@@ -759,10 +757,12 @@ it.each(["automatic", "reactive"])(
     try {
       await app.submitPrompt("older", { intent: intent("one") });
       const first = (await rows()).findLast((m) => m.info.role === "assistant")!;
-      await app.submitPrompt("middle", { intent: intent("two") });
+      // Pi 按实际文本长度估算保留段，模拟 usage 不会增大消息本身。
+      await app.submitPrompt("middle ".repeat(12), { intent: intent("two") });
       await app.submitPrompt("recent-input", { intent: intent("three") });
       const summaryCount = requests.filter((request) =>
-        /<conversation>|Create a concise checkpoint/.test(JSON.stringify(request.messages))).length;
+        /<conversation>|Create a concise checkpoint/.test(JSON.stringify(request.messages)),
+      ).length;
       expect(summaryCount).toBeGreaterThan(0);
       expect(requests.length - summaryCount).toBe(reactive ? 4 : 3);
       expect(JSON.stringify(requests.at(-1)?.messages)).toContain("auto-checkpoint");
@@ -780,7 +780,9 @@ it.each(["automatic", "reactive"])(
       };
       const before = await fork(first);
       expect(before.getBranch().some((e) => e.type === "compaction")).toBe(false);
-      const after = await fork((await rows()).findLast((m) => m.info.role === "assistant" && m.info.anchor)!);
+      const after = await fork(
+        (await rows()).findLast((m) => m.info.role === "assistant" && m.info.anchor)!,
+      );
       const mapped = after.getBranch().find((e) => e.type === "compaction")!;
       expect(mapped.firstKeptEntryId).not.toEqual(checkpoint.firstKeptEntryId);
       expect(after.getEntry(mapped.firstKeptEntryId)).toBeDefined();

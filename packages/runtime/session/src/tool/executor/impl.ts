@@ -56,9 +56,7 @@ export class ToolExecutorImpl implements ToolExecutor {
       skillPort: options.skillPort,
       subagentPort: options.subagentPort,
       coordinatorResponsePort: options.coordinatorResponsePort,
-      workflowSubmitPort: options.workflowSubmitPort,
-      workflowEscalatePort: options.workflowEscalatePort,
-      webSearchBudget: options.webSearchBudget,
+
       artifactStore: options.artifactStore,
       sessionControl: options.sessionControl,
       automationPort: options.automationPort,
@@ -66,15 +64,12 @@ export class ToolExecutorImpl implements ToolExecutor {
       pluginDiscoveryPort: options.pluginDiscoveryPort,
       sessionStore: options.sessionStore,
       sessionModePort: options.sessionModePort,
-      workflowPort: options.workflowPort,
-      dynamicWorkflowRunPort: options.dynamicWorkflowRunPort,
-      dynamicWorkflowSnippetPort: options.dynamicWorkflowSnippetPort,
+
       modelCatalogPort: options.modelCatalogPort,
       runtimeTaskRegistry: options.runtimeTaskRegistry,
       readFileState: options.readFileState ?? new Map(),
       nextReadFileStateSnapshotIndex: () => this.readFileStateSnapshotCount++,
-      hasLoadedSkill: options.hasLoadedSkill,
-      getDynamicWorkflowToolSurfaceDeferral: options.getDynamicWorkflowToolSurfaceDeferral,
+
       mcpServerWaitPort: options.mcpServerWaitPort,
       describeUnavailableTool: options.describeUnavailableTool,
       resolveUnregisteredTool: options.resolveUnregisteredTool,

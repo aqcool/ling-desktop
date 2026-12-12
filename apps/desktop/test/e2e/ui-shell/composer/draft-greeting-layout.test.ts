@@ -118,13 +118,13 @@ describe("DGJ01 草稿标题适配不推动输入框回弹", () => {
         );
         await browser.saveScreenshot(join(artifacts, `greeting-wide-${theme}-${locale}.png`));
         expect(samples.length).toBeGreaterThan(2);
-        expect(samples.some((sample) => sample.font < 30)).toBe(true);
+        expect(samples.some((sample) => sample.font < 24)).toBe(true);
         expect(samples.every((sample) => sample.height <= sample.lineHeight + 1)).toBe(true);
         const movement =
           Math.max(...samples.map((sample) => sample.inputTop)) -
           Math.min(...samples.map((sample) => sample.inputTop));
         expect(movement).toBeLessThanOrEqual(13);
-        expect(samples.at(-1)!.font).toBe(30);
+        expect(samples.at(-1)!.font).toBe(24);
       }
     }
   });

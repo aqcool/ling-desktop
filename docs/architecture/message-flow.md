@@ -75,9 +75,9 @@ desktop attachment；`DetachServicePort` 只释放一个逻辑 workspace 的 RPC
 
 | 层                  | 当前入口                                                                   |
 | ------------------- | -------------------------------------------------------------------------- |
-| UI pane             | `packages/ui/src/v4/SessionPane.tsx`                                       |
-| UI transport        | `packages/ui/src/v4/agentConversationTransport.ts`                         |
-| UI projection       | `packages/ui/src/v4/sessionDataLayer.ts`、`packages/ui/src/v4/conversationProjectionStore.ts` |
+| UI pane             | `packages/ui/src/conversation/pane/SessionPane.tsx`                                       |
+| UI transport        | `packages/ui/src/transport/agentConversationTransport.ts`                         |
+| UI projection       | `packages/ui/src/sessions/sessionDataLayer.ts`、`packages/ui/src/sessions/conversationProjectionStore.ts` |
 | Host service        | `packages/services/src/ling-agent/lingAgentService.ts`                   |
 | V4 schema           | `packages/shared/src/ling-protocol-v4/`                                   |
 | CLI gateway/reducer | `packages/runtime/workspace/src/ling-protocol-v4/`                 |

@@ -1,4 +1,4 @@
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { RegularTurnLoopState } from "./turn-loop-state.js";
 import { applySubmissionExecutionState, sameModelSelection } from "./turn-model.js";
 import { rebuildContextPrefix } from "./context-refresh.js";
@@ -12,7 +12,7 @@ import { throwIfTurnAborted } from "../helpers/turn-errors.js";
  * text-only 收口，等待未来 tool batch 会把 coordinator input 永久留在无人唤醒的 queue。
  */
 export async function drainInlineGuideForNextRequest(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
 ): Promise<boolean> {
   // 已停止的轮次不再消费挂起输入，直接结束；guide 由取消路径退回队列。

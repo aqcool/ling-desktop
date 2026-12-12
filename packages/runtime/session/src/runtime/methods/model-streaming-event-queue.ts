@@ -1,5 +1,5 @@
 import type { ModelStreamingPayload, SessionEvent, TraceContext } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 const MODEL_STREAMING_EVENT_WRITE_HIGH_WATER_MARK = 128;
 
@@ -12,7 +12,7 @@ export interface ModelStreamingEventQueue {
 export function createModelStreamingEventQueue(params: {
   events: SessionEvent[];
   highWaterMark?: number;
-  runtime: AgentRuntimeInternal;
+  runtime: SessionContext;
   traceContext: TraceContext;
 }): ModelStreamingEventQueue {
   const highWaterMark =

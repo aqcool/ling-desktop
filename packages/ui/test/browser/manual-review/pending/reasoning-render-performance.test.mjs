@@ -27,8 +27,8 @@ before(async () => {
   const baseline = new Map();
   for (const path of process.env.LING_REASONING_BASELINE_REF
     ? [
-        "packages/ui/src/v4/conversationAssistantWorkItems.ts",
-        "packages/ui/src/v4/ConversationTurnGroup.tsx",
+        "packages/ui/src/conversation/conversationAssistantWorkItems.ts",
+        "packages/ui/src/conversation/ConversationTurnGroup.tsx",
         "packages/ui/src/components/ui/collapsible.tsx",
       ]
     : []) {

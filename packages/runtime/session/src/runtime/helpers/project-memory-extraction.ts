@@ -7,7 +7,7 @@ import {
 } from "../../memory/extraction.js";
 import { runMemoryAgentLoop } from "../../memory/memory-agent-loop.js";
 import { scanMemoryManifest } from "../../memory/recall/index.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import {
   captureProjectMemoryAgentContext,
   createProjectMemoryAgentToolRunner,
@@ -26,12 +26,12 @@ interface ProjectMemoryExtractionSnapshot
 export type ProjectMemoryExtractionScheduler =
   MemoryExtractionScheduler<ProjectMemoryExtractionSnapshot>;
 
-export function isProjectMemoryEnabled(this: AgentRuntimeInternal): boolean {
+export function isProjectMemoryEnabled(this: SessionContext): boolean {
   return resolveEnabledProjectMemoryRoot(this.config, this.workspaceRoot) !== undefined;
 }
 
 export function scheduleProjectMemoryExtraction(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: { model: ProjectMemoryAgentContext["model"]; traceContext: TraceContext },
 ): void {
   if (runtime.shuttingDown) return;
@@ -84,7 +84,7 @@ export function scheduleProjectMemoryExtraction(
 }
 
 export async function drainMemoryExtractions(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   timeoutMs: number | null = EXTRACTION_DRAIN_TIMEOUT_MS,
 ): Promise<void> {
   const scheduler = this.memoryExtractionScheduler;
@@ -114,7 +114,7 @@ export async function drainMemoryExtractions(
 }
 
 async function executeProjectMemoryExtraction(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: {
     abortSignal: AbortSignal;
     messageCount: number;

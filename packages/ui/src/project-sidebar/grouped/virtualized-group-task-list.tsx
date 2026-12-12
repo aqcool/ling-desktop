@@ -215,8 +215,6 @@ export function VirtualizedGroupedTaskList({
         return (
           <div
             key={virtualRow.key}
-            // 行高不再恒定：挂着工作流运行行的会话是 48px 而不是 28px。估算值只作初值，
-            // 真实高度由 measureElement 量回，否则相邻行会叠在一起。
             ref={measureElement}
             data-index={virtualRow.index}
             className="absolute left-0 top-0 w-full"

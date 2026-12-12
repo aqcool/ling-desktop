@@ -53,18 +53,6 @@ export function buildSessionGuidanceSection(
   //   );
   // }
 
-  // 当前不输出 Agent 指导段。
-  // if (tools.has("Agent")) {
-  //   lines.push("- Use the Agent tool with specialized agents when the task at hand matches the agent's description. Subagents are valuable for parallelizing independent queries or for protecting the main context window from excessive results, but they should not be used excessively when not needed. Importantly, avoid duplicating work that subagents are already doing - if you delegate research to a subagent, do not also perform the same searches yourself.");
-
-  //   let exploreGuide = "- For broad codebase exploration or research that'll take more than 3 queries, spawn Agent with subagent_type=Explore.";
-  //   const fallbackSearch = getDirectSearchGuidance(tools);
-  //   if (fallbackSearch) {
-  //     exploreGuide += ` Otherwise use ${fallbackSearch} directly.`;
-  //   }
-  //   lines.push(exploreGuide);
-  // }
-
   if (tools.has("Skill") && hasSkills) {
     lines.push(
       " - When the user types `/<skill-name>`, invoke it via Skill. Only use skills listed in the user-invocable skills section \u2014 don't guess.",

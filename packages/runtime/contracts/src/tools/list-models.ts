@@ -1,25 +1,9 @@
-// ============================================================
-// ListModels Tool - 列出本宿主已配置的模型
-// ============================================================
-//
-// 只读、无副作用的发现面，服务于一件事：主代理要给一次 workflow run 挑子代理模型
-// （`CreateWorkflow` / `AmendWorkflow` 的 `subagent_model`）。它不是选模开关——本工具改不了
-// 会话自己的模型，主代理恒留在用户选的那一个上。
-//
-// 与解析器是**两条互补的路**：先按用户说的名字直接传，解不出来时工具会连同候选一起退回；
-// 本工具是主动那一条（"我们有哪些模型可用？"）。两条路读的是同一份活目录
-// （{@link import("../interfaces/model-catalog.port.js").ModelCatalogPort}）。
-
 import { z } from "zod";
 import { toToolJsonSchema } from "./json-schema.js";
 
 export const LIST_MODELS_TOOL_NAME = "ListModels";
 
-export const ListModelsInputSchema = z
-  .object({})
-  // 与 ListSavedWorkflows 同一条约束：没有任何入参。过滤、分页、模糊查询都不给——目录是
-  // 一张几十行的表，多一个旋钮就多一处让模型以为"没列全"的地方。
-  .strict();
+export const ListModelsInputSchema = z.object({}).strict();
 
 export type ListModelsInput = z.infer<typeof ListModelsInputSchema>;
 

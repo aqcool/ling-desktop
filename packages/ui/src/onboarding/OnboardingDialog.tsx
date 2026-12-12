@@ -183,6 +183,11 @@ export function OnboardingDialog(props: {
     }
   }, [wizardStep]);
 
+  const sessionMigrationScan = sessionMigration.scan;
+  const sessionMigrationScanError = sessionMigration.scanError;
+  const sessionMigrationCandidates = sessionMigration.candidates;
+  const sessionMigrationIsScanning = sessionMigration.isScanning;
+  const sessionMigrationSupportState = sessionMigration.supportState;
   useEffect(() => {
     // 修复原因：删除欢迎页时一并删掉了 `view === "wizard"` 门禁，而 wizardStep 初始就是 session、
     // 组件常驻挂载，弹窗关闭时每次启动也会扫描 Claude 历史。修法：只在弹窗打开时自动扫描；
@@ -191,10 +196,10 @@ export function OnboardingDialog(props: {
       !settingsSync.state.open ||
       !shouldAutoScanOnboardingSessions({
         wizardStep,
-        supported: sessionMigration.supportState.supported,
-        isScanning: sessionMigration.isScanning,
-        candidateCount: sessionMigration.candidates.length,
-        scanError: sessionMigration.scanError,
+        supported: sessionMigrationSupportState.supported,
+        isScanning: sessionMigrationIsScanning,
+        candidateCount: sessionMigrationCandidates.length,
+        scanError: sessionMigrationScanError,
         hasAutoScannedInCurrentEntry: autoScannedSessionStepRef.current,
       })
     ) {
@@ -202,15 +207,17 @@ export function OnboardingDialog(props: {
     }
 
     autoScannedSessionStepRef.current = true;
-    void sessionMigration.scan();
+    void sessionMigrationScan();
   }, [
     sessionMigration.candidates.length,
-    sessionMigration.isScanning,
-    sessionMigration.scan,
-    sessionMigration.scanError,
+    sessionMigrationIsScanning,
+    sessionMigrationScan,
+    sessionMigrationScanError,
     sessionMigration.supportState.supported,
     settingsSync.state.open,
     wizardStep,
+    sessionMigrationSupportState,
+    sessionMigrationCandidates,
   ]);
 
   useEffect(() => {

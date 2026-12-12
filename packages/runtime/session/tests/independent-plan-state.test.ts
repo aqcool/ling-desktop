@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import { createRuntimeSessionModePort } from "../src/runtime/session-mode-port.js";
 import { PermissionService } from "../src/permission/service.js";
 
@@ -13,7 +13,7 @@ describe("Todo151 独立 Plan", () => {
       rootTraceContext: {},
       appendEvent: vi.fn(),
     };
-    const port = createRuntimeSessionModePort(fixture as unknown as AgentRuntimeInternal);
+    const port = createRuntimeSessionModePort(fixture as unknown as SessionContext);
     await expect(port.exitPlanMode({ toolCallId: "exit" as never })).rejects.toThrow("disk full");
     expect(fixture.config).toEqual({ mode: "yolo", planEnabled: true });
     expect(fixture.appendEvent).not.toHaveBeenCalled();
@@ -29,7 +29,7 @@ describe("Todo151 独立 Plan", () => {
       createEvent: vi.fn((_type, payload) => ({ payload })),
       appendEvent: vi.fn().mockResolvedValue(undefined),
     };
-    const port = createRuntimeSessionModePort(fixture as unknown as AgentRuntimeInternal);
+    const port = createRuntimeSessionModePort(fixture as unknown as SessionContext);
     await port.enterPlanMode({ toolCallId: "enter" as never });
     expect(fixture.config).toMatchObject({ mode: "yolo", planEnabled: true });
     await port.exitPlanMode({ toolCallId: "exit" as never });

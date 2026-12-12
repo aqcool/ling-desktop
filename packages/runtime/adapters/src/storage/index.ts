@@ -357,9 +357,6 @@ function contentTypeForFileName(fileName: string): string {
   if (lower.endsWith(".webp")) return "image/webp";
   if (lower.endsWith(".pdf")) return "application/pdf";
   if (lower.endsWith(".bin")) return "application/octet-stream";
-  // dwf 产物按原扩展名落盘（`extension` 入参），推断表补齐它们。文本类给 text/*
-  // （utf8 读回正确），办公文件与 svg 之外的未知二进制一律 octet-stream——**绝不**再让一个
-  // 不认识的扩展名落到 application/json 走 utf8（那正是读回损坏的根因）。
   if (lower.endsWith(".html") || lower.endsWith(".htm")) return "text/html";
   if (lower.endsWith(".csv")) return "text/csv";
   if (lower.endsWith(".svg")) return "image/svg+xml";
@@ -529,7 +526,10 @@ async function readDataUrlPayloadBytes(path: string, size: number): Promise<numb
     }
     const tail = Buffer.alloc(Math.min(payloadLength, 2));
     await handle.read(tail, 0, tail.length, size - tail.length);
-    const padding = tail.toString("latin1").split("").filter((char) => char === "=").length;
+    const padding = tail
+      .toString("latin1")
+      .split("")
+      .filter((char) => char === "=").length;
     return (payloadLength / BASE64_QUANTUM_CHARS) * BASE64_QUANTUM_BYTES - padding;
   } finally {
     await handle.close();

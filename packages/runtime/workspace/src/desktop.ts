@@ -89,12 +89,7 @@ async function main() {
     }
     lifecycle?.signal.throwIfAborted();
     const { runLingProtocolAgent } = await import("./ling-protocol-entrypoint.js");
-    const desktopPi = prepareStorageOnly
-      ? undefined
-      : (await import("@ling/pi-runtime")).runDesktopSession;
-    lifecycle?.signal.throwIfAborted();
     await runLingProtocolAgent({
-      desktopPi,
       cwd,
       env: process.env,
       lifecycle,

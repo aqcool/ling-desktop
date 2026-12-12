@@ -109,7 +109,6 @@ describe("Todo 70：模型选择残缺不阻止历史打开", () => {
       },
       undefined,
     ];
-    let migrationLedger: unknown;
     for (const [index, selection] of choices.entries()) {
       // 真正旧会话没有 Todo 71 的 Composer 意图。只改 Session DB 会继续显示
       // 首轮发送已保存的合法 max，测到的是“已有草稿优先”而不是历史残缺恢复。
@@ -129,29 +128,10 @@ describe("Todo 70：模型选择残缺不阻止历史打开", () => {
         afterElectronProcessExit: () => {
           // 仅篡改本 case 的隔离会话，且等旧 Agent 退出，避免迟到写盘覆盖 fixture。
           const db = new DatabaseSync(
-            join(getE2EAppDataPaths().storageRoot, "cli", "db", "db.sqlite"),
+            join(getE2EAppDataPaths().storageRoot, "cli", "db", "catalog.sqlite"),
           );
           try {
-            if (index === 0) {
-              // DB109：只在测试隔离库撤销本迁移标记，模拟首次升级；旧消息正文不动。
-              db.prepare(
-                "DELETE FROM schema_migration WHERE id='0020_provider_model_selection'",
-              ).run();
-              // 复审回归：旧 User 的空 model 经 0020 转成 null，不能穿透为协议异常。
-              db.prepare(
-                "UPDATE message SET data=json_set(json_remove(data,'$.modelSelection'),'$.model',json('{}')) WHERE session_id=? AND json_extract(data,'$.role')='user'",
-              ).run(sessionId);
-            }
-            if (index === 3) {
-              migrationLedger = db.prepare("SELECT * FROM schema_migration ORDER BY id").all();
-              db.prepare(
-                "UPDATE message SET data=json_remove(data,'$.modelSelection') WHERE session_id=? AND json_extract(data,'$.role')='user'",
-              ).run(sessionId);
-            }
-            const persisted =
-              index === 0 || index === 3
-                ? { providerId: UPSTREAM_PROVIDER_ID, modelId: UPSTREAM_MODEL }
-                : { modelSelection: selection };
+            const persisted = selection ?? null;
             const result = db
               .prepare(
                 "update session_entry set data = ? where session_id = ? and type = 'runtime/model_selection'",
@@ -178,7 +158,7 @@ describe("Todo 70：模型选择残缺不阻止历史打开", () => {
         /ZodError|invalid_type|Expected object|Invalid input|读取失败|加载失败/,
       );
       const db = new DatabaseSync(
-        join(getE2EAppDataPaths().storageRoot, "cli", "db", "db.sqlite"),
+        join(getE2EAppDataPaths().storageRoot, "cli", "db", "catalog.sqlite"),
         { readOnly: true },
       );
       try {
@@ -188,24 +168,7 @@ describe("Todo 70：模型选择残缺不阻止历史打开", () => {
           )
           .get(sessionId)!;
         const data = JSON.parse(String(row.data));
-        if (index === 0) {
-          expect(data).toEqual({
-            providerId: UPSTREAM_PROVIDER_ID,
-            modelId: UPSTREAM_MODEL,
-            modelSelection: choices[0],
-          });
-          expect(
-            db
-              .prepare("SELECT id FROM schema_migration WHERE id='0020_provider_model_selection'")
-              .get(),
-          ).toBeDefined();
-        }
-        if (index === 3) {
-          expect(data).not.toHaveProperty("modelSelection");
-          expect(db.prepare("SELECT * FROM schema_migration ORDER BY id").all()).toEqual(
-            migrationLedger,
-          );
-        }
+        expect(data).toEqual(selection ?? null);
       } finally {
         db.close();
       }

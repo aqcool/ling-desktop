@@ -42,7 +42,10 @@ export default function ScrollIndexTick({
             "block h-0.5 w-3 origin-left rounded-full transition-[opacity,transform,background-color] duration-150 ease-out motion-reduce:transition-none",
             muted && !active ? "bg-foreground-subtlest" : "bg-foreground",
           )}
-          style={{ opacity: intensity, transform: `scaleX(${Math.min(scale, 2)})` }}
+          style={{
+            opacity: intensity,
+            transform: `scaleX(${Math.min(scale, 2)})`,
+          }}
         />
       </span>
     </ActionButton>

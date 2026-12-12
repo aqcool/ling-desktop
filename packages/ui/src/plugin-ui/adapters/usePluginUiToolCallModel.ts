@@ -1,7 +1,7 @@
 import { useLingIntl } from "@/i18n/IntlProvider.js";
-import { usePluginReferenceIconProjection } from "@/v4/pluginReferenceIconContext.js";
+import { usePluginReferenceIconProjection } from "@/conversation/pluginReferenceIconContext.js";
 import {
-  buildTaskSidePaneMemoryKey,
+  sidePaneWorkspaceKey,
   claimPluginUiSidePaneAutoOpen,
 } from "@/lib/taskSidePaneMemory.js";
 import { createPluginUiInteractions } from "@/plugin-ui/adapters/pluginUiInteractions.js";
@@ -218,10 +218,9 @@ export function usePluginUiToolCallModel(
     presentation?.preferredDisplayMode === "fullscreen"
       ? buildPluginUiSurfaceKey(surfaceTarget, { kind: "toolCall", toolCallId: toolCall.toolId })
       : null;
-  const sidePaneMemoryKey = buildTaskSidePaneMemoryKey({
+  const sidePaneMemoryKey = sidePaneWorkspaceKey({
     workspacePath: surfaceTarget.workspacePath,
     workspaceIdentity: surfaceTarget.workspaceIdentity,
-    taskId: sessionId,
   });
   useEffect(() => {
     if (

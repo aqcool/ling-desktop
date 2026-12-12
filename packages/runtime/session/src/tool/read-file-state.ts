@@ -16,13 +16,6 @@ export function createReadFileStatePathKey(
   return normalizeToolPathForComparison(filePath, platform);
 }
 
-/**
- * 每个文件一条：Read、Write、Edit 和工作流草稿覆盖同一文件的旧记录；Bash 回填和 Recall 注入
- * 只在这个文件还没有记录时补一条。先删再写，Map 的遍历顺序即最近写入顺序。
- *
- * 修复原因：按 path+offset+limit 存多条时，查找"最新视图"只能遍历整张表；冷恢复又按另一套
- * 规则挑选，同一段历史在重启前后得到不同的去重结果。
- */
 export function setReadFileStateEntry(
   readFileState: ReadFileStateMap,
   entry: ReadFileStateEntry,

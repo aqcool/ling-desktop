@@ -55,9 +55,7 @@ describe("虚拟项目旧产品体验", () => {
     const home = process.env.LING_E2E_HOME_DIR;
     if (
       !home ||
-      !(
-        isE2EHomeDirName(basename(home)) || basename(home).startsWith("ling-project-behavior-e2e-")
-      )
+      !(isE2EHomeDirName(basename(home)) || basename(home).startsWith("ling-project-behavior-e2e-"))
     )
       throw new Error("isolated project behavior E2E HOME required");
     const root = join(DEFAULT_WORKSPACE, ".ling-e2e", "project-behavior");
@@ -860,11 +858,12 @@ describe("虚拟项目旧产品体验", () => {
     expect(await ordinary.$('[data-testid^="task-files-"]').isExisting()).toBe(false);
     expect(await ordinary.$('button[data-testid^="task-archive-"]').isExisting()).toBe(true);
     await $(rowSelector).moveTo();
-    for (const action of ["menu", "files", "create-task"])
+    for (const action of ["menu", "create-task"])
       expect(await $(rowSelector).$(`[data-testid="virtual-project-${action}"]`).isExisting()).toBe(
         true,
       );
-    await $(rowSelector).$('[data-testid="virtual-project-files"]').click();
+    await $(rowSelector).click({ button: "right" });
+    await $('[data-testid="virtual-project-context-files-0"]').click();
     await fileTree.waitForDisplayed();
     await browser.waitUntil(async () => (await fileTree.getText()).includes("E2E_TASK_FILES.txt"));
     expect((await readNavigation()).task).toBeNull();

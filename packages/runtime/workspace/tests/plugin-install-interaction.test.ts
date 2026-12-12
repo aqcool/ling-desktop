@@ -60,7 +60,7 @@ function setup() {
 describe("plugin installation interaction", () => {
   const locales = () =>
     Object.fromEntries([
-      ...Array.from({ length: 5_000 }, (_, index) => [`x-${index}`, '\"\n🚀'.repeat(2_000)]),
+      ...Array.from({ length: 5_000 }, (_, index) => [`x-${index}`, '"\n🚀'.repeat(2_000)]),
       ...["zh-CN", "en-US", "ja-JP", "ru-RU", "ko-KR"].map((locale) => [locale, `UI ${locale}`]),
     ]);
 

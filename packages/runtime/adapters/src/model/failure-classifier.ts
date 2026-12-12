@@ -20,7 +20,7 @@ import {
   parseRetryAfterMs,
   unwrapRetryError,
 } from "./failure-inspection.js";
-import { readMappedAiSdkProviderBusinessError } from "./failure-ai-sdk-provider-error.js";
+import { readProviderBusinessError } from "./failure-provider-business-codes.js";
 import { isTlsFailure } from "./failure-tls.js";
 import {
   isProviderBusinessError,
@@ -59,7 +59,7 @@ export function inspectProviderFailure(error: unknown): ProviderFailureDetails {
   // 分类链路能读取 AI SDK parsed error，但观测链路只认识 ProviderBusinessError，
   // 导致同一次失败在 status event 与最终 error context 中丢失 provider 诊断字段。
   const businessError =
-    findProviderBusinessError(unwrapped) ?? readMappedAiSdkProviderBusinessError(unwrapped);
+    findProviderBusinessError(unwrapped) ?? readProviderBusinessError(unwrapped);
   if (businessError) {
     return {
       providerErrorCode: resolveProviderBusinessCode(businessError),
@@ -164,7 +164,7 @@ export function classifyModelFailure(
   // AI SDK 的请求错误保留在 APICallError.data.error，流式 SSE 错误则直接提供
   // 已解析的 error 对象；这里统一消费这两种 AI SDK 输出，不新增 provider 原始响应旁路。
   const aiSdkErrorFailure = classifyProviderBusinessFailure(
-    readMappedAiSdkProviderBusinessError(unwrapped),
+    readProviderBusinessError(unwrapped),
     statusCode,
     retryAfterMs,
   );

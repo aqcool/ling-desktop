@@ -25,11 +25,6 @@
       "ling-source": "./src/browser-client/index.ts",
       "types": "./dist/browser-client/index.d.ts",
       "import": "./dist/browser-client/index.js"
-    },
-    "./create-workflow-graph-bounds": {
-      "ling-source": "./src/tool/handlers/create-workflow-graph-bounds.ts",
-      "types": "./dist/tool/handlers/create-workflow-graph-bounds.d.ts",
-      "import": "./dist/tool/handlers/create-workflow-graph-bounds.js"
     }
   },
   "scripts": {
@@ -58,13 +53,5 @@
   "devDependencies": {
     "@types/node": "^24.0.0",
     "vitest": "^4.1.5"
-  },
-  "imports": {
-    "#session-engine": {
-      "ling-desktop": "./src/runtime/pi-engine.ts",
-      "ling-source": "./src/runtime/standalone-engine.ts",
-      "types": "./src/runtime/standalone-engine.ts",
-      "default": "./dist/runtime/standalone-engine.js"
-    }
   }
 }

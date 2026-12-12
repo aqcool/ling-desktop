@@ -1,5 +1,5 @@
 import { ModelErrorCode, type JsonSchema, type ModelToolContract } from "@ling/contracts";
-import { AiSdkModelAdapterError } from "./errors.js";
+import { PiModelAdapterError } from "./errors.js";
 import { isAnthropicFirstPartyModelId, toStrictToolSchema } from "./strict-tool-schema.js";
 
 export interface PiToolTransformOptions {
@@ -50,7 +50,7 @@ function hoistLocalJsonSchemaRefsToDefs(toolName: string, schema: JsonSchema): J
   collectNonDefsLocalRefs(schema, refs);
   const unresolvedRef = [...refs].find((ref) => resolveLocalJsonPointer(schema, ref) === undefined);
   if (unresolvedRef) {
-    throw new AiSdkModelAdapterError(
+    throw new PiModelAdapterError(
       ModelErrorCode.InvalidModelRequest,
       `Tool ${toolName} contains an unresolvable local schema reference ${unresolvedRef}`,
       { context: { toolName, ref: unresolvedRef } },
@@ -177,7 +177,7 @@ export function nativeTool(contract: ModelToolContract, options: PiToolTransform
   switch (options.providerKind) {
     case "anthropic":
       if (!options.supportsNativeWebSearch) {
-        throw new AiSdkModelAdapterError(
+        throw new PiModelAdapterError(
           ModelErrorCode.InvalidModelRequest,
           "Effective Model Config does not support provider-native WebSearch",
         );
@@ -191,7 +191,7 @@ export function nativeTool(contract: ModelToolContract, options: PiToolTransform
       };
 
     default:
-      throw new AiSdkModelAdapterError(
+      throw new PiModelAdapterError(
         ModelErrorCode.InvalidModelRequest,
         `Provider API kind ${options.providerKind ?? "unknown"} does not encode provider-native WebSearch`,
       );

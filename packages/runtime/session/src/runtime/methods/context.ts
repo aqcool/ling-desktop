@@ -17,7 +17,7 @@ import type {
   ContextBuilderConfig,
   ContextBuildResult,
 } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { ensureMemoryDirectoryExists } from "../../memory/directory.js";
 import {
   formatProjectMemoryIndexContent,
@@ -46,7 +46,7 @@ import {
 export { buildContextHistoryEntries };
 
 export async function ensureContextInitialized(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
   model?: Model,
 ): Promise<void> {
@@ -109,17 +109,12 @@ export async function ensureContextInitialized(
   this.contextInitialized = true;
 }
 
-/**
- * 本会话可用 skill 的唯一事实：端口有实时目录时读它的当前快照（只读内存，不做 IO），
- * 否则用 context 初始化时的发现结果（workflow child、测试注入的端口）。
- * context 初始化时的结果另外只决定 system prompt 里的 skill 引导语，会话开始后不变。
- */
-export function currentSkillCatalog(runtime: AgentRuntimeInternal): SkillLoadOutcome | undefined {
+export function currentSkillCatalog(runtime: SessionContext): SkillLoadOutcome | undefined {
   return runtime.skillPort?.currentCatalog?.() ?? runtime.skillLoadOutcome;
 }
 
 export async function getSkillCatalog(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
 ): Promise<SkillLoadOutcome> {
   // Composer 曾独立扫描磁盘，与 Session 实际可用的 Skill 不一致。先经过 runtime 唯一的
@@ -138,7 +133,7 @@ export async function getSkillCatalog(
 }
 
 export function createContextBuilderFromSnapshot(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   snapshot: ContextSourceSnapshot,
   memoryRoot?: string,
   options: { memoryIndexContent?: string; model?: Model; persistEnvInfo?: boolean } = {},
@@ -182,7 +177,7 @@ export function createContextBuilderFromSnapshot(
     agentProfiles: this.config.subagents?.profiles,
     embeddedSearchEnabled: resolveRuntimeEmbeddedSearchEnabled(this),
     customSystemPrompt: this.config.systemPrompt,
-    workflowActor: this.config.workflowActor,
+
     outputStyle: this.config.outputStyle,
     compact: this.config.compact,
     guidanceToolNames: this.getTools(options.model).map((tool) => tool.name),
@@ -193,7 +188,7 @@ export function createContextBuilderFromSnapshot(
 }
 
 export async function loadProjectMemoryRoot(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
 ): Promise<string | undefined> {
   const memoryRoot = resolveEnabledProjectMemoryRoot(this.config, this.workspaceRoot);
@@ -215,7 +210,7 @@ export async function loadProjectMemoryRoot(
 
 /** 读取 Memory 索引并写入读取状态；读不出来的路径交给调用方。 */
 export async function loadProjectMemoryIndex(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   memoryRoot: string | undefined,
   retrievalBranch: ProjectMemoryRetrievalBranch,
 ): Promise<ProjectMemoryIndexRead> {
@@ -235,7 +230,7 @@ const MISSING_MEMORY_INDEX_ERROR_CODES = new Set(["not_found", "is_directory", "
 
 /** 读取 Memory 索引；读取状态记录由调用方在合适的时机写入。 */
 async function readProjectMemoryIndex(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   memoryRoot: string | undefined,
   retrievalBranch: ProjectMemoryRetrievalBranch,
 ): Promise<ProjectMemoryIndexRead> {
@@ -274,7 +269,7 @@ async function readProjectMemoryIndex(
 
 /** 本次读取中读不出来的指令文件与 Memory 索引路径，每个路径记一条 warn。 */
 function unreadableInstructionPaths(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   sources: Pick<ContextSourceSnapshot, "diagnostics">,
   memoryIndex: ProjectMemoryIndexRead,
   traceContext: TraceContext,
@@ -312,7 +307,7 @@ export interface InstructionSourcesReread {
  * 沿用原内容；取消时抛出。
  */
 export async function rereadInstructionSources(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   traceContext: TraceContext,
   signal?: AbortSignal,
 ): Promise<InstructionSourcesReread | undefined> {
@@ -367,7 +362,7 @@ export async function rereadInstructionSources(
  * 按重读的内容构建一次公告来源，只给 summary 之前的指令公告用；不改 runtime。
  */
 export function buildRereadInstructionContext(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   reread: InstructionSourcesReread,
   model: Model | undefined,
 ): ContextBuildResult | undefined {
@@ -389,7 +384,7 @@ export function buildRereadInstructionContext(
  * 历史里却还是旧公告，下一次请求以 session_start 为原因宣告这次变化。
  */
 export function applyRereadInstructionSources(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   reread: InstructionSourcesReread,
   model: Model | undefined,
 ): void {
@@ -408,7 +403,7 @@ export function applyRereadInstructionSources(
 }
 
 export function logMemorySkipped(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
   reason: string,
   context: Record<string, unknown> = {},
@@ -424,7 +419,7 @@ export function logMemorySkipped(
 }
 
 export async function discoverSkillsForContext(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
 ): Promise<SkillLoadOutcome | undefined> {
   if (!this.skillPort) {
@@ -465,7 +460,7 @@ export async function discoverSkillsForContext(
 }
 
 export function createConfigOnlyContextSnapshot(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   workingDirectory: string,
 ): ContextSourceSnapshot {
   return {
@@ -484,7 +479,7 @@ export function createConfigOnlyContextSnapshot(
 }
 
 export function initializeMessageHistoryFromContext(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   contextBuilder: ContextBuilder,
   traceContext: TraceContext,
 ): void {
@@ -516,10 +511,7 @@ export function initializeMessageHistoryFromContext(
   });
 }
 
-export function extractToolCallsFromResult(
-  this: AgentRuntimeInternal,
-  result: any,
-): ModelToolCall[] {
+export function extractToolCallsFromResult(this: SessionContext, result: any): ModelToolCall[] {
   const toolCalls: ModelToolCall[] = [];
 
   // Try different result formats
@@ -557,6 +549,6 @@ export function extractToolCallsFromResult(
   return toolCalls;
 }
 
-export function shouldStreamModelText(this: AgentRuntimeInternal): boolean {
+export function shouldStreamModelText(this: SessionContext): boolean {
   return this.config.modelStreaming === "on";
 }

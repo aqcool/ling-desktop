@@ -127,32 +127,8 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       await selectUpstreamModel();
       expect((await getV4PaneSnapshot()).sessionId).toBe("draft");
       let sessionId: string | undefined;
-      // 主导航市场进入根草稿，右侧市场使用所属 pane。
-      const openSidePaneMarket = async (stepLabel?: string) => {
-        if (sessionId) await selectV4TaskById(sessionId);
-        const addTab = browser.$("[data-side-pane-add-tab-trigger]");
-        if (await addTab.isDisplayed().catch(() => false)) {
-          await addTab.click();
-          await browser.$('[data-state="active"] [data-testid="side-pane-plugin-market"]').click();
-        } else {
-          // 多工作区会保留隐藏 pane；只点击当前可见按钮，避免切换旧 pane 后误判布局溢出。
-          await clickPluginControl(TID_SIDE_PANE_TOGGLE);
-          await waitForPluginControl("side-pane-ui-recommendations");
-          // 启动页内容必须完整落在窗口内：「查看所有插件」右边缘不能被面板裁切。
-          await browser.waitUntil(
-            async () =>
-              browser.execute(() => {
-                const button = Array.from(
-                  document.querySelectorAll<HTMLElement>('[data-testid="side-pane-plugin-market"]'),
-                ).find((element) => element.checkVisibility());
-                const rect = button?.getBoundingClientRect();
-                return Boolean(rect && rect.width > 0 && rect.right <= window.innerWidth);
-              }),
-            { timeout: 10000, timeoutMsg: "Side Pane 启动页内容超出窗口" },
-          );
-          if (stepLabel) await step(stepLabel);
-          await clickPluginControl("side-pane-plugin-market");
-        }
+      const openPersonalMarket = async () => {
+        await openPluginSettings();
         await waitForPluginControl("plugin-store-root");
         await clickPluginControl("plugin-store-segment-personal");
         await waitForPluginControl("plugin-store-open-ui", { pluginId: PLUGIN_LIFECYCLE_ID });
@@ -270,7 +246,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       const draftSessionId = decodeURIComponent(draftTabId.split(":")[2]!);
       const readDraftRows = () => {
         const db = new DatabaseSync(
-          join(getE2EAppDataPaths().storageRoot, "cli", "db", "db.sqlite"),
+          join(getE2EAppDataPaths().storageRoot, "cli", "db", "catalog.sqlite"),
           { readOnly: true },
         );
         try {
@@ -334,17 +310,12 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       expect((await getV4PaneSnapshot()).rowCount).toBe(0);
       expect(await getV4ComposerText()).toBe("unsent draft text");
       await step("06-main-nav-opens-draft-ui");
-      // 草稿右侧市场复用同一页面；关闭可见标签不释放 guest。
+      // 主导航市场复用同一页面；关闭可见标签不释放 guest。
       await browser.$('[data-side-pane-tab-id^="plugin-ui:"] button').click();
-      await openSidePaneMarket();
+      await openPersonalMarket();
       await clickPluginControl("plugin-store-open-ui", { pluginId: PLUGIN_LIFECYCLE_ID });
       await browser.$('[data-side-pane-tab-id^="plugin-ui:"]').waitForDisplayed();
       expect(await evaluateGuest("window.__draftUiMarker")).toBe("unsaved");
-      await browser.execute(() =>
-        document
-          .querySelector<HTMLButtonElement>('[data-side-pane-tab-id="plugin-market"] button')
-          ?.click(),
-      );
       // 完整视图只改变布局，不能重建草稿插件或丢失未发送输入。
       for (const mode of ["floating", "normal"]) {
         await browser.$(`[data-testid="${TID_SIDE_PANE_FULL_VIEW_TOGGLE}"]`).click();
@@ -492,7 +463,6 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
         }
         await startDraftFromProject(getE2EAppDataPaths().workspace);
         await waitForV4Pane((snapshot) => snapshot.sessionId === "draft", "未返回新草稿");
-        // 启动页推荐区由有效插件 session 控制；旧 draftRuntime 不代表 V4 预热就绪。
         if (
           !(await browser
             .$("[data-side-pane-add-tab-trigger]")
@@ -500,7 +470,12 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
             .catch(() => false))
         )
           await clickPluginControl(TID_SIDE_PANE_TOGGLE);
-        await waitForPluginControl("side-pane-ui-recommendations");
+        await browser.$("[data-side-pane-open-tab-item]").waitForDisplayed();
+        expect(
+          await browser.$$(
+            '[data-testid="side-pane-ui-recommendations"], [data-testid="side-pane-plugin-market"]',
+          ),
+        ).toHaveLength(0);
         expect(
           await browser
             .$('[data-side-pane-tab-id^="plugin-ui:"]')
@@ -511,9 +486,9 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
         await step(`07b-stale-open-cancelled-on-${boundary}`);
       }
 
-      // 会话右侧市场：卡片多一个「打开」，在当前会话的右侧标签打开 UI。
-      await openSidePaneMarket("08-side-pane-launcher");
-      await step("09-side-pane-market-open-button");
+      // 从主导航市场打开 UI 插件。
+      await openPersonalMarket();
+      await step("09-market-open-button");
       await clickPluginControl("plugin-store-open-ui", { pluginId: PLUGIN_LIFECYCLE_ID });
       await browser.$('[data-side-pane-tab-id^="plugin-ui:"]').waitForDisplayed({ timeout: 30000 });
       await waitForSandboxReady();
@@ -529,7 +504,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
           (plugin) => plugin.id === PLUGIN_LIFECYCLE_ID,
         ),
       ).toBe(true);
-      await browser.$('[data-side-pane-tab-id="plugin-market"]').click();
+      await openPersonalMarket();
       await openManageView();
       expect(await browser.$$('[role="tab"][id$="-trigger-mcps"]')).toHaveLength(0);
       // 管理列表异步加载：等「打开」出现在插件行内，避免截到「加载中」。
@@ -538,9 +513,8 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
           `[data-testid="plugin-settings-plugin-row"][data-plugin-id="${PLUGIN_LIFECYCLE_ID}"] [data-testid="plugin-store-open-ui"]`,
         )
         .waitForDisplayed({ timeout: 15000 });
-      await step("11-side-pane-manage-open-button");
+      await step("11-manage-open-button");
       await clickPluginControl("plugin-store-manage-back");
-      await browser.$('[data-side-pane-tab-id="plugin-market"] button').click();
 
       // 项目内暂停：市场读写 User 层，项目覆盖禁用时仍按 User 显示「打开」；打不开时提示并引导到插件管理，不改写项目覆盖。
       await openPluginSettings();
@@ -571,8 +545,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       ).toBe(false);
       await waitForPluginControl("plugin-store-open-ui", { pluginId: PLUGIN_LIFECYCLE_ID });
       await step("13-paused-main-nav-detail");
-      await openSidePaneMarket();
-      await step("14-side-pane-project-disabled-open-button");
+      await step("14-project-disabled-open-button");
       await clickPluginControl("plugin-store-open-ui", { pluginId: PLUGIN_LIFECYCLE_ID });
       const manageAction = browser.$(
         '//*[@id="ling-toast-host"]//button[normalize-space(.)="插件管理" or normalize-space(.)="Manage plugins"]',
@@ -606,7 +579,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       const findLifecycle = (list: Awaited<ReturnType<typeof getPluginList>>) =>
         list.plugins.find((plugin) => plugin.id === PLUGIN_LIFECYCLE_ID);
       // 有项目覆盖时市场开关不改变生效视图，只能按 User 视图确认写入完成。
-      const setUserEnabledThroughSidePaneMarket = async (enabled: boolean) => {
+      const setUserEnabledThroughMarket = async (enabled: boolean) => {
         await clickPluginControl("plugin-store-manage-back");
         await clickPluginControl("plugin-store-segment-personal");
         await clickPluginControl("plugin-store-enabled-switch", { pluginId: PLUGIN_LIFECYCLE_ID });
@@ -627,7 +600,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
         }, PLUGIN_LIFECYCLE_ID);
 
       // User 关 × 项目关：「启用」与开关同层先写 User，面板仍被项目覆盖挡住，再提示并引导。
-      await setUserEnabledThroughSidePaneMarket(false);
+      await setUserEnabledThroughMarket(false);
       expect(await visibleOpenUiLabel()).toMatch(/启用|Enable/);
       await clickPluginControl("plugin-store-open-ui", { pluginId: PLUGIN_LIFECYCLE_ID });
       await manageAction.waitForDisplayed({ timeout: 15000 });
@@ -646,7 +619,7 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
       await manageAction.click();
       await waitForPluginControl("plugin-settings-plugin-row", { pluginId: PLUGIN_LIFECYCLE_ID });
       await setPluginEnabledThroughUi(PLUGIN_LIFECYCLE_ID, true, "manage");
-      await setUserEnabledThroughSidePaneMarket(false);
+      await setUserEnabledThroughMarket(false);
       expect(await visibleOpenUiLabel()).toMatch(/启用|Enable/);
       await clickPluginControl("plugin-store-open-ui", { pluginId: PLUGIN_LIFECYCLE_ID });
       await browser.$('[data-side-pane-tab-id^="plugin-ui:"]').waitForDisplayed({ timeout: 30000 });
@@ -662,26 +635,12 @@ describe("PLM-UI-001 UI 插件市场与项目配置", () => {
         if (!close) throw new Error("UI 面板缺少关闭按钮");
         close.click();
       });
-      await browser.$('[data-side-pane-tab-id="plugin-market"]').click();
+      await openPersonalMarket();
       await browser.waitUntil(async () => /打开|Open/.test(await visibleOpenUiLabel()), {
         timeout: 10000,
         timeoutMsg: "写入 User 后市场按钮没有变为「打开」",
       });
-      // 关掉右侧市场标签：会话视图在主导航后台保持挂载，两份市场同时存在会让按 testid 取到隐藏的那份。
-      // 非激活标签的关闭按钮被遮挡，走 DOM 点击。
-      await browser.execute(() => {
-        const close = document.querySelector<HTMLButtonElement>(
-          '[data-side-pane-tab-id="plugin-market"] button',
-        );
-        if (!close) throw new Error("右侧市场标签缺少关闭按钮");
-        close.click();
-      });
-      await browser
-        .$('[data-side-pane-tab-id="plugin-market"]')
-        .waitForExist({ reverse: true, timeout: 10000 });
-
       // 管理页的行同样整行进入详情，再从详情恢复继承与卸载。
-      await openPluginSettings();
       await openManageView();
       await selectMainWorkspaceScope();
       expect(await browser.$$('[data-testid="plugin-settings-ui-details"]')).toHaveLength(0);

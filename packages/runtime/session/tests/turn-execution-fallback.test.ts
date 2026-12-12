@@ -33,7 +33,7 @@ function adapterError(
       source: "provider",
       ...context,
     },
-    name: "AiSdkModelAdapterError",
+    name: "PiModelAdapterError",
   });
 }
 

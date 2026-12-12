@@ -70,10 +70,7 @@ interface Stub {
     synthesized: boolean;
     sourceEventSeq?: number;
   }>;
-  loadStored?: (
-    workspaceId: string,
-    legacyTaskIds?: readonly string[],
-  ) => Promise<SessionSummary[]> | SessionSummary[];
+  loadStored?: (workspaceId: string) => Promise<SessionSummary[]> | SessionSummary[];
 }
 
 function makeGateway(stub: Stub, opts: { withIndexHooks: boolean }) {
@@ -103,10 +100,6 @@ function makeGateway(stub: Stub, opts: { withIndexHooks: boolean }) {
                 .map(([id]) => id),
             getStoredSessionSummaries: (workspaceId: string) =>
               stub.loadStored?.(workspaceId) ?? stub.stored,
-            refreshLegacySessionSummaries: (
-              workspaceId: string,
-              legacyTaskIds: readonly string[],
-            ) => stub.loadStored?.(workspaceId, legacyTaskIds) ?? stub.stored,
             isDraftSession: (sessionId: string) => stub.drafts?.has(sessionId) ?? false,
           }
         : {}),
@@ -303,9 +296,9 @@ describe("ConversationV4Gateway sessions-index 集成", () => {
     ).rejects.toThrow("proto.frameAssemblyTooLarge");
     const publishers = (
       gateway as unknown as {
-        indexPublishers: Map<string, { hasSubscribers(): boolean }>;
+        state: { indexPublishers: Map<string, { hasSubscribers(): boolean }> };
       }
-    ).indexPublishers;
+    ).state.indexPublishers;
     expect(publishers.get("ws-1")?.hasSubscribers()).toBe(false);
   });
 
@@ -338,160 +331,6 @@ describe("ConversationV4Gateway sessions-index 集成", () => {
     }
   });
 
-  it("首次无 allowlist 后可用 allowlist 重订阅：重读 store 并向已有订阅增量补齐", async () => {
-    const storedCurrent = storedSummary("current-1");
-    const storedLegacy = storedSummary("legacy-1");
-    const calls: Array<readonly string[] | undefined> = [];
-    const stub: Stub = {
-      frames: [],
-      sessions: new Set(),
-      sessionWorkspace: new Map(),
-      stored: [],
-      loadStored: (_workspaceId, legacyTaskIds) => {
-        calls.push(legacyTaskIds);
-        return legacyTaskIds?.length
-          ? [{ ...storedCurrent, title: "不能覆盖已有摘要" }, storedLegacy]
-          : [storedCurrent];
-      },
-    };
-    const gateway = makeGateway(stub, { withIndexHooks: true });
-    const first = await gateway.subscribeSessionsIndex({
-      topic: "sessions-index/ws-1",
-      connectionId: "conn-old",
-      clientMode: "desktop-continuous",
-    });
-    const before = indexFrames(stub).length;
-
-    const retried = await gateway.subscribeSessionsIndex({
-      topic: "sessions-index/ws-1",
-      connectionId: "conn-new",
-      clientMode: "desktop-continuous",
-      legacyTaskIds: ["legacy-1"],
-    });
-
-    expect(calls).toEqual([undefined, ["legacy-1"]]);
-    expect(first.initialFrame?.payload).toMatchObject({
-      kind: "snapshot",
-      snapshot: { sessions: [expect.objectContaining({ sessionId: "current-1" })] },
-    });
-    if (retried.initialFrame?.payload.kind === "snapshot") {
-      expect(retried.initialFrame.payload.snapshot.sessions).toEqual([
-        expect.objectContaining({ sessionId: "current-1", title: "stored-current-1" }),
-        expect.objectContaining({ sessionId: "legacy-1" }),
-      ]);
-    } else {
-      throw new Error("Expected retried sessions-index snapshot");
-    }
-    const emitted = indexFrames(stub).slice(before);
-    expect(emitted).toEqual([
-      expect.objectContaining({
-        subscriptionId: first.ack.subscriptionId,
-        payload: {
-          kind: "deltas",
-          deltas: [
-            expect.objectContaining({
-              op: "session.upserted",
-              session: expect.objectContaining({ sessionId: "legacy-1" }),
-            }),
-          ],
-        },
-      }),
-    ]);
-  });
-
-  it("携带 allowlist 的重读失败后不会封死后续重试", async () => {
-    let allowlistAttempts = 0;
-    const stub: Stub = {
-      frames: [],
-      sessions: new Set(),
-      sessionWorkspace: new Map(),
-      stored: [],
-      loadStored: (_workspaceId, legacyTaskIds) => {
-        if (!legacyTaskIds?.length) return [];
-        allowlistAttempts += 1;
-        // 模拟 bridge 将 claim/list 失败降级为空摘要；下一次订阅必须再次调用宿主钩子。
-        return allowlistAttempts === 1 ? [] : [storedSummary("legacy-1")];
-      },
-    };
-    const gateway = makeGateway(stub, { withIndexHooks: true });
-    await gateway.subscribeSessionsIndex({
-      topic: "sessions-index/ws-1",
-      connectionId: "conn-initial",
-      clientMode: "desktop-continuous",
-    });
-    await gateway.subscribeSessionsIndex({
-      topic: "sessions-index/ws-1",
-      connectionId: "conn-failed",
-      clientMode: "desktop-continuous",
-      legacyTaskIds: ["legacy-1"],
-    });
-
-    const recovered = await gateway.subscribeSessionsIndex({
-      topic: "sessions-index/ws-1",
-      connectionId: "conn-recovered",
-      clientMode: "desktop-continuous",
-      legacyTaskIds: ["legacy-1"],
-    });
-
-    expect(allowlistAttempts).toBe(2);
-    if (recovered.initialFrame?.payload.kind === "snapshot") {
-      expect(recovered.initialFrame.payload.snapshot.sessions).toEqual([
-        expect.objectContaining({ sessionId: "legacy-1" }),
-      ]);
-    } else {
-      throw new Error("Expected recovered sessions-index snapshot");
-    }
-  });
-
-  it("同 workspace 并发初始化按顺序执行，迁移后快照不会被较早的空种子赢走", async () => {
-    let releaseFirst!: (summaries: SessionSummary[]) => void;
-    let secondLoadStarted = false;
-    let loadCount = 0;
-    const stub: Stub = {
-      frames: [],
-      sessions: new Set(),
-      sessionWorkspace: new Map(),
-      stored: [],
-      loadStored: () => {
-        loadCount += 1;
-        if (loadCount === 1) {
-          return new Promise<SessionSummary[]>((resolve) => {
-            releaseFirst = resolve;
-          });
-        }
-        secondLoadStarted = true;
-        return [storedSummary("legacy-1")];
-      },
-    };
-    const gateway = makeGateway(stub, { withIndexHooks: true });
-
-    const first = gateway.subscribeSessionsIndex({
-      topic: "sessions-index/ws-1",
-      connectionId: "conn-first",
-      clientMode: "desktop-continuous",
-    });
-    const second = gateway.subscribeSessionsIndex({
-      topic: "sessions-index/ws-1",
-      connectionId: "conn-second",
-      clientMode: "desktop-continuous",
-      legacyTaskIds: ["legacy-1"],
-    });
-    expect(secondLoadStarted).toBe(false);
-
-    releaseFirst([]);
-    await first;
-    const migrated = await second;
-
-    expect(secondLoadStarted).toBe(true);
-    if (migrated.initialFrame?.payload.kind === "snapshot") {
-      expect(migrated.initialFrame.payload.snapshot.sessions).toEqual([
-        expect.objectContaining({ sessionId: "legacy-1" }),
-      ]);
-    } else {
-      throw new Error("Expected migrated sessions-index snapshot");
-    }
-  });
-
   it("异步冷种子未完成时 dispose：不得在销毁后重新注册 publisher 或完成订阅", async () => {
     let releaseLoad!: (summaries: SessionSummary[]) => void;
     const stub: Stub = {
@@ -517,9 +356,9 @@ describe("ConversationV4Gateway sessions-index 集成", () => {
     await expect(subscribing).rejects.toThrow("fault.gateway.disposed");
     const publishers = (
       gateway as unknown as {
-        indexPublishers: { get(workspaceId: string): unknown };
+        state: { indexPublishers: { get(workspaceId: string): unknown } };
       }
-    ).indexPublishers;
+    ).state.indexPublishers;
     expect(publishers.get("ws-1")).toBeUndefined();
     expect(indexFrames(stub)).toEqual([]);
   });

@@ -63,8 +63,7 @@ export async function prepareProtocolStartupStorage(options: {
   output: NodeJS.WritableStream;
 }): Promise<void> {
   const { createInterface } = await import("node:readline");
-  const { lingStoragePathReadySchema, classifyDatabaseStartupError } =
-    await import("@ling/shared");
+  const { lingStoragePathReadySchema, classifyDatabaseStartupError } = await import("@ling/shared");
   const lines = createInterface({ input: options.input });
   let timer: ReturnType<typeof setTimeout>;
   const acknowledgement = new Promise<boolean>((resolve, reject) => {
@@ -95,7 +94,6 @@ export async function prepareProtocolStartupStorage(options: {
   // 路径通知发送失败时也要消费已创建的等待 promise，避免未处理拒绝。
   void acknowledgement.catch(() => {});
   let store: SqliteSessionStore | undefined;
-  let failure: unknown;
   const write = (frame: unknown) =>
     new Promise<void>((resolve, reject) => {
       options.output.write(`${JSON.stringify(frame)}\n`, (error?: Error | null) =>
@@ -115,7 +113,6 @@ export async function prepareProtocolStartupStorage(options: {
     }
     await write({ method: "startup/storagePrepared", params: {} });
   } catch (error) {
-    failure = error;
     try {
       await write({
         method: "startup/storageState",
@@ -140,8 +137,8 @@ export async function prepareProtocolStartupStorage(options: {
     lines.close();
     try {
       store?.close();
-    } catch (error) {
-      if (!failure) throw error;
+    } catch {
+      // 成功路径已显式关闭，只有异常清理会走这里，不能覆盖首因。
     }
   }
 }

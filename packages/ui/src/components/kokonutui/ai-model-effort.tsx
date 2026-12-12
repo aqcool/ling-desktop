@@ -105,7 +105,7 @@ export function EffortTrack({
                   data-composer-thought-thumb=""
                   aria-hidden="true"
                   className={cn(
-                    "absolute inset-y-0 left-0 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.08)] ring-1 ring-black/5 transition-[translate,width] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none in-[.dark]:bg-zinc-700 in-[.dark]:ring-white/10",
+                    "absolute inset-y-0 left-0 rounded-full bg-card shadow-xs ring-1 ring-border transition-[translate,width] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
                     dragging && "duration-150",
                   )}
                   // Moved with translate, which skips layout, rather than left.

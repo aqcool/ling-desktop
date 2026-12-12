@@ -123,7 +123,6 @@ export const ProjectSidebar = memo(function ProjectSidebar(props: ProjectSidebar
     }),
     [props.isWebRemoteControl, props.workspacePath, props.workspaceIdentity, pin, openTaskFiles],
   );
-  const msg = (id: string) => intl.formatMessage({ id: `project.${id}` });
   const start = async (projectId?: string, hostId?: string, taskGroupId?: string | null) => {
     const activeTaskId = useLingSessionStore
       .getState()
@@ -230,7 +229,7 @@ export const ProjectSidebar = memo(function ProjectSidebar(props: ProjectSidebar
                 <div className="relative flex min-h-0 flex-1 flex-col">
                   <div ref={setGroupedSticky} />
                   <ScrollFadeViewport ref={scrollRef} className="overflow-x-hidden">
-                    <div className="flex flex-col gap-3 pb-3">
+                    <div className="flex flex-col gap-1 pb-3">
                       {homeOnlySwitcher ? (
                         <HomeOnlyWorkspaceRows switcher={homeOnlySwitcher} />
                       ) : view === "projects" ? (

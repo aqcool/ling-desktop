@@ -49,33 +49,13 @@ describe("PLUS composer context menu", () => {
     );
   });
 
-  it("PLUS05 offers Workflow after Goal in an empty draft and keeps it at the message start", async () => {
-    // 先等 CLI catalog（含内置命令 /workflow）送达，并断言 `/` 面板里 workflow 紧随 goal；
-    // + 菜单在打开瞬间快照 catalog，必须在 catalog 就绪后再打开。
+  it("PLUS05 omits the retired workflow from both command menus", async () => {
     await clearDraft("/");
-    await waitForV4SlashOption("slash:workflow");
-    const slashIds = await getV4SlashOptionIds();
-    expect(slashIds.indexOf("slash:workflow")).toBe(slashIds.indexOf("slash:goal") + 1);
+    await waitForV4SlashOption("slash:goal");
+    expect(await getV4SlashOptionIds()).not.toContain("slash:workflow");
     await clearDraft();
     await openMenu();
-    const workflow = `${panel} [data-option-id="add-workflow"]`;
-    await $(workflow).waitForDisplayed();
-    const addIds = await browser.execute(
-      (selector) =>
-        [...document.querySelectorAll(`${selector} [data-option-id^="add-"]`)].map((element) =>
-          element.getAttribute("data-option-id"),
-        ),
-      panel,
-    );
-    expect(addIds.indexOf("add-workflow")).toBe(addIds.indexOf("add-goal") + 1);
-    await $(workflow).click();
-    await $(panel).waitForDisplayed({ reverse: true });
-    await browser.keys("E2E_PLUS_MENU task");
-    await browser.waitUntil(
-      async () => (await getV4ComposerText()) === "/workflow E2E_PLUS_MENU task",
-    );
-    await openMenu();
-    expect(await $(workflow).isExisting()).toBe(false);
+    expect(await $(`${panel} [data-option-id="add-workflow"]`).isExisting()).toBe(false);
     await browser.keys("Escape");
     await $(panel).waitForDisplayed({ reverse: true });
   });

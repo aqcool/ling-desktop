@@ -10,10 +10,10 @@ import {
   type SessionId,
 } from "@ling/contracts";
 import {
-  createExploreSubagentPort,
+  createSubagentPort,
   readSubagentRunMetadata,
-  type ExploreSubagentPortOptions,
-  type ExploreSubagentRuntimeRequest,
+  type SubagentPortOptions,
+  type SubagentRuntimeRequest,
 } from "../src/subagent/runner.js";
 import { createRecordingSubagentSessionStore } from "./subagent-test-store.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
@@ -50,7 +50,7 @@ function sendRequest(agentId: string, sessionId: SessionId = PARENT_SESSION) {
 // 返回它的输出文件：真实运行里结算把它写进父 transcript 的 Agent part。
 async function leaveAgent(kind: "completed" | "failed" | "stopped" | "running", agentId: string) {
   const outputRootDir = await mkdtemp(join(tmpdir(), "ling-subagent-cold-resume-"));
-  const runExploreAgent: ExploreSubagentPortOptions["runExploreAgent"] = async (request, opts) => {
+  const runSubagent: SubagentPortOptions["runSubagent"] = async (request, opts) => {
     await request.onSessionReady?.();
     if (kind === "failed") throw new Error("Provider rate limited the request (HTTP 429)");
     if (kind === "completed") return { events: [], response: "Done.", traceId: "trace_done" };
@@ -59,12 +59,12 @@ async function leaveAgent(kind: "completed" | "failed" | "stopped" | "running", 
       opts?.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true }),
     );
   };
-  const port = createExploreSubagentPort({
+  const port = createSubagentPort({
     createAgentId: () => agentId,
     emitParentEvent: async () => {},
     enqueueParentTaskNotification: () => {},
     outputRootDir,
-    runExploreAgent,
+    runSubagent,
   });
   const run = {
     ...requestBase(`run_${agentId}`),
@@ -90,9 +90,9 @@ function nextPort(
   childUpdatedAt: number | "missing",
   { inTranscript = true }: { inTranscript?: boolean } = {},
 ) {
-  const resumed: ExploreSubagentRuntimeRequest[] = [];
+  const resumed: SubagentRuntimeRequest[] = [];
   const info = vi.fn();
-  const port = createExploreSubagentPort({
+  const port = createSubagentPort({
     emitParentEvent: async () => {},
     enqueueParentTaskNotification: () => {},
     findTranscriptAgentOutputFile: (agentId) =>
@@ -101,7 +101,7 @@ function nextPort(
     outputRootDir: join(tmpdir(), `ling-subagent-cold-resume-other-${crypto.randomUUID()}`),
     readChildSessionUpdatedAt: async () =>
       childUpdatedAt === "missing" ? undefined : childUpdatedAt,
-    runExploreAgent: async (request) => {
+    runSubagent: async (request) => {
       resumed.push(request);
       await request.onSessionReady?.();
       return { events: [], response: "Resumed findings.", traceId: "trace_cold_resumed" };

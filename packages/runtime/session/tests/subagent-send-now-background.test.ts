@@ -15,7 +15,7 @@ import {
   type SessionEventStorePort,
   type SessionId,
 } from "@ling/contracts";
-import { createExploreSubagentPort } from "../src/subagent/runner.js";
+import { createSubagentPort } from "../src/subagent/runner.js";
 import {
   InMemoryRuntimeTaskRegistry,
   isTerminalRuntimeTask,
@@ -27,11 +27,9 @@ import {
   executeWithTimeout,
 } from "../src/tool/executor/timeout.js";
 import type { ToolEntry, ToolExecutionContext } from "../src/tool/types.js";
-import type { OffPeakLifecycleEvent } from "../src/runtime/off-peak/lifecycle.js";
 import { USER_STOPPED_TOOL_RESULT_CONTENT } from "../src/runtime/methods/interrupt-marker.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
-import { createTestModelSelection } from "./test-model-selection.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
 
 // 立即发送抢占前台 Agent：只有前台等待中（child 运行中）才转后台，结果经 task-notification 送回；
@@ -57,13 +55,13 @@ describe("send-now preemption of foreground subagents", () => {
       const childGate = createDeferred<void>();
       const notifications: Array<{ text: string }> = [];
       let childSignal: AbortSignal | undefined;
-      const port = createExploreSubagentPort({
+      const port = createSubagentPort({
         createAgentId: () => "agent_send_now_background",
         emitParentEvent: async () => {},
         enqueueParentTaskNotification: (notification) => {
           notifications.push(notification);
         },
-        runExploreAgent: async (request, options) => {
+        runSubagent: async (request, options) => {
           childSignal = options?.signal;
           await request.onSessionReady?.();
           childReady.resolve();
@@ -140,10 +138,10 @@ describe("send-now preemption of foreground subagents", () => {
       const preemption = createExecutorPreemption(parent.signal);
       const childStarted = createDeferred<void>();
       let childSignal: AbortSignal | undefined;
-      const port = createExploreSubagentPort({
+      const port = createSubagentPort({
         createAgentId: () => "agent_preempted_during_startup",
         emitParentEvent: async () => {},
-        runExploreAgent: async (_request, options) => {
+        runSubagent: async (_request, options) => {
           childSignal = options?.signal;
           childStarted.resolve();
           // 启动阶段永不就绪：只有取消才能结束这次 Agent 调用。
@@ -204,14 +202,14 @@ describe("send-now preemption of foreground subagents", () => {
         const registry = new BeforeTerminalRegistry(() => {
           parent.abort(createInputPreemptionAbortReason(SEND_NOW_REASON));
         });
-        const port = createExploreSubagentPort({
+        const port = createSubagentPort({
           createAgentId: () => agentId,
           emitParentEvent: async () => {},
           enqueueParentTaskNotification: (notification) => {
             notifications.push(notification);
           },
           runtimeTaskRegistry: registry,
-          runExploreAgent: async (request) => {
+          runSubagent: async (request) => {
             await request.onSessionReady?.();
             if (fail) throw new Error("provider failed before send-now");
             return { events: [], response: "finished before send-now", traceId: "trace_child" };
@@ -239,11 +237,11 @@ describe("send-now preemption of foreground subagents", () => {
       const parent = new AbortController();
       const preemption = createExecutorPreemption(parent.signal);
       const childReady = createDeferred<void>();
-      const port = createExploreSubagentPort({
+      const port = createSubagentPort({
         createAgentId: () => "agent_stopped_before_send_now",
         emitParentEvent: async () => {},
         enqueueParentTaskNotification: () => {},
-        runExploreAgent: async (request, options) => {
+        runSubagent: async (request, options) => {
           await request.onSessionReady?.();
           childReady.resolve();
           await new Promise<void>((resolve) => {
@@ -291,7 +289,7 @@ describe("send-now preemption of foreground subagents", () => {
         const notifications: Array<{ text: string }> = [];
         const agentId = `agent_moved_then_${outcome}`;
         const registry = new CompletionFirstRegistry();
-        const port = createExploreSubagentPort({
+        const port = createSubagentPort({
           createAgentId: () => agentId,
           emitParentEvent: async () => {},
           enqueueParentTaskNotification: (notification) => {
@@ -299,7 +297,7 @@ describe("send-now preemption of foreground subagents", () => {
           },
           // 模拟同一轮微任务里 child 的结果先被 race 选中：转后台请求的等待永不先返回。
           runtimeTaskRegistry: registry,
-          runExploreAgent: async (request) => {
+          runSubagent: async (request) => {
             await request.onSessionReady?.();
             childReady.resolve();
             await childGate.promise;
@@ -342,7 +340,7 @@ describe("send-now preemption of foreground subagents", () => {
       const notifications: Array<{ text: string }> = [];
       const agentId = "agent_moved_then_timed_out";
       const registry = new CompletionFirstRegistry();
-      const port = createExploreSubagentPort({
+      const port = createSubagentPort({
         createAgentId: () => agentId,
         emitParentEvent: async () => {},
         enqueueParentTaskNotification: (notification) => {
@@ -350,7 +348,7 @@ describe("send-now preemption of foreground subagents", () => {
         },
         inactivityTimeoutMs: INACTIVITY_TIMEOUT_MS,
         runtimeTaskRegistry: registry,
-        runExploreAgent: async (request) => {
+        runSubagent: async (request) => {
           await request.onSessionReady?.();
           childReady.resolve();
           // child 不响应取消，用例结束前一直不返回：只有按已知错误收尾才会有通知。
@@ -669,125 +667,6 @@ describe("send-now preemption of foreground subagents", () => {
       );
       expect(harness.childCallCount()).toBe(2);
     });
-
-    it("send-now in an off-peak run moves the foreground agent, and the off-peak run ends after it", async () => {
-      const lifecycleEvents: OffPeakLifecycleEvent[] = [];
-      const registry = new InMemoryRuntimeTaskRegistry();
-      const childGate = createDeferred<void>();
-      const childStarts: Array<{ providerId: string; signal?: AbortSignal }> = [];
-      const mainRequests: Array<{ providerId: string; messages: string }> = [];
-      const usage = { inputTokens: 1, outputTokens: 1, totalTokens: 2 };
-      const runtime = createTestAgentRuntime(
-        createSessionId("send-now-off-peak"),
-        {
-          mode: "yolo",
-          modelSelection: createTestModelSelection("user/normal"),
-          titleGeneration: { enabled: false },
-          workingDirectory: "/workspace/project",
-          // 这些用例按前台 Agent 写成，关闭「Agent 总在后台」开关（07-subagent.md「Ling 当前实现」）。
-          subagents: { alwaysBackground: false },
-        },
-        {
-          runtimeTaskRegistry: registry,
-          eventStore: createTestSessionEventStore(),
-          onOffPeakLifecycleEvent: (event) => lifecycleEvents.push(event),
-          modelFactory: createTestModelFactory({
-            async generateText(request, observation) {
-              const providerId = String(observation.model.providerId);
-              if (observation.invocationContext?.metadata?.querySource === "subagent") {
-                childStarts.push({ providerId, signal: request.abortSignal });
-                await childGate.promise;
-                return { text: "off-peak child result", finishReason: "stop", usage };
-              }
-              mainRequests.push({ providerId, messages: JSON.stringify(request.messages) });
-              if (mainRequests.length > 1)
-                return { text: "parent reply", finishReason: "stop", usage };
-              return {
-                text: "",
-                finishReason: "tool-calls",
-                usage,
-                toolCalls: [
-                  {
-                    id: "call_off_peak_agent",
-                    name: "Agent",
-                    input: {
-                      description: "Off-peak child",
-                      prompt: "Work slowly.",
-                      subagent_type: "general-purpose",
-                    },
-                  },
-                ],
-              };
-            },
-          }),
-        },
-      );
-      onTestFinished(async () => {
-        childGate.resolve();
-        await runtime.close();
-      });
-
-      const offPeakTurn = runtime.executeTurn("idle work", undefined, {
-        offPeakTaskId: "idle-task",
-        intent: {
-          sourceCommandId: "idle-input",
-          kind: "sendText",
-          modelSelection: createTestModelSelection("idle/model"),
-        } as never,
-        modelExecution: {
-          selectionScope: "execution",
-          offPeak: { executionId: "off-peak-run", ticketId: "one", providerErrorCode: "3102" },
-          requestDependencies: {
-            requestAuth: { source: { resolve: async () => ({ headers: { ticket: "one" } }) } },
-          },
-        },
-      });
-      await waitForCondition(() => childStarts.length === 1);
-
-      runtime.stopActiveForegroundExecution({
-        preserveQueueAutoDrainOnCancel: true,
-        reason: SEND_NOW_REASON,
-      });
-      await expect(offPeakTurn).rejects.toMatchObject({ type: CoreErrorType.TurnCancelled });
-      // 闲时运行允许后台：Agent 转后台，child 继续用闲时模型运行，算作这次闲时运行的后台工作。
-      expect(childStarts[0]?.providerId).toBe("idle");
-      expect(childStarts[0]?.signal?.aborted).toBe(false);
-      expect(Object.values(registry.all())).toEqual([
-        expect.objectContaining({
-          isBackgrounded: true,
-          offPeakExecutionId: "off-peak-run",
-          status: "running",
-        }),
-      ]);
-
-      // 立即发送的消息由用户接管，改用用户模型；child 还在运行，闲时运行不结束。
-      await runtime.executeTurn("send this now", undefined, {
-        intent: {
-          sourceCommandId: "user-input",
-          kind: "sendText",
-          admissionSeq: 2,
-          modelSelection: createTestModelSelection("paid/new"),
-        } as never,
-      });
-      expect(mainRequests[1]?.providerId).toBe("paid");
-      expect(mainRequests[1]?.messages).toContain(ASYNC_LAUNCHED_TEXT);
-      expect(lifecycleEvents.some((event) => event.type === "completed")).toBe(false);
-
-      // child 跑完：结果经 task-notification 回到父模型，闲时运行随后只结束一次。
-      childGate.resolve();
-      await waitForCondition(
-        () => lifecycleEvents.some((event) => event.type === "completed"),
-        3000,
-      );
-      expect(lifecycleEvents.filter((event) => event.type === "completed")).toHaveLength(1);
-      expect(
-        mainRequests.some(
-          (request) =>
-            request.messages.includes("<task-notification>") &&
-            request.messages.includes("off-peak child result"),
-        ),
-      ).toBe(true);
-    });
   });
 
   it("marks only send-now stops with the input preemption reason", () => {
@@ -1024,10 +903,10 @@ function createRuntimeHarness(options: RuntimeHarnessOptions) {
 function createGatedPort(agentId: string) {
   const childReady = createDeferred<void>();
   let signal: AbortSignal | undefined;
-  const port = createExploreSubagentPort({
+  const port = createSubagentPort({
     createAgentId: () => agentId,
     emitParentEvent: async () => {},
-    runExploreAgent: async (request, options) => {
+    runSubagent: async (request, options) => {
       signal = options?.signal;
       await request.onSessionReady?.();
       childReady.resolve();

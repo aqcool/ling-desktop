@@ -2,8 +2,8 @@ import { useMemo } from "react";
 import type { AssistantTextRow, TurnHeaderRow } from "@ling/shared/ling-protocol-v4";
 import { AssistantPreviewCards } from "@/AssistantPreviewCards.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
-import { ConversationFileSummaryPanel } from "@/v4/ConversationFileSummaryPanel.js";
-import { useAssistantPreviewCardsForAssistantTextRow } from "@/v4/useAssistantPreviewCardsForRow.js";
+import { ConversationFileSummaryPanel } from "@/conversation/ConversationFileSummaryPanel.js";
+import { useAssistantPreviewCardsForAssistantTextRow } from "@/conversation/useAssistantPreviewCardsForRow.js";
 
 export function FileSummaryFixture({
   path,

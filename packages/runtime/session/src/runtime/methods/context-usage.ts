@@ -30,7 +30,7 @@ import type {
   ContextUsageSkillDetail,
   ContextUsageMessageRoleBreakdown,
 } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { currentSkillCatalog } from "./context.js";
 
 type ContextUsageBreakdownSource = ContextUsageCategory["source"];
@@ -78,7 +78,7 @@ const CONTEXT_USAGE_BREAKDOWN_SOURCES = new Set<ContextUsageBreakdownSource>([
 ]);
 
 export function logContextUsageSnapshot(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: RunModelTextRequestOptions,
   snapshot: Record<string, unknown> = this.buildContextUsageSnapshot(options),
 ): void {
@@ -92,7 +92,7 @@ export function logContextUsageSnapshot(
 }
 
 export function logModelRequestSteeringContext(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     activeTurn?: ActiveTurnSteeringState;
     drained?: DrainedPendingInputDiagnostics;
@@ -133,7 +133,7 @@ export function logModelRequestSteeringContext(
 }
 
 export function buildModelMessageTailDiagnostics(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   messages: ModelInputMessage[],
   limit = 8,
 ): Array<Record<string, unknown>> {
@@ -152,7 +152,7 @@ export function buildModelMessageTailDiagnostics(
 }
 
 export function buildContextUsageSnapshot(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: RunModelTextRequestOptions,
 ): ContextUsageSnapshot {
   const contextSections = this.latestContextBuildResult?.sections ?? [];
@@ -227,7 +227,7 @@ export function buildContextUsageSnapshot(
 
 /** 调试日志的贡献者：细类别条目按所属粗类别分组。只进 debug 日志，不是稳定 API。 */
 function compositionContributors(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   composition: ContextCompositionBreakdown,
   source: ContextUsageCategory["source"],
 ): ContextUsageContributor[] {
@@ -267,7 +267,7 @@ export function buildContextUsageBreakdownFromSnapshot(
 }
 
 export function buildContextUsageCategory(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   name: ContextUsageCategory["name"],
   source: ContextUsageCategory["source"],
   metric: ContextUsageMetric,
@@ -301,7 +301,7 @@ function nonNegativeInteger(value: unknown): number | undefined {
 }
 
 export function buildToolUsageDetail(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   tool: ModelToolContract,
 ): ContextUsageToolDetail {
   const content = stringifyForEstimation({
@@ -327,7 +327,7 @@ export function buildToolUsageDetail(
   };
 }
 
-export function buildSkillUsageDetails(this: AgentRuntimeInternal): ContextUsageSkillDetail[] {
+export function buildSkillUsageDetails(this: SessionContext): ContextUsageSkillDetail[] {
   return (currentSkillCatalog(this)?.skills ?? []).map((skill) => {
     const content = [
       skill.name,
@@ -350,7 +350,7 @@ export function buildSkillUsageDetails(this: AgentRuntimeInternal): ContextUsage
 }
 
 export function buildMessageRoleBreakdown(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   messages: RunModelTextRequestOptions["messages"],
 ): ContextUsageMessageRoleBreakdown[] {
   const byRole = new Map<string, { chars: number; count: number; tokens: number }>();
@@ -377,7 +377,7 @@ export function buildMessageRoleBreakdown(
 }
 
 export function estimatedMetric(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   content: string,
   confidence: ContextUsageConfidence,
 ): ContextUsageMetric {
@@ -385,7 +385,7 @@ export function estimatedMetric(
 }
 
 export function estimatedMetricFromKnown(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   chars: number,
   tokens: number,
   confidence: ContextUsageConfidence,
@@ -400,7 +400,7 @@ export function estimatedMetricFromKnown(
 }
 
 export function sumMetrics(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   values: Array<Pick<ContextUsageMetric, "chars" | "tokens">>,
   confidence: ContextUsageConfidence,
 ): ContextUsageMetric {

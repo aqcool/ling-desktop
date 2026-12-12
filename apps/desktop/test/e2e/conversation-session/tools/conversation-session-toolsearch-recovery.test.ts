@@ -1,19 +1,13 @@
-import { DatabaseSync } from "node:sqlite";
+import { piMessages } from "#e2e/helpers/pi-history";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { createToolSearchCliFixture } from "#e2e/helpers/toolsearch-cli-process";
 import { TOOLSEARCH_CALL_ID, toolSearchBlocks } from "#e2e/helpers/toolsearch-provider";
 import { contentText, resultFor } from "#e2e/helpers/toolsearch-feedback";
 
-interface StoredPart {
-  id: string;
-  session_id: string;
-  data: string;
-}
-
-describe("ToolSearch 冷恢复异常与当前权限（真实 CLI / SQLite）", () => {
-  for (const metadata of ["legacy", "corrupt"] as const) {
-    it(`TS05: ${metadata} metadata 沿旧文本路径恢复，不伪造发现`, async function () {
+describe("ToolSearch 冷恢复异常与当前权限（真实 CLI / Pi）", () => {
+  for (const metadata of ["missing", "corrupt"] as const) {
+    it(`TS05: ${metadata} metadata 不伪造发现`, async function () {
       this.timeout(90_000);
       const fixture = await createToolSearchCliFixture("conversation-session-toolsearch-recovery");
       try {
@@ -25,22 +19,19 @@ describe("ToolSearch 冷恢复异常与当前权限（真实 CLI / SQLite）", (
         ]).done;
         expect(run.code).toBe(0);
         const { sessionId } = JSON.parse(run.stdout) as { sessionId: string };
-        const db = new DatabaseSync(join(fixture.root, "session.sqlite"));
-        try {
-          const row = db
-            .prepare("select id, data from part where json_extract(data, '$.callID') = ?")
-            .get(TOOLSEARCH_CALL_ID) as unknown as StoredPart;
-          expect(row).toBeDefined();
-          const part = JSON.parse(row.data);
-          expect(part.state.metadata.modelContent).toEqual([
-            { type: "tool_reference", toolName: "TodoRead" },
-          ]);
-          if (metadata === "legacy") delete part.state.metadata.modelContent;
-          else part.state.metadata.modelContent = [{ type: "tool_reference", toolName: 7 }];
-          db.prepare("update part set data = ? where id = ?").run(JSON.stringify(part), row.id);
-        } finally {
-          db.close();
-        }
+        const path = join(fixture.root, "session.sqlite");
+        const messages = await piMessages(path, sessionId);
+        const part = messages
+          .flatMap((row) => row.parts)
+          .find((p) => p.callID === TOOLSEARCH_CALL_ID);
+        if (!part) throw new Error("Missing ToolSearch part");
+        const state = part.state as { metadata: { modelContent?: unknown } };
+        expect(state.metadata.modelContent).toEqual([
+          { type: "tool_reference", toolName: "TodoRead" },
+        ]);
+        if (metadata === "missing") delete state.metadata.modelContent;
+        else state.metadata.modelContent = [{ type: "tool_reference", toolName: 7 }];
+        await piMessages(path, sessionId, messages, true);
         const start = fixture.requests.length;
         const cold = await fixture.start([
           "--toolsearch-mode",

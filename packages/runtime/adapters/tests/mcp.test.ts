@@ -205,6 +205,19 @@ async function observePromiseWithin<T>(
 }
 
 describe("createMcpAdapter", () => {
+  it("关闭一个适配器不影响其他实例的连接快照", async () => {
+    const first = createMcpAdapter();
+    const second = createMcpAdapter();
+    try {
+      await second.connectServer("fixture", { type: "http", url: "https://mcp.example.test/mcp" });
+      expect(first.getToolSnapshot()).not.toHaveProperty("fixture");
+      await first.close();
+      expect(second.getToolSnapshot()).toHaveProperty("fixture");
+    } finally {
+      await second.close();
+    }
+  });
+
   beforeEach(() => {
     capturedClientInfo.length = 0;
     capturedHttpOptions.length = 0;

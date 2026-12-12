@@ -29,7 +29,7 @@ try {
   const messages = await store.messages({ sessionID: SURVIVOR_ID });
   assert.equal(messages.length, 1);
   assert.equal(messages[0]?.parts[0]?.type, "text");
-  assert.equal((messages[0]?.parts[0] as { text: string }).text, HISTORY_MARKER);
+  assert.equal((messages[0]?.parts[0] as { text: string })?.text, HISTORY_MARKER);
   process.stdout.write(
     JSON.stringify({ pid: process.pid, sessionId: SURVIVOR_ID, marker: HISTORY_MARKER }),
   );

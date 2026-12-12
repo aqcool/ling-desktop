@@ -18,12 +18,12 @@ const fixture = `
 import { useState } from "react";
 import { AgentToolCallBlock } from "@/ToolCallBlocks/renderers/agent.js";
 import { ToolPresentationCapabilitiesProvider } from "@/ToolCallBlocks/presentationCapabilities.js";
-import { V4ConversationContext } from "@/v4/V4ConversationContext.js";
+import { ConversationContext } from "@/conversation/ConversationContext.js";
 import { useWorkflowRunJournalSummaries } from "@/hooks/useWorkflowRunJournalSummaries.js";
 import { subagentProjectionStateSchema } from "@ling/shared/ling-protocol-v4";
 import { createRoot } from "react-dom/client";
 import { LingIntlProvider } from "@/i18n/IntlProvider.js";
-import { ComposerStatusRow, StatusCapsule, ConversationStatusPanel } from "@/v4/ConversationStatusPanel.js";
+import { ComposerStatusRow, StatusCapsule, ConversationStatusPanel } from "@/conversation/ConversationStatusPanel.js";
 import { GitStatusRepositoryContext } from "@/hooks/useGitRepository.js";
 import { ChatErrorBanner } from "@/ChatErrorBanner.js";
 import { TooltipProvider } from "@/components/ui/tooltip.js";
@@ -46,7 +46,7 @@ function Fixture() {
  const [newTerminal, setNewTerminal] = useState(false);
  const [terminalRunning, setTerminalRunning] = useState(false);
  const real = query.has("real");
- if(query.has("journalQuery")) return <V4ConversationContext.Provider value={queryContext}><QueryProbe/></V4ConversationContext.Provider>;
+ if(query.has("journalQuery")) return <ConversationContext.Provider value={queryContext}><QueryProbe/></ConversationContext.Provider>;
  return <LingIntlProvider initialLocale={query.get("locale")}>
   <ToolPresentationCapabilitiesProvider value={query.has("configuredColor") ? {agentColor:()=>"blue"} : {}}><TooltipProvider><main className="h-screen bg-background text-foreground p-3">
    <button data-testid="outside">Outside</button><button data-testid="toggle" onClick={()=>setTodoVisible(v=>!v)}>Toggle</button><output>{result}</output>

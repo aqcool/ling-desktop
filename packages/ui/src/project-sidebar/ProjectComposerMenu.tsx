@@ -15,17 +15,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu.js";
 import { InputGroup, InputGroupAddon } from "@/components/ui/input-group.js";
-import {
-  ChevronDownIcon,
-  Cloud,
-  FolderPlus,
-  MessageCircle,
-  Plus,
-  SearchIcon,
-  X,
-} from "lucide-react";
+import { ChevronDownIcon, Cloud, FolderPlus, MessageCircle, SearchIcon, X } from "lucide-react";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
-import { useRemoteConnectionEntryVisibility } from "@/hooks/useRemoteConnectionEntryVisibility.js";
 import { cn } from "@/components/lib/utils.js";
 import { logger } from "@/logger.js";
 import { buildServerRemoteWorkspaceIdentity } from "@ling/shared";
@@ -38,8 +29,6 @@ import {
 
 import type { ProjectSidebarProps, RemoteProjectHost } from "@/project-sidebar/contract.js";
 import { remoteHostIdFromWorkspaceIdentity } from "@/project-sidebar/contract.js";
-import { ControlHintTooltip } from "@/ControlHintTooltip.js";
-import { ProjectEditor } from "@/project-sidebar/ProjectEditor.js";
 import { ProjectCreation } from "@/project-sidebar/ProjectCreation.js";
 import { ProjectFolderIcon } from "@/project-sidebar/ProjectFolderIcon.js";
 import { projectKey, projectSourceServerId } from "@/project-sidebar/view.js";
@@ -59,7 +48,6 @@ export function ProjectComposerMenu({
   containerClassName,
   triggerClassName,
   triggerIndicator,
-  showEditProject = false,
   children,
 }: {
   workspacePath: string;
@@ -80,18 +68,13 @@ export function ProjectComposerMenu({
   triggerClassName?: string;
   /** 调用方局部替换尾部 indicator；普通会话继续使用默认 Lucide chevron。 */
   triggerIndicator?: ReactNode;
-  /** 聊天头部启用当前项目编辑，其他项目选择器保持原有入口。 */
-  showEditProject?: boolean;
-  /** 分支等控件位于项目选择器与编辑按钮之间。 */
   children?: ReactNode;
 }) {
   const { intl } = useLingIntl();
   const [workspaceSearchQuery, setWorkspaceSearchQuery] = useState("");
-  const showRemoteConnectionEntry = useRemoteConnectionEntryVisibility();
   // Bugfix: Web 普通模式没有完整远程 workspace 会话链路，不能只依赖全局 feature visibility。
   // 这里叠加壳层能力开关，确保本地 Web 模式的空态菜单不会露出必然失败的远程连接入口。
-  const canUseRemoteWorkspace =
-    allowRemoteWorkspace && showRemoteConnectionEntry && Boolean(onOpenRemoteWorkspace);
+  const canUseRemoteWorkspace = allowRemoteWorkspace && Boolean(onOpenRemoteWorkspace);
   const {
     allProjects,
     projects,
@@ -105,9 +88,7 @@ export function ProjectComposerMenu({
   } = useProjectSelectionDirectory();
   const workspaceKey = workspaceIdentity?.trim() || workspacePath;
   const projectId = useLingSessionStore((state) => state.workspaces[workspaceKey]?.draftProjectId);
-  const activeTaskId = useLingSessionStore(
-    (state) => state.workspaces[workspaceKey]?.activeTaskId,
-  );
+  const activeTaskId = useLingSessionStore((state) => state.workspaces[workspaceKey]?.activeTaskId);
   const createProjectTask: ProjectSidebarProps["onCreateTask"] = (request) =>
     onCreateTask(
       typeof request === "object"
@@ -156,7 +137,6 @@ export function ProjectComposerMenu({
     setReturnFocus((version) => version + 1);
   };
   const [creating, setCreating] = useState(false);
-  const [editingChat, setEditingChat] = useState<typeof chat | null>(null);
   const [returnFocus, setReturnFocus] = useState(0);
   // 旧连接弹窗在被动 effect 中释放焦点锁；layout 阶段聚焦会被拉回即将卸载的按钮。
   // 同轮清理结束后恢复原菜单焦点，不依赖延时，也不移动聊天草稿。
@@ -260,12 +240,6 @@ export function ProjectComposerMenu({
       project.id === projectId &&
       (hostId ? project.hostId === hostId : !availability.get(projectKey(project))?.entryId),
   );
-  const canEditProject =
-    showEditProject &&
-    currentProject &&
-    !currentProject.legacySingleRoot &&
-    (availability.get(projectKey(currentProject))?.online ?? true) &&
-    Boolean(service);
   const isConversationWorkspace = !currentProject;
   const canDetachProject =
     !hostId &&
@@ -415,12 +389,12 @@ export function ProjectComposerMenu({
                           hostId: project.hostId,
                         });
                         createProjectTask({
-                              projectId: project.id,
-                              ...(compactForRemoteControl ||
-                              directory.hosts.some((host) => host.id === project.hostId)
-                                ? { hostId: project.hostId }
-                                : {}),
-                            });
+                          projectId: project.id,
+                          ...(compactForRemoteControl ||
+                          directory.hosts.some((host) => host.id === project.hostId)
+                            ? { hostId: project.hostId }
+                            : {}),
+                        });
                       }}
                     >
                       {isRemoteWorkspace ? (
@@ -492,9 +466,7 @@ export function ProjectComposerMenu({
               <DropdownMenuCheckboxItem
                 data-testid={TID_COMPOSER_WORK_OUTSIDE_PROJECT}
                 checked={isConversationWorkspace}
-                onSelect={() =>
-                  void Promise.resolve(onSelectConversationWorkspace())
-                }
+                onSelect={() => void Promise.resolve(onSelectConversationWorkspace())}
               >
                 <MessageCircle className="size-4 text-foreground-subtle" />
                 <span>{intl.formatMessage({ id: "chat.empty.workOutsideProject" })}</span>
@@ -555,36 +527,6 @@ export function ProjectComposerMenu({
     <>
       {menu}
       {children}
-      {canEditProject ? (
-        <ControlHintTooltip title={intl.formatMessage({ id: "project.edit" })}>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="rounded-full text-foreground-subtle"
-            aria-label={intl.formatMessage({ id: "project.edit" })}
-            data-testid="composer-edit-project"
-            onClick={() => setEditingChat(chat)}
-          >
-            <Plus className="size-4" />
-          </Button>
-        </ControlHintTooltip>
-      ) : null}
-      {/* 项目身份沿用菜单；聊天切换使旧编辑器失效，避免同 cwd 的项目被误编辑。 */}
-      {editingChat === chat && canEditProject && currentProject && service ? (
-        <ProjectEditor
-          key={projectKey(currentProject)}
-          project={currentProject}
-          host={directory.hosts.find((host) => host.id === currentProject.hostId)}
-          projects={allProjects.filter(
-            (project) => !availability.get(projectKey(project))?.entryId,
-          )}
-          service={service}
-          onClose={() => setEditingChat(null)}
-          onSaved={refresh}
-          onDeleted={refresh}
-        />
-      ) : null}
     </>
   );
 }

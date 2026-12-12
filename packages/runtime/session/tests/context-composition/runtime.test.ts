@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createSessionId, type ModelRequest } from "@ling/contracts";
 import { contextCompositionSchema } from "@ling/shared/ling-protocol-v4";
 import { countContextPrefixMessages } from "../../src/agent/message-history.js";
-import type { AgentRuntimeInternal } from "../../src/runtime/internal.js";
+import type { SessionContext } from "../../src/runtime/internal.js";
 import type { ContextCompositionChangeReason } from "../../src/runtime/context-composition/index.js";
 import { createTestAgentRuntime } from "../test-agent-runtime.js";
 import { createTestSessionEventStore } from "../test-event-store.js";
@@ -46,7 +46,7 @@ function fixture() {
       }),
     },
   );
-  const internal = runtime as unknown as AgentRuntimeInternal;
+  const internal = runtime as unknown as SessionContext;
   const conversationEntries = () => {
     const entries = internal.messageHistory.borrowReadOnlyRuntimeEntries();
     return entries.slice(countContextPrefixMessages(entries));

@@ -696,11 +696,7 @@ function inputSideTokensFromStoredUsage(row: {
 }
 
 function taskUsageInputBaselineSource(querySource: string): string | undefined {
-  if (
-    querySource === "main_turn" ||
-    querySource === "subagent" ||
-    querySource === "workflow_child"
-  ) {
+  if (querySource === "main_turn" || querySource === "subagent") {
     return querySource;
   }
   return undefined;

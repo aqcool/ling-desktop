@@ -16,7 +16,11 @@ import {
 import { AccountRequestRetry } from "./account-request-retry.js";
 import { classifyModelFailure } from "./failure-classifier.js";
 import { admitAttempt, type AttemptAdmission } from "./request-admission.js";
-import { retryBudgetAllows, retryBudgetMaxAttempts } from "./retry-budget.js";
+import {
+  isUnboundedRetryBudget,
+  retryBudgetAllows,
+  retryBudgetMaxAttempts,
+} from "./retry-budget.js";
 import type { ResolvedPiModelRetryOptions } from "./retry-policy.js";
 import {
   calculateRetryDelay,
@@ -58,10 +62,19 @@ export function prepareNativeRequest(input: {
     transport: ModelTransportKind.Sse,
     maxAttempts: retryBudgetMaxAttempts(request.modelRetryBudget, retry.maxAttempts),
   });
+  const managed = Boolean(
+    request.modelRequestAdmission ||
+    request.refreshRuntimeHeadersBeforeAttempt ||
+    resolved.accountAccess ||
+    isUnboundedRetryBudget(request.modelRetryBudget),
+  );
+  const providerRetries = managed ? 0 : Math.max(0, retry.maxAttempts - 1);
   let count = 0;
   let emptyResponses = 0;
   let repairs = 0;
   return {
+    providerRetries,
+    maxRetryDelayMs: retry.maxDelayMs,
     maxTokens: input.maxTokens,
     attempt(signal) {
       const attempt = ++count;
@@ -169,7 +182,8 @@ export function prepareNativeRequest(input: {
             (!empty || ++emptyResponses <= EMPTY_COMPLETION_MAX_RETRIES) &&
             (repair ||
               refresh ||
-              (transient &&
+              ((managed || empty) &&
+                transient &&
                 retryBudgetAllows(
                   request.modelRetryBudget,
                   attempt - auth.extraAttempts - repairs,

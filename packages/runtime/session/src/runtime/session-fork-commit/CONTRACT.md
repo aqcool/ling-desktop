@@ -11,7 +11,7 @@
   → parent fork event（提交后 best effort）→ 以 store 返回 child ID 报告结果
 ```
 
-- 唯一 owner 仍是调用该方法的 AgentRuntime，模块不创建 runtime、队列、registry 或幂等账本。
+- 唯一 owner 仍是调用该方法的 SessionCoordinator，模块不创建 runtime、队列、registry 或幂等账本。
 - atomic stable、compact-edit 继续使用 `commitForkBundle`；selection-side 使用 `commitForkFromSource`，在同一事务内读取轻量元数据并调用同步规划器，正文通过 SQLite 批量复制；三者共享同一 bundle 校验与提交实现；legacy child-only 持久化仍留在旧入口，不经过原子模块。
 - stable fork 继承原固定边界的模型、权限模式和 Goal 快照；selection side chat 不复制 Goal 运行态。Highspeed 临时模型不变成 child 常驻选型。
 - App control 命令前缀只施加额外限制：同一待提交 bundle 含会话权限规则、非 build 权限模式或 Plan 状态时抛出带 `guard.appControlForkPermissionUnsafe` 的错误，不提交 child。它不提供身份或权限，也不改变普通 UI fork 合同。检查到提交之间无额外 await，不先检查再从另一份历史复制权限。

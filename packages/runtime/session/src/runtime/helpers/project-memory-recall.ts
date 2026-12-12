@@ -1,4 +1,4 @@
-import type {  Model } from "@ling/contracts";
+import type { Model } from "@ling/contracts";
 import type { TraceContext } from "../deps.js";
 import {
   canStartMemoryRecall,
@@ -22,7 +22,7 @@ import {
   setReadFileStateEntry,
 } from "../../tool/read-file-state.js";
 import type { ProjectMemoryRetrievalBranch } from "../../memory/project-memory-retrieval-branch.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { createRefreshRuntimeHeadersBeforeModelAttempt } from "../methods/model-runtime-headers.js";
 import { withModelInvocationContext } from "../methods/runtime-model.js";
 import {
@@ -44,7 +44,7 @@ export interface ProjectMemoryRecallPrefetch {
 }
 
 export function startProjectMemoryRecallPrefetch(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: { model: Model; traceContext: TraceContext; turnAbortSignal: AbortSignal },
   retrievalBranch: ProjectMemoryRetrievalBranch,
 ): void {
@@ -97,7 +97,7 @@ export function startProjectMemoryRecallPrefetch(
 }
 
 export function consumeSettledProjectMemoryRecall(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   retrievalBranch: ProjectMemoryRetrievalBranch,
 ): RuntimeMessageEntry | undefined {
   if (retrievalBranch !== "semantic-recall") return undefined;
@@ -138,7 +138,7 @@ export function consumeSettledProjectMemoryRecall(
   return entry;
 }
 
-export function disposeProjectMemoryRecallPrefetch(runtime: AgentRuntimeInternal): void {
+export function disposeProjectMemoryRecallPrefetch(runtime: SessionContext): void {
   const prefetch = runtime.memoryRecallPrefetch;
   if (!prefetch) return;
   runtime.memoryRecallPrefetch = undefined;
@@ -148,13 +148,13 @@ export function disposeProjectMemoryRecallPrefetch(runtime: AgentRuntimeInternal
   }
 }
 
-export function resetProjectMemoryRecall(runtime: AgentRuntimeInternal): void {
+export function resetProjectMemoryRecall(runtime: SessionContext): void {
   disposeProjectMemoryRecallPrefetch(runtime);
   runtime.memoryRecallState = createMemoryRecallState();
 }
 
 export function invalidateProjectMemoryRecallPaths(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   paths: readonly string[],
 ): void {
   if (paths.length === 0) return;
@@ -175,7 +175,7 @@ export function invalidateProjectMemoryRecallPaths(
 }
 
 async function prefetchProjectMemories(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: {
     abortSignal: AbortSignal;
     model: Model;
@@ -187,7 +187,6 @@ async function prefetchProjectMemories(
     traceContext: TraceContext;
   },
 ): Promise<PrefetchedMemory[]> {
-
   const fileSystem = runtime.fileSystemPort!;
   const manifest = await getMemoryRecallManifest({
     fileSystem,
@@ -224,15 +223,7 @@ async function prefetchProjectMemories(
   });
 }
 
-function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === "AbortError";
-}
-
-function selectorModel(
-  model: Model,
-  runtime: AgentRuntimeInternal,
-  traceContext: TraceContext,
-): Model {
+function selectorModel(model: Model, runtime: SessionContext, traceContext: TraceContext): Model {
   return withModelInvocationContext(model, (request) => ({
     metadata: { querySource: "project_memory_recall" },
     modelCall: { operation: "project_memory_recall" },

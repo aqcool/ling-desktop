@@ -1,13 +1,13 @@
 import { createMessageId, type TraceContext } from "@ling/contracts";
 import type { RuntimeAttachmentEntry, RuntimeMessageEntry } from "../../agent/message-history.js";
 import { collectAgentListingAttachment } from "../../subagent/listing.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { resolveRuntimeEmbeddedSearchEnabled } from "../methods/embedded-search-branch.js";
 import { commitTurnRequestEntries } from "../methods/turn-output-token-continuation.js";
 import type { TurnRequestState } from "../methods/turn-loop-state.js";
 
 export function collectRuntimeAgentListing(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   entries: readonly RuntimeMessageEntry[],
   tools: readonly { name: string }[],
 ): RuntimeAttachmentEntry | undefined {
@@ -21,7 +21,7 @@ export function collectRuntimeAgentListing(
 }
 
 export async function appendRuntimeAgentListing(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: TurnRequestState,
   tools: readonly { name: string }[],
   traceContext: TraceContext,

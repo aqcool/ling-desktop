@@ -2,7 +2,7 @@
 // 走真实 runtime 与执行器，断言下一次模型请求里的 tool result 原文。
 import { createSessionId, type ModelRequest } from "@ling/contracts";
 import { describe, expect, it } from "vitest";
-import type { AgentRuntimeConfig } from "../src/runtime/types.js";
+import type { SessionConfig } from "../src/runtime/types.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
@@ -24,7 +24,7 @@ function toolResultText(request: ModelRequest | undefined, toolCallId: string): 
 async function callUnknownTool(
   label: string,
   name: string,
-  config: Partial<AgentRuntimeConfig> = {},
+  config: Partial<SessionConfig> = {},
 ): Promise<string> {
   const requests: ModelRequest[] = [];
   const runtime = createTestAgentRuntime(

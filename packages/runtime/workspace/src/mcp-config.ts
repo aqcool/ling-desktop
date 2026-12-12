@@ -145,7 +145,7 @@ export function injectLingCuaBrokerMcpServers(
 function injectCuaCredentialsIntoNodeRepl(
   config: McpServerConfig,
   socketPath: string,
-  token: string | undefined,
+  _token: string | undefined,
 ): McpServerConfig {
   if (config.type !== "stdio") return config;
   const captured = getCapturedLingCuaBrokerCredentials();
@@ -176,9 +176,7 @@ function isLingCuaStdioServer(
   // (非 ling-cua)、args 是 [ling.cjs, __ling-plugin-host, server.js]（非 ling-cua package arg），
   // 上面的 name/command/args 三条都匹配不到。_plugin id 由 adapters resolver 权威写入 env
   // （manifest/user env 不可覆盖），用它识别 official plugin server。
-  if (
-    config.env?.[LING_PLUGIN_ID_ENV_KEY]?.trim().toLowerCase() === LING_CUA_OFFICIAL_PLUGIN_ID
-  ) {
+  if (config.env?.[LING_PLUGIN_ID_ENV_KEY]?.trim().toLowerCase() === LING_CUA_OFFICIAL_PLUGIN_ID) {
     return true;
   }
   // 判定与 desktop/services 共用 @ling/shared 的单一事实源，避免两条注入入口漂移。
@@ -201,15 +199,6 @@ function getConfiguredServerStatus(
 ): McpServerStatus["status"] {
   if (config.enabled === false) return "disabled";
   return untrustedServerNames.has(name) ? "untrusted" : "disconnected";
-}
-
-function getConfiguredServerError(
-  name: string,
-  config: McpServerConfig,
-  untrustedServerNames: ReadonlySet<string>,
-): string | undefined {
-  if (config.enabled === false || !untrustedServerNames.has(name)) return undefined;
-  return "Project MCP server requires explicit connection before use.";
 }
 
 /** 用户覆盖插件，宿主身份最后合并；首次加载和热更新共用。 */

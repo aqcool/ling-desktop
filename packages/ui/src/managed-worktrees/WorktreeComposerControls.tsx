@@ -1,212 +1,224 @@
-// 新建任务 composer 头部的 worktree 复选框与分支选择（docs/git/worktree.md §3.2）。
-// 开关与所选分支存放在 session store 的草稿状态，每次新建草稿重置为关闭；这里不持有第二份状态。
-import { CheckIcon, ChevronDownIcon, GitBranchIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronRight, Ellipsis, GitBranchIcon, GitFork } from "lucide-react";
+import { useEffect, useState, type ComponentProps } from "react";
 import type { ManagedWorktreeStartRefs } from "@ling/shared";
 import { TID_WORKTREE_TOGGLE } from "@ling/shared/test-ids";
 import { Button } from "@/components/ui/button.js";
-import { Checkbox } from "@/components/ui/checkbox.js";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu.js";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command.js";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.js";
+import { Switch } from "@/components/ui/switch.js";
+import { HostedGitBranchSwitcher } from "@/GitBranchSwitcher.js";
+import { resolveGitBranchTriggerLabel } from "@/git-branch-switcher/display.js";
 import { useServices } from "@/hooks/useServices.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
-import { cn } from "@/components/lib/utils.js";
+import type { WorktreeSupport } from "./useWorktreeSupport.js";
 
-/** 分支很多时只展示前若干项，保持菜单紧凑。 */
-const MAX_LISTED_REFS = 30;
-const SHORT_SHA_LENGTH = 7;
+const rowClass =
+  "flex h-8 w-full items-center justify-start gap-2 rounded-lg px-2 text-ui-base hover:bg-menu-hover";
 
-export function WorktreeToggle({
-  checked,
-  onCheckedChange,
-  disabled,
-  className,
-}: {
-  checked: boolean;
+type DraftGitMenuProps = Pick<
+  ComponentProps<typeof HostedGitBranchSwitcher>,
+  "workspacePath" | "gitSummary" | "dirtyFileCount" | "onRefreshGit"
+> & {
+  projectId: string | null;
+  support: WorktreeSupport;
+  worktree: { ref: string | null } | null;
   onCheckedChange: (checked: boolean) => void;
-  disabled?: boolean;
-  /** 允许调用方做位置对齐；高度固定 `h-7`，与项目/分支胶囊的 Button `size="default"` 一致。 */
-  className?: string;
-}) {
+  onSelect: (ref: string | null) => void;
+};
+
+export function DraftGitMenu({
+  projectId,
+  support,
+  worktree,
+  onCheckedChange,
+  onSelect,
+  ...git
+}: DraftGitMenuProps) {
   const { intl } = useLingIntl();
+  const [open, setOpen] = useState(false);
+  const title = intl.formatMessage({ id: "git.branchSwitcher.moreSettings" });
+  const branch = intl.formatMessage({ id: "git.branchSwitcher.label" });
+  const current = resolveGitBranchTriggerLabel({
+    headRefType: git.gitSummary.headRefType,
+    currentBranchName: git.gitSummary.branchName ?? null,
+    detachedLabel: intl.formatMessage({ id: "git.head.detached" }),
+    fallbackLabel: branch,
+  });
+  const branchRow = (label: string) => (
+    <>
+      <span>{branch}</span>
+      <span className="ml-auto min-w-0 truncate text-foreground-subtle">{label}</span>
+    </>
+  );
   return (
-    <label
-      title={intl.formatMessage({ id: "git.managedWorktree.toggle.tooltip" })}
-      className={cn(
-        "flex h-7 shrink-0 cursor-pointer select-none items-center gap-2 rounded-full px-3 text-ui-base/relaxed text-foreground-subtle hover:bg-hover hover:text-foreground",
-        className,
-        disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
-      )}
-    >
-      <Checkbox
-        data-testid={TID_WORKTREE_TOGGLE}
-        checked={checked}
-        disabled={disabled}
-        onCheckedChange={(value) => onCheckedChange(value === true)}
-      />
-      <span>{intl.formatMessage({ id: "git.managedWorktree.toggle.label" })}</span>
-    </label>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-md"
+          data-testid="composer-git-settings"
+          className="relative rounded-full text-foreground-subtle data-[state=open]:bg-menu-hover"
+          aria-label={title}
+          title={title}
+        >
+          <Ellipsis className="size-4" />
+          {worktree ? (
+            <span
+              aria-hidden="true"
+              className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-brand"
+            />
+          ) : null}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent side="top" align="end" className="w-64 gap-0.5 rounded-2xl bg-menu p-1.5">
+        <div className="px-2 py-1 text-ui-sm font-medium text-foreground-subtle">{title}</div>
+        {support.visible ? (
+          <label
+            className={rowClass}
+            title={intl.formatMessage({ id: "git.managedWorktree.toggle.tooltip" })}
+          >
+            <GitFork className="size-4" />
+            {intl.formatMessage({ id: "git.managedWorktree.toggle.label" })}
+            <Switch
+              className="ml-auto"
+              size="sm"
+              data-testid={TID_WORKTREE_TOGGLE}
+              checked={!!worktree}
+              disabled={!support.available}
+              onCheckedChange={onCheckedChange}
+            />
+          </label>
+        ) : null}
+        {worktree && projectId ? (
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                data-worktree-branch-picker="true"
+                className={rowClass}
+              >
+                <GitBranchIcon className="size-4" />
+                {branchRow(worktree.ref ?? current)}
+                <ChevronRight className="size-3.5 text-foreground-subtle" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent
+              side="right"
+              align="end"
+              className="w-72 gap-0 overflow-hidden bg-menu p-0"
+            >
+              <WorktreeRefs
+                projectId={projectId}
+                current={current}
+                selected={worktree.ref}
+                onSelect={(ref) => {
+                  onSelect(ref);
+                  setOpen(false);
+                }}
+              />
+            </PopoverContent>
+          </Popover>
+        ) : (
+          <HostedGitBranchSwitcher
+            {...git}
+            restoreFocusToTrigger
+            onModalOpen={() => setOpen(false)}
+            className="w-full p-0"
+            triggerClassName={rowClass}
+            renderTriggerLabel={branchRow}
+            popoverSide="right"
+            popoverClassName="w-72 rounded-2xl"
+            branchListClassName="max-h-60"
+          />
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }
 
-/**
- * worktree 模式下的分支胶囊：只记录新 worktree 从哪个分支检出，不切换主目录（§3.2）。
- * 文字与普通分支胶囊相同，只显示分支名。
- */
-export function WorktreeBranchPicker({
+// 只在子菜单展开时加载起点，选择不会触发主目录 checkout。
+function WorktreeRefs({
   projectId,
-  selectedRef,
-  currentBranchLabel,
+  current,
+  selected,
   onSelect,
-  className,
 }: {
   projectId: string;
-  /** null = 当前 HEAD。 */
-  selectedRef: string | null;
-  /** 主目录当前分支名（来自 Git 摘要），用于 selectedRef 为 null 时的显示。 */
-  currentBranchLabel: string;
+  current: string;
+  selected: string | null;
   onSelect: (ref: string | null) => void;
-  /** 与 GitBranchSwitcher 的外层 className 一致，切换复选框时头部布局不变（§3.3）。 */
-  className?: string;
 }) {
   const { intl } = useLingIntl();
   const { managedWorktreeService } = useServices();
-  const [open, setOpen] = useState(false);
   const [refs, setRefs] = useState<ManagedWorktreeStartRefs | null>(null);
-
   useEffect(() => {
-    if (!open || !managedWorktreeService) return;
+    if (!managedWorktreeService) return;
     let disposed = false;
     void managedWorktreeService.listStartRefs({ projectId }).then(
-      (next) => {
-        if (!disposed) setRefs(next);
+      (result) => {
+        if (!disposed) setRefs(result);
       },
       (error: unknown) => logger.warn("[worktree] 读取分支候选失败", { error }),
     );
     return () => {
       disposed = true;
     };
-  }, [managedWorktreeService, open, projectId]);
-
-  const head = refs?.head ?? null;
-  const headLabel = head
+  }, [managedWorktreeService, projectId]);
+  const head = refs?.head;
+  const label = head
     ? (head.branchName ??
-      intl.formatMessage(
-        { id: "git.managedWorktree.ref.detached" },
-        { sha: head.sha.slice(0, SHORT_SHA_LENGTH) },
-      ))
-    : currentBranchLabel;
-  const triggerLabel = selectedRef ?? currentBranchLabel;
-
+      intl.formatMessage({ id: "git.managedWorktree.ref.detached" }, { sha: head.sha.slice(0, 7) }))
+    : current;
   return (
-    <div className={cn("flex items-center px-1 pt-2", className)}>
-      <DropdownMenu open={open} onOpenChange={setOpen}>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="default"
-            data-worktree-branch-picker="true"
-            aria-label={intl.formatMessage({ id: "git.managedWorktree.ref.title" })}
-            className="min-w-0 max-w-full rounded-full pl-3 pr-2 text-ui-base/relaxed"
-          >
-            <GitBranchIcon className="size-4 text-foreground-subtle" />
-            <span className="min-w-0 max-w-25 truncate text-left">{triggerLabel}</span>
-            <ChevronDownIcon className="size-3.5 text-foreground-subtle" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          side="top"
-          align="start"
-          avoidCollisions={false}
-          className="max-h-80 w-72 max-w-[calc(100vw-2rem)] overflow-y-auto"
-        >
-          <DropdownMenuLabel className="text-ui-sm text-foreground-subtle">
-            {intl.formatMessage({ id: "git.managedWorktree.ref.title" })}
-          </DropdownMenuLabel>
-          <RefItem
-            label={intl.formatMessage(
-              { id: "git.managedWorktree.ref.currentHead" },
-              { ref: headLabel },
-            )}
-            selected={selectedRef === null}
+    <Command>
+      <CommandInput
+        placeholder={intl.formatMessage({ id: "git.branchSwitcher.searchPlaceholder" })}
+      />
+      <CommandList className="max-h-60">
+        <CommandEmpty>{intl.formatMessage({ id: "git.branchSwitcher.empty" })}</CommandEmpty>
+        <CommandGroup heading={intl.formatMessage({ id: "git.managedWorktree.ref.title" })}>
+          <CommandItem
+            data-checked={selected === null || undefined}
             onSelect={() => onSelect(null)}
-          />
-          <RefGroup
-            label={intl.formatMessage({ id: "git.managedWorktree.ref.localBranches" })}
-            refs={refs?.localBranches ?? []}
-            selectedRef={selectedRef}
-            onSelect={onSelect}
-          />
-          <RefGroup
-            label={intl.formatMessage({ id: "git.managedWorktree.ref.remoteBranches" })}
-            refs={refs?.remoteBranches ?? []}
-            selectedRef={selectedRef}
-            onSelect={onSelect}
-          />
-          <DropdownMenuSeparator />
-          <p className="px-2 py-1 text-ui-sm text-foreground-subtle">
-            {intl.formatMessage({ id: "git.managedWorktree.ref.note" })}
-          </p>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
-}
-
-function RefItem({
-  label,
-  selected,
-  onSelect,
-  mono,
-}: {
-  label: string;
-  selected: boolean;
-  onSelect: () => void;
-  mono?: boolean;
-}) {
-  return (
-    <DropdownMenuItem onSelect={onSelect} className="justify-between gap-2">
-      <span className={cn("min-w-0 truncate", mono && "font-mono text-ui-sm")} title={label}>
-        {label}
-      </span>
-      {selected ? <CheckIcon className="size-4 shrink-0" /> : null}
-    </DropdownMenuItem>
-  );
-}
-
-function RefGroup({
-  label,
-  refs,
-  selectedRef,
-  onSelect,
-}: {
-  label: string;
-  refs: readonly string[];
-  selectedRef: string | null;
-  onSelect: (ref: string) => void;
-}) {
-  if (refs.length === 0) return null;
-  return (
-    <>
-      <DropdownMenuSeparator />
-      <DropdownMenuLabel className="text-ui-sm text-foreground-subtle">{label}</DropdownMenuLabel>
-      {refs.slice(0, MAX_LISTED_REFS).map((ref) => (
-        <RefItem
-          key={ref}
-          label={ref}
-          mono
-          selected={selectedRef === ref}
-          onSelect={() => onSelect(ref)}
-        />
-      ))}
-    </>
+          >
+            {intl.formatMessage({ id: "git.managedWorktree.ref.currentHead" }, { ref: label })}
+          </CommandItem>
+        </CommandGroup>
+        {(["localBranches", "remoteBranches"] as const).map((group) =>
+          refs?.[group].length ? (
+            <CommandGroup
+              key={group}
+              heading={intl.formatMessage({ id: `git.managedWorktree.ref.${group}` })}
+            >
+              {refs[group].map((ref) => (
+                <CommandItem
+                  key={ref}
+                  value={ref}
+                  data-checked={ref === selected || undefined}
+                  onSelect={() => onSelect(ref)}
+                >
+                  <span className="min-w-0 truncate font-mono text-ui-sm" title={ref}>
+                    {ref}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null,
+        )}
+      </CommandList>
+      <p className="border-t border-border p-2 text-ui-sm text-foreground-subtle">
+        {intl.formatMessage({ id: "git.managedWorktree.ref.note" })}
+      </p>
+    </Command>
   );
 }

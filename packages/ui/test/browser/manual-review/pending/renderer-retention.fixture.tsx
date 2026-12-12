@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import type { IPlatformService, WebRemoteControlStatus } from "@ling/shared";
 import type { IServiceAccessor, IBroadcastService } from "@ling/services";
 import type { ConversationSnapshot } from "@ling/shared/ling-protocol-v4";
-import { ConversationComposer } from "@/v4/ConversationComposer.js";
+import { ConversationComposer } from "@/composer/ConversationComposer.js";
 import { PlatformProvider } from "@/hooks/usePlatform.js";
 import { useWebRemoteControlStatus } from "@/hooks/useWebRemoteControlStatus.js";
 import { ServiceProvider } from "@/hooks/useServices.js";

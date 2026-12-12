@@ -22,14 +22,12 @@ import type {
   TodoItem,
   TraceContext,
   TurnId,
-  TurnState,
-  ToolSchedule,
 } from "../deps.js";
 import { getLatestActiveSessionMessageId, isHiddenReminderMessage } from "../helpers/index.js";
 import type { ResumeSessionOptions, ResumeSessionResult } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { resetProjectMemoryRecall } from "../helpers/project-memory-recall.js";
-import { restoreDynamicWorkflowActivationOnResume } from "./dynamic-workflow-activation.js";
+
 import { repairPersistedRemoteSessionPaths } from "../helpers/persisted-remote-session-path-repair.js";
 import {
   restoreWorkspaceCheckpointEntries,
@@ -37,48 +35,12 @@ import {
 } from "./workspace-checkpoint-persistence.js";
 import { mainTurnCacheHitAggregateFromMessages } from "./turn-model-step-usage.js";
 import { loadPromptSnapshot } from "../helpers/prompt-snapshot.js";
-import { stageSessionStartContext } from "./hooks.js";
 import { collectPreviousRuntimeAgentInterruptions } from "./background-notifications.js";
 import { isSubagentDispatchToolName } from "../../tool/compat.js";
 import { createTotalTokensBudgetState } from "../helpers/total-tokens-budget.js";
 
-/**
- * fork 子会话在 fork 提示之后还没有输入时，SessionStart 用 fork，之后用 resume。
- * 由历史推出，不另存状态。
- */
-function sessionStartSourceForResume(
-  activeMessages: readonly MessageWithParts[],
-): "resume" | "fork" {
-  const forkNoticeIndex = activeMessages.findLastIndex(
-    (message) => message.info.role === "user" && message.info.source === "fork",
-  );
-  if (forkNoticeIndex < 0) return "resume";
-  const hasInputAfterFork = activeMessages
-    .slice(forkNoticeIndex + 1)
-    .some(
-      (message) =>
-        message.info.role === "user" && !message.info.summary && !isHiddenReminderMessage(message),
-    );
-  return hasInputAfterFork ? "resume" : "fork";
-}
-
-export function toScheduleState(
-  this: AgentRuntimeInternal,
-  schedule: ToolSchedule,
-): TurnState["scheduledTools"] {
-  return {
-    items: schedule.items.map((item) => ({
-      toolCallId: item.toolCallId,
-      dependencies: item.dependencies,
-      canRunParallel: item.canRunParallel,
-    })),
-    parallelGroups: schedule.parallelGroups,
-    executionOrder: schedule.executionOrder,
-  };
-}
-
 export async function resumeFromStore(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options?: ResumeSessionOptions,
 ): Promise<ResumeSessionResult> {
   if (!this.sessionStore) {
@@ -247,9 +209,6 @@ export async function resumeFromStore(
   // 修复原因：子会话恢复曾沿用落盘的执行状态，父会话从 yolo 改为 build 后，恢复的子会话仍免审批执行命令；
   // 调用方给出的完整执行状态最后生效，覆盖上面的历史 mode 与落盘状态。
   if (options?.executionStateOverride) Object.assign(this.config, options.executionStateOverride);
-  // onDemand 会话的工具面随记录恢复（launch.md「On demand: activation」）：entry 在场，或历史里
-  // 有过 `/workflow` / 十个工具的调用。要在首轮之前完成，所以放在 resume 里而不是等下一次 turn。
-  await restoreDynamicWorkflowActivationOnResume.call(this, messages);
 
   await restorePermissionGrantMarker(this, traceContext);
 
@@ -301,14 +260,6 @@ export async function resumeFromStore(
     traceContext,
   );
   await this.appendEvent(resumedEvent, traceContext);
-  const sessionStartHookResult = await this.runSessionStartHooks(
-    sessionStartSourceForResume(activeMessages),
-    traceContext,
-    options?.abortSignal,
-  );
-  // 只打开会话不写库，否则每次打开都多一行；结果等下一轮会话写库后再提交。
-  stageSessionStartContext(this, sessionStartHookResult.additionalContexts);
-
   if (messages.length > 0 && activeMessages.length === 0) {
     this.logger?.warn("Session resume produced zero active messages", {
       ...traceContextToLogContext(traceContext),
@@ -374,7 +325,7 @@ export async function resumeFromStore(
 }
 
 async function syncPersistedSessionTitleForResume(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: {
     restoredEvents: SessionEvent[];
     session: SessionInfo;
@@ -448,7 +399,7 @@ function extractPersistedEnvInfo(messages: MessageWithParts[]): EnvInfo | undefi
 }
 
 export async function readSessionTodosForContext(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
 ): Promise<TodoItem[]> {
   if (!this.sessionStore) {
@@ -472,7 +423,7 @@ export async function readSessionTodosForContext(
 }
 
 export async function readSessionTargetForContext(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
 ): Promise<SessionGoal | null> {
   if (!this.sessionStore) {
@@ -496,7 +447,7 @@ export async function readSessionTargetForContext(
 }
 
 export function injectTargetStateIntoMessageHistory(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   target: SessionGoal | null,
 ): void {
   const targetState = formatGoalStateForModel(target);

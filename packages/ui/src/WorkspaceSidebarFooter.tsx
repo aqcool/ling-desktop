@@ -20,28 +20,18 @@ import {
   TID_WORKSPACE_HELP_MENU_RESOURCE_MANAGER,
   TID_WORKSPACE_HELP_MENU_TRIGGER,
 } from "@ling/shared/test-ids";
-import {
-  Activity,
-  ArrowLeft,
-  BarChart3,
-  Download,
-  Ellipsis,
-  Info,
-  RefreshCw,
-} from "lucide-react";
+import { Activity, BarChart3, Download, Ellipsis, Info, RefreshCw } from "lucide-react";
 import { memo, type ReactNode } from "react";
 
 export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooter({
   onSettingsButtonClick,
   onUsageClick,
-  settingsButtonMode = "settings",
   isDesktop,
   banner,
   className,
 }: {
   onSettingsButtonClick?: () => void;
   onUsageClick: () => void;
-  settingsButtonMode?: "settings" | "back";
   workspacePath?: string;
   workspaceIdentity?: string;
   workspaceRemoteSessionId?: string;
@@ -52,9 +42,8 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooter({
   const { intl } = useLingIntl();
   const platform = usePlatform();
   const update = useDesktopUpdateMenu(Boolean(isDesktop));
-  const back = settingsButtonMode === "back";
   const settingsLabel = intl.formatMessage({
-    id: back ? "workspace.backToWorkspace" : "settings.title",
+    id: "settings.title",
   });
   const moreLabel = intl.formatMessage({ id: "common.more" });
 
@@ -71,11 +60,7 @@ export const WorkspaceSidebarFooter = memo(function WorkspaceSidebarFooter({
             data-testid={TID_TASK_SETTINGS_BUTTON}
             onClick={onSettingsButtonClick}
           >
-            {back ? (
-              <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-            ) : (
-              <SettingsIcon size={16} trigger="auto" className="shrink-0" />
-            )}
+            <SettingsIcon size={16} trigger="auto" className="shrink-0" />
             <span className="truncate">{settingsLabel}</span>
           </Button>
         ) : null}

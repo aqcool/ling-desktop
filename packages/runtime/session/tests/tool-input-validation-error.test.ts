@@ -4,14 +4,12 @@ import { createErrorResult } from "../src/tool/executor/errors.js";
 import { validateInitialModelToolInput, validateInput } from "../src/tool/executor/validation.js";
 import { askUserQuestionToolEntry } from "../src/tool/handlers/ask-user-question.js";
 import { bashToolEntry } from "../src/tool/handlers/bash.js";
-import { listWorkflowRunsToolEntry } from "../src/tool/handlers/list-workflow-runs.js";
 import { jsToolEntry } from "../src/tool/handlers/node-repl.js";
 import { exitPlanModeToolEntry } from "../src/tool/handlers/plan-mode.js";
 import { readToolEntry } from "../src/tool/handlers/read.js";
 import { skillToolEntry } from "../src/tool/handlers/skill.js";
 import { todoWriteToolEntry } from "../src/tool/handlers/todo.js";
 import { webFetchToolEntry } from "../src/tool/handlers/webfetch.js";
-import { workflowToolEntry } from "../src/tool/handlers/workflow.js";
 import { formatToolInputValidationError } from "../src/tool/input-validation-model-content.js";
 import { prepareInitialToolExecutionInput } from "../src/tool/input-normalization.js";
 import { validateJsonSchemaValue } from "../src/tool/json-schema.js";
@@ -661,30 +659,6 @@ describe("runtime-only issues after the JSON Schema passes", () => {
     );
   });
 
-  // 枚举收到错误类型时，runtime 报 invalid_value，原样输出。runtime 接受的值（limit 会被钳到 [1, 50]）
-  // 不报错，即使 JSON Schema 认为它越界。
-  it("keeps the runtime invalid value for an enum type mismatch", () => {
-    expect(
-      initialValidationModelContent(listWorkflowRunsToolEntry, { limit: 0, statuses: [123] }),
-    ).toBe(`<tool_use_error>InputValidationError: [
-  {
-    "code": "invalid_value",
-    "values": [
-      "completed",
-      "errored",
-      "pending",
-      "running",
-      "stopped"
-    ],
-    "path": [
-      "statuses",
-      0
-    ],
-    "message": "Invalid option: expected one of \\"completed\\"|\\"errored\\"|\\"pending\\"|\\"running\\"|\\"stopped\\""
-  }
-]</tool_use_error>`);
-  });
-
   it("keeps a runtime-only Zod 4 issue when the JSON Schema also fails", () => {
     const entry = zodFourEntry(
       "SessionPageFixture",
@@ -729,18 +703,6 @@ describe("runtime-only issues after the JSON Schema passes", () => {
     const runtimeIssues = schema.safeParse({ mode: true }).error!.issues;
     expect(initialValidationModelContent(entry, { mode: true })).toBe(
       `<tool_use_error>InputValidationError: ${JSON.stringify(runtimeIssues, null, 2)}</tool_use_error>`,
-    );
-  });
-
-  it("writes custom issues as code, path, message even without an explicit path", () => {
-    expect(initialValidationModelContent(workflowToolEntry, {})).toBe(
-      `<tool_use_error>InputValidationError: [
-  {
-    "code": "custom",
-    "path": [],
-    "message": "Workflow requires scriptPath, script, name, or resumeFromRunId."
-  }
-]</tool_use_error>`,
     );
   });
 });

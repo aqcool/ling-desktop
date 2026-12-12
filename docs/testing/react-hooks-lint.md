@@ -93,9 +93,9 @@ Hooks 检查不覆盖 CLI React 源码与基础组件目录，但包含辅助脚
   deps 未覆盖该字段；需要验证其在同一组件生命周期内变化的场景。
 - `hooks/useAppPanels.ts` 的 `handleOpenBrowserUrl` 未读取 `workspaceAbsPath`，但把它列入 deps；
   两个关闭回调还保留了已不使用的 `currentSidePaneScope`、`setIsSidePaneCollapsed`。
-- `v4/WorkflowNotificationToolRow.tsx` 在 `onOpenRun` 存在时，每次 render 重建 JSX 值
+- `conversation/WorkflowNotificationToolRow.tsx` 在 `onOpenRun` 存在时，每次 render 重建 JSX 值
   `openRunLink`，导致依赖它的 `renderContent` 回调每次更新。
-- `v4/SessionPane.tsx` 的 `composerDraftGeneration` 是重读外部草稿的失效信号；虽被标为多余，
+- `conversation/pane/SessionPane.tsx` 的 `composerDraftGeneration` 是重读外部草稿的失效信号；虽被标为多余，
   不能直接删除。
 - `useGitAutoRefresh` 中对象与成员的成对诊断先检查 helper 边界，
   不机械改成整个对象依赖。

@@ -310,16 +310,13 @@ const bootstrapApplicationLocale = readBootstrapApplicationLocale();
 let currentApplicationLocale: Locale = bootstrapApplicationLocale ?? DEFAULT_LOCALE;
 // 界面语言是否已确定（持久化设置 / 系统语言 / renderer 推送三者之一）。未确定前，
 // 可选带语言头的请求一律不带 X-Client-Language，不能拿 DEFAULT_LOCALE 冒充用户语言。
-let applicationLocaleResolved = bootstrapApplicationLocale !== undefined;
 /**
  * Agent 回复语言的实时值（docs/i18n/agent-reply-language.md）。每个窗口有自己的 Local Host，
  * 所以由 Main 持有、写盘后推送给所有 Host；Host 只认 InitLocal 初值与 reply-language-changed。
  * 启动时在 spawn 任何 Host 之前从 setting.json 读初值。
  */
 let currentReplyLanguage: string | null = null;
-function resolveKnownApplicationLocale(): Locale | undefined {
-  return applicationLocaleResolved ? currentApplicationLocale : undefined;
-}
+
 let closeToTrayOnWindows = true;
 // CR-01：托盘实例创建结果（模块级，关窗分支读取）。DBus 能力探测通过不等于 Electron
 // Tray 创建成功；隐藏窗口前必须确认最终用户入口真实存在，否则隐藏即失联。
@@ -1240,7 +1237,7 @@ function shouldConfirmAppQuit() {
 function worktreeCreatingDetailLine(count: number, isZh: boolean): string | null {
   if (count <= 0) return null;
   return isZh
-    ? `正在新 worktree 中启动的任务：${count} 个，关闭后会丢失。`
+    ? `有 ${count} 个任务正在新工作树中启动，关闭后会丢失。`
     : `Tasks starting in new worktrees: ${count}. They will be lost after closing.`;
 }
 
@@ -1854,7 +1851,6 @@ app.whenReady().then(async () => {
     if (bootstrapSettings.locale) {
       loadedBootstrapLocale = true;
       currentApplicationLocale = bootstrapSettings.locale;
-      applicationLocaleResolved = true;
     }
     currentReplyLanguage = bootstrapSettings.replyLanguage ?? null;
     // Linux 默认值归位迁移（spec：docs/desktop/linux-close-to-tray.md）：shared 迁移无平台
@@ -1900,7 +1896,6 @@ app.whenReady().then(async () => {
   if (!loadedBootstrapLocale) {
     currentApplicationLocale = resolveSystemApplicationLocale();
   }
-  applicationLocaleResolved = true;
 
   // 清单只属于预装进程；异步读取不能成为 Host 或聊天的启动屏障。
   const preinstalledToolsConfiguration = loadPreinstalledToolsCatalog(logger).then((tools) => ({
@@ -2101,7 +2096,6 @@ app.whenReady().then(async () => {
     applyReplyLanguage,
     applyApplicationLocale: async (locale) => {
       currentApplicationLocale = locale;
-      applicationLocaleResolved = true;
       // Host 的 Ling endpoint 请求以此为实时语言；setting.json 写入可能滞后或失败，不能作为来源。
       for (const child of windowHostProcessMap.values()) {
         child.postMessage({ type: HostMessageTypes.ApplicationLocaleChanged, locale });

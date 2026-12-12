@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SessionEventType, createSessionId } from "@ling/contracts";
-import type { AgentRuntime } from "../src/runtime.js";
+import type { SessionCoordinator } from "../src/runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import {
   OUTPUT_TOKEN_CONTINUE_PROMPT,
@@ -15,7 +15,7 @@ import {
   withoutEmptyToolCalls,
 } from "./runtime-output-token-continuation-test-helpers.js";
 
-describe("AgentRuntime output-token continuation", () => {
+describe("SessionCoordinator output-token continuation", () => {
   it.each([
     { id: "output-token-empty-continue", rawReasons: [], taskType: undefined },
     {
@@ -115,7 +115,7 @@ describe("AgentRuntime output-token continuation", () => {
       stopResult("D", 16),
       stopResult("next done", 18, 2),
     ];
-    let runtime!: AgentRuntime;
+    let runtime!: SessionCoordinator;
     runtime = createRuntime({
       id: runtimeId,
       deps: {
@@ -324,7 +324,7 @@ describe("AgentRuntime output-token continuation", () => {
     const requests: any[] = [];
     let assistantEntriesBeforeThirdRequest: any[] = [];
     let nextTurnEstimate = 0;
-    let runtime!: AgentRuntime;
+    let runtime!: SessionCoordinator;
     runtime = createRuntime({
       id: runtimeId,
       modelAdapter: {

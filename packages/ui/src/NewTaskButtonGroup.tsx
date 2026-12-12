@@ -16,17 +16,18 @@ export function NewTaskButtonGroup({
   return (
     <CommandButton
       type="button"
+      variant="ghost"
+      size="lg"
       disabled={disabled}
       aria-disabled={disabled}
       data-testid={TID_TASK_NEW_BUTTON}
-      data-kubai-trigger=""
       onClick={onCreateTask}
-      className="group h-9 w-full cursor-pointer overflow-hidden rounded-xl px-3 disabled:bg-selected disabled:text-foreground-subtle"
+      className="w-full cursor-pointer justify-start overflow-hidden rounded-xl px-3 active:bg-selected disabled:text-foreground-subtle"
     >
       <span className="flex min-w-0 flex-1 items-center gap-2 text-ui-base">
         <NewTaskIcon size={16} trigger="auto" className="shrink-0" />
         <span className="truncate">{intl.formatMessage({ id: "taskList.newThread" })}</span>
-        <Keycap className="ml-auto border-current/10 bg-current/10 text-current/85 shadow-[0_1px_0_rgb(127_127_127/0.35)]">
+        <Keycap className="ml-auto border-transparent bg-transparent px-0 shadow-none">
           {newTaskShortcutLabel}
         </Keycap>
       </span>

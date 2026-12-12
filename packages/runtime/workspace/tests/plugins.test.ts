@@ -61,9 +61,7 @@ it("computer-use 默认不启用（电脑控制需用户在设置页显式开启
   const cua = OFFICIAL_PLUGIN_DEFINITIONS.find((definition) => definition.name === "computer-use");
   expect(cua).toBeDefined();
   expect(cua?.defaultEnabled ?? false).toBe(false);
-  expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("computer-use@ling-plugins-official")).toBe(
-    false,
-  );
+  expect(DEFAULT_ENABLED_OFFICIAL_PLUGIN_IDS.has("computer-use@ling-plugins-official")).toBe(false);
 });
 it("design 默认关闭，等待用户安装或启用", () => {
   const design = OFFICIAL_PLUGIN_DEFINITIONS.find((definition) => definition.name === "design");
@@ -90,12 +88,7 @@ function createNoopStartupTimer(): StartupTimer {
   };
   return new StartupTimer(logger, {});
 }
-const OFFICIAL_PLUGIN_CACHE_PATH = join(
-  "cache",
-  "ling-plugins-official",
-  "ios-simulator",
-  "0.1.0",
-);
+const OFFICIAL_PLUGIN_CACHE_PATH = join("cache", "ling-plugins-official", "ios-simulator", "0.1.0");
 const OFFICIAL_ANDROID_PLUGIN_CACHE_PATH = join(
   "cache",
   "ling-plugins-official",
@@ -231,7 +224,10 @@ describe("Ling plugins", () => {
     for (const plugin of OFFICIAL_PLUGIN_DEFINITIONS) {
       // 仅检查此仓库分发的插件。Computer Use 由可选的外部构建提供。
       if (plugin.name === "computer-use") continue;
-      const packageRoot = join(packagesRoot, plugin.name === "browser-use" ? "browser" : plugin.name);
+      const packageRoot = join(
+        packagesRoot,
+        plugin.name === "browser-use" ? "browser" : plugin.name,
+      );
       const packageJson = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8")) as {
         version: string;
       };
@@ -306,7 +302,10 @@ describe("Ling plugins", () => {
     for (const plugin of OFFICIAL_PLUGIN_DEFINITIONS) {
       // 仅检查此仓库分发的插件。Computer Use 由可选的外部构建提供。
       if (plugin.name === "computer-use") continue;
-      const packageRoot = join(packagesRoot, plugin.name === "browser-use" ? "browser" : plugin.name);
+      const packageRoot = join(
+        packagesRoot,
+        plugin.name === "browser-use" ? "browser" : plugin.name,
+      );
       const pluginManifest = JSON.parse(
         await readFile(join(packageRoot, ".ling-plugin", "plugin.json"), "utf8"),
       ) as { ui?: { surfaces?: unknown[] } };
@@ -323,9 +322,10 @@ describe("Ling plugins", () => {
     expect(browserUse.requiredSeedPaths).toEqual(OFFICIAL_BROWSER_USE_REQUIRED_SEED_PATHS);
     expect(browserUse.requiredSeedPaths).toContain("docs/recording.md");
     expect(
-      findMissingOfficialPluginSeedPaths(browserUse, [
-        ...OFFICIAL_BROWSER_USE_REQUIRED_SEED_PATHS.slice(0, -1).map((path) => ({ path })),
-      ]),
+      findMissingOfficialPluginSeedPaths(
+        browserUse,
+        OFFICIAL_BROWSER_USE_REQUIRED_SEED_PATHS.slice(0, -1).map((path) => ({ path })),
+      ),
     ).toEqual([OFFICIAL_BROWSER_USE_REQUIRED_SEED_PATHS.at(-1)]);
   });
 
@@ -1097,67 +1097,73 @@ describe("Ling plugins", () => {
     }
   });
 
-  it.each(["user", "workspace"] as const)("preserves an explicit %s disable when installing a plugin", async (scope) => {
-    const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-reinstall-disabled-"));
-    const pluginStorageRoot = join(root, "plugins");
-    const marketplaceRoot = join(root, "marketplace");
-    const pluginRoot = join(marketplaceRoot, "plugins", "hello");
-    const configPath = join(root, "config.json");
+  it.each(["user", "workspace"] as const)(
+    "preserves an explicit %s disable when installing a plugin",
+    async (scope) => {
+      const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-reinstall-disabled-"));
+      const pluginStorageRoot = join(root, "plugins");
+      const marketplaceRoot = join(root, "marketplace");
+      const pluginRoot = join(marketplaceRoot, "plugins", "hello");
+      const configPath = join(root, "config.json");
 
-    try {
-      await writeKnownMarketplaces(pluginStorageRoot, [
-        {
-          id: "lazy-market",
-          source: { source: "directory", path: marketplaceRoot },
-          name: "lazy-market",
-          addedAt: "2026-01-01T00:00:00.000Z",
-          pluginCount: 0,
-        },
-      ]);
-      await writeTestFile(
-        join(marketplaceRoot, ".claude-plugin", "marketplace.json"),
-        JSON.stringify({
-          name: "lazy-market",
-          plugins: [{ name: "hello", source: "./plugins/hello" }],
-        }),
-      );
-      await writeTestFile(
-        join(pluginRoot, ".claude-plugin", "plugin.json"),
-        JSON.stringify({ name: "hello", skills: "skills" }),
-      );
-      await writeTestFile(join(pluginRoot, "skills", "hello", "SKILL.md"), "# hello");
-      // User 安装不能覆盖 User 或 Workspace 已有的禁用选择。
-      const projectConfigPath = join(root, ".ling", "config.json");
-      const overridePath = scope === "user" ? configPath : projectConfigPath;
-      await writeTestFile(
-        overridePath,
-        JSON.stringify({
-          plugins: { enabledPlugins: { "hello@lazy-market": false } },
-        }),
-      );
+      try {
+        await writeKnownMarketplaces(pluginStorageRoot, [
+          {
+            id: "lazy-market",
+            source: { source: "directory", path: marketplaceRoot },
+            name: "lazy-market",
+            addedAt: "2026-01-01T00:00:00.000Z",
+            pluginCount: 0,
+          },
+        ]);
+        await writeTestFile(
+          join(marketplaceRoot, ".claude-plugin", "marketplace.json"),
+          JSON.stringify({
+            name: "lazy-market",
+            plugins: [{ name: "hello", source: "./plugins/hello" }],
+          }),
+        );
+        await writeTestFile(
+          join(pluginRoot, ".claude-plugin", "plugin.json"),
+          JSON.stringify({ name: "hello", skills: "skills" }),
+        );
+        await writeTestFile(join(pluginRoot, "skills", "hello", "SKILL.md"), "# hello");
+        // User 安装不能覆盖 User 或 Workspace 已有的禁用选择。
+        const projectConfigPath = join(root, ".ling", "config.json");
+        const overridePath = scope === "user" ? configPath : projectConfigPath;
+        await writeTestFile(
+          overridePath,
+          JSON.stringify({
+            plugins: { enabledPlugins: { "hello@lazy-market": false } },
+          }),
+        );
 
-      const result = await installLingMarketplacePlugin({
-        marketplace: "lazy-market",
-        pluginName: "hello",
-        pluginStorageRoot,
-        userConfigPath: configPath,
-        workingDirectory: root,
-      });
+        const result = await installLingMarketplacePlugin({
+          marketplace: "lazy-market",
+          pluginName: "hello",
+          pluginStorageRoot,
+          userConfigPath: configPath,
+          workingDirectory: root,
+        });
 
-      expect(result.installedPlugins[0]?.id).toBe("hello@lazy-market");
-      if (scope === "user") expect(result.installedPlugins[0]?.enabled).toBe(false);
-      const { plugins } = await resolveLingPlugins({
-        pluginStorageRoot, projectConfigPath, userConfigPath: configPath, workingDirectory: root,
-      });
-      expect(plugins.find((plugin) => plugin.id === "hello@lazy-market")?.enabled).toBe(false);
-      const persisted = JSON.parse(await readFile(overridePath, "utf8")) as {
-        plugins?: { enabledPlugins?: Record<string, boolean> };
-      };
-      expect(persisted.plugins?.enabledPlugins?.["hello@lazy-market"]).toBe(false);
-    } finally {
-      await rm(root, { force: true, recursive: true });
-    }
-  });
+        expect(result.installedPlugins[0]?.id).toBe("hello@lazy-market");
+        if (scope === "user") expect(result.installedPlugins[0]?.enabled).toBe(false);
+        const { plugins } = await resolveLingPlugins({
+          pluginStorageRoot,
+          projectConfigPath,
+          userConfigPath: configPath,
+          workingDirectory: root,
+        });
+        expect(plugins.find((plugin) => plugin.id === "hello@lazy-market")?.enabled).toBe(false);
+        const persisted = JSON.parse(await readFile(overridePath, "utf8")) as {
+          plugins?: { enabledPlugins?: Record<string, boolean> };
+        };
+        expect(persisted.plugins?.enabledPlugins?.["hello@lazy-market"]).toBe(false);
+      } finally {
+        await rm(root, { force: true, recursive: true });
+      }
+    },
+  );
 
   it("thoroughly uninstalls a plugin and prunes its user config footprint", async () => {
     const root = await mkdtemp(join(tmpdir(), "ling-bootstrap-uninstall-"));

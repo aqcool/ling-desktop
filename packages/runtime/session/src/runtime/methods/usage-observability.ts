@@ -16,7 +16,7 @@ import type {
   UsageStorePort,
 } from "@ling/contracts";
 import type { RuntimeModelTextResult } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { isModelContextExceededError } from "../helpers/index.js";
 
 type ModelUsageQuerySource =
@@ -54,7 +54,7 @@ interface RecordTurnUsageInput {
 }
 
 export async function recordModelUsageFact(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: RecordModelUsageInput,
 ): Promise<void> {
   const usageStore = usageStoreFor(runtime);
@@ -130,7 +130,7 @@ export async function recordModelUsageFact(
 }
 
 export async function recordTurnUsageFact(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: RecordTurnUsageInput,
 ): Promise<void> {
   const usageStore = usageStoreFor(runtime);
@@ -201,7 +201,7 @@ export async function recordTurnUsageFact(
 }
 
 export async function recordToolUsageFromEvent(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   event: SessionEvent,
   traceContext: TraceContext,
 ): Promise<void> {
@@ -333,7 +333,7 @@ export async function recordToolUsageFromEvent(
   }
 }
 
-function usageStoreFor(runtime: AgentRuntimeInternal): UsageStorePort | undefined {
+function usageStoreFor(runtime: SessionContext): UsageStorePort | undefined {
   const candidate = runtime.sessionStore as Partial<UsageStorePort> | undefined;
   return candidate?.recordModelUsage && candidate.upsertTurnUsage && candidate.upsertToolUsage
     ? (candidate as UsageStorePort)

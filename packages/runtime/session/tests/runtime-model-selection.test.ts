@@ -49,7 +49,7 @@ function createCardExpiryModelFactory(
             source: "provider",
             statusCode: 400,
           },
-          name: "AiSdkModelAdapterError",
+          name: "PiModelAdapterError",
         });
       }
       return {
@@ -67,7 +67,7 @@ const cardExpiryFallbackRules = [
   { reason: "highspeed_request_failed" as const },
 ];
 
-describe("AgentRuntime model selection event", () => {
+describe("SessionCoordinator model selection event", () => {
   it("首轮只按 admitted Active Model 构造一次 Context", async () => {
     const runtime = createTestAgentRuntime(
       createSessionId("runtime-first-turn-single-context-build"),
@@ -825,7 +825,7 @@ describe("AgentRuntime model selection event", () => {
                   modelId: "GLM-5.3",
                   source: "provider",
                 },
-                name: "AiSdkModelAdapterError",
+                name: "PiModelAdapterError",
               });
             }
             return {
@@ -910,7 +910,7 @@ describe("AgentRuntime model selection event", () => {
                   modelId: "GLM-5.3",
                   source: "provider",
                 },
-                name: "AiSdkModelAdapterError",
+                name: "PiModelAdapterError",
               });
             }
             return {
@@ -987,7 +987,7 @@ describe("AgentRuntime model selection event", () => {
                   source: "provider",
                   statusCode: 401,
                 },
-                name: "AiSdkModelAdapterError",
+                name: "PiModelAdapterError",
               });
             }
             return {
@@ -1395,7 +1395,7 @@ describe("AgentRuntime model selection event", () => {
                 retryable: true,
                 source: "network",
               },
-              name: "AiSdkModelAdapterError",
+              name: "PiModelAdapterError",
             });
           },
         }),
@@ -1463,7 +1463,7 @@ describe("AgentRuntime model selection event", () => {
                 source: "provider",
                 statusCode: 503,
               },
-              name: "AiSdkModelAdapterError",
+              name: "PiModelAdapterError",
             });
           },
         }),
@@ -1502,7 +1502,8 @@ describe("AgentRuntime model selection event", () => {
       error: { attribution: { providerId: "user-provider" } },
     });
     expect(
-      (turnError?.payload as { error: { attribution: Record<string, unknown> } }).error.attribution,
+      (turnError?.payload as { error: { attribution: Record<string, unknown> } })?.error
+        .attribution,
     ).not.toHaveProperty("highspeedFallbackUnavailable");
   });
 
@@ -1543,7 +1544,7 @@ describe("AgentRuntime model selection event", () => {
                     retryable: true,
                     source: "network",
                   },
-                  name: "AiSdkModelAdapterError",
+                  name: "PiModelAdapterError",
                 },
               );
             }
@@ -1647,7 +1648,7 @@ describe("AgentRuntime model selection event", () => {
                     modelId: "GLM-5.3",
                     source: "provider",
                   },
-                  name: "AiSdkModelAdapterError",
+                  name: "PiModelAdapterError",
                 });
               }
               return {

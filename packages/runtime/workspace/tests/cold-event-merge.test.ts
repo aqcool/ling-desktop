@@ -401,7 +401,7 @@ describe("cold conversation three-source merge", () => {
       "artifact://checkpoint-new-file",
       "artifact://checkpoint-edited-file",
     ]);
-    expect((modelComplete?.payload as { fileChanges?: unknown }).fileChanges).toEqual({
+    expect((modelComplete?.payload as { fileChanges?: unknown })?.fileChanges).toEqual({
       additions: 3,
       deletions: 1,
       files: 2,

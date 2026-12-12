@@ -49,12 +49,7 @@ import {
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import {
-  isBuiltInExploreAgentProfile,
-  normalizeAgentProfiles,
-  type AgentProfile,
-} from "./profile.js";
-import { EXPLORE_AGENT_ALLOWED_TOOLS } from "./explore-tools.js";
+import { normalizeAgentProfiles, type AgentProfile } from "./profile.js";
 import {
   formatLocalAgentTaskNotification,
   localAgentSubagentResult,
@@ -78,7 +73,7 @@ import {
 /** 子代理主循环模型 step 的 querySource；runtime 的 querySourceForTask 与报告回退共用这一份。 */
 export const SUBAGENT_QUERY_SOURCE = "subagent";
 
-export interface ExploreSubagentRuntimeRequest {
+export interface SubagentRuntimeRequest {
   agentId: string;
   /** 本次执行；child 事件按它归属，SendMessage 恢复成新执行后，旧执行的迟到事件不再计入。 */
   executionId?: string;
@@ -106,7 +101,7 @@ export interface ExploreSubagentRuntimeRequest {
   traceContext: TraceContext;
 }
 
-export interface ExploreSubagentRuntimeResult {
+export interface SubagentRuntimeResult {
   response: string;
   traceId: TraceContext["traceId"];
   events: SessionEvent[];
@@ -123,13 +118,13 @@ export type EnqueueParentTaskNotification = (
   notification: ParentTaskNotificationCommand,
 ) => undefined;
 
-export interface ExploreSubagentPortOptions {
+export interface SubagentPortOptions {
   /** runtime 工厂保留的子实例（含 turn 已结束但仍有辅助工作）由同一 owner 释放。 */
   closeOwnedRuntimes?: () => Promise<void>;
-  runExploreAgent: (
-    request: ExploreSubagentRuntimeRequest,
+  runSubagent: (
+    request: SubagentRuntimeRequest,
     options?: SubagentRunOptions,
-  ) => Promise<ExploreSubagentRuntimeResult>;
+  ) => Promise<SubagentRuntimeResult>;
   emitParentEvent: (event: SessionEvent, traceContext: TraceContext) => Promise<void>;
   // background completion 必须同步写入父 runtime command queue；
   // 返回 undefined 可让 TypeScript 拒绝 async enqueue，避免 fake-notified。
@@ -147,18 +142,14 @@ export interface ExploreSubagentPortOptions {
   findTranscriptAgentOutputFile?: (agentId: string) => string | undefined;
   profiles?: readonly AgentProfile[];
   getAgentDefinitions?: GetAgentDefinitions;
-  builtInModelSelectionOverrides?: Partial<
-    Record<"general-purpose" | "Explore", import("@ling/shared").ModelSelection>
-  >;
   runtimeTaskRegistry?: RuntimeTaskRegistry;
   createAgentId?: () => string;
-  getAllowedTools?: (profile: AgentProfile) => readonly string[];
   inactivityTimeoutMs?: number;
   autoBackgroundMs?: number;
   logger?: Logger;
 }
 
-export function createExploreSubagentPort(options: ExploreSubagentPortOptions): SubagentPort {
+export function createSubagentPort(options: SubagentPortOptions): SubagentPort {
   const pending = new Set<Promise<unknown>>();
   const cleanupErrors: unknown[] = [];
   const shutdown = new AbortController();
@@ -175,14 +166,14 @@ export function createExploreSubagentPort(options: ExploreSubagentPortOptions): 
     );
     return work;
   };
-  const runExploreAgent = options.runExploreAgent;
+  const runSubagent = options.runSubagent;
   // child session → 正在执行的 child runtime。task 记为终态时 child 可能还在收尾（看门狗超时、停止后），
   // SendMessage 恢复只认这里：执行 promise settle 才移除，不用 registry 状态或超时推断。
-  const liveChildRuns = new Map<SessionId, Promise<ExploreSubagentRuntimeResult>>();
+  const liveChildRuns = new Map<SessionId, Promise<SubagentRuntimeResult>>();
   options = {
     ...options,
-    runExploreAgent: (request, runOptions) => {
-      const work = runExploreAgent(request, {
+    runSubagent: (request, runOptions) => {
+      const work = runSubagent(request, {
         ...runOptions,
         signal: runOptions?.signal
           ? AbortSignal.any([runOptions.signal, shutdown.signal])
@@ -199,9 +190,7 @@ export function createExploreSubagentPort(options: ExploreSubagentPortOptions): 
   const registry = options.runtimeTaskRegistry ?? new InMemoryRuntimeTaskRegistry();
   const abortControllers = new Map<string, AbortController>();
   const borrowedForegroundAgentIds = new Set<string>();
-  const initialProfiles = normalizeAgentProfiles(options.profiles ?? [], {
-    builtInModelSelectionOverrides: options.builtInModelSelectionOverrides,
-  });
+  const initialProfiles = normalizeAgentProfiles(options.profiles ?? []);
   const getProfiles = () => options.getAgentDefinitions?.().activeAgents ?? initialProfiles;
   const autoBackgroundMs = normalizeAutoBackgroundMs(options.autoBackgroundMs);
 
@@ -365,7 +354,7 @@ export function createExploreSubagentPort(options: ExploreSubagentPortOptions): 
                 prompt: request.prompt,
                 parentToolCallId: request.parentToolCallId,
                 status: "running",
-                allowedTools: [...resolveAllowedTools(profile, options)],
+                allowedTools: [...resolveAllowedTools(profile)],
                 model: profile.modelSelection
                   ? `${profile.modelSelection.providerId}/${profile.modelSelection.modelId}`
                   : undefined,
@@ -446,7 +435,7 @@ export function createExploreSubagentPort(options: ExploreSubagentPortOptions): 
         throw error;
       }
 
-      options.logger?.info("Explore subagent spawned", {
+      options.logger?.info("Subagent spawned", {
         ...traceContextToLogContext(lifecycle.runTraceContext),
         agentId: lifecycle.agentId,
         agentType: request.agentType,
@@ -588,7 +577,7 @@ export function createExploreSubagentPort(options: ExploreSubagentPortOptions): 
           },
         );
 
-        options.logger?.info("Explore subagent completed", {
+        options.logger?.info("Subagent completed", {
           ...traceContextToLogContext(lifecycle.runTraceContext),
           agentId: lifecycle.agentId,
           durationMs: completed.output.totalDurationMs,
@@ -664,7 +653,7 @@ export function createExploreSubagentPort(options: ExploreSubagentPortOptions): 
         }
 
         throw withAgentFailureHandback(
-          createCoreError(CoreErrorType.ToolExecutionFailed, "Explore subagent failed", {
+          createCoreError(CoreErrorType.ToolExecutionFailed, "Subagent failed", {
             cause: error instanceof Error ? error : undefined,
             // 这层只描述父 Agent toolcall 的生命周期失败；真实 provider/model
             // 错误在 cause 链里，应作为 UI hover 与父模型 tool result 的主摘要。
@@ -747,7 +736,7 @@ export function createExploreSubagentPort(options: ExploreSubagentPortOptions): 
                   prompt: request.prompt,
                   parentToolCallId: request.parentToolCallId,
                   status: "running",
-                  allowedTools: [...resolveAllowedTools(profile, options)],
+                  allowedTools: [...resolveAllowedTools(profile)],
                   outputFile: lifecycle.outputFile,
                   model: profile.modelSelection
                     ? `${profile.modelSelection.providerId}/${profile.modelSelection.modelId}`
@@ -775,7 +764,7 @@ export function createExploreSubagentPort(options: ExploreSubagentPortOptions): 
         throw error;
       }
 
-      options.logger?.info("Explore subagent background task started", {
+      options.logger?.info("Subagent background task started", {
         ...traceContextToLogContext(lifecycle.runTraceContext),
         agentId: lifecycle.agentId,
         agentType: request.agentType,
@@ -1130,7 +1119,7 @@ function toSubagentExecutionRequest(request: SubagentLaunchRequest): SubagentRun
 }
 
 function createSubagentLifecycle(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   request: SubagentRunRequest,
   profile: AgentProfile,
 ): SubagentLifecycle {
@@ -1181,7 +1170,7 @@ function createSubagentLifecycle(
 }
 
 function createSubagentLifecycleFromTask(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   request: SubagentRunRequest,
   profile: AgentProfile,
   task: RuntimeTaskSnapshot,
@@ -1235,7 +1224,7 @@ function createSubagentLifecycleFromTask(
 }
 
 async function sendMessageToLocalAgent(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   getProfiles: () => readonly AgentProfile[],
   registry: RuntimeTaskRegistry,
   abortControllers: Map<string, AbortController>,
@@ -1323,7 +1312,7 @@ async function deliverMessageToRunningAgent(
 }
 
 async function resumeTerminalAgentInBackground(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   profiles: readonly AgentProfile[],
   registry: RuntimeTaskRegistry,
   abortControllers: Map<string, AbortController>,
@@ -1451,7 +1440,7 @@ async function resumeTerminalAgentInBackground(
  * 快照不先写进 registry：恢复路径会同步登记 running，失败时把它作为旧快照写回。
  */
 async function restoreLocalAgentTaskFromRunMetadata(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   request: SubagentSendMessageRequest,
 ): Promise<RuntimeTaskSnapshot | undefined> {
   // 每次找回只写一条 info：结果或不恢复的原因。只有 registry 里没有目标（冷恢复后、to 写错）才走到这里，频率很低。
@@ -1599,7 +1588,7 @@ function createSendMessageFailure(
 }
 
 async function runAgentToCompletion(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   request: SubagentRunRequest,
   lifecycle: SubagentLifecycle,
   registry: RuntimeTaskRegistry,
@@ -1613,12 +1602,12 @@ async function runAgentToCompletion(
     await executionOptions.onSessionReady?.();
     sessionReady = true;
   };
-  const childResult = await options.runExploreAgent(
+  const childResult = await options.runSubagent(
     {
       agentId: lifecycle.agentId,
       executionId: lifecycle.executionId,
       agentType: request.agentType,
-      allowedTools: resolveAllowedTools(lifecycle.profile, options),
+      allowedTools: resolveAllowedTools(lifecycle.profile),
       // 显式 background Agent 的 child tool 会被镜像到父会话；
       // 过去丢失这个来源会让父 turn 把仍在运行的 child tool 误当前台孤儿收口。这里必须
       // 保留 getter，foreground 后续转后台时，每条 mirror event 才会读取 registry 当前值，
@@ -1645,7 +1634,7 @@ async function runAgentToCompletion(
     },
     runOptions,
   );
-  // 测试桩和旧注入实现可能尚未主动调用 readiness hook；真实 AgentRuntime 会在
+  // 测试桩和旧注入实现可能尚未主动调用 readiness hook；真实 SessionCoordinator 会在
   // persist 后调用。回落只保证兼容，不改变生产链路的 persist-before-spawn 顺序。
   await notifySessionReady();
 
@@ -1735,7 +1724,7 @@ function createSubagentActivityWatchdog(options: {
           retryable: true,
         },
       );
-      options.logger?.warn("Explore subagent activity watchdog fired", {
+      options.logger?.warn("Subagent activity watchdog fired", {
         ...traceContextToLogContext(options.lifecycle.runTraceContext),
         agentId: options.lifecycle.agentId,
         agentType: options.request.agentType,
@@ -1823,7 +1812,7 @@ function guardSubagentPromiseWithAbort<T>(
 }
 
 async function runBackgroundAgent(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   request: SubagentRunRequest,
   lifecycle: SubagentLifecycle,
   registry: RuntimeTaskRegistry,
@@ -1900,7 +1889,7 @@ function createSubagentSessionReadyGate(): {
 }
 
 function createMessageSinkRegistration(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   lifecycle: SubagentLifecycle,
   registry: RuntimeTaskRegistry,
 ): (sink: RuntimeTaskMessageSink) => void {
@@ -1914,7 +1903,7 @@ function createMessageSinkRegistration(
 }
 
 async function flushPendingMessages(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   lifecycle: SubagentLifecycle,
   registry: RuntimeTaskRegistry,
   sink: RuntimeTaskMessageSink,
@@ -1994,7 +1983,7 @@ function createAgentBackgroundedOutput(
 }
 
 async function finalizeBackgroundCompletion(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   request: SubagentRunRequest,
   lifecycle: SubagentLifecycle,
   registry: RuntimeTaskRegistry,
@@ -2081,7 +2070,7 @@ async function finalizeBackgroundCompletion(
 }
 
 async function finalizeBackgroundFailure(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   request: SubagentRunRequest,
   lifecycle: SubagentLifecycle,
   registry: RuntimeTaskRegistry,
@@ -2208,7 +2197,7 @@ function createBackgroundStoppedTask(
 }
 
 async function finalizeBackgroundStopped(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   registry: RuntimeTaskRegistry,
   stopped: StoppedBackgroundAgentTask,
   abortTask: () => void,
@@ -2287,7 +2276,7 @@ async function finalizeBackgroundStopped(
 }
 
 async function emitBackgroundTaskCompletedEvent(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   request: SubagentRunRequest,
   traceContext: TraceContext,
   task: RuntimeTaskSnapshot,
@@ -2316,7 +2305,7 @@ async function emitBackgroundTaskCompletedEvent(
 }
 
 async function emitRuntimeTaskBackgroundCompletedEvent(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   task: RuntimeTaskSnapshot,
   traceContext: TraceContext,
 ): Promise<void> {
@@ -2347,7 +2336,7 @@ async function emitRuntimeTaskBackgroundCompletedEvent(
 }
 
 async function emitRuntimeTaskSubagentStoppedEvent(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   task: RuntimeTaskSnapshot,
   traceContext: TraceContext,
   totalDurationMs: number,
@@ -2377,7 +2366,7 @@ async function emitRuntimeTaskSubagentStoppedEvent(
 }
 
 function enqueueBackgroundNotification(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   registry: RuntimeTaskRegistry,
   taskId: string,
   notification: LocalAgentTaskNotificationInput,
@@ -2458,7 +2447,7 @@ function traceContextFromRuntimeTask(task: RuntimeTaskSnapshot): TraceContext {
 }
 
 async function emitSubagentEvent(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   type: SessionEventType,
   request: SubagentRunRequest,
   traceContext: TraceContext,
@@ -2473,7 +2462,7 @@ async function emitSubagentEvent(
 
 /** 前台 Agent 失败的终态事件；就绪后的失败与启动阶段补写共用这一份载荷。 */
 function emitForegroundSubagentFailed(
-  options: ExploreSubagentPortOptions,
+  options: SubagentPortOptions,
   request: SubagentRunRequest,
   lifecycle: SubagentLifecycle,
   totalDurationMs: number,
@@ -2824,7 +2813,7 @@ function resolveSubagentToolUseCount(events: SessionEvent[]): number {
 // 倒序取本次运行最近一个非空的 ModelComplete 正文；只取正文，不取 reasoning。
 // 只认子代理主循环的 step：轮中压缩等 sidecar 请求也往本轮 events 写 ModelComplete，
 // 不按 querySource 过滤时会先碰到压缩摘要，把整段会话摘要当成报告交给父会话。
-function resolveSubagentReport(childResult: ExploreSubagentRuntimeResult): string {
+function resolveSubagentReport(childResult: SubagentRuntimeResult): string {
   if (childResult.response.trim().length > 0) {
     return childResult.response;
   }
@@ -2919,14 +2908,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function resolveAllowedTools(
-  profile: AgentProfile,
-  options: ExploreSubagentPortOptions,
-): readonly string[] {
-  const profileTools = isBuiltInExploreAgentProfile(profile)
-    ? (options.getAllowedTools?.(profile) ?? EXPLORE_AGENT_ALLOWED_TOOLS)
-    : profile.tools;
-  const baseTools = [...(profileTools ?? [])];
+function resolveAllowedTools(profile: AgentProfile): readonly string[] {
+  const baseTools = [...(profile.tools ?? [])];
   const disallowed = new Set(profile.disallowedTools ?? []);
   if (profile.skills && profile.skills.length > 0 && !disallowed.has("Skill")) {
     baseTools.push("Skill");

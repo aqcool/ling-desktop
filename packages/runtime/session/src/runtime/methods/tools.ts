@@ -11,9 +11,6 @@ import type {
   ToolCallId,
   TraceContext,
   ToolCall,
-  ToolDependency,
-  ToolSchedule,
-  ExecutableToolCall,
   ToolExecutionResult,
 } from "../deps.js";
 import {
@@ -24,121 +21,24 @@ import {
   throwIfTurnAborted,
   createTurnCancelledError,
   isTurnCancellationError,
-  findParallelGroupIndex,
   recordTurnFileChange,
 } from "../helpers/index.js";
-import type {
-  PermissionDecisionResult,
-  ExecuteToolsOptions,
-  ExecuteToolsResult,
-} from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { PermissionDecisionResult } from "../types.js";
+import type { SessionContext } from "../internal.js";
 import { createMcpToolDisplay } from "../../tool/executor/result-display.js";
 
-export async function scheduleTools(
-  this: AgentRuntimeInternal,
-  toolCalls: ToolCall[],
-): Promise<ToolSchedule> {
-  const dependencies: ToolDependency[] = toolCalls.map((tc) => {
-    const entry = this.registry.get(tc.name);
-    const metadata = entry?.metadata;
-    const sideEffectScope = entry?.permission?.sideEffectScope ?? metadata?.sideEffectScope;
-    return {
-      toolCallId: tc.id as ToolCallId,
-      toolName: tc.name,
-      dependsOn: [],
-      readOnly:
-        metadata?.readOnly === undefined
-          ? undefined
-          : metadata.readOnly && sideEffectScope === "none",
-      destructive: metadata?.destructive,
-      concurrentSafe: metadata?.concurrentSafe,
-      sideEffectScope,
-    };
-  });
-
-  return this.toolScheduler.schedule(dependencies);
-}
-
-export async function executeTools(
-  this: AgentRuntimeInternal,
-  toolCalls: ToolCall[],
-  schedule: ToolSchedule,
-  options?: ExecuteToolsOptions,
-): Promise<ExecuteToolsResult> {
-  if (this.runDesktopSession) throw new Error("Desktop tool execution must be driven by Pi");
-  const executableCalls: ExecutableToolCall[] = toolCalls.map((tc) => ({
-    id: tc.id,
-    name: tc.name,
-    input: tc.input,
-    modelCallWrapper: tc.modelCallWrapper,
-  }));
-  const traceContext = options?.traceContext ?? getCurrentTraceContext() ?? this.rootTraceContext;
-  const events: SessionEvent[] = [];
-
-  this.logger?.debug("executeTools: executing schedule", {
-    toolCalls: executableCalls.length,
-    parallelGroups: schedule.parallelGroups.length,
-  });
-
-  const generator = this.executor.executeSchedule(executableCalls, schedule, {
-    pluginDiscoveryUi: options?.pluginDiscoveryUi,
-    automationTurn: options?.automationTurn,
-    automationId: options?.automationId,
-    offPeakTurn: options?.offPeakTurn,
-    signal: options?.signal,
-    traceContext,
-    subagentModelOverride: options?.subagentModelOverride,
-    model: options?.model,
-    toolSearch: options?.toolSearch,
-    responseId: options?.responseId,
-  });
-  let results: ToolExecutionResult[] = [];
-
-  while (true) {
-    const next = await generator.next();
-    if (next.done) {
-      results = next.value;
-      break;
-    }
-
-    if (next.value.type === "batch_start") {
-      await options?.onBatchStart?.(next.value.toolCallIds);
-      continue;
-    }
-
-    if (next.value.type === "batch_complete") {
-      const batchResults = next.value.results;
-      const batchCompleteEvent = this.createEvent(
-        SessionEventType.ToolBatchComplete,
-        {
-          toolCallIds: batchResults.map((result) => result.toolCallId as ToolCallId),
-          successCount: batchResults.filter((result) => result.success).length,
-          errorCount: batchResults.filter((result) => !result.success).length,
-        },
-        traceContext,
-      );
-      await this.appendEvent(batchCompleteEvent, traceContext);
-      events.push(batchCompleteEvent);
-    }
-  }
-
-  this.logger?.debug("executeTools: completed", { resultCount: results.length });
-  return { results, events };
-}
-
 export async function emitToolScheduledEvents(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   toolCalls: ToolCall[],
-  schedule: ToolSchedule,
+  executionOrder: ToolCallId[],
   assistantMessageId: MessageId,
   traceContext: TraceContext,
 ): Promise<SessionEvent[]> {
   const events: SessionEvent[] = [];
   const toolCallById = new Map(toolCalls.map((toolCall) => [toolCall.id, toolCall]));
 
-  for (const item of schedule.items) {
-    const toolCall = toolCallById.get(item.toolCallId as string);
+  for (const toolCallId of executionOrder) {
+    const toolCall = toolCallById.get(toolCallId);
     if (!toolCall) continue;
     if (toolCall.name.trim().length === 0) {
       // 把空名投影成普通字符串再发 scheduled 事件，会与合法同名工具发生身份碰撞。
@@ -148,19 +48,19 @@ export async function emitToolScheduledEvents(
     const event = this.createEvent(
       SessionEventType.ToolCallScheduled,
       {
-        toolCallId: item.toolCallId,
+        toolCallId,
         assistantMessageId,
         toolName: toolCall.name,
         input: toolCall.input,
-        dependencies: item.dependencies,
-        parallelGroupIndex: findParallelGroupIndex(schedule, item.toolCallId),
-        canRunParallel: item.canRunParallel,
+        dependencies: [],
+        parallelGroupIndex: -1,
+        canRunParallel: false,
         // MCP 名称来自 registry discovery，而不是合成的 provider tool name。
         // 在 scheduled 阶段携带，保证 pending/permission/running/stop 全生命周期可展示。
         display: createMcpToolDisplay(this.registry.getMetadata(toolCall.name)?.mcpPresentation),
         schedule: {
-          parallelGroups: schedule.parallelGroups,
-          executionOrder: schedule.executionOrder,
+          parallelGroups: [],
+          executionOrder,
         },
       },
       traceContext,
@@ -173,7 +73,7 @@ export async function emitToolScheduledEvents(
 }
 
 export async function emitFileMutationCheckpoint(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     events: SessionEvent[];
@@ -257,7 +157,7 @@ export async function emitFileMutationCheckpoint(
 }
 
 export async function emitPermissionRequest(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   toolCallId: ToolCallId,
   toolName: string,
   riskLevel: string,
@@ -278,7 +178,7 @@ export async function emitPermissionRequest(
 }
 
 export async function resolvePermission(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   toolCallId: ToolCallId,
   decision: PermissionDecisionResult,
 ): Promise<void> {

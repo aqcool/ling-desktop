@@ -9,84 +9,106 @@
  */
 
 import { useId } from "react";
-import { Monitor } from "lucide-react";
-import { SelectTrigger, SelectValue } from "../ui/select.js";
-const RAY_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
-const RAYS = RAY_ANGLES.map((deg) => {
-  const rad = (deg * Math.PI) / 180;
-  const at = (r: number) => ({
-    x: Number((12 + r * Math.cos(rad)).toFixed(2)),
-    y: Number((12 + r * Math.sin(rad)).toFixed(2)),
-  });
-  return { deg, from: at(7.5), to: at(10) };
-});
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip.js";
 
-// 主题偏好由设置独占，保留三态选择器的方向键、焦点恢复和跟随系统选项。
+const modes = ["system", "zai-light", "zai-dark"] as const;
+type Mode = (typeof modes)[number];
+
+function Preview({ dark, split }: { dark: boolean; split: boolean }) {
+  const border = dark ? "#444" : "#dedede";
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 80 60"
+      className="absolute inset-0 size-full"
+      style={{ clipPath: split ? (dark ? "inset(0 0 0 50%)" : "inset(0 50% 0 0)") : undefined }}
+    >
+      <rect width="80" height="60" fill={dark ? "#252525" : "#f2f2f2"} />
+      <rect
+        x="7.5"
+        y="7.5"
+        width="65"
+        height="45"
+        rx="4.5"
+        fill={dark ? "#0d0d0d" : "#fff"}
+        stroke={border}
+        className="drop-shadow-sm"
+      />
+      <path d="M20 8H12Q8 8 8 12V48Q8 52 12 52H20Z" fill={dark ? "#3d3d3d" : "#f7f7f7"} />
+      <path d="M20 8V52" stroke={border} strokeWidth=".5" />
+      <path
+        d="M11 14Q11 12 13 12H17M13 12L12 17M15.5 12V16Q15.5 18 17 16"
+        stroke="#999"
+        fill="none"
+        strokeLinecap="round"
+      />
+      <g strokeWidth="2" strokeLinecap="round">
+        <path d="M24 19H52M24 23H40M24 27H58" stroke={dark ? "#565656" : "#e5e5e5"} />
+        <path d="M45 13H67M29 33H67M45 37H67" stroke="#006bd6" />
+      </g>
+      <rect
+        x="23.5"
+        y="41.5"
+        width="45"
+        height="7"
+        rx="3.5"
+        stroke={border}
+        strokeWidth=".5"
+        fill="none"
+      />
+      <circle cx="65" cy="45" r="2" fill="#006bd6" />
+    </svg>
+  );
+}
+
 export default function SwitchButton({
   mode,
   label,
+  labels,
+  onChange,
 }: {
-  mode: "light" | "dark" | "system";
+  mode: Mode;
   label: string;
+  labels: Record<Mode, string>;
+  onChange: (mode: Mode) => void;
 }) {
-  const maskId = useId();
-  const dark = mode === "dark";
+  const name = useId();
   return (
-    <SelectTrigger
-      size="lg"
-      data-kokonut-theme={mode}
+    <div
+      role="radiogroup"
       aria-label={label}
-      className="w-[260px] max-w-full min-w-0 justify-between"
+      className="grid w-full max-w-[272px] grid-cols-3 gap-4"
     >
-      <span className="flex min-w-0 items-center gap-2">
-        {mode === "system" ? (
-          <Monitor className="size-4" aria-hidden="true" />
-        ) : (
-          <svg
-            aria-hidden="true"
-            className="size-4 shrink-0 overflow-visible"
-            fill="none"
-            viewBox="0 0 24 24"
-          >
-            <mask id={maskId}>
-              <rect fill="white" height="32" width="32" x="-4" y="-4" />
-              <circle
-                className="motion-safe:transition-transform motion-safe:duration-300"
-                style={{ transform: dark ? "none" : "translate(10px,-10px)" }}
-                cx="17"
-                cy="7"
-                fill="black"
-                r="7.5"
-              />
-            </mask>
-            <g mask={`url(#${maskId})`}>
-              <circle
-                className="origin-center motion-safe:transition-transform motion-safe:duration-300"
-                style={{ transform: dark ? "scale(1.8)" : "none" }}
-                cx="12"
-                cy="12"
-                fill="currentColor"
-                r="4.75"
-              />
-            </g>
-            <g
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeWidth="2"
-              className="origin-center motion-safe:transition-[transform,opacity] motion-safe:duration-300"
-              style={{
-                opacity: dark ? 0 : 1,
-                transform: dark ? "rotate(-45deg) scale(0.65)" : "none",
-              }}
-            >
-              {RAYS.map(({ deg, from, to }) => (
-                <line key={deg} x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
-              ))}
-            </g>
-          </svg>
-        )}
-        <SelectValue>{label}</SelectValue>
-      </span>
-    </SelectTrigger>
+      {modes.map((value) => {
+        const title = labels[value];
+        return (
+          <div key={value} className="relative aspect-[4/3]">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <input
+                  type="radio"
+                  name={name}
+                  value={value}
+                  aria-label={title}
+                  checked={mode === value}
+                  onChange={() => onChange(value)}
+                  className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0"
+                />
+              </TooltipTrigger>
+              <TooltipContent
+                sideOffset={4}
+                className="rounded-full border-0 bg-neutral-950 text-white"
+              >
+                {title}
+              </TooltipContent>
+            </Tooltip>
+            <span className="absolute inset-0 overflow-hidden rounded-[10px] after:absolute after:inset-0 after:rounded-[inherit] after:border-2 after:border-black/5 peer-[:hover:not(:checked)]:after:border-black/15 peer-checked:after:border-[#006bd6] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
+              {value !== "zai-dark" && <Preview dark={false} split={value === "system"} />}
+              {value !== "zai-light" && <Preview dark split={value === "system"} />}
+            </span>
+          </div>
+        );
+      })}
+    </div>
   );
 }

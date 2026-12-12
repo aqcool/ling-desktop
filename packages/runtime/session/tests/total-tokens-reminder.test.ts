@@ -17,7 +17,7 @@ import {
   formatTotalTokensReminder,
 } from "../src/context/total-tokens.js";
 import { createSubagentContextBuilder } from "../src/subagent/context-builder.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import {
   consumeTotalTokensBudget,
   createTotalTokensBudgetState,
@@ -211,7 +211,7 @@ async function fixture(
       },
     );
     runtimes.push(runtime);
-    return { runtime, internal: runtime as unknown as AgentRuntimeInternal };
+    return { runtime, internal: runtime as unknown as SessionContext };
   };
   return {
     ...makeRuntime(),

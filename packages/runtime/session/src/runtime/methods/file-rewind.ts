@@ -30,7 +30,7 @@ import type {
   WorkspaceFileRewindUnsafeFile,
   WorkspaceFileRewindUnsafeReason,
 } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 type PlannedFileState = {
   content: string | null;
@@ -77,7 +77,7 @@ interface IgnoredFileAggregate {
 }
 
 export async function previewWorkspaceFileRewind(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     targetCheckpointId?: string;
@@ -92,7 +92,7 @@ export async function previewWorkspaceFileRewind(
 }
 
 export async function applyWorkspaceFileRewind(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     targetCheckpointId?: string;
@@ -104,8 +104,7 @@ export async function applyWorkspaceFileRewind(
     commitAfterApply?: () => Promise<void>;
   } = {},
 ): Promise<WorkspaceFileRewindApplyResult> {
-  const traceContext =
-    options.traceContext ?? getCurrentTraceContext() ?? this.rootTraceContext;
+  const traceContext = options.traceContext ?? getCurrentTraceContext() ?? this.rootTraceContext;
   const plan = await buildWorkspaceFileRewindPlan.call(this, {
     ...options,
     traceContext,
@@ -212,7 +211,6 @@ export async function applyWorkspaceFileRewind(
     };
   }
 
-  const firstOperation = plan.operations[0];
   const lastOperation = plan.operations.at(-1);
   const targetMessageId = options.targetMessageId ?? options.targetMessageIds?.[0];
   const rewindId = `rewind_${crypto.randomUUID()}`;
@@ -251,7 +249,7 @@ export async function applyWorkspaceFileRewind(
 }
 
 async function compensateFileRewindJournal(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   journal: FileRewindJournalEntry[],
   traceContext: TraceContext,
 ): Promise<void> {
@@ -275,7 +273,7 @@ async function compensateFileRewindJournal(
 }
 
 async function buildWorkspaceFileRewindPlan(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     targetCheckpointId?: string;
@@ -285,8 +283,7 @@ async function buildWorkspaceFileRewindPlan(
     traceContext?: TraceContext;
   },
 ): Promise<WorkspaceFileRewindPlan> {
-  const traceContext =
-    options.traceContext ?? getCurrentTraceContext() ?? this.rootTraceContext;
+  const traceContext = options.traceContext ?? getCurrentTraceContext() ?? this.rootTraceContext;
   if (!this.artifactStore || !this.fileSystemPort) {
     return {
       canApply: false,
@@ -509,10 +506,7 @@ function resolveTargetCheckpoints(
       .map((event) => event.payload)
       .filter((payload): payload is CheckpointCreatedPayload => {
         const checkpoint = payload as Partial<CheckpointCreatedPayload>;
-        return (
-          checkpoint.scope === RewindScope.Workspace ||
-          checkpoint.scope === RewindScope.Both
-        );
+        return checkpoint.scope === RewindScope.Workspace || checkpoint.scope === RewindScope.Both;
       });
   }
 
@@ -548,7 +542,7 @@ function resolveCheckpointAfterContent(
 }
 
 async function readCurrentFileState(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   path: string,
   traceContext: TraceContext,
   abortSignal: AbortSignal | undefined,

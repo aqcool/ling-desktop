@@ -10,7 +10,7 @@
  * - 通过 SlashCommandPlugin / MentionPlugin 支持 `/` / `@` 的触发面板
  *
  * 独立输入展示壳，不承载会话编排逻辑，仅做三处适配：
- * 1. useChatViewActiveTaskProvider 来自 @/v4/activeTaskProvider.js（配置面读取）；
+ * 1. useChatViewActiveTaskProvider 来自 @/sessions/activeTaskProvider.js（配置面读取）；
  * 2. ChatComposerPasteEvent 收口为本文件导出的结构类型；
  * 3. mention 面板用 enableMentionPanel 控制；slash command 始终读取 CLI workspace catalog。
  */
@@ -58,7 +58,7 @@ import {
 import { SlashCommandPlugin } from "./SlashCommandPlugin.js";
 import type { AppSlashCommand } from "./slashCommandHelpers.js";
 import { MentionPlugin } from "./mentions/MentionPlugin.js";
-import { useChatViewActiveTaskProvider } from "@/v4/activeTaskProvider.js";
+import { useChatViewActiveTaskProvider } from "@/sessions/activeTaskProvider.js";
 import {
   $createPromptMentionNode,
   $isPromptMentionNode,

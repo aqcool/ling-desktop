@@ -76,7 +76,7 @@ describe("subagent Browser Use session", () => {
         modelFactory: createTestModelFactory({ generateText: async () => done() }),
       },
     );
-    const port = (runtime as unknown as import("../src/runtime/internal.js").AgentRuntimeInternal)
+    const port = (runtime as unknown as import("../src/runtime/internal.js").SessionContext)
       .subagentPort!;
     await expect(
       port.run({
@@ -142,7 +142,7 @@ it("preserves child success and retries only its unreleased browser at owner clo
       modelFactory: createTestModelFactory({ generateText: async () => done() }),
     },
   );
-  const port = (runtime as unknown as import("../src/runtime/internal.js").AgentRuntimeInternal)
+  const port = (runtime as unknown as import("../src/runtime/internal.js").SessionContext)
     .subagentPort!;
   const result = await port.run({
     agentType: "Explore",

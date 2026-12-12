@@ -9,14 +9,18 @@ import type { DesktopSession } from "./contract.js";
 
 type DesktopTurn = Extract<Parameters<DesktopSession>[0], { prompt: string }>;
 
-export function desktopDialogs(runner: ExtensionRunner, input: DesktopTurn): ExtensionUIContext {
+export function desktopDialogs(
+  runner: ExtensionRunner,
+  current: () => DesktopTurn | undefined,
+): ExtensionUIContext {
   // Pi 的 UI 回调没有工具 ID。并行和嵌套调用必须各自绑定原始参数，不能共享最近一次调用。
   const calls = new AsyncLocalStorage<ToolCallEvent>();
   const emit = runner.emitToolCall.bind(runner);
   runner.emitToolCall = (event) => calls.run(event, () => emit(event));
   const confirm = async (title: string, message: string, opts?: ExtensionUIDialogOptions) => {
     const call = calls.getStore();
-    if (!call) return false;
+    const input = current();
+    if (!call || !input) return false;
     const signals = [input.signal];
     if (opts?.signal) signals.push(opts.signal);
     if (opts?.timeout !== undefined) signals.push(AbortSignal.timeout(opts.timeout));

@@ -57,21 +57,11 @@ function pruneTaskSidePaneMemory(): void {
   }
 }
 
-export function buildTaskSidePaneMemoryKey({
-  workspacePath,
-  workspaceIdentity,
-  taskId,
-}: {
+// 同一工作区内切换任务时保留浏览器、Git 及文件视图。
+export function sidePaneWorkspaceKey({workspacePath,workspaceIdentity}: {
   workspacePath: string;
   workspaceIdentity?: string;
-  taskId: string | null;
 }): string | null {
-  // side pane 的语义是“当前 workspace 右侧辅助工作区”，
-  // 不是 task 自己的私有上下文。之前把 taskId 拼进 key 之后，
-  // 同一 workspace 下切换 task 会命中一份全新的 side pane 内存，
-  // 导致用户正在看的 browser / git / code viewer 像是被“切任务顺手清空”。
-  // 这里改回只按 workspace 身份隔离，让同 workspace 的 task 共用同一份 side pane 状态。
-  void taskId;
   const workspaceKey = workspaceIdentity?.trim() || workspacePath;
   return workspaceKey.trim() ? workspaceKey : null;
 }

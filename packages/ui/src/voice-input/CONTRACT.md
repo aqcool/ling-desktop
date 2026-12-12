@@ -19,5 +19,5 @@ Composer 语音输入的 UI 模块（`docs/chat/composer-voice-input.md`）。
 - 只有 Escape 删除语音文字；失败、切换会话、输入框不可用（`blocked`）立即取消并保留语音文字。
 - `blocked`（Composer 禁用或被交互卡片隐藏）时 `toggle` 不响应，按钮禁用，快捷键不注册。
 - 不加客户端超时，依赖服务端超时。
-- 可用条件：`platform.microphone` 存在、base 连接提供 `voiceInputService`、已登录。
+- 本地 Pi 桌面仅显示 AI Voice 预览，禁用真实录音及其快捷键。其它场景的真实录音可用条件：`platform.microphone` 存在、base 连接提供 `voiceInputService`、已登录。
 - 401 不在本模块提示，由全局登录失效弹窗处理。

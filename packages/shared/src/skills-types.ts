@@ -45,7 +45,6 @@ export type SkillDiagnosticCode =
   | "skill_missing_name"
   | "skill_invalid_name"
   | "skill_missing_description"
-  | "skill_description_too_long"
   | "skill_unknown_frontmatter"
   | "skill_duplicate_name"
   | "skill_too_large"

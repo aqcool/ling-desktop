@@ -1,7 +1,7 @@
 import { createMessageId, traceContextToLogContext } from "../deps.js";
 import type { MessageId } from "../deps.js";
 import { createRuntimeCommandId, type SubagentMessageRuntimeCommand } from "../command-queue.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { EnqueueSubagentMessageInput } from "../types.js";
 import { runtimeInputMetadata } from "../../agent/runtime-input-presentation.js";
 import { escapeXml } from "../../runtime-task/notification.js";
@@ -23,7 +23,7 @@ export function formatSubagentMessage(input: {
 }
 
 export function enqueueSubagentMessage(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: EnqueueSubagentMessageInput,
 ): undefined {
   const branchGeneration =
@@ -75,7 +75,7 @@ export function enqueueSubagentMessage(
 }
 
 export async function persistSubagentMessageCommand(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   command: SubagentMessageRuntimeCommand,
   midTurn = false,
 ): Promise<MessageId> {

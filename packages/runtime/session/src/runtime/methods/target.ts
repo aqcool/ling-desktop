@@ -13,7 +13,7 @@ import type {
   TraceContext,
 } from "../deps.js";
 import type { TurnResult } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { createRuntimeCommandId } from "../command-queue.js";
 import type {
   TargetContinuationRuntimeCommand,
@@ -25,7 +25,7 @@ import { verifyActiveTargetCompletionForContinuation } from "./target-completion
 import { enqueueCancellableRuntimeCommand } from "./runtime-command-submit.js";
 
 export async function recordTargetChanged(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: TargetChangedPayload & { traceContext: TraceContext },
 ): Promise<void> {
   const { traceContext, ...payload } = input;
@@ -34,7 +34,7 @@ export async function recordTargetChanged(
 }
 
 export async function continueActiveTargetIfIdle(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options?: {
     traceContext?: TraceContext;
     abortSignal?: AbortSignal;
@@ -75,7 +75,7 @@ export async function continueActiveTargetIfIdle(
 }
 
 export async function executeTargetContinuationCommand(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: TargetContinuationRuntimeCommandOptions,
 ): Promise<TurnResult | null> {
   const traceContext = options.traceContext;
@@ -179,7 +179,7 @@ export async function executeTargetContinuationCommand(
 }
 
 export async function targetContinuationCandidate(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
 ): Promise<SessionGoal | null> {
   if (this.hasActiveOrQueuedTurnWork()) return null;
@@ -187,7 +187,7 @@ export async function targetContinuationCandidate(
 }
 
 async function targetContinuationCandidateForCommand(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
 ): Promise<SessionGoal | null> {
   if (!this.sessionStore) return null;
@@ -201,13 +201,13 @@ async function targetContinuationCandidateForCommand(
 }
 
 export async function hasRunningBackgroundTaskForGoalContinuation(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
 ): Promise<boolean> {
   return hasRunningBackgroundRuntimeTask(this.runtimeTaskRegistry);
 }
 
 export async function accountTargetTurnCompletion(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: {
     inputID: string;
     startedAtMs: number;
@@ -261,7 +261,7 @@ export async function accountTargetTurnCompletion(
 }
 
 export async function startTargetTurnAccounting(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: {
     inputID: string;
     startedAtMs: number;
@@ -305,7 +305,7 @@ export async function startTargetTurnAccounting(
 }
 
 export async function heartbeatTargetTurnAccounting(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: {
     inputID: string;
     seenAtMs: number;
@@ -336,7 +336,7 @@ export async function heartbeatTargetTurnAccounting(
 }
 
 export async function finishTargetTurnAccounting(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: {
     inputID: string;
     endedAtMs: number;
@@ -383,7 +383,7 @@ export async function finishTargetTurnAccounting(
 }
 
 export async function pauseActiveTargetForCancellation(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
 ): Promise<void> {
   if (!this.sessionStore) return;
@@ -419,7 +419,7 @@ export async function pauseActiveTargetForCancellation(
 }
 
 export async function activatePausedTargetAfterResume(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
 ): Promise<SessionGoal | null> {
   if (!this.sessionStore || this.getPlanEnabled()) return null;

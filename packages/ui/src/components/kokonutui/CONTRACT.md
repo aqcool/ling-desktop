@@ -1,6 +1,6 @@
 # Kokonut UI 展示组件
 
-通过同名文件的默认导出或具名子组件使用。AI Composer 接收编辑器内容和 DOM 属性，AI Chat 接收用户消息和助手回复，AI Tool Calls 接收可展开组的原有触发器属性。AI Model Selector 和 AI Context Meter 的显示值由工具栏计算。AI Text Loading 显示调用方的本地化文案和运行状态。Background Paths 仅作装饰。
+通过同名文件的默认导出或具名子组件使用。AI Composer 提供发送、等待与停止动作，AI Chat 接收用户消息、助手回复及 Composer 编辑器和工具栏插槽，AI Tool Calls 接收可展开组的原有触发器属性。AI Model Selector 和 AI Context Meter 的显示值由工具栏计算。AI Text Loading 显示调用方的本地化文案和运行状态。Background Paths 仅作装饰。
 
 组件管理局部预览、焦点、展开、排序和动画。模型选择、文件操作和会话写入通过调用方提供的回调提交，组件不持有业务数据的副本。编辑器、会话列表和侧栏仍由各自的调用方控制。更新组件时从 packages/ui 的 @kokonutui 注册表按需安装，保留本地展示接口和主题，移除演示数据。时间轴允许回放真实历史，不模拟业务进度。
 

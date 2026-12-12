@@ -406,12 +406,13 @@ export function ProviderModelsSection({
   });
   const { draft: addDraft } = editor;
 
+  const editorReset = editor.reset;
   const openAddDialog = useCallback(() => {
-    editor.reset(createEmptyModel());
+    editorReset(createEmptyModel());
     setAddDraftErrorField(null);
     setAddCommitError(null);
     setAddDialogOpen(true);
-  }, [editor.reset]);
+  }, [editorReset]);
 
   const updateAddDraft = (patch: Partial<ProviderModelDraftValues>) => {
     editor.change(patch);
@@ -425,18 +426,15 @@ export function ProviderModelsSection({
     editor.cancel();
   };
 
-  const handleAddDialogOpenChange = useCallback(
-    (open: boolean) => {
-      // 保存中的关闭/再打开会让旧请求结束掉新草稿，等待本次提交完成再结束编辑。
-      if (addSavingRef.current) return;
-      if (!open) {
-        cancelAddDialog();
-        return;
-      }
-      setAddDialogOpen(true);
-    },
-    [cancelAddDialog],
-  );
+  const handleAddDialogOpenChange = (open: boolean) => {
+    // 保存中的关闭/再打开会让旧请求结束掉新草稿，等待本次提交完成再结束编辑。
+    if (addSavingRef.current) return;
+    if (!open) {
+      cancelAddDialog();
+      return;
+    }
+    setAddDialogOpen(true);
+  };
 
   const commitAddDraft = useCallback(async (): Promise<boolean> => {
     if (addSavingRef.current) return false;

@@ -19,7 +19,6 @@ import {
   conversationRowSchema,
   conversationSnapshotSchema,
   conversationTopic,
-  conversationTopicFrameSchema,
   queueItemSchema,
   queueStateSchema,
   routedTopicWireFrameSchema,

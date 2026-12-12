@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ConversationRowView } from "@/v4/ConversationRowView";
+import { ConversationRowView } from "@/conversation/ConversationRowView";
 import { LingIntlProvider } from "@/i18n/IntlProvider";
 import { ServiceProvider } from "@/hooks/useServices";
 import { PlatformProvider } from "@/hooks/usePlatform";

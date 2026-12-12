@@ -27,7 +27,7 @@ import type {
 } from "../deps.js";
 import { formatConversationForkNoticeBody } from "../helpers/index.js";
 import { isHiddenReminderMessage } from "../helpers/conversation.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type {
   StableConversationForkChildMetadata,
   StableConversationForkGoalBoundary,
@@ -52,7 +52,7 @@ export type { ForkIdentityMap } from "../session-fork-commit/contract.js";
  * real-user input，排除其后的 assistant/tool 增量；goal、queue 与阻塞运行态不复制。
  */
 export async function createSelectionSideConversation(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: SelectionSideChatCreateOptions,
 ): Promise<WorkspaceForkResult> {
   if (!options.sourceCommandId.trim()) {
@@ -112,7 +112,7 @@ export function selectionSideChatHistoryMessages(
 }
 
 export async function createForkedSession(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   options: {
     parentSession: SessionInfo;
     forkedSessionId?: SessionId;
@@ -161,7 +161,7 @@ export async function createForkedSession(
 
 /** legacy workspace/checkpoint fork；V4 stable 与 compact-edit 禁止调用。 */
 export async function forkConversationFromMessage(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     forkedSessionId?: SessionId;
     targetMessageId: MessageId;
@@ -317,7 +317,7 @@ export async function forkConversationFromMessage(
 
 /** V4 running stable fork 公共入口：纯 transcript copy，不读取/恢复 workspace checkpoint。 */
 export async function forkStableConversationAtMessage(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: StableConversationForkOptions,
 ): Promise<WorkspaceForkResult> {
   if (!options.sourceCommandId.trim()) {
@@ -348,7 +348,7 @@ export async function forkStableConversationAtMessage(
 
 /** compact-covered edit：复制目标真实用户输入之前的 active conversation prefix。 */
 export async function forkConversationBeforeMessage(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: ConversationBeforeInputForkOptions,
 ): Promise<WorkspaceForkResult> {
   if (!this.sessionStore?.commitForkBundle) {
@@ -446,7 +446,7 @@ export function stableForkHistoryMessages(
 }
 
 export async function copyGoalStateForFork(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     forkedSessionId: SessionId;
     goalBoundary?: StableConversationForkGoalBoundary;

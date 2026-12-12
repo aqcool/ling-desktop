@@ -1,3 +1,4 @@
+import { piMessages } from "#e2e/helpers/pi-history";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { chromium } from "playwright-core";
@@ -73,7 +74,7 @@ describe("归档管理", () => {
     await restartIntoWorkspacePreservingProfile(DEFAULT_WORKSPACE, {
       afterElectronProcessExit: async () => {
         const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
-        const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
+        const cli = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"));
         try {
           for (const [i, name] of [
             "E2E 虚拟项目甲",
@@ -141,16 +142,14 @@ describe("归档管理", () => {
               )
               .run(id, id, DEFAULT_WORKSPACE, id, type);
           }
-          cli
-            .prepare(
-              "INSERT INTO message(id,session_id,time_created,time_updated,data) VALUES('arm-fork-msg','arm-fork',1,1,?)",
-            )
-            .run(JSON.stringify({ role: "user" }));
-          cli
-            .prepare(
-              "INSERT INTO part(id,message_id,session_id,time_created,time_updated,data) VALUES('arm-fork-part','arm-fork-msg','arm-fork',1,1,?)",
-            )
-            .run(JSON.stringify({ type: "file", url: "ling-artifact://arm-beta/shared" }));
+          await piMessages(join(home, ".ling/cli/db/catalog.sqlite"), "arm-fork", [
+            {
+              info: { id: "arm-fork-msg", role: "user", time: { created: 1 } },
+              parts: [
+                { id: "arm-fork-part", type: "file", url: "ling-artifact://arm-beta/shared" },
+              ],
+            },
+          ]);
           const artifactDir = join(home, ".ling/cli/artifacts/arm-beta");
           await mkdir(artifactDir, { recursive: true });
           await writeFile(join(artifactDir, "shared.png"), "retained shared attachment");
@@ -503,7 +502,7 @@ describe("归档管理", () => {
     await expect(confirmation).toHaveText(expect.stringContaining("shared.png"));
     await expect(confirmation).toHaveText(expect.stringContaining("arm-fork"));
     // 确认后内容变化必须拒绝旧 revision，不能扩大用户确认范围。
-    const changed = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
+    const changed = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"));
     try {
       changed.prepare("UPDATE session SET time_updated=time_updated+1 WHERE id='arm-beta'").run();
     } finally {
@@ -529,12 +528,15 @@ describe("归档管理", () => {
         DEFAULT_WORKSPACE,
       ),
     ).not.toContain("E2E_PRIVATE_DRAFT");
-    const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"), { readOnly: true });
+    const cli = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"), { readOnly: true });
     try {
       expect(cli.prepare("SELECT id FROM session WHERE id=?").get("arm-beta")).toBeUndefined();
       expect(cli.prepare("SELECT id FROM session WHERE id='arm-child'").get()).toBeUndefined();
       expect(cli.prepare("SELECT id FROM session WHERE id='arm-fork'").get()).toBeDefined();
-      expect(cli.prepare("SELECT data FROM part WHERE id='arm-fork-part'").get()).toBeDefined();
+      const fork = await piMessages(join(home, ".ling/cli/db/catalog.sqlite"), "arm-fork");
+      expect(fork.flatMap((row) => row.parts).some((part) => part.id === "arm-fork-part")).toBe(
+        true,
+      );
       expect(
         cli.prepare("SELECT state FROM session_purge WHERE session_id='arm-beta'").get()?.state,
       ).toBe("deleted");
@@ -585,7 +587,7 @@ describe("归档管理", () => {
     expect(readRow("arm-scheduled").archived).toBe(0);
   });
   it("APD03/11：待处理输入逐项显示原因，零项可删时禁止确认", async () => {
-    const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
+    const cli = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"));
     try {
       cli
         .prepare(
@@ -604,7 +606,7 @@ describe("归档管理", () => {
     if (await confirmation.isDisplayed()) await browser.keys("Escape");
     await confirmation.waitForExist({ reverse: true });
     expect(readRow("arm-removed")).toBeDefined();
-    const stopped = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
+    const stopped = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"));
     try {
       stopped.prepare("UPDATE session_input SET status='cancelled' WHERE id='apd-queued'").run();
     } finally {
@@ -747,7 +749,7 @@ describe("归档管理", () => {
         document.querySelector('[data-testid="archive-delete-all"]')?.hasAttribute("disabled"),
       );
       await browser.waitUntil(() => readRow("arm-removed") === undefined);
-      const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"), { readOnly: true });
+      const cli = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"), { readOnly: true });
       try {
         expect(cli.prepare("SELECT 1 FROM session WHERE id='arm-removed'").get()).toBeUndefined();
       } finally {

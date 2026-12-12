@@ -75,6 +75,7 @@ export default function CommandButton({
   return (
     <Comp
       data-slot="button"
+      data-kubai-trigger=""
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}

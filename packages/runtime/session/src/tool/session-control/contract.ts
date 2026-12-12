@@ -12,13 +12,7 @@ export function sessionControlForRuntime(
   sessionId: string,
 ): SessionControlBinding | undefined {
   // taskType 的子会话种类并不都使用 runtimeScope=subagent，必须从同一入口收口注册与执行。
-  if (
-    taskType !== undefined &&
-    taskType !== "interactive" &&
-    taskType !== "fork" &&
-    taskType !== "workflow_parent"
-  )
-    return undefined;
+  if (taskType !== undefined && taskType !== "interactive" && taskType !== "fork") return undefined;
   if (binding?.context().rootSession.sessionId !== sessionId) return undefined;
   return binding;
 }

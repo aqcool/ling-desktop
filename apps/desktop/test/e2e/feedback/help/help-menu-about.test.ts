@@ -127,13 +127,18 @@ async function assertAboutWindow() {
               decodeURIComponent(candidate.webContents.getURL()).includes('id="about-title"'),
           );
           if (!window?.isVisible()) return false;
-          const title = await window.webContents.executeJavaScript(
-            'document.querySelector("#about-title")?.textContent',
+          const { title, version } = await window.webContents.executeJavaScript(
+            `({
+              title: document.querySelector("#about-title")?.textContent,
+              version: document.querySelector("#about-version")?.textContent
+            })`,
           );
           return (
-            typeof title === "string" &&
-            title.includes("LING") &&
-            title.includes(electron.app.getVersion())
+            title === "LING" &&
+            !!version &&
+            (electron.app.isPackaged
+              ? version.includes(electron.app.getVersion())
+              : !version.includes(process.versions.electron))
           );
         }),
       { timeout: 10_000, timeoutMsg: "关于窗口未显示应用名称和版本" },

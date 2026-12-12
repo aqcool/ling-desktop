@@ -1,3 +1,4 @@
+import { getApiCallErrorData, getResponseHeaders, getStatusCode } from "./failure-inspection.js";
 import {
   ModelErrorCode,
   ModelFailureReason as ModelFailureReasonValue,
@@ -7,7 +8,7 @@ import {
   type ModelRetryReason,
 } from "@ling/contracts";
 import { isNetworkFailure, isTimeoutFailure } from "./failure-inspection.js";
-import type { ProviderBusinessError } from "./model-execution.js";
+import { ProviderBusinessError } from "./model-execution.js";
 
 interface ProviderBusinessCodeMapping {
   code: ModelErrorCodeType;
@@ -399,4 +400,99 @@ function stringValue(value: unknown): string | undefined {
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" ? (value as Record<string, unknown>) : {};
+}
+
+const MAX_SAFE_PROVIDER_FIELD_CHARS = 1_000;
+
+/**
+ * 只读取请求返回的结构化错误；未知业务码继续交给既有通用分类链路。
+ */
+export function readProviderBusinessError(error: unknown): ProviderBusinessError | undefined {
+  const data = optionalRecord(getApiCallErrorData(error));
+  const errorData = optionalRecord(data?.error) ?? optionalRecord(error);
+  if (!errorData) return undefined;
+
+  // OpenAI-compatible schema 的 code 比 type 更具体；例如 type 可能统一为
+  // insufficient_quota，而 code 才区分余额或组织/项目消费上限。
+  const providerCode = [
+    normalizeProviderCode(errorData.code),
+    normalizeProviderCode(errorData.type),
+  ].find(
+    (candidate) =>
+      candidate !== undefined && getProviderBusinessCodeMapping(candidate) !== undefined,
+  );
+  if (!providerCode) return undefined;
+
+  const statusCode = getStatusCode(error);
+  return new ProviderBusinessError({
+    providerCode,
+    providerId: "unknown",
+    providerKind: "openai-compatible",
+    providerMessage: providerField(errorData.message),
+    providerRequestId: readProviderRequestId(data, errorData),
+    responseBodySummary: summarizeProviderErrorData(data, errorData),
+    responseHeaders: getResponseHeaders(error),
+    responseStatus: statusCode,
+    statusCode,
+  });
+}
+
+function readProviderRequestId(
+  data: Record<string, unknown> | undefined,
+  errorData: Record<string, unknown>,
+): string | undefined {
+  for (const record of [data, errorData]) {
+    if (!record) continue;
+    for (const key of ["request_id", "requestId", "id"] as const) {
+      const value = providerField(record[key]);
+      if (value) return value.slice(0, MAX_SAFE_PROVIDER_FIELD_CHARS);
+    }
+  }
+  return undefined;
+}
+
+function summarizeProviderErrorData(
+  data: Record<string, unknown> | undefined,
+  errorData: Record<string, unknown>,
+): Record<string, unknown> {
+  const summary: Record<string, unknown> = {};
+  if (data) {
+    copyScalar(data, summary, "request_id");
+    copyScalar(data, summary, "requestId");
+  }
+
+  const errorSummary: Record<string, unknown> = {};
+  // message 已由 ProviderBusinessError 统一清理和截断；摘要只保留分类字段。
+  copyScalar(errorData, errorSummary, "code");
+  copyScalar(errorData, errorSummary, "type");
+  copyScalar(errorData, errorSummary, "request_id");
+  copyScalar(errorData, errorSummary, "requestId");
+  summary.error = errorSummary;
+  return summary;
+}
+
+function copyScalar(
+  source: Record<string, unknown>,
+  target: Record<string, unknown>,
+  key: string,
+): void {
+  const value = source[key];
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+    target[key] = value;
+  }
+}
+
+function normalizeProviderCode(value: unknown): string | undefined {
+  if (typeof value === "number" && Number.isFinite(value)) return String(Math.trunc(value));
+  return providerField(value);
+}
+
+function optionalRecord(value: unknown): Record<string, unknown> | undefined {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined;
+}
+
+function providerField(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
 }

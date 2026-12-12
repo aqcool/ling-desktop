@@ -71,6 +71,8 @@ export function wireStream(input: WireInput) {
   return streamPiRequest(
     {
       maxTokens,
+      providerRetries: 0,
+      maxRetryDelayMs: 0,
       attempt: (signal) => ({
         signal,
         open: async () => ({ ...connection, headers: { ...connection.headers, ...input.headers } }),

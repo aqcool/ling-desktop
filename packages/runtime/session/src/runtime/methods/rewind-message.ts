@@ -39,12 +39,12 @@ import type {
   WorkspaceRewindRestoredFile,
   WorkspaceRewindResult,
 } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { rebuildContextPrefix } from "./context-refresh.js";
 import { mainTurnCacheHitAggregateFromMessages } from "./turn-model-step-usage.js";
 
 export async function rewindToMessage(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     events: SessionEvent[];
@@ -73,7 +73,7 @@ export async function rewindToMessage(
 }
 
 export async function rewindCascadeToMessage(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     events: SessionEvent[];
@@ -120,7 +120,7 @@ export async function rewindCascadeToMessage(
 }
 
 export async function rewindWorkspaceToMessage(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     events: SessionEvent[];
@@ -151,7 +151,7 @@ export async function rewindWorkspaceToMessage(
 }
 
 async function rewindWorkspaceCascadeToMessage(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     events: SessionEvent[];
@@ -197,7 +197,7 @@ async function rewindWorkspaceCascadeToMessage(
 }
 
 async function readActiveMessagesForWorkspaceRewind(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
 ): Promise<MessageWithParts[]> {
   if (!this.sessionStore) return [];
 
@@ -214,7 +214,7 @@ async function readActiveMessagesForWorkspaceRewind(
 }
 
 async function rewindWorkspaceToCheckpoints(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     checkpoints: CheckpointCreatedPayload[];
@@ -366,7 +366,7 @@ async function rewindWorkspaceToCheckpoints(
 }
 
 async function readWorkspaceCheckpointArtifact(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     checkpoint: CheckpointCreatedPayload;
@@ -404,7 +404,7 @@ type ConversationRewindPlan =
     };
 
 export async function rewindConversationToMessage(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     events: SessionEvent[];
@@ -440,7 +440,7 @@ export async function rewindConversationToMessage(
 }
 
 async function buildConversationRewindPlan(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     targetMessageId: MessageId;
     /**
@@ -543,7 +543,7 @@ async function buildConversationRewindPlan(
 }
 
 async function applyConversationRewindPlan(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     events: SessionEvent[];
@@ -632,7 +632,7 @@ async function applyConversationRewindPlan(
 }
 
 async function cancelRemovedBranchBackgroundTasks(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: { removedTurnIds: string[]; traceContext: TraceContext },
 ): Promise<void> {
   const removed = new Set(options.removedTurnIds);
@@ -656,7 +656,7 @@ async function cancelRemovedBranchBackgroundTasks(
 }
 
 async function finishUnavailableConversationRewind(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     evaluation?: NonNullable<ConversationRewindResult["evaluation"]>;
     events: SessionEvent[];
@@ -679,7 +679,7 @@ async function finishUnavailableConversationRewind(
 }
 
 async function rebuildConversationDerivedState(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     branchCutAfterMessageId: MessageId;
     keptMessageIds: MessageId[];
@@ -738,7 +738,6 @@ async function rebuildConversationDerivedState(
   });
   this.turnNumber = activeMessages.filter(isRewindableUserPrompt).length;
   this.currentTurnFileChanges = new Map();
-  this.autoCompactConsecutiveFailures = 0;
 }
 
 // 修复原因：隐藏提醒写在用户输入与 assistant 之间。assistant 锚点回溯停在它上面，旧输入留在历史里；

@@ -1,10 +1,10 @@
 import { useCallback, useRef } from "react";
-import { ensureAgentV4ConnectionHandshake } from "@/v4/agentV4ConnectionHandshake.js";
+import { ensureAgentConnectionHandshake } from "@/transport/agentConnectionHandshake.js";
 import { useOptionalServices } from "@/hooks/useServices.js";
 import { logger } from "@/logger.js";
 import { resolveWorkspaceRemoteSessionId } from "@/lib/workspaceServiceResolver.js";
 import { useRemoteWorkspaceSessionStore } from "@/store/remoteWorkspaceSessionStore.js";
-import { sendInteractionAutoResolutionSnooze } from "@/v4/interactionAutoResolutionCommand.js";
+import { sendInteractionAutoResolutionSnooze } from "@/conversation/interactionAutoResolutionCommand.js";
 
 export interface TaskInteractionAutoResolutionTarget {
   workspacePath: string;
@@ -78,7 +78,7 @@ export function useTaskInteractionAutoResolutionSnooze(
         interactionId,
         source: "taskBadge",
         sendCommand: async (envelope) => {
-          await ensureAgentV4ConnectionHandshake(agentService);
+          await ensureAgentConnectionHandshake(agentService);
           return agentService.sendConversationCommandV4({
             workspacePath: target.workspacePath,
             ...(workspaceIdentity ? { workspaceIdentity } : {}),

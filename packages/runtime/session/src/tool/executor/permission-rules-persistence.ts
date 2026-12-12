@@ -110,8 +110,6 @@ export async function applyGrantedPermissionUpdates(options: {
   }
 
   if (sessionPermissionUpdates?.length) {
-    // 会话免确认（docs/dynamic-workflow/launch.md「Always allow in this session」）：只进内存里的会话 ruleset，
-    // 与上面的项目级持久化互不可见。
     deps.permissionService.grantSessionPermission(sessionPermissionUpdates);
     deps.logger?.info("Session permission granted", {
       ...traceContextToLogContext(traceContext),

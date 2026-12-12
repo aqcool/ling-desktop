@@ -39,7 +39,7 @@ const WORKSPACE_PATH = "/workspace/project";
 const EXTRACTION_PROMPT_MARKER = "memory extraction subagent";
 const TEST_MODEL_REF = createTestModelSelection("test/memory-extraction");
 
-describe("AgentRuntime background Memory extraction", () => {
+describe("SessionCoordinator background Memory extraction", () => {
   it("skips only the turn carrying the per-turn Extraction policy", async () => {
     let extractionRequestCount = 0;
     const runtime = createExtractionRuntime({
@@ -918,7 +918,7 @@ function createExtractionRuntime(input: {
   sessionStore?: SessionStorePort;
   taskType?: SessionTaskType;
   toolRegistry?: ToolRegistry;
-}): AgentRuntime {
+}): SessionCoordinator {
   const fileSystemPort = input.fileSystemPort ?? new MemoryFileSystem({});
   return createTestAgentRuntime(
     createSessionId(`runtime-memory-extraction-${crypto.randomUUID()}`),

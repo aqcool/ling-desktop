@@ -16,7 +16,7 @@ import type {
   V4CommandCoreHost,
   V4SessionRecordView,
 } from "../src/ling-protocol-v4/commands/types.js";
-import { ConversationV4Gateway } from "../src/ling-protocol-v4/index.js";
+import { ConversationV4Gateway, type V4GatewayHost } from "../src/ling-protocol-v4/index.js";
 
 function makeApp(overrides: Record<string, unknown> = {}) {
   return {
@@ -72,7 +72,7 @@ function makeHost(
 ): V4CommandCoreHost {
   return {
     getRecord: (id) => (id === "s1" ? record : undefined),
-    afterLegacyStateMutation: async () => {},
+    onSessionMutation: async () => {},
     waitForProjectionEventCommit: async () => {},
     ...overrides,
   };
@@ -382,6 +382,7 @@ describe("v4 原生 createSession（firstInput 附件）", () => {
 
 describe("gateway v4 chunked attachment transaction", () => {
   function makeGateway(overrides: {
+    statSessionAttachment?: V4GatewayHost["statSessionAttachment"];
     putSessionAttachment?: (
       sessionId: string,
       input: { fileName: string; mime: string; bytes: Uint8Array },
@@ -698,23 +699,25 @@ describe("gateway v4 chunked attachment transaction", () => {
     gateway.dispose();
   });
 
-  it("Share metadata stat 也必须经过 row/index 授权，不能触发任意路径读取", async () => {
-    const stat = vi.fn().mockResolvedValue({
-      totalBytes: 10,
-      mediaType: "text/plain",
-    });
-    const gateway = makeGateway({ statSessionAttachment: stat });
+  it("分享预检和读取拒绝同一条未授权引用，均不触发宿主 IO", async () => {
+    const stat = vi.fn();
+    const read = vi.fn();
+    const gateway = makeGateway({ statSessionAttachment: stat, readSessionAttachment: read });
     ingestAttachmentRow(gateway, [pathRef]);
-
+    const target = {
+      sessionId: "s1",
+      ref: "/tmp/not-authorized.txt",
+      target: { rowId: 42, entityId: "not-authorized" },
+      attachmentIndex: 0,
+    };
+    await expect(gateway.conversationAttachmentStat(target)).rejects.toThrow(
+      "fault.attachment.shareStatNotAuthorized",
+    );
     await expect(
-      gateway.conversationAttachmentStat({
-        sessionId: "s1",
-        ref: "/tmp/not-authorized.txt",
-        target: { rowId: 42, entityId: "not-authorized" },
-        attachmentIndex: 0,
-      }),
-    ).rejects.toThrow("fault.attachment.shareStatNotAuthorized");
+      gateway.conversationAttachmentRead({ ...target, offset: 0, limit: 1 }),
+    ).rejects.toThrow("fault.attachment.shareReadNotAuthorized");
     expect(stat).not.toHaveBeenCalled();
+    expect(read).not.toHaveBeenCalled();
     gateway.dispose();
   });
   it.each(["topic-history", "clipboard-text"] as const)(

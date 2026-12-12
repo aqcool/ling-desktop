@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { piMessages } from "#e2e/helpers/pi-history";
 import {
   TID_V4_COMPOSER_INPUT,
   TID_V4_COMPOSER_SEND,
@@ -72,7 +72,7 @@ describe("Side chat reminder E2E", () => {
         { includes: [parentMarker, E2E_READONLY_TOOL_FILE_CONTENT] },
         "父会话没有真实只读工具结果回传",
       );
-      const parentMessages = readMessages(parent.sessionId);
+      const parentMessages = await readMessages(parent.sessionId);
 
       const previousTabIds = await browser.execute(() =>
         Array.from(
@@ -104,7 +104,7 @@ describe("Side chat reminder E2E", () => {
         childPaneId,
       );
       if (!emptyChild.sessionId) throw new Error("Child session ID missing");
-      expect(readMessages(emptyChild.sessionId).at(-1)).toMatchObject({
+      expect((await readMessages(emptyChild.sessionId)).at(-1)).toMatchObject({
         parts: [
           {
             synthetic: true,
@@ -189,7 +189,7 @@ describe("Side chat reminder E2E", () => {
         120000,
         childPaneId,
       );
-      expect(readMessages(parent.sessionId)).toEqual(parentMessages);
+      expect(await readMessages(parent.sessionId)).toEqual(parentMessages);
       expect((await getV4PaneSnapshot()).timelineText).not.toContain(childPrompt);
     });
   }
@@ -232,24 +232,6 @@ async function openEmptySideChat(): Promise<void> {
   }
 }
 
-function readMessages(sessionId: string): unknown[] {
-  // Node SQLite 只提供同步 API；只读隔离 E2E DB，不改写运行中的 session。
-  const db = new DatabaseSync(
-    join(getE2EAppDataPaths().homeDir, ".ling", "cli", "db", "db.sqlite"),
-    { readOnly: true },
-  );
-  try {
-    return db
-      .prepare("select id, data from message where session_id = ? order by time_created, id")
-      .all(sessionId)
-      .map((message) => ({
-        info: { id: message.id, ...JSON.parse(String(message.data)) },
-        parts: db
-          .prepare("select id, data from part where message_id = ? order by time_created, id")
-          .all(String(message.id))
-          .map((part) => ({ id: part.id, ...JSON.parse(String(part.data)) })),
-      }));
-  } finally {
-    db.close();
-  }
+function readMessages(sessionId: string) {
+  return piMessages(join(getE2EAppDataPaths().homeDir, ".ling/cli/db/catalog.sqlite"), sessionId);
 }

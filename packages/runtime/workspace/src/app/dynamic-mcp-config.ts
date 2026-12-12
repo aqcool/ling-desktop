@@ -5,7 +5,7 @@ import {
 } from "@ling/adapters/mcp";
 import { resolvePath, type ConfigResult } from "@ling/adapters/config";
 import { discoverWorkspaceHookConfigPathsAsync } from "@ling/shared/workspace-hook-discovery";
-import type { AgentRuntimeConfig } from "@ling/session-runtime";
+import type { SessionConfig } from "@ling/session-runtime";
 import type { Logger, McpServerConfig, PluginLoadOutcome } from "@ling/contracts";
 import type { LingAppOptions } from "./types.js";
 import { getPluginStorageRoot } from "./paths.js";
@@ -19,7 +19,7 @@ import {
 export async function createAppMcpConfigurationSource(input: {
   options: LingAppOptions;
   configResult: ConfigResult;
-  runtimeFeatures: AgentRuntimeConfig["runtimeFeatures"];
+  runtimeFeatures: SessionConfig["runtimeFeatures"];
   pluginOutcome: PluginLoadOutcome;
   builtInMcpServers: Record<string, McpServerConfig>;
   cliStorageRoot: string;

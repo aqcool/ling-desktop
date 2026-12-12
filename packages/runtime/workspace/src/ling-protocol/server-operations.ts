@@ -90,7 +90,6 @@ import {
   lingWorkspaceGenerateTextParamsSchema,
   getConversationMessageProjectionPolicy,
   isRemoteWorkspaceIdentity,
-  parseRemoteWorkspaceIdentity,
   type AppToolSearchMode,
   type LingAutomationBotDeliveryTarget,
   type LingSessionCreateParams,
@@ -113,13 +112,23 @@ import {
   formatProtocolModelSelection,
   mapSessionEventForProtocol,
   mapSessionInfo,
+  mapSessionSettings,
   mapSnapshotMessages,
   resolveSessionContextUsage,
   shouldExposeSessionEventToProtocol,
 } from "./mapper.js";
 import { optionalModelSelectionFromString } from "./model-mapper.js";
 import { resolveResumeWorkspaceRef } from "./workspace.js";
-import { ProtocolRequestError, assertExpectedRevision, createProtocolRootTraceContext, parseParams, requireSession, type LingProtocolAgentServerContext, type LingProtocolSessionRecord, type LingProtocolToolInputTransmissionState } from "./server-types.js";
+import {
+  ProtocolRequestError,
+  assertExpectedRevision,
+  createProtocolRootTraceContext,
+  parseParams,
+  requireSession,
+  type LingProtocolAgentServerContext,
+  type LingProtocolSessionRecord,
+  type LingProtocolToolInputTransmissionState,
+} from "./server-types.js";
 import { createWorkspaceLingApp } from "./workspace-model-runtime.js";
 import { buildAppUsageSnapshot, resolveTzOffsetMs } from "./usage-stats-builder.js";
 import { createProtocolInteractionBroker } from "./interaction-broker.js";
@@ -141,7 +150,7 @@ import {
   projectSessionSubagents,
 } from "./subagent-session-query.js";
 import { runSessionModelConfigMutation } from "../ling-protocol-v4/model-config-mutation.js";
-import { resolveDynamicWorkflowRuntimeGate } from "./dynamic-workflow-policy.js";
+
 import {
   runWithSessionResidencyFinalization,
   getSessionLifecycle,
@@ -1518,7 +1527,7 @@ export async function activateSessionRuntime(
   if (existing) {
     return { record: existing };
   }
-  let session = await getPersistedSession(context, params.sessionId);
+  const session = await getPersistedSession(context, params.sessionId);
   if (!session || session.time.deleted !== undefined) {
     // 诊断：冷恢复只有在持久化记录也不存在时才会走到这里；单凭错误文本无法和
     // readSession 的“runtime 尚未活跃”区分，因此把两层状态和等待耗时一起落盘。
@@ -1536,7 +1545,6 @@ export async function activateSessionRuntime(
       `Session not found: ${params.sessionId}`,
     );
   }
-  session = await repairLegacyRemoteSessionWorkspaceForResume(context, session);
   // V4 历史会话冷订阅只传 sessionId 时按存储重建：远端会话若仅用目录重建 workspace，
   // identity 会退化成 path key，无法命中按 workspaceID 隔离的 provider registry。
   // Host 携带本地 workspace 时只取它的身份，执行路径仍用存储的 cwd（受管 worktree 任务）。
@@ -1557,11 +1565,6 @@ export async function activateSessionRuntime(
       // 模型只由 App 的单向迁移/当前 entry 恢复，不能先用消息或调用方 hint 构造一次选择。
       model: undefined,
       ...(session.parentID ? { parentSessionId: String(session.parentID) } : {}),
-      // resume 曾丢掉持久化 taskType，createRecord 落回缺省
-      // "interactive"。于是被 resume 的 workflow_child / subagent_child 会话通过
-      // isTaskListSessionType 的筛，经 getSessionWorkspaceId 漏进 sessions-index，
-      // desktop 任务列表长出「workflow actor actor#N@k」假任务，任务索引同步器还会
-      // 反复对它们发 session/resume。fork 路径一直带着 taskType，这里必须同样带。
       taskType: session.taskType,
       workspace,
     },
@@ -1609,111 +1612,6 @@ export async function resumeSession(context: LingProtocolAgentServerContext, raw
   const params = parseParams(lingSessionResumeParamsSchema, rawParams);
   const activated = await activateSessionForResume(context, params);
   return await snapshot(context, activated.record, activated.knownSession);
-}
-
-async function repairLegacyRemoteSessionWorkspaceForResume(
-  context: LingProtocolAgentServerContext,
-  session: SessionInfo,
-): Promise<SessionInfo> {
-  const legacyRemote = resolveLegacyRemoteSessionWorkspace(context, session);
-  if (!legacyRemote || !context.deps.sessionStore?.repairLegacyRemoteSessionWorkspace)
-    return session;
-  const legacyWorkspaceDirectory = session.path ?? session.directory;
-
-  const repaired = await context.deps.sessionStore.repairLegacyRemoteSessionWorkspace({
-    sessionID: session.id,
-    projectID: projectIdFromDirectory(legacyRemote.workspacePath),
-    legacyWorkspaceDirectory,
-    workspaceID: legacyRemote.workspaceIdentity,
-    workspacePath: legacyRemote.workspacePath,
-  });
-  // 原子修复返回 false 后仍用旧 directory/path 物化 runtime，最终在错误 cwd
-  // 中执行工具。这里必须读取原始持久事实，不能让已有 identity 的内存路径修复伪装成已落盘。
-  const refreshed = await context.deps.sessionStore.getSession(session.id);
-  const repairPersisted =
-    refreshed?.workspaceID === legacyRemote.workspaceIdentity &&
-    refreshed.directory === legacyRemote.workspacePath &&
-    refreshed.path === legacyRemote.workspacePath;
-  if (!repairPersisted) {
-    context.logger?.warn("legacy remote session workspace repair was not persisted", {
-      event: "ling_protocol.session_resume.legacy_remote_workspace_repair_rejected",
-      legacyWorkspaceDirectory,
-      legacyWorkspaceIdentity: legacyRemote.workspaceIdentity,
-      module: "bootstrap.ling_protocol",
-      repaired,
-      sessionId: session.id,
-      workspacePath: legacyRemote.workspacePath,
-    });
-    throw createCoreError(
-      CoreErrorType.SessionCorrupted,
-      "Legacy remote session workspace repair was not persisted",
-      {
-        context: {
-          directory: refreshed?.directory ?? session.directory,
-          path: refreshed?.path ?? session.path,
-          reason: "legacy_remote_session_workspace_repair_rejected",
-          sessionId: session.id,
-          workspaceIdentity: legacyRemote.workspaceIdentity,
-        },
-        recoverable: true,
-      },
-    );
-  }
-  if (repaired) {
-    context.logger?.info("legacy remote session workspace repaired", {
-      event: "ling_protocol.session_resume.legacy_remote_workspace_repaired",
-      legacyWorkspaceDirectory,
-      legacyWorkspaceIdentity: legacyRemote.workspaceIdentity,
-      module: "bootstrap.ling_protocol",
-      sessionId: session.id,
-      workspacePath: legacyRemote.workspacePath,
-    });
-  }
-  // Core resumeFromStore 会重新读库；NULL identity 修复必须先持久化，不能只改 bootstrap 内存值。
-  return refreshed;
-}
-
-/** 预检与原子修复共享精确识别规则；识别本身只读，不能提前改写历史。 */
-function resolveLegacyRemoteSessionWorkspace(
-  context: LingProtocolAgentServerContext,
-  session: SessionInfo,
-) {
-  const directory = session.path ?? session.directory;
-  return !session.workspaceID && session.directory === directory
-    ? resolveLegacyRemoteWorkspace(context, directory)
-    : null;
-}
-
-function resolveLegacyRemoteWorkspace(
-  context: LingProtocolAgentServerContext,
-  legacyWorkspaceDirectory: string,
-): { workspaceIdentity: WorkspaceId; workspacePath: string } | null {
-  const currentWorkspacePath = context.deps.cwd ?? process.cwd();
-  const direct = parseRemoteWorkspaceIdentity(legacyWorkspaceDirectory);
-  if (direct?.kind === "wsl" && direct.workspacePath === currentWorkspacePath) {
-    return {
-      workspaceIdentity: legacyWorkspaceDirectory as WorkspaceId,
-      workspacePath: direct.workspacePath,
-    };
-  }
-
-  const identityPrefix = currentWorkspacePath === "/" ? "/" : `${currentWorkspacePath}/`;
-  if (!legacyWorkspaceDirectory.startsWith(identityPrefix)) return null;
-  const embeddedIdentity = legacyWorkspaceDirectory.slice(identityPrefix.length);
-  const embedded = parseRemoteWorkspaceIdentity(embeddedIdentity);
-  if (
-    embedded?.kind !== "wsl" ||
-    `${identityPrefix}${embeddedIdentity}` !== legacyWorkspaceDirectory ||
-    embedded.workspacePath !== currentWorkspacePath
-  ) {
-    return null;
-  }
-
-  // 只接受当前 app-server cwd 直接拼出的精确形态，不在任意路径中模糊搜索 remote: 前缀。
-  return {
-    workspaceIdentity: embeddedIdentity as WorkspaceId,
-    workspacePath: embedded.workspacePath,
-  };
 }
 
 /**
@@ -1789,10 +1687,8 @@ async function resolvePersistedDirectorySession(
   let current: SessionInfo | null = session;
   while (current && current.time.deleted === undefined && !visited.has(current.id)) {
     visited.add(current.id);
-    // 旧 WSL 记录必须先按原修复规则解释归属，否则新增预检会挡住本来可恢复的数据。
-    const legacy = resolveLegacyRemoteSessionWorkspace(context, current);
-    const identity = current.workspaceID?.trim() || legacy?.workspaceIdentity;
-    const path = legacy?.workspacePath ?? (current.path || current.directory);
+    const identity = current.workspaceID?.trim();
+    const path = current.path || current.directory;
     const key = identity || path;
     const auxiliary = isAuxiliarySessionKind(current.taskType);
     // 旧 root 曾保存规范化 cwd；只在目标 OS 的绝对路径词法等价时兼容，绝不重写身份 key。
@@ -2231,7 +2127,7 @@ export async function subscribeSession(
   record.deliveryKind = params.deliveryKind;
   // 兼容保护：旧 replayable 流没有 unsubscribe RPC。这里只记录真正的 subscribe，
   // 不复用会被 session/read 写入的 deliveryKind，避免普通读取永久阻止 resident 回收。
-  record.legacyStreamSubscribed = true;
+  record.eventSubscription = params.deliveryKind;
   const events =
     params.afterSeq === undefined
       ? []
@@ -2895,9 +2791,6 @@ function buildPromptTurnToolDisallowlist(
 ): readonly string[] | undefined {
   const tools = new Set(params.toolDenylist ?? []);
   if (activeAutomationId) tools.add("CronCreate");
-  // 闲时派发轮隐藏 OffPeakCreate（防递归自我派生）；OffPeakList 只读保留。
-  // 注意 automation 轮不加 OffPeakCreate——cron 轮放行（定时派生闲时任务）。
-  // SendMessage / Workflow 同样隐藏，与 V4 prompt-turn 及 core turn-loop-state 同值。
   if (activeOffPeakTaskId) {
     for (const toolName of OFF_PEAK_EXECUTION_TOOL_DENYLIST) tools.add(toolName);
   }
@@ -2930,9 +2823,7 @@ interface LegacyGoalContinuation {
   canContinue: boolean;
 }
 
-function resolveLegacyGoalContinuation(
-  record: LingProtocolSessionRecord,
-): LegacyGoalContinuation {
+function resolveLegacyGoalContinuation(record: LingProtocolSessionRecord): LegacyGoalContinuation {
   const isPlanMode = record.app.runtime.getPlanEnabled?.() ?? record.app.getMode?.() === "plan";
   return { isPlanMode, canContinue: !isPlanMode && !record.activeAbortController };
 }
@@ -3109,10 +3000,7 @@ export async function setModel(context: LingProtocolAgentServerContext, rawParam
   return await afterStateMutation(context, record, "model_changed");
 }
 
-export async function setThoughtLevel(
-  context: LingProtocolAgentServerContext,
-  rawParams: unknown,
-) {
+export async function setThoughtLevel(context: LingProtocolAgentServerContext, rawParams: unknown) {
   const params = parseParams(lingSessionSetThoughtLevelParamsSchema, rawParams);
   if (!params.thoughtLevel) {
     throw new ProtocolRequestError(-32602, "thoughtLevel is required");
@@ -3514,19 +3402,21 @@ export function onSessionEvent(
   // v4 通道：权威事件无条件喂给 v4 投影/发布器——v4 订阅不依赖旧协议的
   // deliveryKind 订阅态，帧节奏由 gateway 按订阅者 profile 自行调度。
   context.v4Gateway?.ingest(record.app.sessionId, event);
-  if (!record.deliveryKind) return;
+  // session/read 也会设置 deliveryKind，不能因此给主题订阅者再发送一套 session/event。
+  const delivery = record.eventSubscription;
+  if (!delivery) return;
   const deltaInfo = readStreamingDeltaBatchableEvent(event);
   if (deltaInfo && !shouldHideProtocolSessionEvent(record, event)) {
-    const batchState = getLiveProtocolStreamingDeltaBatchState(record, record.deliveryKind);
+    const batchState = getLiveProtocolStreamingDeltaBatchState(record, delivery);
     if (batchState.batch && batchState.batch.batchKey !== deltaInfo.batchKey) {
-      flushLiveProtocolStreamingDeltaBatch(context, record, record.deliveryKind);
+      flushLiveProtocolStreamingDeltaBatch(context, record, delivery);
     }
     batchState.batch = mergeProtocolStreamingDeltaBatch(batchState.batch, event, deltaInfo);
     if (
       deltaInfo.shouldFlushFirstDelta &&
       !batchState.flushedFirstDeltaBatchKeys.has(deltaInfo.batchKey)
     ) {
-      flushLiveProtocolStreamingDeltaBatch(context, record, record.deliveryKind);
+      flushLiveProtocolStreamingDeltaBatch(context, record, delivery);
       batchState.flushedFirstDeltaBatchKeys.add(deltaInfo.batchKey);
       return;
     }
@@ -3537,13 +3427,13 @@ export function onSessionEvent(
         batchState.lastFlushAtByBatchKey,
       )
     ) {
-      flushLiveProtocolStreamingDeltaBatch(context, record, record.deliveryKind);
+      flushLiveProtocolStreamingDeltaBatch(context, record, delivery);
     }
     return;
   }
 
-  resetLiveProtocolStreamingDeltaBatch(context, record, record.deliveryKind);
-  sendProtocolSessionEvent(context, record, event, record.deliveryKind);
+  resetLiveProtocolStreamingDeltaBatch(context, record, delivery);
+  sendProtocolSessionEvent(context, record, event, delivery);
 }
 
 function flushLiveProtocolStreamingDeltaBatch(
@@ -3685,10 +3575,7 @@ async function requestSessionRuntimePreferences(
     } else if (errorCode !== -32601 && errorCode !== -32020) {
       context.logger?.warn("Ling Protocol runtime preferences request failed", diagnostic);
     } else {
-      context.logger?.debug(
-        "Ling Protocol runtime preferences compatibility fallback",
-        diagnostic,
-      );
+      context.logger?.debug("Ling Protocol runtime preferences compatibility fallback", diagnostic);
     }
     if (error instanceof ProtocolRequestError && (error.code === -32601 || error.code === -32020)) {
       // 兼容旧 Host 或无 Host 的纯 CLI 创建路径；Memory 服从产品默认关闭，
@@ -3858,17 +3745,7 @@ async function createRecord(
       modelSelection: "model" in params ? toRuntimeModelSelection(initialModel) : undefined,
       parentSessionId,
       taskType,
-      // 动态工作流灰度门（docs/dynamic-workflow/launch.md「Gray release」「On demand: activation」）：
-      // workspace 级结论。取值与「必须显式布尔」的理由收在 resolveDynamicWorkflowRuntimeGate。
-      ...resolveDynamicWorkflowRuntimeGate(
-        {
-          dynamicWorkflowEnabled:
-            "dynamicWorkflowEnabled" in params ? params.dynamicWorkflowEnabled : undefined,
-          dynamicWorkflowMode:
-            "dynamicWorkflowMode" in params ? params.dynamicWorkflowMode : undefined,
-        },
-        context.appRuntimePreferences,
-      ),
+
       // 修复原因：协议侧的工具允许/拒绝列表是 session 级安全边界，必须进入 runtimeConfig，
       // 不能只依赖 prompt 文本约束，否则内置工具和动态 MCP 工具仍可能越过调用面。
       toolAllowlist: "toolAllowlist" in params ? params.toolAllowlist : undefined,
@@ -3905,8 +3782,7 @@ async function createRecord(
     permissionBroker: createProtocolInteractionBroker(context),
     // fork 的 parentID 记录历史来源，仍是独立根会话；不能把 lineage 当作子代理继承权限。
     ...(startupPreferences.appControlEnabled === true &&
-    (taskType === "fork" ||
-      (!parentSessionId && (taskType === "interactive" || taskType === "workflow_parent")))
+    (taskType === "fork" || (!parentSessionId && taskType === "interactive"))
       ? {
           sessionControl: createAppSessionControlBinding({
             requestClient: context.requestClient.bind(context),
@@ -4050,9 +3926,7 @@ function derivePersistedSessionMode(
   return undefined;
 }
 
-function isLingSessionMode(
-  value: unknown,
-): value is NonNullable<LingSessionCreateParams["mode"]> {
+function isLingSessionMode(value: unknown): value is NonNullable<LingSessionCreateParams["mode"]> {
   return (
     value === "plan" ||
     value === "build" ||
@@ -4187,9 +4061,6 @@ async function snapshotWithDiagnostics(
       pluginDiscovery: context.deps?.pluginDiscovery,
       workspaceIdentity: record.workspace.workspaceIdentity,
       remoteSessionId: record.workspace.remoteSessionId,
-      // session snapshot 的 `/` 目录与 workspace presentation 必须给出同一份灰度结论，
-      // 否则关闭态下侧栏面板还能看到 `workflow`。
-      dynamicWorkflowEnabled: context.appRuntimePreferences.dynamicWorkflowEnabled,
       env: context.deps.env,
       logger: context.logger,
     },
@@ -4405,9 +4276,7 @@ async function readActiveSessionMessages(
   return projectActiveSessionMessages(messages, session, rewindEvents);
 }
 
-async function readSessionRewindEvents(
-  record: LingProtocolSessionRecord,
-): Promise<SessionEvent[]> {
+async function readSessionRewindEvents(record: LingProtocolSessionRecord): Promise<SessionEvent[]> {
   const events = await record.eventStore.getEvents(record.app.sessionId as SessionId);
   return events.filter((event) => event.type === SessionEventType.RewindTriggered);
 }
@@ -4452,16 +4321,35 @@ const CONFIG_ONLY_MUTATION_REASONS = new Set([
   "mode_changed",
 ]);
 
-export async function afterStateMutation(
+function advanceSessionRevision(record: LingProtocolSessionRecord, reason: string) {
+  record.stateRevision++;
+  if (!CONFIG_ONLY_MUTATION_REASONS.has(reason)) record.updatedAt = Date.now();
+}
+
+// 对话主题已直接消费会话事件。状态通知只需要设置，不能为每次排队或取消重读整个 Pi 历史。
+export async function publishSessionSettings(
   context: LingProtocolAgentServerContext,
   record: LingProtocolSessionRecord,
   reason: string,
 ) {
-  record.stateRevision++;
-  const configOnlyMutation = CONFIG_ONLY_MUTATION_REASONS.has(reason);
-  if (!configOnlyMutation) {
-    record.updatedAt = Date.now();
-  }
+  advanceSessionRevision(record, reason);
+  const revision = record.stateRevision;
+  const projection = await record.app.runtime.getProjection();
+  const settings = await mapSessionSettings(record.app, {
+    currentModelContextWindow: projection.contextWindow,
+    modelAvailability: "current",
+  });
+  if (revision !== record.stateRevision || context.sessions.get(record.app.sessionId) !== record)
+    return;
+  emitStateUpdated(context, record, reason, settings);
+}
+
+async function afterStateMutation(
+  context: LingProtocolAgentServerContext,
+  record: LingProtocolSessionRecord,
+  reason: string,
+) {
+  advanceSessionRevision(record, reason);
   const stateSnapshot = await snapshot(context, record, undefined, {
     modelAvailability: "current",
   });

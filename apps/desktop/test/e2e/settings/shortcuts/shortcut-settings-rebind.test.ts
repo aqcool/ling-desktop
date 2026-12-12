@@ -38,6 +38,7 @@ describe("快捷键设置 E2E", () => {
     await waitForDefaultWorkspaceReady(30_000);
     await waitForWorkspaceApp(DEFAULT_WORKSPACE, 30_000);
     await openShortcutSettings();
+    expect(await $(sel(TID_SETTINGS_PAGE)).$("aside footer").isExisting()).toBe(false);
 
     // 进入 toggleSidebar 录制态，按平台主修饰键 + L
     await clickTestIdByDom("settings-shortcut-bind-toggleSidebar-0", {

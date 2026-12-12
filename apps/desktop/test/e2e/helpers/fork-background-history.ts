@@ -1,7 +1,7 @@
 import { homedir } from "node:os";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { piMessages } from "./pi-history.js";
 import { chromium } from "playwright-core";
 import { BufferReader, BufferWriter, deserialize, serialize, VSBuffer } from "@ling/rpc";
 import { TID_TASK_ITEM, testId } from "@ling/shared/test-ids";
@@ -34,7 +34,7 @@ declare global {
 export async function assertForkAfterBackgroundNotification(finalText: string) {
   const parentId = (await getV4PaneSnapshot()).sessionId!;
   expect(parentId).not.toBe("draft");
-  const before = readHistory(parentId);
+  const before = await readHistory(parentId);
   await writeFile(
     join(process.env.LING_E2E_ARTIFACT_DIR!, "fork-background-source.json"),
     JSON.stringify(before, null, 2),
@@ -43,13 +43,13 @@ export async function assertForkAfterBackgroundNotification(finalText: string) {
   assertInTurnNotification(before, false);
 
   const childId = await forkCurrent(parentId, finalText);
-  assertInTurnNotification(readHistory(childId));
-  const stableParent = readHistory(parentId);
+  assertInTurnNotification(await readHistory(childId));
+  const stableParent = await readHistory(parentId);
   assertInTurnNotification(stableParent);
   expect(stableParent.map((entry) => entry.id)).toEqual(before.map((entry) => entry.id));
   const grandchildId = await forkCurrent(childId, finalText);
-  assertInTurnNotification(readHistory(grandchildId));
-  expect(readHistory(parentId)).toEqual(stableParent);
+  assertInTurnNotification(await readHistory(grandchildId));
+  expect(await readHistory(parentId)).toEqual(stableParent);
 
   await startNewV4Draft();
   await restartIntoWorkspacePreservingProfile();
@@ -60,7 +60,7 @@ export async function assertForkAfterBackgroundNotification(finalText: string) {
   await assertVisibleForkFailure("ack");
   await assertVisibleForkFailure("transport");
   await assertMobileFork(childId, finalText);
-  expect(readHistory(parentId)).toEqual(stableParent);
+  expect(await readHistory(parentId)).toEqual(stableParent);
 }
 
 async function forkCurrent(parentId: string, finalText: string) {
@@ -83,19 +83,9 @@ type StoredMessage = {
     anchor?: { productTurnId?: string; orderedMessageIds?: string[]; boundaryMessageId?: string };
   };
 };
-function readHistory(sessionId: string): StoredMessage[] {
-  // Node 内置 SQLite 只有同步 API；隔离测试库仅作短只读查询，立即关闭句柄。
-  const db = new DatabaseSync(join(homedir(), ".ling", "cli", "db", "db.sqlite"), {
-    readOnly: true,
-  });
-  try {
-    const rows = db
-      .prepare("SELECT id, data FROM message WHERE session_id=? ORDER BY time_created, id")
-      .all(sessionId) as Array<{ id: string; data: string }>;
-    return rows.map((row) => ({ id: row.id, data: JSON.parse(row.data) }));
-  } finally {
-    db.close();
-  }
+async function readHistory(sessionId: string): Promise<StoredMessage[]> {
+  const rows = await piMessages(join(homedir(), ".ling/cli/db/catalog.sqlite"), sessionId);
+  return rows.map(({ info }) => ({ id: info.id, data: info as StoredMessage["data"] }));
 }
 function assertInTurnNotification(messages: StoredMessage[], requireProductTurnId = true) {
   const notification = messages.find(
@@ -230,7 +220,7 @@ async function assertMobileFork(parentId: string, finalText: string) {
     }, parentId);
     const childId = (await page.locator("[data-session-id]").getAttribute("data-session-id"))!;
     await page.getByText(finalText, { exact: true }).first().waitFor();
-    assertInTurnNotification(readHistory(childId));
+    assertInTurnNotification(await readHistory(childId));
     await page.screenshot({
       path: join(process.env.LING_E2E_ARTIFACT_DIR!, "fork-background-mobile.png"),
       fullPage: true,

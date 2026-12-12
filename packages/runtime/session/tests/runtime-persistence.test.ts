@@ -51,8 +51,7 @@ import {
 } from "@ling/contracts";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { resolveProjectMemoryRoot } from "../src/memory/project-root.js";
-import { buildUserContentFromTurn } from "../src/runtime/helpers/conversation.js";
-import { createExternalTurnFaultError } from "../src/runtime/helpers/turn-errors.js";
+
 import { hashReadFileStateContent } from "../src/tool/read-file-state.js";
 import { createToolRegistry } from "../src/tool/registry.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
@@ -63,7 +62,7 @@ import type {
   ToolExecutionResult,
   ToolExecutor,
 } from "../src/tool/index.js";
-import type { ResolvedTurnAttachment } from "../src/runtime/types.js";
+
 import {
   createTestModelFactory,
   type TestModelExecutionObservation,
@@ -143,7 +142,7 @@ function registerShellSnapshotProbe(
   return () => capturedContext;
 }
 
-describe("AgentRuntime session persistence", () => {
+describe("SessionCoordinator session persistence", () => {
   it.each([true, false])(
     "preserves Plan reminder cadence and exit boundaries across cold resume with MCS=%s",
     async (mcs) => {

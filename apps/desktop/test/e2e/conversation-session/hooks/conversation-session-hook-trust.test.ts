@@ -249,13 +249,6 @@ describe("Workspace Hook Trust (HK05–HK07, HK18–HK19)", () => {
   // 手机 Web 远控与桌面共用同一 Host 设置数据：入口脚本缺失的行同样只显示原因，开关锁定，无信任按钮。
 });
 
-async function sidebarCollapsed(): Promise<boolean> {
-  return browser.execute(
-    () =>
-      (document.querySelector('[data-testid="sidebar"]')?.getBoundingClientRect().width ?? 0) < 100,
-  );
-}
-
 const SCRIPT_UNAVAILABLE_TEXT: Record<string, string> = {
   "zh-CN": "入口脚本不存在或无法读取",
   "en-US": "Script missing or unreadable",

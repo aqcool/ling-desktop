@@ -1264,7 +1264,7 @@ const alwaysAskCapability: PermissionToolCapability = {
 describe("PermissionService alwaysAsk", () => {
   function check(mode: PermissionContext["mode"], service = new PermissionService()) {
     return service.checkPermission(
-      { input: { script: "return 1;" }, mode, riskLevel: "low", toolName: "CreateWorkflow" },
+      { input: { script: "return 1;" }, mode, riskLevel: "low", toolName: "TestProtectedTool" },
       alwaysAskCapability,
     );
   }
@@ -1287,13 +1287,13 @@ describe("PermissionService alwaysAsk", () => {
       allowedTools: new Set(),
       allowMediumRiskInAutoMode: false,
       autoApproveHighRisk: false,
-      disallowedTools: new Set(["CreateWorkflow"]),
+      disallowedTools: new Set(["TestProtectedTool"]),
     });
 
     expect(check("yolo", service)).toMatchObject({
       allowed: false,
       decision: "deny",
-      reason: "Permission to use CreateWorkflow has been denied.",
+      reason: "Permission to use TestProtectedTool has been denied.",
       ruleId: "rule.disallowedTools",
     });
   });
@@ -1306,10 +1306,10 @@ describe("PermissionService alwaysAsk", () => {
         input: { script: "return 1;" },
         mode: "yolo",
         riskLevel: "low",
-        toolName: "CreateWorkflow",
+        toolName: "TestProtectedTool",
       },
       alwaysAskCapability,
-      { deny: [{ toolName: "CreateWorkflow" }], version: 1 },
+      { deny: [{ toolName: "TestProtectedTool" }], version: 1 },
     );
 
     expect(decision).toMatchObject({
@@ -1345,7 +1345,7 @@ describe("PermissionService session grant", () => {
   const sessionGrant = [
     {
       behavior: "allow" as const,
-      rules: [{ toolName: "CreateWorkflow" }],
+      rules: [{ toolName: "TestProtectedTool" }],
       type: "addRules" as const,
     },
   ];
@@ -1353,7 +1353,7 @@ describe("PermissionService session grant", () => {
   function check(
     mode: PermissionContext["mode"],
     service: PermissionService,
-    toolName = "CreateWorkflow",
+    toolName = "TestProtectedTool",
   ) {
     return service.checkPermission(
       { input: { script: "return 2;" }, mode, riskLevel: "low", toolName },
@@ -1380,7 +1380,7 @@ describe("PermissionService session grant", () => {
     const service = new PermissionService();
     service.grantSessionPermission(sessionGrant);
 
-    expect(check("build", service, "SaveWorkflow")).toMatchObject({
+    expect(check("build", service, "TestOtherTool")).toMatchObject({
       decision: "ask",
       ruleId: "tool.alwaysAsk",
     });
@@ -1399,7 +1399,7 @@ describe("PermissionService session grant", () => {
       allowedTools: new Set(),
       allowMediumRiskInAutoMode: false,
       autoApproveHighRisk: false,
-      disallowedTools: new Set(["CreateWorkflow"]),
+      disallowedTools: new Set(["TestProtectedTool"]),
     });
     service.grantSessionPermission(sessionGrant);
 
@@ -1419,10 +1419,10 @@ describe("PermissionService session grant", () => {
           input: { script: "return 2;" },
           mode: "yolo",
           riskLevel: "low",
-          toolName: "CreateWorkflow",
+          toolName: "TestProtectedTool",
         },
         alwaysAskCapability,
-        { deny: [{ toolName: "CreateWorkflow" }], version: 1 },
+        { deny: [{ toolName: "TestProtectedTool" }], version: 1 },
       ),
     ).toMatchObject({ decision: "deny", ruleId: "rule.project.deny" });
   });
@@ -1440,112 +1440,5 @@ describe("PermissionService session grant", () => {
         writeCapability,
       ).decision,
     ).not.toBe("allow");
-  });
-});
-
-// ── 本会话 run 的修订免确认（docs/dynamic-workflow/launch.md「Amending this session's runs」）──
-// 钥匙是 resolveInput 回填的 `predecessor`（journal 的 parent_session_id / stopReason），不是内存表：
-// 本会话发起且非用户停下 → 放行；别的会话的 run、用户停过的 run、事实块缺席、其他工具都照常 ask；
-// 阻断分支仍优先。没有可播种、可撤销的状态，所以新实例上同样成立。
-
-describe("PermissionService workflow owner rule", () => {
-  const owned = {
-    run_id: "dwfrun-a",
-    script: "return 3;",
-    predecessor: { status: "running", owned_by_this_session: true },
-  };
-
-  function checkAmend(
-    service: PermissionService,
-    input: Record<string, unknown>,
-    mode: PermissionContext["mode"] = "build",
-    toolName = "AmendWorkflow",
-  ) {
-    return service.checkPermission(
-      { input, mode, riskLevel: "low", toolName },
-      alwaysAskCapability,
-    );
-  }
-
-  for (const mode of ["yolo", "plan", "build", "edit", "default"] as const) {
-    it(`lifts the gate in ${mode} mode for an amend of a run this session started`, () => {
-      expect(checkAmend(new PermissionService(), owned, mode)).toMatchObject({
-        allowed: true,
-        decision: "allow",
-        ruleId: "rule.session.workflowOwner",
-      });
-    });
-  }
-
-  it("keeps asking for another session's run, a user-stopped run, and a missing fact block", () => {
-    const service = new PermissionService();
-    expect(
-      checkAmend(service, {
-        ...owned,
-        predecessor: { status: "completed", owned_by_this_session: false },
-      }),
-    ).toMatchObject({ decision: "ask", ruleId: "tool.alwaysAsk" });
-    expect(
-      checkAmend(service, {
-        ...owned,
-        predecessor: { status: "stopped", stop_reason: "user", owned_by_this_session: true },
-      }),
-    ).toMatchObject({ decision: "ask", ruleId: "tool.alwaysAsk" });
-    expect(checkAmend(service, { run_id: "dwfrun-a", script: "return 3;" })).toMatchObject({
-      decision: "ask",
-      ruleId: "tool.alwaysAsk",
-    });
-  });
-
-  it("allows an own run the model stopped, or that settled on its own", () => {
-    const service = new PermissionService();
-    for (const stop_reason of ["model", "provider", "interrupted", "superseded"] as const) {
-      expect(
-        checkAmend(service, {
-          ...owned,
-          predecessor: { status: "stopped", stop_reason, owned_by_this_session: true },
-        }).decision,
-      ).toBe("allow");
-    }
-    expect(
-      checkAmend(service, {
-        ...owned,
-        predecessor: { status: "completed", owned_by_this_session: true },
-      }).decision,
-    ).toBe("allow");
-  });
-
-  it("is scoped to AmendWorkflow", () => {
-    const service = new PermissionService();
-    expect(checkAmend(service, owned, "build", "CreateWorkflow")).toMatchObject({
-      decision: "ask",
-      ruleId: "tool.alwaysAsk",
-    });
-    expect(checkAmend(service, owned, "build", "SaveWorkflow")).toMatchObject({
-      decision: "ask",
-      ruleId: "tool.alwaysAsk",
-    });
-  });
-
-  it("still yields to an explicitly disallowed tool and to a project deny rule", () => {
-    const disallowed = new PermissionService({
-      allowedTools: new Set(),
-      allowMediumRiskInAutoMode: false,
-      autoApproveHighRisk: false,
-      disallowedTools: new Set(["AmendWorkflow"]),
-    });
-    expect(checkAmend(disallowed, owned, "yolo")).toMatchObject({
-      decision: "deny",
-      ruleId: "rule.disallowedTools",
-    });
-
-    const denied = new PermissionService();
-    expect(
-      denied.checkPermission(
-        { input: owned, mode: "yolo", riskLevel: "low", toolName: "AmendWorkflow" },
-        alwaysAskCapability,
-        { deny: [{ toolName: "AmendWorkflow" }], version: 1 },
-      ),
-    ).toMatchObject({ decision: "deny", ruleId: "rule.project.deny" });
   });
 });

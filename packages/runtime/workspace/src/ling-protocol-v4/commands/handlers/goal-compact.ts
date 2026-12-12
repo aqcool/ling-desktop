@@ -246,7 +246,7 @@ async function runCompactTurnInBackground(
     });
   }
   // 旧协议路径在此调 afterStateMutation → 用钩子等价替代（随旧广播删除）。
-  await host.afterLegacyStateMutation?.(record, mutationReason);
+  await host.onSessionMutation?.(record, mutationReason);
 }
 
 /**
@@ -409,7 +409,7 @@ async function pauseGoal(
   if (!paused) return undefined;
 
   activeController?.abort(new Error("v4 goal paused"));
-  await host.afterLegacyStateMutation?.(record, "goal_paused");
+  await host.onSessionMutation?.(record, "goal_paused");
   return undefined;
 }
 
@@ -497,7 +497,7 @@ async function continueGoalAfterChange(
   }
   // 旧协议路径在续跑起跑后立即 afterStateMutation(goal_set/goal_replaced/goal_resumed)
   // → 钩子等价替代；v4 投影经 TargetChanged 事件自然收口。
-  await host.afterLegacyStateMutation?.(record, params.reason);
+  await host.onSessionMutation?.(record, params.reason);
 }
 
 async function runGoalContinuationInBackground(
@@ -530,7 +530,7 @@ async function runGoalContinuationInBackground(
       record.activeAbortController = undefined;
     }
   }
-  await host.afterLegacyStateMutation?.(record, mutationReason);
+  await host.onSessionMutation?.(record, mutationReason);
 }
 
 export const goalCompactHandlers = { compact, pauseGoal, resumeGoal, sendGoalCommand };

@@ -3,34 +3,7 @@ import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-/**
- * 引导资格的"本机使用证据"判定（docs/onboarding-record-spec.md §4）。
- *
- * 缺陷背景（2026-10 线上误弹）：原实现只查 tasks-index，而索引是 session 同步器的
- * 衍生投影——同步器在 agent/provider 就绪后才回填历史任务，判定却在登录完成、主界面
- * 挂载时执行，早于回填。索引为空被当成"新用户"，老用户被误弹引导（取证确认判定时
- * 刻全部历史任务行还在 WAL 中未落库）。
- *
- * 证据源（任一命中即存量用户）：
- * 1. tasks-index 投影（含 tombstone，清空过任务列表的存量用户不失去资格）；
- * 2. agent 会话库——只查**可确定性镜像**的定位结果（评审三轮 CR-01：不复制 CLI
- *    解析规则，无法确定按"未知"跳过）：
- *    - env LING_SESSION_DB_PATH / LING_SESSION_DB（双别名并存时按 env 键序取
- *      后者，与 CLI env adapter 的赋值顺序一致）；
- *    - ~/.ling/cli/config.json 的 storage.sessionDbPath（CLI createConfig 默认
- *      位置在 home，不随 App dataBaseDir 迁移）；
- *    - 默认 ~/.ling/cli/db/db.sqlite（homedir 展开）。
- *    值为相对路径时按未知跳过本证据源（CLI 按各工作区 cwd 解析，host 无法镜像）；
- *    project 级配置覆盖同样视为未知（已知限制，spec §4）。
- *    只读查询 session 表至少一行。
- * 3. 旧版任务快照目录（v2/sessions，含 .deleted.json）。
- *
- * 禁止的替代判据（评审两轮教训）：tasks-index 文件存在性、会话库文件存在性（空库/
- * 刚建库不代表有会话）、cli/sessions 目录（是工作流文件输出）。"读不了"（非 ENOENT）
- * 一律上抛由 UI 保守判不弹——读不了 ≠ 没有。
- */
-
-const DEFAULT_SESSION_DB_PATH = "~/.ling/cli/db/db.sqlite";
+const DEFAULT_SESSION_DB_PATH = "~/.ling/cli/db/catalog.sqlite";
 
 /** 目录非空。仅 ENOENT 视为"无证据"；其他异常上抛，由 UI 侧保守判不弹。 */
 async function hasDirEntry(dir: string): Promise<boolean> {

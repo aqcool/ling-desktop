@@ -236,8 +236,7 @@ export function SlotGrid({
   );
 }
 
-export const tileSurface =
-  "rounded-2xl border border-card-border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.035)]";
+export const tileSurface = "rounded-workbench border border-card-border bg-card";
 export function tileClass(interactive: boolean) {
   return cn(
     tileSurface,

@@ -1,35 +1,27 @@
 import { SelectedTab } from "@/components/kokonutui/smooth-tab.js";
 import { LING_AGENT_PROVIDER } from "@ling/shared";
 import { useSubagents } from "@/hooks/useSubagents.js";
-import { SUBAGENT_WORKFLOW_COLOR } from "@/lib/subagentColors.js";
-import {
-  WorkflowAgentFace,
-  SubagentCollectionIcon,
-} from "@/components/workflow-timeline/WorkflowAgentFace.js";
+import { SUBAGENT_FACE_COLOR } from "@/lib/subagentColors.js";
+import { AgentFace, SubagentCollectionIcon } from "@/ToolCallBlocks/session/contract.js";
 /* oxlint-disable eslint(max-lines) -- 侧栏 Tab trigger 集中维护拖拽、上下文菜单与各类图标；本次只增加 Browser 驻留态测试属性，不为行数拆散既有交互。 */
 import { useRef, type CSSProperties } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
-  BotMessageSquareIcon,
   FileCode2Icon,
   FileDiffIcon,
   MapIcon,
   PlugIcon,
   NotepadTextIcon,
-  PackageIcon,
   PaletteIcon,
   ScrollTextIcon,
   ShieldCheckIcon,
-  TerminalIcon,
   WaypointsIcon,
-  Workflow as WorkflowIcon,
   XIcon,
 } from "lucide-react";
 import DeveloperToolsIcon from "kubai-icons-react/line/icons/bug";
 import FilesIcon from "kubai-icons-react/line/icons/folder-open";
 import NewTabIcon from "kubai-icons-react/line/icons/file";
-import PluginMarketIcon from "kubai-icons-react/line/icons/blocks";
 import ReviewIcon from "kubai-icons-react/line/icons/file-diff";
 import SelectionChatIcon from "kubai-icons-react/line/icons/message-square";
 import TerminalTabIcon from "kubai-icons-react/line/icons/terminal";
@@ -297,28 +289,13 @@ export function SidePaneTabIcon({ tab }: { tab: WorkspaceSidePaneTab }) {
     return <Icon className="size-3.5" />;
   }
   if (tab.type === "extension-logs") return <ScrollTextIcon className="size-3.5" />;
-  // 同一条约定：来源卡片（CreateWorkflow）用 lucide Workflow，tab 必须与它一致。
-  if (tab.type === "workflow-run") {
-    return <WorkflowIcon className="size-3.5" />;
-  }
   // run 目录与单个 run 的详情使用不同图标，区分名单入口与一次运行。
-  if (tab.type === "workflow-directory") {
-    return <WorkflowIcon className="size-4" />;
-  }
-  // actor transcript 是「一个 actor 的对话记录」：既不是整次运行（Workflow），也不是子智能体
-  // 会话（Bot）。三者在 tab 条上必须能一眼分开——它们的可见性与回收语义都不同。
-  if (tab.type === "workflow-actor-session") {
-    return <BotMessageSquareIcon className="size-3.5" />;
-  }
+
   // 脚本 transcript 与脚本药丸同一枚字形（终端）：来源与 tab 一致，点开不跳变。
-  if (tab.type === "workflow-workspace") {
-    return <TerminalIcon className="size-3.5" />;
-  }
+
   // 产物 tab 的图标**按 kind 变**是错的：tab 条上的图标要在打开前就稳定（tab 从内存恢复时
   // 元数据还没读回来）。所以用一枚固定的「交付物」图标，kind 的区分留给 tab 内部的头部与卡片。
-  if (tab.type === "workflow-artifact") {
-    return <PackageIcon className="size-3.5" />;
-  }
+
   if (tab.type === "selection-side-chat") {
     return <SelectionChatIcon size={16} trigger="auto" />;
   }
@@ -357,9 +334,6 @@ export function SidePaneTabIcon({ tab }: { tab: WorkspaceSidePaneTab }) {
 
   if (tab.type === "new-tab") {
     return <NewTabIcon size={16} trigger="auto" />;
-  }
-  if (tab.type === "plugin-market") {
-    return <PluginMarketIcon size={16} trigger="auto" />;
   }
 
   if (tab.type === "developer-tools") {
@@ -518,28 +492,14 @@ export function getSidePaneTabTitle(
     return formatMessage({ id: "planTool.panel.planTab" });
   }
   // 展示名是卡片打开时冻结的兜底；run 身份始终是 runId（tab id 里那一段）。
-  if (tab.type === "workflow-run") {
-    return tab.workflowName?.trim() || formatMessage({ id: "sidePane.workflowRun" });
-  }
-  if (tab.type === "workflow-directory") {
-    return formatMessage({ id: "sidePane.workflowDirectory" });
-  }
+
   // 实例序号必须留在标题里：同一车道族的实例共用脚本里那一个名字，少了序号 tab 条上就是
   // 两个无法区分的「reviewer」。拼接而不是本地化模板——照 selection-side-chat 的先例。
-  if (tab.type === "workflow-actor-session") {
-    const name = tab.actorName?.trim() || formatMessage({ id: "sidePane.workflowActor" });
-    return `${name} #${tab.ordinal}`;
-  }
+
   // 标题是 run 名（一个 run 一份脚本 transcript）；类型标签「Script steps / 脚本步骤」在 tooltip 里。
-  if (tab.type === "workflow-workspace") {
-    return tab.workflowName?.trim() || formatMessage({ id: "sidePane.workflowScript" });
-  }
+
   // 展示名是打开时冻结的兜底；产物身份始终是 (runId, artifactId)（tab id 里那两段）。
-  if (tab.type === "workflow-artifact") {
-    return (
-      tab.title?.trim() || tab.artifactId || formatMessage({ id: "sidePane.workflowArtifact" })
-    );
-  }
+
   if (tab.type === "selection-side-chat") {
     return `${formatMessage({ id: "sidePane.selectionChat" })} ${tab.ordinal}`;
   }
@@ -577,7 +537,6 @@ export function getSidePaneTabTitle(
   }
 
   if (tab.type === "new-tab") return formatMessage({ id: "sidePane.newTab" });
-  if (tab.type === "plugin-market") return formatMessage({ id: "workspace.openPluginsSettings" });
 
   if (tab.type === "developer-tools") {
     return formatMessage({ id: "developerTools.title" });
@@ -622,10 +581,10 @@ function SubagentTabAvatar({
     (agent) => agent.name.trim().toLowerCase() === key || agent.id.trim().toLowerCase() === key,
   )?.color;
   return (
-    <WorkflowAgentFace
+    <AgentFace
       avatarIndex={undefined}
       name={tab.subagentType}
-      color={color ? SUBAGENT_WORKFLOW_COLOR[color] : undefined}
+      color={color ? SUBAGENT_FACE_COLOR[color] : undefined}
       status={undefined}
       idle
       // 头像默认最小尺寸为 20px；紧凑标签必须同时覆盖，否则 size 不生效。

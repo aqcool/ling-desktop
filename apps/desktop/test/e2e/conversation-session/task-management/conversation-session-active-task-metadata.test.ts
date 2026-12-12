@@ -1,3 +1,4 @@
+import { seedPiUserMessage } from "#e2e/helpers/pi-history";
 import { DatabaseSync } from "node:sqlite";
 import { basename, join } from "node:path";
 import { isE2EHomeDirName } from "#e2e/helpers/e2e-runtime-paths";
@@ -73,7 +74,7 @@ describe("当前任务元数据与自动归档", () => {
       throw new Error("isolated active-task HOME required");
     await waitForWorkspaceApp(DEFAULT_WORKSPACE, 45_000);
     const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
-    const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
+    const cli = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"));
     try {
       const projectId = db
         .prepare("SELECT project_id FROM project_roots WHERE root_path=? LIMIT 1")
@@ -87,30 +88,12 @@ describe("当前任务元数据与自动归档", () => {
             "INSERT INTO session(id,project_id,slug,directory,title,version,time_created,time_updated,title_source,last_outcome) VALUES(?,?,?,?,?,'1',?,?,'custom','completed')",
           )
           .run(id, "e2e-amt", id, DEFAULT_WORKSPACE, title, now, now);
-        const message = `${id}_message`;
-        cli
-          .prepare(
-            "INSERT INTO message(id,session_id,time_created,time_updated,data,sequence) VALUES(?,?,?,?,?,0)",
-          )
-          .run(
-            message,
-            id,
-            now,
-            now,
-            JSON.stringify({ role: "user", time: { created: now }, agent: "build" }),
-          );
-        cli
-          .prepare(
-            "INSERT INTO part(id,message_id,session_id,time_created,time_updated,data,sequence) VALUES(?,?,?,?,?,?,0)",
-          )
-          .run(
-            `${id}_part`,
-            message,
-            id,
-            now,
-            now,
-            JSON.stringify({ type: "text", text: `E2E_AMT_BODY_${index}` }),
-          );
+        await seedPiUserMessage(
+          join(home, ".ling/cli/db/catalog.sqlite"),
+          id,
+          now,
+          `E2E_AMT_BODY_${index}`,
+        );
         db.prepare(
           "INSERT INTO tasks(workspace_key,workspace_path,task_id,title,provider,mode,created_at,updated_at,host_id,root_path,project_id,unread_at,pinned,cli_title,cli_title_source,cli_created_at,cli_updated_at,cli_last_outcome,cli_deleted) VALUES(?,?,?,?,'glm','default',?,?,'local',?,?,?,?,?,'custom',?,?,'completed',0)",
         ).run(

@@ -52,16 +52,6 @@ export interface ToolArtifactReadResult {
   path?: string;
 }
 
-/**
- * 二进制读回：**原始字节**，不经任何文本 / base64 编码。
- *
- * {@link ToolArtifactStorePort.readToolResultArtifact}
- * 把「按文件名再推一次 contentType → 文本走 utf8、其余走 base64」当作写入编码的逆运算，而
- * 推断表只认 txt/md/png/jpg/gif/webp/pdf/bin，`.xlsx` / `.docx` / `.pptx` 落到默认的
- * `application/json` 被当作 utf8 解码——办公文件读回即损坏且不可恢复。字节的消费者
- * （v4 分块查询、查看器）需要的是字节本身，编码是给模型面文本用的；两件事分开两个方法。
- * `contentType` 仍按文件名推断，仅供缺少更好来源的调用方兜底（dwf 用 journal 记录的那份）。
- */
 export interface ToolBinaryArtifactReadResult {
   uri: string;
   bytes: Uint8Array;

@@ -12,7 +12,7 @@ import {
 } from "@ling/contracts";
 import { createSqliteSessionStore } from "../../../adapters/src/storage/session-store/sqlite-session-store.js";
 import { createRuntime, mcpStatus, stdioServer, tool } from "../mcp-runtime-fixture.js";
-import type { AgentRuntimeInternal } from "../../src/runtime/internal.js";
+import type { SessionContext } from "../../src/runtime/internal.js";
 
 // 修复原因：带块序号的 assistant 消息冷恢复时走有序构造分支，该分支曾不挂已交付定义，
 // 冷恢复请求丢失移除后仍须保留的定义，历史里的 tool_reference 也被当成失效改写。
@@ -106,7 +106,7 @@ it.each(["unordered", "ordered"] as const)(
         "MCP server removed from the configuration",
       );
       expect(
-        (first.runtime as unknown as AgentRuntimeInternal).registry.get("mcp__local__ping"),
+        (first.runtime as unknown as SessionContext).registry.get("mcp__local__ping"),
       ).toBeUndefined();
       first.runtime.beginShutdown();
       cold = make();

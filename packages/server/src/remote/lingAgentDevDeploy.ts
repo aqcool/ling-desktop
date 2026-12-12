@@ -105,8 +105,10 @@ function resolveDevelopmentAgentBundle(): {
 }
 
 function developmentPluginRoot(repoRoot: string, packageName: string): string {
-  if (packageName === "ling-cua-plugin") return join(repoRoot, "tools/ling-cli/packages", packageName);
-  const directory = packageName === "browser-use-plugin" ? "browser" : packageName.replace(/-plugin$/u, "");
+  if (packageName === "ling-cua-plugin")
+    return join(repoRoot, "tools/ling-cli/packages", packageName);
+  const directory =
+    packageName === "browser-use-plugin" ? "browser" : packageName.replace(/-plugin$/u, "");
   return join(repoRoot, "plugins", directory);
 }
 
@@ -122,9 +124,7 @@ async function computeDevelopmentAgentAssetsSha256(params: {
     hash.update(`plugin:${packageName}\n`);
     await hashDevelopmentOfficialPluginPackage(hash, packageRoot, packageName);
   }
-  const bundledSkillsRoot = join(params.repoRoot, "tools/ling-cli/packages/bundled-skills");
-  await assertDevelopmentOfficialPluginRequiredAssets(bundledSkillsRoot, "bundled-skills");
-  await hashLocalPath(hash, bundledSkillsRoot, "bundled-skills");
+
   return hash.digest("hex");
 }
 
@@ -311,9 +311,6 @@ async function stageDevelopmentOfficialPluginPackages(params: {
     }
   }
   // 修复原因：内置技能不再是插件，单独复制完整包，不能要求 plugin.json 或按插件白名单裁剪。
-  const bundledSkillsRoot = join(params.repoRoot, "tools/ling-cli/packages/bundled-skills");
-  await assertDevelopmentOfficialPluginRequiredAssets(bundledSkillsRoot, "bundled-skills");
-  await cp(bundledSkillsRoot, join(params.packagesDir, "bundled-skills"), { recursive: true });
 }
 
 async function uploadDevelopmentOfficialPluginPackages(params: {

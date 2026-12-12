@@ -352,56 +352,16 @@ export const ProjectNodeContent = memo(function ProjectNodeContent({
                   </DropdownMenuContent>
                 </DropdownMenu>
                 {availability.online ? (
-                  <>
-                    {/* 主目录失效时多 root 也复用禁用按钮，避免菜单仍能打开附加目录。 */}
-                    {files.length > 1 && !primaryRootDisabledReason ? (
-                      <DropdownMenu modal={false}>
-                        <ControlHintTooltip title={showFiles}>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              data-testid="virtual-project-files"
-                              variant="ghost"
-                              size="icon-sm"
-                              aria-label={showFiles}
-                              className="text-foreground-subtle hover:text-foreground"
-                            >
-                              <ListTree className="size-3.5" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                        </ControlHintTooltip>
-                        <DropdownMenuContent
-                          align="end"
-                          className="max-w-(--radix-dropdown-menu-content-available-width)"
-                        >
-                          <ProjectMenuItems actions={files} />
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    ) : (
-                      <TaskRowActionButton
-                        testId="virtual-project-files"
-                        label={showFiles}
-                        showTooltip
-                        disabledReason={
-                          primaryRootDisabledReason ??
-                          (!files.length || !onViewFiles ? msg("noFolders") : undefined)
-                        }
-                        className="text-foreground-subtle hover:text-foreground"
-                        onClick={() => files[0]?.run()}
-                      >
-                        <ListTree className="size-3.5" />
-                      </TaskRowActionButton>
-                    )}
-                    <TaskRowActionButton
-                      testId="virtual-project-create-task"
-                      label={msg("createTask")}
-                      showTooltip
-                      disabledReason={primaryRootDisabledReason}
-                      className="text-foreground-subtle hover:text-foreground"
-                      onClick={onCreate}
-                    >
-                      <MessageCirclePlus className="size-3.5" />
-                    </TaskRowActionButton>
-                  </>
+                  <TaskRowActionButton
+                    testId="virtual-project-create-task"
+                    label={msg("createTask")}
+                    showTooltip
+                    disabledReason={primaryRootDisabledReason}
+                    className="text-foreground-subtle hover:text-foreground"
+                    onClick={onCreate}
+                  >
+                    <MessageCirclePlus className="size-3.5" />
+                  </TaskRowActionButton>
                 ) : null}
               </div>
             </div>

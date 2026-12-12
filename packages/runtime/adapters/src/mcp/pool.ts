@@ -236,7 +236,7 @@ export function createMcpConnectionPool(options: McpConnectionPoolOptions): McpC
       });
       const previousKey = leased.get(serverName);
       let entry = entries.get(key);
-      const reused = entry !== undefined;
+
       if (entry) {
         if (entry.closeTimer) clearTimeout(entry.closeTimer);
         entry.closeTimer = undefined;
@@ -387,7 +387,9 @@ export function createMcpConnectionPool(options: McpConnectionPoolOptions): McpC
       appConnectionSnapshot(serverName) {
         const key = leased.get(serverName);
         const entry = key ? entries.get(key) : undefined;
-        return entry ? toLeaseSnapshot(entry, entry.adapter.appConnectionSnapshot?.(serverName)) : null;
+        return entry
+          ? toLeaseSnapshot(entry, entry.adapter.appConnectionSnapshot?.(serverName))
+          : null;
       },
       onAppConnectionInvalidated(serverName, listener) {
         const entry = requireEntry(serverName);
@@ -535,7 +537,7 @@ export function createMcpConnectionPool(options: McpConnectionPoolOptions): McpC
         assertOpen();
         callerSignal(connectOptions.signal).throwIfAborted();
         const configuredNames = new Set(Object.keys(servers));
-        for (const serverName of [...leased.keys()]) {
+        for (const serverName of Array.from(leased.keys())) {
           if (!configuredNames.has(serverName)) release(serverName, true);
         }
         await Promise.all(

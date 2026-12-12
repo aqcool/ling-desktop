@@ -14,7 +14,6 @@ import type {
   TodoItem,
 } from "../deps.js";
 import { ASK_USER_QUESTION_TOOL_NAME, EXIT_PLAN_MODE_TOOL_NAME } from "@ling/contracts";
-import { EXPLORE_AGENT_TYPE } from "../../subagent/explore.js";
 import { isUserTurnInput } from "./provider-entry-origins.js";
 
 export const RUNTIME_MODE_REMINDER_CONFIG = Object.freeze({
@@ -22,21 +21,14 @@ export const RUNTIME_MODE_REMINDER_CONFIG = Object.freeze({
   FULL_REMINDER_EVERY_N_ATTACHMENTS: 5,
 });
 
-const planResearchAgentCount = 3;
-
 function buildPlanWorkflow() {
   return `## Plan Workflow
 
 ### Phase 1: Initial Understanding
-Goal: Gain a comprehensive understanding of the user's request by reading through code and asking them questions. Critical: In this phase you should only use the ${EXPLORE_AGENT_TYPE} subagent type.
+Goal: Gain a comprehensive understanding of the user's request by reading through code and asking them questions.
 
-1. Focus on understanding the user's request and the code associated with their request. Actively search for existing functions, utilities, and patterns that can be reused \u2014 avoid proposing new code when suitable implementations already exist.
+Focus on understanding the user's request and the code associated with their request. Actively search for existing functions, utilities, and patterns that can be reused \u2014 avoid proposing new code when suitable implementations already exist.
 
-2. **Launch up to ${planResearchAgentCount} ${EXPLORE_AGENT_TYPE} agents IN PARALLEL** (single message, multiple tool calls) to efficiently explore the codebase.
-   - Use 1 agent when the task is isolated to known files, the user provided specific file paths, or you're making a small targeted change.
-   - Use multiple agents when: the scope is uncertain, multiple areas of the codebase are involved, or you need to understand existing patterns before planning.
-   - Quality over quantity - ${planResearchAgentCount} agents maximum, but you should try to use the minimum number of agents necessary (usually just 1)
-   - If using multiple agents: Provide each agent with a specific search focus or area to explore. Example: One agent searches for existing implementations, another explores related components, a third investigating testing patterns
 
 ### Phase 2: Design
 Goal: Design an implementation approach based on the user's intent and your exploration results from Phase 1.
@@ -320,7 +312,7 @@ export function buildRuntimeModeReminderBody(
     return null;
   }
 
-  // 修复原因：子会话继承父会话 Plan 后收到了主会话的五阶段提醒，被要求再派生 Explore、只能以
+  // 修复原因：子会话继承父会话 Plan 后收到了主会话的五阶段提醒，被要求再派生子智能体、只能以
   // AskUserQuestion 或 ExitPlanMode 收尾，而子会话没有 ExitPlanMode，也不能再派生子 agent。
   if (subagent) return buildSubagentPlanModeReminder(subagent.askUserQuestionAvailable);
 

@@ -86,15 +86,7 @@ export function useGitAutoRefresh({
             )
           : [],
       ),
-    [
-      canWatchCurrentWorkspace,
-      gitSummary.isGitAvailable,
-      gitSummary.isRepository,
-      gitSummary.repoRoot,
-      gitSummary.workspacePath,
-      gitSummary.autoRefreshWatchPaths,
-      workspacePlatform,
-    ],
+    [canWatchCurrentWorkspace, workspacePlatform, gitSummary],
   );
   const watchPaths = useMemo(
     () => parseGitAutoRefreshWatchPaths(watchPathSignature),

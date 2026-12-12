@@ -1,7 +1,7 @@
 // ============================================================
-// bootstrap 测试的 Model / AgentRuntime 夹具（照 core/tests 的同名夹具）
+// bootstrap 测试的 Model / SessionCoordinator 夹具（照 core/tests 的同名夹具）
 // ============================================================
-// provider 重构后 AgentRuntime 只经 ModelFactory/ModelSelection 造 Model，没有「直接注入
+// provider 重构后 SessionCoordinator 只经 ModelFactory/ModelSelection 造 Model，没有「直接注入
 // adapter」的兼容路径。dwf 的 driver / run service 测试仍以脚本化 adapter 表达 actor 的应答，
 // 这里把它包成测试 ModelFactory，并给 runtime 一个缺省的 selection——与 core 的夹具同形，
 // bootstrap 不能跨包引用 core 的 tests/ 目录，所以复制一份。
@@ -20,9 +20,9 @@ import {
   type ModelResult,
   type ModelSelection,
 } from "@ling/contracts";
-import { AgentRuntime, type AgentRuntimeConfig, type AgentRuntimeDeps } from "@ling/session-runtime";
+import { SessionCoordinator, type SessionConfig, type SessionDependencies } from "@ling/session-runtime";
 
-type RuntimeModelFactory = NonNullable<AgentRuntimeDeps["modelFactory"]>;
+type RuntimeModelFactory = NonNullable<SessionDependencies["modelFactory"]>;
 type RuntimeModelFactoryInput = Parameters<RuntimeModelFactory>[0];
 
 export function createTestInputFormat(override: Partial<ModelInputFormat> = {}): ModelInputFormat {
@@ -193,10 +193,10 @@ type TestModelAdapter = {
   streamText?: (request: ModelRequest) => AsyncIterable<ModelEvent>;
 };
 
-type TestRuntimeConfig = Omit<AgentRuntimeConfig, "modelSelection"> &
-  Partial<Pick<AgentRuntimeConfig, "modelSelection">>;
-type TestRuntimeDeps = Omit<AgentRuntimeDeps, "modelFactory"> &
-  Partial<Pick<AgentRuntimeDeps, "modelFactory">> & {
+type TestRuntimeConfig = Omit<SessionConfig, "modelSelection"> &
+  Partial<Pick<SessionConfig, "modelSelection">>;
+type TestRuntimeDeps = Omit<SessionDependencies, "modelFactory"> &
+  Partial<Pick<SessionDependencies, "modelFactory">> & {
     /** 脚本化 adapter：包成测试 ModelFactory；给了 modelFactory 时忽略。 */
     modelAdapter?: TestModelAdapter;
   };
@@ -238,15 +238,15 @@ export function createTestModelFactoryFromAdapter(modelAdapter: TestModelAdapter
  * 缺省 selection 为 `test/default-runtime-model`，缺省 Model 不联网。
  */
 export function createTestAgentRuntime(
-  sessionId: ConstructorParameters<typeof AgentRuntime>[0],
+  sessionId: ConstructorParameters<typeof SessionCoordinator>[0],
   config: TestRuntimeConfig,
   deps: TestRuntimeDeps,
-): AgentRuntime {
+): SessionCoordinator {
   const modelSelection =
     config.modelSelection ?? createTestModelSelection("test/default-runtime-model");
   const { modelAdapter, ...runtimeDeps } = deps;
   const modelFactory =
     deps.modelFactory ??
     (modelAdapter ? createTestModelFactoryFromAdapter(modelAdapter) : createTestModelFactory({}));
-  return new AgentRuntime(sessionId, { ...config, modelSelection }, { ...runtimeDeps, modelFactory });
+  return new SessionCoordinator(sessionId, { ...config, modelSelection }, { ...runtimeDeps, modelFactory });
 }

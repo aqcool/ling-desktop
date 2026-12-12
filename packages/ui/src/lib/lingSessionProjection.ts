@@ -300,8 +300,7 @@ export function lingSessionSnapshotToLingTaskSnapshot(
     logger.debug("[goalIterationDiag] snapshot projection", {
       assistantGoalIterations: goalIterationCounts,
       goalContinuationReminderUsers: snapshot.messages.filter(
-        (message) =>
-          message.info.role === "user" && isLingGoalContinuationReminderMessage(message),
+        (message) => message.info.role === "user" && isLingGoalContinuationReminderMessage(message),
       ).length,
       goalStatsIteration: snapshot.goalStats?.iterationCount ?? null,
       rawMessages: snapshot.messages.length,
@@ -745,9 +744,7 @@ function findPersistedMessageIndexById(
   );
 }
 
-function sessionTodosToPlanSteps(
-  todos: LingSessionStateSnapshot["todos"],
-): LingPlanStep[] | null {
+function sessionTodosToPlanSteps(todos: LingSessionStateSnapshot["todos"]): LingPlanStep[] | null {
   if (!todos || todos.length === 0) {
     return null;
   }
@@ -3562,9 +3559,7 @@ function stringArray(value: unknown): string[] {
 }
 
 function turnSteerSourceValue(value: unknown): LingTurnSteerSource | undefined {
-  return value === "plan_approval_feedback" || value === "workflow_refine_feedback"
-    ? value
-    : undefined;
+  return value === "plan_approval_feedback" ? value : undefined;
 }
 
 function turnSteerCommandKindValue(value: unknown): LingTurnSteerCommandKind | undefined {

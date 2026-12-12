@@ -1,7 +1,7 @@
 import { createModelUsageSummaryFromEvents } from "../deps.js";
 import type { MessageId, MessageWithParts, Model, ModelUsage, TraceContext } from "../deps.js";
 import type { MainTurnCacheHitAggregate, RuntimeModelTextResult } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { RegularTurnLoopState } from "./turn-loop-state.js";
 import type { RuntimeMessageEntry } from "../../agent/message-history.js";
 import {
@@ -24,7 +24,7 @@ interface RecordMainTurnModelUsageInput {
 }
 
 export async function recordMainTurnModelUsage(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
   input: RecordMainTurnModelUsageInput,
 ): Promise<void> {
@@ -52,10 +52,8 @@ export async function recordMainTurnModelUsage(
   });
 }
 
-export function querySourceForTask(taskType: AgentRuntimeInternal["config"]["taskType"]): string {
+export function querySourceForTask(taskType: SessionContext["config"]["taskType"]): string {
   if (taskType === "subagent_child") return SUBAGENT_QUERY_SOURCE;
-  if (taskType === "workflow_child" || taskType === "nested_workflow_child")
-    return "workflow_child";
   return "main_turn";
 }
 
@@ -119,7 +117,7 @@ export function mainTurnCacheHitAggregateFromMessages(input: {
 }
 
 export function recordMainTurnCacheHitUsage(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   usage: ModelUsage | undefined,
 ):
   | {

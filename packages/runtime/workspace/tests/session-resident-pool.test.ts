@@ -1024,7 +1024,7 @@ describe("SessionResidentPool 配置回退", () => {
         close: async () => {},
         runtime: { hasResidencyBlockingWork: () => false },
       },
-      legacyStreamSubscribed: false,
+      deliveryKind: "desktop-continuous",
       persistence: "immediate",
       updatedAt: 0,
     } as unknown as LingProtocolSessionRecord);

@@ -254,11 +254,11 @@ describe("上下文窗口与输出预算冷恢复 E2E", () => {
 
 function patchFixtureSelection(sessionId: string, unknownModel: boolean): void {
   // node:sqlite 仅有同步 API；这里只写测试专属库中指定 session 的新字段。
-  const database = new DatabaseSync(join(paths.homeDir, ".ling", "cli", "db", "db.sqlite"));
+  const database = new DatabaseSync(join(paths.homeDir, ".ling", "cli", "db", "catalog.sqlite"));
   try {
     const result = database
       .prepare(`UPDATE session_entry
-      SET data=json_set(data, '$.modelSelection', json(?))
+      SET data=json(?)
       WHERE session_id=? AND type='runtime/model_selection'`)
       .run(
         JSON.stringify({

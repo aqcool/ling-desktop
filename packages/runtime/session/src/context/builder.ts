@@ -14,7 +14,7 @@ import type { ToolRegistry } from "../tool/registry.js";
 import { estimateTokens } from "./utils.js";
 import { buildCliPrefixSection } from "./sections/cli-prefix.js";
 import { buildIdentitySection } from "./sections/identity.js";
-import { buildWorkflowActorIdentitySection } from "./sections/workflow-actor.js";
+
 import { buildEnvironmentSections, buildGitSystemContextSection } from "./sections/env-info.js";
 import { buildRequestUserContextSection } from "./sections/request-user-context.js";
 import { buildCurrentDateSection } from "./sections/current-date.js";
@@ -87,23 +87,10 @@ export class ContextBuilder {
     // 自定义 system prompt 原样发送，不 trim；只有全空白时视为未设置。
     const customSystemPrompt = this.config.customSystemPrompt;
     const hasCustomSystemPrompt = Boolean(customSystemPrompt?.trim());
-    // 工作流子代理身份：第三条路径。与
-    // customSystemPrompt 互斥——两者同在只可能是接线错误（persona 该经 workflowActor 进来，
-    // 不该再塞 systemPrompt），大声失败而不是默默二选一。
-    const workflowActor = this.config.workflowActor;
-    if (workflowActor !== undefined && hasCustomSystemPrompt) {
-      throw new Error(
-        "ContextBuilder: workflowActor and customSystemPrompt are mutually exclusive",
-      );
-    }
-    const isWorkflowActor = workflowActor !== undefined;
+
     const midConversationSystem = this.config.midConversationSystem !== false;
 
-    // 1. CLI / 产品前缀。工作流子代理只向脚本返回结果，
-    // 不使用面向用户交互的身份前缀，直接以工作流身份开头。
-    if (!isWorkflowActor) {
-      sections.push(buildCliPrefixSection());
-    }
+    sections.push(buildCliPrefixSection());
 
     // 2. Stable agent behavior or custom prompt body
     if (hasCustomSystemPrompt) {
@@ -116,8 +103,6 @@ export class ContextBuilder {
           content: customSystemPrompt ? `\n${customSystemPrompt}` : "",
         }),
       );
-    } else if (workflowActor !== undefined) {
-      sections.push(buildWorkflowActorIdentitySection(workflowActor, midConversationSystem));
     } else {
       sections.push(buildIdentitySection(activeOutputStyle, midConversationSystem));
     }
@@ -129,29 +114,20 @@ export class ContextBuilder {
       this.config.additionalDirectories,
     );
 
-    // 3. Dynamic system context
-    // custom prompt 不是只替换 stable body，而是跳过默认 system prompt 的动态段；否则用户
-    // 提供 custom prompt 后仍会混入 Session Guidance 等动态 system 段。
-    // 工作流子代理跳过其中面向「与用户对话」的三段（desktop、Dynamic Behavior、session
-    // guidance——契约里已把 Report outcomes faithfully 搬过去），也跳过 Finishing work 与
-    // memory notes 两段；保留 memory、Context management 与 token 预算行。
     if (!hasCustomSystemPrompt) {
-      if (!isWorkflowActor && this.config.presentationSurface === "ling_desktop") {
+      if (this.config.presentationSurface === "ling_desktop") {
         sections.push(buildDesktopContextSection(Boolean(this.config.genUiOutputDirectory)));
       }
 
       // behaviour part right after stable sp...
-      if (!isWorkflowActor) {
-        sections.push(buildDynamicBehaviorSection());
-      }
+
+      sections.push(buildDynamicBehaviorSection());
 
       // Session-specific guidance
-      const sessionGuidanceSection = isWorkflowActor
-        ? null
-        : buildSessionGuidanceSection(
-            this.config.guidanceToolNames ?? [],
-            (this.config.skills?.skills.length ?? 0) > 0,
-          );
+      const sessionGuidanceSection = buildSessionGuidanceSection(
+        this.config.guidanceToolNames ?? [],
+        (this.config.skills?.skills.length ?? 0) > 0,
+      );
       if (sessionGuidanceSection) {
         sections.push(sessionGuidanceSection);
       }
@@ -170,10 +146,9 @@ export class ContextBuilder {
 
       // Context Management
       sections.push(buildContextManagementSection());
-      // 工作流子代理有自己的收尾契约，不收主会话的这两段。
-      if (!isWorkflowActor) {
-        sections.push(buildFinishingWorkSection(), buildMemoryNotesSection());
-      }
+
+      sections.push(buildFinishingWorkSection(), buildMemoryNotesSection());
+
       const totalTokensSection = buildTotalTokensSection(this.config.totalTokensReminder === true);
       if (totalTokensSection) {
         sections.push(totalTokensSection);

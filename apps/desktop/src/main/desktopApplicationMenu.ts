@@ -15,9 +15,7 @@ import {
   DESKTOP_ZOOM_MIN_LEVEL,
   clampDesktopZoomLevel,
 } from "./desktopZoom.js";
-import {
-  HELP_TOGGLE_LING_STDIO_TAP_MENU_ID,
-} from "./desktopCommandHandlers.js";
+import { HELP_TOGGLE_LING_STDIO_TAP_MENU_ID } from "./desktopCommandHandlers.js";
 
 export const HELP_LING_ENDPOINT_PRODUCTION_MENU_ID = "help.ling-endpoint.production";
 export const HELP_LING_ENDPOINT_TEST_MENU_ID = "help.ling-endpoint.test";
@@ -96,8 +94,7 @@ function buildApplicationMenuTemplate(options: {
     getDesktopMenuLabel(options.currentApplicationLocale, id);
   const getAppLabel = (id: (typeof desktopMenuMessageIds)[keyof typeof desktopMenuMessageIds]) =>
     getLabel(id).replaceAll("{appName}", app.name);
-  const stdioTapState = readLingStdioTapDevState();
-  const isLocalDevelopmentRuntime = !app.isPackaged;
+
   const currentZoomLevel = clampDesktopZoomLevel(options.currentZoomLevel ?? 0);
   const canResetZoom = currentZoomLevel !== 0;
   const canZoomIn = currentZoomLevel < DESKTOP_ZOOM_MAX_LEVEL;

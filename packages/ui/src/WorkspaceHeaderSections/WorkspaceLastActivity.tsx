@@ -2,7 +2,7 @@ import { Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { LingTaskMeta } from "@ling/shared";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
-import { getTaskListRowActivity } from "@/v4/taskListRowActivity.js";
+import { getTaskListRowActivity } from "@/sessions/taskListRowActivity.js";
 
 export function WorkspaceLastActivity({ task }: { task: LingTaskMeta | null }) {
   const { intl } = useLingIntl();

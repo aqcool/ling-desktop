@@ -4,11 +4,11 @@ import {
   traceContextToLogContext,
   type TraceContext,
 } from "@ling/contracts";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 /** 授权 receipt 在恢复时仅提供辅助标记；格式损坏不能阻断历史及执行状态恢复。 */
 export async function restorePermissionGrantMarker(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   traceContext: TraceContext,
 ): Promise<void> {
   runtime.lastPermissionGrantId = undefined;

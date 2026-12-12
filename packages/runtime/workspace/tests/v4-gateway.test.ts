@@ -4140,7 +4140,7 @@ describe("v4/command 收口", () => {
     } as unknown as V4SessionRecordView;
     const executor = new V4CommandExecutor({
       getRecord: (sessionId) => (sessionId === "session-1" ? record : undefined),
-      afterLegacyStateMutation: async () => {},
+      onSessionMutation: async () => {},
     });
     host.executeImpl = (envelope, admission) => executor.execute(envelope, admission);
 
@@ -4200,7 +4200,7 @@ describe("v4/command 收口", () => {
     } as unknown as V4SessionRecordView;
     const executor = new V4CommandExecutor({
       getRecord: (sessionId) => (sessionId === "session-1" ? record : undefined),
-      afterLegacyStateMutation: async () => {},
+      onSessionMutation: async () => {},
     });
     host.executeImpl = (envelope, admission) => executor.execute(envelope, admission);
 
@@ -4369,7 +4369,7 @@ describe("v4/command 收口", () => {
       getRecord: (sessionId) => (sessionId === "session-1" ? record : undefined),
       resolveRowActionTarget: (sessionId, target, action) =>
         gateway.resolveRowActionTarget(sessionId, target, action),
-      afterLegacyStateMutation: async () => {},
+      onSessionMutation: async () => {},
     });
     host.executeImpl = (envelope, admission) => executor.execute(envelope, admission);
 

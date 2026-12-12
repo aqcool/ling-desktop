@@ -1,2 +1,3 @@
 export type { DesktopSession, DesktopPiCompaction } from "./contract.js";
-export { runDesktopSession } from "./session.js";
+export { createDesktopPiBinding } from "./binding.js";
+export { createPiRuntime } from "./runtime.js";

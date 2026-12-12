@@ -1677,10 +1677,7 @@ export function createWindowRemoteConnectionRegistry<TServices, TCapabilities = 
     listSessions(): WindowRemoteLogicalSessionSnapshot[] {
       return Array.from(sessionsById.values(), toSessionSnapshot);
     },
-    /**
-     * 已就绪、未释放的连接（按连接去重，同一 SSH 连接上的多个 logical session 只出现一次）。
-     * 供窗口级事实广播给每个远程 Host，例如动态工作流的用户选择（launch.md「The user's choice」）。
-     */
+
     listReadyConnections(): Array<{ target: RemoteTarget; services: TServices }> {
       return Array.from(entriesByKey.values()).flatMap((entry) =>
         entry.handle && !entry.disposed

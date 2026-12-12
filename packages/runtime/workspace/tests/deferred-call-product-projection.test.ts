@@ -765,55 +765,6 @@ it("retains a bounded session preview across messages and resumed children", () 
   );
 });
 
-// 成功总数不能取自只保留最近 8 条的 run 预览；索引属于原子投影事务。
-it("counts workflow history beyond previews without duplicate or rejected updates", () => {
-  const projection = new ProductProjection("session", "epoch");
-  const events: SessionEvent[] = [];
-  const event = (runId: string, sequence: number, eventType: string) =>
-    ({
-      id: `event-${events.length + 1}`,
-      sessionId: "session",
-      traceId: "trace",
-      timestamp: new Date(),
-      sequenceNumber: events.length + 1,
-      type: SessionEventType.DynamicWorkflowRunProgress,
-      payload: {
-        runId,
-        sequence,
-        eventType: eventType === "run-started" ? eventType : "run-settled",
-        payload: eventType === "run-started" ? {} : { status: eventType.slice(4) },
-      },
-    }) as SessionEvent;
-  const send = (runId: string, sequence: number, eventType: string) => {
-    const next = event(runId, sequence, eventType);
-    events.push(next);
-    projection.applyEventAtomically(next, () => true);
-  };
-  for (let i = 0; i < 9; i++) {
-    send(`run-${i}`, 1, "run-started");
-    send(`run-${i}`, 2, "run-completed");
-  }
-  expect(projection.getSnapshot().workflowRuns?.runs).toHaveLength(8);
-  expect(projection.getSnapshot().completedActivityCount).toBe(9);
-  send("failed", 1, "run-started");
-  send("failed", 2, "run-failed");
-  send("stopped", 1, "run-started");
-  send("stopped", 2, "run-stopped");
-  send("run-0", 2, "run-completed");
-  send("run-0", 1, "run-started");
-  expect(projection.getSnapshot().completedActivityCount).toBe(9);
-  expect(projection.applyEventAtomically(event("run-0", 3, "run-started"), () => false)).toBeNull();
-  expect(projection.getSnapshot().completedActivityCount).toBe(9);
-  send("run-0", 3, "run-started");
-  expect(projection.getSnapshot().completedActivityCount).toBe(8);
-  send("run-0", 4, "run-completed");
-  expect(projection.getSnapshot().completedActivityCount).toBe(9);
-  const cold = new ProductProjection("session", "epoch");
-  for (const next of events) cold.applyEvent(next);
-  expect(cold.getSnapshot().completedActivityCount).toBe(9);
-  expect(new ProductProjection("other", "epoch").getSnapshot().completedActivityCount).toBe(0);
-});
-
 it.each(["continuous", "replayable"] as const)(
   "cold complete history survives %s snapshots and reconnect",
   (deliveryProfile) => {

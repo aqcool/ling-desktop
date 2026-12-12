@@ -132,8 +132,6 @@ export type {
   MessageProjectionAnchor,
   MessageSemantics,
   MessageVisibility,
-  SavedWorkflowScope,
-  WorkflowLaunchMeta,
   FilePartSource,
   ModelSelectionOrigin,
   ModelNetworkStatusEvent,
@@ -185,7 +183,6 @@ export type {
   StreamingToolExecutionTiming,
   StreamingToolLedgerPayload,
   StreamingToolLedgerStatus,
-  DynamicWorkflowRunProgressPayload,
   TargetChangedPayload,
   UserInputAutoResolutionUpdatedPayload,
   TargetCompletionVerificationPayload,
@@ -198,8 +195,6 @@ export type {
   SessionTaskType,
   SessionTitleSource,
   ContextSourcePort,
-  DynamicWorkflowRunPort,
-  DynamicWorkflowSnippetPort,
   ModelCatalogPort,
   EmbeddedSearchBackend,
   ExecutionPort,
@@ -227,10 +222,6 @@ export type {
   SubagentTaskSnapshot,
   ToolArtifactStorePort,
   ToolCallId,
-  WorkflowPort,
-  WorkflowEscalatePort,
-  WorkflowWebSearchBudgetPort,
-  WorkflowSubmitPort,
   TodoItem,
   SessionGoal,
   SessionModeChangedPayload,
@@ -253,7 +244,7 @@ export type {
   WorkspaceCheckpointArtifact,
   CompletedToolPartMetadata,
 } from "@ling/contracts";
-export type { ToolCall, TurnAttachment, TurnState } from "../agent/turn-state.js";
+export type { ToolCall, TurnAttachment } from "../agent/index.js";
 export {
   activeSessionMessages,
   hydrateMessageHistoryFromSession,
@@ -263,21 +254,16 @@ export { hydrateReadFileStateFromSession } from "../agent/read-file-state-hydrat
 export type { ReadFileStateHydrationResult } from "../agent/read-file-state-hydrator.js";
 export { countContextPrefixMessages, MessageHistoryImpl } from "../agent/message-history.js";
 export type { MessageHistory } from "../agent/message-history.js";
-export { TurnMachineImpl } from "../agent/turn-machine.js";
 export {
   createConfiguredHookRunner,
   createInMemoryHookRunner,
   createSessionMailboxHookRegistrations,
 } from "../hooks/index.js";
 export type { HookRunner, HookRunResult } from "../hooks/index.js";
-export type { ToolDependency, ToolSchedule } from "../tool/scheduler.js";
-export { defaultToolScheduler as defaultScheduler, ToolScheduler } from "../tool/scheduler.js";
+export type { ToolDependency } from "../tool/scheduler.js";
 export { PermissionService, defaultPermissionConfig } from "../permission/service.js";
 export { createDenyPermissionBroker } from "../permission/broker.js";
-export {
-  createToolExecutor,
-  createToolRegistry,
-} from "../tool/index.js";
+export { createToolExecutor, createToolRegistry } from "../tool/index.js";
 export type {
   ExecutableToolCall,
   ReadFileStateEntry,
@@ -318,18 +304,7 @@ export {
 export type { AutoCompactPolicyConfig } from "../compact/index.js";
 export type { AutoCompactTokenOverride } from "../compact/index.js";
 export type { LocalMicrocompactPolicyConfig } from "../compact/index.js";
-export {
-  EXPLORE_AGENT_ALLOWED_TOOLS,
-  EXPLORE_AGENT_TYPE,
-  GENERAL_PURPOSE_AGENT_TYPE,
-  DEFAULT_SUBAGENT_TYPE,
-  buildGeneralPurposeSystemPrompt,
-  buildExploreAllowedTools,
-  buildExploreAgentPrompt,
-  buildExploreSystemPrompt,
-  createSubagentContextBuilder,
-  createExploreSubagentPort,
-} from "../subagent/index.js";
-export type { AgentProfile, ExploreSubagentRuntimeRequest } from "../subagent/index.js";
+export { createSubagentContextBuilder, createSubagentPort } from "../subagent/index.js";
+export type { AgentProfile, SubagentRuntimeRequest } from "../subagent/index.js";
 export { registerMcpTools, toMcpToolName } from "../mcp/index.js";
 export type { PluginDiscoveryPort } from "@ling/contracts";

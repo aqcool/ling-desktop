@@ -34,11 +34,20 @@ export interface DesktopPiCompaction {
   }): Promise<void>;
 }
 
+export interface DesktopPiContextWindow {
+  contextWindow: number;
+  autoCompactThresholdTokens: number | null;
+}
+
+/** Commit only after desktop projection and stable fork anchors have been persisted. */
+export interface PiTurnCommit {
+  commit(): Promise<void>;
+}
+
 export type DesktopSession = (
   input: {
     cwd: string;
     sessionId: string;
-    history: ModelInputMessage[];
     model: Model;
     signal: AbortSignal;
     readOnly: boolean;
@@ -59,7 +68,7 @@ export type DesktopSession = (
           messages: ModelInputMessage[],
           tools: ModelToolContract[],
           stream: DesktopPiStream,
-          autoCompactThresholdTokens: number | null,
+          context: DesktopPiContextWindow,
         ) => Promise<MessageId>;
         takeSteering: () => ModelInputMessage[];
         canUseTool: (name: string) => boolean;
@@ -73,4 +82,4 @@ export type DesktopSession = (
         settle: (results: DesktopToolResult[]) => Promise<void>;
       }
   ),
-) => Promise<string | undefined>;
+) => Promise<PiTurnCommit>;

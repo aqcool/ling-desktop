@@ -179,6 +179,7 @@ function assertListing(
   contents: string[],
 ) {
   const list = listings(record);
+  for (const block of list) expect(block.text).not.toMatch(/^- (general-purpose|Explore):/m);
   expect(list).toHaveLength(count);
   expect(list.at(-1)?.role).toBe(mode === "mcs" ? "system" : "user");
   for (const text of contents) expect(list.at(-1)?.text).toContain(text);

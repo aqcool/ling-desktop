@@ -1,7 +1,7 @@
 import EmptyState from "@/components/kokonutui/empty-state.js";
 import { buildTaskWorkspaceKey } from "@/lib/taskQueryCache.js";
 import { useComposerClientNamespace } from "@/hooks/useServices.js";
-import { readComposerWorkspaceScope } from "@/v4/composer/composerDraftStore.js";
+import { readComposerWorkspaceScope } from "@/sessions/composerDraftStore.js";
 import {
   useCallback,
   useContext,
@@ -61,10 +61,10 @@ import { resolveRemoteWorkspaceSessionIdForTarget } from "@/hooks/useResolvedRem
 import { useRemoteWorkspaceSessionStore } from "@/store/remoteWorkspaceSessionStore.js";
 import { useLingSessionStore } from "@/store/lingSessionStore.js";
 import {
-  clearV4ComposerDraftTaskGroup,
-  readV4ComposerDraft,
-  V4_DRAFT_SCOPE_ROOT,
-} from "@/v4/composer/composerDraftStore.js";
+  clearComposerDraftTaskGroup,
+  readComposerDraft,
+  DRAFT_SCOPE_ROOT,
+} from "@/sessions/composerDraftStore.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { toast } from "@/components/ui/toast.js";
 import { logger } from "@/logger.js";
@@ -117,8 +117,7 @@ export function TaskGroupedView({
   );
   // 查看会话时仅显示尚未提交的文字草稿；首发已移除保存记录，不能复活旧的内存 placement。
   const draftGroupId = activeTaskId
-    ? readV4ComposerDraft(workspacePath, workspaceIdentity, V4_DRAFT_SCOPE_ROOT, draftScope)
-        ?.taskGroupId
+    ? readComposerDraft(workspacePath, workspaceIdentity, DRAFT_SCOPE_ROOT, draftScope)?.taskGroupId
     : currentDraftGroupId;
   const [collapsed, setCollapsed] = useState(readGroupedTaskCollapsedGroupIds);
   const changeCollapsed = useCallback<Dispatch<SetStateAction<Set<string>>>>((update) => {
@@ -206,7 +205,7 @@ export function TaskGroupedView({
     onCreate(groupId);
   };
   const closeDraft = () => {
-    clearV4ComposerDraftTaskGroup(workspacePath, workspaceIdentity, draftScope);
+    clearComposerDraftTaskGroup(workspacePath, workspaceIdentity, draftScope);
     useLingSessionStore.getState().clearDraftTaskGroup(workspacePath, workspaceIdentity);
   };
   useEffect(() => {

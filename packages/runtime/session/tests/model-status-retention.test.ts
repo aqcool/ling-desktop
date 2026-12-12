@@ -10,7 +10,7 @@ import {
   type TraceContext,
 } from "@ling/contracts";
 import { createModelStatusSink } from "../src/runtime/methods/model-status.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 
 const status = { type: "model_request_started", attempt: 1 } as const;
 const trace = { traceId: "trace", spanId: "span" } as TraceContext;
@@ -23,7 +23,7 @@ function fixture() {
       return { type, payload };
     },
     async appendEvent() {},
-  } as unknown as AgentRuntimeInternal;
+  } as unknown as SessionContext;
   const sink = createModelStatusSink.call(runtime, trace, events);
   return { sink, events, runtime };
 }

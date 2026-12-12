@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { toolCallRowToLegacyNode } from "@/v4/toolCallRowAdapter.js";
+import { toolCallRowToLegacyNode } from "@/conversation/toolCallRowAdapter.js";
 import type { ToolCallRow } from "@ling/shared/ling-protocol-v4";
 import { ToolPresentation } from "@/ToolCallBlocks/ToolPresentation.js";
 import type { TaskChatToolCallTreeNode } from "@/lib/toolCallTree.js";

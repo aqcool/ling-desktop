@@ -1,4 +1,3 @@
-import { runDesktopSession } from "@ling/pi-runtime";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -61,7 +60,6 @@ Execute ${name} instructions`,
   const requests: ModelRequest[] = [];
   const approvals: string[] = [];
   const app = await createRegistryBackedTestApp({
-    desktopPi: runDesktopSession,
     sessionStore: store,
     env: { LING_STORAGE_DIR: dir, PI_CODING_AGENT_DIR: agentDir },
     skipUserConfig: true,
@@ -96,6 +94,21 @@ Execute ${name} instructions`,
     },
   };
 }
+
+it("keeps one extension instance for consecutive inputs and closes it once", async () => {
+  const t = await setup(false);
+  try {
+    await t.app.submitPrompt("first", { intent: intent("one") });
+    await t.app.submitPrompt("second", { intent: intent("two") });
+    const events = () => readFile(join(t.cwd, "events"), "utf8");
+    expect(await events()).toBe("userdemo:start\n");
+    expect(JSON.stringify(t.requests[1].messages)).toContain("first");
+    await t.app.close();
+    expect(await events()).toBe("userdemo:start\nuserdemo:shutdown\n");
+  } finally {
+    await t.close();
+  }
+}, 30000);
 
 it("loads user resources, honors project trust, expands skills and forwards only explicit Pi confirmations", async () => {
   const t = await setup();
@@ -136,7 +149,7 @@ it("loads user resources, honors project trust, expands skills and forwards only
       "localdemo:allow",
       "localdemo:shutdown",
     ]);
-    expect(events.filter((e) => e === "userdemo:shutdown")).toHaveLength(3);
+    expect(events.filter((e) => e === "userdemo:shutdown")).toHaveLength(2);
   } finally {
     await t.close();
   }

@@ -355,9 +355,10 @@ export function HooksSection({
     [normalizedQuery, scopedPluginHooks],
   );
 
+  const hooksStateInitialize = hooksState.initialize;
   useEffect(() => {
     if (!targetServiceResolution.rpcReady) return;
-    void hooksState.initialize(
+    void hooksStateInitialize(
       hooksTarget.workspacePath ?? undefined,
       hooksTarget.workspaceIdentity,
       hooksService,
@@ -366,7 +367,7 @@ export function HooksSection({
   }, [
     hooksService,
     cacheAuthorityKey,
-    hooksState.initialize,
+    hooksStateInitialize,
     hooksTarget.workspaceIdentity,
     hooksTarget.workspacePath,
     targetServiceResolution.rpcReady,
@@ -392,7 +393,7 @@ export function HooksSection({
   const handleRefresh = useCallback(async () => {
     if (!targetServiceResolution.rpcReady) return;
     await Promise.all([
-      hooksState.initialize(
+      hooksStateInitialize(
         hooksTarget.workspacePath ?? undefined,
         hooksTarget.workspaceIdentity,
         hooksService,
@@ -410,7 +411,7 @@ export function HooksSection({
   }, [
     hooksService,
     cacheAuthorityKey,
-    hooksState.initialize,
+    hooksStateInitialize,
     hooksTarget.workspaceIdentity,
     hooksTarget.workspacePath,
     initializePlugins,
@@ -444,7 +445,7 @@ export function HooksSection({
     if (latestReviewScopeTarget.scopeKey !== selectedScopeKey) {
       setSelectedScopeKey(latestReviewScopeTarget.scopeKey);
     }
-  }, [latestReviewScopeTarget, selectedScopeKey, worktreeReview]);
+  }, [latestReviewScopeTarget, selectedScopeKey, worktreeReview, setSelectedScopeKey]);
 
   const invalidateDraft = useCallback(
     async (reason: string) => {
@@ -458,14 +459,16 @@ export function HooksSection({
     [targetWorkspaceIdentity, targetWorkspacePath],
   );
 
+  const hooksStateAddHook = hooksState.addHook;
+  const hooksStateUpdateHook = hooksState.updateHook;
   const handleSaveHook = useCallback(
     async (config: HookConfig) => {
       try {
         if (editingHook) {
-          await hooksState.updateHook(editingHook.id, config, hooksService);
+          await hooksStateUpdateHook(editingHook.id, config, hooksService);
           await invalidateDraft("hook-updated");
         } else {
-          await hooksState.addHook(config, hooksService);
+          await hooksStateAddHook(config, hooksService);
           await invalidateDraft("hook-added");
         }
         closeForm();
@@ -477,8 +480,8 @@ export function HooksSection({
       closeForm,
       editingHook,
       hooksService,
-      hooksState.addHook,
-      hooksState.updateHook,
+      hooksStateAddHook,
+      hooksStateUpdateHook,
       invalidateDraft,
     ],
   );
@@ -486,6 +489,7 @@ export function HooksSection({
     openForm({ hook: null });
   }, [openForm]);
 
+  const hooksStateDeleteHook = hooksState.deleteHook;
   const handleDelete = useCallback(
     async (hook: Hook) => {
       const confirmed = await confirmDialog({
@@ -499,39 +503,41 @@ export function HooksSection({
       });
       if (!confirmed) return;
       try {
-        await hooksState.deleteHook(hook.id, hooksService);
+        await hooksStateDeleteHook(hook.id, hooksService);
         await invalidateDraft("hook-deleted");
         closeForm();
       } catch (error) {
         toast(error instanceof Error ? error.message : String(error));
       }
     },
-    [closeForm, confirmDialog, hooksService, hooksState.deleteHook, intl, invalidateDraft],
+    [closeForm, confirmDialog, hooksService, hooksStateDeleteHook, intl, invalidateDraft],
   );
 
+  const hooksStateToggleHook = hooksState.toggleHook;
   const handleToggle = useCallback(
     async (hook: Hook, enabled: boolean) => {
       try {
-        await hooksState.toggleHook(hook.id, enabled, hooksService);
+        await hooksStateToggleHook(hook.id, enabled, hooksService);
         await invalidateDraft(enabled ? "hook-enabled" : "hook-disabled");
       } catch (error) {
         toast(error instanceof Error ? error.message : String(error));
       }
     },
-    [hooksService, hooksState.toggleHook, invalidateDraft],
+    [hooksService, hooksStateToggleHook, invalidateDraft],
   );
 
+  const hooksStateImportHook = hooksState.importHook;
   const handleImport = useCallback(
     async (hook: Hook) => {
       try {
-        await hooksState.importHook(hook.id, hooksService);
+        await hooksStateImportHook(hook.id, hooksService);
         await invalidateDraft("hook-imported");
         toast(intl.formatMessage({ id: "settings.hooks.imported" }));
       } catch (error) {
         toast(error instanceof Error ? error.message : String(error));
       }
     },
-    [hooksService, hooksState.importHook, intl, invalidateDraft],
+    [hooksService, hooksStateImportHook, intl, invalidateDraft],
   );
 
   if (form && targetServiceResolution.rpcReady) {

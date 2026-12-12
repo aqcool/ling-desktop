@@ -25,7 +25,7 @@ before(async () => {
         load(id) {
           if (id.endsWith("/hooks/useWorkspaceServices.tsx"))
             return 'import {useServices} from "@/hooks/useServices.js"; export function useWorkspaceServicesResolution(){ return {services:useServices(),rpcReady:true,remoteSessionId:"attachment"}; }';
-          if (id.endsWith("/v4/activeTaskProvider.ts"))
+          if (id.endsWith("/sessions/activeTaskProvider.ts"))
             return 'export function useChatViewActiveTaskProvider(){return "ling";}';
           for (const [file, fn] of [
             ["fileMentionProvider", "useFileMentionProvider"],

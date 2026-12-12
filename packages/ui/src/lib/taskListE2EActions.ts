@@ -10,8 +10,8 @@ import {
   type TaskListQueryKind,
 } from "@/lib/taskQueryCache.js";
 import { useTaskQueryCacheStore } from "@/store/taskQueryCacheStore.js";
-import { bumpTaskListMembershipVersion } from "@/v4/taskListMembershipVersion.js";
-import { getTaskListRowActivity } from "@/v4/taskListRowActivity.js";
+import { bumpTaskListMembershipVersion } from "@/sessions/taskListMembershipVersion.js";
+import { getTaskListRowActivity } from "@/sessions/taskListRowActivity.js";
 
 export interface TaskListRefreshE2EProbe {
   matchingQueryCount: number;

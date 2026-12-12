@@ -31,7 +31,7 @@ function okResult(text = "done") {
   };
 }
 
-describe("AgentRuntime model requests carry modelRequestAdmission", () => {
+describe("SessionCoordinator model requests carry modelRequestAdmission", () => {
   it("passes the deps admission through to the adapter request", async () => {
     const admission = admissionStub();
     const seen: unknown[] = [];

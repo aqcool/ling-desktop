@@ -146,11 +146,7 @@ async function ensureAgentBundle(repoRoot: string, skipBuild: boolean): Promise<
   // Bug 原因：第一目标过去只按 bundle 是否存在决定构建，bootstrap 会把上一代 dist
   // 复制进所有平台 archive。只有本轮第一目标真实构建后，后续目标才允许 skipBuild 复用。
   log("building current agent bundle via scripts/build-server-agent.mjs");
-  await runCommand(
-    process.execPath,
-    [join(repoRoot, "scripts/build-server-agent.mjs")],
-    repoRoot,
-  );
+  await runCommand(process.execPath, [join(repoRoot, "scripts/build-server-agent.mjs")], repoRoot);
   if (!(await pathExists(bundlePath))) {
     throw new Error(`Agent bundle still missing after build: ${bundlePath}`);
   }
@@ -193,7 +189,9 @@ async function resolveNativeToolsDir(repoRoot: string, target: ServerTarget): Pr
 
 async function resolveWorkspacePackageDirs(repoRoot: string): Promise<Map<string, string>> {
   const map = new Map<string, string>();
-  for (const root of ["tools/ling-cli/packages", "packages/runtime", "plugins", "packages"].map(dir=>join(repoRoot,dir))) {
+  for (const root of ["tools/ling-cli/packages", "packages/runtime", "plugins", "packages"].map(
+    (dir) => join(repoRoot, dir),
+  )) {
     if (!(await pathExists(root))) continue;
     for (const entry of await readdir(root, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
@@ -266,7 +264,7 @@ async function main(): Promise<void> {
     appVersion,
     distDir,
     agentBundlePath,
-    bundledSkillsDir: join(repoRoot, "tools/ling-cli/packages/bundled-skills"),
+
     nodeBinaryPath,
     notices: {
       thirdParty: thirdParty.toString("utf8"),

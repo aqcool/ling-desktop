@@ -20,11 +20,11 @@ import type {
   UserInputAutoResolutionUpdatedPayload,
 } from "../deps.js";
 import { titleFromInput, slugify, projectIdFromDirectory } from "../helpers/index.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { buildPersistedConversationInputIntent } from "./input-intent-persistence.js";
 import { recordToolUsageFromEvent } from "./usage-observability.js";
 import { persistRuntimeModelSelection } from "./turn-model.js";
-import { writeDynamicWorkflowActivationEntryIfActivated } from "./dynamic-workflow-activation.js";
+
 import {
   persistWorkspaceCheckpointEntry,
   persistWorkspaceFileRewindEntry,
@@ -62,12 +62,12 @@ interface SessionEventAppendAggregate {
 }
 
 const sessionEventAppendAggregates = new WeakMap<
-  AgentRuntimeInternal,
+  SessionContext,
   Map<string, SessionEventAppendAggregate>
 >();
 
 export function createEvent(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   type: SessionEventType,
   payload: unknown,
   traceContext: TraceContext,
@@ -79,7 +79,7 @@ export function createEvent(
 }
 
 export async function appendEvent(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   event: SessionEvent,
   traceContext: TraceContext,
 ): Promise<void> {
@@ -147,7 +147,7 @@ export async function appendEvent(
 }
 
 function recordSessionEventAppendAggregate(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   event: SessionEvent,
   traceContext: TraceContext,
 ): boolean {
@@ -191,7 +191,7 @@ function recordSessionEventAppendAggregate(
 }
 
 function flushSessionEventAppendAggregates(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
   reason: "count_threshold" | "low_frequency_event",
 ): void {
@@ -205,7 +205,7 @@ function flushSessionEventAppendAggregates(
 }
 
 function flushSessionEventAppendAggregate(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   aggregateKey: string,
   aggregate: SessionEventAppendAggregate,
   traceContext: TraceContext,
@@ -232,7 +232,7 @@ function flushSessionEventAppendAggregate(
 }
 
 function getSessionEventAppendAggregateMap(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
 ): Map<string, SessionEventAppendAggregate> {
   let aggregateMap = sessionEventAppendAggregates.get(runtime);
   if (!aggregateMap) {
@@ -261,7 +261,7 @@ function measureJsonBytes(value: unknown): number {
 }
 
 async function persistDurableSessionEvent(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   event: SessionEvent,
   traceContext: TraceContext,
 ): Promise<void> {
@@ -525,7 +525,7 @@ function targetCompletionVerificationTimelineKey(
 }
 
 async function readExistingTimelineTiming(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: { partID: PartId; sessionID: SessionId },
 ): Promise<{ messageCreated?: number; partStarted?: number } | undefined> {
   const messages = await this.sessionStore?.messages({ sessionID: input.sessionID });
@@ -542,7 +542,7 @@ async function readExistingTimelineTiming(
 }
 
 export async function notifyEventSinks(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   event: SessionEvent,
   traceContext: TraceContext,
 ): Promise<void> {
@@ -567,21 +567,19 @@ export async function notifyEventSinks(
  * 协议层的 session record 以它为 draft 判定的事实源（bootstrap `onSessionEvent` 每条事件对齐一次），
  * 不再靠各命令 handler 各自翻 `record.persistence`。
  */
-export function isSessionPersisted(this: AgentRuntimeInternal): boolean {
+export function isSessionPersisted(this: SessionContext): boolean {
   return this.sessionPersisted;
 }
 
-const pendingSessionPersistence = new WeakMap<AgentRuntimeInternal, Promise<void>>();
+const pendingSessionPersistence = new WeakMap<SessionContext, Promise<void>>();
 
 /** 授权复用已有持久化等待；读取不能使草稿提前成为正式任务。 */
-export function getPendingSessionPersistence(
-  runtime: AgentRuntimeInternal,
-): Promise<void> | undefined {
+export function getPendingSessionPersistence(runtime: SessionContext): Promise<void> | undefined {
   return pendingSessionPersistence.get(runtime);
 }
 
 export async function ensureSessionPersisted(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: string,
   traceContext: TraceContext,
 ): Promise<void> {
@@ -597,7 +595,7 @@ export async function ensureSessionPersisted(
 }
 
 async function persistSession(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: string,
   traceContext: TraceContext,
 ): Promise<void> {
@@ -652,8 +650,6 @@ async function persistSession(
     await this.sessionStore.saveSessionEntry?.(
       buildExecutionStateEntry(this.sessionId, readRuntimeExecutionState(this)),
     );
-    // `/workflow` 作为首轮时激活先于落盘（launch.md「On demand: activation」），entry 在这里补写。
-    await writeDynamicWorkflowActivationEntryIfActivated(this);
     this.sessionPersisted = true;
     this.logger?.debug("Session persisted", {
       ...traceContextToLogContext(traceContext),

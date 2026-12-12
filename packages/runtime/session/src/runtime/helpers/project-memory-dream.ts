@@ -15,7 +15,7 @@ import {
 } from "../../memory/dream.js";
 import { runMemoryAgentLoop } from "../../memory/memory-agent-loop.js";
 import { findLatestReadFileState } from "../../tool/read-file-state.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import {
   captureProjectMemoryAgentContext,
   createProjectMemoryAgentToolRunner,
@@ -36,7 +36,7 @@ export interface ProjectMemoryUpdate {
 }
 
 export function selectProjectDreamSessions(input: {
-  currentSessionId: AgentRuntimeInternal["sessionId"];
+  currentSessionId: SessionContext["sessionId"];
   sessions: readonly SessionInfo[];
   workspacePath: string;
   workspaceIdentity?: string;
@@ -54,7 +54,7 @@ export function selectProjectDreamSessions(input: {
 
 // 当前产品链路不自动触发 Dream；保留可等待的 handler，待 project transcript 隔离方案确定后再接线。
 export async function runProjectMemoryDream(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: { traceContext: TraceContext },
 ): Promise<void> {
   const memoryRoot = resolveEnabledProjectMemoryRoot(runtime.config, runtime.workspaceRoot);
@@ -72,7 +72,7 @@ export async function runProjectMemoryDream(
 }
 
 export function consumePendingProjectMemoryUpdate(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
 ): RuntimeAttachmentEntry | undefined {
   const update = runtime.pendingMemoryUpdate;
   if (!update) return undefined;
@@ -81,7 +81,7 @@ export function consumePendingProjectMemoryUpdate(
 }
 
 async function executeProjectMemoryDream(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   context: ProjectMemoryAgentContext,
 ): Promise<void> {
   let acquiredPriorMtimeMs: number | undefined;
@@ -165,7 +165,7 @@ async function executeProjectMemoryDream(
 }
 
 async function recentModelIoSessionIds(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   sessions: readonly SessionInfo[],
   context: ProjectMemoryAgentContext,
   lastConsolidatedAtMs: number,
@@ -193,7 +193,7 @@ async function recentModelIoSessionIds(
 }
 
 function createProjectMemoryUpdate(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   paths: string[],
 ): ProjectMemoryUpdate {
   const inContextPaths = paths.filter(

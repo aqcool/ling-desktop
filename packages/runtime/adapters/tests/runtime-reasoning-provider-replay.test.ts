@@ -1,7 +1,7 @@
+import { createDesktopPiBinding } from "../../src/index.js";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
 import {
   InMemorySessionEventStore,
@@ -13,8 +13,6 @@ import {
   createProjectId,
   createSessionId,
   parseModelSelectionValue,
-  type Model,
-  type ModelRequest,
   type SessionId,
 } from "@ling/contracts";
 import {
@@ -27,7 +25,7 @@ import { createSqliteSessionStore } from "../src/storage/session-store/sqlite-se
 import { PiModelAdapter } from "../src/model/runner.js";
 
 import { createTestModelProperties } from "./test-model-format.js";
-import { AgentRuntime } from "../../session/src/runtime.js";
+import { SessionCoordinator } from "../../session/src/runtime.js";
 
 const MODEL_ID = createModelId("GLM-5.3");
 const USER_ID = createMessageId("old-user");
@@ -41,12 +39,10 @@ const HISTORICAL_CONTENT = [
   { type: "tool_use", id: "old-read", name: "Read", input: { file_path: "report.txt" } },
 ];
 const cases = ["zai", "bigmodel"].flatMap((family) => {
-  const legacy = `builtin:${family}-coding-plan`;
   const individual = `account:${family}-individual-coding-plan`;
   const team = `account:${family}-team-coding-plan`;
   return [
-    [legacy, individual],
-    [legacy, team],
+    [individual, individual],
     [individual, team],
     [team, individual],
   ] as const;
@@ -61,47 +57,24 @@ describe.each(["off", "on"] as const)(
         const root = await mkdtemp(join(tmpdir(), "ling-reasoning-replay-"));
         const sessionID = createSessionId("reasoning-replay");
         let store = await createSqliteSessionStore({ dbPath: join(root, "session.sqlite") });
-        const db = new DatabaseSync(join(root, "session.sqlite"));
-        let runtime: AgentRuntime | undefined;
+        let runtime: SessionCoordinator | undefined;
         try {
-          // 合并修复：空库建表后移除尚未播种的迁移记录，模拟升级前数据；只操作临时夹具。
-          db.prepare("DELETE FROM schema_migration WHERE id = ?").run(
-            "0020_provider_model_selection",
-          );
-          await seedHistory({ db, store, root, sessionID, providerId: source });
-          const snapshot = () => ({
-            messages: db
-              .prepare("select data from message where id in (?, ?) order by id")
-              .all(USER_ID, ASSISTANT_ID),
-            parts: db
-              .prepare("select data from part where message_id in (?, ?) order by id")
-              .all(USER_ID, ASSISTANT_ID),
-          });
-          const before = snapshot();
-          // Todo109 已将迁移收进数据库启动；不能恢复已删除的逐 Session 迁移接口。
+          await seedHistory({ store, root, sessionID, providerId: source });
+          const snapshot = async () =>
+            (await store.messages({ sessionID })).filter((m) =>
+              [USER_ID, ASSISTANT_ID].includes(m.info.id),
+            );
+          const before = await snapshot();
           store.close();
           store = await createSqliteSessionStore({ dbPath: join(root, "session.sqlite") });
-          const migrated = snapshot();
-          expect(migrated.messages).toHaveLength(before.messages.length);
-          for (const [index, row] of before.messages.entries()) {
-            expect(JSON.parse(String(migrated.messages[index]!.data))).toMatchObject(
-              JSON.parse(String(row.data)),
-            );
-          }
-          expect(migrated.parts).toEqual(before.parts);
+          expect(await snapshot()).toEqual(before);
           const entries = await store.sessionEntries({
             sessionID,
             type: SESSION_ENTRY_MODEL_SELECTION,
           });
           const selection = parseModelSelectionValue(entries.at(-1)?.data);
           if (!selection) throw new Error("Missing restored model selection");
-          expect(selection.providerId).toBe(
-            source.startsWith("builtin:")
-              ? source
-                  .replace("builtin:", "account:")
-                  .replace("-coding-plan", "-individual-coding-plan")
-              : source,
-          );
+          expect(selection.providerId).toBe(source);
           const decoded = (await store.messages({ sessionID })).find(
             (message) => message.info.id === ASSISTANT_ID,
           );
@@ -136,8 +109,7 @@ describe.each(["off", "on"] as const)(
             env: {},
             retry: { maxAttempts: 1 },
           });
-          const requests: ModelRequest[] = [];
-          runtime = new AgentRuntime(
+          runtime = new SessionCoordinator(
             sessionID,
             {
               mode: "build",
@@ -149,18 +121,24 @@ describe.each(["off", "on"] as const)(
             },
             {
               sessionStore: store,
+              createPiBinding: (id) =>
+                createDesktopPiBinding({
+                  id,
+                  store,
+                  agentDir: root,
+                  getProvider: () => provider.config,
+                  lockDirectory: () => root,
+                  createFetch: () => fetch,
+                }),
               eventStore: new InMemorySessionEventStore({ retention: "unbounded" }),
               modelFactory: ({ selection }) =>
-                observeModel(
-                  adapter.createModel({
-                    providerId: selection.providerId,
-                    modelId: selection.modelId,
-                    providerConfig: provider.config,
-                    modelConfig: model.config,
-                    options: { maxOutputTokens: 32_000, ...selection.options },
-                  }),
-                  requests,
-                ),
+                adapter.createModel({
+                  providerId: selection.providerId,
+                  modelId: selection.modelId,
+                  providerConfig: provider.config,
+                  modelConfig: model.config,
+                  options: { maxOutputTokens: 32_000, ...selection.options },
+                }),
             },
           );
           await runtime.resumeFromStore();
@@ -172,7 +150,14 @@ describe.each(["off", "on"] as const)(
 
           expect(bodies).toHaveLength(1);
           const assistant = bodies[0]!.messages.find((message) => message.role === "assistant");
-          expect(assistant?.content).toEqual(HISTORICAL_CONTENT);
+          // Pi 仅向签名生成模型发送思考块。切换连接不能改写原会话的签名。
+          expect(assistant?.content).toEqual(
+            source === target
+              ? HISTORICAL_CONTENT
+              : HISTORICAL_CONTENT.filter(
+                  (block) => block.type === "text" || block.type === "tool_use",
+                ),
+          );
           expect(bodies[0]!.messages).toContainEqual(
             expect.objectContaining({
               role: "user",
@@ -190,27 +175,10 @@ describe.each(["off", "on"] as const)(
           expect(
             bodies[1]!.messages.find((message) => message.role === "assistant")?.content,
           ).toEqual(assistant?.content);
-          const canonical = requests[0]!.messages.find((message) => message.role === "assistant");
-          expect(canonical).toMatchObject({ providerId: source, modelId: MODEL_ID });
-          expect(canonical?.content).toEqual(
-            expect.arrayContaining([
-              {
-                type: "reasoning",
-                text: "Historical thinking",
-                providerOptions: { anthropic: { signature: SIGNATURE } },
-              },
-              {
-                type: "reasoning",
-                text: "",
-                providerOptions: { anthropic: { redactedData: REDACTED_DATA } },
-              },
-            ]),
-          );
-          expect(snapshot()).toEqual(migrated);
+          expect(await snapshot()).toEqual(before);
         } finally {
           runtime?.beginShutdown();
           vi.unstubAllGlobals();
-          db.close();
           store.close();
           await rm(root, { recursive: true, force: true });
         }
@@ -227,19 +195,14 @@ describe.each(["off", "on"] as const)(
       const sessionID = createSessionId("reasoning-repair");
       const providerId = "account:zai-individual-coding-plan";
       const store = await createSqliteSessionStore({ dbPath: join(root, "session.sqlite") });
-      const db = new DatabaseSync(join(root, "session.sqlite"));
-      const runtimes: AgentRuntime[] = [];
+      const runtimes: SessionCoordinator[] = [];
       try {
-        await seedHistory({ db, store, root, sessionID, providerId });
-        const seededRows = () => ({
-          messages: db
-            .prepare("select data from message where id in (?, ?) order by id")
-            .all(USER_ID, ASSISTANT_ID),
-          parts: db
-            .prepare("select data from part where message_id in (?, ?) order by id")
-            .all(USER_ID, ASSISTANT_ID),
-        });
-        const seeded = seededRows();
+        await seedHistory({ store, root, sessionID, providerId });
+        const seededRows = async () =>
+          (await store.messages({ sessionID })).filter((m) =>
+            [USER_ID, ASSISTANT_ID].includes(m.info.id),
+          );
+        const seeded = await seededRows();
         const bodies: string[] = [];
         vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
           const body = await new Request(input, init).text();
@@ -289,7 +252,7 @@ describe.each(["off", "on"] as const)(
           true,
           undefined,
         ]);
-        expect(seededRows()).toEqual(seeded);
+        expect(await seededRows()).toEqual(seeded);
         live.beginShutdown();
 
         const resumed = await startRuntime();
@@ -300,7 +263,6 @@ describe.each(["off", "on"] as const)(
       } finally {
         for (const runtime of runtimes) runtime.beginShutdown();
         vi.unstubAllGlobals();
-        db.close();
         store.close();
         await rm(root, { recursive: true, force: true });
       }
@@ -314,7 +276,7 @@ function createReplayRuntime(input: {
   store: Awaited<ReturnType<typeof createSqliteSessionStore>>;
   modelStreaming: "off" | "on";
   selection: NonNullable<ReturnType<typeof parseModelSelectionValue>>;
-}): AgentRuntime {
+}): SessionCoordinator {
   const provider = createRegistryProviderConfig(
     parseProviderConfig({
       group: "standard-personal",
@@ -334,7 +296,7 @@ function createReplayRuntime(input: {
   );
   if (!provider.ok || !model.ok) throw new Error("Invalid model fixture config");
   const adapter = new PiModelAdapter({ env: {}, retry: { maxAttempts: 1 } });
-  return new AgentRuntime(
+  return new SessionCoordinator(
     input.sessionID,
     {
       mode: "build",
@@ -346,6 +308,15 @@ function createReplayRuntime(input: {
     },
     {
       sessionStore: input.store,
+      createPiBinding: (id) =>
+        createDesktopPiBinding({
+          id,
+          store: input.store,
+          agentDir: input.root,
+          getProvider: () => provider.config,
+          lockDirectory: () => input.root,
+          createFetch: () => fetch,
+        }),
       eventStore: new InMemorySessionEventStore({ retention: "unbounded" }),
       modelFactory: ({ selection }) =>
         adapter.createModel({
@@ -373,30 +344,13 @@ function signatureRejection(): Response {
   );
 }
 
-function observeModel(model: Model, requests: ModelRequest[]): Model {
-  return {
-    ...model,
-    bind: (options) => observeModel(model.bind(options), requests),
-    generateText(request) {
-      requests.push(request);
-      return model.generateText(request);
-    },
-    streamText(request) {
-      requests.push(request);
-      return model.streamText(request);
-    },
-  };
-}
-
 async function seedHistory(input: {
-  db: DatabaseSync;
   store: Awaited<ReturnType<typeof createSqliteSessionStore>>;
   root: string;
   sessionID: SessionId;
   providerId: string;
 }) {
-  const { db, store, root, sessionID, providerId } = input;
-  const legacy = providerId.startsWith("builtin:");
+  const { store, root, sessionID, providerId } = input;
   await store.createSession({
     id: sessionID,
     projectID: createProjectId("reasoning-replay"),
@@ -406,58 +360,37 @@ async function seedHistory(input: {
     version: "old",
   });
   const modelSelection = { providerId, modelId: MODEL_ID, options: { reasoningLevel: "disabled" } };
-  // 已发布旧格式直接写入 SQLite，避免用新版 writer 生成伪旧数据。
-  const insert = db.prepare(
-    "insert into message(id,session_id,sequence,time_created,time_updated,data) values(?,?,?,?,?,?)",
-  );
-  insert.run(
-    USER_ID,
+  await store.saveMessage({
+    id: USER_ID,
     sessionID,
-    1,
-    1,
-    1,
-    JSON.stringify({
-      role: "user",
-      agent: "ling-agent",
-      time: { created: 1 },
-      ...(legacy
-        ? { model: { providerID: providerId, modelID: MODEL_ID, variant: "disabled" } }
-        : { modelSelection }),
-    }),
-  );
-  insert.run(
-    ASSISTANT_ID,
+    role: "user",
+    agent: "ling-agent",
+    time: { created: 1 },
+    modelSelection,
+  });
+  await store.saveMessage({
+    id: ASSISTANT_ID,
     sessionID,
-    2,
-    2,
-    3,
-    JSON.stringify({
-      role: "assistant",
-      time: { created: 2, completed: 3 },
-      parentID: USER_ID,
-      ...(legacy
-        ? { providerID: providerId, modelID: MODEL_ID, variant: "disabled" }
-        : { providerId, modelId: MODEL_ID, reasoningLevel: "disabled" }),
-      mode: "build",
-      agent: "ling-agent",
-      path: { cwd: root, root },
-      cost: 0,
-      tokens: { input: 20, output: 5, reasoning: 2, cache: { read: 0, write: 0 } },
-      finish: "tool-calls",
-    }),
-  );
-  db.prepare(
-    "insert into session_entry(id,session_id,type,time_created,time_updated,data) values(?,?,?,?,?,?)",
-  ).run(
-    `${sessionID}:runtime-model-selection`,
+    role: "assistant",
+    time: { created: 2, completed: 3 },
+    parentID: USER_ID,
+    providerId,
+    modelId: MODEL_ID,
+    reasoningLevel: "disabled",
+    mode: "build",
+    agent: "ling-agent",
+    path: { cwd: root, root },
+    cost: 0,
+    tokens: { input: 20, output: 5, reasoning: 2, cache: { read: 0, write: 0 } },
+    finish: "tool-calls",
+  });
+  await store.saveSessionEntry({
+    id: sessionID + ":runtime-model-selection",
     sessionID,
-    SESSION_ENTRY_MODEL_SELECTION,
-    1,
-    1,
-    JSON.stringify(
-      legacy ? { providerId, modelId: MODEL_ID, thoughtLevel: "disabled" } : { modelSelection },
-    ),
-  );
+    type: SESSION_ENTRY_MODEL_SELECTION,
+    time: { created: 1, updated: 1 },
+    data: modelSelection,
+  });
   for (const [id, text, metadata] of [
     ["signed", "Historical thinking", { anthropic: { signature: SIGNATURE } }],
     ["redacted", "", { anthropic: { redactedData: REDACTED_DATA } }],
@@ -557,7 +490,7 @@ describe.each(["off", "on"] as const)(
       const dbPath = join(root, "session.sqlite");
       const sessionID = createSessionId("block-order");
       let store = await createSqliteSessionStore({ dbPath });
-      const runtimes: AgentRuntime[] = [];
+      const runtimes: SessionCoordinator[] = [];
       const bodies: Array<{ messages: Array<{ role: string; content: unknown }> }> = [];
       try {
         await store.createSession({
@@ -623,7 +556,7 @@ describe.each(["off", "on"] as const)(
       const dbPath = join(root, "session.sqlite");
       const sessionID = createSessionId("reasoning-only-mcs");
       let store = await createSqliteSessionStore({ dbPath });
-      const runtimes: AgentRuntime[] = [];
+      const runtimes: SessionCoordinator[] = [];
       const bodies: Array<{ messages: Array<{ role: string; content: unknown }> }> = [];
       try {
         await store.createSession({
@@ -651,7 +584,7 @@ describe.each(["off", "on"] as const)(
         };
         const roles = (index: number) => bodies[index]!.messages.map((message) => message.role);
         const expectValidFollowUp = (index: number) => {
-          expect(roles(index)).toContain("system");
+          expect(roles(index)).toContain("user");
           expect(
             roles(index).some((role, at, all) => role === "system" && all[at + 1] === "user"),
           ).toBe(false);
@@ -660,8 +593,7 @@ describe.each(["off", "on"] as const)(
 
         const live = createRuntime();
         await live.executeTurn("Inspect report");
-        // 前提：第一轮的公告按 MCS 投影成 system。
-        expect(roles(0)).toContain("system");
+        expect(roles(0)).toContain("user");
         await live.executeTurn("Follow up");
         expect(bodies).toHaveLength(2);
         expectValidFollowUp(1);
@@ -713,7 +645,7 @@ function createAnthropicRuntime(input: {
   sessionID: SessionId;
   store: Awaited<ReturnType<typeof createSqliteSessionStore>>;
   modelStreaming: "on" | "off";
-}): AgentRuntime {
+}): SessionCoordinator {
   const provider = createRegistryProviderConfig(
     parseProviderConfig({
       group: "standard-personal",
@@ -733,7 +665,7 @@ function createAnthropicRuntime(input: {
   );
   if (!provider.ok || !model.ok) throw new Error("Invalid model fixture config");
   const adapter = new PiModelAdapter({ env: {}, retry: { maxAttempts: 1 } });
-  return new AgentRuntime(
+  return new SessionCoordinator(
     input.sessionID,
     {
       mode: "build",
@@ -749,6 +681,15 @@ function createAnthropicRuntime(input: {
     },
     {
       sessionStore: input.store,
+      createPiBinding: (id) =>
+        createDesktopPiBinding({
+          id,
+          store: input.store,
+          agentDir: input.root,
+          getProvider: () => provider.config,
+          lockDirectory: () => input.root,
+          createFetch: () => fetch,
+        }),
       eventStore: new InMemorySessionEventStore({ retention: "unbounded" }),
       modelFactory: ({ selection }) =>
         adapter.createModel({

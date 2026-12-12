@@ -205,7 +205,7 @@ describe("Node logging adapter", () => {
         code?: string;
         context?: Record<string, unknown>;
       };
-      cause.name = "AiSdkModelAdapterError";
+      cause.name = "PiModelAdapterError";
       cause.code = "provider_not_configured";
       cause.context = {
         apiKey: "secret-value",
@@ -247,7 +247,7 @@ describe("Node logging adapter", () => {
       expect(entry.error.message).toBe("Turn execution failed");
       expect(entry.error.code).toBe("UNKNOWN_ERROR");
       expect(entry.error.type).toBe("unknown_error");
-      expect(entry.error.cause.name).toBe("AiSdkModelAdapterError");
+      expect(entry.error.cause.name).toBe("PiModelAdapterError");
       expect(entry.error.cause.code).toBe("provider_not_configured");
       expect(entry.error.cause.message).toBe("Model provider is missing an API key: openai");
       expect(entry.error.cause.context.providerId).toBe("openai");

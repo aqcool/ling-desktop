@@ -4,10 +4,11 @@
  */
 export const cliSessionExecutionModule = {
   id: "cli-session-execution",
-  requires: ["shared", "workspace-runtime", "pi-provider-auth", "pi-runtime"],
+  requires: ["mcp-runtime", "shared", "workspace-runtime", "pi-provider-auth", "pi-runtime"],
   provides: ["cli-session-execution"],
   publicEntrypoints: [
     "index.ts",
+    "../../../session/src/runtime/session-coordinator.ts",
     "../../../session/src/runtime/methods/desktop-turn.ts",
     "contract.ts",
     "../../../session/src/runtime/permission-full-access.ts",

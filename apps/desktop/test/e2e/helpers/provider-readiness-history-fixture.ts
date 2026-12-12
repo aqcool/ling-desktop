@@ -1,3 +1,4 @@
+import { piMessages } from "./pi-history.js";
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -74,7 +75,7 @@ export async function seedProviderReadinessHistoryFixture(
     windowsHide: true,
   });
 
-  const databasePath = join(options.e2eHomeDir, ".ling", "cli", "db", "db.sqlite");
+  const databasePath = join(options.e2eHomeDir, ".ling", "cli", "db", "catalog.sqlite");
   if (!existsSync(databasePath)) {
     throw new Error(`provider readiness history fixture 没有初始化 CLI DB: ${databasePath}`);
   }
@@ -82,7 +83,7 @@ export async function seedProviderReadinessHistoryFixture(
   const database = new DatabaseSync(databasePath);
   let timestamps: ProviderReadinessHistoryTimestamps;
   try {
-    timestamps = writeHistorySession(database, options.workspacePath, history);
+    timestamps = await writeHistorySession(database, databasePath, options.workspacePath, history);
   } finally {
     database.close();
   }
@@ -94,11 +95,12 @@ interface ProviderReadinessHistoryTimestamps {
   completedAt: number;
 }
 
-function writeHistorySession(
+async function writeHistorySession(
   database: DatabaseSync,
+  databasePath: string,
   workspacePath: string,
   history: ProviderReadinessHistoryFixture,
-): ProviderReadinessHistoryTimestamps {
+): Promise<ProviderReadinessHistoryTimestamps> {
   const createdAt = Date.now() - 60_000;
   const assistantCreatedAt = createdAt + 1_000;
   const completedAt = assistantCreatedAt + 500;
@@ -106,104 +108,81 @@ function writeHistorySession(
   const userMessageId = `msg_user_${history.sessionId}`;
   const assistantMessageId = `msg_assistant_${history.sessionId}`;
 
-  database.exec("begin immediate");
-  try {
-    // 修复原因：本地 sessions-index 以 directory 查询并显式要求 workspace_id IS NULL；
-    // 只有远程工作区才把 workspaceIdentity 写进该列，不能拿路径 hash 伪造本地 identity。
-    database
-      .prepare(
-        `insert into session (
+  // 修复原因：本地 sessions-index 以 directory 查询并显式要求 workspace_id IS NULL；
+  // 只有远程工作区才把 workspaceIdentity 写进该列，不能拿路径 hash 伪造本地 identity。
+  database
+    .prepare(
+      `insert into session (
           id, project_id, workspace_id, parent_id, trace_id, task_type, slug, directory, path,
           title, title_source, title_message_id, version, share_url, summary_additions,
           summary_deletions, summary_files, summary_diffs, revert, permission, time_created,
           time_updated, time_title_updated, time_compacting, time_archived
         ) values (?, ?, null, null, ?, 'interactive', ?, ?, ?, ?, 'custom', null, 'e2e', null,
           null, null, null, null, null, ?, ?, ?, ?, null, null)`,
-      )
-      .run(
-        history.sessionId,
-        `e2e-provider-readiness-${workspaceHash}`,
-        `trace_${history.sessionId}`,
-        history.sessionId,
-        workspacePath,
-        workspacePath,
-        history.title,
-        JSON.stringify({ defaultMode: "build" }),
-        createdAt,
-        completedAt,
-        createdAt,
-      );
+    )
+    .run(
+      history.sessionId,
+      `e2e-provider-readiness-${workspaceHash}`,
+      `trace_${history.sessionId}`,
+      history.sessionId,
+      workspacePath,
+      workspacePath,
+      history.title,
+      JSON.stringify({ defaultMode: "build" }),
+      createdAt,
+      completedAt,
+      createdAt,
+    );
 
-    insertMessage(database, {
-      data: {
-        agent: "ling-agent",
-        content: history.userText,
-        model: {
-          modelID: history.modelId,
-          providerID: history.runtimeProviderId,
-        },
+  await piMessages(databasePath, history.sessionId, [
+    {
+      info: {
+        id: userMessageId,
         role: "user",
+        agent: "ling-agent",
+        modelSelection: { modelId: history.modelId, providerId: history.runtimeProviderId },
         time: { created: createdAt },
       },
-      id: userMessageId,
-      sessionId: history.sessionId,
-      timeCreated: createdAt,
-      timeUpdated: createdAt,
-    });
-    insertPart(database, {
-      data: {
-        text: history.userText,
-        time: { end: createdAt, start: createdAt },
-        type: "text",
-      },
-      id: `part_user_${history.sessionId}`,
-      messageId: userMessageId,
-      sessionId: history.sessionId,
-      timestamp: createdAt,
-    });
-
-    insertMessage(database, {
-      data: {
-        agent: "ling-agent",
-        content: history.assistantText,
-        cost: 0,
-        finish: "stop",
-        mode: "build",
-        modelID: history.modelId,
-        parentID: userMessageId,
-        path: { cwd: workspacePath, root: workspacePath },
-        providerID: history.runtimeProviderId,
+      parts: [
+        {
+          id: "part_user_" + history.sessionId,
+          type: "text",
+          text: history.userText,
+          time: { start: createdAt, end: createdAt },
+        },
+      ],
+    },
+    {
+      info: {
+        id: assistantMessageId,
         role: "assistant",
-        time: { completed: completedAt, created: assistantCreatedAt },
+        agent: "ling-agent",
+        modelId: history.modelId,
+        providerId: history.runtimeProviderId,
+        parentID: userMessageId,
+        mode: "build",
+        finish: "stop",
+        cost: 0,
+        path: { cwd: workspacePath, root: workspacePath },
+        time: { created: assistantCreatedAt, completed: completedAt },
         tokens: {
-          cache: { read: 0, write: 0 },
           input: history.assistantInputTokens,
           output: history.assistantOutputTokens,
           reasoning: 0,
+          cache: { read: 0, write: 0 },
         },
       },
-      id: assistantMessageId,
-      sessionId: history.sessionId,
-      timeCreated: assistantCreatedAt,
-      timeUpdated: completedAt,
-    });
-    insertPart(database, {
-      data: {
-        text: history.assistantText,
-        time: { end: completedAt, start: assistantCreatedAt },
-        type: "text",
-      },
-      id: `part_assistant_${history.sessionId}`,
-      messageId: assistantMessageId,
-      sessionId: history.sessionId,
-      timestamp: assistantCreatedAt,
-    });
-    database.exec("commit");
-    return { createdAt, completedAt };
-  } catch (error) {
-    database.exec("rollback");
-    throw error;
-  }
+      parts: [
+        {
+          id: "part_assistant_" + history.sessionId,
+          type: "text",
+          text: history.assistantText,
+          time: { start: assistantCreatedAt, end: completedAt },
+        },
+      ],
+    },
+  ]);
+  return { createdAt, completedAt };
 }
 
 function writeTaskIndex(
@@ -282,51 +261,4 @@ function writeTaskIndex(
   } finally {
     database.close();
   }
-}
-
-function insertMessage(
-  database: DatabaseSync,
-  input: {
-    data: Record<string, unknown>;
-    id: string;
-    sessionId: string;
-    timeCreated: number;
-    timeUpdated: number;
-  },
-): void {
-  database
-    .prepare(
-      "insert into message (id, session_id, time_created, time_updated, data) values (?, ?, ?, ?, ?)",
-    )
-    .run(
-      input.id,
-      input.sessionId,
-      input.timeCreated,
-      input.timeUpdated,
-      JSON.stringify(input.data),
-    );
-}
-
-function insertPart(
-  database: DatabaseSync,
-  input: {
-    data: Record<string, unknown>;
-    id: string;
-    messageId: string;
-    sessionId: string;
-    timestamp: number;
-  },
-): void {
-  database
-    .prepare(
-      "insert into part (id, message_id, session_id, time_created, time_updated, data) values (?, ?, ?, ?, ?, ?)",
-    )
-    .run(
-      input.id,
-      input.messageId,
-      input.sessionId,
-      input.timestamp,
-      input.timestamp,
-      JSON.stringify(input.data),
-    );
 }

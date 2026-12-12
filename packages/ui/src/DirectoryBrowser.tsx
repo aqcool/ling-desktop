@@ -93,7 +93,8 @@ export function DirectoryBrowser({
   // 同一向导收起后会重建浏览器实例；卸载必须撤销旧请求，不能让迟到结果改写恢复后的目录。
   useEffect(() => {
     let disposed = false;
-    const homeRequestId = requestGuardRef.current.begin();
+    const guard = requestGuardRef.current;
+    const homeRequestId = guard.begin();
     if (initialPath) {
       void navigateTo(initialPath);
     } else {
@@ -114,7 +115,7 @@ export function DirectoryBrowser({
     }
     return () => {
       disposed = true;
-      requestGuardRef.current.begin();
+      guard.begin();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

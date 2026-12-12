@@ -1,6 +1,6 @@
 import type { PiModelAdapter } from "@ling/adapters/model";
 import type { Model } from "@ling/contracts";
-import type { AgentRuntimeDeps } from "@ling/session-runtime";
+import type { SessionDependencies } from "@ling/session-runtime";
 import {
   type ModelSelection,
   type ModelSelectionValidation,
@@ -10,7 +10,7 @@ import {
 } from "@ling/provider";
 import { createRegistrySelectionProtocolError } from "./provider-registry-selection.js";
 
-export type RuntimeModelFactory = NonNullable<AgentRuntimeDeps["modelFactory"]>;
+export type RuntimeModelFactory = NonNullable<SessionDependencies["modelFactory"]>;
 
 export interface ProviderRegistryModelSource {
   getView(): ProviderRegistryView;

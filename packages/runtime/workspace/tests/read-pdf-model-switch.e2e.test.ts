@@ -20,7 +20,7 @@ import {
   DefaultRuntimeConfig,
   type PdfDocumentPort,
 } from "@ling/contracts";
-import { AgentRuntime } from "@ling/session-runtime";
+import { SessionCoordinator } from "@ling/session-runtime";
 
 import { createSessionFacade } from "../src/app/session-facade.js";
 
@@ -48,7 +48,7 @@ describe("Read PDF model capability switching E2E", () => {
       { modelId: PDF_CAPABLE_MODEL.modelId, supportsPdf: true },
       { modelId: PDF_INCAPABLE_MODEL.modelId, supportsPdf: false },
     ]);
-    const runtime = new AgentRuntime(
+    const runtime = new SessionCoordinator(
       sessionId,
       {
         mode: "yolo",
@@ -122,7 +122,7 @@ const pdfDocumentPort: PdfDocumentPort = {
 function createModelSwitcher(input: {
   providerRegistry: ProviderRegistry;
   root: string;
-  runtime: AgentRuntime;
+  runtime: SessionCoordinator;
   sessionId: ReturnType<typeof createSessionId>;
   sessionStore: Awaited<ReturnType<typeof createSqliteSessionStore>>;
 }) {

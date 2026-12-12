@@ -1,7 +1,7 @@
 import { join, resolve } from "node:path";
 import { traceContextToLogContext, type TraceContext } from "@ling/contracts";
 import type { ReadFileStateEntry, ReadFileStateMap } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import {
   systemReminderAttachmentEntry,
   type RuntimeAttachmentEntry,
@@ -101,7 +101,7 @@ export async function buildPostCompactFileRestore(input: {
 
 /** 运行时的补回：排除 plan 文件、上下文前缀里的指令文件和 MEMORY.md，读权限 deny 的文件跳过。 */
 export function restorePostCompactFiles(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: {
     abortSignal?: AbortSignal;
     preservedEntries: readonly RuntimeMessageEntry[];
@@ -141,7 +141,7 @@ export function replaceReadFileStateAfterCompact(
 }
 
 async function readPostCompactFiles(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   filePaths: readonly string[],
   requestedPaths: readonly (string | undefined)[],
   input: { abortSignal?: AbortSignal; traceContext: TraceContext },
@@ -205,7 +205,7 @@ async function readPostCompactFiles(
 }
 
 function logSkippedFileRestore(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   traceContext: TraceContext,
   error: unknown,
   filePath?: string,

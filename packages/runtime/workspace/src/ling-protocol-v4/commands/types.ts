@@ -12,11 +12,7 @@ import type {
   StableForkGoalBoundaryMetadata,
   TraceContext,
 } from "@ling/contracts";
-import type {
-  DynamicWorkflowMode,
-  ModelSelection,
-  LingAutomationBotDeliveryTarget,
-} from "@ling/shared";
+import type { ModelSelection, LingAutomationBotDeliveryTarget } from "@ling/shared";
 import type {
   CommandAck,
   CommandEnvelope,
@@ -255,12 +251,8 @@ export interface V4CommandCoreHost {
     sessionId: string,
     providerId: string,
   ): Promise<{ available: boolean; reason?: string }>;
-  /**
-   * legacy 广播（state.updated + record.stateRevision）：旧协议消费者（侧栏/任务索引）
-   * 在侧栏迁移完成前仍靠它感知状态变更。v4 自身投影走 gateway 事件 ingest，
-   * 不依赖本钩子；旧广播机制收口时本钩子随之收口。
-   */
-  afterLegacyStateMutation?(record: V4SessionRecordView, reason: string): Promise<void>;
+  /** 通知桌面设置变更并检查队列，无须生成历史快照。 */
+  onSessionMutation?(record: V4SessionRecordView, reason: string): Promise<void>;
   /**
    * 会话删除（deleteSession 的执行面：软删除持久化 → 退订事件 → app.close → 注册表摘除 →
    * gateway 清通道）。
@@ -284,13 +276,7 @@ export interface V4CommandCoreHost {
     mcpServers?: CommandPayloadMap["createSession"]["mcpServers"];
     /** host 判定的 Off-Peak 工具面门禁；缺省不注册工具。 */
     offPeakToolEnabled?: boolean;
-    /**
-     * host 判定的动态工作流灰度门；
-     * 缺省回落到进程级 workspace 结论，仍是 fail-closed。
-     */
-    dynamicWorkflowEnabled?: boolean;
     /** 与布尔同行的灰度 mode（launch.md「On demand: activation」）；缺省按 alwaysOn。 */
-    dynamicWorkflowMode?: DynamicWorkflowMode;
   }): Promise<{ sessionId: string }>;
   /** 从父会话稳定落盘边界创建隐藏 selection_side_chat child。 */
   createSelectionSideSession?(

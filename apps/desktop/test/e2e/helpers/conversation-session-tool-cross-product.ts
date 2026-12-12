@@ -47,9 +47,6 @@ export const TOOL_CROSS_PRODUCT_CASES: ToolCrossProductCase[] = [
   { markerName: "SEND_MESSAGE", toolName: "SendMessage" },
   { markerName: "AGENT", toolName: "Agent" },
   { markerName: "SKILL", toolName: "Skill" },
-  // 修复原因：当前 desktop E2E 的 agent runtime 没有注册 Workflow 工具。
-  // replay fixture 若强制调用 Workflow 会稳定得到 "Tool not found"，后续 compact/fork/goal
-  // 断言验证的是失败工具卡而不是工具历史能力，应该从正式叉乘集合剪掉。
 ];
 
 export function markerForToolCase(toolCase: ToolCrossProductCase) {

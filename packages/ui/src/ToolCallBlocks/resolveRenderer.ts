@@ -8,14 +8,11 @@ import { SessionToolCallBlock, isSessionToolName } from "@/ToolCallBlocks/sessio
 
 import { EditToolCallBlock } from "@/ToolCallBlocks/renderers/edit.js";
 import { AgentToolCallBlock } from "@/ToolCallBlocks/renderers/agent.js";
-import { EscalateToolCallBlock } from "@/ToolCallBlocks/renderers/escalate.js";
+
 import { ExecuteToolCallBlock } from "@/ToolCallBlocks/renderers/execute.js";
 import { FallbackToolCallBlock } from "@/ToolCallBlocks/renderers/fallback.js";
 import { ListModelsToolCallBlock } from "@/ToolCallBlocks/renderers/list-models.js";
-import {
-  isEscalateToolCall,
-  isListModelsToolCall,
-} from "@/lib/workflowToolNames.js";
+
 import { GoalToolCallBlock } from "@/ToolCallBlocks/renderers/goal.js";
 import { NodeReplToolCallBlock } from "@/ToolCallBlocks/renderers/node-repl.js";
 import { McpToolCallBlock, readMcpToolPresentation } from "@/ToolCallBlocks/renderers/mcp.js";
@@ -27,7 +24,6 @@ import { WebFetchToolCallBlock } from "@/ToolCallBlocks/renderers/web-fetch.js";
 import { SearchToolCallBlock, ToolSearchToolCallBlock } from "@/ToolCallBlocks/renderers/search.js";
 import { SendMessageToolCallBlock } from "@/ToolCallBlocks/renderers/send-message.js";
 import { SkillToolCallBlock } from "@/ToolCallBlocks/renderers/skill.js";
-import { SubmitResultToolCallBlock } from "@/ToolCallBlocks/renderers/submit-result.js";
 import { SwitchModeToolCallBlock } from "@/ToolCallBlocks/renderers/switch-mode.js";
 import { TaskOutputToolCallBlock } from "@/ToolCallBlocks/renderers/task-output.js";
 import { TaskStopToolCallBlock } from "@/ToolCallBlocks/renderers/task-stop.js";
@@ -50,12 +46,8 @@ export function resolveToolCallRenderer(context: ToolCallBlockRenderContext) {
 
   // 模型目录同款按名分流：不按名认领，
   // 兜底卡会把模型面那段以 providerId 开头的 `<models>` 文本原样摊进聊天区。
-  if (isListModelsToolCall(context.toolCallNode.toolCall)) {
+  if (matchesToolName(context.toolCallNode.toolCall, "listmodels")) {
     return ListModelsToolCallBlock;
-  }
-
-  if (isEscalateToolCall(context.toolCallNode.toolCall)) {
-    return EscalateToolCallBlock;
   }
 
   // 宿主 Node REPL 也通过 MCP 注册，因此同样带有 mcp_tool presentation。
@@ -88,10 +80,7 @@ export function resolveToolCallRenderer(context: ToolCallBlockRenderContext) {
       return identity.toolName === "TaskOutput" ? TaskOutputToolCallBlock : TaskStopToolCallBlock;
     case "skill":
       return SkillToolCallBlock;
-    case "workflow":
-      return identity.toolName === "submit_result"
-        ? SubmitResultToolCallBlock
-        : FallbackToolCallBlock;
+
     case "session-context":
       return ReadSessionContextToolCallBlock;
     case "file-read":
@@ -111,4 +100,28 @@ export function resolveToolCallRenderer(context: ToolCallBlockRenderContext) {
     default:
       return FallbackToolCallBlock;
   }
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function normalizeToolToken(value: unknown): string {
+  return typeof value === "string" ? value.toLowerCase().replace(/[^a-z0-9]/gu, "") : "";
+}
+
+interface ToolNameSource {
+  toolName?: string | null;
+  kind?: string | null;
+  title?: string | null;
+  raw?: unknown;
+}
+
+function matchesToolName(source: ToolNameSource, token: string): boolean {
+  const rawNames = isPlainRecord(source.raw)
+    ? [source.raw.toolName, source.raw.tool_name, source.raw.name]
+    : [];
+  return [source.toolName, source.kind, source.title, ...rawNames].some(
+    (value) => normalizeToolToken(value) === token,
+  );
 }

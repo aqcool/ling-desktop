@@ -1,5 +1,5 @@
 import { getGenUiOutputDirectory } from "@ling/shared/node";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 /**
  * 会话的 Gen UI 输出目录；fork 时传子会话 id，取子会话自己的目录。
@@ -7,7 +7,7 @@ import type { AgentRuntimeInternal } from "../internal.js";
  * 就是它的 cwd，目录按 [workspace, sessionId] 计算，必须与子会话 runtime 自己算出的一致。
  */
 export function resolveGenUiOutputDirectory(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   sessionId: string = runtime.sessionId,
   workspacePath: string = runtime.config.workspacePath ?? runtime.workspaceRoot,
 ): string | undefined {
@@ -20,7 +20,7 @@ export function resolveGenUiOutputDirectory(
   });
 }
 
-export async function ensureGenUiOutputDirectory(runtime: AgentRuntimeInternal): Promise<void> {
+export async function ensureGenUiOutputDirectory(runtime: SessionContext): Promise<void> {
   const path = resolveGenUiOutputDirectory(runtime);
   if (!path) return;
   if (!runtime.fileSystemPort) throw new Error("Gen UI output requires FileSystemPort");

@@ -93,8 +93,6 @@ import type {
   WindowControlsOverlayMetrics,
   WindowControlsOverlayReadyPayload,
   CreateTempTextAttachmentRequest,
-  MaterializeWorkflowArtifactFileRequest,
-  OpenCuaPermissionOnboardingOptions,
 } from "@ling/shared";
 import {
   InternalChannels,
@@ -361,9 +359,6 @@ contextBridge.exposeInMainWorld("ling", {
   /** 长文本粘贴落盘为真正的本地附件，避免正文和 prompt payload 被撑大 */
   createTempTextAttachment: (payload: CreateTempTextAttachmentRequest) =>
     ipcRenderer.invoke(PlatformChannels.CreateTempTextAttachment, payload),
-  /** dwf 产物「作为文件打开」：把某一版的字节落成本机副本 */
-  materializeWorkflowArtifactFile: (payload: MaterializeWorkflowArtifactFileRequest) =>
-    ipcRenderer.invoke(PlatformChannels.MaterializeWorkflowArtifactFile, payload),
   /** 订阅当前窗口内远程连接过程日志，返回 disposer */
   onRemoteConnectionLog: (callback: (entry: RemoteConnectionRuntimeLog) => void) => {
     const handler = (_event: unknown, payload: unknown) =>

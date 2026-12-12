@@ -5,7 +5,7 @@ import {
   crc32WireBytes,
   decodeWireBase64,
   encodeWireBytesBase64,
-} from "./ling-protocol-v4/wire-binary.js";
+} from "@ling/protocol/binary";
 
 export const WEB_REMOTE_CONTROL_RPC_TRANSPORT_LIMITS = {
   maxPhysicalFrameBytes: PROTOCOL_V4_LIMITS.maxFrameBytes,

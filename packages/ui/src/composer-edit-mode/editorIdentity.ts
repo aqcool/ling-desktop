@@ -4,7 +4,10 @@
 // 另一在线页面正在使用，换新 id 再申请。锁随页面卸载自动释放，不需要超时。
 import { useSyncExternalStore } from "react";
 import { logger } from "@/logger.js";
-import { getV4EditorId, regenerateV4EditorId } from "@/v4/commandFactory.js";
+import {
+  getConversationEditorId,
+  regenerateConversationEditorId,
+} from "@/transport/commandFactory.js";
 
 interface EditorIdentity {
   editorId: string;
@@ -39,11 +42,11 @@ function holdEditorLock(locks: LockManager, editorId: string): Promise<boolean> 
 
 async function confirmEditorIdentity(): Promise<string> {
   const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
-  let editorId = getV4EditorId();
+  let editorId = getConversationEditorId();
   if (locks) {
     while (!(await holdEditorLock(locks, editorId))) {
       const previous = editorId;
-      editorId = regenerateV4EditorId();
+      editorId = regenerateConversationEditorId();
       logger.info("[v4-composer-edit] editorId 已被另一在线页面使用，换新 id", {
         previous,
         editorId,
@@ -61,7 +64,7 @@ export function ensureEditorIdentity(): Promise<string> {
 }
 
 function getIdentity(): EditorIdentity {
-  identity ??= { editorId: getV4EditorId(), confirmed: false };
+  identity ??= { editorId: getConversationEditorId(), confirmed: false };
   return identity;
 }
 

@@ -101,7 +101,7 @@ Electron Main
 | 生成速率                                                         | CLI 遥测事实 → Window Host 聚合（只此一处）                                         | 有扩展订阅时，Window Host 推给扩展进程                                                          |
 | 屏幕上的会话（窗格、是否草稿、焦点）                             | Renderer                                                                            | Renderer 报告给 Window Host；扩展经 `workbench` 能力读                                          |
 | App 环境（界面语言）                                             | Renderer                                                                            | Renderer 报告给 Window Host；扩展经 `env` 能力读（§16.11）                                      |
-| 草稿的所选模型                                                   | Renderer（发送前不下发 CLI，`v4/SessionPane.tsx:4895-4897`）                        | Renderer 报告给 Window Host，只用于 context 预演查询（§9）                                      |
+| 草稿的所选模型                                                   | Renderer（发送前不下发 CLI，`conversation/pane/SessionPane.tsx:4895-4897`）                        | Renderer 报告给 Window Host，只用于 context 预演查询（§9）                                      |
 | 正式会话的模型                                                   | CLI                                                                                 | 随 context 组成、生成速率一起返回                                                               |
 | 侧栏标签（含扩展视图标签）                                       | Renderer（`hooks/useAppPanels.ts:285`，只在内存）                                   | 扩展经 `views.open` 能力请 Renderer 打开                                                        |
 | 扩展进程状态（运行、重启中、已停止）                             | Main 的监管器（它决定是否重启）                                                     | Main 经 parentPort 推给 Window Host                                                             |
@@ -287,8 +287,8 @@ slots.update(...)
 
 事实（`packages/ui/src/...`）：
 
-- 用量圆环 `ChatContextUsage` 在 `V4ComposerModelControls` 里，位于模型选择器左边（`v4/composer/V4ComposerToolbar.tsx:1291-1346`）。`composer.status` 放在它前面。
-  - 实现：插槽渲染在 `ConversationComposer` 里、紧挨 `V4ComposerModelControls` 之前，视觉上就是圆环左边。会话作用域取有效会话 `pluginUiSessionId`（正式会话，或草稿的预热会话），与插件 UI 同一来源；模型控件组只拿到正式会话 id，草稿时为空。
+- 用量圆环 `ChatContextUsage` 在 `ComposerModelControls` 里，位于模型选择器左边（`composer/ComposerToolbar.tsx:1291-1346`）。`composer.status` 放在它前面。
+  - 实现：插槽渲染在 `ConversationComposer` 里、紧挨 `ComposerModelControls` 之前，视觉上就是圆环左边。会话作用域取有效会话 `pluginUiSessionId`（正式会话，或草稿的预热会话），与插件 UI 同一来源；模型控件组只拿到正式会话 id，草稿时为空。
 - 工具栏空间不足时按写死的档位 `["0","1","2","3"]` 依次收起（`prompt-editor/useComposerToolbarFit.ts:37`）。插件条目要**最先收起**，所以加一个排在 `"0"` 之前的档位。布局契约在 `composer-toolbar-layout/CONTRACT.md`，要同步更新。
 - 启动页由 `openTabLauncher` 渲染（`app-shell/AnimatedSidePanePanel.tsx:824-891`），每行是 `SidePaneLauncherRow`。扩展分区复用同一个行组件。现有「UI 插件」分区只在有会话时显示，扩展分区不受这个限制。
 
@@ -1121,7 +1121,7 @@ Main 监管器                     Window Host（只转发）                 Re
 修复记录（P2a）：
 
 - **`onDidOpen`**：`viewHost.ts` 在实例登记后、连接 server 前调用 `ViewDefinition.onDidOpen(view)`；抛错时本次打开失败，已登记的 `onDidClose` 照常执行。示例与 fixture 改在这里登记实例。
-- **草稿首发交接**：根因在 Renderer 的预热协调器（`v4/composer/useDraftSessionPrewarm.ts` 的 `promote()`）。首发 `sendText` accepted 后它把草稿槽位脱离，同时向订阅者推 `null`，窗格的 `prewarmSessionId` 立刻清空；正式 `sessionId` 要等 Shell 提交新任务（任务树刷新后 `onSessionCreated`，再由 Shell 绑定）才到。E2E 运行时日志（`desktop-e2e-20261105023450754-p85419-f37b6e75780fb657`）：
+- **草稿首发交接**：根因在 Renderer 的预热协调器（`composer/useDraftSessionPrewarm.ts` 的 `promote()`）。首发 `sendText` accepted 后它把草稿槽位脱离，同时向订阅者推 `null`，窗格的 `prewarmSessionId` 立刻清空；正式 `sessionId` 要等 Shell 提交新任务（任务树刷新后 `onSessionCreated`，再由 Shell 绑定）才到。E2E 运行时日志（`desktop-e2e-20261105023450754-p85419-f37b6e75780fb657`）：
 
 ```text
 03.435  promote sess_2626…                 预热 binding 被清空
@@ -1457,7 +1457,7 @@ Window Host 会话镜像 ──► onDidChangeInteractions ──► 插件     
 - **错误**：`forbidden`（不在插件项目、交互种类不开放）、`not-declared` / `not-granted`（完全访问）、`invalid-input`（选项不属于该交互）、`unavailable`（会话读不到、CLI 拒绝命令）、`cancelled` / `not-granted`（调用期间换代或撤销授权，同 §17.3）。CLI 的拒绝回执只记 `reasonCode` 进日志，扩展收到 `unavailable`。
 - **审计**：每次回答、切换各记一行（§17.8 的字段），`capability` 为能力 id，`grant` 为 `sessions.write`，另加 `interactionKind`（`permission` / `userInput`）、`choice`（`permission` 记所选选项的 `kind`：`allowOnce` / `allowAlways` / `deny` / `custom`，选 `fullAccess` 时记 `fullAccess`；`userInput` 记 `answer` / `decline` / `cancel`）、`mode`（切换后的模式）。结果是 `stale` / `unchanged` 时 `outcome` 仍为 `ok`，另记 `errorCode: "result.stale"` / `"result.unchanged"` 便于区分。不记问题、选项文字、答案、自由文本。插件详情页「最近操作」显示成「回答审批」「回答提问」「切换权限模式」。
 - **宿主一侧**：审批状态只在 CLI；插件回答后宿主的审批面板随快照消失，不需要宿主额外处理。工具行显示的是 CLI 记录的审批结果，不显示「由插件处理」：要显示它需要 CLI 持久化应答方，本阶段不做（不改数据库）。
-- **已知限制：宿主与手机的输入框不跟随别的客户端切换的模式**（用户决策，2026-11-06：以后单独做）。插件（或手机）用 `switchCollaborationMode` 切换后，会话本身已经切换（投影 `config.mode` 变了，插件之后发的消息按新模式执行）；但输入框的草稿模式只在三种时候采用会话模式：打开会话后的第一帧、审批里选了「允许并切到某模式」、plan 切换（`packages/ui/src/v4/composer/useDraftConfigControl.ts:333-366`）。所以宿主输入框继续显示旧模式；用户从宿主发消息时带的是这个旧模式，轮开始时 CLI 按提交时的模式再设一次，会话模式被改回去。手机用同一个组件，行为相同。
+- **已知限制：宿主与手机的输入框不跟随别的客户端切换的模式**（用户决策，2026-11-06：以后单独做）。插件（或手机）用 `switchCollaborationMode` 切换后，会话本身已经切换（投影 `config.mode` 变了，插件之后发的消息按新模式执行）；但输入框的草稿模式只在三种时候采用会话模式：打开会话后的第一帧、审批里选了「允许并切到某模式」、plan 切换（`packages/ui/src/composer/useDraftConfigControl.ts:333-366`）。所以宿主输入框继续显示旧模式；用户从宿主发消息时带的是这个旧模式，轮开始时 CLI 按提交时的模式再设一次，会话模式被改回去。手机用同一个组件，行为相同。
 - 日志：网关按 debug 记调用；后端记 info 一行（插件 id、会话 id、交互种类、结果），不记内容。
 
 验收（PLM-EXT-P3E，fixture 插件在自己的项目里建会话）：本阶段以前的旧授权记录（没有 `consentRevision`）→ 会话能力报 `not-granted`、启动页显示「需要授权」，重新授权后可用；插件批准一次 → 工具执行；插件拒绝 → 工具被拒；插件回答 AskUserQuestion → Agent 收到答案；切换权限模式 → 订阅收到新 mode；没声明完全访问时切到 yolo 报 `not-declared`，清单加上并授权后成功，切换选项与 `createSession.mode` 同样；对插件项目以外的会话订阅或回答报 `forbidden`；插件回答后宿主审批面板消失；宿主先回答后插件再回答得到 `stale`；审计行没有内容。Jarvis 的内联审批、提问与模式切换由 PLM-JARVIS-2 覆盖。

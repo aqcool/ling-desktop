@@ -80,7 +80,7 @@ nodes:
     codeSeeds:
       - file: "packages/shared/src/gen-ui/contract.ts"
         symbol: "selectGenUiModelContext"
-      - file: "packages/ui/src/v4/SessionPane.tsx"
+      - file: "packages/ui/src/conversation/pane/SessionPane.tsx"
       - file: "packages/runtime/session/src/agent/message-history.ts"
         symbol: "normalizeGenUiInput"
     invariants:
@@ -92,7 +92,7 @@ nodes:
     label: "Conversation send and Gen UI follow-up input"
     docs: ["packages/ui/src/gen-ui/CONTRACT.md"]
     codeSeeds:
-      - file: "packages/ui/src/v4/SessionPane.tsx"
+      - file: "packages/ui/src/conversation/pane/SessionPane.tsx"
     invariants:
       - "Send targets retain workspace and session ownership; mobile does not gain a Gen UI sandbox."
   - id: "state.gen-ui-widget-state"
@@ -238,14 +238,14 @@ nodes:
     codeSeeds:
       - file: "packages/runtime/session/src/runtime/permission-full-access.ts"
         symbol: "grantPermissionFullAccess"
-      - file: "packages/ui/src/v4/composer/composerPermissionGrant.ts"
+      - file: "packages/ui/src/composer/composerPermissionGrant.ts"
         symbol: "applyComposerPermissionGrant"
   - id: "surface.permission-full-access"
     kind: "ui-surface"
     label: "Shared desktop/mobile approval full access action"
     codeSeeds:
-      - file: "packages/ui/src/v4/V4InteractionDialogs.tsx"
-        symbol: "V4InteractionDialogs"
+      - file: "packages/ui/src/conversation/InteractionDialogs.tsx"
+        symbol: "InteractionDialogs"
       - file: "packages/ui/src/PermissionDialog.tsx"
         symbol: "PermissionDialog"
   - id: "capability.agent-plugin-discovery"
@@ -256,7 +256,7 @@ nodes:
     codeSeeds:
       - file: "packages/runtime/workspace/src/ling-protocol/plugin-discovery-port.ts"
         symbol: "createProtocolPluginDiscoveryPort"
-      - file: "packages/ui/src/v4/PluginInstallCard.tsx"
+      - file: "packages/ui/src/conversation/PluginInstallCard.tsx"
         symbol: "PluginInstallCard"
     invariants:
       - "Only visible ling-plugins-official entries are discoverable; model input never supplies download locations."
@@ -359,7 +359,7 @@ nodes:
     aliases: ["后台 Bash 输出", "后台终端进展", "background Bash logs"]
     docs: ["docs/background-bash-output-details.md", "docs/bash-background-parity.md"]
     codeSeeds:
-      - file: "packages/ui/src/v4/ConversationStatusPanel.tsx"
+      - file: "packages/ui/src/conversation/ConversationStatusPanel.tsx"
         symbol: "RunningStatusItem"
       - file: "packages/ui/src/app-shell/BackgroundBashOutputSidePane.tsx"
         symbol: "BackgroundBashOutputSidePane"
@@ -1136,7 +1136,7 @@ nodes:
       - symbol: "PresentationPreviewDocument"
         file: "packages/ui/src/presentation/types.ts"
       - symbol: "serializeComposerPromptContexts"
-        file: "packages/ui/src/v4/composer/composerPromptContexts.ts"
+        file: "packages/ui/src/composer/composerPromptContexts.ts"
 
   - id: "capability.computer-use"
     kind: "capability"
@@ -1217,7 +1217,7 @@ nodes:
       - "docs/conversation-session-case-catalog.md"
     codeSeeds:
       - symbol: "handleOpenSelectionSideConversation"
-        file: "packages/ui/src/v4/SessionPane.tsx"
+        file: "packages/ui/src/conversation/pane/SessionPane.tsx"
       - symbol: "createSelectionSideConversation"
         file: "packages/runtime/session/src/runtime/methods/session-fork.ts"
 
@@ -1238,7 +1238,7 @@ nodes:
       - symbol: "ChatApiRetryStatus"
         file: "packages/ui/src/chat-input-toolbar/display.tsx"
       - symbol: "TurnChatLoadingSlot"
-        file: "packages/ui/src/v4/ConversationTurnGroup.tsx"
+        file: "packages/ui/src/conversation/ConversationTurnGroup.tsx"
       - symbol: "ProductProjection"
         file: "packages/runtime/workspace/src/ling-protocol-v4/product-projection.ts"
       - symbol: "lingApiRetryFromStreamRecoveryPayload"
@@ -1258,10 +1258,10 @@ nodes:
       - "tools/ling-cli/docs/design/v2/model/streaming-tool-execution-and-recovery.md"
       - "docs/testing/conversation-session-environment-fault-catalog.md"
     codeSeeds:
-      - symbol: "recoverPartialAssistantOutputFailure"
-        file: "packages/runtime/session/src/runtime/methods/streaming-recovery.ts"
-      - symbol: "createStreamingToolCoordinator"
-        file: "packages/runtime/session/src/runtime/methods/streaming-tool-coordinator.ts"
+      - symbol: "openPiSession"
+        file: "packages/runtime/src/session.ts"
+      - symbol: "projectPiToolResults"
+        file: "packages/runtime/session/src/runtime/methods/turn-tools.ts"
 
   - id: "capability.model-empty-completion-retry"
     kind: "capability"
@@ -1299,9 +1299,9 @@ nodes:
       - symbol: "resolveMarkdownFileLink"
         file: "packages/ui/src/lib/markdownFileLink.ts"
       - symbol: "useAssistantPreviewCardsForAssistantTextRow"
-        file: "packages/ui/src/v4/useAssistantPreviewCardsForRow.ts"
+        file: "packages/ui/src/conversation/useAssistantPreviewCardsForRow.ts"
       - symbol: "SessionPane"
-        file: "packages/ui/src/v4/SessionPane.tsx"
+        file: "packages/ui/src/conversation/pane/SessionPane.tsx"
   - id: "capability.session-residency-management"
     kind: "capability"
     label: "CLI session resident pool and cold deactivation"
@@ -1665,8 +1665,6 @@ nodes:
         file: "packages/runtime/workspace/src/ling-protocol/mcp.ts"
       - symbol: "fetchMcpQuotaSnapshot"
         file: "packages/services/src/usage-stats/providers/lingMcpQuotaProvider.ts"
-      - symbol: "useV4SessionQuotaBanner"
-        file: "packages/ui/src/v4/useV4SessionQuotaBanner.ts"
 
   - id: "capability.session-owned-shutdown"
     kind: "capability"
@@ -1678,8 +1676,8 @@ nodes:
     codeSeeds:
       - symbol: "createSessionFacade"
         file: "packages/runtime/workspace/src/app/session-facade.ts"
-      - symbol: "AgentRuntime"
-        file: "packages/runtime/session/src/runtime/agent-runtime.ts"
+      - symbol: "SessionCoordinator"
+        file: "packages/runtime/session/src/runtime/session-coordinator.ts"
       - symbol: "createExploreSubagentPort"
         file: "packages/runtime/session/src/subagent/runner.ts"
       - symbol: "ScriptWorkflowRuntime"
@@ -2283,11 +2281,11 @@ nodes:
     label: "Conversation Composer PPTX element reference chip"
     codeSeeds:
       - symbol: "ConversationComposer"
-        file: "packages/ui/src/v4/ConversationComposer.tsx"
+        file: "packages/ui/src/composer/ConversationComposer.tsx"
       - symbol: "PptxElementReferenceChip"
-        file: "packages/ui/src/v4/composer/PptxElementReferenceChip.tsx"
+        file: "packages/ui/src/composer/PptxElementReferenceChip.tsx"
       - symbol: "serializeComposerPromptContexts"
-        file: "packages/ui/src/v4/composer/composerPromptContexts.ts"
+        file: "packages/ui/src/composer/composerPromptContexts.ts"
 
   - id: "surface.computer-use-task-experience"
     kind: "ui-surface"
@@ -2396,7 +2394,7 @@ nodes:
       - symbol: "AssistantPreviewCards"
         file: "packages/ui/src/AssistantPreviewCards.tsx"
       - symbol: "AssistantTextRowView"
-        file: "packages/ui/src/v4/ConversationRowView.tsx"
+        file: "packages/ui/src/conversation/ConversationRowView.tsx"
 
   - id: "surface.git-review-file-actions"
     kind: "ui-surface"
@@ -2527,7 +2525,7 @@ nodes:
     label: "Renderer-local scoped Composer PPTX references"
     codeSeeds:
       - symbol: "ConversationComposer"
-        file: "packages/ui/src/v4/ConversationComposer.tsx"
+        file: "packages/ui/src/composer/ConversationComposer.tsx"
 
   - id: "state.pptx-reference-preview-navigation"
     kind: "state-owner"
@@ -2565,27 +2563,27 @@ nodes:
     docs: ["docs/ui/composer-text-draft-persistence.md", "docs/ui/project-task-draft-lifecycle.md"]
     codeSeeds:
       - {
-          file: "packages/ui/src/v4/composer/composerDraftStore.ts",
-          symbol: "persistV4ComposerDraft",
+          file: "packages/ui/src/sessions/composerDraftStore.ts",
+          symbol: "persistComposerDraft",
         }
       - {
-          file: "packages/ui/src/v4/composer/useDraftConfigControl.ts",
+          file: "packages/ui/src/composer/useDraftConfigControl.ts",
           symbol: "useDraftConfigControl",
         }
       - { file: "packages/ui/src/lib/composerRecent.ts", symbol: "acceptComposerRecentReceipt" }
-      - { file: "packages/ui/src/v4/pendingCommandRegistry.ts", symbol: "PendingCommandRegistry" }
+      - { file: "packages/ui/src/sessions/pendingCommandRegistry.ts", symbol: "PendingCommandRegistry" }
       - {
           file: "packages/ui/src/root/useRootWorkspaceActions.ts",
           symbol: "useRootWorkspaceActions",
         }
       - { file: "packages/services/src/project/index.ts", symbol: "createProjectService" }
       - {
-          file: "packages/ui/src/v4/composer/composerDraftWorkspaceTransfer.ts",
-          symbol: "captureV4ComposerDraftHandoff",
+          file: "packages/ui/src/composer/composerDraftWorkspaceTransfer.ts",
+          symbol: "captureComposerDraftHandoff",
         }
       - {
-          file: "packages/ui/src/v4/composer/composerDraftStore.ts",
-          symbol: "clearV4ComposerDraftTaskGroup",
+          file: "packages/ui/src/sessions/composerDraftStore.ts",
+          symbol: "clearComposerDraftTaskGroup",
         }
     invariants:
       - "A Root draft with no original ModelSelection adopts the first valid target-host preferredSelection when providers become ready, preserving text, editor state, permission and Plan. Existing selections, including invalid ones, and existing/imported Sessions are never replaced by this rule. Recent still changes only on accepted Submission."
@@ -2597,8 +2595,8 @@ nodes:
     kind: "ui-surface"
     label: "Conversation composer model control"
     codeSeeds:
-      - symbol: "V4ComposerModelControlsImpl"
-        file: "packages/ui/src/v4/composer/V4ComposerToolbar.tsx"
+      - symbol: "ComposerModelControlsImpl"
+        file: "packages/ui/src/composer/ComposerToolbar.tsx"
 
   - id: "surface.subagent-session-detail"
     kind: "ui-surface"
@@ -2615,11 +2613,11 @@ nodes:
       - symbol: "SubagentSessionSidePane"
         file: "packages/ui/src/app-shell/SubagentSessionSidePane.tsx"
       - symbol: "SessionPane"
-        file: "packages/ui/src/v4/SessionPane.tsx"
+        file: "packages/ui/src/conversation/pane/SessionPane.tsx"
       - symbol: "ConversationTimeline"
-        file: "packages/ui/src/v4/ConversationTimeline.tsx"
+        file: "packages/ui/src/conversation/ConversationTimeline.tsx"
       - symbol: "ConversationTurnGroup"
-        file: "packages/ui/src/v4/ConversationTurnGroup.tsx"
+        file: "packages/ui/src/conversation/ConversationTurnGroup.tsx"
 
   - id: "surface.conversation-query-edit"
     kind: "ui-surface"
@@ -2630,9 +2628,9 @@ nodes:
       - "队列消费消息编辑"
     codeSeeds:
       - symbol: "ConversationRowView"
-        file: "packages/ui/src/v4/ConversationRowView.tsx"
+        file: "packages/ui/src/conversation/ConversationRowView.tsx"
       - symbol: "SessionPane"
-        file: "packages/ui/src/v4/SessionPane.tsx"
+        file: "packages/ui/src/conversation/pane/SessionPane.tsx"
 
   - id: "surface.parent-task-blocking-interaction"
     kind: "ui-surface"
@@ -2643,8 +2641,8 @@ nodes:
       - "子代理权限"
       - "子代理提问"
     codeSeeds:
-      - symbol: "V4InteractionDialogs"
-        file: "packages/ui/src/v4/V4InteractionDialogs.tsx"
+      - symbol: "InteractionDialogs"
+        file: "packages/ui/src/conversation/InteractionDialogs.tsx"
       - symbol: "onPermissionRequested"
         file: "packages/runtime/workspace/src/ling-protocol-v4/product-projection.ts"
 
@@ -2666,11 +2664,11 @@ nodes:
       - symbol: "resolveToolCallRenderer"
         file: "packages/ui/src/ToolCallBlocks.tsx"
       - symbol: "toolCallRowToLegacyNode"
-        file: "packages/ui/src/v4/toolCallRowAdapter.ts"
+        file: "packages/ui/src/conversation/toolCallRowAdapter.ts"
       - symbol: "ProductProjection"
         file: "packages/runtime/workspace/src/ling-protocol-v4/product-projection.ts"
       - symbol: "groupConsecutiveAssistantSummaries"
-        file: "packages/ui/src/v4/conversationAssistantWorkItems.ts"
+        file: "packages/ui/src/conversation/conversationAssistantWorkItems.ts"
 
   - id: "surface.ask-user-question-auto-resolution-setting"
     kind: "ui-surface"
@@ -2695,9 +2693,9 @@ nodes:
     label: "Renderer-resolved conversation reasoning visibility"
     codeSeeds:
       - symbol: "SessionPane"
-        file: "packages/ui/src/v4/SessionPane.tsx"
+        file: "packages/ui/src/conversation/pane/SessionPane.tsx"
       - symbol: "isConversationReasoningRowVisible"
-        file: "packages/ui/src/v4/conversationRowContext.ts"
+        file: "packages/ui/src/conversation/conversationRowContext.ts"
 
   - id: "surface.data-directory-setting"
     kind: "ui-surface"
@@ -2722,16 +2720,16 @@ nodes:
     label: "Conversation complete query navigator rail"
     codeSeeds:
       - symbol: "ConversationTurnNavigator"
-        file: "packages/ui/src/v4/ConversationTurnNavigator.tsx"
+        file: "packages/ui/src/conversation/ConversationTurnNavigator.tsx"
       - symbol: "ConversationTimeline"
-        file: "packages/ui/src/v4/ConversationTimeline.tsx"
+        file: "packages/ui/src/conversation/ConversationTimeline.tsx"
 
   - id: "surface.conversation-composer-attachments"
     kind: "ui-surface"
     label: "Conversation composer attachments"
     codeSeeds:
       - symbol: "useComposerAttachments"
-        file: "packages/ui/src/v4/composer/useComposerAttachments.ts"
+        file: "packages/ui/src/composer/useComposerAttachments.ts"
 
   - id: "surface.conversation-sent-media-preview"
     kind: "ui-surface"
@@ -2745,7 +2743,7 @@ nodes:
       - "docs/conversation-session-case-catalog.md"
     codeSeeds:
       - symbol: "UserInputAttachmentList"
-        file: "packages/ui/src/v4/ConversationRowView.tsx"
+        file: "packages/ui/src/conversation/ConversationRowView.tsx"
       - symbol: "ChatMediaAttachmentPreviewDialog"
         file: "packages/ui/src/ChatMediaAttachmentPreviewDialog.tsx"
       - symbol: "ConversationV4Gateway.attachmentRead"
@@ -3013,9 +3011,9 @@ nodes:
       - "docs/v4-refactor/04-sync-and-recovery.md"
     codeSeeds:
       - symbol: "ConversationProjectionStore"
-        file: "packages/ui/src/v4/conversationProjectionStore.ts"
+        file: "packages/ui/src/sessions/conversationProjectionStore.ts"
       - symbol: "expectAcceptedInputProjection"
-        file: "packages/ui/src/v4/conversationProjectionStore.ts"
+        file: "packages/ui/src/sessions/conversationProjectionStore.ts"
       - symbol: "ProductProjection"
         file: "packages/runtime/workspace/src/ling-protocol-v4/product-projection.ts"
     invariants:
@@ -3067,11 +3065,11 @@ nodes:
       - "docs/ui/assistant-preview-cards.md"
     codeSeeds:
       - symbol: "buildAssistantPreviewCardsForAssistantTextRow"
-        file: "packages/ui/src/v4/assistantPreviewCards.ts"
+        file: "packages/ui/src/conversation/assistantPreviewCards.ts"
       - symbol: "resolveMarkdownFileLink"
         file: "packages/ui/src/lib/markdownFileLink.ts"
       - symbol: "SessionPane"
-        file: "packages/ui/src/v4/SessionPane.tsx"
+        file: "packages/ui/src/conversation/pane/SessionPane.tsx"
 
   - id: "state.browser-context-handle-registry"
     kind: "state-owner"
@@ -3337,7 +3335,7 @@ nodes:
     label: "Conversation read-only rows range query"
     codeSeeds:
       - symbol: "loadAllOlder"
-        file: "packages/ui/src/v4/conversationProjectionStore.ts"
+        file: "packages/ui/src/sessions/conversationProjectionStore.ts"
       - symbol: "getRowsRange"
         file: "packages/runtime/workspace/src/ling-protocol-v4/conversation-topic-publisher.ts"
 
@@ -3880,10 +3878,10 @@ nodes:
       - "docs/plan-slash-command.md"
       - "docs/conversation-session-case-catalog.md"
     codeSeeds:
-      - symbol: "parseV4VisibleSlashCommand"
-        file: "packages/ui/src/v4/slashCommands.ts"
+      - symbol: "parseVisibleSlashCommand"
+        file: "packages/ui/src/composer/slashCommands.ts"
       - symbol: "SessionPane"
-        file: "packages/ui/src/v4/SessionPane.tsx"
+        file: "packages/ui/src/conversation/pane/SessionPane.tsx"
       - symbol: "listProtocolSlashCommands"
         file: "packages/runtime/workspace/src/ling-protocol/slash-commands.ts"
 
@@ -3936,9 +3934,9 @@ nodes:
       - "docs/ui/conversation-selection-side-chat.md"
     codeSeeds:
       - symbol: "appSlashCommands"
-        file: "packages/ui/src/v4/SessionPane.tsx"
+        file: "packages/ui/src/conversation/pane/SessionPane.tsx"
       - symbol: "parseSelectionSideSlashCommand"
-        file: "packages/ui/src/v4/slashCommands.ts"
+        file: "packages/ui/src/composer/slashCommands.ts"
       - symbol: "SlashCommandPlugin"
         file: "packages/ui/src/SlashCommandPlugin.tsx"
 
@@ -4248,19 +4246,19 @@ nodes:
       - "docs/ui/conversation-draft-suggested-prompts.md"
     codeSeeds:
       - symbol: "getRecommendedPromptPool"
-        file: "packages/ui/src/v4/featureSuggestedPrompts.ts"
+        file: "packages/ui/src/composer/featureSuggestedPrompts.ts"
       - symbol: "getRecommendedPromptsForPane"
-        file: "packages/ui/src/v4/featureSuggestedPromptRotation.ts"
+        file: "packages/ui/src/composer/featureSuggestedPromptRotation.ts"
       - symbol: "ConversationDraftSuggestedPrompts"
-        file: "packages/ui/src/v4/ConversationDraftSuggestedPrompts.tsx"
+        file: "packages/ui/src/composer/ConversationDraftSuggestedPrompts.tsx"
       - symbol: "ConversationDraftSuggestedPromptsContainer"
-        file: "packages/ui/src/v4/ConversationDraftSuggestedPromptsContainer.tsx"
+        file: "packages/ui/src/composer/ConversationDraftSuggestedPromptsContainer.tsx"
       - symbol: "buildDraftSuggestedPromptPrefill"
-        file: "packages/ui/src/v4/draftSuggestedPromptPrefill.ts"
+        file: "packages/ui/src/composer/draftSuggestedPromptPrefill.ts"
       - symbol: "mapClientScenesToDraftSuggestedPromptItems"
-        file: "packages/ui/src/v4/draftSuggestedPromptItems.ts"
+        file: "packages/ui/src/composer/draftSuggestedPromptItems.ts"
       - symbol: "SessionPane"
-        file: "packages/ui/src/v4/SessionPane.tsx"
+        file: "packages/ui/src/conversation/pane/SessionPane.tsx"
 
   - id: "service.client-scenes"
     kind: "service"
@@ -4906,9 +4904,9 @@ nodes:
       - symbol: "ProductProjection.onHookRunLifecycle"
         file: "packages/runtime/workspace/src/ling-protocol-v4/product-projection.ts"
       - symbol: "ConversationHookDetailsAction"
-        file: "packages/ui/src/v4/ConversationHookDetailsAction.tsx"
+        file: "packages/ui/src/conversation/ConversationHookDetailsAction.tsx"
       - symbol: "ConversationTurnGroup"
-        file: "packages/ui/src/v4/ConversationTurnGroup.tsx"
+        file: "packages/ui/src/conversation/ConversationTurnGroup.tsx"
 
   - id: "surface.conversation-turn-hook-summary"
     kind: "ui-surface"
@@ -4917,11 +4915,11 @@ nodes:
       - "docs/chat/conversation-hook-turn-summary.md"
     codeSeeds:
       - symbol: "ConversationHookDetailsAction"
-        file: "packages/ui/src/v4/ConversationHookDetailsAction.tsx"
+        file: "packages/ui/src/conversation/ConversationHookDetailsAction.tsx"
       - symbol: "ConversationAssistantTextActions"
-        file: "packages/ui/src/v4/ConversationRowView.tsx"
+        file: "packages/ui/src/conversation/ConversationRowView.tsx"
       - symbol: "ConversationTurnGroup"
-        file: "packages/ui/src/v4/ConversationTurnGroup.tsx"
+        file: "packages/ui/src/conversation/ConversationTurnGroup.tsx"
 
   - id: "surface.workspace-hook-settings-trust-row"
     kind: "ui-surface"
@@ -5053,7 +5051,7 @@ nodes:
       - symbol: "PermissionDialog"
         file: "packages/ui/src/PermissionDialog.tsx"
       - symbol: "pendingPermissionToLegacyRequest"
-        file: "packages/ui/src/v4/pendingInteractionAdapter.ts"
+        file: "packages/ui/src/conversation/pendingInteractionAdapter.ts"
 
   - id: "capability.workflow-live-run"
     kind: "capability"
@@ -5122,7 +5120,7 @@ nodes:
       - symbol: "SubagentSessionSidePane"
         file: "packages/ui/src/app-shell/SubagentSessionSidePane.tsx"
       - symbol: "SessionPane"
-        file: "packages/ui/src/v4/SessionPane.tsx"
+        file: "packages/ui/src/conversation/pane/SessionPane.tsx"
 
   - id: "surface.workflow-tool-card-run-state"
     kind: "ui-surface"
@@ -5138,7 +5136,7 @@ nodes:
       - symbol: "CreateWorkflowToolCallBlock"
         file: "packages/ui/src/ToolCallBlocks/renderers/create-workflow.tsx"
       - symbol: "workflowRunByToolCallId"
-        file: "packages/ui/src/v4/SessionPane.tsx"
+        file: "packages/ui/src/conversation/pane/SessionPane.tsx"
 
   - id: "surface.workflow-task-island"
     kind: "ui-surface"
@@ -5154,11 +5152,11 @@ nodes:
       - "docs/dynamic-workflow/presentation.md"
     codeSeeds:
       - symbol: "WorkflowStatusSection"
-        file: "packages/ui/src/v4/ConversationStatusPanel.tsx"
+        file: "packages/ui/src/conversation/ConversationStatusPanel.tsx"
       - symbol: "buildRunningWorkflowRuns"
-        file: "packages/ui/src/v4/conversationStatusPanelModel.ts"
+        file: "packages/ui/src/conversation/conversationStatusPanelModel.ts"
       - symbol: "getComposerBackgroundWorkCounts"
-        file: "packages/ui/src/v4/composer/ConversationBackgroundWorkTrigger.tsx"
+        file: "packages/ui/src/composer/ConversationBackgroundWorkTrigger.tsx"
 
   - id: "capability.workflow-run-introspection"
     kind: "capability"
@@ -5235,7 +5233,7 @@ nodes:
       - symbol: "ConversationShareMenu"
         file: "packages/ui/src/ConversationShareMenu.tsx"
       - symbol: "ConversationShareConfirmationDock"
-        file: "packages/ui/src/v4/ConversationShareConfirmationDock.tsx"
+        file: "packages/ui/src/conversation/ConversationShareConfirmationDock.tsx"
 
   - id: "service.conversation-share"
     kind: "service"
@@ -5255,15 +5253,15 @@ nodes:
       - "Only reused=false import results seed an independent Composer draft before activation, keyed by the returned workspace identity. Copy initialized Root selection only; otherwise use the ordinary new-task Recent/default initializer after the View is ready. Empty history is not an import marker; user edits and reused sessions win. Import never updates Recent or waits for model execution."
     codeSeeds:
       - symbol: "seedImportedSessionDraft"
-        file: "packages/ui/src/v4/composer/newTaskDraft.ts"
+        file: "packages/ui/src/composer/newTaskDraft.ts"
       - symbol: "useDraftConfigControl"
-        file: "packages/ui/src/v4/composer/useDraftConfigControl.ts"
+        file: "packages/ui/src/composer/useDraftConfigControl.ts"
       - symbol: "ConversationShareLandingPage"
         file: "packages/web/src/share/ConversationShareLandingPage.tsx"
       - symbol: "useRootPlatformEffects"
         file: "packages/ui/src/root/useRootPlatformEffects.ts"
       - symbol: "ConversationShareImportNotice"
-        file: "packages/ui/src/v4/ConversationShareImportNotice.tsx"
+        file: "packages/ui/src/conversation/ConversationShareImportNotice.tsx"
 
   - id: "shared-ui.conversation-share-context-chip"
     kind: "shared-ui"
@@ -5312,7 +5310,7 @@ nodes:
     kind: "ui-surface"
     label: "Canonical group input and native mentions"
     codeSeeds:
-      - file: "packages/ui/src/v4/ChannelMentionContent.tsx"
+      - file: "packages/ui/src/conversation/ChannelMentionContent.tsx"
         symbol: "ChannelMentionContent"
 
   - id: "shared-ui.tool-presentation"
@@ -5331,7 +5329,7 @@ nodes:
     label: "Public and imported readonly tool timeline"
     codeSeeds:
       - symbol: "ConversationShareReadonlyTimeline"
-        file: "packages/ui/src/v4/ConversationShareReadonlyTimeline.tsx"
+        file: "packages/ui/src/conversation/ConversationShareReadonlyTimeline.tsx"
 
   - id: "capability.plugin-startup-budget"
     kind: "capability"
@@ -5343,7 +5341,7 @@ nodes:
         symbol: "createOfficialPluginPreparation"
       - file: "packages/services/src/ling-agent/lingAgentService.ts"
         symbol: "onDynamicPluginStartupDegraded"
-      - file: "packages/ui/src/v4/composer/useDraftConfigControl.ts"
+      - file: "packages/ui/src/composer/useDraftConfigControl.ts"
         symbol: "useDraftConfigControl"
     invariants:
       - "The Agent process owns the shared budget and degraded latch; queries do not rescan or alter enablement after timeout."
@@ -7846,7 +7844,7 @@ edges:
     to: "state.session-skill-catalog"
     type: "state-owned-by"
     rank: "must-inspect"
-    condition: "A resident Session reads the Skill outcome frozen by its AgentRuntime context initialization; cold resume creates a new runtime and catalog."
+    condition: "A resident Session reads the Skill outcome frozen by its SessionCoordinator context initialization; cold resume creates a new runtime and catalog."
   - from: "capability.session-skill-catalog"
     to: "service.skill-reference-catalog"
     type: "served-by"
@@ -8626,7 +8624,7 @@ edges:
     to: "surface.subagent-session-detail"
     type: "reuses-read-only-session-composition-of"
     rank: "must-inspect"
-    condition: "Nested read-only SessionPane under V4PaneConversationProvider, composed exactly as SubagentSessionSidePane does. This is only reachable because actor sessions become really persisted: the production ActorRuntimeFactory gains ensureSessionPersistedForExternalActivity, subscribeEvents and createSessionTaskLink, and session ids become run-scoped and charset-safe (today's sess_wf-actor-actor#1@1 collides across concurrent runs and carries #/@)."
+    condition: "Nested read-only SessionPane under PaneConversationProvider, composed exactly as SubagentSessionSidePane does. This is only reachable because actor sessions become really persisted: the production ActorRuntimeFactory gains ensureSessionPersistedForExternalActivity, subscribeEvents and createSessionTaskLink, and session ids become run-scoped and charset-safe (today's sess_wf-actor-actor#1@1 collides across concurrent runs and carries #/@)."
   - from: "capability.workflow-live-run"
     to: "surface.conversation-tool-call"
     type: "keeps-bounded-display-on"

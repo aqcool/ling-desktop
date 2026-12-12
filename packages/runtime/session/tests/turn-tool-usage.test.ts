@@ -4,7 +4,7 @@ import type {
   TraceContext,
   UsageStorePort,
 } from "@ling/contracts";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import { recordToolUsageFromResult } from "../src/runtime/methods/turn-tool-usage.js";
 
 describe("recordToolUsageFromResult", () => {
@@ -22,7 +22,7 @@ describe("recordToolUsageFromResult", () => {
         upsertToolUsage,
         upsertTurnUsage: vi.fn(),
       },
-    } as unknown as AgentRuntimeInternal;
+    } as unknown as SessionContext;
     const result = {
       completedAt: new Date("2026-07-27T00:00:00.100Z"),
       durationMs: 100,
@@ -69,7 +69,7 @@ describe("recordToolUsageFromResult", () => {
         upsertToolUsage,
         upsertTurnUsage: vi.fn(),
       },
-    } as unknown as AgentRuntimeInternal;
+    } as unknown as SessionContext;
     const result = {
       completedAt: new Date("2026-07-27T00:00:00.010Z"),
       durationMs: 10,

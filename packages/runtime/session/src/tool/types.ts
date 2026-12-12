@@ -16,8 +16,6 @@ import type {
   AutomationPort,
   BrowserControlPort,
   CoordinatorResponsePort,
-  DynamicWorkflowRunPort,
-  DynamicWorkflowSnippetPort,
   PluginDiscoveryPort,
   EmbeddedSearchBackend,
   ExecutionPort,
@@ -61,10 +59,6 @@ import type {
   TraceContext,
   TraceId,
   TurnId,
-  WorkflowEscalatePort,
-  WorkflowWebSearchBudgetPort,
-  WorkflowPort,
-  WorkflowSubmitPort,
 } from "@ling/contracts";
 import type { RuntimeTaskRegistry } from "../runtime-task/registry.js";
 import type { SystemReminderSource } from "../system-reminder/source.js";
@@ -95,11 +89,7 @@ export interface ToolMetadata {
   riskLevel: RiskLevel;
   needsApproval: boolean;
   providerVisible?: boolean;
-  /**
-   * 声明该工具是“成功即终止 turn”的终态工具：一旦返回成功结果，executor 就在该结果上挂
-   * turnControl 终止当前 turn。这是工具的内在能力声明（像 concurrentSafe/destructive），
-   * 由 executor 读取，而不是在调用点按工具名猜测。submit_result 用它实现 actor 的终态提交。
-   */
+
   stopTurnOnSuccess?: boolean;
   /** MCP discovery 的可信展示来源；只参与 UI 投影，不参与权限判定。 */
   mcpPresentation?: {
@@ -161,15 +151,6 @@ export interface InputPreemptionSlot extends InputPreemptionControl {
   decide(): InputPreemptionHandling;
 }
 
-/**
- * 工作流工具面的未激活形态（docs/dynamic-workflow/launch.md「On demand: activation」）。
- * - `none`：不是「按需且未激活」（disabled、alwaysOn、已激活）。
- * - `session`：有 `/workflow` 入口的会话，用户发命令后工具会出现在本会话。
- * - `subagent`：子 runtime（Agent 子代理、`/expert` 等 workflow 子会话）。未激活状态是创建时从父配置
- *   带来的，自己没有命令入口，本会话的工具面不会再变。
- */
-export type DynamicWorkflowToolSurfaceDeferral = "none" | "session" | "subagent";
-
 export interface ToolExecutionContext {
   toolSearch?: ToolSearchExecutionContext;
   toolCallId: string;
@@ -212,12 +193,7 @@ export interface ToolExecutionContext {
   skillPort?: SkillPort;
   subagentPort?: SubagentPort;
   coordinatorResponsePort?: CoordinatorResponsePort;
-  /** 工作流 actor 提交终态结果并等待引擎裁决的端口；仅在 workflow actor 会话注入。 */
-  workflowSubmitPort?: WorkflowSubmitPort;
-  /** 工作流 actor 升级阻塞问题并等待主代理作答的端口；仅在 workflow actor 会话注入。 */
-  workflowEscalatePort?: WorkflowEscalatePort;
-  /** 工作流 actor 每个 ask 的 WebSearch 预算；仅在 workflow actor 会话注入，缺席即无上限。 */
-  webSearchBudget?: WorkflowWebSearchBudgetPort;
+
   artifactStore?: ToolArtifactStorePort;
   /** 仅可信根会话装配；子代理不继承此控制权。 */
   sessionControl?: SessionControlBinding;
@@ -226,12 +202,7 @@ export interface ToolExecutionContext {
   pluginDiscoveryPort?: PluginDiscoveryPort;
   sessionStore?: SessionStorePort;
   sessionModePort?: SessionModePort;
-  workflowPort?: WorkflowPort;
-  /** workflow run 提交端口；缺席则 CreateWorkflow 回占位诊断而不启动。 */
-  dynamicWorkflowRunPort?: DynamicWorkflowRunPort;
-  /** dwf snippet 同步执行端口；缺席则 EvalWorkflowSnippet 报能力缺席的业务失败。 */
-  dynamicWorkflowSnippetPort?: DynamicWorkflowSnippetPort;
-  /** 模型目录端口；缺席则 ListModels 报能力缺席，CreateWorkflow 的 subagent_model 被拒。 */
+
   modelCatalogPort?: ModelCatalogPort;
   /** WaitForMcpServers 的端口；缺席则该工具报能力缺席。 */
   mcpServerWaitPort?: McpServerWaitPort;
@@ -242,13 +213,6 @@ export interface ToolExecutionContext {
   recordSubagent?: (facts: SubagentToolPartFacts) => void;
   /** 记录 Skill resolved metadata；仅用于 telemetry，不改变模型可见结果。 */
   recordSkillTelemetryMetadata?: (metadata: SkillTelemetryMetadata) => void;
-  /**
-   * 「本会话的工作流工具面此刻是不是按需且尚未激活、是哪一种」的同步只读探针（handlers/skill.ts 的
-   * 未激活提示）。runtime 直接读它自己的 `dynamicWorkflowToolsActivated`，这里不存任何副本。缺席 =
-   * 调用方不参与（单元测试直接造的 context、没有 runtime 的嵌入方），不加提示——与技能门「探针缺席
-   * 不生效」同一约定。
-   */
-  getDynamicWorkflowToolSurfaceDeferral?: () => DynamicWorkflowToolSurfaceDeferral;
   bashShellSelection?: ExecutionShellSelection;
   embeddedSearch?: ToolEmbeddedSearchContext;
   setWorkingDirectory?: (cwd: string) => Promise<void> | void;
@@ -351,26 +315,9 @@ export type ToolInputValidationResult = { result: true } | ToolHandlerFailure;
 export interface ToolInputResolutionContext {
   workingDirectory?: string;
   runtimeTaskRegistry?: RuntimeTaskRegistry;
-  /**
-   * workflow run 端口与本会话 id：AmendWorkflow 用它们把 `run_id` 解析成「前驱是不是本会话的、
-   * 还在不在跑」的事实块。仍然只读——
-   * 归一化钩子不因此变成第二个执行入口。
-   */
-  dynamicWorkflowRunPort?: DynamicWorkflowRunPort;
-  /**
-   * 模型目录端口：CreateWorkflow / AmendWorkflow 用它把 `subagent_model` 解析成规范形，解不出来
-   * 在确认窗**之前**就作为业务失败退回。
-   * 同步、只读，与 `dynamicWorkflowRunPort` 同一条理由待在这里。缺席时给了字段即被拒——
-   * 不静默放行一个宿主解不了的字符串。
-   */
+
   modelCatalogPort?: ModelCatalogPort;
   sessionId?: string;
-  /**
-   * 「这个会话此刻加载着某个技能吗」的探针（handlers/workflow-skill-gate.ts）。由 runtime 用
-   * provider 可见历史回答（agent/loaded-skills.ts），所以 compaction 之后答案随历史一起变回
-   * 否。缺席 = 本会话没有 Skill 工具或调用方不参与（单元测试直接造的 context），门不生效。
-   */
-  hasLoadedSkill?: (skillName: string) => boolean;
 }
 
 export type ToolInputResolutionResult = { result: true; input: unknown } | ToolHandlerFailure;
@@ -467,13 +414,7 @@ export interface ToolEntry extends ToolContractDeclaration {
     input: unknown,
     context: ToolInputResolutionContext,
   ) => Promise<ToolInputResolutionResult> | ToolInputResolutionResult;
-  /**
-   * 应用用户在确认窗里对入参做的调整（docs/dynamic-workflow/launch.md「Adjusting the settings in
-   * the window」）。executor 在授权之后、handler 之前调用，`adjustments` 是 broker 结果的
-   * `inputAdjustments`。返回的入参必须仍是 `resolveInput` 产出的那种形状——handler 不为调整另开
-   * 一条路；失败即工具失败，handler 不跑。同步：只读上下文里已有的端口，不做 I/O。
-   * 不声明的工具忽略一切调整。
-   */
+
   applyInputAdjustments?: (
     input: unknown,
     adjustments: Readonly<Record<string, unknown>>,

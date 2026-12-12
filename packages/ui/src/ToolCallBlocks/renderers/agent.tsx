@@ -1,10 +1,7 @@
 import { XIcon, SquareIcon } from "lucide-react";
 import { useToolPresentationCapabilities } from "@/ToolCallBlocks/presentationCapabilities.js";
-import { SUBAGENT_WORKFLOW_COLOR } from "@/lib/subagentColors.js";
-import {
-  agentColor as workflowAgentColor,
-  WorkflowAgentFace,
-} from "@/components/workflow-timeline/WorkflowAgentFace.js";
+import { SUBAGENT_FACE_COLOR } from "@/lib/subagentColors.js";
+import { agentColor as defaultAgentColor, AgentFace } from "@/ToolCallBlocks/session/contract.js";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { MessageResponse } from "@/components/ai-elements/message.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
@@ -210,13 +207,12 @@ export function AgentToolCallBlock(context: ToolCallBlockRenderContext) {
   const fallbackLabel = formatAgentMessage(intl, "chat.toolCall.agent.fallback", "SubAgent");
   const primaryText = getAgentPrimaryText(toolCall, fallbackLabel);
   const agentName = getAgentKindLabel(toolCall, "", context.authoritativeAgentType);
-  // 显式配置仍是身份色来源；未配置时按原始名称取 workflow 颜色，不能让选择器失效。
   const configuredColor =
     useToolPresentationCapabilities().agentColor?.(agentName) ?? getAgentColor(toolCall);
   const identityColor = configuredColor
-    ? SUBAGENT_WORKFLOW_COLOR[configuredColor]
+    ? SUBAGENT_FACE_COLOR[configuredColor]
     : agentName
-      ? workflowAgentColor(undefined, agentName)
+      ? defaultAgentColor(undefined, agentName)
       : undefined;
   // 通用中文占位名散列会命中红色，误导为异常；身份未就绪时用中性头像和正文色，不按翻译文案取色。
   const faceColor = identityColor ?? "var(--color-foreground-subtle)";
@@ -238,7 +234,7 @@ export function AgentToolCallBlock(context: ToolCallBlockRenderContext) {
       style={{ color: identityColor ?? "var(--color-foreground)" }}
     >
       {context.showIcon !== false ? (
-        <WorkflowAgentFace
+        <AgentFace
           avatarIndex={undefined}
           name={agentName || fallbackLabel}
           color={faceColor}
@@ -369,6 +365,8 @@ export function AgentToolCallBlock(context: ToolCallBlockRenderContext) {
       isAgentVisuallyRunning,
       prompt,
       toolCall.status,
+      context.nestedToolRenderer,
+      context.onOpenAutomationsMain,
     ],
   );
 

@@ -37,7 +37,7 @@ import type { TurnRequestState } from "./turn-loop-state.js";
 import { countContextPrefixMessages, traceContextToLogContext } from "../deps.js";
 import type { Model, OutputStylePromptConfig } from "../deps.js";
 import type { RuntimeMessageEntry } from "../../agent/message-history.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { buildContextHistoryEntries } from "./context-history-entries.js";
 import { throwIfTurnAborted } from "../helpers/turn-errors.js";
 import { buildProjectionAnchor } from "./projection-anchor.js";
@@ -49,7 +49,7 @@ import { collectSkillsListingAttachment } from "../../skills/listing.js";
 import { currentSkillCatalog } from "./context.js";
 
 export function rebuildContextPrefix(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   options: { model?: Model; turnRequestEntries?: readonly RuntimeMessageEntry[] } = {},
 ): readonly RuntimeMessageEntry[] {
   // 通知在 microtask 之后才发出（bootstrap tracker 合并），届时下面的同步重建已经完成。
@@ -104,7 +104,7 @@ export function rebuildContextPrefix(
 // （environment → model → output_style_instructions → language）。
 // ToolSearch 公告、agent listing、skills 由 turn-loop 紧随其后追加。
 export async function appendRuntimeContextAnnouncements(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: TurnRequestState,
   model: Model,
   outputStyle: OutputStylePromptConfig | undefined,
@@ -143,7 +143,7 @@ function announcesEnvironment(contextResult: ContextBuildResult | undefined): bo
  * 返回的 promise 不会 reject（docs/i18n/agent-reply-language.md）。
  */
 async function readCurrentReplyLanguage(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   traceContext: TraceContext,
   signal?: AbortSignal,
 ): Promise<string | null | undefined> {
@@ -169,7 +169,7 @@ async function readCurrentReplyLanguage(
  * 输入附件收集（读当前环境）与 context 组成预演（只用历史或启动快照）共用，二者产出同一组公告。
  */
 export function buildRuntimeContextAnnouncements(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   entries: readonly RuntimeMessageEntry[],
   input: {
     contextResult: ContextBuildResult | undefined;
@@ -226,7 +226,7 @@ export function buildRuntimeContextAnnouncements(
  * 输入附件收集在目录未变时用它；context 组成预演一律用它（不重新探测仓库属性）。
  */
 export function baselineCurrentEnvironment(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   previous: EnvironmentSnapshot | undefined,
 ): EnvironmentSnapshot | undefined {
   const initial = runtime.contextSourceSnapshot?.envInfo ?? runtime.config.envInfo;
@@ -243,7 +243,7 @@ export function baselineCurrentEnvironment(
 }
 
 async function resolveCurrentEnvironment(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   previous: EnvironmentSnapshot | undefined,
   trace: TraceContext,
   signal?: AbortSignal,
@@ -285,14 +285,8 @@ async function resolveCurrentEnvironment(
   );
 }
 
-/**
- * context builder 加了 Desktop 段（ling_desktop，且不是 custom system prompt、workflow 子代理、subagent）时，
- * 环境公告带 Desktop 段与会话的 Gen UI 输出目录；否则都不带。
- * 目录按 sessionId 取（默认当前会话）；fork 时传子会话 id，给子会话写入环境更新（buildChildEnvironmentUpdate）。
- * fork 到另一个 cwd 时再传子会话的 workspace 路径（即它的 cwd），目录与子会话自己的公告用同一个键。
- */
 function withDesktopContext(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   snapshot: EnvironmentSnapshot,
   sessionId: string = runtime.sessionId,
   workspacePath?: string,
@@ -323,7 +317,7 @@ function withDesktopContext(
  * 现在传入 childCwd 时 cwd 取它，目录也按它计算。
  */
 export function buildChildEnvironmentUpdate(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   previous: EnvironmentSnapshot,
   childSessionId: string,
   hasFullBlock: boolean,
@@ -344,7 +338,7 @@ export function buildChildEnvironmentUpdate(
  * 已恢复的列表不改写：冷恢复、rewind 后变化的行由下一次收集追加，prompt 前缀保持字节稳定。
  */
 export function collectSkillsListing(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   entries: readonly RuntimeMessageEntry[],
   tools: readonly { name: string }[],
 ): RuntimeAttachmentEntry | undefined {
@@ -357,7 +351,7 @@ export function collectSkillsListing(
 }
 
 export async function appendRuntimeSkillsAnnouncement(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: TurnRequestState,
   tools: readonly { name: string }[],
   traceContext: TraceContext,
@@ -371,7 +365,7 @@ export async function appendRuntimeSkillsAnnouncement(
  * 每次模型请求前都运行，不受输入附件的跳过规则影响。
  */
 export async function appendRequestAnnouncements(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: TurnRequestState,
   traceContext: TraceContext,
   signal?: AbortSignal,
@@ -398,7 +392,7 @@ export async function appendRequestAnnouncements(
  * compact 移除旧公告后按剩余历史重新宣告一次。Git 会话上下文由调用方按同一规则先读好传入。
  */
 export function buildRequestAnnouncements(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   entries: readonly RuntimeMessageEntry[],
   sessionContext?: RuntimeAttachmentEntry,
   contextResult: ContextBuildResult | undefined = runtime.latestContextBuildResult,
@@ -416,7 +410,7 @@ export function buildRequestAnnouncements(
 }
 
 function buildSessionContextAndDate(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   entries: readonly RuntimeMessageEntry[],
   sessionContext?: RuntimeAttachmentEntry,
 ): RuntimeAttachmentEntry[] {
@@ -445,7 +439,7 @@ function buildSessionContextAndDate(
  * 与保留段里的旧公告顺序颠倒，下一次请求以保留段的旧公告为最新，又追加一次同样的增量。
  */
 export function buildCompactLeadingAnnouncements(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   keptEntries: readonly RuntimeMessageEntry[],
   sessionContext?: RuntimeAttachmentEntry,
   instructionSource: ContextBuildResult | undefined = runtime.latestContextBuildResult,
@@ -546,7 +540,7 @@ function instructionAttachment(
  * 最近一次 output style 公告是重置时不重述。compaction 不向 Host 读回复语言。
  */
 export function restateContextAfterCompact(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   preCompactEntries: readonly RuntimeMessageEntry[],
   keptEntries: readonly RuntimeMessageEntry[],
 ): RuntimeAttachmentEntry[] {
@@ -642,7 +636,7 @@ export function latestAnnouncedLanguage(
  * 一样沿用历史、不读 Git；新 runtime 只在环境公告里报告自己读到的是否仓库。
  */
 export async function resolveSessionContextAnnouncement(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   entries: readonly RuntimeMessageEntry[],
   occasion: "request" | "compaction",
   trace: TraceContext,
@@ -685,7 +679,7 @@ export async function resolveSessionContextAnnouncement(
  * 不消费 sessionStartGitPrefetch、不记住非仓库目录；需要读 Git 时一律取启动快照。
  */
 export function previewSessionContextAnnouncement(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   entries: readonly RuntimeMessageEntry[],
   contextResult: ContextBuildResult | undefined,
 ): RuntimeAttachmentEntry | undefined {
@@ -699,13 +693,11 @@ export function previewSessionContextAnnouncement(
   return content ? systemReminderAttachmentEntry("session_context", content) : undefined;
 }
 
-function rememberNonGitDirectory(runtime: AgentRuntimeInternal, directory: string): void {
+function rememberNonGitDirectory(runtime: SessionContext, directory: string): void {
   (runtime.nonGitDirectories ??= new Set()).add(directory);
 }
 
-function startSnapshotSessionContext(
-  runtime: AgentRuntimeInternal,
-): RuntimeAttachmentEntry | undefined {
+function startSnapshotSessionContext(runtime: SessionContext): RuntimeAttachmentEntry | undefined {
   const content = runtime.latestContextBuildResult?.metaUserAttachments.find(
     (item) => item.source === "session_context",
   )?.content;
@@ -723,7 +715,7 @@ function lastAnnouncedAttachments(
 }
 
 export async function persistAnnouncements(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: TurnRequestState,
   attachments: readonly RuntimeAttachmentEntry[],
   traceContext: TraceContext,

@@ -58,8 +58,7 @@ function trackProjectRenders() {
 const root = fileURLToPath(new URL("../../../../../../", import.meta.url));
 const entry = "/packages/ui/test/browser/manual-review/pending/new-task-rendering.fixture.tsx";
 const artifacts =
-  process.env.LING_E2E_ARTIFACT_DIR ||
-  join(root, "apps/desktop/.e2e-artifacts/new-task-rendering");
+  process.env.LING_E2E_ARTIFACT_DIR || join(root, "apps/desktop/.e2e-artifacts/new-task-rendering");
 let server, browser, origin;
 before(async () => {
   await mkdir(artifacts, { recursive: true });
@@ -85,7 +84,7 @@ before(async () => {
             return "const confirm=async()=>true; export const useConfirmDialog=()=>confirm;";
           if (id.endsWith("/hooks/useWebRemoteControlStatus.ts"))
             return "export const useWebRemoteControlStatus=()=>({mobileConnected:false});";
-          if (id.endsWith("/v4/useWorkspaceSessionsIndexItems.ts"))
+          if (id.endsWith("/sessions/useWorkspaceSessionsIndexItems.ts"))
             return "import {useSyncExternalStore} from 'react'; export const useWorkspaceSessionsIndexItems=()=>useSyncExternalStore(window.__renderFixture.activityStore.subscribe,window.__renderFixture.activityStore.getSnapshot);";
           if (id.endsWith("/settings/CodingPlanUpgradeDialogProvider.tsx"))
             return "export const useCodingPlanUpgradeDialog=()=>({openCodingPlanUpgrade:()=>{}}); export const useOptionalCodingPlanUpgradeDialog=()=>null;";

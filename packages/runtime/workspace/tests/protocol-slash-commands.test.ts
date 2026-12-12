@@ -27,9 +27,6 @@ describe("protocol slash command surface", () => {
       await writeCommand(userCommands, "offline", "Noninteractive disabled", "Hidden.", [
         "disable-noninteractive: true",
       ]);
-      // 同名自定义命令不得顶替内置 `/workflow`（保留名）：目录里只剩内置那一行。
-      await writeCommand(userCommands, "workflow", "Shadowing workflow", "Should be hidden.");
-
       // homeDirectory 只隔离自定义命令；插件存储也必须隔离，避免读取本机已安装插件。
       const commands = await listProtocolSlashCommands({
         // 本例只验证用户/项目命令；官方插件命令由插件测试覆盖，不依赖本机已构建资源。
@@ -51,10 +48,6 @@ describe("protocol slash command surface", () => {
 
       expect(commands.map((command) => ({ name: command.name, source: command.source }))).toEqual([
         { name: "goal", source: "builtin" },
-        // `/workflow` 是随 CLI 编译的内置 prompt 命令（builtin-workflow-command.ts）。App `/` 面板
-        // 按本目录顺序展示，产品要求工作流紧随目标之后（docs/ui/chat-composer-action-menu.md
-        // 「工作流入口」），顺序由 APP_PROTOCOL_VISIBLE_BUILTIN_SLASH_COMMAND_NAMES 决定。
-        { name: "workflow", source: "builtin" },
         { name: "compact", source: "builtin" },
         { name: "init", source: "builtin" },
         { name: "review", source: "custom" },
@@ -64,9 +57,6 @@ describe("protocol slash command surface", () => {
         "User review",
       );
       expect(commands.find((command) => command.name === "ship")?.inputHint).toBe("/ship [target]");
-      expect(commands.find((command) => command.name === "workflow")?.inputHint).toBe(
-        "/workflow [what the workflow should accomplish]",
-      );
     } finally {
       await rm(tempRoot, { force: true, recursive: true });
     }
@@ -113,10 +103,7 @@ describe("protocol slash command surface", () => {
     }
   });
 
-  // DWG-03：灰度关闭时 `/workflow` 不得展开。目录侧已经剃掉了它，但用户仍可手打命令名，
-  // 两条路径必须给出同一个结论；同时 `workflow` 是保留名，自定义命令解析对它一律不展开，
-  // 用户或插件的同名命令既顶替不了内置语义，也绕不过灰度门。
-  it("expands builtin /workflow through the builtin resolver only, gated by the feature flag", async () => {
+  it("leaves /workflow available to custom commands", async () => {
     const tempRoot = await mkdtemp(join(tmpdir(), "ling-builtin-workflow-"));
     const workspace = join(tempRoot, "workspace");
     const home = join(tempRoot, "home");
@@ -124,7 +111,7 @@ describe("protocol slash command surface", () => {
     try {
       await mkdir(workspace, { recursive: true });
       await mkdir(userCommands, { recursive: true });
-      await writeCommand(userCommands, "workflow", "Shadowing workflow", "Should not expand.");
+      await writeCommand(userCommands, "workflow", "Custom workflow", "Custom $ARGUMENTS.");
       const options = {
         env: { LING_ENV: "test", LING_STORAGE_DIR: join(tempRoot, "storage") },
         homeDirectory: home,
@@ -132,25 +119,9 @@ describe("protocol slash command surface", () => {
         workingDirectory: workspace,
       };
 
-      const expanded = resolveLingBuiltinPromptCommand("/workflow ship it", {
-        dynamicWorkflowEnabled: true,
-        workingDirectory: workspace,
-      });
-      expect(expanded).toContain("Required skills: `dynamic-workflows`.");
-      expect(expanded).toContain("ship it");
-      expect(expanded).not.toContain("Should not expand.");
-      // 缺席（TUI / headless）等于开启；显式 false 才挡下。
-      expect(
-        resolveLingBuiltinPromptCommand("/workflow ship it", { workingDirectory: workspace }),
-      ).toContain("ship it");
-      expect(
-        resolveLingBuiltinPromptCommand("/workflow ship it", {
-          dynamicWorkflowEnabled: false,
-          workingDirectory: workspace,
-        }),
-      ).toBe(undefined);
-      await expect(resolveLingCustomCommandPrompt("/workflow ship it", options)).resolves.toBe(
-        undefined,
+      expect(resolveLingBuiltinPromptCommand("/workflow ship it", options)).toBeUndefined();
+      await expect(resolveLingCustomCommandPrompt("/workflow ship it", options)).resolves.toContain(
+        "Custom ship it.",
       );
     } finally {
       await rm(tempRoot, { force: true, recursive: true });
@@ -178,9 +149,9 @@ describe("protocol slash command surface", () => {
       expect(resolveLingBuiltinPromptCommand("/review", { workingDirectory: workspace })).toBe(
         undefined,
       );
-      expect(
-        resolveLingBuiltinPromptCommand("please /init", { workingDirectory: workspace }),
-      ).toBe(undefined);
+      expect(resolveLingBuiltinPromptCommand("please /init", { workingDirectory: workspace })).toBe(
+        undefined,
+      );
     } finally {
       await rm(tempRoot, { force: true, recursive: true });
     }
@@ -254,9 +225,12 @@ describe("protocol slash command surface", () => {
     try {
       await mkdir(commands, { recursive: true });
       for (const variable of ["CLAUDE_SESSION_ID", "CLAUDE_SKILL_DIR"]) {
-        await writeCommand(commands, "runtime-context", "Runtime context", [
-          "```!", `echo \"$${variable}\"`, "```",
-        ].join("\n"));
+        await writeCommand(
+          commands,
+          "runtime-context",
+          "Runtime context",
+          ["```!", `echo "$${variable}"`, "```"].join("\n"),
+        );
         const prompt = await resolveLingCustomCommandPrompt("/runtime-context", {
           env: { LING_ENV: "test", LING_STORAGE_DIR: join(tempRoot, "storage") },
           homeDirectory: home,
@@ -264,7 +238,7 @@ describe("protocol slash command surface", () => {
           workingDirectory: tempRoot,
         });
         if (variable === "CLAUDE_SESSION_ID") {
-          expect(prompt).toContain(`echo \"$${variable}\"`);
+          expect(prompt).toContain(`echo "$${variable}"`);
           expect(prompt).toContain("```bash");
         } else {
           expect(prompt).toContain("was not run");

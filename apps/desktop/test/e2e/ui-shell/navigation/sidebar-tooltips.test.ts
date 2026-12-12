@@ -31,7 +31,6 @@ describe("SBT sidebar tooltip delay", () => {
     await $(project).moveTo();
     const selectors = [
       `${project} [data-testid="virtual-project-menu"]`,
-      `${project} [data-testid="virtual-project-files"]`,
       `${project} [data-testid="virtual-project-create-task"]`,
       '[data-testid="virtual-project-add"]',
       '[data-testid="virtual-project-new-task"]',
@@ -124,7 +123,9 @@ describe("SBT sidebar tooltip delay", () => {
     await browser.pause(350);
     expect(await $$('[data-slot="tooltip-content"]').length).toBe(0);
 
-    await $(`${project} [data-testid="virtual-project-files"]`).click();
+    expect(await $(project).$('[data-testid="virtual-project-files"]').isExisting()).toBe(false);
+    await $(project).click({ button: "right" });
+    await $('[data-testid="virtual-project-context-files-0"]').click();
     const panel = '[data-testid="workspace-file-tree-panel"]';
     await $(panel).waitForDisplayed();
     const more = `${panel} button:has(svg.lucide-ellipsis)`;

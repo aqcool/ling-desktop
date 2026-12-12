@@ -265,7 +265,7 @@ function Breakdown({
             onPointerEnter={() => setActive(segment.id)}
             onPointerLeave={() => setActive(null)}
             className={cn(
-              "flex items-center gap-2 rounded-lg px-1.5 py-1 text-ui-sm transition-colors duration-150",
+              "flex items-center gap-2 rounded-lg px-1.5 py-1 text-ui-sm transition-colors duration-150 ease-workbench motion-reduce:transition-none",
               active === segment.id && "bg-foreground/5",
             )}
           >
@@ -311,7 +311,7 @@ function Breakdown({
             type="button"
             disabled={compressionDisabled || used <= 0}
             onClick={onCompact}
-            className="h-7 shrink-0 rounded-full bg-foreground px-3 font-medium text-background text-ui-sm shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] outline-hidden transition-colors duration-150 hover:bg-foreground/90 focus-visible:ring-2 focus-visible:ring-ring active:bg-foreground/80 disabled:opacity-40"
+            className="h-7 shrink-0 rounded-full bg-foreground px-3 font-medium text-background text-ui-sm shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.16)] outline-hidden transition-colors duration-150 ease-workbench motion-reduce:transition-none hover:bg-foreground/90 focus-visible:ring-2 focus-visible:ring-ring active:bg-foreground/80 disabled:opacity-40"
           >
             {intl.formatMessage({ id: "chat.contextUsage.compactNow" })}
           </button>
@@ -394,7 +394,7 @@ export default function AIContextMeter({
                   }
                 }}
                 className={cn(
-                  "flex h-8 items-center gap-1.5 rounded-full px-2.5 text-ui-sm outline-hidden transition-colors duration-150 hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2 text-ui-sm outline-hidden transition-colors duration-150 ease-workbench motion-reduce:transition-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring",
                   open && "bg-foreground/5 in-[.dark]:bg-white/10",
                   compactAt !== null ? levelColor(share, compactAt) : "text-foreground",
                   !hasWindow && "size-7 justify-center px-0",
@@ -438,7 +438,7 @@ export default function AIContextMeter({
                   <motion.div
                     data-slot="popover-content"
                     data-context-panel=""
-                    className="relative z-[60] w-72 max-w-[calc(100vw-20px)] origin-bottom-right rounded-2xl bg-popover text-popover-foreground shadow-[0_8px_24px_-8px_rgb(0_0_0/0.18)] ring-1 ring-black/10 before:absolute before:inset-x-0 before:top-full before:h-3 in-[.dark]:ring-white/10"
+                    className="relative z-[60] w-72 max-w-[calc(100vw-20px)] origin-bottom-right rounded-2xl bg-popover text-popover-foreground shadow-workbench ring-1 ring-popover-border before:absolute before:inset-x-0 before:top-full before:h-3"
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{
                       opacity: 0,

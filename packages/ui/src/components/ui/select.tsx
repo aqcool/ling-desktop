@@ -16,7 +16,7 @@ const selectTriggerVariants = cva(
     variants: {
       variant: {
         input:
-          "border-input-border bg-input text-foreground shadow-xs hover:border-input-border-hover focus-visible:border-input-border-focused focus-visible:bg-input-focused focus-visible:ring-2 focus-visible:ring-input-border-focused/30",
+          "border-input-border bg-input text-foreground hover:border-input-border-hover focus-visible:border-input-border-focused focus-visible:bg-input-focused focus-visible:ring-2 focus-visible:ring-input-border-focused/20",
         default: "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
         outline:
           "border-border bg-transparent text-foreground hover:bg-input/50 hover:text-foreground aria-expanded:bg-selected aria-expanded:text-foreground",
@@ -297,7 +297,7 @@ export function NativeSelect({ className, ...props }: React.ComponentProps<"sele
   return (
     <select
       className={cn(
-        "min-w-0 rounded-lg border border-input-border bg-input text-ui-base text-foreground shadow-xs hover:border-input-border-hover focus-visible:border-input-border-focused focus-visible:ring-2 focus-visible:ring-input-border-focused/30 focus-visible:outline-none",
+        "min-w-0 rounded-lg border border-input-border bg-input text-ui-base text-foreground hover:border-input-border-hover focus-visible:border-input-border-focused focus-visible:ring-2 focus-visible:ring-input-border-focused/20 focus-visible:outline-none",
         className,
       )}
       {...props}

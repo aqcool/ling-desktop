@@ -14,11 +14,11 @@ import { useRemoteProjectConnectionPresentation } from "@/project-sidebar/useRem
 import { RemoteConnectionStateIcon } from "@/remote-connection-flow/ui/RemoteConnectionStateIcon.js";
 import { RemoteProjectConnectionDetails } from "@/WorkspaceSidebar/RemoteProjectConnectionDetails.js";
 import {
-  readV4ComposerDraft,
-  V4_DRAFT_SCOPE_ROOT,
+  readComposerDraft,
+  DRAFT_SCOPE_ROOT,
   resolveComposerScope,
   readComposerWorkspaceScope,
-} from "@/v4/composer/composerDraftStore.js";
+} from "@/sessions/composerDraftStore.js";
 
 import { useComposerClientNamespace } from "@/hooks/useServices.js";
 import { useLingSessionStore } from "@/store/lingSessionStore.js";
@@ -109,10 +109,10 @@ export function RemoteConversationDisconnected(scope: Scope) {
           scope.workspaceIdentity,
           clientNamespace,
         ) ?? resolveComposerScope(null, scope.workspaceIdentity, clientNamespace));
-  const draft = readV4ComposerDraft(
+  const draft = readComposerDraft(
     scope.workspacePath,
     scope.workspaceIdentity,
-    scope.sessionId ?? V4_DRAFT_SCOPE_ROOT,
+    scope.sessionId ?? DRAFT_SCOPE_ROOT,
     draftScope,
   );
   const reason = intl.formatMessage({ id: "remote.conversation.sendUnavailable" });

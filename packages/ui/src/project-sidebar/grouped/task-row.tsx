@@ -5,8 +5,8 @@ import { memo, useContext, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import type { UniqueIdentifier } from "@dnd-kit/core";
-import { isCronTask, isOffPeakTask } from "@ling/shared";
-import { ArrowUpToLine, Clock, GitBranch, ListTree, Moon, X } from "lucide-react";
+
+import { ArrowUpToLine, GitBranch, ListTree, X } from "lucide-react";
 import { LoadingIcon } from "@/components/ui/spinner.js";
 import { formatWorktreeLabel } from "@/managed-worktrees/index.js";
 import { cn } from "@/components/lib/utils.js";
@@ -24,7 +24,7 @@ import {
   getTaskListAttention,
   getTaskListRowActivity,
   isTaskListRowRunning,
-} from "@/v4/taskListRowActivity.js";
+} from "@/sessions/taskListRowActivity.js";
 import { GroupedTaskContextMenuContent } from "@/project-sidebar/grouped/task-context-menu-content.js";
 import { ProjectTaskListContext } from "@/project-sidebar/ProjectTaskListContext.js";
 import { TaskRowActionButton } from "@/workspace-grouped-tasks/task-row-action-button.js";
@@ -40,27 +40,7 @@ import { useOptionalTabStore } from "@/store/TabStoreProvider.js";
 import { isWorkspaceReadOnly } from "@/store/tabStore.js";
 import { TaskTitleOverflowText } from "@/components/TaskTitleOverflowText.js";
 
-function GroupedTaskRowComponent({
-  task,
-  currentGroupId,
-  groups,
-  remoteSessionId,
-  isActive,
-  isMobileActive,
-  workspaceLabel,
-  onSelectTask,
-  onCloseTask,
-  onOpenFileTree,
-  onMoveTaskToGroup,
-  onMoveTaskToTop,
-  onStartRenameTask,
-  onArchiveTask,
-  onMarkTaskAsUnread,
-  dragId,
-  dragging,
-  dragOverlay,
-  tooltipsDisabled,
-}: {
+type GroupedRowProps = {
   task: LingTaskMeta;
   currentGroupId?: string;
   groups: TaskGroupMenuItem[];
@@ -80,7 +60,14 @@ function GroupedTaskRowComponent({
   dragging?: boolean;
   dragOverlay?: boolean;
   tooltipsDisabled?: boolean;
-}) {
+};
+
+function useGroupedRowPresentation({
+  task,
+  remoteSessionId,
+  onOpenFileTree,
+  dragOverlay,
+}: GroupedRowProps) {
   const { intl } = useLingIntl();
   const presentation = useContext(ProjectTaskListContext);
   const workspaceActionsDisabled = useOptionalTabStore((state) =>
@@ -124,10 +111,6 @@ function GroupedTaskRowComponent({
       id: task.forkedFromTaskId ? "taskList.forkedUntitled" : "taskList.untitled",
     });
   const taskTimeLabel = formatTaskRelativeTime(task.updatedAt, intl);
-  const isTaskCron = isCronTask(task);
-  // 月亮身份改为持久 meta 标记判断；off-peak store 反查在任务被删除后会丢失
-  // 会话溯源，且让每一行多背一个全局 store 订阅。
-  const isTaskOffPeak = isOffPeakTask(task);
   // worktree 标识只读任务的 worktree 根目录（tasks-index worktree_root，docs/git/worktree.md §3.7）。
   const worktreeLabel = formatWorktreeLabel(intl, task.worktreeRoot);
   const statusDotClassName =
@@ -138,9 +121,49 @@ function GroupedTaskRowComponent({
           "bg-sky-500 dark:bg-sky-400"
         : null;
   const canShowHoverActions = !dragOverlay;
-  const workflowRunLinesNode = null;
 
-  const taskRow = (
+  return {
+    intl,
+    presentation,
+    workspaceActionsDisabled,
+    workspaceActionsDisabledReason,
+    snoozeInteractionAutoResolution,
+    workspaceKey,
+    hasPendingInteraction,
+    canOpenFileTree,
+    taskAttentionDisplay,
+    leadingIndicator,
+    taskTitle,
+    taskTimeLabel,
+    worktreeLabel,
+    statusDotClassName,
+    canShowHoverActions,
+  };
+}
+
+// 拖动预览不注册拖放和菜单 Hook，切换展示方式时由 React 挂载独立子树。
+function GroupedTaskRowComponent(props: GroupedRowProps) {
+  return props.dragOverlay ? (
+    <GroupedTaskPreview {...props} />
+  ) : (
+    <InteractiveGroupedTaskRow {...props} />
+  );
+}
+
+function GroupedTaskPreview(props: GroupedRowProps) {
+  const { task, isActive, isMobileActive, dragging, dragOverlay } = props;
+  const {
+    intl,
+    snoozeInteractionAutoResolution,
+    hasPendingInteraction,
+    taskAttentionDisplay,
+    leadingIndicator,
+    taskTitle,
+    taskTimeLabel,
+    statusDotClassName,
+    canShowHoverActions,
+  } = useGroupedRowPresentation(props);
+  return (
     <div
       role={dragOverlay ? undefined : "button"}
       tabIndex={dragOverlay ? undefined : 0}
@@ -195,30 +218,53 @@ function GroupedTaskRowComponent({
                 <span className={cn("size-1.5 rounded-full", statusDotClassName)} />
               </span>
             ) : null}
-            {!hasPendingInteraction && isTaskCron ? (
-              // drag overlay 也复用 grouped row 元信息；clock 放时间前面，不能跟未读点互斥。
-              <Clock
-                data-cron-task-icon="true"
-                aria-label={intl.formatMessage({ id: "taskList.cronTaskLabel" })}
-                className="size-3.5 shrink-0"
-              />
-            ) : !hasPendingInteraction && isTaskOffPeak ? (
-              <Moon
-                data-off-peak-task-icon="true"
-                aria-label={intl.formatMessage({ id: "taskList.offPeakTaskLabel" })}
-                className="size-3.5 shrink-0"
-              />
-            ) : null}
+
             {!hasPendingInteraction ? <span className="mr-1">{taskTimeLabel}</span> : null}
           </span>
         </span>
       </span>
     </div>
   );
+}
 
-  // DragOverlay 高频渲染时只返回纯展示节点，避免隐藏 action tooltip 的 Radix ref 循环和 task 路径 RPC。
-  if (dragOverlay) return taskRow;
-
+function InteractiveGroupedTaskRow(props: GroupedRowProps) {
+  const {
+    task,
+    currentGroupId,
+    groups,
+    remoteSessionId,
+    isActive,
+    isMobileActive,
+    workspaceLabel,
+    onSelectTask,
+    onCloseTask,
+    onOpenFileTree,
+    onMoveTaskToGroup,
+    onMoveTaskToTop,
+    onStartRenameTask,
+    onArchiveTask,
+    onMarkTaskAsUnread,
+    dragId,
+    dragging,
+    dragOverlay,
+    tooltipsDisabled,
+  } = props;
+  const {
+    intl,
+    presentation,
+    workspaceActionsDisabled,
+    workspaceActionsDisabledReason,
+    snoozeInteractionAutoResolution,
+    workspaceKey,
+    hasPendingInteraction,
+    canOpenFileTree,
+    taskAttentionDisplay,
+    leadingIndicator,
+    taskTitle,
+    taskTimeLabel,
+    worktreeLabel,
+    statusDotClassName,
+  } = useGroupedRowPresentation(props);
   const [contextMenuOpen, setContextMenuOpen] = useState(false);
   const [taskRowHovered, setTaskRowHovered] = useState(false);
   const [taskRowFocusWithin, setTaskRowFocusWithin] = useState(false);
@@ -385,21 +431,7 @@ function GroupedTaskRowComponent({
                   <span className={cn("size-1.5 rounded-full", statusDotClassName)} />
                 </span>
               ) : null}
-              {!hasPendingInteraction && isTaskCron ? (
-                // 可交互 grouped row 之前漏渲染 clock，导致 Projects 分组里的定时任务没有 icon。
-                // 这里和普通 task list 一样放在时间前面，同时不再被未读/运行状态顶掉。
-                <Clock
-                  data-cron-task-icon="true"
-                  aria-label={intl.formatMessage({ id: "taskList.cronTaskLabel" })}
-                  className="size-3.5 shrink-0"
-                />
-              ) : !hasPendingInteraction && isTaskOffPeak ? (
-                <Moon
-                  data-off-peak-task-icon="true"
-                  aria-label={intl.formatMessage({ id: "taskList.offPeakTaskLabel" })}
-                  className="size-3.5 shrink-0"
-                />
-              ) : null}
+
               {!hasPendingInteraction && worktreeLabel ? (
                 <GitBranch
                   data-testid={TID_TASK_ROW_WORKTREE_ICON}
@@ -442,7 +474,6 @@ function GroupedTaskRowComponent({
           ) : null}
         </span>
       </span>
-      {workflowRunLinesNode}
     </div>
   );
 

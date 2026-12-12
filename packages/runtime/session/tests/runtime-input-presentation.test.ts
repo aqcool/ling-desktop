@@ -8,7 +8,6 @@ import type { RuntimeMessageEntry } from "../src/agent/message-history.js";
 import { MessageHistoryImpl, systemReminderAttachmentEntry } from "../src/agent/message-history.js";
 import { hydrateMessageHistoryFromSession } from "../src/agent/session-history-hydrator.js";
 import { buildProviderRequestMessages } from "../src/runtime/helpers/provider-request-messages.js";
-import { formatWorkflowStallNotification } from "../src/runtime-task/workflow-notification-copy.js";
 
 const fixture = JSON.parse(
   await readFile(new URL("./fixtures/runtime-input-presentation.json", import.meta.url), "utf8"),
@@ -455,11 +454,7 @@ describe("idle task notification batch", () => {
   // 超长通知截断后没有结束标签。
   const truncated = "<task-notification>\n<task-id>c</task-id>\n<result>long\n[truncated]";
   // workflow 运行中通知以自己的横幅开头，不以 <task-notification> 开头。
-  const stall = formatWorkflowStallNotification({
-    runLabel: "wf",
-    runId: "run_1",
-    sinceMs: 600000,
-  });
+  const stall = "Background task still running.";
   const wrapped = (notification: string) =>
     `<system-reminder>\n${expected("task_notification", notification)}\n</system-reminder>`;
   const blocks = (notifications: readonly string[]) =>

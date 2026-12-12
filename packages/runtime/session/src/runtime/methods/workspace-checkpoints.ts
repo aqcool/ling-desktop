@@ -38,10 +38,10 @@ import type {
   WorkspaceForkResult,
   WorkspaceCheckpointSummary,
 } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 export async function restoreWorkspaceCheckpointArtifact(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   artifact: WorkspaceCheckpointArtifact,
   traceContext: TraceContext,
   abortSignal?: AbortSignal,
@@ -50,7 +50,7 @@ export async function restoreWorkspaceCheckpointArtifact(
 }
 
 export async function copySessionMessagesForFork(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     forkedSessionId: SessionId;
     messages: MessageWithParts[];
@@ -76,7 +76,6 @@ export async function copySessionMessagesForFork(
         nextMessageId,
       }),
       options.traceContext,
-      { sessionID: message.info.sessionID, id: message.info.id },
     );
 
     for (const part of message.parts) {
@@ -87,7 +86,6 @@ export async function copySessionMessagesForFork(
           messageIdMap,
         }),
         options.traceContext,
-        { sessionID: part.sessionID, id: part.id },
       );
     }
     copied += 1;
@@ -115,7 +113,7 @@ export async function copySessionMessagesForFork(
 }
 
 export async function listWorkspaceCheckpoints(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: { limit?: number } = {},
 ): Promise<WorkspaceCheckpointSummary[]> {
   const sessionEvents = await this.eventStore.getEvents(this.sessionId);
@@ -150,7 +148,7 @@ export async function listWorkspaceCheckpoints(
 }
 
 export async function forkWorkspaceFromCheckpoint(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     forkedSessionId?: SessionId;
@@ -356,7 +354,7 @@ export async function forkWorkspaceFromCheckpoint(
 }
 
 export async function loadCheckpointMessagePreviews(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
 ): Promise<Map<MessageId, string>> {
   if (!this.sessionStore) return new Map();
 

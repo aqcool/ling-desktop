@@ -1,7 +1,7 @@
 import { runtimeInputMetadata } from "../../agent/runtime-input-presentation.js";
 import type { MessageId } from "../deps.js";
 import type { RuntimeCommandId } from "../command-queue.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import {
   persistBackgroundTaskNotificationCommand,
   shouldSuppressTaskNotificationRuntimeCommand,
@@ -12,7 +12,7 @@ import { createRuntimeUserEntry, type RuntimeMessageEntry } from "../../agent/me
 
 export interface ActiveLoopRuntimeCommandDrainResult {
   backgroundSubagentResultConsumed: boolean;
-  workflowResultConsumed: boolean;
+
   consumedCommandIds: RuntimeCommandId[];
   drained: number;
   messageIds: MessageId[];
@@ -20,21 +20,16 @@ export interface ActiveLoopRuntimeCommandDrainResult {
 }
 
 export async function drainPendingRuntimeCommandsForActiveLoop(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
 ): Promise<ActiveLoopRuntimeCommandDrainResult> {
   const commands = this.runtimeCommandQueue.getByMaxPriority("next");
   const consumedCommandIds: RuntimeCommandId[] = [];
   let backgroundSubagentResultConsumed = false;
-  let workflowResultConsumed = false;
+
   const messageIds: MessageId[] = [];
   const runtimeEntries: RuntimeMessageEntry[] = [];
 
   for (const command of commands) {
-    // 排队的 controlOnly 轮（GUI「配置」的设置轮）不进活动 turn，而且它之后入队的通知也不能被
-    // 这里先吸收：那些通知说的是它刚记下的新 run，模型必须先读到「设置已调整、新 run 是谁」，
-    // 再读到新 run 的进展。在它这里停下，
-    // 后面的留给外层队列按序跑。
-    if (command.mode === "control-only-turn") break;
     if (command.mode !== "task-notification" && command.mode !== "subagent-message") {
       continue;
     }
@@ -63,12 +58,7 @@ export async function drainPendingRuntimeCommandsForActiveLoop(
     ) {
       backgroundSubagentResultConsumed = true;
     }
-    if (
-      removed.mode === "task-notification" &&
-      removed.originMeta?.backgroundSource === "workflow"
-    ) {
-      workflowResultConsumed = true;
-    }
+
     messageIds.push(messageId);
     runtimeEntries.push(
       createRuntimeUserEntry(
@@ -82,7 +72,7 @@ export async function drainPendingRuntimeCommandsForActiveLoop(
 
   return {
     backgroundSubagentResultConsumed,
-    workflowResultConsumed,
+
     consumedCommandIds,
     drained: consumedCommandIds.length,
     messageIds,

@@ -72,7 +72,7 @@ describe("Dream session selection", () => {
   });
 });
 
-describe("AgentRuntime Dream handler", () => {
+describe("SessionCoordinator Dream handler", () => {
   it("consumes a Dream update at the next Main request in the same tool loop", async () => {
     const mainRequestTexts: string[] = [];
     const registry = createToolRegistry();
@@ -89,7 +89,7 @@ describe("AgentRuntime Dream handler", () => {
       },
       handler: async () => "tool complete",
     });
-    let runtime!: AgentRuntime;
+    let runtime!: SessionCoordinator;
     runtime = createTestAgentRuntime(
       createSessionId("same-turn-memory-update"),
       {

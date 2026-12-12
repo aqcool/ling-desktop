@@ -48,6 +48,7 @@
   "dependencies": {
     "@napi-rs/keyring": "2.1.2",
     "@ling/model-option-map": "workspace:*",
+    "@ling/protocol": "workspace:*",
     "@ling/session-control": "workspace:*",
     "zod": "4.6.5"
   },

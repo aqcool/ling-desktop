@@ -53,10 +53,9 @@ import { createGenUiService } from "./gen-ui/node.js";
 // import { channelReplyHostRequestSchema, channelReplyResultSchema } from "@ling/shared";
 /* eslint-disable max-lines -- host process 服务注册和启动装配需要集中维护，拆散后会更难追踪依赖注入顺序 */
 // Node.js service implementations — NOT safe to import in browser code
-import { createHash, randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
+
 import { join } from "node:path";
 import { prependPathEntries } from "#src/runtime-tools/runtimeToolResolver.js";
 import {
@@ -81,7 +80,6 @@ import {
   buildLocalMediaPreviewUrl,
   OAUTH_LINKED_BIGMODEL_KEY,
   OAUTH_SESSION_REVISION_KEY,
-  type DynamicWorkflowMode,
   type ProviderProvisioningSourceTrigger,
   toBearerAuthorization,
   LING_CLIENT_LANGUAGE_ENV,
@@ -507,7 +505,7 @@ import {
   buildAgentRuntimeEnv,
 } from "./runtime-tools/agentProxyEnv.js";
 import { ensureAppCaCert } from "./runtime-tools/appCaCert.js";
-import { createServiceLogger, type ServiceLogger } from "#src/logger/serviceLogger.js";
+import { createServiceLogger } from "#src/logger/serviceLogger.js";
 import { ensureTelemetryDeviceMid } from "#src/telemetry/telemetryCore.js";
 import {
   createOfficialMcpAuthHeadersResolver,
@@ -534,11 +532,8 @@ import {
   type BrowserCommand,
   LING_DESKTOP_CONTEXT_PROMPT_ENABLED_ENV,
   ZAI_PROVIDER_ID,
-  lingAccountAccessSchema,
-  lingProviderAccountAccessSchema,
   LING_VERSION,
   LING_ENV,
-  buildRuntimeLingApiUrl,
 } from "@ling/shared";
 
 import { createPluginUiAccountBindings } from "./plugin-ui-bridge/instanceAccounts.js";
@@ -625,10 +620,6 @@ export function registerHostApiNetworkTransportForDispose(
   managedHostApiNetworkTransports.set(services, transport);
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 /**
  * 创建包含所有本地服务的 ServiceCollection
  *
@@ -658,11 +649,6 @@ export function createLocalServices(options: {
   resolveReplyLanguage?: () => string | null;
   /** Desktop Host 请求 Main 登记 Agent 已授权的精确本地视频路径。 */
   authorizeLocalMediaPreviewPath?: (path: string) => Promise<string>;
-  /**
-   * 动态工作流用户选择变化后的转发口（docs/dynamic-workflow/launch.md「The user's choice」）：
-   * Desktop Host 把本机设置里的选择推给本窗口所有在线的 desktop-attached remote Host。
-   */
-  forwardDynamicWorkflowUserMode?: (mode: DynamicWorkflowMode | undefined) => void;
   /** Desktop Host 请求 Main 登记已校验的插件 UI HTML，换取沙箱句柄。 */
   registerPluginSandbox?: (input: PluginSandboxRegisterInput) => Promise<PluginSandboxHandle>;
   /**
@@ -876,13 +862,6 @@ export function createLocalServices(options: {
   const onboardingEvidenceLogger = createServiceLogger("onboardingRecordService");
   const onboardingRecordService = createOnboardingRecordService({
     loadUserId: async () => (await oauthCredentialRepo.loadActiveUserProfile())?.id ?? null,
-    // 老用户使用证据不能只查 tasks-index：索引是 session 同步器的衍生投影，同步器在
-    // agent/provider 就绪后才回填，而判定在登录完成、主界面挂载时执行，早于回填——
-    // 2026-10 线上误弹：索引重建后登录瞬间判定看到空索引，老用户被当成新用户弹出引导
-    // （取证：判定时刻全部历史任务行还在 WAL 未落库）。会话库与旧版快照目录是磁盘级
-    // 持久事实，与同步时序无关；includeDeleted 让清空过任务列表的存量用户也不失去
-    // 资格。会话证据必须查 cli/db/db.sqlite 的 session 表（评审 CR-01：cli/sessions
-    // 是工作流输出目录，且文件存在性不代表有会话）。
     hasExistingLocalTask: createHasExistingLocalTask({
       listIndexTasks: () => taskIndexRepo.listTaskMetas({ includeDeleted: true }),
       // 解析结果 null（相对路径/project 覆盖等无法镜像的配置）→ 跳过会话证据源，
@@ -1472,26 +1451,15 @@ export function createLocalServices(options: {
   const subagentsService = createSubagentsService({
     isDesktopRuntime: true,
   });
-  const commandsService = createCommandsService({ isDesktopRuntime: true });
-  const hooksService = createHooksService({
-    grantWorkspaceHookTrust: (params) => lingAgentService.grantWorkspaceHookTrust(params),
-  });
-  const memoryService = createMemoryService();
+
   // 只要当前进程已经装配 Provider Runtime，就由该 Environment 自己的 Selection View
   // 决定执行就绪状态。Desktop-attached remote 也读取远端自己的 Config/Account Facts。
   const modelSelectionReadinessSource = providerRuntime.modelSelection;
   const agentAccountProviderConfigSource = accountProviderConfigSource;
-  // 动态工作流的用户选择（docs/dynamic-workflow/launch.md「The user's choice」）：本机设置文件是唯一来源，
-  // 每次使用时读取。desktop-attached remote Host 读不到桌面的设置，选择由 desktop 推送
-  // （lingAgentService.syncDynamicWorkflowUserMode），这里不注入。读取失败按「跟随」处理。
-  const resolveDynamicWorkflowUserMode = isDesktopAttachedRemote
-    ? undefined
-    : async () => (await settingService.get()).dynamicWorkflowMode;
   const codingPlanSubscriptionService = createCodingPlanSubscriptionService({
     apiClient,
     loadOAuthAccountMaterial,
     credentialService,
-    ...(resolveDynamicWorkflowUserMode ? { resolveDynamicWorkflowUserMode } : {}),
   });
   const setWorkspaceProjection =
     options?.setWorkspaceProjection ?? localSettings?.setWorkspaceProjection;
@@ -1649,13 +1617,7 @@ export function createLocalServices(options: {
       codingPlanSubscriptionService.getRequestVerificationConfig(),
     ...(modelSelectionReadinessSource ? { modelSelectionReadinessSource } : {}),
     authorizeLocalMediaPreviewPath: options?.authorizeLocalMediaPreviewPath,
-    // 动态工作流灰度：与 Off-Peak 不同，
-    // 这里不按 serviceAuthorityMode 裁剪——SSH/WSL/Docker 的 desktop-attached-remote Host
-    // 是它自己那些 workspace 的唯一裁决者，灰度开启时远程 workspace 同样提供工作流。
-    resolveDynamicWorkflowClientConfig: () =>
-      codingPlanSubscriptionService.getDynamicWorkflowClientConfig(),
-    ...(resolveDynamicWorkflowUserMode ? { resolveDynamicWorkflowUserMode } : {}),
-    forwardDynamicWorkflowUserMode: options?.forwardDynamicWorkflowUserMode,
+
     commandResolver:
       options?.lingAgentCommandResolver ??
       (options?.agentPresentationSurface === "desktop_local_host"
@@ -1696,7 +1658,7 @@ export function createLocalServices(options: {
     }),
     // 设置页的 HTTP 代理、No Proxy + 自定义 CA 按 spawn 时读取注入 agent 子进程 env，
     // 覆盖模型 API / MCP / Bash 出口流量并信任用户显式配置的证书；改动后下次启动 agent 生效。
-    resolveSpawnEnv: async (context) => {
+    resolveSpawnEnv: async (_context) => {
       const [settings] = await Promise.all([settingService.get(), providerRuntime.start()]);
       const agentNetwork =
         isDesktopAttachedRemote && options?.remoteAgentNetwork
@@ -1947,34 +1909,7 @@ export function createLocalServices(options: {
   // Desktop Host 曾从 Settings View 再扫描一次 Account Provider，既绕开
   // Registry 的 entitlement/executable 事实，也在多个套餐同时可见时无法唯一选择。
   // Highspeed 需要复用 Registry 的当前凭据。
-  const offPeakCredentialResolverDeps = {
-    loadOAuthAccountMaterial,
-    getRegistryRevision: () =>
-      providerRuntime.registryService.getSnapshot()?.registry.revision ?? null,
-    accountRequestAuthService,
-    resolveAccountProvider: async () => {
-      await providerRuntime.start();
-      // start 缓存的是首次就绪；账号后到或切换后必须读 Registry 最近完成的快照。
-      const snapshot = providerRuntime.registryService.getSnapshot()!;
-      const providers = snapshot.resolution.registryProviders.filter(
-        (candidate) =>
-          candidate.config.access.type === "zhipu-account" &&
-          (candidate.config.access.mode === "individual-coding-plan" ||
-            candidate.config.access.mode === "team-coding-plan"),
-      );
-      if (providers.length !== 1) return null;
-      const provider = providers[0]!;
-      const config = provider.config;
-      const staticAccess = lingProviderAccountAccessSchema.parse(config.access.toJSON());
-      const access = await accountRequestAuthService.resolveAccessCurrent(staticAccess);
-      if (!access) return null;
-      return {
-        providerId: provider.providerId,
-        access: lingAccountAccessSchema.parse(access),
-        ...(config.api?.baseUrl ? { baseURL: config.api.baseUrl } : {}),
-      };
-    },
-  };
+
   const fileService = createFileService({
     workspaceFileSearchFilter: options?.workspaceFileSearchFilter,
   });

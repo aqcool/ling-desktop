@@ -26,7 +26,7 @@ import {
   createMcpAppProvidedToolEntry,
   createMcpToolEntry,
   toMcpToolName,
-  type AgentRuntime,
+  type SessionCoordinator,
 } from "@ling/session-runtime";
 import { resolveLocale } from "@ling/i18n";
 import { normalizeModelSelection, type ModelSelection } from "@ling/provider";
@@ -49,6 +49,9 @@ import { isClosableSessionStore } from "./session-store.js";
 import { createSubagentObservation } from "./subagent-observation.js";
 import type { PrepareUserExecutionBoundary, LingApp } from "./types.js";
 import type { CliDefaultSelection } from "./cli-default-selection.js";
+import { closeNamedResources, closeSessionResources } from "./session-resources.js";
+
+export { closeSessionResources } from "./session-resources.js";
 
 type SessionFacade = Pick<
   LingApp,
@@ -105,25 +108,9 @@ type SessionFacade = Pick<
 /** 打开 MCP App 时重连断开连接的等待上限，与 MCP 默认请求超时一致。 */
 const MCP_APP_OPEN_RECONNECT_BUDGET_MS = 30_000;
 
-interface SessionResourceCloseInput {
-  beginShutdown: () => void;
-  closeBrowserSession: () => Promise<void>;
-  closeExecution?: () => Promise<void> | void;
-  closeMcp?: () => Promise<void> | void;
-  closeNodeReplBrowserBroker?: () => Promise<void> | void;
-  closeSkillCatalog?: () => void;
-  closeSessionStore?: () => void;
-  logger: Logger;
-}
-
 interface CreateSessionFacadeDeps {
   cliDefaultSelection?: CliDefaultSelection;
-  /**
-   * 停下本会话拥有的 dwf run：
-   * run service 的 `close()`。缺席即本装配没有 dwf 端口（journal 窄化失败、测试装配）。
-   */
-  closeDynamicWorkflowRuns?: () => Promise<void>;
-  closeScriptWorkflowRuns?: () => Promise<void>;
+
   closeNodeReplBrowserBroker?: () => Promise<void> | undefined;
   /** 释放本 app 获取的 skill 实时目录引用；Memory agent 等借用同一端口，不能由 runtime 关闭。 */
   closeSkillCatalog?: () => void;
@@ -143,7 +130,7 @@ interface CreateSessionFacadeDeps {
   projectID: ProjectId;
   providerRegistry: ProviderRegistryModelSource;
   resolveUiLocale(locale: UiLocale): SupportedLocale;
-  runtime: AgentRuntime;
+  runtime: SessionCoordinator;
   sessionId: SessionId;
   sessionStore: SessionStorePort;
   traceContext: TraceContext;
@@ -298,8 +285,6 @@ export function createSessionFacade(deps: CreateSessionFacadeDeps): SessionFacad
         deps.runtime.beginShutdown();
         const owners: Array<[string, (() => Promise<void>) | undefined]> = [
           ["runtime_work", () => deps.runtime.closeOwnedWork()],
-          ["dynamic_workflow", deps.closeDynamicWorkflowRuns],
-          ["script_workflow", deps.closeScriptWorkflowRuns],
         ];
         // 所属工作实际收口后才释放依赖资源；进程退出预算由外层进程 owner 负责。
         const closed = await closeNamedResources(owners, deps.logger);
@@ -777,88 +762,6 @@ export function createSessionFacade(deps: CreateSessionFacadeDeps): SessionFacad
   };
 }
 
-/** 慢关闭只提供诊断；不能用超时结果替代资源的真实完成。 */
-async function closeNamedResources(
-  resources: Array<[string, (() => Promise<void> | void) | undefined]>,
-  logger: Logger,
-): Promise<PromiseSettledResult<void>[]> {
-  const pending = new Set(resources.filter(([, close]) => close).map(([name]) => name));
-  const slow = setTimeout(() => {
-    if (pending.size)
-      logger.warn("Session resources are still closing", {
-        event: "session.resource_close.slow",
-        pendingResources: [...pending],
-        elapsedMs: 30_000,
-      });
-  }, 30_000);
-  slow.unref();
-  try {
-    return await Promise.allSettled(
-      resources.flatMap(([name, close]) =>
-        close
-          ? [
-              Promise.resolve()
-                .then(close)
-                .catch((cause: unknown) => {
-                  logger.warn("Session resource close failed", {
-                    event: "session.resource_close.failed",
-                    resource: name,
-                    error: cause instanceof Error ? cause.message : String(cause),
-                  });
-                  throw new Error(
-                    `${name}: ${cause instanceof Error ? cause.message : String(cause)}`,
-                    { cause },
-                  );
-                })
-                .finally(() => pending.delete(name)),
-            ]
-          : [],
-      ),
-    );
-  } finally {
-    clearTimeout(slow);
-  }
-}
-
-export async function closeSessionResources(input: SessionResourceCloseInput): Promise<void> {
-  const errors: unknown[] = [];
-  try {
-    // 第一拍先关闭 runtime admission；后续 execution cancel 只能收口状态，不能再唤醒模型。
-    input.beginShutdown();
-  } catch (error) {
-    errors.push(error);
-    input.logger.warn("Failed to begin runtime shutdown", {
-      error: error instanceof Error ? error.message : String(error),
-      event: "session.shutdown_admission.failed",
-    });
-  }
-
-  const resources: Array<[name: string, close: (() => Promise<void> | void) | undefined]> = [
-    ["browser_session", input.closeBrowserSession],
-    ["execution", input.closeExecution],
-    ["mcp", input.closeMcp],
-    ["node_repl_browser_broker", input.closeNodeReplBrowserBroker],
-    ["skill_catalog", input.closeSkillCatalog],
-  ];
-
-  // 独立资源并行释放；外部超时不能让仍在收尾的借用者碰到已关闭的 store。
-  const completion = (async () => {
-    const results = await closeNamedResources(resources, input.logger);
-    for (const result of results) if (result.status === "rejected") errors.push(result.reason);
-    try {
-      input.closeSessionStore?.();
-    } catch (error) {
-      errors.push(error);
-    }
-    if (errors.length)
-      throw new AggregateError(
-        errors,
-        `Session resources could not be safely released: ${errors.map((error) => (error instanceof Error ? error.message : String(error))).join("; ")}`,
-      );
-  })();
-  return completion;
-}
-
 async function persistSessionModelSelection(deps: CreateSessionFacadeDeps): Promise<void> {
   if (!deps.sessionStore.saveSessionEntry) return;
   const selection = readUserModelSelection(deps);
@@ -919,10 +822,13 @@ function formatLegacyRuntimeModelValue(selection: ModelSelection | undefined): s
 type GoalStateChangeReminderAction = "paused" | "resumed" | "cleared";
 
 function goalStateChangeReminderText(action: GoalStateChangeReminderAction): string;
+
 function goalStateChangeReminderText(action: undefined): undefined;
+
 function goalStateChangeReminderText(
   action: GoalStateChangeReminderAction | undefined,
 ): string | undefined;
+
 function goalStateChangeReminderText(
   action: GoalStateChangeReminderAction | undefined,
 ): string | undefined {

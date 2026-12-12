@@ -6,13 +6,13 @@ import {
   detectRepeatedToolCallWarnings,
   detectToolCallBudgetWarning,
 } from "../helpers/index.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { RegularTurnLoopState } from "./turn-loop-state.js";
 import { systemReminderAttachmentEntry, toModelToolCall } from "../../agent/message-history.js";
 import { commitTurnRequestEntries } from "./turn-output-token-continuation.js";
 
 export async function handleToolCallAnomalyWarnings(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
   options: {
     modelTraceContext: TraceContext;

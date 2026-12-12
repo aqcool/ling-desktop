@@ -11,7 +11,7 @@ export interface InputHistoryAttachment {
 export interface InputHistoryEntry {
   id: InputHistoryId;
   projectID: ProjectId;
-  sessionID?: SessionId;
+  sessionID: SessionId;
   text: string;
   attachments?: InputHistoryAttachment[];
   kind: InputHistoryKind;
@@ -22,7 +22,7 @@ export interface InputHistoryEntry {
 
 export interface RecordInputHistoryInput {
   projectID: ProjectId;
-  sessionID?: SessionId;
+  sessionID: SessionId;
   text: string;
   attachments?: InputHistoryAttachment[];
   kind: InputHistoryKind;

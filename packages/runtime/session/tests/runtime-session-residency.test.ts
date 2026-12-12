@@ -9,7 +9,7 @@ import { createTestSessionEventStore } from "./test-event-store.js";
 function createRuntime(
   suffix: string,
   registry = new InMemoryRuntimeTaskRegistry(),
-): { registry: InMemoryRuntimeTaskRegistry; runtime: AgentRuntime } {
+): { registry: InMemoryRuntimeTaskRegistry; runtime: SessionCoordinator } {
   const sessionId = createSessionId(`runtime-residency-${suffix}`);
   return {
     registry,
@@ -24,7 +24,7 @@ function createRuntime(
   };
 }
 
-describe("AgentRuntime session residency facts", () => {
+describe("SessionCoordinator session residency facts", () => {
   it("idle runtime 没有 active/queued work 或 running background work", () => {
     const { runtime } = createRuntime("idle");
 
@@ -41,7 +41,7 @@ describe("AgentRuntime session residency facts", () => {
       sessionId,
       traceId: createTraceId("runtime-residency-reservation-trace"),
     };
-    const reservationRuntime = runtime as AgentRuntime & {
+    const reservationRuntime = runtime as SessionCoordinator & {
       releaseTurnStart(turnId: typeof turnId): void;
       reserveTurnStart(turnId: typeof turnId, traceContext: TraceContext, kind: "regular"): void;
     };
@@ -86,7 +86,7 @@ describe("AgentRuntime session residency facts", () => {
     },
   );
 
-  // 不再经 cast：登记口在公开 AgentRuntime 面上（runtime 之外的 sidecar——dwf 引擎——也要用它，
+  // 不再经 cast：登记口在公开 SessionCoordinator 面上（runtime 之外的 sidecar——dwf 引擎——也要用它，
   // 见 execution-engine.md「Engine ownership」规则一），这一行同时钉住那个暴露。
   it("detached sidecar 从同步登记到 promise finally 全程保护 runtime", async () => {
     const { runtime } = createRuntime("detached-sidecar");

@@ -3,7 +3,7 @@ import { PluginUiWorkspaceProvider } from "@/plugin-ui/index.js";
 /* eslint-disable max-lines -- App 当前集中编排 workspace 级状态、导航、Git 派生数据和 shell wiring；已将新增 side pane memory 桥接抽出，剩余拆分需要按 shell 边界单独重构。 */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { resolveWorkspaceKey, type GitChangeSourceId, type WorkspacePurpose } from "@ling/shared";
+import { type GitChangeSourceId, type WorkspacePurpose } from "@ling/shared";
 import { useLingStore } from "@/store/StoreProvider.js";
 import { getVisibleTaskMetas, useLingSessionStore } from "@/store/lingSessionStore.js";
 import { useTaskQueryCacheStore } from "@/store/taskQueryCacheStore.js";
@@ -47,11 +47,7 @@ import {
   resolveQuickPickConversationNavigation,
   selectQuickPickConversationTaskIds,
 } from "@/lib/quickPickConversationNavigation.js";
-import {
-  setPendingSettingsPluginIntent,
-  setPendingSettingsSection,
-  type SettingsSectionId,
-} from "@/lib/settingsNavigation.js";
+import { setPendingSettingsPluginIntent } from "@/lib/settingsNavigation.js";
 import { runWorkspaceVisibleCommand } from "@/lib/workspaceVisibleCommand.js";
 import { LING_PRODUCT_DOCS_URL } from "@/lib/productDocs.js";
 import appLogoUrl from "@/assets/ling-app-icon.png";
@@ -74,7 +70,7 @@ import type { AppProps, WorkspaceMainView } from "@/app-shell/types.js";
 import type {
   ChatSearchResultHighlightRequest,
   ConversationFindMatchState,
-} from "@/v4/legacyChatViewTypes.js";
+} from "@/conversation/conversationFindTypes.js";
 import { getActiveSidePaneTab } from "@/lib/workspaceSidePane.js";
 import { logger } from "@/logger.js";
 import { taskListE2EActions } from "@/lib/taskListE2EActions.js";
@@ -82,14 +78,11 @@ import {
   CLOSE_ACTIVE_CONTEXT_REQUEST_EVENT,
   getCloseActiveContextSidePaneTab,
 } from "@/lib/closeActiveContext.js";
-import { usePaneLayoutStore } from "@/v4/paneLayoutStore.js";
-import { useWorkbenchGroupStore } from "@/v4/workbenchGroupStore.js";
+import { usePaneLayoutStore } from "@/workbench/paneLayoutStore.js";
+import { useWorkbenchGroupStore } from "@/workbench/workbenchGroupStore.js";
 import type { AssistantPreviewCardsAutoOpenRequest } from "@/lib/assistantPreviewCards.js";
 import { startMemoryDiagnosticsLogger } from "@/lib/memoryDiagnostics.js";
-import {
-  adoptDraftTaskSidePaneFullView,
-  buildTaskSidePaneMemoryKey,
-} from "@/lib/taskSidePaneMemory.js";
+import { adoptDraftTaskSidePaneFullView, sidePaneWorkspaceKey } from "@/lib/taskSidePaneMemory.js";
 
 const EMPTY_REMOTE_WORKSPACE_RECOVERY_BY_WORKSPACE_KEY: NonNullable<
   AppProps["remoteWorkspaceRecoveryByWorkspaceKey"]
@@ -235,7 +228,6 @@ export function App({
     handleOpenFileManager,
     handleNavigateFileManager,
     handleCodeViewerFocusRequestApplied,
-    handleOpenPluginMarket,
     handleOpenTerminalTab,
     handleOpenSubagentSession,
     handleOpenBackgroundBash,
@@ -244,11 +236,7 @@ export function App({
     handleOpenSelectionSideChat,
     handleOpenPlanDetail,
     handleOpenPluginUi,
-    handleOpenWorkflowRun,
-    handleOpenWorkflowRunDirectory,
-    handleOpenWorkflowActorSession,
-    handleOpenWorkflowWorkspace,
-    handleOpenWorkflowArtifact,
+
     handleToggleTerminal,
     handleToggleSidebar,
     handleToggleSidePaneCollapse,
@@ -348,7 +336,6 @@ export function App({
   const [gitSelectedSourceId, setGitSelectedSourceId] = useState<GitChangeSourceId>("unstaged");
   const [gitRefreshVersion, setGitRefreshVersion] = useState(0);
   const { browserRestoreUrls, handleBrowserUrlChange } = useTaskSidePaneMemoryBridge({
-    activeTaskId,
     gitSelectedSourceId,
     setGitSelectedSourceId,
     workspaceAbsPath,
@@ -561,10 +548,9 @@ export function App({
     (sessionId: string) => {
       markSidePaneDraftPromotion(sessionId);
       adoptDraftTaskSidePaneFullView(
-        buildTaskSidePaneMemoryKey({
+        sidePaneWorkspaceKey({
           workspacePath: workspaceAbsPath,
           workspaceIdentity,
-          taskId: null,
         }),
         sessionId,
       );
@@ -710,13 +696,7 @@ export function App({
   const handleSwitchTheme = useCallback(() => {
     setTheme(themeTarget);
   }, [setTheme, themeTarget]);
-  const handleOpenSettingsSection = useCallback(
-    (section: SettingsSectionId) => {
-      setPendingSettingsSection(section);
-      openSettingsTab();
-    },
-    [openSettingsTab],
-  );
+
   const { reloadSessionPending, handleReloadSession } = useWorkspaceSessionReload({
     intl,
     services,
@@ -1068,7 +1048,6 @@ export function App({
       canOpenCommunityFromQuickPick,
       handleOpenCommunity,
       handleOpenProductDocs,
-      handleOpenSettingsSection,
       handleSwitchTheme,
       handleOpenBrowserTab,
       handleOpenGitIfWritable,
@@ -1334,7 +1313,6 @@ export function App({
             handleOpenFileManager={handleOpenFileManager}
             handleNavigateFileManager={handleNavigateFileManager}
             handleCodeViewerFocusRequestApplied={handleCodeViewerFocusRequestApplied}
-            handleOpenPluginMarket={handleOpenPluginMarket}
             handleOpenTerminalTab={handleOpenTerminalTabIfWritable}
             handleToggleGit={handleToggleGitIfWritable}
             handleToggleSidePane={handleToggleSidePane}
@@ -1347,11 +1325,6 @@ export function App({
             handleSyncSubagentSessionTabs={handleSyncSubagentSessionTabs}
             handleOpenSelectionSideChat={handleOpenSelectionSideChat}
             handleOpenPlanDetail={handleOpenPlanDetail}
-            handleOpenWorkflowRun={handleOpenWorkflowRun}
-            handleOpenWorkflowRunDirectory={handleOpenWorkflowRunDirectory}
-            handleOpenWorkflowActorSession={handleOpenWorkflowActorSession}
-            handleOpenWorkflowWorkspace={handleOpenWorkflowWorkspace}
-            handleOpenWorkflowArtifact={handleOpenWorkflowArtifact}
             handleCloseCodeViewer={handleCloseCodeViewer}
             handleCloseGit={handleCloseGit}
             handleActivateSidePaneTab={handleActivateSidePaneTab}

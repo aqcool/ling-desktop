@@ -324,7 +324,7 @@ function readCliSession(sessionId: string): {
   taskType: string | null;
 } | null {
   // Node 当前内置 SQLite 只提供 DatabaseSync；E2E 只读一次并立即关闭句柄。
-  const database = new DatabaseSync(join(homedir(), ".ling", "cli", "db", "db.sqlite"), {
+  const database = new DatabaseSync(join(homedir(), ".ling", "cli", "db", "catalog.sqlite"), {
     readOnly: true,
   });
   try {

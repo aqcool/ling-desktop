@@ -26,14 +26,14 @@ import { MemoryFileSystem } from "./memory-test-utils.js";
 import type { AgentDefinitionsSnapshot } from "../src/subagent/definitions.js";
 import { buildProviderRequestMessages } from "../src/runtime/helpers/provider-request-messages.js";
 import { systemReminderAttachmentEntry } from "../src/agent/message-history.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import {
   buildCompactLeadingAnnouncements,
   buildRequestAnnouncements,
   latestAnnouncedLanguage,
   restateContextAfterCompact,
 } from "../src/runtime/methods/context-refresh.js";
-import type { AgentRuntimeConfig, AgentRuntimeDeps } from "../src/runtime/types.js";
+import type { SessionConfig, SessionDependencies } from "../src/runtime/types.js";
 import { resolveGenUiOutputDirectory } from "../src/runtime/helpers/gen-ui-output.js";
 import {
   buildEnvironmentAnnouncement,
@@ -42,7 +42,6 @@ import {
 import { buildDesktopContextContent } from "../src/context/sections/desktop.js";
 import { createInstructionFile } from "../src/context/sections/instruction-files.js";
 import { createContextBuilder } from "../src/context/index.js";
-import { formatWorkflowStallNotification } from "../src/runtime-task/workflow-notification-copy.js";
 
 const snapshot = (...names: string[]): AgentDefinitionsSnapshot => ({
   activeAgents: names.map((name) => ({
@@ -65,8 +64,8 @@ const respond = vi.fn<(request: ModelRequest) => Promise<ModelResult>>();
 let runtime: ReturnType<typeof createTestAgentRuntime>;
 
 function createRuntime(
-  deps: Partial<AgentRuntimeDeps> = {},
-  config: Partial<AgentRuntimeConfig> = {},
+  deps: Partial<SessionDependencies> = {},
+  config: Partial<SessionConfig> = {},
   { mcs = true, fold = false }: { mcs?: boolean; fold?: boolean } = {},
 ) {
   const modelFactory = createTestModelFactory({
@@ -93,10 +92,9 @@ function createRuntime(
     },
   );
 }
-const entries = () =>
-  (runtime as unknown as AgentRuntimeInternal).messageHistory.toRuntimeEntries();
+const entries = () => (runtime as unknown as SessionContext).messageHistory.toRuntimeEntries();
 const compact = (value: ReturnType<typeof createTestAgentRuntime>, trigger?: CompactTrigger) =>
-  (value as unknown as AgentRuntimeInternal).compactActiveConversation(
+  (value as unknown as SessionContext).compactActiveConversation(
     undefined,
     createRootTraceContext({ sessionId }),
     [],
@@ -156,10 +154,10 @@ describe("runtime context announcements", () => {
   }) =>
     message.semantics?.kind === "system_reminder" && sources.has(runtimeSourceOf(message) ?? "");
   const contextEntries = (value: ReturnType<typeof createTestAgentRuntime>) =>
-    (value as unknown as AgentRuntimeInternal).messageHistory
+    (value as unknown as SessionContext).messageHistory
       .toRuntimeEntries()
       .filter((entry) => entry.kind === "attachment" && sources.has(entry.metadata.source));
-  const config: Partial<AgentRuntimeConfig> = {
+  const config: Partial<SessionConfig> = {
     workingDirectory: "/workspace",
     currentDate: "2026-10-14",
     envInfo: {
@@ -218,8 +216,8 @@ describe("runtime context announcements", () => {
   // 把当前 store 复制成独立的冷存储，再从中恢复一个新 runtime。
   const coldRuntimeWith = async (
     port: SkillPort = skillPort,
-    coldConfig: Partial<AgentRuntimeConfig> = config,
-    coldDeps: Partial<AgentRuntimeDeps> = {},
+    coldConfig: Partial<SessionConfig> = config,
+    coldDeps: Partial<SessionDependencies> = {},
   ) => {
     const recording = createRecordingMessageStore();
     // rewind 只需把分支信息写回会话；录制 store 没有 setRevert，用 updateSession 承接。
@@ -265,7 +263,7 @@ describe("runtime context announcements", () => {
     async (mcs) => {
       const contextSourcePort = environmentPort();
       const resolveContextSources = vi.spyOn(contextSourcePort, "resolveContextSources");
-      const childConfig: Partial<AgentRuntimeConfig> = {
+      const childConfig: Partial<SessionConfig> = {
         ...config,
         taskType: "subagent_child",
         subagentContext: { agentPrompt: "Dedicated child identity." },
@@ -401,7 +399,7 @@ describe("runtime context announcements", () => {
       vi.waitFor(() => expect(requests.length).toBeGreaterThanOrEqual(count));
     const requestText = (request: ModelRequest) =>
       request.messages.map((message) => JSON.stringify(message.content)).join("\n");
-    const createNotifiedRuntime = (mcs: boolean, deps: Partial<AgentRuntimeDeps> = {}) =>
+    const createNotifiedRuntime = (mcs: boolean, deps: Partial<SessionDependencies> = {}) =>
       createRuntime({ now, skillPort, contextSourcePort: instructionsPort(), ...deps }, config, {
         mcs,
       });
@@ -479,11 +477,7 @@ describe("runtime context announcements", () => {
             text,
             traceContext: createRootTraceContext({ sessionId }),
           });
-        const stall = formatWorkflowStallNotification({
-          runLabel: "wf",
-          runId: "run_1",
-          sinceMs: 600000,
-        });
+        const stall = "Background task still running.";
         enqueue("<task-notification><task-id>first</task-id></task-notification>");
         await waitForRequests(1);
         // 第一条通知的请求进行中到达的两条，在下一次空闲时成为同一批。
@@ -575,7 +569,7 @@ describe("runtime context announcements", () => {
 
     it("keeps the plan-mode exit reminder pending for the next collected request", async () => {
       runtime = createNotifiedRuntime(false);
-      (runtime as unknown as AgentRuntimeInternal).needsPlanModeExitReminder = true;
+      (runtime as unknown as SessionContext).needsPlanModeExitReminder = true;
       await runtime.ensureSessionPersistedForExternalActivity("initial session");
       startTurn.task_notification();
       await waitForRequests(1);
@@ -584,10 +578,10 @@ describe("runtime context announcements", () => {
       const planExit = () =>
         entries().filter((entry) => entry.metadata?.source === "plan_mode_exit");
       expect(planExit()).toHaveLength(0);
-      expect((runtime as unknown as AgentRuntimeInternal).needsPlanModeExitReminder).toBe(true);
+      expect((runtime as unknown as SessionContext).needsPlanModeExitReminder).toBe(true);
 
       await runtime.executeTurn("next");
-      expect((runtime as unknown as AgentRuntimeInternal).needsPlanModeExitReminder).toBe(false);
+      expect((runtime as unknown as SessionContext).needsPlanModeExitReminder).toBe(false);
       expect(planExit()).toHaveLength(1);
     });
   });
@@ -625,7 +619,7 @@ describe("runtime context announcements", () => {
 
   it("restates the latest output style after compact unless the kept tail has one or it was reset", () => {
     runtime = createRuntime({ now, skillPort }, config);
-    const internal = runtime as unknown as AgentRuntimeInternal;
+    const internal = runtime as unknown as SessionContext;
     // output style 的重述不受 env_info 门控。
     internal.latestContextBuildResult = { sections: [] } as never;
     const style = systemReminderAttachmentEntry(
@@ -655,7 +649,7 @@ describe("runtime context announcements", () => {
       entries().filter(
         (entry) => entry.kind === "attachment" && entry.metadata.source === "language",
       );
-    type ReadReplyLanguage = NonNullable<AgentRuntimeDeps["readReplyLanguage"]>;
+    type ReadReplyLanguage = NonNullable<SessionDependencies["readReplyLanguage"]>;
 
     it("announces the Host reply language after output style once per change", async () => {
       let language = "简体中文";
@@ -808,7 +802,7 @@ describe("runtime context announcements", () => {
 
     it("restates the latest language after compact unless the kept tail has one", () => {
       runtime = createRuntime({ now, skillPort }, config);
-      const internal = runtime as unknown as AgentRuntimeInternal;
+      const internal = runtime as unknown as SessionContext;
       // 与 output style 一样不受 env_info 门控。
       internal.latestContextBuildResult = { sections: [] } as never;
       const chinese = systemReminderAttachmentEntry("language", languageBody("简体中文"));
@@ -888,7 +882,7 @@ describe("runtime context announcements", () => {
 
   it("derives the plan-mode exit reminder from history after resume", async () => {
     runtime = createRuntime({ now, skillPort, contextSourcePort: instructionsPort() }, config);
-    const internal = runtime as unknown as AgentRuntimeInternal;
+    const internal = runtime as unknown as SessionContext;
     await runtime.executeTurn("planned");
     internal.messageHistory.addEntries([
       systemReminderAttachmentEntry("runtime_mode", "Plan mode is active."),
@@ -971,7 +965,7 @@ describe("runtime context announcements", () => {
       .filter((part) => part.metadata?.runtimeMessage?.source === "skills_listing")
       .map((part) => String((part as { text?: string }).text));
   const historyIndexOfListing = (value: ReturnType<typeof createTestAgentRuntime>) =>
-    (value as unknown as AgentRuntimeInternal).messageHistory
+    (value as unknown as SessionContext).messageHistory
       .toRuntimeEntries()
       .findIndex(
         (entry) => entry.kind === "attachment" && entry.metadata.source === "skills_listing",
@@ -1124,7 +1118,7 @@ describe("runtime context announcements", () => {
 
   describe("instruction announcements after a history load", () => {
     const cliStorageRoot = "/storage/cli";
-    const memoryConfig: Partial<AgentRuntimeConfig> = {
+    const memoryConfig: Partial<SessionConfig> = {
       ...config,
       memory: { cliStorageRoot, enabled: true, use: true },
     };
@@ -1205,7 +1199,7 @@ describe("runtime context announcements", () => {
     const resumeWith = (
       files: MemoryFileSystem,
       coldConfig = memoryConfig,
-      coldDeps: Partial<AgentRuntimeDeps> = {},
+      coldDeps: Partial<SessionDependencies> = {},
     ) =>
       coldRuntimeWith(skillPort, coldConfig, {
         fileSystemPort: files,
@@ -1262,7 +1256,7 @@ describe("runtime context announcements", () => {
         reason: "session_start",
       });
       // 读文件状态记录磁盘上的新索引，也就是模型最近被告知的内容；Write 按它检查。
-      const readState = (cold as unknown as AgentRuntimeInternal).readFileState.get(
+      const readState = (cold as unknown as SessionContext).readFileState.get(
         createReadFileStatePathKey(indexPath),
       );
       expect(readState?.content).toBe(newIndex);
@@ -1455,7 +1449,7 @@ describe("runtime context announcements", () => {
       expect(texts).toHaveLength(1);
       expect(texts[0]).toContain("Project rule.");
       expect(texts[0]).toContain(oldIndex);
-      expect((runtime as unknown as AgentRuntimeInternal).instructionRefreshReason).toBeUndefined();
+      expect((runtime as unknown as SessionContext).instructionRefreshReason).toBeUndefined();
       expect(texts[0]).not.toContain(newIndex);
       expect(files.readRequests.filter((request) => request.path === indexPath)).toHaveLength(2);
     });
@@ -1490,9 +1484,7 @@ describe("runtime context announcements", () => {
       expect(texts).toHaveLength(1);
       expect(texts[0]).toContain(newIndex);
       expect(texts[0]).not.toContain("AGENTS.md");
-      expect((runtime as unknown as AgentRuntimeInternal).instructionRefreshReason).toBe(
-        "compaction",
-      );
+      expect((runtime as unknown as SessionContext).instructionRefreshReason).toBe("compaction");
     });
 
     it("keeps the earlier instructions when the compaction re-read fails", async () => {
@@ -1539,7 +1531,7 @@ describe("runtime context announcements", () => {
       expect(texts[0]).toContain("Project rule.");
       expect(texts[0]).not.toContain("Rule changed during the session.");
       // 没有重读结果的 compaction 不改指令增量的 reason。
-      expect((runtime as unknown as AgentRuntimeInternal).instructionRefreshReason).toBeUndefined();
+      expect((runtime as unknown as SessionContext).instructionRefreshReason).toBeUndefined();
     });
 
     it("cancels the compaction when it is aborted during the instruction re-read", async () => {
@@ -1569,7 +1561,7 @@ describe("runtime context announcements", () => {
       abortOnRead = true;
       agentsFile.content = "Rule changed during the session.";
       await expect(
-        (runtime as unknown as AgentRuntimeInternal).compactActiveConversation(
+        (runtime as unknown as SessionContext).compactActiveConversation(
           undefined,
           createRootTraceContext({ sessionId }),
           [],
@@ -1579,9 +1571,7 @@ describe("runtime context announcements", () => {
       // 取消时不采用重读的内容，历史保持 compact 之前的样子。
       expect(entries()).toEqual(before);
       expect(
-        (
-          runtime as unknown as AgentRuntimeInternal
-        ).latestContextBuildResult?.metaUserAttachments.find(
+        (runtime as unknown as SessionContext).latestContextBuildResult?.metaUserAttachments.find(
           (item) => item.source === "context_prefix",
         )?.content,
       ).toContain("Project rule.");
@@ -1593,7 +1583,7 @@ describe("runtime context announcements", () => {
       const compacted = await compact(runtime, CompactTrigger.Manual);
       expect(compacted.outcome).toBe("compacted");
       // 修复原因：compaction 原来沿用 runtime 启动时的内容；现在收尾时重读，新内容进入新窗口。
-      const readState = (runtime as unknown as AgentRuntimeInternal).readFileState.get(
+      const readState = (runtime as unknown as SessionContext).readFileState.get(
         createReadFileStatePathKey(indexPath),
       );
       expect(readState?.content).toBe(newIndex);
@@ -1608,7 +1598,7 @@ describe("runtime context announcements", () => {
 
     it("places only a full block before the summary, and only when the kept tail has no full block", () => {
       runtime = createRuntime({ now, skillPort, contextSourcePort: instructionsPort() }, config);
-      const internal = runtime as unknown as AgentRuntimeInternal;
+      const internal = runtime as unknown as SessionContext;
       const built = (content: string, body: string) =>
         ({
           sections: [],
@@ -1656,7 +1646,7 @@ describe("runtime context announcements", () => {
 
     it("uses the reason held by the runtime for request deltas", () => {
       runtime = createRuntime({ now, skillPort, contextSourcePort: instructionsPort() }, config);
-      const internal = runtime as unknown as AgentRuntimeInternal;
+      const internal = runtime as unknown as SessionContext;
       internal.latestContextBuildResult = {
         sections: [],
         metaUserAttachments: [
@@ -1726,7 +1716,7 @@ describe("runtime context announcements", () => {
 
       // 请求时只比较存好的 hash：持有文件的 hash 与历史记录相同就不宣告，不按正文重算。
       runtime = createRuntime({ now, skillPort, contextSourcePort: instructionsPort() }, config);
-      const internal = runtime as unknown as AgentRuntimeInternal;
+      const internal = runtime as unknown as SessionContext;
       const held = { ...file!, hash: "stored-hash" };
       internal.latestContextBuildResult = {
         sections: [],
@@ -1761,7 +1751,7 @@ describe("runtime context announcements", () => {
       });
       agentsFile.content = "Project rule.";
       runtime = createRuntime({ now, skillPort, contextSourcePort: agentsPort() }, config);
-      const internal = runtime as unknown as AgentRuntimeInternal;
+      const internal = runtime as unknown as SessionContext;
       const held = () =>
         internal.latestContextBuildResult?.metaUserAttachments.find(
           (item) => item.source === "context_prefix",
@@ -1790,7 +1780,7 @@ describe("runtime context announcements", () => {
     it("announces a change found when the same runtime resumes with the session-start reason", async () => {
       agentsFile.content = "Project rule.";
       runtime = createRuntime({ now, skillPort, contextSourcePort: agentsPort() }, config);
-      const internal = runtime as unknown as AgentRuntimeInternal;
+      const internal = runtime as unknown as SessionContext;
       await runtime.executeTurn("first");
       await runtime.executeTurn("second");
       agentsFile.content = "Rule changed before the compaction.";
@@ -1818,7 +1808,7 @@ describe("runtime context announcements", () => {
       const compacted = await compact(runtime, trigger);
       expect(compacted.outcome).toBe("compacted");
       const layout = (value: ReturnType<typeof createTestAgentRuntime>) =>
-        (value as unknown as AgentRuntimeInternal).messageHistory
+        (value as unknown as SessionContext).messageHistory
           .toRuntimeEntries()
           .filter((entry) => entry.kind === "attachment" || entry.message.role !== "system")
           .map((entry) =>
@@ -1878,7 +1868,7 @@ describe("runtime context announcements", () => {
       { now: () => new Date(2026, 9, 15, 0, 10), skillPort, contextSourcePort: instructionsPort() },
       config,
     );
-    const internal = runtime as unknown as AgentRuntimeInternal;
+    const internal = runtime as unknown as SessionContext;
     const kept = [
       { message: { role: "assistant" as const, content: "Working on it." } },
       systemReminderAttachmentEntry("date", "Today's date is 2026-10-14."),
@@ -1895,7 +1885,7 @@ describe("runtime context announcements", () => {
   it("does not invent environment or model notices after compact when history has none", () => {
     // 只重述 compact 前历史里真有的公告；历史里没有时由下一次请求的收集补上。
     runtime = createRuntime({ now, skillPort, contextSourcePort: instructionsPort() }, config);
-    const internal = runtime as unknown as AgentRuntimeInternal;
+    const internal = runtime as unknown as SessionContext;
     internal.latestContextBuildResult = {
       sections: [{ source: "env_info" }],
     } as never;
@@ -2039,9 +2029,7 @@ describe("runtime context announcements", () => {
         isGitRepository: repositories.has(workingDirectory),
       }),
     );
-    const portStartingIn = (
-      envInfo: NonNullable<AgentRuntimeConfig["envInfo"]>,
-    ): ContextSourcePort => ({
+    const portStartingIn = (envInfo: NonNullable<SessionConfig["envInfo"]>): ContextSourcePort => ({
       ...instructionsPort(),
       async resolveContextSources() {
         return { workingDirectory: "/workspace", envInfo, diagnostics: [] };
@@ -2058,7 +2046,7 @@ describe("runtime context announcements", () => {
         .filter((entry) => entry.metadata.source === "environment")
         .map((entry) => entry.content);
     const cd = (value: ReturnType<typeof createTestAgentRuntime>, directory: string) => {
-      (value as unknown as AgentRuntimeInternal).workingDirectory = directory;
+      (value as unknown as SessionContext).workingDirectory = directory;
     };
 
     beforeEach(() => {
@@ -2225,7 +2213,7 @@ describe("runtime context announcements", () => {
   it("appends changed cwd once and keeps the initial Git snapshot", async () => {
     runtime = createRuntime({ now }, config);
     await runtime.executeTurn("first");
-    (runtime as unknown as AgentRuntimeInternal).workingDirectory = "/workspace/subdir";
+    (runtime as unknown as SessionContext).workingDirectory = "/workspace/subdir";
     await runtime.executeTurn("second");
     await runtime.executeTurn("third");
     const all = contextEntries(runtime);
@@ -2281,13 +2269,13 @@ describe("runtime context announcements", () => {
   it("announces the Ling Desktop part and the Gen UI directory in the environment, not in the system prompt", async () => {
     const environmentEntries = (value: ReturnType<typeof createTestAgentRuntime>) =>
       contextEntries(value).filter((entry) => entry.metadata?.source === "environment");
-    const desktopConfig = (genUiOutputRoot: string): Partial<AgentRuntimeConfig> => ({
+    const desktopConfig = (genUiOutputRoot: string): Partial<SessionConfig> => ({
       ...config,
       presentationSurface: "ling_desktop",
       genUiOutputRoot,
     });
     const directoryOf = (value: ReturnType<typeof createTestAgentRuntime>) =>
-      resolveGenUiOutputDirectory(value as unknown as AgentRuntimeInternal)!;
+      resolveGenUiOutputDirectory(value as unknown as SessionContext)!;
     const noLongerDesktop =
       "The Ling Desktop Context above no longer applies: this session is not shown in Ling Desktop.";
     // 不用 MCS：环境公告留在 user 侧，system 消息只有前缀。
@@ -2475,7 +2463,7 @@ describe("runtime context announcements", () => {
     cold.setWorkingDirectory("/outside");
     await cold.executeTurn("resume here");
     expect(contextEntries(cold)).toEqual(contextEntries(runtime));
-    const internal = cold as unknown as AgentRuntimeInternal;
+    const internal = cold as unknown as SessionContext;
     internal.messageHistory.replaceMessages(
       internal.messageHistory
         .toRuntimeEntries()
@@ -2636,7 +2624,7 @@ describe("runtime context announcements", () => {
   it("republishes a full block for legacy metadata and does not leak snapshot metadata on MCS downgrade", async () => {
     runtime = createRuntime({ now, contextSourcePort: environmentPort() }, config);
     await runtime.executeTurn("first");
-    const internal = runtime as unknown as AgentRuntimeInternal;
+    const internal = runtime as unknown as SessionContext;
     const legacy = internal.messageHistory.toRuntimeEntries();
     for (const entry of legacy) {
       if (entry.metadata?.source === "environment") delete entry.metadata.environment;

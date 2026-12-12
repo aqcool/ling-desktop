@@ -166,10 +166,13 @@ export function ProjectEditor({
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
-    return () => {
-      alive.current = false;
+    const invalidate = () => {
       epoch.current++;
       saveFlight.current?.cancelTrust?.();
+    };
+    return () => {
+      alive.current = false;
+      invalidate();
     };
   }, []);
   useEffect(() => {

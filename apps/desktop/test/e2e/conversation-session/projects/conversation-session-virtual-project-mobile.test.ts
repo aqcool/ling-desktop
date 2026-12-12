@@ -664,52 +664,8 @@ describe("虚拟项目手机 shared-host 导航", () => {
               buffer: Buffer.from("mobile draft attachment"),
             });
         }
-        const edit = page.getByTestId("composer-edit-project");
-        await edit.waitFor();
         await page.locator('[data-branch-switcher-primary-icon="true"]').waitFor();
-        const placement = await edit.evaluate((button) => {
-          const branch = button.parentElement!.querySelector(
-            '[data-branch-switcher-primary-icon="true"]',
-          )!.parentElement!;
-          return {
-            branchRight: branch.getBoundingClientRect().right,
-            editLeft: button.getBoundingClientRect().left,
-          };
-        });
-        expect(placement.editLeft).toBeGreaterThanOrEqual(placement.branchRight);
-        const beforeEdit = await readDraft();
-        const draftText = await page.getByTestId(TID_V4_COMPOSER_INPUT).textContent();
-        await page.screenshot({
-          path: join(process.env.LING_E2E_ARTIFACT_DIR!, `VP13-composer-edit-${theme}.png`),
-          animations: "disabled",
-        });
-        const editBounds = await edit.boundingBox();
-        expect(editBounds!.x + editBounds!.width).toBeLessThanOrEqual(390);
-        await edit.tap();
-        const name = page.getByTestId("virtual-project-name");
-        expect(await name.inputValue()).toBe("E2E_VP13_PROJECT");
-        await page.screenshot({
-          path: join(process.env.LING_E2E_ARTIFACT_DIR!, `VP13-project-editor-${theme}.png`),
-          animations: "disabled",
-        });
-        await name.fill("E2E_MOBILE_EDIT_CANCELLED");
-        await page.getByRole("button", { name: /^(取消|Cancel)$/ }).tap();
-        await name.waitFor({ state: "hidden" });
-        expect(await trigger.textContent()).toContain("E2E_VP13_PROJECT");
-        if (theme === "zai-light") {
-          await edit.tap();
-          await name.fill("E2E_VP13_EDITED");
-          await page.getByTestId("virtual-project-save").tap();
-          await name.waitFor({ state: "hidden" });
-          expect(await trigger.textContent()).toContain("E2E_VP13_EDITED");
-          await $('[data-project-name="E2E_VP13_EDITED"]').waitForDisplayed();
-          await edit.tap();
-          await name.fill("E2E_VP13_PROJECT");
-          await page.getByTestId("virtual-project-save").tap();
-          await name.waitFor({ state: "hidden" });
-        }
-        expect(await readDraft()).toEqual(beforeEdit);
-        expect(await page.getByTestId(TID_V4_COMPOSER_INPUT).textContent()).toBe(draftText);
+        expect(await page.getByTestId("composer-edit-project").count()).toBe(0);
         await trigger.tap();
         const menu = page.getByTestId("composer-project-menu");
         await menu.locator('[data-project-name="E2E_VP13_PROJECT"] .lucide-folders').waitFor();

@@ -8,7 +8,7 @@ import type { MessageId, MessageWithParts, SessionId, TraceContext } from "../de
 import type { BackgroundResultOriginMeta, ToolStateCompleted } from "@ling/contracts";
 import { createRuntimeCommandId, type TaskNotificationRuntimeCommand } from "../command-queue.js";
 import { runtimeInputMetadata } from "../../agent/runtime-input-presentation.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { SealBackgroundTaskNotificationsInput } from "../types.js";
 import { shouldSuppressSealedSubagentBashNotification } from "../../runtime-task/notification-policy.js";
 import { joinTaskNotificationBatch } from "../../runtime-task/notification.js";
@@ -23,7 +23,7 @@ import { isSubagentDispatchToolName } from "../../tool/compat.js";
 import { isBackgroundSubagentStallReminderCurrent } from "../../subagent/background-stall.js";
 
 export function enqueueBackgroundTaskNotification(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   notification: {
     originMeta?: BackgroundResultOriginMeta;
     taskId?: string;
@@ -99,7 +99,7 @@ export function enqueueBackgroundTaskNotification(
 }
 
 export function sealBackgroundTaskNotifications(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: SealBackgroundTaskNotificationsInput,
 ): void {
   if (this.config.taskType !== "subagent_child") return;
@@ -114,7 +114,7 @@ export function sealBackgroundTaskNotifications(
 }
 
 export async function persistBackgroundTaskNotificationCommand(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   command: TaskNotificationRuntimeCommand,
 ): Promise<MessageId> {
   const persisted = await persistBackgroundTaskNotificationBatch.call(this, [command], true);
@@ -149,7 +149,6 @@ function resolveBackgroundTaskNotificationSource(
 export function resolveBackgroundTaskNotificationOriginMeta(
   commands: readonly [TaskNotificationRuntimeCommand, ...TaskNotificationRuntimeCommand[]],
 ): BackgroundResultOriginMeta | undefined {
-  // 单条：originMeta 整体透传，workflowNotification 载荷免费搭车（manifest 渲染的唯一数据源）。
   if (commands.length === 1) return commands[0].originMeta;
 
   const originMetas: BackgroundResultOriginMeta[] = [];
@@ -169,12 +168,6 @@ export function resolveBackgroundTaskNotificationOriginMeta(
     " · ",
   );
 
-  // 多 notification 共用一个 turn 后若直接丢弃 originMeta，后台结果会退化为
-  // 普通 assistant 渲染。这里复用首个任务的展示锚点并只合成 title，不引入 batch schema。
-  //
-  // workflowNotification 载荷**刻意不合成**：manifest 是「一轮 ↔ 一张」的对应，批量下这条关系不成立——谎报第一条的
-  // 载荷比整轮退化成裸标题行更坏。只保留 {backgroundSource, title, workId} 三个基字段，
-  // 整轮据此退回现状标题行。
   return {
     backgroundSource: representative.backgroundSource,
     title,
@@ -184,13 +177,6 @@ export function resolveBackgroundTaskNotificationOriginMeta(
 
 const TASK_NOTIFICATION_OPEN = "<task-notification>";
 
-/**
- * 标准 `<task-notification>` 排在前面，无进展提醒、workflow 运行中通知等其它正文排在后面（各自保持
- * 原有顺序）。修复原因：App 与 V4 产品投影只在整段输入以 `<task-notification>` 开头时才逐条解析
- * 终态；合批的第一条若是提醒，同批其它 Agent 的终态就不会更新到它们的工具行。
- * 展示用的 originMeta（标题顺序、代表任务的 workId）按同一顺序取，标题不会以「no progress」开头、
- * 而正文却先是终态。
- */
 function orderTaskNotificationsForParsing(
   commands: readonly [TaskNotificationRuntimeCommand, ...TaskNotificationRuntimeCommand[]],
 ): [TaskNotificationRuntimeCommand, ...TaskNotificationRuntimeCommand[]] {
@@ -203,7 +189,7 @@ function orderTaskNotificationsForParsing(
 }
 
 export async function persistBackgroundTaskNotificationBatch(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   commands: readonly [TaskNotificationRuntimeCommand, ...TaskNotificationRuntimeCommand[]],
   midTurn = false,
 ): Promise<PersistedBackgroundTaskNotificationBatch> {
@@ -214,9 +200,6 @@ export async function persistBackgroundTaskNotificationBatch(
   const texts = ordered.map((command) => command.text);
   // 这一轮的输入文本仍以 "\n\n" 相连，App 据此逐条解析任务卡片。
   const text = joinTaskNotificationBatch(texts);
-  // 修复原因：整批原来存成一个连接字符串，投影时再按 <task-notification> 开头猜每条的边界；
-  // workflow 运行中通知不以它开头，会被并进前一条通知的包装。空闲整批的每条通知改为同一条消息的
-  // 一个文本块，模型看到的和冷恢复读回的都按块包装，边界不靠猜。轮中通知每条单独入队，不成批。
   const blocks = !midTurn && texts.length > 1 ? texts : undefined;
   await this.ensureContextInitialized(firstCommand.traceContext);
   const messageID = createMessageId();
@@ -273,7 +256,7 @@ export async function persistBackgroundTaskNotificationBatch(
 const backgroundNotificationAdmissions = new WeakMap<object, Map<string, Promise<unknown>>>();
 
 function rememberBackgroundNotificationAdmission(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   commandId: string,
   admission: Promise<unknown>,
 ): void {
@@ -295,7 +278,7 @@ function rememberBackgroundNotificationAdmission(
  * 结算算作常驻阻塞工作，完成前不会误判空闲。
  */
 function settleDroppedBackgroundNotification(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   command: TaskNotificationRuntimeCommand,
   reason: string,
 ): void {
@@ -329,7 +312,7 @@ function settleDroppedBackgroundNotification(
 }
 
 export function shouldSuppressTaskNotificationRuntimeCommand(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   command: TaskNotificationRuntimeCommand,
 ): boolean {
   const registryTask = command.taskId ? this.runtimeTaskRegistry.get(command.taskId) : undefined;
@@ -457,7 +440,7 @@ function previousRuntimeBackgroundLaunch(
  * 恢复本身不开新轮，打开旧会话不消耗 token，也不在内存仍紧张时立刻重新派发。
  */
 export async function collectPreviousRuntimeAgentInterruptions(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   messages: readonly MessageWithParts[],
   runtimeStartedAt: number = performance.timeOrigin,
 ): Promise<string | undefined> {

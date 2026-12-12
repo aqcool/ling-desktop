@@ -221,6 +221,8 @@ export function NodeReplToolCallBlock(context: ToolCallBlockRenderContext) {
     ),
     [summary.detail, summary.status, summary.title],
   );
+  const contextOnOpenCodeViewer = context.onOpenCodeViewer;
+  const contextIsRunning = context.isRunning;
   const renderContent = useCallback(
     () => (
       // ToolLayout 已提供展开间距，Node REPL 再叠加横向 padding 会让 BUA
@@ -257,7 +259,7 @@ export function NodeReplToolCallBlock(context: ToolCallBlockRenderContext) {
               wrapLabel={wrapLinesLabel}
             />
           </div>
-        ) : !context.isRunning && model.images.length === 0 ? (
+        ) : !contextIsRunning && model.images.length === 0 ? (
           <p className="text-ui-base text-foreground-subtle">{noResultLabel}</p>
         ) : null}
 
@@ -268,14 +270,14 @@ export function NodeReplToolCallBlock(context: ToolCallBlockRenderContext) {
         {model.persistedResult && fullResultLabel ? (
           <div className="flex flex-wrap items-center gap-2 text-ui-base text-foreground-subtle">
             <span>{fullResultLabel}</span>
-            {context.onOpenCodeViewer ? (
+            {contextOnOpenCodeViewer ? (
               <Button
                 type="button"
                 variant="link"
                 size="xs"
                 className="px-0"
                 onClick={() =>
-                  context.onOpenCodeViewer?.({
+                  contextOnOpenCodeViewer?.({
                     type: "file",
                     title: resultLabel,
                     path: model.persistedResult!.artifactPath,
@@ -343,8 +345,8 @@ export function NodeReplToolCallBlock(context: ToolCallBlockRenderContext) {
       </div>
     ),
     [
-      context.isRunning,
-      context.onOpenCodeViewer,
+      contextIsRunning,
+      contextOnOpenCodeViewer,
       copyDetailsLabel,
       copyResultLabel,
       detailContentLabel,

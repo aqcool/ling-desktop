@@ -6,7 +6,7 @@ import {
   type SessionEvent,
   type SessionModeChangedPayload,
 } from "@ling/contracts";
-import type { AgentRuntimeInternal } from "./internal.js";
+import type { SessionContext } from "./internal.js";
 import { buildExecutionStateEntry, readRuntimeExecutionState } from "./execution-state.js";
 import { getPendingSessionPersistence } from "./methods/events.js";
 import {
@@ -14,11 +14,11 @@ import {
   recoverPendingPermissionGrant,
 } from "./permission-grant-recovery.js";
 
-const appliedGrants = new WeakMap<AgentRuntimeInternal, Map<string, SessionEvent>>();
+const appliedGrants = new WeakMap<SessionContext, Map<string, SessionEvent>>();
 
 /** 完全访问只改当前任务；receipt 固定目标集合，发布失败后不能重新抓取后来队列。 */
 export async function grantPermissionMode(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   interactionId: string,
   mode: "guarded" | "yolo",
   signal?: AbortSignal,

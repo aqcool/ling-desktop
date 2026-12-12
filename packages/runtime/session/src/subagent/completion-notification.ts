@@ -9,7 +9,7 @@ import { formatTaskNotification } from "../runtime-task/notification.js";
 export type LocalAgentTaskNotificationStatus = "completed" | "failed" | "killed";
 
 const UNKNOWN_ERROR = "Unknown error";
-/** 结构化 error 的上限，与 workflow 行的 error 相同。 */
+
 const SUBAGENT_RESULT_ERROR_MAX_CHARS = 2_000;
 
 export interface LocalAgentTaskNotificationInput {
@@ -28,9 +28,7 @@ export interface LocalAgentTaskNotificationInput {
   usage?: ModelUsage;
 }
 
-export function formatLocalAgentTaskNotification(
-  input: LocalAgentTaskNotificationInput,
-): string {
+export function formatLocalAgentTaskNotification(input: LocalAgentTaskNotificationInput): string {
   return formatTaskNotification({
     agentId: input.agentId,
     description: input.description,

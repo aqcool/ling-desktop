@@ -18,8 +18,6 @@ import {
   type LingProtocolSessionRecord,
 } from "./server-types.js";
 import { createProviderRuntimeHeadersPort } from "./provider-runtime-headers.js";
-import { offPeakLifecycleNotificationSchema } from "@ling/shared";
-import { V4_NOTIFICATIONS } from "@ling/shared/ling-protocol-v4";
 
 export async function readWorkspacePresentation(
   context: LingProtocolAgentServerContext,
@@ -31,7 +29,7 @@ export async function readWorkspacePresentation(
     mode: "build" as const,
     slashCommands: await listProtocolSlashCommands({
       // 灰度门是 Host 判定的 workspace 级事实，目录装配读进程缓存。
-      dynamicWorkflowEnabled: context.appRuntimePreferences.dynamicWorkflowEnabled,
+
       env: context.deps.env,
       logger: context.logger,
       pluginPreparation: context.deps?.pluginPreparation,
@@ -87,11 +85,6 @@ export async function createWorkspaceLingApp(
     ...options,
     // Hook Trust 等对外字段用会话所属 workspace 的 key；受管 worktree 会话 = 项目 key。
     workspaceKey: workspace.workspaceKey,
-    onOffPeakLifecycleEvent: (event) =>
-      context.notify({
-        method: V4_NOTIFICATIONS.offPeakLifecycle,
-        params: offPeakLifecycleNotificationSchema.parse(event),
-      }),
     includeVisualize: true,
     platform: context.deps.platform,
     providerRuntimeHeadersPort,

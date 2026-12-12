@@ -236,9 +236,9 @@ describe("InMemorySessionEventStore · model_request 元数据瘦身", () => {
       querySource: "repl_main_thread",
       toolCount: 3,
     });
-    expect((open?.payload as { messages: unknown[] }).messages).toHaveLength(6);
+    expect((open?.payload as { messages: unknown[] })?.messages).toHaveLength(6);
     // live sink 拿到的是 append 返回值，必须仍含完整上下文（debug JSONL 依赖）。
-    expect((appended[1]?.payload as { messages: unknown[] }).messages).toHaveLength(4);
+    expect((appended[1]?.payload as { messages: unknown[] })?.messages).toHaveLength(4);
   });
 
   it("RET-011 时间兜底淘汰一次性 session 时同样瘦身", async () => {

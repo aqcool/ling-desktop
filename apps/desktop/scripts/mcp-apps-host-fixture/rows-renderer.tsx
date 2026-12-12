@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import type { ToolCallRow } from "@ling/shared/ling-protocol-v4";
 import { LingIntlProvider } from "../../../../packages/ui/src/i18n/IntlProvider.js";
 import { TabStoreProvider } from "../../../../packages/ui/src/store/TabStoreProvider.js";
-import { ConversationTimeline } from "../../../../packages/ui/src/v4/ConversationTimeline.js";
+import { ConversationTimeline } from "../../../../packages/ui/src/conversation/ConversationTimeline.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "../../../../packages/ui/src/lib/codePreviewSettings.js";
 import {
   PluginUiSessionProvider,

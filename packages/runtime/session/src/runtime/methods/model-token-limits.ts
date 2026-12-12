@@ -1,7 +1,7 @@
 import { DEFAULT_LING_MODEL_CONTEXT_BUDGET_STRATEGY as DEFAULT_BUDGET_STRATEGY } from "@ling/shared";
 import { traceContextToLogContext } from "../deps.js";
 import type { AutoCompactPolicyConfig, Model, TraceContext } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 const DEFAULT_NORMAL_REQUEST_MAX_OUTPUT_TOKENS = 32_000;
 
@@ -21,7 +21,7 @@ export function resolveNormalRequestMaxOutputTokens(input: {
  * 否则 compact 配置覆盖窗口时，触发阈值和摘要上限会按两套数计算。
  */
 export function resolveAutoCompactPolicyConfig(
-  runtime: Pick<AgentRuntimeInternal, "config">,
+  runtime: Pick<SessionContext, "config">,
   model: Model,
 ): AutoCompactPolicyConfig {
   return {

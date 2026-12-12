@@ -2,7 +2,7 @@
   "compilerOptions": {
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "customConditions": ["ling-source", "ling-desktop"],
+    "customConditions": ["ling-source"],
     "target": "ESNext",
     "types": ["node"],
     "allowImportingTsExtensions": true,

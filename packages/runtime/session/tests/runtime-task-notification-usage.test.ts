@@ -7,7 +7,7 @@ import {
   type ModelInputMessage,
 } from "@ling/contracts";
 import type { RuntimeMessageEntry } from "../src/agent/message-history.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import { buildProviderRequestMessages } from "../src/runtime/helpers/provider-request-messages.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
@@ -28,7 +28,7 @@ describe("new-turn task notification context usage", () => {
         {
           eventStore: createTestSessionEventStore(),
         },
-      ) as unknown as AgentRuntimeInternal;
+      ) as unknown as SessionContext;
       runtime.latestContextBuildResult = {
         sections: [
           {
@@ -123,7 +123,7 @@ describe("new-turn task notification context usage", () => {
         },
       );
       await runtime.executeTurn("launch background work");
-      (runtime as unknown as AgentRuntimeInternal).enqueueBackgroundTaskNotification({
+      (runtime as unknown as SessionContext).enqueueBackgroundTaskNotification({
         text: notificationBody,
         traceContext: createRootTraceContext({ sessionId }),
       });

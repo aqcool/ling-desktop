@@ -13,7 +13,7 @@ import {
 import { createSqliteSessionStore } from "../../adapters/src/storage/session-store/sqlite-session-store.js";
 import { MessageHistoryImpl } from "../src/agent/message-history.js";
 import { hydrateMessageHistoryFromSession } from "../src/agent/session-history-hydrator.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import { forkStableConversationAtMessage } from "../src/runtime/methods/session-fork.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
@@ -82,7 +82,7 @@ async function fixture() {
       },
     );
     runtimes.push(runtime);
-    return { runtime, internal: runtime as unknown as AgentRuntimeInternal };
+    return { runtime, internal: runtime as unknown as SessionContext };
   };
   return {
     ...makeRuntime(),
@@ -104,7 +104,7 @@ async function fixture() {
   };
 }
 
-function announcements(internal: AgentRuntimeInternal) {
+function announcements(internal: SessionContext) {
   return internal.messageHistory
     .toRuntimeEntries()
     .filter((e) => e.metadata?.toolSearchAnnouncement);

@@ -56,10 +56,10 @@ export function StickyGroupHeader({
   const { intl } = useLingIntl();
   const taskCount = node.tasks.length;
   // 系统分组（cron / 闲时）标题按语言环境本地化展示，与 GroupItem 保持一致。
-  const displayTitle = getTaskGroupDisplayTitle(node.group, {
-    cron: intl.formatMessage({ id: "taskGroup.cronGroupName" }),
-    offPeak: intl.formatMessage({ id: "offPeak.sidebar.groupTitle" }),
-  });
+  const displayTitle = getTaskGroupDisplayTitle(
+    node.group,
+    intl.formatMessage({ id: "taskGroup.legacy" }),
+  );
   // sticky header 的右键菜单要和 GroupItem 一样裁剪系统分组的“解散”项，
   // 否则 cron/闲时组滚动吸顶时可被误解散。系统分组一律不提供解散入口。
   const isSystemGroup =

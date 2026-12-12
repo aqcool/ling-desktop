@@ -82,12 +82,6 @@ export function mirrorSubagentToolEvent(
   });
 }
 
-/**
- * 只镜像交互事件（PermissionRequested / Resolved / Denied），不镜像工具活动。
- * 供 class 外构造的子 runtime（dwf actor）使用：它们的工具活动有自己的呈现面（run 卡片 /
- * 子会话 transcript），父 timeline 不该出现；但确认窗只从父会话的实时投影生成，交互必须过来
- * （docs/dynamic-workflow/launch.md「Permissions inside a run」）。
- */
 export function mirrorSubagentInteractionEvent(
   event: SessionEvent,
   context: SubagentInteractionOriginContext,

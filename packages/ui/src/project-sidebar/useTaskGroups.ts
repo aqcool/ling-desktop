@@ -41,8 +41,11 @@ export function useTaskGroups(tree: ProjectTree) {
     const subscription = services.broadcastService.onMessage((event) => {
       if (event.channel === "state:task-groups") void refresh();
     });
-    return () => {
+    const invalidate = () => {
       serial.current++;
+    };
+    return () => {
+      invalidate();
       subscription.dispose();
     };
   }, [services.broadcastService, refresh]);

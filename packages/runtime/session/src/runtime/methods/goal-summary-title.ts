@@ -1,6 +1,6 @@
 import { traceContextToLogContext } from "../deps.js";
 import type { TraceContext } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import {
   GOAL_SUMMARY_TITLE_QUERY_SOURCE,
   generateTitleCandidate,
@@ -10,7 +10,7 @@ import {
 const FALLBACK_GOAL_SUMMARY_TITLE_MAX_CHARS = 100;
 
 export function maybeStartGoalSummaryTitleGeneration(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: string,
   targetID: string,
   options?: { traceContext?: TraceContext },
@@ -64,7 +64,7 @@ export function maybeStartGoalSummaryTitleGeneration(
 }
 
 function logGoalSummaryFallbackFailure(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   error: unknown,
   targetID: string,
   traceContext: TraceContext,
@@ -80,7 +80,7 @@ function logGoalSummaryFallbackFailure(
 }
 
 export async function persistGeneratedGoalSummaryTitle(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: {
     targetID: string;
     title: string;
@@ -149,7 +149,7 @@ export async function persistGeneratedGoalSummaryTitle(
 }
 
 export async function persistFallbackGoalSummaryTitle(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: {
     objective: string;
     reason: string;
@@ -222,7 +222,7 @@ export async function persistFallbackGoalSummaryTitle(
 }
 
 function shouldAttemptGoalSummaryTitleGeneration(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: string,
   targetID: string,
 ): boolean {
@@ -236,7 +236,7 @@ function shouldAttemptGoalSummaryTitleGeneration(
 }
 
 async function generateAndPersistGoalSummaryTitle(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: string,
   targetID: string,
   traceContext: TraceContext,

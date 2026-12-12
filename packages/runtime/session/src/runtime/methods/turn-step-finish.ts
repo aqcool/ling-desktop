@@ -2,12 +2,12 @@ import { committedToolSearchDelivery } from "./turn-output-token-continuation.js
 import { createPartId } from "../deps.js";
 import type { MessageId, TraceContext } from "../deps.js";
 import { toTokenUsageInfo } from "../helpers/index.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { RuntimeModelTextResult } from "../types.js";
 import type { RegularTurnLoopState } from "./turn-loop-state.js";
 
 export async function persistToolModelStepFinish(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
   options: {
     assistantCreatedAt: number;

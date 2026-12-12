@@ -12,7 +12,7 @@ import {
   type RuntimeMessageEntry,
 } from "../../agent/message-history.js";
 import { traceContextToLogContext, type Model, type TraceContext } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { querySourceForTask } from "../methods/turn-model-step-usage.js";
 
 type ModelIdentity = Pick<Model, "providerId" | "modelId">;
@@ -22,8 +22,7 @@ export interface PromptSnapshot {
   system: ModelInputMessage[];
 }
 
-/** 只有带 session store 的主会话使用快照；子 agent 与工作流 actor 不用。 */
-export function usesPromptSnapshot(runtime: AgentRuntimeInternal): boolean {
+export function usesPromptSnapshot(runtime: SessionContext): boolean {
   return (
     Boolean(runtime.sessionStore) && querySourceForTask(runtime.config.taskType) === "main_turn"
   );
@@ -31,7 +30,7 @@ export function usesPromptSnapshot(runtime: AgentRuntimeInternal): boolean {
 
 /** 请求模型与快照模型相同（只比较 provider 与 model id）时返回快照。 */
 export function promptSnapshotFor(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   model: ModelIdentity | undefined,
 ): PromptSnapshot | undefined {
   const snapshot = runtime.promptSnapshot;
@@ -43,7 +42,7 @@ export function promptSnapshotFor(
 
 /** 恢复会话时读取快照；读取失败或数据无效都按没有快照处理，不阻断恢复。 */
 export async function loadPromptSnapshot(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   traceContext: TraceContext,
 ): Promise<void> {
   runtime.promptSnapshot = undefined;
@@ -68,7 +67,7 @@ export async function loadPromptSnapshot(
  * 按本次请求的前缀记录 system。
  */
 export async function recordPromptSnapshot(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: {
     model: ModelIdentity;
     modelSelectionScope?: "execution";
@@ -88,7 +87,7 @@ export async function recordPromptSnapshot(
 
 /** compaction 成功后清掉快照；返回之前是否有快照（有则调用方要重建前缀）。 */
 export async function clearPromptSnapshot(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   traceContext: TraceContext,
 ): Promise<boolean> {
   if (!usesPromptSnapshot(runtime)) return false;
@@ -103,8 +102,8 @@ export async function clearPromptSnapshot(
 
 /** fork 时复制到 child 会话的 entry；没有快照时不复制。 */
 export function buildForkedPromptSnapshotEntry(
-  runtime: AgentRuntimeInternal,
-  childSessionId: AgentRuntimeInternal["sessionId"],
+  runtime: SessionContext,
+  childSessionId: SessionContext["sessionId"],
 ) {
   const snapshot = runtime.promptSnapshot;
   if (!snapshot || !usesPromptSnapshot(runtime)) return undefined;
@@ -117,15 +116,15 @@ export function buildForkedPromptSnapshotEntry(
  * 自己记录；中断则会留下一个没有消息的 child。
  */
 export async function copyPromptSnapshotToFork(
-  runtime: AgentRuntimeInternal,
-  childSessionId: AgentRuntimeInternal["sessionId"],
+  runtime: SessionContext,
+  childSessionId: SessionContext["sessionId"],
   traceContext: TraceContext,
 ): Promise<void> {
   const entry = buildForkedPromptSnapshotEntry(runtime, childSessionId);
   if (entry) await saveEntry(runtime, entry, traceContext);
 }
 
-function isSessionModel(runtime: AgentRuntimeInternal, model: ModelIdentity): boolean {
+function isSessionModel(runtime: SessionContext, model: ModelIdentity): boolean {
   const selection = runtime.getSessionModelSelection();
   return selection?.providerId === model.providerId && selection.modelId === model.modelId;
 }
@@ -147,7 +146,7 @@ function leadingSystemMessages(entries: readonly RuntimeMessageEntry[]): ModelIn
 }
 
 async function savePromptSnapshotEntry(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   data: PromptSnapshot | { cleared: true },
   traceContext: TraceContext,
 ): Promise<void> {
@@ -156,7 +155,7 @@ async function savePromptSnapshotEntry(
 
 /** 快照行写入失败只记 warning，不中断调用方。 */
 async function saveEntry(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   entry: ReturnType<typeof promptSnapshotEntry>,
   traceContext: TraceContext,
 ): Promise<void> {
@@ -172,7 +171,7 @@ async function saveEntry(
 }
 
 function promptSnapshotEntry(
-  sessionId: AgentRuntimeInternal["sessionId"],
+  sessionId: SessionContext["sessionId"],
   data: PromptSnapshot | { cleared: true },
 ) {
   const timestamp = Date.now();

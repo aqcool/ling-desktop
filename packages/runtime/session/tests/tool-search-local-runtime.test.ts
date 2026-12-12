@@ -18,7 +18,7 @@ import { createTestSessionEventStore } from "./test-event-store.js";
 import { createToolRegistry } from "../src/tool/registry.js";
 import { toolSearchToolEntry } from "../src/tool/handlers/tool-search.js";
 import { createInMemoryHookRunner } from "../src/hooks/index.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import { forkStableConversationAtMessage } from "../src/runtime/methods/session-fork.js";
 import { MessageHistoryImpl } from "../src/agent/message-history.js";
 import { hydrateMessageHistoryFromSession } from "../src/agent/session-history-hydrator.js";
@@ -219,7 +219,7 @@ it.each(["off", "on"] as const)(
           });
       }
       const liveHistory = (
-        runtime as unknown as AgentRuntimeInternal
+        runtime as unknown as SessionContext
       ).messageHistory.toRuntimeEntries();
       expect(
         liveHistory
@@ -246,7 +246,7 @@ it.each(["off", "on"] as const)(
           },
         });
       const forkedId = createSessionId("local-search-fork");
-      await forkStableConversationAtMessage.call(runtime as unknown as AgentRuntimeInternal, {
+      await forkStableConversationAtMessage.call(runtime as unknown as SessionContext, {
         forkedSessionId: forkedId,
         sourceCommandId: "fork-local",
         goalBoundary: { kind: "none" },
@@ -291,7 +291,7 @@ it.each(["off", "on"] as const)(
         expect(request.tools?.some((t) => t.name === "DeferredToolCall")).toBe(mode === "local");
         expect(handler).toHaveBeenCalledTimes(1);
         if (mode === "local") {
-          const internal = cold as unknown as AgentRuntimeInternal;
+          const internal = cold as unknown as SessionContext;
           expect(
             internal.messageHistory
               .toRuntimeEntries()
@@ -306,7 +306,7 @@ it.each(["off", "on"] as const)(
       }
       const compacted = makeRuntime("local", forkedId);
       await compacted.resumeFromStore();
-      await (compacted as unknown as AgentRuntimeInternal).compactActiveConversation(
+      await (compacted as unknown as SessionContext).compactActiveConversation(
         undefined,
         createRootTraceContext({ sessionId: forkedId }),
         [],
@@ -330,7 +330,7 @@ it.each(["off", "on"] as const)(
       ).toBeUndefined();
       const compactedRows = await store.messages({ sessionID: forkedId });
       const promotedForkId = createSessionId("local-promoted-fork");
-      await forkStableConversationAtMessage.call(coldCompacted as unknown as AgentRuntimeInternal, {
+      await forkStableConversationAtMessage.call(coldCompacted as unknown as SessionContext, {
         forkedSessionId: promotedForkId,
         sourceCommandId: "fork-promoted",
         goalBoundary: { kind: "none" },
@@ -377,7 +377,7 @@ it.each(["off", "on"] as const)(
         const restored = makeRuntime("local");
         await restored.resumeFromStore();
         const history = (
-          restored as unknown as AgentRuntimeInternal
+          restored as unknown as SessionContext
         ).messageHistory.toRuntimeEntries();
         expect(
           history

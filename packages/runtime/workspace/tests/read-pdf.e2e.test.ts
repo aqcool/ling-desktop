@@ -24,7 +24,7 @@ import {
   type ImageProcessorPort,
   type PdfDocumentPort,
 } from "@ling/contracts";
-import { AgentRuntime } from "@ling/session-runtime";
+import { SessionCoordinator } from "@ling/session-runtime";
 
 const CHAT_MODEL = {
   providerId: createModelProviderId("pdf-capture"),
@@ -50,13 +50,13 @@ describe("Read PDF provider and cold-resume E2E", () => {
     const liveStore = await createSqliteSessionStore({ dbPath: databasePath });
     let liveStoreClosed = false;
     let resumedStore: Awaited<ReturnType<typeof createSqliteSessionStore>> | undefined;
-    let liveRuntime: AgentRuntime | undefined;
-    let resumedRuntime: AgentRuntime | undefined;
+    let liveRuntime: SessionCoordinator | undefined;
+    let resumedRuntime: SessionCoordinator | undefined;
 
     const createRuntime = (
       sessionStore: Awaited<ReturnType<typeof createSqliteSessionStore>>,
-    ): AgentRuntime =>
-      new AgentRuntime(
+    ): SessionCoordinator =>
+      new SessionCoordinator(
         sessionId,
         {
           mode: "yolo",
@@ -122,7 +122,7 @@ describe.skipIf(!popplerAvailable)("Read PDF Poppler E2E", () => {
       const sessionId = createSessionId("read-pdf-e2e");
       const turnId = createTurnId("read-pdf-e2e");
       const traceContext = createRootTraceContext({ sessionId, turnId });
-      const runtime = new AgentRuntime(
+      const runtime = new SessionCoordinator(
         sessionId,
         {
           mode: "yolo",

@@ -1,9 +1,9 @@
 import type { BackgroundBashOutputResult } from "@ling/shared";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 /** 执行记录按启动时 sessionId 验证归属，祖先 runtime 也不能读到其他会话的 workId。 */
 export async function readBackgroundBashOutput(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   workId: string,
   sessionId = this.sessionId as string,
 ): Promise<BackgroundBashOutputResult> {

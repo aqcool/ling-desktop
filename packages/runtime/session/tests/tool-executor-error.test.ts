@@ -64,7 +64,7 @@ describe("tool executor error projection", () => {
           providerId: "old-provider",
           modelId: "old-model",
         },
-        name: "AiSdkModelAdapterError",
+        name: "PiModelAdapterError",
       },
     );
     const turnError = createTurnFailureError(providerError, undefined, "Turn execution failed");
@@ -89,7 +89,7 @@ describe("tool executor error projection", () => {
           providerId: "old-provider",
           modelId: "old-model",
         },
-        name: "AiSdkModelAdapterError",
+        name: "PiModelAdapterError",
       },
     );
     const subagentError = createCoreError(

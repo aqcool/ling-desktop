@@ -71,7 +71,7 @@ function safeDownloadBaseName(item: ImagePreviewDialogItem) {
     (item.filename || item.alt)
       .trim()
       .replace(/\.[a-z0-9]+$/iu, "")
-      .replace(/[<>:"/\\|?*\u0000-\u001f]/gu, "-")
+      .replace(/[<>:"/\\|?*]|[^\x20-\u{10ffff}]/gu, "-")
       .slice(0, 80) || "image"
   );
 }

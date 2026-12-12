@@ -45,10 +45,6 @@ it("preserves the complete native wire trajectory through ready, delivery, remov
       close() {},
     },
     respond: async (request, index) => {
-      const options = {
-        providerKind: "anthropic" as const,
-        toolSearchEnabled: request.toolSearchEnabled,
-      };
       await expect(
         wireResult({
           model: provider("claude-opus-5-5"),

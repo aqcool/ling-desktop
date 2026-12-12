@@ -71,7 +71,6 @@ import {
   type ReconnectRemoteWorkspaceOptions,
   type SshReconnectCredentials,
 } from "@/root/reconnectRemoteWorkspaceHistoryEntry.js";
-import { useRemoteConnectionEntryVisibility } from "@/hooks/useRemoteConnectionEntryVisibility.js";
 import { createRemoteWorkspaceController } from "@/remote/remoteWorkspaceController.js";
 import type { RemoteWorkspaceController } from "@/remote/remoteWorkspaceController.js";
 import { buildRemoteTargetFromProfile } from "@/lib/remoteConnectionWizard.js";
@@ -882,7 +881,7 @@ export async function selectRemoteWorkspaceProjectFromDialog({
   }
 
   // 断连 tab 以前会在 provider/session 绑定完成前先被 activateTabByPath 激活，
-  // V4PaneConversationProvider 此时只能得到 remote-waiting，因 rpcReady=false 返回 null，
+  // PaneConversationProvider 此时只能得到 remote-waiting，因 rpcReady=false 返回 null，
   // 右侧便会先空白，等后续 addTab 写回 remoteSessionId 后才出现新建对话。
   // 断连 tab 与首次连接统一等到服务绑定完成后再由 addTab 原子激活，避免暴露半连接 workspace。
 
@@ -1058,7 +1057,7 @@ export function useRemoteWorkspaceHistory({
   platform,
   supportsSettings,
   isDesktop = false,
-  allowRemoteWorkspace = true,
+  allowRemoteWorkspace: canUseRemoteWorkspace = true,
   ensureConversationWorkspaceOnRestore = false,
   deferInactiveWorkspaceRestore = false,
   unavailableWorkspacePath,
@@ -1102,9 +1101,6 @@ export function useRemoteWorkspaceHistory({
   }) => void;
   manuallyOpeningWorkspaceTabId?: string;
 }) {
-  const showRemoteConnectionEntry = useRemoteConnectionEntryVisibility();
-  const canUseRemoteWorkspace = allowRemoteWorkspace && showRemoteConnectionEntry;
-  const allowRemoteWorkspaceRestore = canUseRemoteWorkspace;
   const [remoteWorkspaceSessions, setRemoteWorkspaceSessions] = useState<
     RemoteWorkspaceSessionEntry[]
   >([]);
@@ -1144,21 +1140,14 @@ export function useRemoteWorkspaceHistory({
   // R3 只允许每个 stable workspace 在本次 Renderer 生命周期尝试一次；同时复用旧 ref hook slot，
   // 避免 Fast Refresh 把后续 useState 落到历史 useRef 位置。不能按 Source 去重，否则 active-first
   // 首帧只恢复一个 tab 时，会永久漏掉稍后进入 TabStore 的同 Source sibling。
-  const remoteStartupReconnectRefreshCompatibilityRef = useRef<
-    Set<string> | RemoteWorkspaceReconnectRendererState
-  >(new Set());
-  const remoteWorkspaceReconnectRendererState =
-    remoteStartupReconnectRefreshCompatibilityRef.current instanceof Set
-      ? {
-          attemptedWorkspaceKeys: remoteStartupReconnectRefreshCompatibilityRef.current,
-          currentRendererDisconnectedSourceServerIds: new Set<string>(),
-          pendingTerminallyDisconnectedSourceServerIds: new Set<string>(),
-          observedOnlineSourceServerIds: new Set<string>(),
-        }
-      : remoteStartupReconnectRefreshCompatibilityRef.current;
-  // 复用历史 ref hook slot，避免新增 useRef 破坏 Fast Refresh 的 Hook 顺序；扩展出的状态
-  // 只属于当前 Renderer 生命周期，不会把 failed history 持久化成自动恢复资格。
-  remoteStartupReconnectRefreshCompatibilityRef.current = remoteWorkspaceReconnectRendererState;
+  const [remoteWorkspaceReconnectRendererState] = useState<RemoteWorkspaceReconnectRendererState>(
+    () => ({
+      attemptedWorkspaceKeys: new Set<string>(),
+      currentRendererDisconnectedSourceServerIds: new Set<string>(),
+      pendingTerminallyDisconnectedSourceServerIds: new Set<string>(),
+      observedOnlineSourceServerIds: new Set<string>(),
+    }),
+  );
   const {
     logsByWorkspaceKey: reconnectingRemoteWorkspaceLogsByWorkspaceKey,
     resetLogsForWorkspaceKey,
@@ -1733,6 +1722,7 @@ export function useRemoteWorkspaceHistory({
     services.sourceServerManagementService,
     syncPersistedWorkspaceSession,
     tabStoreApi,
+    remoteWorkspaceReconnectRendererState,
   ]);
 
   const restorePersistedSession = useCallback(
@@ -1758,7 +1748,7 @@ export function useRemoteWorkspaceHistory({
       const workspaceRestore = restorePersistedRemoteWorkspaceSessions({
         settings,
         tabStoreApi,
-        allowRemoteWorkspaceRestore,
+        allowRemoteWorkspaceRestore: canUseRemoteWorkspace,
         unavailableWorkspacePath,
         conversationWorkspacePath,
         remoteConversationWorkspaceBySourceServerId:
@@ -1775,7 +1765,7 @@ export function useRemoteWorkspaceHistory({
       };
     },
     [
-      allowRemoteWorkspaceRestore,
+      canUseRemoteWorkspace,
       deferInactiveWorkspaceRestore,
       ensureConversationWorkspaceOnRestore,
       services.fileService,
@@ -2216,7 +2206,12 @@ export function useRemoteWorkspaceHistory({
         );
       }
     },
-    [commitRemoteWorkspaceSessionMutation, intl, tabStoreApi],
+    [
+      remoteWorkspaceReconnectRendererState,
+      commitRemoteWorkspaceSessionMutation,
+      intl,
+      tabStoreApi,
+    ],
   );
 
   const handleRemoteWorkspaceSessionReconnected = useCallback(

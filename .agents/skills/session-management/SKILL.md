@@ -14,10 +14,11 @@ description: 修改 Ling 会话管理（左侧任务列表、tasks-index.sqlite�
 **会话事实归 CLI，组织态归 Host；每个字段只有一个写者。**
 
 ```text
-CLI  db.sqlite      存在性(软删除 time_deleted)、title+title_source、time_created/updated、last_outcome、正文、goal、fork、trace
+CLI  catalog.sqlite      存在性(软删除 time_deleted)、title+title_source、time_created/updated、last_outcome、goal、命令账本、trace
+Pi   JSONL          本地与远端会话正文、工具结果、压缩和分支。SQLite 只记会话级摘要和附件引用，开发版会话目录库 catalog.sqlite 不含 message/part 表。
 Host tasks-index    project_id、pinned、archived、unread_at(+CAS)、sort_order、projects/roots/hosts、定时/闲时；控制端另存跨设备分组成员与顺序
                     cli_* 列 = CLI 事实的只读镜像，唯一写者 taskIndexSyncer
-禁止：CLI 写 app 库；Host 写 db.sqlite；Host 对任何 cli_* 列写 Date.now() 或从 snapshot 推导的值
+禁止：CLI 写 app 库；Host 写 catalog.sqlite；Host 对任何 cli_* 列写 Date.now() 或从 snapshot 推导的值
 ```
 
 ### 为什么
@@ -47,7 +48,7 @@ Host tasks-index    project_id、pinned、archived、unread_at(+CAS)、sort_orde
 | I12 | queue / snapshot key 统一使用 workspaceKey；桌面 continuous 与 Web replayable 分开验证                                                                        | Web 串会话                                                          |
 | I13 | Host 组织态只存在原列，不做副本；旧列 `deleted` / `title_overridden` 是「待交接给 CLI 的意图」，每次启动全表对账，不能只补 NULL                                             | 降级期删除 / 重命名在再升级后丢失                                   |
 | I14 | sessions-index snapshot 缺席不等于删除；删除只能来自 `session.removed` 或 `sessionsIndex/reconcile` 返回 deleted                                                            | 事件丢失后任务复活或误删                                            |
-| I15 | 恢复 CLI 库备份必须关闭外键并校验行数 / 哈希；`message`/`part` 对 `session` 是 ON DELETE CASCADE，裸 DELETE 会清空正文                                                      | 恢复后消息全丢                                                      |
+| I15 | 会话正文由 Pi 文件独占，彻底删除同步移除文件和目录索引，读取时核对摘要和工作区身份                                                      | 历史串读或文件残留                                                      |
 | I16 | 附加目录由 Host 统一解析并贯穿 create / 显式 resume / V4 subscribe 冷恢复；排除的是 session cwd 不是主要目录；运行实例存在时不刷新                                          | 桌面打开历史任务拿不到附加目录；换主要目录后老会话目录范围错乱      |
 | I17 | 空归属 session 只在首次发现时判定一次归位（bit 8）；不自动建项目；不归入者在任务区、时间线或分组中可见。app 行缺失 = 未归类 `[]`，项目缺失 / 读取失败 = 显式报错            | 已移除的 workspace 复活；会话后来被悄悄挪进项目；TUI 新建会话打不开 |
 
@@ -69,7 +70,7 @@ Host tasks-index    project_id、pinned、archived、unread_at(+CAS)、sort_orde
 
 - 版本化 migration runner 两库共用（抽自 `packages/runtime/adapters/src/storage/session-store/migration-runner.ts`）：`schema_migration(id, checksum, app_version)`，checksum 不可变，未知 id 忽略。
 - 每条 migration 显式声明 `touchedTables`；runner 在同一读事务里只备份这些表（`ATTACH + CREATE TABLE AS SELECT`）；备份只为迁移失败恢复，正常流程只产生不消费，不做整库快照（本机整库 770MB vs 表级 16MB）。
-- 每条 migration 都需验证 fixture 前后全部表的内容哈希，只允许 `touchedTables` 变化。App 使用 E2E 或可重复运行时验收，不再新增业务单测；CLI 迁移保留独立单测。`schema.baseline.sql` 由 CI 做只增 diff。
+- 每条 migration 都需验证 fixture 前后全部表的内容哈希，只允许 `touchedTables` 变化。App 使用 E2E 或可重复运行时验收，不再新增业务单测；CLI 迁移保留独立单测。Host 的 `schema.baseline.sql` 和 CLI 的 `catalog.baseline.sql` 由 CI 做只增 diff。
 - 兼容退场三阶段：V1 只读新列、旧列只写不读；V2 写 `schema_floor` 并停双写；V3 物理删退场列 / `time_archived` 并重建主键。分组表已恢复为运行态，不能按旧计划删除。不要在任何阶段引入「永久」兼容分支。
 - 降级靠加法 schema，不靠备份；首次迁移遗留、旧版本新增或 CLI 首次发现的未归属 session 只判定一次：目录唯一匹配同 host 下未删除项目才归入，零个或多个匹配保留 NULL 并进入任务区，不自动建项目。唯一例外是远端 Source Server 的首次迁移：远端自身没有旧 workspace 清单，按历史任务目录建单 root 项目（虚拟项目 spec 2026-10-15 裁决）。旧 group、空组、系统组、颜色、成员和顺序继续读取；旧 Group → Project 转换取消，workspace → Project 保留。
 - `project_id IS NULL` 是合法未归类状态，不是待迁移标记。启动时先识别 `host_id IS NULL` 的旧版本新增行，再在同一事务补齐身份与首次归属；新版本创建或首次插入行时原子写入身份和归属。已处理的 NULL 行不因启动、对账或新增同目录项目而自动归入；全局新建任务显式保持未归类。

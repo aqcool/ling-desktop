@@ -3,10 +3,10 @@ import { traceContextToLogContext } from "../deps.js";
 import type { ModelRequestAuth } from "@ling/contracts";
 import type { LingProviderAccountAccess } from "@ling/shared";
 import type { Model, TraceContext } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 export function createRefreshRuntimeHeadersBeforeModelAttempt(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: {
     abortSignal?: AbortSignal;
     model: Model;

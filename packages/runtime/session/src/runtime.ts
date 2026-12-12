@@ -1,17 +1,13 @@
-export { AgentRuntime } from "./runtime/agent-runtime.js";
+export { SessionCoordinator } from "./runtime/session-coordinator.js";
 export type {
   WorkspaceGenerateTextInput,
   WorkspaceGenerateTextResult,
 } from "./runtime/methods/workspace-generate-text.js";
-export type {
-  StartSavedWorkflowRunResult,
-  AmendWorkflowRunSettingsInput,
-  AmendWorkflowRunSettingsResult,
-} from "./runtime/methods/dynamic-workflow-run-start.js";
+
 export type {
   ActiveTurnInfo,
-  AgentRuntimeConfig,
-  AgentRuntimeDeps,
+  SessionConfig,
+  SessionDependencies,
   ConversationRewindResult,
   EditPendingInputOptions,
   EditPendingInputResult,
@@ -37,9 +33,9 @@ export type {
   WorkspaceRewindResult,
 } from "./runtime/types.js";
 
-import type { AgentRuntime } from "./runtime/agent-runtime.js";
-import type { AgentRuntimeConfig } from "./runtime/types.js";
+import type { SessionCoordinator } from "./runtime/session-coordinator.js";
+import type { SessionConfig } from "./runtime/types.js";
 
 export interface RuntimeFactory {
-  create(config: AgentRuntimeConfig): Promise<AgentRuntime>;
+  create(config: SessionConfig): Promise<SessionCoordinator>;
 }

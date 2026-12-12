@@ -51,7 +51,6 @@ describe("createProtocolBrowserControlBroker", () => {
     const requestClient = vi.fn(async () => ({ browsers: [IAB_DESCRIPTOR] }));
     const context = createContext(requestClient, {
       deliveryKind: "web-remote-replayable",
-      remoteSessionId: "remote-session-1",
       workspaceIdentity: "ssh://host/repo",
       remoteSessionId: "remote-session-1",
       // 即使 record 中旧 workspaceKey 错了，也必须按统一公式重新计算。

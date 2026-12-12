@@ -1,7 +1,6 @@
 export interface PiModelRetryOptions {
   maxAttempts?: number;
   baseDelayMs?: number;
-  backoffFactor?: number;
   maxDelayMs?: number;
   jitter?: boolean;
 }
@@ -12,16 +11,13 @@ type EnvRecord = Record<string, string | undefined>;
 
 const DEFAULT_MAX_RETRIES = 10;
 const DEFAULT_RETRY_BASE_DELAY_MS = 2_000;
-const DEFAULT_RETRY_BACKOFF_FACTOR = 2;
 const DEFAULT_RETRY_MAX_DELAY_MS = 60_000;
 
 const ENV_MODEL_RETRY_MAX_RETRIES = "LING_MODEL_RETRY_MAX_RETRIES";
 const ENV_MODEL_RETRY_BASE_DELAY_MS = "LING_MODEL_RETRY_BASE_DELAY_MS";
-const ENV_MODEL_RETRY_BACKOFF_FACTOR = "LING_MODEL_RETRY_BACKOFF_FACTOR";
 const ENV_MODEL_RETRY_MAX_DELAY_MS = "LING_MODEL_RETRY_MAX_DELAY_MS";
 
 const DEFAULT_RETRY_OPTIONS: ResolvedPiModelRetryOptions = {
-  backoffFactor: DEFAULT_RETRY_BACKOFF_FACTOR,
   baseDelayMs: DEFAULT_RETRY_BASE_DELAY_MS,
   jitter: true,
   // maxAttempts includes the first request; env/config names expose retry count.
@@ -50,10 +46,6 @@ export function resolvePiModelRetryOptions(
 ): ResolvedPiModelRetryOptions {
   const envOptions = readRetryOptionsFromEnv(env);
   return {
-    backoffFactor: normalizePositiveNumber(
-      options?.backoffFactor,
-      normalizePositiveNumber(envOptions.backoffFactor, DEFAULT_RETRY_OPTIONS.backoffFactor),
-    ),
     baseDelayMs: normalizeNonNegativeInteger(
       options?.baseDelayMs,
       normalizeNonNegativeInteger(envOptions.baseDelayMs, DEFAULT_RETRY_OPTIONS.baseDelayMs),
@@ -73,7 +65,6 @@ export function resolvePiModelRetryOptions(
 function readRetryOptionsFromEnv(env: EnvRecord): PiModelRetryOptions {
   const maxRetries = parseNonNegativeInteger(env[ENV_MODEL_RETRY_MAX_RETRIES]);
   return {
-    backoffFactor: parsePositiveNumber(env[ENV_MODEL_RETRY_BACKOFF_FACTOR]),
     baseDelayMs: parseNonNegativeInteger(env[ENV_MODEL_RETRY_BASE_DELAY_MS]),
     maxAttempts: maxRetries === undefined ? undefined : maxRetries + 1,
     maxDelayMs: parseNonNegativeInteger(env[ENV_MODEL_RETRY_MAX_DELAY_MS]),
@@ -87,25 +78,11 @@ function parseNonNegativeInteger(value: string | undefined): number | undefined 
   return Math.floor(parsed);
 }
 
-function parsePositiveNumber(value: string | undefined): number | undefined {
-  if (value === undefined || value.trim().length === 0) return undefined;
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) return undefined;
-  return parsed;
-}
-
 function normalizePositiveInteger(value: number | undefined, fallback: number): number {
   if (value === undefined || !Number.isFinite(value)) {
     return fallback;
   }
   return Math.max(1, Math.floor(value));
-}
-
-function normalizePositiveNumber(value: number | undefined, fallback: number): number {
-  if (value === undefined || !Number.isFinite(value) || value <= 0) {
-    return fallback;
-  }
-  return value;
 }
 
 function normalizeNonNegativeInteger(value: number | undefined, fallback: number): number {

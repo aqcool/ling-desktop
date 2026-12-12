@@ -15,7 +15,6 @@ import { V4CommandExecutor } from "../src/ling-protocol-v4/commands/executor.js"
 import {
   V4EditTargetNotLatestError,
   V4RetryTargetNotLatestError,
-  V4RowTranslationError,
 } from "../src/ling-protocol-v4/commands/handlers/fork-edit-retry.js";
 import type {
   V4CommandCoreHost,

@@ -17,7 +17,6 @@ import {
 } from "react";
 import {
   OFFICIAL_CUA_PERMISSION_RULE_TOOL_NAME,
-  WORKFLOW_REFINE_PERMISSION_OPTION_ID,
   type LingPermissionOption,
   type LingPermissionRequest,
   type LingProvider,
@@ -66,13 +65,7 @@ import { SearchToolCallBlock } from "@/ToolCallBlocks/renderers/search.js";
 import { SkillToolCallBlock } from "@/ToolCallBlocks/renderers/skill.js";
 import { resolveToolCallIdentity } from "@/lib/toolIdentity.js";
 import { InteractionRequestOriginBadge } from "@/InteractionRequestOriginBadge.js";
-import {
-  focusLastWorkflowSettingsControl,
-  isWorkflowSettingsCarrier,
-  usePermissionWorkflowSettings,
-  workflowAdjustedOptionDescriptionId,
-} from "@/permissionWorkflowSettings.js";
-import { isSaveWorkflowToolCall } from "@/lib/workflowToolNames.js";
+
 import { useLingStoreWithDefault } from "@/store/StoreProvider.js";
 import { DEFAULT_CODE_PREVIEW_SETTINGS } from "@/lib/codePreviewSettings.js";
 import { useLingIntl } from "./i18n/IntlProvider.js";
@@ -88,8 +81,6 @@ type PermissionBlockKind =
   | "web-fetch"
   | "search"
   | "skill"
-  | "workflow"
-  | "saveWorkflow"
   | "fallback";
 
 interface PermissionBlockInteraction {
@@ -142,15 +133,6 @@ function isOfficialCuaProjectPermission(option: LingPermissionOption): boolean {
       update.behavior === "allow" &&
       update.rules.some((rule) => rule.toolName === OFFICIAL_CUA_PERMISSION_RULE_TOOL_NAME),
   );
-}
-
-/**
- * workflow Refine（拒绝并附修改意见）。
- * 该选项不渲染成按钮，而是作为反馈行的应答目标：用户在其他确认窗同一行编号输入行里写修改意见，
- * 提交时应答携带 freeText，CLI broker 据此把 deny 升级为带 workflow_refine_feedback 的用户反馈。
- */
-function isWorkflowRefineOption(option: LingPermissionOption): boolean {
-  return option.optionId === WORKFLOW_REFINE_PERMISSION_OPTION_ID;
 }
 
 function InlinePermissionPrefixScopes({ scopes }: { scopes: readonly PermissionRuleScope[] }) {
@@ -213,12 +195,6 @@ const GLOBAL_PERMISSION_OPTION_NAME_LABELS: Record<string, PermissionOptionNameM
   },
   "always allow in this project": { label: "chat.permission.allowForProject" },
   "always allow computer use in this project": { label: "chat.permission.cua.allowForProject" },
-  // workflow 运行确认窗的会话免确认：
-  // CLI 侧 name 是匹配键，wire kind 是 allowAlways（排序 / 样式同 always allow）。
-  "always allow in this session": {
-    label: "chat.permission.workflow.allowForSession",
-    description: "chat.permission.workflow.allowForSession.description",
-  },
 };
 
 function getProviderOptionNameMessageIds(
@@ -298,13 +274,6 @@ function resolvePermissionBlockKind(
   toolCall: TaskChatToolCall,
   rawFileSummaries: ToolCallBlockRenderContext["rawFileSummaries"],
 ): PermissionBlockKind {
-  // SaveWorkflow 按**工具名**最先判定，早于文件摘要与 family 分流。它归一化入参里带着 `path`
-  // 与完整 `script`，任何一条「看起来像写文件」的启发式都可能把它吸进 edit 块；而 workflow
-  // family 一旦登记这个名字，它又会掉进运行确认块（图 + Refine，对一次写盘完全是错的语言）。
-  if (isSaveWorkflowToolCall(toolCall)) {
-    return "saveWorkflow";
-  }
-
   if (rawFileSummaries.length > 0 || preview.fileChanges.length > 0) {
     return "edit";
   }
@@ -321,12 +290,6 @@ function resolvePermissionBlockKind(
   // 这里复用固定 tool identity，让 Skill 权限请求在确认前后都走同一套语义。
   if (identity.family === "skill") {
     return "skill";
-  }
-
-  if (identity.family === "workflow") {
-    // 工作流确认窗的主体是因果图 + 折叠脚本，和聊天区同一 tool identity 分流；
-    // 必须早于 search/execute 判定，否则脚本里的命令片段会把它误判成普通命令确认。
-    return "workflow";
   }
 
   if (identity.family === "web-fetch") return "web-fetch";
@@ -355,12 +318,8 @@ function getPermissionBlockInteraction(blockKind: PermissionBlockKind): Permissi
     case "web-fetch":
     case "search":
     case "execute":
-    case "workflow":
-    case "saveWorkflow":
+
     case "fallback":
-      // 这里是权限弹窗的中间态展示，不提供收起/展开交互，避免用户把关键内容藏起来。
-      // workflow / saveWorkflow 只为穷尽性列在这里：它们由各自的专用块直接渲染，不走通用块，
-      // 块内脚本折叠是 spec 记录的刻意例外（图、名称与落点仍不可折叠）。
       return {
         canToggle: false,
         forceOpen: true,
@@ -466,15 +425,6 @@ function McpPermissionBlock(context: ToolCallBlockRenderContext) {
  * 保存确认窗：聚焦滚动区里最后一个控件（区内只有展开钮与脚本开关）。区不在或没有控件即返回 false，
  * 交回选项列表自己的循环。
  */
-function focusLastSaveWorkflowControl(root: HTMLElement | null): boolean {
-  const controls = root?.querySelectorAll<HTMLElement>(
-    "[data-permission-dialog-scroll] button:not([disabled])",
-  );
-  const last = controls === undefined ? undefined : controls[controls.length - 1];
-  if (last === undefined) return false;
-  last.focus();
-  return true;
-}
 
 export function PermissionDialog({
   request,
@@ -482,7 +432,7 @@ export function PermissionDialog({
   workspacePath,
   workspaceIdentity,
   remoteSessionId,
-  workflowSessionModel: _workflowSessionModel,
+
   provider,
   isWebRemoteControl = false,
   responding = false,
@@ -497,10 +447,7 @@ export function PermissionDialog({
   committedMode?: "guarded" | "yolo";
   modeSwitch?: "choose" | "fullAccessOnly";
   responseError?: string;
-  /**
-   * `content` 只在工作流确认窗的放行应答上出现：用户在窗里改过的设置（docs/dynamic-workflow/launch.md
-   * 「Adjusting the settings in the window」）。没改过即不传。
-   */
+
   onRespond: (
     requestId: string,
     option: LingPermissionOption,
@@ -508,10 +455,10 @@ export function PermissionDialog({
     content?: Record<string, unknown>,
   ) => void;
   workspacePath: string;
-  /** 工作流确认窗的模型清单作用域与会话模型（宿主给）。 */
+
   workspaceIdentity?: string;
   remoteSessionId?: string;
-  workflowSessionModel?: { providerId: string; modelId: string };
+
   provider?: LingProvider;
   isWebRemoteControl?: boolean;
 }) {
@@ -559,16 +506,8 @@ export function PermissionDialog({
     (state) => state.codePreviewSettings,
     DEFAULT_CODE_PREVIEW_SETTINGS,
   );
-  // 工作流确认窗的 Refine 选项不进按钮列表：它就是这个窗的反馈行（见 feedbackOption）。
-  const refineOption = useMemo(
-    () => request.options.find(isWorkflowRefineOption),
-    [request.options],
-  );
-  const orderedOptions = useMemo(
-    () =>
-      sortPermissionOptions(request.options).filter((option) => !isWorkflowRefineOption(option)),
-    [request.options],
-  );
+
+  const orderedOptions = useMemo(() => sortPermissionOptions(request.options), [request.options]);
   const preview = useMemo(() => getPermissionRequestPreview(request), [request]);
   const toolCall = useMemo(() => buildPermissionToolCall(request, preview), [preview, request]);
   const rawFileSummaries = useMemo(
@@ -602,15 +541,7 @@ export function PermissionDialog({
     [blockKind, codePreviewSettings, intl, rawFileSummaries, theme, toolCall, workspacePath],
   );
   const displayReason = useMemo(() => getPermissionDisplayReason(request), [request]);
-  // 工作流确认窗的两项 run 设置（WorkflowPermissionBlock 画，这里只存改过的值与「模型不可用」）。
-  const isWorkflowAsk = blockKind === "workflow";
-  const workflowSettings = usePermissionWorkflowSettings(request.requestId);
-  const workflowSettingsContent = isWorkflowAsk ? workflowSettings.content : undefined;
-  const isOptionBlocked = useCallback(
-    (option: LingPermissionOption) =>
-      isWorkflowAsk && workflowSettings.blocked && isWorkflowSettingsCarrier(option),
-    [isWorkflowAsk, workflowSettings.blocked],
-  );
+
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [feedback, setFeedback] = useState("");
@@ -626,11 +557,7 @@ export function PermissionDialog({
       ),
     [orderedOptions],
   );
-  // 反馈行的应答目标：工作流确认窗是 Refine（拒绝 + 修改意见升级为真实 user message），
-  // 其他确认窗是 Deny（拒绝 + 反馈）。两种确认窗共用同一行输入，只换应答目标与文案，
-  // 不再各画一套输入框——同一停靠区里两种反馈输入长得不一样是设计债。
-  // 原因：复用 Deny 索引会让拒绝按钮和输入框同时高亮；输入行独立导航，提交才用目标选项。
-  const feedbackOption = refineOption ?? (request.freeText === true ? denyOption : undefined);
+  const feedbackOption = request.freeText === true ? denyOption : undefined;
   const hasFeedbackInput = Boolean(feedbackOption);
   const feedbackIndex = orderedOptions.length;
   const selectableCount = orderedOptions.length + (hasFeedbackInput ? 1 : 0);
@@ -639,7 +566,6 @@ export function PermissionDialog({
   useEffect(() => {
     setSelectedIndex(0);
     setPickedMode("guarded");
-    // 草稿按 requestId 归零，避免一个请求的反馈（或工作流修改意见）泄漏进下一个确认窗。
     setFeedback("");
   }, [request.requestId]);
 
@@ -700,7 +626,7 @@ export function PermissionDialog({
   const respondWithOption = useCallback(
     (option: LingPermissionOption, held = false) => {
       // 所选子代理模型已不可用：放行要等用户换一个，与「配置」弹层的 Apply 同一条规则。
-      if (responding || isOptionBlocked(option)) return;
+      if (responding) return;
       // 数字快捷键、回车和点选必须走同一确认路径，避免绕过长按。
       if (!held && requiresHold(option)) {
         const index = orderedOptions.indexOf(option);
@@ -713,39 +639,27 @@ export function PermissionDialog({
         return;
       }
       const selectedKind = getPermissionOptionDisplayKind(option.kind);
-      // 通用确认窗里 Deny 顺带把反馈行草稿作为拒绝理由发出；工作流确认窗的草稿属于 Refine，
-      // 点 Deny 就是普通拒绝——否则一段修改意见会以普通拒绝理由的身份发出，
-      // 模型收不到 workflow_refine_feedback 的升级递送。
-      const trimmedFeedback =
-        !refineOption && selectedKind.startsWith("reject") ? feedback.trim() : "";
-      const content =
-        workflowSettingsContent !== undefined && isWorkflowSettingsCarrier(option)
-          ? { ...workflowSettingsContent }
-          : undefined;
+      const trimmedFeedback = selectedKind.startsWith("reject") ? feedback.trim() : "";
+
       const switchMode = option.optionId === PERMISSION_FULL_ACCESS_OPTION_ID;
       if (switchMode && targetMode === "guarded")
         option = { ...option, optionId: PERMISSION_GUARDED_OPTION_ID };
       confirmMode(switchMode ? targetMode : "unchanged", () => {
-        if (content === undefined) {
-          onRespond(request.requestId, option, trimmedFeedback || undefined);
-        } else {
-          onRespond(request.requestId, option, trimmedFeedback || undefined, content);
-        }
+        onRespond(request.requestId, option, trimmedFeedback || undefined);
       });
     },
     [
       confirmMode,
       targetMode,
       feedback,
-      isOptionBlocked,
+
       requiresHold,
       selectedIndex,
       orderedOptions,
       onRespond,
-      refineOption,
+
       request.requestId,
       responding,
-      workflowSettingsContent,
     ],
   );
 
@@ -847,29 +761,7 @@ export function PermissionDialog({
           ) {
             return;
           }
-          // 工作流确认窗：第一个选项上的 Shift+Tab 离开列表、回到上方的设置控件（阅读次序即焦点次序）。
-          // 按事件落在哪个按钮上判，不读 selectedIndex：聚焦与按键可能在同一帧，状态还没提交。
-          if (
-            event.shiftKey &&
-            optionRefs.current.indexOf(event.currentTarget) === 0 &&
-            isWorkflowAsk &&
-            focusLastWorkflowSettingsControl(rootRef.current)
-          ) {
-            event.preventDefault();
-            return;
-          }
-          // 保存确认窗同理：第一个选项上的 Shift+Tab 回到上方滚动区的最后一个控件，正向 Tab 再按 DOM
-          // 次序走回当前选项。Bugfix：这里原先没有出口，选项循环困住焦点，折叠起来的说明、参数与脚本
-          // 只能用鼠标展开。
-          if (
-            event.shiftKey &&
-            optionRefs.current.indexOf(event.currentTarget) === 0 &&
-            blockKind === "saveWorkflow" &&
-            focusLastSaveWorkflowControl(rootRef.current)
-          ) {
-            event.preventDefault();
-            return;
-          }
+
           event.preventDefault();
           moveSelection(event.shiftKey ? -1 : 1);
           return;
@@ -882,11 +774,10 @@ export function PermissionDialog({
       }
     },
     [
-      blockKind,
       confirmSelection,
       feedbackIndex,
       hasFeedbackInput,
-      isWorkflowAsk,
+
       moveSelection,
       orderedOptions,
       respondWithOption,
@@ -910,45 +801,19 @@ export function PermissionDialog({
   // 当前 Ling Agent 的 ExitPlanMode 权限请求不再传 legacy switch_mode。
   // 这里复用 tool identity，避免审批弹窗和聊天区的计划模式工具分流再次漂移。
   const shouldUseSwitchModePlaceholder = resolveToolCallIdentity(toolCall).family === "switch-mode";
-  // 工作流确认窗自带本地化标题（「运行此工作流？」）和图主体，走独立块而不是通用预览块。
-  const shouldUseWorkflowBlock = isWorkflowAsk;
   // 保存确认窗同理，但问句、内容与选项都不同：没有图、没有 Refine，主体是落点 + 元数据 + 脚本。
-  const shouldUseSaveWorkflowBlock = blockKind === "saveWorkflow";
-  // 限高布局目前只给保存确认窗（docs/dynamic-workflow/launch.md「`SaveWorkflow`」第 4 步）：窗口上限与
-  // 问答窗（ElicitationDialog）相同；选项以上全部内容是**唯一**的纵向滚动区，选项、反馈行与确认
-  // 隔一条细线钉在下面。滚动区用负外边距铺满窗宽，滚动条贴窗口边缘、细线横贯整窗。
-  // Bugfix：上一版问句钉顶、中段滚动、段内三块各自滚动、窗口再兜底滚动，最多五层滚动容器叠在
-  // 一起，一次滚轮手势的去向取决于指针恰好在哪个框上；块内的长内容改为折叠后，这里只剩一层。
-  // 钉底只在屏幕够高（≥36rem）时成立：选项、最多 5 行的反馈、错误行与确认栏本身就有约 320px，
-  // 矮屏（如横屏手机）上它们会高过上限、被窗口裁掉，确认按钮跟着消失。所以基础布局是整窗一个
-  // 滚动区（选项随内容滚动），够高才切到「选项以上滚、选项钉底」；两种高度下都只有一个滚动容器。
-  const bounded = shouldUseSaveWorkflowBlock;
+
   return (
-    <AIToolApproval bounded={bounded} ref={rootRef} className="relative z-1 shrink-0">
-      <div
-        className={cn(
-          "flex flex-col gap-3 p-3",
-          bounded && "[@media(min-height:36rem)]:min-h-0 [@media(min-height:36rem)]:flex-1",
-        )}
-      >
-        <div
-          className={cn(
-            "space-y-4",
-            bounded &&
-              "-mx-3 -mt-3 border-b border-border p-3 [@media(min-height:36rem)]:min-h-0 [@media(min-height:36rem)]:overflow-y-auto [@media(min-height:36rem)]:overscroll-contain",
-          )}
-          {...(bounded ? { "data-permission-dialog-scroll": "true" } : {})}
-        >
+    <AIToolApproval ref={rootRef} className="relative z-1 shrink-0">
+      <div className="flex flex-col gap-3 p-3">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-ui-base font-medium leading-tight text-foreground-subtle">
               {intl.formatMessage({ id: "chat.permission.title" })}
             </p>
             <InteractionRequestOriginBadge origin={request.origin} />
           </div>
-          {!shouldUseSwitchModePlaceholder &&
-          !shouldUseWorkflowBlock &&
-          !shouldUseSaveWorkflowBlock &&
-          displayReason ? (
+          {!shouldUseSwitchModePlaceholder && displayReason ? (
             <p className="text-ui-base leading-5 text-foreground">{displayReason}</p>
           ) : null}
           {shouldUseSwitchModePlaceholder ? (
@@ -991,13 +856,7 @@ export function PermissionDialog({
                   ? "chat.permission.allowCommand.description"
                   : (nameMessageIds?.description ??
                     getOptionDescriptionMessageId(option.kind, preview.scope));
-              // 工作流确认窗改过设置：放行的两项改口说「按调整后的设置」（docs/dynamic-workflow/launch.md
-              // 「The options」）。
-              const descriptionMessageId =
-                workflowSettingsContent === undefined
-                  ? baseDescriptionMessageId
-                  : workflowAdjustedOptionDescriptionId(baseDescriptionMessageId);
-              const blocked = isOptionBlocked(option);
+              const descriptionMessageId = baseDescriptionMessageId;
               const fallbackLabel = labelMessageId
                 ? intl.formatMessage({ id: labelMessageId })
                 : null;
@@ -1048,7 +907,6 @@ export function PermissionDialog({
                   role="option"
                   aria-label={switchRow ? switchLabel(modeLabel(targetMode)) : label}
                   aria-selected={isSelected}
-                  {...(blocked ? { "aria-disabled": true } : {})}
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => {
                     if (isSelected || switchRow) {
@@ -1064,8 +922,6 @@ export function PermissionDialog({
                       ? "inline-flex items-center gap-1 text-left text-ui-base font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-xl"
                       : "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left outline-none transition-colors focus-visible:bg-selected",
                     !switchRow && (isSelected ? "bg-selected" : "hover:bg-hover"),
-                    blocked && "cursor-not-allowed",
-                    blocked && !switchRow && "opacity-50",
                   )}
                 >
                   {switchRow ? (
@@ -1118,7 +974,6 @@ export function PermissionDialog({
                   className={cn(
                     "relative flex w-full items-center gap-3 rounded-xl px-3 py-2 transition-colors",
                     isSelected ? "bg-selected" : "hover:bg-hover",
-                    blocked && "opacity-50",
                   )}
                 >
                   {indexLabel}
@@ -1225,16 +1080,11 @@ export function PermissionDialog({
                 wrap="soft"
                 value={feedback}
                 maxLength={MAX_PERMISSION_FEEDBACK_CHARS}
-                // Refine 行的文案按稳定 optionId 本地化：协议里的 name 是服务端英文兜底。
                 aria-label={intl.formatMessage({
-                  id: refineOption
-                    ? "chat.permission.workflow.refine"
-                    : "chat.permission.feedback.ariaLabel",
+                  id: "chat.permission.feedback.ariaLabel",
                 })}
                 placeholder={intl.formatMessage({
-                  id: refineOption
-                    ? "chat.permission.workflow.refine.placeholder"
-                    : "chat.permission.feedback.placeholder",
+                  id: "chat.permission.feedback.placeholder",
                 })}
                 data-permission-feedback-option={feedbackOption.optionId}
                 onFocus={() => {
@@ -1274,7 +1124,7 @@ export function PermissionDialog({
             <Info className="text-foreground size-4 shrink-0" />
             {intl.formatMessage({ id: "chat.permission.keyboardHint" })}
           </p>
-          {holdOption && requiresHold(holdOption) && !responding && !isOptionBlocked(holdOption) ? (
+          {holdOption && requiresHold(holdOption) && !responding ? (
             <HoldToAllow
               key={request.requestId + ":" + holdOption.optionId}
               onConfirm={() => respondWithOption(holdOption, true)}
@@ -1289,8 +1139,7 @@ export function PermissionDialog({
                 responding ||
                 (isFeedbackSelected
                   ? !feedback.trim()
-                  : orderedOptions[selectedIndex] === undefined ||
-                    isOptionBlocked(orderedOptions[selectedIndex]))
+                  : orderedOptions[selectedIndex] === undefined)
               }
               className="bg-brand text-foreground-inverse hover:bg-brand/80"
             >

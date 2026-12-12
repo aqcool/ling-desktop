@@ -14,7 +14,7 @@ import type {
   SessionEvent,
   TraceContext,
 } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { createRefreshRuntimeHeadersBeforeModelAttempt } from "./model-runtime-headers.js";
 import { recordModelUsageFact } from "./usage-observability.js";
 import { createRuntimeModel } from "./runtime-model.js";
@@ -51,7 +51,7 @@ export interface ModelConnectivityTestInput {
 }
 
 export async function testModelConnectivity(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: ModelConnectivityTestInput,
   options?: { abortSignal?: AbortSignal; traceContext?: TraceContext },
 ): Promise<void> {
@@ -106,7 +106,7 @@ export async function testModelConnectivity(
 }
 
 export async function generateWorkspaceText(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: WorkspaceGenerateTextInput,
   options?: { abortSignal?: AbortSignal; traceContext?: TraceContext },
 ): Promise<WorkspaceGenerateTextResult> {
@@ -115,7 +115,7 @@ export async function generateWorkspaceText(
 }
 
 async function generateWorkspaceTextImpl(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: WorkspaceGenerateTextInput,
   options?: { abortSignal?: AbortSignal; traceContext?: TraceContext },
 ): Promise<WorkspaceGenerateTextResult> {

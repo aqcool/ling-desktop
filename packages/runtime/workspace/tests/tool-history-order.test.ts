@@ -10,7 +10,7 @@ import {
   type ModelRequest,
   type ToolPart,
 } from "@ling/contracts";
-import { AgentRuntime, createToolRegistry } from "@ling/session-runtime";
+import { SessionCoordinator, createToolRegistry } from "@ling/session-runtime";
 import { createTestModelFactory } from "../../session/tests/test-runtime-model.js";
 
 const scenarios = [
@@ -125,7 +125,7 @@ describe("tool order through runtime and SQLite", () => {
         },
       });
       const createRuntime = () =>
-        new AgentRuntime(
+        new SessionCoordinator(
           sessionId,
           {
             mode: "yolo",
@@ -265,7 +265,7 @@ describe("tool order through runtime and SQLite", () => {
       for (const name of ["ToolA", "ToolB"]) {
         registerFixtureTool(registry, name, false, async () => `${name} result`);
       }
-      return new AgentRuntime(
+      return new SessionCoordinator(
         sessionId,
         {
           mode: "yolo",

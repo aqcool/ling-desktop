@@ -579,7 +579,7 @@ describe("ToolExecutor trace propagation", () => {
 
     expect(result.success).toBe(true);
     const resultEvent = events.find((event) => event.type === SessionEventType.ToolCallResult);
-    expect((resultEvent?.payload as any).result.display).toEqual({
+    expect((resultEvent?.payload as any)?.result.display).toEqual({
       kind: "file_diff",
       filePath: "/work/demo.ts",
       additions: 1,
@@ -813,7 +813,7 @@ describe("ToolExecutor trace propagation", () => {
       SessionEventType.PermissionResolved,
     ]);
     expect(events[0]?.traceId).toBe(traceContext.traceId);
-    expect((events[1]?.payload as any).decision).toBe("deny");
+    expect((events[1]?.payload as any)?.decision).toBe("deny");
   });
 
   it("executes the tool after the permission broker approves", async () => {
@@ -879,7 +879,7 @@ describe("ToolExecutor trace propagation", () => {
     expect(result.success).toBe(true);
     expect(result.output).toBe("write-ok");
     expect(brokerSawRequest).toBe(true);
-    expect((events[0]?.payload as any).suggestedPermissionUpdates).toEqual([
+    expect((events[0]?.payload as any)?.suggestedPermissionUpdates).toEqual([
       {
         behavior: "allow",
         rules: [{ ruleContent: "demo.txt", toolName: "WriteLike" }],
@@ -892,7 +892,7 @@ describe("ToolExecutor trace propagation", () => {
       SessionEventType.ToolCallStarted,
       SessionEventType.ToolCallResult,
     ]);
-    expect((events[1]?.payload as any).decision).toBe("allow");
+    expect((events[1]?.payload as any)?.decision).toBe("allow");
   });
 
   it("merges permission wait and handler perf into tool result events", async () => {
@@ -960,7 +960,7 @@ describe("ToolExecutor trace propagation", () => {
 
     expect(result.success).toBe(true);
     const resultEvent = events.find((event) => event.type === SessionEventType.ToolCallResult);
-    expect((resultEvent?.payload as any).result.perf).toMatchObject({
+    expect((resultEvent?.payload as any)?.result.perf).toMatchObject({
       permissionWaitMs: expect.any(Number),
       detail: {
         kind: "filesystem",
@@ -1659,7 +1659,7 @@ describe("ToolExecutor trace propagation", () => {
     expect(brokerArmed).toBe(true);
     expect(brokerSignal?.aborted).toBe(true);
     const resolved = events.find((event) => event.type === SessionEventType.PermissionResolved);
-    expect((resolved?.payload as any).decision).toBe("allow");
+    expect((resolved?.payload as any)?.decision).toBe("allow");
   });
 
   it("carries PostToolUse hook additional context beside an unchanged tool result", async () => {
@@ -2009,7 +2009,7 @@ describe("ToolExecutor trace propagation", () => {
     expect(result.success).toBe(true);
     expect(receivedInput).toEqual({ file_path: "approved.txt" });
     const resultEvent = events.find((event) => event.type === SessionEventType.ToolCallResult);
-    expect((resultEvent?.payload as any).result.perf).toMatchObject({
+    expect((resultEvent?.payload as any)?.result.perf).toMatchObject({
       permissionWaitMs: expect.any(Number),
     });
   });

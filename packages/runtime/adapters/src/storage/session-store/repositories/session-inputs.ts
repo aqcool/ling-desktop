@@ -1,10 +1,8 @@
-// session_input 账本仓库。
-// 语义：admitted（已接受）→ promoted（与 user message/parts 同事务落 transcript）
-// / cancelled / discarded / failed。promotion 的原子性是硬要求：杜绝
-// 「queue 已消费但 transcript 无 user message」的孤儿窗口（旧 drain 跨 store 无事务）。
+// 输入在 admitted 阶段由队列持有。提升后正文归会话，账本只保留幂等关联和顺序。
 import type { DatabaseSync } from "node:sqlite";
 import type {
   MessageInfo,
+  MessageWithParts,
   MessagePart,
   SessionId,
   SessionInputDelivery,
@@ -13,7 +11,6 @@ import type {
   TurnInputIntentMetadata,
 } from "@ling/contracts";
 import { encodeJson } from "../json.js";
-import { messages as readMessages, saveMessage, savePart } from "./messages.js";
 import * as sessionEntryRepository from "./session-entries.js";
 
 interface SessionInputRow {
@@ -64,6 +61,7 @@ export function saveSessionInput(
         delivery = excluded.delivery,
         payload = excluded.payload,
         time_updated = excluded.time_updated
+      where session_input.status = 'admitted' and session_input.session_id = excluded.session_id
       `,
   ).run(
     input.id,
@@ -188,116 +186,91 @@ export async function updateSessionInputs(
   }
 }
 
-export function promoteSessionInput(
-  db: DatabaseSync,
-  input: {
-    id: string;
-    sessionID: SessionId;
-    message: MessageInfo;
-    parts: MessagePart[];
-  },
-): void {
-  const now = Date.now();
-  // 事务属于共享连接，必须同步完成；中途 await 会把其他会话已成功的写入一起回滚。
-  db.exec("begin immediate");
-  try {
-    saveMessage(db, input.message);
-    for (const part of input.parts) {
-      savePart(db, part);
-    }
-    const refs =
-      input.message.metadata && typeof input.message.metadata === "object"
-        ? (input.message.metadata as Record<string, unknown>).inputIntent &&
-          typeof (input.message.metadata as Record<string, unknown>).inputIntent === "object"
-          ? (
-              (input.message.metadata as Record<string, unknown>).inputIntent as Record<
-                string,
-                unknown
-              >
-            ).sharedContextRefs
-          : undefined
-        : undefined;
-    if (Array.isArray(refs)) {
-      for (const ref of refs) {
-        if (
-          !ref ||
-          typeof ref !== "object" ||
-          (ref as Record<string, unknown>).kind !== "shared_context_import"
-        )
-          continue;
-        const contextId = (ref as Record<string, unknown>).context_id;
-        if (typeof contextId !== "string") continue;
-        const entry = sessionEntryRepository
-          .sessionEntries(db, { sessionID: input.sessionID, type: "v4/shared_context_import" })
-          .find((candidate) => {
-            const data = candidate.data;
-            return Boolean(
-              data &&
-              typeof data === "object" &&
-              !Array.isArray(data) &&
-              (data as Record<string, unknown>).contextId === contextId,
-            );
-          });
-        if (!entry) throw new Error("shared context import is missing");
-        const data = entry.data as Record<string, unknown>;
-        if (!["pending", "reserved"].includes(String(data.status))) {
-          throw new Error("shared context import is no longer attachable");
-        }
-        sessionEntryRepository.saveSessionEntry(db, {
-          ...entry,
-          time: { ...entry.time, updated: now },
-          data: { ...data, status: "attached", attachedMessageId: String(input.message.id) },
-        });
-        const contextMessage = readMessages(db, {
-          sessionID: input.sessionID,
-        }).find((candidate) => {
-          const metadata = candidate.info.metadata;
-          return Boolean(
-            metadata &&
-            typeof metadata === "object" &&
-            (metadata as Record<string, unknown>).contextId === contextId,
-          );
-        });
-        if (contextMessage) {
-          saveMessage(db, {
-            ...contextMessage.info,
-            metadata: {
-              ...(contextMessage.info.metadata ?? {}),
-              sharedContextStatus: "attached",
-            },
-          });
-        }
-      }
-    }
-    db.prepare(
-      `
-        update session_input
-        set status = 'promoted',
-            promoted_message_id = ?,
-            promoted_sequence = (
-              select coalesce(max(promoted_sequence), -1) + 1
-              from session_input
-              where session_id = ?
-            ),
-            time_updated = ?
-        where id = ? and session_id = ?
-        `,
-    ).run(String(input.message.id), input.sessionID, now, input.id, input.sessionID);
-    db.exec("commit");
-  } catch (error) {
-    db.exec("rollback");
-    throw error;
-  }
+interface Promotion {
+  id: string;
+  sessionID: SessionId;
+  message: MessageInfo;
+  parts: MessagePart[];
 }
 
-export async function markSessionInputPromoted(
+function contextIds(message: MessageInfo): string[] {
+  const intent = message.metadata?.inputIntent as { sharedContextRefs?: unknown } | undefined;
+  const refs = intent?.sharedContextRefs;
+  if (!Array.isArray(refs)) return [];
+  return refs.flatMap((ref) =>
+    ref?.kind === "shared_context_import" && typeof ref.context_id === "string"
+      ? [ref.context_id as string]
+      : [],
+  );
+}
+
+// 文件候选和数据库事务共用同一份变更计划。等待文件 IO 后，事务内再次检查准入状态。
+export function stagePromotion(db: DatabaseSync, input: Promotion, rows: MessageWithParts[]) {
+  const { sessionID, message, parts } = input;
+  if (
+    message.sessionID !== sessionID ||
+    parts.some((p) => p.sessionID !== sessionID || p.messageID !== message.id)
+  )
+    throw new Error("Input promotion owner mismatch");
+  const read = db.prepare(
+    "select status,promoted_message_id,payload from session_input where id=? and session_id=?",
+  );
+  const admitted = read.get(input.id, sessionID);
+  if (admitted?.status === "promoted" && admitted.promoted_message_id === message.id) return false;
+  const contexts = contextIds(message).map((contextId) => {
+    const entry = sessionEntryRepository
+      .sessionEntries(db, { sessionID, type: "v4/shared_context_import" })
+      .find(
+        (candidate) => (candidate.data as { contextId?: string } | null)?.contextId === contextId,
+      );
+    if (!entry) throw new Error("shared context import is missing");
+    const data = entry.data as Record<string, unknown>;
+    if (!["pending", "reserved"].includes(String(data.status)))
+      throw new Error("shared context import is no longer attachable");
+    const context = rows.find((row) => row.info.metadata?.contextId === contextId);
+    if (context)
+      context.info = {
+        ...context.info,
+        metadata: { ...context.info.metadata, sharedContextStatus: "attached" },
+      };
+    return { entry, data };
+  });
+  if (admitted && admitted.status !== "admitted") throw new Error("Input is no longer admitted");
+  if (rows.some((row) => row.info.id === message.id))
+    throw new Error("Input message already exists");
+  rows.push({ info: message, parts: [...parts] });
+  return {
+    commit() {
+      const current = read.get(input.id, sessionID);
+      if (current?.status !== admitted?.status || current?.payload !== admitted?.payload)
+        throw new Error("Input changed during promotion");
+      for (const { entry, data } of contexts) {
+        const result = db
+          .prepare(`update session_entry set data=?,time_updated=?
+          where session_id=? and id=? and type='v4/shared_context_import' and data=?`)
+          .run(
+            JSON.stringify({ ...data, status: "attached", attachedMessageId: message.id }),
+            Date.now(),
+            sessionID,
+            entry.id,
+            JSON.stringify(data),
+          );
+        if (!result.changes) throw new Error("shared context import is no longer attachable");
+      }
+      if (admitted)
+        markSessionInputPromoted(db, { id: input.id, sessionID, promotedMessageID: message.id });
+    },
+  };
+}
+
+export function markSessionInputPromoted(
   db: DatabaseSync,
   input: { id: string; sessionID: SessionId; promotedMessageID: string },
-): Promise<void> {
+): void {
   db.prepare(
     `
       update session_input
-      set status = 'promoted',
+      set status = 'promoted', payload='{}',
           promoted_message_id = ?,
           promoted_sequence = (
             select coalesce(max(promoted_sequence), -1) + 1

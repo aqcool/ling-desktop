@@ -1,8 +1,4 @@
-import {
-  modelDescriptorOf,
-  type ModelRequestSessionType,
-  type ModelRetryBudget,
-} from "@ling/contracts";
+import { modelDescriptorOf, type ModelRequestSessionType, ModelRetryBudget } from "@ling/contracts";
 import {
   CoreErrorType,
   createCoreError,
@@ -12,16 +8,12 @@ import {
   type ModelInvocationContext,
   type ModelRequest,
 } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { RuntimeModelFactoryInput } from "../types.js";
-import {
-  resolveModelRequestSessionTypeFromTaskType,
-  resolveModelRetryBudgetFromTaskType,
-} from "./model-request-session-type.js";
-import { getOffPeakModelBinding } from "../off-peak/model-binding.js";
+import { resolveModelRequestSessionTypeFromTaskType } from "./model-request-session-type.js";
 
 export function createRuntimeModel(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: Omit<RuntimeModelFactoryInput, "selection"> & {
     selection: RuntimeModelFactoryInput["selection"] | undefined;
     scope?: "session" | "workspace";
@@ -39,7 +31,7 @@ export function createRuntimeModel(
       recoverable: true,
     });
   }
-  const model = withRuntimeInvocationLayer(
+  return withRuntimeInvocationLayer(
     runtime,
     runtime.modelFactory({ ...factoryInput, selection: factoryInput.selection }),
     scope === "workspace"
@@ -47,7 +39,6 @@ export function createRuntimeModel(
       : resolveModelRequestSessionTypeFromTaskType(runtime.config.taskType),
     retryBudget,
   );
-  return getOffPeakModelBinding(input.requestDependencies)?.wrap(model) ?? model;
 }
 
 /**
@@ -61,7 +52,7 @@ export function createRuntimeModel(
  * 想不受闸门约束的 runtime 本来就不带准入端口。
  */
 function withRuntimeInvocationLayer(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   model: Model,
   sessionType: ModelRequestSessionType,
   retryBudget: ModelRetryBudget | undefined,
@@ -71,7 +62,7 @@ function withRuntimeInvocationLayer(
     // 会话类型统一绑定在句柄上；工作区独立请求即使借用会话 runtime 也保持 other。
     modelRequestSessionType: sessionType,
     // 带退回声明的执行句柄显式传入 single-attempt，其余沿用 taskType 默认预算。
-    modelRetryBudget: retryBudget ?? resolveModelRetryBudgetFromTaskType(runtime.config.taskType),
+    modelRetryBudget: retryBudget ?? ModelRetryBudget.Default,
     ...(runtime.modelRequestAdmission === undefined
       ? {}
       : { modelRequestAdmission: runtime.modelRequestAdmission }),
@@ -89,7 +80,7 @@ function withRuntimeInvocationLayer(
  * 外层已生效时内层原样透传；runtime 层压过调用层这一条不变。
  *
  * 标记放在调用上下文本身里（模块私有 Symbol 键），而不是另一个 AsyncLocalStorage：内层可能被
- * **延后**调用——off-peak 包装的 streamText 是 async generator，要到第一次 next()、await 换票之后
+ * 延后调用，例如异步生成器要到第一次 next() 之后
  * 才调用内层。只有调用上下文会经 `runWithModelInvocationContext` 的迭代器包装跨过 next() 边界；
  * 单独的 ALS 在那一刻已经为空，父层会重新盖掉子层（MR !3127 评审 CR-01）。其余包装层都以
  * `{ ...current, ...own }` 合并上下文，对象展开会带上 Symbol 键，标记因此一路传到内层。

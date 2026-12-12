@@ -26,23 +26,10 @@ export function ApprovalSurface({ className, ...props }: ComponentProps<"div">) 
   );
 }
 
-export default function AIToolApproval({
-  bounded,
-  children,
-  className,
-  ...props
-}: ComponentProps<"div"> & { bounded: boolean }) {
+export default function AIToolApproval({ children, className, ...props }: ComponentProps<"div">) {
   return (
     <ApprovalSurface className={className} {...props}>
-      <div
-        className={cn(
-          "rounded-2xl bg-popover shadow-xs ring-1 ring-border",
-          bounded
-            ? "max-h-[min(72dvh,42rem)] overflow-y-auto overscroll-contain [@media(min-height:36rem)]:flex [@media(min-height:36rem)]:flex-col [@media(min-height:36rem)]:overflow-hidden"
-            : "overflow-hidden",
-        )}
-        data-permission-dialog-bounded={bounded ? "true" : undefined}
-      >
+      <div className="overflow-hidden rounded-2xl bg-popover shadow-xs ring-1 ring-border">
         {children}
       </div>
     </ApprovalSurface>

@@ -2,14 +2,10 @@ import type { ToolSearchExecutionContext, ToolSearchMode } from "@ling/contracts
 import type { SessionControlBinding } from "../tool/session-control/contract.js";
 import type { ExecutionState, RequestVerificationReason } from "@ling/shared";
 import type { GetAgentDefinitions, LoadAgentDefinitions } from "../subagent/definitions.js";
-import type {
-  RuntimeInputPresentation,
-  TurnExecutionModelFallbackReason,
-} from "@ling/contracts";
+import type { RuntimeInputPresentation, TurnExecutionModelFallbackReason } from "@ling/contracts";
 /* eslint-disable max-lines -- Runtime 类型集中承载 core/runtime 对外结构，拆分需要单独迁移。 */
-import { PermissionService, ToolScheduler } from "./deps.js";
+import { PermissionService } from "./deps.js";
 import type {
-  JsonSchema,
   BackgroundResultOriginMeta,
   ContextUsageBreakdownItem,
   CoordinatorResponsePort,
@@ -74,8 +70,6 @@ import type {
   SessionProjection,
   SessionStorePort,
   ContextSourcePort,
-  DynamicWorkflowRunPort,
-  DynamicWorkflowSnippetPort,
   ModelCatalogPort,
   ExecutionPort,
   BrowserControlPort,
@@ -96,10 +90,6 @@ import type {
   SubagentPort,
   ToolArtifactStorePort,
   ToolCallId,
-  WorkflowPort,
-  WorkflowEscalatePort,
-  WorkflowWebSearchBudgetPort,
-  WorkflowSubmitPort,
   TraceContext,
   TraceId,
   TurnId,
@@ -107,7 +97,6 @@ import type {
   RewindTargetEvaluation,
   SessionHistoryHydrationResult,
   SyntheticUserMessageSource,
-  HookRunner,
   ToolExecutionResult,
   ToolExecutor,
   ToolRegistry,
@@ -129,7 +118,7 @@ import type { WorkspaceHookRuntimeAdmissionPort } from "../hooks/workspace-hook-
 // Agent Runtime
 // -----------------------------------------------
 
-export interface AgentRuntimeConfig {
+export interface SessionConfig {
   toolSearch?: { mode?: ToolSearchMode };
   /** shared-host CUA request routing metadata; desktop is the safe default. */
   clientMode?: "desktop-continuous" | "web-remote-replayable";
@@ -177,16 +166,9 @@ export interface AgentRuntimeConfig {
     maxTurns?: number;
     outputRootDir?: string;
     profiles?: readonly AgentProfile[];
-    builtInModelSelectionOverrides?: Partial<Record<"general-purpose" | "Explore", ModelSelection>>;
   };
   toolAllowlist?: readonly string[];
   toolDisallowlist?: readonly string[];
-  /**
-   * Defaults to main. Explore child runtimes use the explore toolset to opt into
-   * 只读探索工具白名单；是否包含 direct Glob/Grep 由 embedded search branch 决定。
-   * 主模式下 allowlist 仅做直接交集过滤，explore 子运行时还会补齐默认只读白名单。
-   */
-  toolset?: "main" | "explore";
   toolConcurrency?: { maxConcurrency?: number };
   runtimeFeatures?: {
     /**
@@ -237,30 +219,9 @@ export interface AgentRuntimeConfig {
   };
   parentSessionId?: SessionId;
   taskType?: SessionTaskType;
-  /**
-   * 动态工作流灰度门（docs/dynamic-workflow/launch.md「Gray release」）：Host 判定后经
-   * Ling Protocol 下发，runtime 只消费。**缺席即开启**（进程内嵌入方靠这个极性）；
-   * 独立 CLI 的 TUI 与 headless 按 --workflow-mode 显式传 true/false（缺省 disabled，DWG-04），
-   * workflow_child 继承父配置。
-   * false 会关闭十个工作流工具，不改变其他工具的注册策略。
-   */
-  dynamicWorkflowEnabled?: boolean;
-  /**
-   * 灰度 mode `onDemand`（docs/dynamic-workflow/launch.md「On demand: activation」）：十个工作流
-   * 工具推迟到会话首次 `/workflow`（或 GUI 对本会话 run 的 Resume / 配置 / 直接启动、冷恢复时记录里
-   * 已有工作流）才注册。**缺席即立刻注册**，与 dynamicWorkflowEnabled 同极性；只有协议服务端在
-   * Host 下发的 mode 为 onDemand 时写 true。激活状态归 runtime（dynamicWorkflowToolsActivated）。
-   */
-  dynamicWorkflowToolsOnDemand?: boolean;
 
   // Context Builder config
   systemPrompt?: string;
-  /**
-   * 动态工作流子代理的身份输入：在场即让
-   * context builder 走「基座 + 工作流子代理契约 + persona 叠加」路径，而不是把 persona 当
-   * `systemPrompt` 整段替换。与 `systemPrompt` 互斥（builder 抛错）。
-   */
-  workflowActor?: { name?: string; persona?: string };
   /**
    * Selects the subagent-specific context builder for child runtimes. The
    * builder still receives env/date/model data through the normal runtime
@@ -372,8 +333,11 @@ export type McpStartupPolicy = "blocking" | "background";
 
 export type { DesktopPiCompaction } from "@ling/pi-runtime/contract";
 
-export interface AgentRuntimeDeps {
-  runDesktopSession?: import("@ling/pi-runtime/contract").DesktopSession;
+export interface SessionDependencies {
+  createPiBinding: (sessionId: SessionId) => {
+    run: import("@ling/pi-runtime/contract").DesktopSession;
+    close(): Promise<void>;
+  };
   /** 只读目录入口；必须同步读取内存，不在请求收集阶段进行 I/O。 */
   getAgentDefinitions?: GetAgentDefinitions;
   /** 新父上下文读取一次；子执行不得继承此加载器。 */
@@ -395,10 +359,8 @@ export interface AgentRuntimeDeps {
   }) => Promise<string | null>;
   permissionService?: PermissionService;
   permissionBroker?: PermissionBrokerPort;
-  toolScheduler?: ToolScheduler;
   toolRegistry?: ToolRegistry;
   toolExecutor?: ToolExecutor;
-  hookRunner?: HookRunner;
   workspaceHookAdmission?: WorkspaceHookRuntimeAdmissionPort;
   workspaceHookSnapshot?: WorkspaceHookBundleSnapshot;
   executionPort?: ExecutionPort;
@@ -420,29 +382,7 @@ export interface AgentRuntimeDeps {
   mcpStartupPolicy?: McpStartupPolicy;
   subagentPort?: SubagentPort;
   coordinatorResponsePort?: CoordinatorResponsePort;
-  /** 工作流 actor 提交终态结果的端口；存在即作为 submit_result 工具的注册门。 */
-  workflowSubmitPort?: WorkflowSubmitPort;
-  /**
-   * mono 子代理的 typed `submit_result`：在场时注册的工具声明是 `{ result: <这份 schema> }` 而非
-   * 任意 JSON。只改
-   * provider 可见的声明与 strict 资格；handler、权限、终止语义与 workflowSubmitPort 单独在场时相同。
-   * 没有端口时忽略（端口才是注册门）。
-   */
-  workflowSubmitSchema?: JsonSchema;
-  /**
-   * 工作流 actor 升级阻塞问题的端口；存在即作为 escalate 工具的注册门。与 workflowSubmitPort 同一注入方式与同一条门。
-   */
-  workflowEscalatePort?: WorkflowEscalatePort;
-  /**
-   * 工作流 actor 每个 ask 的 WebSearch 预算（计数与重置归 driver）。缺席即无上限，
-   * 所以主会话与 Agent 子代理不受影响。
-   */
-  webSearchBudget?: WorkflowWebSearchBudgetPort;
-  /**
-   * 模型请求的进程级准入端口：在场时
-   * 每次模型请求尝试先经它拿票据；沿调用上下文到 adapter。dwf actor runtime 拿 driver 的 per-actor
-   * 包装（受闸门约束），主 runtime 拿治理器的 observer（只喂信号）；缺席即不设闸门。
-   */
+
   modelRequestAdmission?: ModelRequestAdmission;
   /**
    * 主代理 subagent（`Agent` 工具）的准入端口工厂：派生 subagent 时以**当前**父 sessionId 调用，
@@ -450,14 +390,7 @@ export interface AgentRuntimeDeps {
    * 缺席时子 runtime 沿用父的 `modelRequestAdmission`。
    */
   subagentModelRequestAdmission?: (parentSessionId: string) => ModelRequestAdmission;
-  onOffPeakLifecycleEvent?: (
-    event: import("./off-peak/lifecycle.js").OffPeakLifecycleEvent,
-  ) => void;
-  workflowPort?: WorkflowPort;
-  /** workflow run 的提交/观察/取消端口；存在即 CreateWorkflow 真启动，缺席则回占位诊断。 */
-  dynamicWorkflowRunPort?: DynamicWorkflowRunPort;
-  dynamicWorkflowSnippetPort?: DynamicWorkflowSnippetPort;
-  /** 模型目录端口；缺席则 ListModels 报能力缺席，CreateWorkflow 的 subagent_model 被拒。 */
+
   modelCatalogPort?: ModelCatalogPort;
   runtimeTaskRegistry?: RuntimeTaskRegistry;
   artifactStore?: ToolArtifactStorePort;
@@ -563,11 +496,7 @@ export interface ExecuteTurnOptionsBase {
   };
   continueActiveTargetAfterTurn?: boolean;
   displayInput?: string;
-  /**
-   * `input` 从此下标起是调用方追加的引擎文本（dwf ask 尾注 / nudge）。只进 TurnStarted 与用户
-   * 消息 metadata 供 GUI 折叠；模型历史、持久 text part 仍是全文（amend-resume 的转录复制要全文）。
-   */
-  epilogueStart?: number;
+
   inputId?: string;
   intent?: TurnInputIntentMetadata;
   sharedContextRefs?: TurnInputIntentMetadata["sharedContextRefs"];
@@ -580,8 +509,6 @@ export interface ExecuteTurnOptionsBase {
   backgroundSource?: BackgroundResultOriginMeta["backgroundSource"];
   /** 由 runtime command drain 计算，表示本轮消费过 subagent 后台结果。 */
   backgroundSubagentResultConsumed?: boolean;
-  /** 由 runtime command drain 计算，表示本轮消费过 dynamic-workflow run 的通知（完成 / 提问）。 */
-  workflowResultConsumed?: boolean;
   recordedInputMessageId?: MessageId;
   skipInputRecord?: boolean;
   skipUserPromptSubmitHooks?: boolean;
@@ -598,7 +525,7 @@ export type ExecuteTurnOptions = ExecuteTurnOptionsBase &
 
 /**
  * Core prompt admission 的调用参数。Bootstrap 只提供输入事实和期望投递语义，
- * start/queue 的选择由持有该 session 状态的 AgentRuntime 原子完成。
+ * start/queue 的选择由持有该 session 状态的 SessionCoordinator 原子完成。
  */
 export type PromptAdmissionOptions = ExecuteTurnOptions & {
   commandKind?: "sendText" | "sendGoalCommand" | "compact";
@@ -688,7 +615,7 @@ export type AcquireForegroundPromotionLeaseResult =
 
 export interface ActiveTurnInfo {
   kind: ActiveTurnKind;
-  /** 本轮的 inputId（TurnStarted.inputId 的同一个值）；workflow run 的发起锚点从这里取。 */
+
   inputId?: string;
   queueLength: number;
   steerable: boolean;

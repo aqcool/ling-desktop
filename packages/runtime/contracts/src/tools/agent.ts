@@ -8,11 +8,6 @@ import type { ToolCallId, TraceId } from "../interfaces/shared.js";
 import type { ModelUsage } from "../model/index.js";
 import { toToolJsonSchema } from "./json-schema.js";
 
-export const AgentType = {
-  GeneralPurpose: "general-purpose",
-  Explore: "Explore",
-} as const;
-
 export type AgentType = string;
 
 // Agent 总在后台运行时（开关打开，缺省）的输入，没有 run_in_background（07-subagent.md「Ling 当前实现」）。
@@ -22,7 +17,8 @@ export const AgentInputSchema = z.object({
   prompt: z.string().describe("The task for the agent to perform"),
   subagent_type: z
     .string()
-    .optional()
+    .trim()
+    .min(1)
     .describe("The type of specialized agent to use for this task"),
   // subagent 模型由 Settings / Markdown profile 统一决定；若把调用级
   // model 暴露给父模型，历史 tool call 会持续生成旧 override 并覆盖当前配置。

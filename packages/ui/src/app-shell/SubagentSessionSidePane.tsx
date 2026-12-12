@@ -6,9 +6,9 @@ import type {
   OpenBackgroundBashSideTabRequest,
   SubagentSessionSidePaneTab,
 } from "@/lib/workspaceSidePane.js";
-import type { PaneWorkspaceScope } from "@/v4/paneLayoutStore.js";
-import { SessionPane } from "@/v4/SessionPane.js";
-import { V4PaneConversationProvider } from "@/v4/V4ConversationContext.js";
+import type { PaneWorkspaceScope } from "@/workbench/paneLayoutStore.js";
+import { SessionPane } from "@/conversation/pane/index.js";
+import { PaneConversationProvider } from "@/conversation/ConversationContext.js";
 
 export const SubagentSessionSidePane = memo(function SubagentSessionSidePane({
   tab,
@@ -39,7 +39,7 @@ export const SubagentSessionSidePane = memo(function SubagentSessionSidePane({
   );
 
   return (
-    <V4PaneConversationProvider scope={scope}>
+    <PaneConversationProvider scope={scope}>
       <SessionPane
         paneId={tab.id}
         sessionId={tab.childSessionId}
@@ -57,6 +57,6 @@ export const SubagentSessionSidePane = memo(function SubagentSessionSidePane({
         onOpenSubagentSession={onOpenSubagentSession}
         onOpenBackgroundBash={onOpenBackgroundBash}
       />
-    </V4PaneConversationProvider>
+    </PaneConversationProvider>
   );
 });

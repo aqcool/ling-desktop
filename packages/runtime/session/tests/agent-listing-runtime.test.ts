@@ -18,8 +18,8 @@ import { collectAgentListingAttachment } from "../src/subagent/listing.js";
 import type { AgentDefinitionsSnapshot } from "../src/subagent/definitions.js";
 import { MessageHistoryImpl } from "../src/agent/message-history.js";
 import { hydrateMessageHistoryFromSession } from "../src/agent/session-history-hydrator.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
-import type { AgentRuntimeConfig, AgentRuntimeDeps } from "../src/runtime/types.js";
+import type { SessionContext } from "../src/runtime/internal.js";
+import type { SessionConfig, SessionDependencies } from "../src/runtime/types.js";
 
 const snapshot = (...names: string[]): AgentDefinitionsSnapshot => ({
   activeAgents: names.map((name) => ({
@@ -53,8 +53,8 @@ const respond = vi.fn<(request: ModelRequest) => Promise<ModelResult>>();
 let runtime: ReturnType<typeof createTestAgentRuntime>;
 
 function createRuntime(
-  deps: Partial<AgentRuntimeDeps> = {},
-  config: Partial<AgentRuntimeConfig> = {},
+  deps: Partial<SessionDependencies> = {},
+  config: Partial<SessionConfig> = {},
 ) {
   return createTestAgentRuntime(
     sessionId,
@@ -75,7 +75,7 @@ function createRuntime(
   );
 }
 const entries = () =>
-  (runtime as unknown as AgentRuntimeInternal).messageHistory.toRuntimeEntries();
+  (runtime as unknown as SessionContext).messageHistory.toRuntimeEntries();
 const listings = () => entries().filter((e) => e.metadata?.source === "agent_listing_delta");
 // 历史里的条目带加入时间（静默提醒计时用），内容与新收集的公告相同。
 const committedInitial = { ...initial, time: expect.any(Number) };
@@ -158,7 +158,7 @@ describe("runtime agent listing", () => {
       await runtime.executeTurn("second");
       if (trigger) {
         const compacted = await (
-          runtime as unknown as AgentRuntimeInternal
+          runtime as unknown as SessionContext
         ).compactActiveConversation(undefined, createRootTraceContext({ sessionId }), [], {
           trigger,
         });

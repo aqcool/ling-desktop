@@ -1,8 +1,8 @@
 import type { SessionModePort } from "./deps.js";
-import type { AgentRuntimeInternal } from "./internal.js";
+import type { SessionContext } from "./internal.js";
 import { applyRuntimeExecutionState, readRuntimeExecutionState } from "./execution-state.js";
 
-export function createRuntimeSessionModePort(runtime: AgentRuntimeInternal): SessionModePort {
+export function createRuntimeSessionModePort(runtime: SessionContext): SessionModePort {
   return {
     supportsPermissionFullAccess: () => Boolean(runtime.sessionStore?.commitPermissionFullAccess),
     getMode: () => runtime.config.mode ?? "build",

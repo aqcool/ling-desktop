@@ -24,7 +24,7 @@ import {
   toTokenUsageInfo,
 } from "../helpers/index.js";
 import type { ResolvedTurnAttachment } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import {
   buildSyntheticUserNoticeMessageMetadata,
   buildSyntheticUserNoticePartMetadata,
@@ -34,7 +34,7 @@ import { buildPersistedConversationInputIntent } from "./input-intent-persistenc
 import { buildProjectionAnchor, mapSyntheticSourceToAnchorOrigin } from "./projection-anchor.js";
 
 export async function persistUserPrompt(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   messageID: MessageId,
   input: string,
   attachments: ResolvedTurnAttachment[] | undefined,
@@ -47,9 +47,7 @@ export async function persistUserPrompt(
     steerDelivery?: "guide" | "queue";
     inputPresentation?: RuntimeInputPresentation;
     /**
-     * （promotion 原子性）：给定账本 id 且 store 支持时，账本置 promoted
-     * 与 message/parts 持久化走同一事务——杜绝「queue 已消费但 transcript 无
-     * user message」的孤儿窗口（旧 drain 跨 store 无事务）。
+     * 账本置 promoted 与会话历史共用一个提交点。进程退出后不能出现队列已消费却找不到输入的状态。
      */
     sessionInputId?: string;
     /** V4 command 幂等锚点；必须来自 CLI admission，不能在 drain 时换新 id。 */
@@ -59,7 +57,6 @@ export async function persistUserPrompt(
     /** 冷恢复所需的执行语义；不能只存在于 live TurnStarted。 */
     executionKind?: TurnExecutionKind;
     /** 引擎附加文本的起点；同样为冷恢复而存。 */
-    epilogueStart?: number;
   },
 ): Promise<void> {
   this.latestConversationMessageId = messageID;
@@ -100,8 +97,7 @@ export async function persistUserPrompt(
     options?.steerDelivery ||
     options?.clientId ||
     options?.intent ||
-    options?.executionKind ||
-    options?.epilogueStart !== undefined
+    options?.executionKind
       ? {
           metadata: {
             ...(options?.steerDelivery ? { turnSteerDelivery: options.steerDelivery } : {}),
@@ -113,9 +109,6 @@ export async function persistUserPrompt(
               : {}),
             ...(options?.executionKind ? { executionKind: options.executionKind } : {}),
             ...(options?.intent?.highspeed ? { highspeed: options.intent.highspeed } : {}),
-            ...(options?.epilogueStart === undefined
-              ? {}
-              : { epilogueStart: options.epilogueStart }),
           },
         }
       : {}),
@@ -193,7 +186,7 @@ export async function persistUserPrompt(
 }
 
 export async function persistSyntheticUserNotice(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   messageID: MessageId,
   text: string,
   traceContext: TraceContext,
@@ -208,7 +201,7 @@ export async function persistSyntheticUserNotice(
 }
 
 export async function persistSyntheticUserNoticeForSession(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     messageID: MessageId;
     sessionId: SessionId;
@@ -286,7 +279,7 @@ export async function persistSyntheticUserNoticeForSession(
 }
 
 export async function persistAssistantMessage(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   messageID: MessageId,
   parentID: MessageId,
   created: number,
@@ -360,13 +353,12 @@ export async function persistAssistantMessage(
 }
 
 export async function persistMessage(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: Parameters<SessionStorePort["saveMessage"]>[0],
   traceContext: TraceContext,
-  copyFrom?: Parameters<SessionStorePort["saveMessage"]>[1],
 ): Promise<void> {
   if (!this.sessionStore) return;
-  await this.sessionStore.saveMessage(input, copyFrom);
+  await this.sessionStore.saveMessage(input);
   this.logger?.debug("Session message persisted", {
     ...traceContextToLogContext(traceContext),
     event: "session.message.persisted",
@@ -378,13 +370,12 @@ export async function persistMessage(
 }
 
 export async function persistPart(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: MessagePart,
   traceContext: TraceContext,
-  copyFrom?: Parameters<SessionStorePort["savePart"]>[1],
 ): Promise<void> {
   if (!this.sessionStore) return;
-  await this.sessionStore.savePart(input, copyFrom);
+  await this.sessionStore.savePart(input);
   this.logger?.debug("Session part persisted", {
     ...traceContextToLogContext(traceContext),
     event: "session.part.persisted",
@@ -401,7 +392,7 @@ export async function persistPart(
  * 没有 textBlocks 时（旧路径）整段文字写成一个不带序号的 part。
  */
 export async function persistTextBlockParts(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: {
     messageId: MessageId;
     textBlocks: readonly ModelTextContentBlock[] | undefined;
@@ -440,7 +431,7 @@ function buildPersistedContextSnapshot(envInfo: EnvInfo | undefined):
   return { envInfo: { ...envInfo } };
 }
 
-export async function rebuildProjection(this: AgentRuntimeInternal): Promise<SessionProjection> {
+export async function rebuildProjection(this: SessionContext): Promise<SessionProjection> {
   const events = await this.eventStore.getEvents(this.sessionId);
   return this.eventReducer.reduce(events);
 }

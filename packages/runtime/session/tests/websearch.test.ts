@@ -549,9 +549,9 @@ describe("provider-visible WebSearch wrapper", () => {
 
 function createRuntime(
   sessionId: string,
-  config: ConstructorParameters<typeof AgentRuntime>[1] = {},
-  deps: Partial<ConstructorParameters<typeof AgentRuntime>[2]> = {},
-): AgentRuntime {
+  config: ConstructorParameters<typeof SessionCoordinator>[1] = {},
+  deps: Partial<ConstructorParameters<typeof SessionCoordinator>[2]> = {},
+): SessionCoordinator {
   return createTestAgentRuntime(
     createSessionId(sessionId),
     {

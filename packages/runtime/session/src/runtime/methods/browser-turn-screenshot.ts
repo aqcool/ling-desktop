@@ -5,7 +5,7 @@ import {
   createToolCallId,
   type MessageId,
 } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { consumeBrowserTurnState } from "../../repl/browser-turn-state.js";
 import {
   createToolResultDisplay,
@@ -31,7 +31,7 @@ function createBrowserTurnScreenshotDisplay(image: {
 }
 
 async function appendScreenshotEvent(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
   type: SessionEventType,
   payload: unknown,
@@ -42,7 +42,7 @@ async function appendScreenshotEvent(
 }
 
 export async function appendBrowserTurnScreenshot(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
   assistantMessageId: MessageId,
 ): Promise<void> {

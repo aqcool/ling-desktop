@@ -32,10 +32,9 @@ export function createTurnAgentDefinitions(
 
 export function createAgentDefinitionsReader(
   profiles: readonly AgentProfile[],
-  options: Parameters<typeof normalizeAgentProfiles>[1] = {},
 ): GetAgentDefinitions {
   const snapshot: AgentDefinitionsSnapshot = {
-    activeAgents: normalizeAgentProfiles(profiles, options),
+    activeAgents: normalizeAgentProfiles(profiles),
   };
   return () => snapshot;
 }

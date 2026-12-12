@@ -69,7 +69,7 @@ export function parseSubagentMarkdown(
     return missingRequiredDiagnostic("description", input.path);
   }
 
-  const source = input.scope === "built-in" ? "built-in" : "user";
+  const source = "user";
   const modelSelection = parseSubagentMarkdownSelection(frontmatter);
   const color = normalizeEnum(frontmatter.color, VALID_COLORS);
   const permissionMode = normalizeEnum(frontmatter.permissionMode, VALID_PERMISSION_MODES);
@@ -104,7 +104,7 @@ export function parseSubagentMarkdown(
       // workspace scope 曾一并标为只读，导致 .ling/agents 下的 profile 在设置页
       // 既不能编辑/删除，又因 groupAgentsByScope 的兜底分支被显示在“内置”分组里。
       // 只有内置 agent 是真正不可编辑的；插件 agent 由 discoverPluginAgents 显式覆盖为只读。
-      readOnly: input.scope === "built-in",
+      readOnly: false,
     },
   };
 }

@@ -352,7 +352,7 @@ async function stop(
     }
     const pausedGoal = await pauseActiveGoal(host, record);
     if (pausedGoal) {
-      await host.afterLegacyStateMutation?.(record, "session_stop_goal_paused");
+      await host.onSessionMutation?.(record, "session_stop_goal_paused");
     }
     return undefined;
   }
@@ -366,7 +366,7 @@ async function stop(
   }
   record.activeAbortController?.abort(new Error("v4 session stopped"));
   if (pausedGoal) {
-    await host.afterLegacyStateMutation?.(record, "session_stop_goal_paused");
+    await host.onSessionMutation?.(record, "session_stop_goal_paused");
   }
   return undefined;
 }
@@ -438,7 +438,7 @@ export async function preemptActiveTurnAndWait(
       bootstrapAbortController?.abort(new Error(options.abortMessage));
     }
     if (pausedGoal) {
-      await host.afterLegacyStateMutation?.(record, options.goalPausedMutationReason);
+      await host.onSessionMutation?.(record, options.goalPausedMutationReason);
     }
   }
   await waitForSessionIdle(record);

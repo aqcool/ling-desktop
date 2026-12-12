@@ -242,17 +242,24 @@ describe("Workspace Hook Trust：受管 worktree 审核入口（HK20）", () => 
   it("HK20-b: worktree 任务点「去审核」，设置页按 worktree 发现待审核的 v1，信任后提示消失", async function () {
     this.timeout(TEST_TIMEOUT_MS);
     await startDraftFromProject(DEFAULT_WORKSPACE);
+    const more = $('[data-testid="composer-git-settings"]');
+    await more.waitForClickable({ timeout: 30_000 });
+    await more.click();
     const toggle = $(`[data-testid="${TID_WORKTREE_TOGGLE}"]`);
-    await toggle.waitForDisplayed({ timeout: 30_000, timeoutMsg: "worktree 复选框没有出现" });
+    await toggle.waitForDisplayed({ timeout: 30_000, timeoutMsg: "工作树开关没有出现" });
     await browser.waitUntil(async () => (await toggle.getAttribute("disabled")) === null, {
       timeout: 30_000,
-      timeoutMsg: "worktree 复选框一直禁用",
+      timeoutMsg: "工作树开关一直禁用",
     });
+    expect(await toggle.getAttribute("role")).toBe("switch");
     await toggle.click();
     await browser.waitUntil(async () => (await toggle.getAttribute("data-state")) === "checked", {
       timeout: 10_000,
-      timeoutMsg: "worktree 复选框没有勾选",
+      timeoutMsg: "工作树开关没有勾选",
     });
+    await $('[data-worktree-branch-picker="true"]').waitForDisplayed();
+    await browser.keys("Escape");
+    await toggle.waitForDisplayed({ reverse: true });
     await sendAndWaitIdle("E2E_HOOK_TRUST_WORKTREE worktree: reply with ok");
     const worktree = await waitForManagedWorktree();
     // CR-01：审核模式只允许信任，两个 checkout 的配置文件都不能被改写。

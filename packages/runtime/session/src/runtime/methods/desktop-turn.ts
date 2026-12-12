@@ -4,7 +4,6 @@ import {
   CompactTimelineStatus,
   CompactTrigger,
   SessionEventType,
-  TurnMachineImpl,
   buildCompactSummaryMessage,
   buildManualCompactBoundary,
   createChildTraceContext,
@@ -23,7 +22,8 @@ import type {
   DesktopPiCompaction,
   RuntimeModelStreamSnapshot,
 } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { DesktopPiContextWindow } from "@ling/pi-runtime/contract";
+import type { SessionContext } from "../internal.js";
 import { buildRuntimeProviderRequestMessages } from "../helpers/runtime-provider-request-messages.js";
 import { throwIfTurnAborted } from "../helpers/index.js";
 import { recordModelHistoryRound, type RegularTurnLoopState } from "./turn-loop-state.js";
@@ -32,7 +32,7 @@ import {
   completeTextTurn,
   finishModelStepWithoutToolCalls,
 } from "./turn-stop.js";
-import { executeToolCallsForModelStep } from "./turn-tools.js";
+import { projectPiToolResults } from "./turn-tools.js";
 import {
   commitAssistantToTurnRequest,
   hasAssistantReasoningContent,
@@ -45,10 +45,10 @@ import { persistCompactTimelineEvent } from "./compact-active-helpers.js";
 import { runCompactSummaryModelRequest } from "./compact-summary-model-request.js";
 import { createRefreshRuntimeHeadersBeforeModelAttempt } from "./model-runtime-headers.js";
 
-export async function runDesktopTurn(runtime: AgentRuntimeInternal, state: RegularTurnLoopState) {
+export async function runDesktopTurn(runtime: SessionContext, state: RegularTurnLoopState) {
   const { model, turnTraceContext: trace, turnAbortSignal: signal } = state;
   const cwd = runtime.config.workingDirectory;
-  if (!runtime.runDesktopSession || !cwd) throw new Error("Desktop session runtime unavailable");
+  if (!cwd) throw new Error("Desktop session runtime unavailable");
   // guarded 是普通 Agent 的权限档位，只有 Plan 限制 Pi 工具集。
   const readOnly = () => runtime.getPlanEnabled() || runtime.getMode() === "plan";
   const isReadTool = (name: string) => ["read", "ls", "find", "grep"].includes(name);
@@ -67,40 +67,29 @@ export async function runDesktopTurn(runtime: AgentRuntimeInternal, state: Regul
   type Exchange = Awaited<ReturnType<typeof projectDesktopResponse>>;
   let pending: Exchange | undefined;
   let finalAssistant: Exchange["assistantMessageId"] | undefined;
-  state.desktopEntries = await runtime.runDesktopSession({
+  const turn = await runtime.pi.run({
     cwd,
     sessionId: runtime.sessionId,
     userMessageId: state.userMessageId,
     prompt: state.input,
     model,
     signal,
-    history: entries
-      .slice(0, inputStart)
-      .flatMap((entry) =>
-        entry.kind === "attachment" || entry.message.role === "system" ? [] : [entry.message],
-      ),
     inputContext,
     readOnly: readOnly(),
     compactWindow: runtime.config.compact?.contextWindow,
     compactReserve: runtime.config.compact?.bufferTokens,
     compaction: desktopCompactionProjection(runtime, model, trace, state.events, { state }),
-    async projectRequest(messages, tools, stream, autoCompactThresholdTokens) {
+    async projectRequest(messages, tools, stream, context) {
       throwIfTurnAborted(signal);
       if (pending) throw new Error("Pi requested a model before tool settlement");
-      if (finalAssistant) {
-        state.turnMachine = new TurnMachineImpl(state.turnMachine.aggregateResults());
-        finalAssistant = undefined;
-      }
-      state.turnMachine = new TurnMachineImpl(
-        state.turnMachine.startModelRequest(`${model.providerId}/${model.modelId}`, messages),
-      );
+      finalAssistant = undefined;
       const exchange = await projectDesktopResponse(
         runtime,
         state,
         messages,
         tools,
         stream,
-        autoCompactThresholdTokens,
+        context,
       );
       if (exchange.toolCalls.length) {
         state.toolCallCount += exchange.toolCalls.length;
@@ -136,7 +125,7 @@ export async function runDesktopTurn(runtime: AgentRuntimeInternal, state: Regul
         throw new Error("Desktop tool results do not match the pending model step");
       const exchange = pending;
       pending = undefined;
-      await executeToolCallsForModelStep.call(runtime, state, {
+      await projectPiToolResults.call(runtime, state, {
         ...exchange,
         desktopResults: results,
       });
@@ -145,6 +134,11 @@ export async function runDesktopTurn(runtime: AgentRuntimeInternal, state: Regul
       return (
         !signal.aborted &&
         (!readOnly() || isReadTool(name)) &&
+        (runtime.config.toolAllowlist === undefined ||
+          runtime.config.toolAllowlist.some((tool) => tool.toLowerCase() === name.toLowerCase())) &&
+        !runtime.config.toolDisallowlist?.some(
+          (tool) => tool.toLowerCase() === name.toLowerCase(),
+        ) &&
         !state.toolDisallowlist?.some((tool) => tool.toLowerCase() === name.toLowerCase())
       );
     },
@@ -203,16 +197,17 @@ export async function runDesktopTurn(runtime: AgentRuntimeInternal, state: Regul
   throwIfTurnAborted(signal);
   if (pending) throw new Error("Pi ended before tool settlement");
   if (finalAssistant) await completeTextTurn(runtime, state, finalAssistant);
+  return turn;
 }
 
 // Pi 已经选定这一次请求。这里仅消费流并写桌面事实，错误直接回 SDK 裁决。
 async function projectDesktopResponse(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
   messages: ModelInputMessage[],
   tools: ModelToolContract[],
   stream: DesktopPiStream,
-  autoCompactThresholdTokens: number | null,
+  context: DesktopPiContextWindow,
 ) {
   const { model, turnAbortSignal, events } = state;
   const modelTraceContext = createChildTraceContext(state.turnTraceContext, {
@@ -299,14 +294,12 @@ async function projectDesktopResponse(
           messageID: assistantMessageId,
         });
         if (runtime.latestConversationMessageId === assistantMessageId)
-          runtime.latestConversationMessageId = assistantPersistenceAnchor.latestConversationMessageId;
+          runtime.latestConversationMessageId =
+            assistantPersistenceAnchor.latestConversationMessageId;
         if (runtime.latestAssistantMessageId === assistantMessageId) {
           runtime.latestAssistantMessageId = assistantPersistenceAnchor.latestAssistantMessageId;
           runtime.latestAssistantTurnId = assistantPersistenceAnchor.latestAssistantTurnId;
         }
-        // Pi 可以在超窗后重试。旧投影状态不能继续停在已经废弃的请求上。
-        state.turnMachine = new TurnMachineImpl(state.turnMachine.receiveModelResponse(""));
-        state.turnMachine = new TurnMachineImpl(state.turnMachine.aggregateResults());
       }
       throw error;
     });
@@ -318,7 +311,6 @@ async function projectDesktopResponse(
   state.modelResponse = result.text;
   state.modelStepCount++;
   state.tokenCount += getModelUsageTotalTokens(result.usage);
-  state.turnMachine = new TurnMachineImpl(state.turnMachine.receiveModelResponse(result.text));
   const time = { start: assistantCreatedAt, end: Date.now() };
   for (const reasoning of result.reasoning?.filter(hasAssistantReasoningContent) ?? []) {
     await runtime.persistPart(
@@ -351,8 +343,9 @@ async function projectDesktopResponse(
     SessionEventType.ModelComplete,
     {
       content: result.text,
-      contextWindow: model.properties.contextWindow,
-      autoCompactThresholdTokens,
+      // 供应商标称容量可能大于 Pi 本轮有效窗口，容量和压缩线必须来自同一次请求。
+      contextWindow: context.contextWindow,
+      autoCompactThresholdTokens: context.autoCompactThresholdTokens,
       querySource: "main_turn",
       stopReason: result.finishReason,
       usage: result.usage,
@@ -386,7 +379,7 @@ async function projectDesktopResponse(
 }
 
 function desktopCompactionProjection(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   model: Model,
   trace: TraceContext,
   events: SessionEvent[],
@@ -512,25 +505,23 @@ function desktopCompactionProjection(
 }
 
 export async function compactDesktopSession(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   model: Model,
   trace: TraceContext,
   events: SessionEvent[],
   options: { signal?: AbortSignal; instructions?: string; sourceCommandId?: string },
 ) {
-  const run = runtime.runDesktopSession;
   const cwd = runtime.config.workingDirectory;
-  if (!run || !cwd) throw new Error("Desktop session runtime unavailable");
+  if (!cwd) throw new Error("Desktop session runtime unavailable");
   const entries = runtime.messageHistory.borrowReadOnlyRuntimeEntries();
   const projection = desktopCompactionProjection(runtime, model, trace, events, options);
   let tokenCount = 0;
   let compacted = false;
-  const native = await run({
+  const native = await runtime.pi.run({
     cwd,
     sessionId: runtime.sessionId,
     model,
     signal: options.signal ?? new AbortController().signal,
-    history: entries.flatMap((entry) => (entry.kind === "attachment" ? [] : [entry.message])),
     readOnly: runtime.getPlanEnabled() || runtime.getMode() === "plan",
     compactWindow: runtime.config.compact?.contextWindow,
     compactReserve: runtime.config.compact?.bufferTokens,
@@ -545,7 +536,7 @@ export async function compactDesktopSession(
       },
     },
   });
-  await runtime.sessionStore?.flushPiHistory?.(runtime.sessionId, native);
+  await native.commit();
   return {
     displayText: compacted ? "Compacted" : "Context is up to date; no compression needed",
     entries,

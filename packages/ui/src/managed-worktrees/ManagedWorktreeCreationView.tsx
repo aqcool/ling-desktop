@@ -13,7 +13,7 @@ import { toast } from "@/components/ui/toast.js";
 import { useServices } from "@/hooks/useServices.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { logger } from "@/logger.js";
-import { ConversationUserInputBubble } from "@/v4/ConversationUserInputBubble.js";
+import { ConversationUserInputBubble } from "@/conversation/ConversationUserInputBubble.js";
 import { formatManagedWorktreeError } from "./managedWorktreeErrors.js";
 import { WorktreeOutputBlock } from "./WorktreeOutputBlock.js";
 

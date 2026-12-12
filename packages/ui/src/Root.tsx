@@ -24,9 +24,9 @@ import { PlatformProvider } from "@/hooks/usePlatform.js";
 import { ServiceProvider, useComposerClientNamespace } from "@/hooks/useServices.js";
 import {
   readComposerWorkspaceScope,
-  readV4ComposerDraft,
-  V4_DRAFT_SCOPE_ROOT,
-} from "@/v4/composer/composerDraftStore.js";
+  readComposerDraft,
+  DRAFT_SCOPE_ROOT,
+} from "@/sessions/composerDraftStore.js";
 import { DirectoryBrowser } from "@/DirectoryBrowser.js";
 import {
   attachRemoteProjectWorkspace,
@@ -35,23 +35,14 @@ import {
 } from "@/project-sidebar/index.js";
 import { useTabPersistence, type WorkspacePersistenceGate } from "@/hooks/useTabPersistence.js";
 import { useAppKeyboard } from "@/hooks/useAppKeyboard.js";
-import { useTokenRefresh } from "@/hooks/useTokenRefresh.js";
 import { useWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { SSHDialog } from "@/SSHDialog.js";
-import { SettingsPage } from "@/SettingsPage.js";
+import { SettingsPage } from "@/desktop-pages/index.js";
 import { setPendingSettingsSectionIntent } from "@/lib/settingsNavigation.js";
 import { CredentialStoreRecovery } from "@/WelcomeScreen.js";
 import { useCredentialStoreRecovery } from "@/hooks/useCredentials.js";
 import { setDefaultFileDisplayBasePath } from "@/lib/fileDisplay.js";
-import {
-  isProviderStartupSyncPending,
-  shouldEnableProviderAvailabilityLoginEntryGuard,
-  shouldResolveProviderStartupState,
-  shouldBlockRootRender,
-  shouldShowRootStartupLoading,
-  shouldOpenFallbackWorkspaceAfterCreate,
-} from "@/lib/rootStartupGate.js";
 import { StoreProvider, useLingStore } from "@/store/StoreProvider.js";
 import { setMcpStorePlatform } from "@/store/mcpStore.js";
 import { useLingSessionStore } from "@/store/lingSessionStore.js";
@@ -88,8 +79,6 @@ import {
 } from "@/lib/codeCommentContext.js";
 import { useCodeCommentPreviewStore } from "@/store/codeCommentPreviewStore.js";
 import { RootStartupLoading } from "@/root/RootStartupLoading.js";
-import { resolveProviderAvailabilityState } from "@/lib/modelProviderAvailability.js";
-import { useProviderAvailabilityLoginEntryGuard } from "@/root/useProviderAvailabilityLoginEntryGuard.js";
 import { ensureProviderFamilyDomainMigration } from "@/lib/providerFamilyDomainMigration.js";
 import { useSettings } from "@/hooks/useSettingService.js";
 import { CLOSE_ACTIVE_CONTEXT_REQUEST_EVENT } from "@/lib/closeActiveContext.js";
@@ -223,8 +212,6 @@ function RootInner({
     useState(false);
   const loginEntryRequest = useLingStore((state) => state.loginEntryRequest);
   const rootModelSelectionRead = useModelSelectionServiceView(services.modelSelectionService);
-  const rootModelSelectionView =
-    rootModelSelectionRead.state.status === "ready" ? rootModelSelectionRead.state.view : null;
   const rootModelSelectionErrorNode =
     rootModelSelectionRead.state.status === "error" ? (
       <div className="fixed right-4 bottom-4 z-50 flex max-w-sm items-center gap-3 rounded-lg border border-destructive/30 bg-surface-raised px-3 py-2 text-ui-base text-foreground shadow-lg">
@@ -237,10 +224,6 @@ function RootInner({
         </Button>
       </div>
     ) : null;
-  const readRootModelSelectionView = useCallback(
-    () => services.modelSelectionService.getView(),
-    [services.modelSelectionService],
-  );
   const [remoteConnectionDialogOpen, setRemoteConnectionDialogOpen] = useState(false);
   const [remoteConnectionOpenPreference, setRemoteConnectionOpenPreference] =
     useState<RemoteConnectionOpenPreference | null>(null);
@@ -329,12 +312,7 @@ function RootInner({
       .catch((error) => {
         logger.warn("[settings] 初始化运行时偏好失败", error);
       });
-  }, [
-    appSettings?.askUserQuestionAutoResolutionEnabled,
-    appSettings?.modelIoFullRetentionEnabled,
-    appSettings?.pluginAutoRecommendationEnabled,
-    services.lingAgentService,
-  ]);
+  }, [services.lingAgentService, appSettings]);
 
   const tabs = useTabStore((state) => state.tabs);
   const windowWorkspaceTabs = useMemo(() => tabs.filter(isWorkspaceTab), [tabs]);
@@ -478,46 +456,14 @@ function RootInner({
 
   const shouldPreferDirectoryBrowser = Boolean(preferDirectoryBrowser);
   const supportsEmbeddedBrowser = explicitSupportsEmbeddedBrowser ?? Boolean(isDesktop);
-  const isResolvingStartupAuthState = isRestoringOAuthSession;
-  const rootProviderAvailability = resolveProviderAvailabilityState({
-    modelSelectionView: rootModelSelectionView,
-  });
-  const providerStartupSyncPending = isProviderStartupSyncPending({
-    providerFamilyDomainMigrationComplete,
-    modelSelectionViewHydrated:
-      rootProviderAvailability.hydrated || rootModelSelectionRead.state.status === "error",
-  });
   const isWebRemoteControlRoot = Boolean(webRemoteControlWorkspaceSwitcher);
-  const providerAvailabilityLoginEntryGuardEnabled =
-    shouldEnableProviderAvailabilityLoginEntryGuard({
-      isWebRemoteControlRoot,
-    });
-  const { startupCheckCompleted: providerAvailabilityStartupCheckCompleted } =
-    useProviderAvailabilityLoginEntryGuard({
-      enabled: providerAvailabilityLoginEntryGuardEnabled,
-      user,
-      isRestoringOAuthSession: isResolvingStartupAuthState || providerStartupSyncPending,
-      providerFamilyDomain: appSettings?.providerFamilyDomain,
-      modelSelectionView: rootModelSelectionView,
-      modelSelectionError:
-        rootModelSelectionRead.state.status === "error"
-          ? rootModelSelectionRead.state.error
-          : undefined,
-      refreshProviderState,
-      readModelSelectionView: readRootModelSelectionView,
-      setLoginEntryOpen: () => {
-        // 登录页已移除，启动门禁不再打开或关闭欢迎登录页。
-      },
-    });
-  const isResolvingProviderStartupState = shouldResolveProviderStartupState({
-    isWebRemoteControlRoot,
-    providerStartupSyncPending,
-    providerAvailabilityStartupCheckCompleted,
-  });
-  // 首次安装时 provider 可用性检查晚于 workspace 注入，ChatView 会先 mount 并触发草稿预热。
-  // 登录页已移除，检查完成前仍不恢复 workspace，但不再等待登录页关闭。
+  // 读取失败时已展示重试入口，不能继续用启动画面遮住它。
+  const modelStatus = rootModelSelectionRead.state.status;
+  const providerStartupSyncPending =
+    !providerFamilyDomainMigrationComplete || (modelStatus !== "ready" && modelStatus !== "error");
+  // 回放窗口使用已连接 Host，不等待本地 Provider。
   const canRestoreWorkspaceSession =
-    !isResolvingStartupAuthState && !isResolvingProviderStartupState;
+    !isRestoringOAuthSession && (isWebRemoteControlRoot || !providerStartupSyncPending);
   const workspacePersistenceGate = useMemo<WorkspacePersistenceGate>(
     () => ({ canPersist: false, restoreFailed: false }),
     [],
@@ -766,10 +712,10 @@ function RootInner({
             composerClientNamespace,
           );
           if (!scope) continue;
-          const draft = readV4ComposerDraft(
+          const draft = readComposerDraft(
             tab.workspacePath,
             tab.workspaceIdentity,
-            V4_DRAFT_SCOPE_ROOT,
+            DRAFT_SCOPE_ROOT,
             scope,
           );
           useLingSessionStore
@@ -812,21 +758,10 @@ function RootInner({
     buildPersistPatch: buildPersistedTabPatch,
   });
 
-  const requestSecurityBridgeNode = null;
-
-  const { tryRefresh, clearCredentials } = useTokenRefresh();
-  void tryRefresh;
-  void clearCredentials;
-  // 启动阻塞是桌面窗口保护期，手机 Web 远控在进入 Root 前已有配对/加载页。
-  // Web 端继续使用该 gate 会在 workspace tab 注入前渲染空 RootShell，露出浏览器白底。
-  const isStartupRenderBlocked = shouldShowRootStartupLoading({
-    isDesktop,
-    welcomeScreenOpen: false,
-    isResolvingStartupAuthState,
-    isResolvingProviderStartupState,
-    isRestoring,
-    isBootstrappingInitialWorkspace: isBootstrappingInitialWorkspace || isCreatingFallbackWorkspace,
-  });
+  const workspaceStartupPending =
+    !canRestoreWorkspaceSession || isRestoring || isBootstrappingInitialWorkspace;
+  const isStartupRenderBlocked =
+    Boolean(isDesktop) && (workspaceStartupPending || isCreatingFallbackWorkspace);
 
   useRootPlatformEffects({
     clientMode: isWebRemoteControlRoot ? "web-remote-replayable" : "desktop-continuous",
@@ -857,7 +792,7 @@ function RootInner({
     activeWorkspaceIdentity,
     hasCompletedFullTabRestore: hasCompletedFullRestore,
     intl,
-    isRestoringOAuthSession: isResolvingStartupAuthState || providerStartupSyncPending,
+    isRestoringOAuthSession: isRestoringOAuthSession || providerStartupSyncPending,
   });
 
   useEffect(() => {
@@ -981,12 +916,7 @@ function RootInner({
 
   useEffect(() => {
     if (
-      shouldBlockRootRender({
-        isResolvingStartupAuthState,
-        isResolvingProviderStartupState,
-        isRestoring,
-        isBootstrappingInitialWorkspace,
-      }) ||
+      workspaceStartupPending ||
       workspaceShellPath ||
       isSettingsTabActive ||
       !allowOpenWorkspace ||
@@ -1009,10 +939,8 @@ function RootInner({
         // 启动兜底创建目录可能早于会话恢复发起、晚于恢复完成返回。
         // 返回后必须按 tab store 最新 active workspace 再判一次，避免迟到的默认项目抢走上次恢复的 tab。
         if (
-          !shouldOpenFallbackWorkspaceAfterCreate({
-            isMounted: rootInnerMountedRef.current,
-            activeWorkspacePath: tabStoreApi.getState().activeWorkspacePath,
-          })
+          !rootInnerMountedRef.current ||
+          tabStoreApi.getState().activeWorkspacePath
         ) {
           return;
         }
@@ -1033,10 +961,7 @@ function RootInner({
   }, [
     allowOpenWorkspace,
     handleSelectConversationWorkspace,
-    isBootstrappingInitialWorkspace,
-    isResolvingProviderStartupState,
-    isResolvingStartupAuthState,
-    isRestoring,
+    workspaceStartupPending,
     isSettingsTabActive,
     services.fileService,
     setWorkspaceActionError,
@@ -1295,7 +1220,6 @@ function RootInner({
     return (
       <RootShell>
         {rootModelSelectionErrorNode}
-        {requestSecurityBridgeNode}
         {remoteConnectionDialog}
         {directoryBrowserDialog}
         {/* 修复原因：HTML 启动壳已经展示 Ling SVG，但 React 接管 root 后旧壳会被整棵替换。
@@ -1336,7 +1260,6 @@ function RootInner({
     return (
       <RootShell>
         {rootModelSelectionErrorNode}
-        {requestSecurityBridgeNode}
         {initialWorkspaceLoadingFallback}
         {directoryBrowserDialog}
       </RootShell>
@@ -1356,7 +1279,6 @@ function RootInner({
   return (
     <RootShell>
       {rootModelSelectionErrorNode}
-      {requestSecurityBridgeNode}
       {remoteConnectionDialog}
       {directoryBrowserDialog}
       {!workspaceShellPath ? (

@@ -69,8 +69,7 @@ const turnStartedFactSchema = z
     modelProvider: z.string().optional(),
     executionKind: z.enum(["agent", "controlOnly"]).optional(),
     inputSource: lingSyntheticUserMessageSourceSchema.optional(),
-    // `workflow`：dynamic-workflow run 的完成 / 提问通知唤起的独立轮。
-    backgroundSource: z.enum(["bash", "subagent", "workflow"]).optional(),
+    backgroundSource: z.enum(["bash", "subagent"]).optional(),
     automationId: z.string().min(1).optional(),
     offPeakTaskId: z.string().min(1).optional(),
     offPeakRunType: z.enum(["init", "resume"]).optional(),
@@ -167,7 +166,7 @@ const permissionLifecycleFactSchema = z
     toolName: z.string().optional(),
     childSessionId: z.string().min(1).optional(),
     background: z.boolean().optional(),
-    decision: z.enum(["allow", "deny", "escalate", "modify"]).optional(),
+    decision: z.enum(["allow", "deny", "modify"]).optional(),
   })
   .strict();
 
@@ -204,29 +203,6 @@ const subagentLifecycleFactSchema = z
   })
   .strict();
 
-/**
- * 动态工作流子代理的归属事实。由父会话的 workflow run 进度事件派生：
- * - `actor-spawned`：一个子代理会话诞生。`childSessionId` 是 driver 生成的子会话 id，
- *   `sourceCommandId`（基字段）是该 run 的启动输入 id——子代理 step 挂在它下面。
- * - `run-settled`：run 结算即该 run 全部子代理的终态（子代理会话活到 run dispose）。
- *   `status` 是 run 的终态；`stopReason` 只在 `stopped` 时在场。
- * 只带 id 与状态，不带脚本、prompt、结果正文。
- */
-const workflowLifecycleFactSchema = z
-  .object({
-    ...factBaseFields,
-    kind: z.literal("workflow.lifecycle"),
-    phase: z.enum(["actor-spawned", "run-settled"]),
-    runId: z.string().min(1),
-    toolCallId: z.string().min(1).optional(),
-    agentId: z.string().min(1).optional(),
-    childSessionId: z.string().min(1).optional(),
-    status: z.enum(["completed", "errored", "stopped"]).optional(),
-    stopReason: z.enum(["user", "model", "provider", "interrupted", "superseded"]).optional(),
-    errorMessage: z.string().optional(),
-  })
-  .strict();
-
 const turnTerminalFactSchema = z
   .object({
     ...factBaseFields,
@@ -241,8 +217,6 @@ const turnTerminalFactSchema = z
     errorRetryable: z.boolean().optional(),
     turnPhase: z.string().optional(),
     backgroundSubagentResultConsumed: z.boolean().optional(),
-    /** 本轮消费过 dynamic-workflow run 的通知（完成 / 提问）；`agent_composition` 的 wf 维度。 */
-    workflowResultConsumed: z.boolean().optional(),
   })
   .strict();
 
@@ -300,7 +274,7 @@ const conversationTelemetryFactRuntimeSchema = z
     permissionLifecycleFactSchema,
     usageDeltaFactSchema,
     subagentLifecycleFactSchema,
-    workflowLifecycleFactSchema,
+
     turnTerminalFactSchema,
     compactionTerminalFactSchema,
     pluginDiscoveryFactSchema,
@@ -317,24 +291,6 @@ const conversationTelemetryFactRuntimeSchema = z
         code: z.ZodIssueCode.custom,
         message: "offPeakRunType requires offPeakTaskId",
         path: ["offPeakRunType"],
-      });
-    }
-    // discriminatedUnion 的成员必须是裸 ZodObject，按 phase 的条件必填只能写在这里。
-    if (
-      fact.kind === "workflow.lifecycle" &&
-      fact.phase === "actor-spawned" &&
-      (!fact.agentId || !fact.childSessionId)
-    ) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "actor-spawned requires agentId and childSessionId",
-      });
-    }
-    if (fact.kind === "workflow.lifecycle" && fact.phase === "run-settled" && !fact.status) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "run-settled requires status",
-        path: ["status"],
       });
     }
   });

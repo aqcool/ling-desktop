@@ -13,26 +13,12 @@ import {
   type RegistryProviderConfig,
 } from "@ling/provider";
 import { PiModelAdapter } from "../src/model/runner.js";
-import type { AiSdkModelRuntime } from "../src/model/runner-runtime.js";
+import { piReply } from "./pi-wire.js";
 
 describe("PiModelAdapter Provider Config creation", () => {
-  it("keeps option maps out of duplicate AI SDK provider options", async () => {
-    const requests: Array<{ providerOptions?: Record<string, unknown> }> = [];
+  it("maps per-request effort into Pi Responses payloads", async () => {
+    const requests: Array<{ reasoning: { effort: string } }> = [];
     const statusEvents: ModelNetworkStatusEvent[] = [];
-    const runtime: AiSdkModelRuntime = {
-      async generateText(options) {
-        requests.push(options);
-        return {
-          finishReason: "stop",
-          text: "done",
-          totalUsage: {},
-          usage: {},
-        } as never;
-      },
-      streamText() {
-        throw new Error("not used");
-      },
-    };
     const providerConfig = new ProviderConfig({
       access: new ApiKeyAccessConfig({ apiKey: "test-key" }),
       api: new ProviderApiConfig({
@@ -77,7 +63,10 @@ describe("PiModelAdapter Provider Config creation", () => {
       }),
     }) as RegistryModelConfig;
     const adapter = new PiModelAdapter({
-      runtime,
+      transport: async (_url, init) => {
+        requests.push(JSON.parse(String(init?.body)));
+        return piReply("openai-responses", "gpt-5.6-sol");
+      },
       statusSink: { publish: (event) => statusEvents.push(event) },
     });
     const model = adapter.createModel({
@@ -94,16 +83,7 @@ describe("PiModelAdapter Provider Config creation", () => {
       options: { reasoningLevel: "none" },
     });
 
-    // openai 段是 Responses 加密推理回传的选项，store 和 include 由同一处写出；两个档位的推理映射
-    // 都写了 reasoning，所以都带 include。映射本身的字段仍只进请求体，不复制进 providerOptions。
-    const responsesOptions = {
-      apiFormat: "openai-responses",
-      openai: { store: false, include: ["reasoning.encrypted_content"] },
-    };
-    expect(requests.map((request) => request.providerOptions)).toEqual([
-      responsesOptions,
-      responsesOptions,
-    ]);
+    expect(requests.map((request) => request.reasoning.effort)).toEqual(["max", "none"]);
     expect(model.options).toEqual({ maxOutputTokens: 128_000, reasoningLevel: "max" });
     expect(
       statusEvents

@@ -6,7 +6,7 @@ import type {
   ToolCall,
   TraceContext,
 } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { requireRuntimeToolCallName } from "../helpers/index.js";
 
 const EMPTY_TOOL_NAME_PLACEHOLDER = "empty_tool_name";
@@ -28,7 +28,7 @@ export function projectToolNameForNonEmptyBoundary(toolName: string): NonEmptyTo
 }
 
 export async function persistPendingToolPart(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   options: {
     assistantMessageId: MessageId;
     input: Record<string, unknown>;

@@ -6,8 +6,8 @@ import type {
   BackgroundTaskInfoStatus,
   TraceContext,
 } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
-import { stopDynamicWorkflowBackgroundTask } from "./background-stop-dynamic-workflow.js";
+import type { SessionContext } from "../internal.js";
+
 import type {
   RuntimeBackgroundStopOptions,
   RuntimeBackgroundStopResult,
@@ -28,19 +28,12 @@ export type {
   RuntimeBackgroundStopResult,
 } from "./background-stop-types.js";
 
-/**
- * Session 常驻池的同步权威查询。
- *
- * 协议层的 activeAbortController 只覆盖前台 turn，后台 Bash/Agent/Workflow
- * 已经从前台 turn 脱离但仍需要当前 runtime 接收终态与唤醒通知。回收判定必须直接读取
- * runtime task registry，不能从协议投影或 UI 状态猜测。
- */
-export function hasRunningBackgroundTasks(this: AgentRuntimeInternal): boolean {
+export function hasRunningBackgroundTasks(this: SessionContext): boolean {
   return hasRunningBackgroundRuntimeTask(this.runtimeTaskRegistry);
 }
 
 export async function cancelBackgroundTask(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   taskId: string,
   options: { traceContext?: TraceContext } = {},
 ): Promise<BackgroundTaskCancelResult> {
@@ -69,7 +62,7 @@ export async function cancelBackgroundTask(
 }
 
 export async function stopBackgroundTask(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   taskId: string,
   options: RuntimeBackgroundStopOptions,
 ): Promise<RuntimeBackgroundStopResult> {
@@ -83,13 +76,18 @@ export async function stopBackgroundTask(
     if (task.executionId !== options.expectedExecutionId || isTerminalRuntimeTask(task)) {
       return { ok: false, reason: "background_task_not_running", taskId, status: task.status };
     }
-    return stopLocalAgentBackgroundTask.call(this, {
-      currentStatus: task.status,
-      existing: undefined,
-      registryTask: task,
-      taskId,
-      taskType: "local_agent",
-    }, options.initiator, options.expectedExecutionId);
+    return stopLocalAgentBackgroundTask.call(
+      this,
+      {
+        currentStatus: task.status,
+        existing: undefined,
+        registryTask: task,
+        taskId,
+        taskType: "local_agent",
+      },
+      options.initiator,
+      options.expectedExecutionId,
+    );
   }
   const target = await resolveBackgroundStopTarget.call(this, taskId);
   if (!target) {
@@ -131,20 +129,11 @@ export async function stopBackgroundTask(
     return stopLocalBashBackgroundTask.call(this, target, traceContext);
   }
 
-  if (target.taskType === "local_dynamic_workflow") {
-    return stopDynamicWorkflowBackgroundTask.call(
-      this,
-      target,
-      unsupportedBackgroundStopResult,
-      options.initiator,
-    );
-  }
-
   return unsupportedBackgroundStopResult(target);
 }
 
 async function resolveBackgroundStopTarget(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   taskId: string,
 ): Promise<RuntimeBackgroundStopTarget | undefined> {
   const registryTask = this.runtimeTaskRegistry.get(taskId);
@@ -192,7 +181,7 @@ function unsupportedBackgroundStopResult(
 }
 
 async function stopLocalAgentBackgroundTask(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   target: TypedRuntimeBackgroundStopTarget,
   initiator: RuntimeBackgroundStopOptions["initiator"],
   expectedExecutionId?: string,
@@ -232,7 +221,7 @@ async function stopLocalAgentBackgroundTask(
 }
 
 async function stopLocalBashBackgroundTask(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   target: TypedRuntimeBackgroundStopTarget,
   traceContext: TraceContext,
 ): Promise<RuntimeBackgroundStopResult> {
@@ -320,7 +309,7 @@ async function stopLocalBashBackgroundTask(
 }
 
 export async function cancelRunningRuntimeBackgroundTasks(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: { reason: "subagent_cancelled" | "session_closed"; traceContext?: TraceContext },
 ): Promise<void> {
   if (input.reason !== "session_closed" && this.config.taskType !== "subagent_child") return;
@@ -350,7 +339,7 @@ export async function cancelRunningRuntimeBackgroundTasks(
 }
 
 export function buildBackgroundTaskPayload(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   taskId: string,
   existing: BackgroundTaskInfo | undefined,
   snapshot: BackgroundExecutionSnapshot | undefined,
@@ -462,11 +451,7 @@ function runtimeTaskTypeFromBackgroundInfo(
       return "local_bash";
     case "Agent":
       return "local_agent";
-    case "Workflow":
-      return "local_workflow";
-    case "CreateWorkflow":
-    case "AmendWorkflow":
-      return "local_dynamic_workflow";
+
     default:
       return undefined;
   }
@@ -478,10 +463,7 @@ function toolNameFromRuntimeTaskType(type: RuntimeTaskType): string {
       return "Agent";
     case "local_bash":
       return "Bash";
-    case "local_workflow":
-      return "Workflow";
-    case "local_dynamic_workflow":
-      return "CreateWorkflow";
+
     case "monitor_mcp":
       return "Monitor";
   }

@@ -3,7 +3,6 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  PdfDocumentPortError,
   createRootTraceContext,
   createSessionId,
   createTurnId,

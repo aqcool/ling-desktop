@@ -19,7 +19,7 @@ const EXECUTABLE_EXTENSIONS: Partial<Record<NodeJS.Platform, ReadonlySet<string>
     "scpt",
     "scptd",
     "applescript",
-    "workflow",
+
     "action",
     "pkg",
     "mpkg",

@@ -138,16 +138,6 @@ export function formatRemoteWorkspaceHeaderHostLabel(
   }
 }
 
-export function formatRemoteWorkspaceDisplayLabel(
-  label: string,
-  target?: RemoteTarget | RemoteTargetSnapshot,
-): string {
-  // 线路信息属于设备原子/悬浮详情，不能把硬编码 SSH alias 拼进项目名称；
-  // 这样既避免窄侧栏截断，也让标题可本地化。target 参数保留兼容旧调用方。
-  void target;
-  return label;
-}
-
 function normalizeWorkspacePathForIdentity(path: string): string {
   // 远程目录可能出现符号链接别名（例如 /dev 与 /home/dev）。
   // 身份计算前统一做分隔符归一化与收尾斜杠清理，避免同一路径文本噪声导致身份漂移。

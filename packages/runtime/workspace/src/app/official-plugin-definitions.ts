@@ -94,7 +94,7 @@ export const OFFICIAL_BROWSER_USE_REQUIRED_SEED_PATHS = [
   "docs/overview.md",
   // documents.json 已注册 recording lookup；若不强制校验正文，会 seed 出无法读取录屏指南的残缺插件。
   "docs/recording.md",
-  "docs/workflow.md",
+
   "scripts/browser-client.mjs",
   "skills/control-browser/SKILL.md",
   "skills/web-gui-tester/SKILL.md",
@@ -106,10 +106,6 @@ export const OFFICIAL_CUA_REQUIRED_SEED_PATHS = [
   "skills/computer-use/SKILL.md",
 ] as const;
 
-// 修复原因（2026-08-24）：ling-guide 原本没有 requiredSeedPaths，seed 丢文件时会静默装出一个
-// 残缺插件而没有任何诊断。0.3.0 起 `/workflow` 与 dynamic-workflows 技能不再随本插件发布
-// （命令编进 CLI，技能进 packages/bundled-skills，见 docs/dynamic-workflow/authoring.md），
-// 这里钉住的是配置指南技能正文。
 export const OFFICIAL_LING_GUIDE_REQUIRED_SEED_PATHS = [
   "skills/ling-configuration-guide/SKILL.md",
 ] as const;

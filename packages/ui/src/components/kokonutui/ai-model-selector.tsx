@@ -146,7 +146,7 @@ function ModelChoice({
         aria-selected={selected}
         aria-disabled={locked || disabled}
         className={cn(
-          "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-ui-base outline-hidden transition-colors duration-150 hover:bg-foreground/5 focus-visible:bg-foreground/5 disabled:pointer-events-none",
+          "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-ui-base outline-hidden transition-colors duration-150 ease-workbench motion-reduce:transition-none hover:bg-hover focus-visible:bg-foreground/5 disabled:pointer-events-none",
           locked && "cursor-not-allowed text-foreground-subtlest",
         )}
         onKeyDown={(event) => {
@@ -366,7 +366,7 @@ function AIModelSelector(props: AIModelSelectorProps) {
         aria-busy={pending || undefined}
         aria-description={props.shortcut}
         className={cn(
-          "group/combined flex h-8 min-w-0 max-w-full shrink items-center gap-2 rounded-full px-2.5 text-ui-sm text-foreground outline-hidden transition-colors duration-150 hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring/50 aria-expanded:bg-foreground/5 disabled:cursor-default in-[.dark]:hover:bg-white/10 in-[.dark]:aria-expanded:bg-white/10",
+          "group/combined flex h-8 min-w-0 max-w-full shrink items-center gap-1.5 rounded-full px-2 text-ui-sm text-foreground outline-hidden transition-colors duration-150 ease-workbench motion-reduce:transition-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 aria-expanded:bg-selected disabled:cursor-default",
           !selected && "text-foreground-subtle",
           props.className,
         )}
@@ -501,7 +501,7 @@ function AIModelSelector(props: AIModelSelectorProps) {
                     y: 4,
                     transition: { duration: reduce ? 0 : 0.12, ease: EASE_OUT },
                   }}
-                  className="z-[60] flex w-80 max-w-[calc(100vw-1.5rem)] max-h-(--radix-popover-content-available-height) origin-(--radix-popover-content-transform-origin) flex-col overflow-hidden rounded-2xl bg-popover p-1 text-foreground shadow-[0_8px_24px_-8px_rgb(0_0_0/0.18)] ring-1 ring-black/10 outline-hidden in-[.dark]:ring-white/10 [app-region:no-drag]"
+                  className="z-[60] flex w-80 max-w-[calc(100vw-1.5rem)] max-h-(--radix-popover-content-available-height) origin-(--radix-popover-content-transform-origin) flex-col overflow-hidden rounded-2xl bg-popover p-1 text-foreground shadow-workbench ring-1 ring-popover-border outline-hidden [app-region:no-drag]"
                 >
                   {error && (
                     <div role="alert" className="px-2 py-1 text-ui-sm text-destructive">
@@ -543,7 +543,7 @@ function AIModelSelector(props: AIModelSelectorProps) {
                                   (provider ? (
                                     <button
                                       type="button"
-                                      className="flex min-h-7 w-full items-center gap-2 rounded-lg px-2.5 text-left text-ui-xs font-medium text-foreground-subtle hover:bg-foreground/5 disabled:hover:bg-transparent"
+                                      className="flex min-h-7 w-full items-center gap-2 rounded-lg px-2.5 text-left text-ui-xs font-medium text-foreground-subtle hover:bg-hover disabled:hover:bg-transparent"
                                       id={testId("model-group-label", group.key)}
                                       data-testid={testId(TID_CHAT_MODEL_SELECT_GROUP, group.key)}
                                       data-model-provider-key={group.key}
@@ -685,7 +685,7 @@ function AIModelSelector(props: AIModelSelectorProps) {
                             key={action.key}
                             type="button"
                             disabled={blocked}
-                            className="flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-xl px-2 text-ui-base hover:bg-foreground/5"
+                            className="flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-xl px-2 text-ui-base hover:bg-hover"
                             data-model-footer-action={action.key}
                             data-model-footer-action-selected={action.selected || undefined}
                             onClick={() => {

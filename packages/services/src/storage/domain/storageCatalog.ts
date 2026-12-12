@@ -108,11 +108,11 @@ const PREFIX_RULES: Record<Exclude<StorageCategoryId, "other">, string[]> = {
     "v2/provider",
     "cli/models",
     "cli/memories",
-    "cli/workflows",
+
     "security",
     "commands",
     "skills",
-    "workflows",
+
     "workspace",
     "mailbox",
     "server",

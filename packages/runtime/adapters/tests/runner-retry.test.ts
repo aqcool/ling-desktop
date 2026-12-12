@@ -3,33 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { ModelErrorCode, ModelFailureReason, ModelRetryReason } from "@ling/contracts";
 import { classifyModelFailure } from "../src/model/failure-classifier.js";
 import type { ResolvedPiModelRetryOptions } from "../src/model/retry-policy.js";
-import { AiSdkModelAdapterError } from "../src/model/errors.js";
-import {
-  calculateRetryDelay,
-  TerminalStreamChunkError,
-  toAdapterError,
-} from "../src/model/runner-retry.js";
-
-describe("TerminalStreamChunkError", () => {
-  it.each([true, false])("保留底层原因与原文案（存在 cause：%s）", (withCause) => {
-    const cause = Object.assign(new Error("socket reset"), { code: "ECONNRESET" });
-    const adapter = new AiSdkModelAdapterError(
-      ModelErrorCode.ModelRequestFailed,
-      "request failed",
-      {
-        cause: withCause ? cause : undefined,
-      },
-    );
-    const terminal = new TerminalStreamChunkError(adapter);
-    expect(terminal.cause).toBe(withCause ? cause : adapter);
-    expect(terminal.message).toBe(adapter.message);
-    expect(terminal.adapterError).toBe(adapter);
-  });
-});
+import { calculateRetryDelay, toAdapterError } from "../src/model/runner-retry.js";
 
 describe("calculateRetryDelay", () => {
   const retry: ResolvedPiModelRetryOptions = {
-    backoffFactor: 2,
     baseDelayMs: 2_000,
     jitter: false,
     maxAttempts: 2,
@@ -385,36 +362,3 @@ describe("toAdapterError attribution context", () => {
     });
   });
 });
-
-describe("TerminalStreamChunkError", () => {
-  it("暴露 adapter error 的 cause，避免终止流吞掉底层网络异常", () => {
-    const cause = Object.assign(new Error("socket reset"), { code: "ECONNRESET" });
-    const adapterError = toAdapterError(
-      cause,
-      failureForTerminalTest(),
-      {
-        maxAttempts: 2,
-        model: { modelId: "glm-5", providerId: "builtin:zai-coding-plan" },
-        modelCall: {} as never,
-        providerKind: "openai-compatible",
-        requestId: "request-1",
-        traceId: "trace-1" as never,
-        transport: "sse",
-      },
-      1,
-    );
-
-    const terminal = new TerminalStreamChunkError(adapterError);
-    expect(terminal.cause).toBe(cause);
-  });
-});
-
-function failureForTerminalTest() {
-  return {
-    code: ModelErrorCode.ModelRequestFailed,
-    message: "Model request failed.",
-    reason: ModelFailureReason.NetworkError,
-    retryReason: ModelRetryReason.NetworkError,
-    retryable: true,
-  };
-}

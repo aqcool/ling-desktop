@@ -37,12 +37,11 @@ export default function AIToolCalls({
       data-kokonut-tool-call=""
       data-call-state={running ? "running" : "done"}
       className={cn(
-        "summary-hover-text group/tool-summary relative flex w-fit min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-xl pl-2.5 pr-2 py-1 text-ui-base",
-        "bg-linear-to-b from-surface/75 to-surface/40 ring-1 ring-inset ring-border/80",
-        "shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.04)]",
+        "summary-hover-text group/tool-summary relative flex w-fit min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-lg pl-2.5 pr-2 py-1 text-ui-sm",
+        "bg-surface/70 text-foreground-subtle ring-1 ring-inset ring-transparent",
         "transition-[background-color,box-shadow,border-color] duration-150 motion-reduce:transition-none",
         "hover:bg-surface-hover hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused",
-        "data-[call-state=running]:from-surface data-[call-state=running]:to-surface/80 data-[call-state=running]:ring-brand/35",
+        "data-[call-state=running]:text-foreground data-[call-state=running]:ring-brand/35",
         className,
       )}
       {...props}
@@ -73,7 +72,7 @@ export function ToolDetail({
     <div
       data-kokonut-tool-detail={kind}
       className={cn(
-        "min-w-0 overflow-hidden rounded-xl border bg-surface/55 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]",
+        "min-w-0 overflow-hidden rounded-workbench border bg-surface/55",
         kind === "error" ? "border-destructive/30 bg-destructive/5" : "border-border/75",
         className,
       )}

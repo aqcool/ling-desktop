@@ -13,7 +13,7 @@ import {
   type ToolCallResultPayload,
   type ToolCallStartedPayload,
 } from "@ling/contracts";
-import { AgentRuntime, createToolRegistry } from "@ling/session-runtime";
+import { SessionCoordinator, createToolRegistry } from "@ling/session-runtime";
 import { createTestModelFactory } from "../../session/tests/test-runtime-model.js";
 
 describe("fallback Read snapshots through SQLite", () => {
@@ -135,7 +135,7 @@ describe("fallback Read snapshots through SQLite", () => {
             secondRead.resolve();
           return append(event);
         };
-        return new AgentRuntime(
+        return new SessionCoordinator(
           sessionId,
           {
             mode: "yolo",

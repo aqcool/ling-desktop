@@ -47,15 +47,6 @@ export function retryBudgetAllows(
   return isUnboundedRetryBudget(budget) || retryBudgetAttempt < maxAttempts;
 }
 
-/** attempt 循环的继续条件（等价于既有的 `attempt <= loopMaxAttempts`，unbounded 恒真）。 */
-export function retryAttemptLoopContinues(
-  budget: ModelRetryBudget | undefined,
-  attempt: number,
-  loopMaxAttempts: number,
-): boolean {
-  return isUnboundedRetryBudget(budget) || attempt <= loopMaxAttempts;
-}
-
 /** 写进状态事件 / 日志的 maxAttempts：unbounded 下是哨兵 0。 */
 export function retryBudgetMaxAttempts(
   budget: ModelRetryBudget | undefined,

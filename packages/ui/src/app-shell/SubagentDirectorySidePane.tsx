@@ -8,9 +8,9 @@ import AgentLane, {
 import { memo, useEffect, useMemo, useState } from "react";
 import type { LingSessionEndedSubagent } from "@ling/shared";
 import type { RunningSubagentSummary } from "@ling/shared/ling-protocol-v4";
-import { WorkflowAgentFace } from "@/components/workflow-timeline/WorkflowAgentFace.js";
+import { AgentFace } from "@/ToolCallBlocks/session/contract.js";
 import { useToolPresentationCapabilities } from "@/ToolCallBlocks/presentationCapabilities.js";
-import { SUBAGENT_WORKFLOW_COLOR } from "@/lib/subagentColors.js";
+import { SUBAGENT_FACE_COLOR } from "@/lib/subagentColors.js";
 import { Button } from "@/components/ui/button.js";
 import { useSessionSubagents } from "@/hooks/useSessionSubagents.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
@@ -19,10 +19,10 @@ import type {
   SubagentDirectorySidePaneTab,
 } from "@/lib/workspaceSidePane.js";
 import { formatTaskRelativeTime } from "@/lib/taskListItemPresentation.js";
-import type { PaneWorkspaceScope } from "@/v4/paneLayoutStore.js";
-import type { SessionLease } from "@/v4/sessionDataLayer.js";
-import { V4PaneConversationProvider, useV4Conversation } from "@/v4/V4ConversationContext.js";
-import { useConversationProjection } from "@/v4/useConversationProjection.js";
+import type { PaneWorkspaceScope } from "@/workbench/paneLayoutStore.js";
+import type { SessionLease } from "@/sessions/sessionDataLayer.js";
+import { PaneConversationProvider, useConversation } from "@/conversation/ConversationContext.js";
+import { useConversationProjection } from "@/sessions/useConversationProjection.js";
 
 type DirectoryItem = RunningSubagentSummary | LingSessionEndedSubagent;
 
@@ -71,13 +71,13 @@ const DirectoryRow = memo(function DirectoryRow({
     <AgentLane status={item.status} type="button" onClick={() => onOpen(item)}>
       {/* 按首行行高居中，避免固定顶部偏移导致头像随字号变化错位。 */}
       <span className="flex h-[1lh] w-5 shrink-0 items-center justify-center">
-        <WorkflowAgentFace
+        <AgentFace
           avatarIndex={undefined}
           name={item.subagentType}
           status={faceStatus}
           idle={item.status === "cancelled" || item.status === "lost"}
           showCompletionMark={item.status === "success"}
-          color={configuredColor ? SUBAGENT_WORKFLOW_COLOR[configuredColor] : undefined}
+          color={configuredColor ? SUBAGENT_FACE_COLOR[configuredColor] : undefined}
           className="size-5"
         />
       </span>
@@ -134,9 +134,9 @@ export const SubagentDirectorySidePane = memo(function SubagentDirectorySidePane
     [tab.remoteSessionId, tab.workspaceIdentity, tab.workspacePath],
   );
   return (
-    <V4PaneConversationProvider scope={scope}>
+    <PaneConversationProvider scope={scope}>
       <SubagentDirectoryContents tab={tab} onOpenSubagentSession={onOpenSubagentSession} />
-    </V4PaneConversationProvider>
+    </PaneConversationProvider>
   );
 });
 
@@ -148,7 +148,7 @@ const SubagentDirectoryContents = memo(function SubagentDirectoryContents({
   onOpenSubagentSession: (request: OpenScopedSubagentSideTabRequest) => void;
 }) {
   const { intl } = useLingIntl();
-  const { layer } = useV4Conversation();
+  const { layer } = useConversation();
   const [lease, setLease] = useState<SessionLease | null>(null);
   const projection = useConversationProjection(lease);
   const subagents = projection.snapshot?.subagents;

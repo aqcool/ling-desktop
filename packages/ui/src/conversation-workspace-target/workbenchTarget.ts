@@ -1,10 +1,13 @@
 import {
   effectiveFocusedPaneId,
-  V4_PRIMARY_PANE_ID,
+  PRIMARY_PANE_ID,
   type PaneLayoutSnapshot,
   type PaneWorkspaceScope,
-} from "@/v4/paneLayoutStore.js";
-import { selectWorkbenchGroupPaneBinding, type WorkbenchGroup } from "@/v4/workbenchGroupStore.js";
+} from "@/workbench/paneLayoutStore.js";
+import {
+  selectWorkbenchGroupPaneBinding,
+  type WorkbenchGroup,
+} from "@/workbench/workbenchGroupStore.js";
 
 export interface WorkbenchNewTaskTarget {
   workspacePath: string;
@@ -37,7 +40,7 @@ export function resolveWorkbenchNewTaskTarget({
   }
 
   const focusedPaneId = effectiveFocusedPaneId(paneLayout);
-  if (focusedPaneId !== V4_PRIMARY_PANE_ID) {
+  if (focusedPaneId !== PRIMARY_PANE_ID) {
     const binding = paneLayout.panes[focusedPaneId];
     if (binding) {
       return targetFromScope(binding.workspaceScope);

@@ -10,7 +10,6 @@ export const exampleSubagentConfiguration: RuntimeSubagentConfiguration = {
   ],
   state: {
     disabledAgentIds: [],
-    builtInModelSelectionOverrides: {},
     pluginAgentModelSelectionOverrides: {},
   },
 };

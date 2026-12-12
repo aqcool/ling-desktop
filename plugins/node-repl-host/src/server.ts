@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- shared node_repl host 的 worker、CUA bridge 和生命周期必须保持同一边界。 */
-import { access } from "node:fs/promises";
-import { join, resolve } from "node:path";
+
+import { resolve } from "node:path";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { INVALID_PARAMS, Server, type Tool } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
@@ -121,16 +121,15 @@ export function createInProcessNodeReplExecutor(): NodeReplExecutor {
     let session: NodeReplSession;
     const generation = 1;
     session = new NodeReplSession({
-      injectedGlobals: () =>
-        ({
-          ...createBrowserBridgeGlobals({
-            broker: input.browserBroker,
-            documentationRoot: browserDocumentationRoot,
-            generation,
-            getActiveCall: () => activeCall,
-            session: () => session,
-          }),
+      injectedGlobals: () => ({
+        ...createBrowserBridgeGlobals({
+          broker: input.browserBroker,
+          documentationRoot: browserDocumentationRoot,
+          generation,
+          getActiveCall: () => activeCall,
+          session: () => session,
         }),
+      }),
       protectProtocolStdio: true,
     });
     activeCall = {
@@ -265,7 +264,10 @@ async function executeJsInWorker(input: NodeReplExecuteInput): Promise<NodeReplR
     syncTimeoutMs: input.syncTimeoutMs,
     browserBroker: input.browserBroker,
   };
-  const worker = new Worker(new URL(import.meta.url), { workerData: data, env: workerEnvironment() });
+  const worker = new Worker(new URL(import.meta.url), {
+    workerData: data,
+    env: workerEnvironment(),
+  });
   return await new Promise<NodeReplRunResult>((resolveRun, rejectRun) => {
     let settled = false;
     const cleanup = () => {

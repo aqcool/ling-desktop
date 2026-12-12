@@ -2,7 +2,7 @@
 // 规格：tools/ling-cli/docs/design/v2/model/context-composition.md §3.3。
 import { traceContextToLogContext } from "../deps.js";
 import type { ModelSelection, TraceContext } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { createRuntimeModel } from "../methods/runtime-model.js";
 import { toContextCompositionCategories, type ContextCompositionBreakdown } from "./classifier.js";
 import { previewContextComposition } from "./preview.js";
@@ -20,7 +20,7 @@ export interface ContextCompositionQuery {
 
 /** 公开方法：查询组成。有效的请求组成且模型相同时返回它，否则按所查模型预演。 */
 export async function getContextComposition(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: ContextCompositionQuery = {},
 ): Promise<ContextCompositionMeasurement | null> {
   if (this.shuttingDown) return null;

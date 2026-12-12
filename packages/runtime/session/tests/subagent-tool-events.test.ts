@@ -317,9 +317,9 @@ describe("subagent tool event projection", () => {
       toolName: "Read",
     });
     expect(mirroredScheduled?.payload).not.toHaveProperty("background");
-    expect((mirroredScheduled?.payload as any).toolCallId).not.toBe("call_child_read");
-    expect((mirroredResult?.payload as any).toolCallId).toBe(
-      (mirroredScheduled?.payload as any).toolCallId,
+    expect((mirroredScheduled?.payload as any)?.toolCallId).not.toBe("call_child_read");
+    expect((mirroredResult?.payload as any)?.toolCallId).toBe(
+      (mirroredScheduled?.payload as any)?.toolCallId,
     );
     expect(mirroredResult?.payload).toMatchObject({
       toolName: "Read",

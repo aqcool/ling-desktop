@@ -6,7 +6,6 @@ import type {
   UsageEntitlementSubscriptionDetail,
   UsageQuotaLimit,
 } from "@ling/shared";
-import type { ProviderSettingsFormProvider } from "@/lib/providerSettingsFormTypes.js";
 import {
   getModelProviderFamilySpec,
   isIndividualCodingPlanModelProviderId,
@@ -276,30 +275,6 @@ export function buildVisibleFamilyConnectionItems({
     showPurchasedTeamPlanFallback,
     subscribedTeamProducts,
   });
-}
-
-export function buildVisibleFamilyConnectionKeys({
-  items,
-  subscribedTeamProducts,
-  showPurchasedTeamPlanFallback,
-  modelProviders,
-}: {
-  items: Array<Extract<ModelProviderNavGroup["items"][number], { type: "codingPlan" }>>;
-  subscribedTeamProducts: EnterpriseCodingPlanProductDisplay[];
-  showPurchasedTeamPlanFallback: boolean;
-  modelProviders: readonly ProviderSettingsFormProvider[];
-}): Set<string> {
-  const visibleItems = buildVisibleFamilyConnectionItems({
-    items,
-    codingPlanEntitlements: {},
-    subscribedTeamProducts,
-    connectionSelections: {},
-    teamPlanSelections: {},
-    showPurchasedTeamPlanFallback,
-  });
-  const keys = new Set(visibleItems.map((item) => item.key));
-  void modelProviders;
-  return keys;
 }
 
 function filterStartPlanItemsByEntitlement({

@@ -50,7 +50,7 @@ export const zhCN: LingCopy = {
   --resume <sessionId>  按 sessionId 恢复持久化 session（sess_...）
   --target <text>  在 headless 模式运行或设置 session goal
   --target-replace 替换 --target 已存在的 goal
-  --workflow-mode <mode>  prompt/TUI 的动态工作流：disabled、onDemand 或 alwaysOn（默认 disabled）
+
   -c, --continue        恢复当前目录最近的 session
   --json           在支持的命令中输出机器可读 JSON
   --no-browser     不打开浏览器，只打印 OAuth URL
@@ -62,8 +62,7 @@ Slash Commands:
   /login                使用 Z.AI OAuth 登录
   /logout               删除共享的 Z.AI 登录凭据
   /compact [instructions]  压缩当前对话
-  /expert [status|resume|stop|<task>]  运行或管理 expert workflow
-  /dwf [list|cancel|resume]  列出、取消或恢复 dynamic workflow run
+
   /fork [latest|checkpointId]  从 workspace checkpoint 派生新 session
   /mcp [list|status|connect|disconnect]  查看或管理 MCP servers
   /mode [mode]          查看或切换权限模式：build、edit、plan、yolo 或 guarded
@@ -317,36 +316,6 @@ Slash Commands:
         thinking: "思考中...",
       },
       title: "对话",
-      workflow: {
-        actors: "actors：",
-        actorRow: ({ name, status }) => `${name} - ${status}`,
-        usage: ({ spentTokens }) => `用量：${spentTokens} tokens`,
-        collapsed: ({ label, status, nodesSettled, nodesTotal }) =>
-          `工作流 ${label} - ${status}（${nodesSettled}/${nodesTotal} 步）`,
-        error: (message) => `错误：${message}`,
-        expandHint: "+ 展开",
-        collapseHint: "- 收起",
-        log: "日志：",
-        nodes: ({ nodesSettled, nodesTotal }) => `已结算 ${nodesSettled}/${nodesTotal} 步`,
-        result: (preview) => `结果：${preview}`,
-        status: {
-          completed: "已完成",
-          errored: "出错",
-          pending: "待启动",
-          running: "运行中",
-          stopped: "已停止",
-        },
-        stopReason: {
-          user: "你停止的",
-          model: "代理停止的",
-          provider: "模型侧错误",
-          interrupted: "进程已退出",
-          superseded: "已被调整后的 run 替代",
-        },
-        truncated: "（已截断——完整事实在 run 的事件日志里）",
-        interruptedNotice: ({ label, runId }) =>
-          `工作流 ${label} 被打断，可恢复：/dwf resume ${runId}`,
-      },
     },
     selection: {
       defaultHelp: "Enter 选择，Esc 取消",

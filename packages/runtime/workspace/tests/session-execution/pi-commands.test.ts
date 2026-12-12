@@ -1,4 +1,3 @@
-import { runDesktopSession } from "@ling/pi-runtime";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -38,7 +37,6 @@ it("restores native command state only along the selected branch and waits for e
   let store = await createSqliteSessionStore({ dbPath });
   const open = (id: typeof sessionId, resume = false) =>
     createRegistryBackedTestApp({
-      desktopPi: runDesktopSession,
       sessionId: id,
       sessionStore: store,
       resume,
@@ -58,10 +56,11 @@ it("restores native command state only along the selected branch and waits for e
     await send("/remember first value", "one");
     expect(requests).toHaveLength(0);
     expect(values()).toEqual([{ value: "first value" }]);
-    expect(branch().filter((e) => e.type === "custom" && e.customType === "closed")).toHaveLength(
-      1,
-    );
+    const shutdowns = () =>
+      branch().filter((e) => e.type === "custom" && e.customType === "closed");
+    expect(shutdowns()).toHaveLength(0);
     await app.close();
+    expect(shutdowns()).toHaveLength(1);
     store.close();
     store = await createSqliteSessionStore({ dbPath });
     app = await open(sessionId, true);

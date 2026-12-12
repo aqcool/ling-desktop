@@ -76,34 +76,6 @@ describe("legacy permission.requested 映射", () => {
     expect((mapped.payload as { input: unknown }).input).toEqual(normalizedInput);
   });
 
-  /**
-   * SaveWorkflow 在 legacy v3 上的同一条论证：v1 刻意不加 `save_workflow` display kind，
-   * 所以旧客户端得到的是通用权限提示 + **完整的**入参 JSON（落点、覆盖判定、脚本俱全）。
-   */
-  it("SaveWorkflow 的归一化入参同样整份过 strict schema", () => {
-    const normalizedInput = {
-      name: "pr-review",
-      description: "Review a pull request",
-      script: "return 1;",
-      path: "/repo/.ling/workflows/pr-review.dwf.ts",
-      overwrite: true,
-      scope: "project",
-    };
-
-    const mapped = mapSessionEvent(
-      permissionRequestedEvent({
-        ...basePayload,
-        toolName: "SaveWorkflow",
-        reason: "saveWorkflow.confirmation",
-        input: normalizedInput,
-        optionsPolicy: "no-always-allow",
-      }),
-    );
-
-    expect(lingSessionEventSchema.safeParse(mapped).success).toBe(true);
-    expect((mapped.payload as { input: unknown }).input).toEqual(normalizedInput);
-  });
-
   it("仍按策略把选项收窄成允许一次 + 拒绝", () => {
     const mapped = mapSessionEvent(
       permissionRequestedEvent({ ...basePayload, optionsPolicy: "no-always-allow" }),

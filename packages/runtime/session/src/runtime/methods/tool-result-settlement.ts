@@ -1,4 +1,4 @@
-import { traceContextToLogContext, TurnMachineImpl } from "../deps.js";
+import { traceContextToLogContext } from "../deps.js";
 import type {
   MessageId,
   PartId,
@@ -17,8 +17,7 @@ import {
   toolBatchModelEntries,
 } from "../helpers/index.js";
 import { persistToolResultMediaAttachments } from "../helpers/tool-result-media-persistence.js";
-import type { AgentRuntimeInternal } from "../internal.js";
-import type { StreamedToolExecutionResult } from "../types.js";
+import type { SessionContext } from "../internal.js";
 import { recordBrowserTurnToolResult } from "../../repl/browser-turn-state.js";
 import { completedToolPartMetadata, mcpToolPartMetadata } from "./tool-part-metadata.js";
 import { projectToolNameForNonEmptyBoundary } from "./tool-part-persistence.js";
@@ -35,7 +34,7 @@ export interface ToolResultPart {
 }
 
 export async function settleToolResults(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   state: RegularTurnLoopState,
   options: {
     assistantMessageId: MessageId;
@@ -43,10 +42,9 @@ export async function settleToolResults(
     results: ToolExecutionResult[];
     toolParts: ReadonlyMap<string, ToolResultPart>;
     toolCallById: ReadonlyMap<string, ToolCall>;
-    streamedResultsById: ReadonlyMap<ToolCallId, StreamedToolExecutionResult>;
   },
 ): Promise<void> {
-  const { results, toolParts, toolCallById, streamedResultsById } = options;
+  const { results, toolParts, toolCallById } = options;
   const batchEntries = toolBatchModelEntries(results, {
     registry: this.registry,
     modelCallWrapperOf: (toolCallId) => toolCallById.get(toolCallId)?.modelCallWrapper,
@@ -68,18 +66,6 @@ export async function settleToolResults(
     results,
     traceContext: options.modelTraceContext,
   });
-  for (const toolResult of results) {
-    const resultContent = toolResult.success
-      ? modelContentForToolResult(toolResult)
-      : (toolResult.error?.message ?? stringifyToolResultOutput(toolResult));
-    state.turnMachine = new TurnMachineImpl(
-      state.turnMachine.completeTool(toolResult.toolCallId as ToolCallId, {
-        success: toolResult.success,
-        content: resultContent,
-      }),
-    );
-  }
-  state.turnMachine = new TurnMachineImpl(state.turnMachine.aggregateResults());
   this.logger?.debug("Tools executed", {
     resultCount: results.length,
     results: results.map((r) => ({
@@ -209,9 +195,7 @@ export async function settleToolResults(
         assistantMessageId: options.assistantMessageId,
         toolCall,
         status: "tool_result_committed",
-        executionTiming: streamedResultsById.has(result.toolCallId as ToolCallId)
-          ? "during_stream"
-          : "end_of_stream",
+        executionTiming: "end_of_stream",
         input: persisted?.input,
         startedAt: result.startedAt,
         committedAt: result.completedAt,
@@ -243,7 +227,7 @@ export async function settleToolResults(
 }
 
 async function enqueueFollowUpUserInputFromToolResult(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   state: RegularTurnLoopState,
   result: ToolExecutionResult,
   traceContext: TraceContext,

@@ -50,7 +50,7 @@ export async function buildLiveWorkspaceConfigStateV4(
   const settings = await mapSessionSettings(record.app);
   const slashCommands = await listProtocolSlashCommands({
     // 灰度门是 Host 判定的 workspace 级事实，目录装配读进程缓存。
-    dynamicWorkflowEnabled: context.appRuntimePreferences.dynamicWorkflowEnabled,
+
     env: context.deps.env,
     logger: context.logger,
     pluginPreparation: context.deps?.pluginPreparation,

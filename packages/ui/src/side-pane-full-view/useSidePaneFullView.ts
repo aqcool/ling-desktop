@@ -7,7 +7,7 @@ import type {
 } from "@/side-pane-full-view/contract.js";
 import { SIDE_PANE_FULL_VIEW_ENTER_STATE } from "@/side-pane-full-view/model.js";
 import {
-  buildTaskSidePaneMemoryKey,
+  sidePaneWorkspaceKey,
   peekTaskSidePaneFullView,
   saveTaskSidePaneFullView,
 } from "@/lib/taskSidePaneMemory.js";
@@ -30,10 +30,9 @@ export function useSidePaneFullView({
   isSidePaneOpen: boolean;
   enabled: boolean;
 }): SidePaneFullViewController {
-  const memoryKey = buildTaskSidePaneMemoryKey({
+  const memoryKey = sidePaneWorkspaceKey({
     workspacePath,
     workspaceIdentity,
-    taskId: ownerId,
   });
   const scope = `${memoryKey ?? ""}::${ownerId ?? ""}`;
   const [snapshot, setSnapshot] = useState(() => ({

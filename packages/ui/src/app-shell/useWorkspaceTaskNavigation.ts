@@ -25,13 +25,13 @@ import {
 import { getRemoteWorkspaceSession } from "@/store/remoteWorkspaceSessionStore.js";
 import { useTabStoreApi } from "@/store/TabStoreProvider.js";
 import { isWorkspaceTab } from "@/store/tabStore.js";
-import { bumpTaskListMembershipVersion } from "@/v4/taskListMembershipVersion.js";
+import { bumpTaskListMembershipVersion } from "@/sessions/taskListMembershipVersion.js";
 import {
   onTaskNavigationCommitted,
   onTaskNavigationRequested,
 } from "@/store/lingSessionStoreNavigation.js";
 import { ensureTaskNavigationWorkspace } from "@/app-shell/taskNavigationWorkspace.js";
-import { selectWorkbenchSession } from "@/v4/workbenchSessionPlacement.js";
+import { selectWorkbenchSession } from "@/workbench/workbenchSessionPlacement.js";
 
 export interface AutomationsNavigationTarget {
   workspacePath: string;

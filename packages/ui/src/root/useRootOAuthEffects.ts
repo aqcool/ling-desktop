@@ -203,7 +203,14 @@ export function useRootOAuthEffects({
       disposed = true;
       disposable.dispose();
     };
-  }, [intl, onReauthenticationRequired, requestAlert, services.broadcastService, setUser]);
+  }, [
+    intl,
+    onReauthenticationRequired,
+    requestAlert,
+    services.broadcastService,
+    setUser,
+    services.oauthService,
+  ]);
 
   useEffect(() => {
     if (!oauthPollingActive) {

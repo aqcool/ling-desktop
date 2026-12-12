@@ -334,7 +334,7 @@ it.each([false, true])(
         },
       });
     }
-    const tools = registry.toContracts().map(({ description, ...tool }) => tool);
+    const tools = registry.toContracts().map(({ description: _description, ...tool }) => tool);
     const first = buildToolExposure({ ...input, tools });
     entries.push({
       message: { role: "assistant", content: "loaded" },

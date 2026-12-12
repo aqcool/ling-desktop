@@ -1,15 +1,9 @@
 import type { LingProvider } from "./ling-task-types-core.js";
 import { modelSelectionSchema, type ModelSelection } from "./model-selection.js";
 
-export type AgentScope = "built-in" | "workspace" | "user";
+export type AgentScope = "workspace" | "user";
 
-export type AgentSource = "built-in" | "user" | "plugin";
-
-export type BuiltInSubagentName = "general-purpose" | "Explore";
-
-export type BuiltInSubagentModelSelectionOverrides = Partial<
-  Record<BuiltInSubagentName, ModelSelection>
->;
+export type AgentSource = "user" | "plugin";
 
 export type PluginSubagentModelSelectionOverrides = Readonly<Record<string, ModelSelection>>;
 
@@ -134,11 +128,6 @@ export interface AgentUpdateParams {
 export interface AgentDeleteParams {
   agentId: string;
   filePath: string;
-}
-
-export interface BuiltInSubagentModelOverrideParams {
-  agentName: BuiltInSubagentName;
-  modelSelection?: ModelSelection;
 }
 
 export interface PluginSubagentModelOverrideParams {

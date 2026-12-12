@@ -12,8 +12,8 @@ import {
   acquireSessionsIndex,
   releaseSessionsIndex,
   type SessionsIndexScope,
-} from "@/v4/sessionsIndexRegistry.js";
-import type { SessionsIndexStoreStatus } from "@/v4/sessionsIndexStore.js";
+} from "@/sessions/sessionsIndexRegistry.js";
+import type { SessionsIndexStoreStatus } from "@/sessions/sessionsIndexStore.js";
 
 type FormatMessage = IntlInstance["formatMessage"];
 type TaskNotificationPlatform = Pick<IPlatformService, "showTaskNotification">;

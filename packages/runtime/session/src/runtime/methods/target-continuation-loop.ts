@@ -2,7 +2,7 @@ import {
   telemetryInputOrigin,
   TELEMETRY_INPUT_ORIGIN_ATTRIBUTE,
 } from "./input-intent-persistence.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { ContinueActiveTargetLoopOptions, TurnResult } from "../types.js";
 import { createRuntimeCommandId } from "../command-queue.js";
 import type { TargetContinuationLoopRuntimeCommand } from "../command-queue.js";
@@ -14,7 +14,7 @@ interface RunActiveTargetContinuationLoopOptions extends ContinueActiveTargetLoo
 }
 
 export async function continueActiveTargetLoop(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: ContinueActiveTargetLoopOptions,
 ): Promise<TurnResult | null> {
   const traceContext = options.traceContext ?? this.rootTraceContext;
@@ -47,7 +47,7 @@ export async function continueActiveTargetLoop(
 }
 
 export async function runActiveTargetContinuationLoop(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: RunActiveTargetContinuationLoopOptions,
 ): Promise<TurnResult | null> {
   const originalTrace = options.traceContext ?? this.rootTraceContext;

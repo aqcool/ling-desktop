@@ -72,7 +72,7 @@ export function useSkills(options: UseSkillsOptions): ConversationSkillCatalogSt
   // 用 scope 身份隔离渲染：key 切换后的 effect 尚未执行时也只返回空态，避免旧 Session
   // 或旧 remote attachment 的 Skill 在一帧内泄漏到新 Composer。
   const requestScope = useMemo(
-    () => ({}),
+    () => ({ remoteSessionId, enabled: options.enabled, services, requestKey, rpcReady }),
     [options.enabled, remoteSessionId, requestKey, rpcReady, services],
   );
 
@@ -131,7 +131,12 @@ export function useSkills(options: UseSkillsOptions): ConversationSkillCatalogSt
     services,
   ]);
 
-  if (!options.enabled || !options.workspacePath || !rpcReady || scopedState.scope !== requestScope) {
+  if (
+    !options.enabled ||
+    !options.workspacePath ||
+    !rpcReady ||
+    scopedState.scope !== requestScope
+  ) {
     return EMPTY_STATE;
   }
   return scopedState.value;

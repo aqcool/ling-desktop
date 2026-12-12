@@ -22,7 +22,7 @@ export const AgentTelemetryOperation = {
 export type AgentTelemetryOperation =
   (typeof AgentTelemetryOperation)[keyof typeof AgentTelemetryOperation];
 
-export type AgentTelemetryActorKind = "main" | "subagent" | "workflow_child";
+export type AgentTelemetryActorKind = "main" | "subagent";
 export type AgentTelemetryLaunchSurface =
   | "desktop"
   | "standalone_cli"

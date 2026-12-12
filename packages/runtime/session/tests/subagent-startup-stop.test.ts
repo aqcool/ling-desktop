@@ -12,7 +12,7 @@ import {
   type SessionId,
 } from "@ling/contracts";
 import { InMemoryRuntimeTaskRegistry } from "../src/runtime-task/registry.js";
-import { createExploreSubagentPort } from "../src/subagent/runner.js";
+import { createSubagentPort } from "../src/subagent/runner.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
@@ -41,7 +41,7 @@ describe("foreground subagent stopped during startup", () => {
       const childPersisted = createDeferred<void>();
       const readyResult = createDeferred<unknown>();
       const harness = createRunnerHarness({
-        runExploreAgent: async (request) => {
+        runSubagent: async (request) => {
           childStarted.resolve();
           await childPersisted.promise;
           // child 的持久化做完后仍会调用 onSessionReady；被停止后它应拒绝，让 child 收尾。
@@ -78,7 +78,7 @@ describe("foreground subagent stopped during startup", () => {
           }
           log.push(`end:${event.type}`);
         },
-        runExploreAgent: async (request) => {
+        runSubagent: async (request) => {
           await request.onSessionReady?.().then(
             () => readyResult.resolve("resolved"),
             (error: unknown) => readyResult.resolve(error),
@@ -128,7 +128,7 @@ describe("foreground subagent stopped during startup", () => {
           throw new Error("event store unavailable");
         }
       },
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         return { events: [], response: "unreachable", traceId: "trace_child" };
       },
@@ -155,7 +155,7 @@ describe("foreground subagent stopped during startup", () => {
         }
       },
       enqueueParentTaskNotification: () => {},
-      runExploreAgent: async (request, options) => {
+      runSubagent: async (request, options) => {
         await request.onSessionReady?.();
         await new Promise<void>((resolve) => {
           options?.signal?.addEventListener("abort", () => resolve(), { once: true });
@@ -195,7 +195,7 @@ describe("foreground subagent stopped during startup", () => {
         log.push(`end:${event.type}`);
       },
       enqueueParentTaskNotification: () => {},
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         childStarted.resolve();
         await childPersisted.promise;
         // 与生产 child 一样，onSessionReady 的拒绝直接冒泡结束 child，不多等任何微任务。
@@ -252,7 +252,7 @@ describe("foreground subagent stopped during startup", () => {
         }
       },
       enqueueParentTaskNotification: () => {},
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         await request.onSessionReady?.();
         return { events: [], response: "unreachable", traceId: "trace_child" };
       },
@@ -283,7 +283,7 @@ describe("foreground subagent stopped during startup", () => {
     const childPersisted = createDeferred<void>();
     const harness = createRunnerHarness({
       registry,
-      runExploreAgent: async (request) => {
+      runSubagent: async (request) => {
         childStarted.resolve();
         await childPersisted.promise;
         await request.onSessionReady?.();
@@ -305,7 +305,7 @@ describe("foreground subagent stopped during startup", () => {
 
   it("writes no subagent events when the child fails before it is ready", async () => {
     const harness = createRunnerHarness({
-      runExploreAgent: async () => {
+      runSubagent: async () => {
         throw new Error("child session store unavailable");
       },
     });
@@ -321,7 +321,7 @@ describe("foreground subagent stopped during startup", () => {
     const parent = new AbortController();
     const childReady = createDeferred<void>();
     const harness = createRunnerHarness({
-      runExploreAgent: async (request, options) => {
+      runSubagent: async (request, options) => {
         await request.onSessionReady?.();
         childReady.resolve();
         await new Promise<void>((resolve) => {
@@ -381,10 +381,10 @@ describe("foreground subagent stopped during startup", () => {
 interface RunnerHarnessOptions {
   emitParentEvent?: (event: SessionEvent, log: string[]) => Promise<void>;
   enqueueParentTaskNotification?: Parameters<
-    typeof createExploreSubagentPort
+    typeof createSubagentPort
   >[0]["enqueueParentTaskNotification"];
   registry?: InMemoryRuntimeTaskRegistry;
-  runExploreAgent: Parameters<typeof createExploreSubagentPort>[0]["runExploreAgent"];
+  runSubagent: Parameters<typeof createSubagentPort>[0]["runSubagent"];
 }
 
 let harnessIndex = 0;
@@ -397,7 +397,7 @@ function createRunnerHarness(options: RunnerHarnessOptions) {
   const turnId = createTurnId(`startup-stop-runner-${harnessIndex}-turn`);
   const emitted: SessionEvent[] = [];
   const log: string[] = [];
-  const port = createExploreSubagentPort({
+  const port = createSubagentPort({
     createAgentId: () => agentId,
     emitParentEvent: async (event) => {
       await options.emitParentEvent?.(event, log);
@@ -407,7 +407,7 @@ function createRunnerHarness(options: RunnerHarnessOptions) {
       ? { enqueueParentTaskNotification: options.enqueueParentTaskNotification }
       : {}),
     ...(options.registry ? { runtimeTaskRegistry: options.registry } : {}),
-    runExploreAgent: options.runExploreAgent,
+    runSubagent: options.runSubagent,
   });
   const request = () => ({
     agentType: "general-purpose",

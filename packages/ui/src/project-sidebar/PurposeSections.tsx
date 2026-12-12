@@ -30,6 +30,7 @@ const sectionDragModifiers: Modifier[] = [({ transform }) => ({ ...transform, x:
 /** 折叠和分区顺序继续使用旧偏好；项目/任务数据始终由 Host 提供。 */
 export function PurposeSections({
   projects,
+  emptyProjects,
   tasks,
   onAdd,
   onCreate,
@@ -38,6 +39,7 @@ export function PurposeSections({
   onToggleProjects,
 }: {
   projects: ReactNode;
+  emptyProjects: boolean;
   tasks: ReactNode;
   onAdd(): void;
   onCreate(): void;
@@ -76,13 +78,14 @@ export function PurposeSections({
       <SortableContext items={preferences.sectionOrder} strategy={verticalListSortingStrategy}>
         {/* 原因：auto 列被长标题的滚动副本撑宽，溢出检测反复增删副本导致整列闪动；
             单列使用 minmax(0, 1fr)，只由侧栏决定宽度，分页按钮才能稳定居中。 */}
-        <div className="grid grid-cols-1 gap-3" data-purpose-section-list="true">
+        <div className="grid grid-cols-1 gap-1" data-purpose-section-list="true">
           {preferences.sectionOrder.map((id) => {
             const isProject = id === "projects";
             const title = msg(isProject ? "projects" : "tasks");
             const section = (
               <WorkspacePurposeSection
                 sortableId={id}
+                showAction={isProject && emptyProjects}
                 title={title}
                 dragHandleLabel={intl.formatMessage(
                   { id: "workspaceSidebar.reorderSection" },
@@ -98,7 +101,7 @@ export function PurposeSections({
                 }
                 action={
                   <>
-                    {isProject && (
+                    {isProject && !emptyProjects && (
                       <ControlHintTooltip
                         title={msg(hasExpandedProjects ? "collapseAll" : "expandAll")}
                       >

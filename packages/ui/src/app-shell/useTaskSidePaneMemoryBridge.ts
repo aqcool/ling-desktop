@@ -1,33 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { GitChangeSourceId } from "@ling/shared";
 import {
-  buildTaskSidePaneMemoryKey,
+  sidePaneWorkspaceKey,
   readTaskSidePaneMemoryState,
   saveTaskSidePaneMemoryState,
 } from "@/lib/taskSidePaneMemory.js";
 
 export function useTaskSidePaneMemoryBridge({
-  activeTaskId,
   gitSelectedSourceId,
   setGitSelectedSourceId,
   workspaceAbsPath,
   workspaceIdentity,
 }: {
-  activeTaskId: string | null;
   gitSelectedSourceId: GitChangeSourceId;
   setGitSelectedSourceId: (value: GitChangeSourceId) => void;
   workspaceAbsPath: string;
   workspaceIdentity?: string;
 }) {
-  const memoryKey = useMemo(
-    () =>
-      buildTaskSidePaneMemoryKey({
-        workspacePath: workspaceAbsPath,
-        workspaceIdentity,
-        taskId: activeTaskId,
-      }),
-    [activeTaskId, workspaceAbsPath, workspaceIdentity],
-  );
+  const memoryKey = sidePaneWorkspaceKey({ workspacePath: workspaceAbsPath, workspaceIdentity });
   const activeGitSourceMemoryKeyRef = useRef<string | null>(memoryKey);
   const [browserRestoreUrls, setBrowserRestoreUrls] = useState(() => {
     const restored = readTaskSidePaneMemoryState(memoryKey);

@@ -4,9 +4,8 @@ import {
 } from "./reasoning-history-normalization.js";
 import { EmptyCompletionError } from "./empty-completion-retry.js";
 import { toolSearchHeaders } from "./tool-search.js";
-import { setTimeout as delay } from "node:timers/promises";
 import { normalizeContext, type Api, type Model } from "@earendil-works/pi-ai";
-import { getApiProvider } from "@earendil-works/pi-ai/compat";
+import { createBoundModelRuntime, streamAdmittedRequest } from "./pi-model-runtime.js";
 import type {
   ModelEvent,
   ModelTextResult,
@@ -234,148 +233,139 @@ export async function* streamPiRequest(
 ): AsyncGenerator<ModelEvent> {
   const signal = input.abortSignal ?? new AbortController().signal;
   let signedReasoningReset = false;
-  while (true) {
-    signal.throwIfAborted();
-    const attempt = plan.attempt(signal);
-    let wait: number;
-    let committed = false;
-    try {
-      const request = await attempt.open();
-      const api = protocols[request.kind];
-      const provider = getApiProvider(api);
-      if (!provider) throw new Error("Unsupported Pi model API");
-      const target: Model<Api> = {
-        api,
-        provider: "ling-" + binding.providerId,
-        id: request.modelId,
-        name: request.modelId,
-        baseUrl: endpoint(api, request.baseUrl),
-        reasoning: false,
-        cost,
-        input: ["text", "image"],
-        contextWindow: binding.properties.contextWindow,
-        // Pi 默认把中途系统消息并入前缀，工具批次后的增量提醒需要保留原有位置。
-        compat: {
-          supportsMidConvoSystemMessages: binding.properties.supportsMidConversationSystem,
-        },
-        maxTokens: plan.maxTokens,
-      };
-      const tools = input.tools
-        ?.filter((t) => !t.providerNative)
-        .map((t) =>
-          piTool(t, {
-            providerKind: request.kind,
-            modelId: target.id,
-            requiresMfjsToolSchema: binding.properties.requiresMfjsToolSchema,
-          }),
-        );
-      const messages = transcript(input.messages, target, binding.properties.inputFormat);
-      if (tools?.length && messages[0]?.role === "system") messages[0].toolsAdded = tools;
-      let failure: unknown;
-      const events = provider.streamSimple(
-        target,
-        normalizeContext({ messages, tools: messages[0]?.role === "system" ? undefined : tools }),
-        {
-          apiKey: request.apiKey,
-          headers: toolSearchHeaders(
-            request.headers,
-            request.kind === "anthropic" && input.toolSearchEnabled,
-          ),
-          cacheRetention: "none",
-          maxRetries: 0,
-          maxTokens: plan.maxTokens,
-          signal: attempt.signal,
-          onPayload(payload) {
-            adaptPayload(payload, request, input, binding);
-          },
-          async fetch(url, init) {
-            try {
-              const response = await request.fetch(url, init);
-              if (!response.ok)
-                failure = Object.assign(new Error("Model HTTP " + response.status), {
-                  responseStatus: response.status,
-                  statusCode: response.status,
-                  responseHeaders: Object.fromEntries(response.headers),
-                });
-              return response;
-            } catch (error) {
-              failure = error;
-              throw error;
-            }
-          },
-        },
+  yield* streamAdmittedRequest(plan, signal, async function* (attempt, progress) {
+    const request = await attempt.open();
+    const api = protocols[request.kind];
+    const target: Model<Api> = {
+      api,
+      provider: "ling-" + binding.providerId,
+      id: request.modelId,
+      name: request.modelId,
+      baseUrl: endpoint(api, request.baseUrl),
+      reasoning: false,
+      cost,
+      input: ["text", "image"],
+      contextWindow: binding.properties.contextWindow,
+      // Pi 默认把中途系统消息并入前缀，工具批次后的增量提醒需要保留原有位置。
+      compat: {
+        supportsMidConvoSystemMessages: binding.properties.supportsMidConversationSystem,
+      },
+      maxTokens: plan.maxTokens,
+    };
+    const tools = input.tools
+      ?.filter((t) => !t.providerNative)
+      .map((t) =>
+        piTool(t, {
+          providerKind: request.kind,
+          modelId: target.id,
+          requiresMfjsToolSchema: binding.properties.requiresMfjsToolSchema,
+        }),
       );
-      const iterator = events[Symbol.asyncIterator]();
-      while (true) {
-        const next = await attempt.next(iterator);
-        if (next.done) throw new Error("Pi model stream ended before completion");
-        const event = next.value;
-        if (event.type === "error") {
-          if (
-            !failure &&
-            api === "openai-completions" &&
-            event.error.errorMessage === "Provider finish_reason: max_tokens"
-          ) {
-            const finish = piFinish({ type: "done", reason: "length", message: event.error });
-            await attempt.complete(finish);
-            yield finish;
-            return;
+    const messages = transcript(input.messages, target, binding.properties.inputFormat);
+    if (tools?.length && messages[0]?.role === "system") messages[0].toolsAdded = tools;
+    let failure: unknown;
+    // 每个独立请求使用本次准入的凭据，不能借用主对话的 OAuth、信号或上下文。
+    const { runtime, selected } = await createBoundModelRuntime(target);
+    const events = runtime.streamSimple(
+      selected,
+      normalizeContext({ messages, tools: messages[0]?.role === "system" ? undefined : tools }),
+      {
+        apiKey: request.apiKey,
+        headers: toolSearchHeaders(
+          request.headers,
+          request.kind === "anthropic" && input.toolSearchEnabled,
+        ),
+        cacheRetention: "none",
+        maxRetries: plan.providerRetries,
+        maxRetryDelayMs: plan.maxRetryDelayMs,
+        maxTokens: plan.maxTokens,
+        signal: attempt.signal,
+        onPayload(payload) {
+          adaptPayload(payload, request, input, binding);
+        },
+        async fetch(url, init) {
+          try {
+            const response = await request.fetch(url, init);
+            failure = undefined;
+            if (!response.ok)
+              failure = Object.assign(new Error("Model HTTP " + response.status), {
+                responseStatus: response.status,
+                statusCode: response.status,
+                responseHeaders: Object.fromEntries(response.headers),
+              });
+            return response;
+          } catch (error) {
+            failure = error;
+            throw error;
           }
-          attempt.signal.throwIfAborted();
-          // Pi 的错误事件保留拒绝原因，传输层保留状态码。仅针对明确的签名拒绝修复本次请求副本。
-          if (!committed && !signedReasoningReset && failure instanceof Error) {
-            const detail = Object.assign(
-              new Error(event.error.errorMessage || failure.message),
-              failure,
-            );
-            const repaired = repairReasoningHistoryAfterRejection(
-              input.messages,
-              detail,
-              request.kind,
-            );
-            if (repaired) {
-              input = { ...input, messages: repaired };
-              signedReasoningReset = true;
-              throw new ReasoningRepairRequest();
-            }
-          }
-          throw failure ?? new Error(event.error.errorMessage || "Pi model request failed");
-        }
-        if (event.type === "done") {
-          // Pi 可以在没有任何输出时正常 stop。此时由同一个准入和重试预算处理，避免把空答复写成成功。
-          if (
-            !committed &&
-            event.reason === "stop" &&
-            !event.message.content.length &&
-            !event.message.usage.totalTokens
-          )
-            throw new EmptyCompletionError();
-          const finish = piFinish(event);
-          if (signedReasoningReset) finish.signedReasoningReset = true;
+        },
+      },
+    );
+    const iterator = events[Symbol.asyncIterator]();
+    while (true) {
+      const next = await attempt.next(iterator);
+      if (next.done) throw new Error("Pi model stream ended before completion");
+      const event = next.value;
+      if (event.type === "error") {
+        if (
+          !failure &&
+          api === "openai-completions" &&
+          event.error.errorMessage === "Provider finish_reason: max_tokens"
+        ) {
+          const finish = piFinish({ type: "done", reason: "length", message: event.error });
           await attempt.complete(finish);
           yield finish;
           return;
         }
-        if (event.type !== "start") committed = true;
-        if (event.type === "toolcall_start" || event.type === "toolcall_delta") {
-          const block = event.partial.content[event.contentIndex];
-          if (block?.type === "toolCall") {
-            if (event.type === "toolcall_start")
-              yield { type: "tool_input_start", id: block.id, toolName: block.name };
-            else yield { type: "tool_input_delta", id: block.id, delta: event.delta };
+        attempt.signal.throwIfAborted();
+        // Pi 的错误事件保留拒绝原因，传输层保留状态码。仅针对明确的签名拒绝修复本次请求副本。
+        if (!progress.committed && !signedReasoningReset && failure instanceof Error) {
+          const detail = Object.assign(
+            new Error(event.error.errorMessage || failure.message),
+            failure,
+          );
+          const repaired = repairReasoningHistoryAfterRejection(
+            input.messages,
+            detail,
+            request.kind,
+          );
+          if (repaired) {
+            input = { ...input, messages: repaired };
+            signedReasoningReset = true;
+            throw new ReasoningRepairRequest();
           }
         }
-        if (event.type === "toolcall_end") yield { type: "tool_input_end", id: event.toolCall.id };
-        const mapped = desktopModelEvent(api, event);
-        if (mapped) yield mapped;
+        throw failure ?? new Error(event.error.errorMessage || "Pi model request failed");
       }
-    } catch (error) {
-      wait = await attempt.failed(error, committed);
-    } finally {
-      attempt.dispose();
+      if (event.type === "done") {
+        // Pi 可以在没有任何输出时正常 stop。此时由同一个准入和重试预算处理，避免把空答复写成成功。
+        if (
+          !progress.committed &&
+          event.reason === "stop" &&
+          !event.message.content.length &&
+          !event.message.usage.totalTokens
+        )
+          throw new EmptyCompletionError();
+        const finish = piFinish(event);
+        if (signedReasoningReset) finish.signedReasoningReset = true;
+        await attempt.complete(finish);
+        yield finish;
+        return;
+      }
+      if (event.type !== "start") progress.committed = true;
+      if (event.type === "toolcall_start" || event.type === "toolcall_delta") {
+        const block = event.partial.content[event.contentIndex];
+        if (block?.type === "toolCall") {
+          if (event.type === "toolcall_start")
+            yield { type: "tool_input_start", id: block.id, toolName: block.name };
+          else yield { type: "tool_input_delta", id: block.id, delta: event.delta };
+        }
+      }
+      if (event.type === "toolcall_end") yield { type: "tool_input_end", id: event.toolCall.id };
+      const mapped = desktopModelEvent(api, event);
+      if (mapped) yield mapped;
     }
-    if (wait) await delay(wait, undefined, { signal });
-  }
+  });
 }
 
 export async function collectPiResult(events: AsyncIterable<ModelEvent>): Promise<ModelTextResult> {

@@ -2,7 +2,6 @@ export {
   createSqliteSessionStore,
   getDefaultSessionDbPath,
   openStartupSqliteSessionStore,
-  readSqliteSessionForMigration,
   SqliteSessionStore,
 } from "./session-store/sqlite-session-store.js";
 export { SqliteSessionMigrationError } from "./session-store/errors.js";

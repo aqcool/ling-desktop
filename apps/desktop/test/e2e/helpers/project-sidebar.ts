@@ -6,7 +6,6 @@ import {
   TID_V4_COMPOSER_INPUT,
   TID_V4_SESSION_PANE,
   TID_VIRTUAL_PROJECT_CREATE_TASK,
-  TID_VIRTUAL_PROJECT_FILES,
   TID_VIRTUAL_PROJECT_MENU,
   TID_VIRTUAL_PROJECT_ROW,
   TID_VIRTUAL_PROJECT_TOGGLE,
@@ -222,13 +221,16 @@ export async function clickProjectAction(
   );
 }
 
-/** 打开项目主要目录的文件树面板；对应旧「hover workspace 行 → 文件树按钮」。 */
+/** 从项目右键菜单打开主目录的文件树面板。 */
 export async function openProjectFileTree(
   workspacePath: string,
   { timeout = 15_000, timeoutMsg = "没有找到项目文件树入口" }: WaitOptions = {},
 ): Promise<void> {
   await hoverProjectRow(workspacePath, timeout);
-  await clickProjectAction(workspacePath, TID_VIRTUAL_PROJECT_FILES, { timeout, timeoutMsg });
+  await $(projectRowSelector(workspacePath)).click({ button: "right" });
+  const files = $('[data-testid="virtual-project-context-files-0"]');
+  await files.waitForDisplayed({ timeout, timeoutMsg });
+  await files.click();
   await leaveProjectRowHover();
   await browser.waitUntil(
     () =>

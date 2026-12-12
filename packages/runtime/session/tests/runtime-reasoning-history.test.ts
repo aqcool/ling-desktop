@@ -5,7 +5,7 @@ import { createToolRegistry } from "../src/tool/registry.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
 
-describe("AgentRuntime reasoning history", () => {
+describe("SessionCoordinator reasoning history", () => {
   it("replays streamed reasoning before tool results even without a start event", async () => {
     const sessionId = createSessionId("runtime-orphan-reasoning");
     const eventStore = createTestSessionEventStore();

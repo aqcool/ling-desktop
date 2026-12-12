@@ -7,7 +7,7 @@
 取消 → appControl/cancel → 释放该 call 的订阅；不停止目标执行
 ```
 
-只在 `session/requestRuntimePreferences` 的 Host 响应明确声明 `appControlEnabled: true` 时注入。旧 Host、无 Host、显式关闭均不注册 App 工具。subagent、workflow child、nested workflow child 和 selection side chat 不继承端口；fork 的 parentID 仅表示历史来源，仍可作为独立根绑定。
+只在 `session/requestRuntimePreferences` 的 Host 响应明确声明 `appControlEnabled: true` 时注入。旧 Host、无 Host、显式关闭均不注册 App 工具。subagent 和 selection side chat 不继承端口；fork 的 parentID 仅表示历史来源，仍可作为独立根绑定。
 
 callerSessionId 固定取启动绑定，callId/turnId/traceId 来自工具执行上下文。Host 通过实际连接重新建立授权和 Source；客户端不传权限模式或替目标审批。错误保持核心稳定 code；传输断开与未知响应不自动回落。
 

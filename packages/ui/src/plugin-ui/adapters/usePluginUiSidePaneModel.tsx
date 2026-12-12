@@ -30,11 +30,11 @@ import {
 import { readPluginUiPresentation } from "@/plugin-ui/domain/readPluginUiPresentation.js";
 import { useLingStoreWithDefault } from "@/store/StoreProvider.js";
 import { resolveTheme } from "@/useTheme.js";
-import type { PaneWorkspaceScope } from "@/v4/paneLayoutStore.js";
-import type { SessionLease } from "@/v4/sessionDataLayer.js";
-import { toolCallRowToLegacyNode } from "@/v4/toolCallRowAdapter.js";
-import { useConversationProjection } from "@/v4/useConversationProjection.js";
-import { V4PaneConversationProvider, useV4Conversation } from "@/v4/V4ConversationContext.js";
+import type { PaneWorkspaceScope } from "@/workbench/paneLayoutStore.js";
+import type { SessionLease } from "@/sessions/sessionDataLayer.js";
+import { toolCallRowToLegacyNode } from "@/conversation/toolCallRowAdapter.js";
+import { useConversationProjection } from "@/sessions/useConversationProjection.js";
+import { PaneConversationProvider, useConversation } from "@/conversation/ConversationContext.js";
 import type { McpAppsDisplayMode, PluginUiScopeRef } from "@ling/shared/mcp-apps";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { resolvePluginUiLogicalScope } from "../domain/pluginUiLogicalScope.js";
@@ -56,7 +56,7 @@ export function usePluginUiSidePaneModel({
   onCloseTab?: (tabId: string) => void;
 }): PluginUiSidePaneViewProps {
   const { intl, locale } = useLingIntl();
-  const { layer } = useV4Conversation();
+  const { layer } = useConversation();
   const [lease, setLease] = useState<SessionLease | null>(null);
   const theme = useLingStoreWithDefault((state) => state.theme, "system");
 
@@ -74,7 +74,7 @@ export function usePluginUiSidePaneModel({
       ...(tab.workspaceIdentity ? { workspaceIdentity: tab.workspaceIdentity } : {}),
       sessionId: tab.parentSessionId,
     }),
-    [tab.parentSessionId, tab.workspaceIdentity, tab.workspacePath],
+    [tab.parentSessionId, tab.workspaceIdentity, tab.workspacePath, tab.remoteSessionId],
   );
   usePluginUiResourceDeltaFeed(lease?.store, feedScope);
 
@@ -251,5 +251,5 @@ export function PluginUiConversationScope({
     }),
     [tab.workspacePath, tab.workspaceIdentity, tab.remoteSessionId],
   );
-  return <V4PaneConversationProvider scope={scope}>{children}</V4PaneConversationProvider>;
+  return <PaneConversationProvider scope={scope}>{children}</PaneConversationProvider>;
 }

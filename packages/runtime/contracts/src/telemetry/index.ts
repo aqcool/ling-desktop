@@ -37,7 +37,7 @@ export function mapModelApiOperationToAgentOperation(
 export const ModelApiActorKind = {
   MainAgent: "main",
   Subagent: "subagent",
-  WorkflowChild: "workflow_child",
+
   System: "system",
   Tool: "tool",
 } as const;
@@ -156,11 +156,7 @@ function mapQuerySourceToModelApiOperation(querySource: string | undefined): {
       return { operation: ModelApiOperation.AgentStep, actorKind: ModelApiActorKind.MainAgent };
     case "subagent":
       return { operation: ModelApiOperation.AgentStep, actorKind: ModelApiActorKind.Subagent };
-    case "workflow_child":
-      return {
-        operation: ModelApiOperation.AgentStep,
-        actorKind: ModelApiActorKind.WorkflowChild,
-      };
+
     case "compact":
       return {
         operation: ModelApiOperation.ContextCompaction,

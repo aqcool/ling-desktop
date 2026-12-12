@@ -8,7 +8,7 @@
   "fileFixtures": [
     {
       "kind": "cli-session-seed",
-      "path": "~/.ling/cli/db/db.sqlite",
+      "path": "~/.ling/cli/db/catalog.sqlite",
       "purpose": "预置 interactive Agent 历史；正文通过真实只读 conversation 订阅读取。"
     },
     {

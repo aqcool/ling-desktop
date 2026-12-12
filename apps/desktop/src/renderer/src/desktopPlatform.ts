@@ -37,8 +37,7 @@ export function createDesktopPlatform(options: {
     selectFile: () => window.ling.selectFile(),
     selectFiles: () => window.ling.selectFiles?.() ?? Promise.resolve([]),
     createTempTextAttachment: (payload) => window.ling.createTempTextAttachment(payload),
-    materializeWorkflowArtifactFile: (payload) =>
-      window.ling.materializeWorkflowArtifactFile(payload),
+
     onRemoteConnectionLog: (handler) => window.ling.onRemoteConnectionLog(handler),
     onRemoteSessionClosed: (handler) => window.ling.onRemoteSessionClosed(handler),
     // Source 自动重连会替换 logical session；统一由 preload bridge 转发换代事件。
@@ -155,8 +154,7 @@ export function createDesktopPlatform(options: {
     setAutoDownloadAndInstallUpdates: (enabled) =>
       window.ling.setAutoDownloadAndInstallUpdates?.(enabled) ?? Promise.resolve(),
     getDesktopSessionActivity: () =>
-      window.ling.getDesktopSessionActivity?.() ??
-      Promise.resolve({ runningAgentSessionCount: 0 }),
+      window.ling.getDesktopSessionActivity?.() ?? Promise.resolve({ runningAgentSessionCount: 0 }),
     getLingStdioTapDevState: () =>
       window.ling.getLingStdioTapDevState?.() ??
       Promise.resolve({ enabled: false, visible: false, logDir: "", statePath: "" }),

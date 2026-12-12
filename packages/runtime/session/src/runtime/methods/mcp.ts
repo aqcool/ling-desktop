@@ -13,8 +13,8 @@ import type {
   Model,
   TraceContext,
 } from "../deps.js";
-import type { AgentRuntimeInternal, McpServerStatusFacts } from "../internal.js";
-import type { AgentRuntimeConfig } from "../types.js";
+import type { SessionContext, McpServerStatusFacts } from "../internal.js";
+import type { SessionConfig } from "../types.js";
 import {
   classifyServer,
   mcpUnavailableReason,
@@ -46,7 +46,7 @@ const MCP_PENDING_TOOL_WAIT_MS = 10_000;
 const MCP_PENDING_TOOL_WAIT_RESPONSE_LIMIT = 50;
 
 export async function refreshWorkspaceTrustAdmission(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   traceContext: TraceContext,
 ): Promise<void> {
   try {
@@ -89,14 +89,14 @@ export function computeOfficialCuaServerNames(
 }
 
 export function startMcpStartup(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   _traceContext: TraceContext,
 ): Promise<McpConnectionSnapshot> | undefined {
   return this.mcpSession?.start();
 }
 
 export async function initializeMcp(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
   options: { background?: boolean } = {},
 ): Promise<McpSessionView | undefined> {
@@ -161,7 +161,7 @@ export async function initializeMcp(
  * 所以没有记录表示租约已释放或尚未启动，不报告给模型。
  */
 function computeMcpServerStatusFacts(
-  mcp: AgentRuntimeConfig["mcp"],
+  mcp: SessionConfig["mcp"],
   snapshot: Record<string, McpServerToolSnapshot>,
 ): McpServerStatusFacts {
   const facts: McpServerStatusFacts = { pending: [], needsAuth: [], failed: [], sources: {} };
@@ -187,7 +187,7 @@ function computeMcpServerStatusFacts(
 
 /** step 注册与执行时晚到解析共用同一套准入：名称、allow/deny、官方 CUA 判定与执行时实时解析。 */
 function mcpToolRegistration(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   session: McpSession,
   officialCuaServerNames: ReadonlySet<string>,
 ) {
@@ -207,7 +207,7 @@ function mcpToolRegistration(
  * 修复前模型只看到 "No such tool available"，无法区分 server 断开与工具下线。
  */
 export function describeUnavailableMcpTool(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   toolName: string,
   model?: Model,
 ): string {
@@ -235,7 +235,7 @@ export function describeUnavailableMcpTool(
  * 否则本 step 状态事实有 pending，或主 agent 请求已发送过它（锁存）时提供。
  * 状态事实只在普通 step 准备时刷新，所以重试、续写看到同一份列表。
  */
-export function isMcpServerWaitOffered(runtime: AgentRuntimeInternal, model?: Model): boolean {
+export function isMcpServerWaitOffered(runtime: SessionContext, model?: Model): boolean {
   // 工具名单（allowlist）可能没有注册它；没有注册时报错后缀也不能让模型去调用它。
   if (!runtime.registry.has(WAIT_FOR_MCP_SERVERS_TOOL_NAME)) return false;
   if (model && resolveToolSearchMode(model, runtime.config.toolSearch?.mode) !== "off")
@@ -248,7 +248,7 @@ export function isMcpServerWaitOffered(runtime: AgentRuntimeInternal, model?: Mo
  * 子 agent 不锁存，只按自己的 pending 判定。
  */
 export function latchMcpServerWait(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   tools: readonly { name: string }[],
 ): void {
   if (runtime.config.taskType === "subagent_child") return;
@@ -291,7 +291,7 @@ function findServersOfTool(view: McpSessionView, toolName: string): string[] {
  * WaitForMcpServers 的端口。目标：传入名称时按名称匹配；否则取全部 pending，没有 pending 时取全部失败的
  * server。只等仍在连接的目标（≤5 s），不发起连接或授权；之后按当前分类分组。
  */
-export function createMcpServerWaitPort(runtime: AgentRuntimeInternal): McpServerWaitPort {
+export function createMcpServerWaitPort(runtime: SessionContext): McpServerWaitPort {
   return {
     async waitForServers(servers, signal): Promise<WaitForMcpServersOutput> {
       const initial = runtime.mcpSession?.read();
@@ -362,7 +362,7 @@ export function createMcpServerWaitPort(runtime: AgentRuntimeInternal): McpServe
  * 连接记为用尽，之后不再为它等待。恢复中的 server 保留目录，不等待。
  */
 export async function resolveUnregisteredMcpTool(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   toolName: string,
   options: { signal?: AbortSignal; responseId?: string },
 ): Promise<ToolEntry | undefined> {
@@ -399,7 +399,7 @@ export async function resolveUnregisteredMcpTool(
 }
 
 function createLiveMcpToolEntry(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   session: McpSession,
   port: McpPort,
   toolName: string,
@@ -428,7 +428,7 @@ function createLiveMcpToolEntry(
  * 连接中只在发布授权链接时更新，而那时已归类为 needs_auth）。没有目录即首次连接：恢复中的连接保留目录。
  */
 function firstConnectionServers(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   view: McpSessionView,
   toolName: string,
 ): Array<[name: string, episode: string]> {
@@ -444,7 +444,7 @@ function firstConnectionServers(
 }
 
 function recordPendingToolWait(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   responseId: string,
   usedMs: number,
 ): void {
@@ -460,7 +460,7 @@ function recordPendingToolWait(
 
 /** 实时搜索只创建临时投影，不替换正在执行的批次 registry。 */
 export function createLiveToolSearchContext(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
   context: ToolSearchExecutionContext,
 ): Pick<ToolSearchExecutionContext, "readLatest" | "waitForPending"> {
@@ -496,7 +496,7 @@ export function createLiveToolSearchContext(
         .sort((left, right) => left.name.localeCompare(right.name));
       const facts = computeMcpServerStatusFacts(view?.configuration, view?.servers ?? {});
       return {
-        catalog: state.automationCreateLimitReached ? [] : [...resident, ...catalog],
+        catalog: [...resident, ...catalog],
         pending: facts.pending,
         failed: facts.failed,
       };

@@ -28,10 +28,9 @@ export default function AITerminal({
       data-kokonut-terminal=""
       data-terminal-state={running ? "running" : failed ? "failed" : "done"}
       className={cn(
-        "min-w-0 overflow-hidden rounded-2xl border border-border/85 bg-card text-ui-base",
-        "shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_2px_10px_rgb(0_0_0/0.05)]",
-        "transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none",
-        running && "border-brand/35 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_2px_14px_rgb(0_0_0/0.07)]",
+        "min-w-0 overflow-hidden rounded-workbench border border-border/80 bg-card text-ui-base",
+        "transition-colors duration-150 motion-reduce:transition-none",
+        running && "border-brand/35",
         failed && "border-destructive/35 bg-destructive/[0.02]",
         className,
       )}
@@ -39,7 +38,7 @@ export default function AITerminal({
     >
       <div
         className={cn(
-          "flex items-start gap-2.5 bg-linear-to-b from-surface/90 to-surface/45 px-3.5 py-2.5 text-foreground",
+          "flex items-start gap-2.5 bg-surface/70 px-3 py-2 text-foreground",
           failed && "from-destructive/[0.08] to-destructive/[0.03]",
         )}
       >

@@ -1,5 +1,5 @@
 import type { RuntimeModelTextResult } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { toTokenUsageInfo } from "../helpers/index.js";
 import {
   OUTPUT_TOKEN_CONTINUATION_SOURCE,
@@ -96,7 +96,7 @@ export function appendTurnRequestEntries(
 }
 
 export function commitTurnRequestEntries(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: TurnRequestState,
   entries: readonly RuntimeMessageEntry[],
 ): void {
@@ -133,7 +133,7 @@ export function committedToolSearchDelivery(state: TurnRequestState) {
 }
 
 export function commitAssistantToTurnRequest(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
   result: RuntimeModelTextResult,
   toolCalls: Parameters<typeof createRuntimeAssistantEntry>[1],
@@ -207,7 +207,7 @@ export { hasAssistantReasoningContent };
  * 从截断处起前缀改变、缓存失效，冷恢复也一样。写库失败时向上抛错，不回退到只在内存里的 Continue。
  */
 export async function appendOutputTokenContinuation(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
 ): Promise<void> {
   // 与其他隐藏提醒一样不移动对话指针。

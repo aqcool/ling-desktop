@@ -6,7 +6,7 @@ import {
   SessionEventType,
   type SessionEvent,
 } from "@ling/contracts";
-import { AgentRuntime } from "../src/runtime.js";
+import { SessionCoordinator } from "../src/runtime.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 
 /**
@@ -28,7 +28,7 @@ describe("agent runtime external child session seams", () => {
 
   it("交出的是本 runtime 自己的 event store（供子 runtime 共享）", () => {
     const eventStore = createTestSessionEventStore();
-    const runtime = new AgentRuntime(parentSessionId, {}, { eventStore });
+    const runtime = new SessionCoordinator(parentSessionId, {}, { eventStore });
 
     expect(runtime.getSessionEventStore()).toBe(eventStore);
   });
@@ -37,7 +37,7 @@ describe("agent runtime external child session seams", () => {
     const eventStore = createTestSessionEventStore();
     const constructorSinkEvents: SessionEvent[] = [];
     const subscribedSinkEvents: SessionEvent[] = [];
-    const runtime = new AgentRuntime(
+    const runtime = new SessionCoordinator(
       parentSessionId,
       {},
       {
@@ -67,7 +67,7 @@ describe("agent runtime external child session seams", () => {
 
   it("只通知不 append：父会话与子会话在 store 里都没有多出事件", async () => {
     const eventStore = createTestSessionEventStore();
-    const runtime = new AgentRuntime(parentSessionId, {}, { eventStore });
+    const runtime = new SessionCoordinator(parentSessionId, {}, { eventStore });
 
     await runtime.notifyExternalChildSessionEvent({ childSessionId, event: childEvent() });
 
@@ -79,7 +79,7 @@ describe("agent runtime external child session seams", () => {
   it("单个 sink 抛错不影响其余 sink（沿用 notifyEventSinks 的隔离）", async () => {
     const eventStore = createTestSessionEventStore();
     const received: SessionEvent[] = [];
-    const runtime = new AgentRuntime(
+    const runtime = new SessionCoordinator(
       parentSessionId,
       {},
       {

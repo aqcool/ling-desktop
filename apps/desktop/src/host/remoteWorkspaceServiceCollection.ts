@@ -47,7 +47,6 @@ import {
   assertRemoteWorkspaceRpcContract,
 } from "./remoteWorkspaceRpcContract.js";
 import {
-  createServiceLogger,
   createLegacySingleRootProjectService,
   createRemoteProjectService,
 } from "@ling/services/node";

@@ -1,11 +1,6 @@
 import { createMockMcpPort } from "./mcp-runtime-fixture.js";
 import { describe, expect, it, vi } from "vitest";
-import type {
-  McpConnectionSnapshot,
-  McpPort,
-  McpServerStatus,
-  McpToolDescriptor,
-} from "@ling/contracts";
+import type { McpConnectionSnapshot, McpServerStatus, McpToolDescriptor } from "@ling/contracts";
 import { createBorrowedSubagentMcpAccess } from "../src/subagent/borrowed-mcp-port.js";
 
 describe("borrowed subagent MCP port", () => {

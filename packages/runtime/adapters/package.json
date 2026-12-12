@@ -106,11 +106,6 @@
       "types": "./dist/mailbox/index.d.ts",
       "import": "./dist/mailbox/index.js"
     },
-    "./workflow": {
-      "ling-source": "./src/workflow/index.ts",
-      "types": "./dist/workflow/index.d.ts",
-      "import": "./dist/workflow/index.js"
-    },
     "./tools": {
       "ling-source": "./src/tools/index.ts",
       "types": "./dist/tools/index.d.ts",
@@ -120,6 +115,11 @@
       "ling-source": "./src/memory-diagnostics/index.ts",
       "types": "./dist/memory-diagnostics/index.d.ts",
       "import": "./dist/memory-diagnostics/index.js"
+    },
+    "./pi-model-runtime": {
+      "ling-source": "./src/model/pi-model-runtime.ts",
+      "types": "./dist/model/pi-model-runtime.d.ts",
+      "import": "./dist/model/pi-model-runtime.js"
     },
     "./pi-messages": {
       "ling-source": "./src/model/pi-messages.ts",

@@ -94,7 +94,7 @@ export interface PluginUiSurfaceFeed {
 
 export const EMPTY_PLUGIN_UI_SURFACE_FEED: PluginUiSurfaceFeed = { latest: null, result: null };
 
-// v4 status → buildPluginUiToolResult 用的 legacy 词表（与 v4/toolCallRowAdapter 的 STATUS_MAP 同义，
+// v4 status → buildPluginUiToolResult 用的 legacy 词表（与 conversation/toolCallRowAdapter 的 STATUS_MAP 同义，
 // 这里不引 adapter：domain 只依赖协议行类型）。
 const LEGACY_STATUS: Record<ToolCallRow["status"], string> = {
   inputStreaming: "pending",

@@ -56,7 +56,6 @@ import {
   withAutomationCreateLimitTurnStop,
   withPlanExitDeniedTurnStop,
   withTerminalToolTurnStop,
-  withWorkflowRefineDeniedFollowUp,
 } from "./turn-control.js";
 import { mergeToolExecutionTelemetry, readToolExecutionTelemetry } from "../handlers/tool-perf.js";
 import type { ToolExecuteOptions, ToolExecutorDeps } from "./types.js";
@@ -273,9 +272,6 @@ async function executeToolCallImpl(
       );
     if (initialInputValidation) {
       const result = createErrorResult(canonicalToolCall, initialInputValidation);
-      // schema 失败与 registry miss 同属 handler/ToolCallStarted 之前的早退；旧代码
-      // 只把失败回灌模型，没有发布 ToolCallError，V4 tool row 因而在整个 turn 里停在
-      // inputStreaming（CreateWorkflow 卡持续显示「正在编写工作流」），模型重试后又叠一张。
       await emitToolCallError(
         deps,
         canonicalToolCall.id,
@@ -432,14 +428,12 @@ async function executeToolCallImpl(
     );
     if (!permissionResult.allowed) {
       const result = withHookAdditionalContexts(
-        withWorkflowRefineDeniedFollowUp(
-          withPlanExitDeniedTurnStop(permissionResult.result, {
-            mode,
-            planEnabled: deps.sessionModePort?.isPlanEnabled?.(),
-            toolName: canonicalToolCall.name,
-          }),
-          { toolName: canonicalToolCall.name },
-        ),
+        withPlanExitDeniedTurnStop(permissionResult.result, {
+          mode,
+          planEnabled: deps.sessionModePort?.isPlanEnabled?.(),
+          toolName: canonicalToolCall.name,
+        }),
+
         await formatPreToolHookContexts(),
       );
       return result;
@@ -449,8 +443,6 @@ async function executeToolCallImpl(
     const inputAdjustments = permissionResult.inputAdjustments;
 
     const startTime = Date.now();
-    // 按**执行入参**解析一次副作用旗标（Bash 的只读命令判定就在这里落定），随 ToolCallStarted 发出：
-    // 事件先于 handler，所以订阅者（dynamic-workflow driver 的导入缓存关门）在第一个字节落盘前就知道。
     await emitToolCallStarted(
       deps,
       canonicalToolCall,
@@ -532,9 +524,7 @@ async function executeToolCallImpl(
         skillPort: deps.skillPort,
         subagentPort: deps.subagentPort,
         coordinatorResponsePort: deps.coordinatorResponsePort,
-        workflowSubmitPort: deps.workflowSubmitPort,
-        workflowEscalatePort: deps.workflowEscalatePort,
-        webSearchBudget: deps.webSearchBudget,
+
         artifactStore: deps.artifactStore,
         sessionControl: deps.sessionControl,
         automationPort: deps.automationPort,
@@ -542,9 +532,7 @@ async function executeToolCallImpl(
         topicResourcePort: deps.topicResourcePort,
         sessionStore: deps.sessionStore,
         sessionModePort: deps.sessionModePort,
-        workflowPort: deps.workflowPort,
-        dynamicWorkflowRunPort: deps.dynamicWorkflowRunPort,
-        dynamicWorkflowSnippetPort: deps.dynamicWorkflowSnippetPort,
+
         modelCatalogPort: deps.modelCatalogPort,
         mcpServerWaitPort: deps.mcpServerWaitPort,
         runtimeTaskRegistry: deps.runtimeTaskRegistry,
@@ -561,7 +549,7 @@ async function executeToolCallImpl(
         recordSkillTelemetryMetadata: (metadata) => {
           skillTelemetryMetadata = metadata;
         },
-        getDynamicWorkflowToolSurfaceDeferral: deps.getDynamicWorkflowToolSurfaceDeferral,
+
         recordSubagent: (facts) => {
           subagent = facts;
         },
@@ -836,7 +824,6 @@ function resolveModelOutputEntry(entry: ToolEntry, output: unknown): ToolEntry {
     },
   };
 }
-
 
 /**
  * 成功、失败与提前返回的失败（PreToolUse 拒绝、Hook 改写后校验失败、权限拒绝）都带上 Hook context。

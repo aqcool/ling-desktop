@@ -5,7 +5,6 @@ import { resolveTheme } from "@/useTheme.js";
 import { Card, CardContent } from "@/components/ui/card.js";
 import { Input } from "@/components/ui/input.js";
 import { Switch } from "@/components/ui/switch.js";
-import { Select, SelectContent, SelectItem } from "@/components/ui/select.js";
 import {
   getThemeOptionLabel,
   SettingsRow,
@@ -15,7 +14,6 @@ import {
 import { getCodePreviewTheme } from "@/lib/codePreviewPreferences.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type { CodePreviewSettings } from "@/store/index.js";
-import { THEME_MODES } from "@/settings/settingsPageConfig.js";
 import { MAX_UI_FONT_SIZE_PX, MIN_UI_FONT_SIZE_PX } from "@/lib/uiFontSize.js";
 
 function FontSizeInput({
@@ -119,31 +117,18 @@ export function AppearanceSectionContent({
               description={intl.formatMessage({
                 id: "settings.themeModeDescription",
               })}
+              controlLayout="wide"
               control={
-                <Select value={themeChoice} onValueChange={(value) => setTheme(value as Theme)}>
-                  <SwitchButton
-                    mode={
-                      themeChoice === "system"
-                        ? "system"
-                        : themeChoice === "zai-dark"
-                          ? "dark"
-                          : "light"
-                    }
-                    label={intl.formatMessage({ id: `settings.themeMode.${themeChoice}` })}
-                  />
-                  <SelectContent>
-                    {THEME_MODES.map(({ mode, icon: Icon }) => (
-                      <SelectItem key={mode} value={mode}>
-                        <div className="flex items-center gap-2">
-                          <Icon className="size-4" />
-                          {intl.formatMessage({
-                            id: `settings.themeMode.${mode}`,
-                          })}
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <SwitchButton
+                  mode={themeChoice}
+                  label={intl.formatMessage({ id: "settings.themeMode" })}
+                  labels={{
+                    system: intl.formatMessage({ id: "settings.themeMode.system" }),
+                    "zai-light": intl.formatMessage({ id: "settings.themeMode.zai-light" }),
+                    "zai-dark": intl.formatMessage({ id: "settings.themeMode.zai-dark" }),
+                  }}
+                  onChange={setTheme}
+                />
               }
             />
             <SettingsRow

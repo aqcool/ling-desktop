@@ -13,8 +13,8 @@ import { createTestSessionEventStore } from "./test-event-store.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
 import { createRecordingMessageStore } from "./runtime-output-token-continuation-test-helpers.js";
 import type { ToolEntry } from "../src/tool/types.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
-import type { AgentRuntimeConfig, AgentRuntimeDeps } from "../src/runtime/types.js";
+import type { SessionContext } from "../src/runtime/internal.js";
+import type { SessionConfig, SessionDependencies } from "../src/runtime/types.js";
 import type { RuntimeMessageEntry } from "../src/agent/message-history.js";
 import { rebuildContextPrefix } from "../src/runtime/methods/context-refresh.js";
 import { createTurnModel } from "../src/runtime/methods/turn-model.js";
@@ -56,8 +56,8 @@ function createStore() {
 }
 
 function createRuntime(
-  config: Partial<AgentRuntimeConfig> = {},
-  deps: Partial<AgentRuntimeDeps> = {},
+  config: Partial<SessionConfig> = {},
+  deps: Partial<SessionDependencies> = {},
   sessionStore: ReturnType<typeof createStore> = store,
 ) {
   return createTestAgentRuntime(
@@ -102,7 +102,7 @@ function probeTool(name: string, description: string): ToolEntry {
 
 /** 冷恢复：新 store 复制已保存的消息与 entry，新 runtime 从中恢复。 */
 async function resume(
-  config: Partial<AgentRuntimeConfig> = {},
+  config: Partial<SessionConfig> = {},
   tools: ToolEntry[] = [],
   prepare?: (cold: ReturnType<typeof createStore>) => void,
 ) {
@@ -185,7 +185,7 @@ describe("prompt snapshot", () => {
     const recordedModel = snapshotOf(store)?.model;
 
     const { runtime: cold, cold: coldStore } = await resume({ systemPrompt: "Rules v2" });
-    const internal = cold as unknown as AgentRuntimeInternal;
+    const internal = cold as unknown as SessionContext;
     internal.setSessionModelSelection(createTestModelSelection("test/other-model"));
     await cold.executeTurn("resumed");
     // 会话模型变了：按当前代码组装，并为新模型记录。
@@ -207,7 +207,7 @@ describe("prompt snapshot", () => {
   it("clears the snapshot after compaction and records the current code again", async () => {
     const runtime = createRuntime();
     await runtime.executeTurn("first");
-    const internal = runtime as unknown as AgentRuntimeInternal;
+    const internal = runtime as unknown as SessionContext;
     // 模拟新代码：system 文本变了，但快照仍在，请求继续发送记录的版本。
     internal.config.systemPrompt = "Rules v2";
     await runtime.executeTurn("second");
@@ -240,7 +240,7 @@ describe("prompt snapshot", () => {
 
   it("does not use a snapshot outside a main session", async () => {
     const runtime = createRuntime();
-    const internal = runtime as unknown as AgentRuntimeInternal;
+    const internal = runtime as unknown as SessionContext;
     internal.config.taskType = "subagent_child";
     await recordPromptSnapshot(internal, {
       model: { providerId: "test", modelId: "default-runtime-model" } as never,
@@ -253,7 +253,7 @@ describe("prompt snapshot", () => {
   it("copies the snapshot to a forked child session", async () => {
     const runtime = createRuntime();
     await runtime.executeTurn("first");
-    const internal = runtime as unknown as AgentRuntimeInternal;
+    const internal = runtime as unknown as SessionContext;
     const childId = createSessionId();
     const entry = buildForkedPromptSnapshotEntry(internal, childId);
     expect(entry).toMatchObject({
@@ -290,7 +290,7 @@ describe("prompt snapshot", () => {
   });
 
   it("does not record a snapshot for a model other than the session model", async () => {
-    const internal = createRuntime() as unknown as AgentRuntimeInternal;
+    const internal = createRuntime() as unknown as SessionContext;
     // 降级模型：不是固定执行作用域，但也不是会话模型。
     await recordPromptSnapshot(internal, {
       model: createTurnModel(internal, { selection: createTestModelSelection("test/fallback") }),
@@ -303,7 +303,7 @@ describe("prompt snapshot", () => {
   it("bypasses the snapshot for a temporary model and uses it again for the session model", async () => {
     const runtime = createRuntime();
     await runtime.executeTurn("first");
-    const internal = runtime as unknown as AgentRuntimeInternal;
+    const internal = runtime as unknown as SessionContext;
     const recorded = structuredClone(snapshotOf(store));
     internal.config.systemPrompt = "Rules v2";
 
@@ -361,7 +361,7 @@ describe("prompt snapshot", () => {
   it("assembles and records again when a cold resume finds the cleared snapshot", async () => {
     const runtime = createRuntime();
     await runtime.executeTurn("first");
-    const compacted = await (runtime as unknown as AgentRuntimeInternal).compactActiveConversation(
+    const compacted = await (runtime as unknown as SessionContext).compactActiveConversation(
       undefined,
       trace(),
       [],

@@ -84,8 +84,7 @@ const APP_CONTROL_COMMAND_PREFIX = "app-control-";
 // buildConversationCommandEnvelope），不属于调用者请求。
 const HOST_DERIVED_CREATE_SESSION_FIELDS = new Set([
   "additionalDirectories",
-  "dynamicWorkflowEnabled",
-  "dynamicWorkflowMode",
+
   "offPeakToolEnabled",
 ]);
 

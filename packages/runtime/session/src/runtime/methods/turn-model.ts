@@ -7,15 +7,14 @@ import {
   type TurnInputIntentMetadata,
 } from "@ling/contracts";
 import { getCurrentModelInvocationContext } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { cloneModelSelection } from "../model-selection.js";
 import { createRefreshRuntimeHeadersBeforeModelAttempt } from "./model-runtime-headers.js";
 import { createRuntimeModel, withModelInvocationContext } from "./runtime-model.js";
 import { applyRuntimeExecutionState } from "../execution-state.js";
-import { acceptOffPeakUserTakeover, selectionForPersistence } from "../off-peak/runtime.js";
 
 const selectionAdmissions = new WeakMap<
-  AgentRuntimeInternal,
+  SessionContext,
   {
     sequence: number;
     commandId: string;
@@ -23,11 +22,11 @@ const selectionAdmissions = new WeakMap<
   }
 >();
 // 只用于 ModelSelected 的前后展示边界，不参与选模、续跑或持久化。
-const publishedSelections = new WeakMap<AgentRuntimeInternal, ModelSelection | undefined>();
+const publishedSelections = new WeakMap<SessionContext, ModelSelection | undefined>();
 
 /** 先固定旧会话候选，再接纳用户选择；声明目标失效时仍能退回原会话模型。 */
 export function captureHighspeedFallbackSelection(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   execution: import("../types.js").ModelExecutionContext | undefined,
 ): import("../types.js").ModelExecutionContext | undefined {
   if (!execution?.selectionFallback) return execution;
@@ -38,7 +37,7 @@ export function captureHighspeedFallbackSelection(
 }
 
 export function recordPublishedModelSelection(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   selection: ModelSelection,
 ): void {
   publishedSelections.set(runtime, cloneModelSelection(selection));
@@ -46,7 +45,7 @@ export function recordPublishedModelSelection(
 
 /** 串行接纳序号决定续跑选择；队列消费只能执行自己的快照，不能倒写较新的选择。 */
 export function acceptSubmissionModelSelection(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   intent: TurnInputIntentMetadata | undefined,
   _traceContext: TraceContext,
   modelExecution?: Pick<
@@ -73,7 +72,6 @@ export function acceptSubmissionModelSelection(
   if (!publishedSelections.has(runtime)) publishedSelections.set(runtime, previousSelection);
   const appliedSelection = cloneModelSelection(selection);
   runtime.setSessionModelSelection(appliedSelection);
-  acceptOffPeakUserTakeover(runtime);
   // 保存串行化，防止旧异步写入在新选择之后落库；不引入另一份输入队列。
   const persisted = (previous?.persisted ?? Promise.resolve()).then(async () => {
     // 新 Session 的 entry 由 ensureSessionPersisted 创建时统一写入，避免先写外键失败。
@@ -106,7 +104,7 @@ export function resolveExecutionModelRetryBudget(input: {
 }
 
 export function createTurnModel(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   options: {
     selection?: ModelSelection;
     requestDependencies?: import("@ling/contracts").ModelRequestDependencies;
@@ -133,7 +131,7 @@ export function createTurnModel(
  * 选择只决定新创建的 Model；已经被其他 Loop 持有的 Model 不会被修改。
  */
 export async function applySubmissionExecutionState(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   intent: TurnInputIntentMetadata | undefined,
   traceContext: TraceContext,
   modelExecution?: import("../types.js").ModelExecutionContext,
@@ -189,12 +187,10 @@ export function sameModelSelection(
 }
 
 export async function persistRuntimeModelSelection(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   selection: ModelSelection,
 ): Promise<void> {
   if (!runtime.sessionStore?.saveSessionEntry) return;
-  const persistentSelection = selectionForPersistence(runtime, selection);
-  if (!persistentSelection) return;
   const timestamp = Date.now();
   try {
     await runtime.sessionStore.saveSessionEntry({
@@ -203,7 +199,7 @@ export async function persistRuntimeModelSelection(
       type: SESSION_ENTRY_MODEL_SELECTION,
       touchSession: false,
       time: { created: timestamp, updated: timestamp },
-      data: persistentSelection,
+      data: selection,
     });
   } catch (error) {
     runtime.logger?.warn("Session model selection persistence failed", {

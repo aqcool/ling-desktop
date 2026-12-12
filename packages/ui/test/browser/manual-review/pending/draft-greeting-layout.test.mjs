@@ -128,7 +128,7 @@ for (const theme of ["light", "dark"])
           () =>
             parseFloat(
               getComputedStyle(document.querySelector("[data-v4-draft-greeting]")).fontSize,
-            ) < 30,
+            ) < 24,
         );
         const fittedFont = await page
           .locator("[data-v4-draft-greeting]")
@@ -148,7 +148,7 @@ for (const theme of ["light", "dark"])
           () =>
             parseFloat(
               getComputedStyle(document.querySelector("[data-v4-draft-greeting]")).fontSize,
-            ) === 30,
+            ) === 24,
         );
         await page.screenshot({ path: join(artifacts, `desktop-${theme}-${locale}.png`) });
         await writeFile(
@@ -160,7 +160,7 @@ for (const theme of ["light", "dark"])
         for (const { mode, samples } of evidence) {
           assert.ok(samples.length > 1, `${mode}: missing resize evidence`);
           assert.ok(
-            samples.some((sample) => sample.font < 30),
+            samples.some((sample) => sample.font < 24),
             `${mode}: did not exercise font fitting`,
           );
           assert.ok(
@@ -173,7 +173,7 @@ for (const theme of ["light", "dark"])
               7,
             `${mode}: sibling pushed down by an extra line`,
           );
-          assert.equal(samples.at(-1).font, 30);
+          assert.equal(samples.at(-1).font, 24);
         }
       } finally {
         await page.close();

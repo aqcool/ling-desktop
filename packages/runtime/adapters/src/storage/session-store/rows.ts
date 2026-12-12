@@ -28,25 +28,6 @@ export interface SessionRow {
   last_outcome: "completed" | "error" | "interrupted" | null;
 }
 
-export interface MessageRow {
-  id: string;
-  session_id: string;
-  sequence: number | null;
-  time_created: number;
-  time_updated: number;
-  data: string;
-}
-
-export interface PartRow {
-  id: string;
-  message_id: string;
-  session_id: string;
-  sequence: number | null;
-  time_created: number;
-  time_updated: number;
-  data: string;
-}
-
 export interface SessionEntryRow {
   id: string;
   session_id: string;
@@ -66,13 +47,6 @@ export interface TodoRow {
   time_updated: number;
 }
 
-export interface PermissionRow {
-  project_id: string;
-  time_created: number;
-  time_updated: number;
-  data: string;
-}
-
 export interface LocalSettingRow {
   value: string;
 }
@@ -80,9 +54,7 @@ export interface LocalSettingRow {
 export interface InputHistoryRow {
   id: string;
   project_id: string;
-  session_id: string | null;
-  text: string;
-  attachments: string | null;
+  session_id: string;
   kind: string;
   time_created: number;
 }

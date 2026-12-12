@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createToolRegistry } from "../../src/tool/index.js";
 import { registerBuiltInTools } from "../../src/tool/handlers/index.js";
-import { isDynamicWorkflowToolName } from "../../src/tool/workflow-names.js";
 import {
   sessionControlTools,
   sessionControlToolsByKind,
@@ -43,19 +42,6 @@ const SHARED = [
   "RenameSession",
 ];
 const APP_ONLY = ["ListProjects", "OpenSession", "SetSessionArchived", "SetSessionPinned"];
-/** 受动态工作流灰度门管的工具里，ListModels 之外的那十个。 */
-const DYNAMIC_WORKFLOW_ONLY = [
-  "CreateWorkflow",
-  "AmendWorkflow",
-  "SaveWorkflow",
-  "ListSavedWorkflows",
-  "EvalWorkflowSnippet",
-  "ListWorkflowRuns",
-  "GetWorkflowRun",
-  "ResumeWorkflowRun",
-  "ResolveWorkflowQuestion",
-  "FillWorkflowHole",
-];
 
 describe("session control production tools", () => {
   it.each(["cli", "app"] as const)("advertises the %s surface under shared names", (kind) => {
@@ -105,30 +91,16 @@ describe("session control production tools", () => {
     expect(entry("CreateSession", "cli").inputSchema.required).toEqual(["prompt"]);
     expect(entry("CreateSession", "app").inputSchema.required).toContain("project");
   });
-  /**
-   * 规格 0.15：ListModels 有消费者才注册，且不计入冷恢复判据。
-   *
-   * 它的两个消费者是 CreateWorkflow（灰度开启）与 CreateSession（会话控制在场）。0.14 无条件注册，
-   * 于是「灰度关 + 无会话控制」的会话（例如子代理）也有它，描述却叫模型去填两个不存在的工具。
-   */
   it("registers ListModels only where one of its consumers exists", () => {
     for (const [options, registered] of [
-      [{ sessionControlKind: "cli" as const, includeDynamicWorkflow: false }, true],
-      [{ sessionControlKind: "app" as const, includeDynamicWorkflow: false }, true],
-      [{ includeDynamicWorkflow: true }, true],
-      [{}, true],
-      [{ includeDynamicWorkflow: false }, false],
+      [{ sessionControlKind: "cli" as const }, true],
+      [{ sessionControlKind: "app" as const }, true],
+      [{}, false],
     ] as const) {
       const registry = createToolRegistry();
       registerBuiltInTools(registry, options);
       expect({ options, registered: registry.has("ListModels") }).toEqual({ options, registered });
     }
-    // 会话控制在场时灰度关闭也照常注册，另外十个工作流工具仍随灰度下架。
-    const sessionOnly = createToolRegistry();
-    registerBuiltInTools(sessionOnly, { sessionControlKind: "cli", includeDynamicWorkflow: false });
-    expect(DYNAMIC_WORKFLOW_ONLY.filter((name) => sessionOnly.has(name))).toEqual([]);
-    // 冷恢复判据：只为挑模型调过一次 ListModels，不说明会话用过工作流。
-    expect(isDynamicWorkflowToolName("ListModels")).toBe(false);
   });
   /**
    * 规格 0.14：模型可见文案不得指向已从工具面删除的参数。
@@ -265,12 +237,7 @@ describe("session control production tools", () => {
 
   it("hides control bindings from every child kind and from a different root", () => {
     const binding = context({}).sessionControl;
-    for (const taskType of [
-      "subagent_child",
-      "workflow_child",
-      "nested_workflow_child",
-      "selection_side_chat",
-    ] as const) {
+    for (const taskType of ["subagent_child", "selection_side_chat"] as const) {
       expect(sessionControlForRuntime(binding, taskType, "caller")).toBeUndefined();
     }
     expect(sessionControlForRuntime(binding, "interactive", "other")).toBeUndefined();

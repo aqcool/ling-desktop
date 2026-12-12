@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { SummaryIconOnlyContext } from "@/v4/conversationRowContext.js";
+import { SummaryIconOnlyContext } from "@/conversation/conversationRowContext.js";
 import { useToolPresentationHostCapabilities } from "@/hooks/useToolPresentationHostCapabilities.js";
 import { ToolPresentationCapabilitiesProvider } from "@/ToolCallBlocks/presentationCapabilities.js";
 import { memo, useMemo } from "react";
@@ -45,13 +45,7 @@ function ToolCallBlockComponent({
   onOpenAutomationsMain,
   onOpenPlanDetail,
   pluginUi: providedPluginUi,
-  onOpenWorkflowRun,
-  onResumeWorkflowRun,
-  onOpenWorkflowActor,
-  onOpenWorkflowWorkspace,
-  onOpenWorkflowArtifact,
-  workflowRun,
-  workflowDraft,
+
   onLoadFullToolCallFields,
   suppressSourceLabel = false,
   showTodoToolCalls = true,
@@ -75,23 +69,13 @@ function ToolCallBlockComponent({
   onOpenAutomationsMain?: (automationId?: string) => void;
   onOpenPlanDetail?: ToolCallBlockRenderContext["onOpenPlanDetail"];
   pluginUi?: ToolCallBlockRenderContext["pluginUi"];
-  onOpenWorkflowRun?: ToolCallBlockRenderContext["onOpenWorkflowRun"];
-  /** 工具卡页脚的 Resume；与 workflowRun 同样不向子工具卡透传。 */
-  onResumeWorkflowRun?: ToolCallBlockRenderContext["onResumeWorkflowRun"];
+
   /** 药丸 → 子代理 transcript；同样不向子工具卡透传。 */
-  onOpenWorkflowActor?: ToolCallBlockRenderContext["onOpenWorkflowActor"];
+
   /** 脚本药丸 → 脚本 transcript；同样不向子工具卡透传。 */
-  onOpenWorkflowWorkspace?: ToolCallBlockRenderContext["onOpenWorkflowWorkspace"];
+
   /** 产物药丸 → 产物 tab；同样不向子工具卡透传。 */
-  onOpenWorkflowArtifact?: ToolCallBlockRenderContext["onOpenWorkflowArtifact"];
-  /**
-   * 该工具调用联接到的 workflow run 摘要（宿主按 toolCallId 从 workflowRuns 投影解析）。
-   * 刻意**不**向子工具卡透传：摘要是按 toolCallId 联接出来的，把父卡的 run 摘要传给
-   * 一个不同 toolCallId 的子卡，画出来的就是别人的运行态。
-   */
-  workflowRun?: ToolCallBlockRenderContext["workflowRun"];
-  /** 编译反馈的草稿位置（宿主按 toolCallId 从行窗口联接）；同 workflowRun，不向子工具卡透传。 */
-  workflowDraft?: ToolCallBlockRenderContext["workflowDraft"];
+
   onLoadFullToolCallFields?: (toolId: string) => Promise<boolean | void> | boolean | void;
   suppressSourceLabel?: boolean;
   showTodoToolCalls?: boolean;
@@ -171,7 +155,6 @@ function ToolCallBlockComponent({
               onOpenBrowserUrl={onOpenBrowserUrl}
               onOpenAutomationsMain={onOpenAutomationsMain}
               onOpenPlanDetail={onOpenPlanDetail}
-              onOpenWorkflowRun={onOpenWorkflowRun}
               onLoadFullToolCallFields={onLoadFullToolCallFields}
               suppressSourceLabel={suppressSourceLabel}
               showTodoToolCalls={showTodoToolCalls}
@@ -196,6 +179,9 @@ function ToolCallBlockComponent({
       codePreviewSettings,
       toolPreviewCodeViewer,
       workspacePath,
+
+      disableSummaryContentAnimation,
+      animateDiffCountOnMount,
     ],
   );
 
@@ -228,16 +214,7 @@ function ToolCallBlockComponent({
       onOpenAutomationsMain,
       onOpenPlanDetail,
       pluginUi,
-      // onOpenWorkflowRun 之前只被透传给子工具卡，从未进过 renderContext，
-      // 于是 CreateWorkflow renderer 永远收不到它——「打开详情页」的入口不是被埋深了，
-      // 是根本没渲染过。run 态紧凑卡就挂在这个回调上，所以它必须在这里。
-      onOpenWorkflowRun,
-      onResumeWorkflowRun,
-      onOpenWorkflowActor,
-      onOpenWorkflowWorkspace,
-      onOpenWorkflowArtifact,
-      workflowRun,
-      workflowDraft,
+
       onLoadFullToolCallFields,
     }),
     [
@@ -257,23 +234,17 @@ function ToolCallBlockComponent({
       onOpenBrowserUrl,
       onOpenPlanDetail,
       pluginUi,
-      onOpenWorkflowRun,
-      onResumeWorkflowRun,
-      onOpenWorkflowActor,
-      onOpenWorkflowWorkspace,
-      onOpenWorkflowArtifact,
+
       onOpenFileLink,
       rawFileSummaries,
       showIcon,
       showTodoToolCalls,
       sourceLabel,
       statusLabel,
-      suppressSourceLabel,
       theme,
       toolCallNode,
       toolPreviewCodeViewer,
-      workflowRun,
-      workflowDraft,
+
       workspacePath,
     ],
   );

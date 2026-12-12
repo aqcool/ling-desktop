@@ -17,7 +17,6 @@ import { SkillNotFoundError } from "@ling/contracts";
 import { resolveDefaultSkillRoots, type SkillRootResolutionOptions } from "./roots.js";
 import { scanSkillFilesUnderRoot } from "./scan.js";
 
-const MAX_DESCRIPTION_LENGTH = 1024;
 const SAFE_FRONTMATTER_KEYS = new Set([
   "name",
   "description",
@@ -176,18 +175,8 @@ export class NodeSkillAdapter implements SkillPort {
       });
       return null;
     }
+    // 第三方技能可能包含较长的折叠描述，按长度跳过会导致整个技能从目录消失。
     const description = rawDescription ?? "";
-    if (description.length > MAX_DESCRIPTION_LENGTH) {
-      diagnostics.push({
-        code: "skill_description_too_long",
-        severity: "error",
-        message: `Skill description is too long: ${name}`,
-        path,
-        skillName: name,
-      });
-      return null;
-    }
-
     // 第三方/旧版 skill 常带 version、homepage 等扩展字段。
     // 这些字段不影响加载，不再作为 warning 暴露，只保留 safeToAutoLoad 的保守判断。
     const pluginAlias = await this.resolvePluginSkillAlias(name, root);

@@ -1,3 +1,4 @@
+import { piMessages } from "#e2e/helpers/pi-history";
 import { projectSectionSelector } from "#e2e/helpers/project-sidebar";
 import { randomUUID } from "node:crypto";
 import type { CommandEnvelope } from "@ling/shared/ling-protocol-v4";
@@ -96,7 +97,7 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
     await restartIntoWorkspacePreservingProfile(DEFAULT_WORKSPACE, {
       afterElectronProcessExit: () => seedLegacySessions(newId),
     });
-    facts.afterFirstRestart = readIdentityFacts(newId);
+    facts.afterFirstRestart = await readIdentityFacts(newId);
     for (const [index, id] of LEGACY_IDS.entries()) {
       await selectV4TaskById(id, 30000);
       await waitForV4TimelineContaining(`E2E_SID_HISTORY_${index}`, 30000);
@@ -117,7 +118,7 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
       await waitForV4TimelineContaining(`E2E_SID_HISTORY_${index}`, 30000);
       await waitForV4TimelineContaining(`E2E_SID_FOLLOW_OK_${index}`, 30000);
     }
-    facts.afterSecondRestart = readIdentityFacts(newId);
+    facts.afterSecondRestart = await readIdentityFacts(newId);
 
     for (const [index, id] of LEGACY_IDS.entries()) {
       await openWorkspaceDraftFromSidebar(DEFAULT_WORKSPACE);
@@ -132,11 +133,7 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
       );
       await waitForUpstreamRequest(
         {
-          includes: [
-            `E2E_SID_REFERENCE_${index}`,
-            "The user referenced prior Ling session(s)",
-            id,
-          ],
+          includes: [`E2E_SID_REFERENCE_${index}`, "The user referenced prior Ling session(s)", id],
           excludes: ["Generate a concise title"],
         },
         "旧 ID 未进入模型引用提示",
@@ -164,7 +161,7 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
       facts[`reference${index}`] = { id, mention, sessionChip };
       await browser.saveScreenshot(join(artifactDir, `legacy-reference-${index}.png`));
     }
-    facts.final = readIdentityFacts(newId);
+    facts.final = await readIdentityFacts(newId);
   });
 
   it("SID05: 旧客户端重复、并发和 Host/CLI 重启重放", async function () {
@@ -277,7 +274,9 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
       expect(newId).toMatch(
         /^sess_[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/,
       );
-      const db = new DatabaseSync(join(paths.storageRoot, "cli/db/db.sqlite"), { readOnly: true });
+      const db = new DatabaseSync(join(paths.storageRoot, "cli/db/catalog.sqlite"), {
+        readOnly: true,
+      });
       try {
         const inputs = db
           .prepare(
@@ -293,13 +292,19 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
         expect(promoted.status).toBe("promoted");
         expect(promoted.id).not.toBe(`queue_${command.commandId}`);
         // runtime 的 model-only 提醒也用 user role；必须按真实用户语义计数，避免把工具清单当成第二次输入。
+        const messages = (
+          await Promise.all(
+            [oldId, newId].map((id) =>
+              piMessages(join(paths.storageRoot, "cli/db/catalog.sqlite"), id),
+            ),
+          )
+        ).flat();
         expect(
-          db
-            .prepare(
-              "SELECT count(*) AS n FROM message WHERE session_id IN (?,?) AND json_extract(data,'$.semantics.origin')='real_user'",
-            )
-            .get(oldId, newId)?.n,
-        ).toBe(1);
+          messages.filter(
+            ({ info }) =>
+              (info.semantics as { origin?: string } | undefined)?.origin === "real_user",
+          ),
+        ).toHaveLength(1);
         facts[`confirmedResend-${surface}`] = {
           oldId,
           newId,
@@ -314,26 +319,30 @@ describe("SID01–SID05: 会话 ID 创建、历史引用和完整重启恢复", 
   }
 });
 
-function readIdentityFacts(newId: string) {
-  const cli = new DatabaseSync(join(paths.storageRoot, "cli", "db", "db.sqlite"), {
+async function readIdentityFacts(newId: string) {
+  const cli = new DatabaseSync(join(paths.storageRoot, "cli", "db", "catalog.sqlite"), {
     readOnly: true,
   });
   const host = new DatabaseSync(join(paths.appDataDir, "tasks-index.sqlite"), { readOnly: true });
   try {
-    return [newId, ...LEGACY_IDS].map((id) => {
-      const session = cli.prepare("select id,parent_id from session where id=?").get(id);
-      const task = host.prepare("select task_id,cli_created_at from tasks where task_id=?").get(id);
-      expect(session?.id).toBe(id);
-      expect(task?.task_id).toBe(id);
-      expect(session?.parent_id).toBeNull();
-      if (id.startsWith("session_"))
-        expect(
-          cli.prepare("select id from session where id=?").get(id.replace(/^session_/, "sess_")),
-        ).toBeUndefined();
-      const messages = cli.prepare("select count(*) as n from message where session_id=?").get(id);
-      expect(Number(messages?.n)).toBeGreaterThanOrEqual(2);
-      return { session, task, messages };
-    });
+    return await Promise.all(
+      [newId, ...LEGACY_IDS].map(async (id) => {
+        const session = cli.prepare("select id,parent_id from session where id=?").get(id);
+        const task = host
+          .prepare("select task_id,cli_created_at from tasks where task_id=?")
+          .get(id);
+        expect(session?.id).toBe(id);
+        expect(task?.task_id).toBe(id);
+        expect(session?.parent_id).toBeNull();
+        if (id.startsWith("session_"))
+          expect(
+            cli.prepare("select id from session where id=?").get(id.replace(/^session_/, "sess_")),
+          ).toBeUndefined();
+        const messages = await piMessages(join(paths.storageRoot, "cli/db/catalog.sqlite"), id);
+        expect(messages.length).toBeGreaterThanOrEqual(2);
+        return { session, task, messageCount: messages.length };
+      }),
+    );
   } finally {
     cli.close();
     host.close();
@@ -347,8 +356,8 @@ function insertRow(db: DatabaseSync, table: string, row: Record<string, SQLInput
   ).run(...Object.values(row));
 }
 
-function seedLegacySessions(sourceId: string) {
-  const cli = new DatabaseSync(join(paths.storageRoot, "cli", "db", "db.sqlite"));
+async function seedLegacySessions(sourceId: string) {
+  const cli = new DatabaseSync(join(paths.storageRoot, "cli", "db", "catalog.sqlite"));
   const host = new DatabaseSync(join(paths.appDataDir, "tasks-index.sqlite"));
   try {
     const source = cli.prepare("select * from session where id=?").get(sourceId)!;
@@ -398,14 +407,14 @@ function seedLegacySessions(sourceId: string) {
         role: "user",
         time: { created: now },
         agent: "ling-agent",
-        model: { providerID: UPSTREAM_PROVIDER_ID, modelID: UPSTREAM_MODEL },
+        modelSelection: { providerId: UPSTREAM_PROVIDER_ID, modelId: UPSTREAM_MODEL },
       };
       const assistant = {
         role: "assistant",
         parentID: userId,
         time: { created: now + 1, completed: now + 1 },
-        modelID: UPSTREAM_MODEL,
-        providerID: UPSTREAM_PROVIDER_ID,
+        modelId: UPSTREAM_MODEL,
+        providerId: UPSTREAM_PROVIDER_ID,
         mode: "build",
         agent: "ling-agent",
         path: { cwd: DEFAULT_WORKSPACE, root: DEFAULT_WORKSPACE },
@@ -413,30 +422,24 @@ function seedLegacySessions(sourceId: string) {
         tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
         finish: "stop",
       };
-      for (const [messageId, data] of [
-        [userId, user],
-        [assistantId, assistant],
-      ] as const) {
-        insertRow(cli, "message", {
-          id: messageId,
-          session_id: id,
-          time_created: now,
-          time_updated: now,
-          data: JSON.stringify(data),
-        });
-        insertRow(cli, "part", {
-          id: `part_${messageId}`,
-          message_id: messageId,
-          session_id: id,
-          time_created: now,
-          time_updated: now,
-          data: JSON.stringify({
-            type: "text",
-            text: `E2E_SID_HISTORY_${index}: keep the original session identity.`,
-            time: { start: now, end: now },
-          }),
-        });
-      }
+      await piMessages(
+        join(paths.storageRoot, "cli/db/catalog.sqlite"),
+        id,
+        [
+          { id: userId, ...user },
+          { id: assistantId, ...assistant },
+        ].map((info) => ({
+          info,
+          parts: [
+            {
+              id: `part_${info.id}`,
+              type: "text",
+              text: `E2E_SID_HISTORY_${index}: keep the original session identity.`,
+              time: { start: now, end: now },
+            },
+          ],
+        })),
+      );
     }
   } finally {
     cli.close();

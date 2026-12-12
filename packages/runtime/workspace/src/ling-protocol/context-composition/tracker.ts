@@ -9,7 +9,7 @@ import {
   v4ConversationContextCompositionChangedSchema,
   type ContextCompositionChangedEvent,
 } from "@ling/shared/ling-protocol-v4";
-import type { AgentRuntime } from "@ling/session-runtime";
+import type { SessionCoordinator } from "@ling/session-runtime";
 import type { LingProtocolAgentServerContext } from "../server-types.js";
 
 export class ContextCompositionRevisionTracker {
@@ -53,7 +53,7 @@ export function getContextCompositionTracker(
 export function subscribeSessionContextComposition(
   context: Pick<LingProtocolAgentServerContext, "contextCompositionTracker" | "notify">,
   sessionId: string,
-  runtime: Partial<Pick<AgentRuntime, "subscribeContextCompositionChanged">> | undefined,
+  runtime: Partial<Pick<SessionCoordinator, "subscribeContextCompositionChanged">> | undefined,
 ): () => void {
   // 测试桩的 runtime 可能没有这个方法（`as never`），缺席即不接线。
   if (typeof runtime?.subscribeContextCompositionChanged !== "function") return () => {};

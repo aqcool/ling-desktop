@@ -43,7 +43,7 @@ export default function EmptyState({
       className={cn(
         "flex min-w-0 items-center text-ui-base text-foreground-subtle",
         compact
-          ? "gap-2 px-3 py-2"
+          ? "gap-2 px-2.5 py-1 text-ui-sm"
           : "flex-col justify-center gap-3 rounded-2xl border border-dashed border-border bg-foreground/[0.015] px-4 py-7 text-center",
         className,
       )}

@@ -27,7 +27,7 @@ export function sedCommandIsDangerous(_commandText: string, args: readonly strin
       break;
     }
     if (!arg.startsWith("-")) break;
-    const flags = arg.startsWith("--") ? [arg] : [...arg.slice(1)].map((flag) => `-${flag}`);
+    const flags = arg.startsWith("--") ? [arg] : Array.from(arg.slice(1), (flag) => `-${flag}`);
     if (flags.length === 0 || flags.some((flag) => !Object.hasOwn(SED_SAFE_FLAGS, flag)))
       return true;
     quiet ||= flags.some((flag) => SED_QUIET_FLAGS.has(flag));

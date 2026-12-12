@@ -49,7 +49,7 @@ import {
 } from "@/quickpick/quickPickStyles.js";
 import type { CodeViewerSource } from "@/lib/codeViewer.js";
 import type { WorkspaceTabState } from "@/store/tabStore.js";
-import type { ChatSearchResultHighlightRequest } from "@/v4/legacyChatViewTypes.js";
+import type { ChatSearchResultHighlightRequest } from "@/conversation/conversationFindTypes.js";
 import {
   clearCommandCenterSearchHistory,
   pushCommandCenterSearchHistory,

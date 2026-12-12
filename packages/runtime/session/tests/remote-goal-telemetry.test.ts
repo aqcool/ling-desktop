@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { runActiveTargetContinuationLoop } from "../src/runtime/methods/target-continuation-loop.js";
 import { executeTargetContinuationCommand } from "../src/runtime/methods/target.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import { TELEMETRY_INPUT_ORIGIN_ATTRIBUTE } from "../src/runtime/methods/input-intent-persistence.js";
 vi.mock("../src/runtime/methods/target.js", () => ({ executeTargetContinuationCommand: vi.fn() }));
 it("goal 首轮 intent 清理后，后续自动轮仍保留手机因果来源", async () => {
@@ -12,7 +12,7 @@ it("goal 首轮 intent 清理后，后续自动轮仍保留手机因果来源", 
     .mockResolvedValueOnce(null);
   const traceContext = { traceId: "trace", spanId: "span", attributes: {} };
   await runActiveTargetContinuationLoop.call(
-    { runtimeCommandQueue: { hasPending: () => false }, config: {} } as AgentRuntimeInternal,
+    { runtimeCommandQueue: { hasPending: () => false }, config: {} } as SessionContext,
     {
       inputId: "mobile-command",
       trigger: "user-prompt",
@@ -36,7 +36,6 @@ vi.mock("../src/runtime/methods/background-notifications.js", () => ({
   })),
   shouldSuppressTaskNotificationRuntimeCommand: () => false,
 }));
-vi.mock("../src/runtime/off-peak/runtime.js", () => ({ refreshOffPeakWork: vi.fn() }));
 
 beforeEach(() => vi.mocked(executeTargetContinuationCommand).mockReset());
 
@@ -74,13 +73,13 @@ it.each([
     .mockResolvedValueOnce({} as never)
     .mockResolvedValueOnce(null);
   const executeTurnCommand = vi
-    .fn<AgentRuntimeInternal["executeTurnCommand"]>()
+    .fn<SessionContext["executeTurnCommand"]>()
     .mockResolvedValue({} as never);
   await drainRuntimeCommandQueue.call({
     runtimeCommandQueue: queue,
     config: {},
     executeTurnCommand,
-  } as unknown as AgentRuntimeInternal);
+  } as unknown as SessionContext);
   const expectedOrigin = [first, second].includes("mobile") ? "mobile" : "desktop";
   expect(executeTurnCommand).toHaveBeenCalledOnce();
   const batchOptions = executeTurnCommand.mock.calls[0]?.[2] as

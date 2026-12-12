@@ -873,7 +873,7 @@ GlobalTaskRef      = { nodeId, workspaceId, taskId }
 │  ├─ task_group_workspace_bootstraps
 │  ├─ automations
 │  └─ automation_runs
-├─ ~/.ling/cli/db/db.sqlite
+├─ ~/.ling/cli/db/catalog.sqlite
 │  └─ session.workspace_id
 ├─ ~/.ling/v2/sessions/<legacyWorkspaceHash>/
 ├─ workspace config / provider isolation hash directories

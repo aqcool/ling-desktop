@@ -27,9 +27,6 @@ function getSubagentSourceLabel(agent: SubagentMentionInput): string {
   if (agent.source === "plugin") {
     return "Plugin";
   }
-  if (agent.source === "built-in") {
-    return "Built-in";
-  }
   return "User";
 }
 

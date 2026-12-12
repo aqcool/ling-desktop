@@ -50,7 +50,7 @@ Options:
   --resume <sessionId>  Resume a persisted session by sessionId (sess_...)
   --target <text>  Run or set the session goal in headless mode
   --target-replace Replace any existing session goal set by --target
-  --workflow-mode <mode>  Dynamic workflows for prompts/TUI: disabled, onDemand, or alwaysOn (default: disabled)
+
   -c, --continue        Resume the latest session for the current directory
   --json           Print machine-readable JSON where supported
   --no-browser     Print the OAuth URL without opening a browser
@@ -62,8 +62,7 @@ Slash Commands:
   /login                Choose Z.AI or BigModel browser login
   /logout               Remove the shared Z.AI login credentials
   /compact [instructions]  Compact the current conversation
-  /expert [status|resume|stop|<task>]  Run or manage the expert workflow
-  /dwf [list|cancel|resume]  List, cancel, or resume dynamic workflow runs
+
   /fork [latest|checkpointId]  Fork a new session from a workspace checkpoint
   /mcp [list|status|connect|disconnect]  Show or manage MCP servers
   /mode [mode]          Show or switch permission mode: build, edit, plan, yolo, or guarded
@@ -320,36 +319,6 @@ Slash Commands:
         thinking: "Thinking...",
       },
       title: "Transcript",
-      workflow: {
-        actors: "actors:",
-        actorRow: ({ name, status }) => `${name} - ${status}`,
-        usage: ({ spentTokens }) => `usage: ${spentTokens} tokens`,
-        collapsed: ({ label, status, nodesSettled, nodesTotal }) =>
-          `Workflow ${label} - ${status} (${nodesSettled}/${nodesTotal} steps)`,
-        error: (message) => `error: ${message}`,
-        expandHint: "+ to expand",
-        collapseHint: "- to collapse",
-        log: "log:",
-        nodes: ({ nodesSettled, nodesTotal }) => `${nodesSettled}/${nodesTotal} steps settled`,
-        result: (preview) => `result: ${preview}`,
-        status: {
-          completed: "completed",
-          errored: "errored",
-          pending: "pending",
-          running: "running",
-          stopped: "stopped",
-        },
-        stopReason: {
-          user: "by you",
-          model: "by the agent",
-          provider: "model error",
-          interrupted: "process exited",
-          superseded: "superseded by an amended run",
-        },
-        truncated: "(truncated - full history in the run journal)",
-        interruptedNotice: ({ label, runId }) =>
-          `Workflow ${label} was interrupted and can be resumed: /dwf resume ${runId}`,
-      },
     },
     selection: {
       defaultHelp: "Enter selects, Esc cancels",

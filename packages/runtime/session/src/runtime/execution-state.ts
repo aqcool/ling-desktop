@@ -6,18 +6,18 @@ import {
   type SessionId,
   type SessionEntryInfo,
 } from "@ling/contracts";
-import type { AgentRuntimeInternal } from "./internal.js";
+import type { SessionContext } from "./internal.js";
 import {
   unpublishedPermissionGrants,
   recoverPendingPermissionGrant,
 } from "./permission-grant-recovery.js";
 
-export function readRuntimeExecutionState(runtime: AgentRuntimeInternal): ExecutionState {
+export function readRuntimeExecutionState(runtime: SessionContext): ExecutionState {
   return resolveExecutionState(runtime.config);
 }
 
 export async function persistExecutionState(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state = readRuntimeExecutionState(runtime),
 ): Promise<void> {
   if (!runtime.sessionPersisted || !runtime.sessionStore?.saveSessionEntry) return;
@@ -41,7 +41,7 @@ export function buildExecutionStateEntry(
 
 /** 权限与 Plan 是一个已消费状态；保存失败不发布成功快照，也不提前改内存。 */
 export async function applyRuntimeExecutionState(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: { mode?: string; planEnabled?: boolean },
   cause: { source: "command" | "tool"; toolCallId?: string; traceContext?: TraceContext },
 ): Promise<ExecutionState> {

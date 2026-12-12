@@ -39,7 +39,6 @@ export type ContextSource =
   | "memory" // 长期 memory read path
   | "current_date" // 当前日期
   | "custom_system_prompt" // 自定义 stable system body
-  | "workflow_actor_identity" // 动态工作流子代理身份：契约 + persona 叠加
   | "subagent_agent_prompt" // 子 agent 专属身份/任务 prompt
   | "subagent_notes" // 子 agent 通用操作提醒
   | "dynamic_behavior" // 动态行为边界
@@ -145,26 +144,11 @@ export interface ContextBuilderConfig {
   agentProfiles?: readonly AgentProfile[];
   embeddedSearchEnabled?: boolean;
   customSystemPrompt?: string;
-  /**
-   * 动态工作流子代理（workflow child）的身份输入。在场即走 builder 的第三条路径：
-   * 基座段（CLI prefix、安全行、Harness、memory）+ 工作流子代理契约 + persona 叠加，
-   * 而不是像 `customSystemPrompt` 那样整段替换。与 `customSystemPrompt` 互斥。
-   */
-  workflowActor?: WorkflowActorContext;
   outputStyle?: OutputStylePromptConfig;
   compact?: AutoCompactPolicyConfig;
   guidanceToolNames?: readonly string[];
   /** runtime 的 token 预算提醒开关；打开时 system 末尾带固定预算行。缺省关闭。 */
   totalTokensReminder?: boolean;
-}
-
-/**
- * 工作流子代理的身份输入：有效名（匿名缺席）、作者写的 persona system prompt（可缺席）。
- * 没有工具档位：每个子代理都有完整工作工具集，契约只有一份文本。
- */
-export interface WorkflowActorContext {
-  name?: string;
-  persona?: string;
 }
 
 export type ContextUserInstructionsRequest = UserInstructionsOptions;

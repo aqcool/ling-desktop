@@ -1,8 +1,8 @@
 import { createSessionId, modelMessageContentToText } from "@ling/contracts";
 import {
-  type AgentRuntime,
-  type AgentRuntimeConfig,
-  type AgentRuntimeDeps,
+  type SessionCoordinator,
+  type SessionConfig,
+  type SessionDependencies,
 } from "../src/runtime.js";
 import { buildProviderRequestMessages } from "../src/runtime/helpers/provider-request-messages.js";
 import { estimateCurrentModelInputTokens } from "../src/runtime/methods/compact.js";
@@ -37,7 +37,7 @@ export function withoutEmptyToolCalls<T extends object>(messages: readonly T[]):
   });
 }
 
-export function estimateCanonicalHistory(runtime: AgentRuntime): number {
+export function estimateCanonicalHistory(runtime: SessionCoordinator): number {
   const projection = buildProviderRequestMessages({
     entries: (runtime as any).messageHistory.toRuntimeEntries(),
   });
@@ -68,11 +68,11 @@ export function stopResult(text: string, inputTokens: number, outputTokens = 1) 
 }
 
 export function createRuntime(input: {
-  config?: AgentRuntimeConfig;
-  deps?: Partial<AgentRuntimeDeps>;
+  config?: SessionConfig;
+  deps?: Partial<SessionDependencies>;
   id: string;
   modelAdapter: unknown;
-}): AgentRuntime {
+}): SessionCoordinator {
   return createTestAgentRuntime(
     createSessionId(input.id),
     { titleGeneration: { enabled: false }, ...input.config },
@@ -80,7 +80,7 @@ export function createRuntime(input: {
       eventStore: input.deps?.eventStore ?? createTestSessionEventStore(),
       ...input.deps,
       modelAdapter: input.modelAdapter,
-    } as AgentRuntimeDeps,
+    } as SessionDependencies,
   );
 }
 

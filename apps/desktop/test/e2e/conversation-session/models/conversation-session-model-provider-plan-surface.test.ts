@@ -1,17 +1,11 @@
 import { reloadElectronSessionPreservingBrowserProfile } from "#e2e/helpers/e2e-electron-reload";
 import { skipOccupationOnboardingIfPresent } from "#e2e/helpers/occupation-onboarding";
-import { DatabaseSync } from "node:sqlite";
-import { join } from "node:path";
+
 import { encodeCustomModelValue } from "@ling/shared";
 import {
-  TID_AUTOMATION_CARD,
-  TID_AUTOMATION_FORM_PROMPT,
-  TID_AUTOMATION_FORM_SUBMIT,
-  TID_AUTOMATIONS_LIST,
   TID_CHAT_MODEL_SELECT_GROUP,
   TID_CHAT_MODEL_SELECT_ITEM,
   TID_CHAT_MODEL_SELECT_TRIGGER,
-  TID_START_PLAN_RECOMMENDATION_DIALOG,
   testId,
 } from "@ling/shared/test-ids";
 import {
@@ -19,13 +13,9 @@ import {
   clearAppData,
   clickTestIdByDom,
   clickTestIdByWebDriver,
-  getE2EAppDataPaths,
-  setInputValueByTestIdDom,
-  waitForTestIdByDom,
 } from "#e2e/helpers/desktop-app";
 import {
   E2E_BIGMODEL_PLAN_PROVIDER_ID,
-  E2E_BIGMODEL_START_PROVIDER_ID,
   E2E_PLAN_DEFAULT_MODEL,
   E2E_PLAN_NON_DEFAULT_MODEL,
   seedBigModelOAuthCredential,
@@ -43,10 +33,7 @@ import { sel } from "#e2e/helpers/selectors";
 
 const PLAN_PROVIDER_ID = E2E_BIGMODEL_PLAN_PROVIDER_ID;
 const PLAN_MODEL = "GLM-5.2";
-const START_PROVIDER_ID = E2E_BIGMODEL_START_PROVIDER_ID;
-const START_MODEL = "GLM-5.2";
-const PLAN_MODEL_VALUE = encodeCustomModelValue(PLAN_PROVIDER_ID, PLAN_MODEL);
-const START_MODEL_VALUE = encodeCustomModelValue(START_PROVIDER_ID, START_MODEL);
+
 /**
  * 定时任务的模型选择是 task-local 记录，不能因为聊天默认计划改变而被重写。
  * 这里用服务端下发的 BigModel Coding/Start Plan provider，并从只读任务索引对账
@@ -170,24 +157,6 @@ async function setCatalogMode(mode: "full" | "partial" | "unavailable"): Promise
   if (!response.ok) throw new Error(`模型目录状态切换失败：${response.status}`);
 }
 
-async function finishAutomationSave(): Promise<void> {
-  // 保存 Coding Plan 会触发体验套餐推荐；须走真实“不了”操作，才能验证原身份落盘。
-  await browser.waitUntil(
-    async () =>
-      (await $(sel(TID_AUTOMATIONS_LIST)).isExisting()) ||
-      (await $(sel(TID_START_PLAN_RECOMMENDATION_DIALOG)).isExisting()),
-    { timeout: 30000, timeoutMsg: "Automation 保存既未返回列表，也未出现套餐推荐" },
-  );
-  const recommendation = $(sel(TID_START_PLAN_RECOMMENDATION_DIALOG));
-  if (await recommendation.isExisting()) {
-    await recommendation.$("button*=不了").click();
-  }
-  await waitForTestIdByDom(TID_AUTOMATIONS_LIST, {
-    timeout: 30000,
-    timeoutMsg: "Automation 保存后没有回到列表",
-  });
-}
-
 async function selectAutomationModel(modelValue: string): Promise<void> {
   const decoded = decodeModelValue(modelValue);
   const trigger = $(sel(TID_CHAT_MODEL_SELECT_TRIGGER));
@@ -292,62 +261,4 @@ function decodeModelValue(value: string): { providerId: string } {
   const encoded = value.slice("custom:".length);
   const separator = encoded.indexOf(":");
   return { providerId: decodeURIComponent(separator < 0 ? encoded : encoded.slice(0, separator)) };
-}
-
-async function editAutomationPrompt(title: string, prompt: string): Promise<void> {
-  await browser.waitUntil(
-    async () =>
-      browser.execute(
-        (cardTestId, expectedTitle) => {
-          const card = Array.from(document.querySelectorAll<HTMLElement>("[data-testid]")).find(
-            (element) =>
-              element.dataset.testid === cardTestId && element.textContent?.includes(expectedTitle),
-          );
-          if (!card) return false;
-          card.click();
-          return true;
-        },
-        TID_AUTOMATION_CARD,
-        title,
-      ),
-    { timeout: 30000, timeoutMsg: `没有打开 Automation 详情：${title}` },
-  );
-  await waitForTestIdByDom(TID_AUTOMATION_FORM_PROMPT, {
-    timeout: 15000,
-    timeoutMsg: "Automation 详情没有 prompt 输入框",
-  });
-  await setInputValueByTestIdDom(TID_AUTOMATION_FORM_PROMPT, prompt);
-  await clickTestIdByDom(TID_AUTOMATION_FORM_SUBMIT, { timeout: 15000 });
-  await finishAutomationSave();
-}
-
-async function waitForAutomationModel(title: string) {
-  await browser.waitUntil(async () => (await readAutomationModel(title)) !== null, {
-    timeout: 15000,
-    timeoutMsg: `没有在任务索引中找到 ${title} 的模型配置`,
-  });
-  const model = await readAutomationModel(title);
-  if (!model) throw new Error(`任务索引中的模型配置为空：${title}`);
-  return model;
-}
-
-async function readAutomationModel(title: string) {
-  const database = new DatabaseSync(join(getE2EAppDataPaths().appDataDir, "tasks-index.sqlite"), {
-    readOnly: true,
-  });
-  try {
-    const row = database
-      .prepare("SELECT model_selection FROM automations WHERE title = ?")
-      .get(title) as { model_selection: string | null } | undefined;
-    if (!row?.model_selection) return null;
-    const selection = JSON.parse(row.model_selection) as {
-      modelId?: string;
-      providerId?: string;
-    };
-    return selection.providerId && selection.modelId
-      ? { modelId: selection.modelId, providerId: selection.providerId }
-      : null;
-  } finally {
-    database.close();
-  }
 }

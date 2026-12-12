@@ -3,9 +3,9 @@ import { buildPluginUiSessionKey, type PluginUiSessionScope } from "@/plugin-ui/
 import {
   effectiveFocusedPaneId,
   usePaneLayoutStore,
-  V4_PRIMARY_PANE_ID,
-} from "@/v4/paneLayoutStore.js";
-import { useWorkbenchGroupStore } from "@/v4/workbenchGroupStore.js";
+  PRIMARY_PANE_ID,
+} from "@/workbench/paneLayoutStore.js";
+import { useWorkbenchGroupStore } from "@/workbench/workbenchGroupStore.js";
 
 type RetainSession = (onInvalidated: () => void) => () => void;
 interface PaneSession {
@@ -82,7 +82,7 @@ export function usePluginUiPaneTarget(
     );
   const paneSessionId = binding
     ? binding.sessionId
-    : focusedPaneId === V4_PRIMARY_PANE_ID && !shellOwnedBySplit
+    : focusedPaneId === PRIMARY_PANE_ID && !shellOwnedBySplit
       ? shell.sessionId
       : null;
   const workspaceKey = scope.workspaceIdentity?.trim() || scope.workspacePath;

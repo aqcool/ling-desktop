@@ -127,13 +127,6 @@
       "syntheticReason": "固定触发 Skill 的可预期失败路径，覆盖技能工具历史。"
     },
     {
-      "id": "upstream-tool-cross-product-workflow-call",
-      "kind": "main",
-      "source": "synthetic",
-      "timingPolicy": "tool-use",
-      "syntheticReason": "固定触发 Workflow 的可预期失败路径，覆盖 workflow 工具历史。"
-    },
-    {
       "id": "upstream-tool-cross-product-fork-probe-final",
       "kind": "main",
       "source": "synthetic",

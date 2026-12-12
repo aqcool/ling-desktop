@@ -1,8 +1,6 @@
 import type { LingTaskMeta } from "@ling/shared";
-import type { TaskListRowActivity } from "@/v4/taskListRowActivity.js";
+import type { TaskListRowActivity } from "@/sessions/taskListRowActivity.js";
 
-// 行根同时承载选择、拖拽和菜单；行内按钮、交互胶囊与工作流运行行有自己的点击语义，
-// 双击这些目标不能让重命名弹窗从行根冒泡出来。
 const TASK_ROW_RENAME_BLOCKED_SELECTOR = [
   "button",
   "a",
@@ -12,7 +10,6 @@ const TASK_ROW_RENAME_BLOCKED_SELECTOR = [
   '[contenteditable="true"]',
   "[data-task-row-actions]",
   "[data-task-interaction-badge]",
-  "[data-workflow-run-line]",
 ].join(",");
 
 export function isTaskRowRenameBlockedTarget(target: EventTarget | null): boolean {

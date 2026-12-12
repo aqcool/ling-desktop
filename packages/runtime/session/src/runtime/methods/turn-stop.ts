@@ -1,12 +1,10 @@
 import { committedToolSearchDelivery } from "./turn-output-token-continuation.js";
-import { HookEventName, TurnMachineImpl, createMessageId, createPartId } from "../deps.js";
+import { createMessageId, createPartId } from "../deps.js";
 import type { MessageId, Model, TraceContext } from "../deps.js";
 import { emptyTokenUsageInfo, toTokenUsageInfo } from "../helpers/index.js";
 import type { RuntimeModelTextResult } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { drainInlineGuideForNextRequest } from "./turn-guide-drain.js";
-import { persistAnnouncements } from "./context-refresh.js";
-import { buildLifecycleHookContextEntry } from "./hooks.js";
 import { recordModelHistoryRound, type RegularTurnLoopState } from "./turn-loop-state.js";
 import {
   commitAssistantToTurnRequest,
@@ -16,13 +14,13 @@ import {
 import { createRuntimeAssistantEntry } from "../../agent/message-history.js";
 
 export interface AssistantPersistenceAnchor {
-  latestAssistantMessageId: AgentRuntimeInternal["latestAssistantMessageId"];
-  latestAssistantTurnId: AgentRuntimeInternal["latestAssistantTurnId"];
-  latestConversationMessageId: AgentRuntimeInternal["latestConversationMessageId"];
+  latestAssistantMessageId: SessionContext["latestAssistantMessageId"];
+  latestAssistantTurnId: SessionContext["latestAssistantTurnId"];
+  latestConversationMessageId: SessionContext["latestConversationMessageId"];
 }
 
 export function captureAssistantPersistenceAnchor(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
 ): AssistantPersistenceAnchor {
   return {
     latestAssistantMessageId: runtime.latestAssistantMessageId,
@@ -32,7 +30,7 @@ export function captureAssistantPersistenceAnchor(
 }
 
 export async function persistCompletedAssistantStep(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
   options: {
     assistantPersistenceAnchor: AssistantPersistenceAnchor;
@@ -116,7 +114,7 @@ export async function persistCompletedAssistantStep(
 }
 
 export async function persistOutputTokenLimitErrorCarrier(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
   options: {
     error: { data: Record<string, unknown>; name: string };
@@ -167,7 +165,7 @@ export async function persistOutputTokenLimitErrorCarrier(
 }
 
 export async function finishModelStepWithoutToolCalls(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   state: RegularTurnLoopState,
   options: {
     deferCompletion?: boolean;
@@ -186,53 +184,9 @@ export async function finishModelStepWithoutToolCalls(
     includeEmptyAssistant: true,
   });
   if (assistantCommitted) recordModelHistoryRound(state);
-  if (state.automationCreateLimitReached) {
-    // 上限命中后只允许这一轮纯文本说明。跳过 guide 和 Stop hook，避免它们再次
-    // 触发模型请求，把已经关闭工具的 turn 延长成新的恢复循环。
-    if (state.activeTurn) {
-      await this.fallbackPendingGuidesToQueue({
-        activeTurn: state.activeTurn,
-        events: state.events,
-        reasonCode: "guide.noToolBoundary",
-        traceContext: state.turnTraceContext,
-      });
-      state.activeTurn.steerable = false;
-    }
-    state.stableProductStartMessageId = state.currentUserMessageId;
-    state.stableBoundaryAssistantMessageId = options.assistantMessageId;
-    state.turnMachine = new TurnMachineImpl(
-      state.turnMachine.complete(state.modelResponse, "success"),
-    );
-    return "break";
-  }
   if (await drainInlineGuideForNextRequest(this, state)) {
     // 正常 text-only 是可续跑边界：assistant 已持久化，guide 以 user role 进入历史，
     // 保持同一 active turn 继续下一次 provider request，不改投 future queue。
-    state.normalInputPreparationPending = "text_guide";
-    state.turnMachine = new TurnMachineImpl(state.turnMachine.aggregateResults());
-    return "continue";
-  }
-  const stopHookResult = await this.runStopHooks(
-    state.modelResponse,
-    state.toolCallCount,
-    state.turnTraceContext,
-    state.turnAbortSignal,
-    state.stopHookContinuationCount > 0,
-  );
-  if (this.shouldContinueAfterStopHooks(stopHookResult, state.stopHookContinuationCount)) {
-    state.stopHookContinuationCount += 1;
-    // Stop 的上下文写在这次 assistant 之后；先写库再进历史和当前请求，冷恢复原样回放。
-    const hookEntry = buildLifecycleHookContextEntry(
-      HookEventName.Stop,
-      stopHookResult.additionalContexts,
-    );
-    await persistAnnouncements(
-      this,
-      state.turnRequestState,
-      hookEntry ? [hookEntry] : [],
-      state.turnTraceContext,
-    );
-    state.turnMachine = new TurnMachineImpl(state.turnMachine.aggregateResults());
     return "continue";
   }
   // Pi 的 turn_end 和 agent_before_settle 仍可续轮，只有 SDK 完成后才能关闭引导和固定分叉点。
@@ -241,7 +195,7 @@ export async function finishModelStepWithoutToolCalls(
 }
 
 export async function completeTextTurn(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
   assistantMessageId: MessageId,
 ) {
@@ -256,11 +210,7 @@ export async function completeTextTurn(
     });
   }
   if (state.activeTurn) state.activeTurn.steerable = false;
-  // assistant completed 只代表 model step 收口；Stop hook 仍可能继续同一 product turn。
   // 只有最终 break 才把它交给 turn.ts 在 goal accounting 后持久化最终 boundary。
   state.stableProductStartMessageId = state.currentUserMessageId;
   state.stableBoundaryAssistantMessageId = assistantMessageId;
-  state.turnMachine = new TurnMachineImpl(
-    state.turnMachine.complete(state.modelResponse, "success"),
-  );
 }

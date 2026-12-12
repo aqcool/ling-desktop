@@ -6,7 +6,7 @@ import { ProjectNodeContent, type ProjectNodeProps } from "@/project-sidebar/Pro
 import { buildRemoteHostWorkspaceIdentity } from "@/project-sidebar/contract.js";
 import { ProjectTaskListContext } from "@/project-sidebar/ProjectTaskListContext.js";
 import { projectKey } from "@/project-sidebar/view.js";
-import { parseWorkbenchSessionDragPayload } from "@/v4/workbenchDragDrop.js";
+import { parseWorkbenchSessionDragPayload } from "@/workbench/workbenchDragDrop.js";
 
 export function ProjectNode(props: ProjectNodeProps) {
   const { project, expanded, onExpandedChange, onMove } = props;

@@ -37,9 +37,7 @@ export function resolveEndedSubagentRefreshTargetCount(options: {
   requestedCount: number;
 }): number {
   if (options.loadedItemCount === 0) return options.requestedCount;
-  return (
-    options.requestedCount + Math.max(0, options.nextTotal - options.previousTotal)
-  );
+  return options.requestedCount + Math.max(0, options.nextTotal - options.previousTotal);
 }
 
 export function useSessionSubagents(options: {
@@ -142,14 +140,7 @@ export function useSessionSubagents(options: {
     } finally {
       requestInFlightRef.current = false;
     }
-  }, [
-    enabled,
-    options.remoteSessionId,
-    options.sessionId,
-    options.workspaceIdentity,
-    options.workspacePath,
-    requestPage,
-  ]);
+  }, [enabled, options.sessionId, options.workspaceIdentity, options.workspacePath, requestPage]);
 
   const loadMore = useCallback(async () => {
     const current = stateRef.current;

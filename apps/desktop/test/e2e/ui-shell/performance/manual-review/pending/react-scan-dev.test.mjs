@@ -61,8 +61,10 @@ test(
     `,
       );
 
-      for (const enabled of [true, false]) {
-        process.env.LING_REACT_SCAN = enabled ? "1" : "0";
+      for (const flag of [undefined, "1", "0"]) {
+        if (flag === undefined) delete process.env.LING_REACT_SCAN;
+        else process.env.LING_REACT_SCAN = flag;
+        const enabled = flag === "1";
         server = await createServer({
           configFile: resolve(desktopRoot, "vite.config.ts"),
           root: fixtureRoot,

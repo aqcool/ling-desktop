@@ -12,7 +12,7 @@ import {
 import type { ContextComposition } from "@ling/shared/ling-protocol-v4";
 import { traceContextToLogContext } from "../deps.js";
 import type { Model } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { ContextCompositionBreakdown } from "./classifier.js";
 
 /** 查询结果去掉 sessionId 与 revision（二者由 bootstrap 补上）。 */
@@ -50,17 +50,16 @@ interface RuntimeContextCompositionState {
   request?: RecordedRequestComposition;
 }
 
-// 照 turn-model.ts 的写法挂在 runtime 实例上，不扩 AgentRuntime 的字段（agent-runtime.ts 已超 800 行）。
-const states = new WeakMap<AgentRuntimeInternal, RuntimeContextCompositionState>();
+const states = new WeakMap<SessionContext, RuntimeContextCompositionState>();
 
 /** 最近一次请求组成；没有时为 undefined。只读：变更只经本文件的 record/supersede。 */
 export function recordedRequestComposition(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
 ): Readonly<RecordedRequestComposition> | undefined {
   return stateOf(runtime).request;
 }
 
-function stateOf(runtime: AgentRuntimeInternal): RuntimeContextCompositionState {
+function stateOf(runtime: SessionContext): RuntimeContextCompositionState {
   let state = states.get(runtime);
   if (!state) {
     state = { listeners: new Set() };
@@ -70,7 +69,7 @@ function stateOf(runtime: AgentRuntimeInternal): RuntimeContextCompositionState 
 }
 
 function notifyListeners(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   reason: ContextCompositionChangeReason,
 ): void {
   for (const listener of stateOf(runtime).listeners) {
@@ -91,7 +90,7 @@ function notifyListeners(
 
 /** 公开方法：订阅组成变更；返回取消订阅函数。 */
 export function subscribeContextCompositionChanged(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   listener: ContextCompositionChangeListener,
 ): () => void {
   const { listeners } = stateOf(this);
@@ -102,13 +101,13 @@ export function subscribeContextCompositionChanged(
 }
 
 /** 公开方法：会话外部改了会影响组成的状态（换模型）。最近一次请求组成作废并通知。 */
-export function markContextCompositionChanged(this: AgentRuntimeInternal): void {
+export function markContextCompositionChanged(this: SessionContext): void {
   supersedeContextComposition(this, "model");
 }
 
 /** compact 完成、工具缓存失效、前缀重建：最近一次请求组成作废并通知。 */
 export function supersedeContextComposition(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   reason: Exclude<ContextCompositionChangeReason, "request" | "request_usage">,
 ): void {
   const request = stateOf(runtime).request;
@@ -118,7 +117,7 @@ export function supersedeContextComposition(
 
 /** 请求的分解算好：记为最近一次请求组成并通知。 */
 export function recordRequestContextComposition(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: { model: Model; breakdown: ContextCompositionBreakdown },
 ): void {
   stateOf(runtime).request = {
@@ -132,7 +131,7 @@ export function recordRequestContextComposition(
 
 /** 请求完成、服务商 usage 到达：补上 providerInputTokens、providerContextTokens 并通知。 */
 export function recordRequestContextCompositionUsage(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   breakdown: ContextCompositionBreakdown,
   usage: ModelUsage | undefined,
 ): void {

@@ -1,8 +1,3 @@
-import {
-  ModelErrorCode,
-  runWithModelInvocationContext,
-  traceContextToLogContext,
-} from "../deps.js";
 import type {
   Logger,
   Model,
@@ -13,19 +8,13 @@ import type {
   ModelUsage,
   TraceContext,
 } from "../deps.js";
-import {
-  isModelContextExceededError,
-  isModelMediaTooLargeError,
-  isTurnCancellationError,
-  normalizeModelToolCallsForRuntime,
-  normalizeStreamError,
-} from "../helpers/index.js";
+import { normalizeModelToolCallsForRuntime } from "../helpers/index.js";
 import type { DesktopPiStream } from "@ling/contracts";
 import { projectedStream } from "./model.js";
 import type { RuntimeModelTextResult } from "../types.js";
 
 type CompactSummaryModelRequest = {
-  piStream?: DesktopPiStream;
+  piStream: DesktopPiStream;
   toolSearchEnabled?: boolean;
   abortSignal?: AbortSignal;
   maxOutputTokens?: number;
@@ -57,7 +46,6 @@ interface CompactSummaryStreamState {
   providerMessageProtocolObserved: boolean;
   providerResponseStarted: boolean;
   providerStopReasonPresent: boolean;
-  sawDelta: boolean;
   toolCallIds: Set<string>;
   toolCalls: ModelToolCall[];
 }
@@ -67,15 +55,6 @@ interface RunCompactSummaryModelRequestInput {
   model: Model;
   request: CompactSummaryModelRequest;
 }
-
-const COMPACT_SUMMARY_SETUP_ERROR_CODES = new Set<string>([
-  ModelErrorCode.InvalidModelSelection,
-  ModelErrorCode.ModelConfigMissing,
-  ModelErrorCode.ProviderNotFound,
-  ModelErrorCode.ProviderNotConfigured,
-  ModelErrorCode.ModelNotFound,
-  ModelErrorCode.InvalidModelRequest,
-]);
 
 export async function runCompactSummaryModelRequest(
   input: RunCompactSummaryModelRequestInput,
@@ -91,27 +70,20 @@ export async function runCompactSummaryModelRequest(
     },
   };
 
-  try {
-    for await (const event of compactModelStream(input, streamingRequest)) {
-      applyCompactSummaryStreamEvent(state, event, input);
-    }
-
-    if (!state.finish) {
-      throw new Error("Compact summary stream ended before finish");
-    }
-    if (
-      (state.providerMessageProtocolObserved && !state.providerResponseStarted) ||
-      (!state.committedContentBlock && !hasCompactSummaryStopReason(state))
-    ) {
-      // AI SDK 会为空 SSE 合成 finish(other)，也会吞掉 message_delta 的真实 stop reason；
-      // 只有观察到 response start，且 block stop / truthy stop reason 至少一个成立时才接受该流。
-      throw new Error("Compact summary stream ended without a complete provider response");
-    }
-  } catch (error) {
-    if (input.request.piStream) throw error;
-    return handleCompactSummaryStreamFailure({ ...input, request: streamingRequest }, state, error);
+  for await (const event of compactModelStream(input, streamingRequest)) {
+    applyCompactSummaryStreamEvent(state, event, input);
   }
 
+  if (!state.finish) {
+    throw new Error("Compact summary stream ended before finish");
+  }
+  if (
+    (state.providerMessageProtocolObserved && !state.providerResponseStarted) ||
+    (!state.committedContentBlock && !hasCompactSummaryStopReason(state))
+  ) {
+    // 空流不能视为压缩成功。将不完整的响应交还给 Pi 处理。
+    throw new Error("Compact summary stream ended without a complete provider response");
+  }
   return compactSummaryStreamResult(state, state.finish);
 }
 
@@ -140,7 +112,6 @@ function applyCompactSummaryStreamEvent(
       return;
 
     case "text_delta": {
-      state.sawDelta = true;
       const textBlockId = event.id ?? state.currentTextBlockId;
       state.pendingTextById.set(
         textBlockId,
@@ -164,7 +135,6 @@ function applyCompactSummaryStreamEvent(
     }
 
     case "reasoning_delta":
-      state.sawDelta = true;
       return;
 
     case "reasoning_end":
@@ -172,7 +142,6 @@ function applyCompactSummaryStreamEvent(
       return;
 
     case "tool_input_delta":
-      state.sawDelta = true;
       return;
 
     case "tool_call": {
@@ -193,8 +162,7 @@ function applyCompactSummaryStreamEvent(
     }
 
     case "finish":
-      // finish 只描述请求结果，不等价于 content_block_stop；clean EOF
-      // 会正常返回，但 finish 后若 iterator tail error 且没有 block end，仍允许 HTTP fallback。
+      // finish 后仍须消费迭代器，避免吞掉尾部错误。
       state.finish = {
         finishReason: event.finishReason,
         providerMetadata: event.providerMetadata,
@@ -257,56 +225,12 @@ function applyCompactProviderBoundary(
         !state.providerContentBlockTypes.has(event.index)
       ) {
         // content_block_stop 必须先有 message_start 和同 index block start；orphan stop
-        // 立即失败；统一 IteratorClose 会释放 provider reader，fallback gate 再按既有 commit 决定能否重放。
+        // 立即失败并释放 provider reader，禁止另起请求。
         throw new Error("Invalid compact provider content block stop");
       }
       state.committedContentBlock = true;
       return;
   }
-}
-
-async function handleCompactSummaryStreamFailure(
-  input: RunCompactSummaryModelRequestInput,
-  state: CompactSummaryStreamState,
-  error: unknown,
-): Promise<RuntimeModelTextResult> {
-  if (
-    isTurnCancellationError(error, input.request.abortSignal) ||
-    isModelContextExceededError(error) ||
-    isModelMediaTooLargeError(error) ||
-    isCompactSummarySetupFailure(error) ||
-    state.committedContentBlock
-  ) {
-    throw error;
-  }
-  const normalizedError = error instanceof Error ? error : normalizeStreamError(error);
-
-  // compact summary 的 stream delta 从未进入 session/UI，在 content block
-  // 提交前可以安全丢弃并改走 non-stream；这与普通主请求的可见 streaming 恢复边界不同。
-  input.logger?.warn("Compact summary stream failed; falling back to non-streaming", {
-    ...traceContextToLogContext(input.request.traceContext),
-    errorMessage: normalizedError.message,
-    event: "compact.summary.stream_to_non_stream_fallback",
-    model: `${input.model.providerId}/${input.model.modelId}`,
-    module: "core.runtime",
-    observedPartialOutput: state.sawDelta,
-  });
-
-  const fallbackRequest = {
-    ...input.request,
-    modelCall: {
-      ...input.request.modelCall,
-      attributes: {
-        ...input.request.modelCall?.attributes,
-      },
-      callCause: "fallback_replacement" as const,
-      logicalCallId: crypto.randomUUID(),
-      previousLogicalCallId: input.request.modelCall?.logicalCallId,
-    },
-  };
-  return runWithModelInvocationContext(invocationContext(fallbackRequest), () =>
-    input.model.generateText(cleanRequest(fallbackRequest)),
-  );
 }
 
 function compactModelStream(
@@ -342,30 +266,6 @@ function invocationContext(request: CompactSummaryModelRequest) {
     preserveProviderStreamBoundaries: request.preserveProviderStreamBoundaries,
     refreshRuntimeHeadersBeforeAttempt: request.refreshRuntimeHeadersBeforeAttempt,
   };
-}
-
-function isCompactSummarySetupFailure(error: unknown): boolean {
-  const errorRecord = asRecord(error);
-  const context = asRecord(errorRecord?.context);
-  const streamFailurePhase = context?.streamFailurePhase;
-  if (streamFailurePhase === "response_body") {
-    return false;
-  }
-
-  if (streamFailurePhase === "request_setup") {
-    // 其他同步 setup 或明确 HTTP 拒绝属于原请求错误，不能用第二种 transport 掩盖。
-    return context?.httpResponseStatus !== 404;
-  }
-
-  return (
-    typeof errorRecord?.code === "string" && COMPACT_SUMMARY_SETUP_ERROR_CODES.has(errorRecord.code)
-  );
-}
-
-function asRecord(value: unknown): Record<string, unknown> | undefined {
-  return value !== null && typeof value === "object"
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 function compactSummaryStreamResult(
@@ -436,7 +336,6 @@ function createCompactSummaryStreamState(): CompactSummaryStreamState {
     providerMessageProtocolObserved: false,
     providerResponseStarted: false,
     providerStopReasonPresent: false,
-    sawDelta: false,
     toolCallIds: new Set(),
     toolCalls: [],
   };

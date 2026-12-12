@@ -10,7 +10,6 @@
 // 运行时证据：Main 日志（fixture 的 E2E_WRITES_*）、Window Host 项目树、审计文件、桌面与手机的 DOM、截图。
 import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { type Browser, type Page } from "playwright-core";
 import { ServiceChannels } from "@ling/shared";
 import { EXTENSION_SESSION_CONSENT_REVISION } from "@ling/shared/extension-host";
 import type { ProjectTask, ProjectTree } from "@ling/services";
@@ -287,8 +286,6 @@ async function readAudit(): Promise<{ text: string; lines: Array<Record<string, 
 
 describe("PLM-EXT-P3C 扩展经 ctx.sessions.* 写会话", () => {
   let sessionId = "";
-  let mobile: Browser | undefined;
-  let page: Page | undefined;
 
   after(async () => {
     evidence.screenshots = screenshots;
@@ -296,10 +293,6 @@ describe("PLM-EXT-P3C 扩展经 ctx.sessions.* 写会话", () => {
       join(artifacts, "plm-ext-p3c-evidence.json"),
       JSON.stringify(evidence, null, 2),
     ).catch(() => undefined);
-    await page
-      ?.screenshot({ path: join(artifacts, "plm-ext-p3c-mobile-last.png") })
-      .catch(() => {});
-    await mobile?.close();
     await restoreHandoffProbes().catch(() => undefined);
     await clearAppData();
   });

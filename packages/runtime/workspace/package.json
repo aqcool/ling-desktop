@@ -31,7 +31,7 @@
     "build": "tsc",
     "clean": "node ../../../scripts/clean-dist.mjs",
     "test": "vitest tests",
-    "test:fault-matrix": "LING_FAULT_MATRIX=full vitest run tests/workflow-fault-matrix tests/fault-matrix-harness.test.ts tests/fake-provider-server.test.ts",
+    "test:fault-matrix": "LING_FAULT_MATRIX=full vitest run tests/fault-matrix-harness.test.ts tests/fake-provider-server.test.ts",
     "coverage": "vitest run tests --coverage",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src",
@@ -55,7 +55,6 @@
     "@types/node": "^24.0.0",
     "@types/yazl": "^3.3.1",
     "yazl": "^3.3.1",
-    "@earendil-works/pi-coding-agent": "1.9.0",
-    "@earendil-works/pi-ai": "1.9.0"
+    "@earendil-works/pi-coding-agent": "1.9.0"
   }
 }

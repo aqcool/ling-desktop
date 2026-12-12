@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createGenUiService } from "../../../../../services/src/gen-ui/node.js";
 import { buildDesktopContextSection } from "../../context/sections/desktop.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { ensureGenUiOutputDirectory, resolveGenUiOutputDirectory } from "./gen-ui-output.js";
 
 describe("Host-owned Gen UI output", () => {
@@ -29,7 +29,7 @@ describe("Host-owned Gen UI output", () => {
         fileSystemPort: {
           createDirectory: ({ path }: { path: string }) => mkdir(path, { recursive: true }),
         },
-      } as unknown as AgentRuntimeInternal;
+      } as unknown as SessionContext;
       try {
         await ensureGenUiOutputDirectory(runtime);
         const directory = resolveGenUiOutputDirectory(runtime)!;
@@ -59,7 +59,7 @@ describe("Host-owned Gen UI output", () => {
     },
   );
   it("does not advertise a directory without a host root, and propagates creation failure", async () => {
-    const runtime = { config: { presentationSurface: "ling_desktop" } } as AgentRuntimeInternal;
+    const runtime = { config: { presentationSurface: "ling_desktop" } } as SessionContext;
     expect(resolveGenUiOutputDirectory(runtime)).toBeUndefined();
     expect(buildDesktopContextSection().content).not.toContain("host supports Gen UI");
     runtime.config.genUiOutputRoot = join(tmpdir(), "gen-ui-output");
@@ -69,7 +69,7 @@ describe("Host-owned Gen UI output", () => {
       createDirectory: async () => {
         throw new Error("read-only volume");
       },
-    } as unknown as AgentRuntimeInternal["fileSystemPort"];
+    } as unknown as SessionContext["fileSystemPort"];
     await expect(ensureGenUiOutputDirectory(runtime)).rejects.toThrow("read-only volume");
   });
 });

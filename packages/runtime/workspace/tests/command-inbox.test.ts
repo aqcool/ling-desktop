@@ -266,8 +266,6 @@ describe("CommandInbox 幂等（§6.2/§6.3）", () => {
       workspaceId: "/project/main",
       firstInput: { text: "hello", mode: "build" },
       additionalDirectories: [],
-      dynamicWorkflowEnabled: true,
-      dynamicWorkflowMode: "onDemand",
     };
     const request = envelope({
       commandId: "app-control-create-retry",
@@ -284,8 +282,6 @@ describe("CommandInbox 幂等（§6.2/§6.3）", () => {
       payload: {
         ...payload,
         additionalDirectories: ["/project/second"],
-        dynamicWorkflowEnabled: false,
-        dynamicWorkflowMode: undefined,
         offPeakToolEnabled: true,
       },
     });

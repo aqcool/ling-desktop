@@ -5,7 +5,8 @@ import { VIDEO_INPUT_MAX_BYTES } from "../ling-media-policy.js";
 import { lingWorkspaceRefSchema } from "../ling-protocol-legacy-types.js";
 
 /** V4 物理 wire 协议版本；projection snapshot 继续独立使用 protocolVersion=1。 */
-export const V4_WIRE_PROTOCOL_VERSION = 3 as const;
+export { WIRE_PROTOCOL_VERSION as V4_WIRE_PROTOCOL_VERSION } from "@ling/protocol";
+import { WIRE_LIMITS } from "@ling/protocol";
 
 /** V3 row target：display row 与稳定实体必须成对提交并由同一权威投影校验。 */
 export const conversationRowTargetSchema = z
@@ -63,13 +64,7 @@ export type DeliveryProfileName = keyof typeof DELIVERY_PROFILES;
 
 // 常量与限额（初始值，实测调参）。
 export const PROTOCOL_V4_LIMITS = {
-  maxFrameBytes: 1024 * 1024,
-  logicalFrameAssemblyMaxBytes: 16 * 1024 * 1024,
-  logicalFrameAssemblyMaxFragments: 1024,
-  logicalFrameAssemblyMaxConcurrent: 32,
-  logicalFrameAssemblyMaxStagedBytes: 32 * 1024 * 1024,
-  logicalFrameAssemblyTimeoutMs: 30_000,
-  transportEnvelopeIdMaxChars: 256,
+  ...WIRE_LIMITS,
   subscriberBufferMaxOps: 500,
   subscriberBufferMaxBytes: 1024 * 1024,
   eventRetentionPerSession: 2000,

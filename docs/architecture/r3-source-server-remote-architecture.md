@@ -164,7 +164,7 @@ SSH 线路身份继续使用 `remote:ssh:<host>:<port>:<username>:<posixPath>`�
 若远端拒绝账号，沿用认证失败提示，不能报 `remote-project.invalid-host-identity`，
 也不能让该连接的失败状态阻断整个远程项目目录读取。回归场景见 SSH-P0-CONN-09。
 
-现状问题：旧 identity `remote:ssh:<host>:<port>:<user>:<path>` 把线路编进身份（`packages/shared/src/remote-workspace-identity.ts`），换 IP/别名即形成新 key 丢历史；同一目录经多条线路连接会在远端两套数据库（`~/.ling/v2/tasks-index.sqlite`、`~/.ling/cli/db/db.sqlite`）留下多套并行历史。
+现状问题：旧 identity `remote:ssh:<host>:<port>:<user>:<path>` 把线路编进身份（`packages/shared/src/remote-workspace-identity.ts`），换 IP/别名即形成新 key 丢历史；同一目录经多条线路连接会在远端两套数据库（`~/.ling/v2/tasks-index.sqlite`、`~/.ling/cli/db/catalog.sqlite`）留下多套并行历史。
 
 R3 的身份分三层。核心取舍：**控制端身份彻底 route 无关；远端存储 key 在迁移窗口期保持旧格式（canonical key），保证旧版本 Desktop 回退/混连时读写同一批数据**；存储 key 的 server-local 清洁化推迟到 R4（旧版本退出支持窗口后）。
 
@@ -187,7 +187,7 @@ R3 的身份分三层。核心取舍：**控制端身份彻底 route 无关；�
 - 控制端格式复用既有 `buildServerRemoteWorkspaceIdentity({ serverId: sourceServerId, workspacePath })`，`isRemoteWorkspaceIdentity` 判定、手机链路贯穿 `workspaceIdentity + remoteSessionId`、realtime `workspaceKey + taskId` 路由全部不改语义，只换值。
 - 换线路不换控制端 identity；远端侧由 alias 层把任意线路收敛到同一 canonical key → 同一历史（REMOTE-09）。
 - 不同 OS 账号 → 不同 server root → 不同 `sourceServerId`，且远端数据库本就分属不同账号 → 严格隔离（REMOTE-10）。
-- canonical key 是旧格式 → 旧版本 Desktop（旧主链）按旧 key 读写**同一批任务行与 session 行**：回退后已有会话可见、可续聊（messages/parts 按 session_id 关联，双向可见）；`sessions/<hash>` 配置目录 hash 不变。新旧兼容不依赖旧代码理解任何新概念。
+- canonical key 用于定位任务和工作区配置。会话目录与 Pi JSONL 按当前开发版格式写入，旧版本不能续读新历史。
 - 远端本机 TUI 打开同一目录仍是 path key，与远程历史暂不共享——保持与旧版本一致的现状，R4 清洁化时统一。
 - realpath 只属于新目录选择：用户新选一个目录时，应在 bind 前先在远端 `fileService.resolvePath` 做 realpath，避免同一目录以 symlink 别名生成两个身份。项目根目录由 Host 给出，按原路径 bind。
   当前只有不带 `preparedWorkspaceIdentity` 的打开（conversation workspace）经过 realpath；SSH 向导选目录用原始路径生成 identity 后打开或新建项目，仍保留 symlink 路径，缺口见 [issue 12](../issues/remote-e2e-stability/12-project-symlink-workspace-identity.md)。
@@ -1187,7 +1187,7 @@ Repo 不再独立建表/补列。旧 schema、未完成计划与回退兼容规�
 | `session_creation_commands.workspace_key`                    | 创建命令的持久分配回执（含删除后的保护记录）    | 与 task 同事务 rekey；相同回执合并，不同 session ID 冲突整笔回滚   | 新 key 重试原命令仍返回原 ID；仅有回执也必须迁移                                 |
 | `workspace_alias` / `workspace_migration_*`                  | 远端 Server 专用 canonical/ledger               | 控制端不创建、不读取                                               | 这些表只属于 Source Server tasks-index，禁止与控制端迁移混用                     |
 
-不需要改写：`task_groups`（不以 workspace key 定位）、`task_group_view_node_orders` 的 `node_type='group'` 行、本地 workspace 行与远端本机 path-key 行、CLI `db.sqlite` 的 `session/message/part`（由 Source Server 侧 canonical migration 处理）、Controller 内存投影（首次握手 / 重连用新 source snapshot 原子替换）。
+不需要改写：`task_groups`（不以 workspace key 定位）、`task_group_view_node_orders` 的 `node_type='group'` 行、本地 workspace 行与远端本机 path-key 行、CLI `catalog.sqlite` 的 `session`（由 Source Server 侧 canonical migration 处理）、Controller 内存投影（首次握手 / 重连用新 source snapshot 原子替换）。
 
 事务与回滚：每个 workspace 单事务重写，写入 `controller_remote_identity_migrations` ledger（old/new key、各表 before/after 行数、状态、错误）；任何表失败整事务回滚。迁移后机械对账 `tasks` membership、group member、automation、automation run、off-peak 数量前后一致，旧 key 对应行数必须为 0。
 
@@ -1224,7 +1224,7 @@ Core workspace 定位层收到 { workspacePath, legacyRouteHint? }
 ```
 
 - alias 表落远端 `tasks-index.sqlite`（`workspace_alias(path, canonical_key, created_at)`），是新代码专用的小型附加表，旧代码不感知、不受影响。
-- **单线路用户（绝大多数）：任务行、session 行、`sessions/<hash>` 配置目录全部零改动**。新旧版本读写同一批行：回退后已有会话可见、可续聊；新版本在同一 session 里追加的消息旧版本同样可见（messages/parts 按 session_id 关联）；反之亦然。
+- 单线路用户继续使用原有工作区身份和配置目录。会话历史由所属 Host 的 Pi JSONL 独占。
 - 多线路合并仅处理「同 path 多个 remote:\* 变体」，迁移对象与裁决固定如下：
 
   | 对象                                                     | 合并规则                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -1234,7 +1234,7 @@ Core workspace 定位层收到 { workspacePath, legacyRouteHint? }
   | `task_group_view_node_orders`                            | 只改 `node_type='task'` 且 `node_key=[workspaceKey,taskId]` 的结构化 key；canonical 已有同 key 时保留 canonical 顺序                                                                                                                                                                                                                                                                                                                                                                                                                        |
   | `automations` / `automation_runs`                        | `workspace_key` 全量 rekey；存在 `workspace_identity` 时同步改为 canonical；对象 id、task/session 引用与运行状态不改写                                                                                                                                                                                                                                                                                                                                                                                                                      |
   | `off_peak_tasks`                                         | 按 §9.1 的闲时绑定冲突裁决保留 canonical 活跃行、取消 source 冲突行后全量 rekey；保留全部历史及对象引用，非冲突行运行状态不变                                                                                                                                                                                                                                                                                                                                                                                                               |
-  | `~/.ling/cli/db/db.sqlite#session`                      | 只把同 path 变体的 `workspace_id` 改为 canonical；messages/parts 正文不改写                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+  | `~/.ling/cli/db/catalog.sqlite#session`                      | 只把同 path 变体的 `workspace_id` 改为 canonical；Pi JSONL 正文不改写                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
   | `~/.ling/v2/sessions/<hash>`                            | 递归合并 source hash 目录：目标不存在则移动；同相对路径且字节相同则去重；类型不同或字节不同则在任何备份/搬运前整 workspace fail-closed                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 - 重复 task 的 meta 合并仍按字段进行：较新记录缺少某字段时保留较旧记录的值，不能用较新行的
@@ -1331,7 +1331,7 @@ Core workspace 定位层收到 { workspacePath, legacyRouteHint? }
 
 ### 9.4 回滚安全
 
-- 远端：单线路用户天然无损（无数据改动）；多线路合并有备份 + ledger + 报告，极端情况可手工恢复；session 正文（messages/parts）任何情况下不改写。alias 表与 ledger 是纯附加物，旧代码忽略。
+- 远端：单线路用户天然无损（无数据改动）；多线路合并有备份 + ledger + 报告，极端情况可手工恢复；Pi JSONL 正文任何情况下不改写。alias 表与 ledger 是纯附加物，旧代码忽略。
 - 控制端：`lastWorkspaceSession` 中的 remote entry 在 R3 继续保存 legacy route-compatible
   representation，禁止写入 `remote:server:*`；回滚旧版本后旧字段仍可用。R3 运行态 tab/history/credential/UI store
   必须通过 `sourceServerWorkspaceHistory.legacyWorkspaceIdentity -> workspaceIdentity` 投影为唯一 stable

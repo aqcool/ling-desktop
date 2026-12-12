@@ -200,9 +200,7 @@ describe("shared Ling credentials", () => {
       expect(store.filePath).toBe(join(dir, ".ling", "v2", "credentials.json"));
       expect(raw[SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken]?.startsWith("enc:v2:")).toBe(true);
       expect(await store.load(SHARED_LING_CREDENTIAL_KEYS.activeProvider)).toBe("zai");
-      expect(await store.load(SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken)).toBe(
-        "zai-access-token",
-      );
+      expect(await store.load(SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken)).toBe("zai-access-token");
       expect(await store.load(SHARED_LING_CREDENTIAL_KEYS.lingJwtToken)).toBe("ling-jwt-token");
       expect(
         await loadSharedLingCredential(SHARED_LING_CREDENTIAL_KEYS.zaiAccessToken, {
@@ -455,7 +453,7 @@ async function runConcurrentCredentialWorkers(
   operation: "save" | "read-corrupt" = "save",
 ): Promise<void> {
   const workerUrl = new URL("./fixtures/shared-credentials-concurrent-process.ts", import.meta.url);
-  const children = Array.from({ length: processCount }, (_, processIndex) =>
+  const children = Array.from({ length: processCount }, (_, _processIndex) =>
     fork(workerUrl, {
       env: { ...process.env, NODE_NO_WARNINGS: "1" },
       execArgv: ["--import", "tsx"],

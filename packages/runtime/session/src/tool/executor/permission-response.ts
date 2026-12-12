@@ -6,7 +6,7 @@ import {
 } from "@ling/contracts";
 import type { PermissionDecisionResult } from "../../permission/service.js";
 import type { ExecutableToolCall, ToolEntry, ToolExecutionResult } from "../types.js";
-import { createErrorResult, createPermissionErrorResult } from "./errors.js";
+import { createPermissionErrorResult } from "./errors.js";
 import { preparePermissionInput, snapshotPermissionInput } from "./permission-input.js";
 import type { PermissionResponderRaceOutcome } from "./permission-responder-race.js";
 import type { ToolExecutorDeps } from "./types.js";
@@ -54,25 +54,7 @@ export function interpretPermissionResponse(params: {
       },
     };
   }
-  if (response.decision === "escalate") {
-    return {
-      kind: "complete",
-      result: {
-        allowed: false,
-        result: createErrorResult(
-          toolCall,
-          createCoreError(
-            CoreErrorType.PermissionEscalation,
-            response.reason ?? "Permission escalation requested",
-            {
-              context: { mode, requestId, ruleId: decision.ruleId, toolName: toolCall.name },
-              recoverable: true,
-            },
-          ),
-        ),
-      },
-    };
-  }
+
   let input = params.input;
   if (
     response.decision === "modify" ||
@@ -92,7 +74,7 @@ export function interpretPermissionResponse(params: {
 function validatePermissionResponse(response: PermissionBrokerResult, once: boolean): void {
   if (
     !response ||
-    !["allow", "deny", "modify", ...(once ? [] : ["escalate"])].includes(response.decision) ||
+    !["allow", "deny", "modify"].includes(response.decision) ||
     (response.reason !== undefined && typeof response.reason !== "string") ||
     (response.permissionUpdates !== undefined &&
       (!Array.isArray(response.permissionUpdates) ||

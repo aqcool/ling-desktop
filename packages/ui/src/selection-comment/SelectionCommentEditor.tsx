@@ -11,7 +11,7 @@ import { CONVERSATION_SELECTION_MAX_COMMENT_LENGTH } from "@/lib/conversationSel
 import {
   useSelectionAnchoredPosition,
   type SelectionAnchoredPlacement,
-} from "@/v4/SelectionActionMenu.js";
+} from "@/conversation/SelectionActionMenu.js";
 import {
   AnnotationNumber,
   type AnnotationNumberVariant,

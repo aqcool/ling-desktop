@@ -300,7 +300,7 @@ export const DefaultRuntimeConfig: RuntimeConfig = {
   },
   storage: {
     dir: "~/.ling",
-    sessionDbPath: "~/.ling/cli/db/db.sqlite",
+    sessionDbPath: "~/.ling/cli/db/catalog.sqlite",
   },
   network: {
     timeout: 180000,

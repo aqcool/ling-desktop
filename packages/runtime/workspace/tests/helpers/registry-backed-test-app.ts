@@ -169,7 +169,7 @@ function createRegistryBackedTestModelAdapter(
   return {
     addStatusSink: () => {},
     createModel: (input: CreatePiModelOptions) => {
-      const execution = (request: ModelRequest): RegistryBackedTestModelExecution => ({
+      const execution = (_request: ModelRequest): RegistryBackedTestModelExecution => ({
         providerId: input.providerId,
         modelId: input.modelId,
       });

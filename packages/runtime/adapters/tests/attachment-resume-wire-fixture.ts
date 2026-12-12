@@ -5,7 +5,7 @@ import { createProjectId, createSessionId } from "@ling/contracts";
 import { MessageHistoryImpl } from "../../session/src/agent/message-history.js";
 import { hydrateMessageHistoryFromSession } from "../../session/src/agent/session-history-hydrator.js";
 import { persistUserPrompt } from "../../session/src/runtime/methods/message-persistence.js";
-import type { AgentRuntimeInternal } from "../../session/src/runtime/internal.js";
+import type { SessionContext } from "../../session/src/runtime/internal.js";
 import { createNodeFileSystemAdapter } from "../src/fs/index.js";
 import { createNodeToolArtifactStore, createSqliteSessionStore } from "../src/storage/index.js";
 
@@ -51,7 +51,7 @@ export async function fixture() {
     persistMessage: (message: Parameters<typeof store.saveMessage>[0]) =>
       store.saveMessage(message),
     persistPart: (part: Parameters<typeof store.savePart>[0]) => store.savePart(part),
-  } as unknown as AgentRuntimeInternal;
+  } as unknown as SessionContext;
   runtime.persistUserPrompt = persistUserPrompt.bind(runtime);
   return {
     root,

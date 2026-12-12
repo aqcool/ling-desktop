@@ -106,10 +106,12 @@ export function registerSessionSelectionCases({
               await page.evaluate(() => window.__selectionNodes.every((node) => node.isConnected)),
               true,
             );
-            await project.getByTestId("virtual-project-files").click();
+            await project.getByTestId("virtual-project-row").click({ button: "right" });
+            await page.getByTestId("virtual-project-context-files-0").click();
             await page.waitForFunction(() => window.__openedFiles?.fileRevision === 0);
             await page.getByTestId("replace-file-handler").click();
-            await project.getByTestId("virtual-project-files").click();
+            await project.getByTestId("virtual-project-row").click({ button: "right" });
+            await page.getByTestId("virtual-project-context-files-0").click();
             await page.waitForFunction(() => window.__openedFiles?.fileRevision === 1);
             assert.equal(
               await page.evaluate(() => window.__openedFiles.target.workspacePath),

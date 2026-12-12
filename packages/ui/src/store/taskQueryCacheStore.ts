@@ -5,7 +5,10 @@ import type { LingTaskMeta } from "@ling/shared";
 import { matchesTaskListMembershipKind } from "@ling/shared/ling-protocol-v4";
 import { mergeTaskMetaCandidates } from "@/lib/lingTaskMetaMerge.js";
 import { compareLingTaskListItems } from "@/lib/taskListOrdering.js";
-import { getTaskListRowActivity, mergeTaskListMembershipFields } from "@/v4/taskListRowActivity.js";
+import {
+  getTaskListRowActivity,
+  mergeTaskListMembershipFields,
+} from "@/sessions/taskListRowActivity.js";
 import {
   buildTaskEntityKey,
   buildTaskWorkspaceKey,

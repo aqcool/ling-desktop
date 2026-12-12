@@ -145,10 +145,10 @@ async function lastForkRowSuffix(): Promise<string> {
   return forkTrigger.slice(`${TID_V4_FORK}-`.length);
 }
 
-/** composer 头部与输入框的几何位置，用于检查勾选复选框不引起布局位移（WT-34）。 */
+/** composer 头部与输入框的几何位置，用于检查切换工作树不引起布局位移（WT-34）。 */
 async function readComposerGeometry(): Promise<string> {
-  return await browser.execute((toggleId) => {
-    const label = document.querySelector(`[data-testid="${toggleId}"]`)?.closest("label");
+  return await browser.execute(() => {
+    const label = document.querySelector('[data-testid="composer-git-settings"]');
     const header = label?.parentElement;
     const input = document.querySelector('[data-testid="v4-composer-input"]');
     const rect = (el: Element | null | undefined) => {
@@ -157,7 +157,7 @@ async function readComposerGeometry(): Promise<string> {
       return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}x${Math.round(r.height)}`;
     };
     return `toggle=${rect(label)} header=${rect(header)} input=${rect(input)}`;
-  }, TID_WORKTREE_TOGGLE);
+  });
 }
 
 /**
@@ -222,19 +222,26 @@ describe("受管 worktree 任务 manual-review E2E", () => {
   it("WT-01: 勾选 worktree 后发送，发送后才创建 worktree，任务在 detached 的 worktree 中运行", async function () {
     this.timeout(TEST_TIMEOUT_MS);
     await startDraftFromProject(DEFAULT_WORKSPACE);
+    const more = $('[data-testid="composer-git-settings"]');
+    await more.waitForClickable({ timeout: 30_000 });
+    await more.click();
     const toggle = $(`[data-testid="${TID_WORKTREE_TOGGLE}"]`);
-    await toggle.waitForDisplayed({ timeout: 30_000, timeoutMsg: "worktree 复选框没有出现" });
+    await toggle.waitForDisplayed({ timeout: 30_000, timeoutMsg: "工作树开关没有出现" });
     await browser.waitUntil(async () => (await toggle.getAttribute("disabled")) === null, {
       timeout: 30_000,
-      timeoutMsg: "worktree 复选框一直禁用（CLI 未声明 worktreeCwd）",
+      timeoutMsg: "工作树开关一直禁用（CLI 未声明 worktreeCwd）",
     });
     const geometryBefore = await readComposerGeometry();
+    expect(await toggle.getAttribute("role")).toBe("switch");
     await toggle.click();
     await browser.waitUntil(async () => (await toggle.getAttribute("data-state")) === "checked", {
       timeout: 10_000,
-      timeoutMsg: "worktree 复选框没有勾选",
+      timeoutMsg: "工作树开关没有勾选",
     });
-    // WT-34：分支胶囊切换后 composer 头部高度与控件位置不变。
+    await $('[data-worktree-branch-picker="true"]').waitForDisplayed();
+    await browser.keys("Escape");
+    await toggle.waitForDisplayed({ reverse: true });
+    // WT-34：工作树开关切换后 composer 头部高度与控件位置不变。
     expect(await readComposerGeometry()).toBe(geometryBefore);
     // 选择阶段不创建任何东西（§3.2）。
     expect(await listManagedWorktrees()).toEqual([]);

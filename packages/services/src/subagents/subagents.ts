@@ -5,7 +5,6 @@ import type {
   AgentCreateParams,
   AgentUpdateParams,
   AgentDeleteParams,
-  BuiltInSubagentModelOverrideParams,
   PluginSubagentModelOverrideParams,
   SubagentsListMode,
 } from "@ling/shared";
@@ -21,8 +20,6 @@ export interface ISubagentsService {
   }): Promise<AgentsListResult>;
 
   setEnabled(params: { agentId: string; enabled: boolean }): Promise<void>;
-
-  setBuiltInModelOverride(params: BuiltInSubagentModelOverrideParams): Promise<void>;
 
   /** 只写用户 state 的完整覆盖，不改插件 Markdown。 */
   setPluginAgentModelOverride(params: PluginSubagentModelOverrideParams): Promise<void>;

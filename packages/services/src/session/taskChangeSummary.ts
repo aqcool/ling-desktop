@@ -2,7 +2,6 @@ import type {
   LingPersistedFileChange,
   LingTaskChangeSummary,
   LingTaskChangedFileSummary,
-  LingTaskMeta,
 } from "@ling/shared";
 import { computeLineChangeStat } from "@ling/shared";
 

@@ -1,10 +1,8 @@
 import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { z } from "zod";
-import { isRetiredOfficialPlugin, lingPluginUserConfigOptionSchema } from "@ling/shared";
+import { isRetiredOfficialPlugin } from "@ling/shared";
 import type {
   CustomCommandRoot,
-  HookConfig,
   HookEventName,
   HookMatcherConfig,
   HookPluginContext,
@@ -19,16 +17,10 @@ import type {
   PluginPort,
   SkillRoot,
 } from "@ling/contracts";
-import {
-  HookEventName as HookEventNameValue,
-  HookMatcherConfigSchema,
-  LING_INLINE_PLUGIN_MARKETPLACE,
-  LING_OFFICIAL_PLUGIN_MARKETPLACE,
-} from "@ling/contracts";
+import { LING_INLINE_PLUGIN_MARKETPLACE, LING_OFFICIAL_PLUGIN_MARKETPLACE } from "@ling/contracts";
 import {
   directoryExistsAsync,
   isNotFoundError,
-  isRecord,
   parsePathList,
   resolveInside,
   sanitizePluginId,
@@ -43,7 +35,7 @@ import {
 import { parsePluginManifest, pluginManifestName } from "./discovery/index.js";
 import { loadPluginMcpServerDefinitions, resolvePluginMcpServers } from "./mcp.js";
 import { parsePluginUiSurfaces } from "./ui-surfaces.js";
-import { createHookPluginContext, listPluginHookSources } from "./hook-sources.js";
+import { createHookPluginContext } from "./hook-sources.js";
 import {
   countSkillFiles,
   materializeCommandMetadataRoot,
@@ -63,6 +55,9 @@ import type {
   PluginComponents,
 } from "./types.js";
 import * as workspacePlugins from "./workspace-plugin-declaration/index.js";
+import { inspectPluginHooks, mergeHookEvents } from "./plugin-hooks.js";
+
+export { getPluginSourceDiagnosticCode } from "./source-errors.js";
 
 export {
   addMarketplace,
@@ -107,9 +102,10 @@ export {
   writeCdnOfficialMarketplacePartition,
 } from "./official-marketplace.js";
 
-export { getPluginSourceDiagnosticCode } from "./source-errors.js";
-
-export { inspectWorkspacePluginRoot, workspacePluginRootKey } from "./workspace-plugin-declaration/index.js";
+export {
+  inspectWorkspacePluginRoot,
+  workspacePluginRootKey,
+} from "./workspace-plugin-declaration/index.js";
 
 export {
   comparePluginUpdate,
@@ -118,21 +114,21 @@ export {
 } from "./version-compare.js";
 
 const LING_MANIFEST_PATH = join(".ling-plugin", "plugin.json");
+
 const CLAUDE_MANIFEST_PATH = join(".claude-plugin", "plugin.json");
+
 const CODEX_MANIFEST_PATH = join(".codex-plugin", "plugin.json");
+
 const FIRST_PLUGIN_PRIORITY = 1_000;
+
 const PRIORITY_STEP = 10;
 
 /** 插件 skill 根的优先级区间；实时 skill 目录按与启动发现相同的候选顺序分配。 */
 export const PLUGIN_SKILL_ROOT_PRIORITY = { first: FIRST_PLUGIN_PRIORITY, step: PRIORITY_STEP };
-const PLUGIN_DISCOVERY_REBUILD_LIMIT = 3;
-const UNSUPPORTED_COMPONENT_KEYS = ["channels", "lspServers", "outputStyles", "settings"] as const;
-const SUPPORTED_HOOK_EVENTS = new Set<string>(Object.values(HookEventNameValue));
 
-interface PluginHookInspection {
-  details: PluginHookDetail[];
-  events: Partial<Record<HookEventName, HookMatcherConfig[]>>;
-}
+const PLUGIN_DISCOVERY_REBUILD_LIMIT = 3;
+
+const UNSUPPORTED_COMPONENT_KEYS = ["channels", "lspServers", "outputStyles", "settings"] as const;
 
 export interface NodePluginAdapterOptions {
   storageRoot: string;
@@ -498,179 +494,6 @@ async function resolveCommandRoots(
   const generatedRoot = await materializeCommandMetadataRoot(input, priority + 1);
   if (generatedRoot) roots.push(generatedRoot);
   return roots;
-}
-
-async function inspectPluginHooks(input: {
-  dataPath: string;
-  diagnostics: PluginDiagnostic[];
-  loaded: LoadedPlugin;
-  runnable: boolean;
-}): Promise<PluginHookInspection> {
-  const inspection = emptyHookInspection();
-  for (const source of await listPluginHookSources({
-    diagnostics: input.diagnostics,
-    loaded: input.loaded,
-  })) {
-    const loaded = parsePluginHookEvents({
-      diagnostics: input.diagnostics,
-      loaded: input.loaded,
-      pluginDataPath: input.dataPath,
-      rawHooks: source.rawHooks,
-      runnable: input.runnable,
-      sourcePath: source.sourcePath,
-      wrapper: source.wrapper,
-    });
-    mergeHookInspection(inspection, loaded);
-  }
-
-  return inspection;
-}
-
-function parsePluginHookEvents(input: {
-  diagnostics: PluginDiagnostic[];
-  loaded: LoadedPlugin;
-  pluginDataPath: string;
-  rawHooks: unknown;
-  runnable: boolean;
-  sourcePath: string;
-  wrapper: boolean;
-}): PluginHookInspection {
-  const hooksRoot = input.wrapper
-    ? isRecord(input.rawHooks)
-      ? input.rawHooks.hooks
-      : undefined
-    : input.rawHooks;
-  const inspection = emptyHookInspection();
-  if (!isRecord(hooksRoot)) {
-    input.diagnostics.push({
-      code: "plugin_hook_invalid",
-      message: input.wrapper
-        ? "Plugin hooks file must contain a hooks object"
-        : "Plugin manifest hooks entry must be an object, a path, or an array",
-      path: input.sourcePath,
-      pluginId: input.loaded.id,
-      severity: "error",
-    });
-    return inspection;
-  }
-
-  const plugin = createHookPluginContext(input.loaded, input.pluginDataPath, input.sourcePath);
-  for (const [eventName, matcherConfigs] of Object.entries(hooksRoot)) {
-    if (!SUPPORTED_HOOK_EVENTS.has(eventName)) {
-      input.diagnostics.push({
-        code: "plugin_hook_unsupported_event",
-        message: `Plugin hook event is not supported by this Ling runtime: ${eventName}`,
-        path: input.sourcePath,
-        pluginId: input.loaded.id,
-        severity: "warning",
-      });
-      continue;
-    }
-    if (!Array.isArray(matcherConfigs)) {
-      input.diagnostics.push({
-        code: "plugin_hook_invalid",
-        message: `Plugin hook event must be an array: ${eventName}`,
-        path: input.sourcePath,
-        pluginId: input.loaded.id,
-        severity: "error",
-      });
-      continue;
-    }
-
-    const event = eventName as HookEventName;
-    for (const matcherConfig of matcherConfigs) {
-      const validation = HookMatcherConfigSchema.safeParse(matcherConfig);
-      if (!validation.success) {
-        input.diagnostics.push({
-          code: "plugin_hook_invalid",
-          message: `Invalid plugin hook matcher for ${eventName}: ${validation.error.issues
-            .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
-            .join("; ")}`,
-          path: input.sourcePath,
-          pluginId: input.loaded.id,
-          severity: "error",
-        });
-        continue;
-      }
-      const withPlugin: HookMatcherConfig = {
-        ...validation.data,
-        hooks: validation.data.hooks.map((hook) => attachPluginToHook(hook, plugin)),
-      };
-      (inspection.events[event] ??= []).push(withPlugin);
-      for (const hook of validation.data.hooks) {
-        inspection.details.push(
-          toPluginHookDetail({
-            event,
-            hook,
-            ...(validation.data.matcher !== undefined ? { matcher: validation.data.matcher } : {}),
-            runnable: input.runnable,
-            sourcePath: input.sourcePath,
-          }),
-        );
-      }
-    }
-  }
-
-  return inspection;
-}
-
-function toPluginHookDetail(input: {
-  event: HookEventName;
-  hook: HookConfig;
-  matcher?: string;
-  runnable: boolean;
-  sourcePath: string;
-}): PluginHookDetail {
-  const detail: PluginHookDetail = {
-    command: input.hook.command,
-    event: input.event,
-    runnable: input.runnable,
-    sourcePath: input.sourcePath,
-    type: input.hook.type,
-  };
-  if (input.matcher !== undefined) detail.matcher = input.matcher;
-  if (input.hook.statusMessage !== undefined) detail.statusMessage = input.hook.statusMessage;
-  if (input.hook.timeoutMs !== undefined) detail.timeoutMs = input.hook.timeoutMs;
-  if (input.hook.type === "process") {
-    if (input.hook.args !== undefined) detail.args = input.hook.args;
-    return detail;
-  }
-  if (input.hook.async !== undefined) detail.async = input.hook.async;
-  if (input.hook.shell !== undefined) detail.shell = input.hook.shell;
-  if (input.hook.timeout !== undefined) detail.timeout = input.hook.timeout;
-  return detail;
-}
-
-function attachPluginToHook(hook: HookConfig, plugin: HookPluginContext): HookConfig {
-  return {
-    ...hook,
-    plugin,
-  };
-}
-
-function mergeHookEvents(
-  target: Partial<Record<HookEventName, HookMatcherConfig[]>>,
-  source: Partial<Record<HookEventName, HookMatcherConfig[]>>,
-): void {
-  for (const [eventName, matchers] of Object.entries(source) as Array<
-    [HookEventName, HookMatcherConfig[]]
-  >) {
-    if (matchers.length > 0) {
-      (target[eventName] ??= []).push(...matchers);
-    }
-  }
-}
-
-function mergeHookInspection(target: PluginHookInspection, source: PluginHookInspection): void {
-  mergeHookEvents(target.events, source.events);
-  target.details.push(...source.details);
-}
-
-function emptyHookInspection(): PluginHookInspection {
-  return {
-    details: [],
-    events: {},
-  };
 }
 
 async function resolveComponentRoots<T extends CustomCommandRoot | SkillRoot>(

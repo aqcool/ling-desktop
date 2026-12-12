@@ -136,7 +136,7 @@ describe("connection-wide transaction isolation", () => {
           );
         if (operation === "transition")
           db.exec(
-            "CREATE TRIGGER fail_transition BEFORE UPDATE ON message BEGIN SELECT RAISE(ABORT, 'test rollback'); END",
+            "CREATE TRIGGER fail_transition BEFORE UPDATE ON session_entry WHEN NEW.type = 'pi/history-v1' BEGIN SELECT RAISE(ABORT, 'test rollback'); END",
           );
       } finally {
         db.close();

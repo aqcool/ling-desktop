@@ -1,5 +1,4 @@
 /* eslint-disable max-lines -- Side pane 当前集中承载 tabs、browser/git/code-viewer 内容；完整拆分需按 pane 功能边界继续推进。 */
-import type { CreateTaskRequest } from "@/app-shell/types.js";
 import { ServiceProvider, useComposerClientNamespace } from "@/hooks/useServices.js";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { PanelImperativeHandle } from "react-resizable-panels";
@@ -22,7 +21,7 @@ import {
 import { FileManagerPane } from "@/WorkspaceFileTree.js";
 import type { FileManagerTarget } from "@/lib/workspaceSidePane.js";
 import { useLingSessionStore } from "@/store/lingSessionStore.js";
-import { composerScopeKey, resolveComposerScope } from "@/v4/composer/composerDraftStore.js";
+import { composerScopeKey, resolveComposerScope } from "@/sessions/composerDraftStore.js";
 import { SidePaneTerminalPane } from "@/SidePaneTerminalPane.js";
 import { useIsOfficeMode } from "@/hooks/useInterfaceMode.js";
 import { WorkspaceSidePaneToggleButton } from "@/WorkspaceSidePaneToggleButton.js";
@@ -42,7 +41,6 @@ import { GitPane } from "@/GitPane.js";
 import { TreemappingPane } from "@/TreemappingPane.js";
 import { WhiteboardPane } from "@/WhiteboardPane.js";
 import { ModelTrajectoryPane } from "@/ModelTrajectoryPane.js";
-import { PluginStorePage } from "@/settings/PluginStorePage.js";
 import { DeveloperToolsPane } from "@/DeveloperToolsPane.js";
 import { cn } from "@/components/lib/utils.js";
 import { Button } from "@/components/ui/button.js";
@@ -58,13 +56,7 @@ import { SubagentDirectorySidePane } from "@/app-shell/SubagentDirectorySidePane
 import { SelectionSideChatPane } from "@/app-shell/SelectionSideChatPane.js";
 import { BackgroundBashOutputSidePane } from "@/app-shell/BackgroundBashOutputSidePane.js";
 import { PlanDetailSidePane } from "@/app-shell/PlanDetailSidePane.js";
-import {
-  usePluginUiPaneTarget,
-  PluginUiLauncherItems,
-  PluginUiSidePane,
-  SidePaneLauncherRow,
-  useOpenPluginUi,
-} from "@/plugin-ui/index.js";
+import { usePluginUiPaneTarget, PluginUiSidePane, SidePaneLauncherRow } from "@/plugin-ui/index.js";
 import {
   ExtensionLauncherSection,
   ExtensionLogsPane,
@@ -102,10 +94,6 @@ import {
   type BrowserUseSidePaneTab,
   type BrowserSidePaneMetadata,
   type OpenScopedSubagentSideTabRequest,
-  type OpenScopedWorkflowActorSessionSideTabRequest,
-  type OpenScopedWorkflowWorkspaceSideTabRequest,
-  type OpenScopedWorkflowArtifactSideTabRequest,
-  type OpenScopedWorkflowRunSideTabRequest,
   type OpenBackgroundBashSideTabRequest,
   type WorkspaceSidePaneState,
 } from "@/lib/workspaceSidePane.js";
@@ -113,7 +101,7 @@ import { inferMediaPreview, type CodeViewerSource } from "@/lib/codeViewer.js";
 import type { MessageFileLinkTarget } from "@/components/ai-elements/message.js";
 import { getVisibleSidePaneTabs } from "@/lib/workspaceSidePane.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
-import { ChevronRightIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 
 const PREVIEW_PANE_RESIZE_SETTLE_DELAY_MS = 220;
 type TabsScrollMaskEdges = {
@@ -296,7 +284,6 @@ export function AnimatedSidePanePanel({
   services,
   isDesktop,
   isWindowsDesktop,
-  isMacDesktop,
   isVisible,
   sidePaneState,
   isBrowserOpen,
@@ -333,8 +320,6 @@ export function AnimatedSidePanePanel({
   onOpenFileManager,
   onNavigateFileManager,
   onCodeViewerFocusRequestApplied,
-  onOpenPluginMarket,
-  onCreateTask,
   onOpenTerminalTab,
   onOpenReviewTab,
   onOpenSelectionSideConversation,
@@ -343,10 +328,7 @@ export function AnimatedSidePanePanel({
   onOpenCodeViewer,
   onOpenFileLink,
   onOpenSubagentSession,
-  onOpenWorkflowActorSession: _onOpenWorkflowActorSession,
-  onOpenWorkflowWorkspace: _onOpenWorkflowWorkspace,
-  onOpenWorkflowArtifact: _onOpenWorkflowArtifact,
-  onOpenWorkflowRun: _onOpenWorkflowRun,
+
   onOpenBackgroundBash,
   onRefreshGit,
   onBrowserNavigationRequestHandled,
@@ -386,7 +368,6 @@ export function AnimatedSidePanePanel({
   fullViewSlotRef?: (element: HTMLDivElement | null) => void;
   isDesktop?: boolean;
   isWindowsDesktop?: boolean;
-  isMacDesktop?: boolean;
   isVisible: boolean;
   sidePaneState: WorkspaceSidePaneState | null;
   isBrowserOpen: boolean;
@@ -426,8 +407,6 @@ export function AnimatedSidePanePanel({
   onOpenFileManager: (target?: FileManagerTarget) => void;
   onNavigateFileManager: (tabId: string, source: CodeViewerSource) => void;
   onCodeViewerFocusRequestApplied: (tabId: string, requestId: string) => void;
-  onOpenPluginMarket?: () => void;
-  onCreateTask?: (request?: CreateTaskRequest) => void;
   onOpenTerminalTab: () => void;
   onOpenReviewTab: () => void;
   onOpenSelectionSideConversation: () => void;
@@ -438,13 +417,13 @@ export function AnimatedSidePanePanel({
   onOpenBackgroundBash?: (request: OpenBackgroundBashSideTabRequest) => void;
   onOpenSubagentSession: (request: OpenScopedSubagentSideTabRequest) => void;
   /** run 详情页里点 ask 节点 → 打开那个 actor 实例的 transcript tab。 */
-  onOpenWorkflowActorSession?: (request: OpenScopedWorkflowActorSessionSideTabRequest) => void;
+
   /** run 详情页里点脚本行 → 打开该 run 的脚本 transcript tab，落到那一站。 */
-  onOpenWorkflowWorkspace?: (request: OpenScopedWorkflowWorkspaceSideTabRequest) => void;
+
   /** run 详情页里点一张产物卡 → 打开那个产物的全尺寸查看 tab。 */
-  onOpenWorkflowArtifact?: (request: OpenScopedWorkflowArtifactSideTabRequest) => void;
+
   /** run 目录页里点一行 → 打开那个 run 的详情页 tab（目录 → 详情是这一页存在的理由）。 */
-  onOpenWorkflowRun?: (request: OpenScopedWorkflowRunSideTabRequest) => void;
+
   onRefreshGit: () => void;
   onBrowserNavigationRequestHandled: (requestId: string) => void;
   onBrowserUrlChange: (tabId: string, url: string) => void;
@@ -453,7 +432,6 @@ export function AnimatedSidePanePanel({
   mobileOverlay?: boolean;
   mobileStacked?: boolean;
 }) {
-  const onOpenPluginUi = useOpenPluginUi();
   const pluginUiTarget = usePluginUiPaneTarget({
     workspacePath: workspaceAbsPath,
     workspaceIdentity,
@@ -508,16 +486,6 @@ export function AnimatedSidePanePanel({
     fullView?.onSelectSurface("side-pane");
     onActivateTab(tabId);
   };
-  const [marketReturnTarget, setMarketReturnTarget] = useState<{
-    workspaceKey: string;
-    ownerId: string | null;
-    tabId: string;
-  } | null>(null);
-  useEffect(() => {
-    if (!visibleTabs.some((tab) => tab.type === "plugin-market")) {
-      setMarketReturnTarget(null);
-    }
-  }, [visibleTabs]);
   const hasVisibleTabs = visibleTabs.length > 0;
   const tabsScrollViewportRef = useRef<HTMLDivElement | null>(null);
   const tabsScrollContentRef = useRef<HTMLDivElement | null>(null);
@@ -795,7 +763,6 @@ export function AnimatedSidePanePanel({
     ) : null;
   const openTabLauncher = (
     <div className="side-pane-open-tab-shell @container/launcher flex h-full min-h-0 flex-col bg-background">
-      {/* 对齐原型：顶部对齐滚动、左对齐标题；内置应用与 UI 插件同为横向行，短分割线分区。 */}
       <div className="min-h-0 flex-1 overflow-y-auto px-7 py-6">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
           <h2 className="pl-2 text-ui-xl font-semibold text-foreground">
@@ -813,50 +780,6 @@ export function AnimatedSidePanePanel({
               />
             ))}
           </div>
-          {/* 草稿已有真实预热 session；按正式 task 判断会隐藏整个插件入口。 */}
-          {pluginUiTarget.sessionId ? (
-            <>
-              <div aria-hidden="true" className="my-4 h-px w-24 self-center bg-border" />
-              <section className="min-w-0" data-testid="side-pane-ui-recommendations">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
-                  <h2 className="pl-2 text-ui-lg font-semibold text-foreground">
-                    {intl.formatMessage({ id: "settings.plugins.store.ui.title" })}
-                  </h2>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="shrink-0 text-foreground-subtle"
-                    data-testid="side-pane-plugin-market"
-                    onClick={() => {
-                      if (!onOpenPluginMarket) return;
-                      setMarketReturnTarget({
-                        workspaceKey,
-                        ownerId: sidePaneOwnerId ?? null,
-                        tabId: visibleActiveTabId,
-                      });
-                      onOpenPluginMarket();
-                    }}
-                  >
-                    {intl.formatMessage({ id: "sidePane.launcher.viewAllPlugins" })}
-                    <ChevronRightIcon className="size-3.5" aria-hidden="true" />
-                  </Button>
-                </div>
-                <div className="mt-2 grid min-w-0 grid-cols-1 gap-3 @min-[36rem]/launcher:grid-cols-2">
-                  {onOpenPluginUi ? (
-                    <PluginUiLauncherItems
-                      workspacePath={pluginUiTarget.workspacePath}
-                      workspaceIdentity={pluginUiTarget.workspaceIdentity}
-                      remoteSessionId={pluginUiTarget.remoteSessionId ?? undefined}
-                      sessionId={pluginUiTarget.sessionId}
-                      paneId={pluginUiTarget.paneId}
-                      onOpenPluginUi={onOpenPluginUi}
-                    />
-                  ) : null}
-                </div>
-              </section>
-            </>
-          ) : null}
           {/* 扩展分区不依赖会话（docs/plugins/extension-host.md §6）；没有要显示的行时不渲染。 */}
           <ExtensionLauncherSection
             workspacePath={pluginUiTarget.workspacePath}
@@ -1155,12 +1078,7 @@ export function AnimatedSidePanePanel({
                             onOpenCodeViewer={onOpenCodeViewer}
                             onOpenFileLink={onOpenFileLink}
                           />
-                        ) : tab.type === "workflow-run" ||
-                          tab.type === "workflow-directory" ||
-                          tab.type === "workflow-actor-session" ||
-                          tab.type === "workflow-workspace" ||
-                          tab.type === "workflow-artifact" ? null : tab.type === "code-viewer" ||
-                          tab.type === "file-manager" ? (
+                        ) : tab.type === "code-viewer" || tab.type === "file-manager" ? (
                           <FileManagerPane
                             markdownSelectionTarget={{
                               sessionId: activeTaskId,
@@ -1252,39 +1170,6 @@ export function AnimatedSidePanePanel({
                           />
                         ) : tab.type === "new-tab" ? (
                           openTabLauncher
-                        ) : tab.type === "plugin-market" ? (
-                          <ServiceProvider services={services}>
-                            <div className="h-full min-w-0 overflow-y-auto p-4">
-                              <PluginStorePage
-                                onBack={
-                                  marketReturnTarget?.workspaceKey === workspaceKey &&
-                                  marketReturnTarget.ownerId === (sidePaneOwnerId ?? null)
-                                    ? () => {
-                                        const targetId = marketReturnTarget.tabId;
-                                        setMarketReturnTarget(null);
-                                        onCloseTab(tab.id);
-                                        if (visibleTabs.some((item) => item.id === targetId)) {
-                                          onActivateTab(targetId);
-                                        } else {
-                                          onOpenNewTab();
-                                        }
-                                      }
-                                    : undefined
-                                }
-                                embedded
-                                onCreateTask={onCreateTask}
-                                workspacePath={pluginUiTarget.workspacePath}
-                                workspaceIdentity={pluginUiTarget.workspaceIdentity}
-                                remoteSessionId={pluginUiTarget.remoteSessionId ?? undefined}
-                                sessionId={pluginUiTarget.sessionId}
-                                paneId={pluginUiTarget.paneId}
-                                isDesktop={isDesktop}
-                                isWindowsDesktop={isWindowsDesktop}
-                                isMacDesktop={isMacDesktop}
-                                isWebRemoteControl={mobileOverlay}
-                              />
-                            </div>
-                          </ServiceProvider>
                         ) : tab.type === "developer-tools" ? (
                           <ServiceProvider services={services}>
                             <DeveloperToolsPane

@@ -1,6 +1,6 @@
 import type { RuntimeCommand, RuntimeCommandId } from "../command-queue.js";
 import { createTurnCancelledError } from "../helpers/index.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 type ResolvableRuntimeCommand<Result> = RuntimeCommand & {
   readonly id: RuntimeCommandId;
@@ -12,7 +12,7 @@ export function enqueueCancellableRuntimeCommand<
   Result,
   Command extends ResolvableRuntimeCommand<Result>,
 >(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: {
     abortSignal?: AbortSignal;
     createCommand: (handlers: {

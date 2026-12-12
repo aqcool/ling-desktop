@@ -1,6 +1,6 @@
+import { piMessages } from "#e2e/helpers/pi-history";
 import { getLatestUpstreamToolResultByToolCallId } from "#e2e/helpers/conversation-session-network";
 import { clearAppData, getE2EAppDataPaths } from "#e2e/helpers/desktop-app";
-import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { releaseControlledReplay } from "#e2e/helpers/controlled-replay";
 import {
@@ -130,20 +130,18 @@ async function waitForPlanApprovalDialog(timeoutMs: number) {
   );
 }
 
-function hasCompletedExitPlanInput(taskId: string): boolean {
-  const db = new DatabaseSync(join(getE2EAppDataPaths().storageRoot, "cli/db/db.sqlite"), {
-    readOnly: true,
-  });
-  try {
-    const row = db
-      .prepare(
-        "SELECT data FROM part WHERE session_id = ? AND json_extract(data, '$.type') = 'tool' AND json_extract(data, '$.callID') = ?",
-      )
-      .get(taskId, EXIT_TOOL_CALL_ID) as { data: string } | undefined;
-    if (!row) return false;
-    const part = JSON.parse(row.data) as { tool?: string; state?: { input?: { plan?: string } } };
-    return part.tool === "ExitPlanMode" && Boolean(part.state?.input?.plan?.includes(PLAN_MARKER));
-  } finally {
-    db.close();
-  }
+async function hasCompletedExitPlanInput(taskId: string) {
+  const rows = await piMessages(
+    join(getE2EAppDataPaths().storageRoot, "cli/db/catalog.sqlite"),
+    taskId,
+  );
+  return rows
+    .flatMap((row) => row.parts)
+    .some(
+      (part) =>
+        part.type === "tool" &&
+        part.callID === EXIT_TOOL_CALL_ID &&
+        part.tool === "ExitPlanMode" &&
+        Boolean((part.state as { input?: { plan?: string } })?.input?.plan?.includes(PLAN_MARKER)),
+    );
 }

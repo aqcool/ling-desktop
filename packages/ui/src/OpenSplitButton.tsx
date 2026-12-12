@@ -124,9 +124,7 @@ export function OpenSplitButton({
   // 只有落在本机（或 WSL）的文件产物能定位到所在目录：文件卡用自身路径，file:// HTML 用 localPath，
   // localhost 预览只有映射到本轮写出的本机 HTML 时才带 sourcePath；纯网址没有文件可找。
   const revealPath = target.type === "file" ? target.path : (target.localPath ?? target.sourcePath);
-  const canReveal = Boolean(
-    revealPath && fileActions.canRevealInFileManager({ path: revealPath }),
-  );
+  const canReveal = Boolean(revealPath && fileActions.canRevealInFileManager({ path: revealPath }));
   const fileManagerLabel = getFileManagerLabel(intl);
   const handleReveal = () => {
     // macOS / Windows 定位并选中文件；无系统定位能力时 hook 内部回退为打开所在目录。
@@ -145,9 +143,10 @@ export function OpenSplitButton({
     },
     defaultApplication ? { application: defaultApplication.name } : undefined,
   );
+  const fileApplicationsLoad = fileApplications.load;
   useEffect(() => {
-    if (openDefaultOnPrimary && canOpenNative) void fileApplications.load();
-  }, [openDefaultOnPrimary, canOpenNative, fileApplications.load]);
+    if (openDefaultOnPrimary && canOpenNative) void fileApplicationsLoad();
+  }, [openDefaultOnPrimary, canOpenNative, fileApplicationsLoad]);
   const editorRequest = useRef(0);
   const primaryEditorLoadStarted = useRef(false);
   const [editors, setEditors] = useState<EditorInfo[]>([]);
@@ -197,7 +196,7 @@ export function OpenSplitButton({
   const loadEditors = useCallback(async () => {
     if (target.type !== "file") return;
     if (!isRemoteSource) {
-      await fileApplications.load();
+      await fileApplicationsLoad();
       return;
     }
     if (editorsLoaded || loadingEditors) {
@@ -220,7 +219,7 @@ export function OpenSplitButton({
     } finally {
       if (request === editorRequest.current) setLoadingEditors(false);
     }
-  }, [editorsLoaded, loadingEditors, platform, target, isRemoteSource, fileApplications.load]);
+  }, [editorsLoaded, loadingEditors, platform, target, isRemoteSource, fileApplicationsLoad]);
 
   useEffect(() => {
     // 远端主按钮也需要提前获取可用编辑器；不能等用户先打开下拉才解除禁用。

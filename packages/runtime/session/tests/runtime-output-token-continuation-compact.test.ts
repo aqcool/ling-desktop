@@ -5,7 +5,7 @@ import {
   createSessionId,
   modelMessageContentToText,
 } from "@ling/contracts";
-import { type AgentRuntime } from "../src/runtime.js";
+import { type SessionCoordinator } from "../src/runtime.js";
 import { createToolRegistry } from "../src/tool/registry.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
@@ -23,7 +23,7 @@ function countContinue(value: unknown): number {
   return JSON.stringify(value).split(OUTPUT_TOKEN_CONTINUE_PROMPT).length - 1;
 }
 
-function canonicalContinueEntries(runtime: AgentRuntime): unknown[] {
+function canonicalContinueEntries(runtime: SessionCoordinator): unknown[] {
   return (runtime as any).messageHistory
     .toRuntimeEntries()
     .filter((entry: any) => entry.metadata?.source === "output_token_continuation");
@@ -53,7 +53,7 @@ describe("output-token continuation with Compact", () => {
     const requests: Array<{ compact: boolean; model: string; text: string }> = [];
     let normalCallCount = 0;
     let modelSwitched = false;
-    let runtime!: AgentRuntime;
+    let runtime!: SessionCoordinator;
     runtime = createTestAgentRuntime(
       sessionId,
       {
@@ -292,7 +292,7 @@ describe("output-token continuation with Compact", () => {
       handler: async (input) =>
         `${(input as { slot?: string }).slot ?? "unknown"} tool result `.repeat(12),
     });
-    let runtime!: AgentRuntime;
+    let runtime!: SessionCoordinator;
     runtime = createTestAgentRuntime(
       sessionId,
       {

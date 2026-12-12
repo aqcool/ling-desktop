@@ -10,7 +10,8 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { useState, type ReactNode, type Ref } from "react";
+import { useState, type ComponentProps, type ReactNode, type Ref } from "react";
+import { cn } from "@/components/lib/utils.js";
 import { motion, useReducedMotion } from "motion/react";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -20,7 +21,7 @@ export default function AIChat({ children }: { children: ReactNode }) {
   return (
     <div
       data-v4-user-input-bubble="true"
-      className="flex max-w-full flex-col gap-2 rounded-2xl rounded-br-md bg-linear-to-b from-surface to-user-message-bubble px-4 py-2.5 text-ui-base text-foreground shadow-[inset_0_1px_0_var(--color-input),0_2px_6px_rgb(0_0_0/0.05)] ring-1 ring-inset ring-border/90 @min-[624px]/conversation:max-w-xl"
+      className="flex max-w-full flex-col gap-2 rounded-2xl rounded-br-md bg-user-message-bubble px-4 py-2.5 text-ui-base text-foreground @min-[624px]/conversation:max-w-xl"
     >
       {children}
     </div>
@@ -56,9 +57,34 @@ export function Reply({
           data-reply-cursor=""
           className="mt-1.5 inline-flex items-center gap-1"
         >
-          <span className="size-2 rounded-full bg-linear-to-br from-indigo-400 via-violet-500 to-fuchsia-500 shadow-[0_0_10px_rgb(139_92_246/0.55)] motion-safe:animate-pulse" />
+          <span className="size-2 rounded-full bg-foreground-subtle motion-safe:animate-pulse" />
         </span>
       )}
     </motion.div>
+  );
+}
+
+// AI Chat 的输入区直接承载 Lexical，草稿、组合输入和提交都由现有编辑器处理。
+export function Composer({
+  layout,
+  className,
+  ...props
+}: ComponentProps<"div"> & { layout: "stacked" | "inline" }) {
+  return (
+    <div
+      data-kokonut-composer=""
+      data-ai-chat-composer={layout}
+      data-composer-layout={layout}
+      className={cn(
+        "relative flex min-w-0 overflow-hidden border border-input-border/80 bg-input",
+        "shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_32px_-16px_rgb(0_0_0/0.7)]",
+        "transition-[border-color,box-shadow] duration-150 hover:border-input-border-hover focus-within:border-input-border-focused motion-reduce:transition-none",
+        layout === "inline"
+          ? "flex-row flex-wrap items-end gap-2 rounded-2xl p-2"
+          : "min-h-[100px] flex-col gap-2 rounded-[25px] px-3 pt-3.5 pb-2.5",
+        className,
+      )}
+      {...props}
+    />
   );
 }

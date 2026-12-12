@@ -48,7 +48,7 @@ async function publishModelNetworkStatus(
   });
 }
 
-describe("AgentRuntime reasoning-only stream recovery", () => {
+describe("SessionCoordinator reasoning-only stream recovery", () => {
   it.each<ReasoningFailureKind>(["idle-timeout", "network-reset"])(
     "recovers from a retryable %s after visible reasoning without text or tools",
     async (failureKind) => {

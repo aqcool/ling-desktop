@@ -1,7 +1,7 @@
 import { CoreErrorType, type TraceContext } from "@ling/contracts";
 import { traceContextToLogContext, type ToolExecutionResult } from "../deps.js";
 import { INTERRUPT_MARKER_SOURCE, type RuntimeMessageEntry } from "../../agent/message-history.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { RegularTurnLoopState } from "./turn-loop-state.js";
 import { buildProjectionAnchor } from "./projection-anchor.js";
 import { persistRuntimeReminderMessage } from "./runtime-reminder-persistence.js";
@@ -22,7 +22,7 @@ export const USER_STOPPED_TOOL_RESULT_CONTENT =
  * send-now 抢占不换：它是为了交付下一条输入，保持各工具自己的取消文字。
  */
 export function withUserStoppedToolResultContent(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
   results: ToolExecutionResult[],
 ): ToolExecutionResult[] {
@@ -41,7 +41,7 @@ export function withUserStoppedToolResultContent(
  * 与动态公告同一种隐藏提醒记录，不写顶层 source：旧版本 App 按封闭列表校验该字段。
  */
 export async function appendInterruptMarker(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   state: RegularTurnLoopState,
   traceContext: TraceContext,
 ): Promise<void> {

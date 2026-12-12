@@ -8,7 +8,7 @@ import {
   type SessionEvent,
   type TraceContext,
 } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { createRuntimeModel } from "./runtime-model.js";
 import { createRefreshRuntimeHeadersBeforeModelAttempt } from "./model-runtime-headers.js";
 import { recordModelUsageFact } from "./usage-observability.js";
@@ -20,7 +20,7 @@ export interface SampleModelInput {
 const QUERY_SOURCE = "mcp_app_sampling";
 /** 独立模型调用，沿用任务的 factory/admission/认证；不创建 turn、不写会话消息或事件。 */
 export async function sampleModel(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: SampleModelInput,
   options: { abortSignal: AbortSignal; traceContext?: TraceContext },
 ): Promise<McpAppsSamplingResult> {

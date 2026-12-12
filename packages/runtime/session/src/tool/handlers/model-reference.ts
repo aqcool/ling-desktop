@@ -1,20 +1,7 @@
-// ============================================================
-// 模型引用的解析（`subagent_model` 的字符串 → 一次选型）
-// ============================================================
-//
-// 纯函数、零 I/O：宿主事实由 `ModelCatalogPort` 递进来（contracts 的
-// `interfaces/model-catalog.port.ts`），解析本身留在 core。分开的理由是**可测**——
-// 三档匹配、大小写、档位校验与「解不出来时说什么」是这套里唯一会被反复改动的地方，
-// 而它们一旦和端口实现搅在一起就只能靠集成测试去钉。
-//
-// 调用点只有一个：`CreateWorkflow` / `AmendWorkflow` 的 `resolveInput`。解析必须发生在
-// 确认窗**之前**——窗上显示的是将要生效的那个模型，而解不出来的调用根本不该开窗。
-
 import type { ModelCatalogEntry, ModelSelection } from "@ling/contracts";
 import {
   LING_MODEL_REASONING_SEPARATOR,
   formatModelPickerValue,
-  parseModelPickerValue,
 } from "@ling/shared/model-selection";
 
 /**
@@ -37,32 +24,6 @@ type ModelReferenceResolution =
  */
 const MODEL_REFERENCE_CANDIDATE_LINES = 40;
 
-/**
- * 把用户说的模型名解析成一次选型。三档，按特异性从高到低（顺序是规格的一部分，
- * docs/dynamic-workflow/launch.md「`subagent_model` resolves by specificity」）：
- *
- *   1. `providerId/modelId` 全称精确命中；
- *   2. 裸 `modelId` 在**当前会话的 provider** 下有 → 取它，别的 provider 也有同名无所谓；
- *   3. 裸 `modelId` 只在别的 provider 下有 → `other_provider`，列出它们的全称。
- *
- * 第 2、3 档是 provider 边界：裸名绝不悄悄落到另一个 provider 上。曾经的规则是「裸名只挂在
- * 一个 provider 下就直接命中」，结果主代理照着技能里的示例写一个 `GLM-5.3-Flash`，会话跑在
- * team plan 上而这个 id 恰好只配在个人 key 下，子代理就全跑去了另一张账单——用户没要过。
- * 跨 provider 从此只有一种写法：全称，而技能只允许在用户点名了那个模型时才写它。
- *
- * 目录里没有 `current` 条目（会话模型不在注册表里）时没有边界可守：裸名退回「唯一就取、
- * 多个即 `ambiguous`」。
- *
- * 全部比较大小写不敏感：注册表不给与 `modelId` 不同的展示名，所以没有「按 label 再找一轮」
- * 这一档——用户说的名字与 id 之间只差大小写和 provider 前缀。
- *
- * 被禁用的条目**绝不静默命中**：只匹配到禁用条目时回 `disabled` 并带上各自的理由。悄悄跳过
- * 它去选另一个模型，会让用户拿到一个他没要的模型；悄悄选中它则要等到子代理第一次开口才炸。
- *
- * `$level` 在场必须是该模型的合法档位（否则 `reasoning_level_unknown`）；缺席时取注册表默认档
- * （模型没有档位就不带 options）。`canonical` 是 picker 形，用注册表自己的拼写——此后一路到
- * journal 的 `run-launched` 事件、两条读面与确认窗的都是它。
- */
 export function resolveModelReference(
   text: string,
   entries: ModelCatalogEntry[],
@@ -109,30 +70,6 @@ export function resolveModelReference(
  * `resolveInput` 的解析，所以解不开只可能是有人绕过了归一化——那是接线故障，按接线故障喊出来，
  * 而不是静默把用户要的模型丢掉（子代理会安静地跑在会话模型上，没人看得出来）。
  */
-export function parseWorkflowSubagentModel(canonical: string | undefined): ModelSelection | undefined {
-  if (canonical === undefined) return undefined;
-  try {
-    return parseModelPickerValue(canonical);
-  } catch (cause) {
-    throw new Error(
-      `workflow subagent_model reached the handler un-canonicalised: ${canonical}`,
-      { cause },
-    );
-  }
-}
-
-/**
- * 生效的子代理模型在结果文案里的一句话（`CreateWorkflow` 与 `AmendWorkflow` 共用，形状照
- * `describeWorkflowConcurrencyLimit`）。**只在设了模型时出现**：跑在会话模型上的 run 没有
- * 可说的，多一句只会让模型以为自己选过什么。
- *
- * 括号里那半句是给模型自己听的：它最容易把「子代理换了模型」读成「我也换了」，然后在下一轮
- * 对用户复述一个假的当前模型。
- */
-export function describeWorkflowSubagentModel(canonical: string | undefined): string {
-  if (canonical === undefined) return "";
-  return ` Subagents run on ${canonical} (the main agent stays on the session model).`;
-}
 
 /** 目录条目的规范 id（不含档位）：`ListModels` 的 `id` 与失败清单里的那一行同一个形。 */
 export function formatModelCatalogId(entry: ModelCatalogEntry): string {

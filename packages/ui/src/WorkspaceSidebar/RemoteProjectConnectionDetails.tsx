@@ -1,4 +1,3 @@
-import { formatRemoteWorkspaceDisplayLabel } from "@/lib/remoteWorkspaceHistory.js";
 import { Button } from "@/components/ui/button.js";
 import { RemoteConnectionStatusTag } from "@/remote-connection/RemoteConnectionTags.js";
 import { Cloud } from "lucide-react";
@@ -37,7 +36,7 @@ export function RemoteProjectConnectionDetails({
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <Cloud className={cn("size-4 shrink-0", color)} />
         <strong className="min-w-0 flex-1 break-words font-medium">
-          {formatRemoteWorkspaceDisplayLabel(tab.label, tab.remoteTarget)}
+          {tab.label}
         </strong>
         <RemoteConnectionStatusTag presentation={presentation} className="ml-auto" />
       </div>

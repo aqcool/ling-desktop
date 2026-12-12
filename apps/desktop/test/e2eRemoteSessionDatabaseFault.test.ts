@@ -13,7 +13,7 @@ import {
 vi.mock("#e2e/helpers/remote-docker-target", () => ({ execInRemoteContainer: vi.fn() }));
 
 const run = promisify(execFile);
-const databaseFiles = ["db.sqlite", "db.sqlite-wal", "db.sqlite-shm"];
+const databaseFiles = ["catalog.sqlite", "catalog.sqlite-wal", "catalog.sqlite-shm"];
 
 // 故障目标是 Linux 容器；用本机 Bash 和临时目录执行真实命令，避免碰触用户的会话库。
 describe.skipIf(process.platform === "win32")("远端会话库故障恢复", () => {
@@ -42,7 +42,7 @@ describe.skipIf(process.platform === "win32")("远端会话库故障恢复", () 
     await Promise.all(
       databaseFiles.map((file) => writeFile(join(directory, file), `original ${file}`)),
     );
-    return stat(join(directory, "db.sqlite"));
+    return stat(join(directory, "catalog.sqlite"));
   }
 
   async function expectOriginalDatabase(inode: number) {
@@ -50,7 +50,7 @@ describe.skipIf(process.platform === "win32")("远端会话库故障恢复", () 
     for (const file of databaseFiles) {
       expect(await readFile(join(directory, file), "utf8")).toBe(`original ${file}`);
     }
-    expect((await stat(join(directory, "db.sqlite"))).ino).toBe(inode);
+    expect((await stat(join(directory, "catalog.sqlite"))).ino).toBe(inode);
   }
 
   it("注入前准备失败时，清理不删除原库及其 WAL/SHM", async () => {
@@ -62,7 +62,7 @@ describe.skipIf(process.platform === "win32")("远端会话库故障恢复", () 
   it("用例内恢复后，after 再次恢复仍保留原文件及 inode", async () => {
     const original = await seedDatabase();
     await breakSessionDatabase("test-container");
-    expect(await readFile(join(directory, "db.sqlite"), "utf8")).toBe("E2E not a sqlite database");
+    expect(await readFile(join(directory, "catalog.sqlite"), "utf8")).toBe("E2E not a sqlite database");
     await restoreSessionDatabase("test-container");
     await expectOriginalDatabase(original.ino);
     await restoreSessionDatabase("test-container");
@@ -77,7 +77,7 @@ describe.skipIf(process.platform === "win32")("远端会话库故障恢复", () 
 
   it("只完成部分备份就失败时，恢复已备份文件并保留未移动文件", async () => {
     const original = await seedDatabase();
-    await rename(join(directory, "db.sqlite"), join(directory, "db.sqlite.e2e-bak"));
+    await rename(join(directory, "catalog.sqlite"), join(directory, "catalog.sqlite.e2e-bak"));
     await restoreSessionDatabase("test-container");
     await restoreSessionDatabase("test-container");
     await expectOriginalDatabase(original.ino);

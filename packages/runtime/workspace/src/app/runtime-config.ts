@@ -1,8 +1,11 @@
 import type { ConfigResult } from "@ling/adapters/config";
 import { GEN_UI_OUTPUT_ROOT_ENV } from "@ling/shared/node";
 import { resolveInitialModelSelection, type ModelSelectionOptions } from "@ling/provider";
-import { resolveBashTimeoutPolicy, type AgentProfile, type AgentRuntimeConfig } from "@ling/session-runtime";
-import { type BuiltInSubagentModelSelectionOverrides } from "@ling/shared";
+import {
+  resolveBashTimeoutPolicy,
+  type AgentProfile,
+  type SessionConfig,
+} from "@ling/session-runtime";
 import {
   type CollaborationMode,
   type HookConfigSource,
@@ -16,12 +19,11 @@ import { getProjectMemoryRoot } from "./paths.js";
 import type { LingAppOptions } from "./types.js";
 import {
   resolveRegistryOwnedModelSelection,
-  resolveRegistryModelSelection,
   type ResolvedRegistrySelection,
 } from "./provider-registry-selection.js";
 
 interface ResolvedAppRuntimeConfig {
-  runtimeConfig: AgentRuntimeConfig;
+  runtimeConfig: SessionConfig;
   untrustedProjectMcpServers: Set<string>;
 }
 
@@ -35,9 +37,8 @@ export function resolveAppRuntimeConfig(input: {
   options: LingAppOptions;
   persistedMode?: CollaborationMode;
   mcpConfiguration: Partial<McpConfigurationSnapshot>;
-  builtInSubagentModelSelectionOverrides?: BuiltInSubagentModelSelectionOverrides;
   pluginHooks?: Partial<Record<HookEventName, HookMatcherConfig[]>>;
-  pluginRuntimeFeatures?: AgentRuntimeConfig["runtimeFeatures"];
+  pluginRuntimeFeatures?: SessionConfig["runtimeFeatures"];
   subagentOutputRootDir: string;
   subagentProfiles?: readonly AgentProfile[];
   storageRoot?: string;
@@ -99,9 +100,7 @@ export function resolveAppRuntimeConfig(input: {
       mcpServers[name] = { ...config, source: { kind: "user" } };
     }
   }
-  const runtimeBuiltInModelSelectionOverrides =
-    options.runtimeConfig?.subagents?.builtInModelSelectionOverrides ?? {};
-  const runtimeConfig: AgentRuntimeConfig = {
+  const runtimeConfig: SessionConfig = {
     ...options.runtimeConfig,
     genUiOutputRoot: (options.env ?? process.env)[GEN_UI_OUTPUT_ROOT_ENV],
     bashTimeoutPolicy:
@@ -151,17 +150,11 @@ export function resolveAppRuntimeConfig(input: {
       ...options.runtimeConfig?.subagents,
       enabled: options.runtimeConfig?.subagents?.enabled ?? configResult.config.features.subagent,
       outputRootDir: options.runtimeConfig?.subagents?.outputRootDir ?? subagentOutputRootDir,
-      builtInModelSelectionOverrides: {
-        ...(input.builtInSubagentModelSelectionOverrides ?? {}),
-        ...runtimeBuiltInModelSelectionOverrides,
-      },
       profiles: [...(options.runtimeConfig?.subagents?.profiles ?? []), ...subagentProfiles],
     },
     memory: {
       cliStorageRoot,
-      enabled:
-        !options.desktopPi &&
-        (options.runtimeConfig?.memory?.enabled ?? configResult.config.features.memory),
+      enabled: false,
       ...(options.runtimeConfig?.memory?.extractionEnabled === undefined
         ? {}
         : { extractionEnabled: options.runtimeConfig.memory.extractionEnabled }),
@@ -253,10 +246,7 @@ function mergeRuntimeHooks(
   };
 }
 
-export function runtimeConfigLogContext(
-  runtimeConfig: AgentRuntimeConfig,
-  workingDirectory: string,
-) {
+export function runtimeConfigLogContext(runtimeConfig: SessionConfig, workingDirectory: string) {
   const memoryRoot = runtimeConfig.memory?.cliStorageRoot
     ? getProjectMemoryRoot(
         runtimeConfig.memory.cliStorageRoot,

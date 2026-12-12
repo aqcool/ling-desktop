@@ -26,6 +26,22 @@ describe("NodeSkillAdapter", () => {
     },
   );
 
+  it("保留超过 1024 字符的折叠技能描述", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ling-long-skill-"));
+    try {
+      const text = "长描述".repeat(400);
+      await writeSkill(root, "long-skill", `>-\n  ${text}\n  end`);
+      const result = await createNodeSkillAdapter().discoverSkills({
+        roots: [{ path: root, priority: 0, scope: "user", source: "ling" }],
+        workingDirectory: root,
+      });
+      expect(result.diagnostics).toEqual([]);
+      expect(result.skills[0]?.description).toBe(`${text} end`);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("discovers project skills from SKILL.md metadata", async () => {
     const dir = await mkdtemp(join(tmpdir(), "ling-skills-"));
     const skillDir = join(dir, ".ling", "skills", "demo-skill");

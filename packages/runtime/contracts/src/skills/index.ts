@@ -19,7 +19,6 @@ export type SkillDiagnosticCode =
   | "skill_missing_name"
   | "skill_invalid_name"
   | "skill_missing_description"
-  | "skill_description_too_long"
   | "skill_unknown_frontmatter"
   | "skill_duplicate_name"
   | "skill_too_large"
@@ -129,10 +128,7 @@ export interface SkillPort {
     options?: SkillOperationOptions,
   ): Promise<SkillLoadOutcome>;
   loadSkill(request: SkillLoadRequest, options?: SkillOperationOptions): Promise<SkillContent>;
-  /**
-   * 实时目录的当前快照，同步、只读内存。实现了它的端口，runtime 在每次普通输入准备时读取；
-   * 没有实现的端口（workflow child、测试注入）只在 context 初始化时发现一次。
-   */
+
   currentCatalog?(): SkillLoadOutcome;
 }
 

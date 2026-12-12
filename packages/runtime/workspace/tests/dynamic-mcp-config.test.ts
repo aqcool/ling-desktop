@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
 import type { ConfigResult } from "@ling/adapters/config";
-import type { AgentRuntimeConfig } from "@ling/session-runtime";
+import type { SessionConfig } from "@ling/session-runtime";
 import type { Logger, PluginLoadOutcome } from "@ling/contracts";
 import { createConfig } from "@ling/adapters/config";
 import { createMcpConfigSourceRegistry } from "@ling/adapters/mcp";
@@ -28,7 +28,7 @@ it("workspace snapshots reload disk configuration while explicit maps and childr
   const base = {
     options: { pluginStorageRoot: join(root, "plugins") },
     configResult: { sources: { user: { path: user } } } as ConfigResult,
-    runtimeFeatures: {} as AgentRuntimeConfig["runtimeFeatures"],
+    runtimeFeatures: {} as SessionConfig["runtimeFeatures"],
     pluginOutcome: { plugins: [] } as unknown as PluginLoadOutcome,
     builtInMcpServers: { host: { type: "stdio" as const, command: "host" } },
     cliStorageRoot: root,
@@ -70,7 +70,7 @@ it("workspace snapshots reload disk configuration while explicit maps and childr
       ...base,
       options: {
         ...base.options,
-        runtimeConfig: { parentSessionId: "parent" } as AgentRuntimeConfig,
+        runtimeConfig: { parentSessionId: "parent" } as SessionConfig,
       },
     });
     try {
@@ -182,7 +182,7 @@ it("produces the same first snapshot as the startup configuration path", async (
     const source = await createAppMcpConfigurationSource({
       options: { pluginStorageRoot },
       configResult,
-      runtimeFeatures: {} as AgentRuntimeConfig["runtimeFeatures"],
+      runtimeFeatures: {} as SessionConfig["runtimeFeatures"],
       pluginOutcome,
       builtInMcpServers,
       cliStorageRoot: root,
@@ -222,7 +222,7 @@ it("sessions in one process share the injected configuration source registry", a
     createAppMcpConfigurationSource({
       options: { pluginStorageRoot: join(root, "plugins"), mcpConfigSourceRegistry: registry },
       configResult: { sources: { user: { path: user } } } as ConfigResult,
-      runtimeFeatures: {} as AgentRuntimeConfig["runtimeFeatures"],
+      runtimeFeatures: {} as SessionConfig["runtimeFeatures"],
       pluginOutcome: { plugins: [] } as unknown as PluginLoadOutcome,
       builtInMcpServers: { [host]: { type: "stdio" as const, command: host } },
       cliStorageRoot: root,

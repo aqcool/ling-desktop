@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createSessionId, createTurnId, createTraceId, createToolCallId } from "@ling/contracts";
-import { createExploreSubagentPort } from "../src/subagent/runner.js";
+import { createSubagentPort } from "../src/subagent/runner.js";
 import { resolveSubagentSelection } from "../src/runtime/helpers/subagent-selection.js";
 import { createErrorResult } from "../src/tool/executor/errors.js";
 import { modelContentForToolResult } from "../src/runtime/helpers/tool-result.js";
@@ -14,13 +14,13 @@ describe("Subagent 选择错误经过真实前后台 runner", () => {
     const events: unknown[] = [];
     const sessionId = createSessionId("selection-error-parent");
     const turnId = createTurnId("selection-error-turn");
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       outputRootDir,
       createAgentId: () => "selection-error-agent",
       emitParentEvent: async (event) => {
         events.push(event);
       },
-      runExploreAgent: async () => {
+      runSubagent: async () => {
         resolveSubagentSelection({
           profileSelection: {
             providerId: "account:bigmodel-individual-coding-plan",

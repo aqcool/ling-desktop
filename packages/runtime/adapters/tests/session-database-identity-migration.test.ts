@@ -77,7 +77,7 @@ it("Agent/Source 共用应用原语，identity SQL 成功但记账失败时保�
     ).rejects.toMatchObject({ kind: "sql_failed", migrationId: "0024_session_database_identity" });
     expect(states.at(-1)).toMatchObject({
       phase: "failed",
-      migration: { kind: "initialize", executedCount: 24, committedCount: 0 },
+      migration: { kind: "initialize", executedCount: 2, committedCount: 0 },
     });
     expect(db.isTransaction).toBe(false);
     expect(

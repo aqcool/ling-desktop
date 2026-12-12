@@ -18,11 +18,7 @@ import { modelSelectionSchema } from "../model-selection.js";
 import { modelExecutionSchema } from "../model-execution.js";
 import { submissionModeSchema } from "./submission.js";
 import { botGroupInputSourceSchema, lingAutomationBotDeliveryTargetSchema } from "../bots.js";
-import { DYNAMIC_WORKFLOW_MODES } from "../dynamic-workflow-feature.js";
-import {
-  amendWorkflowRunSettingsPayloadSchema,
-  amendWorkflowRunSettingsResultSchema,
-} from "./workflow-run-settings-command.js";
+
 import {
   workspaceHookReviewCommandTargetSchema,
   workspaceHookReviewDecisionSchema,
@@ -37,7 +33,6 @@ import { highspeedMessageMetaSchema } from "../highspeed.js";
 import { sharedContextRefSchema } from "./shared-context-ref.js";
 import { conversationInputSourceSchema } from "./input-intent.js";
 export type { SharedContextRef } from "./shared-context-ref.js";
-export * from "./workflow-command-rejections.js";
 
 /**
  * 受管 worktree 的创建结果（docs/git/worktree.md §6.6.4）。CLI 把它写成会话历史中的
@@ -120,10 +115,7 @@ export const commandPayloadSchemas = {
     // 新会话的实际创建路径，不透传则 OffPeakCreate/OffPeakList 永不注册。additive，
     // 旧 CLI 的 z.object 会静默丢弃该键（fail-closed）。
     offPeakToolEnabled: z.boolean().optional(),
-    // 动态工作流灰度 flag，与 offPeakToolEnabled 同一模式。
-    dynamicWorkflowEnabled: z.boolean().optional(),
     // 灰度 mode 与布尔同行（launch.md「On demand: activation」）；旧 CLI 的 z.object 静默丢弃。
-    dynamicWorkflowMode: z.enum(DYNAMIC_WORKFLOW_MODES).optional(),
   }),
   // 父会话由 envelope.sessionId 指定；服务端从父 record 派生完整运行配置。
   // firstInput 存在时，child 创建完成后立即启动首条普通输入；缺省则保持空副屏。
@@ -357,28 +349,6 @@ export const commandPayloadSchemas = {
   pauseGoal: z.object({}),
   resumeGoal: z.object({}),
   cancelBackgroundWork: z.object({ workId: z.string() }),
-  // cancel & resume：恢复一个已取消 / 被进程死亡
-  // 打断的 dwf run。workId ≡ runId（与 cancelBackgroundWork 同一个身份等式）；`name` 可选，
-  // 喂恢复后完成通知的主题（重启后原 CreateWorkflow 工具 input 不可得）。刻意不携
-  // baseRevision：与 cancelBackgroundWork 同类（workflowRuns 面免 revision，假 CAS 失败
-  // 只会误伤）。门在 CLI 侧（可恢复集 = cancelled ∪ failed+Interrupted），拒绝以
-  // fault.command.workflowRunResumeRejected.<reason> 回 ACK。
-  resumeWorkflowRun: z.object({ workId: z.string(), name: z.string().optional() }),
-  // startSavedWorkflow：中枢「运行」不再合成
-  // 对话文案，直接请 agent 在新会话里启动已保存工作流。与 cancelBackgroundWork / resumeWorkflowRun
-  // 同类：不携 baseRevision（workflowRuns 面免 revision，假 CAS 失败只会误伤）。name 由 agent 从
-  // 解析结果填（不变式 6），命令不收 name 覆盖。
-  // 拒绝以 fault.command.savedWorkflowStartRejected.<reason> 回 ACK（词表见下方
-  // workflow-command-rejections.ts 的 savedWorkflowStartRejectionReasonSchema）；能力缺席（无 dwf 端口）→ V4CapabilityUnsupportedError
-  // （与 resumeWorkflowRun 同一条错误）。
-  startSavedWorkflow: z.object({
-    name: z.string().min(1),
-    scope: z.enum(["project", "global"]).optional(),
-    args: z.record(z.string(), z.unknown()).optional(),
-  }),
-  // amendWorkflowRunSettings：run 卡 / 详情页的「配置」直接请 agent 以新设置修订 run，不经模型轮。载荷、结果与拒绝
-  // 词表见 workflow-run-settings-command.ts；能力缺席 → V4CapabilityUnsupportedError。
-  amendWorkflowRunSettings: amendWorkflowRunSettingsPayloadSchema,
   renameSession: z.object({ title: z.string() }),
   deleteSession: z.object({}),
   discardSharedContext: z.object({ contextId: z.string().trim().min(1) }).strict(),
@@ -529,14 +499,7 @@ export const commandResultSchema = z.discriminatedUnion("type", [
     reasonCode: z.string().min(1).optional(),
     preview: v4ConversationFileRewindPreviewResultSchema.optional(),
   }),
-  z.object({
-    // startSavedWorkflow accepted ACK：
-    // runId 联接启动轮 run 卡状态 / 通知 / 侧板；toolCallId = launch-<uuid>，联接合成 CreateWorkflow 轮。
-    type: z.literal("startSavedWorkflow"),
-    runId: z.string().min(1),
-    toolCallId: z.string().min(1),
-  }),
-  amendWorkflowRunSettingsResultSchema,
+
   z.object({
     // messageId 只在 TurnStarted 后作为旁路归因补齐；Core admission ACK 不等待
     // projection commit，不能把 messageId 作为输入 accepted 的必要条件。

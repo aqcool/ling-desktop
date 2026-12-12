@@ -1,6 +1,9 @@
+import { PiModelAdapter } from "@ling/adapters/model";
+import { textStream } from "./session-execution/pi-fixture.js";
+import { SSE_HEADERS } from "./helpers/fake-provider-wire.js";
 import { describe, expect, it, vi } from "vitest";
 import { createSqliteSessionStore } from "@ling/adapters/storage";
-import { createLegacySelectionStoreFixture } from "./helpers/legacy-selection-store.js";
+import { createSelectionStoreFixture } from "./helpers/selection-store.js";
 import { ProviderRegistry } from "@ling/provider";
 import {
   createSessionId,
@@ -136,7 +139,7 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
   "真实 Protocol/App/SQLite 的未绑定冷恢复 %s",
   (clientMode) => {
     it("冷恢复时 Provider 缺席，恢复后 Bot 首条输入沿用持久选择", async () => {
-      const fixture = await createLegacySelectionStoreFixture();
+      const fixture = await createSelectionStoreFixture();
       const { store } = fixture;
       const sessionID = createSessionId("bot-cold-model-recovery");
       await store.createSession({
@@ -156,11 +159,10 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         data: complete,
       });
       const registry = new ProviderRegistry([]);
-      const generateText = vi.fn(async () => ({
-        text: "E2E_BOT_COLD_MODEL_RECOVERED",
-        finishReason: "stop" as const,
-        usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
-      }));
+      const transport = vi.fn(
+        async () =>
+          new Response(textStream("E2E_BOT_COLD_MODEL_RECOVERED"), { headers: SSE_HEADERS }),
+      );
       const apps: Awaited<ReturnType<typeof createRegistryBackedTestApp>>[] = [];
       const server = new LingProtocolAgentServer({
         cwd: process.cwd(),
@@ -171,7 +173,7 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
             env: {},
             skipUserConfig: true,
             providerRegistry: registry,
-            modelExecutor: { generateText },
+            modelAdapter: new PiModelAdapter({ transport, retry: { maxAttempts: 1 } }),
             runtimeConfig: { ...options.runtimeConfig, titleGeneration: { enabled: false } },
           });
           apps.push(app);
@@ -212,7 +214,7 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         expect(unavailable, JSON.stringify(unavailable)).toMatchObject({
           result: { status: "failed", reasonCode: "modelUnavailable" },
         });
-        expect(generateText).not.toHaveBeenCalled();
+        expect(transport).not.toHaveBeenCalled();
         expect(await store.messages({ sessionID })).toHaveLength(0);
         registry.replace(createTestProviderRegistry([identity]).listProviders(), "provider-ready");
         const response = await server.handleMessage({
@@ -242,7 +244,7 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
           },
           { timeout: 10_000 },
         );
-        expect(generateText).toHaveBeenCalledOnce();
+        expect(transport).toHaveBeenCalledOnce();
         expect(apps[0]?.runtime.getSessionModelSelection()).toEqual(complete);
         expect(
           (await store.sessionEntries({ sessionID, type: SESSION_ENTRY_MODEL_SELECTION })).at(-1)
@@ -267,17 +269,9 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         model: identity.modelId,
       },
       { stored: {}, provider: "", model: "" },
-      {
-        stored: {
-          providerId: "builtin:bigmodel-coding-plan",
-          modelId: identity.modelId,
-        },
-        provider: "account:bigmodel-individual-coding-plan",
-        model: identity.modelId,
-      },
     ])("当前选择 $stored 不被消息或恢复提示替换", async ({ stored, provider, model }) => {
-      const fixture = await createLegacySelectionStoreFixture();
-      let { store } = fixture;
+      const fixture = await createSelectionStoreFixture();
+      const { store } = fixture;
       const sessionID = createSessionId("protocol-unbound");
       const messageID = createMessageId("protocol-history");
       await store.createSession({
@@ -303,20 +297,13 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         type: "text",
         text: "Existing history",
       });
-      if ("providerId" in stored && stored.providerId?.startsWith("builtin:")) {
-        await fixture.seedLegacy(sessionID, {
-          providerId: stored.providerId,
-          modelId: stored.modelId,
-        });
-        store = fixture.store;
-      } else
-        await store.saveSessionEntry({
-          id: `${sessionID}:runtime-model-selection`,
-          sessionID,
-          type: SESSION_ENTRY_MODEL_SELECTION,
-          time: { created: 2, updated: 2 },
-          data: stored,
-        });
+      await store.saveSessionEntry({
+        id: `${sessionID}:runtime-model-selection`,
+        sessionID,
+        type: SESSION_ENTRY_MODEL_SELECTION,
+        time: { created: 2, updated: 2 },
+        data: stored,
+      });
       const apps: Awaited<ReturnType<typeof createRegistryBackedTestApp>>[] = [];
       const legacyProviderResolveRequests: unknown[] = [];
       const server = new LingProtocolAgentServer({
@@ -393,14 +380,10 @@ describe.each(["desktop-continuous", "web-remote-replayable"] as const)(
         expect(snapshot.settings.model.current).toBeUndefined();
         expect(snapshot.settings.model.lastUsed).toBeUndefined();
         expect(JSON.stringify(snapshot.messages)).toContain("Existing history");
-        const expectedStored =
-          "providerId" in stored && stored.providerId?.startsWith("builtin:")
-            ? { ...stored, providerId: provider }
-            : stored;
         expect(
           (await store.sessionEntries({ sessionID, type: SESSION_ENTRY_MODEL_SELECTION })).at(-1)
             ?.data,
-        ).toEqual(expectedStored);
+        ).toEqual(stored);
         const forked = await server.handleMessage({
           id: "fork-unbound",
           method: lingProtocolMethods.sessionFork,

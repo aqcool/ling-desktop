@@ -45,7 +45,7 @@ function createHarness(
     resolveWorkspace: options.resolveWorkspace ?? entrypointResolveWorkspace("/fallback"),
   });
   const sentWorkspace = (call: number) =>
-    (requestClient.mock.calls[call]?.[1] as { workspace: Record<string, string> }).workspace;
+    (requestClient.mock.calls[call]?.[1] as { workspace: Record<string, string> })?.workspace;
   return { port, requestClient, sentWorkspace };
 }
 

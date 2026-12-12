@@ -8,7 +8,6 @@ export {
 } from "./reasoning-history-normalization.js";
 export * from "./model.js";
 export * from "./retry-policy.js";
-export * from "./workflow-model-failure-policy.js";
 
 export { createProviderEndpointRoutingPort } from "./endpoint-routing-edition/index.js";
 export type { ProviderEndpointRoutingFactoryOptions } from "./provider-endpoint-routing-options.js";

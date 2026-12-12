@@ -6,7 +6,7 @@ import type {
   SessionGoal,
   TraceContext,
 } from "../deps.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 
 interface VerificationEntryPayload {
   anchorAssistantMessageId?: string;
@@ -19,7 +19,7 @@ interface VerificationEntryPayload {
  * resolver 会用 projection candidate 补 productTurnId，禁止 core 复制 `~qN` 算法。
  */
 export async function persistStableForkCompletionBoundary(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   input: {
     boundaryMessageId: MessageId;
     startMessageId: MessageId;
@@ -104,7 +104,7 @@ function stableGoalSnapshot(target: SessionGoal): SessionGoal {
 }
 
 async function verificationEntryIdsAtBoundary(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   target: SessionGoal,
   prefixMessageIds: ReadonlySet<string>,
 ): Promise<string[]> {

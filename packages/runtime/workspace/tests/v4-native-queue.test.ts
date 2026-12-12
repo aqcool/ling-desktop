@@ -3,7 +3,7 @@
 // sendQueuedNow 的「reserve → stop barrier → start/promote → remove」编排语义保真。
 // fake 风格参照 tests/v4-native-commands.test.ts（fake host/app，不经旧协议代码）。
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SessionEventType, type SessionEvent } from "@ling/contracts";
+import { SessionEventType } from "@ling/contracts";
 import type { CommandEnvelope, QueueItem } from "@ling/shared/ling-protocol-v4";
 import { V4CommandExecutor } from "../src/ling-protocol-v4/commands/executor.js";
 import {
@@ -159,7 +159,7 @@ function makeHost(
   const legacyMutations: string[] = [];
   return {
     getRecord: (id) => (id === "s1" ? record : undefined),
-    afterLegacyStateMutation: async (_r, reason) => {
+    onSessionMutation: async (_r, reason) => {
       legacyMutations.push(reason);
     },
     waitForProjectionEventCommit: async () => {},
@@ -194,58 +194,6 @@ async function flushDetachedWork() {
   await Promise.resolve();
   await Promise.resolve();
   await new Promise((resolve) => setTimeout(resolve, 0));
-}
-
-function workspaceHookReviewRequestedEvent(input: {
-  id: string;
-  interactionId: string;
-}): SessionEvent {
-  return {
-    id: input.id,
-    type: SessionEventType.WorkspaceHookReviewRequested,
-    payload: {
-      request: {
-        kind: "workspaceHookReview",
-        reviewFlowId: "review-flow-queue",
-        generation: 1,
-        interactionId: input.interactionId,
-        sessionId: "s1",
-        taskId: "task-queue",
-        runId: "run-queue",
-        workspaceIdentity: "/w",
-        workspaceLabel: "w",
-        bundleDigest: "a".repeat(64),
-        createdAt: Date.now(),
-        deadlineAt: Date.now() + 10 * 60_000,
-        sourceFiles: [
-          {
-            path: "/w/.ling/config.json",
-            displayPath: ".ling/config.json",
-            editable: true,
-          },
-        ],
-        summary: { eventCount: 1, hookCount: 1, pendingCount: 1 },
-        items: [
-          {
-            reviewItemId: "review-item-queue",
-            event: "PreToolUse",
-            matcher: "*",
-            type: "process",
-            displayName: "echo hello",
-            displayCommand: "echo hello",
-            sourcePath: "/w/.ling/config.json",
-            resolvedTimeoutMs: 1_000,
-            resolvedMaxOutputBytes: 1_024,
-            executionMode: "foreground",
-            configuredEnabled: true,
-            editable: true,
-            trustState: "pending_trust",
-          },
-        ],
-        warningCode: "workspace_hooks_execute_code",
-      },
-    },
-  } as unknown as SessionEvent;
 }
 
 afterEach(() => {
@@ -420,12 +368,12 @@ describe("v4 原生 queue 单项命令", () => {
   it("releaseQueueItemEdit：解锁后重评自动续跑；无锁返回 noop", async () => {
     const app = makeApp();
     const record = makeRecord({ app });
-    const afterLegacyStateMutation = vi.fn().mockResolvedValue(undefined);
-    await new V4CommandExecutor(makeHost(record, { afterLegacyStateMutation })).execute(
+    const onSessionMutation = vi.fn().mockResolvedValue(undefined);
+    await new V4CommandExecutor(makeHost(record, { onSessionMutation })).execute(
       envelope("releaseQueueItemEdit", { queueItemId: "q-1" }),
     );
     expect(app.releaseQueueItemEdit).toHaveBeenCalledWith("q-1");
-    expect(afterLegacyStateMutation).toHaveBeenCalledWith(record, "queue_edit_lock_released");
+    expect(onSessionMutation).toHaveBeenCalledWith(record, "queue_edit_lock_released");
     const unlocked = makeApp({ releaseQueueItemEdit: vi.fn().mockResolvedValue(false) });
     await expect(
       new V4CommandExecutor(makeHost(makeRecord({ app: unlocked }))).execute(

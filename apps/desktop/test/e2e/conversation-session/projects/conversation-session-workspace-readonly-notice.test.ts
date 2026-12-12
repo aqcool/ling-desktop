@@ -1,3 +1,4 @@
+import { seedPiUserMessage } from "#e2e/helpers/pi-history";
 import { DatabaseSync } from "node:sqlite";
 import { mkdir, rename, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -12,8 +13,7 @@ const HISTORY_ID = "sess_e2e_readonly_notice_history";
 const HISTORY_BODY = "E2E_READONLY_NOTICE_HISTORY_BODY";
 const NOTICE = '[data-testid="v4-workspace-readonly-notice"]';
 const COPY = {
-  "zh-CN":
-    "工作区目录不存在或无法访问，当前仅可查看历史记录。恢复该目录后重启 Ling 即可继续使用。",
+  "zh-CN": "工作区目录不存在或无法访问，当前仅可查看历史记录。恢复该目录后重启 Ling 即可继续使用。",
   "en-US":
     "The workspace directory does not exist or cannot be accessed. You can only view history for now. Restore the directory and restart Ling to continue.",
 };
@@ -195,12 +195,12 @@ async function emulateViewport(width?: number) {
   }
 }
 
-function seedHistory(workspacePath: string) {
+async function seedHistory(workspacePath: string) {
   // 只写 runner 的隔离 HOME；复用真实 Host/CLI 两库数据合同，不 mock 消息或目录状态。
   const home = process.env.LING_E2E_HOME_DIR;
   if (!home || !DEFAULT_WORKSPACE.startsWith(home)) throw new Error("isolated HOME required");
   const app = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
-  const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
+  const cli = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"));
   try {
     const projectId = app
       .prepare("SELECT project_id FROM project_roots WHERE root_path=? LIMIT 1")
@@ -220,29 +220,12 @@ function seedHistory(workspacePath: string) {
         now,
         now,
       );
-    cli
-      .prepare(
-        "INSERT INTO message(id,session_id,time_created,time_updated,data,sequence) VALUES(?,?,?,?,?,0)",
-      )
-      .run(
-        `${HISTORY_ID}_message`,
-        HISTORY_ID,
-        now,
-        now,
-        JSON.stringify({ role: "user", time: { created: now }, agent: "build" }),
-      );
-    cli
-      .prepare(
-        "INSERT INTO part(id,message_id,session_id,time_created,time_updated,data,sequence) VALUES(?,?,?,?,?,?,0)",
-      )
-      .run(
-        `${HISTORY_ID}_part`,
-        `${HISTORY_ID}_message`,
-        HISTORY_ID,
-        now,
-        now,
-        JSON.stringify({ type: "text", text: HISTORY_BODY }),
-      );
+    await seedPiUserMessage(
+      join(home, ".ling/cli/db/catalog.sqlite"),
+      HISTORY_ID,
+      now,
+      HISTORY_BODY,
+    );
     app
       .prepare(
         "INSERT INTO tasks(workspace_key,workspace_path,task_id,title,provider,mode,created_at,updated_at,host_id,root_path,project_id,cli_title,cli_title_source,cli_created_at,cli_updated_at,cli_last_outcome,cli_deleted,meta_json) VALUES(?,?,?,?,'glm','default',?,?,'local',?,?,?,'custom',?,?,'completed',0,?)",

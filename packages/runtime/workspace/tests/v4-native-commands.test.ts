@@ -12,7 +12,7 @@ import { createInputFacade } from "../src/app/input-facade.js";
 import type { SendInputOptions } from "../src/app/types.js";
 import { V4CommandExecutor } from "../src/ling-protocol-v4/commands/executor.js";
 import { V4PromptRejectedError } from "../src/ling-protocol-v4/commands/prompt-turn.js";
-import { V4InputAdmissionRejectedError } from "../src/ling-protocol-v4/commands/input-admission.js";
+
 import type {
   V4CommandCoreHost,
   V4SessionRecordView,
@@ -79,7 +79,7 @@ function makeHost(
   const legacyMutations: string[] = [];
   return {
     getRecord: (id) => (id === "s1" ? record : undefined),
-    afterLegacyStateMutation: async (_r, reason) => {
+    onSessionMutation: async (_r, reason) => {
       legacyMutations.push(reason);
     },
     waitForProjectionEventCommit: async () => {},
@@ -214,53 +214,6 @@ function workspaceHookReviewRequestedEvent(input: {
       request: workspaceHookReviewRequest(input),
     },
   } as unknown as SessionEvent;
-}
-
-function workspaceHookReviewSettledEvent(input: {
-  id: string;
-  interactionId: string;
-  sequenceNumber?: number;
-}): SessionEvent {
-  return {
-    id: input.id,
-    sequenceNumber: input.sequenceNumber ?? 2,
-    timestamp: new Date("2026-08-07T00:00:01.000Z"),
-    type: SessionEventType.WorkspaceHookReviewSettled,
-    payload: {
-      interactionId: input.interactionId,
-      state: "resolved",
-    },
-  } as unknown as SessionEvent;
-}
-
-function turnStartedEvent(id = "event-turn-started"): SessionEvent {
-  return {
-    id,
-    type: SessionEventType.TurnStarted,
-    payload: { inputId: "cmd-1", messageId: `msg-${id}` },
-  } as unknown as SessionEvent;
-}
-
-function makeAbortablePendingPromptApp() {
-  let options: PromptSendInputOptions | undefined;
-  const app = makeApp({
-    sendInput: vi.fn().mockImplementation(
-      (_input: unknown, nextOptions: PromptSendInputOptions) =>
-        new Promise<Record<string, never>>((_resolve, reject) => {
-          options = nextOptions;
-          const rejectOnAbort = () => reject(nextOptions.abortSignal.reason);
-          if (nextOptions.abortSignal.aborted) rejectOnAbort();
-          else nextOptions.abortSignal.addEventListener("abort", rejectOnAbort, { once: true });
-        }),
-    ),
-  });
-  return {
-    app,
-    getOptions: () => {
-      if (!options) throw new Error("sendInput options have not been captured");
-      return options;
-    },
-  };
 }
 
 describe("v4 原生 sendText", () => {
@@ -739,7 +692,7 @@ describe("v4 原生 sendText", () => {
     });
     const record = makeRecord({ app });
     const host = makeHost(record, {
-      afterLegacyStateMutation: vi.fn().mockImplementation(async () => {
+      onSessionMutation: vi.fn().mockImplementation(async () => {
         order.push(`ready:${currentModel}`);
       }),
     });
@@ -1807,7 +1760,7 @@ describe("v4 原生 sendText：held choice 裁决（catalog B06/B07）", () => {
         calls.push("clear");
         return 2;
       }),
-      sendInput: vi.fn().mockImplementation(async (_input, options) => {
+      sendInput: vi.fn().mockImplementation(async (_input, _options) => {
         calls.push("send");
         return {
           completion: Promise.resolve({}),
@@ -1838,7 +1791,7 @@ describe("v4 原生 sendText：held choice 裁决（catalog B06/B07）", () => {
         releaseForegroundPromotionLease: vi.fn().mockReturnValue(true),
         stopActiveForegroundExecution: vi.fn().mockReturnValue({ kind: "idle" }),
       },
-      sendInput: vi.fn().mockImplementation(async (_input, options) => {
+      sendInput: vi.fn().mockImplementation(async (_input, _options) => {
         calls.push("send");
         return {
           completion: Promise.resolve({}),

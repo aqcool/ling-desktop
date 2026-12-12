@@ -18,7 +18,7 @@ import type {
 } from "../deps.js";
 import { prepareRuntimeProviderRequest, throwIfTurnAborted } from "../helpers/index.js";
 import { projectMessagesForModelMediaPolicy } from "../helpers/media-budget.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { isRuntimeAttachmentEntry, type RuntimeMessageEntry } from "../../agent/message-history.js";
 import { createRefreshRuntimeHeadersBeforeModelAttempt } from "./model-runtime-headers.js";
 import { createRuntimeModel } from "./runtime-model.js";
@@ -38,7 +38,7 @@ const START_PLAN_TARGET_VERIFIER_RETRY_PROVIDER_IDS = new Set([
 ]);
 
 export async function verifyActiveTargetCompletionForContinuation(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: {
     abortSignal?: AbortSignal;
     target: SessionGoal;
@@ -88,7 +88,7 @@ export async function verifyActiveTargetCompletionForContinuation(
 }
 
 async function verifyTargetCompletion(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: {
     abortSignal?: AbortSignal;
     events: SessionEvent[];
@@ -294,7 +294,7 @@ async function verifyTargetCompletion(
 }
 
 function targetCompletionVerificationAnchor(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   traceContext: TraceContext,
 ): { anchorAssistantMessageId?: string; anchorTurnId?: string } {
   const anchorAssistantMessageId = this.latestAssistantMessageId;
@@ -306,7 +306,7 @@ function targetCompletionVerificationAnchor(
 }
 
 async function generateTargetCompletionVerificationText(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: {
     abortSignal?: AbortSignal;
     events: SessionEvent[];
@@ -377,7 +377,7 @@ function isTargetVerifierStartPlanBusyFailure(error: unknown, providerId: string
 }
 
 async function getNextTargetCompletionVerificationIteration(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   targetId: string,
 ): Promise<number> {
   const projection = await this.rebuildProjection();

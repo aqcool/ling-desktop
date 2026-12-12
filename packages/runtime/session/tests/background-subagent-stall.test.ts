@@ -23,7 +23,7 @@ import {
   InMemoryRuntimeTaskRegistry,
   type RuntimeTaskSnapshot,
 } from "../src/runtime-task/registry.js";
-import { createExploreSubagentPort } from "../src/subagent/runner.js";
+import { createSubagentPort } from "../src/subagent/runner.js";
 import { MessageHistoryImpl } from "../src/agent/message-history.js";
 import {
   persistBackgroundTaskNotificationBatch,
@@ -240,7 +240,7 @@ describe("background subagent stall reminders", () => {
     let releaseChild: () => void = () => {};
     let childSignal: AbortSignal | undefined;
     let reportActivity: (() => void) | undefined;
-    const port = createExploreSubagentPort({
+    const port = createSubagentPort({
       autoBackgroundMs: 1,
       inactivityTimeoutMs: 20,
       createAgentId: () => "agent_rearm",
@@ -248,7 +248,7 @@ describe("background subagent stall reminders", () => {
       enqueueParentTaskNotification: (notification) => {
         notifications.push(notification);
       },
-      runExploreAgent: async (request, runOptions) => {
+      runSubagent: async (request, runOptions) => {
         childSignal = runOptions?.signal;
         reportActivity = request.reportActivity;
         await request.onSessionReady?.();
@@ -752,13 +752,13 @@ describe("background subagent stall reminders", () => {
       let releaseChild: () => void = () => {};
       const sessionId = createSessionId("stall-execution-id");
       const turnId = createTurnId("stall-execution-id-turn");
-      const port = createExploreSubagentPort({
+      const port = createSubagentPort({
         autoBackgroundMs: 1,
         createAgentId: () => "agent_exec",
         emitParentEvent: async () => {},
         enqueueParentTaskNotification: () => {},
         runtimeTaskRegistry: registry,
-        runExploreAgent: async (request) => {
+        runSubagent: async (request) => {
           childExecutionId = request.executionId;
           await request.onSessionReady?.();
           await new Promise<void>((resolve) => {

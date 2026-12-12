@@ -19,10 +19,7 @@ import {
   type SessionId,
 } from "@ling/contracts";
 import { createTurnFailureError } from "../src/runtime/helpers/turn-errors.js";
-import {
-  createExploreSubagentPort,
-  type ExploreSubagentPortOptions,
-} from "../src/subagent/runner.js";
+import { createSubagentPort, type SubagentPortOptions } from "../src/subagent/runner.js";
 import { createErrorResult } from "../src/tool/executor/errors.js";
 import { agentToolEntry } from "../src/tool/handlers/agent.js";
 import { createRecordingSubagentSessionStore } from "./subagent-test-store.js";
@@ -115,17 +112,17 @@ function childTodoStep(text: string, id: string) {
 
 const FAILED_AGENT_TOOL_CALL = { id: "call_failed_agent", input: {}, name: "Agent" };
 
-// 端口级场景：桩掉 runExploreAgent，直接驱动 runner 的失败分支。
+// 端口级场景：桩掉 runSubagent，直接驱动 runner 的失败分支。
 async function runPortChild(
   agentId: string,
-  runExploreAgent: ExploreSubagentPortOptions["runExploreAgent"],
-  options: Partial<ExploreSubagentPortOptions> = {},
+  runSubagent: SubagentPortOptions["runSubagent"],
+  options: Partial<SubagentPortOptions> = {},
 ) {
-  const port = createExploreSubagentPort({
+  const port = createSubagentPort({
     createAgentId: () => agentId,
     outputRootDir: await mkdtemp(join(tmpdir(), "ling-subagent-sync-failure-")),
     async emitParentEvent() {},
-    runExploreAgent,
+    runSubagent,
     ...options,
   });
   const sessionId = createSessionId(`parent_${agentId}`);
@@ -246,7 +243,7 @@ describe("sync subagent failure hand-back", () => {
     // 回归评审 P1：曾复制错误再挂数据，Node 的 stack accessor 在复制品上读到 undefined。
     const providerError = Object.assign(new Error(PROVIDER_FAILURE), {
       code: "model_rate_limited",
-      name: "AiSdkModelAdapterError",
+      name: "PiModelAdapterError",
     });
     const turnError = createTurnFailureError(providerError, undefined, "Turn execution failed");
     const originalStack = turnError.stack;

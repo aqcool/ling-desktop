@@ -24,7 +24,7 @@ import {
   isTurnCancellationError,
 } from "../helpers/index.js";
 import type { CompactTimelineContext } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import type { RuntimeMessageEntry } from "../../agent/message-history.js";
 import {
   buildRuntimeReminderMessage,
@@ -33,7 +33,7 @@ import {
 } from "./runtime-reminder-persistence.js";
 
 export function buildCompactTimelinePayload(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   timeline: CompactTimelineContext,
   update: {
     attempt?: number;
@@ -82,7 +82,7 @@ export function buildCompactTimelinePayload(
 }
 
 export async function persistCompactTimeline(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   payload: CompactTimelinePayload,
   traceContext: TraceContext,
 ): Promise<void> {
@@ -94,7 +94,7 @@ export async function persistCompactTimeline(
     messageID: payload.messageId,
     partID: compactTimelinePartId(payload),
     // Pi 超窗重试会撤掉失败回复，压缩横线随原生摘要分叉，不能继承失败回复的 ID。
-    ...(this.runDesktopSession ? { parentID: payload.summaryMessageId ?? payload.messageId } : {}),
+    parentID: payload.summaryMessageId ?? payload.messageId,
     created,
     completed: payload.endedAt,
     finish: payload.status,
@@ -159,7 +159,7 @@ function compactTimelinePartId(payload: CompactTimelinePayload): PartId {
 }
 
 export async function finishCompactTimelineFailure(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: {
     abortSignal?: AbortSignal;
     attempt?: number;
@@ -199,7 +199,7 @@ export async function finishCompactTimelineFailure(
 }
 
 export async function recoverInterruptedCompactTimelines(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   messages: MessageWithParts[],
   traceContext: TraceContext,
 ): Promise<number> {
@@ -288,7 +288,7 @@ function isRecoverableRunningCompactTimelineStatus(
 }
 
 export async function persistCompactSummary(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   messageID: MessageId,
   content: string,
   summary: string,
@@ -400,7 +400,7 @@ export async function persistCompactSummary(
 }
 
 function buildReminderRecords(
-  runtime: AgentRuntimeInternal,
+  runtime: SessionContext,
   entries: readonly RuntimeMessageEntry[] | undefined,
   options: { created: number; model?: Model },
 ): MessageWithParts[] {

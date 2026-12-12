@@ -23,14 +23,9 @@ import {
   projectMessagesForMediaBudget,
   readRawFinishReason,
 } from "../helpers/index.js";
-import type {
-  DesktopPiStream,
-  Model,
-  ModelRequest,
-  ModelInvocationContext,
-} from "@ling/contracts";
+import type { DesktopPiStream, Model, ModelRequest, ModelInvocationContext } from "@ling/contracts";
 import type { RunModelTextRequestOptions, RuntimeModelTextResult } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
+import type { SessionContext } from "../internal.js";
 import { modelRequestTokenLimitLogContext } from "./model-token-limits.js";
 import { createModelStreamingEventQueue } from "./model-streaming-event-queue.js";
 import {
@@ -61,21 +56,12 @@ function hasToolInputLineBreak(value: string): boolean {
   );
 }
 
-export async function runModelTextRequest(
-  this: AgentRuntimeInternal,
-  options: RunModelTextRequestOptions,
-): Promise<RuntimeModelTextResult> {
-  if (this.runDesktopSession) throw new Error("Desktop model execution must be driven by Pi");
-  return projectModelResponse.call(this, options);
-}
-
 export function projectedStream(
   model: Model,
   request: ModelRequest,
   context: ModelInvocationContext,
-  piStream?: DesktopPiStream,
+  piStream: DesktopPiStream,
 ) {
-  if (!piStream) return runWithModelInvocationContext(context, () => model.streamText(request));
   // 只在绑定连接时读取本轮准入与账号上下文，Pi 的异步流不携带旧执行器的调用作用域。
   const prepare = model.prepareNative;
   if (!prepare) throw new Error("Desktop model transport unavailable");
@@ -84,7 +70,7 @@ export function projectedStream(
 }
 
 export async function projectModelMedia(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: Pick<
     RunModelTextRequestOptions,
     "messages" | "model" | "traceContext" | "latestRealUserMessageIndex"
@@ -123,18 +109,16 @@ export async function projectModelMedia(
 }
 
 export async function projectModelResponse(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   options: RunModelTextRequestOptions,
-  piStream?: DesktopPiStream,
+  piStream: DesktopPiStream,
 ): Promise<RuntimeModelTextResult> {
   const model = options.model;
   const executionModelSelection = {
     providerId: model.providerId,
     modelId: model.modelId,
   };
-  const projectedOptions = piStream
-    ? options
-    : { ...options, messages: await projectModelMedia.call(this, options) };
+  const projectedOptions = options;
   // 正常请求传递模型级 effective 预算，Compact 传递 min(effective, 20K) 的 summary
   // 任务预算；adapter 只做 provider 兼容映射，不再施加独立 global cap。
   using statusSink = this.createModelStatusSink(
@@ -158,12 +142,7 @@ export async function projectModelResponse(
       // operation/actor；元数据一旦改名或缺失，就会误记为 tool_internal_model_call。
       // Runtime 已经拥有原始执行语义，应在请求边界直接声明，旧映射只作兼容兜底。
       actorKind:
-        this.config.taskType === "subagent_child"
-          ? ("subagent" as const)
-          : this.config.taskType === "workflow_child" ||
-              this.config.taskType === "nested_workflow_child"
-            ? ("workflow_child" as const)
-            : ("main" as const),
+        this.config.taskType === "subagent_child" ? ("subagent" as const) : ("main" as const),
       operation: "agent_step" as const,
       operationId: projectedOptions.traceContext.spanId,
       ...(projectedOptions.streamRecovery
@@ -214,24 +193,6 @@ export async function projectModelResponse(
     model,
     breakdown: contextUsageSnapshot.composition,
   });
-
-  if (!piStream && !this.shouldStreamModelText()) {
-    const result = await runWithModelInvocationContext(modelInvocationContext, () =>
-      model.generateText(modelRequest),
-    );
-    const normalizedToolCalls = normalizeModelToolCallsForRuntime(result.toolCalls, {
-      logger: this.logger,
-      model: executionModelSelection,
-      source: "generateText",
-      traceContext: projectedOptions.traceContext,
-    });
-    recordRequestContextCompositionUsage(this, contextUsageSnapshot.composition, result.usage);
-    return {
-      ...result,
-      ...(contextUsageBreakdown.length > 0 ? { contextUsageBreakdown } : {}),
-      toolCalls: normalizedToolCalls,
-    };
-  }
 
   // blockIndex 是一次响应里所有块（reasoning、text、tool）共用的到达序号，服务端工具分轮时不重置。
   // 不用 provider 事件里的 id：tool_use 事件的 id 是调用 id，不是块位置。
@@ -702,7 +663,7 @@ export async function projectModelResponse(
     });
   }
 
-  // 流在只发出 start/prelude 后以 finishReason=unknown 结束时，会被记到 turn-model-step
+  // 流在只发出 start/prelude 后以 finishReason=unknown 结束时，会被记到会话投影
   // 的 suspicious empty。这里在返回 result 前再扫一遍 providerMetadata/空 completion。
   if (
     !contextExceeded &&

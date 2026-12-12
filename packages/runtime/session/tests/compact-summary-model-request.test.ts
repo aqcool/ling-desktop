@@ -148,35 +148,15 @@ describe("runCompactSummaryModelRequest", () => {
     expect(generateText).not.toHaveBeenCalled();
   });
 
-  it("falls back to non-stream generation after a terminal pre-event stream failure", async () => {
+  it("rejects without a second request after a terminal pre-event stream failure", async () => {
     const streamError = new Error("stream transport unavailable");
-    const { logger, warn } = createCapturingLogger();
-    const { generateContexts, modelExecutor, generateText, streamContexts, streamText } =
-      createScriptedModelExecutor({ streamError });
+    const { logger } = createCapturingLogger();
+    const { modelExecutor, generateText } = createScriptedModelExecutor({ streamError });
     const { request } = createRequest();
-
-    const result = await runCompactSummaryModelRequest({
-      logger,
-      modelExecutor,
-      request,
-    });
-
-    expect(result).toEqual(DEFAULT_RESULT);
-    expect(streamText).toHaveBeenCalledWith(expectedModelRequest(request));
-    expect(generateText).toHaveBeenCalledTimes(1);
-    expect(generateText).toHaveBeenCalledWith(expectedModelRequest(request));
-    expect(streamContexts[0]?.modelCall?.logicalCallId).toBeTruthy();
-    expect(generateContexts[0]?.modelCall).toMatchObject({
-      callCause: "fallback_replacement",
-      previousLogicalCallId: streamContexts[0]?.modelCall?.logicalCallId,
-    });
-    expect(warn).toHaveBeenCalledWith(
-      "Compact summary stream failed; falling back to non-streaming",
-      expect.objectContaining({
-        event: "compact.summary.stream_to_non_stream_fallback",
-        observedPartialOutput: false,
-      }),
+    await expect(runCompactSummaryModelRequest({ logger, modelExecutor, request })).rejects.toBe(
+      streamError,
     );
+    expect(generateText).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -198,7 +178,7 @@ describe("runCompactSummaryModelRequest", () => {
     expect(generateText).not.toHaveBeenCalled();
   });
 
-  it("keeps the HTTP 404 stream request setup fallback", async () => {
+  it("propagates HTTP 404 during stream setup", async () => {
     const streamError = Object.assign(new Error("HTTP 404"), {
       code: ModelErrorCode.ModelNotFound,
       context: {
@@ -210,11 +190,10 @@ describe("runCompactSummaryModelRequest", () => {
     const { logger } = createCapturingLogger();
     const { modelExecutor, generateText } = createScriptedModelExecutor({ streamError });
     const { request } = createRequest();
-
-    await expect(
-      runCompactSummaryModelRequest({ logger, modelExecutor, request }),
-    ).resolves.toEqual(DEFAULT_RESULT);
-    expect(generateText).toHaveBeenCalledTimes(1);
+    await expect(runCompactSummaryModelRequest({ logger, modelExecutor, request })).rejects.toBe(
+      streamError,
+    );
+    expect(generateText).not.toHaveBeenCalled();
   });
 
   it("does not treat a logical setup status 404 as a real HTTP 404", async () => {
@@ -232,7 +211,7 @@ describe("runCompactSummaryModelRequest", () => {
     expect(generateText).not.toHaveBeenCalled();
   });
 
-  it("falls back for a pre-commit SSE body error even when its logical status is 500", async () => {
+  it("rejects for a pre-commit SSE body error even when its logical status is 500", async () => {
     const streamError = Object.assign(new Error("SSE api_error"), {
       code: ModelErrorCode.ModelRequestFailed,
       context: { statusCode: 500, streamFailurePhase: "response_body" },
@@ -240,14 +219,13 @@ describe("runCompactSummaryModelRequest", () => {
     const { logger } = createCapturingLogger();
     const { modelExecutor, generateText } = createScriptedModelExecutor({ streamError });
     const { request } = createRequest();
-
-    await expect(
-      runCompactSummaryModelRequest({ logger, modelExecutor, request }),
-    ).resolves.toEqual(DEFAULT_RESULT);
-    expect(generateText).toHaveBeenCalledTimes(1);
+    await expect(runCompactSummaryModelRequest({ logger, modelExecutor, request })).rejects.toBe(
+      streamError,
+    );
+    expect(generateText).not.toHaveBeenCalled();
   });
 
-  it("discards in-flight deltas and falls back before a content block ends", async () => {
+  it("discards in-flight deltas and rejects before a content block ends", async () => {
     const { logger } = createCapturingLogger();
     const { modelExecutor, generateText } = createScriptedModelExecutor({
       streamError: new Error("stream reset after delta"),
@@ -260,35 +238,25 @@ describe("runCompactSummaryModelRequest", () => {
       ],
     });
     const { request } = createRequest();
-
-    const result = await runCompactSummaryModelRequest({
-      logger,
-      modelExecutor,
-      request,
-    });
-
-    expect(result.text).toBe("fallback summary");
-    expect(generateText).toHaveBeenCalledTimes(1);
+    await expect(
+      runCompactSummaryModelRequest({ logger, modelExecutor, request }),
+    ).rejects.toThrow();
+    expect(generateText).not.toHaveBeenCalled();
   });
 
-  it("falls back when a stream ends without a finish event and without a committed block", async () => {
+  it("rejects when a stream ends without a finish event and without a committed block", async () => {
     const { logger } = createCapturingLogger();
     const { modelExecutor, generateText } = createScriptedModelExecutor({
       streamEvents: [{ type: "start" }],
     });
     const { request } = createRequest();
-
-    const result = await runCompactSummaryModelRequest({
-      logger,
-      modelExecutor,
-      request,
-    });
-
-    expect(result).toEqual(DEFAULT_RESULT);
-    expect(generateText).toHaveBeenCalledTimes(1);
+    await expect(
+      runCompactSummaryModelRequest({ logger, modelExecutor, request }),
+    ).rejects.toThrow();
+    expect(generateText).not.toHaveBeenCalled();
   });
 
-  it("falls back after finish when the iterator tail fails without a committed block", async () => {
+  it("rejects after finish when the iterator tail fails without a committed block", async () => {
     const tailError = Object.assign(new Error("stream reset after finish"), {
       code: "ECONNRESET",
     });
@@ -304,15 +272,13 @@ describe("runCompactSummaryModelRequest", () => {
       ],
     });
     const { request } = createRequest();
-
-    const result = await runCompactSummaryModelRequest({ logger, modelExecutor, request });
-
-    expect(result).toEqual(DEFAULT_RESULT);
-    expect(generateText).toHaveBeenCalledTimes(1);
-    expect(generateText).toHaveBeenCalledWith(expectedModelRequest(request));
+    await expect(runCompactSummaryModelRequest({ logger, modelExecutor, request })).rejects.toBe(
+      tailError,
+    );
+    expect(generateText).not.toHaveBeenCalled();
   });
 
-  it("falls back after finish-tail failure when tool input never ended", async () => {
+  it("rejects after finish-tail failure when tool input never ended", async () => {
     const tailError = Object.assign(new Error("stream reset after unfinished tool input"), {
       code: "ECONNRESET",
     });
@@ -330,12 +296,10 @@ describe("runCompactSummaryModelRequest", () => {
       ],
     });
     const { request } = createRequest();
-
-    const result = await runCompactSummaryModelRequest({ logger, modelExecutor, request });
-
-    expect(result).toEqual(DEFAULT_RESULT);
-    expect(generateText).toHaveBeenCalledTimes(1);
-    expect(generateText).toHaveBeenCalledWith(expectedModelRequest(request));
+    await expect(runCompactSummaryModelRequest({ logger, modelExecutor, request })).rejects.toBe(
+      tailError,
+    );
+    expect(generateText).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -458,7 +422,7 @@ describe("runCompactSummaryModelRequest", () => {
     expect(generateText).not.toHaveBeenCalled();
   });
 
-  it("falls back when a provider response ends without a block or stop reason", async () => {
+  it("rejects when a provider response ends without a block or stop reason", async () => {
     const { logger } = createCapturingLogger();
     const { modelExecutor, generateText } = createScriptedModelExecutor({
       streamEvents: [
@@ -472,11 +436,10 @@ describe("runCompactSummaryModelRequest", () => {
       ],
     });
     const { request } = createRequest();
-
-    const result = await runCompactSummaryModelRequest({ logger, modelExecutor, request });
-
-    expect(result).toEqual(DEFAULT_RESULT);
-    expect(generateText).toHaveBeenCalledTimes(1);
+    await expect(
+      runCompactSummaryModelRequest({ logger, modelExecutor, request }),
+    ).rejects.toThrow();
+    expect(generateText).not.toHaveBeenCalled();
   });
 
   it("accepts a provider stop reason without a committed block", async () => {
@@ -501,7 +464,7 @@ describe("runCompactSummaryModelRequest", () => {
     expect(generateText).not.toHaveBeenCalled();
   });
 
-  it("falls back when a later provider delta clears the stop reason", async () => {
+  it("rejects when a later provider delta clears the stop reason", async () => {
     const { logger } = createCapturingLogger();
     const { modelExecutor, generateText } = createScriptedModelExecutor({
       streamEvents: [
@@ -516,14 +479,13 @@ describe("runCompactSummaryModelRequest", () => {
       ],
     });
     const { request } = createRequest();
-
-    const result = await runCompactSummaryModelRequest({ logger, modelExecutor, request });
-
-    expect(result).toEqual(DEFAULT_RESULT);
-    expect(generateText).toHaveBeenCalledTimes(1);
+    await expect(
+      runCompactSummaryModelRequest({ logger, modelExecutor, request }),
+    ).rejects.toThrow();
+    expect(generateText).not.toHaveBeenCalled();
   });
 
-  it("falls back for a provider content block that precedes response start", async () => {
+  it("rejects for a provider content block that precedes response start", async () => {
     const { logger } = createCapturingLogger();
     const { modelExecutor, generateText } = createScriptedModelExecutor({
       streamEvents: [
@@ -546,14 +508,13 @@ describe("runCompactSummaryModelRequest", () => {
       ],
     });
     const { request } = createRequest();
-
-    const result = await runCompactSummaryModelRequest({ logger, modelExecutor, request });
-
-    expect(result).toEqual(DEFAULT_RESULT);
-    expect(generateText).toHaveBeenCalledTimes(1);
+    await expect(
+      runCompactSummaryModelRequest({ logger, modelExecutor, request }),
+    ).rejects.toThrow();
+    expect(generateText).not.toHaveBeenCalled();
   });
 
-  it("falls back when a provider block stop has no matching block start", async () => {
+  it("rejects when a provider block stop has no matching block start", async () => {
     const { logger } = createCapturingLogger();
     const { modelExecutor, generateText } = createScriptedModelExecutor({
       streamEvents: [
@@ -568,11 +529,10 @@ describe("runCompactSummaryModelRequest", () => {
       ],
     });
     const { request } = createRequest();
-
-    const result = await runCompactSummaryModelRequest({ logger, modelExecutor, request });
-
-    expect(result).toEqual(DEFAULT_RESULT);
-    expect(generateText).toHaveBeenCalledTimes(1);
+    await expect(
+      runCompactSummaryModelRequest({ logger, modelExecutor, request }),
+    ).rejects.toThrow();
+    expect(generateText).not.toHaveBeenCalled();
   });
 
   it("keeps started block indexes across repeated and multiple provider stops", async () => {
@@ -657,7 +617,7 @@ describe("runCompactSummaryModelRequest", () => {
     ["tool_use", "text_delta"],
     ["text", "signature_delta"],
     ["text", "thinking_delta"],
-  ])("falls back for provider %s blocks with mismatched %s", async (blockType, deltaType) => {
+  ])("rejects for provider %s blocks with mismatched %s", async (blockType, deltaType) => {
     const { logger } = createCapturingLogger();
     const { modelExecutor, generateText } = createScriptedModelExecutor({
       streamEvents: [
@@ -687,14 +647,13 @@ describe("runCompactSummaryModelRequest", () => {
       ],
     });
     const { request } = createRequest();
-
-    const result = await runCompactSummaryModelRequest({ logger, modelExecutor, request });
-
-    expect(result).toEqual(DEFAULT_RESULT);
-    expect(generateText).toHaveBeenCalledTimes(1);
+    await expect(
+      runCompactSummaryModelRequest({ logger, modelExecutor, request }),
+    ).rejects.toThrow();
+    expect(generateText).not.toHaveBeenCalled();
   });
 
-  it("falls back when a provider delta has no matching block start", async () => {
+  it("rejects when a provider delta has no matching block start", async () => {
     const { logger } = createCapturingLogger();
     const { modelExecutor, generateText } = createScriptedModelExecutor({
       streamEvents: [
@@ -714,11 +673,10 @@ describe("runCompactSummaryModelRequest", () => {
       ],
     });
     const { request } = createRequest();
-
-    const result = await runCompactSummaryModelRequest({ logger, modelExecutor, request });
-
-    expect(result).toEqual(DEFAULT_RESULT);
-    expect(generateText).toHaveBeenCalledTimes(1);
+    await expect(
+      runCompactSummaryModelRequest({ logger, modelExecutor, request }),
+    ).rejects.toThrow();
+    expect(generateText).not.toHaveBeenCalled();
   });
 
   it("does not replay when an orphan stop follows an earlier committed provider block", async () => {
@@ -777,11 +735,10 @@ describe("runCompactSummaryModelRequest", () => {
       ],
     });
     const { request } = createRequest();
-
-    const result = await runCompactSummaryModelRequest({ logger, modelExecutor, request });
-
-    expect(result).toEqual(DEFAULT_RESULT);
-    expect(generateText).toHaveBeenCalledTimes(1);
+    await expect(
+      runCompactSummaryModelRequest({ logger, modelExecutor, request }),
+    ).rejects.toThrow();
+    expect(generateText).not.toHaveBeenCalled();
   });
 
   it("does not replay after a provider content block stop", async () => {
@@ -810,21 +767,6 @@ describe("runCompactSummaryModelRequest", () => {
     );
     expect(generateText).not.toHaveBeenCalled();
   });
-
-  it("surfaces the non-stream error when fallback also fails", async () => {
-    const fallbackError = new Error("fallback failed");
-    const { logger } = createCapturingLogger();
-    const { modelExecutor, generateText } = createScriptedModelExecutor({
-      generateError: fallbackError,
-      streamError: new Error("stream failed"),
-    });
-    const { request } = createRequest();
-
-    await expect(runCompactSummaryModelRequest({ logger, modelExecutor, request })).rejects.toBe(
-      fallbackError,
-    );
-    expect(generateText).toHaveBeenCalledTimes(1);
-  });
 });
 
 function runCompactSummaryModelRequest(input: {
@@ -835,7 +777,13 @@ function runCompactSummaryModelRequest(input: {
   return runCompactSummaryModelRequestWithModel({
     logger: input.logger,
     model: createTestModel(input.modelExecutor, input.request),
-    request: input.request,
+    request: {
+      ...input.request,
+      piStream: (plan) => {
+        if (plan !== input.modelExecutor.plan) throw new Error("Unexpected Pi request");
+        return input.modelExecutor.streamText(input.modelExecutor.prepared!);
+      },
+    },
   });
 }
 
@@ -862,6 +810,10 @@ function createTestModel(
     options: { maxOutputTokens, ...options },
     bind(nextOptions) {
       return createTestModel(modelExecutor, request, { ...this.options, ...nextOptions });
+    },
+    prepareNative(request) {
+      modelExecutor.prepared = request;
+      return modelExecutor.plan;
     },
     generateText(request) {
       return modelExecutor.generateText(request);
@@ -928,13 +880,27 @@ function createScriptedModelExecutor(input: {
   return {
     generateContexts,
     generateText,
-    modelExecutor: { generateText, streamText } as TestModelExecutor,
+    modelExecutor: {
+      generateText,
+      streamText,
+      plan: {
+        maxTokens: 32000,
+        providerRetries: 0,
+        maxRetryDelayMs: 0,
+        attempt: () => {
+          throw new Error("unexpected network request");
+        },
+      },
+    } as TestModelExecutor,
     streamContexts,
     streamText,
   };
 }
 
-type TestModelExecutor = Pick<Model, "generateText" | "streamText">;
+type TestModelExecutor = Pick<Model, "generateText" | "streamText"> & {
+  prepared?: ModelRequest;
+  plan: ReturnType<NonNullable<Model["prepareNative"]>>;
+};
 
 function createCapturingLogger(): {
   logger: Logger;

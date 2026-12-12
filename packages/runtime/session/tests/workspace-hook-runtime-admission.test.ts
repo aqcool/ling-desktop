@@ -16,12 +16,10 @@ import {
   createWorkspaceHookRuntimeAdmission,
   createWorkspaceHookTrustRecords,
 } from "../src/hooks/index.js";
-import { runSessionStartHooks } from "../src/runtime/methods/hooks.js";
 
 const WORKSPACE = "local:/workspace";
 const BUNDLE = "c".repeat(64);
 const DIGEST_A = "a".repeat(64);
-const DIGEST_B = "b".repeat(64);
 
 function snapshot(
   input: {
@@ -463,45 +461,6 @@ describe("Workspace Hook Runtime admission", () => {
     );
   });
 
-  it("shared SessionStart guard 在 startup/resume dispatch 之前 activate,且无 runner 也执行", async () => {
-    const order: string[] = [];
-    const fakeRuntime = {
-      config: {},
-      getSessionModelSelection: () => ({ providerId: "openai", modelId: "gpt-test" }),
-      getMode: () => "build",
-      hookRunner: {
-        run: vi.fn(async () => {
-          order.push("run");
-          return { additionalContexts: [] };
-        }),
-      },
-      sessionId: "session-1",
-      sessionStartHookRan: false,
-      workingDirectory: "/workspace",
-      workspaceHookAdmission: {
-        activate: vi.fn(async (source: string) => {
-          order.push(`activate:${source}`);
-        }),
-      },
-    } as never;
-
-    await runSessionStartHooks.call(fakeRuntime, "startup", {
-      traceId: "trace-1",
-    } as never);
-    expect(order).toEqual(["activate:startup", "run"]);
-
-    order.length = 0;
-    const withoutRunner = {
-      ...fakeRuntime,
-      hookRunner: undefined,
-      sessionStartHookRan: false,
-    } as never;
-    await runSessionStartHooks.call(withoutRunner, "resume", {
-      traceId: "trace-1",
-    } as never);
-    expect(order).toEqual(["activate:resume"]);
-  });
-
   it("跨 workspaceIdentity 的 replaceSnapshot 必须抛错(fail-loud 不变式)", () => {
     const admission = createWorkspaceHookRuntimeAdmission({
       coordinator: createCoordinator({ trusted: true }),
@@ -593,46 +552,5 @@ describe("Workspace Hook Runtime admission", () => {
 
     expect(states).toHaveLength(1);
     expect(states[0]!.pendingCount).toBe(0);
-  });
-
-  // SessionStart 是自然生命周期事件：首次因未信任被跳过后，本任务内不会追补。
-  it("首次 SessionStart 未信任被跳过，之后持久信任也不在下一轮补跑", async () => {
-    const coordinator = createCoordinator();
-    const commands: string[] = [];
-    const hookSnapshot = snapshot();
-    const { admission, runner } = configuredRunner({
-      coordinator,
-      commands,
-      hookSnapshot,
-    });
-    const runtime = {
-      config: {},
-      getSessionModelSelection: () => ({ providerId: "openai", modelId: "gpt-test" }),
-      getMode: () => "build",
-      hookRunner: runner,
-      sessionId: "session-1",
-      sessionStartHookRan: false,
-      workingDirectory: "/workspace",
-      workspaceHookAdmission: admission,
-    } as never;
-
-    await runSessionStartHooks.call(runtime, "startup", {
-      traceId: "trace-1",
-    } as never);
-    expect(commands).toEqual([]);
-
-    coordinator.replacePersistentTrustRecords(
-      createWorkspaceHookTrustRecords({
-        snapshot: hookSnapshot,
-        reviewItemIds: ["item-0"],
-        grantedAt: "2026-08-06T00:00:01.000Z",
-      }),
-      { status: "ok" },
-    );
-    await runSessionStartHooks.call(runtime, "resume", {
-      traceId: "trace-2",
-    } as never);
-
-    expect(commands).toEqual([]);
   });
 });

@@ -1,4 +1,3 @@
-import { runDesktopSession } from "@ling/pi-runtime";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -47,7 +46,6 @@ it("uses the Pi request context once and restores only committed extension messa
   let store = await createSqliteSessionStore({ dbPath });
   const open = (id: typeof sessionId, resume = false) =>
     createRegistryBackedTestApp({
-      desktopPi: runDesktopSession,
       sessionId: id,
       sessionStore: store,
       resume,
@@ -80,7 +78,9 @@ it("uses the Pi request context once and restores only committed extension messa
     expect(body()).toContain("queued-note");
     expect(body()).not.toContain("excluded-note");
     expect(body().match(/"text":"saved-note"/g)).toHaveLength(1);
-    const records = branch().flatMap((e) => e.type === "custom_message" && e.customType === "note" ? [e] : []);
+    const records = branch().flatMap((e) =>
+      e.type === "custom_message" && e.customType === "note" ? [e] : [],
+    );
     expect(records.map((e) => e.content)).toEqual([
       "saved-note",
       "excluded-note",

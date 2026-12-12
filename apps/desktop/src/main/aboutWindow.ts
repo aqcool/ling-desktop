@@ -1,6 +1,5 @@
 interface CustomAboutDialogHtmlInput {
   applicationName: string;
-  iconDataUrl?: string;
   appVersion: string;
   copyright: string;
   optimizationLine: string;
@@ -24,167 +23,81 @@ export function createCustomAboutDialogHtml(input: CustomAboutDialogHtmlInput): 
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
     />
     <title>${escapeHtml(input.applicationName)}</title>
     <style>
       :root {
         color-scheme: light dark;
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
-        --startup-page-bg: #f4f4f5;
-        --about-primary: #0a0a0a;
-        --about-primary-foreground: #fafafa;
-        --about-primary-active: color-mix(in oklab, var(--about-primary) 80%, transparent);
+        font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: light-dark(#1c1d23, #f4f4f6);
+        background: light-dark(#fdfdfe, #1d1e23);
+        --muted: light-dark(#646672, #b3b5bf);
+        --line: light-dark(#e4e5ea, #393a42);
       }
 
-      * {
-        box-sizing: border-box;
-      }
-
-      html,
       body {
-        width: 100%;
-        height: 100%;
         margin: 0;
-        overflow: hidden;
-        background: var(--startup-page-bg);
-      }
-
-      body {
-        display: grid;
-        place-items: center;
-        padding: 0;
         user-select: none;
-      }
-
-      .about-window {
-        width: 100%;
-        max-width: 256px;
-        height: 280px;
-        display: grid;
-        place-items: stretch;
-        padding: 0;
-        background: transparent;
-      }
-
-      .about-card {
-        width: 100%;
-        height: 100%;
-        padding: 22px 15px 14px;
-        display: flex;
-        flex-direction: column;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        color: #1d1d1f;
-        box-shadow: none;
         -webkit-app-region: drag;
       }
 
-      .content {
-        width: 100%;
-        max-width: 222px;
-        margin: 0 auto;
-        flex: 1;
-        min-height: 0;
-      }
-
-      .app-icon {
-        width: 52px;
-        height: 52px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 12px;
-        background: linear-gradient(180deg, #000000 0%, #151718 100%);
-        color: #ffffff;
-        box-shadow: 0 10px 13px -3px rgb(0 0 0 / 0.2), 0 4px 5px -3px rgb(0 0 0 / 0.2);
-      }
-
-      .app-logo {
-        width: 100%;
-        height: auto;
-        display: block;
-      }
-
-      .title {
-        margin: 20px 0 0;
-        font-size: 13.5px;
-        line-height: 1.18;
-        font-weight: 700;
-        letter-spacing: 0;
-      }
-
-      .meta {
-        margin-top: 28px;
+      main {
+        height: 100vh;
         display: flex;
         flex-direction: column;
-        gap: 17px;
-        font-size: 13px;
-        line-height: 1.2;
-        font-weight: 400;
-        letter-spacing: 0;
-        color: #303033;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(ellipse 65% 45% at 50% 12%, #818cf81c, transparent);
+      }
+
+      h1 {
+        margin: 8px 0 2px;
+        font-size: 21px;
+        line-height: 1.3;
+        letter-spacing: .06em;
+        font-weight: 650;
+      }
+
+      #about-version, small {
+        color: var(--muted);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .copyright {
+        margin: 10px 0 18px;
       }
 
       .ok-button {
-        width: 100%;
-        height: 36px;
-        border: 0;
-        border-radius: 18px;
-        background: var(--about-primary);
-        color: var(--about-primary-foreground);
-        font: inherit;
-        font-size: 13px;
-        font-weight: 500;
-        letter-spacing: 0;
-        outline: none;
-        cursor: default;
         -webkit-app-region: no-drag;
+        min-width: 104px;
+        padding: 5px 20px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: light-dark(white, #2b2c33);
+        box-shadow: 0 1px 3px #0000000a;
+        color: inherit;
+        font: inherit;
+        font-weight: 500;
       }
 
-      .ok-button:active {
-        background: var(--about-primary-active);
-      }
-
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --startup-page-bg: #171717;
-          --about-primary: #fafafa;
-          --about-primary-foreground: #0a0a0a;
-          --about-primary-active: color-mix(in oklab, var(--about-primary) 80%, transparent);
-        }
-
-        .about-card {
-          color: #e8e8e8;
-        }
-
-        .meta {
-          color: #e2e2e2;
-        }
-      }
+      .ok-button:hover { background: light-dark(#f5f5f8, #35363e); }
+      .ok-button:active { background: var(--line); }
+      .ok-button:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
     </style>
   </head>
   <body>
-    <main class="about-window" aria-label="${escapeHtml(input.applicationName)} About Window">
-      <section class="about-card" role="dialog" aria-modal="true" aria-labelledby="about-title">
-        <div class="content">
-          <div class="app-icon" aria-hidden="true">
-            ${input.iconDataUrl ? `<img class="app-logo" src="${escapeHtml(input.iconDataUrl)}" alt="" />` : ""}
-          </div>
-          <h1 id="about-title" class="title">
-            ${escapeHtml(input.applicationName)}<br />
-            ${escapeHtml(input.versionLabel)} ${escapeHtml(input.appVersion)}
-          </h1>
-          <div class="meta">
-            ${input.optimizationLine ? `<div>${escapeHtml(input.optimizationLine)}</div>` : ""}
-            <div>${escapeHtml(input.copyright)}</div>
-          </div>
-        </div>
-        <div class="spacer"></div>
-        <button class="ok-button" type="button" autofocus>${escapeHtml(input.okButtonLabel)}</button>
-      </section>
+    <main role="dialog" aria-modal="true" aria-labelledby="about-title" aria-describedby="about-version">
+      <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" fill="none"
+        stroke="currentColor" stroke-width="4.5" stroke-linecap="round">
+        <path d="M5 17Q8 11 15 11H42M18 11Q17 29 10 37M32 11L29 31C28 39 36 40 40 34"/>
+      </svg>
+      <h1 id="about-title">${escapeHtml(input.applicationName)}</h1>
+      <div id="about-version">${escapeHtml(input.versionLabel)} ${escapeHtml(input.appVersion)}</div>
+      ${input.optimizationLine ? `<small>${escapeHtml(input.optimizationLine)}</small>` : ""}
+      <small class="copyright">${escapeHtml(input.copyright)}</small>
+      <button class="ok-button" type="button">${escapeHtml(input.okButtonLabel)}</button>
     </main>
     <script>
       const closeWindow = () => window.close();

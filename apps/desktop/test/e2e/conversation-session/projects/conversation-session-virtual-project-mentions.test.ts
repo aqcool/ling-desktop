@@ -111,53 +111,8 @@ describe("虚拟项目 Composer 候选", () => {
       );
       await browser.keys("Escape");
       await menu.waitForDisplayed({ reverse: true });
-      const edit = $('[data-testid="composer-edit-project"]');
-      await edit.waitForDisplayed();
-      await $('[data-branch-switcher-primary-icon="true"]').waitForDisplayed();
-      const placement = await browser.execute(() => {
-        const button = document.querySelector('[data-testid="composer-edit-project"]')!;
-        const branch = button.parentElement!.querySelector(
-          '[data-branch-switcher-primary-icon="true"]',
-        )!.parentElement!;
-        return {
-          branchRight: branch.getBoundingClientRect().right,
-          editLeft: button.getBoundingClientRect().left,
-        };
-      });
-      expect(placement.editLeft).toBeGreaterThanOrEqual(placement.branchRight);
-      await setInputValueByTestIdDom(TID_V4_COMPOSER_INPUT, "E2E_COMPOSER_EDIT_DRAFT");
-      await browser.saveScreenshot(
-        join(process.env.LING_E2E_ARTIFACT_DIR!, `VP14-composer-edit-${theme}.png`),
-      );
-      await edit.click();
-      const name = $('[data-testid="virtual-project-name"]');
-      await name.waitForDisplayed();
-      expect(await name.getValue()).toBe("E2E_VP14_PROJECT");
-      await browser.saveScreenshot(
-        join(process.env.LING_E2E_ARTIFACT_DIR!, `VP14-project-editor-${theme}.png`),
-      );
-      await name.setValue("E2E_EDIT_CANCELLED");
-      await $('//button[normalize-space(.)="Cancel" or normalize-space(.)="取消"]').click();
-      await name.waitForDisplayed({ reverse: true });
-      expect(await workspaceTrigger.getText()).toContain("E2E_VP14_PROJECT");
-      if (theme === "zai-light") {
-        const originalId = await project.getAttribute("data-project-id");
-        await edit.click();
-        await name.setValue("E2E_VP14_EDITED");
-        await $('[data-testid="virtual-project-save"]').click();
-        await name.waitForDisplayed({ reverse: true });
-        const renamed = $('[data-project-name="E2E_VP14_EDITED"]');
-        await renamed.waitForDisplayed();
-        expect(await renamed.getAttribute("data-project-id")).toBe(originalId);
-        expect(await workspaceTrigger.getText()).toContain("E2E_VP14_EDITED");
-        expect(await input.getText()).toBe("E2E_COMPOSER_EDIT_DRAFT");
-        await edit.click();
-        await name.setValue("E2E_VP14_PROJECT");
-        await $('[data-testid="virtual-project-save"]').click();
-        await name.waitForDisplayed({ reverse: true });
-        await project.waitForDisplayed();
-      }
-      expect(await input.getText()).toBe("E2E_COMPOSER_EDIT_DRAFT");
+      await $('[data-testid="composer-git-settings"]').waitForDisplayed();
+      expect(await $('[data-testid="composer-edit-project"]').isExisting()).toBe(false);
     }
     await setInputValueByTestIdDom(TID_V4_COMPOSER_INPUT, "@same.ts", {
       stabilizeLexicalCaretAtEnd: true,

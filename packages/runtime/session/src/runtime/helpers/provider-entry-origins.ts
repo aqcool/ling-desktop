@@ -125,10 +125,6 @@ export function projectIncomingMessageEntries(
       typeof content === "string"
         ? [content]
         : content.flatMap((block) => (block.type === "text" ? [block.text] : []));
-    // 新轮通知不经过 Attachment 包装；在同一投影边界补齐标签与转义，保持 user 身份和原始历史。
-    // 修复原因：空闲整批原来在这里按 <task-notification> 开头把连接字符串拆回各条，workflow 运行中
-    // 通知不以它开头，会被并进前一条的包装。现在整批每条通知存为一个文本块，这里逐块包装，
-    // 除最后一块外末尾一个 "\n"：与逐条 user 消息相邻合并后的 content 块相同，live 与冷恢复一致。
     if (presentation === "task_notification" && media.length === 0 && textBlocks.length > 1) {
       const projected: RuntimeMessageEntry = {
         ...entry,

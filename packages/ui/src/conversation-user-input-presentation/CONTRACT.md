@@ -1,6 +1,6 @@
 # 用户消息正文组合
 
-模块公开现有 `v4/ConversationUserInputBubble.tsx` 入口，把用户正文、渠道 mention、附件提示和尾注组合为同一个展示气泡。
+模块公开现有 `conversation/ConversationUserInputBubble.tsx` 入口，把用户正文、渠道 mention、附件提示和尾注组合为同一个展示气泡。
 正式消息和准备态复用同一组件；调用方持有消息、附件与行状态，组件不建立副本，也不发送或入队。
 
 `contract.ts` 从实际组件推导输入类型，避免另一份手写 props 漂移。图片文件预览上下文只传给正文渲染，读取与失效规则由 `image-preview-editor` 拥有。

@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { QueuedSummaryContent } from "@/ToolCallBlocks/QueuedSummaryContent.js";
 import { ConsecutiveSummaryGroup } from "@/ToolCallBlocks/ToolSummaryRow.js";
 import { ReasoningTimeline } from "@/components/ai-elements/reasoning.js";
-import { SummaryGroupBoundaryContext } from "@/v4/conversationRowContext.js";
+import { SummaryGroupBoundaryContext } from "@/conversation/conversationRowContext.js";
 import { LingIntlProvider } from "@/i18n/IntlProvider.js";
 import "@/styles.css";
 

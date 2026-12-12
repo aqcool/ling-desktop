@@ -1,4 +1,4 @@
-import type { AgentRuntime, TurnAttachment, TurnResult } from "@ling/session-runtime";
+import type { SessionCoordinator, TurnAttachment, TurnResult } from "@ling/session-runtime";
 import {
   SessionEventType,
   traceContextToLogContext,
@@ -52,7 +52,7 @@ interface CreateInputFacadeDeps {
   inputHistoryStore?: InputHistoryStorePort;
   logger: Logger;
   prepareUserExecutionBoundary: PrepareUserExecutionBoundary;
-  runtime: AgentRuntime;
+  runtime: SessionCoordinator;
   sessionId: SessionId;
   traceContext: TraceContext;
 }

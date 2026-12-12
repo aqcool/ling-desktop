@@ -14,7 +14,7 @@ import { createSqliteSessionStore } from "../../adapters/src/storage/session-sto
 import { createTestAgentRuntime } from "./test-agent-runtime.js";
 import { createTestModelFactory } from "./test-runtime-model.js";
 import { createTestSessionEventStore } from "./test-event-store.js";
-import type { AgentRuntimeInternal } from "../src/runtime/internal.js";
+import type { SessionContext } from "../src/runtime/internal.js";
 import { forkStableConversationAtMessage } from "../src/runtime/methods/session-fork.js";
 import { collectDiscoveredTools } from "../src/tool/search/history.js";
 
@@ -114,7 +114,7 @@ it.each([
       expect(requests[1]?.tools?.find((tool) => tool.name === "TaskOutput")?.deferLoading).toBe(
         true,
       );
-      const originalAnnouncements = (runtime as unknown as AgentRuntimeInternal).messageHistory
+      const originalAnnouncements = (runtime as unknown as SessionContext).messageHistory
         .toRuntimeEntries()
         .filter((entry) => entry.metadata?.toolSearchAnnouncement);
       expect(originalAnnouncements).toHaveLength(1);
@@ -127,7 +127,7 @@ it.each([
       ).toHaveLength(1);
       expect(
         JSON.stringify(
-          (runtime as unknown as AgentRuntimeInternal).messageHistory.toRuntimeEntries(),
+          (runtime as unknown as SessionContext).messageHistory.toRuntimeEntries(),
         ),
       ).not.toContain("Tool loaded.");
       const rows = await store.messages({ sessionID: sessionId });
@@ -148,7 +148,7 @@ it.each([
         },
       });
       const forkedSessionId = createSessionId("toolsearch-fork");
-      await forkStableConversationAtMessage.call(runtime as unknown as AgentRuntimeInternal, {
+      await forkStableConversationAtMessage.call(runtime as unknown as SessionContext, {
         forkedSessionId,
         sourceCommandId: "fork-toolsearch",
         goalBoundary: { kind: "none" },
@@ -166,7 +166,7 @@ it.each([
       await forked.resumeFromStore();
       // fork 必须恢复公告本身，而不能只恢复搜索结果后再把已发现工具公告为未加载。
       const forkEntries = (
-        forked as unknown as AgentRuntimeInternal
+        forked as unknown as SessionContext
       ).messageHistory.toRuntimeEntries();
       expect(forkEntries.filter((entry) => entry.metadata?.toolSearchAnnouncement)).toEqual(
         originalAnnouncements,
@@ -178,7 +178,7 @@ it.each([
       );
       expect([
         ...collectDiscoveredTools(
-          (forked as unknown as AgentRuntimeInternal).messageHistory.borrowReadOnlyRuntimeEntries(),
+          (forked as unknown as SessionContext).messageHistory.borrowReadOnlyRuntimeEntries(),
         ),
       ]).toEqual(["TaskOutput", "TodoRead"]);
       const forkRows = await store.messages({ sessionID: forkedSessionId });
@@ -210,13 +210,13 @@ it.each([
       const cold = makeRuntime();
       await cold.resumeFromStore();
       expect(
-        (cold as unknown as AgentRuntimeInternal).messageHistory
+        (cold as unknown as SessionContext).messageHistory
           .toRuntimeEntries()
           .filter((entry) => entry.metadata?.toolSearchAnnouncement),
       ).toEqual(originalAnnouncements);
       expect([
         ...collectDiscoveredTools(
-          (cold as unknown as AgentRuntimeInternal).messageHistory.borrowReadOnlyRuntimeEntries(),
+          (cold as unknown as SessionContext).messageHistory.borrowReadOnlyRuntimeEntries(),
         ),
       ]).toEqual(["TaskOutput", "TodoRead"]);
       await cold.executeTurn("Continue with the other provider.");
@@ -230,10 +230,10 @@ it.each([
       );
       expect([
         ...collectDiscoveredTools(
-          (cold as unknown as AgentRuntimeInternal).messageHistory.borrowReadOnlyRuntimeEntries(),
+          (cold as unknown as SessionContext).messageHistory.borrowReadOnlyRuntimeEntries(),
         ),
       ]).toEqual(["TaskOutput", "TodoRead"]);
-      const internals = cold as unknown as AgentRuntimeInternal;
+      const internals = cold as unknown as SessionContext;
       const compact = await internals.compactActiveConversation(
         undefined,
         createRootTraceContext({ sessionId }),
@@ -259,7 +259,7 @@ it.each([
       const afterCompact = makeRuntime();
       await afterCompact.resumeFromStore();
       const entries = (
-        afterCompact as unknown as AgentRuntimeInternal
+        afterCompact as unknown as SessionContext
       ).messageHistory.borrowReadOnlyRuntimeEntries();
       expect([...collectDiscoveredTools(entries)]).toEqual(["TaskOutput", "TodoRead"]);
       expect(
@@ -286,7 +286,7 @@ it.each([
           ),
       ).toEqual([1, 1, 1, 1, 1]);
       expect(
-        (afterCompact as unknown as AgentRuntimeInternal).messageHistory
+        (afterCompact as unknown as SessionContext).messageHistory
           .toRuntimeEntries()
           .filter((entry) => entry.metadata?.toolSearchAnnouncement),
       ).toHaveLength(1);

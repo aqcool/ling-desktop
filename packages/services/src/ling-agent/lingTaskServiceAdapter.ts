@@ -303,9 +303,7 @@ export function createLingTaskServiceAdapter(
     return toolDenylist.size > 0 ? [...toolDenylist] : undefined;
   }
 
-  function turnAttributionOf(
-    params: LingBackgroundTurnAttribution,
-  ): LingBackgroundTurnAttribution {
+  function turnAttributionOf(params: LingBackgroundTurnAttribution): LingBackgroundTurnAttribution {
     if (params.automationId) return { automationId: params.automationId };
     if (params.offPeakTaskId) {
       return {
@@ -3690,9 +3688,7 @@ function isLingTaskGoalStatus(status: string | undefined): status is LingTaskGoa
   );
 }
 
-function sessionTodosToPlanSteps(
-  todos: LingSessionStateSnapshot["todos"],
-): LingPlanStep[] | null {
+function sessionTodosToPlanSteps(todos: LingSessionStateSnapshot["todos"]): LingPlanStep[] | null {
   if (!todos || todos.length === 0) {
     return null;
   }
@@ -5555,9 +5551,7 @@ function stringArray(value: unknown): string[] {
 }
 
 function turnSteerSourceValue(value: unknown): LingTurnSteerSource | undefined {
-  return value === "plan_approval_feedback" || value === "workflow_refine_feedback"
-    ? value
-    : undefined;
+  return value === "plan_approval_feedback" ? value : undefined;
 }
 
 function turnSteerCommandKindValue(value: unknown): LingTurnSteerCommandKind | undefined {

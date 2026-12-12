@@ -275,7 +275,7 @@ export function UpdateStatusDialogController({
     return () => {
       globalThis.clearTimeout(timeout);
     };
-  }, [setUpdateActionInFlight, updateActionInFlight, updateState?.kind]);
+  }, [setUpdateActionInFlight, updateActionInFlight, updateState]);
 
   if (!displayVersion) return null;
 

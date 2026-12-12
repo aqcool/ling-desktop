@@ -1,12 +1,12 @@
 import { join } from "node:path";
-import type { AgentRuntimeConfig } from "@ling/session-runtime";
+import type { SessionConfig } from "@ling/session-runtime";
 import type { PluginLoadOutcome } from "@ling/contracts";
 import {
   OFFICIAL_BROWSER_USE_PLUGIN_ID,
   OFFICIAL_CUA_PLUGIN_ID,
 } from "./official-plugin-definitions.js";
 
-export type RuntimeFeaturesConfig = NonNullable<AgentRuntimeConfig["runtimeFeatures"]>;
+export type RuntimeFeaturesConfig = NonNullable<SessionConfig["runtimeFeatures"]>;
 
 export function resolvePluginRuntimeFeatures(
   pluginOutcome: Pick<PluginLoadOutcome, "plugins">,

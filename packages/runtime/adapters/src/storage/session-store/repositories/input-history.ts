@@ -6,27 +6,32 @@ import type {
   ProjectId,
   SessionId,
 } from "@ling/contracts";
-import { decodeJson, encodeJson } from "../json.js";
 import type { InputHistoryRow } from "../rows.js";
 
 const INPUT_HISTORY_LIMIT = 100;
+type ResolveRecall = (
+  id: SessionId,
+  key: string,
+) => Promise<Pick<InputHistoryEntry, "text" | "attachments"> | null>;
 
 export async function recordInputHistory(
   db: DatabaseSync,
   input: {
     projectID: ProjectId;
-    sessionID?: SessionId;
+    sessionID: SessionId;
     text: string;
     attachments?: InputHistoryAttachment[];
     kind: InputHistoryKind;
     time?: { created?: number };
   },
+  resolve: ResolveRecall,
+  publish: (entry: InputHistoryEntry, insert: () => void) => Promise<void>,
 ): Promise<InputHistoryEntry | null> {
   const text = input.text.trim();
   if (text.length === 0) return null;
   const attachments = normalizedInputHistoryAttachments(input.attachments);
 
-  const latest = await recallPreviousInputHistory(db, { projectID: input.projectID });
+  const latest = await recallPreviousInputHistory(db, { projectID: input.projectID }, resolve);
   if (
     latest?.text === text &&
     stableInputHistoryAttachments(latest.attachments) === stableInputHistoryAttachments(attachments)
@@ -37,43 +42,7 @@ export async function recordInputHistory(
   const id = createStorageInputHistoryId();
   const timeCreated = input.time?.created ?? Date.now();
 
-  db.exec("begin immediate");
-  try {
-    db
-      .prepare(
-        `
-        insert into input_history (id, project_id, session_id, text, attachments, kind, time_created)
-        values (?, ?, ?, ?, ?, ?, ?)
-        `,
-      )
-      .run(
-        id,
-        input.projectID,
-        input.sessionID ?? null,
-        text,
-        encodeJson(attachments),
-        input.kind,
-        timeCreated,
-      );
-    db
-      .prepare(
-        `
-        delete from input_history
-        where id not in (
-          select id from input_history
-          order by time_created desc, id desc
-          limit ?
-        )
-        `,
-      )
-      .run(INPUT_HISTORY_LIMIT);
-    db.exec("commit");
-  } catch (error) {
-    db.exec("rollback");
-    throw error;
-  }
-
-  return {
+  const entry: InputHistoryEntry = {
     id,
     projectID: input.projectID,
     sessionID: input.sessionID,
@@ -84,6 +53,25 @@ export async function recordInputHistory(
       created: timeCreated,
     },
   };
+  await publish(entry, () => {
+    db.prepare(
+      `
+        insert into input_history (id, project_id, session_id, kind, time_created)
+        values (?, ?, ?, ?, ?)
+        `,
+    ).run(id, input.projectID, input.sessionID, input.kind, timeCreated);
+    db.prepare(
+      `
+        delete from input_history
+        where id not in (
+          select id from input_history
+          order by time_created desc, id desc
+          limit ?
+        )
+        `,
+    ).run(INPUT_HISTORY_LIMIT);
+  });
+  return entry;
 }
 
 export async function recallPreviousInputHistory(
@@ -92,6 +80,7 @@ export async function recallPreviousInputHistory(
     projectID: ProjectId;
     skip?: number;
   },
+  resolve: ResolveRecall,
 ): Promise<InputHistoryEntry | null> {
   const skipCount = input.skip ?? 0;
   const row = db
@@ -104,23 +93,17 @@ export async function recallPreviousInputHistory(
       `,
     )
     .get(input.projectID, skipCount) as InputHistoryRow | undefined;
-  return row ? decodeInputHistoryRow(row) : null;
-}
-
-function decodeInputHistoryRow(row: InputHistoryRow): InputHistoryEntry {
-  const attachments = normalizedInputHistoryAttachments(
-    decodeJson<InputHistoryAttachment[]>(row.attachments),
-  );
+  if (!row) return null;
+  const sessionID = row.session_id as SessionId;
+  const content = await resolve(sessionID, row.id);
+  if (!content) return null;
   return {
+    ...content,
     id: row.id as InputHistoryEntry["id"],
     projectID: row.project_id as ProjectId,
-    sessionID: row.session_id ? (row.session_id as SessionId) : undefined,
-    text: row.text,
-    ...(attachments ? { attachments } : {}),
+    sessionID,
     kind: row.kind as InputHistoryKind,
-    time: {
-      created: row.time_created,
-    },
+    time: { created: row.time_created },
   };
 }
 

@@ -13,13 +13,13 @@ import { useTabStore } from "@/store/TabStoreProvider.js";
 import { isWorkspaceTab } from "@/store/tabStore.js";
 import { useLingSessionStore } from "@/store/lingSessionStore.js";
 import { onTaskNavigationCommitted } from "@/store/lingSessionStoreNavigation.js";
-import { useWorkspaceSessionsIndexItems } from "@/v4/useWorkspaceSessionsIndexItems.js";
-import { getTaskListRowActivity } from "@/v4/taskListRowActivity.js";
-import { getWindowControllerTaskListRegistry } from "@/v4/windowControllerTaskListRegistry.js";
+import { useWorkspaceSessionsIndexItems } from "@/sessions/useWorkspaceSessionsIndexItems.js";
+import { getTaskListRowActivity } from "@/sessions/taskListRowActivity.js";
+import { getWindowControllerTaskListRegistry } from "@/sessions/windowControllerTaskListRegistry.js";
 import { buildRemoteHostWorkspaceIdentity } from "@/project-sidebar/contract.js";
 import { logger } from "@/logger.js";
 import { useProjectUnreadSignals } from "@/project-sidebar/useProjectUnreadSignals.js";
-import { areStabilizedValuesEquivalent } from "@/v4/taskListItemStabilization.js";
+import { areStabilizedValuesEquivalent } from "@/sessions/taskListItemStabilization.js";
 
 const subscribeToNothing = () => () => {};
 const sameReadErrors = (left: ReadonlyMap<string, string>, right: ReadonlyMap<string, string>) =>
@@ -71,7 +71,7 @@ export function useProjectTree() {
   const [loading, setLoading] = useState(true);
   const serial = useRef(0);
   const reads = useMemo(
-    () => ({ flight: null as Promise<void> | null, dirty: false }),
+    () => ({ remoteService, service, flight: null as Promise<void> | null, dirty: false }),
     [service, remoteService],
   );
   const pendingCommits = useRef(
@@ -367,7 +367,7 @@ export function useProjectTree() {
         },
       )
       .catch((cause) => logger.warn("[project-sidebar] Controller 活动订阅失败", cause));
-  }, [registry, scopeKey, sourceRevision, sourceVersion]);
+  }, [registry, scopeKey, sourceRevision, sourceVersion, scopes.length]);
   useEffect(() => {
     void observeSources();
   }, [observeSources]);
@@ -395,10 +395,10 @@ export function useProjectTree() {
       subscriptions.forEach((subscription) => subscription.dispose());
       broadcast.dispose();
     };
-  }, [scopeKey, services, projectChanges, refresh, registry]);
+  }, [scopeKey, services, projectChanges, refresh, registry, scopes]);
   const activity = useWorkspaceSessionsIndexItems(registry ? [] : scopes);
   const lastDisplay = useRef<ProjectTree>(EMPTY);
-  const displayedTree = useMemo(() => {
+  const { displayedTree } = useMemo(() => {
     const activities = registry
       ? registry.readActivities()
       : activity.items.flatMap((task) => {
@@ -418,7 +418,7 @@ export function useProjectTree() {
         });
     const next = applyProjectTaskActivities(tree, activities);
     lastDisplay.current = stabilizeProjectTree(lastDisplay.current, next);
-    return lastDisplay.current;
+    return { revision, displayedTree: lastDisplay.current };
   }, [tree, activity.items, registry, revision]);
   return useMemo(
     () => ({

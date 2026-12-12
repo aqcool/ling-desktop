@@ -1,4 +1,4 @@
-import { captureV4ComposerDraftHandoff } from "@/v4/composer/composerDraftWorkspaceTransfer.js";
+import { captureComposerDraftHandoff } from "@/composer/composerDraftWorkspaceTransfer.js";
 import { useComposerClientNamespace } from "@/hooks/useServices.js";
 import { useOptionalTabStore } from "@/store/TabStoreProvider.js";
 import { useLingSessionStore } from "@/store/lingSessionStore.js";
@@ -175,7 +175,7 @@ export function ProjectCreation({
         projectId: project.id,
         hostId: project.hostId,
         taskGroupId: draft.draftTaskGroupId ?? null,
-        initialComposerDraft: captureV4ComposerDraftHandoff(
+        initialComposerDraft: captureComposerDraftHandoff(
           workspacePath,
           workspaceIdentity,
           composerClientNamespace,

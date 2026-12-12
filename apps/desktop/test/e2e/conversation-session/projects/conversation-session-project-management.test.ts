@@ -88,7 +88,6 @@ async function openProjectEditor(id: string) {
 }
 
 describe("项目管理", () => {
-  let pairingUrl: string;
   before(async function () {
     this.timeout(60000);
     // 修复原因：旧守卫只认 `.e2e-home-` 前缀，Windows CI 未设 LING_E2E_HOME_DIR 时默认 HOME 是
@@ -105,7 +104,7 @@ describe("项目管理", () => {
     await restartIntoWorkspacePreservingProfile(DEFAULT_WORKSPACE, {
       afterElectronProcessExit: async () => {
         const db = new DatabaseSync(join(home, ".ling/v2/tasks-index.sqlite"));
-        const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"));
+        const cli = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"));
         const now = Date.now();
         try {
           for (const [i, project] of PROJECTS.entries()) {
@@ -184,9 +183,7 @@ describe("项目管理", () => {
     await waitForWorkspaceApp(DEFAULT_WORKSPACE, 45000);
     await setLocaleAndTheme("zh-CN", "zai-light");
     // 在进入设置前从首页配对；设置页和首页各有 footer，不能用全局定位器猜测当前入口。
-    pairingUrl = await obtainUnreadPairingUrl(
-      new URL(process.env.LING_WEB_REMOTE_CONTROL_URL!).origin,
-    );
+    await obtainUnreadPairingUrl(new URL(process.env.LING_WEB_REMOTE_CONTROL_URL!).origin);
   });
 
   it("PJM01：侧栏更多菜单与设置导航都进入项目管理页，页头说明移除后果", async () => {
@@ -487,7 +484,7 @@ describe("项目管理", () => {
     await browser.waitUntil(() => !("pjm-purge" in readProjects()), { timeout: 30000 });
     expect(readTaskProject(PURGE_SESSION)).toBeUndefined();
     expect(existsSync(purgeArtifacts())).toBe(false);
-    const cli = new DatabaseSync(join(home, ".ling/cli/db/db.sqlite"), { readOnly: true });
+    const cli = new DatabaseSync(join(home, ".ling/cli/db/catalog.sqlite"), { readOnly: true });
     try {
       expect(cli.prepare("SELECT id FROM session WHERE id=?").get(PURGE_SESSION)).toBeUndefined();
     } finally {

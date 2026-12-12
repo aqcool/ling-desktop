@@ -48,11 +48,7 @@ export { PluginUiModelContextChip } from "./adapters/PluginUiModelContextChip.js
 export { PluginUiFollowUpDialogHost } from "./components/PluginUiFollowUpDialogHost.js";
 export { ComposerPluginUiSurfaces } from "./components/ComposerPluginUiSurfaces.js";
 export { PluginUiSidePane } from "./PluginUiSidePane.js";
-export {
-  PluginUiLauncherItems,
-  SidePaneLauncherRow,
-  buildPluginUiLauncherItemId,
-} from "@/plugin-ui/components/PluginUiLauncherItems.js";
+export { SidePaneLauncherRow } from "@/plugin-ui/components/SidePaneLauncherRow.js";
 export {
   usePluginUiSurfaces,
   resolvePluginUiSurfaceTitle,

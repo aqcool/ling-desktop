@@ -68,6 +68,9 @@ export interface NativeModelAttempt {
 }
 
 export interface NativeModelRequest {
+  /** Pi 内部传输重试。需重新授权或准入时为 0，避免嵌套重试。 */
+  readonly providerRetries: number;
+  readonly maxRetryDelayMs: number;
   maxTokens: number;
   attempt(signal: AbortSignal): NativeModelAttempt;
 }

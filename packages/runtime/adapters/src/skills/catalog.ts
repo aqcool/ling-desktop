@@ -57,7 +57,7 @@ export interface SkillCatalogSourceOptions {
   defaultEnabledPlugins?: ReadonlySet<string>;
   /** 随 CLI 内置的 skill 根；不监听。 */
   bundledRoots: readonly SkillRoot[];
-  /** 会话期间固定的禁用路径（动态工作流关闭时的内置 skill）。 */
+
   fixedDisabledPaths?: readonly string[];
   /** 不提供的插件（终端会话没有内联视图宿主时的 visualize）。 */
   excludedPluginIds?: readonly string[];

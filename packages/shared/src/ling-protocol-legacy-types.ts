@@ -28,9 +28,6 @@ export const lingSyntheticUserMessageSourceSchema = z.enum([
   // app/agent 共用的承重消息 schema 必须与 CLI contracts 使用同一来源词表。
   "subagent_message",
   "todo_reminder",
-  // 中枢直接启动工作流的启动轮 source；与 contracts 的
-  // SYNTHETIC_USER_MESSAGE_SOURCES 保持同一词表，否则 v3 mapper 收窄该 source 会 tsc 失败。
-  "workflow_launch",
   "shared_context",
 ]);
 export const lingWorkspaceRefSchema = z
@@ -41,16 +38,10 @@ export const lingWorkspaceRefSchema = z
     workspaceKey: nonEmptyString,
   })
   .strict();
-export const lingPermissionDecisionSchema = z.enum(["allow", "deny", "escalate", "modify"]);
+export const lingPermissionDecisionSchema = z.enum(["allow", "deny", "modify"]);
 export const lingPermissionRuleBehaviorSchema = z.enum(["allow", "deny", "ask"]);
 /** Backward-compatible wire/storage key interpreted only for trusted official CUA tools. */
 export const OFFICIAL_CUA_PERMISSION_RULE_TOOL_NAME = "ling:permission-capability:official_cua";
-/**
- * workflow 运行确认窗第三选项「Refine」（拒绝并附修改意见）的稳定 optionId。
- * CLI 侧 v4 投影合成选项、broker 应答映射与 GUI 特判共用同一常量；
- * 该选项只在 v4 链路投放。
- */
-export const WORKFLOW_REFINE_PERMISSION_OPTION_ID = "workflowRefine";
 export const lingPermissionRuleValueSchema = z
   .object({
     toolName: nonEmptyString,
@@ -86,20 +77,15 @@ export const lingSessionKindSchema = z.enum([
   "interactive",
   "fork",
   "selection_side_chat",
-  "workflow_parent",
-  "workflow_child",
+
   "subagent_child",
-  "nested_workflow_child",
 ]);
-// 修复原因：只识别 subagent_child 会漏掉工作流与辅助对话的父归属、隐藏索引规则。
-// fork 和 workflow_parent 是独立任务，即使有 parentSessionId 也不能沿父链改写项目。
 export function isAuxiliarySessionKind(kind: string | undefined): boolean {
   return isReadonlyAgentSessionKind(kind) || kind === "selection_side_chat";
 }
 
-// 辅助对话可继续输入；只有由 Agent / 工作流驱动的子会话对用户只读。
 export function isReadonlyAgentSessionKind(kind: string | undefined): boolean {
-  return kind === "subagent_child" || kind === "workflow_child" || kind === "nested_workflow_child";
+  return kind === "subagent_child";
 }
 
 export const lingSessionGoalSchema = z

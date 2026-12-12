@@ -17,7 +17,7 @@ describe("resolveModelRetryBudgetFromTaskType", () => {
   });
 });
 
-describe("AgentRuntime model requests carry modelRetryBudget", () => {
+describe("SessionCoordinator model requests carry modelRetryBudget", () => {
   it.each<{ expected: "default" | "unbounded"; taskType: SessionTaskType }>([
     { expected: "unbounded", taskType: "workflow_child" },
     { expected: "unbounded", taskType: "nested_workflow_child" },

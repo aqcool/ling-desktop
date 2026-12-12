@@ -16,7 +16,7 @@ import {
   SummaryIconOnlyContext,
   SummaryPreviewContext,
   SummaryGroupBoundaryContext,
-} from "@/v4/conversationRowContext.js";
+} from "@/conversation/conversationRowContext.js";
 
 export interface ToolSummaryAction {
   ariaLabel: string;

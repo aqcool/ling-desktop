@@ -105,7 +105,7 @@ export function createSubagentRuntimeConfigCache(reader: ConfigReader) {
       if (snapshots.get(workspaceKey)?.kind === "ready" && scopes.some((scope) => scope.busy))
         continue;
       if (scopes.some((scope) => scope.failed))
-        snapshots.set(workspaceKey, { kind: "built-in-fallback" });
+        snapshots.set(workspaceKey, { kind: "unavailable" });
       else if (user.scope.value && state.scope.value && project.value)
         snapshots.set(workspaceKey, {
           kind: "ready",
@@ -204,15 +204,14 @@ export function createSubagentRuntimeConfigCache(reader: ConfigReader) {
       await waitForInitialScopes(initializing);
       publish();
       if (workspace && !snapshots.has(key(workspace)))
-        snapshots.set(key(workspace), { kind: "built-in-fallback" });
+        snapshots.set(key(workspace), { kind: "unavailable" });
     },
     async read(workspace: Workspace): Promise<SubagentRuntimeConfig> {
       const scopes = required(workspace);
       if (!snapshots.has(key(workspace))) {
         await waitForInitialScopes(scopes);
         publish();
-        if (!snapshots.has(key(workspace)))
-          snapshots.set(key(workspace), { kind: "built-in-fallback" });
+        if (!snapshots.has(key(workspace))) snapshots.set(key(workspace), { kind: "unavailable" });
       }
       const snapshot = snapshots.get(key(workspace));
       if (!snapshot) throw new Error("Subagent runtime configuration is not prepared");

@@ -1,3 +1,4 @@
+import { piMessages } from "#e2e/helpers/pi-history";
 import assert from "node:assert/strict";
 import { readFile, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -53,14 +54,14 @@ DatabaseSync.prototype.prepare = function(sql) {
       () => {},
     );
     const receipt = JSON.parse(await readFile(receiptPath, "utf8"));
-    const database = new DatabaseSync(join(homeDir, ".ling/cli/db/db.sqlite"), { readOnly: true });
+    const database = new DatabaseSync(join(homeDir, ".ling/cli/db/catalog.sqlite"), {
+      readOnly: true,
+    });
     try {
       const input = database.prepare("SELECT * FROM session_input WHERE id=?").get(receipt.inputId);
       assert.equal(input?.status, "admitted");
       assert.equal(
-        database
-          .prepare("SELECT count(*) AS n FROM message WHERE session_id=?")
-          .get(receipt.sessionId)?.n,
+        (await piMessages(join(homeDir, ".ling/cli/db/catalog.sqlite"), receipt.sessionId)).length,
         0,
       );
       assert.ok(database.prepare("SELECT id FROM session WHERE id=?").get(receipt.sessionId));

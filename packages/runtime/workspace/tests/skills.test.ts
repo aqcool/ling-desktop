@@ -59,30 +59,6 @@ describe("inspectLingSkill", () => {
     }
   });
 
-  it("discovers the built-in dynamic-workflows skill as a bundled system skill, outside any plugin", async () => {
-    // 2026-09-19 事故：技能住在可卸载的 ling-guide 插件里，插件一停用技能就没了。现在它来自
-    // packages/bundled-skills（bootstrap/src/app/bundled-skills.ts），与插件启停无关。
-    const dir = await mkdtemp(join(tmpdir(), "ling-bootstrap-bundled-skill-"));
-
-    try {
-      const outcome = await listLingSkills({
-        env: { LING_STORAGE_DIR: join(dir, "storage") },
-        skipUserConfig: true,
-        workingDirectory: dir,
-      });
-      const skill = outcome.skills.find((entry) => entry.name === "dynamic-workflows");
-
-      expect(skill).toMatchObject({ scope: "system", source: "bundled" });
-      expect(skill?.pluginName).toBeUndefined();
-      expect(skill?.qualifiedName).toBeUndefined();
-      expect(
-        skill?.path.endsWith(join("bundled-skills", "skills", "dynamic-workflows", "SKILL.md")),
-      ).toBe(true);
-    } finally {
-      await rm(dir, { force: true, recursive: true });
-    }
-  });
-
   it("discovers bundled content skills through default-enabled official plugins", async () => {
     const dir = await mkdtemp(join(tmpdir(), "ling-bootstrap-document-skills-"));
 

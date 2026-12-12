@@ -1,48 +1,34 @@
-import { runSessionTurn } from "#session-engine";
+import {
+  prepareTurn,
+  injectReferencedSessionContextReminderIntoMessageHistory,
+} from "./turn-admission.js";
+export { executeTurn } from "./turn-admission.js";
+import { runDesktopTurn } from "./desktop-turn.js";
 import { PLUGIN_DISCOVERY_INPUT } from "@ling/contracts";
 import { runtimeInputMetadata } from "../../agent/runtime-input-presentation.js";
-import {
-  buildLifecycleHookContextEntry,
-  commitPendingSessionStartContext,
-  stageSessionStartContext,
-} from "./hooks.js";
 import { refreshWorkspaceTrustAdmission } from "./mcp.js";
 import { withConversationQuotes } from "../helpers/conversation-quotes.js";
 import {
   ensureGroupTaskPermissionScope,
   readFirstMessageAttribution,
-  telemetryInputOrigin,
-  TELEMETRY_INPUT_ORIGIN_ATTRIBUTE,
 } from "./input-intent-persistence.js";
-import { prepareOffPeakTurn } from "../off-peak/runtime.js";
 import {
   CoreErrorType,
-  HookEventName,
   SessionEventType,
-  createChildTraceContext,
-  createQueryId,
   createModelUsageSummaryFromEvents,
   createMessageId,
-  createTurnId,
   runWithContextAsync,
   traceContextToLogContext,
-  TurnMachineImpl,
 } from "../deps.js";
 import type {
-  HookRunResult,
   MessageId,
   MessagePart,
   Model,
   ModelSelection,
-  QueryId,
-  SessionEvent,
   SessionGoal,
-  TurnState,
+  TurnAttachment,
 } from "../deps.js";
 import {
-  parseCompactCommand,
-  parseRewindCommand,
-  createTurnAbortScope,
   throwIfTurnAborted,
   createTurnFailureError,
   isExternalTurnFault,
@@ -57,16 +43,8 @@ import {
 } from "../helpers/index.js";
 import type { ActiveTurnSteeringState, ExecuteTurnOptions, TurnResult } from "../types.js";
 import type { ActiveTurnStartReservation } from "../types.js";
-import type { AgentRuntimeInternal } from "../internal.js";
-import { createRuntimeCommandId } from "../command-queue.js";
-import type { PromptRuntimeCommand } from "../command-queue.js";
-import { enqueueCancellableRuntimeCommand } from "./runtime-command-submit.js";
-import { buildReferencedSessionContextReminderBody } from "../../session-context/references.js";
+import type { SessionContext } from "../internal.js";
 import { appendInterruptMarker } from "./interrupt-marker.js";
-import {
-  maybeStartDeferredSessionTitleGeneration,
-  maybeStartSessionTitleGeneration,
-} from "./session-title.js";
 import type { RegularTurnLoopState } from "./turn-loop-state.js";
 import { finishOutputTokenRecovery } from "./turn-output-token-continuation.js";
 import { recordTurnUsageFact } from "./usage-observability.js";
@@ -75,17 +53,9 @@ import {
   closeGoalStateChangeReminderDeferral,
   openGoalStateChangeReminderDeferral,
 } from "./goal-state-reminder.js";
-import {
-  disposeProjectMemoryRecallPrefetch,
-  startProjectMemoryRecallPrefetch,
-} from "../helpers/project-memory-recall.js";
-import { ACTIVE_PROJECT_MEMORY_RETRIEVAL_BRANCH } from "../../memory/project-memory-retrieval-branch.js";
-import { scheduleProjectMemoryExtraction } from "../helpers/project-memory-extraction.js";
 import { appendBrowserTurnScreenshot } from "./browser-turn-screenshot.js";
 import { clearBrowserTurnState } from "../../repl/browser-turn-state.js";
 import {
-  acceptSubmissionModelSelection,
-  captureHighspeedFallbackSelection,
   applySubmissionExecutionState,
   createTurnModel,
   resolveExecutionModelRetryBudget,
@@ -101,148 +71,44 @@ const MODEL_CREATION_FAILED_MESSAGE = "Model creation failed";
 const MODEL_CREATION_TURN_PHASE = "model_creation";
 const TURN_EXECUTION_FAILED_MESSAGE = "Turn execution failed";
 
-export async function executeTurn(
-  this: AgentRuntimeInternal,
-  input: string,
-  attachments?: TurnState["attachments"],
-  options?: ExecuteTurnOptions,
-): Promise<TurnResult> {
-  if (options?.modelExecution) {
-    options = {
-      ...options,
-      modelExecution: captureHighspeedFallbackSelection(this, options.modelExecution),
-    };
-  }
-  return await enqueueCancellableRuntimeCommand<TurnResult, PromptRuntimeCommand>(this, {
-    abortSignal: options?.abortSignal,
-    onCommandAccepted: () => {
-      // 原始 executeTurn 与协议 admission 共用接纳语义；Loop 开始后不再倒写旧选择。
-      void acceptSubmissionModelSelection(
-        this,
-        options?.intent,
-        options?.traceContext ?? this.rootTraceContext,
-        options?.modelExecution,
-      ).catch((error) => {
-        this.logger?.warn("Accepted model selection projection failed", { error: String(error) });
-      });
-    },
-    createCommand: ({ reject, resolve }) => ({
-      attachments,
-      createdAt: new Date(),
-      id: createRuntimeCommandId(),
-      input,
-      mode: "prompt",
-      options,
-      priority: "next",
-      reject,
-      resolve,
-      traceContext: options?.traceContext ?? this.rootTraceContext,
-    }),
-  });
-}
-
 export async function executeTurnCommand(
-  this: AgentRuntimeInternal,
+  this: SessionContext,
   input: string,
-  attachments?: TurnState["attachments"],
+  attachments?: TurnAttachment[],
   options?: ExecuteTurnOptions,
   startReservation?: ActiveTurnStartReservation,
 ): Promise<TurnResult> {
-  // 普通 Turn 过去在异步初始化完成后才读取 Session Selection/输出样式，
-  // 初始化期间发生的切模会越过 admission 边界，错误影响已经开始的 Turn。
-  // 这里在任何 await 之前冻结本轮事实；后续配置变化只作用于下一轮。
-  const desktopTurn = this.runDesktopSession !== undefined;
-  const offPeakTurn = desktopTurn ? undefined : prepareOffPeakTurn(this, options);
-  if (offPeakTurn) options = offPeakTurn.options;
-  const admittedModelSelection =
-    options?.intent?.modelSelection ??
-    (options && "executionSelection" in options
-      ? options.executionSelection
-      : this.getSessionModelSelection());
-  // 加速轮期间新输入可以更新 Session 续跑选择；卡过期必须回到本轮启动时的普通模型。
-  const highspeedFallbackSelection = options?.modelExecution?.selectionFallback
-    ? structuredClone(
-        "highspeedFallbackSelection" in options.modelExecution
-          ? options.modelExecution.highspeedFallbackSelection
-          : this.getSessionModelSelection(),
-      )
-    : undefined;
-  const admittedOutputStyle = this.config.outputStyle;
-  const compactInstructions = parseCompactCommand(input);
-  const rewindCommand = parseRewindCommand(input);
-  const turnId = startReservation?.turnId ?? createTurnId();
-  const queryId = options?.queryId ?? (options?.inputId as QueryId | undefined) ?? createQueryId();
-  const displayInput = options?.displayInput ?? input;
-  const inputOrigin = telemetryInputOrigin(options?.intent, options?.traceContext?.attributes);
-  const baseTurnTraceContext =
-    startReservation?.traceContext ??
-    createChildTraceContext(options?.traceContext ?? this.rootTraceContext, {
-      queryId,
-      sessionId: this.sessionId,
-      turnId,
-      attributes: {
-        turnNumber: this.turnNumber,
-      },
-    });
-  const turnTraceContext = inputOrigin
-    ? {
-        ...baseTurnTraceContext,
-        attributes: {
-          ...baseTurnTraceContext.attributes,
-          [TELEMETRY_INPUT_ORIGIN_ATTRIBUTE]: inputOrigin,
-        },
-      }
-    : baseTurnTraceContext;
-  const traceId = turnTraceContext.traceId;
-  const turnStartedAtMs = Date.now();
-  const targetRunInputID = options?.inputId ?? String(turnId);
-  const events: SessionEvent[] = [];
-  let turnMachine = TurnMachineImpl.create(this.sessionId, this.turnNumber, input, traceId, turnId);
-  this.currentTurnFileChanges = new Map();
-  if (!startReservation) this.reserveTurnStart(turnId, turnTraceContext, "regular");
-
-  const turnAbortScope = createTurnAbortScope(options?.abortSignal);
-  const turnAbortSignal = turnAbortScope.signal;
+  const {
+    admittedModelSelection,
+    highspeedFallbackSelection,
+    compactInstructions,
+    rewindCommand,
+    turnId,
+    queryId,
+    displayInput,
+    inputOrigin,
+    turnTraceContext,
+    traceId,
+    turnStartedAtMs,
+    targetRunInputID,
+    events,
+    turnAbortScope,
+    turnAbortSignal,
+    startTurnPhase,
+    completeTurnPhase,
+    currentPhase,
+  } = prepareTurn.call(this, input, options, startReservation);
   let activeTurn: ActiveTurnSteeringState | undefined;
   let startedTarget: SessionGoal | null = null;
   let targetRunHeartbeat: ReturnType<typeof setInterval> | undefined;
   let userMessageId: MessageId | undefined;
   let loopState: RegularTurnLoopState | undefined;
-  let shouldRetryTitleGenerationAfterTurn = false;
-  // 线上“已工作 N 秒”但没有终态的根因候选是：内层 Turn try/catch 之前的 await
-  // 拒绝直接穿出。记录当前阶段并区分是否已被内层处理，便于生产日志还原卡点。
-  let turnPhase = "queued";
   let turnFailureHandled = false;
-  const startTurnPhase = (phase: string): number => {
-    turnPhase = phase;
-    const startedAt = Date.now();
-    this.logger?.info("Turn phase started", {
-      ...traceContextToLogContext(turnTraceContext),
-      event: "turn.phase.started",
-      module: "core.runtime",
-      phase,
-      status: "started",
-    });
-    return startedAt;
-  };
-  const completeTurnPhase = (phase: string, startedAt: number): void => {
-    this.logger?.info("Turn phase completed", {
-      ...traceContextToLogContext(turnTraceContext),
-      durationMs: Date.now() - startedAt,
-      event: "turn.phase.completed",
-      module: "core.runtime",
-      phase,
-      status: "completed",
-    });
-  };
-
   const execute = () =>
     runWithContextAsync(turnTraceContext, async () => {
       const executionStartedAt = performance.timeOrigin + performance.now();
       throwIfTurnAborted(turnAbortSignal);
       let admittedModel: Model | undefined;
-      let effectiveExecutionSelection = admittedModelSelection;
-      let effectiveRequestDependencies = options?.modelExecution?.requestDependencies;
       let creationFallback:
         | {
             reason: "highspeed_selection_unavailable";
@@ -291,8 +157,6 @@ export async function executeTurnCommand(
           for (const candidate of candidates) {
             try {
               admittedModel = createTurnModel(this, { selection: candidate.selection });
-              effectiveExecutionSelection = candidate.selection;
-              effectiveRequestDependencies = undefined;
               creationFallback = {
                 reason: creationFallbackMatch.reason,
                 fromModelSelection: admittedModelSelection,
@@ -398,16 +262,6 @@ export async function executeTurnCommand(
         }
         completeTurnPhase("context_initialization", phaseStartedAt);
         throwIfTurnAborted(turnAbortSignal);
-        phaseStartedAt = startTurnPhase("session_start_hooks");
-        const sessionStartHookResult = await this.runSessionStartHooks(
-          "startup",
-          turnTraceContext,
-          turnAbortSignal,
-          admittedModel,
-        );
-        completeTurnPhase("session_start_hooks", phaseStartedAt);
-        // 首轮会话行还没创建，结果先放进待写槽，会话写库后再提交（见下方 session_persistence）。
-        stageSessionStartContext(this, sessionStartHookResult.additionalContexts);
       }
 
       if (compactInstructions !== null) {
@@ -444,9 +298,7 @@ export async function executeTurnCommand(
         turnTraceContext,
         "regular",
         creationFailure === undefined,
-        {
-          ...(options?.inputId === undefined ? {} : { inputId: options.inputId }),
-        },
+        options?.inputId === undefined ? {} : { inputId: options.inputId },
       );
       this.logger?.info("Turn started", {
         ...traceContextToLogContext(turnTraceContext),
@@ -456,15 +308,11 @@ export async function executeTurnCommand(
         status: "started",
       });
 
-      turnMachine = new TurnMachineImpl(turnMachine.start());
       phaseStartedAt = startTurnPhase("session_persistence");
       await this.ensureSessionPersisted(displayInput, turnTraceContext);
-      // SessionStart（startup / resume / fork）的上下文写在本轮输入之前。
-      // 修复原因：以前只写内存，冷恢复后丢失，请求前缀改变、缓存失效。
-      await commitPendingSessionStartContext(this, turnTraceContext);
       await this.persistPendingWorktreeCreationTimeline(turnTraceContext);
       await ensureGroupTaskPermissionScope(this.sessionStore, this.sessionId, options?.intent);
-      // execution-scoped 临时 Provider（例如闲时任务）拥有本轮自己的模型，不改写
+      // execution-scoped 临时 Provider拥有本轮自己的模型，不改写
       // Session Selection；普通 Submission 才在真正开跑时应用其原子选择。
       // 创建失败轮不再应用：重复建模会在主 try 之外再次抛错；也不改写选择、mode、plan，
       // 不占用目标轮次。
@@ -515,21 +363,14 @@ export async function executeTurnCommand(
           input: displayInput,
           messageId: userMessageId,
           inputId: options?.inputId,
-          ...(options?.automationId
-            ? { automationId: options.automationId }
-            : options?.offPeakTaskId
-              ? {
-                  offPeakTaskId: options.offPeakTaskId,
-                  ...(options.offPeakRunType ? { offPeakRunType: options.offPeakRunType } : {}),
-                }
-              : {}),
+          ...(options?.automationId ? { automationId: options.automationId } : {}),
           foregroundExecutionId: this.activeForegroundExecution?.foregroundExecutionId,
           queryId,
           inputSource: options?.inputSource,
           ...(inputOrigin ? { inputOrigin } : {}),
           inputVisibility: options?.inputVisibility,
           originMeta: options?.originMeta,
-          ...(options?.epilogueStart === undefined ? {} : { epilogueStart: options.epilogueStart }),
+
           ...(options?.backgroundSource ? { backgroundSource: options.backgroundSource } : {}),
           targetId: options?.targetId,
           ...(options?.intent ? { intent: options.intent } : {}),
@@ -566,70 +407,6 @@ export async function executeTurnCommand(
       }
 
       try {
-        phaseStartedAt = startTurnPhase("user_prompt_hooks");
-        const userPromptHookResult: HookRunResult = options?.skipUserPromptSubmitHooks
-          ? { additionalContexts: [] }
-          : await this.runUserPromptSubmitHooks(
-              input,
-              attachments,
-              turnTraceContext,
-              turnAbortSignal,
-            );
-        completeTurnPhase("user_prompt_hooks", phaseStartedAt);
-        if (userPromptHookResult.preventContinuation) {
-          const response =
-            userPromptHookResult.stopReason ?? "Prompt blocked by UserPromptSubmit hook.";
-          if (activeTurn) activeTurn.steerable = false;
-          turnMachine = new TurnMachineImpl(turnMachine.complete(response, "success"));
-          const turnUsage = createModelUsageSummaryFromEvents(events);
-          const completeEvent = this.createEvent(
-            SessionEventType.TurnComplete,
-            {
-              response,
-              tokenCount: 0,
-              usage: turnUsage,
-              toolCallCount: 0,
-              duration: Date.now() - turnMachine.state.startedAt.getTime(),
-              resultType: "success",
-              cacheStats: this.messageHistory.getCacheStats(),
-              inputId: options?.inputId,
-            },
-            turnTraceContext,
-          );
-          await this.appendEvent(completeEvent, turnTraceContext);
-          events.push(completeEvent);
-          await recordTurnUsageFact(this, {
-            completedAt: Date.now(),
-            events,
-            startedAt: turnStartedAtMs,
-            status: "completed",
-            traceContext: turnTraceContext,
-            turnId,
-          });
-          this.turnNumber++;
-          const projection = await this.rebuildProjection();
-          await this.accountTargetTurnCompletion({
-            inputID: targetRunInputID,
-            startedAtMs: turnStartedAtMs,
-            startedTarget,
-            traceContext: turnTraceContext,
-            usage: turnUsage,
-          });
-          return {
-            response,
-            turnId,
-            traceId,
-            usage: turnUsage,
-            events,
-            projection,
-          };
-        }
-        // UserPromptSubmit 的上下文交给本轮第一次输入附件收集，排在 prompt 之后、输入附件批次末尾；
-        // rewind / retry 切到这条 prompt 时一起删除，不会重复。
-        const userPromptHookContext = buildLifecycleHookContextEntry(
-          HookEventName.UserPromptSubmit,
-          userPromptHookResult.additionalContexts,
-        );
         const inputStart = this.messageHistory.borrowReadOnlyRuntimeEntries().length;
         injectReferencedSessionContextReminderIntoMessageHistory.call(this, input, options);
         // 话题原文由标准文本附件按需读取，可信来源归档不能再次生成隐藏上下文。
@@ -753,15 +530,12 @@ export async function executeTurnCommand(
               inputPresentation: options?.inputPresentation,
               sessionInputId: options?.intent?.queueItemId,
               sourceCommandId: options?.inputId,
-              ...(options?.epilogueStart === undefined
-                ? {}
-                : { epilogueStart: options.epilogueStart }),
             },
           );
           // 提示读取跟随真实新输入，不随模型续步重复；首输入复用 MCP 初始化的读取。
           if (
             this.mcpTrustAdmissionRead &&
-            (options?.inputSource === undefined || options.inputSource === "workflow_launch") &&
+            options?.inputSource === undefined &&
             runtimeInputMetadata(options?.inputPresentation)?.source !== "legacy_synthetic"
           ) {
             await refreshWorkspaceTrustAdmission(this, turnTraceContext);
@@ -787,67 +561,18 @@ export async function executeTurnCommand(
           await this.appendEvent(fallbackEvent, turnTraceContext);
           events.push(fallbackEvent);
         }
-        // 配置读取曾早于输入展示/持久化，失败会让已发送消息从界面消失。
-        // 在原有输入记录后固定本轮定义，错误/取消复用本层收尾，且不启动标题或模型请求。
-        if (!desktopTurn) {
-          await this.prepareAgentDefinitions({
-            signal: turnAbortSignal,
-            traceContext: turnTraceContext,
-          });
-        }
         throwIfTurnAborted(turnAbortSignal);
-        if (
-          !desktopTurn &&
-          options?.skipInputRecord !== true &&
-          options?.inputVisibility !== "model-only"
-        ) {
-          // 修复原因：标题生成以前等主 turn 成功后才启动，用户 stop/cancel 首轮请求时
-          // generated title 永远没有机会发起。首条 query 持久化后即可异步生成，避免被主链路取消拖死。
-          const titleGenerationStarted = maybeStartSessionTitleGeneration.call(
-            this,
-            displayInput,
-            userMessageId,
-            turnTraceContext,
-            {
-              deferIfProviderRuntimeHeadersRefresh: true,
-              offPeakExecutionId: options?.offPeakExecutionId,
-            },
-          );
-          shouldRetryTitleGenerationAfterTurn = !titleGenerationStarted;
-        }
-
         this.messageHistory.setCacheMiss();
         const loopModel = submissionModel ?? admittedModel;
         if (!loopModel) {
           throw new Error("Turn model was not created before execution");
         }
-        startProjectMemoryRecallPrefetch(
-          this,
-          {
-            model: loopModel,
-            traceContext: turnTraceContext,
-            turnAbortSignal,
-          },
-          ACTIVE_PROJECT_MEMORY_RETRIEVAL_BRANCH,
-        );
         loopState = {
           activeTurn,
-          ...(desktopTurn ? { desktopInputStart: inputStart } : {}),
-          ...(options?.automationId ? { automationId: options.automationId } : {}),
-          // 闲时派发轮的身份进入 loop state，供工具执行边界 deny OffPeakCreate。
-          ...(options?.offPeakTaskId ? { offPeakTaskId: options.offPeakTaskId } : {}),
-          ...(options?.offPeakExecutionId
-            ? { offPeakExecutionId: options.offPeakExecutionId }
-            : {}),
+          desktopInputStart: inputStart,
           anomalyWarningsInjected: 0,
           backgroundSubagentResultConsumed: options?.backgroundSubagentResultConsumed === true,
-          workflowResultConsumed: options?.workflowResultConsumed === true,
-          completedRealToolResultBatch: false,
-          normalInputPreparationPending: "turn_input",
-          // 只解析真实持久化输入一次，不把命令展开或 model-only 续跑当作用户引用。
-          pluginReferenceInput:
-            options?.inputVisibility === "model-only" ? undefined : displayInput,
-          ...(userPromptHookContext ? { userPromptHookContext } : {}),
+
           currentUserMessageId: userMessageId,
           events,
           input,
@@ -857,29 +582,10 @@ export async function executeTurnCommand(
           ...(options?.modelExecution?.selectionScope === "execution"
             ? { modelSelectionScope: "execution" as const }
             : {}),
-          // 加速卡回退仅使用启动时快照，不随随后接纳的用户选择变化。
-          ...(!creationFallback && options?.modelExecution?.selectionFallback
-            ? {
-                selectionFallback: options.modelExecution.selectionFallback,
-                highspeedFallbackSelection,
-              }
-            : {}),
-          ...(options?.modelExecution?.subagents && effectiveExecutionSelection
-            ? {
-                subagentModelOverride: {
-                  selection: effectiveExecutionSelection,
-                  requestDependencies: effectiveRequestDependencies,
-                  background: options.modelExecution.subagents.background,
-                },
-              }
-            : {}),
           modelStepCount: 0,
           historyRoundCount: 0,
-          reactiveCompactAttemptedInCurrentModelStep: false,
           repeatedToolCallSignature: undefined,
           repeatedToolCallStreakCount: 0,
-          stopHookContinuationCount: 0,
-          streamRecoveryRetryCount: 0,
           tokenCount: 0,
           toolCallCount: 0,
           turnRequestState: {
@@ -893,23 +599,21 @@ export async function executeTurnCommand(
           traceId,
           turnAbortSignal,
           turnId,
-          turnMachine,
-          turnOutputStyle: admittedOutputStyle,
           turnTraceContext,
           userMessageId,
         };
 
         openGoalStateChangeReminderDeferral(activeTurn);
-        const loopPhase = desktopTurn ? "pi_session" : "regular_turn_loop";
+        const loopPhase = "pi_session";
         phaseStartedAt = startTurnPhase(loopPhase);
+        let piTurn: Awaited<ReturnType<typeof runDesktopTurn>>;
         try {
-          await runSessionTurn(this, loopState);
+          piTurn = await runDesktopTurn(this, loopState);
           completeTurnPhase(loopPhase, phaseStartedAt);
         } finally {
           finishOutputTokenRecovery(loopState.turnRequestState);
           await closeGoalStateChangeReminderDeferral.call(this, activeTurn, turnTraceContext);
         }
-        turnMachine = loopState.turnMachine;
 
         const turnUsage = createModelUsageSummaryFromEvents(events);
         // goal usage/active-run 先结算，再固定 exact goal/verifier boundary；只有两者都
@@ -936,7 +640,7 @@ export async function executeTurnCommand(
             loopState.stableBoundaryAssistantMessageId,
           );
         }
-        await this.sessionStore?.flushPiHistory?.(this.sessionId, loopState.desktopEntries);
+        await piTurn.commit();
         const completeEvent = this.createEvent(
           SessionEventType.TurnComplete,
           {
@@ -945,12 +649,12 @@ export async function executeTurnCommand(
             usage: turnUsage,
             toolCallCount: loopState.toolCallCount,
             historyRoundCount: loopState.historyRoundCount,
-            duration: Date.now() - turnMachine.state.startedAt.getTime(),
+            duration: Date.now() - turnStartedAtMs,
             resultType: "success",
             ...(loopState.backgroundSubagentResultConsumed
               ? { backgroundSubagentResultConsumed: true }
               : {}),
-            ...(loopState.workflowResultConsumed ? { workflowResultConsumed: true } : {}),
+
             cacheStats: this.messageHistory.getCacheStats(),
             inputId: options?.inputId,
           },
@@ -967,36 +671,17 @@ export async function executeTurnCommand(
           turnId,
           userMessageId,
         });
-        if (shouldRetryTitleGenerationAfterTurn && userMessageId) {
-          // 需要请求前刷新 provider runtime headers 的模型
-          // 若在主 turn 前生成标题，会先占用鉴权刷新窗口，导致真正的用户消息失败。
-          maybeStartDeferredSessionTitleGeneration.call(
-            this,
-            displayInput,
-            userMessageId,
-            turnTraceContext,
-            options?.offPeakExecutionId,
-          );
-        }
         this.turnNumber++;
 
         const projection = await this.rebuildProjection();
         this.logger?.info("Turn completed", {
           ...traceContextToLogContext(turnTraceContext),
-          durationMs: Date.now() - turnMachine.state.startedAt.getTime(),
+          durationMs: Date.now() - turnStartedAtMs,
           event: "turn.completed",
           module: "core.runtime",
           status: "completed",
           toolCallCount: loopState.toolCallCount,
         });
-        // 单轮执行策略只抑制本次成功 Turn 的后台提取，不修改 Session Memory 配置。
-        if (!desktopTurn && options?.modelExecution?.memoryExtraction !== "skip") {
-          scheduleProjectMemoryExtraction(this, {
-            model: loopState.model,
-            traceContext: turnTraceContext,
-          });
-        }
-
         const result: TurnResult = {
           response: loopState.modelResponse,
           turnId,
@@ -1054,8 +739,8 @@ export async function executeTurnCommand(
         if (loopState && abortedTurn && !preserveQueueAutoDrainOnCancel) {
           await appendInterruptMarker(this, loopState, turnTraceContext);
         }
-        if (abortedTurn && loopState && desktopTurn) {
-          await this.sessionStore?.flushPiHistory?.(this.sessionId).catch((error) => {
+        if (abortedTurn && loopState) {
+          await this.sessionStore?.flushPiHistory(this.sessionId).catch((error) => {
             this.logger?.warn("Pi interrupted history remains staged", {
               errorMessage: error instanceof Error ? error.message : String(error),
             });
@@ -1098,24 +783,22 @@ export async function executeTurnCommand(
         const backgroundSubagentResultConsumed =
           options?.backgroundSubagentResultConsumed === true ||
           loopState?.backgroundSubagentResultConsumed === true;
-        const workflowResultConsumed =
-          options?.workflowResultConsumed === true || loopState?.workflowResultConsumed === true;
+
         await appendTurnOutcomeEvent(this, {
           coreError,
           events,
-          durationMs: Date.now() - turnMachine.state.startedAt.getTime(),
-          turnPhase: reportedCreationFailure ? MODEL_CREATION_TURN_PHASE : turnMachine.state.phase,
+          durationMs: Date.now() - turnStartedAtMs,
+          turnPhase: reportedCreationFailure ? MODEL_CREATION_TURN_PHASE : currentPhase(),
           inputId: options?.inputId,
           highspeedCardId: options?.intent?.highspeed?.cardId,
-          highspeedFallbackUnavailable:
-            creationFallbackUnavailable || loopState?.highspeedFallbackUnavailable === true,
+          highspeedFallbackUnavailable: creationFallbackUnavailable,
           traceContext: turnTraceContext,
           fallbackMessage,
           logEvent: "turn.failed",
           logLabel: "Turn",
           preserveQueueAutoDrainOnCancel,
           backgroundSubagentResultConsumed,
-          workflowResultConsumed,
+
           historyRoundCount: loopState?.historyRoundCount,
         });
         await recordTurnUsageFact(this, {
@@ -1138,7 +821,7 @@ export async function executeTurnCommand(
           errorMessage: error instanceof Error ? error.message : String(error),
           event: "turn.lifecycle.unhandled_rejection",
           module: "core.runtime",
-          phase: turnPhase,
+          phase: currentPhase(),
           status: "failed",
         });
       }
@@ -1146,20 +829,12 @@ export async function executeTurnCommand(
     });
 
   return execute().finally(async () => {
-    disposeProjectMemoryRecallPrefetch(this);
     if (targetRunHeartbeat) {
       clearInterval(targetRunHeartbeat);
     }
     this.releaseTurnStart(turnId);
     clearBrowserTurnState(this.sessionId, turnId);
     this.finishActiveTurn(activeTurn);
-    offPeakTurn?.release(
-      turnAbortSignal.aborted
-        ? "stopped"
-        : events.some((event) => event.type === SessionEventType.TurnError)
-          ? "failed"
-          : "succeeded",
-    );
     turnAbortScope.dispose();
     try {
       await this.browserControlPort?.turnEnded?.({
@@ -1176,17 +851,4 @@ export async function executeTurnCommand(
       });
     }
   });
-}
-
-function injectReferencedSessionContextReminderIntoMessageHistory(
-  this: AgentRuntimeInternal,
-  input: string,
-  options?: ExecuteTurnOptions,
-): void {
-  if (options?.inputVisibility === "model-only") return;
-  // ReadSession 只在可信绑定了会话工具的根会话注册；子代理等运行时没有它，不提示不存在的工具。
-  if (!this.sessionControlKind) return;
-  const reminderBody = buildReferencedSessionContextReminderBody(input);
-  if (!reminderBody) return;
-  this.messageHistory.addAttachment("referenced_session_context", reminderBody);
 }

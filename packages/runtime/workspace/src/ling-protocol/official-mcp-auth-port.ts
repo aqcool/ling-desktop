@@ -7,10 +7,7 @@ import {
   lingProtocolMethods,
   type LingWorkspaceRef,
 } from "@ling/shared";
-import type {
-  OfficialMcpAuthHeadersPort,
-  OfficialMcpAuthHeadersResult,
-} from "@ling/contracts";
+import type { OfficialMcpAuthHeadersPort } from "@ling/contracts";
 import type { LingProtocolAgentServerContext } from "./server-types.js";
 
 let requestSequence = 0;

@@ -9,15 +9,6 @@ import type { ToolExecutionContext } from "../src/tool/types.js";
 
 let testRoot = "";
 
-type BashBackgroundLifecycleExecutionPort = ExecutionPort & {
-  runBashWithBackgroundLifecycle?: (
-    request: ExecutionRequest,
-    lifecycle: { mode: "explicit" | "auto_on_timeout" },
-    options?: unknown,
-  ) => Promise<unknown>;
-  waitForBackgroundTask?: (taskId: string, options?: unknown) => Promise<unknown>;
-};
-
 function createContext(
   options: {
     agentId?: string;

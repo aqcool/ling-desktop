@@ -119,7 +119,7 @@ describe("Agent Runtime Model lifecycle", () => {
         },
         modelAdapter: {
           generateText,
-          async *streamText() {
+          streamText(): never {
             throw new Error("not used");
           },
         },
@@ -280,7 +280,7 @@ describe("Agent Runtime Model lifecycle", () => {
         bind() {
           return this;
         },
-        async generateText(request: ModelRequest): Promise<ModelResult> {
+        async generateText(): Promise<ModelResult> {
           calls += 1;
           if (modelSelection.modelId === "model-a" && calls === 1) {
             runtime.setSessionModelSelection(

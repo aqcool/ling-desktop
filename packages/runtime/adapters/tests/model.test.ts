@@ -18,7 +18,7 @@ import {
   TestPiModelAdapter as PiModelAdapter,
   TestProviderConfigFixture,
 } from "./test-provider-config.js";
-import type { AiSdkModelRuntime } from "../src/model/runner-runtime.js";
+import { piReply } from "./pi-wire.js";
 import { createTestInputFormat } from "./test-model-format.js";
 
 const properties: ModelProperties = {
@@ -304,32 +304,17 @@ describe("Model", () => {
 
   it("binds Provider headers without exposing them on Model", async () => {
     const receivedHeaders: unknown[] = [];
-    const runtime: AiSdkModelRuntime = {
-      async generateText(options) {
-        receivedHeaders.push(options.headers);
-        return {
-          finishReason: "stop",
-          text: "done",
-          totalUsage: {},
-          usage: {},
-        } as never;
-      },
-      streamText() {
-        throw new Error("not used");
-      },
-    };
+
     const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           test: {
             kind: "custom",
-            headers: { "X-Provider": "yes", "X-Shared": "provider" },
-            createLanguageModel: () =>
-              ({ specificationVersion: "v3", provider: "test", modelId: "a" }) as never,
+            headers: { "x-provider": "yes", "x-shared": "provider" },
           },
         },
       }),
-      runtime,
+      transport: captureHeaders(receivedHeaders),
     });
     const model = adapter.createModel({
       providerId: "test" as never,
@@ -343,8 +328,8 @@ describe("Model", () => {
     await model.generateText({ messages: [{ role: "user", content: "hello" }] });
 
     expect(receivedHeaders[0]).toMatchObject({
-      "X-Provider": "yes",
-      "X-Shared": "provider",
+      "x-provider": "yes",
+      "x-shared": "provider",
     });
     expect(model).not.toHaveProperty("headers");
   });
@@ -352,36 +337,21 @@ describe("Model", () => {
   it("forwards the Model-bound static account access to each account-auth attempt", async () => {
     const requestAuth = {
       apiKey: "attempt-key",
-      headers: { "X-Attempt": "attempt-header" },
+      headers: { "x-attempt": "attempt-header" },
     };
     const refresh = vi.fn(async () => ({ headersApplied: true, requestAuth }));
     const receivedHeaders: unknown[] = [];
-    const runtime: AiSdkModelRuntime = {
-      async generateText(options) {
-        receivedHeaders.push(options.headers);
-        return {
-          finishReason: "stop",
-          text: "done",
-          totalUsage: {},
-          usage: {},
-        } as never;
-      },
-      streamText() {
-        throw new Error("not used");
-      },
-    };
+
     const registry = new TestProviderConfigFixture({
       providers: {
         account: {
           kind: "custom",
-          createLanguageModel: () =>
-            ({ specificationVersion: "v3", provider: "account", modelId: "a" }) as never,
         },
       },
     });
     const adapter = new PiModelAdapter({
       registry,
-      runtime,
+      transport: captureHeaders(receivedHeaders),
     });
     const model = adapter.createModel({
       accountMode: "individual-coding-plan",
@@ -410,42 +380,27 @@ describe("Model", () => {
       }),
     );
     expect(receivedHeaders[0]).toMatchObject({
-      "X-Attempt": "attempt-header",
+      "x-attempt": "attempt-header",
     });
   });
 
   it("does not refresh account runtime headers for a model without account access", async () => {
     const refresh = vi.fn(async () => ({
       headersApplied: false,
-      requestAuth: { headers: { "X-Account": "unexpected" } },
+      requestAuth: { headers: { "x-account": "unexpected" } },
     }));
     const receivedHeaders: unknown[] = [];
-    const runtime: AiSdkModelRuntime = {
-      async generateText(options) {
-        receivedHeaders.push(options.headers);
-        return {
-          finishReason: "stop",
-          text: "done",
-          totalUsage: {},
-          usage: {},
-        } as never;
-      },
-      streamText() {
-        throw new Error("not used");
-      },
-    };
+
     const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           personal: {
             kind: "custom",
-            headers: { Authorization: "Bearer personal-key" },
-            createLanguageModel: () =>
-              ({ specificationVersion: "v3", provider: "personal", modelId: "a" }) as never,
+            headers: { authorization: "Bearer personal-key" },
           },
         },
       }),
-      runtime,
+      transport: captureHeaders(receivedHeaders),
     });
     const model = adapter.createModel({
       providerId: "personal" as never,
@@ -461,41 +416,26 @@ describe("Model", () => {
     );
 
     expect(refresh).not.toHaveBeenCalled();
-    expect(receivedHeaders[0]).toMatchObject({ Authorization: "Bearer personal-key" });
+    expect(receivedHeaders[0]).toMatchObject({ authorization: "Bearer personal-key" });
   });
 
   it("resolves Model-bound request auth before every request without exposing it on ModelRequest", async () => {
     const resolve = vi
       .fn()
-      .mockResolvedValueOnce({ headers: { Authorization: "Bearer first" } })
-      .mockResolvedValueOnce({ headers: { Authorization: "Bearer second" } });
+      .mockResolvedValueOnce({ headers: { authorization: "Bearer first" } })
+      .mockResolvedValueOnce({ headers: { authorization: "Bearer second" } });
     const receivedHeaders: unknown[] = [];
-    const runtime: AiSdkModelRuntime = {
-      async generateText(options) {
-        receivedHeaders.push(options.headers);
-        return {
-          finishReason: "stop",
-          text: "done",
-          totalUsage: {},
-          usage: {},
-        } as never;
-      },
-      streamText() {
-        throw new Error("not used");
-      },
-    };
+
     const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           request: {
             kind: "custom",
-            headers: { "X-Static": "yes" },
-            createLanguageModel: () =>
-              ({ specificationVersion: "v3", provider: "request", modelId: "a" }) as never,
+            headers: { "x-static": "yes" },
           },
         },
       }),
-      runtime,
+      transport: captureHeaders(receivedHeaders),
     });
     const model = adapter.createModel({
       providerId: "request" as never,
@@ -504,6 +444,7 @@ describe("Model", () => {
         maxOutputTokens: { max: 8_000 },
       },
       properties,
+      accountMode: "highspeed",
       requestDependencies: { requestAuth: { source: { resolve } } },
     });
     const request = { messages: [{ role: "user" as const, content: "hello" }] };
@@ -521,46 +462,28 @@ describe("Model", () => {
     );
     expect(resolve).toHaveBeenCalledTimes(2);
     expect(receivedHeaders).toEqual([
-      expect.objectContaining({ Authorization: "Bearer first", "X-Static": "yes" }),
-      expect.objectContaining({ Authorization: "Bearer second", "X-Static": "yes" }),
+      expect.objectContaining({ authorization: "Bearer first", "x-static": "yes" }),
+      expect.objectContaining({ authorization: "Bearer second", "x-static": "yes" }),
     ]);
     expect(request).not.toHaveProperty("requestAuth");
   });
 
   it("resolves Model-bound request auth for streamed requests", async () => {
     const resolve = vi.fn().mockResolvedValue({
-      headers: { Authorization: "Bearer streamed" },
+      headers: { authorization: "Bearer streamed" },
     });
     const receivedHeaders: unknown[] = [];
-    const runtime: AiSdkModelRuntime = {
-      async generateText() {
-        throw new Error("not used");
-      },
-      streamText(options) {
-        receivedHeaders.push(options.headers);
-        return {
-          fullStream: (async function* () {
-            yield {
-              type: "finish",
-              finishReason: "stop",
-              totalUsage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
-            };
-          })(),
-        } as never;
-      },
-    };
+
     const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           request: {
             kind: "custom",
-            headers: { "X-Static": "yes" },
-            createLanguageModel: () =>
-              ({ specificationVersion: "v3", provider: "request", modelId: "a" }) as never,
+            headers: { "x-static": "yes" },
           },
         },
       }),
-      runtime,
+      transport: captureHeaders(receivedHeaders),
     });
     const model = adapter.createModel({
       providerId: "request" as never,
@@ -569,6 +492,7 @@ describe("Model", () => {
         maxOutputTokens: { max: 8_000 },
       },
       properties,
+      accountMode: "highspeed",
       requestDependencies: { requestAuth: { source: { resolve } } },
     });
 
@@ -587,28 +511,22 @@ describe("Model", () => {
       }),
     );
     expect(receivedHeaders).toEqual([
-      expect.objectContaining({ Authorization: "Bearer streamed", "X-Static": "yes" }),
+      expect.objectContaining({ authorization: "Bearer streamed", "x-static": "yes" }),
     ]);
     expect(events.at(-1)).toMatchObject({ type: "finish", finishReason: "stop" });
   });
 
   it("fails with a typed error before network when required request auth is unavailable", async () => {
-    const generateText = vi.fn();
-    const streamText = vi.fn();
+    const transport = vi.fn();
     const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           request: {
             kind: "custom",
-            createLanguageModel: () =>
-              ({ specificationVersion: "v3", provider: "request", modelId: "a" }) as never,
           },
         },
       }),
-      runtime: {
-        generateText,
-        streamText,
-      },
+      transport,
     });
     const model = adapter.createModel({
       providerId: "request" as never,
@@ -617,6 +535,7 @@ describe("Model", () => {
         maxOutputTokens: { max: 8_000 },
       },
       properties,
+      accountMode: "highspeed",
       requestDependencies: { requestAuth: {} },
     });
 
@@ -630,8 +549,7 @@ describe("Model", () => {
         // 请求必须在产生首个网络事件前 fail-closed。
       }
     }).rejects.toMatchObject({ code: ModelErrorCode.ModelRequestAuthMissing });
-    expect(generateText).not.toHaveBeenCalled();
-    expect(streamText).not.toHaveBeenCalled();
+    expect(transport).not.toHaveBeenCalled();
   });
 
   it("applies execution-scoped request auth for highspeed models so the card id reaches the wire", async () => {
@@ -641,39 +559,24 @@ describe("Model", () => {
     const resolve = vi.fn().mockResolvedValue({
       apiKey: "ling-jwt",
       headers: {
-        Authorization: "Bearer ling-jwt",
-        "X-Bigmodel-Authorization": "Bearer coding-plan-jwt",
+        authorization: "Bearer ling-jwt",
+        "x-bigmodel-authorization": "Bearer coding-plan-jwt",
         "Bigmodel-Target-Type": "PERSONAL",
-        "X-Highspeed-Card-ID": "hsc-1",
+        "x-highspeed-card-id": "hsc-1",
       },
     });
     const receivedHeaders: unknown[] = [];
-    const runtime: AiSdkModelRuntime = {
-      async generateText(options) {
-        receivedHeaders.push(options.headers);
-        return {
-          finishReason: "stop",
-          text: "done",
-          totalUsage: {},
-          usage: {},
-        } as never;
-      },
-      streamText() {
-        throw new Error("not used");
-      },
-    };
+
     const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           request: {
             kind: "custom",
-            headers: { "X-Static": "yes" },
-            createLanguageModel: () =>
-              ({ specificationVersion: "v3", provider: "request", modelId: "a" }) as never,
+            headers: { "x-static": "yes" },
           },
         },
       }),
-      runtime,
+      transport: captureHeaders(receivedHeaders),
     });
     const model = adapter.createModel({
       providerId: "request" as never,
@@ -690,31 +593,25 @@ describe("Model", () => {
 
     expect(resolve).toHaveBeenCalledTimes(1);
     expect(receivedHeaders[0]).toMatchObject({
-      Authorization: "Bearer ling-jwt",
-      "X-Bigmodel-Authorization": "Bearer coding-plan-jwt",
+      authorization: "Bearer ling-jwt",
+      "x-bigmodel-authorization": "Bearer coding-plan-jwt",
       "Bigmodel-Target-Type": "PERSONAL",
-      "X-Highspeed-Card-ID": "hsc-1",
-      "X-Static": "yes",
+      "x-highspeed-card-id": "hsc-1",
+      "x-static": "yes",
     });
   });
 
   it("fails closed before network when highspeed request auth is unavailable", async () => {
-    const generateText = vi.fn();
-    const streamText = vi.fn();
+    const transport = vi.fn();
     const adapter = new PiModelAdapter({
       registry: new TestProviderConfigFixture({
         providers: {
           request: {
             kind: "custom",
-            createLanguageModel: () =>
-              ({ specificationVersion: "v3", provider: "request", modelId: "a" }) as never,
           },
         },
       }),
-      runtime: {
-        generateText,
-        streamText,
-      },
+      transport,
     });
     const model = adapter.createModel({
       providerId: "request" as never,
@@ -737,48 +634,21 @@ describe("Model", () => {
         // 请求必须在产生首个网络事件前 fail-closed。
       }
     }).rejects.toMatchObject({ code: ModelErrorCode.ModelRequestAuthMissing });
-    expect(generateText).not.toHaveBeenCalled();
-    expect(streamText).not.toHaveBeenCalled();
+    expect(transport).not.toHaveBeenCalled();
   });
 
   it("keeps bound provider facts stable while applying request auth", async () => {
-    const firstLanguageModel = {
-      specificationVersion: "v3",
-      provider: "first",
-      modelId: "a",
-    };
-    const secondLanguageModel = {
-      specificationVersion: "v3",
-      provider: "second",
-      modelId: "a",
-    };
-    const receivedModels: unknown[] = [];
     const receivedHeaders: unknown[] = [];
-    const runtime: AiSdkModelRuntime = {
-      async generateText(options) {
-        receivedModels.push(options.model);
-        receivedHeaders.push(options.headers);
-        return {
-          finishReason: "stop",
-          text: "done",
-          totalUsage: {},
-          usage: {},
-        } as never;
-      },
-      streamText() {
-        throw new Error("not used");
-      },
-    };
+
     const registry = new TestProviderConfigFixture({
       providers: {
         account: {
           kind: "custom",
-          headers: { "X-Provider": "first" },
-          createLanguageModel: () => firstLanguageModel as never,
+          headers: { "x-provider": "first" },
         },
       },
     });
-    const adapter = new PiModelAdapter({ registry, runtime });
+    const adapter = new PiModelAdapter({ registry, transport: captureHeaders(receivedHeaders) });
     const model = adapter.createModel({
       accountMode: "individual-coding-plan",
       providerId: "account" as never,
@@ -793,8 +663,7 @@ describe("Model", () => {
       providers: {
         account: {
           kind: "custom",
-          headers: { "X-Provider": "second" },
-          createLanguageModel: () => secondLanguageModel as never,
+          headers: { "x-provider": "second" },
         },
       },
     });
@@ -803,7 +672,7 @@ describe("Model", () => {
       {
         refreshRuntimeHeadersBeforeAttempt: async () => ({
           headersApplied: true,
-          requestAuth: { headers: { "X-Request-Auth": "current" } },
+          requestAuth: { headers: { "x-request-auth": "current" } },
         }),
       },
       () => model.generateText({ messages: [{ role: "user", content: "hello" }] }),
@@ -830,74 +699,21 @@ describe("Model", () => {
       messages: [{ role: "user", content: "new model" }],
     });
 
-    expect(receivedModels).toHaveLength(3);
+    expect(receivedHeaders).toHaveLength(3);
     expect(receivedHeaders[0]).toEqual(
       expect.objectContaining({
-        "X-Provider": "first",
-        "X-Request-Auth": "current",
+        "x-provider": "first",
+        "x-request-auth": "current",
       }),
     );
-    expect(receivedHeaders[1]).toEqual(expect.objectContaining({ "X-Provider": "first" }));
-    expect(receivedHeaders[1]).not.toHaveProperty("X-Request-Auth");
-    expect(receivedHeaders[2]).toEqual(expect.objectContaining({ "X-Provider": "second" }));
-  });
-
-  it("does not duplicate effective model options into AI SDK provider options", async () => {
-    let receivedProviderOptions: unknown;
-    let receivedMaxOutputTokens: unknown;
-    const runtime: AiSdkModelRuntime = {
-      async generateText(options) {
-        receivedProviderOptions = options.providerOptions;
-        receivedMaxOutputTokens = options.maxOutputTokens;
-        return {
-          finishReason: "stop",
-          text: "done",
-          totalUsage: {},
-          usage: {},
-        } as never;
-      },
-      streamText() {
-        throw new Error("not used");
-      },
-    };
-    const adapter = new PiModelAdapter({
-      registry: new TestProviderConfigFixture({
-        providers: {
-          test: {
-            kind: "custom",
-            createLanguageModel: () =>
-              ({ specificationVersion: "v3", provider: "test", modelId: "a" }) as never,
-          },
-        },
-      }),
-      runtime,
-    });
-    const model = adapter
-      .createModel({
-        providerId: "test" as never,
-        modelId: "model-a" as never,
-        optionSpecs: {
-          maxOutputTokens: {
-            max: 16_000,
-            map: '{"max_completion_tokens":maxOutputTokens}',
-          },
-          reasoningLevel: {
-            values: ["low", "high"],
-            map: '{"reasoning_effort":reasoningLevel}',
-          },
-        },
-        properties,
-      })
-      .bind({ reasoningLevel: "high" });
-
-    await model.generateText({
-      messages: [{ role: "user", content: "hello" }],
-      options: { maxOutputTokens: 4_000 },
-    });
-
-    expect(receivedProviderOptions).toEqual({
-      apiFormat: "openai-chat-completions",
-    });
-    expect(receivedMaxOutputTokens).toBeUndefined();
+    expect(receivedHeaders[1]).toEqual(expect.objectContaining({ "x-provider": "first" }));
+    expect(receivedHeaders[1]).not.toHaveProperty("x-request-auth");
+    expect(receivedHeaders[2]).toEqual(expect.objectContaining({ "x-provider": "second" }));
   });
 });
+function captureHeaders(received: unknown[]): typeof fetch {
+  return async (_url, init) => {
+    received.push(Object.fromEntries(new Headers(init?.headers).entries()));
+    return piReply("openai-chat-completions", "model-a", "done");
+  };
+}

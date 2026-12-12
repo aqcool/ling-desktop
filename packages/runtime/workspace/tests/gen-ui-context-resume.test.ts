@@ -7,7 +7,7 @@ import { createSqliteSessionStore } from "../../adapters/src/storage/session-sto
 import { createTestAgentRuntime } from "../../session/tests/test-agent-runtime.js";
 import { createTestModelFactory } from "../../session/tests/test-runtime-model.js";
 import { createTestSessionEventStore } from "../../session/tests/test-event-store.js";
-import type { AgentRuntimeInternal } from "../../session/src/runtime/internal.js";
+import type { SessionContext } from "../../session/src/runtime/internal.js";
 
 it("keeps one Gen UI snapshot across real SQLite persistence and cold model history", async () => {
   const root = await mkdtemp(join(tmpdir(), "gen-ui-context-"));
@@ -60,7 +60,7 @@ it("keeps one Gen UI snapshot across real SQLite persistence and cold model hist
       genUiContext,
     });
     const snapshot = () =>
-      (runtime as unknown as AgentRuntimeInternal).messageHistory.toRuntimeEntries();
+      (runtime as unknown as SessionContext).messageHistory.toRuntimeEntries();
     const hot = snapshot();
     await runtime.closeBrowserSession();
     store.close();

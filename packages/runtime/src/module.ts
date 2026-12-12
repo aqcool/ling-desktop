@@ -6,5 +6,6 @@ export const piRuntimeModule = {
     "index.ts",
     "contract.ts",
     "../adapters/src/model/pi-messages.ts",
+    "../adapters/src/model/pi-model-runtime.ts",
   ],
 } as const;
