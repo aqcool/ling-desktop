@@ -83,18 +83,6 @@ interface WorkspaceBroadcastTarget {
   taskId?: string;
 }
 
-export interface LingTaskIndexTerminalEvent {
-  target: LingAgentSessionTarget;
-  /** v4 phase 终态映射：completedSuccess/completedInterrupted → turn.completed；error → turn.failed。 */
-  kind: "turn.completed" | "turn.failed";
-}
-
-export interface LingTaskIndexReadyEvent {
-  target: LingAgentSessionTarget;
-  /** v4 phase 终态映射：agent 收口后可接受下一条输入的 ready 边界。 */
-  reason: "prompt_completed" | "prompt_failed";
-}
-
 export interface LingTaskIndexSyncer {
   mutateSessionFacts(
     target: LingAgentSessionTarget,
@@ -151,21 +139,8 @@ export interface LingTaskIndexSyncer {
   /**
    * 获取共享的 workspace emitter，给 adapter 用来 fire 非 task_list_changed 类事件
    * （如 workspace_config_options_update）。这样 adapter 和 syncer 共用同一 emitter，
-   * 订阅者只需要订阅一次即可收到全部事件。
-   */
-  getWorkspaceEmitter(workspace: WorkspaceEventInput): Emitter<LingWorkspaceEvent>;
   /** 订阅 workspace 维度事件流。adapter.onDynamicWorkspaceEvent 直接转发到这里。 */
   onDynamicWorkspaceEvent(workspace: WorkspaceEventInput): Event<LingWorkspaceEvent>;
-  /**
-   * 订阅 v4 sessions-index 观察到的会话 phase 终态迁移。
-   * 这不是 UI stream，只给 host runtime command queue 等 services 内部状态收口使用。
-   */
-  onSessionTerminalEvent: Event<LingTaskIndexTerminalEvent>;
-  /**
-   * 订阅会话收口后的 prompt ready 状态（phase 进入 completedSuccess/completedInterrupted/error）。
-   * 手机 host command queue 只能以这个事件作为继续发送下一条的边界。
-   */
-  onSessionReadyEvent: Event<LingTaskIndexReadyEvent>;
   /** 仅观察已经存在的订阅，不为自动归档创建 runtime 或第二份 phase 状态。 */
   activeTaskRefs(): Array<{ workspacePath: string; workspaceIdentity?: string; taskId: string }>;
   /** 释放所有 v4 订阅和 workspace emitter；不关闭注入的 taskIndexRepo。 */
@@ -304,8 +279,6 @@ export function createLingTaskIndexSyncer(
   // UI 永远收不到 workspace_task_list_changed。把 emitter 上提到 syncer，adapter 改为转发，
   // 让 adapter 路径和 desktop-continuous 路径共用同一份订阅，事件不再分裂。
   const workspaceEmitters = new Map<string, Emitter<LingWorkspaceEvent>>();
-  const terminalEventEmitter = new Emitter<LingTaskIndexTerminalEvent>();
-  const readyEventEmitter = new Emitter<LingTaskIndexReadyEvent>();
   let disposed = false;
 
   const indexTopicFor = (state: WorkspaceIngestState) =>
@@ -545,20 +518,6 @@ export function createLingTaskIndexSyncer(
     };
   }
 
-  function emitTerminalAndReady(target: LingAgentSessionTarget, summary: SessionSummary): void {
-    const phase = summary.phase;
-    const failed = phase === "error";
-    // 顺序保持旧协议语义：先 turn 终态（收口当前 input），再 prompt ready（放行下一条）。
-    terminalEventEmitter.fire({
-      target,
-      kind: failed ? "turn.failed" : "turn.completed",
-    });
-    readyEventEmitter.fire({
-      target,
-      reason: failed ? "prompt_failed" : "prompt_completed",
-    });
-  }
-
   const taskFacts = createTaskFacts({
     store: taskIndexRepo,
     source: {
@@ -620,7 +579,6 @@ export function createLingTaskIndexSyncer(
     summary: SessionSummary,
     _options?: { captureRepoSnapshot?: boolean },
   ): void {
-    emitTerminalAndReady(target, summary);
     const failed = summary.phase === "error";
     const unreadSignal = resolveTerminalUnreadSignal(summary);
     logger.debug(undefined, "task 终态未读裁决", {
@@ -1833,17 +1791,11 @@ export function createLingTaskIndexSyncer(
 
     emitWorkspaceTaskListChanged,
 
-    getWorkspaceEmitter,
-
     onDynamicWorkspaceEvent(workspace: WorkspaceEventInput) {
       // 任务列表挂载会为所有 restored workspace 调用本入口。监听事件不代表
       // 用户使用该 workspace，禁止在这里激活 sessions-index 或启动 Agent。
       return getWorkspaceEmitter(workspace).event;
     },
-
-    onSessionTerminalEvent: terminalEventEmitter.event,
-
-    onSessionReadyEvent: readyEventEmitter.event,
 
     disposeAll(): void {
       disposed = true;
@@ -1874,8 +1826,6 @@ export function createLingTaskIndexSyncer(
         emitter.dispose();
       }
       workspaceEmitters.clear();
-      terminalEventEmitter.dispose();
-      readyEventEmitter.dispose();
       runtimeLifecycleDisposable?.dispose();
       runtimeRestartedDisposable?.dispose();
       availableRuntimeGenerationByWorkspaceKey.clear();
