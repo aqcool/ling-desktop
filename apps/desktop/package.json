@@ -10,10 +10,10 @@
     "#src/*": "./src/*"
   },
   "scripts": {
-    "pre-dev": "node scripts/ensure-local-runtime-assets.mjs && node -e \"require('node:fs').rmSync('./out',{recursive:true,force:true})\"",
+    "pre-dev": "pnpm prepare:agent-bundle && node -e \"require('node:fs').rmSync('./out',{recursive:true,force:true})\"",
     "dev:runtime": "concurrently -k -n tsup,vite,electron \"tsup --watch src --watch ../../packages/services/src --watch ../../packages/server/src --watch ../../packages/shared/src --watch ../../packages/rpc/src --watch ../../packages/client/src --watch ../../packages/provider/src --watch ../../packages/provider-node/src --ignore-watch 'mock-cdn/**' --ignore-watch 'bundled-agents/**' --ignore-watch '.e2e-cache/**' --ignore-watch '.e2e-artifacts/**' --ignore-watch '.e2e-home-*/**'\" \"vite dev\" \"node scripts/dev.mjs\"",
     "prepare:build-meta": "node scripts/build-metadata.mjs",
-    "prepare:runtime-assets": "node scripts/prepare-runtime-assets.mjs",
+    "prepare:runtime-assets": "pnpm prepare:agent-bundle",
     "prepare:agent-bundle": "node scripts/prepare-agent-node-bundle.mjs",
     "build:no-runtime-assets": "pnpm prepare:build-meta && node scripts/run-production-build.mjs",
     "build": "pnpm prepare:runtime-assets && pnpm run build:no-runtime-assets",
