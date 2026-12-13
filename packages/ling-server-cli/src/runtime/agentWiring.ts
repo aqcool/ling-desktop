@@ -14,35 +14,22 @@ export function createReleaseAgentWiring(
   if (env.LING_AGENT_SERVER_COMMAND?.trim()) return null;
   return {
     LING_AGENT_SERVER_COMMAND: runtimeNode,
-    LING_AGENT_SERVER_ARGS_JSON: JSON.stringify([
-      join(runtimeRoot, "ling.cjs"),
-      "app-server",
-      "--stdio",
-    ]),
+    LING_AGENT_SERVER_ARGS_JSON: JSON.stringify([join(runtimeRoot, "ling.cjs"), "--stdio"]),
   };
 }
 
-/**
- * 发行包内 Core 既不在 monorepo、也没有 Electron runtime，`lingAgentProcessManager`
- * 的默认解析链（monorepo dev → Electron → 远端已部署 binary）会全部落空。这里把随包
- * `ling.cjs` 注入为 agent 启动命令；env 覆盖是该解析链的最高优先级，因此显式配置的
- * `LING_AGENT_SERVER_COMMAND` 永远优先，开发态（入口同目录无 ling.cjs）不受影响。
- */
+// Pi 直接解析 --stdio，开发与发行入口共用参数，不能再传已移除的 CLI 子命令。
 export async function resolveBundledAgentWiring(
   entryDir: string,
   env: Record<string, string | undefined>,
 ): Promise<BundledAgentWiring | null> {
-  if (env.LING_AGENT_SERVER_COMMAND?.trim()) {
-    return null;
-  }
-  const bundlePath = join(entryDir, "ling.cjs");
+  const wiring = createReleaseAgentWiring(entryDir, process.execPath, env);
+  if (!wiring) return null;
   try {
-    await access(bundlePath);
-  } catch {
-    return null;
+    await access(join(entryDir, "ling.cjs"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
   }
-  return {
-    LING_AGENT_SERVER_COMMAND: process.execPath,
-    LING_AGENT_SERVER_ARGS_JSON: JSON.stringify([bundlePath, "app-server", "--stdio"]),
-  };
+  return wiring;
 }

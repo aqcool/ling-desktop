@@ -57,7 +57,7 @@ async function fixture(t) {
     'import {test,expect} from "vitest"; import {value} from "./source.mjs"; import {writeFile} from "node:fs/promises"; test("selected",async()=>{expect(value).toBe(2);await writeFile(new URL("./selected",import.meta.url),"yes")});',
   );
   await write("other.test.mjs", 'throw new Error("UNSELECTED_TEST_EXECUTED");');
-  await git("init", "-b", "main");
+  await git("init", "-b", "master");
   await git("add", ".");
   await git("commit", "-m", "base");
   const base = await git("rev-parse", "HEAD");
@@ -77,7 +77,7 @@ async function fixture(t) {
   };
   const hook = (remote = base, local = "HEAD") =>
     git("rev-parse", local).then((sha) => ({
-      LING_PRE_PUSH_STDIN: `refs/heads/main ${sha} refs/heads/main ${remote}`,
+      LING_PRE_PUSH_STDIN: `refs/heads/master ${sha} refs/heads/master ${remote}`,
     }));
   return { root, write, git, base, invoke, hook, env };
 }
@@ -175,12 +175,11 @@ for (const kind of ["unstaged", "staged", "untracked"]) {
   });
 }
 
-test("Push 使用 remote SHA；新分支使用 staging 共同祖先；手动模式使用 upstream", async (t) => {
+test("Push 使用 remote SHA；新分支使用 master 共同祖先；手动模式使用 upstream", async (t) => {
   const { write, git, base, invoke, hook } = await fixture(t);
-  await git("update-ref", "refs/remotes/origin/staging", base);
-  await git("update-ref", "refs/remotes/origin/main", base);
-  await git("config", "branch.main.remote", "origin");
-  await git("config", "branch.main.merge", "refs/heads/main");
+  await git("update-ref", "refs/remotes/origin/master", base);
+  await git("config", "branch.master.remote", "origin");
+  await git("config", "branch.master.merge", "refs/heads/master");
   await git("config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*");
   await write("source.mjs", "export const value = 2;");
   await git("add", ".");
@@ -218,8 +217,7 @@ test("合并集成带入的改动正常参与官方选择", async (t) => {
   await write("source.mjs", "export const value = 2;");
   await git("add", ".");
   await git("commit", "-m", "integration change");
-  await git("update-ref", "refs/remotes/origin/staging", "HEAD");
-  await git("checkout", "main");
+  await git("checkout", "master");
   await write("feature.txt", "feature");
   await git("add", ".");
   await git("commit", "-m", "feature");
@@ -249,16 +247,19 @@ test("pre-push retains the engineering runner and the E2E provider seed regressi
   await readFile(join(root, seed));
 });
 
-test("official selection never loads a CUA project sharing the same source", async (t) => {
+test("official selection never loads another project sharing the same source", async (t) => {
   const { write, git, invoke } = await fixture(t);
   await write(
     "vitest.config.mjs",
     `export default {test:{projects:[
     {test:{name:"engineering",include:["a.test.mjs","other.test.mjs"],maxWorkers:1}},
-    {test:{name:"cua",include:["cua.test.mjs"]}}
+    {test:{name:"separate",include:["separate.test.mjs"]}}
   ]}}`,
   );
-  await write("cua.test.mjs", 'import "./source.mjs"; throw new Error("CUA_EXECUTED");');
+  await write(
+    "separate.test.mjs",
+    'import "./source.mjs"; throw new Error("OTHER_PROJECT_EXECUTED");',
+  );
   await git("add", ".");
   await git("commit", "-m", "projects");
   await write("source.mjs", "export const value = 2;");
@@ -267,7 +268,7 @@ test("official selection never loads a CUA project sharing the same source", asy
   assert.deepEqual(paths(preview), ["a.test.mjs"]);
   const run = await invoke();
   assert.equal(run.code, 0, run.stdout + run.stderr);
-  assert.ok(!run.stdout.includes("CUA_EXECUTED"));
+  assert.ok(!run.stdout.includes("OTHER_PROJECT_EXECUTED"));
 });
 
 test("根配置的公共 setup 通过官方 trigger 选中整个套件并成功跳过", async () => {
@@ -334,7 +335,7 @@ test("真实 git push 在配置触发全量时继续推送，不执行工程测�
   t.after(() => rm(remote, { recursive: true, force: true }));
   await git("init", "--bare", remote);
   await git("remote", "add", "origin", remote);
-  await git("push", "-u", "origin", "main");
+  await git("push", "-u", "origin", "master");
   const quote = (value) => `'${value.replaceAll("\\", "/").replaceAll("'", "'\\''")}'`;
   await writeFile(
     join(root, ".git/hooks/pre-push"),
@@ -344,13 +345,13 @@ test("真实 git push 在配置触发全量时继续推送，不执行工程测�
   await write("vitest.setup.ts", "// changed shared setup\n");
   await git("add", ".");
   await git("commit", "-m", "setup change");
-  const output = await git("push", "origin", "main");
+  const output = await git("push", "origin", "master");
   assert.match(output, /选中 2\/2/u);
-  assert.equal(await git("rev-parse", "origin/main"), await git("rev-parse", "HEAD"));
+  assert.equal(await git("rev-parse", "origin/master"), await git("rev-parse", "HEAD"));
   await assert.rejects(readFile(join(root, "selected")), { code: "ENOENT" });
 });
 
-test("Push 显式 ref 优先于 hook 基线，首次推送也不依赖 staging", async (t) => {
+test("Push 显式 ref 优先于 hook 基线，首次推送也不依赖默认分支", async (t) => {
   const { write, git, base, invoke, hook } = await fixture(t);
   await git("branch", "comparison-ref", base);
   await write("source.mjs", "export const value = 2;");
@@ -404,7 +405,7 @@ test("真实 git push 消费任意显式基线，而不是 remote SHA", async (t
   await git("add", ".");
   await git("commit", "-m", "source change");
   await git("branch", "comparison-ref", "HEAD");
-  await git("push", "-u", "origin", "main");
+  await git("push", "-u", "origin", "master");
   const quote = (value) => `'${value.replaceAll("\\", "/").replaceAll("'", "'\\''")}'`;
   await writeFile(
     join(root, ".git/hooks/pre-push"),
@@ -414,18 +415,18 @@ test("真实 git push 消费任意显式基线，而不是 remote SHA", async (t
   await write("vitest.setup.ts", "// setup changed on remote\n");
   await git("add", ".");
   await git("commit", "-m", "setup change");
-  await git("push", "origin", "main");
+  await git("push", "origin", "master");
   await write("feature.txt", "feature");
   await git("add", ".");
   await git("commit", "-m", "unrelated feature");
   // remote SHA 的范围只有无关联文本；显式 comparison-ref 的范围含公共 setup，应选中整个套件并跳过。
-  const result = await exec("git", ["push", "origin", "main"], {
+  const result = await exec("git", ["push", "origin", "master"], {
     cwd: root,
     env: { ...env, LING_AFFECTED_TEST_BASE: "comparison-ref" },
   });
   assert.match(result.stdout, /选中 2\/2/u);
   assert.match(result.stderr, /跳过工程测试/u);
-  assert.equal(await git("rev-parse", "origin/main"), await git("rev-parse", "HEAD"));
+  assert.equal(await git("rev-parse", "origin/master"), await git("rev-parse", "HEAD"));
   await assert.rejects(readFile(join(root, "selected")), { code: "ENOENT" });
 });
 

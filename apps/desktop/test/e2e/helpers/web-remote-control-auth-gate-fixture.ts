@@ -25,25 +25,15 @@ export async function prepareWebRemoteControlAuthGateFixture(options: {
         spec.endsWith("conversation-session-new-task-missing-root-mobile.test.ts") ||
         spec.endsWith("conversation-session-draft-model-migration-mobile.test.ts") ||
         spec.endsWith("command-center-history-search.test.ts") ||
-        spec.endsWith("conversation-session-web-remote-terminal.test.ts") ||
-        spec.endsWith("conversation-session-web-remote-terminal-ssh.test.ts") ||
         spec.endsWith("conversation-session-archive-management.test.ts") ||
         spec.endsWith("conversation-session-runtime-restart.test.ts") ||
         spec.endsWith("conversation-session-fork-cold-start-membership.test.ts") ||
         spec.endsWith("conversation-session-background.test.ts") ||
         spec.endsWith("conversation-session-shared-cli.test.ts") ||
         spec.endsWith("conversation-session-queue-edit-freeze-mobile.test.ts") ||
-        // 远程批量 runner 的 HOME 没有登录态；复用本地账号/relay，避免卡在配对链接门禁。
-        spec.endsWith("conversation-session-r3-mobile.test.ts") ||
-        spec.endsWith("conversation-session-r3-mobile-permission.test.ts") ||
-        spec.endsWith("conversation-session-r3-mobile-startup-restore.test.ts") ||
         spec.endsWith("conversation-session-project-management.test.ts") ||
         spec.endsWith("conversation-session-r3-soak-dual.test.ts") ||
-        spec.endsWith("conversation-session-web-remote-project-directory.test.ts") ||
         spec.endsWith("conversation-session-remote-draft-prewarm.test.ts") ||
-        spec.endsWith("conversation-session-web-remote-recovery.test.ts") ||
-        spec.endsWith("conversation-session-web-remote-unread.test.ts") ||
-        spec.endsWith("conversation-session-web-remote-unread-ssh.test.ts") ||
         spec.endsWith("conversation-session-workspace-mcp-trust.test.ts") ||
         spec.endsWith("conversation-session-id-compatibility.test.ts") ||
         spec.endsWith("conversation-session-status-panel-inline-layout.test.ts") ||
@@ -76,8 +66,6 @@ export async function prepareWebRemoteControlAuthGateFixture(options: {
         options.webUrl ??
         (options.specs.some(
           (spec) =>
-            spec.endsWith("conversation-session-web-remote-terminal.test.ts") ||
-            spec.endsWith("conversation-session-web-remote-terminal-ssh.test.ts") ||
             spec.endsWith("conversation-session-archive-management.test.ts") ||
             spec.endsWith("conversation-session-composer-settlement.test.ts") ||
             spec.endsWith("conversation-session-switch-stability.test.ts") ||
@@ -91,7 +79,6 @@ export async function prepareWebRemoteControlAuthGateFixture(options: {
             spec.endsWith("conversation-session-v4-queue.test.ts") ||
             spec.endsWith("conversation-session-v4-composer-toolbar.test.ts") ||
             spec.endsWith("conversation-session-highspeed-card.test.ts") ||
-            spec.endsWith("conversation-session-r3-mobile-startup-restore.test.ts") ||
             spec.endsWith("conversation-session-project-management.test.ts") ||
             spec.endsWith("conversation-session-new-task-missing-root-mobile.test.ts") ||
             spec.endsWith("conversation-session-draft-model-migration-mobile.test.ts") ||

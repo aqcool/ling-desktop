@@ -20,7 +20,7 @@
       "kind": "common",
       "timingPolicy": "fast-text",
       "source": "synthetic",
-      "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Write 权限行为。"
+      "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Pi write 工具执行行为。"
     },
     {
       "id": "recent-mode-compact",
@@ -35,7 +35,7 @@
       "kind": "main",
       "timingPolicy": "controlled-stream",
       "source": "synthetic",
-      "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Write 权限行为。"
+      "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Pi write 工具执行行为。"
     },
     {
       "id": "recent-mode-second",
@@ -51,7 +51,7 @@
       "kind": "main",
       "timingPolicy": "fast-text",
       "source": "synthetic",
-      "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Write 权限行为。"
+      "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Pi write 工具执行行为。"
     },
     {
       "id": "recent-mode-final",
@@ -59,7 +59,7 @@
       "kind": "main",
       "timingPolicy": "fast-text",
       "source": "synthetic",
-      "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Write 权限行为。"
+      "syntheticReason": "隔离模型输出，验证真实 Composer 提交、新任务初始化及 Pi write 工具执行行为。"
     }
   ]
 }

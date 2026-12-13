@@ -937,41 +937,29 @@ describe("v4 原生 sendText", () => {
     expect(record.activeBotDeliveryTarget).toBeUndefined();
   });
 
-  it("off-peak sendText 保留本轮归因与独立创建限制，普通后续轮不继承", async () => {
+  it("拒绝显式闲时请求，不从普通输入 ID 推断执行身份", async () => {
     const app = makeApp();
-    const record = makeRecord({ app });
-    const host = makeHost(record);
-
-    await new V4CommandExecutor(host).execute(
-      envelope("sendText", {
-        text: "off-peak prompt",
-        offPeakTaskId: "off-peak-task-1",
-        offPeakRunType: "resume",
-      }),
-    );
+    const host = makeHost(makeRecord({ app }));
+    const executor = new V4CommandExecutor(host);
+    await expect(
+      executor.execute(
+        envelope("sendText", {
+          text: "retired",
+          offPeakTaskId: "off-peak-task-1",
+          offPeakRunType: "resume",
+        }),
+      ),
+    ).rejects.toMatchObject({ reasonCode: "idleTimeTaskRetired" });
+    expect(app.sendInput).not.toHaveBeenCalled();
+    await executor.execute({
+      ...envelope("sendText", { text: "ordinary", toolDisallowlist: ["Read"] }),
+      commandId: "offpeak-test:resume:123",
+    });
     await settle();
-    await new V4CommandExecutor(host).execute(envelope("sendText", { text: "manual follow-up" }));
-    await settle();
-
-    expect(app.sendInput.mock.calls[0]?.[1]).toEqual(
-      expect.objectContaining({
-        offPeakTaskId: "off-peak-task-1",
-        offPeakRunType: "resume",
-      }),
-    );
-    // 闲时支持 SendMessage；独立工作流无法继承票据，执行与修改入口继续限制。
-    // Host 的额外 denylist 另行合并。
-    expect(app.sendInput.mock.calls[0]?.[1].toolDisallowlist).toEqual([
-      "OffPeakCreate",
-      "Workflow",
-      "CreateWorkflow",
-      "AmendWorkflow",
-      "ResumeWorkflowRun",
-      "EvalWorkflowSnippet",
-    ]);
-    expect(app.sendInput.mock.calls[1]?.[1]).not.toHaveProperty("offPeakTaskId");
-    expect(app.sendInput.mock.calls[1]?.[1]).not.toHaveProperty("offPeakRunType");
-    expect(app.sendInput.mock.calls[1]?.[1]).not.toHaveProperty("toolDisallowlist");
+    const options = app.sendInput.mock.calls[0]?.[1];
+    expect(options).not.toHaveProperty("offPeakTaskId");
+    expect(options).not.toHaveProperty("offPeakRunType");
+    expect(options?.toolDisallowlist).toEqual(["Read"]);
   });
 
   it("调用方伪造 automation inputId 时不恢复任务身份", async () => {

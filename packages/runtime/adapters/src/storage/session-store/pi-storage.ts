@@ -1,4 +1,4 @@
-import { readFile, rename, rm } from "node:fs/promises";
+import { appendFile, constants, copyFile, readFile, truncate, rename, rm } from "node:fs/promises";
 import type { DatabaseSync } from "node:sqlite";
 import type {
   InputHistoryAttachment,
@@ -43,20 +43,26 @@ export class PiFiles {
 
   async commit<T>(
     file: string,
-    raw: string,
+    { raw, digest, prefixLength }: { raw: string; digest: string; prefixLength?: number },
     confirm: (digest: string, artifacts: string[]) => { attached: boolean; value: T },
   ): Promise<T> {
     const candidate = file + ".next";
     const artifacts = [...new Set(raw.match(/ling-artifact:\/\/[^/"\\\s]+\/[^"\\\s/?#]+/g) ?? [])];
-    const digest = hash(raw);
     if (this.memory) {
       const { attached, value } = confirm(digest, artifacts);
       if (attached) this.memory.set(file, raw);
       return value;
     }
-    await atomicWritePrivateTextFile(candidate, raw);
     let committed = false;
     try {
+      if (prefixLength) {
+        // 保持候选文件与原文件隔离。支持写时复制的文件系统只需落盘新的索引尾部。
+        await copyFile(file, candidate, constants.COPYFILE_FICLONE | constants.COPYFILE_EXCL);
+        await truncate(candidate, Buffer.byteLength(raw.slice(0, prefixLength)));
+        await appendFile(candidate, raw.slice(prefixLength), { flush: true });
+      } else {
+        await atomicWritePrivateTextFile(candidate, raw);
+      }
       const { attached, value } = confirm(digest, artifacts);
       committed = attached;
       if (attached) await rename(candidate, file);

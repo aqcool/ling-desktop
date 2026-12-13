@@ -6,6 +6,7 @@ import {
   TID_PROMPT_SUGGESTION_PANEL,
   TID_PROMPT_SUGGESTION_SECTION,
   TID_V4_COMPOSER_INPUT,
+  TID_V4_COMPOSER_SEND,
   testId,
 } from "@ling/shared/test-ids";
 import {
@@ -44,6 +45,41 @@ describe("chat input mention navigation", () => {
   after(async () => {
     await browser.electron.restoreAllMocks();
     await clearAppData();
+  });
+
+  it("switches between voice call preview and send as the draft changes", async () => {
+    await waitForDefaultWorkspaceReady(30000);
+    const composer = $('[data-ai-chat-composer="stacked"]');
+    const call = () => composer.$('[data-voice-call="idle"]');
+    const send = () => composer.$(`[data-testid="${TID_V4_COMPOSER_SEND}"]`);
+    await setInputValueByTestIdDom(TID_V4_COMPOSER_INPUT, "");
+    await call().waitForDisplayed();
+    expect(await call().getAttribute("type")).toBe("button");
+    expect(await send().isExisting()).toBe(false);
+    expect(await composer.$('[data-voice-preview="idle"]').isDisplayed()).toBe(true);
+    const { width, height } = await call().getSize();
+
+    await call().click();
+    await composer.$('[data-voice-call="playing"] [role="timer"]').waitForDisplayed();
+    await composer.$('[data-voice-call="playing"]').click();
+    await call().waitForDisplayed();
+    expect(await getComposerText()).toBe("");
+    await call().click();
+    await browser.keys("Escape");
+    await call().waitForDisplayed();
+
+    await setInputValueByTestIdDom(TID_V4_COMPOSER_INPUT, "   ");
+    await call().click();
+    await setInputValueByTestIdDom(TID_V4_COMPOSER_INPUT, "测试文字");
+    await send().waitForDisplayed();
+    expect(await send().getAttribute("type")).toBe("submit");
+    expect(await send().getSize()).toMatchObject({ width, height });
+    expect(await composer.$("[data-voice-call]").isExisting()).toBe(false);
+    expect(await getComposerText()).toBe("测试文字");
+    expect(await composer.$('[role="timer"]').isExisting()).toBe(false);
+    await setInputValueByTestIdDom(TID_V4_COMPOSER_INPUT, "");
+    await call().waitForDisplayed();
+    expect(await send().isExisting()).toBe(false);
   });
 
   it("previews the local microphone without changing the draft", async () => {

@@ -1,62 +1,30 @@
+import { collectWorkspaceMaterials } from "./third-party-npm.mjs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
-export const repositoryRoot = resolve(import.meta.dirname, "..");
-export const noticesFileName = "THIRD-PARTY-NOTICES.md";
+const repositoryRoot = resolve(import.meta.dirname, "..");
+const noticesFileName = "THIRD-PARTY-NOTICES.md";
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-export async function readThirdPartyNotices(root = repositoryRoot) {
-  // 开发和构建只消费已有声明；输入新鲜度由显式 license 检查负责，避免修改 skill 就阻断构建。
-  return readFile(resolve(root, noticesFileName));
-}
-
-export async function readVerifiedNotices(root = repositoryRoot, { requireComplete = false } = {}) {
-  const manifest = JSON.parse(await readFile(resolve(root, "third-party/inventory.json"), "utf8"));
-  if (manifest.schemaVersion !== 1) throw new Error("Unsupported third-party inventory");
-  const bytes = await readThirdPartyNotices(root);
-  if (hash(bytes) !== manifest.noticesSha256)
-    throw new Error("Third-party notices changed; regenerate the inventory");
-  for (const [file, expected] of Object.entries(manifest.inputs)) {
-    // 工作区文本允许 Windows checkout 的 CRLF；原始许可和发行声明另用字节哈希校验。
-    if (hash((await readFile(resolve(root, file), "utf8")).replaceAll("\r\n", "\n")) !== expected) {
-      throw new Error(`Third-party input changed: ${file}. Run node scripts/licenses.mjs notices`);
-    }
-  }
-  if (requireComplete && !Array.isArray(manifest.reviewRequired))
-    throw new Error("Missing material review inventory; regenerate third-party notices");
-  if (requireComplete && manifest.reviewRequired.length) {
-    throw new Error(
-      `Unresolved third-party material obligations:\n${manifest.reviewRequired.map((item) => `${item.id}: ${item.reason}`).join("\n")}`,
-    );
-  }
-  return bytes;
-}
+export { collectWorkspaceMaterials };
 
 export async function stageThirdPartyNotices(directory, root = repositoryRoot) {
-  const bytes = await readThirdPartyNotices(root);
+  const { notices } = await collectWorkspaceMaterials(root);
   await mkdir(directory, { recursive: true });
-  await writeFile(resolve(directory, noticesFileName), bytes);
+  await writeFile(resolve(directory, noticesFileName), notices);
 }
 
 export async function readNodeNotices(version, root = repositoryRoot) {
-  const normalized = version.replace(/^v/u, "");
-  const sources = JSON.parse(
-    await readFile(resolve(root, "third-party/runtime/sources.json"), "utf8"),
-  );
-  const source = sources.node.find((item) => item.version === normalized);
-  if (!source) throw new Error(`Missing Node ${normalized} license provenance`);
-  const bytes = await readFile(resolve(root, source.file));
-  return { source, bytes };
-}
-
-export async function stageNodeNotices(directory, version, root = repositoryRoot) {
-  const { source, bytes } = await readNodeNotices(version, root);
-  await mkdir(directory, { recursive: true });
-  // 修复：复用二进制缓存时也必须刷新声明；只复制 bin/node 会丢掉内嵌库条款。
-  await writeFile(resolve(directory, "LICENSE.node.txt"), bytes);
-  await writeFile(resolve(directory, "NODE-SOURCES.json"), `${JSON.stringify(source, null, 2)}\n`);
-  return resolve(directory, "LICENSE.node.txt");
+  const bytes = await readFile(resolve(root, `scripts/license-texts/node-${version}.txt`));
+  return {
+    bytes,
+    source: {
+      version,
+      source: `https://raw.githubusercontent.com/nodejs/node/v${version}/LICENSE`,
+      sha256: hash(bytes),
+    },
+  };
 }
 
 export async function stageElectronNotices(extractedRoot, resources, version) {
@@ -81,41 +49,13 @@ export async function stageElectronNotices(extractedRoot, resources, version) {
   );
 }
 
-export async function readNativeSearchNotices(root = repositoryRoot, { verify = false } = {}) {
-  const inventoryPath = resolve(root, "third-party/native-search/sources.json");
-  const inventory = JSON.parse(await readFile(inventoryPath, "utf8"));
-  // 原生材料生成时显式核验；准备缓存、构建和打包不把过期登记当作门禁。
-  if (verify) {
-    for (const [file, expected] of Object.entries(inventory.inputs)) {
-      if (hash(await readFile(resolve(root, file))) !== expected)
-        throw new Error(`Native license versions changed: ${file}`);
-    }
-  }
-  const records = new Map();
-  for (const component of inventory.components) {
-    for (const notice of component.notices) {
-      const bytes = await readFile(resolve(root, notice.file));
-      const sha256 = hash(bytes);
-      if (verify && sha256 !== notice.sha256)
-        throw new Error(`Changed native notice: ${notice.file}`);
-      const record = records.get(sha256) ?? { bytes, components: new Set() };
-      record.components.add(`${component.id} ${component.version ?? ""}`.trim());
-      records.set(sha256, record);
-    }
-  }
-  const parts = [
-    "NATIVE SEARCH THIRD-PARTY NOTICES\n",
-    inventory.scope,
-    "Ripgrep is available under MIT or Unlicense. Zstd uses its BSD alternative. GCC runtime portions use GPL-3.0 with the GCC Runtime Library Exception 3.1. These component licenses do not relicense the application.",
-    "Exact archive checksums, source URLs and notice hashes are recorded in SOURCES.json beside this file.",
-  ];
-  for (const record of records.values()) {
-    parts.push(
-      `\n===== ${[...record.components].join("; ")} =====\n`,
-      record.bytes.toString("utf8"),
-    );
-  }
-  return { inventory, bytes: Buffer.from(`${parts.join("\n\n")}\n`) };
+export async function readNativeSearchNotices(root = repositoryRoot) {
+  const directory = resolve(root, "packages/runtime/dependencies/native-search");
+  const [sources, bytes] = await Promise.all([
+    readFile(resolve(directory, "SOURCES.json"), "utf8"),
+    readFile(resolve(directory, "THIRD-PARTY-NOTICES.txt")),
+  ]);
+  return { inventory: JSON.parse(sources), bytes };
 }
 
 export async function stageNativeSearchNotices(
@@ -150,35 +90,4 @@ export async function stageNativeSearchNotices(
       ) + "\n",
     );
   }
-}
-
-export function thirdPartyNoticesVitePlugin(root = repositoryRoot) {
-  let base = "/";
-  return {
-    name: "ling-third-party-notices",
-    apply: "build",
-    configResolved(config) {
-      base = config.base;
-    },
-    async generateBundle() {
-      this.emitFile({
-        type: "asset",
-        fileName: noticesFileName,
-        source: await readThirdPartyNotices(root),
-      });
-    },
-    transformIndexHtml: {
-      order: "post",
-      handler: () => [
-        {
-          tag: "link",
-          attrs: {
-            rel: "license",
-            href: `${base}${noticesFileName}`,
-          },
-          injectTo: "head",
-        },
-      ],
-    },
-  };
 }

@@ -94,7 +94,7 @@ export type { PermissionConfig } from "./permission/index.js";
 // Runtime
 export { SessionCoordinator } from "./runtime.js";
 export { createExternalTurnFaultError } from "./runtime/helpers/turn-errors.js";
-export { repairPersistedRemoteSessionPaths } from "./runtime/helpers/persisted-remote-session-path-repair.js";
+export { assertRemoteSessionPaths } from "./runtime/methods/resume.js";
 export { cloneMessageForFork, clonePartForFork } from "./runtime/helpers/steering.js";
 // context 组成：bootstrap 的 v4 contextComposition 处理器消费查询结果类型。
 export type {

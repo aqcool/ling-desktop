@@ -20,7 +20,7 @@ export interface StageOptions {
   appVersion: string;
   /** tsup 产物目录（server-cli.js / server-core.js） */
   distDir: string;
-  /** 既有 CLI/Agent bundle（ling.cjs，自包含 CJS） */
+  /** 当前构建的 Pi 工作进程。 */
   agentBundlePath: string;
   /** CLI 内置技能包；不依赖官方插件缓存。 */
 
@@ -301,17 +301,10 @@ export async function stageRelease(options: StageOptions): Promise<StagedRelease
     join(runtimeDir, "packages"),
   );
 
-  const launcherPath = join(
-    releaseDir,
-    "bin",
-    options.target.startsWith("win32-") ? "ling.cmd" : "ling",
-  );
-  await writeFile(launcherPath, POSIX_LAUNCHER, "utf8");
-  if (options.target.startsWith("win32-")) {
-    await writeFile(launcherPath, WINDOWS_LAUNCHER, "utf8");
-  } else {
-    await chmod(launcherPath, 0o755);
-  }
+  const windows = options.target.startsWith("win32-");
+  const launcherPath = join(releaseDir, "bin", windows ? "ling.cmd" : "ling");
+  await writeFile(launcherPath, windows ? WINDOWS_LAUNCHER : POSIX_LAUNCHER, "utf8");
+  if (!windows) await chmod(launcherPath, 0o755);
 
   const componentSpecs = [
     {
@@ -335,7 +328,8 @@ export async function stageRelease(options: StageOptions): Promise<StagedRelease
     },
     {
       id: "agent-runtime",
-      paths: ["runtime/ling.cjs", "runtime/packages/bundled-skills", "runtime/licenses/agent"],
+      // 技能由插件交付，旧工作流目录已不再生成，不能参与组件摘要。
+      paths: ["runtime/ling.cjs", "runtime/licenses/agent"],
     },
     ...(plugins.length > 0
       ? [

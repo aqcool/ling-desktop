@@ -1409,8 +1409,10 @@ function ConversationComposerImpl({
     !pending &&
     hasDraftToSubmit &&
     (canReload || (routingAllowsSend && attachmentsReady && submissionReady && !runtimeBlocked));
-  // 旧 UI 状态机：streaming + 空草稿 → Stop；有草稿 → 发送键（入队）。
+  // 生成时空草稿保留停止操作，已有输入仍可排队。
   const showStopControl = canStop && !hasDraftToSubmit;
+  const showVoiceCall =
+    localPiModes && remoteAvailable && !canStop && !pending && !hasDraftToSubmit;
 
   useEffect(() => {
     if (!canSend) setSendTooltipOpen(false);
@@ -2425,7 +2427,10 @@ function ConversationComposerImpl({
         ) : null}
         {localPiModes && remoteAvailable ? (
           <VoicePreview
-            key={voiceInputBlocked || pending ? "blocked" : configPickerScopeKey}
+            key={
+              voiceInputBlocked || pending ? "blocked" : `${configPickerScopeKey}:${showVoiceCall}`
+            }
+            showCall={showVoiceCall}
             disabled={voiceInputBlocked || pending}
             ownsEvent={ownsKeyboardShortcut}
           />
@@ -2449,7 +2454,7 @@ function ConversationComposerImpl({
               aria-label={stopTooltipTitle}
             />
           </ControlHintTooltip>
-        ) : (
+        ) : showVoiceCall ? null : (
           <ControlHintTooltip
             title={resolvedSendTooltipTitle}
             shortcut={resolvedSendTooltipShortcut}
@@ -2514,6 +2519,7 @@ function ConversationComposerImpl({
       sessionId,
       pluginUiSessionId,
       showStopControl,
+      showVoiceCall,
       stopTooltipTitle,
       workspaceIdentity,
       workspacePath,

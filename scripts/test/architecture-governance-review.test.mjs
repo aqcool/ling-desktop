@@ -291,15 +291,15 @@ test("diff base prefers explicit, then CI, then pre-push stdin, then default bra
     await git(cwd, "add", "a.ts");
     await git(cwd, "-c", "core.hooksPath=", "commit", "-m", "base");
     const baseSha = (await git(cwd, "rev-parse", "HEAD")).stdout.trim();
-    await git(cwd, "branch", "-M", "main");
+    await git(cwd, "branch", "-M", "master");
     await git(cwd, "checkout", "-b", "feature");
     await writeFile(join(cwd, "b.ts"), "export {};\n");
     await git(cwd, "add", "b.ts");
     await git(cwd, "-c", "core.hooksPath=", "commit", "-m", "feature");
     const headSha = (await git(cwd, "rev-parse", "HEAD")).stdout.trim();
     // 模拟远端默认分支
-    await git(cwd, "update-ref", "refs/remotes/origin/main", baseSha);
-    await git(cwd, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
+    await git(cwd, "update-ref", "refs/remotes/origin/master", baseSha);
+    await git(cwd, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/master");
 
     const pick = (env, explicit) => resolveDiffBase(cwd, { explicit, env });
     assert.equal((await pick({}, baseSha)).base, baseSha);

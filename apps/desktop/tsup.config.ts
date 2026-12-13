@@ -139,12 +139,7 @@ function createSharedDefines() {
     __LING_ENV__: JSON.stringify(lingEnv),
     __LING_PRODUCT_FLAVOR__: JSON.stringify(lingProductFlavor),
     ...buildTimeConfigDefines,
-    // Computer Use Helper build identity — helperInstaller 读它决定下载哪个 Helper bundle。
-    // 缺失时 installer 抛 "Packaged Ling is missing its embedded Computer Use Helper build identity"。
-    // CI 构建时通过 LING_CUA_HELPER_BUILD_ID env 注入；dev 为空串走兜底（dev helper 不走下载）。
-    __LING_CUA_HELPER_BUILD_ID__: JSON.stringify(
-      process.env.LING_CUA_HELPER_BUILD_ID?.trim() ?? "",
-    ),
+
     // Bugfix: remote runtime CDN 根之前硬编码在 main bundle 里，OSS/CDN 切换必须改代码。
     // 这里改成构建期从 CI 的 CDN_DOMAIN/OSS_PATH_PREFIX 注入；没有配置时保留旧默认。
     __LING_REMOTE_CDN_RELEASE_ROOTS__: JSON.stringify(resolveBuildRemoteCdnReleaseRoots(env)),

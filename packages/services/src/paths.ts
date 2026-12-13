@@ -1,14 +1,10 @@
-/* path 规则集中维护：旧 task 快照与 provider 配置路径仍在这里收口。 */
 import { lstatSync } from "node:fs";
 import { cp } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { basename, join, win32 } from "node:path";
 import { homedir } from "node:os";
 import { readAssignedCredentialsFile } from "@ling/shared/credential-security";
-import {
-  DATA_BASE_DIR_FORBIDDEN_WINDOWS_INSTALL_DIR_ERROR_CODE,
-  LING_AGENT_RUNTIME,
-} from "@ling/shared";
+import { DATA_BASE_DIR_FORBIDDEN_WINDOWS_INSTALL_DIR_ERROR_CODE } from "@ling/shared";
 
 let _dataBaseDir: string | null = null;
 export const LING_WINDOWS_APP_INSTALL_DIR_ENV = "LING_WINDOWS_APP_INSTALL_DIR";
@@ -239,17 +235,6 @@ export function getLegacyDeletedTaskSessionSnapshotPath(
   workspaceIdentity?: string,
 ): string {
   return join(getTaskSessionDir(workspacePath, workspaceIdentity), `${taskId}.deleted.json`);
-}
-
-/**
- * GLM（唯一 agent provider）的配置目录：~/.ling/cli。
- * Bugfix：GLM 配置改为直接读写新版 ling-cli 的全局配置目录，不做 workspace 隔离，
- * 避免同机不同工作区配置漂移。
- */
-export function getProviderWorkspaceConfigDir(): string {
-  return LING_AGENT_RUNTIME.nativeConfigDir
-    ? join(getDataBaseDir(), LING_AGENT_RUNTIME.nativeConfigDir)
-    : join(getDataBaseDir(), ".ling", "cli");
 }
 
 /**

@@ -93,6 +93,7 @@ function fixture(data?: unknown) {
     ),
     readTodos: vi.fn(async () => []),
     readTarget: vi.fn(async () => null),
+    commitMessageBundle: vi.fn(async () => {}),
     saveMessage: vi.fn(async () => {}),
     savePart: vi.fn(async () => {}),
     saveSessionEntry: vi.fn(async () => {}),

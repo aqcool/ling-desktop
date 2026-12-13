@@ -12,11 +12,10 @@ import {
   createSessionId,
   createTraceId,
   createTurnId,
-  type BashOutput,
+  type ExecutionResult,
   type EmbeddedSearchBackend,
   windowsPathToGitBashPath,
 } from "@ling/contracts";
-import { builtInTools, type ToolExecutionContext } from "@ling/session-runtime";
 import { resolveDefaultEmbeddedSearchBackend } from "../src/app/embedded-search-backend.js";
 
 const bfsPath = process.env.LING_BFS_BINARY;
@@ -100,7 +99,7 @@ describe.skipIf(!nativeE2eEnabled)("native embedded search E2E", () => {
   });
 
   // Bugfix：Windows Git Bash 会串行启动多次原生进程，完整契约用例不能受 Vitest 5 秒单测默认值限制。
-  it("covers the complete platform native search contract through one Bash toolcall", async () => {
+  it("covers the complete platform native search contract through one Bash process", async () => {
     const isolatedBinShellPath =
       process.platform === "win32"
         ? windowsPathToGitBashPath(join(fixtureRoot, "isolated-bin"))
@@ -112,7 +111,7 @@ describe.skipIf(!nativeE2eEnabled)("native embedded search E2E", () => {
       rgCommand: rgPath,
     });
 
-    const result = await runBashToolCall(
+    const result = await runBash(
       [
         "printf '%s\\n' __LING_VERSIONS__",
         "find --version",
@@ -161,10 +160,10 @@ describe.skipIf(!nativeE2eEnabled)("native embedded search E2E", () => {
       ].join("\n"),
     );
 
-    expectToolCallExit(result, 0);
-    expect(result.stderr).toBe("");
+    expectBashExit(result, 0);
+    expect(result.stderr.text).toBe("");
 
-    const versions = outputSection(result.stdout, "VERSIONS");
+    const versions = outputSection(result.stdout.text, "VERSIONS");
     if (process.platform === "win32") {
       expect(versions).toContain("GNU findutils");
     } else {
@@ -178,20 +177,20 @@ describe.skipIf(!nativeE2eEnabled)("native embedded search E2E", () => {
     expect(versions).toContain("features:+pcre2");
     expect(versions).toContain("PCRE2 10.43 is available");
 
-    expect(outputLines(outputSection(result.stdout, "BFS_NAME"))).toEqual([
+    expect(outputLines(outputSection(result.stdout.text, "BFS_NAME"))).toEqual([
       "./.hidden.ts",
       "./binary/data.ts",
       "./ignored/skip.ts",
       "./src/alpha.ts",
       "./src/deep/beta.ts",
     ]);
-    expect(outputLines(outputSection(result.stdout, "BFS_REGEX"))).toEqual([
+    expect(outputLines(outputSection(result.stdout.text, "BFS_REGEX"))).toEqual([
       "./src/alpha.ts",
       "./src/deep/beta.ts",
     ]);
 
     const recursive = normalizeNativeSearchResultPaths(
-      outputSection(result.stdout, "UGREP_RECURSIVE"),
+      outputSection(result.stdout.text, "UGREP_RECURSIVE"),
     );
     expect(recursive).toContain(".hidden.ts:1:needle hidden");
     expect(recursive).toContain("src/alpha.ts:2:needle alpha");
@@ -199,13 +198,13 @@ describe.skipIf(!nativeE2eEnabled)("native embedded search E2E", () => {
     expect(recursive).not.toContain("ignored/skip.ts");
     expect(recursive).not.toContain(".git/config");
     expect(recursive).not.toContain("binary/data.ts");
-    expect(outputSection(result.stdout, "UGREP_STDIN")).toBe("needle from stdin");
-    expect(outputLines(outputSection(result.stdout, "UGREP_MATCHERS"))).toEqual([
+    expect(outputSection(result.stdout.text, "UGREP_STDIN")).toBe("needle from stdin");
+    expect(outputLines(outputSection(result.stdout.text, "UGREP_MATCHERS"))).toEqual([
       "needle alpha",
       "needle alpha",
       "needle alpha",
     ]);
-    expect(outputLines(outputSection(result.stdout, "UGREP_BYPASS"))).toEqual([
+    expect(outputLines(outputSection(result.stdout.text, "UGREP_BYPASS"))).toEqual([
       "system-grep-bypass:--file-filter=stub",
       "system-grep-bypass:--pager=stub",
       "system-grep-bypass:--view=stub",
@@ -222,7 +221,7 @@ describe.skipIf(!nativeE2eEnabled)("native embedded search E2E", () => {
       "system-grep-bypass:--null-data",
     ]);
 
-    const compressed = outputSection(result.stdout, "UGREP_COMPRESSED");
+    const compressed = outputSection(result.stdout.text, "UGREP_COMPRESSED");
     for (const fileName of [
       "sample.txt.gz",
       "sample.txt.bz2",
@@ -234,38 +233,38 @@ describe.skipIf(!nativeE2eEnabled)("native embedded search E2E", () => {
       expect(compressed).toContain(`FILE:compressed/${fileName}`);
     }
     expect(compressed.match(/archive needle/gu)).toHaveLength(6);
-    expect(outputSection(result.stdout, "UGREP_EARLY_CLOSE")).toBe(
+    expect(outputSection(result.stdout.text, "UGREP_EARLY_CLOSE")).toBe(
       "needle\nneedle\nneedle\nneedle\nneedle",
     );
-    expect(outputLines(outputSection(result.stdout, "UGREP_EXIT_CODES"))).toEqual([
+    expect(outputLines(outputSection(result.stdout.text, "UGREP_EXIT_CODES"))).toEqual([
       "no-match=1",
       "invalid-regex=2",
     ]);
 
     expect(
-      outputLines(normalizeNativeSearchResultPaths(outputSection(result.stdout, "RG_FILES"))),
+      outputLines(normalizeNativeSearchResultPaths(outputSection(result.stdout.text, "RG_FILES"))),
     ).toEqual(["src/alpha.ts:2:needle alpha", "src/deep/beta.ts:1:needle beta"]);
-    expect(outputSection(result.stdout, "RG_HIDDEN")).toBe(".hidden.ts:1:needle hidden");
-    expect(outputSection(result.stdout, "RG_STDIN")).toBe("needle from rg stdin");
-    expect(outputLines(outputSection(result.stdout, "RG_MATCHERS"))).toEqual([
+    expect(outputSection(result.stdout.text, "RG_HIDDEN")).toBe(".hidden.ts:1:needle hidden");
+    expect(outputSection(result.stdout.text, "RG_STDIN")).toBe("needle from rg stdin");
+    expect(outputLines(outputSection(result.stdout.text, "RG_MATCHERS"))).toEqual([
       "needle alpha",
       "needle alpha",
     ]);
-    expect(outputSection(result.stdout, "RG_EARLY_CLOSE")).toBe(
+    expect(outputSection(result.stdout.text, "RG_EARLY_CLOSE")).toBe(
       "needle\nneedle\nneedle\nneedle\nneedle",
     );
-    expect(outputLines(outputSection(result.stdout, "RG_EXIT_CODES"))).toEqual([
+    expect(outputLines(outputSection(result.stdout.text, "RG_EXIT_CODES"))).toEqual([
       "no-match=1",
       "invalid-regex=2",
     ]);
-    expect(outputSection(result.stdout, "DONE")).toBe("ok");
+    expect(outputSection(result.stdout.text, "DONE")).toBe("ok");
   }, 30_000);
 
   it("keeps an existing executable rg instead of shadowing it", async () => {
-    const result = await runBashToolCall("rg --version", backend, systemRgAdapter);
-    expectToolCallExit(result, 0);
-    expect(result.stdout).toBe("system-rg\n");
-    expect(result.stderr).toBe("");
+    const result = await runBash("rg --version", backend, systemRgAdapter);
+    expectBashExit(result, 0);
+    expect(result.stdout.text).toBe("system-rg\n");
+    expect(result.stderr.text).toBe("");
   });
 
   it("falls back to system find and grep when native binaries are unavailable", async () => {
@@ -275,7 +274,7 @@ describe.skipIf(!nativeE2eEnabled)("native embedded search E2E", () => {
       grepCommand: join(fixtureRoot, "missing-ugrep"),
       rgCommand: join(fixtureRoot, "missing-rg"),
     };
-    const result = await runBashToolCall(
+    const result = await runBash(
       [
         "find src -type f -name '*.ts' | /usr/bin/sort",
         "printf '%s\\n' ---",
@@ -285,9 +284,9 @@ describe.skipIf(!nativeE2eEnabled)("native embedded search E2E", () => {
       systemRgAdapter,
     );
 
-    expectToolCallExit(result, 0);
-    expect(result.stdout).toBe("src/alpha.ts\nsrc/deep/beta.ts\n---\nneedle fallback\n");
-    expect(result.stderr).toBe("");
+    expectBashExit(result, 0);
+    expect(result.stdout.text).toBe("src/alpha.ts\nsrc/deep/beta.ts\n---\nneedle fallback\n");
+    expect(result.stderr.text).toBe("");
   });
 
   it.each(["ugrep-direct", "ugrep-pipe", "system-grep-pipe"])(
@@ -328,9 +327,9 @@ describe.skipIf(!nativeE2eEnabled)("native embedded search E2E", () => {
           );
         }, 25);
         try {
-          const result = await runBashToolCall(command, backend, execution);
-          expectToolCallExit(result, 0);
-          const outputPath = result.persistedOutputPath!;
+          const result = await runBash(command, backend, execution);
+          expectBashExit(result, 0);
+          const outputPath = result.stdout.artifactPath!;
           expect(outputPath).toBeTruthy();
           expect((await stat(outputPath)).size).toBeLessThan(64 * 1024 * 1024);
           const text = await readFile(outputPath, "utf8");
@@ -357,44 +356,41 @@ describe.skipIf(!nativeE2eEnabled)("native embedded search E2E", () => {
     30_000,
   );
 
-  async function runBashToolCall(
+  async function runBash(
     command: string,
     selectedBackend: EmbeddedSearchBackend = backend,
     selectedAdapter: NodeExecutionAdapter = adapter,
-  ): Promise<BashOutput> {
-    const bashTool = builtInTools.find((entry) => entry.metadata.name === "Bash");
-    if (!bashTool) throw new Error("Bash tool entry is not registered");
-
-    const context: ToolExecutionContext = {
-      toolCallId: "tool_native_search_e2e",
-      traceId: createTraceId(),
-      abortSignal: new AbortController().signal,
-      bashShellSelection: windowsShellResolution?.selection ?? {
-        dialect: "posix",
-        display: { name: "bash" },
-        path: "/bin/bash",
-        source: "auto-detected",
-      },
-      embeddedSearch: {
-        backend: selectedBackend,
-        enabled: true,
-      },
-      executionPort: selectedAdapter,
-      runtimeScope: "main",
-      workingDirectory: fixtureRoot,
-      workspaceRoot: fixtureRoot,
-      sessionId: createSessionId("native-search-e2e"),
-      turnId: createTurnId("native-search-e2e"),
-    };
-
-    return (await bashTool.handler(
-      {
+  ): Promise<ExecutionResult> {
+    // 工具注册表已由 Pi 接管。通过公开执行端口验证原生搜索、输出隔离和真实退出码。
+    return selectedAdapter.run({
+      command: {
+        mode: "shell",
         command,
-        dangerouslyDisableSandbox: true,
-        timeout: 30_000,
+        shellProfile: "posix-bash",
+        shellOverride: windowsShellResolution?.selection ?? {
+          dialect: "posix",
+          display: { name: "bash" },
+          path: "/bin/bash",
+          source: "auto-detected",
+        },
       },
-      context,
-    )) as BashOutput;
+      cwd: fixtureRoot,
+      bashPrelude: { kind: "embedded-search", backend: selectedBackend },
+      captureCwdAfterSuccess: true,
+      timeoutMs: 30000,
+      outputLimit: {
+        maxInlineBytes: 65536,
+        persistOutput: "on_truncate",
+        maxPersistedBytes: 64 * 1024 * 1024,
+      },
+      trace: {
+        traceId: createTraceId(),
+        spanId: "native-search",
+        sessionId: createSessionId("native-search-e2e"),
+        turnId: createTurnId("native-search-e2e"),
+        attributes: { toolName: "Bash", toolCallId: "tool_native_search_e2e" },
+      },
+    });
   }
 
   function createAdapter(path: string, id: string, home: string): NodeExecutionAdapter {
@@ -471,7 +467,7 @@ function expectNativeFixtureCommand(result: ReturnType<typeof spawnSync>, label:
   if (result.error) throw result.error;
   if (result.status === 0) return;
   throw new Error(
-    `${label} exited with ${result.status}\nstdout:\n${String(result.stdout ?? "")}\nstderr:\n${String(result.stderr ?? "")}`,
+    `${label} exited with ${result.status}\nstdout:\n${String(result.stdout.text ?? "")}\nstderr:\n${String(result.stderr.text ?? "")}`,
   );
 }
 
@@ -496,7 +492,7 @@ function normalizeNativeSearchResultPaths(output: string): string {
   return process.platform === "win32" ? output.replaceAll("\\", "/") : output;
 }
 
-function expectToolCallExit(result: BashOutput, exitCode: number): void {
+function expectBashExit(result: ExecutionResult, exitCode: number): void {
   const diagnostic = [
     `status: ${result.status}`,
     `exitCode: ${String(result.exitCode)}`,
@@ -504,8 +500,8 @@ function expectToolCallExit(result: BashOutput, exitCode: number): void {
     `timedOut: ${String(result.timedOut)}`,
     `cancelled: ${String(result.cancelled)}`,
     `error: ${JSON.stringify(result.error)}`,
-    `stdout:\n${result.stdout}`,
-    `stderr:\n${result.stderr}`,
+    `stdout:\n${result.stdout.text}`,
+    `stderr:\n${result.stderr.text}`,
   ].join("\n");
   expect(result.status, diagnostic).toBe(exitCode === 0 ? "completed" : "failed");
   expect(result.exitCode, diagnostic).toBe(exitCode);

@@ -303,3 +303,49 @@ it("丢失已确认的文件时拒绝读写，不生成替代历史", async () =
   await expect(readFile(file)).rejects.toMatchObject({ code: "ENOENT" });
   noSqlHistory();
 });
+
+it("更新投影时原生分支字节不变，变长和缩短后均可重启", async () => {
+  const item = await enqueue(1);
+  await store.promoteSessionInput(item);
+  await store.flushPiHistory(sessionID);
+  const raw = await readFile(file, "utf8");
+  const prefix = raw.slice(0, raw.lastIndexOf("\n", raw.length - 2) + 1);
+  expect(prefix).toContain(HISTORY_MARKER);
+  for (const text of ["多字节🌲".repeat(500), "短"]) {
+    const part = { ...item.parts[0]!, text };
+    await store.savePart(part);
+    const next = await readFile(file, "utf8");
+    expect(next.startsWith(prefix)).toBe(true);
+    expect(next.slice(prefix.length).trim().split("\n")).toHaveLength(1);
+    await restart();
+    expect((await store.messages({ sessionID }))[0]?.parts).toEqual([part]);
+  }
+});
+
+it("Pi 展开首段时，仅另存不同的展示文本，其余内容引用原生块", async () => {
+  const { info, parts } = messageInput();
+  const unchanged = "UNCHANGED_NATIVE_BLOCK";
+  const message = {
+    info,
+    parts: [
+      ...parts,
+      { ...parts[0]!, id: createPartId("second"), type: "text" as const, text: unchanged },
+    ],
+  };
+  await store.commitMessageBundle({ sessionID, messages: [message] });
+  const manager = SessionManager.inMemory(root, { id: sessionID });
+  manager.appendMessage({
+    role: "user",
+    timestamp: 1,
+    content: [
+      { type: "text", text: "expanded prompt" },
+      { type: "text", text: unchanged },
+    ],
+  });
+  const native =
+    [manager.getHeader(), ...manager.getEntries()].map((e) => JSON.stringify(e)).join("\n") + "\n";
+  await store.flushPiHistory(sessionID, native);
+  await restart();
+  expect(await store.messages({ sessionID })).toEqual([message]);
+  expect((await readFile(file, "utf8")).split(unchanged)).toHaveLength(2);
+});

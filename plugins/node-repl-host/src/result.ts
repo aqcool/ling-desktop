@@ -2,13 +2,11 @@ import {
   LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY,
   LING_MCP_NODE_REPL_CUA_APP_META_KEY,
 } from "@ling/contracts/mcp";
-const isOfficialCuaImageRefText = (_text: string) => false;
 const OFFICIAL_CUA_FRAME_INTEGRITY_META_KEY = "ling/cuaFrameIntegrity";
 const CUA_APP_ASSOCIATIONS_META_KEY = "ling/cuaAppAssociations";
 import {
   matchBrowserScreenshotImageIndices,
   type NodeReplRunResult,
-  type NodeReplStructuredResult,
 } from "@ling/session-runtime/repl";
 import type { NodeReplCallFacts } from "./call-ledger/contract.js";
 import type { CallToolResult } from "@modelcontextprotocol/server";
@@ -33,7 +31,10 @@ function parseEmbeddedMcpResult(value: string): EmbeddedMcpResult | undefined {
     if (!Array.isArray(candidate.content)) return undefined;
     if (
       candidate.content.some(
-        (block) => !block || typeof block !== "object" || typeof (block as { type?: unknown }).type !== "string",
+        (block) =>
+          !block ||
+          typeof block !== "object" ||
+          typeof (block as { type?: unknown }).type !== "string",
       )
     ) {
       return undefined;
@@ -53,51 +54,7 @@ function parseEmbeddedMcpResult(value: string): EmbeddedMcpResult | undefined {
   }
 }
 
-/**
- * 一个 cell 里多次带截图的观察，只把**最后一张** raster 交给模型。
- *
- * 模型在一个 cell 里调了两次带截图的观察，结果里就有两张图，
- * 被 exact-raster 门按「每个结果只允许一张最终 raster」把整帧原子否决 —— 模型一张都没拿到。
- *
- * 「最新者胜」本来就是 producer 的既定语义：坐标只对最新那张 raster 有效
- * （ling-cua 的 frame-pixel-latest-only 测试即此契约），旧帧对模型没有使用价值。
- * 所以这里保留最后一对 image/authority、丢掉更早的，与契约一致，不是放宽门禁 ——
- * 真正的两张不同 raster 同时有效仍然不被允许。
- *
- * 只处理 CUA 的「图 + 紧邻权威」原子对；不带权威的图片（如 Browser Use 截图）不受影响。
- */
-function keepLatestCuaFrame(results: NodeReplStructuredResult[]) {
-  const blocks: EmbeddedContentBlock[] = [];
-  const frames: number[][] = [];
-  let frameIntegrity: unknown;
-  for (const result of results) {
-    const content = result.content as EmbeddedContentBlock[];
-    const offset = blocks.length;
-    let lastFrame: number[] | undefined;
-    for (const [index, block] of content.entries()) {
-      const next = content[index + 1];
-      if (block.type === "image" && next?.type === "text" && isOfficialCuaImageRefText(next.text)) {
-        lastFrame = [offset + index, offset + index + 1];
-        frames.push(lastFrame);
-        frameIntegrity = result._meta?.[OFFICIAL_CUA_FRAME_INTEGRITY_META_KEY];
-      }
-    }
-    // 旧帧的紧凑元数据也会过期，将同一结果的副本绑定到该结果最后一帧，保留其他文本和错误详情。
-    if (lastFrame && result.isError !== true) {
-      const metadataText = JSON.stringify(result.structuredContent);
-      for (const [index, block] of content.entries()) {
-        if (block.type === "text" && block.text === metadataText) lastFrame.push(offset + index);
-      }
-    }
-    blocks.push(...content);
-  }
-  if (frames.length <= 1) return { content: blocks, frameIntegrity };
-  const dropped = new Set(frames.slice(0, -1).flat());
-  return { content: blocks.filter((_, index) => !dropped.has(index)), frameIntegrity };
-}
-
 const NO_CALL_FACTS: NodeReplCallFacts = {
-  cuaApps: [],
   browserScreenshots: [],
 };
 
@@ -125,27 +82,15 @@ export function toMcpRunResult(
   // 该 key 决定 core 是否把原图落盘，不能允许 REPL 代码通过
   // setResponseMeta 伪造来源；只接受按账本里真实截图匹配出的下标（见下）。
   delete responseMeta[LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY];
-  // 同款处置：producer 的应用元数据决定工具卡显示哪个 App 的名称和图标。它经
-  // `projectToHost` -> `nodeRepl.emitStructuredResult` 到达上面的合并循环，而那个 API 挂在模型
-  // 可见的 REPL globals 上 —— cell 里自己 emit 一份就能让卡片声称操作了别的应用。因此这里
-  // 无条件丢弃，只接受主线程 CUA broker 记进账本的身份。
-  // 修复原因（MR !3207 评审 CR-01）：原来取 run.cuaApp、run.browserScreenshotImageIndices，而 run 是
-  // Worker 的结果消息，cell 能经 worker_threads 冒充它；这两个字段现在一律忽略。
+  // Worker 自报的调用来源不能进入宿主展示和统计。
   delete responseMeta[CUA_APP_ASSOCIATIONS_META_KEY];
   delete responseMeta[LING_MCP_NODE_REPL_CUA_APP_META_KEY];
-  const cuaApp = facts.cuaApps.at(-1);
-  if (cuaApp) responseMeta[LING_MCP_NODE_REPL_CUA_APP_META_KEY] = cuaApp;
-  // 同款处置：core 据这两个键给会话打 browser_use / computer_use 标签。cell 经可写 meta 通道写的同名键
-  // 一律丢弃，只按两个 broker 记进账本的事实写回（session-features-header.md「BUA/CUA 标签的补充规则」）。
+  delete responseMeta[OFFICIAL_CUA_FRAME_INTEGRITY_META_KEY];
   delete responseMeta["ling/nodeReplBrowserUse"];
   delete responseMeta["ling/nodeReplComputerUse"];
-  const { content: structuredContent, frameIntegrity } = keepLatestCuaFrame(structuredResults);
-  // 静默截图也带校验信息，按调用顺序合并会覆盖可见帧；只取和保留图片同一结果的校验信息。
-  if (frameIntegrity !== undefined && !run.error) {
-    responseMeta[OFFICIAL_CUA_FRAME_INTEGRITY_META_KEY] = frameIntegrity;
-  } else if (structuredResults.length > 0) {
-    delete responseMeta[OFFICIAL_CUA_FRAME_INTEGRITY_META_KEY];
-  }
+  const structuredContent = structuredResults.flatMap(
+    (result) => result.content as EmbeddedContentBlock[],
+  );
   const structuredContentResult = [...structuredResults]
     .reverse()
     .find((structured) => structured.structuredContent !== undefined);
@@ -170,8 +115,7 @@ export function toMcpRunResult(
       (block) =>
         block.type === "text" &&
         typeof block.text === "string" &&
-        block.text !== run.error?.message &&
-        !isOfficialCuaImageRefText(block.text),
+        block.text !== run.error?.message,
     );
 
   const content = [
@@ -192,8 +136,7 @@ export function toMcpRunResult(
             (image) =>
               !structuredContent.some(
                 (block) =>
-                  block.type === "image" &&
-                  (block as { data?: string }).data === image.base64,
+                  block.type === "image" && (block as { data?: string }).data === image.base64,
               ),
           )
           .map((image) => ({
@@ -206,15 +149,11 @@ export function toMcpRunResult(
     ...(textParts.length > 0 ? [{ type: "text" as const, text: textParts.join("\n") }] : []),
   ];
 
-  // 文本领先会使部分兼容网关丢弃后续图片，移动时保留图片与紧邻帧引用的原子对。
+  // 图片提前，保持同类内容间的相对顺序。
   const mediaBlocks: EmbeddedContentBlock[] = [];
   const remainingBlocks: EmbeddedContentBlock[] = [];
-  for (const [index, block] of content.entries()) {
-    const isFrameReference =
-      block.type === "text" &&
-      content[index - 1]?.type === "image" &&
-      isOfficialCuaImageRefText(block.text);
-    if (block.type === "image" || isFrameReference) mediaBlocks.push(block);
+  for (const block of content) {
+    if (block.type === "image") mediaBlocks.push(block);
     else remainingBlocks.push(block);
   }
   const orderedContent = [...mediaBlocks, ...remainingBlocks];
@@ -242,7 +181,8 @@ export function toMcpRunResult(
       ? {
           _meta: {
             ...responseMeta,
-            ...((run.images?.length ?? 0) > 0 || structuredContent.some((block) => block.type === "image")
+            ...((run.images?.length ?? 0) > 0 ||
+            structuredContent.some((block) => block.type === "image")
               ? { "ling/nodeReplEmittedImage": true }
               : {}),
             ...(browserScreenshotContentIndices && browserScreenshotContentIndices.length > 0

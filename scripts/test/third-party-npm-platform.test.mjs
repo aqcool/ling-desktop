@@ -70,6 +70,7 @@ test("安装快照与根 lockfile 内容一致即通过，换行风格差异不�
   // 评审 CR-03 回归：Windows autocrlf 工作区根 lockfile 为 CRLF、安装快照为 LF，
   // 依赖图一致时必须通过。
   assert.doesNotThrow(() => assertInstalledLockfileSnapshot("a\r\nb\r\n", "a\nb\n"));
+  assert.doesNotThrow(() => assertInstalledLockfileSnapshot("a: 1\nb: 2", "b: 2\na: 1"));
   // 真实内容差异（含归一化后仍不同）仍然严格失败。
   assert.throws(
     () => assertInstalledLockfileSnapshot("current\r\n", "stale\n"),
@@ -147,4 +148,30 @@ test("带 peer 或 patch 后缀的版本按基础版本匹配锁文件约束", (
   const constraints = readLockfilePlatformConstraints(LOCKFILE);
   const installable = createInstallablePackageFilter(constraints, TARGETS);
   assert.equal(installable("@img/sharp-wasm32", "0.34.5(patch_hash=abc)"), false);
+});
+
+test("release notice inputs match the pinned Server Node and native archives", async () => {
+  const { readNodeNotices, readNativeSearchNotices } = await import("../third-party-notices.mjs");
+  const { readFile } = await import("node:fs/promises");
+  const { createHash } = await import("node:crypto");
+  const source = await readFile(
+    new URL("../../packages/ling-server-cli/src/contracts.ts", import.meta.url),
+    "utf8",
+  );
+  const version = source.match(/SERVER_RUNTIME_NODE_VERSION = "([^"]+)"/)[1];
+  const node = await readNodeNotices(version);
+  assert.equal(
+    node.source.sha256,
+    "1ae62e2015784ba438db7b04ebd33f3c4ff3efdb824c111c4ececd99945fd52d",
+  );
+  assert.equal(createHash("sha256").update(node.bytes).digest("hex"), node.source.sha256);
+  const native = await readNativeSearchNotices();
+  assert.match(native.bytes.toString(), /Copyright/);
+  assert.ok(native.inventory.archives.length);
+  for (const { archive, sha256 } of native.inventory.archives) {
+    const data = await readFile(
+      new URL("../../packages/runtime/dependencies/native-search/" + archive, import.meta.url),
+    );
+    assert.equal(createHash("sha256").update(data).digest("hex"), sha256, archive);
+  }
 });

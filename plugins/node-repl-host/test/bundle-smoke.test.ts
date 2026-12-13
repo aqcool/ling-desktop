@@ -264,13 +264,12 @@ describe("node_repl host and browser-use runtime bundles", () => {
     }
   });
 
-  it(
-    "allows a development bundle with an empty helper build id",
-    async () => {
-      const outfile = join(outputDirectory, "mcp", "server.guard.mjs");
-      const devResult = await buildNodeReplHostBundle({ outfile, cuaHelperBuildId: "" });
-      expect(devResult.cuaHelperBuildId).toBe("");
-    },
-    buildTimeoutMs,
-  );
+  it("identifies the bundle by its contents", async () => {
+    const { createHash } = await import("node:crypto");
+    const content = await readFile(join(outputDirectory, "mcp", "server.mjs"));
+    const identity = JSON.parse(
+      await readFile(join(outputDirectory, "build-identity.json"), "utf8"),
+    );
+    expect(identity.sha256).toBe(createHash("sha256").update(content).digest("hex"));
+  });
 });

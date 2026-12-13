@@ -40,7 +40,7 @@ describe("createDesktopProductionBuildPlan", () => {
   });
 
   it("默认构建 cwd 应落在 desktop 包根目录，而不是 scripts 子目录", () => {
-    expect(resolveDesktopBuildCwd()).toMatch(/packages[\\/]desktop$/);
+    expect(resolveDesktopBuildCwd()).toMatch(/apps[\\/]desktop$/);
   });
 
   (isWindows ? it.skip : it)("生产构建前应清理会进入 app.asar 的旧 out 产物但保留 metadata", () => {

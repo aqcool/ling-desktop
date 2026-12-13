@@ -14,12 +14,12 @@ describe("compact persistence model selection", () => {
         options: { reasoningLevel: "high" },
       }),
       getTools: () => [],
-      persistMessage: async (message: MessageInfo) => {
-        saved.push(message);
-      },
-      persistPart: async () => {},
       sessionId: "session-compact-selection",
-      sessionStore: {},
+      sessionStore: {
+        async commitMessageBundle({ messages }: import("@ling/contracts").MessageCommitBundle) {
+          saved.push(...messages.map((m) => m.info));
+        },
+      },
     };
 
     await persistCompactSummary.call(

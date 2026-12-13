@@ -1,3 +1,4 @@
+import { recordMessageBundle } from "./record-message-bundle.js";
 import { drainMemoryExtractions } from "../src/runtime/helpers/project-memory-extraction.js";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -1008,6 +1009,7 @@ function createMemorySessionStore(): SessionStorePort {
     async readTodos() {
       return [];
     },
+    commitMessageBundle: recordMessageBundle,
     async saveMessage(input) {
       messages.set(input.id, input);
     },

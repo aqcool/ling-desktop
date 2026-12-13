@@ -1,4 +1,3 @@
-import { OFF_PEAK_EXECUTION_TOOL_DENYLIST } from "@ling/shared";
 // 原生 prompt turn 运行器。
 //
 // Core admission 只负责接受输入并建立 session-scoped reservation；本文件不再拥有
@@ -136,19 +135,7 @@ export interface StartPromptTurnParamsBase {
 
 export type StartPromptTurnParams = StartPromptTurnParamsBase & TurnBackgroundAttribution;
 
-export interface PromptTurnStartResult {
-  /** Core admission 已完成；不等待 TurnStarted 或 projection commit。 */
-  turnStarted: Promise<void>;
-  /** Core 真实完成 promise，仅供生命周期清理使用，不属于 ACK 边界。 */
-  completion?: Promise<unknown>;
-  admission: SendInputResult;
-  /** 兼容旧调用方；初始 ACK 不再依赖 messageId。 */
-  messageId?: string;
-}
-
 export class V4PromptRejectedError extends Error {
-  readonly turnStartUncertain = false;
-
   constructor(
     readonly reasonCode:
       | "restoreWarning"
@@ -160,11 +147,6 @@ export class V4PromptRejectedError extends Error {
     super(message);
     this.name = "V4PromptRejectedError";
   }
-}
-
-/** 旧 queue promotion 兼容谓词：新的 Core admission 不再产生 projection authority 不确定态。 */
-export function isPromptTurnStartUncertainFailure(_error: unknown): boolean {
-  return false;
 }
 
 /**
@@ -221,9 +203,9 @@ export async function startPromptTurn(
   host: V4CommandCoreHost,
   record: V4SessionRecordView,
   params: StartPromptTurnParams,
-): Promise<PromptTurnStartResult> {
+): Promise<Exclude<SendInputResult, { kind: "rejected" }>> {
   await preflightPromptTurn(host, record, params);
-  return startPromptTurnAfterPreflight(host, record, params);
+  return startPreflightedPromptTurn(host, record, params);
 }
 
 /**
@@ -234,32 +216,14 @@ export async function startPreflightedPromptTurn(
   host: V4CommandCoreHost,
   record: V4SessionRecordView,
   params: StartPromptTurnParams,
-): Promise<PromptTurnStartResult> {
-  return startPromptTurnAfterPreflight(host, record, params);
-}
-
-async function startPromptTurnAfterPreflight(
-  host: V4CommandCoreHost,
-  record: V4SessionRecordView,
-  params: StartPromptTurnParams,
-): Promise<PromptTurnStartResult> {
+): Promise<Exclude<SendInputResult, { kind: "rejected" }>> {
   if (record.persistence === "deferred") record.persistence = "immediate";
 
   const previousAutomationId = record.activeAutomationId;
-  const previousOffPeakTaskId = record.activeOffPeakTaskId;
   const previousBotDeliveryTarget = record.activeBotDeliveryTarget;
   const activeAutomationId = resolveTurnAutomationId(params);
-  const activeOffPeakTaskId = resolveTurnOffPeakTaskId(params);
-  const turnToolDisallowlist = buildTurnToolDisallowlist(
-    params,
-    activeAutomationId,
-    activeOffPeakTaskId,
-  );
+  const turnToolDisallowlist = buildTurnToolDisallowlist(params, activeAutomationId);
   if (activeAutomationId) record.activeAutomationId = activeAutomationId;
-  if (activeOffPeakTaskId) {
-    // 闲时派发轮同型标记，供 offpeak-port 在工具执行前拒绝递归 OffPeakCreate。
-    record.activeOffPeakTaskId = activeOffPeakTaskId;
-  }
   record.activeBotDeliveryTarget = params.botDeliveryTarget;
 
   let admission: SendInputResult;
@@ -280,12 +244,7 @@ async function startPromptTurnAfterPreflight(
           ? { browserAmbientContext: params.browserAmbientContext }
           : {}),
         inputId: params.inputId,
-        ...turnBackgroundAttributionOf({
-          automationId: activeAutomationId,
-          // 归因用解析后的 id：resume 段仅靠 inputId 前缀兜底时也要进 core loop state。
-          offPeakTaskId: activeOffPeakTaskId,
-          offPeakRunType: params.offPeakRunType,
-        }),
+        ...turnBackgroundAttributionOf({ automationId: activeAutomationId }),
         intent: params.intent,
         ...(params.modelExecution ? { modelExecution: params.modelExecution } : {}),
         ...(params.sharedContextRefs ? { sharedContextRefs: params.sharedContextRefs } : {}),
@@ -296,23 +255,13 @@ async function startPromptTurnAfterPreflight(
       },
     );
   } catch (error) {
-    clearPromptRecordState(
-      record,
-      previousAutomationId,
-      previousOffPeakTaskId,
-      previousBotDeliveryTarget,
-    );
+    clearPromptRecordState(record, previousAutomationId, previousBotDeliveryTarget);
     await host.onSessionMutation?.(record, "prompt_failed");
     throw error;
   }
 
   if (admission.kind === "rejected") {
-    clearPromptRecordState(
-      record,
-      previousAutomationId,
-      previousOffPeakTaskId,
-      previousBotDeliveryTarget,
-    );
+    clearPromptRecordState(record, previousAutomationId, previousBotDeliveryTarget);
     throw new V4PromptRejectedError(
       "activePrompt",
       `Core prompt admission rejected: ${admission.reason}`,
@@ -320,13 +269,8 @@ async function startPromptTurnAfterPreflight(
   }
 
   if (admission.kind === "queued") {
-    clearPromptRecordState(
-      record,
-      previousAutomationId,
-      previousOffPeakTaskId,
-      previousBotDeliveryTarget,
-    );
-    return { admission, turnStarted: Promise.resolve() };
+    clearPromptRecordState(record, previousAutomationId, previousBotDeliveryTarget);
+    return admission;
   }
 
   const completion = runWithSessionResidencyFinalization(record, async () => {
@@ -341,12 +285,7 @@ async function startPromptTurnAfterPreflight(
         sessionId: record.app.sessionId,
       });
     } finally {
-      clearPromptRecordState(
-        record,
-        previousAutomationId,
-        previousOffPeakTaskId,
-        previousBotDeliveryTarget,
-      );
+      clearPromptRecordState(record, previousAutomationId, previousBotDeliveryTarget);
       await host.onSessionMutation?.(record, mutationReason);
     }
   });
@@ -357,35 +296,26 @@ async function startPromptTurnAfterPreflight(
     sessionId: record.app.sessionId,
     textLength: params.content.length,
   });
-  return { admission, completion, turnStarted: Promise.resolve() };
+  return admission;
 }
 
 function clearPromptRecordState(
   record: V4SessionRecordView,
   previousAutomationId: string | undefined,
-  previousOffPeakTaskId: string | undefined,
   previousBotDeliveryTarget: V4SessionRecordView["activeBotDeliveryTarget"],
 ): void {
   record.activeAutomationId = previousAutomationId;
-  // 闲时轮身份与 automation 同规则随 turn 还原，防止跨轮残留误拒 OffPeakCreate。
-  record.activeOffPeakTaskId = previousOffPeakTaskId;
   record.activeBotDeliveryTarget = previousBotDeliveryTarget;
 }
 
-export function buildTurnToolDisallowlist(
-  params: Pick<StartPromptTurnParams, "automationId" | "offPeakTaskId" | "toolDisallowlist">,
+function buildTurnToolDisallowlist(
+  params: Pick<StartPromptTurnParams, "automationId" | "toolDisallowlist">,
   activeAutomationId = params.automationId,
-  activeOffPeakTaskId = params.offPeakTaskId,
 ): readonly string[] | undefined {
   const tools = new Set(params.toolDisallowlist ?? []);
   if (activeAutomationId) {
     // Host 显式注入 automation 身份后，后续 model step 不能重新暴露 Cron 写工具。
     for (const toolName of AUTOMATION_MUTATION_TOOL_NAMES) tools.add(toolName);
-  }
-  if (activeOffPeakTaskId) {
-    // 闲时派发轮隐藏 OffPeakCreate（防递归自我派生）；OffPeakList 只读保留。
-    // automation 轮不加此项——cron 轮放行 OffPeakCreate（定时派生闲时任务）。
-    for (const toolName of OFF_PEAK_MUTATION_TOOL_NAMES) tools.add(toolName);
   }
   return tools.size > 0 ? [...tools] : undefined;
 }
@@ -395,20 +325,6 @@ export function resolveTurnAutomationId(
 ): string | undefined {
   // Bug 原因：commandId/inputId 可由调用方指定，追踪字段不能提升为 CronPauseSelf 的授权身份。
   return params.automationId?.trim() || undefined;
-}
-
-export function resolveTurnOffPeakTaskId(
-  params: Pick<StartPromptTurnParams, "offPeakTaskId" | "inputId">,
-): string | undefined {
-  const explicit = params.offPeakTaskId?.trim();
-  if (explicit) return explicit;
-  // 兜底：续跑派发的 inputId 形如 `offpeak-<uuid>:resume:<uuid>`；首段派发无固定前缀，
-  // 主信号必须是显式 offPeakTaskId（host 派发一律显式传）。
-  const inputId = params.inputId.trim();
-  if (!inputId.startsWith(OFF_PEAK_INPUT_ID_PREFIX)) return undefined;
-  const separatorIndex = inputId.indexOf(":");
-  const offPeakTaskId = separatorIndex >= 0 ? inputId.slice(0, separatorIndex) : inputId;
-  return offPeakTaskId.length > OFF_PEAK_INPUT_ID_PREFIX.length ? offPeakTaskId : undefined;
 }
 
 export function turnBackgroundAttributionOf(params: {
@@ -427,5 +343,3 @@ export function turnBackgroundAttributionOf(params: {
 }
 
 const AUTOMATION_MUTATION_TOOL_NAMES = ["CronCreate", "CronUpdate", "CronDelete"] as const;
-const OFF_PEAK_INPUT_ID_PREFIX = "offpeak-";
-const OFF_PEAK_MUTATION_TOOL_NAMES = OFF_PEAK_EXECUTION_TOOL_DENYLIST;

@@ -3,7 +3,6 @@
 // delete = CLI 软删除后关闭运行实例，经 host.deleteSession 过渡钩子。
 // 08-phasing M4 完成定义的 L2 层（命令 → core 调用 → 状态推进，不经旧协议代码）。
 import { describe, expect, it, vi } from "vitest";
-import { SessionEventType } from "@ling/contracts";
 import type { CommandEnvelope } from "@ling/shared/ling-protocol-v4";
 import { V4CommandExecutor } from "../src/ling-protocol-v4/commands/executor.js";
 import { V4SessionNotFoundError } from "../src/ling-protocol-v4/commands/record-access.js";
@@ -257,28 +256,22 @@ describe("v4 原生 createSession", () => {
     expect(sendInput).not.toHaveBeenCalled();
   });
 
-  it("创建 draft record 时透传 Off-Peak 工具面 flag（D49：v4 是桌面新会话的实际创建路径）", async () => {
+  it("创建 draft 时不再下发闲时工具开关", async () => {
     const record = makeRecord({ app: makeApp(), persistence: "deferred" });
     const { host, createSessionRecord } = makeCreateHost(record);
-
     await new V4CommandExecutor(host).execute(
-      envelope("createSession", { workspaceId: "/w", offPeakToolEnabled: true }, "draft-offpeak"),
+      envelope("createSession", { workspaceId: "/w" }, "draft"),
     );
-
-    expect(createSessionRecord).toHaveBeenCalledWith(
-      expect.objectContaining({ workspaceId: "/w", offPeakToolEnabled: true }),
-    );
+    expect(createSessionRecord).toHaveBeenCalledOnce();
+    expect(createSessionRecord.mock.calls[0]?.[0]).not.toHaveProperty("offPeakToolEnabled");
   });
 
   it("带 firstInput：经原生 prompt turn 提交（draft 提升 + inputId=commandId 锚点）", async () => {
     const app = makeApp({
-      sendInput: vi.fn().mockImplementation(async (_input, options) => {
-        options?.onTurnStartedObserved?.({
-          id: "event-started",
-          type: SessionEventType.TurnStarted,
-          payload: { messageId: "msg-event-started" },
-        });
-        return {};
+      sendInput: vi.fn().mockResolvedValue({
+        kind: "started_turn",
+        turnId: "turn-1",
+        completion: Promise.resolve(),
       }),
     });
     const record = makeRecord({ app, persistence: "deferred" });

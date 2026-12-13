@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "customConditions": ["ling-source"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "outDir": "./dist-types",

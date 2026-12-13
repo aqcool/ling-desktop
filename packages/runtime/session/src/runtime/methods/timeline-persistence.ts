@@ -154,48 +154,51 @@ export async function persistAssistantTimelinePartForSession(
   const partID = options.partID ?? createPartId();
   const created = options.created ?? options.timeline.time?.start ?? Date.now();
   const selection = this.getSessionModelSelection();
-  await this.persistMessage(
-    {
-      id: messageID,
-      sessionID: options.sessionId,
-      role: "assistant",
-      time: {
-        created,
-        completed: options.completed ?? options.timeline.time?.end,
+  await this.sessionStore.commitMessageBundle({
+    sessionID: options.sessionId,
+    messages: [
+      {
+        info: {
+          id: messageID,
+          sessionID: options.sessionId,
+          role: "assistant",
+          time: {
+            created,
+            completed: options.completed ?? options.timeline.time?.end,
+          },
+          parentID: options.parentID ?? this.latestConversationMessageId ?? messageID,
+          modelId: selection && createModelId(selection.modelId),
+          providerId: selection && createModelProviderId(selection.providerId),
+          mode: this.config.mode ?? "build",
+          planEnabled: this.getPlanEnabled(),
+          agent: this.config.agentName ?? "ling-agent",
+          path: {
+            cwd: this.workingDirectory,
+            root: this.workspaceRoot,
+          },
+          cost: 0,
+          tokens: emptyTokenUsageInfo(),
+          finish: options.finish ?? options.timeline.status,
+          semantics: {
+            origin: "system",
+            kind: "timeline_event",
+            uiVisibility: "visible",
+            providerVisibility: "hidden",
+            transcriptVisibility: "visible",
+          },
+        },
+        parts: [
+          {
+            ...options.timeline,
+            id: partID,
+            sessionID: options.sessionId,
+            messageID,
+            type: "timeline",
+          } as TimelinePart,
+        ],
       },
-      parentID: options.parentID ?? this.latestConversationMessageId ?? messageID,
-      modelId: selection && createModelId(selection.modelId),
-      providerId: selection && createModelProviderId(selection.providerId),
-      mode: this.config.mode ?? "build",
-      planEnabled: this.getPlanEnabled(),
-      agent: this.config.agentName ?? "ling-agent",
-      path: {
-        cwd: this.workingDirectory,
-        root: this.workspaceRoot,
-      },
-      cost: 0,
-      tokens: emptyTokenUsageInfo(),
-      finish: options.finish ?? options.timeline.status,
-      semantics: {
-        origin: "system",
-        kind: "timeline_event",
-        uiVisibility: "visible",
-        providerVisibility: "hidden",
-        transcriptVisibility: "visible",
-      },
-    },
-    options.traceContext,
-  );
-  await this.persistPart(
-    {
-      ...options.timeline,
-      id: partID,
-      sessionID: options.sessionId,
-      messageID,
-      type: "timeline",
-    } as TimelinePart,
-    options.traceContext,
-  );
+    ],
+  });
 
   return { messageID, partID };
 }

@@ -1,16 +1,17 @@
+import { parse } from "yaml";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, readdir, realpath } from "node:fs/promises";
 import { join, relative } from "node:path";
-import { promisify } from "node:util";
+import { isDeepStrictEqual, promisify } from "node:util";
 import { resolveSpawnRuntimeOptions } from "./spawn-command.mjs";
 
 const exec = promisify(execFile);
-export const hashBytes = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const hashBytes = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const noticeName =
   /(?:^|[._-])(?:licen[sc]es?|copying|notice|copyright|unlicense|third.party|ofl)(?:[._-]|$)/iu;
 
-export async function readPackageNotices(directory) {
+async function readPackageNotices(directory) {
   const files = [];
   async function visit(path) {
     for (const entry of await readdir(path, { withFileTypes: true })) {
@@ -105,8 +106,7 @@ function hostLibc() {
 }
 
 // 与 pnpm checkPlatform 相同：supportedArchitectures 未配置时只取宿主，`current` 替换为宿主值。
-export async function readInstallTargets(root) {
-  const { parse } = await import("yaml");
+async function readInstallTargets(root) {
   const workspace = parse(await readFile(join(root, "pnpm-workspace.yaml"), "utf8")) ?? {};
   const supported = workspace.supportedArchitectures ?? {};
   const resolveCurrent = (list, current) =>
@@ -143,11 +143,8 @@ export function productionPackages(projects, isInstallable = () => true) {
 }
 
 export function assertInstalledLockfileSnapshot(rootLockfile, installedLockfile) {
-  // Windows autocrlf 工作区的根 lockfile 可能是 CRLF，而 pnpm 安装快照始终写 LF；
-  // 换行风格不改变依赖图，归一化后比较（评审 CR-03：原始字符串比较会把
-  // 依赖图一致的 CRLF 工作区误判为安装快照过期，且重装无法消除差异）。
-  const normalize = (value) => value.replaceAll("\r\n", "\n");
-  if (normalize(rootLockfile) !== normalize(installedLockfile)) {
+  // pnpm 写入安装快照时会重排工作区键，比较解析后的图才能区分顺序与依赖变化。
+  if (!isDeepStrictEqual(parse(rootLockfile), parse(installedLockfile))) {
     throw new Error(
       "Installed dependency snapshot differs from pnpm-lock.yaml. Run pnpm install --frozen-lockfile.",
     );
@@ -191,7 +188,7 @@ async function readLockedWorkspaceProductionGraph(root, workspaceProjects) {
   return projects;
 }
 
-export async function readWorkspaceProductionGraph(root) {
+async function readWorkspaceProductionGraph(root) {
   root = await realpath(root);
   const rootLockfile = await readFile(join(root, "pnpm-lock.yaml"), "utf8");
   let installedLockfile;
@@ -215,7 +212,7 @@ export async function readWorkspaceProductionGraph(root) {
   return { required, projects: workspaceProjects };
 }
 
-export async function scanInstalledPackages(root, projects) {
+async function scanInstalledPackages(root, projects) {
   // pnpm hoisted 布局的 ls.path 仍可能指向不存在的 .pnpm 路径；按真实安装目录和精确版本匹配。
   const installed = new Map();
   const visited = new Set();
@@ -254,61 +251,41 @@ export async function scanInstalledPackages(root, projects) {
   return installed;
 }
 
-export function missingProductionPackages(required, installed) {
-  const missing = [...required].filter(([key]) => !installed.has(key)).map(([, item]) => item);
-  for (const item of missing) {
-    throw new Error(`Missing installed dependency: ${item.name}@${item.version}`);
-  }
-  return missing;
-}
-
-export async function collectNpmNotices(root, overrides) {
-  root = await realpath(root);
+export async function collectWorkspaceMaterials(root) {
   const { required, projects } = await readWorkspaceProductionGraph(root);
-  // 修复：标识门禁和声明生成必须扫描同一安装集合，避免嵌套版本只进声明、不进门禁。
   const installed = await scanInstalledPackages(root, projects);
-  const packages = [];
-  const missing = [];
-  const notInstalled = missingProductionPackages(required, installed);
-  for (const [key, item] of [...required].sort(([a], [b]) => a.localeCompare(b, "en"))) {
-    const installedPackage = installed.get(key);
-    if (!installedPackage) {
-      continue;
-    }
-    const { pkg, directory } = installedPackage;
+
+  // 少数包不发布完整许可，补充材料只匹配核对过的包名和版本。
+  const supplements = JSON.parse(
+    await readFile(join(root, "scripts/license-texts/npm-supplements.json"), "utf8"),
+  );
+  const output = ["# Third-party notices", "## npm packages"];
+  const grouped = new Map();
+  for (const key of [...required.keys()].sort()) {
+    const item = installed.get(key);
+    if (!item) throw new Error("Missing production dependency: " + key);
+    const { pkg, directory } = item;
     const notices = await readPackageNotices(directory);
-    const override = overrides.find((record) => record.package === key);
-    if (override?.file) {
-      const bytes = await readFile(join(root, override.file));
-      if (hashBytes(bytes) !== override.sha256) throw new Error(`Changed upstream notice: ${key}`);
-      notices.push({ member: override.source, bytes });
+    const supplement = supplements.find((item) => item.packages.includes(key));
+    if (supplement)
+      notices.push({ member: supplement.source, bytes: Buffer.from(supplement.text) });
+    if (!notices.some(({ member }) => !member.endsWith(" (license section)"))) {
+      throw new Error("Missing complete upstream notices: " + key);
     }
-    // README 中仅有 MIT 等标签不能冒充完整许可文件；这种包仍需要版本固定的补充材料。
-    if (
-      !notices.some(({ member }) => !member.endsWith(" (license section)")) &&
-      !override?.acceptedMissingNotice
-    )
-      missing.push(key);
-    packages.push({
-      ...item,
-      license:
-        pkg.license ??
-        pkg.licenses?.map((item) => (typeof item === "string" ? item : item.type)).join(" OR ") ??
-        override?.license ??
-        "(not declared)",
-      repository: typeof pkg.repository === "string" ? pkg.repository : pkg.repository?.url,
-      ...(override?.acceptedMissingNotice
-        ? { acceptedMissingNotice: override.acceptedMissingNotice }
-        : {}),
-      notices,
-    });
+    const license = pkg.license ?? supplement?.license ?? "see notice";
+    output.push(`- ${key} — ${typeof license === "string" ? license : license.type}`);
+    for (const { member, bytes } of notices) {
+      const digest = hashBytes(bytes);
+      const record = grouped.get(digest) ?? { bytes, files: [] };
+      record.files.push(key + " / " + member);
+      grouped.set(digest, record);
+    }
   }
-  if (missing.length) throw new Error(`Missing complete upstream notices:\n${missing.join("\n")}`);
+  for (const { files, bytes } of grouped.values()) {
+    output.push("", "## " + files.join(", "), "", bytes.toString("utf8"));
+  }
   return {
-    packages,
-    notInstalled,
-    workspaceManifests: projects.map((project) =>
-      relative(root, join(project.path, "package.json")).replaceAll("\\", "/"),
-    ),
+    notices: Buffer.from(output.join("\n") + "\n"),
+    packageDirs: new Map(projects.map(({ name, path }) => [name, path])),
   };
 }

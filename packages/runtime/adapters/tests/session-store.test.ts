@@ -495,93 +495,6 @@ describe("shared context import transaction", () => {
   });
 });
 
-describe("remote session path repair CAS", () => {
-  it("only updates paths and preserves concurrently written session metadata", async () => {
-    const store = await createSqliteSessionStore({ dbPath: ":memory:" });
-    const sessionID = createSessionId("remote-path-cas");
-    const workspaceID = "remote:wsl:Debian:dev:/home/dev/project" as WorkspaceId;
-    try {
-      await store.createSession({
-        id: sessionID,
-        projectID: createProjectId("remote-path-cas"),
-        workspaceID,
-        slug: "remote-path-cas",
-        directory: workspaceID,
-        path: workspaceID,
-        title: "旧标题",
-        permission: { mode: "build" },
-        version: "3.4.2",
-        time: { created: 1, updated: 2 },
-      });
-      await store.updateSession({
-        id: sessionID,
-        title: "并发新标题",
-        permission: { mode: "yolo" },
-        timeUpdated: 99,
-      });
-
-      const repaired = await store.repairRemoteSessionPaths!({
-        sessionID,
-        workspaceID,
-        expectedDirectory: workspaceID,
-        expectedPath: workspaceID,
-        directory: "/home/dev/project",
-        path: "/home/dev/project",
-        timeUpdated: 2,
-      });
-
-      expect(repaired).toBe(true);
-      await expect(store.getSession(sessionID)).resolves.toMatchObject({
-        directory: "/home/dev/project",
-        path: "/home/dev/project",
-        title: "并发新标题",
-        permission: { mode: "yolo" },
-        time: { updated: 99 },
-      });
-    } finally {
-      store.close();
-    }
-  });
-
-  it("does not overwrite a path changed by a concurrent writer", async () => {
-    const store = await createSqliteSessionStore({ dbPath: ":memory:" });
-    const sessionID = createSessionId("remote-path-cas-miss");
-    const workspaceID = "remote:wsl:Debian:dev:/home/dev/project" as WorkspaceId;
-    try {
-      await store.createSession({
-        id: sessionID,
-        projectID: createProjectId("remote-path-cas-miss"),
-        workspaceID,
-        slug: "remote-path-cas-miss",
-        directory: "/home/dev/project/packages/core",
-        path: "/home/dev/project/packages/core",
-        title: "Concurrent path",
-        version: "3.4.2",
-        time: { created: 1, updated: 9 },
-      });
-
-      await expect(
-        store.repairRemoteSessionPaths!({
-          sessionID,
-          workspaceID,
-          expectedDirectory: workspaceID,
-          expectedPath: workspaceID,
-          directory: "/home/dev/project",
-          path: "/home/dev/project",
-          timeUpdated: 2,
-        }),
-      ).resolves.toBe(false);
-      await expect(store.getSession(sessionID)).resolves.toMatchObject({
-        directory: "/home/dev/project/packages/core",
-        path: "/home/dev/project/packages/core",
-        time: { updated: 9 },
-      });
-    } finally {
-      store.close();
-    }
-  });
-});
-
 describe("SQLite session store", () => {
   it("updates persisted execution paths without changing identity or activity time", async () => {
     const store = await createSqliteSessionStore({ dbPath: ":memory:" });
@@ -2893,12 +2806,9 @@ describe("session input ledger (0016)", () => {
         ["input-2", "discarded"],
       ]);
       expect(settled[1]?.statusReason).toBe("session_resumed");
-      expect(settled[1]?.payload).toMatchObject({
-        text: "引导二（编辑）",
-        conversationInputIntent: {
-          text: "引导二（编辑）",
-          order: { queuePosition: 0 },
-        },
+      expect(settled[1]?.payload).toEqual({
+        text: "",
+        conversationInputIntent: { sourceCommandId: "command-2" },
       });
       await store.updateSessionInputs!({
         sessionID,
@@ -2907,10 +2817,7 @@ describe("session input ledger (0016)", () => {
       const terminalAfterLateUpdate = (await store.listSessionInputs!({ sessionID })).find(
         (record) => record.id === "input-2",
       );
-      expect(terminalAfterLateUpdate?.payload).toMatchObject({
-        text: "引导二（编辑）",
-        conversationInputIntent: { order: { queuePosition: 0 } },
-      });
+      expect(terminalAfterLateUpdate?.payload).toEqual(settled[1]?.payload);
 
       // markSessionInputPromoted：非原子标记路径（background wake）。
       await store.saveSessionInput!({

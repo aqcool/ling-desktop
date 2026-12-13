@@ -63,7 +63,6 @@ async function createSession(
     ...(payload.cwd ? { cwd: payload.cwd } : {}),
     ...(payload.permissionScope ? { permissionScope: payload.permissionScope } : {}),
     mcpServers: payload.mcpServers,
-    offPeakToolEnabled: payload.offPeakToolEnabled,
   });
   if (payload.worktreeCreation) {
     // 首轮持久化会话后、TurnStarted 之前落盘并投影（docs/git/worktree.md §6.6.4）。
@@ -96,9 +95,8 @@ async function createSession(
   }
   let firstInput:
     | {
-        delivery: "startNow" | "queue" | "guide";
+        delivery: "startNow" | "queue";
         inputId: string;
-        messageId?: string;
       }
     | undefined;
   if (payload.firstInput) {
@@ -127,9 +125,8 @@ async function createSession(
         ...(attachments ? { attachments } : {}),
       });
       firstInput = {
-        delivery: started.admission.kind === "queued" ? "queue" : "startNow",
+        delivery: started.kind === "queued" ? "queue" : "startNow",
         inputId: envelope.commandId,
-        ...(started.messageId ? { messageId: started.messageId } : {}),
       };
     } catch (error) {
       if (durableAdmission) {

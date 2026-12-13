@@ -4,8 +4,10 @@ import { createNodeReplCallLedger } from "./contract.js";
 export function exampleOneCall(): number {
   const ledger = createNodeReplCallLedger();
   const call = ledger.open({ session_id: "session-1", runtime_scope: "main" });
-  ledger.resolve(call.token)?.facts.cuaApps.push({ appKey: "darwin:com.apple.notes" });
-  const recorded = call.facts.cuaApps.length;
+  ledger
+    .resolve(call.token)
+    ?.facts.browserScreenshots.push({ base64: "YQ==", mimeType: "image/png" });
+  const recorded = call.facts.browserScreenshots.length;
   call.close();
   return recorded;
 }

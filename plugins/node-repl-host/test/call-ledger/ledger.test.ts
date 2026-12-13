@@ -12,13 +12,14 @@ describe("node_repl call ledger", () => {
     expect(second.token).not.toBe(first.token);
     expect(ledger.resolve(first.token)?.requestMeta).toEqual({ session_id: "session-a" });
     expect(first.facts).toEqual({
-      cuaApps: [],
       browserScreenshots: [],
     });
 
-    ledger.resolve(first.token)?.facts.cuaApps.push({ appKey: "darwin:com.apple.notes" });
-    expect(first.facts.cuaApps).toEqual([{ appKey: "darwin:com.apple.notes" }]);
-    expect(second.facts.cuaApps).toEqual([]);
+    ledger
+      .resolve(first.token)
+      ?.facts.browserScreenshots.push({ base64: "YQ==", mimeType: "image/png" });
+    expect(first.facts.browserScreenshots).toEqual([{ base64: "YQ==", mimeType: "image/png" }]);
+    expect(second.facts.browserScreenshots).toEqual([]);
   });
 
   it("rejects unknown tokens and tokens of closed calls", () => {

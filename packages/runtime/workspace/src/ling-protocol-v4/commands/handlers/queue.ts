@@ -197,7 +197,8 @@ async function applyQueueItemsConfig(
     });
     if (result !== "edited") continue;
     applied += 1;
-    if (modelChanged) host.deleteQueuedTurnExecution?.(record.app.sessionId, queueItem.sourceCommandId);
+    if (modelChanged)
+      host.deleteQueuedTurnExecution?.(record.app.sessionId, queueItem.sourceCommandId);
   }
   if (applied === 0) throw new V4CommandNoopError("queue.itemMissing");
   return undefined;
@@ -463,7 +464,7 @@ async function sendQueuedNow(
       });
       // 旧 fake app/兼容命令可能不返回 admission receipt；真实 app 已在 Core admission
       // 处完成 started 校验。只有明确 queued/rejected 才能判定 promotion 未启动。
-      if (started.admission.kind === "queued" || started.admission.kind === "rejected") {
+      if (started.kind === "queued") {
         throw new V4QueuePromotionLeaseUnavailableError();
       }
       // 凭据已随本轮冻结进 Core；启动成功后立刻销毁暂存副本，失败路径保留以便重试仍能加速。

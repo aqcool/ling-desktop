@@ -1,5 +1,5 @@
 /* eslint-disable max-lines -- 开发态 agent 部署包含本地打包、远端 owner staging 与 wrapper 安装，后续独立拆分上传事务。 */
-import { LING_AGENT_PROVIDER, resolveLingRuntimeEnv } from "@ling/shared";
+import { DESKTOP_PI_BUNDLE, LING_AGENT_PROVIDER, resolveLingRuntimeEnv } from "@ling/shared";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import {
@@ -47,7 +47,11 @@ import {
 } from "@ling/server/remote/lingAgentOfficialPluginAssets.js";
 import { repairLegacyRemoteOfficialPluginDirectoryPermissions } from "@ling/server/remote/lingAgentOfficialPluginPermissionRepair.js";
 
-const DEV_AGENT_BUNDLE_RELATIVE_PATH = "tools/ling-cli/packages/cli/dist/ling.cjs";
+const DEV_AGENT_BUNDLE_RELATIVE_PATH = join(
+  "apps/desktop/bundled-agents",
+  `${process.platform}-${process.arch}`,
+  ...DESKTOP_PI_BUNDLE,
+);
 const DEV_AGENT_BUNDLE_ENV = "LING_REMOTE_DEV_AGENT_BUNDLE";
 const REMOTE_DEV_AGENT_BUNDLE_NAME = REMOTE_AGENT_BUNDLE_NAME;
 const REMOTE_DEV_AGENT_VERSION_FILE_NAME = ".dev-version";
@@ -105,8 +109,6 @@ function resolveDevelopmentAgentBundle(): {
 }
 
 function developmentPluginRoot(repoRoot: string, packageName: string): string {
-  if (packageName === "ling-cua-plugin")
-    return join(repoRoot, "tools/ling-cli/packages", packageName);
   const directory =
     packageName === "browser-use-plugin" ? "browser" : packageName.replace(/-plugin$/u, "");
   return join(repoRoot, "plugins", directory);
@@ -432,7 +434,7 @@ export async function deployDevelopmentLingAgentRuntime(
 
   // 开发态 SSH 远端过去只会部署本地 ling.cjs，不会携带 packages/*-plugin。
   // builtin plugin seed 依赖 agent 包旁边的官方插件源资源，所以 dev 部署需要同步 bundle 与插件资源。
-  // 本地修改 tools/ling-cli 后，远端测试仍运行滞后的发布包。这里改为上传 dev 启动时刚构建的
+  // 本地修改 Pi 后，远端测试仍运行滞后的发布包。这里改为上传 dev 启动时刚构建的
   // dist/ling.cjs，并用远端已部署的 node 包一层 wrapper 启动，保证 agent 仍运行在目标机器内。
   loggers.log(
     `[ling-agent-deploy] ${LING_AGENT_PROVIDER}: 开发态上传本地 ling.cjs ${devVersion.slice(0, 12)}`,

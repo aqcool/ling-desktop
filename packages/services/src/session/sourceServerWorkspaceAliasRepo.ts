@@ -522,6 +522,7 @@ export class SourceServerWorkspaceAliasRepo {
       mergedKeys,
       followUpDepth = 0,
     } = input;
+    this.assertNoBoundSessions(sessionDb, workspacePath, mergedKeys);
     const identityConflicts = this.findTaskIdentityConflicts(
       taskDb,
       workspacePath,
@@ -777,6 +778,7 @@ export class SourceServerWorkspaceAliasRepo {
         phase = await this.commitMigrationPhase(taskDb, migrationId, "backups-created");
       }
       if (!hasReachedMigrationPhase(phase, "task-db-merged")) {
+        this.assertNoBoundSessions(sessionDb, workspacePath, mergedKeys);
         this.mergeTaskDatabase(taskDb, workspacePath, canonicalKey, mergedKeys);
         phase = await this.commitMigrationPhase(taskDb, migrationId, "task-db-merged");
       }
@@ -860,6 +862,19 @@ export class SourceServerWorkspaceAliasRepo {
     return { canonicalKey, mergedKeys, migrationId };
   }
 
+  // 只修改 workspace_id 会让会话与已绑定的 Pi 文件分离。迁移前和持锁写入前都要检查。
+  private assertNoBoundSessions(db: Database | null, workspacePath: string, keys: string[]): void {
+    if (!db || !keys.length || !hasTable(db, "session_entry")) return;
+    const bound = db
+      .prepare(`
+      SELECT 1 FROM session s JOIN session_entry e ON e.session_id=s.id
+      WHERE e.type='pi/history-v1' AND s.workspace_id IN (${keys.map(() => "?").join(", ")})
+        AND (s.directory=? OR s.path=?) LIMIT 1
+    `)
+      .get(...keys, workspacePath, workspacePath);
+    if (bound) throw new SourceServerWorkspaceIdentityConflictError(workspacePath);
+  }
+
   private mergeSessionDatabase(
     sessionDb: Database | null,
     workspacePath: string,
@@ -870,6 +885,7 @@ export class SourceServerWorkspaceAliasRepo {
     const placeholders = mergedKeys.map(() => "?").join(", ");
     sessionDb.exec("BEGIN IMMEDIATE");
     try {
+      this.assertNoBoundSessions(sessionDb, workspacePath, mergedKeys);
       sessionDb
         .prepare(
           `UPDATE session SET workspace_id = ?

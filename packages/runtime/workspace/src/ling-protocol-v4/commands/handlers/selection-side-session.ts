@@ -49,14 +49,13 @@ async function createSelectionSideSession(
       }),
     });
     const input = {
-      delivery: started.admission.kind === "queued" ? ("queue" as const) : ("startNow" as const),
+      delivery: started.kind === "queued" ? ("queue" as const) : ("startNow" as const),
       inputId: envelope.commandId,
-      ...(started.messageId ? { messageId: started.messageId } : {}),
     };
     return {
       type: "createSelectionSideSession",
       sessionId: childSessionId,
-      ...(input ? { input } : {}),
+      input,
     };
   } catch (error) {
     if (durableAdmission) {

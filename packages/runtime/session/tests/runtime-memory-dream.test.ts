@@ -1,3 +1,4 @@
+import { recordMessageBundle } from "./record-message-bundle.js";
 import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -445,6 +446,7 @@ function createMemorySessionStore(seedSessions: SessionInfo[]): SessionStorePort
     async readTodos() {
       return [];
     },
+    commitMessageBundle: recordMessageBundle,
     async saveMessage(input) {
       messages.set(input.id, input);
     },

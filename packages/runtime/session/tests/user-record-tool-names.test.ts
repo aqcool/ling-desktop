@@ -20,17 +20,17 @@ function createHarness() {
     latestAssistantMessageId: null as string | null,
     latestAssistantTurnId: null as string | null,
     sessionId: SESSION_ID,
-    sessionStore: {},
+    sessionStore: {
+      async commitMessageBundle({ messages }: import("@ling/contracts").MessageCommitBundle) {
+        saved.push(...messages.map((m) => m.info));
+      },
+    },
     workingDirectory: "/tmp/w",
     workspaceRoot: "/tmp/w",
     config: { agentName: "test-agent", systemPrompt: "sys", envInfo: undefined },
     getSessionModelSelection: () => ({ providerId: "prov", modelId: "model" }),
     getTools: () => [{ name: "Bash" }, { name: "Read" }],
     getPlanEnabled: () => false,
-    async persistMessage(input: MessageInfo) {
-      saved.push(input);
-    },
-    async persistPart() {},
     logger: undefined,
   };
   return { saved, runtime };

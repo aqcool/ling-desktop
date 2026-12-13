@@ -7,7 +7,12 @@ import {
 
 const unit = "packages/ui/test/example.test.ts";
 const e2e = "apps/desktop/test/e2e/conversation-session/example.test.ts";
-const options = { engineeringTests: new Set(["apps/desktop/test/fixture.test.ts"]) };
+const options = {
+  engineeringTests: new Set([
+    "apps/desktop/test/fixture.test.ts",
+    "packages/ling-server-cli/test/packaging.test.ts",
+  ]),
+};
 
 test("retired evidence is rejected in prose, arbitrary aliases and extended case IDs", () => {
   for (const text of [
@@ -35,14 +40,14 @@ test("retirement notes cannot keep a positive status backed only by retired evid
   }
 });
 
-test("historical labels, planned E2E and retained CLI CUA browser engineering evidence remain valid", () => {
+test("historical labels, planned E2E and retained Runtime, Server CLI, browser engineering evidence remain valid", () => {
   const markdown = [
     `历史：\`retired:${unit}\`，2026-01-01 通过 3/3。`,
     `| M06g | unit-retired | \`retired:${unit}\` | 待补 E2E |`,
     `| M06o | partial | \`retired:${unit}\` + \`${e2e}\` | remaining E2E |`,
     `| \`LONG\` | \`${e2e}\`（planned） |`,
     "`packages/runtime/session/tests/read-tool-contract.test.ts`",
-    "`packages/ling-cua/test/example.test.ts`",
+    "`packages/ling-server-cli/test/packaging.test.ts`",
     "`packages/ui/test/browser/manual-review/pending/example.test.mjs`",
     "`apps/desktop/test/fixture.test.ts`",
   ].join("\n");
@@ -63,11 +68,11 @@ test("planned prose cannot stand in for retained evidence", () => {
   );
 });
 
-test("retirement cannot relabel protected CLI CUA browser E2E or engineering evidence", () => {
+test("retirement cannot relabel protected Runtime, Server CLI, browser E2E or engineering evidence", () => {
   for (const path of [
     e2e,
     "packages/runtime/session/tests/read-tool-contract.test.ts",
-    "packages/ling-cua/test/example.test.ts",
+    "packages/ling-server-cli/test/packaging.test.ts",
     "packages/ui/test/browser/example.test.mjs",
     "apps/desktop/test/fixture.test.ts",
   ]) {

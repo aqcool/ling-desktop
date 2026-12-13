@@ -9,16 +9,13 @@ function normalizePath(value: string): string {
   return value.replaceAll("\\", "/");
 }
 
-// 这份依赖边界守卫原先长在 browser-use-plugin/test/bundle-boundary.test.ts 上（entry 是
-// browser-use 的 src/mcp/server.ts）。node_repl 宿主抽成本包后 entry 随之搬家，守卫必须跟着
-// 搬：留在 browser-use 侧会指向已删除的 src/mcp/，而本包才是真正被 plugin host import 的产物。
-// 相对路径深度不变（两个包同为 tools/ling-cli/packages/*），因此下面的 ../contracts、
-// ../../../../packages/shared 等前缀原样有效。
+// 与打包入口一致，直接检查当前工作区源码，避免 dist 缓存让边界检查失真。
 describe("node_repl MCP bundle boundary", () => {
   it("只依赖 core 的 REPL 引擎，不带入 Agent、工具或工作流编译器", async () => {
     const result = await build({
       absWorkingDir: packageRoot,
       bundle: true,
+      conditions: ["ling-source"],
       entryPoints: ["src/server.ts"],
       format: "esm",
       legalComments: "none",
@@ -30,7 +27,7 @@ describe("node_repl MCP bundle boundary", () => {
     const inputs = Object.keys(result.metafile.inputs).map((path) =>
       normalizePath(resolve(packageRoot, path)),
     );
-    const coreRoot = `${normalizePath(resolve(packageRoot, "../core/dist"))}/`;
+    const coreRoot = `${normalizePath(resolve(packageRoot, "../../packages/runtime/session/src"))}/`;
     const coreInputs = inputs.filter((path) => path.startsWith(coreRoot));
     expect(coreInputs.length).toBeGreaterThan(0);
     // Bug 原因：仅从总入口取 NodeReplSession，也会因顶层副作用带入整套业务依赖。
@@ -40,17 +37,17 @@ describe("node_repl MCP bundle boundary", () => {
       inputs.find((path) => /(?:^|\/)(?:dynamic-workflow|typescript)\//u.test(path)),
     ).toBeUndefined();
 
-    const contractRoot = `${normalizePath(resolve(packageRoot, "../contracts/dist"))}/`;
+    const contractRoot = `${normalizePath(resolve(packageRoot, "../../packages/runtime/contracts/src"))}/`;
     const contractInputs = inputs
       .filter((path) => path.startsWith(contractRoot))
       .map((path) => path.slice(contractRoot.length));
     expect(contractInputs.sort()).toEqual([
-      "interfaces/mcp.port.js",
-      "tools/json-schema.js",
-      "tools/node-repl.js",
+      "interfaces/mcp.port.ts",
+      "tools/json-schema.ts",
+      "tools/node-repl.ts",
     ]);
 
-    const sharedRoot = `${normalizePath(resolve(packageRoot, "../../../../packages/shared/src"))}/`;
+    const sharedRoot = `${normalizePath(resolve(packageRoot, "../../packages/shared/src"))}/`;
     const sharedInputs = inputs.filter((path) => path.startsWith(sharedRoot));
     expect(sharedInputs.length).toBeGreaterThan(0);
     // 同一个总入口即使只取常量，也会初始化其它领域的 schema；Worker 会重复承担这份开销。

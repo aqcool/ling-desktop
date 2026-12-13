@@ -14,7 +14,6 @@ export interface DesktopProductIdentity {
   readonly productName: string;
   readonly linuxExecutableName: string;
   readonly linuxPackageName: string;
-  readonly cuaHelperInstallVariant: "preview" | null;
 }
 
 export const LING_PREVIEW_IDENTITY_ENV: "LING_PREVIEW_IDENTITY";

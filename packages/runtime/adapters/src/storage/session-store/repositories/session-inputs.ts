@@ -40,7 +40,7 @@ export function saveSessionInput(
 ): void {
   const now = Date.now();
   // admitted_sequence 按 session 内账本单调分配；同 id 重入会用 runtime 的实际
-  // kind/delivery/payload 修正执行前预 admission，同时保留原序与状态（幂等）。
+  // kind/delivery/payload 修正预准入。排队事件不带命令类型，不能覆盖首次准入的命令关联。
   db.prepare(
     `
       insert into session_input (
@@ -59,7 +59,12 @@ export function saveSessionInput(
       on conflict(id) do update set
         kind = excluded.kind,
         delivery = excluded.delivery,
-        payload = excluded.payload,
+        payload = case when json_extract(session_input.payload, '$.sourceCommandType') is null
+          then excluded.payload
+          else json_set(excluded.payload,
+            '$.sourceCommandType', json_extract(session_input.payload, '$.sourceCommandType'),
+            '$.conversationInputIntent.sourceCommandId', json_extract(session_input.payload, '$.conversationInputIntent.sourceCommandId'))
+        end,
         time_updated = excluded.time_updated
       where session_input.status = 'admitted' and session_input.session_id = excluded.session_id
       `,
@@ -263,6 +268,15 @@ export function stagePromotion(db: DatabaseSync, input: Promotion, rows: Message
   };
 }
 
+// 提升后清空整个 payload 会让重启后的 createSession 失去查重依据。
+// 两条终态写入路径共享白名单，正文与附件只在准入期间留在队列。
+const terminalPayload = `json_patch(
+  case when json_extract(payload, '$.conversationInputIntent.sourceCommandId') is null then '{}'
+    else json_object('conversationInputIntent', json_object('sourceCommandId', json_extract(payload, '$.conversationInputIntent.sourceCommandId')))
+  end,
+  json_object('sourceCommandType', json_extract(payload, '$.sourceCommandType'))
+)`;
+
 export function markSessionInputPromoted(
   db: DatabaseSync,
   input: { id: string; sessionID: SessionId; promotedMessageID: string },
@@ -270,7 +284,7 @@ export function markSessionInputPromoted(
   db.prepare(
     `
       update session_input
-      set status = 'promoted', payload='{}',
+      set status = 'promoted', payload = ${terminalPayload},
           promoted_message_id = ?,
           promoted_sequence = (
             select coalesce(max(promoted_sequence), -1) + 1
@@ -296,7 +310,7 @@ export async function settleSessionInput(
   db.prepare(
     `
       update session_input
-      set status = ?, status_reason = ?, time_updated = ?
+      set status = ?, status_reason = ?, payload = ${terminalPayload}, time_updated = ?
       where id = ? and session_id = ? and status = 'admitted'
       `,
   ).run(input.status, input.reason ?? null, Date.now(), input.id, input.sessionID);

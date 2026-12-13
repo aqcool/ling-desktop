@@ -29,7 +29,7 @@ export async function verifyPackagedSubscriptions({ executable, resources }) {
     LING_PERSONAL_PROVIDER_CONFIG_FILE: "",
   };
   const start = async () => {
-    const result = execute(executable, [join(resources, "glm/ling.cjs"), "app-server"], {
+    const result = execute(executable, [join(resources, "glm/pi.cjs"), "--stdio"], {
       cwd: root,
       env,
       timeout: 60_000,

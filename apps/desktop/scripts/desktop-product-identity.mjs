@@ -11,7 +11,6 @@ const PRODUCTION_IDENTITY = Object.freeze({
   productName: "LING",
   linuxExecutableName: "ling",
   linuxPackageName: "ling",
-  cuaHelperInstallVariant: null,
 });
 
 const PREVIEW_IDENTITY = Object.freeze({
@@ -20,7 +19,6 @@ const PREVIEW_IDENTITY = Object.freeze({
   productName: "LING Preview",
   linuxExecutableName: "ling-preview",
   linuxPackageName: "ling-preview",
-  cuaHelperInstallVariant: "preview",
 });
 
 export const desktopProductIdentities = Object.freeze({

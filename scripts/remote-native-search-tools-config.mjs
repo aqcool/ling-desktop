@@ -8,8 +8,6 @@ import {
   resolveNativeSearchPrebuiltPlan,
 } from "./native-search-tools-config.mjs";
 
-// legacy rg13 的版本与摘要仍由 native-search-tools-config.mjs 唯一持有（内网 download-ripgrep 链路同样读取），
-// 这里只转出，避免两份常量漂移。
 export { LEGACY_REMOTE_RIPGREP_ARCHIVE_SHA256_BY_TARGET, LEGACY_REMOTE_RIPGREP_VERSION };
 
 export function resolveRemoteNativeSearchPrebuiltPlan({

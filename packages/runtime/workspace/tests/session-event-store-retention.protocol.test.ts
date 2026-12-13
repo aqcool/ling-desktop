@@ -139,12 +139,13 @@ describe("session event store retention (protocol)", () => {
     expect(harness.eventStore()).toBe(harness.stores[0]);
     const deleteSpy = vi.spyOn(harness.stores[0]!, "deleteSession");
 
-    await requestResult(harness.server, {
+    const closed = await requestResult(harness.server, {
       id: 3,
       method: lingProtocolMethods.sessionClose,
       params: { sessionId },
     });
 
+    expect(closed).toEqual({ closed: true });
     expect(deleteSpy).toHaveBeenCalledWith(sessionId);
   });
 

@@ -1,3 +1,4 @@
+import { recordMessageBundle } from "./record-message-bundle.js";
 import { createMockMcpPort } from "./mcp-runtime-fixture.js";
 import { describe, expect, it, vi } from "vitest";
 import { createTestModelSelection } from "./test-model-selection.js";
@@ -6667,6 +6668,7 @@ function createRecordingSessionStore(
         (session) => !input?.projectID || session.projectID === input.projectID,
       );
     },
+    commitMessageBundle: recordMessageBundle,
     async saveMessage(input) {
       if (!messages.has(input.id)) {
         messageOrder.push(input.id);

@@ -11,7 +11,8 @@ const MAX_COMMAND_OUTPUT_BYTES = 256 * 1024;
 export const startupStorage: StartupStorageContract = {
   async migrateAgent({ command, env }) {
     const args = command.args ?? [];
-    const subcommand = args.findIndex((arg) => arg === "app-server" || arg === "agent-server");
+    // Pi 已移除 CLI 子命令，保留 --stdio 前面的运行时和入口参数。
+    const subcommand = args.indexOf("--stdio");
     if (subcommand < 0) throw new Error("Storage migration requires a resolved Agent command");
     const { stdout } = await execute(
       command.command,

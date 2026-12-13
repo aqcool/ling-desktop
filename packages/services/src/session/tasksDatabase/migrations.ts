@@ -40,10 +40,6 @@ const definitions = [
     ],
     apply: adoptSchema,
     checksumInput: [TASK_INDEX_SCHEMA, columns, indexes, "task-schema-clean-v1"],
-    // 修复：退役表精简曾改变已发布的 0001 校验值。旧库沿用记录，不重跑或删表。
-    acceptedHistoricalChecksums: [
-      "3e8337b015d94b05dd31a6003f3acc649e821794cfa288bc0af3022698bd4d17",
-    ],
   },
   {
     id: "0006_task_group_admissions",
@@ -111,15 +107,14 @@ function prepareMigrations(scope: TasksDatabaseMigrationScope) {
               apply: adoptSourceServerWorkspaceSchema,
             },
           ];
-  return migrations.map(({ checksumInput, ...migration }) => {
-    const sql = JSON.stringify(checksumInput);
-    return {
-      ...migration,
-      appVersion: "3.12.0",
-      sql,
-      checksum: createHash("sha256").update(sql).digest("hex"),
-    };
-  });
+  return migrations.map((migration) => ({
+    id: migration.id,
+    appVersion: "3.12.0",
+    sql: JSON.stringify(migration.checksumInput),
+    touchedTables: migration.touchedTables,
+    apply: migration.apply,
+    checksum: createHash("sha256").update(JSON.stringify(migration.checksumInput)).digest("hex"),
+  }));
 }
 
 export async function runTasksDatabaseMigrations(
@@ -195,20 +190,10 @@ export async function runTasksDatabaseMigrations(
   }
 }
 
-function isMigrationApplied(
-  db: DatabaseSync,
-  migration: ReturnType<typeof prepareMigrations>[number],
-): boolean {
-  const { id, checksum } = migration;
+function isMigrationApplied(db: DatabaseSync, id: string, checksum: string): boolean {
   const applied = db.prepare("SELECT checksum FROM tasks_schema_migration WHERE id=?").get(id);
   if (!applied) return false;
-  if (
-    applied.checksum !== checksum &&
-    !(
-      "acceptedHistoricalChecksums" in migration &&
-      migration.acceptedHistoricalChecksums.some((value) => value === applied.checksum)
-    )
-  )
+  if (applied.checksum !== checksum)
     throw Object.assign(new Error(`Task database migration checksum mismatch: ${id}`), {
       kind: "checksum_mismatch",
       migrationId: id,
@@ -227,7 +212,7 @@ export function areTasksDatabaseMigrationsApplied(
       .get()
   )
     return false;
-  return prepareMigrations(scope).every((migration) => isMigrationApplied(db, migration));
+  return prepareMigrations(scope).every(({ id, checksum }) => isMigrationApplied(db, id, checksum));
 }
 
 /** 只读账本的展示预检，不授权执行；runner 拿锁后仍复查每一项。 */
@@ -239,8 +224,8 @@ export function inspectTasksMigrationKind(
     .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tasks_schema_migration'")
     .get();
   let pending = false;
-  for (const migration of prepareMigrations(scope)) {
-    if (!hasLedger || !isMigrationApplied(db, migration)) pending = true;
+  for (const { id, checksum } of prepareMigrations(scope)) {
+    if (!hasLedger || !isMigrationApplied(db, id, checksum)) pending = true;
   }
   if (!pending) return "none";
   return db

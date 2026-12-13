@@ -6,12 +6,10 @@
 // 主线程，只由真正收到调用请求的 broker 写入，Worker 发来的任何消息都改不了它。
 
 import { randomBytes } from "node:crypto";
-import type { NodeReplCuaAppIdentity, NodeReplImage, NodeReplRequestMeta } from "@ling/session-runtime/repl";
+import type { NodeReplImage, NodeReplRequestMeta } from "@ling/session-runtime/repl";
 
 /** 一次 js 调用里由 broker 记下的可信事实。 */
 export interface NodeReplCallFacts {
-  /** CUA broker 从 runtime 结果读到的目标应用身份，按出现顺序。 */
-  readonly cuaApps: NodeReplCuaAppIdentity[];
   /** 浏览器代理 broker 转发的成功截图，按出现顺序。 */
   readonly browserScreenshots: NodeReplImage[];
 }
@@ -43,7 +41,7 @@ export function createNodeReplCallLedger(): NodeReplCallLedger {
       const entry: NodeReplCallLedgerEntry = {
         token,
         requestMeta: { ...requestMeta },
-        facts: { cuaApps: [], browserScreenshots: [] },
+        facts: { browserScreenshots: [] },
       };
       open.set(token, entry);
       return { ...entry, close: () => void open.delete(token) };

@@ -28,7 +28,6 @@ import type { SessionContext } from "../internal.js";
 import type { RuntimeMessageEntry } from "../../agent/message-history.js";
 import {
   buildRuntimeReminderMessage,
-  removeRuntimePersistenceMessagesBestEffort,
   resolvePersistedReminderModel,
 } from "./runtime-reminder-persistence.js";
 
@@ -374,29 +373,14 @@ export async function persistCompactSummary(
   };
   // 存储顺序与 live 一致：请求前公告 → summary → compaction 附件，只在 summary 产出后整组写入。
   const records = [...leading, summaryRecord, ...attachments];
-  if (this.sessionStore.commitMessageBundle) {
-    await this.sessionStore.commitMessageBundle({ sessionID: this.sessionId, messages: records });
-    this.logger?.debug("Compact bundle persisted", {
-      ...traceContextToLogContext(traceContext),
-      event: "session.compact_bundle.persisted",
-      messageCount: records.length,
-      module: "core.runtime",
-      status: "completed",
-    });
-    return;
-  }
-  // 没有事务入口的 store 逐条写入；任一步失败都尽力删除已写入的记录。
-  const persistedMessageIds: MessageId[] = [];
-  try {
-    for (const record of records) {
-      persistedMessageIds.push(record.info.id);
-      await this.persistMessage(record.info, traceContext);
-      for (const part of record.parts) await this.persistPart(part, traceContext);
-    }
-  } catch (error) {
-    await removeRuntimePersistenceMessagesBestEffort.call(this, persistedMessageIds, traceContext);
-    throw error;
-  }
+  await this.sessionStore.commitMessageBundle({ sessionID: this.sessionId, messages: records });
+  this.logger?.debug("Compact bundle persisted", {
+    ...traceContextToLogContext(traceContext),
+    event: "session.compact_bundle.persisted",
+    messageCount: records.length,
+    module: "core.runtime",
+    status: "completed",
+  });
 }
 
 function buildReminderRecords(

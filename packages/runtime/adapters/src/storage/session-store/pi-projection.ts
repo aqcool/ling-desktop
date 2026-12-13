@@ -21,7 +21,7 @@ type Metadata = {
   record: MessageWithParts;
   fingerprint: string;
   native?: string;
-  embeddedProjection?: true;
+  inlineBlocks?: number[];
   intentText?: ("inputIntent" | "conversationInputIntent")[];
   results: string[];
 };
@@ -250,51 +250,88 @@ export function append(
   manager.appendCustomEntry(projection, data);
 }
 
+// Skill 展开、媒体块或签名会改变个别原生块。只有无法从原生块还原的字段才保留展示值。
 function appendProjection(manager: SessionManager, source: MessageWithParts, data: Metadata) {
-  // 签名、扩展和媒体块可能改变 SDK 的分块方式。可逐块无损还原时只写引用。
-  let matches = false;
-  try {
-    matches = hash(JSON.stringify(decode(manager, data))) === data.fingerprint;
-  } catch {
-    // 原生内容无法按桌面块读取时，保留不同的展示内容。
+  const blocks = nativeBlocks(manager, data);
+  let i = 0;
+  for (const [index, part] of source.parts.entries()) {
+    const stored = data.record.parts[index]!;
+    const block = blocks[i];
+    if (
+      part.type === "text" &&
+      stored.type === "text" &&
+      !(source.info.role === "user" && part.ignored)
+    ) {
+      if (block?.type !== "text" || block.text !== part.text) stored.text = part.text;
+      else {
+        i++;
+        continue;
+      }
+    } else if (
+      part.type === "reasoning" &&
+      stored.type === "reasoning" &&
+      source.info.role === "assistant"
+    ) {
+      if (block?.type !== "thinking" || block.thinking !== part.text) stored.text = part.text;
+      else {
+        i++;
+        continue;
+      }
+    } else if (part.type === "tool" && stored.type === "tool" && source.info.role === "assistant") {
+      if (
+        block?.type !== "toolCall" ||
+        block.id !== part.callID ||
+        JSON.stringify(block.arguments) !== JSON.stringify(part.state.input)
+      )
+        stored.state.input = part.state.input;
+      else {
+        i++;
+        continue;
+      }
+    } else continue;
+    (data.inlineBlocks ??= []).push(i++);
   }
-  manager.appendCustomEntry(
-    projection,
-    matches ? data : { ...data, record: source, embeddedProjection: true },
-  );
+  manager.appendCustomEntry(projection, data);
+}
+
+function nativeBlocks(manager: SessionManager, data: Metadata) {
+  if (!data.native) throw new Error("Missing Pi message reference");
+  const entry = manager.getEntry(data.native);
+  if (
+    entry?.type !== "message" ||
+    entry.message.role !== data.record.info.role ||
+    !(Array.isArray(entry.message.content) || typeof entry.message.content === "string")
+  )
+    throw new Error("Invalid Pi message");
+  return typeof entry.message.content === "string"
+    ? [{ type: "text" as const, text: entry.message.content }]
+    : entry.message.content;
 }
 
 export function decode(manager: SessionManager, data: Metadata) {
   const record = structuredClone(data.record);
   if (!data.native) return record;
-  if (data.embeddedProjection) return record;
-  const entry = manager.getEntry(data.native);
-  if (
-    entry?.type !== "message" ||
-    entry.message.role !== record.info.role ||
-    !(Array.isArray(entry.message.content) || typeof entry.message.content === "string")
-  )
-    throw new Error("Invalid Pi message");
-  const blocks =
-    typeof entry.message.content === "string"
-      ? [{ type: "text" as const, text: entry.message.content }]
-      : entry.message.content;
+  const blocks = nativeBlocks(manager, data);
   let i = 0,
     resultIndex = 0;
   for (const p of record.parts) {
     if (p.type === "text" && !(record.info.role === "user" && p.ignored)) {
       const block = blocks[i++];
+      if (data.inlineBlocks?.includes(i - 1)) continue;
       if (block?.type !== "text") throw new Error("Invalid Pi text");
       p.text = block.text;
     } else if (record.info.role === "assistant" && p.type === "reasoning") {
       const block = blocks[i++];
+      if (data.inlineBlocks?.includes(i - 1)) continue;
       if (block?.type !== "thinking") throw new Error("Invalid Pi reasoning");
       p.text = block.thinking;
     } else if (record.info.role === "assistant" && p.type === "tool") {
       const block = blocks[i++];
-      if (block?.type !== "toolCall" || block.id !== p.callID)
-        throw new Error("Invalid Pi tool call");
-      p.state.input = block.arguments;
+      if (!data.inlineBlocks?.includes(i - 1)) {
+        if (block?.type !== "toolCall" || block.id !== p.callID)
+          throw new Error("Invalid Pi tool call");
+        p.state.input = block.arguments;
+      }
       if (p.state.status !== "completed" && p.state.status !== "error") continue;
       const result = manager.getEntry(data.results[resultIndex++]!);
       if (
@@ -310,7 +347,7 @@ export function decode(manager: SessionManager, data: Metadata) {
   }
   for (const key of data.intentText ?? []) {
     const intent = record.info.metadata?.[key];
-    const first = blocks[0];
+    const first = record.parts.find((p) => p.type === "text" && !p.ignored);
     if (!intent || typeof intent !== "object" || !("text" in intent) || first?.type !== "text")
       throw new Error("Invalid Pi intent reference");
     intent.text = first.text;

@@ -80,13 +80,6 @@ export type CommandInboxOutcome =
 // createSession 与 null sessionId query 归全局桶。
 const GLOBAL_BUCKET = "@global";
 const APP_CONTROL_COMMAND_PREFIX = "app-control-";
-// Host 每次派发 createSession 时按当时的项目 roots 和灰度开关补入（lingAgentService
-// buildConversationCommandEnvelope），不属于调用者请求。
-const HOST_DERIVED_CREATE_SESSION_FIELDS = new Set([
-  "additionalDirectories",
-
-  "offPeakToolEnabled",
-]);
 
 function requestIdentity(envelope: CommandEnvelope): string | undefined {
   if (!envelope.commandId.startsWith(APP_CONTROL_COMMAND_PREFIX)) return undefined;
@@ -96,9 +89,8 @@ function requestIdentity(envelope: CommandEnvelope): string | undefined {
   if (envelope.type === "createSession" && payload && typeof payload === "object") {
     // Bug 根因：项目 roots 在两次重试之间变化时，Host 补入的附加目录随之变化（E2E 实测 [] → [新 root]），
     // 同一创建请求被判成 proto.commandConflict。派发时补入的执行上下文不参与请求身份。
-    payload = Object.fromEntries(
-      Object.entries(payload).filter(([name]) => !HOST_DERIVED_CREATE_SESSION_FIELDS.has(name)),
-    );
+    const { additionalDirectories: _directories, ...identity } = payload as Record<string, unknown>;
+    payload = identity;
   }
   if (payload && typeof payload === "object" && "source" in payload) {
     const source = payload.source;

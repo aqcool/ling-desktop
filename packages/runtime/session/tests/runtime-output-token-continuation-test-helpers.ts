@@ -1,3 +1,4 @@
+import { recordMessageBundle } from "./record-message-bundle.js";
 import { createSessionId, modelMessageContentToText } from "@ling/contracts";
 import {
   type SessionCoordinator,
@@ -126,6 +127,7 @@ export function createRecordingMessageStore() {
       sessions.set(input.id, session);
       return session;
     },
+    commitMessageBundle: recordMessageBundle,
     async saveMessage(message: any) {
       const index = savedMessages.findIndex((saved) => saved.id === message.id);
       if (index >= 0) {

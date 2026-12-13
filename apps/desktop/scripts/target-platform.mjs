@@ -55,3 +55,13 @@ export function getTargetPlatform() {
 export function resolvePlatformKeyForPackagedApp() {
   return `${process.platform}-${process.arch}`;
 }
+
+// 交叉打包必须按 Builder 实际架构核对，避免把另一架构的安装器辅助程序写入清单。
+export function resolveElectronBuilderWindowsTarget(arch, target) {
+  const cpu = { 1: "x64", 3: "arm64" }[arch];
+  if (!cpu) throw new Error(`unsupported Windows architecture: ${arch}`);
+  if (target.os !== "win32" || target.arch !== cpu || target.key !== `win32-${cpu}`) {
+    throw new Error(`Configured target ${target.key} does not match win32-${cpu}`);
+  }
+  return target;
+}

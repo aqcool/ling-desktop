@@ -23,7 +23,6 @@ export function inspectRetiredAppUnitEvidence(markdown, { engineeringTests = new
   const aliases = new Map();
   const isAppUnit = (path) =>
     (path.startsWith("packages/") || path.startsWith("apps/desktop/")) &&
-    !path.startsWith("packages/ling-cua/") &&
     !path.startsWith("packages/runtime/") &&
     !/\/test\/(?:e2e|browser)\//u.test(path) &&
     !engineeringTests.has(path);
@@ -36,7 +35,7 @@ export function inspectRetiredAppUnitEvidence(markdown, { engineeringTests = new
   for (const [index, line] of rows.entries()) {
     const refs = references(line);
     for (const ref of refs) {
-      // 保留项不能套用 App 退役标签；避免再次把 CLI/CUA 或工程证据误报为已删。
+      // 保留项不能套用 App 退役标签；避免再次把 Runtime 或工程证据误报为已删。
       if (ref.retired && !isAppUnit(ref.path))
         errors.push(`line ${index + 1}: protected evidence mislabeled as retired: ${ref.path}`);
       // 顶部免责声明不会影响索引消费者；退役路径必须逐处标记，不能冒充现行测试。

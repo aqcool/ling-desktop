@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { once } from "node:events";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -30,6 +32,11 @@ test(
       [],
     );
 
+    const version = await promisify(execFile)(process.execPath, [outfile, "--version"]);
+    const manifest = JSON.parse(
+      await readFile(new URL("../../package.json", import.meta.url), "utf8"),
+    );
+    assert.equal(version.stdout.trim(), manifest.version);
     const dbPath = join(home, "session.sqlite");
     const worker = new Worker(outfile, {
       argv: ["--stdio", "--prepare-storage", "--cwd", home],

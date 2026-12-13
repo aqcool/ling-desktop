@@ -1168,10 +1168,7 @@ async function prepareSshRemoteReleaseForRun(
         releaseDir: E2E_REMOTE_RELEASE_SOURCE_DIR,
         buildRevision: process.env.CI_COMMIT_SHA,
         scope: resolveSshRemoteReleaseScope(process.env),
-        // Bug 根因：stage:remote-assets 第一个 target 会再跑一次 build-server-agent.mjs，
-        // 与 prepareLingAgentServer 的构建脚本、环境完全相同，一次运行构建两轮 agent。
-        // 只有本轮 onPrepare 真实构建过 agent 才让打包器复用（评审 CR-01 第二轮）：
-        // LING_E2E_SKIP_AGENT_BUILD=1 只检查入口存在，bundle 可能来自旧构建，必须由打包器重建。
+        // 只有本轮真正构建了 Pi 才能复用，跳过准备时由打包器重新构建。
         agentBundleBuiltThisRun,
         prepareReleaseAssets: (request) =>
           runPnpmWorkspaceCommand([request.script, ...request.args], {
@@ -4657,9 +4654,6 @@ function resolveMochaTimeout(specs: string[]): number {
               spec.endsWith("conversation-session-remote-sidebar-menus.test.ts") ||
               spec.endsWith("conversation-session-ssh-probe-validation.test.ts") ||
               spec.endsWith("conversation-session-remote-restart-stale-daemon-ssh.test.ts") ||
-              spec.endsWith("conversation-session-web-remote-project-directory.test.ts") ||
-              spec.endsWith("conversation-session-web-remote-unread.test.ts") ||
-              spec.endsWith("conversation-session-web-remote-unread-ssh.test.ts") ||
               spec.endsWith("conversation-session-r3-ui-pairwise.test.ts") ||
               spec.endsWith("conversation-session-remote-accessibility.test.ts") ||
               spec.endsWith("conversation-session-project-settings-return.test.ts") ||
@@ -4670,8 +4664,6 @@ function resolveMochaTimeout(specs: string[]): number {
               spec.endsWith("conversation-session-ssh-unsupported-target-errors.test.ts") ||
               spec.endsWith("conversation-session-remote-shared-root-peer-host-ssh.test.ts") ||
               spec.endsWith("conversation-session-remote-server-root-replaced-ssh.test.ts") ||
-              spec.endsWith("conversation-session-web-remote-terminal.test.ts") ||
-              spec.endsWith("conversation-session-web-remote-terminal-ssh.test.ts") ||
               spec.endsWith(
                 "conversation-session-rpn-18-concurrent-remote-task-navigation.test.ts",
               ) ||
@@ -4757,8 +4749,6 @@ function resolveMochaTimeout(specs: string[]): number {
           // 仍会继续执行，并与下一条 case 争抢输入框，须在进入 test body 前应用预算。
           matched: specs.some(
             (spec) =>
-              spec.endsWith("conversation-session-r3-mobile.test.ts") ||
-              spec.endsWith("conversation-session-r3-mobile-permission.test.ts") ||
               spec.endsWith("conversation-session-local-config-runtime-usage.test.ts"),
           ),
           ms: 40 * 60_000,

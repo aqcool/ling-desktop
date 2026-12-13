@@ -2,7 +2,7 @@
 // persistUserPrompt / persistAssistantMessage / persistSyntheticUserNoticeForSession
 // 必须把 traceContext.turnId 与 v4 origin 词表落进 message.anchor（additive JSON）。
 import { describe, expect, it } from "vitest";
-import type { MessageInfo, TraceContext } from "@ling/contracts";
+import type { MessageInfo, MessageCommitBundle, TraceContext } from "@ling/contracts";
 import { createMessageId, createTraceId, createTurnId } from "@ling/contracts";
 import {
   persistAssistantMessage,
@@ -12,12 +12,18 @@ import {
 
 function createHarness() {
   const saved: MessageInfo[] = [];
+  const bundles: MessageCommitBundle[] = [];
   const fakeRuntime = {
     latestConversationMessageId: null as string | null,
     latestAssistantMessageId: null as string | null,
     latestAssistantTurnId: null as string | null,
     sessionId: "session-anchor",
-    sessionStore: {},
+    sessionStore: {
+      async commitMessageBundle(bundle: MessageCommitBundle) {
+        bundles.push(bundle);
+        saved.push(...bundle.messages.map((m) => m.info));
+      },
+    },
     workingDirectory: "/tmp/w",
     workspaceRoot: "/tmp/w",
     config: { systemPrompt: "sys", envInfo: undefined },
@@ -31,10 +37,9 @@ function createHarness() {
     async persistMessage(input: MessageInfo) {
       saved.push(input);
     },
-    async persistPart() {},
     logger: undefined,
   };
-  return { saved, fakeRuntime };
+  return { saved, fakeRuntime, bundles };
 }
 
 function trace(turnId?: ReturnType<typeof createTurnId>): TraceContext {
@@ -43,7 +48,7 @@ function trace(turnId?: ReturnType<typeof createTurnId>): TraceContext {
 
 describe("v4 transcript 锚点（additive JSON）", () => {
   it("persistUserPrompt：anchor 带 turnId + origin=realUser", async () => {
-    const { saved, fakeRuntime } = createHarness();
+    const { saved, fakeRuntime, bundles } = createHarness();
     const turnId = createTurnId();
     await persistUserPrompt.call(
       fakeRuntime as never,
@@ -52,30 +57,23 @@ describe("v4 transcript 锚点（additive JSON）", () => {
       undefined,
       trace(turnId),
     );
+    expect(bundles).toHaveLength(1);
+    expect(bundles[0]?.messages).toMatchObject([
+      { info: saved[0], parts: [{ type: "text", text: "hello" }] },
+    ]);
     expect(saved[0]?.role).toBe("user");
     expect(saved[0]?.anchor).toEqual({ turnId, origin: "realUser" });
   });
 
-  it("persistUserPrompt：epilogueStart 落进 metadata；缺席时不写", async () => {
+  it("整条输入提交失败时直接返回存储错误，不拆分重写", async () => {
     const { saved, fakeRuntime } = createHarness();
-    await persistUserPrompt.call(
-      fakeRuntime as never,
-      createMessageId(),
-      "ask text\n\n---\nStandard for this result:",
-      undefined,
-      trace(createTurnId()),
-      { epilogueStart: 8 },
-    );
-    expect(saved[0]?.metadata?.epilogueStart).toBe(8);
-
-    await persistUserPrompt.call(
-      fakeRuntime as never,
-      createMessageId(),
-      "plain",
-      undefined,
-      trace(createTurnId()),
-    );
-    expect(saved[1]?.metadata?.epilogueStart).toBeUndefined();
+    fakeRuntime.sessionStore.commitMessageBundle = async () => {
+      throw new Error("commit failed");
+    };
+    await expect(
+      persistUserPrompt.call(fakeRuntime as never, createMessageId(), "plain", undefined, trace()),
+    ).rejects.toThrow("commit failed");
+    expect(saved).toEqual([]);
   });
 
   it("persistAssistantMessage：anchor 带 turnId；无 turnId 时不写空对象", async () => {

@@ -4,7 +4,6 @@ import {
   SESSION_TASK_TYPES,
   type CreateSessionInput,
   type ListSessionsInput,
-  type RepairRemoteSessionPathsInput,
   type SessionId,
   type SessionInfo,
   type UpdateSessionInput,
@@ -297,34 +296,6 @@ export async function listSessions(
     .prepare(`select * from session ${where} order by time_updated desc, id desc${limit}`)
     .all(...values) as unknown as SessionRow[];
   return rows.map(decodeSessionRow);
-}
-
-export function repairRemoteSessionPaths(
-  db: DatabaseSync,
-  input: RepairRemoteSessionPathsInput,
-): boolean {
-  // 路径自愈曾复用全字段 updateSession，把读取快照中的标题、权限、回滚和
-  // 归档状态覆盖到并发新值上。维护性迁移只能拥有路径字段，并用旧路径做 CAS。
-  const result = db
-    .prepare(
-      `update session
-       set directory = ?, path = ?, time_updated = max(time_updated, ?)
-       where id = ?
-         and workspace_id = ?
-         and directory = ?
-         and ((? is null and path is null) or path = ?)`,
-    )
-    .run(
-      input.directory,
-      input.path,
-      input.timeUpdated,
-      input.sessionID,
-      input.workspaceID,
-      input.expectedDirectory,
-      input.expectedPath,
-      input.expectedPath,
-    );
-  return Number(result.changes) === 1;
 }
 
 export function touchSession(db: DatabaseSync, sessionID: SessionId, timeUpdated: number): void {

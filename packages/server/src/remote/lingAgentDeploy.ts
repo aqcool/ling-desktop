@@ -1,5 +1,5 @@
 import {
-  LING_AGENT_RUNTIME,
+  REMOTE_AGENT_RUNTIME,
   LING_AGENT_PROVIDER,
   type RemoteResourcePackageId,
 } from "@ling/shared";
@@ -156,21 +156,14 @@ export async function deployLingAgentRuntime(
   loggers: DeployLoggers,
 ): Promise<void> {
   const provider = LING_AGENT_PROVIDER;
-  const runtime = LING_AGENT_RUNTIME;
+  const runtime = REMOTE_AGENT_RUNTIME;
   const componentId = provider;
   if (!isSelectedLingAgentComponent(componentId, options.selectedResourcePackageIds)) {
     loggers.log(`[ling-agent-deploy] ${provider}: 未选择资源包 ${componentId}，跳过检查和部署`);
     return;
   }
 
-  // binaryName 指 wrapper 可执行文件名（如 ling-agent / ling-agent.exe）——
-  // 一个调用远端 node 执行 ling.cjs 的壳脚本。
-  const binaryName = runtime.resolveEntrySegments(env.platform).at(-1);
-  if (!binaryName) {
-    loggers.logWarn(`[ling-agent-deploy] ${provider}: 无法解析 agent 入口名称，跳过部署`);
-    return;
-  }
-
+  const binaryName = runtime.wrapperName(env.platform);
   const remoteProviderDir = `${REMOTE_AGENT_RUNTIME_BASE}/${runtime.bundledResourceDir}`;
   const remoteVersionFile = `${remoteProviderDir}/.version`;
   const remoteBinaryPath = `${remoteProviderDir}/${binaryName}`;

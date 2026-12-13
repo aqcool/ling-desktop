@@ -1,3 +1,4 @@
+import { recordMessageBundle } from "./record-message-bundle.js";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -3500,6 +3501,7 @@ function createProjectPermissionStore(
     async listSessions() {
       return [session];
     },
+    commitMessageBundle: recordMessageBundle,
     async saveMessage() {},
     async removeMessage() {},
     async savePart() {},

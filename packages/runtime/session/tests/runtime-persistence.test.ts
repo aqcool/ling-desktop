@@ -1,3 +1,4 @@
+import { recordMessageBundle } from "./record-message-bundle.js";
 import { describe, expect, it, vi } from "vitest";
 import { createTestModelSelection } from "./test-model-selection.js";
 import { createTestModelFormatProperties } from "./test-runtime-model.js";
@@ -4811,6 +4812,7 @@ function createRecordingSessionStore(): RecordingSessionStore {
         (session) => !input?.projectID || session.projectID === input.projectID,
       );
     },
+    commitMessageBundle: recordMessageBundle,
     async saveMessage(input) {
       savedMessages.push(input);
     },

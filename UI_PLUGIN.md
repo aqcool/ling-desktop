@@ -191,20 +191,18 @@ flowchart LR
 
 | 仓库地址                                                          | 分支             | 修改范围                                       | 运行位置                                                |
 | ----------------------------------------------------------------- | ---------------- | ---------------------------------------------- | ------------------------------------------------------- |
-| [zai-org/Ling](https://github.com/zai-org/Ling)                 | `feat/ui-plugin` | 宿主协议、侧栏和内联展示、沙箱、审批与生命周期 | `pnpm dev:desktop`                                      |
+| [zai-org/Ling](https://github.com/zai-org/Ling)                 | `master` | 宿主协议、侧栏和内联展示、沙箱、审批与生命周期 | `pnpm dev:desktop`                                      |
 | [zai-org/ling-plugins](https://github.com/zai-org/ling-plugins) | `feat/ui-plugin` | 插件清单、MCP 服务、页面、业务数据与资源打包   | `ui-plugins/<name>` 为源码；`plugins/<name>` 为安装产物 |
-
-本文的开发与调试步骤对应两个仓库各自的 `feat/ui-plugin` 分支。**Ling 公开仓库的该分支目前尚未建好**，待分支准备就绪后再从上述仓库检出并联调。
 
 以下 shell 示例适用于 macOS / Linux，先把两个路径改为自己的检出目录。Node.js 使用 `24.14.0`，pnpm 使用 `10.33.2`。Windows 可在 PowerShell 中设置相同环境变量，再执行各仓库的 `pnpm` / `node` 命令。
 
 ### 首次联调：只安装要测的插件
 
 ```sh
-LING_REPO=/path/to/z-code
+LING_REPO=/path/to/ling-desktop
 PLUGINS_REPO=/path/to/ling-plugins
 
-# 可选隔离开发配置；后续 CLI 和桌面启动保持同一个值。
+# 可选的桌面隔离配置
 export LING_DATA_BASE_DIR="$HOME/.ling-ui-plugin-dev"
 
 # 主仓库首次初始化；已完成时跳过。
@@ -216,30 +214,22 @@ cd "$PLUGINS_REPO"
 pnpm install --frozen-lockfile
 pnpm build
 
-# 主仓库：使用刚构建的 CLI，将插件装进同一个开发配置。
 cd "$LING_REPO"
-node tools/ling-cli/packages/cli/dist/ling.cjs plugins marketplace add "$PLUGINS_REPO/dist/local-marketplace" --scope user
-node tools/ling-cli/packages/cli/dist/ling.cjs plugins install excalidraw@ling-plugins-local --scope user
-node tools/ling-cli/packages/cli/dist/ling.cjs plugins enable excalidraw@ling-plugins-local --scope user
-node tools/ling-cli/packages/cli/dist/ling.cjs plugins list --json
 pnpm dev:desktop
 ```
 
-也可以在同一桌面实例的 **插件市场 → 新增** 中添加 `dist/local-marketplace` 的绝对路径，再选插件安装和启用。默认本地来源名是 `ling-plugins-local`；根清单的官方名称是保留名称，不能直接添加仓库根目录。`pnpm dev:desktop` 只启动宿主，不自动注册插件。
+在同一桌面实例的 **插件市场 → 新增** 中添加 `dist/local-marketplace` 的绝对路径，再选插件安装和启用。默认本地来源名是 `ling-plugins-local`；根清单的官方名称是保留名称，不能直接添加仓库根目录。`pnpm dev:desktop` 只启动宿主，不自动注册插件。
 
-如只用现成桌面客户端，在插件仓库构建后走上述 UI 安装即可；客户端本身需要支持本文功能。使用已安装的 `ling` CLI 时，确认它和桌面使用同一个数据配置。首次使用隔离配置时，也需在该配置中完成登录或模型设置。
+如只用现成桌面客户端，在插件仓库构建后走上述 UI 安装即可；客户端本身需要支持本文功能。首次使用隔离配置时，也需在该配置中完成登录或模型设置。
 
 ### 修改后的更新循环
 
 ```sh
 cd "$PLUGINS_REPO"
 pnpm build
-cd "$LING_REPO"
-node tools/ling-cli/packages/cli/dist/ling.cjs plugins marketplace update ling-plugins-local
-node tools/ling-cli/packages/cli/dist/ling.cjs plugins install excalidraw@ling-plugins-local --scope user
 ```
 
-随后重启对应桌面实例，打开新会话验证。源码监听不会把插件仓库的修改自动复制到已安装插件；刷新来源只刷新目录，重新安装才更新代码副本。开发时同版本重装会重新复制；正式分发内容变化仍需升级插件清单、marketplace 和源码包版本。
+在插件市场刷新本地来源，重新安装目标插件。随后重启对应桌面实例，打开新会话验证。源码监听不会把插件仓库的修改自动复制到已安装插件；刷新来源只刷新目录，重新安装才更新代码副本。开发时同版本重装会重新复制；正式分发内容变化仍需升级插件清单、marketplace 和源码包版本。
 
 已有其他本地来源名称时，用 `pnpm marketplace:local --name my-local-plugins --output dist/my-local-plugins` 保持原身份，命令中的市场名也随之调整。不要为了更新同一个本地来源重复创建多个安装身份。`python3 scripts/build_dist.py` 会清空根 `dist/`，之后可执行 `pnpm marketplace:local` 重建本地目录。
 
@@ -269,8 +259,8 @@ LING_SHOWCASE_SERVER="$PLUGINS_REPO/plugins/showcase/dist/server.mjs" \
 
 | 现象                        | 先检查                                                                                                                           |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| 插件市场找不到插件          | `plugins marketplace list --json` 中是否有生成的本地来源；是否把仓库根目录误当测试源；CLI 与桌面配置是否一致                     |
-| 已登记来源，侧栏仍没有面板  | `plugins list --json` 的安装/启用状态；当前是否是桌面本地工作区；清单的 `ui.surfaces` 是否引用正确 `mcpServers` 键和 `ui://` URI |
+| 插件市场找不到插件          | 插件市场的来源列表中是否有生成的本地来源；是否把仓库根目录误当测试源                     |
+| 已登记来源，侧栏仍没有面板  | 插件市场 的安装/启用状态；当前是否是桌面本地工作区；清单的 `ui.surfaces` 是否引用正确 `mcpServers` 键和 `ui://` URI |
 | 修改代码后还是旧页面        | 是否执行根 `pnpm build`、刷新同一来源并重装目标插件；是否仍运行旧实例或旧会话                                                    |
 | 面板打开但资源失败          | 安装目录是否有 `dist`、离线字体/脚本/WASM；用 `test:artifacts` 排除工作区依赖；检查 CSP 与资源读取上限                           |
 | 握手两次或初始画布为空      | 是否创建了两个 App，或官方 App 与 `window.ling` 混用；是否在连接前安装事件处理器并保留初始结果                                  |

@@ -8,7 +8,6 @@ import * as permissionFullAccessRepository from "./repositories/permission-full-
 import { DatabaseSync } from "node:sqlite";
 import type {
   CollaborationMode,
-  RepairRemoteSessionPathsInput,
   CreateSessionInput,
   FileDiff,
   MessageCommitBundle,
@@ -303,11 +302,6 @@ export class SqliteSessionStore
 
   async listSessions(input: ListSessionsInput = {}): Promise<SessionInfo[]> {
     return sessionRepository.listSessions(this.db, input);
-  }
-
-  async repairRemoteSessionPaths(input: RepairRemoteSessionPathsInput): Promise<boolean> {
-    this.throwBeforeWrite();
-    return sessionRepository.repairRemoteSessionPaths(this.db, input);
   }
 
   async saveMessage(input: MessageInfo): Promise<void> {

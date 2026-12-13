@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- Server lifecycle、首装、迁移与卸载命令共享同一 CLI 解析和安全边界。 */
 import { fork } from "node:child_process";
-import { access, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import type { Readable, Writable } from "node:stream";
@@ -61,7 +61,6 @@ export interface CliIO {
   stdout?: { write(value: string): void };
   stderr?: { write(value: string): void };
   confirm?: (prompt: string) => Promise<string>;
-  legacyDelegate?: (argv: readonly string[]) => Promise<number>;
 }
 
 export interface ServerCliRuntimeOptions {
@@ -132,8 +131,12 @@ export async function runServerCli(
     const proxyStdioRequested =
       command === "proxy-stdio" || (command === "server" && parsed.argv[1] === "proxy-stdio");
     const migrateRetryRequested = command === "migrate" && parsed.argv[1] === "retry";
-    if (!command) {
-      return await (io.legacyDelegate?.(parsed.argv) ?? delegateLegacyCli(parsed.argv, io));
+    if (!command || command === "--help" || command === "-h") {
+      stdout(
+        io,
+        "Usage: ling <serve|status|stop|restart|update|uninstall|proxy-stdio|migrate retry|version>",
+      );
+      return 0;
     }
     // 同一物理 data-root 的符号链接别名会派生不同 control endpoint 和 OS service
     // identity。生命周期命令统一在 IO 前收敛 root，避免第二个 Supervisor 绕过探测重复注册。
@@ -245,7 +248,7 @@ export async function runServerCli(
         }
       }
       default:
-        return await (io.legacyDelegate?.(parsed.argv) ?? delegateLegacyCli(parsed.argv, io));
+        throw new Error(`Unknown command: ${command}`);
     }
   } catch (error: unknown) {
     if (json) {
@@ -323,8 +326,7 @@ async function runServe(
         // 成功结果，于是报 "did not report a valid ingress port"，daemon 随后照常 ready。
         const reused = existing.state === "ready" ? existing : await waitForControlReady(layout);
         if (json) stdout(io, reused);
-        else
-          stdout(io, `Ling Server ${reused.state} at ${reused.host ?? ""}:${reused.port ?? ""}`);
+        else stdout(io, `Ling Server ${reused.state} at ${reused.host ?? ""}:${reused.port ?? ""}`);
         return 0;
       }
       if (existing.runningTaskCount > 0) {
@@ -904,18 +906,4 @@ async function readControlStatus(
   } catch {
     return null;
   }
-}
-
-async function delegateLegacyCli(argv: readonly string[], io: CliIO): Promise<number> {
-  const candidate =
-    process.env.LING_LEGACY_CLI_ENTRY?.trim() ||
-    join(dirname(fileURLToPath(import.meta.url)), "ling.cjs");
-  try {
-    await access(candidate);
-  } catch {
-    stdout(io, argv.length ? `Unknown command: ${argv[0]}` : "Ling TUI");
-    return argv.length ? 1 : 0;
-  }
-  const child = fork(candidate, [...argv], { stdio: "inherit" });
-  return await new Promise<number>((resolve) => child.once("exit", (code) => resolve(code ?? 1)));
 }

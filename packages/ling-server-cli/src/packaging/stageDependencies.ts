@@ -1,25 +1,50 @@
 import { access, chmod, cp, mkdir, readFile, realpath, rm } from "node:fs/promises";
-import { builtinModules } from "node:module";
+import { isBuiltin } from "node:module";
+import ts from "typescript";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import type { ServerTarget } from "../runtime/manifest.js";
 
-const NODE_BUILTIN_MODULES = new Set(builtinModules);
-
-/** 提取 bundle 的顶层裸模块引用，并过滤 Node 内置模块。 */
+/** Pi 的提示词和代码示例也含有 import/from，按 JS 语法读取真正的模块依赖。 */
 export function collectBareModuleSpecifiers(source: string): Set<string> {
   const names = new Set<string>();
-  const specifierPattern =
-    /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)["']([^"'\n]+)["']/g;
-  let match: RegExpExecArray | null;
-  while ((match = specifierPattern.exec(source)) !== null) {
-    const specifier = match[1];
-    if (!specifier || specifier.startsWith(".") || specifier.startsWith("/")) continue;
-    if (specifier.startsWith("node:")) continue;
-    const segments = specifier.split("/");
-    const packageName = specifier.startsWith("@") ? segments.slice(0, 2).join("/") : segments[0];
-    if (!packageName || NODE_BUILTIN_MODULES.has(packageName)) continue;
-    names.add(packageName);
+  const program = ts.createSourceFile(
+    "bundle.js",
+    source,
+    ts.ScriptTarget.Latest,
+    false,
+    ts.ScriptKind.JS,
+  );
+  function visit(node: ts.Node): void {
+    let spec: ts.Node | undefined;
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      spec = node.moduleSpecifier;
+    } else if (
+      ts.isCallExpression(node) &&
+      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+        (ts.isIdentifier(node.expression) &&
+          (node.expression.text === "require" || node.expression.text === "__require")))
+    ) {
+      spec = node.arguments[0];
+    }
+    if (spec && ts.isStringLiteralLike(spec)) {
+      const name = spec.text;
+      if (
+        !isBuiltin(name) &&
+        !name.startsWith(".") &&
+        !name.startsWith("/") &&
+        !name.includes(":")
+      ) {
+        names.add(
+          name
+            .split("/")
+            .slice(0, name.startsWith("@") ? 2 : 1)
+            .join("/"),
+        );
+      }
+    }
+    ts.forEachChild(node, visit);
   }
+  visit(program);
   return names;
 }
 

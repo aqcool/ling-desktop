@@ -4,8 +4,6 @@ import {
   createModelProviderId,
   createPartId,
   modelMessageContentToText,
-  traceContextToLogContext,
-  type MessageId,
   type MessageProjectionAnchor,
   type MessageWithParts,
   type Model,
@@ -33,7 +31,7 @@ const PLAIN_TEXT_REMINDER_SOURCES: ReadonlySet<string> = new Set([
 export async function persistRuntimeReminderMessage<T extends RuntimeMessageEntry>(
   this: SessionContext,
   entry: T,
-  traceContext: TraceContext,
+  _traceContext: TraceContext,
   options: RuntimeReminderMessageOptions = {},
 ): Promise<T> {
   const timed: T =
@@ -41,14 +39,8 @@ export async function persistRuntimeReminderMessage<T extends RuntimeMessageEntr
   if (!this.sessionStore) return timed;
   const record = buildRuntimeReminderMessage(this, timed, options);
   if (!record) return timed;
-  try {
-    await this.persistMessage(record.info, traceContext);
-    for (const part of record.parts) await this.persistPart(part, traceContext);
-    return timed;
-  } catch (error) {
-    await removeRuntimePersistenceMessagesBestEffort.call(this, [record.info.id], traceContext);
-    throw error;
-  }
+  await this.sessionStore.commitMessageBundle({ sessionID: this.sessionId, messages: [record] });
+  return timed;
 }
 
 interface RuntimeReminderMessageOptions {
@@ -122,30 +114,6 @@ export function resolvePersistedReminderModel(runtime: SessionContext, model?: M
         modelId: createModelId(selection.modelId),
       }
     : undefined;
-}
-
-export async function removeRuntimePersistenceMessagesBestEffort(
-  this: SessionContext,
-  messageIds: readonly MessageId[],
-  traceContext: TraceContext,
-): Promise<void> {
-  if (!this.sessionStore) return;
-  for (const rollbackMessageId of new Set(messageIds)) {
-    try {
-      await this.sessionStore.removeMessage({
-        sessionID: this.sessionId,
-        messageID: rollbackMessageId,
-      });
-    } catch (cleanupError) {
-      this.logger?.warn("Runtime message persistence cleanup failed", {
-        ...traceContextToLogContext(traceContext),
-        errorMessage: cleanupError instanceof Error ? cleanupError.message : String(cleanupError),
-        event: "runtime.persistence.cleanup_failed",
-        messageId: rollbackMessageId,
-        module: "core.runtime",
-      });
-    }
-  }
 }
 
 function reminderPartMetadata(runtimeMessage: RuntimeMessageMetadata): Record<string, unknown> {

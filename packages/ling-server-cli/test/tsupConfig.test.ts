@@ -87,3 +87,10 @@ describe("real ESM Server bundle", () => {
     expect(collectBareModuleSpecifiers(source)).not.toContain("@larksuiteoapi/node-sdk");
   });
 });
+
+it("keeps the Pi package manager external to the ESM bundle", async () => {
+  const { default: config } = await import("../tsup.config.js");
+  expect(config).toMatchObject({
+    external: expect.arrayContaining(["@earendil-works/pi-coding-agent"]),
+  });
+});

@@ -93,4 +93,3 @@ Host tasks-index    project_id、pinned、archived、unread_at(+CAS)、sort_orde
 - 现状事实：`docs/task/task-sqlite-index.md`、`docs/v4-refactor/14-sessions-index.md`、`docs/ui/task-title-authority.md`、`docs/ui/task-unread-state.md`、`docs/task-list-refresh-semantics.md`、`docs/wsl-task-status-inconsistency.md`（订阅被静默替换的根因）。
 - 历史决策：`docs/superpowers/specs/2026-07-13-v4-sidebar-task-state-authority-design.md`、`2026-07-20-sidebar-task-row-authority-design.md`、`docs/local-workspace-path-cold-resume-identity.md`。
 - 当前分组与视图：`docs/ui/task-grouped-view.md`、`docs/ui/sidebar-task-view-switcher.md`。
-- 已废弃（保留仅供降级理解）：`docs/grouped-task-workspace-bootstrap.md`、`tools/ling-cli/docs/design/v2/multi-workspace.md`。

@@ -188,9 +188,9 @@ describe.each(["off", "on"] as const)(
 );
 
 describe.each(["off", "on"] as const)(
-  "Runtime signature repair marker (streaming=%s)",
+  "Runtime signature rejection (streaming=%s)",
   (modelStreaming) => {
-    it("keeps reasoning removed by a repair out of later requests and after cold resume", async () => {
+    it("propagates a signature error once and preserves signed history across cold resume", async () => {
       const root = await mkdtemp(join(tmpdir(), "ling-reasoning-repair-"));
       const sessionID = createSessionId("reasoning-repair");
       const providerId = "account:zai-individual-coding-plan";
@@ -231,35 +231,19 @@ describe.each(["off", "on"] as const)(
         };
         const hasSignedReasoning = (body: string) =>
           body.includes("fixture-signature") || body.includes(REDACTED_DATA);
-        const firstAssistantContent = (body: string) =>
-          (
-            JSON.parse(body) as { messages: Array<{ role: string; content: unknown }> }
-          ).messages.find((message) => message.role === "assistant")?.content;
-
         const live = await startRuntime();
-        await live.executeTurn("Continue after restart");
-        expect(bodies.map(hasSignedReasoning)).toEqual([true, false]);
-
-        await live.executeTurn("Continue the same task again");
-        expect(bodies).toHaveLength(3);
-        expect(hasSignedReasoning(bodies[2]!)).toBe(false);
-        expect(firstAssistantContent(bodies[2]!)).toEqual(firstAssistantContent(bodies[1]!));
-
-        const assistants = (await store.messages({ sessionID })).filter(
-          (message) => message.info.role === "assistant" && message.info.id !== ASSISTANT_ID,
-        );
-        expect(assistants.map((message) => message.info.metadata?.signedReasoningReset)).toEqual([
-          true,
-          undefined,
-        ]);
+        await expect(live.executeTurn("Continue after restart")).rejects.toMatchObject({
+          cause: { code: "invalid_model_request" },
+        });
+        expect(bodies.map(hasSignedReasoning)).toEqual([true]);
         expect(await seededRows()).toEqual(seeded);
         live.beginShutdown();
-
         const resumed = await startRuntime();
-        await resumed.executeTurn("Continue after another restart");
-        expect(bodies).toHaveLength(4);
-        expect(hasSignedReasoning(bodies[3]!)).toBe(false);
-        expect(firstAssistantContent(bodies[3]!)).toEqual(firstAssistantContent(bodies[1]!));
+        await expect(resumed.executeTurn("Continue after another restart")).rejects.toMatchObject({
+          cause: { code: "invalid_model_request" },
+        });
+        expect(bodies.map(hasSignedReasoning)).toEqual([true, true]);
+        expect(await seededRows()).toEqual(seeded);
       } finally {
         for (const runtime of runtimes) runtime.beginShutdown();
         vi.unstubAllGlobals();
@@ -588,7 +572,12 @@ describe.each(["off", "on"] as const)(
           expect(
             roles(index).some((role, at, all) => role === "system" && all[at + 1] === "user"),
           ).toBe(false);
-          expect(JSON.stringify(bodies[index]!.messages)).not.toContain("Still thinking");
+          const blocks = bodies[index]!.messages.filter((m) => m.role === "assistant").flatMap(
+            (m) => (Array.isArray(m.content) ? m.content : []),
+          );
+          expect(blocks.filter((block) => block.type === "thinking")).toEqual([
+            expect.objectContaining({ thinking: "Still thinking", signature: "sig-only" }),
+          ]);
         };
 
         const live = createRuntime();

@@ -15,7 +15,7 @@ async function runFixture(resultPath) {
   const { default: assert } = await import("node:assert/strict");
   const { writeFile } = await import("node:fs/promises");
   const { createAccountProjectTokenClient } =
-    await import("../../packages/services/src/model-provider/accountProjectTokenClient.ts");
+    await import("../../../packages/services/src/model-provider/accountProjectTokenClient.ts");
   const results = [];
   let requests = [],
     scenario = "";
@@ -109,7 +109,7 @@ async function runFixture(resultPath) {
 
 await build({
   stdin: {
-    resolveDir: desktopDir,
+    resolveDir: import.meta.dirname,
     contents:
       "(" +
       runFixture.toString() +
@@ -121,21 +121,11 @@ await build({
   bundle: true,
   platform: "node",
   format: "esm",
-  packages: "external",
+  conditions: ["ling-source"],
   plugins: [
     {
       name: "workspace-and-header-mutation",
       setup(api) {
-        api.onResolve({ filter: /^@ling\/model-option-map$/ }, () => ({
-          path: resolve(desktopDir, "../model-option-map/src/index.ts"),
-        }));
-        api.onResolve({ filter: /^@ling\/shared$/ }, () => ({
-          path: resolve(desktopDir, "../../packages/shared/src/index.ts"),
-        }));
-        // shared 重新导出会话控制契约；它是工作区源码，不能留给独立 probe.mjs 外部解析。
-        api.onResolve({ filter: /^@ling\/session-control\/contracts$/ }, () => ({
-          path: resolve(desktopDir, "../session-control/src/contract.ts"),
-        }));
         if (omitHeader)
           api.onLoad({ filter: /\/providers\/api\/apiJson\.ts$/ }, async ({ path }) => ({
             contents: (await readFile(path, "utf8")).replace('  "retry-after",', ""),

@@ -109,7 +109,6 @@ nodes:
     kind: "capability"
     label: "Provider-aware deferred ToolSearch"
     aliases: ["ToolSearch", "LocalToolSearch", "工具搜索", "延迟工具加载"]
-    docs: ["tools/ling-cli/docs/design/v2/tool/19-tool-search.md"]
     codeSeeds:
       - file: "packages/runtime/session/src/tool/search/exposure.ts"
         symbol: "buildToolExposure"
@@ -123,7 +122,6 @@ nodes:
     kind: "ui-surface"
     label: "Shared ToolSearch and LocalToolSearch conversation card"
     aliases: ["搜索工具卡片", "LocalToolSearch 卡片"]
-    docs: ["tools/ling-cli/docs/design/v2/tool/19-tool-search.md"]
     codeSeeds:
       - file: "packages/ui/src/ToolCallBlocks/resolveRenderer.ts"
         symbol: "resolveToolCallRenderer"
@@ -136,7 +134,6 @@ nodes:
   - id: "surface.tool-search-settings"
     kind: "ui-surface"
     label: "General Settings ToolSearch mode"
-    docs: ["tools/ling-cli/docs/design/v2/tool/19-tool-search.md"]
     codeSeeds:
       - file: "packages/ui/src/SettingsPage.tsx"
         symbol: "SettingsPage"
@@ -411,8 +408,6 @@ nodes:
         file: "packages/shared/src/ling-agent-model-state.ts"
       - symbol: "buildAutomationModeOption"
         file: "packages/ui/src/settings/automationAgentConfigOptions.ts"
-      - symbol: "filterModeOptions"
-        file: "tools/ling-cli/packages/tui/src/app-mode-command.ts"
     invariants:
       - "Only guarded mode explicit catalog matches add mandatory one-time approval; unsupported analysis retains YOLO policy. Existing modes and defaults are unchanged."
       - "Guarded replaces Edit only in selectable menus and shortcut cycles; persisted edit values and explicit legacy commands retain their original policy. YOLO and full-auto aliases remain unchanged."
@@ -493,7 +488,6 @@ nodes:
       - "subagent computer use unavailable"
     docs:
       - "docs/cua/2026-08-18-subagent-computer-use-unavailable-spec.md"
-      - "tools/ling-cli/docs/design/v2/tool/07-subagent.md"
     codeSeeds:
       - symbol: "createBorrowedSubagentMcpAccess"
         file: "packages/runtime/session/src/subagent/borrowed-mcp-port.ts"
@@ -517,7 +511,6 @@ nodes:
       - "模型轨迹全量保留"
     docs:
       - "docs/model-io-full-retention-setting.md"
-      - "tools/ling-cli/docs/design/v2/model/README.md"
     codeSeeds:
       - symbol: "writeModelIODebugRecord"
         file: "packages/runtime/adapters/src/model/runner-debug.ts"
@@ -535,9 +528,6 @@ nodes:
       - "本地桌面 Pi SDK"
     docs:
       - "docs/product-capability-map.md"
-      - "tools/ling-cli/docs/design/v2/runtime-refactor.md"
-      - "tools/ling-cli/docs/design/v2/loop/architecture.md"
-      - "tools/ling-cli/docs/design/v2/loop/pi-sdk-migration.md"
     codeSeeds:
       - symbol: "runDesktopTurn"
         file: "packages/runtime/session/src/runtime/methods/desktop-turn.ts"
@@ -551,12 +541,7 @@ nodes:
       - "Pi migration"
       - "import-ling-session"
       - "Pi 会话迁移"
-    docs:
-      - "tools/ling-cli/docs/design/v2/loop/pi-sdk-migration.md"
-      - "tools/ling-cli/tools/pi-session-migration/CONTRACT.md"
     codeSeeds:
-      - symbol: "importLingSession"
-        file: "tools/ling-cli/tools/pi-session-migration/import-session.ts"
       - symbol: "readLegacySessionForMigration"
         file: "packages/runtime/workspace/src/session-transcript.ts"
     invariants:
@@ -570,9 +555,6 @@ nodes:
       - "Read pages"
       - "PDF Read"
       - "PDF 页面提取"
-    docs:
-      - "tools/ling-cli/docs/design/v2/tool/01-read.md"
-      - "tools/ling-cli/docs/design/v2/tool/00-tool-change-chain.md"
     codeSeeds:
       - symbol: "readToolEntry"
         file: "packages/runtime/session/src/tool/handlers/read.ts"
@@ -631,7 +613,6 @@ nodes:
       - "docs/browser-use/2026-08-14-browser-use-plugin-version-0-3-0-spec.md"
       - "docs/browser-use/2026-08-06-browser-use-plugin-version-0-2-1-spec.md"
       - "docs/browser-use/2026-08-02-browser-use-plugin-version-0-1-3-spec.md"
-      - "tools/ling-cli/docs/design/v2/plugin-compat.md"
       - "docs/browser-use/2026-07-13-node-repl-mcp-runtime-spec.md"
     codeSeeds:
       - file: "plugins/browser/package.json"
@@ -640,8 +621,6 @@ nodes:
         file: "packages/runtime/workspace/src/app/official-plugin-definitions.ts"
       - symbol: "OFFICIAL_BROWSER_USE_REQUIRED_SEED_PATHS"
         file: "packages/runtime/workspace/src/app/official-plugin-definitions.ts"
-      - symbol: "officialSeaPlugins"
-        file: "tools/ling-cli/packages/cli/scripts/sea-official-plugin-assets.mjs"
       - symbol: "NODE_REPL_SERVER_VERSION"
         file: "plugins/node-repl-host/src/tool-contract.ts"
       - symbol: "REMOTE_AGENT_OFFICIAL_PLUGIN_INCLUDED_TOP_LEVEL_PATHS"
@@ -840,7 +819,6 @@ nodes:
     docs:
       - "docs/product-capability-map.md"
       - "docs/usage-stats-app-coding-plan-split.md"
-      - "tools/ling-cli/docs/design/v2/usage-observability.md"
 
   - id: "capability.data-observability"
     kind: "capability"
@@ -865,8 +843,6 @@ nodes:
       - "docs/monitoring/remote-usage-telemetry-v1.md"
       - "docs/trace/model-attempt-error-diagnostics.md"
     codeSeeds:
-      - symbol: "sanitizeTelemetryError"
-        file: "tools/ling-cli/packages/telemetry/src/error-sanitizer.ts"
       - symbol: "TerminalStreamChunkError"
         file: "packages/runtime/adapters/src/model/runner-retry.ts"
       - symbol: "createLingProcessResourceSampler"
@@ -1169,7 +1145,6 @@ nodes:
         file: "packages/ui/src/settings/pluginStoreListing.ts"
       - symbol: "OFFICIAL_PLUGIN_DEFINITIONS"
         file: "packages/runtime/workspace/src/app/official-plugin-definitions.ts"
-      - file: "tools/ling-cli/packages/ling-cua-plugin/skills/computer-use/SKILL.md"
 
   - id: "capability.conversation-runtime"
     kind: "capability"
@@ -1232,7 +1207,6 @@ nodes:
       - "重连次数"
     docs:
       - "docs/v4-composer-api-retry-status.md"
-      - "tools/ling-cli/docs/design/v2/model/stream-error-retry.md"
       - "docs/conversation-session-case-catalog.md"
     codeSeeds:
       - symbol: "ChatApiRetryStatus"
@@ -1254,8 +1228,6 @@ nodes:
       - "SSE 断流恢复"
       - "思考阶段重试"
     docs:
-      - "tools/ling-cli/docs/design/v2/model/stream-error-retry.md"
-      - "tools/ling-cli/docs/design/v2/model/streaming-tool-execution-and-recovery.md"
       - "docs/testing/conversation-session-environment-fault-catalog.md"
     codeSeeds:
       - symbol: "openPiSession"
@@ -1271,8 +1243,6 @@ nodes:
       - "zero-output completion retry"
       - "空返回重试"
       - "finish=other 空响应"
-    docs:
-      - "tools/ling-cli/docs/design/v2/model/stream-error-retry.md"
     codeSeeds:
       - symbol: "canRetryEmptyCompletion"
         file: "packages/runtime/adapters/src/model/empty-completion-retry.ts"
@@ -1315,7 +1285,6 @@ nodes:
       - "会话去激活"
     docs:
       - "docs/session-idle-deactivation.md"
-      - "tools/ling-cli/docs/design/v2/session-idle-deactivation.md"
     codeSeeds:
       - symbol: "SessionResidentPool"
         file: "packages/runtime/workspace/src/ling-protocol/session-resident-pool.ts"
@@ -1348,8 +1317,6 @@ nodes:
       - "headless Memory Extraction gate"
       - "project memory"
       - "持久 Memory"
-    docs:
-      - "tools/ling-cli/docs/design/v2/memory/README.md"
     codeSeeds:
       - symbol: "MemorySettingsSection"
         file: "packages/ui/src/settings/MemorySettingsSection.tsx"
@@ -1463,7 +1430,6 @@ nodes:
       - "内置浏览器自签名证书"
       - "内置浏览器代理"
     docs:
-      - "tools/ling-cli/docs/design/v2/model/http-proxy.md"
       - "docs/testing/browser-use-coverage-matrix.md"
     codeSeeds:
       - symbol: "applyDesktopChromiumNetworkPolicies"
@@ -1485,7 +1451,6 @@ nodes:
     docs:
       - "docs/superpowers/specs/2026-08-25-host-api-proxy-design.md"
       - "docs/architecture/external-api-client.md"
-      - "tools/ling-cli/docs/design/v2/model/http-proxy.md"
     codeSeeds:
       - symbol: "NodeApiClient"
         file: "packages/services/src/providers/api/nodeApiClient.ts"
@@ -1672,7 +1637,6 @@ nodes:
     aliases: ["重启任务", "关闭所属子代理", "workflow cleanup", "session restart"]
     docs:
       - "docs/session-task-restart.md"
-      - "tools/ling-cli/docs/design/v2/session-runtime-lifecycle.md"
     codeSeeds:
       - symbol: "createSessionFacade"
         file: "packages/runtime/workspace/src/app/session-facade.ts"
@@ -1832,9 +1796,6 @@ nodes:
       - "模型流量转发"
       - "动态端点转发"
       - "静态网关"
-    docs:
-      - "tools/ling-cli/docs/design/v2/model/provider-endpoint-routing.md"
-      - "tools/ling-cli/docs/design/v2/model/http-proxy.md"
 
   - id: "capability.model-request-session-type-attribution"
     kind: "capability"
@@ -1846,7 +1807,6 @@ nodes:
       - "主会话子代理请求归因"
     docs:
       - "docs/superpowers/specs/2026-06-09-agent-model-request-session-header-design.md"
-      - "tools/ling-cli/docs/design/v2/model/README.md"
     codeSeeds:
       - symbol: "ModelRequestSessionType"
         file: "packages/runtime/contracts/src/model/index.ts"
@@ -1876,8 +1836,6 @@ nodes:
       - "signature repair retry"
       - "Anthropic 推理历史回放"
       - "thinking 签名修复"
-    docs:
-      - "tools/ling-cli/docs/design/v2/model/anthropic-reasoning-history-replay.md"
 
   - id: "capability.model-reasoning-request-projection"
     kind: "capability"
@@ -1887,9 +1845,6 @@ nodes:
       - "reasoning_content replay"
       - "reasoning request projection"
       - "空 reasoning 请求投影"
-    docs:
-      - "tools/ling-cli/docs/design/v2/model/README.md"
-      - "tools/ling-cli/docs/design/v2/model/anthropic-reasoning-history-replay.md"
 
   - id: "capability.oauth-login-attribution"
     kind: "capability"
@@ -2022,7 +1977,6 @@ nodes:
     docs:
       - "docs/remote-prompt-attachment-materialization.md"
       - "docs/conversation-session-case-catalog.md"
-      - "tools/ling-cli/docs/design/v2/message-attachments.md"
       - "docs/ui/chat-file-attachments.md"
     codeSeeds:
       - symbol: "NodeToolArtifactStore.ensureMediaAttachmentPath"
@@ -2040,8 +1994,6 @@ nodes:
       - "视频附件"
     docs:
       - "docs/plans/2026-08-17-video-input-support-plan.md"
-      - "tools/ling-cli/docs/design/v2/message-attachments.md"
-      - "tools/ling-cli/docs/design/v2/tool/01-read.md"
     codeSeeds:
       - symbol: "ModelVideoContentBlock"
         file: "packages/runtime/contracts/src/model/index.ts"
@@ -3295,11 +3247,6 @@ nodes:
   - id: "service.headless-cli-prompt-runtime"
     kind: "service"
     label: "Headless CLI prompt and target runtime"
-    codeSeeds:
-      - symbol: "runPrompt"
-        file: "tools/ling-cli/packages/cli/src/prompt-command.ts"
-      - symbol: "run"
-        file: "tools/ling-cli/packages/cli/src/run.ts"
 
   - id: "service.project-memory-catalog"
     kind: "service"
@@ -3403,8 +3350,6 @@ nodes:
     kind: "service"
     label: "Ling CLI agent OTLP telemetry"
     codeSeeds:
-      - symbol: "AgentExecutionTelemetryRuntime"
-        file: "tools/ling-cli/packages/telemetry/src/agent-trace-runtime.ts"
       - symbol: "RuntimeTelemetryFacade"
         file: "packages/runtime/session/src/telemetry/runtime-telemetry.ts"
 
@@ -3495,8 +3440,6 @@ nodes:
         file: "packages/runtime/workspace/src/app/official-plugin-definitions.ts"
       - symbol: "collectFilesystemPluginFiles"
         file: "packages/runtime/workspace/src/app/bundled-plugins.ts"
-      - symbol: "collectSeaOfficialPluginAssets"
-        file: "tools/ling-cli/packages/cli/scripts/sea-official-plugin-assets.mjs"
       - symbol: "enumeratePluginComponents"
         file: "packages/runtime/adapters/src/plugins/plugin-components.ts"
       - symbol: "loadPluginAgentProfiles"
@@ -3507,8 +3450,6 @@ nodes:
   - id: "service.pptx-reference-resolver"
     kind: "service"
     label: "Official marketplace-aligned PPTX production skill"
-    codeSeeds:
-      - file: "tools/ling-cli/packages/document-skills-plugin/agents/judge.md"
 
   - id: "service.cua-platform"
     kind: "service"
@@ -3569,7 +3510,6 @@ nodes:
       - "docs/superpowers/specs/2026-08-14-cua-final-raster-integrity-contract.md"
       - "docs/cua/2026-08-18-frame-pixel-zoom-regression.md"
     codeSeeds:
-      - file: "packages/ling-cua/package.json"
       - file: "packages/runtime/session/src/mcp/index.ts"
     invariants:
       - "Official CUA raster bytes and adjacent image_ref reach the model unchanged."
@@ -3583,7 +3523,6 @@ nodes:
       - "docs/cua-permission-broker/cua-dev-mcp-runtime-assets.md"
     codeSeeds:
       - file: "scripts/build-desktop-pi.mjs"
-      - file: "tools/ling-cli/packages/ling-cua-plugin/scripts/computer-use-client.mjs"
       - symbol: "resolveOfficialPluginRoots"
         file: "packages/runtime/workspace/src/app/bundled-plugins.ts"
 
@@ -3608,11 +3547,6 @@ nodes:
     label: "Shared-host CUA runtime session, frame, and safety state"
     docs:
       - "docs/cua/2026-08-24-cua-node-repl-sdk-migration-spec.md"
-    codeSeeds:
-      - symbol: "createComputerUseRuntime"
-        file: "packages/ling-cua/src/tools/computer-use-runtime.ts"
-      - symbol: "setupComputerUseRuntime"
-        file: "tools/ling-cli/packages/ling-cua-plugin/scripts/computer-use-client.mjs"
     invariants:
       - "Session keys use workspaceKey + remoteSessionId + sessionId."
       - "AccessibilitySession, frame freshness, kill switch, input holds, and possibly-sent remain runtime-owned."
@@ -3667,8 +3601,6 @@ nodes:
   - id: "service.desktop-chromium-network-policy"
     kind: "service"
     label: "Desktop main Chromium Session proxy and certificate policy"
-    docs:
-      - "tools/ling-cli/docs/design/v2/model/http-proxy.md"
     codeSeeds:
       - symbol: "applyDesktopChromiumNetworkPolicies"
         file: "apps/desktop/src/main/desktopNetworkPolicy.ts"
@@ -3752,8 +3684,6 @@ nodes:
     label: "Provider-neutral session media artifacts"
     docs:
       - "docs/plans/2026-08-17-video-input-support-plan.md"
-      - "tools/ling-cli/docs/design/v2/message-attachments.md"
-      - "tools/ling-cli/docs/design/v2/session-persistence.md"
     codeSeeds:
       - symbol: "persistToolResultMediaAttachments"
         file: "packages/runtime/session/src/runtime/helpers/tool-result-media-persistence.ts"
@@ -4783,7 +4713,6 @@ nodes:
     codeSeeds:
       - file: "packages/runtime/workspace/tests/plugins.test.ts"
       - file: "packages/runtime/workspace/tests/bundled-plugins-resilience.test.ts"
-      - file: "tools/ling-cli/packages/cli/tests/build-sea.test.mjs"
       - file: "packages/runtime/adapters/tests/plugins.test.ts"
       - file: "plugins/node-repl-host/test/mcp-server.test.ts"
       - file: "apps/desktop/test/runtime-asset-scripts.test.ts"
@@ -5028,7 +4957,6 @@ nodes:
       - "工作流权限"
     docs:
       - "docs/dynamic-workflow/launch.md"
-      - "tools/ling-cli/packages/dynamic-workflow/docs/analysis.md"
     codeSeeds:
       - symbol: "createWorkflowToolEntry"
         file: "packages/runtime/session/src/tool/handlers/create-workflow.ts"
@@ -5066,15 +4994,9 @@ nodes:
       - "运行工作流"
     docs:
       - "docs/dynamic-workflow/presentation.md"
-      - "tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md"
-      - "tools/ling-cli/packages/dynamic-workflow/docs/analysis.md"
     codeSeeds:
       - symbol: "createWorkflowToolEntry"
         file: "packages/runtime/session/src/tool/handlers/create-workflow.ts"
-      - symbol: "runWorkflowScript"
-        file: "tools/ling-cli/packages/dynamic-workflow-runtime/src/harness.ts"
-      - symbol: "WorkflowEngine"
-        file: "tools/ling-cli/packages/dynamic-workflow/src/engine/engine.ts"
       - symbol: "createAgentRuntimeWorkflowDriver"
         file: "packages/runtime/workspace/src/app/workflow-driver.ts"
       - symbol: "createScriptWorkflowAgentRuntime"
@@ -5200,11 +5122,7 @@ nodes:
   - id: "state.workflow-run-journal"
     kind: "state-owner"
     label: "Dynamic workflow run journal and cancel registry (engine-owned run truth)"
-    docs:
-      - "tools/ling-cli/packages/dynamic-workflow/docs/execution-engine.md"
     codeSeeds:
-      - symbol: "JournalStorePort"
-        file: "tools/ling-cli/packages/dynamic-workflow/src/engine/types.ts"
       - symbol: "SqliteDwfJournalStore"
         file: "packages/runtime/adapters/src/storage/session-store/repositories/dwf-journal.ts"
 

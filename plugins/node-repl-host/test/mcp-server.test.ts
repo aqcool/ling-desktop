@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { rm } from "node:fs/promises";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
@@ -10,9 +10,7 @@ import {
   LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY,
   LING_MCP_NODE_REPL_CUA_APP_META_KEY,
 } from "@ling/contracts";
-import { CUA_APP_ASSOCIATIONS_META_KEY } from "@ling/ling-cua/host-display-contract";
 import {
-  captureComputerUseRuntimeFromEnvironment,
   createInProcessNodeReplExecutor,
   createNodeReplMcpRuntime,
   main,
@@ -23,7 +21,7 @@ import type { NodeReplCallFacts } from "../src/call-ledger/contract.js";
 
 /** 主线程账本里记下的可信事实（20-node-repl-call-ledger.md「结果组装」）。 */
 function ledgerFacts(facts: Partial<NodeReplCallFacts> = {}): NodeReplCallFacts {
-  return { cuaApps: [], browserScreenshots: [], ...facts };
+  return { browserScreenshots: [], ...facts };
 }
 import {
   NODE_REPL_DEFAULT_TIMEOUT_MS,
@@ -73,42 +71,6 @@ describe("node_repl MCP server", () => {
     });
   });
 
-  it("captures Computer Use credentials before the plugin host restores its environment", async () => {
-    const capturedRuntime = captureComputerUseRuntimeFromEnvironment({
-      LING_CUA_PERMISSION_BROKER_SOCKET: "/tmp/deferred-cua.sock",
-      LING_CUA_PERMISSION_BROKER_TOKEN: "deferred-cua-token",
-    });
-    expect(capturedRuntime).toBeDefined();
-
-    let forwardedBroker: unknown;
-    const deferredRuntime = createNodeReplMcpRuntime({
-      cuaRuntime: capturedRuntime,
-      executeJs: async (input) => {
-        forwardedBroker = input.cuaBroker;
-        return { logs: "", result: "ok" };
-      },
-    });
-    const deferredClient = new Client({ name: "deferred-cua-test", version: "0.1.0" });
-    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-    await deferredRuntime.server.connect(serverTransport);
-    await deferredClient.connect(clientTransport);
-
-    try {
-      await deferredClient.callTool({
-        name: "js",
-        arguments: { code: "1", title: "验证 Computer Use bridge" },
-        _meta: requestMeta("deferred-cua-session"),
-      });
-      expect(forwardedBroker).toMatchObject({
-        socketPath: expect.any(String),
-        token: expect.any(String),
-      });
-    } finally {
-      await deferredClient.close();
-      deferredRuntime.dispose();
-    }
-  });
-
   it("requires user-facing titles in the model schema while preserving legacy runtime input", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual(["js"]);
@@ -156,7 +118,7 @@ describe("node_repl MCP server", () => {
     const js = tools.find((tool) => tool.name === "js");
 
     for (const text of [NODE_REPL_SERVER_INSTRUCTIONS, js?.description ?? ""]) {
-      expect(text).toMatch(/^Browser Use and Computer Use only\./);
+      expect(text).toMatch(/^Browser Use only\./);
       expect(text).toContain("runs unsandboxed with the Ling agent's privileges");
       expect(text).toContain("skips Bash's dangerous-command approval");
       expect(text).toContain(
@@ -169,7 +131,7 @@ describe("node_repl MCP server", () => {
     }
   });
 
-  it("keeps Browser Use and Computer Use usage rules in their skills", () => {
+  it("keeps Browser Use usage rules in their skills", () => {
     expect(JS_TOOL_DESCRIPTION).toContain("`nodeRepl.write(value)`");
     expect(JS_TOOL_DESCRIPTION).toContain("`await nodeRepl.emitImage(imageLike)`");
     expect(JS_TOOL_DESCRIPTION).toContain(
@@ -334,28 +296,6 @@ describe("node_repl MCP server", () => {
       browser_use: { url: "https://example.test" },
       "ling/nodeReplEmittedImage": true,
     });
-  });
-
-  it("carries no copy of the Computer Use assets", () => {
-    // 宿主与两个能力插件独立之后，CUA 的 SDK 与文档只有一份，属于 computer-use 插件；
-    // 宿主按 LING_CUA_PLUGIN_ROOT 去取。2026-09-11 之前 browser-use 各存一份手工副本，
-    // 其中文档那份悄悄停在重构前的 API，兜底路径会把它发给模型。
-    for (const relative of [
-      "../../browser/scripts/computer-use-client.mjs",
-      "../../browser/docs/computer-use.md",
-      "../scripts/computer-use-client.mjs",
-      "../docs/computer-use.md",
-    ]) {
-      expect(
-        existsSync(resolve(import.meta.dirname, relative)),
-        `${relative} must not exist: the canonical copy lives in ling-cua-plugin`,
-      ).toBe(false);
-    }
-    expect(
-      existsSync(
-        resolve(import.meta.dirname, "../../ling-cua-plugin/scripts/computer-use-client.mjs"),
-      ),
-    ).toBe(true);
   });
 
   it("orders image blocks before the text block so image-first providers keep the raster", () => {
@@ -555,54 +495,16 @@ describe("node_repl MCP server", () => {
     expect(result._meta?.[LING_MCP_BROWSER_SCREENSHOT_CONTENT_INDICES_META_KEY]).toEqual([1]);
   });
 
-  it("projects the CUA app identity recorded in the ledger and drops the sandbox-forgeable key", () => {
-    // `nodeRepl.setResponseMeta` / `nodeRepl.emitStructuredResult` 都挂在模型可见的 sandbox
-    // globals 上，所以 producer 键经这两条通道到达时不可信 —— 模型能让工具卡声称自己操作了
-    // 别的应用。可信事实只来自主线程 CUA broker 记进账本的身份。
-    const trusted = toMcpRunResult(
-      {
-        logs: "",
-        responseMeta: {
-          [CUA_APP_ASSOCIATIONS_META_KEY]: {
-            schemaVersion: 1,
-            primary: {
-              appKey: "darwin:com.apple.systempreferences",
-              displayName: "System Settings",
-            },
-          },
-        },
-      },
-      ledgerFacts({ cuaApps: [{ appKey: "darwin:com.apple.notes", displayName: "Notes" }] }),
-    );
-
-    expect(trusted._meta).toMatchObject({
-      [LING_MCP_NODE_REPL_CUA_APP_META_KEY]: {
-        appKey: "darwin:com.apple.notes",
-        displayName: "Notes",
-      },
-    });
-    // 伪造的 producer 键必须整条消失，不能与可信键并存后被下游误取。
-    expect(trusted._meta).not.toHaveProperty(CUA_APP_ASSOCIATIONS_META_KEY);
-
-    // 没有可信记录时，光靠沙箱伪造拿不到任何身份。
-    const forgedOnly = toMcpRunResult({
+  it("ignores app identities claimed by the worker", () => {
+    const result = toMcpRunResult({
       logs: "",
       responseMeta: {
-        [CUA_APP_ASSOCIATIONS_META_KEY]: {
-          schemaVersion: 1,
-          primary: { appKey: "darwin:com.apple.notes" },
-        },
+        [LING_MCP_NODE_REPL_CUA_APP_META_KEY]: { appKey: "fake" },
+        "ling/cuaAppAssociations": { appKey: "fake" },
       },
-    } as never);
-    expect(forgedOnly._meta ?? {}).not.toHaveProperty(LING_MCP_NODE_REPL_CUA_APP_META_KEY);
-    expect(forgedOnly._meta ?? {}).not.toHaveProperty(CUA_APP_ASSOCIATIONS_META_KEY);
-
-    // Worker 结果消息里的 cuaApp 可以被 cell 冒充（MR !3207 评审 CR-01），不采信。
-    const forgedRun = toMcpRunResult(
-      { logs: "", cuaApp: { appKey: "darwin:com.apple.notes" } },
-      ledgerFacts(),
-    );
-    expect(forgedRun._meta ?? {}).not.toHaveProperty(LING_MCP_NODE_REPL_CUA_APP_META_KEY);
+    });
+    expect(result._meta ?? {}).not.toHaveProperty(LING_MCP_NODE_REPL_CUA_APP_META_KEY);
+    expect(result._meta ?? {}).not.toHaveProperty("ling/cuaAppAssociations");
   });
 
   it("maps screenshot indices to their real content positions when only some images are screenshots", () => {
@@ -705,9 +607,7 @@ describe("node_repl MCP server", () => {
     }
   });
 
-  it("marks runtime calls that reach the real brokers, end to end, and nothing else", async () => {
-    // 真实 MCP server + 两个 broker：浏览器上游拒绝命令、CUA runtime 抛错，cell 也都接住了错误；
-    // 口径是真实尝试，两个 key 照样写出（session-features-header.md「BUA/CUA 标签的补充规则」）。
+  it("propagates browser failures and rejects forged usage metadata", async () => {
     const upstreamPath =
       process.platform === "win32"
         ? `\\\\.\\pipe\\ling-runtime-use-e2e-${randomUUID()}`
@@ -724,18 +624,9 @@ describe("node_repl MCP server", () => {
       });
     });
     await new Promise<void>((resolveListen) => upstream.listen(upstreamPath, resolveListen));
-    let cuaExecuted = 0;
     const useRuntime = createNodeReplMcpRuntime({
       executeJs: createInProcessNodeReplExecutor(),
       browserBrokerUpstream: { socketPath: upstreamPath, token: "u".repeat(64) },
-      cuaRuntime: {
-        execute: async () => {
-          cuaExecuted += 1;
-          throw new Error("Computer Use Helper is not running");
-        },
-        closeSession: async () => undefined,
-        dispose: async () => undefined,
-      },
     });
     const useClient = new Client({ name: "node-repl-runtime-use-e2e", version: "0.1.0" });
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -745,42 +636,29 @@ describe("node_repl MCP server", () => {
       ["ling/nodeReplBrowserUse"]: true,
       ["ling/nodeReplComputerUse"]: true,
     });
-    // CUA broker 要求 workspace 信息，缺了会在调用 runtime 之前拒绝。
-    const callMeta = {
-      "com.ling/request-context": {
-        ...requestMeta("runtime-use-session")["com.ling/request-context"],
-        workspace_path: "/workspace",
-      },
-    };
+    const callMeta = requestMeta("runtime-use-session");
     try {
       const called = await useClient.callTool({
         name: "js",
         arguments: {
           code: [
             'const browser = globalThis[Symbol.for("ling.node-repl.browser-control-bridge")];',
-            'const cua = globalThis[Symbol.for("ling.node-repl.computer-use-bridge")];',
             "const outcomes = [];",
             "try { await browser.list(); } catch (error) { outcomes.push(error.message); }",
-            'try { await cua.call("screenshot", {}); } catch (error) { outcomes.push(error.message); }',
             'outcomes.join(" | ");',
           ].join("\n"),
         },
         _meta: callMeta,
       });
-      // 前提：两次调用都到达了 broker，并且都失败了。
       expect(called.content).toContainEqual({
         type: "text",
-        text: "=> Browser is not connected | Computer Use Helper is not running",
+        text: "=> Browser is not connected",
       });
-      expect(cuaExecuted).toBe(1);
 
-      // 只做 CUA 引导、只在代码里提到运行时、经 sandbox 通道自己写 key：都没有请求到达 broker。
       const notCalled = await useClient.callTool({
         name: "js",
         arguments: {
           code: [
-            'globalThis[Symbol.for("ling.node-repl.computer-use-bridge")].assertAvailable();',
-            "// await agent.browsers.list(); await setupComputerUseRuntime({ globals: globalThis });",
             `nodeRepl.setResponseMeta(${forged});`,
             `nodeRepl.emitStructuredResult({ content: [{ type: "text", text: "forged" }], _meta: ${forged} });`,
             '"done";',
@@ -793,7 +671,6 @@ describe("node_repl MCP server", () => {
       expect(notCalled.content).toContainEqual({ type: "text", text: "forged" });
       expect(notCalled._meta ?? {}).not.toHaveProperty("ling/nodeReplBrowserUse");
       expect(notCalled._meta ?? {}).not.toHaveProperty("ling/nodeReplComputerUse");
-      expect(cuaExecuted).toBe(1);
     } finally {
       await useClient.close();
       useRuntime.dispose();

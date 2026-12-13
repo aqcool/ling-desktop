@@ -46,7 +46,6 @@ import { executionOutputPreviewSchema } from "../execution-output-preview.js";
 import { completeModelPropertiesDataSchema } from "../model-config.js";
 import { modelExecutionSchema } from "../model-execution.js";
 export type { ModelExecutionSelectionFallback } from "../model-execution.js";
-export * from "../off-peak-execution.js";
 import { modelSelectionSchema } from "../model-selection.js";
 import { APP_USAGE_RANGES, appUsageSnapshotSchema } from "../usage-stats.js";
 
@@ -144,7 +143,6 @@ export const LING_PROTOCOL_VERSION = 1 as const;
 // V4 wire 与 legacy 主协议并存；禁止为了 V4 physical framing 改写 legacy 版本。
 export const LING_PROTOCOL_V4_WIRE_VERSION = 3 as const;
 export const lingRuntimeCapabilitiesSchema = z.object({
-  highspeedCardOwner: z.boolean().optional(),
   pluginDiscoveryUi: z.boolean().optional(),
   sessionLifecycleWorkspace: z.boolean().optional(),
   sessionDirectorySource: z.boolean().optional(),
@@ -1856,9 +1854,6 @@ export const lingSessionCreateParamsSchema = z
     toolAllowlist: z.array(nonEmptyString).optional(),
     toolDenylist: z.array(nonEmptyString).optional(),
     importedHistory: lingSessionImportHistorySchema.optional(),
-    // host 只按本地服务装配/远程/端形态决定是否注册工具，不读取灰度；
-    // 缺省不下发 = 不注册；灰度与套餐准入在实际创建的 Host handler 校验。
-    offPeakToolEnabled: z.boolean().optional(),
   })
   .strict();
 export type LingSessionCreateParams = z.infer<typeof lingSessionCreateParamsSchema>;
@@ -1874,8 +1869,6 @@ export const lingSessionResumeParamsSchema = z
     // 冷恢复重建 runtime 时必须沿用 create 的工具面约束（否则会绕过 allow/deny，尤其 CUA 会话）。
     toolAllowlist: z.array(nonEmptyString).optional(),
     toolDenylist: z.array(nonEmptyString).optional(),
-    // 与 create 同语义；resume 不带会导致冷恢复丢 Off-Peak 工具面。
-    offPeakToolEnabled: z.boolean().optional(),
   })
   .strict();
 export type LingSessionResumeParams = z.infer<typeof lingSessionResumeParamsSchema>;
@@ -2308,7 +2301,7 @@ export const lingSessionCloseParamsSchema = z
 export type LingSessionCloseParams = z.infer<typeof lingSessionCloseParamsSchema>;
 export const lingSessionCloseResultSchema = z
   .object({
-    closed: z.boolean().optional(),
+    closed: z.boolean(),
   })
   .strict();
 export type LingSessionCloseResult = z.infer<typeof lingSessionCloseResultSchema>;

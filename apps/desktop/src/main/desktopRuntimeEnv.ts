@@ -7,7 +7,6 @@ import { listSSHConfigAliasesFromLocalConfig } from "@ling/services/node";
 import {
   LING_APP_VERSION_ENV,
   LING_BUILD_COMMIT_ID_ENV,
-  LING_AGENT_RUNTIME,
   LING_COMMIT,
   LING_ENV,
   LING_PRODUCT_FLAVOR,
@@ -326,50 +325,9 @@ export function resolveRemoteAssetDirs(
   };
 }
 
-function resolveBundledLingAgentBinaryPath(): string | undefined {
-  const runtime = LING_AGENT_RUNTIME;
-  const entrySegments = runtime.resolveEntrySegments(process.platform);
-  const platformKey = resolvePlatformKeyForPackagedApp();
-  const candidates = [
-    isElectronAppPackaged()
-      ? join(process.resourcesPath, runtime.bundledResourceDir, ...entrySegments)
-      : null,
-    // desktop 开发态的启动 cwd 可能是 apps/desktop，也可能是仓库根，
-    // 之前这里只按 import.meta.dirname 的相对路径推导 bundled-agents，
-    // 这里补齐和 services 侧一致的多候选根目录，避免开发/构建/重启入口不同导致资源解析漂移。
-    join(
-      process.cwd(),
-      "bundled-agents",
-      platformKey,
-      runtime.bundledResourceDir,
-      ...entrySegments,
-    ),
-    join(
-      process.cwd(),
-      "apps",
-      "desktop",
-      "bundled-agents",
-      platformKey,
-      runtime.bundledResourceDir,
-      ...entrySegments,
-    ),
-    join(
-      import.meta.dirname,
-      "../../bundled-agents",
-      platformKey,
-      runtime.bundledResourceDir,
-      ...entrySegments,
-    ),
-  ].filter((candidate): candidate is string => Boolean(candidate));
-
-  return candidates.find((candidate) => existsSync(candidate));
-}
-
-function resolveBundledRuntimeToolBinaryPath(
-  toolDir: string,
-  binaryName: string,
-): string | undefined {
-  const candidateBinaryName = process.platform === "win32" ? `${binaryName}.exe` : binaryName;
+function resolveBundledLarkCliBinaryPath(): string | undefined {
+  const toolDir = "lark-cli";
+  const candidateBinaryName = process.platform === "win32" ? "lark-cli.exe" : "lark-cli";
   const candidates = [
     isElectronAppPackaged()
       ? join(process.resourcesPath, "tools", toolDir, candidateBinaryName)
@@ -392,7 +350,7 @@ export function resolvePreinstalledEntryShimPath(): string | undefined {
   const shimName = "ling-preinstalled-entry-shim.exe";
   const platformKey = resolvePlatformKeyForPackagedApp();
   // 根因：桌面 E2E 从 .e2e-cache/<run>/app 运行 Main，只按 import.meta.dirname 推算找不到 shim，
-  // 预装进程因此写不了入口。与 Agent 二进制相同，开发态再按 cwd 查找 bundled-tools。
+  // 预装进程因此写不了入口。开发态再按 cwd 查找 bundled-tools。
   const candidates = [
     isElectronAppPackaged()
       ? join(process.resourcesPath, "preinstalled-entry-shim", shimName)
@@ -419,32 +377,6 @@ export function resolvePreinstalledEntryShimPath(): string | undefined {
   return candidates.find((candidate) => existsSync(candidate));
 }
 
-function resolveBundledLarkCliBinaryPath(): string | undefined {
-  return resolveBundledRuntimeToolBinaryPath("lark-cli", "lark-cli");
-}
-
-export function resolveBundledGlmBinaryPath(): string | undefined {
-  return resolveBundledLingAgentBinaryPath();
-}
-
-function resolveHostProcessBinaryEnv(
-  envVar: string,
-  hostProcessLocalEnv: Record<string, string>,
-  bundledPath: string | undefined,
-): string | undefined {
-  // Ling Agent 与 app 协议适配强绑定版本，生产包必须优先使用随包携带的固定 runtime。
-  // 用户机器或本地 .env 里残留的 GLM_BINARY_PATH 即使存在，也可能版本不兼容。
-  // 只有 bundled runtime 缺失时才把显式路径作为兜底，避免用户本机 CLI 覆盖内嵌版本。
-  if (bundledPath) {
-    return bundledPath;
-  }
-  const explicitPath = process.env[envVar]?.trim() || hostProcessLocalEnv[envVar]?.trim();
-  if (explicitPath && existsSync(explicitPath)) {
-    return explicitPath;
-  }
-  return undefined;
-}
-
 export function resolveWindowsAppInstallDirForDataBaseDirGuard(
   options: {
     platform?: NodeJS.Platform | string;
@@ -468,18 +400,11 @@ export function resolveWindowsAppInstallDirForDataBaseDirGuard(
 }
 
 export function buildHostProcessEnv(hostProcessLocalEnv: Record<string, string>) {
-  const glmBinaryPath = resolveBundledGlmBinaryPath();
-  const larkCliBinaryPath = resolveBundledLarkCliBinaryPath();
-  const resolvedGlmBinaryPath = resolveHostProcessBinaryEnv(
-    "GLM_BINARY_PATH",
-    hostProcessLocalEnv,
-    glmBinaryPath,
-  );
-  const resolvedLarkCliBinaryPath = resolveHostProcessBinaryEnv(
-    "LING_LARK_CLI_BINARY",
-    hostProcessLocalEnv,
-    larkCliBinaryPath,
-  );
+  const explicitLarkCli =
+    process.env.LING_LARK_CLI_BINARY?.trim() || hostProcessLocalEnv.LING_LARK_CLI_BINARY?.trim();
+  const resolvedLarkCliBinaryPath =
+    resolveBundledLarkCliBinaryPath() ??
+    (explicitLarkCli && existsSync(explicitLarkCli) ? explicitLarkCli : undefined);
   const dataBaseDir = getDataBaseDir();
   const rawInheritedEnv = {
     ...hostProcessLocalEnv,
@@ -507,7 +432,6 @@ export function buildHostProcessEnv(hostProcessLocalEnv: Record<string, string>)
     [LING_BUILD_COMMIT_ID_ENV]: LING_COMMIT,
     ...(dataBaseDir !== homedir() ? { LING_DATA_BASE_DIR: dataBaseDir } : {}),
     ...(windowsAppInstallDir ? { [LING_WINDOWS_APP_INSTALL_DIR_ENV]: windowsAppInstallDir } : {}),
-    ...(resolvedGlmBinaryPath ? { GLM_BINARY_PATH: resolvedGlmBinaryPath } : {}),
     ...(resolvedLarkCliBinaryPath ? { LING_LARK_CLI_BINARY: resolvedLarkCliBinaryPath } : {}),
   };
 }

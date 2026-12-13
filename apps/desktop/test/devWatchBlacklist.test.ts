@@ -13,7 +13,6 @@ const generatedWatchBlacklist = [
   ".e2e-cache/**",
   ".e2e-artifacts/**",
   ".e2e-home-*/**",
-  "dist-cua-helper/**",
 ];
 const workspaceWatchRoots = [
   "src",
@@ -44,7 +43,7 @@ describe("desktop dev tsup watcher", () => {
   it("黑名单 glob 必须保留在 shell 引号内", () => {
     const script = desktopPackageJson.scripts["dev:runtime"] ?? "";
     expect(script).not.toMatch(
-      /--ignore-watch (?:mock-cdn|bundled-agents|\.e2e|dist-cua-helper)\/\*/u,
+      /--ignore-watch (?:mock-cdn|bundled-agents|\.e2e)\/\*/u,
     );
   });
 });

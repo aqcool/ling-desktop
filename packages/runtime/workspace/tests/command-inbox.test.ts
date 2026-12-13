@@ -282,7 +282,6 @@ describe("CommandInbox 幂等（§6.2/§6.3）", () => {
       payload: {
         ...payload,
         additionalDirectories: ["/project/second"],
-        offPeakToolEnabled: true,
       },
     });
     expect(retry.ack.status).toBe("duplicate");

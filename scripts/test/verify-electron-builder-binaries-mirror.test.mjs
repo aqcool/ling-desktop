@@ -264,10 +264,9 @@ test("未显式配置 mirror 时按内网 deps 推导默认地址", () => {
     }),
     "https://deps.example.test/ling/deps/electron-builder-binaries/",
   );
-  // 闭源树的内网默认机器是 intranet.example.invalid；与 bundle.mjs 的默认镜像同源。
-  assert.equal(
-    resolveVerifyMirror({}),
-    "http://intranet.example.invalid:12345/ling/deps/electron-builder-binaries/",
+  assert.throws(
+    () => resolveVerifyMirror({ INTRANET_MACHINE_HOST: "", LING_DEPS_BASE_URL: "" }),
+    /Configure LING_DEPS_BASE_URL/,
   );
 });
 
@@ -317,7 +316,7 @@ test("CLI --help 输出用法并以 0 退出", async () => {
 });
 
 test("CLI 非法宿主架构以非零退出", async () => {
-  const result = await runCli(["--host-arch", "bogus"]);
+  const result = await runCli(["--host-arch", "bogus", "--mirror", "http://127.0.0.1:1"]);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr + result.stdout, /bogus|架构|asset|darwin/);
 });

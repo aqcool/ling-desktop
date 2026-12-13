@@ -59,6 +59,7 @@ describe("未绑定模型的 Session 历史恢复", () => {
       sessionEntries: vi.fn(async () => []),
       readTodos: vi.fn(async () => []),
       readTarget: vi.fn(async () => null),
+      commitMessageBundle: vi.fn(async () => {}),
       saveMessage: vi.fn(async () => {}),
       savePart: vi.fn(async () => {}),
       saveSessionEntry: vi.fn(async () => {}),

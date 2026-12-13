@@ -17,7 +17,6 @@ describe("desktop product identity", () => {
       productName: "LING Preview",
       linuxExecutableName: "ling-preview",
       linuxPackageName: "ling-preview",
-      cuaHelperInstallVariant: "preview",
     });
   });
 
@@ -72,7 +71,6 @@ describe("desktop product identity", () => {
       productName: "LING",
       linuxExecutableName: "ling",
       linuxPackageName: "ling",
-      cuaHelperInstallVariant: null,
     });
   });
 

@@ -69,6 +69,7 @@ function serialize(
   state: State,
   rows: MessageWithParts[],
   recall?: Recall,
+  prefix?: string,
 ) {
   const entries = manager.getEntries();
   const references = new Map<string, string>();
@@ -88,12 +89,13 @@ function serialize(
     customType: manifest,
     data: snapshot,
   };
-  return lines([manager.getHeader(), ...entries, footer]);
+  const raw = (prefix ?? lines([manager.getHeader(), ...entries])) + lines([footer]);
+  return { raw, digest: hash(raw), prefixLength: prefix?.length };
 }
 
 export class PiHistory {
   private readonly files: PiFiles;
-  private readonly snapshots = new WeakMap<SessionManager, Snapshot>();
+  private readonly snapshots = new WeakMap<SessionManager, Snapshot & { prefix: string }>();
   constructor(
     private db: DatabaseSync,
     private dbPath: string,
@@ -146,9 +148,9 @@ export class PiHistory {
         id: child.id,
         parentSession: parent && child.parentID ? this.path(child.parentID) : undefined,
       });
-      const raw = serialize(manager, state, rows);
+      const candidate = serialize(manager, state, rows);
       // 子会话还没有目录行，候选文件在 SQL 成功前不能成为可读的分支。
-      return this.files.commit(file, raw, (digest, artifacts) => {
+      return this.files.commit(file, candidate, (digest, artifacts) => {
         let attached = false;
         const value = commit(() => {
           this.set(child.id, { ...state, pending: digest, artifacts });
@@ -187,7 +189,9 @@ export class PiHistory {
     if (header?.type !== "session" || header.id !== session.id || header.cwd !== directory)
       throw new Error("Pi session identity mismatch");
     const manager = SessionManager.inMemory(directory, undefined, entries);
-    this.snapshots.set(manager, snapshot);
+    // 原生分支只在 publish 中改变。增量写入直接复用末行索引之前的原始字节。
+    const prefix = raw.slice(0, raw.lastIndexOf("\n", raw.length - 2) + 1);
+    this.snapshots.set(manager, { ...snapshot, prefix });
     return manager;
   }
   private rows(manager: SessionManager, id: SessionId): MessageWithParts[] {
@@ -223,10 +227,17 @@ export class PiHistory {
     commit?: () => void,
     added?: InputHistoryEntry,
   ) {
-    const recall = collectRecall(this.db, id, rows, this.snapshots.get(manager)?.recall, added);
-    const raw = serialize(manager, state, rows, recall);
-    if (!commit && !state.pending && hash(raw) === state.digest) return;
-    await this.files.commit(this.path(id), raw, (digest, artifacts) => {
+    const previous = this.snapshots.get(manager);
+    const recall = collectRecall(this.db, id, rows, previous?.recall, added);
+    const candidate = serialize(
+      manager,
+      state,
+      rows,
+      recall,
+      changed ? previous?.prefix : undefined,
+    );
+    if (!commit && !state.pending && candidate.digest === state.digest) return;
+    await this.files.commit(this.path(id), candidate, (digest, artifacts) => {
       // 事务内不让出连接。账本和文件摘要要么全部确认，要么全部保留。
       this.db.exec("begin immediate");
       try {

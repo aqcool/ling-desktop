@@ -56,7 +56,6 @@ export async function persistUserPrompt(
     intent?: TurnInputIntentMetadata;
     /** 冷恢复所需的执行语义；不能只存在于 live TurnStarted。 */
     executionKind?: TurnExecutionKind;
-    /** 引擎附加文本的起点；同样为冷恢复而存。 */
   },
 ): Promise<void> {
   this.latestConversationMessageId = messageID;
@@ -179,10 +178,11 @@ export async function persistUserPrompt(
     return;
   }
 
-  await this.persistMessage(message, traceContext);
-  for (const part of parts) {
-    await this.persistPart(part, traceContext);
-  }
+  // 逐个写入会重复发布同一个 Pi 文件，还会在崩溃时留下没有正文的消息。
+  await this.sessionStore.commitMessageBundle({
+    sessionID: this.sessionId,
+    messages: [{ info: message, parts }],
+  });
 }
 
 export async function persistSyntheticUserNotice(
@@ -258,24 +258,18 @@ export async function persistSyntheticUserNoticeForSession(
   }
   if (!this.sessionStore) return;
 
-  // 多个 part 同一事务写入：中途失败时不会留下只有前几段的消息，冷恢复读到的段数与 live 相同。
-  if (parts.length > 1 && this.sessionStore.commitMessageBundle) {
-    await this.sessionStore.commitMessageBundle({
-      sessionID: options.sessionId,
-      messages: [{ info, parts }],
-    });
-    this.logger?.debug("Session message bundle persisted", {
-      ...traceContextToLogContext(options.traceContext),
-      event: "session.message_bundle.persisted",
-      messageId: options.messageID,
-      module: "core.runtime",
-      partCount: parts.length,
-      status: "completed",
-    });
-    return;
-  }
-  await this.persistMessage(info, options.traceContext);
-  for (const part of parts) await this.persistPart(part, options.traceContext);
+  await this.sessionStore.commitMessageBundle({
+    sessionID: options.sessionId,
+    messages: [{ info, parts }],
+  });
+  this.logger?.debug("Session message bundle persisted", {
+    ...traceContextToLogContext(options.traceContext),
+    event: "session.message_bundle.persisted",
+    messageId: options.messageID,
+    module: "core.runtime",
+    partCount: parts.length,
+    status: "completed",
+  });
 }
 
 export async function persistAssistantMessage(

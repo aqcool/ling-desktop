@@ -41,6 +41,8 @@ export default defineConfig({
   noExternal: ["@ling/shared", "@ling/rpc", "@ling/services"],
   define: SERVER_CLI_DEFINES,
   external: [
+    // Pi SDK 定义自己的 __filename，内联后和 Server 的 ESM banner 冲突。
+    "@earendil-works/pi-coding-agent",
     "node-pty",
     "@napi-rs/keyring",
     "ssh2",

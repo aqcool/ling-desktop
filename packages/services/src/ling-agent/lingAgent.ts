@@ -31,7 +31,6 @@ import type {
   LingStorageStartupState,
   LingDeliveryKind,
   LingAgentMcpServer,
-  LingBackgroundTurnAttribution,
   TraceId,
   LingSessionCompactResult,
   LingSessionGoalAction,
@@ -92,7 +91,6 @@ import type {
   LingWorkspaceGenerateTextResult,
   LingWorkspaceGenerateTextParams,
   LingWorkspaceHookTrustGrantResult,
-  LingAutomationBotDeliveryTarget,
 } from "@ling/shared";
 import type {
   ClientHello,
@@ -298,7 +296,7 @@ export interface LingAgentGrantWorkspaceHookTrustParams extends LingAgentWorkspa
   hookDeclarationDigest: string;
 }
 
-export interface LingAgentSendPromptParamsBase extends LingAgentSessionTarget {
+export interface LingAgentSendPromptParams extends LingAgentSessionTarget {
   modelSelection?: ModelSelection;
   modelSelectionBasis?: ModelSelection;
   modelExecution?: import("@ling/shared/ling-protocol-v4").CommandPayloadMap["sendText"]["modelExecution"];
@@ -315,12 +313,7 @@ export interface LingAgentSendPromptParamsBase extends LingAgentSessionTarget {
   expectedProviderRevision?: string;
   runtimeProviderHeaders?: Record<string, string>;
   toolDenylist?: string[];
-  /** Bot 来源 turn 的稳定回推地址；只在当前 turn 内供 CronCreate 读取。 */
-  botDeliveryTarget?: LingAutomationBotDeliveryTarget;
 }
-
-export type LingAgentSendPromptParams = LingAgentSendPromptParamsBase &
-  LingBackgroundTurnAttribution;
 
 export interface LingAgentCompactParams extends LingAgentSessionTarget {
   inputId?: string;

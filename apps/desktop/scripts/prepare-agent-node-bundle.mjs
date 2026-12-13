@@ -26,12 +26,10 @@ const browserUseRequiredRuntimePaths = [
   "skills/control-browser/SKILL.md",
   "skills/web-gui-tester/SKILL.md",
 ];
-// 文档插件（documents / pdf / presentations / spreadsheets）的查看面板由共享包
 const officialPluginPackages = [
   {
     packageName: "@ling/browser-use-plugin",
     relativePath: "plugins/browser",
-    requiresRuntime: true,
     requiredRuntimePaths: browserUseRequiredRuntimePaths,
     runtimeBuildScript: "scripts/build.mjs",
     stagedPath: "packages/browser-use-plugin",
@@ -39,7 +37,6 @@ const officialPluginPackages = [
   {
     packageName: "@ling/node-repl-host",
     relativePath: "plugins/node-repl-host",
-    requiresRuntime: true,
     requiredRuntimePaths: ["dist/mcp/server.js"],
     runtimeBuildScript: "scripts/build.mjs",
     stagedPath: "packages/node-repl-host",
@@ -75,7 +72,6 @@ function shouldCopyOfficialPluginAsset(sourcePath) {
 // 开发、E2E、安装包使用同一份清单。插件脚本直接打包 TS 源码，无需 CLI 声明或预编译产物。
 function buildOfficialPluginRuntimes() {
   for (const plugin of officialPluginPackages) {
-    if (!plugin.requiresRuntime) continue;
     runCommand(process.execPath, [plugin.runtimeBuildScript], {
       cwd: resolve(repoRoot, plugin.relativePath),
     });
@@ -134,25 +130,23 @@ async function stageBundledNpmRuntime() {
 }
 
 buildOfficialPluginRuntimes();
-if (!process.argv.includes("--plugins-only")) {
-  // 清理旧入口和旧平台产物，避免打包或开发环境拾取上一版 CLI。
-  rmSync(glmDir, { recursive: true, force: true });
-  mkdirSync(glmDir, { recursive: true });
-  await buildPiWorker({ outfile: resolve(glmDir, entry) });
-  await stageBuiltinProviderConfig({ directory: resolve(glmDir, "provider") });
-  await stageCredentialKeyring({
-    sourceRoot: resolve(repoRoot, "packages/shared"),
-    targetRoot: glmDir,
-    platformKey,
-  });
-  stageOfficialPlugins();
-  if (!process.argv.includes("--dev")) await stageBundledNpmRuntime();
-  const meta = {
-    runtime: "electron-node",
-    entry,
-    platform: platformKey,
-    source: "packages/runtime/workspace/src/desktop.ts",
-  };
-  await writeFile(resolve(glmDir, ".node-bundle-meta.json"), JSON.stringify(meta, null, 2) + "\n");
-  console.log("[prepare:agent-bundle] Pi ready", resolve(glmDir, entry));
-}
+// 清理旧入口和旧平台产物，避免打包或开发环境拾取上一版 CLI。
+rmSync(glmDir, { recursive: true, force: true });
+mkdirSync(glmDir, { recursive: true });
+await buildPiWorker({ outfile: resolve(glmDir, entry) });
+await stageBuiltinProviderConfig({ directory: resolve(glmDir, "provider") });
+await stageCredentialKeyring({
+  sourceRoot: resolve(repoRoot, "packages/shared"),
+  targetRoot: glmDir,
+  platformKey,
+});
+stageOfficialPlugins();
+if (!process.argv.includes("--dev")) await stageBundledNpmRuntime();
+const meta = {
+  runtime: "electron-node",
+  entry,
+  platform: platformKey,
+  source: "packages/runtime/workspace/src/desktop.ts",
+};
+await writeFile(resolve(glmDir, ".node-bundle-meta.json"), JSON.stringify(meta, null, 2) + "\n");
+console.log("[prepare:agent-bundle] Pi ready", resolve(glmDir, entry));

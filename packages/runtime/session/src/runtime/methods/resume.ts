@@ -1,5 +1,9 @@
 import { restorePermissionGrantMarker } from "../helpers/permission-grant-resume.js";
-import { executionStateSchema, resolveExecutionState } from "@ling/shared";
+import {
+  executionStateSchema,
+  resolveExecutionState,
+  parseRemoteWorkspaceIdentity,
+} from "@ling/shared";
 import { SESSION_ENTRY_EXECUTION_STATE } from "@ling/contracts";
 import {
   CoreErrorType,
@@ -28,7 +32,6 @@ import type { ResumeSessionOptions, ResumeSessionResult } from "../types.js";
 import type { SessionContext } from "../internal.js";
 import { resetProjectMemoryRecall } from "../helpers/project-memory-recall.js";
 
-import { repairPersistedRemoteSessionPaths } from "../helpers/persisted-remote-session-path-repair.js";
 import {
   restoreWorkspaceCheckpointEntries,
   restoreWorkspaceFileRewindEntries,
@@ -38,6 +41,34 @@ import { loadPromptSnapshot } from "../helpers/prompt-snapshot.js";
 import { collectPreviousRuntimeAgentInterruptions } from "./background-notifications.js";
 import { isSubagentDispatchToolName } from "../../tool/compat.js";
 import { createTotalTokensBudgetState } from "../helpers/total-tokens-budget.js";
+
+export const REMOTE_SESSION_PATH_CORRUPTION_REASON = "remote_session_workspace_path_corrupted";
+
+// 只修正索引里的目录会让 Pi 文件头的 cwd 与会话分离。必须在物化前拒绝污染路径。
+export function assertRemoteSessionPaths(session: SessionInfo): void {
+  const workspaceIdentity = session.workspaceID?.trim();
+  if (!workspaceIdentity?.startsWith("remote:")) return;
+  if (
+    !parseRemoteWorkspaceIdentity(workspaceIdentity) ||
+    session.directory.includes(workspaceIdentity) ||
+    session.path?.includes(workspaceIdentity)
+  ) {
+    throw createCoreError(
+      CoreErrorType.SessionCorrupted,
+      "Invalid remote session identity or workspace path",
+      {
+        context: {
+          reason: REMOTE_SESSION_PATH_CORRUPTION_REASON,
+          sessionId: session.id,
+          workspaceIdentity,
+          directory: session.directory,
+          path: session.path,
+        },
+        recoverable: true,
+      },
+    );
+  }
+}
 
 export async function resumeFromStore(
   this: SessionContext,
@@ -52,26 +83,16 @@ export async function resumeFromStore(
   }
 
   const traceContext = options?.traceContext ?? this.rootTraceContext;
-  const persistedSession = await this.sessionStore.getSession(this.sessionId);
+  const session = await this.sessionStore.getSession(this.sessionId);
   // 删除 = CLI 软删除（time_deleted）。归档已归 Host 组织态，CLI 不再有归档列；
   // 旧的 time.archived 判断永远为 false，这里改为拒绝恢复已软删除的会话。
-  if (!persistedSession || persistedSession.time.deleted !== undefined) {
+  if (!session || session.time.deleted !== undefined) {
     throw createCoreError(CoreErrorType.SessionNotFound, `Session not found: ${this.sessionId}`, {
       context: { sessionId: this.sessionId },
       recoverable: true,
     });
   }
-  const session = await repairPersistedRemoteSessionPaths(this.sessionStore, persistedSession, {
-    onPersistenceFailure: (error) => {
-      this.logger?.warn("Session path repair persistence failed; using in-memory repair", {
-        ...traceContextToLogContext(traceContext),
-        errorMessage: error instanceof Error ? error.message : String(error),
-        event: "session.path_repair.persist_failed",
-        module: "core.runtime",
-        sessionId: this.sessionId,
-      });
-    },
-  });
+  assertRemoteSessionPaths(session);
 
   const messages =
     options?.persistedMessages ??

@@ -50,6 +50,7 @@ import {
 import { randomUUID } from "node:crypto";
 import type { UtilityProcess as ElectronUtilityProcess } from "electron";
 import { spawn } from "node:child_process";
+import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { homedir } from "node:os";
 import {
@@ -78,6 +79,7 @@ import {
   LING_VERSION,
   resolveLingEndpointOrigin,
   type UpdateStatePayload,
+  DESKTOP_PI_BUNDLE,
   HostMessageTypes,
   InternalChannels,
 } from "@ling/shared";
@@ -148,7 +150,6 @@ import {
   listAvailableDockerContainers,
   listAvailableWSLDistros,
   loadHostProcessEnvFromLocalFiles,
-  resolveBundledGlmBinaryPath,
   resolveRemoteAssetDirs,
   resolveLingEndpointEnvBaseOrigin,
   defaultLingDataBaseDir,
@@ -996,7 +997,7 @@ async function prepareAppQuit(reason: string, kind: AppShutdownKind = "normal"):
     })
     .finally(() => {
       // before-quit 是同步事件。只发 Dispose 就继续退出 main 的话，
-      // host 还没等到 agent 进程树的 SIGTERM/SIGKILL 兜底完成就被带走，ling-cli 会被 init 接管成残留进程。
+      // host 还没等到 agent 进程树的 SIGTERM/SIGKILL 兜底完成就被带走，Pi 会被 init 接管成残留进程。
       // 这里先拦截第一次退出，等待 host 清理完成后再放行第二次 app.quit。
       hasPreparedAppQuit = true;
       appQuitPreparationInFlight = null;
@@ -1136,28 +1137,22 @@ function logWindowsPackagedResourceWritableProbe(stage: string) {
   }
 }
 
-function logWindowsBundledRuntimeIntegrityDiagnostic() {
+async function logWindowsBundledRuntimeIntegrityDiagnostic() {
   if (process.platform !== "win32" || !app.isPackaged) {
     return;
   }
 
-  const binaryPaths = {
-    glm: resolveBundledGlmBinaryPath(),
-  };
-  const missingProviders = Object.entries(binaryPaths)
-    .filter(([, binaryPath]) => !binaryPath)
-    .map(([provider]) => provider);
-  if (missingProviders.length === 0) {
-    return;
+  // Windows 客户端随包发布 Pi 脚本，探测已删除的原生程序会把正常安装误报为损坏。
+  const entry = join(process.resourcesPath, ...DESKTOP_PI_BUNDLE);
+  try {
+    await access(entry);
+  } catch (error) {
+    logger.warn(
+      `[startup] Cannot access bundled Pi entry ${entry}: ${String(error)} resources=${JSON.stringify(
+        snapshotWindowsPackagedResources(process.resourcesPath),
+      )}`,
+    );
   }
-
-  // bundled runtime 缺失不一定影响用户当前 provider，启动阶段只静默落日志。
-  // 这样既能在下次用户日志里确认安装资源是否已损坏，也不会因为未使用的 provider 缺失打断启动。
-  logger.warn(
-    `[startup] Windows bundled runtime missing providers: ${missingProviders.join(", ")} resources=${JSON.stringify(
-      snapshotWindowsPackagedResources(process.resourcesPath),
-    )}`,
-  );
 }
 
 async function prepareWindowsProcessesForUpdateInstall() {
@@ -1972,7 +1967,7 @@ app.whenReady().then(async () => {
   }
 
   await hydratePendingPostUpdateReleaseNotes(mainSettingService);
-  logWindowsBundledRuntimeIntegrityDiagnostic();
+  void logWindowsBundledRuntimeIntegrityDiagnostic();
 
   // 启动自动更新检查（后台执行，不阻塞主界面）
   // Preview 身份无论连接哪个后端都不自动更新：stable feed 上只分发正式 Ling 安装包，

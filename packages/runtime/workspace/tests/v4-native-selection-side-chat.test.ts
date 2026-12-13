@@ -66,13 +66,9 @@ describe("v4 native selection side chat", () => {
     const createSelectionSideSession = vi.fn().mockResolvedValue({ sessionId: "child-1" });
     const admitInputCommand = vi.fn(async () => null);
     vi.mocked(startPromptTurn).mockResolvedValue({
-      turnStarted: Promise.resolve(),
-      admission: {
-        completion: Promise.resolve({}),
-        kind: "started_turn",
-        turnId: "turn-1",
-      },
-      messageId: "message-1",
+      completion: Promise.resolve({}),
+      kind: "started_turn",
+      turnId: "turn-1",
     });
     const host: V4CommandCoreHost = {
       createSelectionSideSession,
@@ -112,7 +108,6 @@ describe("v4 native selection side chat", () => {
       input: {
         delivery: "startNow",
         inputId: "cmd-createSelectionSideSession",
-        messageId: "message-1",
       },
     });
   });
@@ -124,13 +119,9 @@ describe("v4 native selection side chat", () => {
     const createSelectionSideSession = vi.fn().mockResolvedValue({ sessionId: "child-1" });
     const admitInputCommand = vi.fn(async () => null);
     vi.mocked(startPromptTurn).mockResolvedValue({
-      turnStarted: Promise.resolve(),
-      admission: {
-        completion: Promise.resolve({}),
-        kind: "started_turn",
-        turnId: "turn-1",
-      },
-      messageId: "message-1",
+      completion: Promise.resolve({}),
+      kind: "started_turn",
+      turnId: "turn-1",
     });
     const host: V4CommandCoreHost = {
       createSelectionSideSession,
@@ -198,7 +189,6 @@ describe("v4 native selection side chat", () => {
       input: {
         delivery: "startNow",
         inputId: "cmd-createSelectionSideSession",
-        messageId: "message-1",
       },
     });
   });

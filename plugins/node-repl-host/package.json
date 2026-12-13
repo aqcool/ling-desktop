@@ -1,14 +1,12 @@
 {
   "name": "@ling/node-repl-host",
-  "private": true,
   "version": "0.7.1",
-  "description": "Shared node_repl MCP host. Owns the JS execution surface and the domain bridges (Browser Use, Computer Use) that ride on it; the official plugins contribute only their own skills, docs and runtime assets.",
+  "private": true,
+  "description": "Node.js execution host for the Browser Use plugin.",
   "type": "module",
   "exports": {
     ".": "./src/server.ts",
-    "./cua-bridge": "./src/cua-bridge.ts",
     "./browser-bridge": "./src/browser-bridge.ts",
-    "./cua-broker": "./src/cua-broker.ts",
     "./result": "./src/result.ts",
     "./tool-contract": "./src/tool-contract.ts",
     "./runtime-bridge": "./src/runtime-bridge.ts"
@@ -16,14 +14,14 @@
   "scripts": {
     "build": "tsc && node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run test",
+    "test": "vitest run --config ../../packages/runtime/vitest.config.ts test",
     "lint": "oxlint src --no-ignore"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.0.0",
     "@ling/contracts": "workspace:*",
     "@ling/session-runtime": "workspace:*",
     "@ling/shared": "workspace:*",
+    "@modelcontextprotocol/server": "2.0.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

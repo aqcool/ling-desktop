@@ -36,7 +36,6 @@ import {
   supportsPluginDiscoveryUi,
   supportsPluginExtensionSummary,
   ensureGenUiContextSupport,
-  supportsHighspeedCardOwner,
 } from "./independentPlanSupport.js";
 import { supportsResidentRowsRange } from "./resident-rows-range/contract.js";
 import {
@@ -157,7 +156,6 @@ import type {
   AccountRequestAuthMaterial,
   IAccountRequestAuthService,
 } from "#src/model-provider/accountRequestAuthService.js";
-import { mergeAutomationMutationToolDenylist } from "#src/ling-agent/automationToolPolicy.js";
 import { LING_AGENT_RUNTIME_UNAVAILABLE_CODE } from "./lingAgent.js";
 import { createContextCompositionClient } from "#src/ling-agent/contextCompositionClient.js";
 import {
@@ -370,55 +368,6 @@ interface PendingSessionRuntimePreferencesRequest extends PendingPermissionReque
   workspaceKey: string;
 }
 
-type SessionCreateCompatField =
-  | "persistence"
-  | "thoughtLevel"
-  | "mcpServers"
-  | "toolAllowlist"
-  | "toolDenylist"
-  | "offPeakToolEnabled";
-type SessionResumeCompatField =
-  | "thoughtLevel"
-  | "mcpServers"
-  | "toolAllowlist"
-  | "toolDenylist"
-  | "offPeakToolEnabled";
-type SessionSendCompatField =
-  | "browserAmbientContext"
-  | "automationId"
-  | "offPeakTaskId"
-  | "offPeakRunType"
-  | "botDeliveryTarget"
-  | "toolDenylist";
-
-const SESSION_CREATE_OPTIONAL_COMPAT_FIELDS = new Set<SessionCreateCompatField>([
-  "persistence",
-  "thoughtLevel",
-  "mcpServers",
-  // CUA 工具隔离新增：buildSessionCreateParams 会带 toolAllowlist/toolDenylist。若旧 app-server
-  // 的 .strict() schema 不认，需可降级重试而不是整个 createSession 硬失败。
-  "toolAllowlist",
-  "toolDenylist",
-  // Off-Peak 工具面 flag 同为可降级字段；旧 app-server 不认时省略重试（工具随之不注册，fail-closed）。
-  "offPeakToolEnabled",
-  // 灰度 mode（launch.md「On demand: activation」）：只认布尔的 CLI 省略它后按 alwaysOn 行事。
-]);
-const SESSION_RESUME_OPTIONAL_COMPAT_FIELDS = new Set<SessionResumeCompatField>([
-  "thoughtLevel",
-  "mcpServers",
-  // 冷恢复也带工具面约束；旧 app-server 不认时降级重试而不是硬失败（与 create 一致）。
-  "toolAllowlist",
-  "toolDenylist",
-  "offPeakToolEnabled",
-]);
-const SESSION_SEND_OPTIONAL_COMPAT_FIELDS = new Set<SessionSendCompatField>([
-  "browserAmbientContext",
-  "automationId",
-  "offPeakTaskId",
-  "offPeakRunType",
-  "botDeliveryTarget",
-  "toolDenylist",
-]);
 // onDynamicSessionEvent 建立上游订阅时若 getClient / sessionSubscribe 瞬时失败
 // （agent 进程刚启动、runtime 抛 "Session is not active" 竞态、transport 抖动），
 // 直接 .catch(() => {}) 静默吞掉且不重试的话，调用方（含 syncer shadow 订阅）会把
@@ -432,12 +381,9 @@ function isClosedStdioTransportError(error: unknown): boolean {
   return error instanceof Error && error.message === "Ling agent stdio transport is closed";
 }
 
-interface SessionEventSequenceState {
-  assignedSeqByEventId: Map<string, number>;
-  assignedSeqEventIds: string[];
+interface SessionEventDedupState {
   liveEventIds: Set<string>;
   liveEventIdOrder: string[];
-  lastAssignedSeq: number;
 }
 
 function isProtocolMethodNotFoundError(error: unknown): boolean {
@@ -560,51 +506,6 @@ function getUnrecognizedTopLevelKeys(error: unknown): string[] {
   return [...keys];
 }
 
-function getSessionCreateCompatFields(error: unknown): SessionCreateCompatField[] {
-  const keys = getUnrecognizedTopLevelKeys(error);
-  if (keys.length === 0) {
-    return [];
-  }
-  if (
-    !keys.every((key): key is SessionCreateCompatField =>
-      SESSION_CREATE_OPTIONAL_COMPAT_FIELDS.has(key as SessionCreateCompatField),
-    )
-  ) {
-    return [];
-  }
-  return keys;
-}
-
-function getSessionResumeCompatFields(error: unknown): SessionResumeCompatField[] {
-  const keys = getUnrecognizedTopLevelKeys(error);
-  if (keys.length === 0) {
-    return [];
-  }
-  if (
-    !keys.every((key): key is SessionResumeCompatField =>
-      SESSION_RESUME_OPTIONAL_COMPAT_FIELDS.has(key as SessionResumeCompatField),
-    )
-  ) {
-    return [];
-  }
-  return keys;
-}
-
-function getSessionSendCompatFields(error: unknown): SessionSendCompatField[] {
-  const keys = getUnrecognizedTopLevelKeys(error);
-  if (keys.length === 0) {
-    return [];
-  }
-  if (
-    !keys.every((key): key is SessionSendCompatField =>
-      SESSION_SEND_OPTIONAL_COMPAT_FIELDS.has(key as SessionSendCompatField),
-    )
-  ) {
-    return [];
-  }
-  return keys;
-}
-
 function isProtocolRequestTimeout(error: unknown, method: string): boolean {
   if (error instanceof LingProtocolRequestTimeoutError) {
     return error.method === method;
@@ -620,137 +521,47 @@ function assertV4AttachmentNdjsonEnvelope(method: string, params: unknown): void
   }
 }
 
-function buildSessionCreateParams(
-  params: LingAgentCreateSessionParams & {
-    offPeakToolEnabled?: boolean;
-  },
-  omittedFields: ReadonlySet<SessionCreateCompatField> = new Set(),
+// 冷恢复可能重建运行时，必须与创建时传递相同的 MCP 和工具权限。
+function buildSessionRuntimeParams(
+  params: LingAgentResumeSessionParams | LingAgentCreateSessionParams,
 ) {
-  // 工作区来源是权限边界，旧 Agent 不支持时不能省略后自动执行本地配置。
-  if (
-    omittedFields.has("mcpServers") &&
-    params.mcpServers?.some((server) => server.scope === "workspace")
-  ) {
-    throw new Error("workspace_mcp_trust_unavailable");
-  }
   return {
     sessionId: params.sessionId,
     additionalDirectories: params.additionalDirectories,
     workspace: buildWorkspaceRef(params),
+    thoughtLevel: params.thoughtLevel,
+    mcpServers: params.mcpServers,
+    toolAllowlist: params.toolAllowlist,
+    toolDenylist: params.toolDenylist,
+  };
+}
+
+function buildSessionCreateParams(params: LingAgentCreateSessionParams) {
+  return {
+    ...buildSessionRuntimeParams(params),
     parentSessionId: params.parentSessionId,
     mode: params.mode,
     model: params.model,
-    ...(params.persistence !== undefined && !omittedFields.has("persistence")
-      ? { persistence: params.persistence }
-      : {}),
-    ...(params.thoughtLevel !== undefined && !omittedFields.has("thoughtLevel")
-      ? { thoughtLevel: params.thoughtLevel }
-      : {}),
-    ...(params.titleGenerationEnabled !== undefined
-      ? { titleGenerationEnabled: params.titleGenerationEnabled }
-      : {}),
-    // desktop-continuous 首发/恢复走 session service，不经过 legacy task adapter。
-    // 之前这里没有把 UI 已解析的 MCP 带进 strict protocol params，runtimeConfig 只能看到空 MCP。
-    // MCP 是 runtime 启动期配置，必须在 create/resume 请求边界显式传递，后续 sendPrompt 无法补上。
-    ...(params.mcpServers !== undefined && !omittedFields.has("mcpServers")
-      ? { mcpServers: params.mcpServers }
-      : {}),
-    // CUA 工具隔离字段是可降级的：旧 app-server 的 .strict() schema 若不认，兼容重试会把它们放进
-    // omittedFields 省略后重试（而不是硬失败）。故这里必须同样受 omittedFields 门控。
-    ...(params.toolAllowlist !== undefined && !omittedFields.has("toolAllowlist")
-      ? { toolAllowlist: params.toolAllowlist }
-      : {}),
-    ...(params.toolDenylist !== undefined && !omittedFields.has("toolDenylist")
-      ? { toolDenylist: params.toolDenylist }
-      : {}),
-    // importedHistory 是导入历史的完整性边界，不能像 thoughtLevel/persistence
-    // 那样在旧协议兼容重试里省略，否则会创建一个可切模型但没有历史内容的空 session。
-    ...(params.importedHistory !== undefined ? { importedHistory: params.importedHistory } : {}),
-    // 只在灰度命中时下发 true（缺省不发字段）；旧 CLI strict schema 不认时经 compat 省略。
-    ...(params.offPeakToolEnabled === true && !omittedFields.has("offPeakToolEnabled")
-      ? { offPeakToolEnabled: true }
-      : {}),
+    persistence: params.persistence,
+    titleGenerationEnabled: params.titleGenerationEnabled,
+    importedHistory: params.importedHistory,
   };
 }
 
-/**
- * 灰度 mode 与布尔同行（launch.md「On demand: activation」）：只在开启时写，且只在布尔也在写时
- * 写——mode 单独出现对 CLI 没有意义。旧 CLI strict schema 不认时经 compat 省略，按 alwaysOn 行事。
- */
-
-function buildSessionResumeParams(
-  params: LingAgentResumeSessionParams & {
-    offPeakToolEnabled?: boolean;
-  },
-  omittedFields: ReadonlySet<SessionResumeCompatField> = new Set(),
-) {
-  // 工作区来源是权限边界，旧 Agent 不支持时不能省略后自动执行本地配置。
-  if (
-    omittedFields.has("mcpServers") &&
-    params.mcpServers?.some((server) => server.scope === "workspace")
-  ) {
-    throw new Error("workspace_mcp_trust_unavailable");
-  }
+function buildSessionSendParams(params: LingAgentSendPromptParams) {
   return {
     sessionId: params.sessionId,
-    additionalDirectories: params.additionalDirectories,
-    workspace: buildWorkspaceRef(params),
-    ...(params.thoughtLevel !== undefined && !omittedFields.has("thoughtLevel")
-      ? { thoughtLevel: params.thoughtLevel }
-      : {}),
-    // 冷恢复 session 时 app-server 可能重新创建 runtime；MCP 同样需要随 resume 请求下发。
-    ...(params.mcpServers !== undefined && !omittedFields.has("mcpServers")
-      ? { mcpServers: params.mcpServers }
-      : {}),
-    // 工具面约束必须和 create 路径一致随 resume 下发，否则冷恢复重建 runtime 后会丢失 allow/deny
-    // 隔离（CUA 会话会重新可见 Bash 等被禁工具）。旧 app-server 不认时经 omittedFields 降级。
-    ...(params.toolAllowlist !== undefined && !omittedFields.has("toolAllowlist")
-      ? { toolAllowlist: params.toolAllowlist }
-      : {}),
-    ...(params.toolDenylist !== undefined && !omittedFields.has("toolDenylist")
-      ? { toolDenylist: params.toolDenylist }
-      : {}),
-    // resume 不带该 flag 会让冷恢复丢 Off-Peak 工具面（与 toolAllowlist 同因）。
-    ...(params.offPeakToolEnabled === true && !omittedFields.has("offPeakToolEnabled")
-      ? { offPeakToolEnabled: true }
-      : {}),
-  };
-}
-
-function buildSessionSendParams(
-  params: LingAgentSendPromptParams,
-  omittedFields: ReadonlySet<SessionSendCompatField> = new Set(),
-) {
-  return {
-    sessionId: params.sessionId,
-    // 执行身份/约束不是可忽略的兼容字段；旧 Worker 不支持时必须失败，不能静默剥掉。
-    ...(params.modelSelection ? { modelSelection: params.modelSelection } : {}),
-    ...(params.modelSelectionBasis ? { modelSelectionBasis: params.modelSelectionBasis } : {}),
-    ...(params.modelExecution ? { modelExecution: params.modelExecution } : {}),
+    modelSelection: params.modelSelection,
+    modelSelectionBasis: params.modelSelectionBasis,
+    modelExecution: params.modelExecution,
     inputId: params.inputId,
     queryId: params.queryId,
     content: params.content,
     attachments: params.attachments,
-    ...(params.browserAmbientContext !== undefined && !omittedFields.has("browserAmbientContext")
-      ? { browserAmbientContext: params.browserAmbientContext }
-      : {}),
+    browserAmbientContext: params.browserAmbientContext,
     expectedRevision: params.expectedRevision,
     expectedProviderRevision: params.expectedProviderRevision,
-    ...(params.automationId !== undefined && !omittedFields.has("automationId")
-      ? { automationId: params.automationId }
-      : {}),
-    ...(params.offPeakTaskId !== undefined && !omittedFields.has("offPeakTaskId")
-      ? { offPeakTaskId: params.offPeakTaskId }
-      : {}),
-    ...(params.offPeakRunType !== undefined && !omittedFields.has("offPeakRunType")
-      ? { offPeakRunType: params.offPeakRunType }
-      : {}),
-    ...(params.botDeliveryTarget !== undefined && !omittedFields.has("botDeliveryTarget")
-      ? { botDeliveryTarget: params.botDeliveryTarget }
-      : {}),
-    ...(params.toolDenylist !== undefined && !omittedFields.has("toolDenylist")
-      ? { toolDenylist: params.toolDenylist }
-      : {}),
+    toolDenylist: params.toolDenylist,
   };
 }
 
@@ -1066,25 +877,6 @@ interface CreateLingAgentServiceBaseOptions extends Omit<
   credentialCipherProvider?: CredentialCipher;
 }
 
-export const OFF_PEAK_INTERNAL_ERROR_MESSAGE = "Internal off-peak service error";
-
-/**
- * offPeak/create、offPeak/list 的兜底 catch 不得把跨层异常文本（SQLite/文件路径/
- * 上游响应片段）原样回传协议——它会进入 CLI 日志与模型可见错误。原始错误只进服务端日志，
- * 对外固定稳定错误码 + 通用文案；业务失败分类仍走 respond({ok:false}) 不经此处。
- */
-
-/** D49-8/SG-02：只有灰度有效开启且白名单非空才算"可创建"；其余一律视为关闭（空数组）。 */
-
-/**
- * model 解析：省略 → 白名单末位（服务端顺序末位≈最新最强）；显式 → trim + 大小写不敏感匹配，
- * 命中返回白名单原写法，未命中返回 null（调用方回 model_not_allowed）。
- */
-
-/**
- * 新工具任务复用公共最高档补全；旧 metadata/型号特判会偏离 values 的语义顺序。
- * 显式档位留给 createTask 的现有校验，不在入口擅自换档。
- */
 function isHostWorktreeCommand(params: LingAgentConversationCommandParams): boolean {
   return (params as { [HOST_WORKTREE_COMMAND]?: unknown })[HOST_WORKTREE_COMMAND] === true;
 }
@@ -1212,7 +1004,7 @@ export function createLingAgentService(
   const v4RouteRuntimeRestartDisposable = processManager.onRuntimeRestarted(({ workspaceKey }) => {
     clearV4SubscriptionRoutes(workspaceKey);
   });
-  const sessionEventSequenceStates = new Map<string, SessionEventSequenceState>();
+  const sessionEventDedupStates = new Map<string, SessionEventDedupState>();
   const wiredClients = new WeakSet<LingProtocolClient>();
   const clientWorkspaces = new WeakMap<LingProtocolClient, Map<string, LingAgentWorkspaceTarget>>();
   const clientSessions = new WeakMap<LingProtocolClient, Map<string, string>>();
@@ -1311,7 +1103,7 @@ export function createLingAgentService(
   // 内存诊断计数器：只读各 per-session 镜像表的 size。
   const memoryDiagnostics = registerMemoryDiagnosticsProvider("agent", () => ({
     sessionEmitters: sessionEmitters.size,
-    seqStates: sessionEventSequenceStates.size,
+    seqStates: sessionEventDedupStates.size,
     pendingPermissions: pendingPermissions.size,
     pendingUserInputs: pendingUserInputs.size,
   }));
@@ -1774,21 +1566,16 @@ export function createLingAgentService(
           },
           lingWorkspaceUpdateInteractionPreferencesResultSchema,
         );
-        try {
-          await params.client.request(
-            lingProtocolMethods.workspaceUpdateModelIoPreferences,
-            {
-              workspace: buildWorkspaceRef(params.workspace),
-              preferences: {
-                fullRetentionEnabled: params.preferences.modelIoFullRetentionEnabled === true,
-              },
+        await params.client.request(
+          lingProtocolMethods.workspaceUpdateModelIoPreferences,
+          {
+            workspace: buildWorkspaceRef(params.workspace),
+            preferences: {
+              fullRetentionEnabled: params.preferences.modelIoFullRetentionEnabled === true,
             },
-            lingWorkspaceUpdateModelIoPreferencesResultSchema,
-          );
-        } catch (error) {
-          // 新 Host 兼容尚未升级的 CLI：只有 method-not-found 可降级，其他同步失败仍需上抛。
-          if (!isProtocolMethodNotFoundError(error)) throw error;
-        }
+          },
+          lingWorkspaceUpdateModelIoPreferencesResultSchema,
+        );
       });
     interactionPreferenceSyncByClient.set(params.client, current);
     void current.then(
@@ -2090,72 +1877,38 @@ export function createLingAgentService(
     }
   }
 
-  function getSessionEventSequenceState(
+  function getSessionEventDedupState(
     workspace: LingAgentWorkspaceTarget,
     sessionId: string,
-  ): SessionEventSequenceState {
+  ): SessionEventDedupState {
     const key = sessionEventKey({ ...workspace, sessionId });
-    const existing = sessionEventSequenceStates.get(key);
+    const existing = sessionEventDedupStates.get(key);
     if (existing) {
       return existing;
     }
-    const created: SessionEventSequenceState = {
-      assignedSeqByEventId: new Map<string, number>(),
-      assignedSeqEventIds: [],
+    const created: SessionEventDedupState = {
       liveEventIds: new Set<string>(),
       liveEventIdOrder: [],
-      lastAssignedSeq: 0,
     };
-    sessionEventSequenceStates.set(key, created);
+    sessionEventDedupStates.set(key, created);
     return created;
-  }
-
-  function normalizeSessionEventSeq(
-    workspace: LingAgentWorkspaceTarget,
-    event: LingSessionEvent,
-  ): LingSessionEvent {
-    const state = getSessionEventSequenceState(workspace, event.sessionId);
-    if (event.seq > 0) {
-      state.lastAssignedSeq = Math.max(state.lastAssignedSeq, event.seq);
-      return event;
-    }
-
-    const assignedSeq = state.assignedSeqByEventId.get(event.eventId);
-    if (assignedSeq !== undefined) {
-      return { ...event, seq: assignedSeq };
-    }
-
-    const nextSeq = state.lastAssignedSeq + 1;
-    state.lastAssignedSeq = nextSeq;
-    state.assignedSeqByEventId.set(event.eventId, nextSeq);
-    state.assignedSeqEventIds.push(event.eventId);
-    while (state.assignedSeqEventIds.length > MAX_TRACKED_SESSION_EVENT_IDS) {
-      const removed = state.assignedSeqEventIds.shift();
-      if (removed) {
-        state.assignedSeqByEventId.delete(removed);
-      }
-    }
-    // 旧 agent live sink 会把 createSessionEvent 默认 seq=0 直接发给 app，
-    // 而 replay/read 走 event store 后才补号。这里只做旧版本兼容；新 runtime 的顺序事实源仍是 event store。
-    return { ...event, seq: nextSeq };
   }
 
   function shouldDeliverLiveSessionEvent(
     workspace: LingAgentWorkspaceTarget,
     event: LingSessionEvent,
   ): boolean {
-    const state = getSessionEventSequenceState(workspace, event.sessionId);
+    const state = getSessionEventDedupState(workspace, event.sessionId);
     return rememberBoundedEventId(state.liveEventIds, state.liveEventIdOrder, event.eventId);
   }
 
   function handleSessionEvent(workspace: LingAgentWorkspaceTarget, event: LingSessionEvent): void {
-    const normalizedEvent = normalizeSessionEventSeq(workspace, event);
-    if (!shouldDeliverLiveSessionEvent(workspace, normalizedEvent)) {
+    if (!shouldDeliverLiveSessionEvent(workspace, event)) {
       return;
     }
-    emitSessionEvent(workspace, normalizedEvent.sessionId, {
+    emitSessionEvent(workspace, event.sessionId, {
       type: "session.event",
-      event: normalizedEvent,
+      event,
     });
   }
 
@@ -3174,38 +2927,33 @@ export function createLingAgentService(
     })();
     // 复用启动屏障：回调与元数据只在双方确认能力后携带目录来源，旧 Host 不收新字段。
     const directorySourceReady = (async () => {
-      try {
-        const capabilities = await client.request(
-          lingProtocolMethods.runtimeCapabilities,
-          {
-            hostCapabilities: {
-              sessionDirectorySource: Boolean(options?.resolveSessionDirectories),
-            },
+      const capabilities = await client.request(
+        lingProtocolMethods.runtimeCapabilities,
+        {
+          hostCapabilities: {
+            sessionDirectorySource: Boolean(options?.resolveSessionDirectories),
           },
+        },
+        lingRuntimeCapabilitiesSchema,
+      );
+      // worktree 任务只在 CLI 声明该能力时启用：旧 CLI 会静默丢弃 cwd / targetCwd，
+      // 把会话建在 workspace 目录（docs/git/worktree.md §9.3），所以 Host 不能盲发。
+      if (capabilities.worktreeCwd === true) worktreeCwdClients.add(client);
+      // 扩展来源只发给声明该能力的 CLI：旧 CLI 对 sendText 整条拒绝，对 createSession.firstInput
+      // 静默剥掉来源，消息会被当成用户亲自输入。
+      if (capabilities.extensionInputSource === true) extensionInputSourceClients.add(client);
+      // 旧 CLI 会静默剥掉引用上的 comment / agent：用户看到批注而模型收不到，入口只对声明者开放。
+      if (capabilities.conversationQuoteComment === true) {
+        conversationQuoteCommentClients.add(client);
+      }
+      if (capabilities.sessionWorkspaceRouting) {
+        await client.request(
+          lingProtocolMethods.runtimeCapabilities,
+          { hostCapabilities: { sessionWorkspaceRouting: true } },
           lingRuntimeCapabilitiesSchema,
         );
-        // worktree 任务只在 CLI 声明该能力时启用：旧 CLI 会静默丢弃 cwd / targetCwd，
-        // 把会话建在 workspace 目录（docs/git/worktree.md §9.3），所以 Host 不能盲发。
-        if (capabilities.worktreeCwd === true) worktreeCwdClients.add(client);
-        // 扩展来源只发给声明该能力的 CLI：旧 CLI 对 sendText 整条拒绝，对 createSession.firstInput
-        // 静默剥掉来源，消息会被当成用户亲自输入。
-        if (capabilities.extensionInputSource === true) extensionInputSourceClients.add(client);
-        // 旧 CLI 会静默剥掉引用上的 comment / agent：用户看到批注而模型收不到，入口只对声明者开放。
-        if (capabilities.conversationQuoteComment === true) {
-          conversationQuoteCommentClients.add(client);
-        }
-        if (capabilities.sessionWorkspaceRouting) {
-          await client.request(
-            lingProtocolMethods.runtimeCapabilities,
-            { hostCapabilities: { sessionWorkspaceRouting: true } },
-            lingRuntimeCapabilitiesSchema,
-          );
-        } else if (processManager.isSharedRuntime(params)) {
-          throw new Error("This Agent version does not support shared task workspace routing");
-        }
-      } catch (error) {
-        if (processManager.isSharedRuntime(params) || !isProtocolMethodNotFoundError(error))
-          throw error;
+      } else if (processManager.isSharedRuntime(params)) {
+        throw new Error("This Agent version does not support shared task workspace routing");
       }
     })();
     entry.interactionPreferencesReady = Promise.all([
@@ -3437,7 +3185,7 @@ export function createLingAgentService(
       emitter.dispose();
     }
     sessionsIndexFrameEmitters.clear();
-    sessionEventSequenceStates.clear();
+    sessionEventDedupStates.clear();
     pendingPermissions.clear();
     pendingUserInputs.clear();
     pendingProviderRuntimeHeaders.clear();
@@ -3485,23 +3233,6 @@ export function createLingAgentService(
 
           ...(sessionId ? { sessionId } : {}),
           ...(additionalDirectories !== undefined ? { additionalDirectories } : {}),
-        },
-      };
-    }
-    if (envelope.type !== "sendText") return envelope;
-
-    const payload = commandPayloadSchemas.sendText.parse(envelope.payload);
-    // 读取持久化 cronAutomationId 后不能把整个绑定会话永久视为 automation
-    // 执行上下文。用户后续主动输入也因此丢失 CronUpdate/CronDelete。这里只认 Host 调度器在
-    // 本轮 payload 显式注入的身份；runId/inputId 是追踪字段，CLI 不得用它恢复授权身份。
-    if (payload.automationId) {
-      // desktop continuous 的 automation 派发不一定经过 task adapter；在协议信封处合并本轮
-      // denylist，且不覆盖调用方已有策略。
-      return {
-        ...envelope,
-        payload: {
-          ...payload,
-          toolDisallowlist: mergeAutomationMutationToolDenylist(payload.toolDisallowlist ?? []),
         },
       };
     }
@@ -3617,12 +3348,11 @@ export function createLingAgentService(
         workspaceKey: resolveWorkspaceKey(params),
         workspacePath: params.workspacePath,
       });
-      // 灰度在 client 就绪时已判定，这里是进程内已解析 promise 的再次 await（不打远端）。
 
       try {
         const snapshot = await client.request(
           lingProtocolMethods.sessionCreate,
-          buildSessionCreateParams({ ...params }),
+          buildSessionCreateParams(params),
           lingSessionStateSnapshotSchema,
           sessionTraceId ? { trace: { traceId: sessionTraceId } } : undefined,
         );
@@ -3640,71 +3370,14 @@ export function createLingAgentService(
         });
         return snapshot;
       } catch (error) {
-        const compatFields = getSessionCreateCompatFields(error);
-        if (compatFields.length === 0) {
-          logger.warn(sessionTraceId, "Ling Protocol session/create 失败", {
-            durationMs: Date.now() - startedAt,
-            message: error instanceof Error ? error.message : String(error),
-            persistence: params.persistence,
-            workspaceKey: resolveWorkspaceKey(params),
-            workspacePath: params.workspacePath,
-          });
-          throw error;
-        }
-        logger.warn(sessionTraceId, "Ling Protocol session/create 命中新旧协议兼容重试", {
-          compatFields,
+        logger.warn(sessionTraceId, "Ling Protocol session/create 失败", {
           durationMs: Date.now() - startedAt,
+          message: error instanceof Error ? error.message : String(error),
+          persistence: params.persistence,
           workspaceKey: resolveWorkspaceKey(params),
           workspacePath: params.workspacePath,
         });
-        // host/UI 可能已经发送新版 session/create 可选字段，但本地打包、
-        // 远端部署或仍存活的旧 app-server 还在使用旧 strict schema。只对已知
-        // 可选字段降级重试，避免 thoughtLevel/persistence 版本差阻塞首发创建。
-        const snapshot = await client.request(
-          lingProtocolMethods.sessionCreate,
-          buildSessionCreateParams({ ...params }, new Set(compatFields)),
-          lingSessionStateSnapshotSchema,
-          sessionTraceId ? { trace: { traceId: sessionTraceId } } : undefined,
-        );
-        rememberSessionTrace({ ...params, sessionId: snapshot.session.sessionId }, snapshot);
-        if (!compatFields.includes("thoughtLevel") || !params.thoughtLevel) {
-          logger.info(sessionTraceId, "Ling Protocol session/create 兼容重试完成", {
-            durationMs: Date.now() - startedAt,
-            sessionId: snapshot.session.sessionId,
-            snapshotTraceId: snapshot.session.traceId ?? null,
-            workspaceKey: resolveWorkspaceKey(params),
-            workspacePath: params.workspacePath,
-          });
-          return snapshot;
-        }
-        // 旧 create schema 不认识 thoughtLevel 时，创建后再走旧协议已有的
-        // session/setThoughtLevel，保证首轮 prompt 仍使用用户在工具栏选择的推理强度。
-        const snapshotWithThoughtLevel = await client.request(
-          lingProtocolMethods.sessionSetThoughtLevel,
-          {
-            sessionId: snapshot.session.sessionId,
-            thoughtLevel: params.thoughtLevel,
-            persistAsWorkspaceLastUsed: true,
-          },
-          lingSessionStateSnapshotSchema,
-          sessionTraceId ? { trace: { traceId: sessionTraceId } } : undefined,
-        );
-        rememberSessionTrace(
-          { ...params, sessionId: snapshotWithThoughtLevel.session.sessionId },
-          snapshotWithThoughtLevel,
-        );
-        logger.info(
-          sessionTraceId,
-          "Ling Protocol session/create 兼容重试后设置 thoughtLevel 完成",
-          {
-            durationMs: Date.now() - startedAt,
-            sessionId: snapshot.session.sessionId,
-            snapshotTraceId: snapshotWithThoughtLevel.session.traceId ?? null,
-            workspaceKey: resolveWorkspaceKey(params),
-            workspacePath: params.workspacePath,
-          },
-        );
-        return snapshotWithThoughtLevel;
+        throw error;
       }
     },
 
@@ -3734,7 +3407,7 @@ export function createLingAgentService(
       try {
         const snapshot = await client.request(
           lingProtocolMethods.sessionResume,
-          buildSessionResumeParams({ ...params }),
+          buildSessionRuntimeParams(params),
           lingSessionStateSnapshotSchema,
         );
         const sessionTraceId = rememberSessionTrace(params, snapshot) ?? cachedTraceId;
@@ -3750,38 +3423,14 @@ export function createLingAgentService(
         });
         return snapshot;
       } catch (error) {
-        const compatFields = getSessionResumeCompatFields(error);
-        if (compatFields.length === 0) {
-          logger.warn(cachedTraceId, "Ling Protocol session/resume 失败", {
-            durationMs: Date.now() - startedAt,
-            message: error instanceof Error ? error.message : String(error),
-            sessionId: params.sessionId,
-            workspaceKey: resolveWorkspaceKey(params),
-            workspacePath: params.workspacePath,
-          });
-          throw error;
-        }
-        logger.warn(cachedTraceId, "Ling Protocol session/resume 命中新旧协议兼容重试", {
-          compatFields,
+        logger.warn(cachedTraceId, "Ling Protocol session/resume 失败", {
           durationMs: Date.now() - startedAt,
+          message: error instanceof Error ? error.message : String(error),
           sessionId: params.sessionId,
           workspaceKey: resolveWorkspaceKey(params),
           workspacePath: params.workspacePath,
         });
-        const snapshot = await client.request(
-          lingProtocolMethods.sessionResume,
-          buildSessionResumeParams({ ...params }, new Set(compatFields)),
-          lingSessionStateSnapshotSchema,
-        );
-        const sessionTraceId = rememberSessionTrace(params, snapshot) ?? cachedTraceId;
-        logger.info(sessionTraceId, "Ling Protocol session/resume 兼容重试完成", {
-          durationMs: Date.now() - startedAt,
-          sessionId: params.sessionId,
-          snapshotTraceId: snapshot.session.traceId ?? null,
-          workspaceKey: resolveWorkspaceKey(params),
-          workspacePath: params.workspacePath,
-        });
-        return snapshot;
+        throw error;
       }
     },
 
@@ -3878,28 +3527,7 @@ export function createLingAgentService(
                 { items },
                 v4SessionDeletionPreviewBatchResultSchema,
               )
-              .then((result) => result.results)
-              .catch(async (error: unknown) => {
-                // 旧 CLI 不认识批量方法时逐项回退，结果语义不变。
-                if (!isProtocolMethodNotFoundError(error)) throw error;
-                const fallback: V4SessionDeletionPreviewBatchItem[] = [];
-                for (const item of items)
-                  fallback.push(
-                    await client
-                      .request(
-                        V4_METHODS.sessionDeletionPreview,
-                        item,
-                        v4SessionDeletionPreviewSchema,
-                      )
-                      .then(
-                        (preview) => ({ preview }),
-                        (itemError: unknown) => ({
-                          error: { code: sessionDeletionErrorCode(itemError) },
-                        }),
-                      ),
-                  );
-                return fallback;
-              });
+              .then((result) => result.results);
             if (batch.length !== items.length) throw new Error("session-data.unavailable");
           } catch (error) {
             const code = sessionDeletionErrorCode(error);
@@ -4111,19 +3739,15 @@ export function createLingAgentService(
     },
 
     async listMcpServerStatuses(params: LingAgentListMcpServerStatusesParams) {
-      const requestMcpList = async (options?: { omitMcpServers?: boolean; omitMode?: boolean }) => {
+      const requestMcpList = async () => {
         const client = await getMcpStatusClient();
-        // 管理目录只是进程载体；先登记本次实际探测目标，反向授权才能精确校验归属。
-        // 放在重试闭包内，兼容重试和进程重建都不会遗漏登记。
         rememberClientTarget(client, params);
         return client.request(
           lingProtocolMethods.mcpList,
           {
             workspace: buildWorkspaceRef(params),
-            ...(params.mcpServers !== undefined && !options?.omitMcpServers
-              ? { mcpServers: params.mcpServers }
-              : {}),
-            ...(params.mode !== undefined && !options?.omitMode ? { mode: params.mode } : {}),
+            mcpServers: params.mcpServers,
+            mode: params.mode,
           },
           lingMcpListResultSchema,
         );
@@ -4133,33 +3757,8 @@ export function createLingAgentService(
       } catch (error) {
         const unrecognizedKeys = getUnrecognizedTopLevelKeys(error);
         if (params.mode === "status" && unrecognizedKeys.includes("mode")) {
-          // 旧 Agent 不认识 status-only 时，省略 mode 重试会退回默认 connect，
-          // 重新执行 replace 收敛并可能断开 UI 显式下发但旧 Agent 配置中不存在的 MCP；
-          // 稳定错误码会跨 host RPC 保留，供 UI 停止不可能成功的轮询。
-          logger.warn(undefined, "旧 Agent 不支持 MCP status-only，跳过会改变连接集合的兼容重试", {
-            workspaceKey: resolveWorkspaceKey(params),
-            workspacePath: params.workspacePath,
-          });
+          // 状态查询不能隐式切换到会建立连接的默认模式。
           throw new LingAgentMcpStatusModeUnsupportedError();
-        }
-        if (
-          (params.mode !== undefined && unrecognizedKeys.includes("mode")) ||
-          (params.mcpServers !== undefined && unrecognizedKeys.includes("mcpServers"))
-        ) {
-          const omitMode = unrecognizedKeys.includes("mode");
-          const omitMcpServers = unrecognizedKeys.includes("mcpServers");
-          if (omitMcpServers && params.mcpServers?.some((server) => server.scope === "workspace")) {
-            throw new Error("workspace_mcp_trust_unavailable");
-          }
-          logger.warn(undefined, "MCP 状态列表命中新旧协议兼容重试", {
-            omittedKeys: [...(omitMode ? ["mode"] : []), ...(omitMcpServers ? ["mcpServers"] : [])],
-            workspaceKey: resolveWorkspaceKey(params),
-            workspacePath: params.workspacePath,
-          });
-          return await requestMcpList({
-            omitMcpServers,
-            omitMode,
-          });
         }
         if (!isProtocolRequestTimeout(error, lingProtocolMethods.mcpList)) {
           throw error;
@@ -4949,29 +4548,12 @@ export function createLingAgentService(
         });
         return result;
       } catch (error) {
-        // 旧 CLI 拒绝 basis 时，剥离重试会重新接纳异步解析前的旧模型。
-        // 必须先于可选字段兼容处理明确失败；首次 schema 拒绝尚未接纳输入。
+        // 选择基线被拒绝时必须阻止旧模型进入本轮。
         if (
           protocolParams.modelSelectionBasis &&
           getUnrecognizedTopLevelKeys(error).includes("modelSelectionBasis")
         ) {
           throw new LingAgentModelSelectionBasisUnsupportedError(error);
-        }
-        const compatFields = getSessionSendCompatFields(error);
-        if (compatFields.length > 0) {
-          logger.warn(logTraceId, "Ling Agent session/send 命中新旧协议兼容重试", {
-            compatFields,
-            durationMs: Date.now() - startedAt,
-            sessionId: params.sessionId,
-            workspaceKey: resolveWorkspaceKey(params),
-            workspacePath: params.workspacePath,
-          });
-          const result = await client.request(
-            lingProtocolMethods.sessionSend,
-            buildSessionSendParams(protocolParams, new Set(compatFields)),
-            lingSessionSendResultSchema,
-          );
-          return result;
         }
         logger.warn(logTraceId, "Ling Agent session/send 失败", {
           durationMs: Date.now() - startedAt,
@@ -5092,8 +4674,7 @@ export function createLingAgentService(
         },
         lingSessionCloseResultSchema,
       );
-      // 兼容尚未返回 closed 字段、但已成功执行普通 close 的 Agent。
-      return result.closed ?? true;
+      return result.closed;
     },
 
     async releaseSessionsUnderDirectory(params) {
@@ -5500,9 +5081,9 @@ export function createLingAgentService(
             if (cancelled) {
               return;
             }
-            const replayEvents = result.events
-              .map((event) => normalizeSessionEventSeq(params, event))
-              .sort((left, right) => left.seq - right.seq || left.timestamp - right.timestamp);
+            const replayEvents = result.events.toSorted(
+              (left, right) => left.seq - right.seq || left.timestamp - right.timestamp,
+            );
             // session/subscribe 返回的是当前订阅者自己的 replay 缺口。
             // replay 不能 fire 到共享 emitter：会把历史事件重新广播给其他 live 订阅者，
             // 造成 UI 时间线里已完成工具被插回到当前模型输出之后。
@@ -5826,12 +5407,6 @@ export function createLingAgentService(
         ) {
           envelope.pluginDiscoveryUi = true;
         }
-      }
-      const highspeedPayload = envelope.payload as { highspeedMeta?: { ownerKey?: string } };
-      if (highspeedPayload.highspeedMeta?.ownerKey && !(await supportsHighspeedCardOwner(client))) {
-        // 旧执行端strict schema会拒绝新字段；只剥离归属，不改变本轮发送和加速材料。
-        const { ownerKey: _ownerKey, ...legacyMeta } = highspeedPayload.highspeedMeta;
-        envelope = { ...envelope, payload: { ...highspeedPayload, highspeedMeta: legacyMeta } };
       }
       if (requiresProviderRegistryRefresh(envelope.type)) {
         await measure("host.provider_sync", () =>

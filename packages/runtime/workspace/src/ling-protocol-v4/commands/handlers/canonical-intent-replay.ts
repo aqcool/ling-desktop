@@ -183,7 +183,7 @@ export async function startCanonicalIntent(
           : {}),
       ...(attachments ? { attachments } : {}),
     });
-    if (requireQueue && started.admission.kind !== "queued") {
+    if (requireQueue && started.kind !== "queued") {
       throw new Error("edited input was not admitted to the queue");
     }
   } catch (error) {

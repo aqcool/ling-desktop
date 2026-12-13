@@ -38,9 +38,14 @@ async function findRepoRoot(startDir: string): Promise<string> {
   }
 }
 
-async function runCommand(command: string, args: readonly string[], cwd: string): Promise<void> {
+async function runCommand(
+  command: string,
+  args: readonly string[],
+  cwd: string,
+  env = process.env,
+): Promise<void> {
   await new Promise<void>((resolvePromise, rejectPromise) => {
-    const child = spawn(command, [...args], { cwd, stdio: ["ignore", "inherit", "inherit"] });
+    const child = spawn(command, [...args], { cwd, env, stdio: ["ignore", "inherit", "inherit"] });
     child.once("error", rejectPromise);
     child.once("exit", (code) => {
       if (code === 0) resolvePromise();
@@ -138,18 +143,24 @@ async function ensureNodeBinary(repoRoot: string, target: ServerTarget): Promise
 }
 
 async function ensureAgentBundle(repoRoot: string, skipBuild: boolean): Promise<string> {
-  const bundlePath = join(repoRoot, "tools/ling-cli/packages/cli/dist/ling.cjs");
-  if (skipBuild) {
-    if (await pathExists(bundlePath)) return bundlePath;
-    throw new Error(`Agent bundle missing: ${bundlePath} (remove --skip-agent-build to build it)`);
+  const desktop = join(repoRoot, "apps/desktop");
+  const bundlePath = join(
+    desktop,
+    "bundled-agents",
+    `${process.platform}-${process.arch}`,
+    "glm",
+    "pi.cjs",
+  );
+  // 旧 filter 无匹配包也返回成功。直接构建 Pi，跨目标打包只复用本轮产物。
+  if (!skipBuild) {
+    await runCommand(
+      process.execPath,
+      [join(desktop, "scripts/prepare-agent-node-bundle.mjs"), "--dev"],
+      repoRoot,
+      { ...process.env, LING_TARGET_OS: process.platform, LING_TARGET_ARCH: process.arch },
+    );
   }
-  // Bug 原因：第一目标过去只按 bundle 是否存在决定构建，bootstrap 会把上一代 dist
-  // 复制进所有平台 archive。只有本轮第一目标真实构建后，后续目标才允许 skipBuild 复用。
-  log("building current agent bundle via scripts/build-server-agent.mjs");
-  await runCommand(process.execPath, [join(repoRoot, "scripts/build-server-agent.mjs")], repoRoot);
-  if (!(await pathExists(bundlePath))) {
-    throw new Error(`Agent bundle still missing after build: ${bundlePath}`);
-  }
+  await access(bundlePath);
   return bundlePath;
 }
 
@@ -187,29 +198,6 @@ async function resolveNativeToolsDir(repoRoot: string, target: ServerTarget): Pr
   return cacheDir;
 }
 
-async function resolveWorkspacePackageDirs(repoRoot: string): Promise<Map<string, string>> {
-  const map = new Map<string, string>();
-  for (const root of ["tools/ling-cli/packages", "packages/runtime", "plugins", "packages"].map(
-    (dir) => join(repoRoot, dir),
-  )) {
-    if (!(await pathExists(root))) continue;
-    for (const entry of await readdir(root, { withFileTypes: true })) {
-      if (!entry.isDirectory()) continue;
-      const packageJsonPath = join(root, entry.name, "package.json");
-      if (!(await pathExists(packageJsonPath))) continue;
-      try {
-        const packageJson = JSON.parse(await readFile(packageJsonPath, "utf8")) as {
-          name?: string;
-        };
-        if (packageJson.name) map.set(packageJson.name, join(root, entry.name));
-      } catch {
-        // 非 package 目录不影响其它 workspace 包 staging。
-      }
-    }
-  }
-  return map;
-}
-
 function parseTarget(argv: readonly string[]): ServerTarget {
   const index = argv.indexOf("--target");
   if (index < 0) return currentServerTarget();
@@ -227,15 +215,17 @@ async function main(): Promise<void> {
   const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
   const repoRoot = await findRepoRoot(packageRoot);
   const target = parseTarget(argv);
-  // 构建只读取并附带已有声明，校验由显式 licenses 命令负责；运行时 server 不依赖仓库脚本。
-  const { readThirdPartyNotices, readNodeNotices } = (await import(
+  // 用同一份 pnpm 包清单生成声明和定位工作区依赖，避免手写目录遗漏嵌套包。
+  const { collectWorkspaceMaterials, readNodeNotices } = (await import(
     pathToFileURL(join(repoRoot, "scripts/third-party-notices.mjs")).href
   )) as {
-    readThirdPartyNotices: (root: string) => Promise<Buffer>;
+    collectWorkspaceMaterials: (
+      root: string,
+    ) => Promise<{ notices: Buffer; packageDirs: Map<string, string> }>;
     readNodeNotices: (version: string, root: string) => Promise<{ source: unknown; bytes: Buffer }>;
   };
-  const [thirdParty, nodeNotice] = await Promise.all([
-    readThirdPartyNotices(repoRoot),
+  const [workspace, nodeNotice] = await Promise.all([
+    collectWorkspaceMaterials(repoRoot),
     readNodeNotices(SERVER_RUNTIME_NODE_VERSION, repoRoot),
   ]);
 
@@ -253,28 +243,23 @@ async function main(): Promise<void> {
     ensureAgentBundle(repoRoot, argv.includes("--skip-agent-build")),
     ensureNodeBinary(repoRoot, target),
   ]);
-  const [nativeToolsDir, officialPluginsDir, workspacePackageDirs] = await Promise.all([
-    resolveNativeToolsDir(repoRoot, target),
-    Promise.resolve(join(repoRoot, "plugins")),
-    resolveWorkspacePackageDirs(repoRoot),
-  ]);
+  const nativeToolsDir = await resolveNativeToolsDir(repoRoot, target);
 
   const staged = await stageRelease({
     target,
     appVersion,
     distDir,
     agentBundlePath,
-
     nodeBinaryPath,
     notices: {
-      thirdParty: thirdParty.toString("utf8"),
+      thirdParty: workspace.notices.toString("utf8"),
       node: nodeNotice.bytes.toString("utf8"),
       nodeSource: JSON.stringify(nodeNotice.source, null, 2) + "\n",
     },
     workspaceNodeModulesDir: join(repoRoot, "node_modules"),
-    workspacePackageDirs,
+    workspacePackageDirs: workspace.packageDirs,
     nativeToolsDir,
-    officialPluginsDir,
+    officialPluginsDir: join(repoRoot, "plugins"),
     outputDir: join(packageRoot, "dist-release"),
     archive: !argv.includes("--no-archive"),
     componentArchives: !argv.includes("--skip-component-archives"),

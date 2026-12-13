@@ -276,16 +276,6 @@ export interface ListSessionsInput {
   limit?: number;
 }
 
-export interface RepairRemoteSessionPathsInput {
-  sessionID: SessionId;
-  workspaceID: WorkspaceId;
-  expectedDirectory: string;
-  expectedPath: string | null;
-  directory: string;
-  path: string | null;
-  timeUpdated: number;
-}
-
 /** 分享导入的单事务载荷：新 session、唯一 model-only 上下文和 provenance 全有或全无。 */
 export interface SharedContextImportCommitBundle {
   session: CreateSessionInput;
@@ -466,8 +456,8 @@ export interface SessionStorePort {
   /** 在同一写事务内读取轻量快照、同步规划、批量复制并提交 fork。 */
   commitForkFromSource?(input: ForkFromSourceInput): Promise<SessionInfo>;
   commitSharedContextImportBundle?(bundle: SharedContextImportCommitBundle): Promise<SessionInfo>;
-  /** 一组消息的唯一事务入口；未实现时调用方逐条写入。 */
-  commitMessageBundle?(bundle: MessageCommitBundle): Promise<void>;
+  /** 消息和部件一起提交，避免冷恢复读到半条记录。 */
+  commitMessageBundle(bundle: MessageCommitBundle): Promise<void>;
   transitionSharedContextImport?(input: SharedContextImportTransition): Promise<boolean>;
   updateSession(input: UpdateSessionInput): Promise<SessionInfo>;
   /** 只写一次删除时间；正文保留，普通列表永不返回软删除行。 */
@@ -480,11 +470,6 @@ export interface SessionStorePort {
   purgeSessions?(sessionIDs: SessionId[]): Promise<void>;
   getSession(sessionID: SessionId): Promise<SessionInfo | null>;
   listSessions(input?: ListSessionsInput): Promise<SessionInfo[]>;
-  /**
-   * 已有 remote identity 的维护性路径自愈 CAS。
-   * 实现只能更新 directory、path 和单调 time_updated，禁止写回其它 session 元数据。
-   */
-  repairRemoteSessionPaths?(input: RepairRemoteSessionPathsInput): Promise<boolean>;
   saveMessage(input: MessageInfo): Promise<void>;
   removeMessage(input: { sessionID: SessionId; messageID: MessageId }): Promise<void>;
   savePart(input: MessagePart): Promise<void>;

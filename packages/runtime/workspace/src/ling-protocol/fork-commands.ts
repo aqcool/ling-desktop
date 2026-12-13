@@ -226,7 +226,6 @@ export function createForkCommands(
       workspaceId,
       cwd,
       mcpServers,
-      offPeakToolEnabled,
 
       permissionScope,
     }) => {
@@ -254,8 +253,6 @@ export function createForkCommands(
         // MCP 是 runtime 创建期配置；v4 createSession 必须与 legacy
         // session/create 等价透传，否则创建的 session 永远不会启动这些工具。
         mcpServers,
-        // Off-Peak 工具面 flag 同为 runtime 创建期配置，必须随 create 进入 record。
-        ...(offPeakToolEnabled === true ? { offPeakToolEnabled: true } : {}),
       });
       if (permissionScope) {
         const record = context.sessions.get(created.sessionId);

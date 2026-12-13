@@ -1,3 +1,4 @@
+import { recordMessageBundle } from "./record-message-bundle.js";
 import type {
   CreateSessionInput,
   SessionId,
@@ -90,6 +91,7 @@ export function createRecordingSubagentSessionStore(): SessionStorePort {
     async listSessions(): Promise<SessionInfo[]> {
       return [...sessions.values()];
     },
+    commitMessageBundle: recordMessageBundle,
     async saveMessage(input: MessageInfo): Promise<void> {
       const messages = messagesBySession.get(input.sessionID) ?? [];
       messages.push(input);

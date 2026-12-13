@@ -18,6 +18,11 @@ declare const __DESKTOP_VERSION__: string;
 
 async function main() {
   const argv = process.argv.slice(2);
+  // 发行检查直接启动包内 Pi，版本探测不能初始化会话或打开用户数据库。
+  if (argv.length === 1 && argv[0] === "--version") {
+    process.stdout.write(__DESKTOP_VERSION__ + "\n");
+    return;
+  }
   const passthrough = buildLingToolEnvPassthroughEnv(process.env);
   sanitizeLingRuntimeEnvInPlace(process.env);
   Object.assign(process.env, passthrough);

@@ -48,7 +48,8 @@ async function migrateExclusive(
   migrations: readonly SqliteMigration[],
   options: MigrationOptions,
 ): Promise<MigrationResult> {
-  if (db.isTransaction !== Boolean(options.transactionOpen)) throw new Error("Migration transaction ownership mismatch");
+  if (db.isTransaction !== Boolean(options.transactionOpen))
+    throw new Error("Migration transaction ownership mismatch");
   if (!options.backupDirectories.length) throw new Error("Migration requires a backup directory");
   if (!options.transactionOpen) db.exec("begin immediate");
   try {
@@ -67,14 +68,7 @@ async function migrateExclusive(
       const ids = [migration.id, ...(migration.previousIds ?? [])];
       const appliedIds = ids.filter((id) => {
         const applied = db.prepare(`select checksum from ${journal} where id=?`).get(id);
-        if (
-          applied &&
-          applied.checksum !== checksum(migration.sql) &&
-          !(
-            id === migration.id &&
-            migration.acceptedHistoricalChecksums?.some((value) => value === applied.checksum)
-          )
-        )
+        if (applied && applied.checksum !== checksum(migration.sql))
           throw new MigrationChecksumError(id);
         return Boolean(applied);
       });

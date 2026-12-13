@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { relative, resolve, sep } from "node:path";
+import { execFile } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { promisify } from "node:util";
 import process from "node:process";
 
 const repoRoot = resolve(import.meta.dirname, "..");
@@ -24,12 +26,7 @@ const textExtensions = new Set([
   ".yml",
 ]);
 
-const defaultRoots = [
-  "apps/desktop",
-  "packages",
-  "tools/ling-cli/packages",
-  "scripts",
-];
+const defaultRoots = ["apps/desktop", "packages", "scripts"];
 
 const alwaysIgnoredSegments = new Set([
   ".git",
@@ -56,9 +53,7 @@ const categoryRules = [
       /^packages\/shared\/src\/ling-agent-runtime\.ts$/u,
       /^apps\/desktop\/scripts\/ensure-local-runtime-assets\.mjs$/u,
       /^apps\/desktop\/electron-builder\.config\.js$/u,
-      /^apps\/desktop\/wdio\.conf\.ts$/u,
       /^packages\/server\/src\/remote\/lingAgentDeploy\.ts$/u,
-      /^scripts\/(?:download-glm|sign-macos-runtime-binaries)\.(?:mjs|sh)$/u,
       /^packages\/services\/src\/providers\/(?:claude|codex|gemini)/u,
       /^packages\/services\/src\/model-provider\/modelProviderServiceApply\.ts$/u,
       /^packages\/services\/src\/model-selection\//u,
@@ -118,8 +113,6 @@ const categoryRules = [
       /^packages\/services\/src\/(?:index|node)\.ts$/u,
       /^packages\/ui\/src\/settings\/(?:commands|mcp|model-provider|Skills)/u,
       /^packages\/ui\/src\/lib\/skillSourceFilter\.ts$/u,
-      /^tools\/ling-cli\/packages\/(?:adapters|bootstrap|cli|contracts|core)\/src\//u,
-      /^tools\/ling-cli\/packages\/cli\/scripts\//u,
       /^packages\/shared\/src\/(?:command-types|model-provider-types|plugin-marketplaces|settings-sync|ling-protocol\/index)\.ts$/u,
     ],
   },
@@ -195,13 +188,12 @@ Options:
 `);
 }
 
-function toPosixPath(path) {
-  return path.split(sep).join("/");
-}
-
 function isTestPath(relativePath) {
-  return /(^|\/)(test|tests|__tests__)(\/|$)/u.test(relativePath) ||
-    /\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(relativePath);
+  return (
+    relativePath === "apps/desktop/wdio.conf.ts" ||
+    /(^|\/)(test|tests|__tests__)(\/|$)/u.test(relativePath) ||
+    /\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(relativePath)
+  );
 }
 
 function shouldSkipPath(relativePath, options) {
@@ -229,32 +221,6 @@ function isTextFile(relativePath, options) {
   return extensionMatch ? textExtensions.has(extensionMatch[0]) : false;
 }
 
-function* walk(root, options) {
-  if (!existsSync(root)) {
-    return;
-  }
-
-  const stat = statSync(root);
-  const relativePath = toPosixPath(relative(repoRoot, root));
-  if (relativePath && shouldSkipPath(relativePath, options)) {
-    return;
-  }
-
-  if (stat.isDirectory()) {
-    for (const entry of readdirSync(root, { withFileTypes: true })) {
-      yield* walk(resolve(root, entry.name), options);
-    }
-    return;
-  }
-
-  if (stat.isFile() && isTextFile(relativePath, options)) {
-    yield {
-      absolutePath: root,
-      relativePath,
-    };
-  }
-}
-
 function classifyFile(relativePath) {
   for (const rule of categoryRules) {
     if (rule.patterns.some((pattern) => pattern.test(relativePath))) {
@@ -264,8 +230,7 @@ function classifyFile(relativePath) {
   return "unclassified";
 }
 
-function scanFile(file) {
-  const content = readFileSync(file.absolutePath, "utf8");
+function scanFile(content) {
   const matches = [];
   const lines = content.split(/\r?\n/u);
   for (const [index, line] of lines.entries()) {
@@ -282,21 +247,26 @@ function scanFile(file) {
   return matches;
 }
 
-function buildReport(options) {
+async function buildReport(options) {
+  // 文件系统遍历会把 dist-release 和临时探针当成产品代码，交给 Git 判定忽略范围。
+  const { stdout } = await promisify(execFile)(
+    "git",
+    ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ...options.roots],
+    { cwd: repoRoot, maxBuffer: 16 * 1024 * 1024 },
+  );
   const hits = [];
-  for (const root of options.roots) {
-    const absoluteRoot = resolve(repoRoot, root);
-    for (const file of walk(absoluteRoot, options)) {
-      const matches = scanFile(file);
-      if (matches.length === 0) {
-        continue;
-      }
-      hits.push({
-        path: file.relativePath,
-        category: classifyFile(file.relativePath),
-        matches,
-      });
+  for (const path of stdout.split("\0")) {
+    if (!isTextFile(path, options) || shouldSkipPath(path, options)) continue;
+    let content;
+    try {
+      content = await readFile(resolve(repoRoot, path), "utf8");
+    } catch (error) {
+      // 已删除但未暂存的文件仍会出现在索引中。
+      if (error.code === "ENOENT") continue;
+      throw error;
     }
+    const matches = scanFile(content);
+    if (matches.length) hits.push({ path, category: classifyFile(path), matches });
   }
 
   const categories = new Map();
@@ -314,8 +284,9 @@ function buildReport(options) {
     totalFiles: hits.length,
     totalMatches: hits.reduce((sum, hit) => sum + hit.matches.length, 0),
     categories: Object.fromEntries([...categories.entries()].sort()),
-    hits: hits.sort((left, right) =>
-      left.category.localeCompare(right.category) || left.path.localeCompare(right.path),
+    hits: hits.sort(
+      (left, right) =>
+        left.category.localeCompare(right.category) || left.path.localeCompare(right.path),
     ),
   };
 }
@@ -326,14 +297,10 @@ function assertLimits(report, options) {
   const runtimeBlockerFiles = report.categories["runtime-blocker"]?.files ?? 0;
 
   if (options.maxUnclassified !== null && unclassifiedFiles > options.maxUnclassified) {
-    failures.push(
-      `unclassified files ${unclassifiedFiles} > ${options.maxUnclassified}`,
-    );
+    failures.push(`unclassified files ${unclassifiedFiles} > ${options.maxUnclassified}`);
   }
   if (options.maxRuntimeBlocker !== null && runtimeBlockerFiles > options.maxRuntimeBlocker) {
-    failures.push(
-      `runtime-blocker files ${runtimeBlockerFiles} > ${options.maxRuntimeBlocker}`,
-    );
+    failures.push(`runtime-blocker files ${runtimeBlockerFiles} > ${options.maxRuntimeBlocker}`);
   }
 
   return failures;
@@ -368,7 +335,7 @@ function printTextReport(report, failures) {
 
 try {
   const options = parseArgs(process.argv.slice(2));
-  const report = buildReport(options);
+  const report = await buildReport(options);
   const failures = assertLimits(report, options);
   if (options.json) {
     console.log(JSON.stringify({ ...report, failures }, null, 2));

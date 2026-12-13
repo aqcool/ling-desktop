@@ -1,3 +1,4 @@
+import { recordMessageBundle } from "./record-message-bundle.js";
 import {
   createDeferred,
   waitForCondition,
@@ -2212,6 +2213,7 @@ class RecordingSessionStore {
     return Array.from(this.sessions.values());
   }
 
+  commitMessageBundle = recordMessageBundle;
   async saveMessage(input: MessageInfo): Promise<void> {
     this.savedMessages.push(input);
   }

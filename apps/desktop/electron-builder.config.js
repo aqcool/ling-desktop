@@ -4,10 +4,12 @@ import { readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
-const HELPER_APP_NAME = "LingHelper.app";
 import { runCommand, runCommandAndReadStdout } from "../../scripts/spawn-command.mjs";
 import { loadBuiltinProviderConfig } from "../../scripts/builtin-provider-config.mjs";
-import { noticesFileName, stageElectronNotices } from "../../scripts/third-party-notices.mjs";
+import {
+  stageThirdPartyNotices,
+  stageElectronNotices,
+} from "../../scripts/third-party-notices.mjs";
 import { resolveNativeSearchReleasePlan } from "../../scripts/native-search-tools-config.mjs";
 import { getBuildMetadata } from "./scripts/build-metadata.mjs";
 import { collectRuntimeModuleClosureEntries } from "./scripts/runtime-dependency-closure.mjs";
@@ -17,7 +19,10 @@ import {
 } from "./scripts/node-pty-package-assets.mjs";
 import { cleanupPackagedSourcemaps } from "./scripts/packaged-sourcemap-cleanup.mjs";
 import { pruneIncompatiblePlatformPackages } from "./scripts/packaged-platform-dependency-prune.mjs";
-import { getTargetPlatform } from "./scripts/target-platform.mjs";
+import {
+  getTargetPlatform,
+  resolveElectronBuilderWindowsTarget,
+} from "./scripts/target-platform.mjs";
 import {
   resolveDesktopArtifactSuffix,
   resolveDesktopProductIdentity,
@@ -25,20 +30,10 @@ import {
 import { createWindowsPowerShellSecurityArgs } from "./scripts/powershell-command.mjs";
 import { writeWindowsUpdatePublisher } from "./scripts/windows-update-publisher.mjs";
 import {
-  isSharpRequiredByComputerUse,
-  verifyStagedSharp,
-} from "./scripts/sharp-package-assets.mjs";
-import { isRealComputerUseProducerInstalled } from "./scripts/computer-use-producer.mjs";
-import {
   MAC_ELECTRON_LANGUAGES,
   findMissingMacElectronLocales,
   resolveMacElectronFrameworkResourcesDir,
 } from "./scripts/mac-electron-locales.mjs";
-import { verifyStagedKoffi } from "./scripts/koffi-package-assets.mjs";
-import {
-  finalizePackagedWindowsCuaHelper,
-  resolveElectronBuilderWindowsTarget,
-} from "./scripts/windows-cua-helper-assets.mjs";
 import {
   findDesktopNativePackageViolations,
   createDesktopNativePackagePrunePatterns,
@@ -74,8 +69,6 @@ const shouldEnableMacSigning =
 const signedLingRelease = process.env.LING_SIGNED_RELEASES === "1";
 const workspaceRoot = resolve(import.meta.dirname, "../..");
 const desktopPackageRoot = import.meta.dirname;
-// Computer Use Helper（macOS .app、Windows runtime）只随真实 producer 打包；开源占位包下跳过随包资源与校验。
-const shouldPackageComputerUseHelper = isRealComputerUseProducerInstalled({ desktopPackageRoot });
 const HELPER_FILENAME = "ling-browser-import-helper.exe";
 // 预装工具的 Windows 入口 shim 会被复制到用户的预装 bin 目录，由 Agent 直接运行，必须与 App 同一签名。
 const PREINSTALLED_ENTRY_SHIM = "preinstalled-entry-shim/ling-preinstalled-entry-shim.exe";
@@ -87,12 +80,6 @@ const runtimeModuleLookupRoots = [
   resolve(workspaceRoot, "node_modules", ".pnpm", "node_modules"),
 ];
 const desktopDistDir = process.env.LING_DESKTOP_DIST_DIR || "dist";
-const bundledCuaHelperSource = resolve(
-  desktopPackageRoot,
-  "bundled-cua-helper",
-  targetPlatform.arch,
-  HELPER_APP_NAME,
-);
 const DEFAULT_ELECTRON_MIRROR = "https://npmmirror.com/mirrors/electron/";
 // `pnpm exec asar` 依赖 `.bin/asar`，但 @electron/asar 仅是 electron-builder 传递依赖时，
 // Linux CI（pnpm hoisted）往往解析不到该二进制，`asar list` 未运行即 exit 1。
@@ -144,8 +131,7 @@ const REQUIRED_ASAR_RUNTIME_MODULES = [
   // 与现有 afterPack 补齐和最终产物校验共同阻止安装后才暴露 MODULE_NOT_FOUND。
   "electron-updater",
   // electron-updater → builder-util-runtime → debug 运行时 require("ms")。
-  // pnpm hoisted 布局下 electron-builder 偶发漏拷这个叶子依赖；3.4.0(ci/cua-v0.3.17 打的)
-  // 已在线上触发安装包启动即报 Cannot find module 'ms'（Require stack: debug/src/common.js），
+  // pnpm hoisted 布局下 electron-builder 偶发漏拷这个叶子依赖，已触发安装包启动即报 Cannot find module 'ms'（Require stack: debug/src/common.js），
   // 自动更新链路直接崩。ms 是叶子包，显式注入即可让 debug 在 app.asar 内稳定解析。
   "ms",
 ];
@@ -216,20 +202,6 @@ function assertPackagedMacElectronLocales(context) {
   }
 }
 
-function assertPackagedCuaHelper(context) {
-  if (targetPlatform.os !== "darwin" || !shouldPackageComputerUseHelper) return;
-  const appPath = join(
-    context.appOutDir,
-    `${desktopProductIdentity.productName}.app`,
-    "Contents",
-    "Resources",
-    "cua-helper",
-    HELPER_APP_NAME,
-  );
-  if (!existsSync(appPath)) {
-    throw new Error(`Packaged Ling is missing bundled Computer Use Helper: ${appPath}`);
-  }
-}
 const shouldEnableWindowsVsign =
   process.platform === "win32" && process.env.LING_ENABLE_WINDOWS_SIGN === "1";
 const commandStdoutMaxBuffer = 64 * 1024 * 1024;
@@ -265,7 +237,7 @@ const PACKAGING_PRUNE_PATTERNS = [
   // （2026-10-26 与 26.8.1 产物 asar 逐包对账 +24MB 未压缩）。以下均已核实零运行时引用：
   // - shadcn 是 @ling/ui 误声明在生产位的组件脚手架 CLI，连带 @ts-morph/ts-morph、
   //   @babel 生态与 caniuse-lite/browserslist/baseline-browser-mapping 数据包；
-  // - node-gyp/node-addon-api 是 CUA 原生模块构建工具链；
+  // - node-gyp/node-addon-api 是原生模块构建工具链；
   // - cpu-features/nan 是 ssh2 的可选原生加速，缺失时 ssh2 自动降级。
   // @babel/runtime 可能被在包库运行时 require，紧随整目录排除后重新包含。
   "!node_modules/shadcn/**",
@@ -502,47 +474,6 @@ function assertPackagedNodePtyPrebuild(context) {
     throw new Error(`node-pty 预编译产物缺失: ${targetBinaryPath}`);
 }
 
-function assertPackagedCuaSharp(context) {
-  if (!isSharpRequiredByComputerUse({ desktopPackageRoot })) return;
-  const problems = [
-    [
-      "packages/browser-use-plugin",
-      verifyStagedSharp({
-        resourcesDir: resolvePackagedResourcesDir(context),
-        targetPlatform,
-        pluginRelativePath: "packages/browser-use-plugin",
-      }),
-    ],
-    [
-      "packages/ling-cua-plugin",
-      verifyStagedSharp({
-        resourcesDir: resolvePackagedResourcesDir(context),
-        targetPlatform,
-        pluginRelativePath: "packages/ling-cua-plugin",
-      }),
-    ],
-  ].flatMap(([pluginPath, pluginProblems]) =>
-    pluginProblems.map((problem) => `${pluginPath}: ${problem}`),
-  );
-  if (problems.length > 0) {
-    throw new Error(
-      `node_repl sharp runtime is incomplete in the packaged app:\n- ${problems.join("\n- ")}`,
-    );
-  }
-}
-
-function assertPackagedCuaKoffi(context) {
-  const problems = verifyStagedKoffi({
-    resourcesDir: resolvePackagedResourcesDir(context),
-    targetPlatform,
-  });
-  if (problems.length > 0) {
-    throw new Error(
-      `CUA plugin koffi runtime is incomplete in the packaged app:\n- ${problems.join("\n- ")}`,
-    );
-  }
-}
-
 function assertSignedWindowsHelper(context, relativeHelperPath) {
   if (context.electronPlatformName !== "win32" || !shouldEnableWindowsVsign) return;
   const helperPath = resolve(context.appOutDir, "resources", relativeHelperPath);
@@ -731,17 +662,13 @@ export default {
     // 否则 macOS 会继续读取已经被移动的 LICENSE.electron.txt 并在签名前失败。
     const extractedLicenseRoot =
       context.electronPlatformName === "darwin" ? resources : context.appOutDir;
+    await stageThirdPartyNotices(resources);
     await stageElectronNotices(extractedLicenseRoot, resources, framework.version);
   },
   afterPack: async (context) => {
-    const actualWindowsTarget =
-      context.electronPlatformName === "win32"
-        ? resolveElectronBuilderWindowsTarget({
-            electronPlatformName: context.electronPlatformName,
-            arch: context.arch,
-            configuredTargetPlatform: targetPlatform,
-          })
-        : null;
+    if (context.electronPlatformName === "win32") {
+      resolveElectronBuilderWindowsTarget(context.arch, targetPlatform);
+    }
     await runTimedAsync("afterPack:injectHoistedRuntimeModulesIntoAsar", () =>
       injectHoistedRuntimeModulesIntoAsar(context),
     );
@@ -754,30 +681,14 @@ export default {
     runTimedSync("afterPack:assertPackagedNodePtyPrebuild", () =>
       assertPackagedNodePtyPrebuild(context),
     );
-    runTimedSync("afterPack:assertPackagedCuaSharp", () => assertPackagedCuaSharp(context));
-    runTimedSync("afterPack:assertPackagedCuaKoffi", () => assertPackagedCuaKoffi(context));
-    runTimedSync("afterPack:assertPackagedCuaHelper", () => assertPackagedCuaHelper(context));
     runTimedSync("afterPack:assertPackagedMacElectronLocales", () =>
       assertPackagedMacElectronLocales(context),
     );
-    if (actualWindowsTarget && shouldPackageComputerUseHelper) {
-      await runTimedAsync("afterPack:finalizePackagedWindowsCuaHelper", () =>
-        finalizePackagedWindowsCuaHelper({
-          resourcesDir: resolvePackagedResourcesDir(context),
-          targetPlatform: actualWindowsTarget,
-          electronVersion: desktopElectronVersion,
-        }),
-      );
-      await runTimedAsync("afterPack:writeWindowsInstallManifest", () =>
-        writeWindowsInstallManifest(context),
-      );
-    }
     if (context.electronPlatformName === "win32") {
+      // 安装清单用于卸载时区分用户文件，不能依赖已移除的可选 Helper。
+      await writeWindowsInstallManifest(context);
       // 普通打包没有 APP_DIR_* 宏；makensis 前落盘按架构的 helper define（见函数注释）。
-      await writeInstallerProcessHelperDefine(
-        context,
-        actualWindowsTarget?.arch ?? targetPlatform.arch,
-      );
+      await writeInstallerProcessHelperDefine(context, targetPlatform.arch);
       signWindowsHelper(context, "tools/runtime-host/ling-runtime-host.exe");
       signWindowsHelper(context, "tools/runtime-host/ling-installer-process-helper.exe");
     }
@@ -832,26 +743,6 @@ export default {
           },
         ]
       : []),
-    { from: resolve(workspaceRoot, noticesFileName), to: noticesFileName },
-    ...(targetPlatform.os === "darwin"
-      ? [
-          ...(shouldPackageComputerUseHelper
-            ? [
-                {
-                  from: bundledCuaHelperSource,
-                  to: `cua-helper/${HELPER_APP_NAME}`,
-                },
-              ]
-            : []),
-          {
-            // CUA 权限浮窗的吸附数据源（CGWindowListCopyWindowInfo，不需要任何 TCC 权限）。
-            // 主进程按 process.resourcesPath 解析；缺失时 watcher fail-open，浮窗仍可用
-            // 只是不吸附，所以这里不做存在性断言。
-            from: "resources/macos-window-bounds/ling-window-bounds",
-            to: "macos-window-bounds/ling-window-bounds",
-          },
-        ]
-      : []),
     {
       // 正式包不能依赖仓库目录读取社区、反馈等内置兜底配置。
       // 显式放入 resources/config，与主进程的 process.resourcesPath 解析保持一致。
@@ -899,22 +790,6 @@ export default {
             // 预装工具入口 shim；Main 按 process.resourcesPath 解析后交给预装进程。
             from: `bundled-tools/${targetPlatform.key}/preinstalled-entry-shim/ling-preinstalled-entry-shim.exe`,
             to: PREINSTALLED_ENTRY_SHIM,
-          },
-        ]
-      : []),
-    ...(targetPlatform.os === "win32" && shouldPackageComputerUseHelper
-      ? [
-          {
-            // 根因：electron-builder 会跳过 from 根目录下的 node_modules；主树与依赖树必须分开映射，
-            // 否则安装包有 manifest/entry，却会在 Helper 启动时缺 express/Sharp。
-            from: `bundled-tools/${targetPlatform.key}/cua-helper`,
-            to: "tools/cua-helper",
-            filter: ["**/*", "!node_modules{,/**/*}"],
-          },
-          {
-            from: `bundled-tools/${targetPlatform.key}/cua-helper/node_modules`,
-            to: "tools/cua-helper/node_modules",
-            filter: ["**/*", "!**/*.map"],
           },
         ]
       : []),
@@ -989,12 +864,9 @@ export default {
     // electron-builder 在签主 app 时若继续深度扫描这些目录，会显著拉长 macOS codesign 时长。
     // 这里按“任意前缀 + Contents/Resources”匹配绝对路径，避免 ^Contents/... 在 CI 中无法命中。
     // 命中后可跳过已预签名目录的重复签名/遍历，同时保留主 app 与框架签名。
-    // CUA Helper 在独立 job 中已完成 Developer ID 签名和 notarization staple；
-    // electron-builder 若再次签名嵌套 Helper 会改变 CDHash，使最终用户包中的 staple 失效。
     signIgnore: signedLingRelease
       ? []
       : [
-          "[/\\\\]Contents[/\\\\]Resources[/\\\\]cua-helper([/\\\\]|$)",
           "[/\\\\]Contents[/\\\\]Resources[/\\\\]glm([/\\\\]|$)",
           "[/\\\\]Contents[/\\\\]Resources[/\\\\]tools([/\\\\]|$)",
         ],

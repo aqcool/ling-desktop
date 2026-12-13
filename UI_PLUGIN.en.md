@@ -191,20 +191,18 @@ Implementation and page examples: [Gen UI contract](packages/ui/src/gen-ui/CONTR
 
 | Repository                                                        | Branch           | What to change                                                                 | Where to run or find it                                                   |
 | ----------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| [zai-org/Ling](https://github.com/zai-org/Ling)                 | `feat/ui-plugin` | Host protocol, side panels and inline views, sandbox, approvals, and lifecycle | `pnpm dev:desktop`                                                        |
+| [zai-org/Ling](https://github.com/zai-org/Ling)                 | `master` | Host protocol, side panels and inline views, sandbox, approvals, and lifecycle | `pnpm dev:desktop`                                                        |
 | [zai-org/ling-plugins](https://github.com/zai-org/ling-plugins) | `feat/ui-plugin` | Plugin manifests, MCP servers, pages, application data, and resource packaging | Sources in `ui-plugins/<name>`; installable artifacts in `plugins/<name>` |
-
-The development and debugging steps in this guide target the `feat/ui-plugin` branch in each repository. **This branch is not yet available in the public Ling repository.** Once it is ready, check it out from the repository above to test plugins with the host.
 
 The shell examples below target macOS / Linux. Replace both paths with your own checkouts. Use Node.js `24.14.0` and pnpm `10.33.2`. On Windows, set the same environment variables in PowerShell, then run the corresponding `pnpm` / `node` commands in each repository.
 
 ### First Run: Install Only the Plugins You Want to Test
 
 ```sh
-LING_REPO=/path/to/z-code
+LING_REPO=/path/to/ling-desktop
 PLUGINS_REPO=/path/to/ling-plugins
 
-# Optional isolated development profile; use the same value for the CLI and desktop.
+# Optional isolated desktop profile
 export LING_DATA_BASE_DIR="$HOME/.ling-ui-plugin-dev"
 
 # Initialize the main repository once; skip if already done.
@@ -216,30 +214,22 @@ cd "$PLUGINS_REPO"
 pnpm install --frozen-lockfile
 pnpm build
 
-# Use the freshly built CLI to install into the same development profile.
 cd "$LING_REPO"
-node tools/ling-cli/packages/cli/dist/ling.cjs plugins marketplace add "$PLUGINS_REPO/dist/local-marketplace" --scope user
-node tools/ling-cli/packages/cli/dist/ling.cjs plugins install excalidraw@ling-plugins-local --scope user
-node tools/ling-cli/packages/cli/dist/ling.cjs plugins enable excalidraw@ling-plugins-local --scope user
-node tools/ling-cli/packages/cli/dist/ling.cjs plugins list --json
 pnpm dev:desktop
 ```
 
-Alternatively, open **Plugin Marketplace → Add** in the same desktop instance, add the absolute path to `dist/local-marketplace`, and choose the plugins to install and enable. The default local source name is `ling-plugins-local`. The official name in the root manifest is reserved, so do not add the repository root directly. `pnpm dev:desktop` starts the host; it does not register plugins automatically.
+Open **Plugin Marketplace → Add** in the same desktop instance, add the absolute path to `dist/local-marketplace`, and choose the plugins to install and enable. The default local source name is `ling-plugins-local`. The official name in the root manifest is reserved, so do not add the repository root directly. `pnpm dev:desktop` starts the host; it does not register plugins automatically.
 
-If you are using an existing desktop client, build the plugin repository and install through the UI as described above. That client must support the features in this guide. When using an installed `ling` CLI, ensure it uses the same data profile as the desktop app. A new isolated profile also needs its own login or model setup.
+If you are using an existing desktop client, build the plugin repository and install through the UI as described above. That client must support the features in this guide. A new isolated profile also needs its own login or model setup.
 
 ### Update Loop After Changes
 
 ```sh
 cd "$PLUGINS_REPO"
 pnpm build
-cd "$LING_REPO"
-node tools/ling-cli/packages/cli/dist/ling.cjs plugins marketplace update ling-plugins-local
-node tools/ling-cli/packages/cli/dist/ling.cjs plugins install excalidraw@ling-plugins-local --scope user
 ```
 
-Restart the corresponding desktop instance and verify in a new session. Source watching does not automatically copy plugin repository changes into installed plugins. Refreshing a source updates the catalogue; reinstalling updates the installed code. During development, reinstalling the same version copies the files again. Changes to distributed content still require version bumps in the plugin manifest, marketplace entry, and source package.
+Refresh the local source in Plugin Marketplace and reinstall the plugin. Restart the corresponding desktop instance and verify in a new session. Source watching does not automatically copy plugin repository changes into installed plugins. Refreshing a source updates the catalogue; reinstalling updates the installed code. During development, reinstalling the same version copies the files again. Changes to distributed content still require version bumps in the plugin manifest, marketplace entry, and source package.
 
 If you already use another local source name, preserve that identity with `pnpm marketplace:local --name my-local-plugins --output dist/my-local-plugins` and adjust the marketplace name in the commands accordingly. Avoid creating multiple installation identities just to update one source. `python3 scripts/build_dist.py` clears the root `dist/` directory; run `pnpm marketplace:local` afterward to regenerate the local catalogue.
 
@@ -269,8 +259,8 @@ The desktop fixture uses a temporary profile and a local model fixture, and prin
 
 | Symptom                                                 | Check first                                                                                                                                                                                      |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The plugin does not appear in the marketplace           | Does `plugins marketplace list --json` include the generated local source? Did you add the repository root by mistake? Do the CLI and desktop use the same profile?                              |
-| The source is registered but no panel appears           | Check installation and enabled status in `plugins list --json`, confirm this is a local desktop workspace, and verify that `ui.surfaces` references the correct `mcpServers` key and `ui://` URI |
+| The plugin does not appear in the marketplace           | Does the list of marketplace sources include the generated local source? Did you add the repository root by mistake?                              |
+| The source is registered but no panel appears           | Check installation and enabled status in Plugin Marketplace, confirm this is a local desktop workspace, and verify that `ui.surfaces` references the correct `mcpServers` key and `ui://` URI |
 | Code changes still show the old page                    | Run root `pnpm build`, refresh the same source, reinstall the target plugin, and check for an old application instance or session                                                                |
 | The panel opens but resources fail                      | Check the installed `dist`, bundled fonts/scripts/WASM, run `test:artifacts` to detect workspace dependencies, and check CSP and resource size limits                                            |
 | The handshake runs twice or the initial canvas is empty | Check for two App instances or mixed use of the official App and `window.ling`; install handlers before connecting and retain the initial result                                                |

@@ -13,8 +13,7 @@ import {
   normalizeNativeSearchPlatform,
   resolveNativeSearchBuildPlan,
 } from "./native-search-tools-config.mjs";
-import { buildNativeSearchTools } from "./build-native-search-tools.mjs";
-import { downloadNativeSearchTools } from "./download-native-search-tools.mjs";
+import { prepareNativeSearchTools } from "./prepare-native-search-tools.mjs";
 import { verifyBuiltNativeSearchTools } from "./native-search-tools-verify.mjs";
 import { resolveSpawnRuntimeOptions } from "./spawn-command.mjs";
 
@@ -41,22 +40,16 @@ function expectStatus(result, status, label) {
 }
 
 function verifyBashEmbeddedSearch(plan) {
-  const buildResult = execute(
-    "pnpm",
-    ["--dir", repoRoot, "--filter", "@ling/workspace-runtime^...", "--if-present", "build"],
-    { cwd: repoRoot, env: process.env },
-  );
-  expectStatus(buildResult, 0, "Bash embedded search dependency build");
-
+  // 从 Runtime 根运行，复用 ling-source 配置，避免依赖曾经生成的 dist。
   const integrationResult = execute(
     "pnpm",
     [
       "--dir",
-      join(repoRoot, "tools/ling-cli"),
+      join(repoRoot, "packages/runtime"),
       "exec",
       "vitest",
       "run",
-      "packages/bootstrap/tests/embedded-search-native.e2e.test.ts",
+      "workspace/tests/embedded-search-native.e2e.test.ts",
       "--detectAsyncLeaks",
       "--no-file-parallelism",
     ],
@@ -104,14 +97,7 @@ async function resolveNativeSearchPlan(outputDir) {
         ? "LING_BFS_BINARY, LING_RG_BINARY, and LING_UGREP_BINARY must be provided together"
         : "LING_RG_BINARY and LING_UGREP_BINARY must be provided together",
     );
-    buildNativeSearchTools({
-      platform: targetPlatform,
-      arch: targetArch,
-      outputDir,
-      quiet: true,
-      runUpstreamTests: normalizedPlatform !== "win32",
-    });
-    return downloadNativeSearchTools({
+    return prepareNativeSearchTools({
       platform: targetPlatform,
       arch: targetArch,
       outputDir,

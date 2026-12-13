@@ -82,8 +82,6 @@ export interface V4SessionRecordView {
   residencyFinalizationCount?: number;
   /** 当前正在执行的 automation 派发 turn；只在 turn 运行期间存在。 */
   activeAutomationId?: string;
-  /** 当前正在执行的闲时派发 turn；只在 turn 运行期间存在。 */
-  activeOffPeakTaskId?: string;
   /** 当前 Bot 入站 turn 的稳定回推地址；turn 结束后必须恢复。 */
   activeBotDeliveryTarget?: LingAutomationBotDeliveryTarget;
   /** 恢复失败告警：存在时拒绝新 turn（历史损坏不能静默续写）。 */
@@ -274,9 +272,6 @@ export interface V4CommandCoreHost {
     cwd?: string;
     permissionScope?: "session";
     mcpServers?: CommandPayloadMap["createSession"]["mcpServers"];
-    /** host 判定的 Off-Peak 工具面门禁；缺省不注册工具。 */
-    offPeakToolEnabled?: boolean;
-    /** 与布尔同行的灰度 mode（launch.md「On demand: activation」）；缺省按 alwaysOn。 */
   }): Promise<{ sessionId: string }>;
   /** 从父会话稳定落盘边界创建隐藏 selection_side_chat child。 */
   createSelectionSideSession?(

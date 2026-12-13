@@ -131,6 +131,8 @@ describe("collectBareModuleSpecifiers", () => {
     const source = [
       'import { readFile } from "node:fs/promises";',
       'import local from "./local.js";',
+      'const example = `import fake from "queued"; require("unused")`;',
+      '// import ignored from "ignored";',
       'import parent from "../parent.js";',
     ].join("\n");
     expect(collectBareModuleSpecifiers(source).size).toBe(0);
@@ -219,7 +221,6 @@ describe("stageRelease", () => {
     distDir: string;
     workspaceNodeModulesDir: string;
     agentBundlePath: string;
-    bundledSkillsDir: string;
     nodeBinaryPath: string;
     outputDir: string;
     notices: { thirdParty: string; node: string; nodeSource: string };
@@ -261,13 +262,6 @@ describe("stageRelease", () => {
       },
     });
 
-    const bundledSkillsDir = join(root, "bundled-skills");
-    await mkdir(join(bundledSkillsDir, "skills/dynamic-workflows"), { recursive: true });
-    await writeFile(join(bundledSkillsDir, "README.md"), "bundled skills");
-    await writeFile(join(bundledSkillsDir, "scratch.txt"), "local only");
-    for (const name of ["SKILL.md", "patterns.md", "examples.md"]) {
-      await writeFile(join(bundledSkillsDir, "skills/dynamic-workflows", name), `fixture ${name}`);
-    }
     const agentBundlePath = join(root, "ling.cjs");
     await writeFile(agentBundlePath, "// fake agent bundle\n", "utf8");
     const nodeBinaryPath = join(root, "node-binary");
@@ -283,7 +277,6 @@ describe("stageRelease", () => {
       distDir,
       workspaceNodeModulesDir,
       agentBundlePath,
-      bundledSkillsDir,
       nodeBinaryPath,
       outputDir,
       notices,
@@ -490,10 +483,7 @@ describe("stageRelease", () => {
       ...fixture,
     });
     await expect(
-      readFile(
-        join(staged.releaseDir, "runtime/tools/runtime-host/ling-runtime-host.exe"),
-        "utf8",
-      ),
+      readFile(join(staged.releaseDir, "runtime/tools/runtime-host/ling-runtime-host.exe"), "utf8"),
     ).resolves.toBe("fixture runtime host");
     const manifest = JSON.parse(await readFile(join(staged.releaseDir, "manifest.json"), "utf8"));
     expect(
@@ -607,67 +597,46 @@ describe("stageRelease", () => {
     expect(tarText).not.toContain("SCHILY.xattr");
   });
 
-  it("bundled workflow skills ship in the agent component and affect its hash", async () => {
+  it("delivers the Pi worker and its notice without a retired workflow pack", async () => {
     const fixture = await makeStageFixture();
-    const officialPluginsDir = join(await makeTempDir(), "packages");
-    await writeOfficialPluginFixture(officialPluginsDir, "ling-guide-plugin");
     const options = {
       ...fixture,
-      officialPluginsDir,
       target: "linux-x64" as const,
       appVersion: "test",
       archive: false,
     };
-    const staged = await stageRelease(options);
-    const manifest = JSON.parse(await readFile(join(staged.releaseDir, "manifest.json"), "utf8"));
-    const component = manifest.components.find(
-      (entry: { id: string }) => entry.id === "agent-runtime",
-    );
-    expect(component.paths).toContain("runtime/packages/bundled-skills");
-    expect(manifest.plugins).not.toContain("bundled-skills");
-    const archive = gunzipSync(
-      await readFile(join(fixture.outputDir, component.archivePath)),
-    ).toString("utf8");
-    for (const name of ["SKILL.md", "patterns.md", "examples.md"]) {
-      expect(
-        await readFile(
-          join(staged.releaseDir, "runtime/packages/bundled-skills/skills/dynamic-workflows", name),
-          "utf8",
-        ),
-      ).toBe(`fixture ${name}`);
-      expect(archive).toContain(`fixture ${name}`);
-    }
-    await writeFile(
-      join(fixture.bundledSkillsDir, "skills/dynamic-workflows/examples.md"),
-      "updated example",
-    );
-    const updated = await stageRelease(options);
-    const next = JSON.parse(await readFile(join(updated.releaseDir, "manifest.json"), "utf8"));
-    expect(
-      next.components.find((entry: { id: string }) => entry.id === "agent-runtime").sha256,
-    ).not.toBe(component.sha256);
-    expect(
-      next.components.find((entry: { id: string }) => entry.id === "official-plugins").sha256,
-    ).toBe(
-      manifest.components.find((entry: { id: string }) => entry.id === "official-plugins").sha256,
-    );
+    const stageAgent = async () => {
+      const { releaseDir } = await stageRelease(options);
+      const manifest = JSON.parse(await readFile(join(releaseDir, "manifest.json"), "utf8"));
+      const agent = manifest.components.find(
+        (entry: { id: string }) => entry.id === "agent-runtime",
+      );
+      expect(agent.paths).toEqual(["runtime/ling.cjs", "runtime/licenses/agent"]);
+      expect(await readFile(join(releaseDir, "runtime/ling.cjs"))).toEqual(
+        await readFile(fixture.agentBundlePath),
+      );
+      return agent.sha256;
+    };
+    const initial = await stageAgent();
+    await writeFile(fixture.agentBundlePath, "// changed Pi worker");
+    expect(await stageAgent()).not.toBe(initial);
   });
 
-  it.each(["SKILL.md", "patterns.md", "examples.md", "entire-pack"])(
-    "rejects missing bundled skill asset %s",
-    async (missing) => {
-      const fixture = await makeStageFixture();
-      await rm(
-        missing === "entire-pack"
-          ? fixture.bundledSkillsDir
-          : join(fixture.bundledSkillsDir, "skills/dynamic-workflows", missing),
-        { recursive: true },
-      );
-      await expect(
-        stageRelease({ ...fixture, target: "linux-x64", appVersion: "test", archive: false }),
-      ).rejects.toThrow(/bundled skill/i);
-    },
-  );
+  it("launches both Server paths with Pi stdio arguments", async () => {
+    const { createReleaseAgentWiring, resolveBundledAgentWiring } =
+      await import("../src/runtime/agentWiring.js");
+    const root = await makeTempDir();
+    await writeFile(join(root, "ling.cjs"), "// Pi");
+    const expected = {
+      LING_AGENT_SERVER_COMMAND: process.execPath,
+      LING_AGENT_SERVER_ARGS_JSON: JSON.stringify([join(root, "ling.cjs"), "--stdio"]),
+    };
+    expect(createReleaseAgentWiring(root, process.execPath, {})).toEqual(expected);
+    expect(await resolveBundledAgentWiring(root, {})).toEqual(expected);
+    expect(
+      await resolveBundledAgentWiring(root, { LING_AGENT_SERVER_COMMAND: "custom" }),
+    ).toBeNull();
+  });
 
   async function writeOfficialPluginFixture(
     officialPluginsDir: string,
@@ -705,89 +674,6 @@ describe("stageRelease", () => {
       );
     }
   }
-
-  it.each(["absent", "incomplete", "stale"])(
-    "stages bundled skills from the agent source when the plugin cache is %s",
-    async (cacheState) => {
-      const fixture = await makeStageFixture();
-      const officialPluginsDir = join(await makeTempDir(), "packages");
-      await writeOfficialPluginFixture(officialPluginsDir, "ling-guide-plugin");
-      if (cacheState !== "absent") {
-        const cachedPackDir = join(officialPluginsDir, "bundled-skills");
-        await mkdir(join(cachedPackDir, "skills/dynamic-workflows"), { recursive: true });
-        await writeFile(join(cachedPackDir, "README.md"), "old cached pack");
-        const files =
-          cacheState === "stale" ? ["SKILL.md", "patterns.md", "examples.md"] : ["SKILL.md"];
-        for (const name of files) {
-          await writeFile(
-            join(cachedPackDir, "skills/dynamic-workflows", name),
-            "old cached skill",
-          );
-        }
-      }
-
-      // 冲突整合时两条复制路径曾并存：插件缓存缺文件会拒绝有效技能包，旧缓存会覆盖 Agent 源。
-      // 技能包只从 bundledSkillsDir 读取，并只由 agent-runtime 交付。
-      const staged = await stageRelease({
-        ...fixture,
-        target: "linux-x64",
-        appVersion: "test",
-        archive: false,
-        officialPluginsDir,
-      });
-      const stagedPackDir = join(staged.releaseDir, "runtime/packages/bundled-skills");
-      expect(await readFile(join(stagedPackDir, "README.md"), "utf8")).toBe("bundled skills");
-      for (const name of ["SKILL.md", "patterns.md", "examples.md"]) {
-        expect(await readFile(join(stagedPackDir, "skills/dynamic-workflows", name), "utf8")).toBe(
-          `fixture ${name}`,
-        );
-      }
-      // 保留发布白名单：本地临时文件不能进入发行包或组件归档。
-      await expect(stat(join(stagedPackDir, "scratch.txt"))).rejects.toThrow();
-      const manifest = JSON.parse(
-        await readFile(join(staged.releaseDir, "manifest.json"), "utf8"),
-      ) as {
-        plugins: string[];
-        components: Array<{ id: string; paths: string[]; archivePath: string }>;
-      };
-      expect(manifest.plugins).toEqual(["ling-guide"]);
-      const agentComponent = manifest.components.find((entry) => entry.id === "agent-runtime")!;
-      expect(agentComponent.paths).toContain("runtime/packages/bundled-skills");
-      const agentExtractDir = await makeTempDir();
-      await runTar([
-        "-xf",
-        join(fixture.outputDir, agentComponent.archivePath),
-        "-C",
-        agentExtractDir,
-      ]);
-      expect(
-        await readFile(
-          join(
-            agentExtractDir,
-            "runtime/packages/bundled-skills/skills/dynamic-workflows/SKILL.md",
-          ),
-          "utf8",
-        ),
-      ).toBe("fixture SKILL.md");
-      await expect(
-        stat(join(agentExtractDir, "runtime/packages/bundled-skills/scratch.txt")),
-      ).rejects.toThrow();
-      const pluginComponent = manifest.components.find((entry) => entry.id === "official-plugins")!;
-      const pluginExtractDir = await makeTempDir();
-      await runTar([
-        "-xf",
-        join(fixture.outputDir, pluginComponent.archivePath),
-        "-C",
-        pluginExtractDir,
-      ]);
-      await expect(
-        stat(join(pluginExtractDir, "runtime/packages/ling-guide-plugin")),
-      ).resolves.toBeTruthy();
-      await expect(
-        stat(join(pluginExtractDir, "runtime/packages/bundled-skills")),
-      ).rejects.toThrow();
-    },
-  );
 
   it("stages the official plugin set and excludes the on-demand superpowers package", async () => {
     const fixture = await makeStageFixture();
@@ -846,8 +732,8 @@ describe("stageRelease", () => {
       "browser-use",
       "document-skills",
       "ios-simulator",
-      "skill-creator",
       "ling-guide",
+      "skill-creator",
     ]);
     expect(manifest.components?.some((component) => component.id === "official-plugins")).toBe(
       true,

@@ -26,7 +26,6 @@ import {
   type AgentProcessExitCause,
 } from "@ling/shared/agent-crash-diagnostic";
 import {
-  LING_AGENT_RUNTIME,
   LING_AGENT_PROVIDER,
   LING_RUNTIME_ENV_KEY,
   resolveWorkspaceKey,
@@ -34,7 +33,7 @@ import {
   sanitizeLingRuntimeEnv,
 } from "@ling/shared";
 import {
-  findLingAgentRuntimeBinary,
+  findRemoteAgentWrapper,
   findDesktopPiBundle,
 } from "../runtime-tools/providerRuntimeResolver.js";
 import { isEffectiveDevelopmentNodeEnv } from "#src/runtime-tools/nodeEnv.js";
@@ -354,51 +353,6 @@ async function buildLingAgentSpawnPreflight(
   };
 }
 
-function resolveBundledWorkspaceLingAgentCommand(
-  context: LingAgentCommandResolverContext,
-): LingAgentCommand | null {
-  const distEntrypoint = findUpward("tools/ling-cli/packages/cli/dist/ling.cjs");
-  if (distEntrypoint) {
-    return {
-      command: process.execPath,
-      args: [distEntrypoint, "app-server", "--stdio"],
-      cwd: context.workspacePath,
-    };
-  }
-
-  const sourceEntrypoint = findUpward("tools/ling-cli/packages/cli/src/main.ts");
-  const tsxEntrypoint = findUpward("node_modules/.bin/tsx");
-  if (!sourceEntrypoint || !tsxEntrypoint) {
-    return null;
-  }
-  return {
-    command: tsxEntrypoint,
-    args: [sourceEntrypoint, "app-server", "--stdio"],
-    cwd: context.workspacePath,
-  };
-}
-
-function resolveDeployedLingAgentBinaryCommand(
-  context: LingAgentCommandResolverContext,
-): LingAgentCommand | null {
-  // 旧 resolver 只识别 LING_AGENT_SERVER_COMMAND env 和 monorepo 源码树。
-  // SSH 远端把 ling-server.cjs 单文件部署到 ~/.ling/server/，宿主进程的 cwd 不在仓库内、
-  // env 也不会被 ssh exec 继承，即使 ling-agent 已经部署到 ~/.ling/server/agents/glm/，
-  // resolver 也找不到，第一次 getClient 就抛 "Ling agent server command is not configured"。
-  // 这里复用 findLingAgentRuntimeBinary 的候选链（含 GLM_BINARY_PATH env、
-  // packagedResourcesPath、~/.ling/server/agents/glm、bundled-agents 等），
-  // 把已部署的原生 binary 当成最终兜底，远端/桌面打包形态都能命中。
-  const binaryPath = findLingAgentRuntimeBinary();
-  if (!binaryPath) {
-    return null;
-  }
-  return {
-    command: binaryPath,
-    args: LING_AGENT_RUNTIME.spawnArgs,
-    cwd: context.workspacePath,
-  };
-}
-
 /** 所有本地通道使用同一份 Pi 入口。缺少桌面资源时禁止从项目目录启动 CLI。 */
 export function resolveDesktopPiCommand(
   context: LingAgentCommandResolverContext,
@@ -436,18 +390,30 @@ export function resolveDefaultLingAgentCommand(
     return applyPresentationSurfaceToCommand(
       {
         command,
-        args: parseArgsJson(process.env.LING_AGENT_SERVER_ARGS_JSON) ?? ["app-server", "--stdio"],
+        args: parseArgsJson(process.env.LING_AGENT_SERVER_ARGS_JSON) ?? ["--stdio"],
         cwd: process.env.LING_AGENT_SERVER_CWD?.trim() || context.workspacePath,
       },
       context.presentationSurface,
     );
   }
 
-  const bundled = resolveBundledWorkspaceLingAgentCommand(context);
+  const bundle = findDesktopPiBundle();
+  if (bundle) {
+    return applyPresentationSurfaceToCommand(
+      {
+        command: process.execPath,
+        args: [bundle, "--stdio"],
+        cwd: context.workspacePath,
+        supportsStorageStartup: true,
+        storagePreparationEntry: bundle,
+      },
+      context.presentationSurface,
+    );
+  }
+  const wrapper = findRemoteAgentWrapper();
+  if (!wrapper) return null;
   return applyPresentationSurfaceToCommand(
-    bundled
-      ? { ...bundled, supportsStorageStartup: true }
-      : resolveDeployedLingAgentBinaryCommand(context),
+    { command: wrapper, args: ["--stdio"], cwd: context.workspacePath },
     context.presentationSurface,
   );
 }
@@ -1602,7 +1568,7 @@ export class LingAgentProcessManager {
       this.reportRuntimeUnavailable(managed);
       // timeout 说明协议请求/响应链路已经不可信。旧实现只 reject 当前请求，
       // 但 child 仍未 exit，后续同 workspace 会继续复用坏 client 并反复超时。
-      // 这里主动回收进程树，让下一次 getClient 重新拉起干净的 app-server。
+      // 这里主动回收进程树，让下一次 getClient 重新拉起新的 Pi 进程。
       void this.cleanupManagedProcessWithRetry(
         managed,
         "request-timeout",
@@ -1799,7 +1765,7 @@ export class LingAgentProcessManager {
     this.startingByWorkspaceKey.clear();
 
     // app/host 退出时旧逻辑只同步 dispose client，底层进程树的 SIGKILL 兜底
-    // 依赖 unref timer，host 自己退出后 timer 不会再执行，ling-cli 会残留为孤儿进程。
+    // 依赖 unref timer，host 自己退出后 timer 不会再执行，Pi 会残留为孤儿进程。
     // 这里让 host 可以等待每个 workspace 的 agent 进程树完成 graceful + force 清理。
     this.disposeAllInFlight = Promise.all(
       managedProcesses.map((managed) => this.cleanupManagedProcessForShutdown(managed)),

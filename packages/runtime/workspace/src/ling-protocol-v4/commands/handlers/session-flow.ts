@@ -161,7 +161,7 @@ async function sendText(
         ...(attachments ? { attachments } : {}),
         toolDisallowlist: payload.toolDisallowlist,
       });
-      if (queued.admission.kind !== "queued") {
+      if (queued.kind !== "queued") {
         throw new V4InputAdmissionRejectedError(
           "fault.command.inputRejected",
           "Highspeed input was not admitted to the queue",
@@ -288,7 +288,7 @@ async function sendText(
   } finally {
     releaseForegroundPromotionLease();
   }
-  if (started.admission.kind === "queued") {
+  if (started.kind === "queued") {
     return {
       type: "inputAccepted",
       delivery: "queue",
