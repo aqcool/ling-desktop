@@ -8,7 +8,7 @@
   <a href="https://discord.gg/z9aBcQXZQ3">Discord</a>
 </p>
 <p align="center">
-  简体中文 | <a href="README.en.md">English</a>
+  简体中文
 </p>
 
 Ling 是基于 Pi 的桌面客户端，沿用 Ling 的界面和 UI 插件机制。React Native 移动端尚在规划中。
@@ -88,9 +88,9 @@ node packages/ling-server-cli/dist/server-cli.js --version --json
 
 ### UI Plugin 开发
 
-参见 [UI Plugin：能力、API 与调试](UI_PLUGIN.md)，从 Excalidraw 的画布协作示例开始，了解插件安装更新、页面 API 和宿主联调入口。
+参见 [UI Plugin：能力、API 与调试](docs/plugins/ui-plugin.md)，从 Excalidraw 的画布协作示例开始，了解插件安装更新、页面 API 和宿主联调入口。
 
-**向 `ling-plugins` 提交插件 PR 时，必须在 PR 模板中声明是否为 UI Plugin，并填写插件名称。** 判断标准见[提交 PR 时声明插件类型](UI_PLUGIN.md#提交-pr-时声明插件类型)。
+**向 `ling-plugins` 提交插件 PR 时，必须在 PR 模板中声明是否为 UI Plugin，并填写插件名称。** 判断标准见[提交 PR 时声明插件类型](docs/plugins/ui-plugin.md#提交-pr-时声明插件类型)。
 
 ## 配置
 
