@@ -4,9 +4,6 @@ import { SUPPORTED_LOCALES, type Locale, type LocalePreference } from "./protoco
 export const LOCALE_NATIVE_NAMES: Record<Locale, string> = {
   "zh-CN": "中文简体",
   "en-US": "English",
-  "ja-JP": "日本語",
-  "ru-RU": "Русский",
-  "ko-KR": "한국어",
 };
 
 export function isLocale(value: unknown): value is Locale {
@@ -28,12 +25,6 @@ export function resolveLocaleFromLanguageTag(tag: string | null | undefined): Lo
   switch (primary) {
     case "zh":
       return "zh-CN";
-    case "ja":
-      return "ja-JP";
-    case "ru":
-      return "ru-RU";
-    case "ko":
-      return "ko-KR";
     default:
       return "en-US";
   }

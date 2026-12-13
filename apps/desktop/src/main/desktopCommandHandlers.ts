@@ -59,27 +59,9 @@ const CRASH_RECOVERY_MESSAGES: Record<
     restart: "Restart app",
     later: "Later",
   },
-  "ja-JP": {
-    message: "アプリ画面がクラッシュしました",
-    detail:
-      "LING を再起動して続行できます。すべてのアプリウィンドウが閉じ、未保存の内容が失われる場合があります。",
-    restart: "アプリを再起動",
-    later: "後で",
-  },
-  "ru-RU": {
-    message: "Окно приложения аварийно завершило работу",
-    detail:
-      "Перезапустите LING, чтобы продолжить. Все окна приложения будут закрыты. Несохранённые изменения могут быть потеряны.",
-    restart: "Перезапустить приложение",
-    later: "Позже",
-  },
-  "ko-KR": {
-    message: "앱 화면이 비정상 종료되었습니다",
-    detail:
-      "LING를 다시 시작하여 계속할 수 있습니다. 모든 앱 창이 닫히며 저장하지 않은 내용이 손실될 수 있습니다.",
-    restart: "앱 다시 시작",
-    later: "나중에",
-  },
+
+
+
 };
 
 export function restartAppAfterCrash(logger: { info: (...args: unknown[]) => void }) {

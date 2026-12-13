@@ -8,9 +8,6 @@ import { useLingIntl } from "./IntlProvider.js";
 const LOCALE_LABELS: Record<Locale, string> = {
   "zh-CN": "中",
   "en-US": "En",
-  "ja-JP": "日",
-  "ru-RU": "Ру",
-  "ko-KR": "한",
 };
 
 /**
