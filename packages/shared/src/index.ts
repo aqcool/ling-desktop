@@ -328,8 +328,6 @@ export * from "./tool-identity.js";
 export * from "./streaming-tool-input-preview.js";
 export * from "./tool-plan-adapter.js";
 export * from "./permission-request-preview.js";
-export * from "./web-remote-control.js";
-export * from "#src/web-remote-relay/index.js";
 
 export * from "./web-remote-control-rpc-transport.js";
 export * from "./settings-sync.js";
@@ -397,3 +395,5 @@ export {
   isRequestSecurityFailure,
 } from "./request-security-edition/policy.js";
 export * from "./request-security-edition/verification-policy.js";
+
+export * from "./web-remote-control.js";

@@ -1,6 +1,5 @@
 import { z } from "zod";
 /* eslint-disable max-lines -- Web 远程控制共享 App payload 与 workspace bridge 契约。 */
-import type { WebRemoteControlRelayV2PairStatus } from "#src/web-remote-relay/index.js";
 import type {
   DockerContainerInfo,
   SSHConfigAliasOption,
@@ -18,9 +17,7 @@ import type {
 } from "./mcp.js";
 import type { LingProvider } from "./ling-task-types-core.js";
 import type { WebRemoteControlRpcTransportPayload } from "./web-remote-control-rpc-transport.js";
-import type { WebRemoteControlMobileLogAppPayload } from "#src/web-remote-relay/index.js";
 import type { WorkspacePurpose } from "./workspacePurpose.js";
-import type { WebRemoteControlActionPayload } from "#src/web-remote-relay/index.js";
 
 export const WEB_REMOTE_CONTROL_WORKSPACE_RECONNECT_TIMEOUT_MS = 120_000;
 export const WEB_REMOTE_CONTROL_OUTBOUND_PAYLOAD_BUFFER_TIMEOUT_MS = 5_000;
@@ -592,7 +589,7 @@ export interface WebRemoteControlMobileDiagnosticPayload {
   timestamp: number;
   state?: string;
   previousState?: string;
-  pairStatus?: WebRemoteControlRelayV2PairStatus;
+  pairStatus?: string;
   closeCode?: number;
   closeReason?: string;
   wasClean?: boolean;
@@ -623,9 +620,7 @@ export type WebRemoteControlAppPayload =
   | WebRemoteControlRpcTransportPayload
   | WebRemoteControlBridgeDegradedPayload
   | WebRemoteControlAppErrorPayload
-  | WebRemoteControlMobileDiagnosticPayload
-  | WebRemoteControlActionPayload
-  | WebRemoteControlMobileLogAppPayload;
+  | WebRemoteControlMobileDiagnosticPayload;
 
 export interface WebRemoteControlWorkspaceTarget {
   workspacePath: string;
