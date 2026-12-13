@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createServer, loadConfigFromFile } from "vite";
+import { loadConfigFromFile } from "vite";
 import { desktopRendererDependencyAliases } from "../vite.config";
 import { createKubaiRendererIconsPlugin } from "../scripts/kubai-renderer-icons.mjs";
 
