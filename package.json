@@ -30,23 +30,16 @@
     "tailwind-scrollbar-hide": "^4.0.0"
   },
   "devDependencies": {
-    "@tanstack/react-virtual": "^3.13.23",
     "@types/node": "^25.5.0",
     "@ling/shared": "workspace:*",
     "concurrently": "^9.1.2",
-    "dotenv": "^17.4.2",
     "husky": "^9.1.7",
-    "jsdom": "^29.1.1",
     "oxfmt": "^0.41.0",
     "oxlint": "^1.57.0",
     "tsx": "^4.19.4",
     "typescript": "^6.0.2",
     "vitest": "^4.1.1",
-    "yaml": "2.9.0",
     "zod": "4.6.5"
-  },
-  "peerDependencies": {
-    "@tanstack/react-virtual": "^3.13.23"
   },
   "engines": {
     "node": ">=24.0.0"

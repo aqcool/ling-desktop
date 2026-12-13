@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { defineConfig, loadEnv, type Plugin } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { resolveLingEndpointOrigin } from "@ling/shared/lingEndpoint";
@@ -40,27 +40,7 @@ function resolveLingEnv(value: string | undefined): "test" | "production" {
   return value?.trim().toLowerCase() === "production" ? "production" : "test";
 }
 
-function normalizePathForVite(path: string) {
-  return path.replaceAll("\\", "/");
-}
-
-function createReactScanDevPlugin(): Plugin {
-  const scriptPath = normalizePathForVite(desktopRequire.resolve("react-scan/dist/auto.global.js"));
-  return {
-    name: "ling:react-scan",
-    apply: "serve",
-    transformIndexHtml: {
-      order: "post",
-      handler(_html, context) {
-        if (context.path !== "/index.html") return [];
-        // Scan 必须先安装 hook，再加载 React；普通 head script 保证顺序，避免异步导入漏掉首次挂载。
-        return [{ tag: "script", attrs: { src: `/@fs/${scriptPath}` }, injectTo: "head-prepend" }];
-      },
-    },
-  };
-}
-
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ mode }) => {
   // `.env*` 只提供链接常量；当前产品环境由启动脚本或 CI 注入 LING_ENV。
   const env = loadEnv(mode, "../..", "");
   const lingEnv = resolveLingEnv(env.LING_ENV);
@@ -82,10 +62,6 @@ export default defineConfig(({ command, mode }) => {
   const codingPlanWebviewOrigin =
     env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? process.env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? "";
   const plugins = [
-    // React Scan 会自动挂载 FPS 工具栏，仅在显式开启渲染诊断时注入。
-    ...(command === "serve" && mode !== "production" && env.LING_REACT_SCAN === "1"
-      ? [createReactScanDevPlugin()]
-      : []),
     kubaiRendererIcons,
     pdfJsCMapsPlugin(),
     react(),

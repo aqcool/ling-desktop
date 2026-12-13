@@ -71,7 +71,6 @@
     "electron": "44.7.0",
     "electron-builder": "26.17.0",
     "esbuild": "^0.25.0",
-    "react-scan": "0.5.7",
     "tailwindcss": "^4.2.2",
     "tsup": "^8.5.0",
     "typescript": "^6.0.2",
