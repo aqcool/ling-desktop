@@ -6,10 +6,6 @@ import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { runCommand, runCommandAndReadStdout } from "../../scripts/spawn-command.mjs";
 import { loadBuiltinProviderConfig } from "../../scripts/builtin-provider-config.mjs";
-import {
-  stageThirdPartyNotices,
-  stageElectronNotices,
-} from "../../scripts/third-party-notices.mjs";
 import { resolveNativeSearchReleasePlan } from "../../scripts/native-search-tools-config.mjs";
 import { getBuildMetadata } from "./scripts/build-metadata.mjs";
 import { collectRuntimeModuleClosureEntries } from "./scripts/runtime-dependency-closure.mjs";
@@ -649,21 +645,6 @@ export default {
       });
     }
     nsisInstallSectionPatched = true;
-  },
-  afterExtract: async (context) => {
-    // 修复：macOS 重命名阶段会删除归档顶层许可证，必须在 afterExtract 保留目标平台原文。
-    const framework = context.packager.info.framework;
-    const resources =
-      context.electronPlatformName === "darwin"
-        ? resolve(context.appOutDir, framework.distMacOsAppName, "Contents", "Resources")
-        : resolve(context.appOutDir, "resources");
-    // 26.17.0 在 afterExtract 前已将 macOS 的 LICENSE/Chromium 声明移动到 app Resources；
-    // Windows/Linux 仍把许可文件保留在 appOutDir 根目录。源目录必须跟随 Builder 的平台布局，
-    // 否则 macOS 会继续读取已经被移动的 LICENSE.electron.txt 并在签名前失败。
-    const extractedLicenseRoot =
-      context.electronPlatformName === "darwin" ? resources : context.appOutDir;
-    await stageThirdPartyNotices(resources);
-    await stageElectronNotices(extractedLicenseRoot, resources, framework.version);
   },
   afterPack: async (context) => {
     if (context.electronPlatformName === "win32") {
