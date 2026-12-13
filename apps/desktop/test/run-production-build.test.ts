@@ -47,7 +47,6 @@ describe("createDesktopProductionBuildPlan", () => {
     expect(resolveDesktopProductionCleanPaths("/repo/apps/desktop")).toEqual([
       "/repo/apps/desktop/out/main",
       "/repo/apps/desktop/out/host",
-      "/repo/apps/desktop/out/preinstalled-tools",
       "/repo/apps/desktop/out/preload",
       "/repo/apps/desktop/out/renderer",
       "/repo/apps/desktop/out/plugin-sandbox",

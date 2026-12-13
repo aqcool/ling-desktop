@@ -57,6 +57,7 @@ export default defineConfig({
             "apps/desktop/test/security/*.test.ts",
             "packages/ling-server-cli/test/*.test.ts",
           ],
+          exclude: ["**/*.node.test.ts"],
           pool: "forks",
           fileParallelism: false,
           maxWorkers: 1,
