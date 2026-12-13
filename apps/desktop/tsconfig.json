@@ -6,7 +6,6 @@
   "references": [
     { "path": "./tsconfig.main.json" },
     { "path": "./tsconfig.host.json" },
-    { "path": "./tsconfig.renderer.json" },
-    { "path": "./tsconfig.e2e.json" }
+    { "path": "./tsconfig.renderer.json" }
   ]
 }
