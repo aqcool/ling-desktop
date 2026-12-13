@@ -19,9 +19,7 @@
 | 格式检查         | `pnpm fmt:check`                                          |
 | 桌面开发         | `pnpm dev:desktop`                                        |
 | 服务端开发       | `pnpm dev:server`                                            |
-| 提交前检查       | `pnpm verify:pre-push`（工作区、Lint 与架构检查） |
-| 架构检查         | `pnpm architecture:check --changed`                       |
-| 模块阅读包       | `pnpm architecture:context <module-id>`                   |
+| 提交前检查       | `pnpm verify:pre-push`（工作区、Lint 与脚本检查） |
 | 未使用依赖与导出 | `pnpm knip`                                               |
 | 导出引用查询     | `pnpm dep:refs --list-exports <file>`                     |
 
@@ -44,7 +42,6 @@ App 业务单测已退役，不新增或恢复 App 业务单测 test/spec 或 `c
 
 ## 实现与验证
 
-- 代码改动使用 `.agents/skills/architecture-governance/SKILL.md`，先运行架构检查，再读取目标模块的受控上下文。
 - 避免重复状态和多条写入路径。明确唯一所有者、接口、依赖方向、事件顺序与幂等边界，不能用超时掩盖同步问题。
 - App 行为改动先更新 spec，确定 E2E、浏览器验收或可重复运行时场景；交互改动先维护 E2E 再改实现。工程工具、CLI/Runtime 先补其回归测试。实际执行必要验证，未执行或环境受限时如实说明。
 - 修复 bug 时用中文注释说明原因和修复依据。发现设计缺陷时先与用户对齐，不不断增加兜底分支。
