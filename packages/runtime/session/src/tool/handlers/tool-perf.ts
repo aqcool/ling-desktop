@@ -1,13 +1,10 @@
 import { createHash } from "node:crypto";
 import type { CommandExecutionTelemetry, ToolExecutionTelemetry } from "@ling/contracts";
 import type { ToolExecutionContext } from "../types.js";
-import { analyzeBashCommand } from "./bash-command-parser.js";
-import { BASH_COMMAND_REGISTRY } from "./generated/bash-command-registry.js";
 
 const COMMAND_HASH_LENGTH = 16;
 const COMMAND_HASH_EDGE_CHARS = 4096;
 const COMMAND_CLASSIFY_PREFIX_CHARS = 2048;
-const MAX_COMMAND_IDENTITY_PARSE_CHARS = 8 * 1024;
 
 export function roundNonNegativeMs(ms: number): number {
   if (!Number.isFinite(ms)) return 0;
@@ -53,30 +50,8 @@ export function classifyCommand(command: string): string {
 export function classifySafeCommandIdentity(
   command: string,
 ): Pick<CommandExecutionTelemetry, "count" | "name"> {
-  // 类别和 hash 已经有界，但安全命令名仍会把完整 heredoc/inline script
-  // 交给 parser。遥测不能为超大命令额外制造 O(n) CPU/内存；此时宁可少一个 count。
-  if (command.length > MAX_COMMAND_IDENTITY_PARSE_CHARS) {
-    return { name: "other" };
-  }
-  const analysis = analyzeBashCommand(command);
-  const commandCount = analysis.commands.length;
   if (!command.trim()) return { count: 0, name: "empty" };
-  if (analysis.hasParseErrors || analysis.hasUnsupportedSyntax || analysis.hasDynamicWords) {
-    return { count: commandCount, name: "other" };
-  }
-  if (commandCount !== 1) {
-    return {
-      count: commandCount,
-      name: commandCount > 1 ? "compound" : "other",
-    };
-  }
-  const executable = basename(analysis.commands[0]?.name ?? "").toLowerCase();
-  return {
-    count: commandCount,
-    // 隐私边界：只允许公开命令表中的静态可执行文件名进入远端 Trace；
-    // 自定义脚本名和无法判定的动态表达式统一降级，绝不上传原始 token。
-    name: Object.hasOwn(BASH_COMMAND_REGISTRY, executable) ? executable : "other",
-  };
+  return { count: 1, name: classifyCommand(command) };
 }
 
 export function workspaceKind(context: ToolExecutionContext): "local" | "remote" | "unknown" {
@@ -129,8 +104,4 @@ export function attachToolExecutionTelemetry<T extends object>(
     writable: true,
   });
   return output;
-}
-
-function basename(value: string): string {
-  return value.split(/[\\/]/u).at(-1) ?? "";
 }
