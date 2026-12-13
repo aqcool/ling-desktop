@@ -321,10 +321,6 @@ export {
 // 闲时任务与 automation 同库不同表；类型/常量全独立。
 // host 域终态回填 files_changed 复用现有 task diff 汇总。
 export { buildTaskChangeSummary } from "./session/taskChangeSummary.js";
-export {
-  resolveOffPeakCredentials,
-  resolveOffPeakCodingPlanSupport,
-} from "./session/offPeakRuntimeModel.js";
 export { createServiceLogger } from "./logger/serviceLogger.js";
 
 import {
