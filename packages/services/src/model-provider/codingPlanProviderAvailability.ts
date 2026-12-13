@@ -28,10 +28,13 @@ import {
   resolveZaiStartPlanBalanceModelIds,
   type ZaiStartPlanBalanceEnvelope,
 } from "./zaiStartPlanBilling.js";
-import {
-  createBigModelLoginAuthHeaders,
-  createZaiLoginAuthHeaders,
-} from "../coding-plan-subscription/bigmodelCodingPlanSubscriptionProvider.js";
+function createBigModelLoginAuthHeaders(token: string): Record<string, string> {
+  return { Authorization: token, "Content-Type": "application/json" };
+}
+
+function createZaiLoginAuthHeaders(token: string): Record<string, string> {
+  return { Authorization: token, "Content-Type": "application/json" };
+}
 
 const REQUEST_TIMEOUT_MS = 15_000;
 const log = createServiceLogger("coding-plan-availability");
