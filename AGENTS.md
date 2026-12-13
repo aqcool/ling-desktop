@@ -19,7 +19,7 @@
 | 格式检查         | `pnpm fmt:check`                                          |
 | 桌面开发         | `pnpm dev:desktop`                                        |
 | 服务端开发       | `pnpm dev:server`                                            |
-| 提交前检查       | `pnpm verify:pre-push`（工作区、Lint、schema 与架构检查） |
+| 提交前检查       | `pnpm verify:pre-push`（工作区、Lint 与架构检查） |
 | 架构检查         | `pnpm architecture:check --changed`                       |
 | 模块阅读包       | `pnpm architecture:context <module-id>`                   |
 | 未使用依赖与导出 | `pnpm knip`                                               |
@@ -34,9 +34,9 @@ App 业务单测已退役，不新增或恢复 App 业务单测 test/spec 或 `c
 - `packages/ui`：共享 React 组件、hooks 与 Zustand store。
 - `packages/services`：业务服务；`packages/rpc`：RPC 框架。
 - `packages/shared`：共享协议与类型；`packages/client`：Agent 客户端 SDK。
-- `packages/runtime`：桌面 Pi SDK 会话、模型执行、工具与扩展。
+- `packages/runtime`：桌面 Pi SDK 会话、模型执行、原生内置浏览器工具与扩展。
 - `packages/runtime/workspace/src/desktop.ts`：桌面 Pi 进程入口。共享协议、存储与会话协调位于 `packages/runtime/`。
-- `plugins/`：桌面插件及其配套资源。公开 SDK 位于 `packages/plugin-api`。
+- `packages/plugin-api`：桌面 UI 插件公开 SDK。
 - `packages/protocol`：平台无关的帧校验、编码和重组。
 - `apps/mobile`、`plugins/mobile-link`、`extensions/`、`skills/` 仅预留，见[工程目录规格](docs/specs/workspace-layout.md)。
 - `CONTEXT.md`：插件商店领域词汇；修改相关 UI 前阅读。
