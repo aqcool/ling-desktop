@@ -15,11 +15,8 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/components/lib/utils.js";
 import {
-  BUILTIN_MODEL_PROVIDER_IDS,
   resolveModelProviderFamilySpecByProviderId,
   LING_AGENT_PROVIDER,
-  type ProviderFamilyConnectionSelection,
-  type ProviderFamilyDomain,
   type LingConfigOption,
   type LingProvider,
 } from "@ling/shared";
