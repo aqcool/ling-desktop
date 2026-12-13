@@ -21,7 +21,6 @@ Node 版本以 `mise.toml` 为准。
 | 服务端开发       | `pnpm dev:server`                                            |
 | 提交前检查       | `pnpm verify:pre-push`（工作区、Lint 与脚本检查） |
 | 未使用依赖与导出 | `pnpm knip`                                               |
-| 导出引用查询     | `pnpm dep:refs --list-exports <file>`                     |
 
 App 业务单测已退役，不新增或恢复 App 业务单测 test/spec 或 `contract.test.ts`；保留 CLI、Runtime、E2E、浏览器验收和工程门禁测试。工程 Vitest 使用 `pnpm test:engineering <文件>`，push 自动运行 `pnpm test:engineering:affected --scope push`，CLI/Runtime 使用各包独立入口，不默认全量。范围见 [测试规格](docs/testing/unit-test-quality.md)，推送合同见 [pre-push 说明](docs/testing/pre-push-hook.md)。
 

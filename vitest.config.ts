@@ -1,8 +1,6 @@
 import { resolve } from "node:path";
 import { configDefaults, defineConfig } from "vitest/config";
 
-import engineeringTestFiles from "./scripts/engineering-test-files.json";
-
 export default defineConfig({
   // 测试固定注入事件上报端点，使遥测上报链路在单测中可验证；真实构建由 scripts/build-time-config.mjs 决定。
   define: {
@@ -31,12 +29,9 @@ export default defineConfig({
       "**/{vitest,vite}.config.*",
       "**/vitest.setup.ts",
       // managed worktree 路径含 .codex，globstar 默认不匹配隐藏目录；关键入口用精确绝对路径。
-      ...[
-        "package.json",
-        "vitest.config.ts",
-        "vitest.setup.ts",
-        "scripts/engineering-test-files.json",
-      ].map((file) => resolve(__dirname, file)),
+      ...["package.json", "vitest.config.ts", "vitest.setup.ts"].map((file) =>
+        resolve(__dirname, file),
+      ),
     ],
     // 修复原因：全量 run 的 stdout 会把**通过**测试里的 console 输出一并转发——services 层
     // 用 createServiceLogger 的用例在绿态下也要刷几千行多行日志，全量输出因此膨胀到
@@ -57,7 +52,11 @@ export default defineConfig({
         extends: true,
         test: {
           name: "engineering",
-          include: engineeringTestFiles,
+          include: [
+            "apps/desktop/test/*.test.ts",
+            "apps/desktop/test/security/*.test.ts",
+            "packages/ling-server-cli/test/*.test.ts",
+          ],
           pool: "forks",
           fileParallelism: false,
           maxWorkers: 1,

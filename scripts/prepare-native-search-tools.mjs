@@ -15,7 +15,6 @@ import {
 } from "./native-search-tools-config.mjs";
 import { verifyNativeSearchBinaryTarget } from "./native-search-tools-verify.mjs";
 import { extractPrebuiltBinary, verifyPrebuiltArchiveSha256 } from "./prebuilt-binary-extract.mjs";
-import { stageNativeSearchNotices } from "./third-party-notices.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -51,7 +50,6 @@ export async function prepareNativeSearchTools({
       env,
       prebuiltPlan,
     });
-    await stageNativeSearchNotices(downloadedPlan, repoRoot, { origin: "intranet-mirror" });
     return downloadedPlan;
   }
   if (source !== "repository") {
@@ -121,7 +119,6 @@ export async function prepareNativeSearchTools({
     writeNativeSearchBundleMeta(artifact, plan.platformKey);
   }
 
-  await stageNativeSearchNotices(plan);
   console.log(`==> Done! native search tools (${plan.platformKey}) -> ${plan.outputDir}`);
   return plan;
 }
