@@ -32,12 +32,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible.js";
-import {
-  CronCreateAutomationCard,
-  isCronAutomationCardToolCall,
-  readCronCreateAutomationSummary,
-  type CronCreateAutomationSummary,
-} from "@/ToolCallBlocks/renderers/cron-create.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
 import type { AssistantPreviewCard } from "@/lib/assistantPreviewCards.js";
 import { useAssistantCodeCommentFeatureEnabled } from "@/AssistantCodeCommentFeatureProvider.js";
@@ -83,7 +77,6 @@ import {
   resolveAssistantCopyText,
 } from "@/conversation/ConversationTurnRow.js";
 import { ConversationHookDetailsAction } from "@/conversation/ConversationHookDetailsAction.js";
-import { toolCallRowToLegacyNode } from "@/conversation/toolCallRowAdapter.js";
 
 interface ConversationTurnGroupProps {
   unit: ConversationTurnRenderUnit;
@@ -98,11 +91,6 @@ interface ConversationTurnGroupProps {
   onEdit?: UserInputEditHandler;
 }
 
-interface CronAutomationTurnCard {
-  rowId: number;
-  toolCallId: string;
-  automation: CronCreateAutomationSummary;
-}
 
 const MIN_VISIBLE_API_RETRY_ATTEMPT = 3;
 
@@ -349,99 +337,6 @@ function ConversationAssistantWorkContent({
     >
       <div className="pt-5">{content}</div>
     </CollapsibleContent>
-  );
-}
-
-function resolveCronAutomationTurnCards(
-  rows: readonly AssistantWorkRow[],
-): CronAutomationTurnCard[] {
-  let cards: CronAutomationTurnCard[] = [];
-
-  for (const row of rows) {
-    if (row.kind !== "toolCall" || row.status !== "success") {
-      continue;
-    }
-
-    const normalizedToolName = row.toolName.toLowerCase().replace(/[^a-z0-9]/gu, "");
-    if (normalizedToolName === "crondelete") {
-      const deletedAutomationId = readCronDeleteAutomationId(row);
-      if (deletedAutomationId) {
-        // 只累计本轮成功的 Create/Update 会忽略后续 CronDelete，导致已经
-        // 撤销的中间结果仍被提升成轮尾成功卡片。
-        cards = cards.filter((card) => card.automation.automationId !== deletedAutomationId);
-      }
-      continue;
-    }
-
-    const node = toolCallRowToLegacyNode(row);
-    if (!isCronAutomationCardToolCall(node.toolCall)) {
-      continue;
-    }
-
-    const automation = readCronCreateAutomationSummary(node.toolCall);
-    if (!automation) {
-      continue;
-    }
-
-    if (automation.automationId) {
-      cards = cards.filter((card) => card.automation.automationId !== automation.automationId);
-    }
-    cards.push({
-      rowId: row.rowId,
-      toolCallId: row.toolCallId,
-      automation,
-    });
-  }
-
-  return cards;
-}
-
-function parseJsonRecord(value: unknown): Record<string, unknown> | null {
-  let candidate = value;
-  if (typeof candidate === "string") {
-    try {
-      candidate = JSON.parse(candidate) as unknown;
-    } catch {
-      return null;
-    }
-  }
-  return typeof candidate === "object" && candidate !== null && !Array.isArray(candidate)
-    ? (candidate as Record<string, unknown>)
-    : null;
-}
-
-function readCronDeleteAutomationId(
-  row: Extract<AssistantWorkRow, { kind: "toolCall" }>,
-): string | undefined {
-  for (const candidate of [row.output?.text, row.input, row.inputText]) {
-    const record = parseJsonRecord(candidate);
-    const id = record?.id;
-    if (typeof id === "string" && id.trim()) {
-      return id.trim();
-    }
-  }
-  return undefined;
-}
-
-function CronAutomationTurnCards({
-  cards,
-}: {
-  cards: readonly CronAutomationTurnCard[];
-  context: ConversationRowRenderContext;
-}) {
-  if (cards.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className="flex flex-col gap-3">
-      {cards.map((card) => (
-        <CronCreateAutomationCard
-          key={`${card.rowId}:${card.toolCallId}`}
-          automation={card.automation}
-        />
-      ))}
-    </div>
   );
 }
 
@@ -1111,10 +1006,6 @@ function ConversationTurnGroupImpl({
       latestAssistantTextRow?.state,
     ],
   );
-  const cronAutomationTurnCards = useMemo(
-    () => (unit.isRunning ? [] : resolveCronAutomationTurnCards(unit.assistantWorkRows)),
-    [unit.assistantWorkRows, unit.isRunning],
-  );
   // 上方已是工具摘要；下方运行卡在联接到 run 后立即显示，不能再等主代理回复结束。
   // 依赖联接表保持实时更新，并由解析器按 runId 去重。直接启动轮
   const canRenderAssistantActions =
@@ -1259,7 +1150,6 @@ function ConversationTurnGroupImpl({
             )}
             {/* 修复原因：CronCreate/CronUpdate 工具本身仍按普通工具行展示；成功卡片属于整轮
               完成后的结果摘要，必须等回复结束再跟随最终 assistant 正文收尾。 */}
-            <CronAutomationTurnCards cards={cronAutomationTurnCards} context={context} />
             {!isOfficeMode && unit.header?.fileChanges ? (
               <ConversationFileSummaryPanel
                 header={unit.header}
