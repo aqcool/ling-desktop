@@ -182,6 +182,7 @@ function enterAppIfPrepared(): void {
   const port = databaseStartupAdmission.takeReadyPort();
   if (port) initializeBusinessRoot(port);
 }
+const rendererStartedAt = Date.now();
 const firstStartupStateTimer =
   windowKind === "update-status"
     ? undefined

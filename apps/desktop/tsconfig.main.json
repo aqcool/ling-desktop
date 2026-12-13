@@ -10,6 +10,7 @@
   },
   "include": [
     "src/main",
+    "src/preload",
     "src/shared",
     "src/extension-host",
     "src/preinstalled-tools",
@@ -19,6 +20,7 @@
   "references": [
     { "path": "../../packages/shared" },
     { "path": "../../packages/services" },
+    { "path": "../../packages/client" },
     // 扩展进程源码随 main 一起类型检查（根 typecheck 只覆盖 main/host/e2e 三个工程）。
     { "path": "../../packages/rpc" },
     { "path": "./tsconfig.app-navigation.json" }

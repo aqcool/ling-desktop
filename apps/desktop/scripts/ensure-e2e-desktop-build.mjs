@@ -58,9 +58,7 @@ export const DEFAULT_E2E_DESKTOP_BUILD_INPUTS = [
   "apps/desktop/tsconfig.json",
   "apps/desktop/tsconfig.host.json",
   "apps/desktop/tsconfig.main.json",
-  "apps/desktop/tsconfig.preload.json",
   "apps/desktop/tsconfig.renderer.json",
-  "apps/desktop/tsconfig.extension-host.json",
   "apps/desktop/tsup.config.ts",
   "apps/desktop/vite.config.ts",
 ];

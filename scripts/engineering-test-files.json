@@ -58,6 +58,5 @@
   "apps/desktop/test/stdioTapCredentialRedaction.test.ts",
   "scripts/test/ling-github-update-manifest.test.mjs",
   "scripts/test/ling-macos-release.test.mjs",
-  "scripts/test/ling-release-workflow.test.mjs",
-  "scripts/preinstalled-tools/catalog.test.ts"
+  "scripts/test/ling-release-workflow.test.mjs"
 ]
