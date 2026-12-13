@@ -9,6 +9,7 @@ import {
 import { desktopEntries, projectPiMessages } from "./context.js";
 import { desktopDialogs } from "./dialogs.js";
 import { validateTools } from "./resources.js";
+import { createDesktopBrowserExtension } from "./browser-tools.js";
 import { z } from "zod";
 import {
   createAssistantMessageEventStream,
@@ -323,6 +324,7 @@ export async function openPiSession(
     appendSystemPromptOverride: initial.readOnly ? (base) => [...base, planInstruction] : undefined,
     noThemes: true,
     extensionFactories: [
+      ...(initial.browserControl ? [createDesktopBrowserExtension(() => current())] : []),
       (pi) => {
         pi.on("session_compact", async (event) => {
           const input = current();

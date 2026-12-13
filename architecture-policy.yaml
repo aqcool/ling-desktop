@@ -1016,17 +1016,6 @@ modules:
       - packages/runtime/session/src/agent/tool-search-hydration.ts
     layers: { app: . }
     owner: agent
-  # node-repl-call-ledger：node_repl 结果里可信事实的唯一来源
-  - id: node-repl-call-ledger
-    roots:
-      - plugins/node-repl-host/src/call-ledger
-      - plugins/node-repl-host/test/call-ledger
-    managed: true
-    requires: [ workspace-runtime ]
-    publicEntrypoints:
-      - plugins/node-repl-host/src/call-ledger/contract.ts
-    layers: { adapters: . }
-    owner: agent
   - id: provider-tool-rounds
     roots:
       - packages/runtime/session/src/runtime/provider-tool-rounds
@@ -1968,10 +1957,6 @@ exceptions:
     rule: unmanaged-new-file
     paths: [ packages/runtime/adapters/src/mcp/process-registry.ts ]
     reason: 从旧采样模块保留资源管理器需要的进程归属，复用原有 MCP 生命周期。
-  - id: node-repl-call-ledger-result-edit
-    rule: unmanaged-new-file
-    paths: [ plugins/node-repl-host/src/result.ts ]
-    reason: 已准入的 node_repl 结果组装改为只从账本 facts 取可信 key，忽略 Worker 结果消息里的同名字段（20-node-repl-call-ledger.md「结果组装」）。
   - id: conversation-selection-comment-quote-schema-edit
     rule: unmanaged-new-file
     paths: [ packages/shared/src/conversationSelection.ts ]
@@ -2215,11 +2200,6 @@ exceptions:
     rule: unmanaged-new-file
     paths: [ packages/ui/src/settings/FileTreeHtmlOpenSetting.tsx ]
     reason: The opt-in "open HTML in the built-in browser on click" switch (docs/browser-use/2026-11-03-browser-element-screenshot-and-live-reload-spec.md) is a self-contained settings row rendered by the existing unmanaged BrowserSettingsSection, following the ProactiveSuggestionsSetting pattern; adopting packages/ui/src/settings needs a separate module boundary refactor.
-  - id: node-repl-no-progress-hint-unmanaged-edit
-    rule: unmanaged-new-file
-    paths:
-      - plugins/node-repl-host/src/tool-contract.ts
-    reason: Admitted upstream node_repl host keeps bumping its serverInfo version in tool-contract.ts (the no-progress hint file itself was removed in 0.7.1); adopting the whole node-repl-host package needs a separate module boundary refactor.
   - id: ui-more-locales-new-files
     rule: unmanaged-new-file
     paths:

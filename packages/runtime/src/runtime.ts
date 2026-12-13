@@ -56,6 +56,7 @@ export function createPiRuntime(publish: Publish) {
         agentDir,
         revision,
         input.readOnly,
+        Boolean(input.browserControl),
         providerId,
         modelId,
         properties,

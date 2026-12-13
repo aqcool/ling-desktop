@@ -15,33 +15,7 @@ const platformKey = getTargetPlatform().key;
 const glmDir = resolve(desktopRoot, "bundled-agents", platformKey, "glm");
 const entry = "pi.cjs";
 
-const browserUseRequiredRuntimePaths = [
-  "scripts/browser-client.mjs",
-  "docs/api.json",
-  "docs/documents.json",
-  "docs/overview.md",
-  // documents.json 已暴露 recording lookup，桌面安装包不能复用缺少正文的 runtime。
-  "docs/recording.md",
-  "docs/workflow.md",
-  "skills/control-browser/SKILL.md",
-  "skills/web-gui-tester/SKILL.md",
-];
-const officialPluginPackages = [
-  {
-    packageName: "@ling/browser-use-plugin",
-    relativePath: "plugins/browser",
-    requiredRuntimePaths: browserUseRequiredRuntimePaths,
-    runtimeBuildScript: "scripts/build.mjs",
-    stagedPath: "packages/browser-use-plugin",
-  },
-  {
-    packageName: "@ling/node-repl-host",
-    relativePath: "plugins/node-repl-host",
-    requiredRuntimePaths: ["dist/mcp/server.js"],
-    runtimeBuildScript: "scripts/build.mjs",
-    stagedPath: "packages/node-repl-host",
-  },
-];
+const officialPluginPackages = [];
 const includedOfficialPluginTopLevelPaths = new Set([
   ".mcp.json",
   ".ling-plugin",

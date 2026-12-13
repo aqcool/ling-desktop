@@ -51,7 +51,10 @@ export async function runDesktopTurn(runtime: SessionContext, state: RegularTurn
   if (!cwd) throw new Error("Desktop session runtime unavailable");
   // guarded 是普通 Agent 的权限档位，只有 Plan 限制 Pi 工具集。
   const readOnly = () => runtime.getPlanEnabled() || runtime.getMode() === "plan";
-  const isReadTool = (name: string) => ["read", "ls", "find", "grep"].includes(name);
+  const isReadTool = (name: string) =>
+    ["read", "ls", "find", "grep", "browser_list", "browser_snapshot", "browser_screenshot"].includes(
+      name,
+    );
   const { entries } = state.turnRequestState;
   const inputStart = state.desktopInputStart ?? entries.length;
   const incoming = buildRuntimeProviderRequestMessages(runtime, {
@@ -70,12 +73,14 @@ export async function runDesktopTurn(runtime: SessionContext, state: RegularTurn
   const turn = await runtime.pi.run({
     cwd,
     sessionId: runtime.sessionId,
+    turnId: state.turnId,
     userMessageId: state.userMessageId,
     prompt: state.input,
     model,
     signal,
     inputContext,
     readOnly: readOnly(),
+    browserControl: runtime.browserControlPort,
     compactWindow: runtime.config.compact?.contextWindow,
     compactReserve: runtime.config.compact?.bufferTokens,
     compaction: desktopCompactionProjection(runtime, model, trace, state.events, { state }),

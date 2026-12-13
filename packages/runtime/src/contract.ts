@@ -1,4 +1,5 @@
 import type {
+  BrowserControlPort,
   DesktopPiStream,
   MessageId,
   Model,
@@ -48,9 +49,11 @@ export type DesktopSession = (
   input: {
     cwd: string;
     sessionId: string;
+    turnId?: string;
     model: Model;
     signal: AbortSignal;
     readOnly: boolean;
+    browserControl?: BrowserControlPort;
     compactWindow?: number;
     compactReserve?: number;
     compaction: DesktopPiCompaction;
