@@ -5,9 +5,8 @@ import { withPinnedNodePath } from "./mise-toolchain-env.mjs";
 import { quoteArgsForWindowsShell } from "./spawn-command.mjs";
 
 const requestedEnv = process.argv[2]?.trim().toLowerCase();
-const agentBytecode = process.argv.slice(3).includes("--agent-bytecode");
 if (requestedEnv !== "test" && requestedEnv !== "production") {
-  console.error("Usage: node scripts/dev-desktop-env.mjs <test|production> [--agent-bytecode]");
+  console.error("Usage: node scripts/dev-desktop-env.mjs <test|production>");
   process.exit(1);
 }
 
@@ -62,11 +61,6 @@ try {
     resolve(repoRoot, "apps/desktop/scripts/prepare-agent-node-bundle.mjs"),
     "--dev",
   ]);
-  if (agentBytecode) {
-    await run(process.platform === "win32" ? "node" : process.execPath, [
-      resolve(repoRoot, "scripts/build-desktop-agent-bytecode.mjs"),
-    ]);
-  }
   await run(pnpmCommand, ["--filter", "@ling/desktop", "dev:runtime"]);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);

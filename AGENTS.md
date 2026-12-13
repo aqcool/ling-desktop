@@ -8,7 +8,7 @@
 
 ## 命令与仓库结构
 
-开工前运行 `node scripts/check-workspace-freshness.mjs` 检查基线。Node 版本以 `mise.toml` 为准。
+Node 版本以 `mise.toml` 为准。
 
 以下命令从仓库根目录执行：
 

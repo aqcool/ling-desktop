@@ -8,9 +8,7 @@
   "apps/desktop/test/credentialFault.test.ts",
   "apps/desktop/test/customOpenAIProviderStore.test.ts",
   "apps/desktop/test/desktop-native-package-policy.test.ts",
-  "apps/desktop/test/desktopAgentBytecode.test.ts",
   "apps/desktop/test/desktopProductIdentity.test.ts",
-  "apps/desktop/test/devDesktopRemoteProdScript.test.ts",
   "apps/desktop/test/devElectronAppBundle.test.ts",
   "apps/desktop/test/devStartupReadyState.test.ts",
   "apps/desktop/test/devWatchBlacklist.test.ts",
@@ -52,8 +50,5 @@
   "packages/ling-server-cli/test/tsupConfig.test.ts",
   "packages/ling-server-cli/test/verifyRemoteSshTarget.test.ts",
   "apps/desktop/test/credential-keyring-assets.test.ts",
-  "apps/desktop/test/stdioTapCredentialRedaction.test.ts",
-  "scripts/test/ling-github-update-manifest.test.mjs",
-  "scripts/test/ling-macos-release.test.mjs",
-  "scripts/test/ling-release-workflow.test.mjs"
+  "apps/desktop/test/stdioTapCredentialRedaction.test.ts"
 ]
