@@ -1,76 +1,9 @@
-import { Component, lazy, Suspense, useMemo, type ErrorInfo, type ReactNode } from "react";
 import type { FileBinaryPreview } from "@ling/shared";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
-import { decodeBase64ToArrayBuffer, type OfficeFilePreviewKind } from "@/lib/officeFilePreview.js";
-import { logger } from "@/logger.js";
-
-const LazyDocxContent = lazy(async () => {
-  const module = await import("@/previewPaneOfficeDocxContent.js");
-  return { default: module.PreviewPaneOfficeDocxContent };
-});
-
-const LazyLegacyDocContent = lazy(async () => {
-  const module = await import("@/previewPaneOfficeLegacyDocContent.js");
-  return { default: module.PreviewPaneOfficeLegacyDocContent };
-});
-
-class OfficePreviewErrorBoundary extends Component<
-  {
-    children: ReactNode;
-    fallback: ReactNode;
-    resetKey: string;
-  },
-  { hasError: boolean }
-> {
-  state = { hasError: false };
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    logger.error("[PreviewPane] Office 预览组件渲染失败", {
-      error: error.message,
-      componentStack: info.componentStack ?? "",
-    });
-  }
-
-  componentDidUpdate(previousProps: Readonly<{ resetKey: string }>) {
-    if (this.state.hasError && previousProps.resetKey !== this.props.resetKey) {
-      this.setState({ hasError: false });
-    }
-  }
-
-  render() {
-    return this.state.hasError ? this.props.fallback : this.props.children;
-  }
-}
-
-function OfficePreviewLoading() {
-  return (
-    <div
-      aria-busy="true"
-      className="h-full min-h-0 w-full bg-background"
-      data-office-preview-pending
-    />
-  );
-}
-
-function OfficePreviewErrorMessage({ children }: { children: ReactNode }) {
-  return (
-    <div className="p-3 text-ui-base text-destructive" role="alert">
-      {children}
-    </div>
-  );
-}
+import type { OfficeFilePreviewKind } from "@/lib/officeFilePreview.js";
 
 export function PreviewPaneOfficeContent({
   error,
-  kind,
-  loading,
-  onOpenBrowserUrl,
-  preview,
-  sourcePath,
 }: {
   error: string | null;
   kind: OfficeFilePreviewKind;
@@ -81,47 +14,10 @@ export function PreviewPaneOfficeContent({
   sourcePath: string;
 }) {
   const { intl } = useLingIntl();
-  const errorMessage = intl.formatMessage({
-    id: "codeViewer.officeUnavailable",
-  });
-  const buffer = useMemo(
-    () => (preview ? decodeBase64ToArrayBuffer(preview.dataBase64) : null),
-    [preview],
-  );
-
-  if (loading || (!error && !buffer)) {
-    return <OfficePreviewLoading />;
-  }
-  if (error || !buffer) {
-    return <OfficePreviewErrorMessage>{error ?? errorMessage}</OfficePreviewErrorMessage>;
-  }
-
-  const fallback = <OfficePreviewErrorMessage>{errorMessage}</OfficePreviewErrorMessage>;
-
+  const message = error ?? intl.formatMessage({ id: "codeViewer.officeUnavailable" });
   return (
-    <OfficePreviewErrorBoundary
-      fallback={fallback}
-      resetKey={`${kind}:${sourcePath}:${preview?.totalBytes ?? 0}`}
-    >
-      <Suspense fallback={<OfficePreviewLoading />}>
-        {kind === "excel" ? (
-          fallback
-        ) : kind === "docx" ? (
-          <LazyDocxContent
-            buffer={buffer}
-            errorMessage={errorMessage}
-            onOpenBrowserUrl={onOpenBrowserUrl}
-            sourcePath={sourcePath}
-          />
-        ) : (
-          <LazyLegacyDocContent
-            buffer={buffer}
-            errorMessage={errorMessage}
-            onOpenBrowserUrl={onOpenBrowserUrl}
-            sourcePath={sourcePath}
-          />
-        )}
-      </Suspense>
-    </OfficePreviewErrorBoundary>
+    <div className="p-3 text-ui-base text-foreground-subtle" role="alert">
+      {message}
+    </div>
   );
 }
