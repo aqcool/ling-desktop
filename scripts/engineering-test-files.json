@@ -37,7 +37,6 @@
   "apps/desktop/test/projectPointerDrag.test.ts",
   "apps/desktop/test/providerPrefix.test.ts",
   "apps/desktop/test/rendererTypecheckCoverage.test.ts",
-  "apps/desktop/test/radixMenuListenerPatch.test.ts",
   "apps/desktop/test/releaseChangelogWriter.test.ts",
   "apps/desktop/test/run-production-build.test.ts",
   "apps/desktop/test/signWindowsHook.test.ts",
