@@ -28,34 +28,23 @@
     "test:scripts": "node --test scripts/test/pi-desktop-build.test.mjs"
   },
   "dependencies": {
-    "d3-path": "^3.1.0",
     "tailwind-scrollbar-hide": "^4.0.0"
   },
   "devDependencies": {
-    "@jridgewell/trace-mapping": "0.3.31",
     "@tanstack/react-virtual": "^3.13.23",
     "@types/node": "^25.5.0",
     "@ling/shared": "workspace:*",
     "concurrently": "^9.1.2",
-    "conventional-changelog-conventionalcommits": "^9.3.1",
-    "conventional-changelog-writer": "^8.4.0",
     "dotenv": "^17.4.2",
     "husky": "^9.1.7",
-    "istanbul-lib-instrument": "6.0.3",
     "jsdom": "^29.1.1",
     "knip": "^6.0.6",
     "oxfmt": "^0.41.0",
     "oxlint": "^1.57.0",
-    "postject": "1.0.0-alpha.6",
-    "tar-stream": "3.1.8",
-    "ts-morph": "^28.0.0",
     "tsx": "^4.19.4",
-    "turbo": "^2.4.0",
     "typescript": "^6.0.2",
-    "unbzip2-stream": "1.4.3",
     "vitest": "^4.1.1",
     "yaml": "2.9.0",
-    "yauzl": "3.3.0",
     "zod": "4.6.5"
   },
   "peerDependencies": {
