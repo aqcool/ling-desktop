@@ -26,7 +26,7 @@ import {
   sortModelProvidersForDisplay,
   type ProviderOrderView,
 } from "@/lib/modelProviderOrdering.js";
-import type { EnterpriseCodingPlanProductDisplay } from "@/settings/model-provider-section/enterpriseCodingPlanProducts.js";
+type EnterpriseCodingPlanProductDisplay = { id: string; productName?: string; productId?: string; organizationId?: string; projectId?: string; subscribed?: boolean; family?: "bigmodel" | "zai"; teamInfo?: { organizationId?: string; projectId?: string; organizationName?: string; projectName?: string } };
 
 interface PresetProviderWithConfig extends PresetProviderSpec {
   provider: ProviderSettingsFormProvider | null;

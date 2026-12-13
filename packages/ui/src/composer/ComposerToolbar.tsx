@@ -66,7 +66,6 @@ import {
   composerConnectionKey,
   chooseConnectionModel,
 } from "@/lib/composerPlanGroups.js";
-import { useLingStoreWithDefault } from "@/store/StoreProvider.js";
 import { useSettings } from "@/hooks/useSettingService.js";
 import { useToolbarConfigOptions } from "@/hooks/useLingConfig.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
@@ -77,7 +76,6 @@ import {
   buildRegistryModelSelectGroups,
   type ModelSelectGroup,
 } from "@/lib/modelSelectionGroups.js";
-import { useEnterpriseCodingPlanProducts } from "@/settings/model-provider-section/useEnterpriseCodingPlanProducts.js";
 import {
   resolveDraftDisplayedConfig,
   resolveDraftModelThoughtOption,
@@ -291,7 +289,6 @@ function ComposerModelControlsImpl({
   const providerSettingsRead = useProviderSettingsView();
   const providerSettingsView =
     providerSettingsRead.state.status === "ready" ? providerSettingsRead.state.view : null;
-  const providerSourcesLoading = providerSettingsRead.state.status !== "ready";
   // 配置面存活服务读（过渡归宿 = 配置面 v4 化）：连接方式选中键喂 BigModel Team Plan 门控豁免。
   const baseServices = useBaseWorkspaceServices();
   const { settings: sharedSettings } = useSettings({ services: baseServices });
@@ -341,49 +338,12 @@ function ComposerModelControlsImpl({
     return resolveDraftDisplayedConfig(draftConfig ?? {});
   }, [draftConfig]);
 
-  const contextPlanConnection = useMemo(
-    () =>
-      resolveContextPlanConnection({
-        connectionSelections: sharedSettings?.providerFamilyConnectionSelections,
-        providerId: effectiveConfig?.provider,
-      }),
-    [effectiveConfig?.provider, sharedSettings?.providerFamilyConnectionSelections],
-  );
 
-  // 按当前连接 family 拉取团队产品，避免 zai 团队误用 bigmodel 产品目录。
+
   const connectionFamily =
     resolveModelProviderFamilySpecByProviderId(effectiveConfig?.provider ?? "")?.id ??
     sharedSettings?.providerFamilyDomain ??
     "bigmodel";
-  const user = useLingStoreWithDefault((state) => state.user, undefined);
-  const connectionAuthenticated =
-    user !== null &&
-    Boolean(
-      providerSettingsView?.providers.some(
-        (p) =>
-          p.effectiveConfig.access?.type === "zhipu-account" &&
-          p.effectiveConfig.access.accountType === connectionFamily &&
-          p.enabled &&
-          p.accountState?.unavailableReason !== "not-authenticated" &&
-          (p.effectiveConfig.access.mode === "team-coding-plan" ||
-            p.accountState?.availability === "available"),
-      ),
-    );
-  const enterpriseProducts = useEnterpriseCodingPlanProducts({
-    enabled:
-      !providerSourcesLoading &&
-      (contextPlanConnection.kind === "teamCoding" || activeConfigPicker === "model") &&
-      connectionAuthenticated,
-    authenticated: connectionAuthenticated,
-    family: connectionFamily,
-  });
-  const subscribedTeamProducts = useMemo(
-    () =>
-      (connectionAuthenticated
-        ? enterpriseProducts.snapshot?.productList.filter((product) => product.subscribed === true)
-        : undefined) ?? [],
-    [connectionAuthenticated, enterpriseProducts.snapshot?.productList],
-  );
   // 高频交互排障只走 debug，避免生产日志量随每次选择增长。
   useEffect(() => {
     if (!draftMode) return;
@@ -565,7 +525,7 @@ function ComposerModelControlsImpl({
     () =>
       buildComposerPlanGroups(
         modelSelectGroups,
-        subscribedTeamProducts,
+        [],
         providerSettingsView,
         displayProvider,
         modelGroupLabels,
@@ -573,7 +533,6 @@ function ComposerModelControlsImpl({
       ),
     [
       modelSelectGroups,
-      subscribedTeamProducts,
       providerSettingsView,
       displayProvider,
       modelGroupLabels,

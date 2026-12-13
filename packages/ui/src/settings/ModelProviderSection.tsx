@@ -55,12 +55,7 @@ import {
   refreshModelProviderSection,
   refreshProviderPanelAfterAuthChange as refreshModelProviderPanelAfterAuthChange,
 } from "./model-provider-section/modelProviderActions.js";
-import {
-  useCodingPlanAccessRefresh,
-  useCodingPlanEntitlements,
-} from "./model-provider-section/useCodingPlanEntitlements.js";
 import { sortModelProvidersForDisplay } from "@/lib/modelProviderOrdering.js";
-import { readCodingPlanPurchaseTokenState } from "@/settings/model-provider-section/codingPlanPurchaseAuth.js";
 import { useSettings } from "@/hooks/useSettingService.js";
 import { providerLogoutPatch } from "@/lib/providerFamilyDomainSettings.js";
 import {
@@ -68,7 +63,6 @@ import {
   consumePendingSettingsModelProviderTarget,
   type SettingsModelProviderTarget,
 } from "@/lib/settingsNavigation.js";
-import { useEnterpriseCodingPlanProducts } from "@/settings/model-provider-section/useEnterpriseCodingPlanProducts.js";
 
 export {
   fuzzyMatch,
@@ -381,10 +375,7 @@ export function ModelProviderSection({
     null,
   );
   const activeOAuthProvider = accountAvailability?.loginProvider ?? null;
-  const codingPlanPurchaseTokenAuthenticatedByProviderId = useMemo(
-    () => readCodingPlanPurchaseTokenState(accountAvailability),
-    [accountAvailability],
-  );
+  const codingPlanPurchaseTokenAuthenticatedByProviderId: Record<string, boolean> = {};
   const purchaseAuthReadSequence = useRef(0);
   const [pendingConnectionSelections, setPendingConnectionSelections] =
     useState<ProviderFamilyConnectionSelectionSettings>({});
@@ -402,45 +393,8 @@ export function ModelProviderSection({
     error: sharedSettingsError,
     update: updateSharedSettings,
   } = useSettings();
-  const authenticatedEnterpriseProducts = useEnterpriseCodingPlanProducts({
-    enabled:
-      codingPlanPurchaseTokenAuthenticatedByProviderId[
-        BUILTIN_MODEL_PROVIDER_IDS.bigmodelTeamCodingPlan
-      ] === true,
-    authenticated: true,
-    family: "bigmodel",
-  });
-  // zai 与 bigmodel Team Plan 对称化。原仅 bigmodel 调 hook，
-  // zai 团队订阅永远拉不到、也无法展示对应团队。
-  // zai 独立调 hook（zai family 走 zai provider），下游合并两 family 的订阅产品。
-  const authenticatedZaiEnterpriseProducts = useEnterpriseCodingPlanProducts({
-    enabled:
-      codingPlanPurchaseTokenAuthenticatedByProviderId[
-        BUILTIN_MODEL_PROVIDER_IDS.zaiTeamCodingPlan
-      ] === true,
-    authenticated: true,
-    family: "zai",
-  });
-  const refreshAuthenticatedEnterpriseProducts = useCallback(async () => {
-    await Promise.all([
-      authenticatedEnterpriseProducts.refresh(),
-      authenticatedZaiEnterpriseProducts.refresh(),
-    ]);
-  }, [authenticatedEnterpriseProducts, authenticatedZaiEnterpriseProducts]);
-  const subscribedTeamProducts = useMemo(
-    () => [
-      ...(authenticatedEnterpriseProducts.snapshot?.productList.filter(
-        (product) => product.subscribed === true,
-      ) ?? []),
-      ...(authenticatedZaiEnterpriseProducts.snapshot?.productList.filter(
-        (product) => product.subscribed === true,
-      ) ?? []),
-    ],
-    [
-      authenticatedEnterpriseProducts.snapshot?.productList,
-      authenticatedZaiEnterpriseProducts.snapshot?.productList,
-    ],
-  );
+  const refreshAuthenticatedEnterpriseProducts = useCallback(async () => {}, []);
+  const subscribedTeamProducts: never[] = [];
   const connectionSelections = useMemo(
     () => sharedSettings?.providerFamilyConnectionSelections ?? {},
     [sharedSettings?.providerFamilyConnectionSelections],
@@ -466,12 +420,8 @@ export function ModelProviderSection({
   const startPlanFamilyDomain =
     sharedSettings?.providerFamilyDomain ??
     resolveStartPlanFamilyFromOAuthProvider(activeOAuthProvider);
-  const { entitlements: codingPlanEntitlements, refresh: refreshCodingPlanEntitlements } =
-    useCodingPlanEntitlements({
-      providerSettingsView,
-      connectionSelections: effectiveConnectionSelections,
-      suppressProviderFingerprintAutoRefresh: codingPlanStatusSyncProviderId !== null,
-    });
+  const codingPlanEntitlements = useMemo(() => ({}) as Record<string, { snapshot: null; loading: boolean; error: null }>, []);
+  const refreshCodingPlanEntitlements = useCallback(async (_options?: unknown) => {}, []);
   useEffect(() => {
     setPendingConnectionSelections((current) => {
       let next = current;
@@ -691,23 +641,11 @@ export function ModelProviderSection({
       setSelectedNodeKey,
       intl,
     });
-  const selectedPlanAccessKey =
-    selectedNavItem?.type === "codingPlan" || selectedNavItem?.type === "teamPlan"
-      ? selectedNavItem.key
-      : null;
-  // 套餐卡每次被用户打开时按需校正；共享 freshness window 保证一分钟内切换返回
-  // 不会放大 quota 请求。权益展示更新不等于用户重新打开套餐。
-  useCodingPlanAccessRefresh({
-    refresh: refreshCodingPlanEntitlements,
-    selectedPlanKey: selectedPlanAccessKey,
-  });
-
   useEffect(() => {
     if (selectedNavItem?.type !== "codingPlan" && selectedNavItem?.type !== "teamPlan") {
       return;
     }
     if (
-      codingPlanPurchaseTokenAuthenticatedByProviderId[selectedNavItem.presetId] !== true ||
       presetSubscriptionProviderId === selectedNavItem.presetId ||
       codingPlanDisconnectProviderId === selectedNavItem.presetId
     ) {
@@ -1137,16 +1075,7 @@ export function ModelProviderSection({
           navigationItems={navigationItems}
           connectionSettingsFailed={familyConnectionSettingsFailed}
           startPlanSubscriptionCount={(() => {
-            const providerId =
-              selectedNavItem && "presetId" in selectedNavItem ? selectedNavItem.presetId : null;
-            const family = providerId
-              ? resolveModelProviderFamilySpecByProviderId(providerId)
-              : null;
-            const entitlement = family ? codingPlanEntitlements[family.startPlanProviderId] : null;
-            // 只展示当前 Family 已查询到的权益，不用当前是否选中 Start 代替拥有数量。
-            return entitlement?.error
-              ? 0
-              : (entitlement?.snapshot?.subscription?.details.length ?? 0);
+            return 0;
           })()}
           presetLoading={presetLoading}
           codingPlanAuthError={oauthError}

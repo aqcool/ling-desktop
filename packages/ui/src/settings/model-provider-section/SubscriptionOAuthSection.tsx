@@ -10,7 +10,40 @@ import { usePlatform } from "@/hooks/usePlatform.js";
 import { useServices } from "@/hooks/useServices.js";
 import { useSubscriptionUsage } from "@/hooks/useSubscriptionUsage.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
-import { formatQuotaResetTime } from "@/lib/codingPlanQuotaPresentation.js";
+
+function formatQuotaResetTime(params: {
+  locale: string;
+  value: number | null | undefined;
+  format: "dateTime" | "date" | "adaptive";
+  compactToday?: boolean;
+}): string | undefined {
+  if (!params.value) return undefined;
+  const resetAt = new Date(params.value);
+  if (Number.isNaN(resetAt.getTime())) return undefined;
+  const now = new Date();
+  const isToday =
+    resetAt.getFullYear() === now.getFullYear() &&
+    resetAt.getMonth() === now.getMonth() &&
+    resetAt.getDate() === now.getDate();
+  if (params.format === "date" || (params.format === "adaptive" && !isToday)) {
+    return new Intl.DateTimeFormat(params.locale, { month: "short", day: "numeric" }).format(
+      resetAt,
+    );
+  }
+  if (params.format === "adaptive") {
+    return new Intl.DateTimeFormat(params.locale, {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(resetAt);
+  }
+  return new Intl.DateTimeFormat(params.locale, {
+    ...(params.compactToday && isToday ? {} : { month: "short", day: "numeric" }),
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(resetAt);
+}
 
 const USAGE_URLS = {
   anthropic: "https://claude.ai/settings/usage",
