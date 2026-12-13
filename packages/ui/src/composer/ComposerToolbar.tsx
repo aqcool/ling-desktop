@@ -19,7 +19,6 @@ import {
   resolveModelProviderFamilySpecByProviderId,
   LING_AGENT_PROVIDER,
   type ProviderFamilyConnectionSelection,
-  type ProviderFamilyConnectionSelectionSettings,
   type ProviderFamilyDomain,
   type LingConfigOption,
   type LingProvider,
@@ -93,52 +92,6 @@ export interface ModelSelectionSource {
   model: string;
 }
 
-type ContextPlanConnection =
-  | { kind: "none" }
-  | {
-      family: ProviderFamilyDomain;
-      kind: "personalCoding";
-      providerId:
-        | typeof BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan
-        | typeof BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan;
-    }
-  | {
-      family: ProviderFamilyDomain;
-      kind: "teamCoding";
-      providerId:
-        | typeof BUILTIN_MODEL_PROVIDER_IDS.zaiTeamCodingPlan
-        | typeof BUILTIN_MODEL_PROVIDER_IDS.bigmodelTeamCodingPlan;
-      selection: Extract<ProviderFamilyConnectionSelection, { kind: "team-coding-plan" }>;
-    }
-  | {
-      family: ProviderFamilyDomain;
-      kind: "start";
-      providerId:
-        | typeof BUILTIN_MODEL_PROVIDER_IDS.zaiStartPlan
-        | typeof BUILTIN_MODEL_PROVIDER_IDS.bigmodelStartPlan;
-    };
-
-function resolveFamilyForPlanProviderId(providerId: string | null | undefined): {
-  family: ProviderFamilyDomain;
-  kind: "personalCoding" | "teamCoding" | "start";
-} | null {
-  switch (providerId?.trim()) {
-    case BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan:
-      return { family: "zai", kind: "personalCoding" };
-    case BUILTIN_MODEL_PROVIDER_IDS.zaiTeamCodingPlan:
-      return { family: "zai", kind: "teamCoding" };
-    case BUILTIN_MODEL_PROVIDER_IDS.zaiStartPlan:
-      return { family: "zai", kind: "start" };
-    case BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan:
-      return { family: "bigmodel", kind: "personalCoding" };
-    case BUILTIN_MODEL_PROVIDER_IDS.bigmodelTeamCodingPlan:
-      return { family: "bigmodel", kind: "teamCoding" };
-    case BUILTIN_MODEL_PROVIDER_IDS.bigmodelStartPlan:
-      return { family: "bigmodel", kind: "start" };
-    default:
-      return null;
-  }
-}
 
 
 
