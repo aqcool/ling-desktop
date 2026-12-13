@@ -375,7 +375,6 @@ export function ModelProviderSection({
     null,
   );
   const activeOAuthProvider = accountAvailability?.loginProvider ?? null;
-  const codingPlanPurchaseTokenAuthenticatedByProviderId: Record<string, boolean> = {};
   const purchaseAuthReadSequence = useRef(0);
   const [pendingConnectionSelections, setPendingConnectionSelections] =
     useState<ProviderFamilyConnectionSelectionSettings>({});
@@ -666,7 +665,6 @@ export function ModelProviderSection({
       });
     });
   }, [
-    codingPlanPurchaseTokenAuthenticatedByProviderId,
     codingPlanDisconnectProviderId,
     presetSubscriptionProviderId,
     selectedNavItem,

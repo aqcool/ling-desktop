@@ -140,57 +140,6 @@ function resolveFamilyForPlanProviderId(providerId: string | null | undefined): 
   }
 }
 
-function resolveContextPlanConnection(params: {
-  connectionSelections?: ProviderFamilyConnectionSelectionSettings | null;
-  providerId?: string | null;
-}): ContextPlanConnection {
-  const providerFamily = resolveFamilyForPlanProviderId(params.providerId);
-  if (!providerFamily) {
-    return { kind: "none" };
-  }
-
-  // Start 额度属于输入框的有效模型；全局付费连接不能作为它的查询门禁。
-  if (providerFamily.kind === "start") {
-    const providerId = params.providerId?.trim();
-    if (
-      providerId !== BUILTIN_MODEL_PROVIDER_IDS.zaiStartPlan &&
-      providerId !== BUILTIN_MODEL_PROVIDER_IDS.bigmodelStartPlan
-    ) {
-      return { kind: "none" };
-    }
-    return {
-      family: providerFamily.family,
-      kind: "start",
-      providerId,
-    };
-  }
-
-  const selection = params.connectionSelections?.[providerFamily.family];
-  if (!selection) return { kind: "none" };
-
-  const providerId = params.providerId?.trim();
-  if (providerFamily.kind === "teamCoding" && selection.kind === "team-coding-plan") {
-    return {
-      family: providerFamily.family,
-      kind: "teamCoding",
-      providerId: providerId as
-        | typeof BUILTIN_MODEL_PROVIDER_IDS.zaiTeamCodingPlan
-        | typeof BUILTIN_MODEL_PROVIDER_IDS.bigmodelTeamCodingPlan,
-      selection,
-    };
-  }
-  if (providerFamily.kind !== "personalCoding" || selection.kind !== "individual-coding-plan") {
-    return { kind: "none" };
-  }
-
-  return {
-    family: providerFamily.family,
-    kind: "personalCoding",
-    providerId: providerId as
-      | typeof BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan
-      | typeof BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
-  };
-}
 
 
 export interface ComposerToolbarProps {
