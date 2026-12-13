@@ -24,7 +24,7 @@ export { useReaddir } from "./useFileService.js";
 export { useWatchedReaddir } from "./useFileWatcherService.js";
 
 // 系统服务
-export { useSystemInfo, useIntranetProbe } from "./useSystemService.js";
+export { useSystemInfo } from "./useSystemService.js";
 export { useWorkspaceHomePath } from "./useWorkspaceHomePath.js";
 
 // 终端服务

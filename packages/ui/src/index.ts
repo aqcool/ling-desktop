@@ -65,7 +65,6 @@ export {
   useConnectRemote,
   useReaddir,
   useSystemInfo,
-  useIntranetProbe,
   useTerminal,
   useSettings,
   useRecentProjects,

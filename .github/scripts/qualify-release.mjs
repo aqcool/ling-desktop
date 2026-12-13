@@ -11,7 +11,6 @@ import {
 import { join, resolve } from "node:path";
 import { writeLingUpdateManifest } from "./ling-update-manifest.mjs";
 import { verifyMacReleaseSignature } from "./macos-release-signature.mjs";
-import { verifyPackagedSubscriptions } from "./packaged-subscriptions.mjs";
 
 const {
   TARGET_OS: os,
@@ -93,11 +92,6 @@ for (const extension of extensions) {
     copyFileSync(`${source}.blockmap`, join(output, `${prefix}${extension}.blockmap`));
   }
 }
-
-const subscriptionTemplates = await verifyPackagedSubscriptions({
-  executable,
-  resources,
-});
 
 if (updateEnabled) {
   if (os === "win") {

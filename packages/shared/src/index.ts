@@ -335,8 +335,6 @@ export * from "./uuid.js";
 export * from "./usage-stats.js";
 export * from "./coding-plan-subscription.js";
 export * from "./forceUpdate.js";
-export * from "./intranetProbe.js";
-export * from "./intranetDefaults.js";
 export * from "./hooks.js";
 export * from "./memory.js";
 export * from "./output-style.js";
