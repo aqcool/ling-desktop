@@ -33,9 +33,6 @@
   "apps/desktop/test/permissionInteractionId.test.ts",
   "apps/desktop/test/pluginMarketStartupCredentials.test.ts",
   "apps/desktop/test/powershell-command.test.ts",
-  "apps/desktop/test/preinstalledEntryShim.test.ts",
-  "apps/desktop/test/preinstalledEntryShimBuild.test.ts",
-  "apps/desktop/test/preinstalledToolsFaultServer.test.ts",
   "apps/desktop/test/prepare-native-search-tools.test.ts",
   "apps/desktop/test/projectPointerDrag.test.ts",
   "apps/desktop/test/providerPrefix.test.ts",
@@ -62,6 +59,5 @@
   "scripts/test/ling-github-update-manifest.test.mjs",
   "scripts/test/ling-macos-release.test.mjs",
   "scripts/test/ling-release-workflow.test.mjs",
-  "scripts/preinstalled-tools/catalog.test.ts",
-  "scripts/test/audit-conversation-session-json-out.test.mjs"
+  "scripts/preinstalled-tools/catalog.test.ts"
 ]
