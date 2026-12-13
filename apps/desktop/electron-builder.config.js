@@ -6,7 +6,6 @@ import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { runCommand, runCommandAndReadStdout } from "../../scripts/spawn-command.mjs";
 import { loadBuiltinProviderConfig } from "../../scripts/builtin-provider-config.mjs";
-import { resolveNativeSearchReleasePlan } from "../../scripts/native-search-tools-config.mjs";
 import { getBuildMetadata } from "./scripts/build-metadata.mjs";
 import { collectRuntimeModuleClosureEntries } from "./scripts/runtime-dependency-closure.mjs";
 import {
@@ -24,7 +23,6 @@ import {
   resolveDesktopProductIdentity,
 } from "./scripts/desktop-product-identity.mjs";
 import { createWindowsPowerShellSecurityArgs } from "./scripts/powershell-command.mjs";
-import { writeWindowsUpdatePublisher } from "./scripts/windows-update-publisher.mjs";
 import {
   MAC_ELECTRON_LANGUAGES,
   findMissingMacElectronLocales,
@@ -53,10 +51,6 @@ const desktopProductIdentity = resolveDesktopProductIdentity({
   ...process.env,
   LING_ENV: builtinProviderConfig.environment,
 });
-const nativeSearchReleasePlan = resolveNativeSearchReleasePlan({
-  platform: targetPlatform.os,
-  arch: targetPlatform.arch,
-});
 const rawMacSigningIdentity = process.env.APPLE_SIGNING_IDENTITY || process.env.CSC_NAME;
 const macSigningIdentity =
   rawMacSigningIdentity?.replace(/^Developer ID Application:\s*/, "") ?? null;
@@ -81,9 +75,6 @@ const DEFAULT_ELECTRON_MIRROR = "https://npmmirror.com/mirrors/electron/";
 // Linux CI（pnpm hoisted）往往解析不到该二进制，`asar list` 未运行即 exit 1。
 // 显式依赖 @electron/asar 并用 Node 直接执行 CLI，避免跨平台找不齐 shim。
 const requireFromConfig = createRequire(import.meta.url);
-let nsisInstallSectionPatched = false;
-let nsisInstallSectionOriginalSource = null;
-let nsisInstallSectionPath = null;
 const desktopElectronVersion = requireFromConfig("./package.json").devDependencies.electron;
 const asarCliPath = resolve(
   dirname(requireFromConfig.resolve("@electron/asar/package.json")),
@@ -606,46 +597,6 @@ export default {
     // 整个目标目录必须 unpack；其他平台目录已由 files 规则裁剪。
     `node_modules/node-pty/prebuilds/${targetPlatform.key}/**`,
   ],
-  beforePack: async (context) => {
-    runTimedSync("beforePack:restoreTargetNodePtyPrebuild", () =>
-      restoreTargetNodePtyPrebuild({ desktopPackageRoot, targetPlatform }),
-    );
-    if (context.electronPlatformName !== "win32" || nsisInstallSectionPatched) {
-      return;
-    }
-
-    nsisInstallSectionPath = resolve(
-      dirname(requireFromConfig.resolve("app-builder-lib/package.json")),
-      "templates",
-      "nsis",
-      "installSection.nsh",
-    );
-    const patchResult = await runTimedAsync("beforePack:patchNsisInstallSection", () =>
-      patchNsisInstallSectionFile(nsisInstallSectionPath),
-    );
-    nsisInstallSectionOriginalSource = patchResult.originalSource;
-    if (patchResult.changed) {
-      // electron-builder 在当前进程内随后才会编译 NSIS；等整个构建进程退出后恢复 node_modules
-      // 中的上游模板，避免把一次打包的定制内容永久留在开发依赖里。
-      process.once("exit", () => {
-        restoreNsisInstallSectionFileSync({
-          filePath: nsisInstallSectionPath,
-          originalSource: nsisInstallSectionOriginalSource,
-        });
-      });
-    }
-    const installUtilPath = resolve(dirname(nsisInstallSectionPath), "include", "installUtil.nsh");
-    const utilPatch = await patchNsisInstallUtilFile(installUtilPath);
-    if (utilPatch.changed) {
-      process.once("exit", () => {
-        restoreNsisInstallSectionFileSync({
-          filePath: installUtilPath,
-          originalSource: utilPatch.originalSource,
-        });
-      });
-    }
-    nsisInstallSectionPatched = true;
-  },
   afterPack: async (context) => {
     if (context.electronPlatformName === "win32") {
       resolveElectronBuilderWindowsTarget(context.arch, targetPlatform);
@@ -703,12 +654,6 @@ export default {
       );
     }
     if (context.electronPlatformName === "win32" && shouldEnableWindowsVsign) {
-      await runTimedAsync("afterSign:writeWindowsUpdatePublisher", () =>
-        writeWindowsUpdatePublisher({
-          appOutDir: context.appOutDir,
-          executableName: context.packager.appInfo.productFilename,
-        }),
-      );
     }
   },
   extraResources: [
@@ -788,11 +733,7 @@ export default {
       to: "tools/ripgrep",
       filter: ["**/*"],
     },
-    ...nativeSearchReleasePlan.extraResourceToolIds.map((toolId) => ({
-      from: `bundled-tools/${targetPlatform.key}/${toolId}`,
-      to: `tools/${toolId}`,
-      filter: ["**/*"],
-    })),
+
   ],
   // pnpm 依赖图不完整时禁止仅记录警告并继续生成安装包；afterPack 只能补齐可解析依赖，
   // collector 已确认缺失的生产依赖必须在打包阶段停止。
@@ -865,7 +806,6 @@ export default {
     ...(shouldEnableWindowsVsign
       ? {
           signtoolOptions: {
-            sign: "./scripts/sign-windows-hook.cjs",
           },
         }
       : {}),

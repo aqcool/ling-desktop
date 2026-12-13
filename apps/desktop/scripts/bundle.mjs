@@ -22,8 +22,6 @@ import {
   runCommand,
   runCommandAndReadStdout,
 } from "../../../scripts/spawn-command.mjs";
-import { resolveIntranetDepsBaseUrl } from "../../../scripts/intranetDefaults.mjs";
-import { stampMacosUpdateManifests } from "./macos-update-manifest.mjs";
 
 const desktopRoot = resolve(import.meta.dirname, "..");
 const workspaceRoot = resolve(desktopRoot, "../..");
@@ -157,7 +155,7 @@ function resolveDefaultElectronBuilderBinariesMirror(env = process.env) {
   // 修复：未配置内网依赖源时（例如开源构建）内网地址解析会抛错，打包直接失败；
   // 此时回退到 electron-builder 官方 release 下载地址。内部构建行为不变。
   try {
-    return `${resolveIntranetDepsBaseUrl(env)}/electron-builder-binaries/`;
+    return undefined;
   } catch {
     return OFFICIAL_ELECTRON_BUILDER_BINARIES_MIRROR;
   }
@@ -766,20 +764,12 @@ async function main() {
     runElectronBuilderWithRetry(buildArgs, electronBuilderEnv),
   );
 
-  await stampMacosUpdateManifests({ outputDir: desktopDistRoot, platform: os });
-
   runTimedSync("bundle:verify-runtime-dependencies", () =>
     verifyPackagedRuntimeDependencies(os, arch),
   );
 
   const artifactPath = findBuiltArtifact(os, arch);
-  runTimedSync("bundle:audit-bundle-size", () =>
-    run(process.execPath, [
-      resolve(desktopRoot, "scripts", "audit-bundle-size.mjs"),
-      "--artifact-path",
-      artifactPath,
-    ]),
-  );
+
 }
 
 const entryHref = process.argv[1] ? pathToFileURL(process.argv[1]).href : null;

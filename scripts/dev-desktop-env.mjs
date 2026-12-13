@@ -1,7 +1,6 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { withPinnedNodePath } from "./mise-toolchain-env.mjs";
 import { quoteArgsForWindowsShell } from "./spawn-command.mjs";
 
 const requestedEnv = process.argv[2]?.trim().toLowerCase();
@@ -20,14 +19,10 @@ function run(command, args) {
     const spawnArgs = process.platform === "win32" ? quoteArgsForWindowsShell(args) : args;
     const child = spawn(command, spawnArgs, {
       cwd: repoRoot,
-      env: withPinnedNodePath(
-        {
-          ...process.env,
-          LING_ENV: requestedEnv,
-          LING_DESKTOP_AGENT_BYTECODE: agentBytecode ? "1" : "0",
-        },
-        process.execPath,
-      ),
+      env: {
+        ...process.env,
+        LING_ENV: requestedEnv,
+      },
       stdio: "inherit",
       // Windows .cmd/.bat executables (pnpm.cmd, npm.cmd, etc.) require shell: true
       shell: process.platform === "win32",
