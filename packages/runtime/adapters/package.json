@@ -111,11 +111,6 @@
       "types": "./dist/tools/index.d.ts",
       "import": "./dist/tools/index.js"
     },
-    "./memory-diagnostics": {
-      "ling-source": "./src/memory-diagnostics/index.ts",
-      "types": "./dist/memory-diagnostics/index.d.ts",
-      "import": "./dist/memory-diagnostics/index.js"
-    },
     "./pi-model-runtime": {
       "ling-source": "./src/model/pi-model-runtime.ts",
       "types": "./dist/model/pi-model-runtime.d.ts",

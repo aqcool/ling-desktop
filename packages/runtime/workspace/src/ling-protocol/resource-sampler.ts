@@ -1,5 +1,4 @@
 import type { Logger } from "@ling/contracts";
-import { startCliMemoryDiagnostics } from "@ling/adapters/memory-diagnostics";
 import { createMemorySampleWriteGate, memoryUsageToSampleFields, type MemorySample } from "@ling/shared";
 import type { LingProtocolAgentServer } from "./server.js";
 
@@ -38,21 +37,9 @@ export function startProtocolMaintenance(server: LingProtocolAgentServer, logger
   }, MAINTENANCE_INTERVAL_MS);
   maintenance.unref();
 
-  let diagnostics: { stop(): void } | undefined;
-  try {
-    diagnostics = startCliMemoryDiagnostics(() =>
-      server.collectMemoryDiagnostics({ includeEventStats: false }),
-    );
-  } catch (error) {
-    logger.warn("Could not start CLI memory diagnostics", {
-      event: "ling_protocol.memory_diagnostics.failed",
-      errorMessage: error instanceof Error ? error.message : String(error),
-    });
-  }
   return {
     stop() {
       clearInterval(maintenance);
-      diagnostics?.stop();
     },
   };
 }
