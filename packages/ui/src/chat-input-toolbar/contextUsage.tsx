@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   type LingContextUsageBreakdownItem,
   type LingProvider,
@@ -7,17 +7,6 @@ import { TID_CHAT_CONTEXT_USAGE_TRIGGER } from "@ling/shared/test-ids";
 import { cn } from "@/components/lib/utils.js";
 import AIContextMeter from "@/components/kokonutui/ai-context-meter.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
-import {
-  ChatCodingPlanUsageRemainingPanel,
-  hasChatCodingPlanUsageRemaining,
-  type ChatCodingPlanUsageRemainingConfig,
-} from "@/chat-input-toolbar/CodingPlanContextUsage.js";
-import {
-  ChatStartPlanBalancePanel,
-  hasChatStartPlanBalance,
-  type ChatStartPlanBalanceConfig,
-} from "@/chat-input-toolbar/StartPlanContextBalance.js";
-import { runContextPanelActionWithClose } from "@/chat-input-toolbar/contextPanelAction.js";
 
 type ContextUsageBreakdownSource = LingContextUsageBreakdownItem["source"];
 
@@ -132,8 +121,6 @@ export function getContextCompressionCommand(_provider: LingProvider): string {
 
 // 自动/运营完成（startedAt 为空）当前生效的 used_at；手动完成不进入触发器交互。
 export function ChatContextUsage({
-  codingPlanUsageRemaining,
-  startPlanBalance,
   taskUsage,
   selectedProvider,
   onSendCompressionCommand,
@@ -141,8 +128,6 @@ export function ChatContextUsage({
   intl,
   locale,
 }: {
-  codingPlanUsageRemaining?: ChatCodingPlanUsageRemainingConfig;
-  startPlanBalance?: ChatStartPlanBalanceConfig;
   taskUsage: {
     used: number;
     size: number;
@@ -157,70 +142,7 @@ export function ChatContextUsage({
   compressionDisabled?: boolean;
 }) {
   const [contextOpen, setContextOpen] = useState(false);
-  const [contextAccessRefreshing, setContextAccessRefreshing] = useState(false);
-  const contextAccessRefreshSeqRef = useRef(0);
-  const handleContextOpenChange = useCallback(
-    (open: boolean) => {
-      setContextOpen(open);
-      // hover 刷新入口不能只认 Coding Plan 的 onAccess：Start Plan（今日余额）与
-      // Coding Plan 连接方式互斥，start plan 用户 hover 时整条刷新链路都不触发，余额只能被动等
-      // 设置页/侧栏刷新。改为两段配置任一提供 onAccess 即发起本次静默 access 刷新（互斥下实际只有一个存在）。
-      const accessRefresh = codingPlanUsageRemaining?.onAccess ?? startPlanBalance?.onAccess;
-      if (!open || !accessRefresh) {
-        return;
-      }
-      // silent access refresh 有缓存快照时不会把 entitlement.loading 置 true。
-      // header 的刷新图标必须跟随本次 hover 触发的远端 promise，而不是只看快照 loading。
-      const refreshSeq = contextAccessRefreshSeqRef.current + 1;
-      contextAccessRefreshSeqRef.current = refreshSeq;
-      setContextAccessRefreshing(true);
-      Promise.resolve(accessRefresh()).finally(() => {
-        if (contextAccessRefreshSeqRef.current === refreshSeq) {
-          setContextAccessRefreshing(false);
-        }
-      });
-    },
-    [codingPlanUsageRemaining?.onAccess, startPlanBalance?.onAccess],
-  );
   const renderableTaskUsage = getRenderableTaskUsage(taskUsage);
-  const codingPlanUsageRemainingWithClose = useMemo<
-    ChatCodingPlanUsageRemainingConfig | undefined
-  >(() => {
-    if (!codingPlanUsageRemaining) {
-      return undefined;
-    }
-    const base = {
-      ...codingPlanUsageRemaining,
-      refreshing: contextAccessRefreshing || codingPlanUsageRemaining.refreshing === true,
-    };
-    if (!codingPlanUsageRemaining.onUsageClick) {
-      return base;
-    }
-
-    return {
-      ...base,
-      onUsageClick: () =>
-        runContextPanelActionWithClose({
-          action: codingPlanUsageRemaining.onUsageClick,
-          close: () => setContextOpen(false),
-        }),
-    };
-  }, [codingPlanUsageRemaining, contextAccessRefreshing]);
-  const startPlanBalanceWithClose = useMemo<ChatStartPlanBalanceConfig | undefined>(() => {
-    if (!startPlanBalance) {
-      return undefined;
-    }
-    return {
-      ...startPlanBalance,
-      // 静默 access 刷新不置 entitlement.loading，今日余额标题旁 spinner 需要跟随
-      // 本次 hover 触发的 promise（contextAccessRefreshing），语义对齐 Coding Plan 段的 refreshing。
-      refreshing: contextAccessRefreshing || startPlanBalance.refreshing === true,
-    };
-  }, [startPlanBalance, contextAccessRefreshing]);
-  const hasCodingPlanUsageRemaining = codingPlanUsageRemainingWithClose
-    ? hasChatCodingPlanUsageRemaining(codingPlanUsageRemainingWithClose)
-    : false;
-  const hasStartPlanBalance = hasChatStartPlanBalance(startPlanBalanceWithClose);
 
   const numberFormatter = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const contextUsageLabel = useMemo(() => {
@@ -245,35 +167,24 @@ export function ChatContextUsage({
     () => buildContextUsageBreakdownSegments(renderableTaskUsage?.breakdown),
     [renderableTaskUsage?.breakdown],
   );
-  if (
-    (!renderableTaskUsage || !contextUsageLabel) &&
-    !hasCodingPlanUsageRemaining &&
-    !hasStartPlanBalance
-  ) {
+  if (!renderableTaskUsage || !contextUsageLabel) {
     return null;
   }
 
-  const triggerLabel =
-    contextUsageLabel ??
-    (hasCodingPlanUsageRemaining
-      ? intl.formatMessage({ id: "sidebar.usage.plan.title" })
-      : intl.formatMessage({
-          id: "settings.modelProvider.startPlan.balance.title",
-        }));
   return (
     <AIContextMeter
       open={contextOpen}
-      onOpenChange={handleContextOpenChange}
-      used={renderableTaskUsage?.used ?? 0}
-      limit={renderableTaskUsage?.size ?? 0}
-      autoCompactThresholdTokens={renderableTaskUsage?.autoCompactThresholdTokens}
+      onOpenChange={setContextOpen}
+      used={renderableTaskUsage.used}
+      limit={renderableTaskUsage.size}
+      autoCompactThresholdTokens={renderableTaskUsage.autoCompactThresholdTokens}
       segments={breakdownSegments.map(({ source, percent }) => ({
         id: source,
         color: BREAKDOWN_COLORS[source],
         label: intl.formatMessage({ id: BREAKDOWN_SOURCE_LABEL_ID[source] }),
-        tokens: percent * (renderableTaskUsage?.used ?? 0),
+        tokens: percent * renderableTaskUsage.used,
       }))}
-      triggerLabel={triggerLabel}
+      triggerLabel={contextUsageLabel}
       triggerTestId={TID_CHAT_CONTEXT_USAGE_TRIGGER}
       onCompact={
         onSendCompressionCommand
@@ -297,22 +208,6 @@ export function ChatContextUsage({
           </span>
           <span className="font-mono text-ui-sm text-foreground">{cacheHitRateLabel}</span>
         </div>
-      ) : null}
-      {codingPlanUsageRemainingWithClose && hasCodingPlanUsageRemaining ? (
-        <ChatCodingPlanUsageRemainingPanel
-          config={codingPlanUsageRemainingWithClose}
-          intl={intl}
-          locale={locale}
-          separated={Boolean(renderableTaskUsage)}
-        />
-      ) : null}
-      {startPlanBalanceWithClose && hasStartPlanBalance ? (
-        <ChatStartPlanBalancePanel
-          config={startPlanBalanceWithClose}
-          intl={intl}
-          locale={locale}
-          separated={Boolean(renderableTaskUsage || hasCodingPlanUsageRemaining)}
-        />
       ) : null}
     </AIContextMeter>
   );

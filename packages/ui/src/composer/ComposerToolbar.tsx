@@ -16,15 +16,11 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/components/lib/utils.js";
 import {
   BUILTIN_MODEL_PROVIDER_IDS,
-  getModelProviderFamilySpec,
   resolveModelProviderFamilySpecByProviderId,
   LING_AGENT_PROVIDER,
   type ProviderFamilyConnectionSelection,
   type ProviderFamilyConnectionSelectionSettings,
   type ProviderFamilyDomain,
-  type UsageEntitlementSnapshot,
-  type LingAccountAccess,
-  type LingProviderAccountAccess,
   type LingConfigOption,
   type LingProvider,
 } from "@ling/shared";
@@ -40,14 +36,6 @@ import AIModelSelector, {
 } from "@/components/kokonutui/ai-model-selector.js";
 import { Button } from "@/components/ui/button.js";
 import { ChatContextUsage } from "@/chat-input-toolbar/display.js";
-import {
-  hasChatCodingPlanUsageRemaining,
-  type ChatCodingPlanUsageRemainingConfig,
-} from "@/chat-input-toolbar/CodingPlanContextUsage.js";
-import {
-  hasChatStartPlanBalance,
-  type ChatStartPlanBalanceConfig,
-} from "@/chat-input-toolbar/StartPlanContextBalance.js";
 import { ThoughtLevelCycleControl } from "@/chat-input-toolbar/ThoughtLevelCycleControl.js";
 import {
   getNextThoughtLevelValue,
@@ -62,7 +50,6 @@ import {
 import { resolveModelTriggerDisplay } from "@/composer/modelTriggerDisplay.js";
 import {
   setPendingSettingsSectionIntent,
-  setPendingSettingsUsageIntent,
 } from "@/lib/settingsNavigation.js";
 import { useTabStore } from "@/store/TabStoreProvider.js";
 import { isSettingsTab } from "@/store/tabStore.js";
@@ -81,28 +68,15 @@ import {
 } from "@/lib/composerPlanGroups.js";
 import { useLingStoreWithDefault } from "@/store/StoreProvider.js";
 import { useSettings } from "@/hooks/useSettingService.js";
-import {
-  useUsageEntitlement,
-  type UsageEntitlementRefreshOptions,
-} from "@/hooks/useUsageEntitlement.js";
 import { useToolbarConfigOptions } from "@/hooks/useLingConfig.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { useShortcutCommandLabel } from "@/shortcuts/useShortcutBindings.js";
 import { logger } from "@/logger.js";
-import { useCodingPlanEntitlements } from "@/settings/model-provider-section/useCodingPlanEntitlements.js";
 import { decodeCustomModelValue, encodeCustomModelValue } from "@/lib/lingCustomModelValue.js";
 import {
   buildRegistryModelSelectGroups,
   type ModelSelectGroup,
 } from "@/lib/modelSelectionGroups.js";
-import {
-  buildCodingPlanUsageSources,
-  type CodingPlanUsageSource,
-} from "@/lib/codingPlanUsageSources.js";
-import {
-  type SidebarUsageCodingPlanProviderId,
-  type SidebarUsageCodingPlanSourceId,
-} from "@/lib/sidebarUsageCodingPlanProviderPreference.js";
 import { resolveEntitledAccountProviderAccess } from "@/lib/accountProviderAccess.js";
 import { useEnterpriseCodingPlanProducts } from "@/settings/model-provider-section/useEnterpriseCodingPlanProducts.js";
 import {
@@ -221,112 +195,6 @@ function resolveContextPlanConnection(params: {
   };
 }
 
-function resolveContextTeamUsageSourceFromEntitlementSnapshot({
-  accountAccess,
-  snapshot,
-}: {
-  accountAccess?: LingProviderAccountAccess | LingAccountAccess | null;
-  snapshot?: UsageEntitlementSnapshot | null;
-}): CodingPlanUsageSource | null {
-  if (snapshot?.context?.scope !== "team") {
-    return null;
-  }
-  const organizationId = snapshot.context.organizationId?.trim() ?? "";
-  const projectId = snapshot.context.projectId?.trim() ?? "";
-  if (!organizationId || !projectId) {
-    return null;
-  }
-  const subscription = snapshot.subscription?.details[0] ?? null;
-  const productId =
-    snapshot.context.productId?.trim() || subscription?.productId?.trim() || "current";
-  // 原 createBigModelTeamPlanConnectionKey + bigmodelCodingPlan providerId 硬编码，
-  // zai team snapshot 也生成 bigmodel 前缀 sourceId（与设置页/usage sources 不一致）。
-  // 从 snapshot.provider.id 反查 family，生成对应前缀。
-  const familySpec = resolveModelProviderFamilySpecByProviderId(snapshot.provider?.id ?? "");
-  const family: ProviderFamilyDomain = familySpec?.id ?? "bigmodel";
-  if (!accountAccess) {
-    return null;
-  }
-  if ("mode" in accountAccess && accountAccess.mode !== "team-coding-plan") {
-    return null;
-  }
-  if (
-    "planKind" in accountAccess &&
-    (accountAccess.planKind !== "team-coding-plan" ||
-      accountAccess.productId !== productId ||
-      accountAccess.organizationId !== organizationId ||
-      accountAccess.projectId !== projectId)
-  ) {
-    return null;
-  }
-  const codingPlanProviderId = getModelProviderFamilySpec(family).teamCodingPlanProviderId;
-  const sourceId = ["team", family, productId, organizationId, projectId]
-    .map(encodeURIComponent)
-    .join(":") as SidebarUsageCodingPlanSourceId;
-  const displayName =
-    snapshot.context.displayName?.trim() || subscription?.productName?.trim() || "Team";
-
-  return {
-    id: sourceId,
-    providerId: codingPlanProviderId,
-    accountAccess: {
-      type: "zhipu-account",
-      family,
-      planKind: "team-coding-plan",
-      productId,
-      organizationId,
-      projectId,
-    },
-    label: `${familySpec?.id === "zai" ? "ZAI" : "BigModel"} - ${displayName}`,
-  };
-}
-
-function resolveContextCodingPlanUsageSource(params: {
-  accountAccess?: LingProviderAccountAccess | LingAccountAccess | null;
-  cachedTeamSources?: readonly CodingPlanUsageSource[];
-  entitlementSnapshot?: UsageEntitlementSnapshot | null;
-  // 原类型/守卫硬绑 bigmodelCodingPlan，zai team 上下文永远返回 null。
-  // 放开为 zai/bigmodel 两种 codingPlan providerId。
-  providerId?:
-    | typeof BUILTIN_MODEL_PROVIDER_IDS.bigmodelTeamCodingPlan
-    | typeof BUILTIN_MODEL_PROVIDER_IDS.zaiTeamCodingPlan;
-  teamSelection?: Extract<ProviderFamilyConnectionSelection, { kind: "team-coding-plan" }>;
-  subscribedTeamProducts: Parameters<
-    typeof buildCodingPlanUsageSources
-  >[0]["subscribedTeamProducts"];
-}): CodingPlanUsageSource | null {
-  if (!params.teamSelection) return null;
-  if (!params.accountAccess) return null;
-
-  return (
-    buildCodingPlanUsageSources({
-      accountAccesses: {
-        [resolveModelProviderFamilySpecByProviderId(params.providerId ?? "")?.id ?? "bigmodel"]:
-          params.accountAccess,
-      },
-      subscribedTeamProducts: params.subscribedTeamProducts,
-    }).find(
-      (source) =>
-        "planKind" in source.accountAccess &&
-        source.accountAccess.planKind === "team-coding-plan" &&
-        source.accountAccess.productId === params.teamSelection?.productId &&
-        source.accountAccess.organizationId === params.teamSelection?.organizationId &&
-        source.accountAccess.projectId === params.teamSelection?.projectId,
-    ) ??
-    params.cachedTeamSources?.find(
-      (source) =>
-        "planKind" in source.accountAccess &&
-        source.accountAccess.planKind === "team-coding-plan" &&
-        source.accountAccess.productId === params.teamSelection?.productId &&
-        source.accountAccess.organizationId === params.teamSelection?.organizationId &&
-        source.accountAccess.projectId === params.teamSelection?.projectId,
-    ) ??
-    resolveContextTeamUsageSourceFromEntitlementSnapshot({
-      accountAccess: params.accountAccess,
-      snapshot: params.entitlementSnapshot,
-    })
-  );
-}
 
 export interface ComposerToolbarProps {
   workspacePath: string;
@@ -428,16 +296,6 @@ function ComposerModelControlsImpl({
   // 配置面存活服务读（过渡归宿 = 配置面 v4 化）：连接方式选中键喂 BigModel Team Plan 门控豁免。
   const baseServices = useBaseWorkspaceServices();
   const { settings: sharedSettings } = useSettings({ services: baseServices });
-  const {
-    entitlements,
-    enabledStartPlanProviderIds,
-    refresh: refreshCodingPlanEntitlements,
-  } = useCodingPlanEntitlements({
-    providerSettingsView,
-    connectionSelections: sharedSettings?.providerFamilyConnectionSelections,
-    // Context 只在用户 hover/open 时刷新，不在 composer 挂载时请求额度。
-    suppressProviderFingerprintAutoRefresh: true,
-  });
   const openSettingsTab = useTabStore((state) => state.openSettingsTab);
   // 气泡 Portal 位于 body，工作区的 opacity/inert 隐藏不了它；必须跟随设置标签的可见性。
   const isWorkspaceVisible = useTabStore(
@@ -492,51 +350,6 @@ function ComposerModelControlsImpl({
       }),
     [effectiveConfig?.provider, sharedSettings?.providerFamilyConnectionSelections],
   );
-  const contextAccountProviderAccess = useMemo(
-    () =>
-      contextPlanConnection.kind === "personalCoding" || contextPlanConnection.kind === "teamCoding"
-        ? resolveEntitledAccountProviderAccess(
-            providerSettingsView,
-            contextPlanConnection.providerId,
-          )
-        : null,
-    [contextPlanConnection, providerSettingsView],
-  );
-  const contextStartPlanBalanceConfig = useMemo<ChatStartPlanBalanceConfig | undefined>(() => {
-    if (contextPlanConnection.kind !== "start") {
-      return undefined;
-    }
-    const entitlement = entitlements[contextPlanConnection.providerId];
-    // Start Plan 只有具备独立 Account Access 时才挂载 hover 查询入口。
-    const startPlanEntitlementEnabled = enabledStartPlanProviderIds.includes(
-      contextPlanConnection.providerId,
-    );
-    return {
-      loading: entitlement?.loading ?? providerSourcesLoading,
-      // hover access 刷新入口不能只在 Coding Plan 配置上（onAccess）：
-      // start plan 用户 hover context 面板从不主动刷新今日余额，只能等设置页/侧栏
-      // 刷新后被动同步。接入与 Coding Plan 相同的静默 access 刷新；60s access 窗口
-      // 与 in-flight 合并由刷新策略层自动生效，不会因反复 hover 放大 billing/balance 请求。
-      ...(startPlanEntitlementEnabled
-        ? {
-            onAccess: () => refreshCodingPlanEntitlements({ silent: true, reason: "access" }),
-          }
-        : {}),
-      snapshot:
-        entitlement?.snapshot?.provider?.id === contextPlanConnection.providerId
-          ? entitlement.snapshot
-          : null,
-    };
-  }, [
-    contextPlanConnection,
-    enabledStartPlanProviderIds,
-    entitlements,
-    providerSourcesLoading,
-    refreshCodingPlanEntitlements,
-  ]);
-  const contextStartPlanBalance = hasChatStartPlanBalance(contextStartPlanBalanceConfig)
-    ? contextStartPlanBalanceConfig
-    : undefined;
 
   // 按当前连接 family 拉取团队产品，避免 zai 团队误用 bigmodel 产品目录。
   const connectionFamily =
@@ -572,196 +385,6 @@ function ComposerModelControlsImpl({
         : undefined) ?? [],
     [connectionAuthenticated, enterpriseProducts.snapshot?.productList],
   );
-  const authSessionSeq = useLingStoreWithDefault((state) => state.authSessionSeq, 0);
-  const teamUsageScope = useMemo(
-    () => ({ baseServices, connectionFamily, userId: user?.id, authSessionSeq }),
-    [baseServices, connectionFamily, user?.id, authSessionSeq],
-  );
-  const contextTeamUsageSourceCacheRef = useRef<{
-    scope: object;
-    sources: CodingPlanUsageSource[];
-  }>({ scope: teamUsageScope, sources: [] });
-  // 渲染阶段只读取当前账号的缓存，避免切换登录态时将上一账号的额度带到新会话。
-  const contextCodingPlanUsageProviderId =
-    contextPlanConnection.kind === "personalCoding" || contextPlanConnection.kind === "teamCoding"
-      ? contextPlanConnection.providerId
-      : undefined;
-  const contextCodingPlanUsageTeamSource = useMemo(
-    () =>
-      connectionAuthenticated && contextPlanConnection.kind === "teamCoding"
-        ? resolveContextCodingPlanUsageSource({
-            accountAccess: contextAccountProviderAccess?.access,
-            cachedTeamSources:
-              contextTeamUsageSourceCacheRef.current.scope === teamUsageScope
-                ? contextTeamUsageSourceCacheRef.current.sources
-                : [],
-            // 原硬取 bigmodelCodingPlan 的 entitlement snapshot，
-            // zai team plan 查不到额度。改为按 connection.providerId 取对应 snapshot。
-            entitlementSnapshot: entitlements[contextPlanConnection.providerId]?.snapshot ?? null,
-            providerId: contextPlanConnection.providerId,
-            teamSelection: contextPlanConnection.selection,
-            subscribedTeamProducts,
-          })
-        : null,
-    [
-      connectionAuthenticated,
-      teamUsageScope,
-      contextAccountProviderAccess?.access,
-      contextPlanConnection,
-      entitlements,
-      subscribedTeamProducts,
-    ],
-  );
-  useEffect(() => {
-    const previous = contextTeamUsageSourceCacheRef.current;
-    const cache =
-      connectionAuthenticated && previous.scope === teamUsageScope ? previous.sources : [];
-    if (!contextCodingPlanUsageTeamSource) {
-      contextTeamUsageSourceCacheRef.current = { scope: teamUsageScope, sources: cache };
-      return;
-    }
-    const nextCache = cache.filter((source) => source.id !== contextCodingPlanUsageTeamSource.id);
-    nextCache.unshift(contextCodingPlanUsageTeamSource);
-    // Team -> Personal(no_plan) -> Team 期间企业商品或个人 snapshot 可能短暂缺失。
-    // 保留最近解析过的团队 source，避免输入框 context 余额跟随水合顺序闪断。
-    contextTeamUsageSourceCacheRef.current = {
-      scope: teamUsageScope,
-      sources: nextCache.slice(0, 8),
-    };
-  }, [connectionAuthenticated, contextCodingPlanUsageTeamSource, teamUsageScope]);
-  const contextCodingPlanUsageSelectedSourceId: SidebarUsageCodingPlanSourceId | undefined =
-    contextPlanConnection.kind === "teamCoding"
-      ? contextCodingPlanUsageTeamSource?.id
-      : contextCodingPlanUsageProviderId;
-  const teamEntitlement = useUsageEntitlement({
-    enabled: !providerSourcesLoading && Boolean(contextCodingPlanUsageTeamSource),
-    includeSubscription: true,
-    // 原硬编码 bigmodelCodingPlan，zai family team plan 选中时
-    // contextCodingPlanUsageTeamSource.providerId 是 zaiCodingPlan，但这里仍传 bigmodelCodingPlan
-    // → 服务端 pickQuotaProvider 按 providerId 精确匹配选不到 zai provider →
-    // resolveAuthorization 返回 null → zai team plan 的输入框上下文用量区域不显示额度。
-    // 改为跟随 team source 的 providerId（已在 resolveContextTeamUsageSourceFromEntitlementSnapshot
-    // / resolveContextPlanConnection 按 family 正确产出 zaiCodingPlan/bigmodelCodingPlan）。
-    preferredProviderId:
-      contextCodingPlanUsageTeamSource?.providerId ??
-      BUILTIN_MODEL_PROVIDER_IDS.bigmodelIndividualCodingPlan,
-    accountAccess: contextCodingPlanUsageTeamSource?.accountAccess,
-    allowDisabledPreferredProvider: true,
-    requirePreferredProvider: true,
-    allowEnvApiKey: false,
-    cacheKey: contextCodingPlanUsageTeamSource?.id,
-    refreshOnMount: false,
-  });
-  const refreshTeamEntitlement = teamEntitlement.refresh;
-  const refreshTaskEntitlements = useCallback(
-    async (options?: UsageEntitlementRefreshOptions) => {
-      // Team Plan 的 context 面板使用 sourceId 隔离自己的 freshness key；任务边界刷新时
-      // 与全局 entitlement 一起发布，底层 request key 会合并相同团队请求。
-      await Promise.all([refreshCodingPlanEntitlements(options), refreshTeamEntitlement(options)]);
-    },
-    [refreshCodingPlanEntitlements, refreshTeamEntitlement],
-  );
-  const contextCodingPlanUsageProviders = useMemo(() => {
-    if (contextPlanConnection.kind !== "personalCoding" || !contextCodingPlanUsageProviderId) {
-      return [];
-    }
-    const access = contextAccountProviderAccess;
-    if (!access) return [];
-    return [
-      {
-        providerId: contextCodingPlanUsageProviderId as SidebarUsageCodingPlanProviderId,
-        accountAccess: access.access,
-        label:
-          access.label ||
-          (contextCodingPlanUsageProviderId === BUILTIN_MODEL_PROVIDER_IDS.zaiIndividualCodingPlan
-            ? "Z.ai - Coding Plan"
-            : "BigModel - Coding Plan"),
-      },
-    ];
-  }, [contextAccountProviderAccess, contextCodingPlanUsageProviderId, contextPlanConnection.kind]);
-  const codingPlanUsageEntitlements = useMemo<
-    ChatCodingPlanUsageRemainingConfig["entitlements"]
-  >(() => {
-    if (contextCodingPlanUsageTeamSource) {
-      return [
-        {
-          sourceId: contextCodingPlanUsageTeamSource.id,
-          providerId: contextCodingPlanUsageTeamSource.providerId,
-          accountAccess: contextCodingPlanUsageTeamSource.accountAccess,
-          label: contextCodingPlanUsageTeamSource.label,
-          snapshot: teamEntitlement.snapshot,
-          loading: teamEntitlement.loading,
-          error: teamEntitlement.error,
-        },
-      ];
-    }
-
-    if (
-      contextPlanConnection.kind !== "personalCoding" ||
-      !contextCodingPlanUsageProviderId ||
-      contextCodingPlanUsageProviders.length === 0
-    ) {
-      return [];
-    }
-    const providerId = contextCodingPlanUsageProviderId;
-    const entitlement = entitlements[providerId];
-    return [
-      {
-        sourceId: providerId,
-        providerId,
-        accountAccess: contextCodingPlanUsageProviders[0]!.accountAccess,
-        snapshot: entitlement?.snapshot ?? null,
-        loading: entitlement?.loading ?? providerSourcesLoading,
-        error: entitlement?.error ?? null,
-      },
-    ];
-  }, [
-    contextCodingPlanUsageProviderId,
-    contextCodingPlanUsageProviders,
-    contextCodingPlanUsageTeamSource,
-    contextPlanConnection.kind,
-    entitlements,
-    providerSourcesLoading,
-    teamEntitlement.error,
-    teamEntitlement.loading,
-    teamEntitlement.snapshot,
-  ]);
-  // 设置只保留应用用量，避免再写入没有消费者的套餐来源和标签意图。
-  const handleUsageClick = useCallback(() => {
-    setPendingSettingsUsageIntent();
-    openSettingsTab();
-  }, [openSettingsTab]);
-  const codingPlanUsageRemainingConfig = useMemo<
-    ChatCodingPlanUsageRemainingConfig | undefined
-  >(() => {
-    if (contextPlanConnection.kind !== "personalCoding" && !contextCodingPlanUsageTeamSource) {
-      return undefined;
-    }
-    return {
-      availableProviders: contextCodingPlanUsageProviders,
-      entitlements: codingPlanUsageEntitlements,
-      modelProvidersLoading: providerSourcesLoading,
-      onEntitlementRefresh: () => refreshTaskEntitlements({ force: true, silent: true }),
-      onAccess: () => refreshTaskEntitlements({ silent: true, reason: "access" }),
-      onUsageClick: handleUsageClick,
-      selectedProviderId: contextCodingPlanUsageSelectedSourceId,
-    };
-  }, [
-    contextCodingPlanUsageProviders,
-    contextCodingPlanUsageSelectedSourceId,
-    contextCodingPlanUsageTeamSource,
-    contextPlanConnection.kind,
-    codingPlanUsageEntitlements,
-    handleUsageClick,
-    providerSourcesLoading,
-    refreshTaskEntitlements,
-  ]);
-  const codingPlanUsageRemaining =
-    codingPlanUsageRemainingConfig &&
-    hasChatCodingPlanUsageRemaining(codingPlanUsageRemainingConfig)
-      ? codingPlanUsageRemainingConfig
-      : undefined;
-
   // 高频交互排障只走 debug，避免生产日志量随每次选择增长。
   useEffect(() => {
     if (!draftMode) return;
@@ -1292,9 +915,7 @@ function ComposerModelControlsImpl({
       {!modelLocked ? (
         <ChatContextUsage
           key={sessionId}
-          codingPlanUsageRemaining={codingPlanUsageRemaining}
           taskUsage={taskUsage}
-          startPlanBalance={contextStartPlanBalance}
           selectedProvider={displayProvider}
           intl={intl}
           locale={locale}
