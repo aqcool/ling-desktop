@@ -4,7 +4,7 @@
   "licenseSelections": {
     "ripgrep": "MIT OR Unlicense (both texts retained)",
     "zstd": "BSD-3-Clause alternative",
-    "gcc-runtime": "GPL-3.0 with GCC Runtime Library Exception 3.1; this does not relicense ZCode as GPL"
+    "gcc-runtime": "GPL-3.0 with GCC Runtime Library Exception 3.1; this does not relicense Ling as GPL"
   },
   "archives": [
     {
