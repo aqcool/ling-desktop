@@ -145,7 +145,6 @@ import {
   shouldDetachSourceSettingsAttachment,
 } from "./sourceSettingsServiceCollection.js";
 import { shouldReportHostConsoleError, stringifyHostLogArg } from "./hostLog.js";
-import { flushHostE2ECoverage } from "./e2eCoverage.js";
 import { runHostShutdownPhases, type HostShutdownResult } from "./hostShutdownPhases.js";
 import { initializeHostApiNetworkTransportOwner } from "./hostInitialization.js";
 import { createHostUncaughtExceptionHandler } from "./hostUncaughtExceptionGuard.js";
@@ -2080,9 +2079,6 @@ async function disposeHostResources(reason: string): Promise<HostShutdownResult>
   })();
 
   const shutdownResult = await disposeHostResourcesInFlight;
-  flushHostE2ECoverage((error) => {
-    logger.warn("[e2e-coverage] host coverage flush failed", error);
-  });
   return shutdownResult;
 }
 

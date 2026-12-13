@@ -43,7 +43,6 @@ import { BroadcastHub } from "./broadcastHub.js";
 import { bindDatabaseStartupRelay } from "./databaseStartupRelay.js";
 import { buildHostProcessEnv, hostModulePath } from "./desktopRuntimeEnv.js";
 import { ingestHostNetworkCapture } from "./resourceManagerNetwork.js";
-import { buildHostE2ECoverageEnv } from "./e2eCoverage.js";
 import { createHostLogRelay } from "./hostLogRelay.js";
 import { resolveHostResourceUsageResult } from "./resourceManagerHostSampling.js";
 import {
@@ -227,7 +226,6 @@ export function spawnHostProcess(
     execArgv,
     env: {
       ...buildHostProcessEnv(dependencies.hostProcessLocalEnv),
-      ...buildHostE2ECoverageEnv(),
       LING_PROCESS_LABEL: label,
       ...(dependencies.desktopContextPromptEnabled
         ? {

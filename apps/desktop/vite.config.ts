@@ -1,6 +1,5 @@
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, extname, isAbsolute, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
@@ -24,27 +23,6 @@ const buildMetadata = getBuildMetadata();
 const desktopRequire = createRequire(import.meta.url);
 const kubaiRendererIcons = await createKubaiRendererIconsPlugin(resolve(__dirname, "../../packages/ui/src"));
 
-interface IstanbulInstrumenter {
-  instrumentSync(sourceCode: string, filename: string): string;
-  lastFileCoverage(): unknown;
-  lastSourceMap(): object | null;
-}
-
-interface IstanbulLibInstrument {
-  createInstrumenter(options: {
-    autoWrap: boolean;
-    compact: boolean;
-    coverageGlobalScope: string;
-    coverageGlobalScopeFunc: boolean;
-    esModules: boolean;
-    parserPlugins: string[];
-    preserveComments: boolean;
-    produceSourceMap: boolean;
-  }): IstanbulInstrumenter;
-}
-
-const { createInstrumenter } = desktopRequire("istanbul-lib-instrument") as IstanbulLibInstrument;
-
 function resolveInstalledPackageRoot(packageName: string): string {
   return dirname(desktopRequire.resolve(`${packageName}/package.json`));
 }
@@ -62,94 +40,8 @@ function resolveLingEnv(value: string | undefined): "test" | "production" {
   return value?.trim().toLowerCase() === "production" ? "production" : "test";
 }
 
-function createE2EUIRendererCoveragePlugin(repoRoot: string): Plugin {
-  const sourceRoots = [
-    resolve(repoRoot, "packages/ui/src"),
-    resolve(repoRoot, "apps/desktop/src/renderer"),
-  ].map(normalizePathForVite);
-  const instrumenter = createInstrumenter({
-    autoWrap: true,
-    compact: false,
-    coverageGlobalScope: "globalThis",
-    coverageGlobalScopeFunc: false,
-    esModules: true,
-    parserPlugins: ["typescript", "jsx"],
-    preserveComments: true,
-    produceSourceMap: true,
-  });
-  const baselineCoverage: Record<string, unknown> = {};
-  const baselinePath = resolve(
-    repoRoot,
-    "apps/desktop/out/renderer/e2e-coverage-baseline.json",
-  );
-
-  return {
-    name: "ling:e2e-ui-source-coverage",
-    enforce: "pre",
-    transform(sourceCode, id, options) {
-      if (options?.ssr || id.startsWith("\0")) {
-        return null;
-      }
-      const filename = stripViteRequestQuery(id);
-      const absoluteFilename = isAbsolute(filename) ? filename : resolve(repoRoot, filename);
-      const normalizedFilename = normalizePathForVite(absoluteFilename);
-      if (!shouldInstrumentE2EUISource(normalizedFilename, sourceRoots)) {
-        return null;
-      }
-
-      // post-transform 插桩依赖 Vite/React/esbuild 的合并 sourcemap，
-      // 会把生成后的 JS 覆盖点反投影到 import、interface 等 TS 源码行上。
-      // 这里先对原始 TS/TSX AST 插桩，再交给 Vite 编译，保证 coverage map 只包含真实运行时代码。
-      const code = instrumenter.instrumentSync(sourceCode, normalizedFilename);
-      baselineCoverage[normalizedFilename] = JSON.parse(
-        JSON.stringify(instrumenter.lastFileCoverage()),
-      );
-      return {
-        code,
-        map: instrumenter.lastSourceMap(),
-      };
-    },
-    closeBundle() {
-      // 只读取页面 __coverage__ 会让从未加载的 lazy chunk 消失，分母被缩小。
-      // coverage build 将完整 renderer graph 的零命中 map 留给 suite reporter 合并。
-      mkdirSync(dirname(baselinePath), { recursive: true });
-      writeFileSync(baselinePath, `${JSON.stringify(baselineCoverage, null, 2)}\n`, "utf-8");
-    },
-  };
-}
-
-function shouldInstrumentE2EUISource(filename: string, sourceRoots: string[]) {
-  return (
-    isCoverageSourceFile(filename) &&
-    !filename.includes("/node_modules/") &&
-    !isDeclarationFile(filename) &&
-    !isTestSourceFile(filename) &&
-    sourceRoots.some((sourceRoot) => isInsidePath(filename, sourceRoot))
-  );
-}
-
-function isCoverageSourceFile(filename: string) {
-  return [".cts", ".cjs", ".js", ".jsx", ".mjs", ".mts", ".ts", ".tsx"].includes(extname(filename));
-}
-
-function isDeclarationFile(filename: string) {
-  return /\.d\.[cm]?ts$/u.test(filename);
-}
-
-function isTestSourceFile(filename: string) {
-  return /\.(?:spec|test)\.[cm]?[jt]sx?$/u.test(filename);
-}
-
-function isInsidePath(filename: string, directory: string) {
-  return filename === directory || filename.startsWith(`${directory}/`);
-}
-
 function normalizePathForVite(path: string) {
   return path.replaceAll("\\", "/");
-}
-
-function stripViteRequestQuery(id: string) {
-  return id.split("?")[0] ?? id;
 }
 
 function createReactScanDevPlugin(): Plugin {
@@ -171,7 +63,6 @@ function createReactScanDevPlugin(): Plugin {
 export default defineConfig(({ command, mode }) => {
   // `.env*` 只提供链接常量；当前产品环境由启动脚本或 CI 注入 LING_ENV。
   const env = loadEnv(mode, "../..", "");
-  const repoRoot = resolve(__dirname, "../..");
   const lingEnv = resolveLingEnv(env.LING_ENV);
   // 安装包身份与后端环境分轴；renderer 用它决定是否展示更新入口。
   const lingProductFlavor = resolveDesktopProductFlavor({
@@ -179,8 +70,6 @@ export default defineConfig(({ command, mode }) => {
     ...env,
     LING_ENV: lingEnv,
   });
-  const e2eCoverageEnabled =
-    env.LING_E2E_COVERAGE === "1" || process.env.LING_E2E_COVERAGE === "1";
   const e2eStoreBridgeEnabled =
     env.VITE_LING_E2E_STORE_BRIDGE === "1" || process.env.VITE_LING_E2E_STORE_BRIDGE === "1";
   const lingEndpointOrigin = resolveLingEndpointOrigin({
@@ -197,7 +86,6 @@ export default defineConfig(({ command, mode }) => {
     ...(command === "serve" && mode !== "production" && env.LING_REACT_SCAN === "1"
       ? [createReactScanDevPlugin()]
       : []),
-    ...(e2eCoverageEnabled ? [createE2EUIRendererCoveragePlugin(repoRoot)] : []),
     kubaiRendererIcons,
     pdfJsCMapsPlugin(),
     react(),

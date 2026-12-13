@@ -1,9 +1,7 @@
 import { PassThrough } from "node:stream";
-import { flushE2ECoverage } from "./coverage.js";
 
 const PROTOCOL_SHUTDOWN_TIMEOUT_MS = 1_500;
 const PROTOCOL_INPUT_DRAIN_MS = 100;
-const COVERAGE_FLUSH_ALLOWANCE_MS = 500;
 const SIGNAL_EXIT_CODES = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 } as const;
 
 /** 协议进程的唯一退出 owner；在加载 runtime 之前安装，不依赖 run() 返回。 */
@@ -31,10 +29,7 @@ export function createProtocolProcessLifecycle(
   const stop = (error?: Error, code = error ? 1 : 0) => {
     if (deadlineAt !== undefined) return;
     exitCode = code;
-    const timeoutMs =
-      options.timeoutMs ??
-      PROTOCOL_SHUTDOWN_TIMEOUT_MS +
-        (process.env.LING_E2E_COVERAGE === "1" ? COVERAGE_FLUSH_ALLOWANCE_MS : 0);
+    const timeoutMs = options.timeoutMs ?? PROTOCOL_SHUTDOWN_TIMEOUT_MS;
     deadlineAt = Date.now() + timeoutMs;
     // 保持 ref：即使初始化 Promise 永不 settle、已经没有 IO，也必须交付终态。
     deadlineTimer = setTimeout(() => exit(exitCode), timeoutMs);
@@ -80,7 +75,7 @@ export function createProtocolProcessLifecycle(
         stop(code === 0 ? undefined : new Error("Protocol command failed"), code);
         if (drainTimer) clearTimeout(drainTimer);
         controller.abort(new Error("Protocol command completed"));
-        await Promise.all([flush(output), flush(stderr), flushE2ECoverage()]);
+        await Promise.all([flush(output), flush(stderr)]);
         if (deadlineTimer) clearTimeout(deadlineTimer);
         exit(exitCode);
       })();

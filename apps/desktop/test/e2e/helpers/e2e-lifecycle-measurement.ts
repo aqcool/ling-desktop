@@ -1,7 +1,6 @@
-import type {
-  E2ELifecycleEvent,
-  E2ELifecyclePhase,
-} from "../reporting/e2e-reporting-types.js";
+export type E2ELifecyclePhase = string;
+export type E2ELifecycleEvent = Record<string, unknown>;
+export type E2ELifecycleEventInput = Record<string, unknown>;
 
 export async function runMeasuredE2ELifecyclePhase<T>(
   phase: E2ELifecyclePhase,

@@ -97,7 +97,6 @@ import {
   type AppShutdownKind,
 } from "./appShutdownPolicy.js";
 import { createPrimaryWindowCoordinator } from "./primaryWindowCoordinator.js";
-import { flushMainE2ECoverage } from "./e2eCoverage.js";
 import { resolveStartupWindowBootstrap, type StartupWindowBootstrap } from "./startupWorkspace.js";
 import {
   createStartupDeepLinkConsumptionGate,
@@ -995,28 +994,6 @@ async function prepareAppQuit(reason: string, kind: AppShutdownKind = "normal"):
 
 function exitPreparedApp(reason: string): never | void {
   logger.info(`[app-quit] exiting prepared app (${reason})`);
-  if (process.env.LING_E2E_RUN_ID?.trim()) {
-    flushMainE2ECoverage((error) => {
-      logger.warn("[e2e-coverage] main coverage flush failed", error);
-    });
-    // ChromeDriver 正在执行 deleteSession 时，Electron app.exit(0)
-    // 和进程内的 process.kill 都可能被 Electron 生命周期吞掉。这里只在 E2E
-    // run 身份明确、且 prepareAppQuit 已完成 host/agent 回收之后，启动独立系统
-    // 命令终止当前 PID；不按名称扫描，也不会影响产品退出或下一轮 session。
-    const killer =
-      process.platform === "win32"
-        ? spawn("taskkill", ["/PID", String(process.pid), "/F"], {
-            detached: true,
-            stdio: "ignore",
-            windowsHide: true,
-          })
-        : spawn("kill", ["-9", String(process.pid)], {
-            detached: true,
-            stdio: "ignore",
-          });
-    killer.unref();
-    return;
-  }
   app.exit(0);
 }
 
