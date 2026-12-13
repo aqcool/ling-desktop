@@ -2,19 +2,18 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "out/renderer",
-    "rootDir": "src/renderer",
+    "rootDir": "src",
     "lib": ["es2025", "dom", "dom.iterable"],
     "types": ["vite/client"],
     "jsx": "react-jsx",
     "noEmit": true
   },
-  "include": ["src/renderer"],
+  "include": ["src/renderer", "src/app-control-navigation"],
   // renderer 直接 import 了 shared；把它补进 references，避免 renderer 单独检查时再走源码回退路径。
   "references": [
     { "path": "../../packages/shared" },
     { "path": "../../packages/services" },
     { "path": "../../packages/ui" },
-    { "path": "../../packages/client" },
-    { "path": "./tsconfig.app-navigation.json" }
+    { "path": "../../packages/client" }
   ]
 }
