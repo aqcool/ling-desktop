@@ -66,10 +66,6 @@ import {
   resolveUsageTimeRange,
 } from "./bigmodelUsageMonitorRange.js";
 import { fetchBigModelSubscriptionSummary } from "./bigmodelSubscriptionProvider.js";
-import {
-  fetchMcpQuotaSnapshot,
-  type OfficialMcpCredentialSource,
-} from "./lingMcpQuotaProvider.js";
 import type { BigModelUsageQuotaEnvelope } from "./bigmodelUsageQuotaMapper.js";
 import { normalizeLimits, pickPrimaryLimit } from "./bigmodelUsageQuotaMapper.js";
 
@@ -138,7 +134,6 @@ interface BigModelUsageQuotaProviderOptions {
    * 官方 Server MCP 的凭证来源。缺省时 entitlement 快照的 mcpQuota 恒为 null，
    * 既有装配（含单测）无需改动即可保持原行为。
    */
-  officialMcpCredentialSource?: OfficialMcpCredentialSource;
 }
 
 interface ResolvedQuotaAuthorization {
@@ -180,7 +175,6 @@ export class BigModelUsageQuotaProvider {
   >;
   private readonly resolveApiAuthorization?: BigModelUsageQuotaProviderOptions["resolveApiAuthorization"];
   private readonly env: NodeJS.ProcessEnv;
-  private readonly officialMcpCredentialSource?: OfficialMcpCredentialSource;
 
   constructor(options: BigModelUsageQuotaProviderOptions) {
     this.apiClient = options.apiClient;
@@ -188,7 +182,6 @@ export class BigModelUsageQuotaProvider {
     this.accountRequestAuthService = options.accountRequestAuthService;
     this.resolveApiAuthorization = options.resolveApiAuthorization;
     this.env = options.env ?? process.env;
-    this.officialMcpCredentialSource = options.officialMcpCredentialSource;
   }
 
   async getSnapshot(): Promise<UsageEntitlementSnapshot> {
@@ -269,7 +262,7 @@ export class BigModelUsageQuotaProvider {
     const [payload, mcpQuota] = resolved
       ? await Promise.all([
           this.fetchQuota(resolved).catch(() => null),
-          this.fetchMcpQuota(resolved).catch(() => null),
+          this.fetchMcpQuota().catch(() => null),
         ])
       : [null, null];
     // quota 失败或 level 存在都不改变权益；额度耗尽也只影响用量显示。
@@ -347,31 +340,9 @@ export class BigModelUsageQuotaProvider {
       throw new Error("coding_plan_account_changed");
   }
 
-  /**
-   * 读取官方 Server MCP 额度。仅 Coding Plan provider 会发起：
-   * 环境变量 key、普通 API Key provider 与 Start Plan 都没有该权益。
-   */
-  private async fetchMcpQuota(
-    resolved: ResolvedQuotaAuthorization,
-  ): Promise<UsageMcpQuotaSnapshot | null> {
-    if (!this.officialMcpCredentialSource) {
-      return null;
-    }
-    if (!isCodingPlanModelProviderId(resolved.provider.id)) {
-      return null;
-    }
-    return fetchMcpQuotaSnapshot({
-      apiClient: this.apiClient,
-      credentialSource: this.officialMcpCredentialSource,
-      env: this.env,
-      requestScope: {
-        providerFamily:
-          resolved.teamContext?.family ??
-          (isZaiCodingPlanProviderId(resolved.provider.id) ? "zai" : "bigmodel"),
-        organizationId: resolved.teamContext?.organizationId ?? null,
-        projectId: resolved.teamContext?.projectId ?? null,
-      },
-    });
+  /** 官方 Server MCP 额度已退役，固定返回 null。 */
+  private async fetchMcpQuota(): Promise<UsageMcpQuotaSnapshot | null> {
+    return null;
   }
 
   private async getStartPlanSnapshot(

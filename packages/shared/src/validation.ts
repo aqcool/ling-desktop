@@ -67,10 +67,6 @@ import { isKnownRemoteResourcePackageId } from "./remoteResourcePackages.js";
 import { PROTOCOL_V4_LIMITS } from "./ling-protocol-v4/core.js";
 import { sourceServerArtifactPolicySchema } from "./source-server/release.js";
 import {
-  webRemoteControlRpcTransportAckSchema,
-  webRemoteControlRpcTransportFrameSchema,
-} from "./web-remote-control-rpc-transport.js";
-import {
   taskOwnerCommandDeliverySchema,
   taskOwnerCommandRequestSchema,
   taskOwnerCommandResultSchema,
@@ -303,66 +299,6 @@ export const webRemoteControlRendererActionResultSchema = z.union([
   }),
 ]);
 
-const webRemoteControlActionPayloadSchemas = [
-  z.object({
-    ling_type: z.literal("workspace-create-request"),
-    requestId: nonEmptyStringSchema,
-    name: z.string(),
-  }),
-  z.object({
-    ling_type: z.literal("workspace-create-response"),
-    requestId: nonEmptyStringSchema,
-    success: z.literal(true),
-    workspacePath: nonEmptyStringSchema,
-    workspaceKey: nonEmptyStringSchema,
-    projectId: nonEmptyStringSchema.optional(),
-    hostId: nonEmptyStringSchema.optional(),
-  }),
-  z.object({
-    ling_type: z.literal("workspace-create-response"),
-    requestId: nonEmptyStringSchema,
-    success: z.literal(false),
-    error: z.string(),
-  }),
-  z.object({
-    ling_type: z.literal("task-pin-request"),
-    ...webRemoteControlTaskActionTargetShape,
-    pinned: z.boolean(),
-  }),
-  z.object({
-    ling_type: z.literal("task-pin-response"),
-    requestId: nonEmptyStringSchema,
-    taskId: nonEmptyStringSchema,
-    success: z.literal(true),
-    pinned: z.boolean(),
-  }),
-  z.object({
-    ling_type: z.literal("task-pin-response"),
-    requestId: nonEmptyStringSchema,
-    taskId: nonEmptyStringSchema,
-    success: z.literal(false),
-    error: z.string(),
-  }),
-  z.object({
-    ling_type: z.literal("task-archive-request"),
-    ...webRemoteControlTaskActionTargetShape,
-    archived: z.boolean().optional(),
-  }),
-  z.object({
-    ling_type: z.literal("task-archive-response"),
-    requestId: nonEmptyStringSchema,
-    taskId: nonEmptyStringSchema,
-    success: z.literal(true),
-    archived: z.boolean(),
-  }),
-  z.object({
-    ling_type: z.literal("task-archive-response"),
-    requestId: nonEmptyStringSchema,
-    taskId: nonEmptyStringSchema,
-    success: z.literal(false),
-    error: z.string(),
-  }),
-] as const;
 
 export const credentialRecordSchema = z.record(z.string(), z.string());
 export const credentialKeySchema = nonEmptyStringSchema;
