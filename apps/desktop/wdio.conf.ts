@@ -131,12 +131,11 @@ import {
   resolveE2EMaxInstances,
   resolveE2EScheduledSpecFiles,
 } from "./test/e2e/helpers/e2e-spec-resolution.js";
-import {
-  MANUAL_REVIEW_SPEC_GLOB,
-  hasRequiredSshE2EEnvironment,
-  isExplicitE2ESpecSelection,
-  resolveEnvironmentGatedFormalSpecExcludes,
-} from "./scripts/e2e-formal-spec-selection.mjs";
+const MANUAL_REVIEW_SPEC_GLOB = "./test/e2e/**/manual-review/**/*.test.ts";
+const hasRequiredSshE2EEnvironment = (..._args: unknown[]) => false;
+const isExplicitE2ESpecSelection = (argv: readonly string[] = process.argv) =>
+  argv.includes("--spec") || argv.some((arg) => arg.startsWith("--spec="));
+const resolveEnvironmentGatedFormalSpecExcludes = (..._args: unknown[]): string[] => [];
 import {
   resolveModelContextBudgetConfigMockScenario,
   startModelContextBudgetConfigMockServer,

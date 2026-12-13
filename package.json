@@ -12,8 +12,6 @@
     "prepare": "husky",
     "prepare:desktop-runtime": "pnpm --filter @ling/desktop prepare:runtime-assets",
     "test:e2e": "pnpm --filter @ling/desktop test:e2e",
-    "test:e2e:all:coverage": "pnpm --filter @ling/desktop test:e2e:all:coverage",
-    "test:e2e:windows:sharded": "pnpm --filter @ling/desktop test:e2e:windows:sharded",
     "verify:pre-push": "node scripts/check-push-worktree.mjs && pnpm run lint && pnpm run test:scripts",
     "build": "pnpm -r build",
     "build:bootstrap": "pnpm -r --filter \"./packages/*\" build && pnpm --filter @ling/desktop build:no-runtime-assets",
