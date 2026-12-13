@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { PdfViewerLabels } from "@/components/ui/pdf-viewer.js";
-import type { PptxPreviewViewerLabels } from "@/components/ui/pptx-preview-viewer.js";
+import type { PptxPreviewViewerLabels } from "@/previewPanePptxContent.js";
 import { useLingIntl } from "@/i18n/IntlProvider.js";
 
 export function usePdfViewerLabels(): PdfViewerLabels {

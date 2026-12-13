@@ -1,22 +1,33 @@
-import { lazy, Suspense } from "react";
-import type { PptxPreviewViewerLabels } from "@/components/ui/pptx-preview-viewer.js";
 import type { PptxElementReferenceSource } from "@/lib/pptxElementReference.js";
 import type { PptxReferencePreviewNavigation } from "@/lib/codeViewer.js";
 
-const PptxPreviewViewer = lazy(() =>
-  import("@/components/ui/pptx-preview-viewer.js").then((module) => ({
-    default: module.PptxPreviewViewer,
-  })),
-);
+export interface PptxPreviewViewerLabels {
+  loading: string;
+  loadError: string;
+  noSlides: string;
+  previousPage: string;
+  nextPage: string;
+  pageInput: string;
+  zoomIn: string;
+  zoomOut: string;
+  thumbnails: string;
+  thumbnail: (pageNumber: number) => string;
+  exportPdf: string;
+  exportingPdf: string;
+  exportPdfSuccess: (path: string) => string;
+  exportPdfFailed: string;
+  selectElement: string;
+  exitElementSelection: string;
+  aiEdit: string;
+  commentPlaceholder: string;
+  cancelAiEdit: string;
+  addToConversation: string;
+  referencedPageMissing: (pageNumber: number) => string;
+  referencedSourceChanged: (pageNumber: number) => string;
+}
 
 export function PptxPreviewContent({
-  data,
-  fileName,
   labels,
-  onOpenBrowserUrl,
-  referenceSource,
-  referenceNavigation,
-  referenceNavigationReady,
 }: {
   data: ArrayBuffer;
   labels: PptxPreviewViewerLabels;
@@ -26,20 +37,5 @@ export function PptxPreviewContent({
   referenceNavigationReady?: boolean;
   onOpenBrowserUrl?: (url: string) => void;
 }) {
-  return (
-    <Suspense
-      fallback={<div className="p-3 text-ui-base text-foreground-subtle">{labels.loading}</div>}
-    >
-      <PptxPreviewViewer
-        data={data}
-        fileName={fileName}
-        labels={labels}
-        onOpenBrowserUrl={onOpenBrowserUrl}
-        {...(referenceSource ? { referenceSource } : {})}
-        {...(referenceNavigation ? { referenceNavigation } : {})}
-        referenceNavigationReady={referenceNavigationReady}
-        className="h-full"
-      />
-    </Suspense>
-  );
+  return <div className="p-3 text-ui-base text-foreground-subtle">{labels.loadError}</div>;
 }

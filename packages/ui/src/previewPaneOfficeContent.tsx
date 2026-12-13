@@ -4,11 +4,6 @@ import { useLingIntl } from "@/i18n/IntlProvider.js";
 import { decodeBase64ToArrayBuffer, type OfficeFilePreviewKind } from "@/lib/officeFilePreview.js";
 import { logger } from "@/logger.js";
 
-const LazyXlsxContent = lazy(async () => {
-  const module = await import("@/previewPaneOfficeXlsxContent.js");
-  return { default: module.PreviewPaneOfficeXlsxContent };
-});
-
 const LazyDocxContent = lazy(async () => {
   const module = await import("@/previewPaneOfficeDocxContent.js");
   return { default: module.PreviewPaneOfficeDocxContent };
@@ -75,7 +70,6 @@ export function PreviewPaneOfficeContent({
   loading,
   onOpenBrowserUrl,
   preview,
-  resolvedTheme,
   sourcePath,
 }: {
   error: string | null;
@@ -111,13 +105,7 @@ export function PreviewPaneOfficeContent({
     >
       <Suspense fallback={<OfficePreviewLoading />}>
         {kind === "excel" ? (
-          <LazyXlsxContent
-            buffer={buffer}
-            errorMessage={errorMessage}
-            isDark={resolvedTheme === "dark"}
-            onOpenBrowserUrl={onOpenBrowserUrl}
-            sourcePath={sourcePath}
-          />
+          fallback
         ) : kind === "docx" ? (
           <LazyDocxContent
             buffer={buffer}
