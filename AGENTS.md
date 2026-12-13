@@ -36,7 +36,7 @@ App 业务单测已退役，不新增或恢复 App 业务单测 test/spec 或 `c
 - `packages/runtime/workspace/src/desktop.ts`：桌面 Pi 进程入口。共享协议、存储与会话协调位于 `packages/runtime/`。
 - `packages/plugin-api`：桌面 UI 插件公开 SDK。
 - `packages/protocol`：平台无关的帧校验、编码和重组。
-- `apps/mobile`、`plugins/mobile-link`、`extensions/`、`skills/` 仅预留，见[工程目录规格](docs/specs/workspace-layout.md)。
+- `apps/mobile`、`plugins/mobile-link`、`extensions/`、`skills/` 仅预留。
 - `CONTEXT.md`：插件商店领域词汇；修改相关 UI 前阅读。
 - `DESIGN.md`：UI 设计规范；修改 UI 前阅读。
 

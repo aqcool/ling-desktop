@@ -152,7 +152,7 @@ pnpm prepare:remote-assets:linux
 | [`apps/mobile`](apps/mobile/)、[`plugins/mobile-link`](plugins/mobile-link/)、[`packages/protocol`](packages/protocol/) | 预留的 RN 客户端、桌面连接插件和跨端协议 |
 | [`extensions`](extensions/)、[`skills`](skills/) | 预留的自研 Pi 扩展和技能 |
 
-[目录边界和验收场景](docs/specs/workspace-layout.md)
+- `apps/mobile`、`plugins/mobile-link`、`extensions/`、`skills/` 当前仅作目录预留。
 
 ## 项目声明
 
