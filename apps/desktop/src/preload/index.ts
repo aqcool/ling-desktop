@@ -1,9 +1,3 @@
-import {
-  preinstalledToolsStateSchema,
-  preinstalledToolsCommandSchema,
-  type PreinstalledToolsCommand,
-  type PreinstalledToolsState,
-} from "@ling/shared/preinstalled-tools";
 import { installPluginSandboxHostBridge } from "./pluginSandbox/hostBridge.js";
 import type {
   ExtensionNotificationClick,
@@ -255,24 +249,6 @@ window.addEventListener("DOMContentLoaded", updateRendererProcessTitle, {
  * 通过 MessagePort RPC 访问，不再经过此 bridge。
  */
 contextBridge.exposeInMainWorld("ling", {
-  executePreinstalledToolsCommand: async (command: PreinstalledToolsCommand): Promise<void> => {
-    await ipcRenderer.invoke(
-      PlatformChannels.ExecutePreinstalledToolsCommand,
-      preinstalledToolsCommandSchema.parse(command),
-    );
-  },
-  getPreinstalledToolsState: async (): Promise<PreinstalledToolsState> =>
-    preinstalledToolsStateSchema.parse(
-      await ipcRenderer.invoke(PlatformChannels.GetPreinstalledToolsState),
-    ),
-  onPreinstalledToolsState: (callback: (state: PreinstalledToolsState) => void): (() => void) => {
-    const handler = (_event: unknown, value: unknown) => {
-      const parsed = preinstalledToolsStateSchema.safeParse(value);
-      if (parsed.success) callback(parsed.data);
-    };
-    ipcRenderer.on(PlatformChannels.PreinstalledToolsState, handler);
-    return () => ipcRenderer.removeListener(PlatformChannels.PreinstalledToolsState, handler);
-  },
   connectRemote: (
     options: RemoteTarget,
     requestId?: string,

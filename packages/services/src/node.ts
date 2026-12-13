@@ -1,4 +1,3 @@
-import { LING_PREINSTALLED_TOOLS_AVAILABLE_ENV } from "@ling/shared/preinstalled-tools";
 import {
   createRemoteProjectService,
   IRemoteProjectService,
@@ -57,7 +56,6 @@ import { createGenUiService } from "./gen-ui/node.js";
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 
 import { join } from "node:path";
-import { prependPathEntries } from "#src/runtime-tools/runtimeToolResolver.js";
 import {
   createModelsDevBuiltinRemote,
   createNodeProviderRuntimePathEnv,
@@ -676,8 +674,6 @@ export function createLocalServices(options: {
   lingAgentCommandResolver?: LingAgentCommandResolver;
   /** Desktop Main 提前异步采集的本机 runtime 环境；Local Host 注入后不再同步启动 login shell。 */
   runtimeProcessEnvPatch?: Record<string, string>;
-  /** 仅桌面 Local Host 有本机发布目标时注入；安装前路径固定，仅定位程序，不下发给远端或 Web。 */
-  preinstalledToolsBinDir?: string;
   /** 本地桌面上次 workspace 缺失时，仅用于 Agent 子进程 spawn.cwd 兜底。 */
   lingAgentSpawnFallbackCwd?: string;
   /** desktop-attached remote server 从 Desktop Host 收到的一次性 Agent 网络配置。 */
@@ -1672,11 +1668,6 @@ export function createLocalServices(options: {
       await providerConfigRuntime.start();
       return {
         ...(imagegenBridge ? { LING_IMAGEGEN_BRIDGE: await imagegenBridge.environment() } : {}),
-        [LING_PREINSTALLED_TOOLS_AVAILABLE_ENV]:
-          !isDesktopAttachedRemote && options.preinstalledToolsBinDir ? "1" : undefined,
-        ...(!isDesktopAttachedRemote && options.preinstalledToolsBinDir
-          ? { PATH: prependPathEntries(process.env.PATH ?? "", [options.preinstalledToolsBinDir]) }
-          : {}),
         ...buildAgentRuntimeEnv({
           httpProxy: agentNetwork.httpProxy,
           noProxy: agentNetwork.noProxy,

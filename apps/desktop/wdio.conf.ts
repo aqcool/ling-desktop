@@ -2,13 +2,6 @@ import {
   bindPrelaunchedElectronSession,
   PrelaunchedElectronOwner,
 } from "#e2e/helpers/e2e-prelaunched-electron";
-import { startPreinstalledToolsRealFixture } from "#e2e/helpers/preinstalled-tools-real-fixture";
-import { startPreinstalledToolsRewriteFixture } from "#e2e/helpers/preinstalled-tools-rewrite-fixture";
-import { startPreinstalledToolsFaultFixture } from "#e2e/helpers/preinstalled-tools-fault-fixture";
-import {
-  startPreinstalledToolsFixture,
-  writeEmptyPreinstalledToolsCatalog,
-} from "#e2e/helpers/preinstalled-tools-fixture";
 import { seedSidebarRichContentFixture } from "./test/e2e/helpers/sidebar-rich-content-fixture.js";
 import { resolveWindowsE2EMobileBrowserExecutable } from "./test/e2e/helpers/e2e-mobile-browser-executable.js";
 import {
@@ -148,7 +141,6 @@ import {
   stageE2EAppOutputWithSharedRenderer,
 } from "./test/e2e/helpers/e2e-shared-stage-cache.js";
 import { withE2EDesktopBuildLock } from "./scripts/ensure-e2e-desktop-build.mjs";
-import { PREINSTALLED_ENTRY_SHIM_PROCESS_TIMEOUT_MS } from "./scripts/build-windows-preinstalled-entry-shim.mjs";
 import {
   ensureSshRemoteReleaseAssets,
   resolveSshRemoteReleaseScope,
@@ -253,7 +245,6 @@ const E2E_LOCAL_ENV_FILES = [
 // Bug 根因：Electron 二进制预检曾早于本地 E2E env 加载，缺包修复因此绕过镜像、
 // 代理、证书和缓存配置。所有读取 process.env 的 runner 初始化都必须位于该调用之后。
 loadE2ELocalEnv();
-let preinstalledToolsFixture: Awaited<ReturnType<typeof startPreinstalledToolsFixture>> | undefined;
 const BUILD_DESKTOP_AGENT_SCRIPT = resolve(
   REPO_ROOT,
   "apps/desktop/scripts/prepare-agent-node-bundle.mjs",
@@ -1035,25 +1026,7 @@ function ensureWindowsRuntimeHost() {
 
 function ensureWindowsPreinstalledEntryShim() {
   if (process.platform !== "win32") return;
-  const targetArch = (process.env.LING_TARGET_ARCH ?? process.arch).toLowerCase();
-  // 分片父进程已准备缓存；child 只校验并取得独立副本，不能再次编译共享产物。
-  const mode = shouldReuseDesktopE2EBuild(process.env) ? "--check" : "--ensure";
-  execFileSync(
-    process.execPath,
-    [
-      resolve(REPO_ROOT, "apps/desktop/scripts/build-windows-preinstalled-entry-shim.mjs"),
-      mode,
-      "--stage-dir",
-      resolve(E2E_RUN_CACHE_DIR, "bundled-tools", `win32-${targetArch}`, "preinstalled-entry-shim"),
-    ],
-    {
-      cwd: REPO_ROOT,
-      env: createPnpmChildEnv(),
-      stdio: "inherit",
-      timeout: PREINSTALLED_ENTRY_SHIM_PROCESS_TIMEOUT_MS,
-      killSignal: "SIGKILL",
-    },
-  );
+  return;
 }
 
 function runPnpmWorkspaceCommand(
@@ -5242,70 +5215,7 @@ export const config: WebdriverIO.Config = {
         });
         // 内置清单已有真实资源；普通用例显式使用空资源，避免无关测试启动时下载大包。
         delete process.env.LING_E2E_PREINSTALLED_TOOLS_CATALOG;
-        delete process.env.LING_PREINSTALLED_TOOLS_CDN_BASE_URL;
-        delete process.env.LING_E2E_PREINSTALLED_TOOLS_EXIT_BEFORE_INIT;
-        // PT-30/31：仅该用例让预装进程在初始化前退出，其余用例的进程正常启动。
-        if (specs.some((spec) => spec.endsWith("preinstalled-tools-worker-start-failure.test.ts")))
-          process.env.LING_E2E_PREINSTALLED_TOOLS_EXIT_BEFORE_INIT = "1";
-        if (!specs.some((spec) => spec.endsWith("preinstalled-tools-builtin-cdn.test.ts"))) {
-          process.env.LING_E2E_PREINSTALLED_TOOLS_CATALOG =
-            await writeEmptyPreinstalledToolsCatalog(
-              resolve(e2eReporter.artifactDir, "preinstall-fixture", cid),
-            );
-        }
-        // 根因：预装资源夹具原先在本 try 之外启动；WDIO 会吞掉 beforeSession 的 rejection，
-        // 夹具缺输入或启动失败时用例仍在残缺环境里继续。放进同一失败通道，由 root hook 拦截。
-        if (
-          specs.some((spec) =>
-            /conversation-session-preinstalled-tools-(?:tracer|controls|agent-switch|remote-context|faults|proxy|delete|release-isolation|clear-data|startup|real-loopback|rewrite|upgrade|python-resource)\.test\.ts$/.test(
-              spec,
-            ),
-          )
-        ) {
-          preinstalledToolsFixture = await (
-            specs.some((spec) => spec.endsWith("preinstalled-tools-python-resource.test.ts"))
-              ? (directory: string) => {
-                  const artifact = process.env.LING_E2E_PYTHON_ARTIFACT;
-                  if (!artifact)
-                    throw new Error("LING_E2E_PYTHON_ARTIFACT must name the real Python artifact");
-                  return startPreinstalledToolsRealFixture(directory, artifact);
-                }
-              : specs.some((spec) => spec.endsWith("preinstalled-tools-rewrite.test.ts"))
-                ? startPreinstalledToolsRewriteFixture
-                : specs.some((spec) => spec.endsWith("preinstalled-tools-real-loopback.test.ts"))
-                  ? async (directory: string) => {
-                      const inputs = process.env.LING_E2E_PREINSTALL_ARTIFACTS;
-                      const upgrade = process.env.LING_E2E_PREINSTALL_UPGRADE_ARTIFACT;
-                      if (!inputs || !upgrade)
-                        throw new Error(
-                          "Real loopback requires five artifacts and an upgrade artifact",
-                        );
-                      const paths = JSON.parse(await readFile(inputs, "utf8")) as string[];
-                      return startPreinstalledToolsRealFixture(directory, paths, upgrade);
-                    }
-                  : specs.some((spec) => spec.endsWith("preinstalled-tools-faults.test.ts"))
-                    ? startPreinstalledToolsFaultFixture
-                    : specs.some((spec) => spec.endsWith("preinstalled-tools-proxy.test.ts"))
-                      ? (directory: string) =>
-                          startPreinstalledToolsFaultFixture(directory, { proxy: true })
-                      : (directory: string) =>
-                          startPreinstalledToolsFixture(
-                            directory,
-                            specs.some((spec) =>
-                              /preinstalled-tools-(?:tracer|upgrade|agent-switch)\.test\.ts$/.test(
-                                spec,
-                              ),
-                            )
-                              ? ["qpdf", "libreoffice"]
-                              : ["libreoffice"],
-                          )
-          )(resolve(e2eReporter.artifactDir, "preinstall-fixture"));
-          process.env.LING_E2E_PREINSTALLED_TOOLS_CATALOG = preinstalledToolsFixture.catalogPath;
-          process.env.LING_E2E_PREINSTALL_FIXTURE_URL = preinstalledToolsFixture.url;
-          // 与 catalog 变量同一时机写入；App 启动时读取基址，同一用例内不变。
-          process.env.LING_PREINSTALLED_TOOLS_CDN_BASE_URL = preinstalledToolsFixture.cdnBaseUrl;
-        }
-        if (process.platform === "darwin" && specs.some(isNativeKeychainCredentialSpec)) {
+  if (process.platform === "darwin" && specs.some(isNativeKeychainCredentialSpec)) {
           // Main 首次访问发生在界面就绪前；原生专项必须先准备隔离 HOME 的系统库入口。
           await mkdir(resolve(E2E_HOME_DIR, "Library"), { recursive: true });
           await symlink(
@@ -5448,8 +5358,6 @@ export const config: WebdriverIO.Config = {
     });
   },
   async afterSession() {
-    await preinstalledToolsFixture?.stop();
-    preinstalledToolsFixture = undefined;
     delete process.env.LING_E2E_PREINSTALLED_TOOLS_CATALOG;
     delete process.env.LING_PREINSTALLED_TOOLS_CDN_BASE_URL;
     delete process.env.LING_E2E_PREINSTALL_FIXTURE_URL;

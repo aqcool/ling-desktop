@@ -1,6 +1,3 @@
-import { resolvePreinstalledToolsRelease } from "@ling/shared/preinstalled-tools";
-import { resolvePreinstalledToolsBinDir } from "@ling/shared/preinstalled-tools/node";
-import { LING_PRODUCT_FLAVOR, resolveLingRuntimeEnv } from "@ling/shared";
 import { normalizeRemoteConnectionError, sanitizeRemoteConnectionLog } from "@ling/shared";
 import { createCredentialCipherBridge } from "@ling/shared/credential-security";
 import { join } from "node:path";
@@ -92,7 +89,6 @@ import {
   type AppControlServiceHandle,
   type WindowHostExtensions,
   getAppConfigDir,
-  getLingDataRootDir,
   type HostApiNetworkTransport,
 } from "@ling/services/node";
 import { createHostResourceUsageResponder } from "./hostResourceUsage.js";
@@ -2962,14 +2958,6 @@ parentPort.on("message", async (e: Electron.MessageEvent) => {
           establishOwner: () => {
             const initializedServices = createLocalServices({
               enableImagegen: true,
-              // 固定目录与发布目标无关；准备完成后，既有会话下一条命令即可找到入口。
-              preinstalledToolsBinDir: resolvePreinstalledToolsBinDir({
-                dataRoot: getLingDataRootDir(),
-                release: resolvePreinstalledToolsRelease({
-                  runtimeEnv: resolveLingRuntimeEnv(process.env),
-                  productFlavor: LING_PRODUCT_FLAVOR,
-                }),
-              }),
               onAppControlServiceCreated: (handle) => {
                 appControlForExtensions = handle;
               },

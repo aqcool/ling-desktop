@@ -1,9 +1,3 @@
-import { resolvePreinstalledToolsRelease } from "@ling/shared/preinstalled-tools";
-import {
-  spawnPreinstalledToolsProcess,
-  loadPreinstalledToolsCatalog,
-  type PreinstalledToolsProcessHandle,
-} from "@desktop/preinstalled-tools/index.js";
 import {
   BROWSER_LOCAL_PREVIEW_PRIVILEGES,
   installBrowserLocalPreview,
@@ -61,7 +55,6 @@ import {
   getConversationWorkspaceDir,
   normalizeRuntimeProcessEnv,
   setDataBaseDir,
-  getLingDataRootDir,
 } from "@ling/services/node";
 import {
   desktopMenuMessageIds,
@@ -153,8 +146,6 @@ import {
   resolveRemoteAssetDirs,
   resolveLingEndpointEnvBaseOrigin,
   defaultLingDataBaseDir,
-  desktopRuntimeEnv,
-  resolvePreinstalledEntryShimPath,
   runtimeApplicationName,
   runtimeHomePath,
   runtimeSessionDataPath,
@@ -655,7 +646,6 @@ const windowHostProcessMap = new Map<number, ElectronUtilityProcess>();
 const hostRunningTaskCountMap = new Map<ElectronUtilityProcess, number>();
 const hostQuitBlockersMap = new Map<ElectronUtilityProcess, HostQuitBlocker[]>();
 
-let preinstalledToolsProcess: PreinstalledToolsProcessHandle | undefined;
 // 全 App 唯一的扩展进程监管器（docs/plugins/extension-host.md §12.1）。
 // 先于任何窗口创建，以便登记每个 Window Host；扩展进程在首个 Window Host 就绪时才拉起。
 // 每次启动扩展进程前读一次设置页的网络出口（§18.1 H3）；读取发生在拉起时，晚于 mainSettingService 初始化。
@@ -951,8 +941,6 @@ async function prepareAppQuit(reason: string, kind: AppShutdownKind = "normal"):
   // Bug 根因：资源样本改为 5 分钟窗口后，退出仍直接 stop 会清空未满窗口的数据。
   // 退出时只排空已存在的角色 / Agent 内存窗口，不启动新采样、目录扫描或外部探针。
 
-  const preinstalledToolsToDispose = preinstalledToolsProcess;
-  preinstalledToolsProcess = undefined;
   const extensionHostToDispose = extensionHostSupervisor;
   extensionHostSupervisor = null;
 
@@ -964,7 +952,6 @@ async function prepareAppQuit(reason: string, kind: AppShutdownKind = "normal"):
   );
 
   appQuitPreparationInFlight = Promise.all([
-    preinstalledToolsToDispose?.dispose(),
     // 扩展进程与 Host 无关闭依赖，并行进入同一屏障；自身 1.5 秒内强杀，不放大退出预算。
     (async () => {
       try {
@@ -1891,23 +1878,6 @@ app.whenReady().then(async () => {
   if (!loadedBootstrapLocale) {
     currentApplicationLocale = resolveSystemApplicationLocale();
   }
-
-  // 清单只属于预装进程；异步读取不能成为 Host 或聊天的启动屏障。
-  const preinstalledToolsConfiguration = loadPreinstalledToolsCatalog(logger).then((tools) => ({
-    dataRoot: getLingDataRootDir(),
-    release: resolvePreinstalledToolsRelease({
-      runtimeEnv: desktopRuntimeEnv,
-      productFlavor: LING_PRODUCT_FLAVOR,
-    }),
-    tools,
-    windowsEntryShim: resolvePreinstalledEntryShimPath(),
-  }));
-  preinstalledToolsProcess = spawnPreinstalledToolsProcess({
-    configuration: preinstalledToolsConfiguration,
-    hostProcessLocalEnv,
-    logger,
-    windows: getMainApplicationWindows,
-  });
 
   configureDatabaseStartupQuit(() => {
     markExplicitQuit("database-startup-exit");

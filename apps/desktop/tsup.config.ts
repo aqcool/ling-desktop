@@ -185,7 +185,6 @@ export default defineConfig([
     name: "main",
     entry: {
       "main/index": "src/main/index.ts",
-      "preinstalled-tools/process": "src/preinstalled-tools/process.ts",
       "main/browserWebmRecorder": "src/main/browserView/electronBrowserWebmRecorder.ts",
       "main/lingDataSizeWorker": "src/main/lingDataSizeWorker.ts",
       // 资源管理器「存储」tab 的扫描 Worker：main 持有 StorageService，遍历放独立线程，供 new Worker(new URL()) 解析。

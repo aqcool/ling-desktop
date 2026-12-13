@@ -1,7 +1,3 @@
-import type {
-  PreinstalledToolsState,
-  PreinstalledToolsCommand,
-} from "@ling/shared/preinstalled-tools";
 /* eslint-disable max-lines -- 跨端 platform contract 集中声明 renderer 能力；OAuth 与 browser lifecycle 必须保持 desktop/web 类型合同，本 MR 不拆分平台边界。 */
 import type {
   DockerConnectOptions,
@@ -770,9 +766,6 @@ export type CuaOsSupport =
  * 业务服务（文件、终端、凭据等）走 IServiceAccessor 的 RPC 通道。
  */
 export interface IPlatformService {
-  getPreinstalledToolsState?(): Promise<PreinstalledToolsState>;
-  executePreinstalledToolsCommand?(command: PreinstalledToolsCommand): Promise<void>;
-  onPreinstalledToolsState?(callback: (state: PreinstalledToolsState) => void): () => void;
   /** 是否支持当前客户端本机文件的默认应用与目录操作；Web 不具备此能力。 */
   canOpenLocalFiles?: boolean;
 

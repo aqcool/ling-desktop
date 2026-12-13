@@ -158,11 +158,6 @@ export function createDesktopPlatform(options: {
     getLingStdioTapDevState: () =>
       window.ling.getLingStdioTapDevState?.() ??
       Promise.resolve({ enabled: false, visible: false, logDir: "", statePath: "" }),
-    executePreinstalledToolsCommand: (command) =>
-      window.ling.executePreinstalledToolsCommand!(command),
-    getPreinstalledToolsState: () => window.ling.getPreinstalledToolsState!(),
-    onPreinstalledToolsState: (callback) =>
-      window.ling.onPreinstalledToolsState?.(callback) ?? (() => {}),
     onSettingsChanged: (callback) => window.ling.onSettingsChanged?.(callback) ?? (() => {}),
     onApplicationLocaleChanged: (callback) =>
       window.ling.onApplicationLocaleChanged?.(callback) ?? (() => {}),

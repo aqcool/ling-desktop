@@ -193,9 +193,6 @@ export type ServiceChannelName = (typeof ServiceChannels)[keyof typeof ServiceCh
 
 /** Electron IPC 频道名。仅在 preload ↔ main 之间使用。 */
 export const PlatformChannels = {
-  ExecutePreinstalledToolsCommand: "ling:preinstalled-tools:command",
-  GetPreinstalledToolsState: "ling:preinstalled-tools:get-state",
-  PreinstalledToolsState: "ling:preinstalled-tools:state",
   /** renderer → main：释放插件 UI 沙箱（关闭 ports、撤 protocol handler、清 partition） */
   PluginSandboxDispose: "ling:plugin-sandbox-dispose",
   PluginSandboxCopyImage: "ling:plugin-sandbox-copy-image",
