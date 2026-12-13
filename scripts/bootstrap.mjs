@@ -6,7 +6,6 @@ import { delimiter, dirname, join, resolve } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { runCommand } from "./spawn-command.mjs";
-import { clearHoistedPatchedDependencyTargets } from "./bootstrap-patched-dependencies.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(scriptDir, "..");
@@ -157,16 +156,6 @@ function runBootstrapWithRemoteBuild() {
   }
   runBootstrapServerBuild();
   runBootstrapDesktopBuild();
-}
-
-const clearedPatchedDependencies = await clearHoistedPatchedDependencyTargets({
-  rootDir,
-  packageJsonPath: resolve(rootDir, "package.json"),
-});
-if (clearedPatchedDependencies.length > 0) {
-  console.log(
-    `[bootstrap] refreshed hoisted patched dependencies: ${clearedPatchedDependencies.join(", ")}`,
-  );
 }
 
 runPnpm(withRemoteAssets ? ["install", "--config.confirmModulesPurge=false"] : ["install"]);

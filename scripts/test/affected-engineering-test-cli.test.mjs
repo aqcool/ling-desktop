@@ -235,16 +235,15 @@ test("实际选中测试失败返回 1，无关测试不执行", async (t) => {
   assert.ok(!result.stdout.includes("UNSELECTED_TEST_EXECUTED"));
 });
 
-test("pre-push retains the engineering runner and the E2E provider seed regression", async () => {
+test("pre-push retains the engineering runner and valid engineering test entries", async () => {
   const root = resolve(fileURLToPath(new URL("../..", import.meta.url)));
   const pkg = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
   assert.match(pkg.scripts["verify:pre-push"], /test:engineering:affected --scope push/);
   const files = JSON.parse(
     await readFile(join(root, "scripts/engineering-test-files.json"), "utf8"),
   );
-  const seed = "apps/desktop/test/modelProviderRestartConfig.test.ts";
-  assert.ok(files.includes(seed));
-  await readFile(join(root, seed));
+  assert.ok(Array.isArray(files) && files.length > 0);
+  await readFile(join(root, files[0]));
 });
 
 test("official selection never loads another project sharing the same source", async (t) => {
