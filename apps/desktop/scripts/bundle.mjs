@@ -151,7 +151,7 @@ export function createElectronRuntimeMirrorEnv(mirror) {
   };
 }
 
-function resolveDefaultElectronBuilderBinariesMirror(env = process.env) {
+function resolveDefaultElectronBuilderBinariesMirror(_env = process.env) {
   // 修复：未配置内网依赖源时（例如开源构建）内网地址解析会抛错，打包直接失败；
   // 此时回退到 electron-builder 官方 release 下载地址。内部构建行为不变。
   try {
@@ -768,7 +768,7 @@ async function main() {
     verifyPackagedRuntimeDependencies(os, arch),
   );
 
-  const artifactPath = findBuiltArtifact(os, arch);
+  findBuiltArtifact(os, arch);
 
 }
 
