@@ -77,7 +77,6 @@ import {
   buildRegistryModelSelectGroups,
   type ModelSelectGroup,
 } from "@/lib/modelSelectionGroups.js";
-import { resolveEntitledAccountProviderAccess } from "@/lib/accountProviderAccess.js";
 import { useEnterpriseCodingPlanProducts } from "@/settings/model-provider-section/useEnterpriseCodingPlanProducts.js";
 import {
   resolveDraftDisplayedConfig,
