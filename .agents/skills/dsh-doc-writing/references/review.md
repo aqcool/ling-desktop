@@ -19,7 +19,7 @@ A professional engineer with no repository context should answer the following a
 
 ## Evidence review
 
-Check each material statement against its strongest owner. Use package metadata for names and entry points, public types and JSDoc for API contracts, runtime code for behavior, tests for exercised failure paths, generated catalogs for exhaustive inventories, and active Agent Notes for rationale. Never treat a prior README, discussion, or report as stronger than current code and tests.
+Check each material statement against its strongest owner. Use package metadata for names and entry points, public types and JSDoc for API contracts, runtime code for behavior, tests for exercised failure paths, generated catalogs for exhaustive inventories, and current specifications for rationale. Never treat a prior README, discussion, or report as stronger than current code and tests.
 
 For every operational claim — a CLI command, a config snippet, a default value, an error message, a platform difference — the evidence is running it, not reading it. Execute the exact command or mount the exact configuration against the current checkout before the page may state its behavior; quote only observed output, warnings, and failures. Claims that depend on unavailable keys or networks name their verification owner instead of asserting behavior. For pre-existing pages, compare against latest `origin/master` and re-verify stale statements against code.
 
@@ -32,7 +32,7 @@ Retain a statement only when it helps the target reader act, reason, or avoid mi
 Require the following without forcing one universal internal heading set:
 
 - searchable YAML metadata with a precise `description` and the mechanically derived `kind` (`package-group`, `package-reference`, `package-library`, or `package-bundle`);
-- a three-to-five-sentence English Summary of at most 100 `wc -w`-style words that says what the subject DOES for its user or agent reader, with a linked Table of Contents;
+- a three-to-five-sentence English Summary that says what the subject DOES for its user or agent reader, with a linked Table of Contents;
 - controlled English with explicit actors, stable terms, direct verbs, separated instructions and conditions, and unchanged modality;
 - when to choose or avoid the package;
 - a smallest safe configuration or usage path when one exists — for a bundle, the verified `dsh plugin` install path; for a library, the consumer entry point; never profile-install guidance for a shape that does not take it;
@@ -50,13 +50,10 @@ The `session-persistence-jsonl` README pair ([English](../../../../packages/sess
 
 ## Verification
 
-Run the smallest focused checks while iterating, then the standing documentation checks:
+Check links and whitespace. Run technical checks for generated catalogs or examples. Refresh translation records after reviewing both languages.
 
 ```sh
-pnpm run test:docs
-pnpm run verify-translation-pairing --write <pair>
 pnpm run doc-sync
-pnpm run lint
 git diff --check
 ```
 

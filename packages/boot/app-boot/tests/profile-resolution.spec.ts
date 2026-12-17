@@ -1681,7 +1681,7 @@ describe('runtime resolution', { concurrent: false }, () => {
     expect(resolveFrom('node:fs', parent)).toBe('node:fs')
     // An entry point's lookup has no importer.
     expect(fileURLToPath(resolveFrom(pathToFileURL(join(link, 'index.js')).href, undefined))).toBe(join(realpathSync.native(second), 'index.js'))
-    // A file system without a native realpath, as a packed worker has, records the JavaScript spelling alone.
+    // A file system without a native realpath records the JavaScript spelling alone.
     const native: unknown = Reflect.get(realpathSync, 'native')
     Reflect.deleteProperty(realpathSync, 'native')
     try {

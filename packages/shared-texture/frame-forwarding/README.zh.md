@@ -48,7 +48,7 @@ Desktop 在 macOS 和 Windows 的安装包中预装帧接收器。预览 bundle 
 
 插件从 Desktop Host 取得预装模块的绝对路径，首次使用时校验构建清单中的平台、协议版本和握手能力，再加载接收器。源码开发时运行 `pnpm --dir apps/desktop run build:native`。
 
-原生 producer 接口目前仅供内部集成使用。[设计决策](../../../.agents/notes/implemented/architecture/2026-10-15-desktop-shared-texture-api.zh.md#native-producer-sdk)说明了暂缓发布 SDK 的原因。
+原生 producer 接口目前仅供内部集成使用。设计决策说明了暂缓发布 SDK 的原因。
 
 **协议兼容性。** 线上协议为版本 2，接收器拒绝其他版本的 producer；同一版本内只通过增加双方都检查的握手能力来演进：接收器拒绝缺少它所要求能力的 producer，producer 拒绝不确认 producer 所依赖能力的接收器。
 
@@ -80,7 +80,7 @@ Host 的 [forwarder](src/host/forwarder.ts) 在一个共享预算下创建接收
 
 Client 半边从启动到销毁都消费 Client 的 `sharedTexture` 服务（由共享纹理 Client 插件从 Desktop preload 桥接提供，没有打开的通道时也是如此），按元数据中的 `rx` 把每个纹理路由到其接收通道并释放不带元数据的纹理，通过 `viewport` Remote 发送 viewport，并按序号应用通道状态，每份快照替换它已知的状态；新快照中缺失的通道报告为 `lost`，因为 renderer 无法得知它为何关闭。已关闭通道的状态保留到其消费者解除挂载；没有消费者的已关闭通道只保留最新的 64 个，以便迟到的消费者仍能得知其关闭。关闭接收通道时，Client 先移除它的帧与事件回调，再通知关闭监听器，因此监听器可以重新连接同一 `rx`。[接收通道](src/client/rx.ts)只持有正在绘制的帧和其后至多一帧最新的流帧，因此 Host 的每通道上限即可约束 renderer，无需自己的队列。
 
-Desktop 内部的共享纹理服务、Mach ingress 以及把句柄带进 Electron Main 的跳转归 [Desktop 应用](../../../apps/desktop/README.zh.md)所有；本包持有它们唯一的认领，[设计记录](../../../.agents/notes/implemented/architecture/2026-10-15-desktop-shared-texture-api.zh.md)持有归属的理由。
+Desktop 内部的共享纹理服务、Mach ingress 以及把句柄带进 Electron Main 的跳转归 [Desktop 应用](../../../apps/desktop/README.zh.md)所有；本包持有它们唯一的认领，设计记录持有归属的理由。
 
 -----
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveNpmPackageLock, type NpmPackageLock, type RegistryIndex } from './benchmark-npm-resolution.ts'
+import { resolveNpmPackageLock, type NpmPackageLock, type RegistryIndex } from './npm-resolution.ts'
 import {
   assertDualDshInstallLayout,
   assertRequiredPeerDeclared,

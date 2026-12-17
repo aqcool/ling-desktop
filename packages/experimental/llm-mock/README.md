@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-llm-mock` registers the `mock` provider route with one model, `mock`, through `ctx.llm`. Every call on that route streams the configured `reply` as one text block and stops. It sends no network request and reads no credential, so a deployment can start Sessions before a user adds a provider key. The [browser Preview](../webworker-packer/README.md) mounts it as its default model; other provider routes stay configurable beside it.
+`dsh-llm-mock` registers the `mock` provider route with one model, `mock`, through `ctx.llm`. Every call on that route streams the configured `reply` as one text block and stops. It sends no network request and reads no credential, so a deployment can start Sessions before a user adds a provider key. Other provider routes stay configurable beside it.
 
 ## Table of Contents
 

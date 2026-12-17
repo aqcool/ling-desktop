@@ -3,8 +3,7 @@
  *
  * npm packages publish only files inside their own directory and the canonical documentation lives in
  * the repository `docs/`, so a complete build (`pnpm run build` or `build:official`) writes the subset
- * into the ignored `apps/cli/docs` and every later pack of the package publishes that build product
- * ([decision](../.agents/notes/archived/process/2026-10-08-published-source-and-docs.md)).
+ * into the ignored `apps/cli/docs` and every later pack of the package publishes that build product.
  */
 
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
@@ -12,7 +11,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { JSON_SCHEMA, load as loadYaml } from 'js-yaml'
 import { rcompare } from 'semver'
-import { docsPages } from '../website/docs.ts'
+import publishedDocs from './published-docs.json' with { type: 'json' }
 
 /** Repository root, resolved from this script rather than the invoking directory. */
 const REPOSITORY_ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -29,28 +28,15 @@ const EXCLUDED_DIRECTORIES = ['persistence-changes', 'i18n'] as const
 /** Translation alignment records the documentation gates own. */
 const EXCLUDED_SUFFIX = '.i18n.yaml'
 
-/** Upgrade guides reach an installed reader and are not on the website. */
+/** Include all upgrade guides alongside the listed documents. */
 const ALWAYS_PUBLISHED_DIRECTORY = 'upgrade-guide'
 
 /** Generated index of the staged upgrade guides; the repository tree has none. */
 const UPGRADE_GUIDE_INDEX = `${ALWAYS_PUBLISHED_DIRECTORY}/README.md`
 
-/**
- * Source-relative Markdown paths the documentation website publishes.
- *
- * The npm payload carries the same pages plus the upgrade guides, so a new
- * internal document under `docs/` reaches neither surface until the manifest
- * adopts it.
- * @returns every manifest source and alias, relative to the documentation root.
- */
+/** @returns Markdown paths in the CLI manifest relative to the documentation root. */
 export function publishedDocuments(): ReadonlySet<string> {
-  const published = new Set<string>()
-  for (const page of docsPages) {
-    for (const file of [page.source, ...page.sourceAliases ?? []]) {
-      if (file.startsWith('docs/')) published.add(file.slice('docs/'.length))
-    }
-  }
-  return published
+  return new Set(publishedDocs)
 }
 
 /**
@@ -61,7 +47,7 @@ export function publishedDocuments(): ReadonlySet<string> {
  * once per complete build.
  * @param source - Documentation root to copy; defaults to the repository `docs`.
  * @param destination - Package directory to replace; defaults to `apps/cli/docs`.
- * @param published - Source-relative Markdown paths to keep; defaults to the website manifest.
+ * @param published - Source-relative Markdown paths to keep; defaults to the CLI manifest.
  * @returns Resolves after the destination holds the filtered copy.
  */
 export async function stageDshDocs(

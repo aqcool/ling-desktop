@@ -1,4 +1,4 @@
-/** Resolve the native node-pty input used by the SDK and SSH executable builders. */
+/** Resolve the native node-pty input used by the SSH executable builder. */
 
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -20,26 +20,4 @@ export function resolveLinuxNodePtyAddon(
   throw new Error(
     `executable-native-pty: node-pty addon is absent from both ${built} and ${prebuilt}.`,
   )
-}
-
-/**
- * Require both node-pty addons used by the Windows ConPTY backend.
- * @param packageDirectory - staged node-pty package directory.
- * @param arch - Windows target architecture.
- * @returns the existing addon paths in load order.
- */
-export function resolveWindowsNodePtyAddons(
-  packageDirectory: string,
-  arch: 'x64',
-): string[] {
-  const directory = join(packageDirectory, 'prebuilds', `win32-${arch}`)
-  const addons = [
-    join(directory, 'conpty.node'),
-    join(directory, 'conpty_console_list.node'),
-  ]
-  const missing = addons.filter(path => !existsSync(path))
-  if (missing.length > 0) {
-    throw new Error(`executable-native-pty: Windows node-pty addons are missing: ${missing.join(', ')}.`)
-  }
-  return addons
 }

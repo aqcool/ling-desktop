@@ -36,14 +36,14 @@
   en: f74f2467e507455f
   zh: fe1bae04be5ad63a
 /defensive-patterns/changes-carry-performance-evidence:
-  en: ed9da54674e60a52
-  zh: e7d155cd17651ff9
+  en: 4de1f6ca46cf7eed
+  zh: ec08c4bb2ff64e82
 /defensive-patterns/migrations-preserve-behavior:
   en: 6213e051f51437b8
   zh: 853580b3a4fec100
 /defensive-patterns/dispose-must-reach-quiescence-not-just-request-it:
-  en: d487ad57fdb16472
-  zh: eb5efe8b079b9521
+  en: 9ba46e395b052440
+  zh: cf77d54f913b90eb
 /defensive-patterns/contain-callback-exceptions-in-the-dispatcher:
   en: ae2332afa54cb253
   zh: db51fedb070d9a83

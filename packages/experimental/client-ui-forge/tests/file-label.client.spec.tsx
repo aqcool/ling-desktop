@@ -46,7 +46,7 @@ describe('FileLabel', () => {
   })
 
   it('draws a long name and a long directory as one text each, which the styles cut at the end', () => {
-    const directory = '.agents/notes/implemented/feature'
+    const directory = 'docs/persistence-changes/releases'
     const name = '2026-10-09-session-change-request-bindings.i18n.yaml'
     const b = label(`${directory}/${name}`)
     expect([b.name?.childElementCount, b.name?.textContent]).toEqual([0, name])

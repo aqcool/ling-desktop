@@ -143,7 +143,7 @@ describe('call sites by file kind', () => {
     ])
   })
 
-  it('rejects a workflow step, a Lefthook job, and a GitLab script that start a compiler or run the entry module', () => {
+  it('rejects a workflow step or Lefthook job that starts a compiler or runs the entry module', () => {
     const workflow = [
       'on:',
       '  pull_request:',
@@ -175,8 +175,6 @@ describe('call sites by file kind', () => {
       '    - run: node_modules/.bin/tsx scripts/typescript-compiler.ts -b tsconfig.client.json',
       '',
     ].join('\n'))).toEqual([{ file: 'lefthook.yml', where: 'pre-push.jobs[1].run', text: 'scripts/typescript-compiler.ts' }])
-    expect(yamlCommandViolations('.gitlab-ci.yml', 'check:\n  script:\n    - pnpm install\n    - tsc --noEmit\n'))
-      .toEqual([{ file: '.gitlab-ci.yml', where: 'check.script', text: 'tsc' }])
   })
 
   it('rejects a shell script that locates a launcher or runs the entry module, and reports the line', () => {
@@ -348,6 +346,12 @@ describe('repository scan', () => {
   it('accepts a repository whose only compiler command names are in the entry', () => {
     const { root, files } = fixture({ 'scripts/build.ts': "import { implementationArgs } from './typescript-compiler.ts'\nexport const args = implementationArgs('typescript7', ['-b'])\n" })
     expect(scanRepository(root, files)).toEqual([])
+  })
+
+  it('skips only the root backup when checking compiler calls', () => {
+    const bypass = "spawn('tsc', ['-b'])\n"
+    const { root, files } = fixture({ 'backup/dev.ts': bypass, 'scripts/backup/dev.ts': bypass })
+    expect(scanRepository(root, files).map(violation => violation.file)).toEqual(['scripts/backup/dev.ts'])
   })
 
   it('reports a bypass in every scanned file kind', () => {

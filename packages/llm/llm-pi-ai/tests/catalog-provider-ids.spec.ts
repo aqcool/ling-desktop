@@ -3,8 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 // The installed catalog is fixed, so the three provider postures the
 // configurable-provider directory distinguishes are replaced at the pi-ai
 // boundary: one ships a chat model, one ships only a classifier model, and one
-// lists no model of any type (the posture of a deployment whose pi-ai stub has
-// no catalog data, such as the browser-worker preview).
+// lists no model of any type.
 vi.mock('@earendil-works/pi-ai/providers/all', async importOriginal => ({
   ...await importOriginal<typeof import('@earendil-works/pi-ai/providers/all')>(),
   builtinProviders: () => ['chat-provider', 'classifier-provider', 'uncataloged-provider'].map(id => ({ id })),

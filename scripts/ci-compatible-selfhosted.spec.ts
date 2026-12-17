@@ -31,10 +31,6 @@ interface CompatibilityJob {
 const workflow = yaml.load(readFileSync(resolve(import.meta.dirname, '../.github/workflows/ci.yml'), 'utf8')) as {
   jobs: { 'node-compat': CompatibilityJob }
 }
-// Python keeps its own required verdict in ci-python.yml.
-const pythonWorkflow = yaml.load(readFileSync(resolve(import.meta.dirname, '../.github/workflows/ci-python.yml'), 'utf8')) as {
-  jobs: { 'python-sdk': { 'runs-on': string } }
-}
 const job = workflow.jobs['node-compat']
 const labels = ['self-hosted', 'linux', 'x64', 'vm-backup']
 
@@ -47,16 +43,12 @@ function evaluate(expression: string, context: Record<string, unknown>): unknown
   }, { timeout: 1000 })
 }
 
-function route(options: { mode?: string; author?: string; repository?: string; fork?: boolean; actor?: string } = {}): unknown {
+function route(options: { mode?: string; ref?: string; actor?: string } = {}): unknown {
   return evaluate(job['runs-on'], {
     vars: { DSH_CI_FAILOVER_LINUX: options.mode ?? 'selfhosted' },
     github: {
-      repository: 'deepseek-harness/deepseek-harness',
       actor: options.actor ?? 'maintainer',
-      event: { pull_request: {
-        user: { login: options.author ?? 'maintainer' },
-        head: { repo: { full_name: options.repository ?? 'deepseek-harness/deepseek-harness', fork: options.fork ?? false } },
-      } },
+      ref: options.ref ?? 'refs/heads/master',
     },
     matrix: { runner: 'ubuntu-latest' },
   })
@@ -73,21 +65,18 @@ describe('Node compatibility self-hosted routing', () => {
     }
   })
 
-  it('uses the Linux pool only for opted-in repository-owned PRs', () => {
+  it('uses the Linux pool only for opted-in runs on master', () => {
     expect(route()).toEqual(labels)
     for (const mode of ['', 'hosted', 'unexpected']) expect(route({ mode })).toBe('ubuntu-latest')
     // The blacksmith value routes the compatibility legs onto Blacksmith's
-    // standard Linux runner regardless of PR ownership (ephemeral runners).
+    // standard Linux runner on all refs (ephemeral runners).
     expect(route({ mode: 'blacksmith' })).toBe('blacksmith-4vcpu-ubuntu-2404')
-    expect(route({ author: 'dependabot[bot]', actor: 'maintainer' })).toBe('ubuntu-latest')
-    expect(route({ repository: 'outsider/fork', fork: true })).toBe('ubuntu-latest')
-    expect(route({ repository: 'outsider/fork', fork: false })).toBe('ubuntu-latest')
-    expect(route({ fork: true })).toBe('ubuntu-latest')
-    expect(route({ repository: '' })).toBe('ubuntu-latest')
+    expect(route({ actor: 'dependabot[bot]' })).toBe('ubuntu-latest')
+    expect(route({ ref: 'refs/heads/topic' })).toBe('ubuntu-latest')
   })
 
   it('preserves the supported version jobs and their concurrency', () => {
-    expect(job.if).toBe("github.event_name == 'pull_request'")
+    expect(job.if).toBe("github.event_name == 'workflow_dispatch'")
     expect(job.strategy['fail-fast']).toBe(false)
     expect(job.strategy['max-parallel']).toBe(2)
     expect(job.strategy.matrix.include).toEqual([
@@ -97,7 +86,6 @@ describe('Node compatibility self-hosted routing', () => {
     expect(job.env.DSH_GATE_CONCURRENCY).toBe('${{ matrix.gate_concurrency }}')
     expect(job.steps.map(step => step.run)).toContain('pnpm run check:node-compat')
     expect(job.steps.map(step => step.run)).toContain('pnpm exec vitest run packages/boot/app-boot/tests/loader-shape.compat.spec.ts')
-    expect(pythonWorkflow.jobs['python-sdk']['runs-on']).toBe('ubuntu-latest')
   })
 
   it('isolates version installs and enables hosted package caching only on hosted runners', () => {

@@ -1,12 +1,6 @@
 /**
  * Package-local chunk file names shared by the client build preset, the Host
- * chunk route, the browser module system, the publication closure check, and
- * the WebWorker packer. The preset names split output files with this pattern,
- * the route serves only matching names, the module system accepts only
- * matching `chunk` registrations and `./client.<name>.js` requests, the closure
- * check accepts such a request when the entry file registers the chunk, and the
- * packer moves only matching requested chunks out of its base image, so all of
- * them read it from this one module.
+ * chunk route, the browser module system, and the publication closure check.
  * @module @deepseek-ai/dsh-client-modules/src/chunks
  */
 

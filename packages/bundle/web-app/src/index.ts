@@ -117,8 +117,7 @@ try {
  * Dist location is workspace knowledge of this bundle: anchored on the
  * frontend package manifest, not configured. Existence is a request-time
  * concern — the fallback owner reads files per request, so a composition
- * whose page never reaches the fallback seat (the static worker preview
- * ships its own page and carries no dist) boots without one.
+ * that supplies its own page can boot without a dist directory.
  */
 function resolveDistIndex(): string {
   const require = createRequire(import.meta.url)

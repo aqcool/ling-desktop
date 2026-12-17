@@ -521,7 +521,6 @@ interface Session {
   /**
    * Return the immutable event stored at one exact sequence number.
    * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
-   * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
    * @param seq - event sequence number.
    * @returns the accepted event, or undefined when the log does not contain it.
    */
@@ -532,7 +531,6 @@ interface Session {
    * A full current snapshot is reused until the next append; every previously
    * returned snapshot remains stable after later appends.
    * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
-   * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
    * @param fromSeq - non-negative inclusive sequence number; defaults to the log start.
    * @param toSeqExclusive - non-negative exclusive sequence number; defaults to the current end.
    * @returns a frozen array of the selected deeply frozen events.
@@ -551,7 +549,6 @@ interface Session {
   /**
    * Return this Session's events after its fork-inherited prefix.
    * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
-   * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
    * @returns a fresh array containing child-owned events in log order.
    */
   ownEvents(): readonly SessionEvent[]
@@ -715,7 +712,6 @@ declare class Session implements SessionInterface {
   /**
      * Return the immutable event stored at one exact sequence number.
      * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
-     * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
      * @param seq - event sequence number.
      * @returns the accepted event, or undefined when the log does not contain it.
      */
@@ -725,7 +721,6 @@ declare class Session implements SessionInterface {
      * A full current snapshot is reused until the next append; every previously
      * returned snapshot remains stable after later appends.
      * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
-     * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
      * @param fromSeq - non-negative inclusive sequence number; defaults to the log start.
      * @param toSeqExclusive - non-negative exclusive sequence number; defaults to the current end.
      * @returns a frozen array of the selected deeply frozen events.
@@ -754,7 +749,6 @@ declare class Session implements SessionInterface {
   /**
      * Return this Session's events after its fork-inherited prefix.
      * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
-     * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
      * @returns a fresh array containing child-owned events in log order.
      */
   ownEvents(): readonly SessionEvent[];
@@ -931,7 +925,6 @@ interface ReadonlySessionData {
    * Transitional synchronous random access for the projection registry only.
    * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
    * Use a Projection state for derived Session data or {@link readEvents} for explicit event payloads.
-   * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
    * @param seq - event sequence number.
    * @returns the event, or undefined beyond the log.
    */
@@ -940,7 +933,6 @@ interface ReadonlySessionData {
    * Transitional synchronous range read for the projection registry only.
    * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
    * Use a Projection state for derived Session data or {@link readEvents} for explicit event payloads.
-   * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
    * @param fromSeq - inclusive start; defaults to 0.
    * @param toSeqExclusive - exclusive end; defaults to {@link seq}.
    * @returns a frozen array; the full-log array is reused until the next append.
@@ -1212,7 +1204,7 @@ type SessionLogUploadExclusion = (request: SessionLogUploadRequest) => boolean
 
 ## Cordis API
 
-Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.zh.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
+Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog`; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.zh.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
 <a id="ctxsessionautoresume--sessionautoresume"></a>
 

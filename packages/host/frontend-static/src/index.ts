@@ -52,9 +52,7 @@ const MIME: Record<string, string> = {
   '.json': 'application/json',
   '.map': 'application/json',
   '.webmanifest': 'application/manifest+json',
-  // The packed VFS image. Served as its own bytes, never as a Content-Encoding:
-  // the worker inflates the body itself, and a transport-level encoding would
-  // leave it inflating an already-decoded archive.
+  // Serve the archive unchanged, without a Content-Encoding header.
   '.gz': 'application/gzip',
 }
 

@@ -1,4 +1,4 @@
-/** Shared production-deploy preparation for the SDK and SSH executable carriers. */
+/** Production deployment preparation for the SSH executable. */
 import { existsSync, statSync } from 'node:fs'
 import { cp, mkdir, readFile } from 'node:fs/promises'
 import { dirname, extname, join, resolve, sep } from 'node:path'

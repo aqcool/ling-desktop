@@ -65,7 +65,6 @@ export class ReadonlyArraySessionData implements ReadonlySessionData {
    * Transitional synchronous random access for the projection registry only.
    * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
    * Use a Projection state or {@link ReadonlySessionData.readEvents}.
-   * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
    */
   eventAt(seq: SessionSeq): SessionEvent | undefined {
     return this.events[seq]
@@ -75,7 +74,6 @@ export class ReadonlyArraySessionData implements ReadonlySessionData {
    * Transitional synchronous range read for the projection registry only.
    * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
    * Use a Projection state or {@link ReadonlySessionData.readEvents}.
-   * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
    */
   snapshotEvents(
     fromSeq: SessionLogOffset = SessionLogOffset(0),
@@ -177,7 +175,6 @@ class ReadonlySessionDataView implements ReadonlySessionData {
    * Transitional synchronous random access for the projection registry only.
    * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
    * Use a Projection state or {@link ReadonlySessionData.readEvents}.
-   * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
    */
   eventAt(seq: SessionSeq): SessionEvent | undefined {
     // oxlint-disable-next-line typescript/no-deprecated -- Existing Session history read; migration deferred.
@@ -188,7 +185,6 @@ class ReadonlySessionDataView implements ReadonlySessionData {
    * Transitional synchronous range read for the projection registry only.
    * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
    * Use a Projection state or {@link ReadonlySessionData.readEvents}.
-   * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
    */
   snapshotEvents(fromSeq?: SessionLogOffset, toSeqExclusive?: SessionLogOffset): readonly SessionEvent[] {
     // oxlint-disable-next-line typescript/no-deprecated -- Existing Session history read; migration deferred.

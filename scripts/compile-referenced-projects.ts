@@ -12,8 +12,6 @@ import { pnpmCommand } from './release/process.ts'
 import { compilerDisplayCommand, implementationArgs, resolveCommandCompiler } from './typescript-compiler.ts'
 import type { TypeScriptCompiler } from './typescript-compiler.ts'
 
-type CompilationMode = 'checked' | 'benchmark-emit'
-
 /** Identifier of one package-library build step. */
 export type LibraryStepId = 'host-src' | 'host-bundle' | 'host-typert' | 'desktop-bundle' | 'client-src' | 'client-bundle'
 
@@ -49,14 +47,12 @@ export function runPnpmCommand(root: string, args: readonly string[]): void {
  * Resolve the compiler arguments that compile one aggregate's project references in build mode.
  * @param root - Repository root containing the aggregate tsconfig.
  * @param face - Independent compiler face whose package projects are emitted.
- * @param mode - Check package types by default; benchmark emission defers diagnostics to required full builds.
  * @returns Arguments after the compiler command, with repository-relative project paths.
  * @throws If the aggregate configuration is invalid, has no references, or can emit files.
  */
 export function referencedProjectsArgs(
   root: string,
   face: 'host' | 'client',
-  mode: CompilationMode = 'checked',
 ): string[] {
   const configPath = resolve(root, `tsconfig.${face}.json`)
   const config = ts.getParsedCommandLineOfConfigFile(configPath, {}, {
@@ -80,7 +76,6 @@ export function referencedProjectsArgs(
   }
   return [
     '-b',
-    ...mode === 'benchmark-emit' ? ['--noCheck'] : [],
     // Relative arguments keep the complete workspace graph below Windows' command-line limit.
     ...references.map(reference => relative(root, reference.path)),
   ]
@@ -113,31 +108,28 @@ export function aggregateBuildArgs(face: 'host' | 'client'): string[] {
  * @param root - Repository root containing the aggregate tsconfig.
  * @param compiler - Compiler the calling command resolved.
  * @param face - Independent compiler face whose package projects are emitted.
- * @param mode - Check package types by default; benchmark emission defers diagnostics to required full builds.
  * @throws If the aggregate emits files, its configuration is invalid, or package compilation fails.
  */
 export function compileReferencedProjects(
   root: string,
   compiler: TypeScriptCompiler,
   face: 'host' | 'client',
-  mode: CompilationMode = 'checked',
 ): void {
-  runStep(root, compilerStep(root, compiler, face, mode, []))
+  runStep(root, compilerStep(root, compiler, face, []))
 }
 
 function compilerStep(
   root: string,
   compiler: TypeScriptCompiler,
   face: 'host' | 'client',
-  mode: CompilationMode,
   needs: readonly LibraryStepId[],
 ): LibraryStep {
   return {
     id: face === 'host' ? 'host-src' : 'client-src',
     label: `${face} compiler`,
-    displayCommand: compilerDisplayCommand(compiler, `-b${mode === 'benchmark-emit' ? ' --noCheck' : ''} <tsconfig.${face}.json references>`),
+    displayCommand: compilerDisplayCommand(compiler, `-b <tsconfig.${face}.json references>`),
     command: process.execPath,
-    args: implementationArgs(compiler, referencedProjectsArgs(root, face, mode)),
+    args: implementationArgs(compiler, referencedProjectsArgs(root, face)),
     needs,
   }
 }
@@ -170,7 +162,6 @@ function pnpmStep(id: LibraryStepId, label: string, args: readonly string[], nee
  * @param root - Repository root containing the compiler and bundle configurations.
  * @param compiler - Compiler the calling command resolved; each compiler step starts it.
  * @param faces - `host` lists Typert generation, Host compilation, and bundling; `all` adds Desktop and Client.
- * @param mode - Check package types by default; benchmark emission defers diagnostics to required full builds.
  * @returns Steps with explicit compiler and bundle dependencies.
  * @throws If an aggregate configuration is invalid.
  */
@@ -178,18 +169,17 @@ export function libraryBuildSteps(
   root: string,
   compiler: TypeScriptCompiler,
   faces: 'host' | 'all',
-  mode: CompilationMode = 'checked',
 ): LibraryStep[] {
   const host: LibraryStep[] = [
     typertStep(),
-    compilerStep(root, compiler, 'host', mode, ['host-typert']),
+    compilerStep(root, compiler, 'host', ['host-typert']),
     pnpmStep('host-bundle', 'Host bundle', ['exec', 'tsdown', '--config-loader', 'native', '--env.DSH_BUILD_FACE', 'host'], ['host-src']),
   ]
   if (faces === 'host') return host
   return [
     ...host,
     pnpmStep('desktop-bundle', 'Desktop bundle', ['--filter', '@deepseek-ai/dsh-desktop', 'run', 'bundle'], ['host-bundle']),
-    compilerStep(root, compiler, 'client', mode, ['desktop-bundle']),
+    compilerStep(root, compiler, 'client', ['desktop-bundle']),
     pnpmStep('client-bundle', 'Client bundle', ['exec', 'tsdown', '--config-loader', 'native', '--env.DSH_BUILD_FACE', 'client'], ['client-src']),
   ]
 }
@@ -205,9 +195,9 @@ export function libraryBuildSteps(
  * @throws If an aggregate configuration is invalid.
  */
 export function contractSteps(root: string, compiler: TypeScriptCompiler, faces: 'host' | 'all'): LibraryStep[] {
-  const host = [typertStep(), compilerStep(root, compiler, 'host', 'checked', ['host-typert'])]
+  const host = [typertStep(), compilerStep(root, compiler, 'host', ['host-typert'])]
   if (faces === 'host') return host
-  return [...host, compilerStep(root, compiler, 'client', 'checked', ['host-src'])]
+  return [...host, compilerStep(root, compiler, 'client', ['host-src'])]
 }
 
 function runStep(root: string, step: LibraryStep): void {
@@ -236,16 +226,14 @@ function stepFailure(step: LibraryStep, exit: number | NodeJS.Signals | null): E
  * @param root - Repository root containing the compiler and bundle configurations.
  * @param compiler - Compiler the calling command resolved.
  * @param hostOnly - Stop after Typert generation, Host compilation, and bundling.
- * @param mode - Check package types by default; benchmark emission defers diagnostics to required full builds.
  * @throws If any compiler or bundler fails.
  */
 export function buildLibraryArtifacts(
   root: string,
   compiler: TypeScriptCompiler,
   hostOnly: boolean,
-  mode: CompilationMode = 'checked',
 ): void {
-  for (const step of libraryBuildSteps(root, compiler, hostOnly ? 'host' : 'all', mode)) runStep(root, step)
+  for (const step of libraryBuildSteps(root, compiler, hostOnly ? 'host' : 'all')) runStep(root, step)
 }
 
 /**

@@ -62,7 +62,7 @@ The profile restricts file writes and process visibility; the rest of the host f
 
 ### Profile arguments
 
-`--ro-bind / /` makes the host tree readable and read-only. `--dev /dev` mounts a fresh `/dev`. `--unshare-pid` with `--proc /proc` gives the command a private PID namespace: the command manages its own descendants but cannot see host processes, so procfs links such as `/proc/1/root` cannot bypass the read-only mounts. `--die-with-parent` kills the sandboxed processes when the process that started `bwrap` dies. The [historical private-PID note](../../../.agents/notes/archived/bug-fix/2026-08-06-bwrap-private-pid-namespace.md) records why the PID namespace is private.
+`--ro-bind / /` makes the host tree readable and read-only. `--dev /dev` mounts a fresh `/dev`. `--unshare-pid` with `--proc /proc` gives the command a private PID namespace: the command manages its own descendants but cannot see host processes, so procfs links such as `/proc/1/root` cannot bypass the read-only mounts. `--die-with-parent` kills the sandboxed processes when the process that started `bwrap` dies. The historical private-PID note records why the PID namespace is private.
 
 Under `workspace-write`, `--tmpfs /tmp` replaces `/tmp` with an empty file system that disappears when the command exits, and one `--bind` per root makes the workspace root and each explicit extra directory writable. `workspaceWritableRoots` from [`dsh-sandbox`](../../sandbox/sandbox/README.md) supplies those roots canonical and deduplicated, and raises `SandboxInvalidRootError` for an unusable extra directory.
 

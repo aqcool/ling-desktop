@@ -25,7 +25,7 @@ Use `dsh --profile sdk-preset` when an SDK client needs Agents composed like the
 <a id="use-this-package"></a>
 ## Use this package
 
-Launch the profile directly, or select it from an SDK client: `profile="sdk-preset"` in the Python `HarnessConfig`, `profile: 'sdk-preset'` in the TypeScript client options. The transport, model selection, credentials, permission mode and Session storage are those of the [SDK application](../sdk-app/README.md).
+Launch the profile directly, or select it from an SDK client: `profile: 'sdk-preset'` in the TypeScript client options. The transport, model selection, credentials, permission mode and Session storage are those of the [SDK application](../sdk-app/README.md).
 
 ```sh
 export DSH_HOME=/absolute/path/to/example-dsh-home
@@ -90,7 +90,7 @@ Five checks keep the profile equal to the Web composition. `verify-sdk-preset-pa
 - [SDK application bundle](../sdk-app/README.md) — the JSON-RPC application layer beneath this bundle, and the `sdk` profile that composes one Agent on the Host.
 - [Web application bundle](../web-app/README.md) — owner of the preset declarations.
 - [Agent preset registry](../../preset/agent-preset-registry/README.md) — preset selection, revisions and Session records.
-- [Host-plane ownership note](../../../.agents/notes/implemented/architecture/2026-08-10-host-plane-ownership-after-presets.md) — which rows stay on the Host plane.
+- [Profile management](../../../docs/subsystems/boot.md)
 
 -----
 

@@ -125,4 +125,4 @@ Set these optional variables in the `env` object of your MCP client's server con
 
 - [Computer use](./computer-use.md) — enable and use computer use directly inside DSH, including macOS permissions and source-build setup.
 - [Computer use subsystem](../../subsystems/computer-use.md) — provider registration, events, and shared capabilities.
-- [Computer Use MCP server](../../../packages/computer-use/cua-mcp/README.md) — Codex setup, Python runtime usage, and MCP server details.
+- [Computer Use MCP server](../../../packages/computer-use/cua-mcp/README.md) — Codex setup, and MCP server details.

@@ -120,7 +120,7 @@ export interface ClientPackageFacts {
   readonly clientTypedRoots: ReadonlySet<string>
   /**
    * References to the {@link clientTypedRoots} packages, or to their `/client` subpaths, in the repository's
-   * TypeScript sources outside `vendor/` and the external consumer fixtures.
+   * TypeScript sources outside `backup/` and `vendor/` and the external consumer fixtures.
    */
   readonly clientTypedRootReferences: readonly ModuleReference[]
   readonly malformed: readonly string[]
@@ -776,7 +776,7 @@ function readStringLiteralArray(root: string, sourcePath: string, name: string):
 
 /**
  * Read the references to the given packages and their `/client` subpaths in the tracked and untracked, not ignored,
- * TypeScript sources outside `vendor/` and the external consumer fixtures.
+ * TypeScript sources outside `backup/` and `vendor/` and the external consumer fixtures.
  * @param root - Absolute repository root.
  * @param packages - Package names whose references to read.
  * @returns The references, by file and then line.
@@ -790,7 +790,7 @@ function readPackageReferences(root: string, packages: ReadonlySet<string>): Mod
   const found: ModuleReference[] = []
   for (const entry of listing.split('\0')) {
     const file = normalizePath(entry)
-    if (file === '' || file.startsWith('vendor/') || file.startsWith(EXTERNAL_CONSUMER_FIXTURES)) continue
+    if (file === '' || file.startsWith('backup/') || file.startsWith('vendor/') || file.startsWith(EXTERNAL_CONSUMER_FIXTURES)) continue
     if (!TYPESCRIPT_SOURCE.test(file)) continue
     let source: string
     try {

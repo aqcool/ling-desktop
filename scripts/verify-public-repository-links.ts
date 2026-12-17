@@ -9,7 +9,9 @@ const root = resolve(import.meta.dirname, '..')
 const unavailableOwner = ['deepseek', 'ai'].join('-')
 const unavailableRepositoryName = ['deepseek', 'harness', 'sdk'].join('-')
 const unavailableRepository = `${unavailableOwner}/${unavailableRepositoryName}`
-const archivedAgentNotePrefix = '.agents/notes/archived/'
+function isExcluded(file: string): boolean {
+  return file.startsWith('backup/')
+}
 
 const namedReferenceCharacters: Readonly<Record<string, string>> = {
   hyphen: '-',
@@ -52,10 +54,10 @@ export interface UnavailableRepositoryReference {
  * Locate unavailable-repository references in one active text file.
  * @param file - Repository-relative path used in diagnostics.
  * @param source - Text to inspect.
- * @returns every matching source line, excluding frozen archived Agent Notes.
+ * @returns every matching source line, excluding backups.
  */
 export function findUnavailableRepositoryReferences(file: string, source: string): UnavailableRepositoryReference[] {
-  if (file.startsWith(archivedAgentNotePrefix)) return []
+  if (isExcluded(file)) return []
 
   const references: UnavailableRepositoryReference[] = []
   for (const [index, line] of source.split('\n').entries()) {
@@ -68,7 +70,7 @@ export function findUnavailableRepositoryReferences(file: string, source: string
 function trackedFiles(repoRoot: string): string[] {
   return execFileSync('git', ['ls-files', '-z'], { cwd: repoRoot, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
     .split('\0')
-    .filter(file => file !== '')
+    .filter(file => file !== '' && !isExcluded(file))
 }
 
 function scanRepository(repoRoot: string): UnavailableRepositoryReference[] {

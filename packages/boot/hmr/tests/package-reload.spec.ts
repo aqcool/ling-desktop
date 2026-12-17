@@ -815,7 +815,7 @@ it('keeps a module first loaded after the last observation when its file predate
   expect((await f.ctx.loader.import(url) as { loaded: symbol }).loaded).toBe(first.loaded)
 })
 
-it('compares module files on a file system without a native realpath, as a packed worker has', async () => {
+it('compares module files on a file system without a native realpath', async () => {
   const f = await fixture()
   const native: unknown = Reflect.get(realpathSync, 'native')
   Reflect.deleteProperty(realpathSync, 'native')

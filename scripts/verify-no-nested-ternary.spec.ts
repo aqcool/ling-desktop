@@ -198,7 +198,7 @@ describe('nested conditional source discovery', () => {
       'packages/example/src/input.ts',
       'apps/example/input.tsx',
       'scripts/input.mts',
-      'website/input.cts',
+      'scripts/input.cts',
       'packages/example/tests/input.js',
       'scripts/input.mjs',
       'config.ts',
@@ -212,7 +212,7 @@ describe('nested conditional source discovery', () => {
   it('includes untracked source while excluding ignored files, vendor and archives', () => {
     const root = fixture()
     write(root, '.gitignore', 'ignored/\n')
-    for (const file of ['ignored/input.ts', 'vendor/input.ts', '.agents/notes/archived/input.ts', 'docs/input.md']) {
+    for (const file of ['ignored/input.ts', 'vendor/input.ts', 'docs/input.md']) {
       write(root, file, nested)
     }
     git(root, 'add', '.')

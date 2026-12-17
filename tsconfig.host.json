@@ -16,14 +16,12 @@
     "apps/web/tests/**/*.tsx",
     "apps/web/stress-tests/reasoning-chunks.stress.ts",
     "apps/cli/tests/**/*.ts",
-    "apps/plugin-market-generator/tests/**/*.ts",
     "apps/desktop/scripts/**/*.ts",
     "apps/desktop-publisher/src/**/*.ts",
     "apps/desktop-publisher/tests/**/*.ts",
     "apps/desktop/native/**/*.ts",
     "apps/desktop/tests/**/*.ts",
     "apps/desktop-host/tests/**/*.ts",
-    "benchmarks/**/*.ts",
     "packages/*/*/tests/**/*.ts",
     // Vendor suites run under vitest, which never type-checks: these type tests
     // (`@ts-expect-error` on wrong element attributes, capability keys, …) only
@@ -35,11 +33,9 @@
     "packages/experimental/claude-code-mods/examples/*/index.ts",
     "packages/experimental/inspector/scripts/**/*.ts",
     "packages/llm/llm-pi-ai/scripts/**/*.ts",
-    "scripts/**/*.ts",
-    "website/**/*.ts",
-    "website/.vitepress/**/*.ts"
+    "scripts/**/*.ts"
   ],
-  // Under apps/web/tests, packages/client, and benchmarks, a test file names the face
+  // Under apps/web/tests and packages/client, a test file names the face
   // it covers: `*.client.*` belongs to the Client face (`apps/web/tsconfig.json` or
   // `tsconfig.client.json`), everything else to this Host aggregate. The suffixes are
   // mutually exclusive, so test globs need no per-file entry.
@@ -47,8 +43,6 @@
     "apps/desktop/tests/keyboard.spec.ts",
     "apps/web/tests/**/*.client.*",
     "packages/client/*/src/**",
-    "benchmarks/**/*.client.ts",
-    "benchmarks/**/*.client.tsx",
     "packages/*/*/tests/**/*.client.ts",
     "packages/*/*/tests/**/*.client.tsx",
     "packages/*/*/tests/**/*.client.spec.ts",
@@ -392,7 +386,6 @@
     { "path": "./packages/test-support/session-snapshot" },
     { "path": "./packages/test-support/loader-smoke" },
     { "path": "./packages/test-support/llm-mock-server" },
-    { "path": "./packages/experimental/webworker-packer" },
     { "path": "./packages/experimental/inspector/tsconfig.host.json" },
     { "path": "./packages/subagent/subagent" },
     { "path": "./packages/subagent/tool-subagent" },
@@ -457,7 +450,6 @@
     { "path": "./packages/lsp/lsp-stdio" },
     { "path": "./packages/lsp/tool-lsp" },
     { "path": "./apps/cli" },
-    { "path": "./apps/plugin-market-generator" },
     { "path": "./packages/shared-texture/shared-texture/tsconfig.host.json" },
     { "path": "./apps/desktop-host" },
     { "path": "./apps/desktop/tsconfig.host.json" }

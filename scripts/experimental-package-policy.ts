@@ -91,8 +91,6 @@ export const LEGACY_PREFIXED_EXPERIMENTAL_PACKAGE_DIRECTORIES: readonly string[]
   'packages/experimental/tool-worktree',
   'packages/experimental/translator',
   'packages/experimental/voice-input-bundle',
-  'packages/experimental/webworker-packer',
-  'packages/experimental/webworker-runtime',
   'packages/experimental/worktree',
 ]
 const unprefixedNames = new Set(Object.values(EXPERIMENTAL_PACKAGE_NAME_EXCEPTIONS))

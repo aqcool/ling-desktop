@@ -60,7 +60,7 @@ The utility creates Node's `require` from the supplied caller URL and caches onl
 ## Further Exploration
 
 - [Utility package map](../README.md) — adjacent shared primitives.
-- [NPM release sequences](../../../.agents/notes/implemented/process/2026-08-10-npm-release-sequences.md) — published dependency classification and first-use loading policy.
+- [Development guide](../../../docs/development.md)
 
 -----
 
@@ -78,7 +78,6 @@ None.
 <a id="known-limitations-and-deferred-work"></a>
 
 - **CommonJS-compatible dependencies only** — ESM-only packages require an asynchronous factory owned by their caller.
-- **WebWorker packaging needs an explicit request** — the static packer does not discover dependencies named only in `createLazyRequire()` calls. A package used in a Preview image must keep the dependency reachable through a supported literal request until the packer recognizes this helper.
 
 <a id="dev-note"></a>
 ### Dev Note

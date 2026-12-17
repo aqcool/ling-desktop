@@ -253,7 +253,7 @@ export function checkDeclaredPluginRecordWrites(
 }
 
 /**
- * Read every tracked or unignored source file outside `vendor/`.
+ * Read every tracked or unignored source file outside `backup/` and `vendor/`.
  * @param repoRoot - the repository root; defaults to this checkout.
  * @returns repository-relative path, in POSIX separators, to contents.
  */
@@ -266,7 +266,7 @@ export function readRepositorySources(repoRoot: string = root): Map<string, stri
   const files = new Map<string, string>()
   for (const entry of listing.split('\0')) {
     const file = entry.replaceAll('\\', '/')
-    if (file === '' || file.startsWith('vendor/') || !SOURCE_EXTENSION.test(file)) continue
+    if (file === '' || file.startsWith('backup/') || file.startsWith('vendor/') || !SOURCE_EXTENSION.test(file)) continue
     try {
       files.set(file, readFileSync(resolve(repoRoot, file), 'utf8'))
     } catch (error: unknown) {

@@ -33,7 +33,6 @@ export interface SessionObservation extends Disposable {
    * header, cursor, or projections never copies the log.
    * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
    * Compute Session-derived data through its owning Projection state or read event payloads explicitly with `readEvents()`.
-   * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
    */
   readonly events: readonly SessionEvent[]
   /** Last observed event seq, or -1 for an empty log. */

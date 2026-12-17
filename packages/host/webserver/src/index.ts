@@ -326,7 +326,7 @@ function createGzipMiddleware(config: ResolvedConfig): NodeMiddleware {
   }) as NodeMiddleware
 
   return (req, res, next) => {
-    // The Web Worker tunnel has no socket and transfers identity bytes.
+    // Socketless responses transfer identity bytes.
     if ((res as { socket?: unknown }).socket === undefined) {
       next()
       return
@@ -386,8 +386,8 @@ async function writeResponse(res: ServerResponse, response: Response, head: bool
     await body?.cancel()
     return
   }
-  // Send the status and headers before the first body chunk arrives. The Web
-  // Worker tunnel has no socket and sends them with the first chunk.
+  // Send the status and headers before the first body chunk arrives. Socketless
+  // responses send them with the first chunk.
   if ((res as { socket?: unknown }).socket !== undefined) res.flushHeaders()
   const reader = body.getReader()
   const cancel = (): void => {

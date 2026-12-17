@@ -22,9 +22,7 @@
  * unmaterialized session has no filesystem footprint. Release never removes
  * the POSIX lock file: every acquired lock belongs to a materialized or
  * materializing session, and the surviving file keeps the stable inode later
- * lockers verify against. The browser worker stubs the native flock entry to
- * immediate success: it is single-process, so the in-process write claim
- * already excludes every writer.
+ * lockers verify against.
  * @module @deepseek-ai/dsh-session-persistence-sqlite/lease
  */
 // JSONL retains a separate copy so the two backends need no shared helper exports.

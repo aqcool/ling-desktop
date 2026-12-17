@@ -30,16 +30,13 @@ describe('repository link policy', () => {
     ])
   })
 
-  it('preserves frozen archived Agent Notes', () => {
+  it('excludes backups and still checks active documents', () => {
     const unavailableRepository = ['deepseek-ai', 'deepseek-harness-sdk'].join('/')
 
+    expect(findUnavailableRepositoryReferences('backup/README.md', unavailableRepository)).toEqual([])
     expect(findUnavailableRepositoryReferences(
-      '.agents/notes/archived/process/historical-record.md',
+      'docs/active-record.md',
       `https://github.com/${unavailableRepository}`,
-    )).toEqual([])
-    expect(findUnavailableRepositoryReferences(
-      '.agents/notes/implemented/process/active-record.md',
-      `https://github.com/${unavailableRepository}`,
-    )).toEqual([{ file: '.agents/notes/implemented/process/active-record.md', line: 1 }])
+    )).toEqual([{ file: 'docs/active-record.md', line: 1 }])
   })
 })

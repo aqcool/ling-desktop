@@ -1,23 +1,4 @@
 {
-  "benchmarks/agent-continuation/synthetic-history.bench.ts": {
-    "6091eac7ab52f8a82ca63dc6f1b7c81f782b8dd63ecd7a194a687cc231875c1e": 1,
-    "c69e95a5b5ce3b2f9339de0ca6ba94af894a50d1231ef49d30d3a2f73951add1": 3
-  },
-  "benchmarks/agent-continuation/workload.ts": {
-    "6091eac7ab52f8a82ca63dc6f1b7c81f782b8dd63ecd7a194a687cc231875c1e": 1
-  },
-  "benchmarks/long-session-browser/synthetic-history.ts": {
-    "6091eac7ab52f8a82ca63dc6f1b7c81f782b8dd63ecd7a194a687cc231875c1e": 1
-  },
-  "benchmarks/rightbar-drag-browser/synthetic-history.ts": {
-    "6091eac7ab52f8a82ca63dc6f1b7c81f782b8dd63ecd7a194a687cc231875c1e": 1
-  },
-  "benchmarks/session-open/session-open.worker.ts": {
-    "32689516fb2dbb4fd88effd84b3683a135049da45fd913a1e9eec3f0c93f40f7": 1
-  },
-  "benchmarks/tool-history-browser/synthetic-history.ts": {
-    "6091eac7ab52f8a82ca63dc6f1b7c81f782b8dd63ecd7a194a687cc231875c1e": 1
-  },
   "packages/api/session-controller/src/agent.ts": {
     "5011cc2b44d3bcab11ed2a23fcedf5bde65cff1bc99d22a17cf6ad9813b328fe": 1
   },

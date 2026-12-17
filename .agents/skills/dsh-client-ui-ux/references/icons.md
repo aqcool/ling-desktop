@@ -6,9 +6,9 @@ Apply within the [UI development loop](../SKILL.md#required-review-loop), in the
 
 Search the library and comparable UI for the intended meaning and supported variants. Reuse the shared component; do not copy its SVG into a feature or create a near-duplicate. Size, color and placement mismatches belong to the variant or consumer layout, not a new drawing.
 
-Draw only when existing artwork cannot express the meaning or the user requests a distinct design. Before drawing, explain the closest alternatives and the unmet meaning or requested design difference. New glyphs require designer approval before landing; requested drafts can be prepared locally. Do not redraw a shared glyph to fix one consumer.
+Prefer a shared icon with the intended meaning. Draw a new one for a distinctive design or a meaning that existing artwork cannot convey. Keep changes specific to the affected consumer.
 
-The [primitives icon contract](../../../../packages/client/ui-primitives/README.md#controls-and-icons) and icon source own available variants, stroke scaling and menu sizes; [official artwork](../../dsh-official-plugin-artwork/SKILL.md) owns package artwork.
+Consult the [primitives icon contract](../../../../packages/client/ui-primitives/README.md#controls-and-icons) and icon source for available variants, stroke scaling and menu sizes.
 
 ## System style
 

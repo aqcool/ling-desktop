@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { runCommandWithTimeout } from './benchmark-npm-resolution.ts'
+import { runCommandWithTimeout } from './npm-resolution.ts'
 import {
   collectDependencies, createNpmResolutionEnvironment,
   deduplicateDependencies, renderDependencyCatalog,

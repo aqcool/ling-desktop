@@ -110,10 +110,10 @@ describe('verify-css-selectors', () => {
     expect(() => checkStylesheet('packages/client/x/src/bad.module.css', ':global(')).toThrow(/bad\.module\.css/u)
   })
 
-  it('scans repository stylesheets outside vendor', () => {
+  it('scans repository stylesheets outside vendor and backup', () => {
     const files = listStylesheets(root)
     expect(files).toContain('packages/client/ui-chat/src/client/chat/ChatView.module.css')
-    expect(files.every(file => file.endsWith('.css') && !file.startsWith('vendor/'))).toBe(true)
+    expect(files.every(file => file.endsWith('.css') && !file.startsWith('vendor/') && !file.startsWith('backup/'))).toBe(true)
   })
 
   it('serializes attribute operators, values and case flags so recorded selectors stay exact', () => {
@@ -183,6 +183,7 @@ describe('verify-css-selectors', () => {
     it.each([
       [[], /file-to-defects/u],
       [{ 'a.ts': { 'global-universal': { '*': 1 } } }, /invalid baseline file/u],
+      [{ 'backup/a.css': { 'global-universal': { '*': 1 } } }, /invalid baseline file/u],
       [{ 'vendor/a.css': { 'global-universal': { '*': 1 } } }, /invalid baseline file/u],
       [{ '../a.css': { 'global-universal': { '*': 1 } } }, /invalid baseline file/u],
       [{ 'a.css': {} }, /invalid baseline file/u],

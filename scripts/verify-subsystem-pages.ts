@@ -120,7 +120,7 @@ export function auditSubsystemPages(
   return { groups: groups.size, linked, exempt, violations }
 }
 
-/** Run the repository audit as a standalone doc-sync gate. */
+/** Run the repository audit as a standalone documentation check. */
 function main(): void {
   const audit = auditSubsystemPages()
   if (audit.violations.length > 0) {

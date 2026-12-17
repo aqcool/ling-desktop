@@ -101,12 +101,12 @@ export const PROCESS_STARTERS: ReadonlySet<string> = new Set([
 /** Words after which the next word names the program to run. */
 const RUNNERS: ReadonlySet<string> = new Set(['exec', 'npx', 'pnpx', 'bunx', 'dlx', 'node', 'tsx'])
 
-/** YAML keys whose values are shell command text in GitHub workflows, Lefthook, and GitLab CI. */
-const COMMAND_KEYS: ReadonlySet<string> = new Set(['run', 'script', 'before_script', 'after_script'])
+/** YAML keys whose values are shell command text in GitHub workflows and Lefthook. */
+const COMMAND_KEYS: ReadonlySet<string> = new Set(['run', 'script'])
 
 const CODE_FILE = /\.(?:[cm]?[jt]s|[jt]sx)$/
 const SHELL_FILE = /(?:\.(?:sh|ps1|cmd|bat)|(?:^|\/)Makefile)$/
-const YAML_COMMAND_FILE = /^(?:\.github\/.+\.ya?ml|lefthook\.yml|\.gitlab-ci\.yml)$/
+const YAML_COMMAND_FILE = /^(?:\.github\/.+\.ya?ml|lefthook\.yml)$/
 
 /** One compiler invocation that bypasses the compiler entry. */
 export interface CompilerCallViolation {
@@ -234,7 +234,7 @@ export function shellViolations(file: string, text: string): CompilerCallViolati
 }
 
 /**
- * Check the command blocks of a GitHub workflow or action, Lefthook configuration, or GitLab CI file.
+ * Check the command blocks of GitHub workflows, GitHub actions and Lefthook configurations.
  * @param file - Repository-relative path.
  * @param text - YAML document.
  * @returns One violation per invocation in a command block that starts a compiler directly or runs the entry
@@ -306,12 +306,13 @@ function workspaceManifests(repositoryRoot: string): string[] {
 /**
  * Scan one repository for compiler invocations outside the compiler entry.
  * @param repositoryRoot - Root containing `pnpm-workspace.yaml`.
- * @param files - Repository-relative paths of the files under version control or awaiting it, in POSIX separators.
+ * @param paths - Repository-relative paths of the files under version control or awaiting it, in POSIX separators.
  * @returns Every violation, in scan order.
  * @throws If the scan would cover no workspace manifest, no CI command file, or no source naming a compiler,
  *   or if it does not recognize the compiler commands that the entry names.
  */
-export function scanRepository(repositoryRoot: string, files: readonly string[]): CompilerCallViolation[] {
+export function scanRepository(repositoryRoot: string, paths: readonly string[]): CompilerCallViolation[] {
+  const files = paths.filter(file => !file.startsWith('backup/'))
   const read = (file: string): string => readFileSync(resolve(repositoryRoot, file), 'utf8')
   const manifests = workspaceManifests(repositoryRoot)
   const commandFiles = files.filter(file => YAML_COMMAND_FILE.test(file))

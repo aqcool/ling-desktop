@@ -177,7 +177,7 @@ export function runtimeCommand(target: RuntimeTarget, operation: RuntimeOperatio
   const args = installerArguments(target, operation)
   if (target.platform !== 'win32') return ['sh', '-c', POSIX_NODE_INSTALLER, 'dsh-node-installer', ...args].map(shellQuote).join(' ')
   // The command carries the installer deflated: in plain text it exceeds the cmd.exe line once encoded for -EncodedCommand.
-  // Deflating per command keeps module evaluation free of zlib, which browser-worker deployments of this module lack.
+  // Deflating per command keeps module evaluation free of zlib.
   const installer = deflateRawSync(WINDOWS_NODE_INSTALLER, { level: 9 }).toString('base64')
   const command = powershellCommand(`$a = @(${args.map(powershellLiteral).join(', ')})
 $z = [IO.Compression.DeflateStream]::new([IO.MemoryStream]::new([Convert]::FromBase64String('${installer}')), [IO.Compression.CompressionMode]::Decompress)

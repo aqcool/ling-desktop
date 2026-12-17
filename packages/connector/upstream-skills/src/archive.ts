@@ -37,7 +37,6 @@ export async function readArchive(archive: Readable, selection: UpstreamSkillSel
     failure ??= error
     archive.destroy(failure)
   }
-  // Loaded at the first download: the experimental Web preview's browser worker cannot evaluate node-tar, and the Service loads there.
   const { t: list } = await import('tar')
   const parser = list({
     strict: true,

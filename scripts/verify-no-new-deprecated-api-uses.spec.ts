@@ -21,7 +21,7 @@ const compilerConfig = `${JSON.stringify({
     noEmit: true,
     types: [],
   },
-  include: ['packages/**/*.ts', 'apps/**/*.ts', 'scripts/**/*.ts', 'website/**/*.ts'],
+  include: ['packages/**/*.ts', 'apps/**/*.ts', 'scripts/**/*.ts'],
 }, null, 2)}\n`
 
 const apiSource = `export interface Legacy {

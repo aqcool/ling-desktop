@@ -994,7 +994,7 @@ describe('real Loader composition', () => {
   })
 
   it('cancels a resource body when a socketless carrier aborts mid-response', { timeout: 60_000 }, async () => {
-    // The Web Worker tunnel feeds synthesized exchanges to the request listener.
+    // The socketless carrier feeds synthesized exchanges to the request listener.
     // Its abort marks the response ended before emitting close, and a write after
     // abort returns false without a later drain.
     const loaded = await loadComposition()

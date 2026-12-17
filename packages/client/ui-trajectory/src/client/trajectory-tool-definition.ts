@@ -24,8 +24,7 @@ interface ToolState {
 }
 
 /**
- * Root and nested dispatch calls, mutated in place
- * ([rationale](../../../../../.agents/notes/archived/bug-fix/2026-11-27-ptc-dispatch-fold-quadratic.md)).
+ * Root and nested dispatch calls, mutated in place.
  * Published Tool call blocks carry their own arrays and never alias this tree.
  */
 interface DispatchTree {

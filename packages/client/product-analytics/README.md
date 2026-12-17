@@ -27,7 +27,7 @@ The renderer and Electron subscribe to the Host policy through the existing auth
 
 The Host sets `attributes.client_type` to `web` or `desktop` on every product event according to the running profile. Use this field to group events when an export omits OTel resource attributes.
 
-Web uses the `deepseek-harness-web` resource and the running dsh version. Shared interactions cover message submission, model and preset changes, Session forks, navigation and plugin management. Events keep their existing business fields, which can include Session and message IDs, model names and plugin names. On Web, `app_version` is the dsh runtime version. The environment and device record describe the machine running dsh, which may differ from the browser device. Web Worker previews without a launcher version mount neither analytics nor its exporter.
+Web uses the `deepseek-harness-web` resource and the running dsh version. Shared interactions cover message submission, model and preset changes, Session forks, navigation and plugin management. Events keep their existing business fields, which can include Session and message IDs, model names and plugin names. On Web, `app_version` is the dsh runtime version. The environment and device record describe the machine running dsh, which may differ from the browser device.
 
 ### Common fields
 

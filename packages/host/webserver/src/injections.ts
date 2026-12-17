@@ -3,7 +3,7 @@
  * HTML instead of raw `tapIndex` string transforms. Rows are pure
  * JSON-serializable data because one table feeds two renderers: the served
  * form renders rows into the index.html text ({@link renderIndexInjections}),
- * and a static worker deployment ships the same rows over its boot payload
+ * and the boot payload can carry the same rows
  * for a page-side interpreter. Anything not expressible as a row stays on
  * `tapIndex`, which runs after row rendering.
  */
@@ -19,11 +19,10 @@ export type IndexInjection =
   | { kind: 'script'; placement: IndexInjectionPlacement; text: string }
   /**
    * External classic script, executed in table order: a parser-blocking tag
-   * when served, an awaited fetch-and-execute in the worker form (whose
-   * loader resolves worker-only references such as `plugins/...`).
+   * when served, an awaited script load in the page-side interpreter.
    */
   | { kind: 'script-src'; placement: IndexInjectionPlacement; src: string }
-  /** Advisory preload for an external classic script; static workers may ignore it. */
+  /** Advisory preload for an external classic script; static pages may ignore it. */
   | { kind: 'script-preload'; src: string }
   /** A `<style>` element in the head. `text` must not contain `</style`, which would close the element early. */
   | { kind: 'style'; text: string }

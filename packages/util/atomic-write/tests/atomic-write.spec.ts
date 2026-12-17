@@ -371,7 +371,6 @@ describe('withFileLock', () => {
   })
 
   it('keeps its own lock when the runtime cannot probe itself', async () => {
-    // The browser Worker's process shim reports its own PID as absent.
     probeExited([process.pid])
     const dir = await scratch()
     const target = join(dir, 'document')

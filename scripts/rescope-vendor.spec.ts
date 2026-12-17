@@ -38,7 +38,8 @@ it('lists the complete eligible corpus when tracked paths exceed one MiB', () =>
 })
 
 describe('rescope file selection', () => {
-  it('excludes generated lockfiles and pairing records', () => {
+  it('excludes backups, generated lockfiles and pairing records', () => {
+    expect(isRescopeExcluded('backup/package.json')).toBe(true)
     expect(isRescopeExcluded('pnpm-lock.yaml')).toBe(true)
     expect(isRescopeExcluded('docs/architecture.i18n.yaml')).toBe(true)
   })

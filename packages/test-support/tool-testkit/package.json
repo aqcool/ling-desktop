@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-ai/dsh-tool-testkit",
-  "description": "Tool definition and execution fixtures for tests and benchmarks",
+  "description": "Tool definition and execution fixtures for tests",
   "version": "0.3.0-rc.3",
   "publishConfig": {
     "access": "public"

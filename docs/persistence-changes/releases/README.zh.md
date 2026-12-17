@@ -85,7 +85,7 @@ description: "浏览全部已捕获 DSH alpha/RC tag 之间的 Session 持久化
 
 ```sh
 pnpm run verify-persistence-releases
-pnpm run doc-sync
+pnpm run test:docs
 ```
 
 标记区间内的索引、清单单元格和结构变化事实由快照生成。默认校验会拒绝陈旧事实。运行 `pnpm run verify-persistence-releases --write` 可在全部机器数据校验通过后刷新这些区间和配对记录；人工概述、源码证据、机器声明和 schema 文件保持不变。

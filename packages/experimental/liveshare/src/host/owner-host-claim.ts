@@ -8,14 +8,11 @@
  * state: the holder restores, registers, and mutates the shares, and every other host reads them
  * without publishing anything.
  *
- * The rules follow the session write lease
- * ([Agent Note](../../../../../.agents/notes/implemented/feature/2026-08-31-cross-process-session-write-lease.md)):
+ * The rules follow the session write lease:
  * ownership has no expiry, the arbiter outlives a holder's failure, and contention is a typed answer
  * rather than a crash. Two properties differ because this directory is not session data: the claim is
  * advisory and gates Relay registrations rather than file writes, and a record naming this process is
- * reclaimed, because every host in one process shares the same owner state. The
- * [archived owner state note](../../../../../.agents/notes/archived/feature/2026-11-11-liveshare-owner-state-host-claim.md)
- * records why a recorded claim beats kernel arbitration.
+ * reclaimed, because every host in one process shares the same owner state.
  *
  * The claim is created exclusively (`wx`), so at most one creator wins on a local filesystem. A
  * holder is live while its recorded pid is; a record left by a process that is gone is reclaimed by

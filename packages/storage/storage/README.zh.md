@@ -95,11 +95,10 @@ kind: "package-reference"
 <a id="further-exploration"></a>
 ## 进一步探索
 
-当枢纽视角不够用时阅读以下页面：子系统参考是权威约定，Agent Note 记录了家族设计与延期工作。
+当枢纽视角不够用时阅读以下页面：子系统参考是权威约定。
 
 - [存储子系统](../../../docs/subsystems/storage.zh.md)——后端约定、领域语义、变更事件与生成的 API。
 - [存储包映射](../README.zh.md)——家族的各包及其在仓库中的位置。
-- [领域 KV 存储 Agent Note](../../../.agents/notes/implemented/architecture/2026-07-24-domain-kv-storage-and-workspace.zh.md)——后端路由、领域语义和会话存储的职责划分。
 
 -----
 
@@ -127,7 +126,7 @@ kind: "package-reference"
 
 这些限制定义了枢纽不能做什么。它们是当前包约束，不是任务积压。
 
-- **`kv` 是唯一的数据形状**——后端只实现一个分面；会话持久化服务负责会话事件日志（[Agent Note](../../../.agents/notes/implemented/architecture/2026-07-24-domain-kv-storage-and-workspace.zh.md)）。
+- **`kv` 是唯一的数据形状**——后端只实现一个分面；会话持久化服务负责会话事件日志。
 - **数据形式按需解析**——在领域插件挂载前读取 `ctx.storage.domain` 会抛出 `form-not-mounted`；组装会按相应顺序排列插件，而不是静默推迟。
 
 <a id="dev-note"></a>

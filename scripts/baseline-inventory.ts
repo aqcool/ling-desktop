@@ -19,7 +19,7 @@ import { resolve } from 'node:path'
 import ts from 'typescript'
 
 /** Source areas every inventory gate must find, so a narrowed scan cannot pass silently. */
-const AREAS = ['packages/', 'apps/', 'scripts/', 'website/'] as const
+const AREAS = ['packages/', 'apps/', 'scripts/'] as const
 
 /** Source extensions an inventory gate scans, including tests and configuration files. */
 const SOURCE_EXTENSIONS = /\.(?:[cm]?[jt]s|[jt]sx)$/u
@@ -54,12 +54,12 @@ export interface InventoryGate<T extends InventoryFinding> {
 /**
  * Whether a repository path belongs to an inventory gate's corpus.
  * @param file - repository-relative path with forward slashes.
- * @returns `true` for first-party source outside vendored code and frozen archived notes.
+ * @returns `true` for first-party source outside backups and vendored code.
  */
 export function isInventorySource(file: string): boolean {
   return SOURCE_EXTENSIONS.test(file)
+    && !file.startsWith('backup/')
     && !file.startsWith('vendor/')
-    && !file.startsWith('.agents/notes/archived/')
 }
 
 /**

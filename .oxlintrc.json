@@ -12,6 +12,7 @@
     "builtin": true
   },
   "ignorePatterns": [
+    "backup/**",
     "**/lib/**",
     "**/node_modules/**",
     "**/.sessions/**",
@@ -22,7 +23,6 @@
     "**/oxlint-contract-*", // Flat probes use real TypeScript project include paths.
     "packages/typert/generator/tests/fixtures/type-model/**", // tsgolint rejects this fixture's preserved project shapes before rules run.
     "scripts/fixtures/client-package-consumer/**", // Resolves the Client packages only in the temporary install of verify-client-package-consumer-types, which type-checks it.
-    "website/.generated/**",
     "vendor/**", // Vendored source keeps upstream style and idioms.
     "packages/experimental/claude-code-mods/examples/*/{hooks,tests,types}/**", // Claude Code's published example mods and their tests keep the upstream style; see the headers.
     "native/**", // The imported landlock-run subtree has its own gates; see native/README.md.
@@ -40,8 +40,7 @@
         "apps/*/src/**/*.{ts,tsx}",
         "apps/*/tests/**/*.{ts,tsx}",
         "examples/**/*.{ts,tsx}",
-        "scripts/**/*.{ts,tsx}",
-        "website/**/*.{ts,tsx}"
+        "scripts/**/*.{ts,tsx}"
       ],
       "rules": {
         "no-var": "error",
@@ -155,8 +154,7 @@
         "packages/*/*/src/**/*.{ts,tsx}",
         "apps/*/src/**/*.{ts,tsx}",
         "examples/**/*.{ts,tsx}",
-        "scripts/**/*.{ts,tsx}",
-        "website/**/*.{ts,tsx}"
+        "scripts/**/*.{ts,tsx}"
       ],
       "rules": {
         "typescript/no-non-null-assertion": "error",
@@ -254,8 +252,7 @@
         "packages/**/*.{ts,tsx}",
         "apps/**/*.{ts,tsx}",
         "examples/**/*.{ts,tsx}",
-        "scripts/**/*.{ts,tsx}",
-        "website/**/*.{ts,tsx}"
+        "scripts/**/*.{ts,tsx}"
       ],
       "rules": {
         "sonarjs/duplicates-in-character-class": "error",
@@ -276,8 +273,7 @@
         "packages/**/*.{ts,tsx}",
         "apps/**/*.{ts,tsx}",
         "examples/**/*.{ts,tsx}",
-        "scripts/**/*.{ts,tsx}",
-        "website/**/*.{ts,tsx}"
+        "scripts/**/*.{ts,tsx}"
       ],
       "rules": {
         "@stylistic/indent": [
@@ -391,21 +387,6 @@
       "rules": {
         "@stylistic/quotes": "off"
       }
-    },
-    {
-      "files": [
-        "packages/experimental/webworker-runtime/src/node/**/*.ts",
-        "packages/experimental/webworker-runtime/src/storage/memory.ts",
-        "packages/experimental/webworker-runtime/src/module-system/module-loader.ts",
-        "packages/experimental/webworker-runtime/src/transport/synthetic-http.ts"
-      ],
-      "rules": {
-        "typescript/require-await": "off", // Async faces Node and Cordis define (fs promises, the module seam) reject rather than throw; the VFS beneath them never awaits.
-        "typescript/no-extraneous-class": "off" // Node constructs these (`new Script()`, `new Worker()`), so a stub that refuses must still be a class.
-      },
-      "plugins": [
-        "typescript"
-      ]
     },
     {
       // React performance rules govern shipped component code; test doubles create their props freely.

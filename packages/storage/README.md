@@ -35,7 +35,7 @@ The storage group keeps non-session application data across restarts, including 
 ## Related documentation
 
 - [Storage subsystem](../../docs/subsystems/storage.md) — the authoritative contract: the backend contract, domain declaration, change events, and generated API.
-- [domain KV storage Agent Note](../../.agents/notes/implemented/architecture/2026-07-24-domain-kv-storage-and-workspace.md) — domain routing, Workspace identity and the conditions for sharing storage with Session logs.
+- [Storage](../../docs/subsystems/storage.md)
 - [Workspace subsystem](../../docs/subsystems/workspace.md) — the first consumer of the domain data form.
 
 -----
@@ -46,6 +46,6 @@ The storage group keeps non-session application data across restarts, including 
 <details>
 <summary>Working context for maintainers — click to expand</summary>
 
-Removing a Workspace registration preserves its Session logs. [Deleting stored Sessions](../../.agents/notes/proposed/architecture/2026-07-24-session-deletion.md) remains a separate proposal.
+Removing a Workspace registration preserves its Session logs. Deleting stored Sessions remains a separate proposal.
 
 </details>

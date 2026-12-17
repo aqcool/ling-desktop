@@ -68,8 +68,7 @@ export default class FrameForwarding extends TypertRemoteService implements Fram
    */
   constructor(ctx: Context, readonly config: Config) {
     super(ctx, 'frameForwarding')
-    // Physical memory is read only when a forwarder opens its first channel, so a Host that never loads the receiver,
-    // such as the browser worker deployment, never reads it. A budget above physical memory is reduced with a warning.
+    // Physical memory is read lazily when the first channel opens.
     const maxBytes = (): number => {
       const physicalMemory = totalmem()
       const bytes = windowBudget(config.maxBytes, physicalMemory)

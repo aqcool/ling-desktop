@@ -85,7 +85,7 @@ All 26 snapshots passed canonical-graph, root-digest, and reachable-type-digest 
 
 ```sh
 pnpm run verify-persistence-releases
-pnpm run doc-sync
+pnpm run test:docs
 ```
 
 The marker-delimited index, inventory cells, and structural-change facts are generated from the snapshots. Default verification rejects stale facts. Run `pnpm run verify-persistence-releases --write` to refresh those regions and pairing records after validating all machine data; authored summaries, source evidence, machine declarations, and schema files are preserved.

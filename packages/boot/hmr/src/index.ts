@@ -315,14 +315,14 @@ class Hmr extends Service {
   }
 
   /**
-   * The cached ES module job for a URL. The packed worker loader exposes no Node module cache; native Node
+   * The cached ES module job for a URL. Native Node
    * retains this cache even when asynchronous module hooks run in a separate thread.
    */
   private esmJob(url: string): ModuleJob | undefined {
     return this.hasEsmCache() ? this.internal.loadCache.get(url) : undefined
   }
 
-  /** Whether this thread keeps a Node ES module cache; the packed worker loader keeps none. */
+  /** Whether this thread keeps a Node ES module cache. */
   private hasEsmCache(): boolean {
     const cache: unknown = Reflect.get(this.internal, 'loadCache')
     return cache !== undefined
@@ -1064,7 +1064,7 @@ async function linkedJobs(job: ModuleJob): Promise<ModuleJob[]> {
   return Array.from(linked)
 }
 
-/** The Node-compatible CommonJS cache; the packed worker implements require without exposing this cache. */
+/** The Node-compatible CommonJS cache when exposed by the loader. */
 function commonJsCache(): NodeJS.Dict<NodeJS.Module> {
   // Node's type declares the cache present for every `require`.
   const cache: unknown = Reflect.get(createRequire(import.meta.url), 'cache')
@@ -1094,7 +1094,7 @@ function mappedDirectories(resolution: RuntimeResolution | undefined): Set<strin
 }
 
 /**
- * The JavaScript and native real paths of an existing path. A packed worker's file system has no native realpath.
+ * The JavaScript and native real paths of an existing path.
  * @param path Existing path.
  * @returns The distinct spellings.
  */

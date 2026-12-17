@@ -127,7 +127,7 @@ const NON_SOURCE_DIRECTORIES = new Set([
 
 /** Glob traversal exclusions corresponding to the non-source path predicate. */
 export const TRANSLATION_SCOPE_GLOB_EXCLUDES = [
-  '.agents/notes/archived/**',
+  'backup/**',
   '**/node_modules/**',
   '**/lib/**',
   '**/.pnpm-store/**',
@@ -144,7 +144,6 @@ export const TRANSLATION_SCOPE_GLOB_EXCLUDES = [
   'apps/web/dist/**',
   'apps/cli/docs/**',
   '.artifacts/**',
-  'python/sdk-runtime/src/deepseek_harness_runtime/runtime/**',
   'vendor/**',
 ]
 
@@ -154,19 +153,16 @@ function isTranslationSourceExcluded(file: string): boolean {
   return segments.some(segment => NON_SOURCE_DIRECTORIES.has(segment)
       || segment.startsWith('.doc-typecheck-')
     || segment.startsWith('.node-next-types-'))
+    || file.startsWith('backup/')
     || file.startsWith('apps/web/dist/')
     || file.startsWith('apps/cli/docs/')
-    || file.startsWith('python/sdk-runtime/src/deepseek_harness_runtime/runtime/')
 }
 
 /** Whether one discovered Markdown or sidecar path belongs to the bilingual source corpus. */
 export function isTranslationScopeFile(file: string): boolean {
-  return !file.startsWith('.agents/notes/archived/')
-    && !isTranslationSourceExcluded(file) && (README_ARTIFACT.test(file)
+  return !isTranslationSourceExcluded(file) && (README_ARTIFACT.test(file)
     || ROOT_PAIRED_DOCUMENT_ARTIFACT.test(file)
-    || file.startsWith('.agents/notes/')
-    || file.startsWith('docs/')
-    || file.startsWith('python/'))
+    || file.startsWith('docs/'))
 }
 
 /** Read the manifest exclusion list or fail before enforcement starts. */
@@ -230,8 +226,6 @@ export function pairAnchorOfArgument(argument: string): string {
 
 /** A parsed `verify-translation-pairing` invocation. */
 export interface TranslationPairingCliRequest {
-  /** Content plane read by the check. Writes and corpus checks use the working tree. */
-  input: 'worktree' | 'index'
   mode: 'check' | 'list' | 'write'
   /** `corpus` runs discovery over the whole tree; `pairs` touches only the named anchors. */
   scope: 'corpus' | 'pairs'
@@ -254,28 +248,24 @@ export interface TranslationPairingCliRequest {
 export function parseTranslationPairingCliArgs(argv: string[]): TranslationPairingCliRequest {
   const flags = argv.filter(argument => argument.startsWith('--'))
   const anchors = [...new Set(argv.filter(argument => !argument.startsWith('--')).map(pairAnchorOfArgument))].sort()
-  const unknown = flags.filter(flag => !['--list', '--write', '--all', '--cached'].includes(flag))
+  const unknown = flags.filter(flag => !['--list', '--write', '--all'].includes(flag))
   if (unknown.length > 0) throw new Error(`unknown flag(s): ${unknown.join(', ')}`)
   const listMode = flags.includes('--list')
   const writeMode = flags.includes('--write')
   const allMode = flags.includes('--all')
-  const cachedMode = flags.includes('--cached')
-  if (listMode && (writeMode || allMode || cachedMode || anchors.length > 0)) {
+  if (listMode && (writeMode || allMode || anchors.length > 0)) {
     throw new Error('--list reports the whole corpus and takes no other flags or paths')
   }
   if (allMode && !writeMode) throw new Error('--all only applies to --write')
-  if (cachedMode && writeMode) throw new Error('--cached is a read-only index check and cannot be combined with --write')
-  if (cachedMode && anchors.length === 0) throw new Error('--cached requires the staged pair paths to check')
   if (writeMode) {
     if (anchors.length > 0 && allMode) throw new Error('--write takes either pair paths or --all, not both')
     if (anchors.length === 0 && !allMode) {
       throw new Error('--write requires the pair(s) you confirmed (any file of a pair), or --all to re-record every complete pair; recording pairs you did not review blesses unconfirmed content')
     }
-    return { input: 'worktree', mode: 'write', scope: allMode ? 'corpus' : 'pairs', anchors }
+    return { mode: 'write', scope: allMode ? 'corpus' : 'pairs', anchors }
   }
-  if (listMode) return { input: 'worktree', mode: 'list', scope: 'corpus', anchors: [] }
+  if (listMode) return { mode: 'list', scope: 'corpus', anchors: [] }
   return {
-    input: cachedMode ? 'index' : 'worktree',
     mode: 'check',
     scope: anchors.length > 0 ? 'pairs' : 'corpus',
     anchors,

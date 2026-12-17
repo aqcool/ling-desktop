@@ -125,4 +125,4 @@ claude mcp add-json dsh_cua "{\"type\":\"stdio\",\"command\":\"cmd\",\"args\":[\
 
 - [自动电脑操作](./computer-use.zh.md)：在 DSH 中开启与使用自动电脑操作，以及 macOS 权限和源码构建说明。
 - [自动电脑操作子系统](../../subsystems/computer-use.zh.md)：后端注册、事件与共享能力说明。
-- [自动电脑操作 MCP 服务器](../../../packages/computer-use/cua-mcp/README.zh.md)：Codex 配置、Python 运行时用法与服务器细节。
+- [自动电脑操作 MCP 服务器](../../../packages/computer-use/cua-mcp/README.zh.md)：Codex 配置与服务器细节。

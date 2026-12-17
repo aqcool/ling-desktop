@@ -64,7 +64,7 @@ The schema definitions and index inside comment markers are generated. After adv
 ```sh
 pnpm run verify-persistence-formats --write
 pnpm run verify-persistence-formats
-pnpm run doc-sync
+pnpm run test:docs
 ```
 
 `--write` validates the machine data before updating generated Markdown and pairing records. It preserves authored explanations, machine declarations, and schemas. Default verification also rejects stale pairing records; the standard documentation checks validate translations and local links. Current catalog freshness remains owned by `verify-persistence-catalog`.

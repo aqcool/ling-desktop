@@ -5,7 +5,6 @@ import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { describeVersions, mismatchedVersions, readVersions, releasedManifests, runVersionCheck, versionsSynchronized } from './verify-version-sync.ts'
 
-/** Path of the command the pre-merge check spawns. */
 const script = join(import.meta.dirname, 'verify-version-sync.ts')
 
 /**

@@ -19,7 +19,7 @@
  *   which makes changes inside the anchor's subtree invalidate the anchor's descendants.
  *
  * {@link FRAMEWORK_STYLESHEETS} hold document-wide base styles; only `has-outside-subject` applies
- * to them. The corpus is every tracked or non-ignored `.css` file outside `vendor/`; CSS Modules
+ * to them. The corpus is every tracked or non-ignored `.css` file outside `backup/` and `vendor/`; CSS Modules
  * `:global()`/`:local()` wrappers are transparent. Styles embedded in TypeScript strings are out of
  * scope. A rule that must keep a rejected selector states why in a comment that ends on the line
  * directly above the rule and starts with `css-selector-gate:`; an exception comment that no
@@ -39,6 +39,10 @@ import { transform, type Selector, type SelectorComponent } from 'lightningcss'
 
 const GATE = 'verify-css-selectors'
 const root = resolve(import.meta.dirname, '..')
+
+function isStylesheet(file: string): boolean {
+  return file.endsWith('.css') && !file.startsWith('backup/') && !file.startsWith('vendor/')
+}
 
 /** Comment prefix that records why a rule keeps a rejected selector. */
 export const EXCEPTION_PREFIX = 'css-selector-gate:'
@@ -328,7 +332,7 @@ export function checkStylesheet(file: string, source: string): CssSelectorFindin
 /**
  * List the stylesheets the gate scans.
  * @param repoRoot - repository root containing the Git index.
- * @returns sorted repository-relative `.css` paths outside `vendor/`.
+ * @returns sorted repository-relative `.css` paths outside `backup/` and `vendor/`.
  * @throws when discovery finds no Client stylesheet or an eligible path is a symlink.
  */
 export function listStylesheets(repoRoot: string): string[] {
@@ -336,7 +340,7 @@ export function listStylesheets(repoRoot: string): string[] {
     cwd: repoRoot,
     encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024,
-  }).split('\0').map(file => file.replaceAll('\\', '/')).filter(file => file.endsWith('.css') && !file.startsWith('vendor/')))].sort()
+  }).split('\0').map(file => file.replaceAll('\\', '/')).filter(isStylesheet))].sort()
   const present = files.filter((file) => {
     const stat = lstatSync(resolve(repoRoot, file), { throwIfNoEntry: false })
     if (stat?.isSymbolicLink()) throw new Error(`${GATE}: stylesheet symlink is unsupported: ${file}`)
@@ -387,7 +391,7 @@ export function parseBaseline(value: unknown): CssSelectorBaseline {
   if (!isRecord(value)) throw new Error(`${GATE}: ${BASELINE_PATH} must be a file-to-defects object`)
   const baseline: CssSelectorBaseline = {}
   for (const [file, defects] of Object.entries(value)) {
-    if (!file.endsWith('.css') || file.startsWith('vendor/') || file.startsWith('/') || file.includes('\\')
+    if (!isStylesheet(file) || file.startsWith('/') || file.includes('\\')
       || file.split('/').includes('..') || !isRecord(defects) || Object.keys(defects).length === 0) {
       throw new Error(`${GATE}: invalid baseline file: ${file}`)
     }

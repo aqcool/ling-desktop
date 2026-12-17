@@ -1,119 +1,44 @@
 ---
 name: dsh-client-ui-ux
-description: "Design and review DSH user-visible UI: alignment, spacing, icons, visual foundation, geometry and interaction. Use before UI changes in client, experimental and app packages; verify affected rendered results before handoff."
+description: 设计、实现或评审 LING 桌面端与 Web 共用的界面，检查真实应用中的交互、无障碍、国际化和平台适配。
 ---
 
-# DeepSeek Harness UI development
-
-Use this skill as the entry point for UI design and review. It owns the workflow, visual foundation, geometry and interaction guidance; alignment, spacing and icon details live in its references below. Load only the references relevant to the task; examples explain judgment, not coverage.
+# LING 界面开发
 
 <a id="required-review-loop"></a>
-## UI change workflow
+## 工作流程
 
-Use applicable design rules for UI changes, including visible loading, error, disabled, expanded and focus states. Choose effort by impact and regression risk; ordinary development does not require a full design audit.
+先明确用户要完成的操作和本次视觉目标。桌面与浏览器共用 [Web 入口](../../../apps/web/src/main.ts)，在[界面装配](../../../packages/bundle/web-app/cordis.patch.yml)中找到负责的插件、状态来源和交互。局部调整尽量复用组件，设计改版按用户确认的方向更新对应层级。
 
-| Change | Required inspection | Additional records |
-|---|---|---|
-| Local copy, icon reuse, color or spacing | Inspect the actual page, affected neighbors and relevant states; run applicable tests. Apply the minimum checks below. | Briefly report results and material gaps. No separate plan, axis drawing, scene inventory, source snapshot or screenshot report is required by default. |
-| Page layout, shared components or global styles | Identify affected relationships and consumers; inspect distinct affected layout, content and state variants in assembled pages. Reuse evidence only for justified equivalents. | Briefly state scope. Preserve the starting version and comparable images when requested or needed to explain broad changes or assess regression risk. |
-| Explicit comprehensive review | Cover the agreed regions and relevant states; distinguish inspected results, defects and uninspected scope. | Use the [review cookbook](../../../docs/cookbook/reviewing-ui-design.md) for coverage records, findings and supporting evidence. A comparison request alone does not require a product-wide audit. |
+<a id="minimum-checks-for-affected-ui"></a>
+### 实际界面验证
 
-### Minimum checks for affected UI
+- 在真实页面完成主要操作，覆盖相关的空状态、加载、成功、失败和重试。检查窗口缩放、长文本、中英文、明暗主题以及焦点顺序。
+- 键盘可完成操作，图标按钮有可访问名称。弹窗关闭后恢复焦点，滚动、切换工作区和窗口变化保留应有的草稿、选中项和滚动位置。
+- 修改共享组件时复核不同页面的使用场景。涉及标题栏、拖拽、快捷键、原生菜单或系统窗口控件时，用 Electron 验证。报告未验证的平台或状态。
 
-These checks apply even to small changes; optional documentation does not make inspection optional. Open the actual page and inspect the changed element with its directly affected neighbors, rather than judging CSS or an isolated component alone.
+<a id="select-the-rule-owners"></a>
+## 相关实现
 
-- **Color or opacity:** inspect light and dark themes, including affected foreground/background and state combinations.
-- **Layout, spacing, typography or sizing:** inspect a constrained container and long or wrapping content; check both sides of a changed breakpoint, alignment, clipping and access to actions.
-- **Interaction:** exercise the changed path and affected focus, disabled, loading, error, expanded and overlapping states. Check only states the change can affect, not every possible combination.
-- **Shared components or global styles:** trace affected consumers and inspect distinct assembled layouts and states; one isolated example cannot establish coverage.
+- [客户端规则](../../../packages/client/AGENTS.md)说明插件、依赖、响应式状态和本地化的归属。[共用组件](../../../packages/client/ui-primitives/README.md)提供可复用的控件。
+- 按需查阅[间距](references/spacing.md)、[对齐](references/alignment.md)、[图标](references/icons.md)与[窄窗口和触摸交互](../dsh-responsive-ui/SKILL.md)。错误提示说明失败影响和可恢复操作，参照[错误处理](../dsh-error-handling/SKILL.md#localized-actionable-visible-reports)。
 
-If a required scene is unavailable, state what was not checked, why and how it can be verified; a labeled production-component fixture can provide partial evidence, not an actual-page pass. Do not claim verification complete while required checks remain missing. Run the original applicable tests; source inspection and passing tests alone do not establish the rendered result.
+<a id="visual-foundation"></a>
+## 视觉与主题
 
-Read unchanged owners once; consult examples for uncertain judgments. Inspect relevant states and actual usage sizes, not a fixed screenshot count or every width × theme × state combination. Batch related edits and reuse a current application instance and valid evidence. Documentation-only changes and refactors with evidence of unchanged rendering need no new UI captures; state that basis.
+配色、字体、间距和圆角遵从本次 LING 设计目标。跨页面共用的值放在主题层，局部样式留在组件的 CSS Modules。改动全局令牌前查清消费者，保留文字对比度、清晰的焦点和禁用状态。现有样式见 [Web 样式](../../../docs/web-styling.md)。
 
-When a before/after comparison is needed, preserve the actual starting implementation, including uncommitted work, and use comparable capture conditions. Never recreate a missing before image and present it as an original. Protect existing work regardless of whether extra evidence is needed.
+<a id="component-geometry"></a>
+## 组件布局
 
-Before handoff, review or push, check only new cumulative interactions, missing required checks and invalidated evidence; do not repeat completed verification at each stage. Report results and material gaps accurately. Do not claim full coverage or visual acceptance when required scenes or checks are missing.
+用 CSS 布局处理对齐、溢出和缩放。检查图标、文本基线、内外间距、点击范围及相邻轮廓。悬停、加载和选中状态变化时避免控件移位。对照[圆角参考](../../../docs/ui-radius.md)判断共享令牌的影响。
 
-These effort levels change only the additional design-review procedure. Existing [client test requirements](../../../packages/client/AGENTS.md), [GUI PR GIF requirements](../record-browser-gif/SKILL.md#every-gui-pull-request-includes-a-gif), and [designer/product approval](#design-review-escalation) still apply, including to local changes when their original triggers are met.
+<a id="maintain-one-owner-per-rule"></a>
+## 维护范围
 
-## Select the rule owners
+交互行为和无障碍语义由组件负责，布局由所在界面负责。按影响范围修改组件或主题，避免在各处复制同一规则。
 
-For layout changes, read the alignment and spacing references. Read the icon reference when selecting, drawing or reviewing artwork, or when adding, changing or reviewing icon buttons, icon-only actions or informational icons, including reuse without artwork changes. Other tasks use the relevant sections below. Do not load all references by default. Existing responsive and official-artwork skills retain their scopes; numeric scales stay with their implementation owners.
+<a id="design-review-escalation"></a>
+## 设计取舍
 
-| Decision needed before implementation | Section or reference |
-|---|---|
-| Shared axes, text starts, centering, tree indentation, complete icon boxes | [Alignment](references/alignment.md) |
-| Semantic groups, inner/outer gaps, repeated rhythm, section separation | [Spacing and grouping](references/spacing.md) |
-| Interface icon selection and artwork; icon buttons and icon-only actions, tooltips, informational hover content, accessible labels and focus | [Icons](references/icons.md) |
-| Color, typography and existing treatments | [Visual foundation](#visual-foundation); [Web styling](../../../docs/web-styling.md) owns tokens/materials |
-| Component geometry, nested contours and state fills | [Geometry decisions](#component-geometry); [radius standard](../../../docs/ui-radius.md) owns values and exceptions |
-| Feedback lifetime, loading, overlays, scrolling and platform clearance | [Interaction and feedback](#interaction-and-feedback); [error handling](../dsh-error-handling/SKILL.md) owns failure guarantees |
-| Responsive layout rules, mobile-specific interactions, and truncation/ellipsis rules for components like text and buttons | [Responsive UI](../dsh-responsive-ui/SKILL.md) |
-| Official plugin artwork and feature previews | [Official artwork](../dsh-official-plugin-artwork/SKILL.md) |
-| Copy, locale ownership and component semantics | [Prose standard](../dsh-prose-standard/SKILL.md), [locale ownership](../../../packages/client/AGENTS.md#styling-and-localization), [primitives catalog](../../../packages/client/ui-primitives/README.md#component-catalog) |
-| Density, information hierarchy, combined control states and component choice | [Principle reference](../../../docs/ui-design-review-cases.md#density) sections 3–6 |
-
-## Reuse before adding
-
-Extend existing components, containers and interactions when the capability fits. Register right-sidebar content through a slot in the existing sidebar; do not create a separate sidebar. Follow [icon reuse](references/icons.md#reuse-existing-icons-first). Before restructuring, read [client instructions](../../../packages/client/AGENTS.md) and [client defensive patterns](../../../docs/defensive-patterns/client-components.md) for component/state ownership and layering.
-
-## Visual foundation
-
-- Reuse tokens, values and complete treatments from the target page or nearest established sibling before adding literals; Plugins is the usual full-page reference.
-- Verify colors in light and dark themes; keep ink/background pairs readable, especially dimmed text.
-- Feature CSS you add or change uses **font weight ≤500**; emphasize with size or ink. ui-theme markdown typography tokens are the exception.
-- Use theme typography roles, then the page's scale, then a comparable page's size/spacing ratios. Do not invent a size for a single element. Peers share sizes; keep the scale small (13px is the established row/detail size).
-- Apply [alignment](references/alignment.md) and the [same-foreground rule](references/icons.md#placement-and-use) to icon/text relationships, including value chevrons and search prompts.
-
-## Component geometry
-
-Choose component role and size variant, then its container relationship. Compare height, radius, curve, inset and material together; equal radii alone do not establish coherence, and wrapping/expansion alone does not justify larger radii. [Radius standards](../../../docs/ui-radius.md#radius-scale) own values and exceptions.
-
-- **Inset:** coordinate inner/outer curves and inset. Radius subtraction is exact for concentric circular arcs; for superellipses, subtraction is only a nominal sizing rule, so inspect diagonal whitespace as well as side gaps.
-- **Flush or adjoining:** the enclosure owns exposed corners; internal joins stay square. Hover fills and pseudo-elements follow that contour without clipping menus or focus.
-- **Independent child card/group:** use its own role/size tier, not the dialog radius or subtraction of all parent padding.
-- **Circles/capsules:** preserve shape, including avatar container and image, using the theme's round-curve exception; ordinary controls use the shared curve.
-
-Keep fills, strokes and overlays geometrically stable across hover, pressed, selected, loading and disabled states. Reuse [card/elevation materials](../../../docs/ui-radius.md#settings-cards): shadows already include neutral hairlines; retain semantic state-colored borders without doubling neutral edges.
-
-Compare related controls, including small selection controls, at actual size in affected themes/states and relevant long-label/narrow layouts. Static checks reject unsupported declarations; rendered comparison judges fit. Consult [geometry cases](../../../docs/ui-design-review-cases.md#geometry) when needed. Apply to scoped changes, not bulk restyling.
-
-## Interaction and feedback
-
-### Feedback surfaces
-
-Follow [error handling](../dsh-error-handling/SKILL.md#localized-actionable-visible-reports). Choose feedback by message lifetime:
-
-- Transient success/failure uses the app-wide Toast, with state and rendering in a host that survives the reporting panel/tab, such as a `shell.overlay` entry. A deletion may close its source panel; a Toast owned by that panel would disappear with it. Do not toast pending states.
-- Failed operations retain visible data; failed deletion keeps the row.
-- Surface-owned failures use in-place notices: query failure with Retry or field validation. Keep a compact notice beside populated content; only empty panels center a full error state.
-- Use short plain-language errors, preferably one sentence, without internal jargon except necessary diagnostic codes. Chinese notices of at most two sentences omit the trailing 句号（。）. Reserve space or overlay notices so neighbors do not shift.
-
-### Loading states
-
-Lists use skeletons; other page-level loads center a bare spinner. Keep one loading treatment per page/component, including concurrent regions. Add loading text only when context requires it.
-
-### Overlays and menus
-
-Before merge, verify every menu, popover and tooltip closes on outside click (and Escape when focusable), fits the viewport with an edge margin, and escapes ancestor clipping, containing blocks and neighbor coverage, using a portal to body when needed. Flip only into a side that fits; never oscillate when neither fits.
-
-Use shared scrollbar styles and a small inset; bars must stay inside containers without being clipped by rounded corners or edges.
-
-### Platform window adaptation
-
-New headers/pages account for macOS and Windows chrome. Menu, Modal and overlay primitives consume `--dsh-frame-top-clearance`; fix local macOS insets with scoped `[data-platform='darwin']` overrides and stylesheet assertions, not global-variable changes. Review the total clearance + page inset.
-
-## Check the rules together
-
-Inspect the composition, then affected internal/cross-group relationships, distant peers and expanded content. Match both endpoints of axes; compare complete icon boxes before optical adjustments. Preserve popup/focus visibility, field feedback, narrow-layout actions and drafts. Check affected theme materials/platform backdrops. Full-interface claims cover all regions; fixtures/crops establish only what they render.
-
-## Maintain one owner per rule
-
-Update the owning section or reference within this skill; do not expose its design specialties as separate skills. Keep examples in the [case reference](../../../docs/ui-design-review-cases.md); AGENTS and PR workflows link here instead of duplicating rules.
-
-Rule changes state applicability, decisions, exceptions and observable verification; update a distinguishing case and remove superseded statements elsewhere. Declare migration versus future-edit scope without implying existing UI conforms. Automate only mechanically decidable checks. Local review tools consume repository rules and retain source/rule revisions rather than maintaining another standards copy.
-
-## Design review escalation
-
-- A PR with extensive UI changes, or any clearly user-perceivable change to UI or interaction, must get a designer or product review. When no approver holds that role, suggest requesting one from the design/product reviewers (roster as of 2026-09: yx zhang, yifffan, zhangziya, gaokaige; update this list here when membership changes).
+当改动会改变已有操作、丢失内容或引入平台差异时，用实际页面说明影响。涉及尚未确定的产品取舍时先向用户说明选项。

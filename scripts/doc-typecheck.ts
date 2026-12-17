@@ -14,7 +14,6 @@ import ts from 'typescript'
 import { builtDeclarationPath, isFrozenUpgradeGuidePath } from './doc-typecheck-paths.ts'
 import { markdownFences } from './markdown.ts'
 import { partitionPairedMarkdownDerivatives } from './paired-markdown-derivatives.ts'
-import { isArchivedAgentNotePath } from './repo-files.ts'
 import { implementationArgs, resolveCommandCompiler } from './typescript-compiler.ts'
 import type { TypeScriptCompiler } from './typescript-compiler.ts'
 
@@ -240,14 +239,14 @@ export function compileBlocks(blocks: Block[], declarations: 'built' | TypeScrip
 
 /** Check the repository's eligible Markdown fences and report their compilation status. */
 function main(): void {
-  const markdownGlobs = ['README.md', '.agents/notes/**/*.md', 'docs/**/*.md', 'packages/*/*.md', 'packages/*/*/*.md']
+  const markdownGlobs = ['README.md', 'docs/**/*.md', 'packages/*/*.md', 'packages/*/*/*.md']
 
   const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }
   const files: string[] = []
   for (const pattern of markdownGlobs) {
     for (const match of globSync(pattern, { cwd: root })) {
       const file = match.replaceAll('\\', '/')
-      if (!isArchivedAgentNotePath(file) && !isFrozenUpgradeGuidePath(file, version)) files.push(resolve(root, file))
+      if (!isFrozenUpgradeGuidePath(file, version)) files.push(resolve(root, file))
     }
   }
   files.sort()

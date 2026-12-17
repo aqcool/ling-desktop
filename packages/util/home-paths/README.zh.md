@@ -52,7 +52,7 @@ const models = dshPath({ category: 'cache', dshHome: '~/other-dsh' }, 'my-plugin
 
 主目录下的新文件使用 `dshPath(category, ...segments)`，并把负责方的目录名作为第一个路径段传入，该目录名通常是去掉 `@deepseek-ai/dsh-` 前缀的包名。`config` 用于用户为配置 harness 而编写的文件；`data` 用于丢失后会导致用户工作成果、登录信息或已安装软件丢失的记录；`state` 用于日志、索引、id，以及 harness 丢失后不会导致用户工作成果丢失的其他记录；`cache` 用于 harness 可以重新构建或重新下载的内容，`backup` 用于备份压缩包，用户可以随时删除，不影响 harness 运行。Loader `!!js` 配置表达式也可以使用同一个函数，例如 `root: !!js dshPath('data', 'my-plugin')`。`dshPath` 返回绝对路径，不会创建目录。
 
-现有条目保留当前位置：`sessions/`、`profiles/`、`skills/`、`AGENTS.md`、`.env` 和 `.credentials.yaml` 等约定的顶层条目保留在顶层，其他每个现有路径所属的类别由 [home 路径类别提案](../../../.agents/notes/proposed/architecture/2026-11-04-dsh-home-path-categories.zh.md)列出。
+现有条目保留当前位置：`sessions/`、`profiles/`、`skills/`、`AGENTS.md`、`.env` 和 `.credentials.yaml` 等约定的顶层条目保留在顶层，其他每个现有路径所属的类别由 home 路径类别提案列出。
 
 ### 解析共享 agents 根目录
 

@@ -515,9 +515,9 @@ const VENDORED_LIBRARY = /^@deepseek-ai\\/(?:(?:cosmokit|schemastery)(?:\\/|$)|c
  */
 export function isRescopeExcluded(file: string): boolean {
   if (file === 'scripts/rescope-vendor.ts') return true // the mapping itself
-  if (file.startsWith('.agents/notes/')) return true // notes record what was true when written
+  if (file.startsWith('backup/')) return true
   // Recorded model payloads quote documentation verbatim, so they must mirror the
-  // sources on disk — including the notes this rescope leaves alone.
+  // sources on disk.
   if (file.startsWith('scripts/snapshots/')) return true
   // The mapping documents state both names on purpose.
   if (file === 'docs/rescope.md' || file === 'docs/rescope.zh.md') return true

@@ -80,8 +80,7 @@ export const inject: string[] = []
 /**
  * Physical carrier selected when the Connection service is installed. The
  * served web app omits it and gets HTTP + WebSocket; a shell that owns a
- * different transport (the worker preview's postMessage tunnel) provides both
- * halves instead of forking this plugin.
+ * different transport provides both halves.
  */
 export interface ClientTransportHooks {
   /**
@@ -96,20 +95,18 @@ export interface ClientTransportHooks {
   openStream?: RpcStreamOpen
   /**
    * Bundle transport for the module system, present when the carrier also owns
-   * bundle bytes (the worker tunnel). Absent in the served web app, whose
+   * bundle bytes. Absent in the served web app, whose
    * bundles load over HTTP.
    */
   loadBundle?(url: string): Promise<void>
   /**
    * Package-asset resolver for the module system, present when the page cannot
-   * request `plugins/<package>/assets/<path>` itself (the worker tunnel): it
+   * request `plugins/<package>/assets/<path>` itself: it
    * maps each reference to a URL the page can load. Absent in the served web app.
    */
   resolveAsset?(reference: string): string
   /**
-   * The transport owner declares the page owns the Host outright: the Host
-   * runs inside a worker this page spawned, so no other party can reach it and
-   * the loopback stand-in for "the owner's own machine" is vacuous.
+   * The transport owner declares that the page owns the Host.
    * `ctx.connection.isLoopback` then reports the privileged surface reachable
    * regardless of the page authority. Only a shell that assembles its own
    * transport can set this; served pages never carry the global at all.

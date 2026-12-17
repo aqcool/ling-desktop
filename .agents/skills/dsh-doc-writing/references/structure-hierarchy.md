@@ -16,18 +16,18 @@ Each page gives a newcomer a short front door before it exposes operational or i
 
 ## Page order
 
-Use this order for authored human-facing pages when the format owner permits it. Generated artifacts may generate the same entry sections, while Agent Notes and postmortems retain their repository-defined skeletons.
+Use this order for authored human-facing pages when the format owner permits it. Generated artifacts may generate the same entry sections, while postmortems retain their repository-defined skeletons.
 
 1. YAML metadata.
 2. H1 title.
 3. Language switcher for a bilingual page.
-4. `## Summary`: three to five explanatory sentences stating what the reader can do or observe, why a reader would care, the main operating model, and the most important boundary. English package README Summaries stay within the gate-owned 100-word limit.
+4. `## Summary`: three to five explanatory sentences stating what the reader can do or observe, why a reader would care, the main operating model, and the most important boundary.
 5. `## Table of Contents`: links to the page's H2 sections; keep it navigational rather than descriptive.
 6. Stable content, ordered from user-facing use to developer-facing design and operational detail.
 7. Optional `## Further Exploration` for newcomer-oriented links to adjacent subjects.
 8. Final `## Dev Note` for non-authoritative active working context.
 
-Do not force a Summary/Table of Contents wrapper around tiny machine-owned files, generated fragments, or formats whose executed parser defines another header. State the exception in the format owner rather than creating invalid output. The package README gate requires `Model Experience` and `Known Limitations and Deferred Work` as the final two H2 sections: place `Further Exploration` before them and end with a final `### Dev Note` inside the limitations H2.
+Do not force a Summary/Table of Contents wrapper around tiny machine-owned files, generated fragments, or formats whose executed parser defines another header. State the exception in the format owner rather than creating invalid output.
 
 ## Section progression
 
@@ -62,7 +62,7 @@ docs/
   subsystems/
 ```
 
-Treat this as a target map, not permission for an opportunistic mass move. Move one coherent topic at a time, repair every inbound link and website mapping atomically, preserve public routes or aliases, and keep `subsystems/` flat because its pages are logically parallel.
+Treat this as a target map, not permission for an opportunistic mass move. Move one coherent topic at a time, repair every inbound link and CLI manifest entry atomically, and keep `subsystems/` flat because its pages are logically parallel.
 
 `docs/scratch/` contains tracked, expiring discussion that must survive a handoff. Each scratch page names its owner, creation date, expiry, and promotion target. Local disposable notes remain ignored and uncommitted.
 
@@ -80,7 +80,7 @@ Use this optional section for a newcomer who finished the page and wants adjacen
 
 End authored pages with Dev Note, but keep it explicitly non-authoritative. Active hypotheses, compatibility concerns, rough alternatives, progress pointers, and unresolved questions may live there; stable behavior, required limitations, and accepted rationale belong in their ordinary owners.
 
-Dev Note may mirror or link task progress but must not become a second writable queue. When work closes, promote durable conclusions, move reusable rationale to an Agent Note, keep incident chronology in a postmortem, and delete resolved chatter. Git history preserves old iterations.
+Dev Note may mirror or link task progress but must not become a second writable queue. When work closes, keep durable conclusions in the relevant documentation, keep incident chronology in a postmortem, and delete resolved chatter. Git history preserves old iterations.
 
 ## Dev Note
 

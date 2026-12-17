@@ -12,7 +12,7 @@ import {
   type NpmLockPackage,
   type NpmPackageLock,
   type RegistryIndex,
-} from './benchmark-npm-resolution.ts'
+} from './npm-resolution.ts'
 
 const DSH_PACKAGE = '@deepseek-ai/dsh'
 const CORDIS_PACKAGE = '@deepseek-ai/cordis'

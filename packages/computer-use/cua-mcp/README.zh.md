@@ -30,14 +30,6 @@ kind: "package-bundle"
 
 `dsh --profile cua-mcp` 就是 stdio 命令，源码检出在 `pnpm run build` 之后通过 `pnpm dsh` 运行它。`cua-mcp` 是随附 profile：首次启动时按模板在 Harness home（`$DSH_HOME`，默认 `~/.dsh`）下创建它，只含本组合包这一层。组合包是 `dsh` 安装的运行时依赖，因此不涉及 pnpm、registry 或网络。home 中已有的 `cua-mcp` profile 按原样加载。不要把组合包加进组合了 `dsh-base` 的 profile：两套组合声明同样的行 id，插件页也因此隐藏本组合包。
 
-Python runtime wheel 自带同一份安装：把它的可执行程序用作 stdio 命令，并使用 harness 以 `DSH_HOME` 传入的 home：
-
-```python
-from deepseek_harness_runtime import resolve_bundled_launch_args
-
-command = [*resolve_bundled_launch_args(), "--profile", "cua-mcp"]  # the MCP stdio command
-```
-
 ### 接入客户端
 
 `dsh --profile cua-mcp` 就是 stdio 命令，`--help` 打印它自己的帮助。客户端配置项以绝对路径指向安装的 `dsh` 可执行程序，传入 `--profile cua-mcp`，在服务器应使用非默认 Harness home 时设置 `DSH_HOME`，用 `DSH_CUA_CONSENT` 设置授权模式，并在程序应工作于默认工作区之外的目录时设置 `DSH_CUA_WORKSPACE`；源码检出在 `pnpm run build` 之后以 `node` 为命令、`<checkout>/apps/cli/lib/bin.js` 为首个参数。Codex 在 `~/.codex/config.toml` 中加入：

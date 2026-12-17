@@ -25,7 +25,7 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-直接启动该 profile，或在 SDK 客户端中选择它：Python `HarnessConfig` 写 `profile="sdk-preset"`，TypeScript 客户端选项写 `profile: 'sdk-preset'`。传输、模型选择、凭据、权限模式和 Session 存储都沿用 [SDK 应用](../sdk-app/README.zh.md)。
+直接启动该 profile，或在 SDK 客户端中选择它：TypeScript 客户端选项写 `profile: 'sdk-preset'`。传输、模型选择、凭据、权限模式和 Session 存储都沿用 [SDK 应用](../sdk-app/README.zh.md)。
 
 ```sh
 export DSH_HOME=/absolute/path/to/example-dsh-home
@@ -90,7 +90,7 @@ bundle 只能列出自己包内的 patch 文件，所以 `presets/` 下的文件
 - [SDK 应用 bundle](../sdk-app/README.zh.md)——本 bundle 之下的 JSON-RPC 应用层，以及在宿主上组合单个 Agent 的 `sdk` profile。
 - [Web 应用 bundle](../web-app/README.zh.md)——preset 声明的归属方。
 - [Agent preset registry](../../preset/agent-preset-registry/README.zh.md)——preset 选择、修订版本和 Session 记录。
-- [宿主平面归属说明](../../../.agents/notes/implemented/architecture/2026-08-10-host-plane-ownership-after-presets.zh.md)——哪些配置项留在宿主平面。
+- [Profile 管理](../../../docs/subsystems/boot.zh.md)
 
 -----
 

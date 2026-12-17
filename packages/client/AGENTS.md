@@ -26,7 +26,7 @@ The `/client` entrypoint of a UI plugin package is its public browser API, not a
 
 [Web Client architecture](../../docs/subsystems/web-client.md#layers-and-ownership) and [shared-layer isolation](../../docs/defensive-patterns/client-components.md#each-shared-layer-keeps-its-own-isolation-level) define the data-object, render-machinery, and presentation layers. Non-negotiables across them:
 
-- **`rpcId` is strictly bidirectional:** the initiator mints, the responder echoes, and minting stays in `client/connection` ([Typert RPC note](../../.agents/notes/implemented/architecture/2026-08-02-typert-remote-method-calls.md)).
+- **`rpcId` is strictly bidirectional:** the initiator mints, the responder echoes, and minting stays in `client/connection` (Typert RPC note).
 - **Notifier publication discipline:** `notifyNow` is only for direct echoes of a user gesture; structural updates use microtask-batched `markDirty`. Live Assistant chunks publish through the Session event feed only and never mark the Session snapshot dirty (`../api/session-controller/src/client/sessions/notifier.ts`).
 - **The web layer is pure presentation:** nothing purely visual enters the session log. Tool cards derive from raw call/result events and persisted result metadata, falling back to the generic form on unknown or malformed data.
 
@@ -38,7 +38,7 @@ Npm sections describe installation and development relationships; each build fac
 2. **Coverage scope:** every `packages/client/` package and any package elsewhere declaring `dsh.client` (including `packages/experimental/`) is covered. All Host entries are scanned, including non-browser entries built outside `src/client/` (Workers, child processes); a `./client` export alone does not select this policy.
 3. **Browser and type edges are `devDependencies` only:** workspace/third-party Client imports, type-only imports, module augmentations, TypeScript project references, `dsh.client.inject`, and metadata-only peers stay in `devDependencies`.
 4. **Host value imports require classified exports:** a Host-entry workspace value import belongs in `dependencies` only when listed in `safeHostDependencyExports`; shared-identity/stateful exports appear in `peerRequiredHostExports` and stay in matching `peerDependencies` and `devDependencies`.
-5. **Only Host runtime libraries belong in `dependencies`:** browser-only third-party code stays in `devDependencies` (whether inlined into `lib/client.js` or merged by Vite for static libraries, whose stylesheets travel in `__$dsh_client_module_manifest`). Distributed browser code remains subject to license disclosure ([reference](../../.agents/notes/implemented/process/2026-08-26-published-dependency-faces.md)).
+5. **Only Host runtime libraries belong in `dependencies`:** browser-only third-party code stays in `devDependencies` (whether inlined into `lib/client.js` or merged by Vite for static libraries, whose stylesheets travel in `__$dsh_client_module_manifest`). Distributed browser code remains subject to license disclosure (reference).
 6. **Independent externality per face:** dynamic browser halves use the baseline plus `dsh.client.external`; statically linked faces externalize every bare specifier; Node faces externalize production `dependencies` ([`tsdown.client.ts`](tsdown.client.ts)).
 7. **Closed published payload:** `files` covers every relative runtime import and emitted asset (checked by `publint`).
 8. **Root-only React types:** `@types/react` and `@types/react-dom` belong only in root `package.json` `devDependencies` (package-local pnpm links slow JSX checking); packages still declare `react` and `react-dom` when imported.
@@ -81,7 +81,7 @@ One UI feature = one plugin package (`src/client/` browser half). Multi-domain p
 
 ## Styling and localization
 
-Follow [docs/web-styling.md](../../docs/web-styling.md) (shared `--dsw-*` tokens in `ui-theme/src/styles/`, CSS Modules + `clsx`, no literal colors/component libraries/Tailwind, English code comments), [dsh-client-ui-ux](../../.agents/skills/dsh-client-ui-ux/SKILL.md), and [dsh-responsive-ui](../../.agents/skills/dsh-responsive-ui/SKILL.md). Menus (including custom listboxes, except the listed schedule containers) use `Menu` or `MenuSurface` preserving shared transparency and blur ([component rules](../../docs/web-styling.md#component-rules)).
+按 [LING 界面规范](../../.agents/skills/dsh-client-ui-ux/SKILL.md)和[响应式规则](../../.agents/skills/dsh-responsive-ui/SKILL.md)实现用户要求的界面。样式沿用[主题令牌与 CSS Modules](../../docs/web-styling.md)，优先复用共享控件。菜单使用 `Menu` 或 `MenuSurface`，验证焦点、快捷键与滚动行为。
 
 UI copy follows the root [locale-owned copy rule](../../AGENTS.md#conventions) (`verify-client-ui-i18n`): Cordis-free primitives require complete label props and own no fallback copy, user/model/wire data stays verbatim, and internal matching uses discriminants or stable ids rather than localized text.
 
@@ -99,13 +99,11 @@ The rule covers lists filtered in memory, including a Host search that supplies 
 
 ## Testing and local check ladder
 
-Follow [docs/testing.md](../../docs/testing.md). Component specs use a first-line `// @vitest-environment jsdom` pragma, render with realistic props or a driven fixture runtime, and assert user-visible behavior (not class names, hook internals, or render counts); unreachable defensive arms require `/* v8 ignore -- <reason> */`. Run the narrowest rung that covers your change:
+按[测试说明](../../docs/testing.md)选择覆盖改动的最小场景。验证用户可观察到的结果，记录实际执行的命令与限制。
 
-1. **Every GUI code change:** `pnpm run test:gui` (fast inner loop; no browser/server).
-2. **Changes affecting assembled browser or visible UI/conversation output:** also run `DSH_SNAPSHOT=replay pnpm run test:web` (`refresh` only after confirming intentional output changes; `record` with key to re-record).
-3. **Before a PR:** select narrow checks with [dsh-pre-push-checks](../../.agents/skills/dsh-pre-push-checks/SKILL.md).
-
-If `test:gui` is red on untouched code, neither silently fix nor ignore it — report it in your handoff.
+1. 修改组件时运行相关现有测试。需要覆盖多个界面包时用 `pnpm run test:gui`。
+2. 修改交互时先维护对应 E2E。验证完整浏览器界面或会话回放时用 `DSH_SNAPSHOT=replay pnpm run test:web`。确认变更符合预期后再刷新记录。
+3. 在实际页面复核相关操作、主题、语言和窗口尺寸。涉及 Electron 原生功能时使用桌面端。
 
 ## New plugin package checklist
 

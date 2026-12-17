@@ -5,13 +5,13 @@
     "typeAware": false
   },
   "ignorePatterns": [
+    "backup/**",
     "**/lib/**",
     "**/node_modules/**",
     "**/.sessions/**",
     ".claude/**",
     "**/.doc-typecheck-*/**",
     "**/.node-next-types-*/**",
-    "website/.generated/**",
     "vendor/**",
     "native/**",
     "**/*.js",

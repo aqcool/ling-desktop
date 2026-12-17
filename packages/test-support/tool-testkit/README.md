@@ -1,5 +1,5 @@
 ---
-description: "Define test tools and invoke tool pipelines or selected root registries in repository tests and benchmarks."
+description: "Define test tools and invoke tool pipelines or selected root registries in repository tests."
 kind: "package-library"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Use this package to define content-producing test tools and exercise tool execution without running an Agent turn. Tests and benchmarks import its helpers as a development dependency. Callers own the Cordis context, plugin composition, and teardown.
+Use this package to define content-producing test tools and exercise tool execution without running an Agent turn. Tests import its helpers as a development dependency. Callers own the Cordis context, plugin composition, and teardown.
 
 ## Table of Contents
 

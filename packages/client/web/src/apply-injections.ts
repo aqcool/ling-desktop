@@ -1,6 +1,6 @@
 /**
  * Page-side interpreter for the structured index injection table. The served
- * form renders the same rows into index.html text; a static worker page has
+ * form renders the same rows into index.html text; a static page has
  * no served HTML, so it executes the table directly. Rows execute strictly in
  * table order, so a global row lands before the scripts that read it.
  */

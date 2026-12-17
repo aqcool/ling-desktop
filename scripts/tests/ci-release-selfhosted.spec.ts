@@ -8,8 +8,6 @@ import { load } from 'js-yaml'
 import { describe, expect, it, onTestFinished } from 'vitest'
 
 const root = resolve(import.meta.dirname, '../..')
-const repository = 'deepseek-harness/deepseek-harness'
-const selfhosted = ['self-hosted', 'linux', 'x64', 'vm-backup']
 const hosted = 'ubuntu-24.04'
 
 interface Step {
@@ -60,62 +58,26 @@ function assertSharedPersistentStore(run: string | undefined): void {
   expect(run).toContain('store_path=$(PNPM_CONFIG_STORE_DIR="$store_root" pnpm store path --silent)')
 }
 
-const trustedPr = {
-  'vars.DSH_CI_FAILOVER_LINUX': 'selfhosted',
-  'github.repository': repository,
-  'github.actor': 'maintainer',
-  'github.event_name': 'pull_request',
-  'github.ref': 'refs/pull/42/merge',
-  'github.event.pull_request.head.repo.full_name': repository,
-  'github.event.pull_request.head.repo.fork': false,
-  'github.event.pull_request.user.login': 'contributor',
-}
-const trustedPush = {
-  'vars.DSH_CI_FAILOVER_LINUX': 'selfhosted',
-  'github.repository': repository,
-  'github.actor': 'maintainer',
-  'github.event_name': 'push',
-  'github.ref': 'refs/heads/master',
-}
-const fallbackCases: Array<[string, Record<string, string | boolean>]> = [
-  ['unset switch', { ...trustedPr, 'vars.DSH_CI_FAILOVER_LINUX': '' }],
-  ['hosted switch', { ...trustedPr, 'vars.DSH_CI_FAILOVER_LINUX': 'hosted' }],
-  ['unknown switch', { ...trustedPr, 'vars.DSH_CI_FAILOVER_LINUX': 'true' }],
-  ['fork PR', { ...trustedPr, 'github.event.pull_request.head.repo.full_name': 'outsider/fork', 'github.event.pull_request.head.repo.fork': true }],
-  ['different head repository', { ...trustedPr, 'github.event.pull_request.head.repo.full_name': 'outsider/repo' }],
-  ['fork flag', { ...trustedPr, 'github.event.pull_request.head.repo.fork': true }],
-  ['Dependabot author rerun by maintainer', { ...trustedPr, 'github.event.pull_request.user.login': 'dependabot[bot]' }],
-  ['Dependabot PR actor', { ...trustedPr, 'github.actor': 'dependabot[bot]' }],
-  ['Dependabot push actor', { ...trustedPush, 'github.actor': 'dependabot[bot]' }],
-  ['non-master push', { ...trustedPush, 'github.ref': 'refs/heads/topic' }],
-  ['tag push', { ...trustedPush, 'github.ref': 'refs/tags/dsh-v1.0.0' }],
-  ['push in another repository', { ...trustedPush, 'github.repository': 'outsider/fork' }],
-  ['dispatch on master', { ...trustedPush, 'github.event_name': 'workflow_dispatch' }],
-  ['dispatch on topic', { ...trustedPush, 'github.event_name': 'workflow_dispatch', 'github.ref': 'refs/heads/topic' }],
-  ['dispatch on tag', { ...trustedPush, 'github.event_name': 'workflow_dispatch', 'github.ref': 'refs/tags/dsh-v1.0.0' }],
-  ['pull_request_target', { ...trustedPr, 'github.event_name': 'pull_request_target' }],
-  ['missing PR payload', { ...trustedPush, 'github.event_name': 'pull_request' }],
-]
-
 for (const [file, jobIds] of [['release.yml', ['dependencies', 'pack']], ['release-vendor.yml', ['pack']]] as const) {
   describe(file, () => {
     const release = workflow(file)
     it('preserves the logical jobs, rehearsal events and read-only permission', () => {
       expect(Object.keys(release.jobs)).toEqual(jobIds)
-      expect(release.on).toEqual({ pull_request: null, push: { branches: ['master'] }, workflow_dispatch: null })
+      expect(release.on).toEqual({ workflow_dispatch: null })
       expect(release.permissions).toEqual({ contents: 'read' })
       expect(release.concurrency).toEqual({ group: '${{ github.workflow }}-${{ github.ref }}', 'cancel-in-progress': true })
     })
     for (const jobId of jobIds) {
       describe(jobId, () => {
         const job = release.jobs[jobId]!
-        it('routes trusted PRs and master pushes onto the existing Linux pool', () => {
-          expect(evaluate(job['runs-on'], trustedPr)).toEqual(selfhosted)
-          expect(evaluate(job['runs-on'], trustedPush)).toEqual(selfhosted)
-          expect(evaluate(job['runs-on'], { ...trustedPush, 'vars.DSH_CI_FAILOVER_LINUX': '' })).toBe(hosted)
-        })
-        it.each(fallbackCases)('keeps %s hosted', (_name, context) => {
-          expect(evaluate(job['runs-on'], context)).toBe(hosted)
+        it('uses a hosted runner for manual rehearsals', () => {
+          if (jobId === 'pack') {
+            expect(job['runs-on']).toBe(hosted)
+            return
+          }
+          expect(evaluate(job['runs-on'], {})).toBe(hosted)
+          expect(evaluate(job['runs-on'], { 'vars.DSH_CI_FAILOVER_LINUX': 'selfhosted' })).toBe(hosted)
+          expect(evaluate(job['runs-on'], { 'vars.DSH_CI_FAILOVER_LINUX': 'blacksmith' })).toBe('blacksmith-4vcpu-ubuntu-2404')
         })
         it('cleans stale checkout output and isolates setup before any pnpm invocation', () => {
           expect(job.steps[0]).toMatchObject({ uses: 'actions/checkout@v7.0.1', with: { clean: true, 'persist-credentials': false } })
@@ -164,9 +126,7 @@ for (const [file, jobIds] of [['release.yml', ['dependencies', 'pack']], ['relea
             const output = family === 'dsh' ? 'dist/npm' : 'dist/npm-vendor'
             expect(job.steps[0]?.with?.['fetch-depth']).toBe(0)
             expect(commands).toContain('pnpm run release:verify --family ' + family)
-            expect(commands).toContain(family === 'dsh'
-              ? "${{ github.event_name == 'pull_request' && 'pnpm run build:artifacts --profile official --stage-dsh-docs' || 'pnpm run build:official' }}"
-              : "${{ github.event_name == 'pull_request' && 'pnpm exec tsx scripts/compile-referenced-projects.ts host-libraries' || 'pnpm run build:lib:host' }}")
+            expect(commands).toContain(family === 'dsh' ? 'pnpm run build:official' : 'pnpm run build:lib:host')
             expect(commands).toContain('pnpm run release:pack --family ' + family + ' --out ' + output + ' --concurrency 8')
             expect(commands).toContain('pnpm run release:verify-packed-install --family ' + family + ' --from ' + output
               + (family === 'dsh' ? ' --from dist/npm-vendor --from dist/npm-landlock' : ''))
@@ -209,68 +169,6 @@ it('keeps DSH publication manual, selects the macOS and signed Windows helpers',
   expect(publish.jobs['pack']!.if).toBeUndefined()
   expect(publish.jobs['publish']!.needs).toBe('pack')
 })
-
-const companions = [
-  ['dispatch-python', 'publish-python', 'python-release.yml', ['-F', 'inputs[publish]=true']],
-  ['dispatch-docs', 'deploy-docs', 'docs-pages.yml', []],
-] as const
-
-it.each(companions)('runs %s independently when requested on a DSH tag', (jobId, input) => {
-  const publish = workflow('release-publish.yml')
-  const dispatch = publish.jobs[jobId]!
-  expect(publish.on['workflow_dispatch']).toMatchObject({ inputs: { [input]: { type: 'boolean', default: false } } })
-  expect(dispatch.needs).toBeUndefined()
-  expect(dispatch.permissions).toEqual({ actions: 'write' })
-  const ref = 'refs/tags/dsh-v0.2.3-alpha.4'
-  const defaults = { 'inputs.publish-python': false, 'inputs.deploy-docs': false }
-  expect(evaluate(dispatch.if!, { ...defaults, 'github.ref': ref })).toBe(false)
-  expect(evaluate(dispatch.if!, { ...defaults, 'github.ref': ref, [`inputs.${input}`]: true })).toBe(true)
-  const toggles = { 'inputs.publish-python': true, 'inputs.deploy-docs': true }
-  expect(evaluate(dispatch.if!, { ...toggles, 'github.ref': ref })).toBe(true)
-  expect(evaluate(dispatch.if!, { ...toggles, 'github.ref': ref, [`inputs.${input}`]: false })).toBe(false)
-  for (const otherRef of ['refs/heads/dsh-v0.2.3-alpha.4', 'refs/tags/python-v0.2.3-alpha.4']) {
-    expect(evaluate(dispatch.if!, { ...toggles, 'github.ref': otherRef, 'inputs.skip-tag-check': true })).toBe(false)
-  }
-})
-
-it.skipIf(process.platform === 'win32').each(companions)(
-  'records the run started by %s and reports a missing run link', (jobId, _input, workflowFile, inputs) => {
-    const step = workflow('release-publish.yml').jobs[jobId]!.steps[0]!
-    expect(step.env).toEqual({ GH_TOKEN: '${{ github.token }}' })
-    const dir = mkdtempSync(join(tmpdir(), 'dsh-dispatch-'))
-    onTestFinished(() => {
-      rmSync(dir, { recursive: true, force: true })
-    })
-    const summary = join(dir, 'summary')
-    const tag = 'dsh-v0.2.3-alpha.4'
-    const url = `https://github.com/${repository}/actions/runs/123`
-    const run = (mockUrl: string) => spawnSync('bash', ['-eo', 'pipefail', '-c', `
-      gh() {
-        printf '%s\\n' "$@" >&2
-        printf '%s' "$MOCK_RUN_URL"
-      }
-      ${step.run}
-    `], {
-      encoding: 'utf8',
-      env: { GITHUB_REPOSITORY: repository, GITHUB_REF_NAME: tag, GITHUB_STEP_SUMMARY: summary, MOCK_RUN_URL: mockUrl },
-    })
-    const success = run(url)
-    expect(success.error).toBeUndefined()
-    expect(success.status).toBe(0)
-    expect(success.stderr.trim().split('\n')).toEqual([
-      'api', '--method', 'POST', '-H', 'X-GitHub-Api-Version: 2026-03-10',
-      `repos/${repository}/actions/workflows/${workflowFile}/dispatches`,
-      '-f', `ref=${tag}`, ...inputs, '--jq', '.html_url // empty',
-    ])
-    const recorded = readFileSync(summary, 'utf8')
-    expect(recorded).toContain(`](${url}) for \`${tag}\``)
-    const missingRun = run('')
-    expect(missingRun.error).toBeUndefined()
-    expect(missingRun.status).toBe(1)
-    expect(missingRun.stdout).toContain('before dispatching again')
-    expect(readFileSync(summary, 'utf8')).toBe(recorded)
-  },
-)
 
 it.each([
   ['refs/tags/dsh-v0.2.1-rc.4', false, true],

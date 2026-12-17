@@ -3,8 +3,7 @@
  * environment into one {@link ProxyPolicy}, and answers which proxy
  * (if any) a given URL goes through.
  *
- * Nothing here imports `undici`, so the module stays loadable in the browser-worker runtime that
- * evaluates `dsh-web-fetch-http` without a Node transport.
+ * This module can load without `undici` or another Node transport.
  * @module @deepseek-ai/dsh-http-proxy/policy
  */
 

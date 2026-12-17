@@ -215,7 +215,7 @@ const COMBO_REVISION_PLACEHOLDER = '0'.repeat(HASH_REVISION_LENGTH)
 
 /** Source-map trailer emitted by tsdown at the end of every client bundle. */
 const SOURCE_MAP_TRAILER = /(?:\r?\n)?\/\/# sourceMappingURL=[^\r\n]*(?:\r?\n)?$/
-/** Debugger source name appended to page bundles in the WebWorker image. */
+/** Debugger source name appended to page bundles. */
 const SOURCE_URL_TRAILER = /(?:\r?\n)?\/\/# sourceURL=([^\r\n]+)(?:\r?\n)?$/
 
 /** Resolve `exports["./client"]` to a relative path, accepting the string and one-level conditional forms. */

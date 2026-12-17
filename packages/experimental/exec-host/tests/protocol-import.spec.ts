@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 
-// Hosts without V8 serialization, such as the browser preview worker, still import the registry; only runs need it.
+// Hosts without V8 serialization still import the registry; only runs need it.
 vi.mock('node:v8', () => ({
   serialize: () => { throw new Error('serialize called while importing') },
   deserialize: () => { throw new Error('deserialize called while importing') },

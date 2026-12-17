@@ -31,8 +31,7 @@ interface ToolState {
 }
 
 /**
- * Nested dispatch edges, keyed by parent then child call id and mutated in place
- * ([rationale](../../../../../../.agents/notes/archived/bug-fix/2026-11-27-ptc-dispatch-fold-quadratic.md)).
+ * Nested dispatch edges, keyed by parent then child call id and mutated in place.
  * Published Tool call blocks carry their own arrays and never alias this tree.
  */
 interface DispatchTree {

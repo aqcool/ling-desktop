@@ -3,8 +3,7 @@
  *
  * A module-scope `await` makes module evaluation asynchronous: every importer's
  * evaluation then waits on it, a rejection surfaces as a module-evaluation
- * failure instead of an error the module handles, and the module cannot be
- * lowered to the synchronous CommonJS wrapper the browser-worker image loads.
+ * failure instead of an error the module handles.
  * Package code does its asynchronous work inside a function it calls, such as an
  * explicit `main()` in a process entry, and handles that promise's failure.
  *

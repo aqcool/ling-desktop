@@ -1,11 +1,10 @@
 /** Regression tests for bilingual snapshots, corpus scope, and structure. */
 
-import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { gitIndexPaths, readGitIndexBlob } from './translation-pairing-git.ts'
 import { normalizeTranslationMarkdownLinkEdits } from './translation-links.ts'
 import {
   computeTranslationPairingRecord,
@@ -59,47 +58,6 @@ function fixtureSignature(
   )
 }
 
-describe('translation pairing index reads', () => {
-  it('reads staged bytes independently of the working tree', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-translation-pairing-index-'))
-    try {
-      execFileSync('git', ['init', '--quiet', root], {
-        env: { ...process.env, GIT_DEFAULT_HASH: 'sha1' },
-      })
-      execFileSync('git', ['-C', root, 'config', 'user.email', 'pairing@example.test'])
-      execFileSync('git', ['-C', root, 'config', 'user.name', 'Pairing Test'])
-      writeFileSync(join(root, 'owner.md'), 'staged')
-      execFileSync('git', ['-C', root, 'add', 'owner.md'])
-      writeFileSync(join(root, 'owner.md'), 'unstaged')
-
-      expect(readGitIndexBlob(root, 'owner.md')?.toString('utf8')).toBe('staged')
-      expect(readGitIndexBlob(root, 'absent.md')).toBeUndefined()
-    } finally {
-      rmSync(root, { recursive: true, force: true })
-    }
-  })
-
-  it('lists exact index files without treating a directory prefix as one entry', () => {
-    const root = mkdtempSync(join(tmpdir(), 'dsh-translation-pairing-index-'))
-    try {
-      execFileSync('git', ['init', '--quiet', root], {
-        env: { ...process.env, GIT_DEFAULT_HASH: 'sha1' },
-      })
-      mkdirSync(join(root, 'docs'), { recursive: true })
-      writeFileSync(join(root, 'docs/reference.md'), '# Reference\n')
-      writeFileSync(join(root, 'docs/reference.zh.md'), '# 参考\n')
-      execFileSync('git', ['-C', root, 'add', 'docs'])
-
-      expect(gitIndexPaths(root)).toEqual(new Set([
-        'docs/reference.md',
-        'docs/reference.zh.md',
-      ]))
-    } finally {
-      rmSync(root, { recursive: true, force: true })
-    }
-  })
-})
-
 describe('translation pairing manifest', () => {
   it('accepts an exclusions-only manifest', () => {
     const manifest = parseTranslationPairingManifest(JSON.stringify({
@@ -144,21 +102,21 @@ describe('translation pairing switchers', () => {
   })
 
   it('accepts only the canonical public URL for an absolute switcher', () => {
-    const targets = languageSwitcherTargets('python/sdk/README.zh.md')
-    const canonicalMarkdown = '# README\n\nEnglish | [中文](https://github.com/deepseek-ai/deepseek-harness/blob/master/python/sdk/README.zh.md)\n'
+    const targets = languageSwitcherTargets('packages/sdk/README.zh.md')
+    const canonicalMarkdown = '# README\n\nEnglish | [中文](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/sdk/README.zh.md)\n'
     const canonical = parseTranslationMarkdown(canonicalMarkdown)
     const wrongMarkdown = '# README\n\nEnglish | [中文](https://github.com/deepseek-ai/deepseek-harness/blob/master/other/README.zh.md)\n'
     const wrongPath = parseTranslationMarkdown(wrongMarkdown)
 
     expect(translationStructureSignature(canonical, targets, {
       repoRoot: process.cwd(),
-      sourcePath: 'python/sdk/README.md',
+      sourcePath: 'packages/sdk/README.md',
       isTranslationPairSource: fixturePairSource,
       markdown: canonicalMarkdown,
     }).links).toEqual([])
     expect(translationStructureSignature(wrongPath, targets, {
       repoRoot: process.cwd(),
-      sourcePath: 'python/sdk/README.md',
+      sourcePath: 'packages/sdk/README.md',
       isTranslationPairSource: fixturePairSource,
       markdown: wrongMarkdown,
     }).links).toEqual([
@@ -382,13 +340,10 @@ describe('translation scope discovery', () => {
     'SAFETY.i18n.yaml',
     'apps/cli/README.md',
     'future/subtree/readme.md',
+    'packages/backup/README.md',
     'packages/example/README.zh.md',
     'native/example/README.i18n.yaml',
-    '.agents/notes/proposed/feature.md',
     'docs/guide.md',
-    'python/guide.md',
-    'python/sdk-runtime/README.md',
-    'python/sdk-runtime/src/deepseek_harness_runtime/README.md',
   ])('includes %s', (file) => {
     expect(isTranslationScopeFile(file)).toBe(true)
   })
@@ -399,14 +354,14 @@ describe('translation scope discovery', () => {
     'packages/example/CONTRIBUTING.md',
     'packages/example/BRAND_GUIDELINES.md',
     'other/tutorial.md',
-    'website/reference.md',
+    'native/reference.md',
     'packages/example/README.txt',
+    'backup/README.md',
+    'backup/packages/old/README.zh.md',
     'vendor/example/README.md',
     'packages/example/node_modules/dependency/README.md',
     'packages/example/lib/README.md',
     'coverage/report/README.md',
-    'python/sdk-runtime/src/deepseek_harness_runtime/runtime/deepseek-harness-sdk-runtime-macos-arm64/README.md',
-    'python/sdk-runtime/src/deepseek_harness_runtime/runtime/node/README.md',
   ])('excludes non-source or non-README path %s', (file) => {
     expect(isTranslationScopeFile(file)).toBe(false)
   })
@@ -530,13 +485,11 @@ describe('pair CLI arguments', () => {
 
   it('scopes a check to named pairs and dedupes the three spellings', () => {
     expect(parseTranslationPairingCliArgs(['docs/foo.zh.md', 'docs/foo.i18n.yaml', 'docs/bar.md'])).toEqual({
-      input: 'worktree',
       mode: 'check',
       scope: 'pairs',
       anchors: ['docs/bar.md', 'docs/foo.md'],
     })
     expect(parseTranslationPairingCliArgs([])).toEqual({
-      input: 'worktree',
       mode: 'check',
       scope: 'corpus',
       anchors: [],
@@ -546,13 +499,11 @@ describe('pair CLI arguments', () => {
   it('requires --write to name confirmed pairs or opt into --all', () => {
     expect(() => parseTranslationPairingCliArgs(['--write'])).toThrow('requires the pair(s) you confirmed')
     expect(parseTranslationPairingCliArgs(['--write', 'docs/foo.md'])).toEqual({
-      input: 'worktree',
       mode: 'write',
       scope: 'pairs',
       anchors: ['docs/foo.md'],
     })
     expect(parseTranslationPairingCliArgs(['--write', '--all'])).toEqual({
-      input: 'worktree',
       mode: 'write',
       scope: 'corpus',
       anchors: [],
@@ -562,7 +513,6 @@ describe('pair CLI arguments', () => {
 
   it('keeps --list corpus-only and rejects unknown flags', () => {
     expect(parseTranslationPairingCliArgs(['--list'])).toEqual({
-      input: 'worktree',
       mode: 'list',
       scope: 'corpus',
       anchors: [],
@@ -570,17 +520,6 @@ describe('pair CLI arguments', () => {
     expect(() => parseTranslationPairingCliArgs(['--list', 'docs/foo.md'])).toThrow('takes no other flags or paths')
     expect(() => parseTranslationPairingCliArgs(['--all'])).toThrow('--all only applies to --write')
     expect(() => parseTranslationPairingCliArgs(['--frobnicate'])).toThrow('unknown flag(s): --frobnicate')
-  })
-
-  it('makes cached verification a named, read-only index check', () => {
-    expect(parseTranslationPairingCliArgs(['--cached', 'docs/foo.i18n.yaml'])).toEqual({
-      input: 'index',
-      mode: 'check',
-      scope: 'pairs',
-      anchors: ['docs/foo.md'],
-    })
-    expect(() => parseTranslationPairingCliArgs(['--cached'])).toThrow('requires the staged pair paths')
-    expect(() => parseTranslationPairingCliArgs(['--cached', '--write', 'docs/foo.md'])).toThrow('read-only')
   })
 })
 

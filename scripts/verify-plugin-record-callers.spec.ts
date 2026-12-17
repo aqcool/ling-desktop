@@ -182,6 +182,7 @@ describe('verify-plugin-record-callers', () => {
       [OWNER_FILE]: OWNER_SOURCE,
       'scripts/tool.mjs': 'export {}\n',
       'ignored/scratch.ts': 'export {}\n',
+      'backup/index.ts': 'export {}\n',
       'vendor/cordis/src/index.ts': 'export {}\n',
       'docs/page.md': '# Page\n',
       'packages/core/gone/src/index.ts': 'export {}\n',

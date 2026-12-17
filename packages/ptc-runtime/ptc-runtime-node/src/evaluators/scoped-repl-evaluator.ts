@@ -40,7 +40,7 @@ export function createScopedReplEvaluator(options: ScopedReplEvaluatorOptions): 
   const imports = options.importHandler || options.disableNodeApi
     ? new VmModuleImportLoader(context, options.importHandler, options.disableNodeApi)
     : undefined
-  // Loaded on use: bundles that never run scoped REPL programs, such as the browser worker image, carry no domain module.
+  // Loaded on use: bundles that never run scoped REPL programs carry no domain module.
   const programDomain = process.getBuiltinModule('node:domain').create()
   programDomain.on('error', (error: unknown) => { options.reportError(`Uncaught ${describeThrown(error)}`) })
   const scopes = new ScopedReplScopes({ strict: options.strict ?? true, onRedeclaration: reportRedeclarations })

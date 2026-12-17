@@ -64,7 +64,7 @@ pnpm run verify-persistence-formats --archive 3
 ```sh
 pnpm run verify-persistence-formats --write
 pnpm run verify-persistence-formats
-pnpm run doc-sync
+pnpm run test:docs
 ```
 
 `--write` 先验证机器数据，再更新生成的 Markdown 与配对记录。它保留人工说明、机器声明和 schema。默认验证也会拒绝过期的配对记录；标准文档检查验证翻译与本地链接。当前目录的新鲜度仍由 `verify-persistence-catalog` 负责。

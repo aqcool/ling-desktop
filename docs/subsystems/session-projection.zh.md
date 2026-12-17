@@ -2,7 +2,7 @@
 
 [English](session-projection.md) | 中文
 
-领域插件向[会话投影注册表](../../packages/session/session-projection/README.zh.md)注册同步状态转换和可选的客户端视图。Host 需要投影状态的读取方在激活时等待注册。`sessionData` 根据已提交的事件维护状态。会话控制器通过订阅基线和后续更新向客户端提供完整的视图值。[会话投影决策](../../.agents/notes/implemented/architecture/2026-07-27-session-projection-and-command-log.zh.md)说明为何由 Host 计算这些值。
+领域插件向[会话投影注册表](../../packages/session/session-projection/README.zh.md)注册同步状态转换和可选的客户端视图。Host 需要投影状态的读取方在激活时等待注册。`sessionData` 根据已提交的事件维护状态。会话控制器通过订阅基线和后续更新向客户端提供完整的视图值。会话投影决策说明为何由 Host 计算这些值。
 
 源码：[`packages/session/session-projection/src/index.ts`](../../packages/session/session-projection/src/index.ts)
 
@@ -293,7 +293,7 @@ type ProjectionKeySelection =
 
 ## Cordis API
 
-Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog` in doc-sync; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.zh.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
+Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnpm run verify-cordis-catalog`; regenerate with `pnpm run gen-cordis-catalog`) — the language sides differ only in locale-specific paired document paths. Signature blocks use a `ts cordis-catalog` fence and keep the original source JSDoc; dispatch modes are defined in the [primer](../cordis-primer.zh.md#dispatch-modes), and the framework-inherited `ctx` API lives in [cordis-api/inherited.md](../cordis-api/inherited.md).
 
 <a id="ctxsessionprojectioncache--sessionprojectioncache"></a>
 

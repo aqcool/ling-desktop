@@ -169,7 +169,7 @@ export function parseErrorMessage(half: 'code.host' | 'code.client', context: st
  * Parse one half's source without running it: the define-time precheck that
  * keeps unparseable code out of the registry, so a model fixes it and defines
  * again instead of discovering the failure at run time. `new Function` is the
- * gate — hosts without a real `node:vm` (the browser worker) still refuse
+ * gate — hosts without a real `node:vm` still refuse
  * unparseable code — and `vm.Script` is only the best-effort prettifier: on a
  * Node host its failure carries the source-line-and-caret prelude the
  * teaching text builds on, and where the vm is a stub the message stays bare.
@@ -206,7 +206,7 @@ function prettyParseContext(wrapped: string, half: 'code.host' | 'code.client', 
     new Script(wrapped, { filename: `cordis-dyn-${half}.js` })
   } catch (vmError) {
     if (isSyntaxError(vmError)) return syntaxErrorContext(vmError)
-    // A stubbed vm (the browser worker) refuses Script itself; the gate's
+    // A stubbed vm refuses Script itself; the gate's
     // error is the only context there is.
   }
   return String(refusal)

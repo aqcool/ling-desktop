@@ -19,7 +19,7 @@ let repositoryCopy: Promise<void> | undefined
 
 const copiedPathspecs = [
   'tsconfig*.json', '.oxlintrc.json', '.oxlintrc.staged.json', 'package.json', 'lefthook.yml',
-  'apps', 'native', 'packages', 'python', 'scripts', 'vendor', 'website',
+  'apps', 'native', 'packages', 'python', 'scripts', 'vendor',
 ]
 // Keeps more copies queued than libuv's four default file-system threads run at once.
 const copyConcurrency = 16
@@ -125,6 +125,24 @@ async function lintProbe(directory: string, extension: string, source: string) {
 }
 
 describe('Oxlint executable contract', () => {
+  it('skips the legacy tree even with its own Oxlint config', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'dsh-lint-backup-'))
+    try {
+      await copyFile(join(sourceRepositoryRoot, '.eslintignore'), join(root, '.eslintignore'))
+      for (const directory of ['backup', 'src/backup']) {
+        await mkdir(join(root, directory), { recursive: true })
+        await writeFile(join(root, directory, '.oxlintrc.json'), JSON.stringify({ rules: { 'no-debugger': 'error' } }))
+        await writeFile(join(root, directory, 'probe.ts'), 'debugger\n')
+      }
+      const result = spawnSync(process.execPath, [oxlintCli, '--format=unix', '.'], { cwd: root, encoding: 'utf8' })
+      const output = normalizedOutput(result)
+      expect(output).toContain('src/backup/probe.ts')
+      expect(output).not.toMatch(/^backup\/probe\.ts/mu)
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  }, 90_000)
+
   it('discovers the owning TypeScript project for every file class', async () => {
     const suffix = randomUUID()
     const configPath = await writeContractConfig(suffix)
@@ -136,7 +154,6 @@ describe('Oxlint executable contract', () => {
       // probe carries the Client suffix to reach the Client aggregate.
       ['client package test', 'packages/client/ui-trajectory/tests', 'tsconfig.client.json', '.client.ts'],
       ['CLI profile test', 'apps/cli/tests/profiles/headless/tests', 'tsconfig.host.json'],
-      ['website', 'website', 'tsconfig.host.json'],
     ] as const
     const source = `export function probePromise(): Promise<void> {
   return Promise.resolve()
@@ -237,6 +254,7 @@ export const longProbe = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 +
       throw new Error('.oxlintrc.json must contain an overrides array')
     }
     expect(parsed.ignorePatterns).toEqual(expect.arrayContaining([
+      'backup/**',
       'packages/typert/generator/tests/fixtures/type-model/**',
     ]))
     const stylisticOverride = parsed.overrides.find((value: unknown) =>
@@ -389,7 +407,7 @@ export function unrelatedRead(): void {
         expect(output).toContain(`\`${method}\` is deprecated`)
       }
       expect(output).toContain(
-        'See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).',
+        'Existing logic may remain unmigrated for now, but new calls are prohibited.',
       )
     } finally {
       await Promise.all([
@@ -423,6 +441,7 @@ export function unrelatedRead(): void {
       extends: ['./.oxlintrc.json'],
       options: { typeAware: false },
     })
+    expect(stagedConfig.ignorePatterns).toContain('backup/**')
     expect(stagedConfig.ignorePatterns).not.toContain('packages/typert/generator/tests/fixtures/type-model/**')
 
     const suffix = randomUUID()

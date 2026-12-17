@@ -174,7 +174,6 @@ export function barePackageName(request: string): string | undefined {
 /** The JavaScript and native real paths of an existing directory; none for a directory that no longer exists. */
 function realSpellings(path: string): string[] {
   try {
-    // A packed worker's file system has no native realpath.
     const native: unknown = Reflect.get(realpathSync, 'native')
     return [realpathSync(path), ...typeof native === 'function' ? [String(Reflect.apply(native, realpathSync, [path]))] : []]
   } catch (_error) {

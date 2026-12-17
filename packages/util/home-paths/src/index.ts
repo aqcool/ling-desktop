@@ -178,8 +178,7 @@ export function dshCachePath(optionsOrSegment: { dshHome?: string } | string = {
  * kinds. A new file kept under `$DSH_HOME` belongs to exactly one category, and
  * the category directory name equals the category. Existing top-level entries,
  * such as `sessions/`, `profiles/`, and `.credentials.yaml`, keep their current
- * locations; the [home path categories proposal](../../../../.agents/notes/proposed/architecture/2026-11-04-dsh-home-path-categories.md)
- * lists every path and its category:
+ * locations. The categories are:
  *
  * - `config`: files a person writes or edits to configure the harness.
  * - `data`: durable records whose loss loses user work, sign-ins, or installed

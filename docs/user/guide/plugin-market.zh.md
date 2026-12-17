@@ -11,7 +11,6 @@
 - [打开「发现」](#turn-on)
 - [浏览和安装](#browse-and-install)
 - [发布索引](#publish-an-index)
-- [用参考生成器生成索引](#generate-an-index)
 - [索引格式参考](#index-format)
 - [延伸阅读](#further-exploration)
 
@@ -81,26 +80,6 @@ DSH 不内置任何索引源。选择**发现**，点击**添加索引源**，�
 
 违反下列任何一条规则时，DSH 会拒绝整个索引，并在**管理索引源…**中该索引源下方显示原因及违规值的 JSON 路径。
 
-<a id="generate-an-index"></a>
-## 用参考生成器生成索引
-
-仓库包含一个[参考生成器](../../../apps/plugin-market-generator/README.zh.md)，可以从一份纯文本列表构建索引。每行写一个 npm 包名或 https Git 仓库 URL；空行和以 `#` 开头的行会被忽略：
-
-```text
-@team/dsh-foo
-https://gitlab.example.com/team/dsh-plugins
-```
-
-在 DSH 代码仓库中运行它：
-
-```sh
-pnpm --filter @deepseek-ai/dsh-plugin-market-generator start --input plugins.txt --output site/index.json --title "Team plugins"
-```
-
-对于 npm 包，索引列出所有未弃用、未设为私有且声明了 `dsh.bundle` 的版本。对于 Git 仓库，生成器在默认分支上查找 `package.json` 没有设置 `"private": true` 的组合包，列出它们在 `vX.Y.Z`、`X.Y.Z` 和 `<name>@X.Y.Z` 标签处的版本，以及每个包在默认分支上的版本。标题、描述、图标、作者和主页取自每个插件的最高版本。路径相对于你运行 pnpm 的目录。
-
-生成器只下载和读取文件，从不安装包或运行其代码。它在列表旁的 `.plugin-market-cache` 中保存包数据，并复用未变更的版本和提交。每次运行仍会读取源文档或 Git 引用，并刷新已启用的指标；不可用的指标值会被省略。设置 `GITHUB_TOKEN` 以采集 GitHub star 数；没有非空白令牌时，不会发起 GitHub 指标请求，也不会输出 `github_stars`，但 npm 周下载量仍保持启用。按上文所述发布输出目录，即 `index.json` 及其 `icons/` 目录。
-
 <a id="index-format"></a>
 ## 索引格式参考
 
@@ -143,7 +122,7 @@ DSH 将 npm 版本安装为 `name@version`，存在 `registry` 时先询问它�
 
 - [「发现」标签页参考](../../../packages/client/ui-plugin-market/README.zh.md)说明该标签页的控件和状态。
 - [插件索引服务](../../../packages/boot/plugin-market/README.zh.md)说明获取限制、缓存和 `plugin_market` 工具。
-- [索引校验器](../../../packages/util/plugin-market-index/README.zh.md)是生成器可以用来在发布前检查索引的库。
+- [索引校验器](../../../packages/util/plugin-market-index/README.zh.md)可以在发布前检查索引。
 
 ## 开发备注
 

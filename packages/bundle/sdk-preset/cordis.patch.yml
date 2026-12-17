@@ -29,8 +29,7 @@
 # Each row below composes what one Agent contributes to the Host registries.
 # The `sdk` profile runs them process-wide; here each Session mounts a preset
 # instead, so a row active on both planes would register twice. The services
-# these rows register into stay on the Host plane
-# (.agents/notes/implemented/architecture/2026-08-10-host-plane-ownership-after-presets.md).
+# these rows register into stay on the Host plane.
 
 - id: progress-updates
   disabled: true

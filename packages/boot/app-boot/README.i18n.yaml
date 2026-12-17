@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/boot/app-boot/README.md
 /:
-  en: 822ef8977098c703
-  zh: c0673e854310840f
+  en: f283a05478ad9d3e
+  zh: 7132c73b25a5a95e
 /deepseek-ai-dsh-app-boot:
   en: fdb73259898590a5
   zh: aee057cd436da2e2
 /deepseek-ai-dsh-app-boot/summary:
-  en: e5db70f7cdcdbe9c
-  zh: 6852efb61109a349
+  en: 671125e493f1d873
+  zh: 7be036119a2d5d2f
 /deepseek-ai-dsh-app-boot/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
@@ -42,8 +42,8 @@
   en: f4a2695cb4c8a570
   zh: 89837235d2f376cf
 /deepseek-ai-dsh-app-boot/understand-the-implementation/design-notes:
-  en: fce45f2978cef851
-  zh: 3c064f296df8080b
+  en: e630caab690cf704
+  zh: 13aa51fb4bbd556a
 /deepseek-ai-dsh-app-boot/understand-the-implementation/helper-behavior:
   en: 6fa850d1bb000d0e
   zh: aa83a40a9d3db295

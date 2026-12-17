@@ -6,8 +6,8 @@
   en: 71132d61e41cb40b
   zh: 0b56ed8893bf8d0a
 /cookbook-adding-a-session-log-format-version/summary:
-  en: 3dc6121d1fcef4f8
-  zh: 178bcf02b63c4fbf
+  en: 4d03bbebec2e5fb3
+  zh: ccb2b0ade9d0f1f2
 /cookbook-adding-a-session-log-format-version/table-of-contents:
   en: 6977fff29f49e4a4
   zh: 7ffb6f5490831dce
@@ -18,17 +18,17 @@
   en: 77c9c26d94fb33ca
   zh: 313c54c45cfc7dbc
 /cookbook-adding-a-session-log-format-version/3-implement-per-artifact-stages-and-validation:
-  en: 77d205a7222a77ac
-  zh: 5db403a9e4d86b2a
+  en: 1b98357a985cdc79
+  zh: 93f9629cc3d69a69
 /cookbook-adding-a-session-log-format-version/4-update-current-version-consumers:
-  en: b2cda0300c5e13af
-  zh: ff5ab1b99fc0ed7c
+  en: c8b47cb12afd66be
+  zh: bc280a5ef3f0f164
 /cookbook-adding-a-session-log-format-version/5-create-snapshot-successors:
   en: 7f865673d550a949
   zh: 8bde6a9ef29f382a
 /cookbook-adding-a-session-log-format-version/6-validate-the-integrated-result:
-  en: fb1c6d23599659c5
-  zh: b51e4ee8c0d1daeb
+  en: baa750ea20f87edb
+  zh: a27971eaffba26c2
 /cookbook-adding-a-session-log-format-version/6-validate-the-integrated-result/developer-v4-corpus-trial:
   en: f22ab2d7b089a6d2
   zh: 0a47f543899f0161

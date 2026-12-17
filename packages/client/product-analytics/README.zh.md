@@ -27,7 +27,7 @@ kind: "package-reference"
 
 Host 按运行中的 profile 为每条产品事件写入公共属性 `attributes.client_type`，取值为 `web` 或 `desktop`。导出结果缺少 OTel 资源属性时，可用这个字段按端分组。
 
-Web 使用 `deepseek-harness-web` 和 dsh 运行版本标识资源。共享交互包括发送消息、切换模型和模式、分支会话、导航和插件管理。各事件保留已有业务字段，如会话或消息 ID、模型名和插件名。Web 的 `app_version` 取 dsh 运行版本。环境和设备记录来自运行 dsh 的主机，远程访问时可能与浏览器所在设备不同。没有启动器版本号的 Web Worker 预览环境不挂载埋点及其导出器。
+Web 使用 `deepseek-harness-web` 和 dsh 运行版本标识资源。共享交互包括发送消息、切换模型和模式、分支会话、导航和插件管理。各事件保留已有业务字段，如会话或消息 ID、模型名和插件名。Web 的 `app_version` 取 dsh 运行版本。环境和设备记录来自运行 dsh 的主机，远程访问时可能与浏览器所在设备不同。
 
 ### 公共字段
 

@@ -1,11 +1,11 @@
 ---
 name: dsh-public-content-check
-description: Use when a deepseek-harness change affects how user data is collected, kept, sent, or shared; adds product or model names, external links, recordings, or test data; changes user-visible statements, labels, or the names of settings, flags, or environment variables; or lists, recommends, or describes third-party plugins, vendors, or projects — to check that public content is accurate and discloses nothing unintended, and to write the Public-facing impact statement of the pull request.
+description: Check LING changes for sensitive content, data sharing, user-visible claims and third-party references before committing or publishing.
 ---
 
 # Checking public content
 
-This repository, its history, and the packages built from it are public. People who use DeepSeek Harness, write plugins for it, or evaluate it read that content without the discussion that produced it, and they act on it: whether to enable a setting, which model to expect, which plugin to install. This skill checks that what they read is accurate and that a change publishes nothing it was not meant to. **REQUIRED BACKGROUND:** [dsh-prose-standard](../dsh-prose-standard/SKILL.md) owns the complete-proposition rule this skill applies. It is guidance, not a script.
+Check whether user-facing text accurately explains what settings, models or integrations do and whether a change could expose private data.
 
 ## Principles
 
@@ -42,7 +42,7 @@ Applies when a change adds or alters which user data the product collects, keeps
 - Name each recipient that this project does not operate.
 - For data kept on the user's machine, state where it is kept and which action deletes it.
 - For what a receiving service does with the data, such as retention, access, and use, cite the published policy. The repository cannot establish those facts.
-- A new destination, a new category of data, a wider sending condition, or a change from off to on by default is a product decision. Confirm with the requester that the change reflects an explicit decision. Document the resulting behavior and relevant design rationale in the owning [Agent Note](../../notes/README.md), without including confidential information.
+- A new destination, a new category of data, a wider sending condition, or a change from off to on by default is a product decision. Confirm with the requester that the change reflects an explicit decision. Document the resulting behavior and design rationale without including confidential information.
 
 ### 2. Non-public information
 
@@ -101,8 +101,7 @@ This skill identifies the following and stops. Tell the requester and name the m
 ## What this skill does not cover
 
 - Credentials and secrets: [root AGENTS.md](../../../AGENTS.md) owns that rule.
-- Text the model reads: [agent-experience](../agent-experience/SKILL.md) and the model-perspective check in [dsh-code-review](../dsh-code-review/SKILL.md).
-- Residue of the authoring session in prose: [dsh-trim-cot-leakage](../dsh-trim-cot-leakage/SKILL.md).
+- Model-facing tools follow [agent-experience](../agent-experience/SKILL.md).
 - Breaking changes that users must act on: [dsh-create-upgrade-guide](../dsh-create-upgrade-guide/SKILL.md).
 
 ## Workflow
@@ -112,14 +111,4 @@ This skill identifies the following and stops. Tell the requester and name the m
 3. Apply the two questions to each candidate, and correct the text or the behavior.
 4. Update each description the change makes stale.
 5. Tell the requester about each matter that has another owner.
-6. Write the pull-request statement.
-
-## Pull-request statement
-
-Every pull-request description carries a **Public-facing impact** statement in Changes, as [dsh-pr-description](../dsh-pr-description/SKILL.md) requires. Summarize material changes to user data handling, documented behavior, product commitments, and third-party references. Write `**Public-facing impact:** None.` when there are none.
-
-A change is material when it alters how user data is handled; adds or alters a statement that makes a substantive claim or implies a status, relationship, or assurance; or adds or alters a third-party list, recommendation, or block. Include anything else the two questions found. Rewording that leaves the meaning unchanged is not material.
-
-Describe the final state of the change rather than the review process. Do not reproduce confidential material.
-
-A reviewer compares the statement with the diff; a material change that the statement omits is a finding.
+6. Explain any material change in data handling, user-facing claims or third-party references.

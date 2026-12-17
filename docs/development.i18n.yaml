@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/development.md
 /development-guide:
-  en: dd46df776b6c0a69
-  zh: 1a46cfc92cca2266
+  en: 0aaa1e9e2314e90c
+  zh: cb073b758f6c3dc6
 /development-guide/setup-tutorial:
   en: 5207d17725c07a27
   zh: 258884c4300ac63a
@@ -15,23 +15,23 @@
   en: e86be579be6f1813
   zh: 14f6a220337d0861
 /development-guide/setup-tutorial/first-time-setup:
-  en: 120b82e6ab435860
-  zh: 0940cf3777e3c75d
+  en: 3ceafc0375dbbb9b
+  zh: 512ff20b44e081cc
 /development-guide/contributor-reference:
   en: 3221d1076554001f
   zh: 29f166be6a5c04d9
 /development-guide/contributor-reference/typescript-project-layout:
-  en: 6a597213e4ce4128
-  zh: 6b4580dbe3954a61
+  en: f7699f7c133f7cd5
+  zh: 5aee89a7c22615cf
 /development-guide/contributor-reference/environment-variables:
   en: 9a0b2f1a520cfc68
   zh: 62c9ec565909f605
 /development-guide/contributor-reference/git-integrations:
-  en: 0960b6b8616fe5dd
-  zh: e2d64e98d639de50
+  en: 8b92911eb626fec0
+  zh: 85c740465560615e
 /development-guide/contributor-reference/ci-gates:
-  en: a2ec113b1a97ac73
-  zh: d0117511c45ea97d
+  en: a2ea7c05a16e1f88
+  zh: cddf53191cc74557
 /development-guide/contributor-reference/daily-commands:
   en: 08aa6ec1cdabfeb7
   zh: dcce5ae9d3c829d0
@@ -45,5 +45,5 @@
   en: 85b38f78d87fc88f
   zh: 00d5eb625e7dfb61
 /development-guide/contributor-reference/documenting-types-verbatim-ts-type-equiv:
-  en: 6b9b948e0b80cf76
-  zh: 2642f4127ed9b719
+  en: 1a7322b4fc4bc68f
+  zh: c7c454c82939588b

@@ -190,11 +190,11 @@ describe('unknown assertion source discovery', () => {
       'packages/example/src/input.ts',
       'apps/example/input.tsx',
       'scripts/input.mts',
-      'website/input.cts',
+      'scripts/input.cts',
       'packages/example/tests/input.js',
       'apps/example/input.jsx',
       'scripts/input.mjs',
-      'website/input.cjs',
+      'scripts/input.cjs',
       'config.ts',
     ]
     for (const file of files) write(root, file, assertion)
@@ -206,7 +206,7 @@ describe('unknown assertion source discovery', () => {
   it('includes untracked source while excluding ignored files, vendor, archives and other extensions', () => {
     const root = fixture()
     write(root, '.gitignore', 'ignored/\n')
-    for (const file of ['ignored/input.ts', 'vendor/input.ts', '.agents/notes/archived/input.ts', 'docs/input.md']) {
+    for (const file of ['ignored/input.ts', 'vendor/input.ts', 'docs/input.md']) {
       write(root, file, assertion)
     }
     git(root, 'add', '.')
@@ -217,7 +217,7 @@ describe('unknown assertion source discovery', () => {
     expect(verifyNoUnknownCasts(root)).toBe(0)
   })
 
-  it.each(['packages', 'apps', 'scripts', 'website'])('rejects discovery missing %s', (area) => {
+  it.each(['packages', 'apps', 'scripts'])('rejects discovery missing %s', (area) => {
     const root = fixture()
     unlinkSync(join(root, `${area}/seed.ts`))
     expect(() => verifyNoUnknownCasts(root)).toThrow(`source discovery omitted ${area}/`)
@@ -225,7 +225,7 @@ describe('unknown assertion source discovery', () => {
 
   it('rejects an empty source corpus', () => {
     const root = fixture()
-    for (const area of ['packages', 'apps', 'scripts', 'website']) unlinkSync(join(root, `${area}/seed.ts`))
+    for (const area of ['packages', 'apps', 'scripts']) unlinkSync(join(root, `${area}/seed.ts`))
     expect(() => verifyNoUnknownCasts(root)).toThrow(/source discovery omitted/u)
   })
 

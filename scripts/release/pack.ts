@@ -17,8 +17,7 @@
  * its own `docs/` lacks what a complete build staged.
  *
  * The release command is the release boundary: it runs without credentials, produces
- * every tarball from one commit, and hands the publish step exactly those bytes
- * ([rationale](../../.agents/notes/implemented/process/2026-08-10-npm-release-sequences.md)).
+ * every tarball from one commit, and hands the publish step exactly those bytes.
  */
 
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'

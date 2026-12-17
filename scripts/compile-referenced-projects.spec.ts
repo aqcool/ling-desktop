@@ -13,7 +13,6 @@ import {
   libraryBuildSteps,
   referencedProjectsArgs,
 } from './compile-referenced-projects.ts'
-import { runCiBench } from './run-ci-bench.ts'
 import { removeFixtureSafely } from './test-fixture-cleanup.ts'
 import { implementationArgs, resolveCompiler } from './typescript-compiler.ts'
 import { setPublishedFiles, writeTypertWorkspace } from './typert-workspace.fixture.ts'
@@ -154,25 +153,13 @@ describe('internal artifact build order', () => {
     expect(commands()).toHaveLength(1)
   })
 
-  it('defers benchmark diagnostics while normal artifact builds reject the same source', () => {
+  it('rejects invalid package types before bundling', () => {
     const { root, leaf } = fixture()
-    const commands = recordedCommands(root)
+    recordedCommands(root)
     writeFileSync(join(leaf, 'src/index.ts'), 'export const value: number = "invalid"\n')
 
-    runCiBench(root, compiler)
-
-    expect(commands()).toEqual([
-      ['run', 'build:native-system'],
-      ['exec', 'tsdown', '--config-loader', 'native', '--env.DSH_BUILD_FACE', 'host'],
-      ['--filter', '@deepseek-ai/dsh-desktop', 'run', 'bundle'],
-      ['exec', 'tsdown', '--config-loader', 'native', '--env.DSH_BUILD_FACE', 'client'],
-      ['exec', 'tsdown', '--config-loader', 'native', '--config', 'benchmarks/tsdown.config.ts'],
-      ['run', 'build:web'],
-      ['run', 'test:bench:built'],
-    ].map(args => ({ args, title: 'Inherited Build Title' })))
-
     expect(() => { buildLibraryArtifacts(root, compiler, false) }).toThrow('host compiler exited with')
-    expect(commands()).toHaveLength(7)
+    expect(existsSync(join(root, 'commands.jsonl'))).toBe(false)
   })
 })
 
@@ -255,67 +242,6 @@ describe('package project compilation', () => {
     compileReferencedProjects(root, compiler, face)
 
     expect(artifacts(leaf)).toEqual(expected)
-  })
-
-  it.each(['host', 'client'] as const)('preserves %s runtime output during benchmark emission', (face) => {
-    const { root, leaf } = fixture()
-    writeFileSync(join(leaf, 'src/support.ts'), [
-      'export interface Payload { label: string }',
-      'export const enum Offset { Baseline = 40 }',
-      '',
-    ].join('\n'))
-    writeFileSync(join(leaf, 'src/index.ts'), [
-      'import { Offset, type Payload } from "./support.js"',
-      'export const value: number = Offset.Baseline + 2',
-      'export function describe(payload: Payload): string { return `${payload.label}: ${value}` }',
-      '',
-    ].join('\n'))
-    compileReferencedProjects(root, compiler, face)
-    const runtimeArtifacts = () => Object.fromEntries(Object.entries(artifacts(leaf))
-      .filter(([path]) => /\.js(?:\.map)?$/.test(path)))
-    const expected = runtimeArtifacts()
-    expect(Object.keys(expected)).toEqual([
-      'types/index.js', 'types/index.js.map', 'types/support.js', 'types/support.js.map',
-    ])
-    rmSync(join(leaf, 'lib'), { recursive: true })
-
-    compileReferencedProjects(root, compiler, face, 'benchmark-emit')
-
-    expect(runtimeArtifacts()).toEqual(expected)
-    const entrypoint = pathToFileURL(join(leaf, 'lib/types/index.js')).href
-    const result = spawnSync(process.execPath, [
-      '--input-type=module', '-e',
-      `import { describe } from ${JSON.stringify(entrypoint)}; console.log(describe({ label: 'answer' }))`,
-    ], { cwd: root, encoding: 'utf8' })
-    expect(result.error).toBeUndefined()
-    expect(result.signal).toBeNull()
-    expect(result.status, result.stderr).toBe(0)
-    expect(result.stdout.trim()).toBe('answer: 42')
-  })
-
-  it.each(['host', 'client'] as const)('rechecks %s semantic errors after benchmark emission without forcing a rebuild', (face) => {
-    const { root, leaf } = fixture()
-    writeFileSync(join(leaf, 'src/index.ts'), 'export const value: number = "invalid"\n')
-
-    compileReferencedProjects(root, compiler, face, 'benchmark-emit')
-
-    expect(Object.keys(artifacts(leaf)).some(path => path.endsWith('.tsbuildinfo'))).toBe(true)
-    const complete = spawnSync(process.execPath, implementationArgs(compiler, ['-b', `tsconfig.${face}.json`]), {
-      cwd: root,
-      encoding: 'utf8',
-    })
-    expect(complete.error).toBeUndefined()
-    expect(complete.signal).toBeNull()
-    expect(complete.status).not.toBe(0)
-    expect(complete.stdout).toContain('src/index.ts(1,14): error TS2322')
-  })
-
-  it('rejects package syntax errors during benchmark emission', () => {
-    const { root, leaf } = fixture()
-    writeFileSync(join(leaf, 'src/index.ts'), 'export const value = ;\n')
-
-    expect(() => { compileReferencedProjects(root, compiler, 'host', 'benchmark-emit') })
-      .toThrow('host compiler exited with')
   })
 
   it('keeps aggregate-only errors in the complete compiler check', () => {
@@ -419,7 +345,7 @@ describe('package project compilation', () => {
     const { root } = fixture()
     // Absolute reference paths would push the Host command line toward the Windows limit of 32767 characters.
     expect(referencedProjectsArgs(root, 'host')).toEqual(['-b', 'leaf package'])
-    expect(referencedProjectsArgs(root, 'client', 'benchmark-emit')).toEqual(['-b', '--noCheck', 'leaf package'])
+    expect(referencedProjectsArgs(root, 'client')).toEqual(['-b', 'leaf package'])
     expect(aggregateCheckArgs('host')).toEqual(['-p', 'tsconfig.host.json'])
     expect(aggregateBuildArgs('client')).toEqual(['-b', 'tsconfig.client.json'])
   })

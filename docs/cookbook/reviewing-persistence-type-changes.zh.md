@@ -85,10 +85,10 @@ pnpm --silent run persistence-changes --record 2026-09-11-poc-optional --prose .
 根据[测试政策](../testing.zh.md)选择变更所属模块的行为检查，再运行文档检查：
 
 ```sh
-pnpm run doc-sync
+pnpm run test:docs
 ```
 
-`doc-sync` 检查持久化清单和目录新鲜度、完整历史及双语配对。记录命令的 `ok: true` 不能替代这些检查，也不能替代所属模块的行为与迁移测试。JSON 失败响应保留 `ok: false`、诊断 `code` 和退出码 1。结构化变更包含稳定种类和逐根的变更前后摘要，自动化无需解析描述文本。
+`test:docs` 检查持久化清单、目录和历史。需要核对翻译时单独运行 `pnpm run verify-translation-pairing`。
 
 记录生成负责其目录和记录的双语对；包 README 或其他双语页面的编辑仍遵循常规配对流程。审阅并暂存预期差异，然后正常提交和推送。暂存 lint、配对、空白 hooks，以及 pre-push Host/Client 类型检查仍须执行。
 
