@@ -1,0 +1,28 @@
+// @ling-dev/plugin-api/protocol-v4（docs/plugins/extension-host.md §17.9）：完整行、context 组成与生成速率。
+// 版本跟 v4 协议走（清单 protocols.rows）。
+export type {
+  ArtifactRow,
+  AssistantTextRow,
+  ContextComposition,
+  ContextCompositionCategory,
+  ContextCompositionCategoryId,
+  ContextCompositionItem,
+  ContextCompositionPhase,
+  ContextCompositionToolOrigin,
+  ContextCompositionUsageSource,
+  ConversationInputSource,
+  ConversationRow,
+  ConversationRowKind,
+  PendingInteraction,
+  PermissionRequestPayload,
+  ReasoningRow,
+  SubagentRow,
+  TimelineMarkerRow,
+  ToolCallRow,
+  TurnHeaderRow,
+  UnreadableConversationRow,
+  UserInputQuestionPayload,
+  UserInputRequestPayload,
+  UserInputRow,
+  WireConversationRow,
+} from "@ling/shared/ling-protocol-v4";

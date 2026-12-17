@@ -1,0 +1,134 @@
+{
+  "name": "@ling/adapters",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "ling-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./storage": {
+      "ling-source": "./src/storage/index.ts",
+      "types": "./dist/storage/index.d.ts",
+      "import": "./dist/storage/index.js"
+    },
+    "./fs": {
+      "ling-source": "./src/fs/index.ts",
+      "types": "./dist/fs/index.d.ts",
+      "import": "./dist/fs/index.js"
+    },
+    "./context": {
+      "ling-source": "./src/context/index.ts",
+      "types": "./dist/context/index.d.ts",
+      "import": "./dist/context/index.js"
+    },
+    "./exec": {
+      "ling-source": "./src/exec/index.ts",
+      "types": "./dist/exec/index.d.ts",
+      "import": "./dist/exec/index.js"
+    },
+    "./http": {
+      "ling-source": "./src/http/index.ts",
+      "types": "./dist/http/index.d.ts",
+      "import": "./dist/http/index.js"
+    },
+    "./image": {
+      "ling-source": "./src/image/index.ts",
+      "types": "./dist/image/index.d.ts",
+      "import": "./dist/image/index.js"
+    },
+    "./pdf": {
+      "ling-source": "./src/pdf/index.ts",
+      "types": "./dist/pdf/index.d.ts",
+      "import": "./dist/pdf/index.js"
+    },
+    "./provider": {
+      "ling-source": "./src/provider/index.ts",
+      "types": "./dist/provider/index.d.ts",
+      "import": "./dist/provider/index.js"
+    },
+    "./model": {
+      "ling-source": "./src/model/index.ts",
+      "types": "./dist/model/index.d.ts",
+      "import": "./dist/model/index.js"
+    },
+    "./logging": {
+      "ling-source": "./src/logging/index.ts",
+      "types": "./dist/logging/index.d.ts",
+      "import": "./dist/logging/index.js"
+    },
+    "./config": {
+      "ling-source": "./src/config/index.ts",
+      "types": "./dist/config/index.d.ts",
+      "import": "./dist/config/index.js"
+    },
+    "./auth": {
+      "ling-source": "./src/auth/index.ts",
+      "types": "./dist/auth/index.d.ts",
+      "import": "./dist/auth/index.js"
+    },
+    "./browser": {
+      "ling-source": "./src/browser/index.ts",
+      "types": "./dist/browser/index.d.ts",
+      "import": "./dist/browser/index.js"
+    },
+    "./mailbox": {
+      "ling-source": "./src/mailbox/index.ts",
+      "types": "./dist/mailbox/index.d.ts",
+      "import": "./dist/mailbox/index.js"
+    },
+    "./tools": {
+      "ling-source": "./src/tools/index.ts",
+      "types": "./dist/tools/index.d.ts",
+      "import": "./dist/tools/index.js"
+    },
+    "./pi-model-runtime": {
+      "ling-source": "./src/model/pi-model-runtime.ts",
+      "types": "./dist/model/pi-model-runtime.d.ts",
+      "import": "./dist/model/pi-model-runtime.js"
+    },
+    "./pi-messages": {
+      "ling-source": "./src/model/pi-messages.ts",
+      "types": "./dist/model/pi-messages.d.ts",
+      "import": "./dist/model/pi-messages.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "node ../../../scripts/clean-dist.mjs",
+    "test": "vitest tests",
+    "coverage": "vitest run tests --coverage",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src",
+    "lint:fix": "oxlint --write src"
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@ling/contracts": "workspace:*",
+    "@ling/model-option-map": "workspace:*",
+    "@ling/provider": "workspace:*",
+    "@ling/shared": "workspace:*",
+    "@modelcontextprotocol/client": "2.0.0",
+    "chokidar": "4.0.3",
+    "iconv-lite": "0.7.2",
+    "jimp": "^1.6.1",
+    "koffi": "2.15.6",
+    "playwright-core": "1.59.1",
+    "proxy-agent": "^8.0.1",
+    "ripgrep": "0.3.1",
+    "semver": "^7.7.4",
+    "yauzl": "^3.3.0",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/semver": "^7.7.0",
+    "@types/yauzl": "^2.10.3",
+    "vitest": "^4.1.5"
+  }
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clock settings</title>
+<style>
+  :root { color-scheme: light dark; font: 14px/1.5 system-ui, sans-serif; }
+  body { margin: 0; }
+  label { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: 14px 0; border-block: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+  input { width: 17px; height: 17px; accent-color: currentColor; }
+  output { display: block; margin-top: 10px; opacity: .7; }
+</style>
+<label><span>Use a 12-hour clock</span><input type="checkbox" disabled></label>
+<output aria-live="polite"></output>
+<script type="module">
+  const checkbox = document.querySelector("input");
+  const output = document.querySelector("output");
+  const api = window.ling;
+  const zh = (api.locale || navigator.language).startsWith("zh");
+  document.documentElement.lang = zh ? "zh" : "en";
+  if (zh) document.querySelector("span").textContent = "使用 12 小时制";
+  async function update(save) {
+    checkbox.disabled = true;
+    try {
+      const result = save
+        ? await api.callTool("save", { hour12: checkbox.checked })
+        : await api.callTool("read", {});
+      if (result.isError) throw new Error();
+      checkbox.checked = result.structuredContent.hour12;
+      output.textContent = save ? (zh ? "已保存。" : "Saved.") : "";
+    } catch {
+      if (save) checkbox.checked = !checkbox.checked;
+      output.textContent = zh ? "无法读写设置。" : "Could not access settings.";
+    } finally {
+      checkbox.disabled = false;
+    }
+  }
+  checkbox.addEventListener("change", () => update(true));
+  update(false);
+</script>
+</html>

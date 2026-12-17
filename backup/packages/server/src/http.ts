@@ -1,0 +1,427 @@
+/* eslint-disable max-lines -- HTTP、WebSocket 与静态资源路由集中注册，保持同一鉴权顺序。 */
+import { randomUUID } from "node:crypto";
+import { readFile, stat } from "node:fs/promises";
+import { hostname } from "node:os";
+import { resolveServerOsUser } from "@ling/shared/node";
+import * as nodePath from "node:path";
+import { basename, extname, resolve } from "node:path";
+import { Hono, type Context } from "hono";
+import { serve } from "@hono/node-server";
+import { createNodeWebSocket } from "@hono/node-ws";
+import type { WebSocket } from "ws";
+import {
+  Emitter,
+  VSBuffer,
+  SocketProtocol,
+  ChannelServer,
+  LoggingChannelServer,
+  type ISocket,
+} from "@ling/rpc";
+import {
+  ServiceCollection,
+  ILingAgentService,
+  attachClientModelRelayFromProtocol,
+  createLingAgentConnectionScope,
+} from "@ling/services";
+import {
+  formatLogPrefix,
+  serverRemoteInfoOutputSchema,
+  SERVER_REMOTE_PROTOCOL_VERSION,
+  LING_CLIENT_CAPABILITY_MODEL_RELAY,
+  LING_RPC_CLIENT_CAPABILITIES_HEADER,
+  LING_RPC_HOST_CAPABILITY_HEADER,
+  LING_COMPATIBILITY_MANIFEST,
+  LING_VERSION,
+  parseClientCapabilitiesHeader,
+  type ServerRemoteInfo,
+  type ServerRemoteWorkspaceInfo,
+} from "@ling/shared";
+import {
+  SourceServerWorkspaceIdentityChannelServer,
+  type SourceServerWorkspaceIdentityMapper,
+} from "@ling/services/node";
+import { createHostCapabilityStore } from "./hostCapability.js";
+
+function wrapWebSocket(ws: WebSocket): ISocket {
+  const onData = new Emitter<VSBuffer>();
+  const onClose = new Emitter<void>();
+  const onEnd = new Emitter<void>();
+
+  ws.on("message", (raw: Buffer | ArrayBuffer | Buffer[]) => {
+    const buf = Buffer.isBuffer(raw) ? raw : Buffer.from(raw as ArrayBuffer);
+    onData.fire(VSBuffer.wrap(new Uint8Array(buf)));
+  });
+  ws.on("close", () => {
+    onClose.fire();
+    onEnd.fire();
+  });
+  ws.on("error", () => {
+    onClose.fire();
+    onEnd.fire();
+  });
+
+  return {
+    onData: onData.event,
+    onClose: onClose.event,
+    onEnd: onEnd.event,
+    write(buffer: VSBuffer) {
+      if (ws.readyState === ws.OPEN) {
+        ws.send(buffer.buffer);
+      }
+    },
+    end() {
+      ws.close();
+    },
+    drain() {
+      return Promise.resolve();
+    },
+    dispose() {
+      ws.close();
+    },
+  };
+}
+
+const log = (...args: unknown[]) =>
+  console.log(formatLogPrefix("ling-server:http", process.pid), ...args);
+
+function setupChannelServer(
+  ws: WebSocket,
+  services: ServiceCollection,
+  clientMode: "desktop-continuous" | "web-remote-replayable",
+  workspaceIdentityMapper?: SourceServerWorkspaceIdentityMapper,
+  clientCapabilities?: ReadonlySet<string>,
+) {
+  const socket = wrapWebSocket(ws);
+  const protocol = new SocketProtocol(socket);
+  const rawServer = new ChannelServer(protocol, "server");
+  // 用日志中间件包装，统一记录所有 RPC 调用
+  const loggedServer = new LoggingChannelServer(rawServer, log);
+  const server = workspaceIdentityMapper
+    ? new SourceServerWorkspaceIdentityChannelServer(loggedServer, workspaceIdentityMapper)
+    : loggedServer;
+  const agentService = services.getOptional(ILingAgentService);
+  const connectionId = `server-ws-${randomUUID()}`;
+  const connectionScope = agentService
+    ? createLingAgentConnectionScope(agentService, {
+        connectionId,
+        clientMode,
+        role: clientMode === "desktop-continuous" ? "trusted-host-relay" : "terminal-client",
+      })
+    : undefined;
+  const modelRelayAttachment =
+    agentService &&
+    clientMode === "desktop-continuous" &&
+    clientCapabilities?.has(LING_CLIENT_CAPABILITY_MODEL_RELAY)
+      ? attachClientModelRelayFromProtocol({
+          protocol,
+          connectionId,
+          agentService,
+        })
+      : undefined;
+  const overrides = new Map<string, unknown>();
+  if (connectionScope) {
+    overrides.set(ILingAgentService.channelName, connectionScope.service);
+  }
+  services.exposeOnChannelServer(server, overrides);
+  socket.onClose(() => {
+    modelRelayAttachment?.dispose();
+    void connectionScope?.dispose();
+    rawServer.dispose();
+  });
+}
+
+export interface HttpServerOptions {
+  serverId?: string;
+  virtualProjects?: boolean;
+  migrationFailedPathCount?: number;
+  workspaceIdentityMapper?: SourceServerWorkspaceIdentityMapper;
+  name?: string;
+  host?: string;
+  authRequired?: boolean;
+  authToken?: string;
+  spaFallback?: boolean;
+  staticRoot?: string;
+  workspaces?: ServerRemoteWorkspaceInfo[];
+}
+
+function readTrimmedEnv(name: string): string | undefined {
+  const value = process.env[name]?.trim();
+  return value ? value : undefined;
+}
+
+export function resolveHttpServerId(options: HttpServerOptions = {}): string {
+  return (
+    options.serverId?.trim() || readTrimmedEnv("LING_SERVER_ID") || hostname() || "ling-server"
+  );
+}
+
+function resolveServerWorkspaces(options: HttpServerOptions): ServerRemoteWorkspaceInfo[] {
+  if (options.workspaces) {
+    return options.workspaces;
+  }
+  const workspacePath = readTrimmedEnv("LING_SERVER_WORKSPACE") || process.cwd();
+  return [
+    {
+      path: workspacePath,
+      label: basename(workspacePath) || workspacePath,
+    },
+  ];
+}
+
+function createServerInfo(options: HttpServerOptions): ServerRemoteInfo {
+  return serverRemoteInfoOutputSchema.parse({
+    serverId: resolveHttpServerId(options),
+    ...(options.name?.trim() || readTrimmedEnv("LING_SERVER_NAME")
+      ? { name: options.name?.trim() || readTrimmedEnv("LING_SERVER_NAME") }
+      : {}),
+    version: LING_VERSION,
+    protocolVersion: SERVER_REMOTE_PROTOCOL_VERSION,
+    authRequired: options.authRequired ?? Boolean(readTrimmedEnv("LING_SERVER_TOKEN")),
+    workspaces: resolveServerWorkspaces(options),
+    compatibility: LING_COMPATIBILITY_MANIFEST,
+    migration: { failedPathCount: options.migrationFailedPathCount ?? 0 },
+    identity: { osUser: resolveServerOsUser(), hostname: hostname() },
+    capabilities: {
+      desktopContinuous: true,
+      websocketRpc: true,
+      ...(options.virtualProjects ? { virtualProjects: true } : {}),
+    },
+  });
+}
+
+const lingLiteTokenCookieName = "ling_lite_token";
+
+const staticMimeTypes: Record<string, string> = {
+  ".css": "text/css; charset=utf-8",
+  ".gif": "image/gif",
+  ".html": "text/html; charset=utf-8",
+  ".ico": "image/x-icon",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".map": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".txt": "text/plain; charset=utf-8",
+  ".wasm": "application/wasm",
+  ".webp": "image/webp",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+};
+
+function parseCookieHeader(header: string | undefined): Map<string, string> {
+  const cookies = new Map<string, string>();
+  if (!header) {
+    return cookies;
+  }
+  for (const part of header.split(";")) {
+    const separator = part.indexOf("=");
+    if (separator <= 0) {
+      continue;
+    }
+    const name = part.slice(0, separator).trim();
+    const value = part.slice(separator + 1).trim();
+    if (name) {
+      cookies.set(name, value);
+    }
+  }
+  return cookies;
+}
+
+function hasValidLiteToken(c: Context, token: string): boolean {
+  const authorization = c.req.header("authorization");
+  if (
+    authorization?.startsWith("Bearer ") &&
+    authorization.slice("Bearer ".length).trim() === token
+  ) {
+    return true;
+  }
+  const url = new URL(c.req.url);
+  if (url.searchParams.get("token") === token) {
+    c.header(
+      "Set-Cookie",
+      `${lingLiteTokenCookieName}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax`,
+    );
+    return true;
+  }
+  return parseCookieHeader(c.req.header("cookie")).get(lingLiteTokenCookieName) === token;
+}
+
+function isTokenProtectedPath(pathname: string): boolean {
+  return pathname === "/ws" || pathname.startsWith("/ws/") || pathname.startsWith("/api/");
+}
+
+function isStaticFallbackAllowed(pathname: string): boolean {
+  return !isTokenProtectedPath(pathname);
+}
+
+// 盘符路径（"Z:/x"、"Z:\x"、"Z:x"）在 Windows 的 path.resolve 下会被当作绝对/盘符相对
+// 路径解析到另一块盘（含 subst 虚拟盘与映射的网络盘），一律拒绝，不做静态资源解析。
+const DRIVE_QUALIFIED_PATH_PATTERN = /^[a-zA-Z]:/;
+
+export function isPathDriveQualified(pathname: string): boolean {
+  return DRIVE_QUALIFIED_PATH_PATTERN.test(pathname);
+}
+
+// pathApi 可注入便于跨平台测试。Windows 跨盘时 path.relative 返回的是绝对路径（如
+// "Z:\marker.txt"），不以 ".." 开头，曾因此被误判为「在静态根内」导致越盘读取；
+// relative 结果为绝对路径的一律视为越界，posix 语义不受影响。
+export function isInsideDirectory(
+  root: string,
+  candidate: string,
+  pathApi: Pick<typeof nodePath, "relative" | "isAbsolute" | "sep"> = nodePath,
+): boolean {
+  const diff = pathApi.relative(root, candidate);
+  if (pathApi.isAbsolute(diff)) return false;
+  return diff === "" || (!diff.startsWith("..") && !diff.includes(`..${pathApi.sep}`));
+}
+
+async function resolveStaticFile(
+  staticRoot: string,
+  pathname: string,
+  spaFallback: boolean,
+): Promise<string | null> {
+  const root = resolve(staticRoot);
+  const normalizedPathname = pathname === "/" ? "/index.html" : pathname;
+  const relativePath = decodeURIComponent(normalizedPathname).replace(/^\/+/, "");
+  // 盘符路径必须在 resolve 之前拦截（含 %3A 解码后的形式），否则 Windows 上会解析到
+  // 静态根所在盘之外的路径；直接 404，也不进入 SPA fallback。
+  if (isPathDriveQualified(relativePath)) {
+    return null;
+  }
+  let candidate = resolve(root, relativePath);
+  if (!isInsideDirectory(root, candidate)) {
+    return null;
+  }
+
+  try {
+    const candidateStat = await stat(candidate);
+    if (candidateStat.isDirectory()) {
+      candidate = resolve(candidate, "index.html");
+      if (!isInsideDirectory(root, candidate)) {
+        return null;
+      }
+      const indexStat = await stat(candidate);
+      return indexStat.isFile() ? candidate : null;
+    }
+    if (candidateStat.isFile()) {
+      return candidate;
+    }
+  } catch {
+    // 静态资源未命中时再进入 SPA fallback，保留真实文件错误的 404 语义。
+  }
+
+  if (!spaFallback || !isStaticFallbackAllowed(pathname)) {
+    return null;
+  }
+  const indexFile = resolve(root, "index.html");
+  try {
+    const indexStat = await stat(indexFile);
+    return indexStat.isFile() ? indexFile : null;
+  } catch {
+    return null;
+  }
+}
+
+function staticContentType(filePath: string): string {
+  return staticMimeTypes[extname(filePath).toLowerCase()] ?? "application/octet-stream";
+}
+
+export function createHttpServer(
+  services: ServiceCollection,
+  port = 3030,
+  options: HttpServerOptions = {},
+) {
+  const app = new Hono();
+  const { injectWebSocket, upgradeWebSocket } = createNodeWebSocket({ app });
+  const hostCapabilities = createHostCapabilityStore();
+
+  const authToken = options.authToken?.trim();
+  if (authToken) {
+    app.use("*", async (c, next) => {
+      const pathname = new URL(c.req.url).pathname;
+      const validToken = hasValidLiteToken(c, authToken);
+      if (!isTokenProtectedPath(pathname) || validToken) {
+        await next();
+        return;
+      }
+      return c.json({ error: "Unauthorized" }, 401);
+    });
+  }
+
+  app.get("/api/server-info", (c) => c.json(createServerInfo(options)));
+  app.post("/api/rpc-host-capability", (c) => c.json(hostCapabilities.issue()));
+
+  // 普通 `/ws` 永远是 terminal-client；浏览器/任意客户端设置旧 mode header
+  // 都不能再把自己提升为 trusted host。
+  app.get(
+    "/ws",
+    upgradeWebSocket(() => ({
+      onOpen(_event, ws) {
+        setupChannelServer(
+          ws.raw as WebSocket,
+          services,
+          "web-remote-replayable",
+          options.workspaceIdentityMapper,
+        );
+      },
+    })),
+  );
+
+  const upgradeTrustedHostWebSocket = upgradeWebSocket((c) => {
+    const clientCapabilities = parseClientCapabilitiesHeader(
+      c.req.header(LING_RPC_CLIENT_CAPABILITIES_HEADER),
+    );
+    return {
+      onOpen(_event, ws) {
+        setupChannelServer(
+          ws.raw as WebSocket,
+          services,
+          "desktop-continuous",
+          options.workspaceIdentityMapper,
+          clientCapabilities,
+        );
+      },
+    };
+  });
+  app.use("/ws/host", async (c, next) => {
+    const capability = c.req.header(LING_RPC_HOST_CAPABILITY_HEADER);
+    if (!hostCapabilities.consume(capability)) {
+      return c.json({ error: "Invalid or expired host capability" }, 401);
+    }
+    await next();
+  });
+  app.get("/ws/host", upgradeTrustedHostWebSocket);
+
+  // Bug 原因：旧 `/api/connect-remote` + `/ws/remote/:id` 会在 Server 内另起临时 stdio
+  // runtime，绕过 R3 的 Window Host → Source Server attachment 主链；两个入口必须一起不可达。
+
+  if (options.staticRoot?.trim()) {
+    const staticRoot = options.staticRoot.trim();
+    app.get("*", async (c) => {
+      const pathname = new URL(c.req.url).pathname;
+      const filePath = await resolveStaticFile(staticRoot, pathname, options.spaFallback ?? true);
+      if (!filePath) {
+        return c.notFound();
+      }
+      return c.body(await readFile(filePath), 200, {
+        "Cache-Control": filePath.endsWith("index.html")
+          ? "no-cache"
+          : "public, max-age=31536000, immutable",
+        "Content-Type": staticContentType(filePath),
+      });
+    });
+  }
+
+  const server = serve({ fetch: app.fetch, hostname: options.host, port }, () => {
+    const address = server.address();
+    const listenPort = typeof address === "object" && address ? address.port : port;
+    const listenHost = options.host?.trim() || "localhost";
+    log(`http://${listenHost}:${listenPort}`);
+  });
+
+  injectWebSocket(server);
+
+  return server;
+}

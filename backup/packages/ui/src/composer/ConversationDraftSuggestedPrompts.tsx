@@ -1,0 +1,208 @@
+import { SuggestionDeck } from "@/components/kokonutui/ai-suggestions.js";
+import AISuggestion from "@/components/kokonutui/ai-suggestions.js";
+import { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog.js";
+/* New task 草稿页推荐提示词入口。
+   推荐配置来自 Client Scenes 的 draft-suggestion scene。 */
+import type { CSSProperties } from "react";
+import { X, SquareCode } from "lucide-react";
+
+import { ClientSceneLucideIcon } from "@/components/ClientSceneLucideIcon.js";
+import { ActionButton, Button } from "@/components/ui/button.js";
+import { cn } from "@/components/lib/utils.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
+import {
+  resolveDraftSuggestedPromptText,
+  type DraftSuggestedPromptItem,
+} from "@/composer/draftSuggestedPromptItems.js";
+
+export type { DraftSuggestedPromptItem } from "@/composer/draftSuggestedPromptItems.js";
+
+function DraftSuggestedPromptIcon({ name }: { name?: string }) {
+  return (
+    <ClientSceneLucideIcon
+      name={name}
+      aria-hidden="true"
+      className="size-4"
+      strokeWidth={2}
+      fallback={<SquareCode aria-hidden="true" className="size-4" strokeWidth={2} />}
+    />
+  );
+}
+
+interface ConversationDraftSuggestedPromptsProps {
+  className?: string;
+  layout?: "chips" | "list";
+  /** 推荐项列表；由上层从 Client Scenes 映射后下发。 */
+  items?: DraftSuggestedPromptItem[];
+  /** 点击回调；完整配置交给上层解析 prompt 与 Plugin catalog。 */
+  onSelect?: (item: DraftSuggestedPromptItem) => void;
+  disabled?: boolean;
+  onRefresh?: () => void;
+  onClose?: () => void;
+}
+
+export function ConversationDraftSuggestedPrompts({
+  className,
+  layout = "chips",
+  items = [],
+  onSelect,
+  disabled = false,
+  onRefresh,
+  onClose,
+}: ConversationDraftSuggestedPromptsProps) {
+  const { locale, intl } = useLingIntl();
+  const [confirmClose, setConfirmClose] = useState(false);
+
+  if (items.length === 0) return null;
+
+  const prompts = Object.fromEntries(
+    items.map((item) => [item.id, resolveDraftSuggestedPromptText(item.prompt, locale)]),
+  );
+  if (layout === "list") {
+    return (
+      <div
+        data-v4-draft-suggested-prompts="true"
+        className={cn("w-full min-w-0 px-2 py-4", className)}
+      >
+        <div className="flex items-center justify-between gap-2 px-3 pb-2 text-ui-sm text-foreground-subtle">
+          <span>{intl.formatMessage({ id: "occupationOnboarding.suggestionsHeading" })}</span>
+          <div className="flex shrink-0 items-center gap-2">
+            {onRefresh ? (
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                className="px-0 text-ui-sm text-foreground-subtle"
+                disabled={disabled}
+                onClick={onRefresh}
+              >
+                {intl.formatMessage({ id: "chat.officeSuggestions.refresh" })}
+              </Button>
+            ) : null}
+            {onClose ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                disabled={disabled}
+                aria-label={intl.formatMessage({ id: "chat.officeSuggestions.closeTitle" })}
+                onClick={() => setConfirmClose(true)}
+              >
+                <X className="size-4" />
+              </Button>
+            ) : null}
+          </div>
+        </div>
+        <AlertDialog open={confirmClose} onOpenChange={setConfirmClose}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {intl.formatMessage({ id: "chat.officeSuggestions.closeTitle" })}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {intl.formatMessage({ id: "chat.officeSuggestions.closeDescription" })}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{intl.formatMessage({ id: "common.cancel" })}</AlertDialogCancel>
+              <AlertDialogAction onClick={onClose}>
+                {intl.formatMessage({ id: "common.confirm" })}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <SuggestionDeck prompts={prompts}>
+          <ul className="m-0 flex list-none flex-col p-0">
+            {items.map((item) => (
+              <li key={item.id}>
+                <ActionButton
+                  type="button"
+                  data-draft-suggested-prompt={item.id}
+                  disabled={!onSelect || disabled}
+                  onClick={() => onSelect?.(item)}
+                  className="flex w-full items-center gap-3 rounded-xl p-3 text-left text-ui-base text-foreground hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-input-border-focused disabled:opacity-50"
+                >
+                  <span className="flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface p-px">
+                    <img
+                      src={item.iconUrl}
+                      alt=""
+                      draggable={false}
+                      className={cn(
+                        "shrink-0 rounded-sm object-contain",
+                        // GitHub 素材自带白色方形底，再缩小一圈以露出与其他图标一致的外层留白。
+                        item.iconUrl?.includes("/github/icon.png") ? "size-4.5" : "size-full",
+                      )}
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1 break-words">
+                    {resolveDraftSuggestedPromptText(item.label, locale)}
+                  </span>
+                </ActionButton>
+              </li>
+            ))}
+          </ul>
+        </SuggestionDeck>
+      </div>
+    );
+  }
+
+  return (
+    <SuggestionDeck prompts={prompts}>
+      <div
+        data-v4-draft-suggested-prompts="true"
+        className={cn(
+          "w-full min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          className,
+        )}
+      >
+        <div
+          data-v4-draft-suggested-prompts-group="true"
+          className="mx-auto flex w-max items-center gap-4"
+        >
+          {items.map((item, index) => {
+            const label = resolveDraftSuggestedPromptText(item.label, locale);
+            return (
+              <AISuggestion
+                key={item.id}
+                data-draft-suggested-prompt={item.id}
+                aria-label={label}
+                title={label}
+                disabled={!onSelect || disabled}
+                onClick={onSelect ? () => onSelect(item) : undefined}
+                className="ling-draft-prompt-waterfall"
+                style={
+                  {
+                    "--ling-draft-prompt-waterfall-delay": `${index * 65}ms`,
+                  } as CSSProperties
+                }
+              >
+                <span
+                  data-draft-suggested-prompt-icon="true"
+                  className="flex size-4 shrink-0 items-center justify-center text-foreground opacity-70 transition-opacity group-hover/button:opacity-100 motion-reduce:transition-none"
+                >
+                  <DraftSuggestedPromptIcon name={item.iconName} />
+                </span>
+                <span
+                  data-draft-suggested-prompt-text="true"
+                  className="min-w-0 max-w-64 truncate text-ui-base text-foreground opacity-70 transition-opacity group-hover/button:opacity-100 motion-reduce:transition-none"
+                >
+                  {label}
+                </span>
+              </AISuggestion>
+            );
+          })}
+        </div>
+      </div>
+    </SuggestionDeck>
+  );
+}

@@ -1,0 +1,180 @@
+{
+  "name": "antigravity-server-ops",
+  "displayName": "Server Ops",
+  "version": "0.5.0",
+  "description": "Multi-host SSH server-ops plugin for Ling Desktop (Pi + Extension Host), Google Antigravity, Codex Desktop, and MCP clients with encrypted credential storage.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "pi-package",
+    "ling-desktop",
+    "antigravity",
+    "mcp",
+    "mcp-app",
+    "ssh",
+    "server-ops",
+    "devops"
+  ],
+  "pi": {
+    "extensions": [
+      "./dist/pi-extension.mjs"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  },
+  "ling": {
+    "requires": {
+      "commands": [
+        "node"
+      ]
+    },
+    "settings": [
+      {
+        "key": "commandTimeoutSec",
+        "label": "Command Timeout (seconds)",
+        "description": "Default timeout for remote SSH commands and SFTP uploads (10–600 seconds).",
+        "type": "number",
+        "min": 10,
+        "max": 600
+      },
+      {
+        "key": "defaultBypassProxy",
+        "label": "Direct Connect (Bypass TUN) by Default",
+        "description": "Pre-enable Bypass Proxy when adding a new SSH server.",
+        "type": "boolean"
+      },
+      {
+        "key": "notifyOnComplete",
+        "label": "Notify When Remote Job Finishes",
+        "description": "Show a desktop notification when a remote command or SFTP upload completes (requires Notifications permission).",
+        "type": "boolean"
+      }
+    ],
+    "desktop": {
+      "extension": {
+        "engines": {
+          "ling": "^2.0.0"
+        },
+        "main": "dist/desktop.mjs",
+        "activationEvents": [
+          "onAvailable"
+        ],
+        "grants": [
+          "notifications"
+        ],
+        "contributes": {
+          "commands": [
+            {
+              "id": "open-servers",
+              "title": {
+                "zh": "打开 Server Ops",
+                "en": "Open Server Ops"
+              }
+            },
+            {
+              "id": "mention-servers",
+              "title": {
+                "zh": "SSH 服务器",
+                "en": "SSH Servers"
+              }
+            },
+            {
+              "id": "control-job",
+              "title": {
+                "zh": "管理远程运维任务",
+                "en": "Manage Remote Ops Jobs"
+              }
+            }
+          ],
+          "views": [
+            {
+              "id": "servers",
+              "scope": "app",
+              "title": {
+                "zh": "Server Ops",
+                "en": "Server Ops"
+              },
+              "icon": "terminal"
+            }
+          ]
+        }
+      },
+      "slots": {
+        "nav.primary": [
+          {
+            "id": "nav-servers",
+            "icon": "terminal",
+            "target": {
+              "view": "servers"
+            }
+          }
+        ],
+        "settings.page": [
+          {
+            "id": "settings-servers",
+            "icon": "terminal",
+            "target": {
+              "view": "servers"
+            }
+          }
+        ],
+        "sidePane.launcher": [
+          {
+            "id": "launcher-servers",
+            "icon": "terminal",
+            "target": {
+              "view": "servers"
+            }
+          }
+        ],
+        "composer.status": [
+          {
+            "id": "status-servers",
+            "icon": "terminal",
+            "title": {
+              "zh": "已授权 SSH 服务器",
+              "en": "Authorized SSH Servers"
+            },
+            "target": {
+              "command": "open-servers"
+            }
+          }
+        ],
+        "composer.mention": [
+          {
+            "id": "mention-servers",
+            "icon": "terminal",
+            "title": {
+              "zh": "SSH 服务器",
+              "en": "SSH Servers"
+            },
+            "target": {
+              "command": "mention-servers"
+            }
+          }
+        ],
+        "task.monitor": [
+          {
+            "id": "ssh-jobs",
+            "icon": "terminal",
+            "title": {
+              "zh": "远程运维任务",
+              "en": "Remote Ops Jobs"
+            },
+            "target": {
+              "command": "control-job"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aqcool/server-ops.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

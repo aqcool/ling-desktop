@@ -1,0 +1,1315 @@
+import { SelectedTab, TabMotionGroup } from "@/components/kokonutui/smooth-tab.js";
+import { DataSyncSection } from "@/data-sync/index.js";
+/* oxlint-disable eslint(max-lines) */
+import { ArrowLeft, type LucideIcon } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+} from "react";
+import type {
+  AppSettings,
+  DesktopCloseToTrayCapability,
+  IntegratedTerminalShellOption,
+  IntegratedTerminalShellSelection,
+  LingInteractionBehavior,
+} from "@ling/shared";
+import { isLocale } from "@ling/shared";
+import {
+  TID_SETTINGS_BACK_BUTTON,
+  TID_SETTINGS_PAGE,
+  TID_SETTINGS_SECTION_NAV,
+  testId,
+} from "@ling/shared/test-ids";
+import { ActionButton, Button } from "@/components/ui/button.js";
+import { toast } from "@/components/ui/toast.js";
+import { DesktopWindowFrame } from "@/DesktopWindowFrame.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
+import { usePlatform } from "@/hooks/usePlatform.js";
+import { logger } from "@/logger.js";
+
+import {
+  addPendingSettingsSectionListener,
+  clearPendingSettingsPluginOrigin,
+  clearPendingSettingsPluginScopeKey,
+  consumeInitialSettingsSection,
+  consumePendingExtensionId,
+  consumePendingSettingsSourceServerId,
+  consumePendingSettingsSourceServerDetails,
+  consumePendingSettingsPluginOrigin,
+  consumePendingSettingsPluginScopeKey,
+  consumePendingSettingsPluginTab,
+  consumePendingSettingsModelProviderTarget,
+  resolveSettingsSection,
+  writeLastSettingsSectionPreference,
+  type SettingsModelProviderTarget,
+} from "@/lib/settingsNavigation.js";
+import { ArchiveManagement, ProjectManagement } from "@/project-sidebar/index.js";
+import { ModelProviderSection } from "@/settings/ModelProviderSection.js";
+import { UsageStatsSection } from "@/settings/UsageStatsSection.js";
+import { SubagentsSection } from "@/settings/SubagentsSection.js";
+import { deferredPage } from "@/desktop-pages/deferred.js";
+import { HooksSection } from "@/settings/HooksSection.js";
+import { WorkspaceFileSearchSection } from "@/settings/WorkspaceFileSearchSection.js";
+import { MemorySettingsPage } from "@/settings/MemorySettingsSection.js";
+import { PersonalizationSection } from "@/settings/PersonalizationSection.js";
+import { ShortcutSettingsSection } from "@/settings/ShortcutSettingsSection.js";
+import {
+  SettingsSearch,
+  SettingsSearchTargetContext,
+  type SettingsSearchId,
+} from "@/settings-search/index.js";
+import { MigrationSection } from "@/settings/MigrationSection.js";
+import { SETTINGS_FRAME_CONTENT_CLASSNAME } from "@/settings/SettingsPageParts.js";
+import {
+  SettingsBreadcrumbProvider,
+  SettingsHeaderBreadcrumb,
+  type SettingsBreadcrumbItem,
+} from "@/settings/SettingsHeaderBreadcrumb.js";
+import { useLingStore } from "@/store/StoreProvider.js";
+import { useTabStore } from "@/store/TabStoreProvider.js";
+import { isWorkspaceTab } from "@/store/tabStore.js";
+import type { Theme } from "@/useTheme.js";
+import { WindowsTopLeftLogo } from "@/WindowsTopLeftLogo.js";
+
+import { DesktopWindowControls } from "@/DesktopWindowControls.js";
+import { ControlHintTooltip } from "@/ControlHintTooltip.js";
+import { cn } from "@/components/lib/utils.js";
+import { useSelectDirectory } from "@/hooks/usePlatform.js";
+import { ServiceProvider, useServices } from "@/hooks/useServices.js";
+import { DEFAULT_APP_TOOL_SEARCH_MODE, type AppToolSearchMode } from "@ling/shared";
+import { useSettings } from "@/hooks/useSettingService.js";
+import type { CreateTaskRequest, RemoteConnectionOpenPreference } from "@/app-shell/types.js";
+import { useBaseWorkspaceServices } from "@/hooks/useWorkspaceServices.js";
+import { resolveModelProviderConnectivityWorkspacePath } from "@/lib/modelProviderConnectivityTarget.js";
+import {
+  createSettingsPageConfig,
+  GeneralSectionContent,
+  AgentBehaviorSectionContent,
+  TaskAutoArchiveSettings,
+  isSettingsSectionAvailable,
+  resolveSettingsSectionForPlatform,
+} from "@/settingsPageHelpers.js";
+import { useSourceServerManagementSnapshot } from "@/hooks/useSourceServerManagementSnapshot.js";
+import { ApplicationIconSetting } from "./settings/ApplicationIconSetting.js";
+import { AppearanceSectionContent } from "./settingsCodePreview.js";
+import type { SettingsSectionId } from "@/lib/settingsNavigation.js";
+import {
+  ExtensionViewPane,
+  PluginSettings,
+  useExtensionsService,
+  useExtensionSlotsState,
+  resolveExtensionIcon,
+  useExtensionSettings,
+} from "@/extension-slots/index.js";
+import { builtinSettingsPages, useBuiltinPlugins } from "@/extension-slots/builtins/registry.js";
+import { requestPluginStoreOpen } from "@/lib/pluginStoreNavigation.js";
+
+function SettingsSidebarButton({
+  icon: Icon,
+  label,
+  active,
+  className,
+  ...buttonProps
+}: {
+  icon: LucideIcon;
+  label: string;
+  active?: boolean;
+  className?: string;
+} & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <ControlHintTooltip title={label} side="right" align="center">
+      <ActionButton
+        {...buttonProps}
+        type={buttonProps.type ?? "button"}
+        aria-label={label}
+        className={cn(
+          "relative isolate flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-ui-base font-normal text-foreground transition-colors",
+          "max-lg:mx-auto max-lg:size-10 max-lg:justify-center max-lg:px-0",
+          "compact-web:mx-0 compact-web:h-8 compact-web:w-auto compact-web:shrink-0 compact-web:px-2.5",
+          !active && "hover:bg-surface-hover",
+          className,
+        )}
+      >
+        {active && <SelectedTab variant="sidebar" />}
+        <span className="flex size-4 shrink-0 items-center justify-center text-current">
+          <Icon className="size-4 text-foreground" />
+        </span>
+        <span className="min-w-0 truncate max-lg:sr-only compact-web:not-sr-only">{label}</span>
+      </ActionButton>
+    </ControlHintTooltip>
+  );
+}
+
+const RemoteDevicesPage = deferredPage(() =>
+  import("@/settings/RemoteDevicesPage.js").then((m) => m.RemoteDevicesPage),
+);
+
+const PluginsSection = deferredPage(() =>
+  import("@/settings/PluginsSection.js").then((m) => m.PluginsSection),
+);
+
+export function SettingsPage({
+  isDesktop,
+  isWindowsDesktop,
+  isMacDesktop,
+  isWebRemoteControl = false,
+  windowsWindowControlsRightPaddingPx: _windowsWindowControlsRightPaddingPx,
+  onBack,
+  onCreateTask,
+  onOpenRemoteWorkspace,
+}: {
+  isDesktop?: boolean;
+  isWindowsDesktop?: boolean;
+  isMacDesktop?: boolean;
+  isWebRemoteControl?: boolean;
+  windowsWindowControlsRightPaddingPx?: number;
+  onBack?: () => void;
+  onCreateTask?: (request?: CreateTaskRequest) => void;
+  onOpenWorkspace?: () => void;
+  onOpenRemoteWorkspace?: (preference?: RemoteConnectionOpenPreference) => void;
+  /** 远程设备卡「新任务」：激活该设备已打开的 tab 并开新草稿（Root 注入）。 */
+  allowOpenWorkspace?: boolean;
+}) {
+  const { intl, locale, localePreference, setLocalePreference } = useLingIntl();
+  const builtinChoices = useBuiltinPlugins();
+  const { settingsSectionGroups, settingsSections } = useMemo(
+    () =>
+      createSettingsPageConfig({
+        builtinChoices,
+        isDesktop: Boolean(isDesktop),
+        isMacDesktop: Boolean(isMacDesktop),
+        isWindowsDesktop: Boolean(isWindowsDesktop),
+      }),
+    [isDesktop, isMacDesktop, isWindowsDesktop, builtinChoices],
+  );
+  const isLinuxDesktop = Boolean(isDesktop && !isMacDesktop && !isWindowsDesktop);
+  const usesInlineWindowControls = Boolean(isWindowsDesktop || isLinuxDesktop);
+  const platform = usePlatform();
+  const extensionPages = useExtensionSettings();
+  const [extensionId, setExtensionId] = useState(consumePendingExtensionId);
+  const page = extensionPages.find((item) => item.id === extensionId);
+  const extensions = useExtensionsService();
+  const packageInfo = useExtensionSlotsState(
+    extensions,
+    ({ table }) => page && table?.desktopPackages?.find((pkg) => pkg.pluginId === page.pluginId),
+  );
+  useEffect(() => {
+    if (extensionId && !page) setExtensionId(null);
+  }, [extensionId, page]);
+  const [activeSection, setActiveSection] = useState<SettingsSectionId>(() => {
+    const initialSection = consumeInitialSettingsSection("general");
+    const visibleInitialSection = resolveSettingsSectionForPlatform(
+      initialSection,
+      settingsSections,
+    );
+    // 设置页首次挂载时也要写入当前落点。否则用户直接打开再退出，
+    // 下一次仍可能因为没有偏好记录而回到旧默认入口。
+    writeLastSettingsSectionPreference(visibleInitialSection);
+    return visibleInitialSection;
+  });
+  const [targetSourceServerId, setTargetSourceServerId] = useState(
+    consumePendingSettingsSourceServerId,
+  );
+  const [searchTarget, setSearchTarget] = useState<{ id: SettingsSearchId } | null>(null);
+  const [targetSourceServerDetails, setTargetSourceServerDetails] = useState(
+    consumePendingSettingsSourceServerDetails,
+  );
+  const [pluginTab, setPluginTab] = useState(() => consumePendingSettingsPluginTab());
+  const settingsNavRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = settingsNavRef.current;
+    // 只有 compact-web 横向导航会横向溢出；从其他入口直达某个分区时，把当前项滚进可见区域。
+    // 桌面竖向导航没有横向溢出，不进入该分支。
+    if (!nav || nav.scrollWidth <= nav.clientWidth) {
+      return;
+    }
+    nav
+      .querySelector<HTMLElement>('[aria-current="page"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [activeSection]);
+
+  // Linux 关闭驻留托盘能力查询（spec：docs/desktop/linux-close-to-tray.md）：打开设置页时
+  // 经 platform IPC 触发 main 侧探测（带 stale 缓存），用户装完 AppIndicator 扩展重开
+  // 设置页即可解除置灰；Web/远控无桥不查询。
+  const [linuxCloseToTrayCapability, setLinuxCloseToTrayCapability] =
+    useState<DesktopCloseToTrayCapability | null>(null);
+  useEffect(() => {
+    if (!isLinuxDesktop) {
+      return;
+    }
+    let cancelled = false;
+    platform
+      .getCloseToTrayCapability?.()
+      .then((capability) => {
+        if (!cancelled) {
+          setLinuxCloseToTrayCapability(capability);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isLinuxDesktop, platform]);
+  const linuxCloseToTray = isLinuxDesktop
+    ? {
+        // 探测中按不可用锁定，防止查询完成前误开导致关窗失联
+        disabled: linuxCloseToTrayCapability === null || !linuxCloseToTrayCapability.supported,
+        unavailable: linuxCloseToTrayCapability?.supported === false,
+        gnomeLikeHint:
+          linuxCloseToTrayCapability?.supported === false &&
+          linuxCloseToTrayCapability.gnomeLikeWithoutTray,
+      }
+    : undefined;
+  const [pluginNavigationOrigin, setPluginNavigationOrigin] = useState(() =>
+    consumePendingSettingsPluginOrigin(),
+  );
+  const [pluginScopeKey, setPluginScopeKey] = useState(() =>
+    consumePendingSettingsPluginScopeKey(),
+  );
+  const [settingsSectionNavigationVersion, setSettingsSectionNavigationVersion] = useState(0);
+  useEffect(() => {
+    // React Strict Mode 会双执行 state initializer；来源和 scopeKey 都在挂载完成后再清理，
+    // Marketplace 只返回 User 已安装视图；Workspace 仍通过设置页自身的配置层切换进入。
+    clearPendingSettingsPluginOrigin();
+    clearPendingSettingsPluginScopeKey();
+  }, []);
+  const [settingsBreadcrumbItems, setSettingsBreadcrumbItems] = useState<
+    readonly SettingsBreadcrumbItem[]
+  >([]);
+  const theme = useLingStore((state) => state.theme);
+  const setTheme = useLingStore((state) => state.setTheme);
+  const codePreviewSettings = useLingStore((state) => state.codePreviewSettings);
+  const setCodePreviewSettings = useLingStore((state) => state.setCodePreviewSettings);
+  const composerGlowEnabled = useLingStore((state) => state.composerGlowEnabled);
+  const setComposerGlowEnabled = useLingStore((state) => state.setComposerGlowEnabled);
+  const fontSmoothingEnabled = useLingStore((state) => state.fontSmoothingEnabled);
+  const setFontSmoothingEnabled = useLingStore((state) => state.setFontSmoothingEnabled);
+  const uiFontSizePx = useLingStore((state) => state.uiFontSizePx);
+  const setUiFontSizePx = useLingStore((state) => state.setUiFontSizePx);
+  const notificationEnabled = useLingStore((state) => state.notificationEnabled);
+  const setNotificationEnabled = useLingStore((state) => state.setNotificationEnabled);
+  const notificationSoundEnabled = useLingStore((state) => state.notificationSoundEnabled);
+  const setNotificationSoundEnabled = useLingStore((state) => state.setNotificationSoundEnabled);
+  const [initialModelProviderTarget] = useState(() => consumePendingSettingsModelProviderTarget());
+  const [pendingModelProviderTarget, setPendingModelProviderTarget] = useState<
+    SettingsModelProviderTarget | undefined
+  >(() => initialModelProviderTarget);
+  // 迁移向导只从数据同步页「迁移」进入。职业引导已移除。
+  const requestMigrationDialog = useLingStore((state) => state.requestOnboardingDialog);
+  const setActiveSettingsSection = useCallback(
+    (section: SettingsSectionId, fallbackSection: SettingsSectionId = activeSection) => {
+      // 快捷入口可以在设置页已打开后发来跳转。停用的插件没有页面，必须按当前导航校验，避免空白。
+      const resolvedSection = resolveSettingsSectionForPlatform(
+        resolveSettingsSection(section, fallbackSection),
+        settingsSections,
+      );
+      setSearchTarget(null);
+      setExtensionId(null);
+      setActiveSection(resolvedSection);
+      writeLastSettingsSectionPreference(resolvedSection);
+    },
+    [activeSection, settingsSections],
+  );
+  const navigateToSettingsSection = (section: SettingsSectionId, setting?: SettingsSearchId) => {
+    setPluginNavigationOrigin(undefined);
+    setTargetSourceServerId(undefined);
+    setSettingsSectionNavigationVersion((version) => version + 1);
+    setActiveSettingsSection(section);
+    if (setting) setSearchTarget({ id: setting });
+  };
+  useEffect(() => {
+    if (!isSettingsSectionAvailable(activeSection, Boolean(isDesktop))) {
+      setActiveSettingsSection("general");
+    }
+  }, [activeSection, isDesktop, setActiveSettingsSection]);
+  const handleOpenModelProviderSettings = useCallback(() => {
+    setActiveSettingsSection("modelProvider");
+  }, [setActiveSettingsSection]);
+  const activeWorkspacePath = useTabStore((state) => state.activeWorkspacePath);
+  const tabs = useTabStore((state) => state.tabs);
+  const workspaceTabs = useMemo(() => tabs.filter(isWorkspaceTab), [tabs]);
+  // Settings 打开后 activeTab 会变成 settings，本地反查 activeTab 读 identity 会稳定丢失。
+  // 这里改为读取 tabStore 维护的“最近激活 workspace identity”，让插件管理继续命中正确远端。
+  const activeWorkspaceIdentity = useTabStore(
+    (state) => state.activeWorkspaceIdentity ?? undefined,
+  );
+  const activeWorkspaceTab = useTabStore((state) => {
+    const workspacePath = state.activeWorkspacePath;
+    if (!workspacePath) {
+      return null;
+    }
+    const workspaceIdentity = state.activeWorkspaceIdentity ?? undefined;
+    const matchingTabs = state.tabs
+      .filter(isWorkspaceTab)
+      .filter((tab) => tab.workspacePath === workspacePath);
+    return (
+      matchingTabs.find((tab) =>
+        workspaceIdentity ? tab.workspaceIdentity === workspaceIdentity : !tab.workspaceIdentity,
+      ) ?? null
+    );
+  });
+  const localModelProviderConnectivityWorkspacePath = useMemo(
+    () =>
+      resolveModelProviderConnectivityWorkspacePath({
+        activeWorkspacePath,
+        activeWorkspaceIdentity,
+        activeWorkspaceTab,
+        workspaceTabs,
+      }),
+    [activeWorkspaceIdentity, activeWorkspacePath, activeWorkspaceTab, workspaceTabs],
+  );
+  const selectDirectory = useSelectDirectory();
+  const services = useServices();
+  const localHostServices = useBaseWorkspaceServices();
+  // SettingsPage 可能挂在远端 workspace 的 ServiceProvider 下；共享设置属于本机 Host，
+  // 读写必须固定走本机 settingService，否则会写进远端 setting。
+  const { settings: sharedSettings, update: updateSharedSettings } = useSettings({
+    services: localHostServices,
+  });
+  const sourceManagement = localHostServices.sourceServerManagementService;
+  const { snapshot: sourceManagementSnapshot } = useSourceServerManagementSnapshot(
+    sourceManagement,
+    {
+      enabled: activeSection === "dataSync",
+      onError: (error) =>
+        logger.warn("[SettingsPage] 读取 Source 状态失败", {
+          error: error instanceof Error ? error.message : String(error),
+        }),
+    },
+  );
+  const memoryProjects = useMemo(
+    () => [
+      ...workspaceTabs
+        .filter((tab) => !tab.remoteTarget && !tab.remoteSessionId)
+        .map(({ workspacePath, workspaceIdentity }) => ({ workspacePath, workspaceIdentity })),
+      ...(sharedSettings?.recentProjects ?? []).map((workspacePath) => ({ workspacePath })),
+    ],
+    [sharedSettings?.recentProjects, workspaceTabs],
+  );
+  const toolSearchMode = sharedSettings?.toolSearchMode ?? DEFAULT_APP_TOOL_SEARCH_MODE;
+  const nativeSearchEnhancementsEnabled = sharedSettings?.nativeSearchEnhancementsEnabled !== false;
+  const totalTokensReminderEnabled = sharedSettings?.totalTokensReminderEnabled === true;
+  const askUserQuestionAutoResolutionEnabled =
+    sharedSettings?.askUserQuestionAutoResolutionEnabled !== false;
+  const modelIoFullRetentionEnabled = sharedSettings?.modelIoFullRetentionEnabled === true;
+  const [dataBaseDir, setDataBaseDir] = useState("");
+  const [terminalInheritSystemProfile, setTerminalInheritSystemProfile] = useState(true);
+  const [terminalFontFamily, setTerminalFontFamily] = useState("");
+  const [integratedTerminalShell, setIntegratedTerminalShell] =
+    useState<IntegratedTerminalShellSelection>({ mode: "auto" });
+  const [integratedTerminalShellOptions, setIntegratedTerminalShellOptions] = useState<
+    IntegratedTerminalShellOption[]
+  >([]);
+  const [httpProxy, setHttpProxy] = useState("");
+  const [httpProxyNoProxy, setHttpProxyNoProxy] = useState("");
+  const [httpProxyCaCertPath, setHttpProxyCaCertPath] = useState("");
+  const [taskAutoArchiveEnabled, setTaskAutoArchiveEnabled] = useState(false);
+  const [taskAutoArchiveOlderThanDays, setTaskAutoArchiveOlderThanDays] = useState(30);
+  const [closeToTrayOnWindows, setCloseToTrayOnWindows] = useState(Boolean(isWindowsDesktop));
+  const [
+    desktopChromiumHardwareAccelerationEnabled,
+    setDesktopChromiumHardwareAccelerationEnabled,
+  ] = useState(true);
+  const [receivePreviewUpdates, setReceivePreviewUpdates] = useState(false);
+  const [autoDownloadAndInstallUpdates, setAutoDownloadAndInstallUpdates] = useState(false);
+  const [messageStreamShowReasoning, setMessageStreamShowReasoning] = useState(true);
+  const [messageStreamShowTodos, setMessageStreamShowTodos] = useState(false);
+  const [lingInteractionBehavior, setLingInteractionBehavior] =
+    useState<LingInteractionBehavior>("queue");
+  const [defaultHomeDir, setDefaultHomeDir] = useState("");
+  const [hostPlatform, setHostPlatform] = useState("");
+
+  useEffect(
+    () =>
+      addPendingSettingsSectionListener((section, detail) => {
+        // SettingsPage 已打开时再次从 quickpick 点“个性化/MCP”等设置入口，
+        // 页面不会重新挂载，之前写入的 pending section 无人消费，看起来像点击没反应。
+        // 这里订阅同窗口跳转意图，立即切换当前设置分区。
+        setActiveSettingsSection(section, activeSection);
+        if (section === "plugin" && detail?.extensionId) setExtensionId(detail.extensionId);
+        // 设置入口是一级路由边界。即使仍落在同一 section，也必须销毁旧的 New/Edit/Detail 子状态。
+        setSettingsSectionNavigationVersion((version) => version + 1);
+        setTargetSourceServerId(section === "remoteDevices" ? detail?.sourceServerId : undefined);
+        setTargetSourceServerDetails(
+          section === "remoteDevices" && detail?.sourceServerDetails === true,
+        );
+        // MCP 独立分区也接收工作区意图，否则会话内审核会误落到用户配置。
+        setPluginScopeKey(detail?.pluginScopeKey);
+        if (resolveSettingsSection(section) === "plugin" && detail?.pluginTab) {
+          setPluginTab(detail.pluginTab);
+          setPluginNavigationOrigin(detail.pluginOrigin);
+        } else if (resolveSettingsSection(section) !== "plugin") {
+          setPluginNavigationOrigin(undefined);
+        }
+        if (section === "modelProvider" && detail?.modelProviderId) {
+          setPendingModelProviderTarget({
+            providerId: detail.modelProviderId,
+          });
+        }
+      }),
+    [activeSection, setActiveSettingsSection],
+  );
+
+  useEffect(() => {
+    let active = true;
+    // 修复原因：远程 tab 的 services 属于 Source，但 Main 启动、native picker 和
+    // 本机 shell 枚举都使用 Desktop 配置；读写必须同属 base Host，不能随 tab 切换。
+    localHostServices.settingService
+      .get()
+      .then((settings: AppSettings) => {
+        if (!active) return;
+        setDataBaseDir(settings.dataBaseDir ?? "");
+        setIntegratedTerminalShell(settings.integratedTerminalShell ?? { mode: "auto" });
+        setHttpProxy(settings.httpProxy ?? "");
+        setHttpProxyNoProxy(settings.httpProxyNoProxy ?? "");
+        setHttpProxyCaCertPath(settings.httpProxyCaCertPath ?? "");
+        setCloseToTrayOnWindows(settings.closeToTrayOnWindows ?? Boolean(isWindowsDesktop));
+        setDesktopChromiumHardwareAccelerationEnabled(
+          settings.desktopChromiumHardwareAccelerationEnabled ?? true,
+        );
+      })
+      .catch(() => {});
+    localHostServices.systemService
+      .info()
+      .then((info) => {
+        if (!active) return;
+        setDefaultHomeDir(info.homedir);
+        setHostPlatform(info.platform);
+        if (info.platform !== "win32") {
+          setIntegratedTerminalShellOptions([]);
+          return;
+        }
+        void localHostServices.systemService
+          .listIntegratedTerminalShells()
+          .then((options) => {
+            if (active) setIntegratedTerminalShellOptions(options);
+          })
+          .catch(() => {
+            if (active) setIntegratedTerminalShellOptions([]);
+          });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [localHostServices.systemService, localHostServices.settingService, isWindowsDesktop]);
+
+  useEffect(() => {
+    let active = true;
+    // 终端 Profile 与任务归档由目标 Environment 消费，仍读 Source；切换后丢弃旧响应。
+    services.settingService
+      .get()
+      .then((settings: AppSettings) => {
+        if (!active) return;
+        setTerminalInheritSystemProfile(settings.terminalInheritSystemProfile ?? true);
+        setTerminalFontFamily(settings.terminalFontFamily ?? "");
+        setTaskAutoArchiveEnabled(settings.taskAutoArchiveEnabled ?? false);
+        setTaskAutoArchiveOlderThanDays(settings.taskAutoArchiveOlderThanDays ?? 30);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [services.settingService]);
+
+  useEffect(() => {
+    if (!sharedSettings) {
+      return;
+    }
+    setMessageStreamShowReasoning(sharedSettings.messageStreamShowReasoning ?? true);
+    setMessageStreamShowTodos(sharedSettings.messageStreamShowTodos ?? false);
+    setLingInteractionBehavior(sharedSettings.lingInteractionBehavior ?? "queue");
+    setReceivePreviewUpdates(sharedSettings.receivePreviewUpdates ?? false);
+    setAutoDownloadAndInstallUpdates(sharedSettings.autoDownloadAndInstallUpdates ?? false);
+  }, [sharedSettings]);
+  const handleTerminalInheritSystemProfileChange = useCallback(
+    async (enabled: boolean) => {
+      await services.settingService.update({ terminalInheritSystemProfile: enabled });
+      setTerminalInheritSystemProfile(enabled);
+    },
+    [services.settingService],
+  );
+  const handleTerminalFontFamilyChange = useCallback(
+    async (fontFamily: string) => {
+      const normalizedFontFamily = fontFamily.trim();
+      await services.settingService.update({ terminalFontFamily: normalizedFontFamily });
+      setTerminalFontFamily(normalizedFontFamily);
+    },
+    [services.settingService],
+  );
+  const handleIntegratedTerminalShellChange = useCallback(
+    async (selection: IntegratedTerminalShellSelection) => {
+      await localHostServices.settingService.update({ integratedTerminalShell: selection });
+      setIntegratedTerminalShell(selection);
+    },
+    [localHostServices.settingService],
+  );
+  const handleToolSearchModeChange = useCallback(
+    async (mode: AppToolSearchMode) => {
+      await updateSharedSettings({ toolSearchMode: mode });
+    },
+    [updateSharedSettings],
+  );
+  const handleNativeSearchEnhancementsEnabledChange = useCallback(
+    async (enabled: boolean) => {
+      await updateSharedSettings({ nativeSearchEnhancementsEnabled: enabled });
+    },
+    [updateSharedSettings],
+  );
+  const handleTotalTokensReminderEnabledChange = useCallback(
+    async (enabled: boolean) => {
+      await updateSharedSettings({ totalTokensReminderEnabled: enabled });
+    },
+    [updateSharedSettings],
+  );
+  const handleAskUserQuestionAutoResolutionEnabledChange = useCallback(
+    async (enabled: boolean) => {
+      await updateSharedSettings({ askUserQuestionAutoResolutionEnabled: enabled });
+    },
+    [updateSharedSettings],
+  );
+  const handleModelIoFullRetentionEnabledChange = useCallback(
+    async (enabled: boolean) => {
+      await updateSharedSettings({ modelIoFullRetentionEnabled: enabled });
+    },
+    [updateSharedSettings],
+  );
+  const handleHttpProxyChange = useCallback(
+    async (proxy: string) => {
+      const normalizedProxy = proxy.trim();
+      await localHostServices.settingService.update({
+        // Bugfix: RPC 会丢弃 undefined；清空代理必须传空串，由服务层删除旧字段。
+        httpProxy: normalizedProxy,
+      });
+      setHttpProxy(normalizedProxy);
+      toast(intl.formatMessage({ id: "settings.httpProxySavedHint" }));
+    },
+    [localHostServices.settingService, intl],
+  );
+  const handleHttpProxyNoProxyChange = useCallback(
+    async (noProxy: string) => {
+      const normalizedNoProxy = noProxy
+        .split(",")
+        .map((token) => token.trim())
+        .filter(Boolean)
+        .join(",");
+      await localHostServices.settingService.update({
+        // Bugfix: 清空 No Proxy 必须传空串，否则旧绕过规则会继续影响下次启动。
+        httpProxyNoProxy: normalizedNoProxy,
+      });
+      setHttpProxyNoProxy(normalizedNoProxy);
+      toast(intl.formatMessage({ id: "settings.httpProxySavedHint" }));
+    },
+    [localHostServices.settingService, intl],
+  );
+  const handleHttpProxyCaCertPathChange = useCallback(
+    async (caCertPath: string) => {
+      const normalizedCaCertPath = caCertPath.trim();
+      await localHostServices.settingService.update({
+        // Bugfix: 清空自定义 CA 必须传空串，否则旧 NODE_EXTRA_CA_CERTS 路径会残留。
+        httpProxyCaCertPath: normalizedCaCertPath,
+      });
+      setHttpProxyCaCertPath(normalizedCaCertPath);
+      toast(intl.formatMessage({ id: "settings.httpProxySavedHint" }));
+    },
+    [localHostServices.settingService, intl],
+  );
+  const handleDataBaseDirChange = useCallback(
+    async (dir: string) => {
+      await localHostServices.settingService.updateDataBaseDir(dir || undefined);
+      // Bugfix: 迁移失败时不能先把本地状态改成失败路径，否则设置页会误显示为已切换。
+      setDataBaseDir(dir);
+    },
+    [localHostServices.settingService],
+  );
+  const handleTaskAutoArchiveEnabledChange = useCallback(
+    async (enabled: boolean) => {
+      await services.settingService.update({ taskAutoArchiveEnabled: enabled });
+      setTaskAutoArchiveEnabled(enabled);
+    },
+    [services.settingService],
+  );
+  const handleTaskAutoArchiveOlderThanDaysChange = useCallback(
+    async (days: number) => {
+      await services.settingService.update({ taskAutoArchiveOlderThanDays: days });
+      setTaskAutoArchiveOlderThanDays(days);
+    },
+    [services.settingService],
+  );
+  const handleCloseToTrayOnWindowsChange = useCallback(
+    async (enabled: boolean) => {
+      await localHostServices.settingService.update({ closeToTrayOnWindows: enabled });
+      platform.syncAppSettings?.({ closeToTrayOnWindows: enabled });
+      setCloseToTrayOnWindows(enabled);
+    },
+    [localHostServices.settingService, platform],
+  );
+  // keep-awake：走 useSettings 统一写盘 + syncAppSettings，和 Automations/创建页入口共享同一状态源。
+  const handleKeepAwakeWhileRunningChange = useCallback(
+    async (enabled: boolean) => {
+      await updateSharedSettings({ keepAwakeWhileRunning: enabled });
+    },
+    [updateSharedSettings],
+  );
+  // 本机 offline push 开关：设置文件是唯一数据源，Main 每次上报前读取，不需要额外通知 Main。
+  const handleDesktopChromiumHardwareAccelerationChange = useCallback(
+    async (enabled: boolean) => {
+      await localHostServices.settingService.update({
+        desktopChromiumHardwareAccelerationEnabled: enabled,
+      });
+      setDesktopChromiumHardwareAccelerationEnabled(enabled);
+      toast(
+        intl.formatMessage({
+          id: "settings.desktopChromiumHardwareAccelerationSavedHint",
+        }),
+      );
+    },
+    [localHostServices.settingService, intl],
+  );
+  const handleReceivePreviewUpdatesChange = useCallback(
+    async (enabled: boolean) => {
+      await updateSharedSettings({ receivePreviewUpdates: enabled });
+      setReceivePreviewUpdates(enabled);
+    },
+    [updateSharedSettings],
+  );
+  const handleAutoDownloadAndInstallUpdatesChange = useCallback(
+    async (enabled: boolean) => {
+      await updateSharedSettings({ autoDownloadAndInstallUpdates: enabled });
+      setAutoDownloadAndInstallUpdates(enabled);
+    },
+    [updateSharedSettings],
+  );
+  const handleMessageStreamShowReasoningChange = useCallback(
+    async (enabled: boolean) => {
+      await updateSharedSettings({ messageStreamShowReasoning: enabled });
+      setMessageStreamShowReasoning(enabled);
+    },
+    [updateSharedSettings],
+  );
+  const handleMessageStreamShowTodosChange = useCallback(
+    async (enabled: boolean) => {
+      await updateSharedSettings({ messageStreamShowTodos: enabled });
+      setMessageStreamShowTodos(enabled);
+    },
+    [updateSharedSettings],
+  );
+  const handleLingInteractionBehaviorChange = useCallback(
+    async (behavior: LingInteractionBehavior) => {
+      await updateSharedSettings({ lingInteractionBehavior: behavior });
+      setLingInteractionBehavior(behavior);
+    },
+    [updateSharedSettings],
+  );
+  const handleFooterLocaleChange = useCallback(
+    (value: string) => {
+      if (value === "system") {
+        setLocalePreference("system");
+        return;
+      }
+      if (isLocale(value)) {
+        setLocalePreference(value);
+      }
+    },
+    [setLocalePreference],
+  );
+  const handleFooterThemeChange = useCallback(
+    (value: string) => {
+      if (value === "light" || value === "dark" || value === "system") {
+        setTheme(value as Theme);
+      }
+    },
+    [setTheme],
+  );
+  const isBuiltinEnabled = (id: string) =>
+    !!builtinChoices?.some((choice) => choice.pluginId === id && choice.enabled);
+  const activeBuiltinPages = builtinSettingsPages.filter(
+    (plugin) => plugin.section === activeSection && isBuiltinEnabled(plugin.pluginId),
+  );
+  const activeSectionMeta = settingsSections.find((section) => section.id === activeSection);
+  // 其他窗口停用当前插件时，导航列表变化也要更新当前页面。
+  useEffect(() => {
+    setActiveSection((current) => resolveSettingsSectionForPlatform(current, settingsSections));
+  }, [settingsSections]);
+  if (!activeSectionMeta) {
+    return null;
+  }
+
+  const openPluginStore = () => {
+    requestPluginStoreOpen();
+    onBack?.();
+  };
+  const activeSectionLabel =
+    page?.label ??
+    intl.formatMessage({
+      id: activeSectionMeta.contentTitleId ?? activeSectionMeta.titleId,
+    });
+  const settingsBreadcrumbSectionLabel =
+    activeSection === "plugin" && pluginNavigationOrigin === "plugin-store"
+      ? intl.formatMessage({ id: "workspace.openPluginsSettings" })
+      : activeSectionLabel;
+  const visibleSettingsBreadcrumbItems =
+    !page && settingsBreadcrumbItems[0]?.label === settingsBreadcrumbSectionLabel
+      ? settingsBreadcrumbItems
+      : [];
+  const hasVisibleSettingsBreadcrumb = visibleSettingsBreadcrumbItems.length >= 2;
+  const showPageHeading =
+    Boolean(page) ||
+    (activeSection !== "dataSync" &&
+      (!hasVisibleSettingsBreadcrumb ||
+        (activeSection === "plugin" && pluginNavigationOrigin === "plugin-store")));
+
+  return (
+    <SettingsSearchTargetContext.Provider value={searchTarget}>
+      <DesktopWindowFrame
+        title={intl.formatMessage({ id: "settings.title" })}
+        isDesktop={isDesktop}
+        isMacDesktop={isMacDesktop}
+        isWindowsDesktop={isWindowsDesktop}
+      >
+        <div
+          data-testid={TID_SETTINGS_PAGE}
+          data-active-section={page?.id ?? activeSection}
+          // 隐式 auto 行会按 Memory viewer 的内容高度撑出窗口，随后被 DesktopWindowFrame 裁切且没有滚动条。
+          // 固定为单个 minmax(0, 1fr) 行，让普通设置页和内部滚动 viewer 都以窗口剩余高度为边界。
+          className="settings-page relative grid h-screen min-h-full w-full bg-sidebar text-foreground grid-cols-[68px_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] lg:grid-cols-[290px_minmax(0,1fr)] compact-web:grid-cols-1 compact-web:grid-rows-[auto_minmax(0,1fr)]"
+        >
+          {isWindowsDesktop ? <WindowsTopLeftLogo /> : null}
+
+          {usesInlineWindowControls ? (
+            <div
+              className={cn(
+                "absolute z-30 mt-px mr-px flex h-12 items-center gap-0.5 px-2 pointer-events-auto [app-region:no-drag]",
+                // 外沿留白变化后，悬浮操作组也必须同步，否则与内容 Header 错位。
+                isWindowsDesktop ? "right-1.5 top-1.5" : "right-1 top-1",
+              )}
+            >
+              <DesktopWindowControls />
+            </div>
+          ) : null}
+          {/* 手机窄屏 Web 下 68px 图标栏会挤占内容宽度，compact-web 下改成顶部横向滚动导航条。
+              spec：docs/settings-narrow-layout.md */}
+          <aside className="min-w-0">
+            <div className="flex h-full flex-col compact-web:flex-row compact-web:items-center">
+              <div className="h-12 shrink-0 [app-region:drag] lg:h-11 compact-web:hidden"></div>
+              <div className="px-2 pb-3 pt-3 lg:pt-0 lg:pb-4 compact-web:shrink-0 compact-web:py-1.5 compact-web:pr-0">
+                {onBack ? (
+                  <ControlHintTooltip
+                    title={intl.formatMessage({
+                      id: "workspace.backToWorkspace",
+                    })}
+                    side="right"
+                    align="center"
+                  >
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="lg"
+                      data-testid={TID_SETTINGS_BACK_BUTTON}
+                      aria-label={intl.formatMessage({
+                        id: "workspace.backToWorkspace",
+                      })}
+                      className="w-full justify-start gap-2 rounded-lg px-2 font-medium text-foreground hover:bg-surface-hover max-lg:m-1 max-lg:size-10 max-lg:justify-center max-lg:px-0"
+                      onClick={() => {
+                        if (pluginNavigationOrigin === "plugin-store") {
+                          requestPluginStoreOpen();
+                        }
+                        onBack?.();
+                      }}
+                    >
+                      <ArrowLeft className="size-4" />
+                      <span className="max-lg:sr-only">
+                        {intl.formatMessage({
+                          id: "workspace.backToWorkspace",
+                        })}
+                      </span>
+                    </Button>
+                  </ControlHintTooltip>
+                ) : null}
+              </div>
+
+              <div className="px-2 pb-4 max-lg:flex max-lg:justify-center compact-web:shrink-0 compact-web:px-1 compact-web:pb-0">
+                <SettingsSearch
+                  sections={settingsSections}
+                  availability={{
+                    desktop: Boolean(isDesktop),
+                    piPermissions: isBuiltinEnabled("builtin-pi-permissions"),
+                    piSandbox: isBuiltinEnabled("builtin-pi-sandbox"),
+                    windowsHost: hostPlatform === "win32",
+                    tray: Boolean(isWindowsDesktop || isLinuxDesktop),
+                    notWindows: !isWindowsDesktop,
+                    macDesktop: Boolean(isDesktop && isMacDesktop),
+                  }}
+                  onSelect={({ section, setting }) => navigateToSettingsSection(section, setting)}
+                />
+              </div>
+
+              <TabMotionGroup>
+                <nav
+                  ref={settingsNavRef}
+                  aria-label={intl.formatMessage({ id: "settings.navLabel" })}
+                  className="flex-1 overflow-y-auto px-2 pb-3 compact-web:min-w-0 compact-web:overflow-x-auto compact-web:overflow-y-hidden compact-web:py-1.5"
+                >
+                  <div className="space-y-4 lg:space-y-5 compact-web:flex compact-web:items-center compact-web:gap-2 compact-web:space-y-0">
+                    {settingsSectionGroups.map((group, groupIndex) => {
+                      const groupLabel = intl.formatMessage({
+                        id: group.titleId,
+                      });
+                      const groupLabelId = `settings-sidebar-group-${group.id}`;
+
+                      return (
+                        <div
+                          key={group.id}
+                          role="group"
+                          aria-labelledby={groupLabelId}
+                          className={cn(
+                            "max-lg:space-y-1 compact-web:flex compact-web:shrink-0 compact-web:items-center compact-web:gap-1 compact-web:space-y-0",
+                            groupIndex > 0 &&
+                              "max-lg:border-t max-lg:border-border max-lg:pt-3 compact-web:border-t-0 compact-web:border-l compact-web:pt-0 compact-web:pl-2",
+                          )}
+                        >
+                          <div
+                            id={groupLabelId}
+                            className="px-2 pb-2 text-ui-base font-medium text-foreground-subtlest max-lg:sr-only"
+                          >
+                            {groupLabel}
+                          </div>
+                          {group.sections
+                            .filter(({ id }) => isSettingsSectionAvailable(id, Boolean(isDesktop)))
+                            .map(({ id, icon: Icon, titleId }) => {
+                              const isActive = !page && activeSection === id;
+                              const label = intl.formatMessage({ id: titleId });
+
+                              return (
+                                <SettingsSidebarButton
+                                  key={id}
+                                  icon={Icon}
+                                  label={label}
+                                  active={isActive}
+                                  aria-current={isActive ? "page" : undefined}
+                                  data-testid={testId(TID_SETTINGS_SECTION_NAV, id)}
+                                  data-settings-section-nav={id}
+                                  onClick={() => {
+                                    navigateToSettingsSection(id);
+                                  }}
+                                />
+                              );
+                            })}
+                          {group.id === "extensions" &&
+                            extensionPages.map((item) => (
+                              <SettingsSidebarButton
+                                key={item.id}
+                                icon={resolveExtensionIcon(item.icon)}
+                                label={item.label}
+                                active={page?.id === item.id}
+                                aria-current={page?.id === item.id ? "page" : undefined}
+                                data-settings-extension={item.id}
+                                onClick={() => {
+                                  setSearchTarget(null);
+                                  setPluginNavigationOrigin(undefined);
+                                  setExtensionId(item.id);
+                                }}
+                              />
+                            ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </nav>
+              </TabMotionGroup>
+            </div>
+          </aside>
+
+          <section
+            data-settings-content-frame="true"
+            className={cn(
+              "flex min-h-0 flex-col",
+              // 桌面平台统一复用主工作区的面板 inset；左侧仍与导航相接，顶部由独立拖拽留白承接。
+              isDesktop ? (isWindowsDesktop ? "pr-1.5 pb-1.5" : "pr-1 pb-1") : "p-0",
+            )}
+          >
+            <div
+              data-settings-top-inset={isDesktop ? "true" : undefined}
+              // 下方面板使用 h-full；顶部留白不能参与 flex 收缩，否则 6px 会变成小数像素。
+              className={cn(
+                "shrink-0 [app-region:drag]",
+                isDesktop && (isWindowsDesktop ? "h-1.5" : "h-1"),
+                isMacDesktop && "max-lg:h-16",
+              )}
+            />
+            <div
+              data-settings-panel-frame="true"
+              className={cn(
+                "relative flex flex-col min-h-0 h-full border border-border bg-background",
+                // 直接写像素圆角会绕过设计 token；设置页与工作区统一复用 rounded-md（默认 6px）。
+                isWindowsDesktop ? "rounded-md" : "rounded-xl",
+              )}
+            >
+              <SettingsBreadcrumbProvider
+                onItemsChange={setSettingsBreadcrumbItems}
+                sectionLabel={settingsBreadcrumbSectionLabel}
+              >
+                <div className="flex min-h-0 flex-1 flex-col">
+                  <div className="flex h-12 shrink-0">
+                    <div
+                      // Settings 窄布局会像左侧导航一样在 max-lg 收成 icon rail。
+                      // 此时外层已经提供 max-lg:h-16 的顶部拖拽/避让区，内层 h-10 再保留会把内容额外压低。
+                      // Electron 的 drag 区不能和右上角窗口按钮命中区域重叠；
+                      // 这里把右侧按钮区域从拖拽条里让出来，避免真实鼠标点击被标题栏拖拽吞掉。
+                      // Windows/Linux 设置页共同避开右上角菜单与内联窗控组。
+
+                      className={cn(
+                        "min-w-0 flex-1 [app-region:drag]",
+                        // 四个 28px 按钮、组内 2px 间距和左右 8px padding，共 134px。
+                        usesInlineWindowControls ? "mr-[134px]" : "mr-12",
+                      )}
+                    >
+                      <SettingsHeaderBreadcrumb
+                        ariaLabel={intl.formatMessage({
+                          id: "settings.breadcrumbLabel",
+                        })}
+                        items={visibleSettingsBreadcrumbItems}
+                      />
+                    </div>
+                  </div>
+                  <>
+                    <main
+                      key={page?.id ?? "builtin"}
+                      className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
+                    >
+                      <div
+                        className={cn(
+                          SETTINGS_FRAME_CONTENT_CLASSNAME,
+                          "flex flex-col gap-6",
+                          showPageHeading && "lg:pt-15",
+                          !page && activeSection === "appearance" && "lg:gap-10",
+                        )}
+                      >
+                        {/* 数据同步自带标题与迁移入口，避免公共页头重复显示标题和间距。 */}
+                        {showPageHeading ? (
+                          <div>
+                            <div className="flex flex-wrap items-center gap-3">
+                              <h2 className="text-ui-settings-title font-normal text-foreground lg:text-ui-settings-title-lg">
+                                {activeSectionLabel}
+                              </h2>
+                              {!page &&
+                              !hasVisibleSettingsBreadcrumb &&
+                              activeSectionMeta.titleBadgeId ? (
+                                <span className="inline-flex h-6 items-center rounded-md border border-border px-2 text-ui-xs font-semibold tracking-normal text-foreground">
+                                  {intl.formatMessage({
+                                    id: activeSectionMeta.titleBadgeId,
+                                  })}
+                                </span>
+                              ) : null}
+                            </div>
+                            {page ? null : activeSection === "appearance" ? (
+                              <p className="mt-2 text-ui-base font-medium text-foreground-subtle">
+                                {intl.formatMessage({
+                                  id: "settings.appearance.interfaceDescription",
+                                })}
+                              </p>
+                            ) : activeSection === "projects" ? (
+                              <p className="mt-2 max-w-2xl text-ui-base text-foreground-subtle">
+                                {intl.formatMessage({ id: "projectManagement.intro" })}
+                              </p>
+                            ) : null}
+                          </div>
+                        ) : null}
+                        <div className="space-y-6">
+                          {page ? (
+                            <>
+                              {extensions && packageInfo?.settings?.length ? (
+                                <PluginSettings
+                                  key={packageInfo.fingerprint}
+                                  service={extensions}
+                                  info={packageInfo}
+                                  zh={locale.startsWith("zh")}
+                                />
+                              ) : null}
+                              <div className="h-[65vh] min-h-64">
+                                <ExtensionViewPane
+                                  placement="flow"
+                                  tab={{
+                                    type: "extension-view",
+                                    id: `extension-view:${page.viewId}`,
+                                    viewId: page.viewId,
+                                    title: page.label,
+                                    appScoped: true,
+                                  }}
+                                  visible
+                                  target={{ workspacePath: "", sessionId: null }}
+                                />
+                              </div>
+                            </>
+                          ) : activeSection === "general" ? (
+                            <GeneralSectionContent
+                              localePreference={localePreference}
+                              isDesktop={isDesktop}
+                              isWindowsDesktop={isWindowsDesktop}
+                              isLinuxDesktop={isLinuxDesktop}
+                              linuxCloseToTray={linuxCloseToTray}
+                              platform={platform}
+                              notificationEnabled={notificationEnabled}
+                              notificationSoundEnabled={notificationSoundEnabled}
+                              closeToTrayOnWindows={closeToTrayOnWindows}
+                              keepAwakeWhileRunning={sharedSettings?.keepAwakeWhileRunning ?? false}
+                              desktopChromiumHardwareAccelerationEnabled={
+                                desktopChromiumHardwareAccelerationEnabled
+                              }
+                              receivePreviewUpdates={receivePreviewUpdates}
+                              autoDownloadAndInstallUpdates={autoDownloadAndInstallUpdates}
+                              dataBaseDir={dataBaseDir}
+                              terminalInheritSystemProfile={terminalInheritSystemProfile}
+                              terminalFontFamily={terminalFontFamily}
+                              integratedTerminalShell={integratedTerminalShell}
+                              integratedTerminalShellOptions={integratedTerminalShellOptions}
+                              httpProxy={httpProxy}
+                              httpProxyNoProxy={httpProxyNoProxy}
+                              httpProxyCaCertPath={httpProxyCaCertPath}
+                              defaultHomeDir={defaultHomeDir}
+                              showIntegratedTerminalShell={hostPlatform === "win32"}
+                              setLocalePreference={handleFooterLocaleChange}
+                              setNotificationEnabled={(enabled) => setNotificationEnabled(enabled)}
+                              setNotificationSoundEnabled={(enabled) =>
+                                setNotificationSoundEnabled(enabled)
+                              }
+                              onDataBaseDirChange={handleDataBaseDirChange}
+                              onSelectDataBaseDir={selectDirectory}
+                              onTerminalInheritSystemProfileChange={
+                                handleTerminalInheritSystemProfileChange
+                              }
+                              onTerminalFontFamilyChange={handleTerminalFontFamilyChange}
+                              onIntegratedTerminalShellChange={handleIntegratedTerminalShellChange}
+                              onHttpProxyChange={handleHttpProxyChange}
+                              onHttpProxyNoProxyChange={handleHttpProxyNoProxyChange}
+                              onHttpProxyCaCertPathChange={handleHttpProxyCaCertPathChange}
+                              onCloseToTrayOnWindowsChange={handleCloseToTrayOnWindowsChange}
+                              onKeepAwakeWhileRunningChange={handleKeepAwakeWhileRunningChange}
+                              onDesktopChromiumHardwareAccelerationChange={
+                                handleDesktopChromiumHardwareAccelerationChange
+                              }
+                              onReceivePreviewUpdatesChange={handleReceivePreviewUpdatesChange}
+                              onAutoDownloadAndInstallUpdatesChange={
+                                handleAutoDownloadAndInstallUpdatesChange
+                              }
+                            />
+                          ) : activeSection === "agentBehavior" ? (
+                            <AgentBehaviorSectionContent
+                              toolSearchMode={toolSearchMode}
+                              onToolSearchModeChange={handleToolSearchModeChange}
+                              nativeSearchEnhancementsEnabled={nativeSearchEnhancementsEnabled}
+                              onNativeSearchEnhancementsEnabledChange={
+                                handleNativeSearchEnhancementsEnabledChange
+                              }
+                              totalTokensReminderEnabled={totalTokensReminderEnabled}
+                              onTotalTokensReminderEnabledChange={
+                                handleTotalTokensReminderEnabledChange
+                              }
+                              messageStreamShowReasoning={messageStreamShowReasoning}
+                              messageStreamShowTodos={messageStreamShowTodos}
+                              lingInteractionBehavior={lingInteractionBehavior}
+                              askUserQuestionAutoResolutionEnabled={
+                                askUserQuestionAutoResolutionEnabled
+                              }
+                              modelIoFullRetentionEnabled={modelIoFullRetentionEnabled}
+                              onMessageStreamShowReasoningChange={
+                                handleMessageStreamShowReasoningChange
+                              }
+                              onMessageStreamShowTodosChange={handleMessageStreamShowTodosChange}
+                              onLingInteractionBehaviorChange={handleLingInteractionBehaviorChange}
+                              onAskUserQuestionAutoResolutionEnabledChange={
+                                handleAskUserQuestionAutoResolutionEnabledChange
+                              }
+                              onModelIoFullRetentionEnabledChange={
+                                handleModelIoFullRetentionEnabledChange
+                              }
+                              replyLanguage={sharedSettings?.replyLanguage}
+                            />
+                          ) : activeSection === "dataSync" ? (
+                            isDesktop ? (
+                              <DataSyncSection
+                                snapshot={sourceManagementSnapshot}
+                                deviceSyncStateService={localHostServices.deviceSyncStateService}
+                                onOpenRemoteConnection={onOpenRemoteWorkspace}
+                                onOpenMigration={requestMigrationDialog}
+                              />
+                            ) : null
+                          ) : activeSection === "appearance" ? (
+                            <AppearanceSectionContent
+                              applicationIconSetting={
+                                isDesktop && sharedSettings ? (
+                                  <ApplicationIconSetting
+                                    value={sharedSettings.applicationIcon}
+                                    onChange={(applicationIcon) =>
+                                      updateSharedSettings({ applicationIcon })
+                                    }
+                                  />
+                                ) : null
+                              }
+                              isMacDesktop={Boolean(isDesktop && isMacDesktop)}
+                              composerGlowEnabled={composerGlowEnabled}
+                              setComposerGlowEnabled={setComposerGlowEnabled}
+                              fontSmoothingEnabled={fontSmoothingEnabled}
+                              setFontSmoothingEnabled={setFontSmoothingEnabled}
+                              codePreviewSettings={codePreviewSettings}
+                              setCodePreviewSettings={setCodePreviewSettings}
+                              theme={theme}
+                              setTheme={(nextTheme) => handleFooterThemeChange(nextTheme)}
+                              uiFontSizePx={uiFontSizePx}
+                              setUiFontSizePx={(fontSizePx) => setUiFontSizePx(fontSizePx)}
+                            />
+                          ) : activeSection === "remoteDevices" ? (
+                            isDesktop ? (
+                              <RemoteDevicesPage
+                                key={settingsSectionNavigationVersion}
+                                isWindowsDesktop={isWindowsDesktop}
+                                targetSourceServerId={targetSourceServerId}
+                                targetSourceServerDetails={targetSourceServerDetails}
+                                onTargetSourceServerFocused={() => {
+                                  setTargetSourceServerId(undefined);
+                                  setTargetSourceServerDetails(false);
+                                }}
+                                onBack={onBack}
+                                onOpenRemoteWorkspace={onOpenRemoteWorkspace}
+                              />
+                            ) : null
+                          ) : activeSection === "shortcuts" ? (
+                            <ShortcutSettingsSection isDesktop={Boolean(isDesktop)} />
+                          ) : activeSection === "modelProvider" ? (
+                            // 设置层会继承当前项目的服务，模型表单和登录必须共用本机 Host。
+                            <ServiceProvider services={localHostServices}>
+                              <ModelProviderSection
+                                key={settingsSectionNavigationVersion}
+                                workspacePath={localModelProviderConnectivityWorkspacePath}
+                                pendingModelProviderTarget={pendingModelProviderTarget}
+                                onConsumePendingModelProviderTarget={() =>
+                                  setPendingModelProviderTarget(undefined)
+                                }
+                              />
+                            </ServiceProvider>
+                          ) : activeSection === "personalization" ? (
+                            // 个性化指令编辑的是本机 ~/.ling/AGENTS.md（Agent 实际读取的文件）。
+                            // 仅桌面本地入口可编辑：手机远控的 base services 可能归属远程
+                            // Source（remoteWorkspaceServiceCollection 注册的是远端 settingService），
+                            // 编辑会写错机器；Web 端只显示本地桌面端指引。
+                            <PersonalizationSection
+                              settingService={localHostServices.settingService}
+                              isDesktop={Boolean(isDesktop)}
+                            />
+                          ) : activeSection === "memory" ? (
+                            <MemorySettingsPage
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              isDesktop={Boolean(isDesktop)}
+                              projects={memoryProjects}
+                            />
+                          ) : activeSection === "plugin" ? (
+                            <PluginsSection
+                              key={`plugin:${settingsSectionNavigationVersion}`}
+                              isDesktop={Boolean(isDesktop)}
+                              isMacDesktop={Boolean(isMacDesktop)}
+                              isWindowsDesktop={Boolean(isWindowsDesktop)}
+                              isWebRemoteControl={isWebRemoteControl}
+                              initialTab={pluginTab}
+                              initialScopeKey={pluginScopeKey}
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              showMarketplaceBreadcrumb={pluginNavigationOrigin === "plugin-store"}
+                              onCreateTask={onCreateTask}
+                              onOpenPluginStore={openPluginStore}
+                            />
+                          ) : activeSection === "mcp" ? (
+                            <PluginsSection
+                              key={`mcp:${settingsSectionNavigationVersion}`}
+                              mode="mcp"
+                              initialScopeKey={pluginScopeKey}
+                              isWebRemoteControl={isWebRemoteControl}
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              onCreateTask={onCreateTask}
+                              onOpenPluginStore={openPluginStore}
+                            />
+                          ) : activeSection === "skill" ? (
+                            <PluginsSection
+                              key={`skill:${settingsSectionNavigationVersion}`}
+                              mode="skill"
+                              isWebRemoteControl={isWebRemoteControl}
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              onCreateTask={onCreateTask}
+                              onOpenPluginStore={openPluginStore}
+                            />
+                          ) : activeSection === "migration" ? (
+                            <MigrationSection
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              isDesktop={isDesktop}
+                            />
+                          ) : activeSection === "projects" ? (
+                            <ProjectManagement />
+                          ) : activeSection === "archives" ? (
+                            <div className="min-w-0 space-y-6">
+                              <TaskAutoArchiveSettings
+                                taskAutoArchiveEnabled={taskAutoArchiveEnabled}
+                                taskAutoArchiveOlderThanDays={taskAutoArchiveOlderThanDays}
+                                onTaskAutoArchiveEnabledChange={handleTaskAutoArchiveEnabledChange}
+                                onTaskAutoArchiveOlderThanDaysChange={
+                                  handleTaskAutoArchiveOlderThanDaysChange
+                                }
+                              />
+                              <ArchiveManagement />
+                            </div>
+                          ) : activeSection === "usage" ? (
+                            <UsageStatsSection />
+                          ) : activeSection === "subagents" ? (
+                            <SubagentsSection
+                              onManageModels={handleOpenModelProviderSettings}
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                            />
+                          ) : activeSection === "commands" ? (
+                            <PluginsSection
+                              mode="command"
+                              isWebRemoteControl={isWebRemoteControl}
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                              onCreateTask={onCreateTask}
+                              onOpenPluginStore={openPluginStore}
+                            />
+                          ) : activeSection === "hooks" ? (
+                            <HooksSection
+                              key={`hooks:${settingsSectionNavigationVersion}`}
+                              // 只有 worktree 审核意图才固定范围；其他入口保持原有默认范围。
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                            />
+                          ) : activeSection === "workspaceFileSearch" ? (
+                            <WorkspaceFileSearchSection
+                              workspacePath={activeWorkspacePath}
+                              workspaceIdentity={activeWorkspaceIdentity}
+                            />
+                          ) : (
+                            activeBuiltinPages.map(({ pluginId, Page: BuiltinPage }) => (
+                              <BuiltinPage
+                                key={`${pluginId}:${settingsSectionNavigationVersion}`}
+                                isWindowsDesktop={isWindowsDesktop}
+                              />
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    </main>
+                  </>
+                </div>
+              </SettingsBreadcrumbProvider>
+            </div>
+          </section>
+        </div>
+      </DesktopWindowFrame>
+    </SettingsSearchTargetContext.Provider>
+  );
+}

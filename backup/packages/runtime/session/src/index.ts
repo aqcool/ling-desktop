@@ -1,0 +1,167 @@
+// ============================================================
+// Core package exports
+// ============================================================
+
+// Agent components
+export * from "./agent/index.js";
+
+// Context Builder
+export * from "./context/index.js";
+
+// Compact helpers
+export * from "./compact/index.js";
+
+// Memory paths
+
+// Tool components
+export { ToolScheduler, defaultToolScheduler, READ_ONLY_TOOLS } from "./tool/scheduler.js";
+export type { ToolSchedule, ToolScheduleItem, ToolDependency } from "./tool/scheduler.js";
+export { createToolRegistry, ToolRegistry, ToolRegistryImpl } from "./tool/registry.js";
+export { createToolExecutor, ToolExecutor, ToolExecutorImpl } from "./tool/executor.js";
+export {
+  supportsBackgroundTaskWaiter,
+  supportsBashBackgroundLifecycle,
+  type BackgroundTaskWaiterExecutionPort,
+  type BashBackgroundLifecycleExecutionPort,
+} from "./tool/handlers/bash-background-lifecycle.js";
+export {
+  DEFAULT_BASH_MAX_TIMEOUT_MS,
+  DEFAULT_BASH_TIMEOUT_MS,
+  DEFAULT_BASH_TIMEOUT_POLICY,
+  resolveBashTimeoutMs,
+  resolveBashTimeoutPolicy,
+} from "./tool/bash-timeout-policy.js";
+export type { BashTimeoutPolicy } from "./tool/bash-timeout-policy.js";
+export type {
+  ToolMetadata,
+  ToolHandler,
+  ToolExecutionContext,
+  ToolEntry,
+  ToolExecutionResult,
+  ToolResultSerialization,
+  ToolBatchResult,
+  ExecutableToolCall,
+  ToolBatchEvent,
+} from "./tool/types.js";
+
+// Hooks
+
+// MCP components
+export * from "./tool/mcp-name.js";
+
+// Plugin 对话引用（@ Plugin capability hint）
+export * from "./plugin-reference/index.js";
+
+// Node REPL/browser-use plugin runtime primitives
+export { NodeReplSession } from "./repl/node-repl-session.js";
+export type {
+  NodeReplCuaAppIdentity,
+  NodeReplImage,
+  NodeReplRequestMeta,
+  NodeReplRunResult,
+  NodeReplStructuredResult,
+  NodeReplSessionOptions,
+} from "./repl/node-repl-session.js";
+export { setupBrowserRuntime } from "./browser-client/index.js";
+export type { BrowserClientTransport } from "./browser-client/index.js";
+
+// Subagent components
+export * from "./subagent/index.js";
+
+// Runtime task components
+export * from "./runtime-task/index.js";
+
+// Permission components
+export {
+  DenyPermissionBroker,
+  ManualPermissionBroker,
+  PermissionService,
+  createDenyPermissionBroker,
+  createManualPermissionBroker,
+  defaultPermissionConfig,
+} from "./permission/index.js";
+export type {
+  ManualPermissionBrokerOptions,
+  PermissionBehavior,
+  PermissionContext,
+  PermissionDecisionResult,
+  PermissionToolCapability,
+} from "./permission/index.js";
+export type { PermissionConfig } from "./permission/index.js";
+
+// Runtime
+export { SessionCoordinator } from "./runtime.js";
+export { createExternalTurnFaultError } from "./runtime/helpers/turn-errors.js";
+export { assertRemoteSessionPaths } from "./runtime/methods/resume.js";
+export { cloneMessageForFork, clonePartForFork } from "./runtime/helpers/steering.js";
+// context 组成：bootstrap 的 v4 contextComposition 处理器消费查询结果类型。
+export type {
+  ContextCompositionChangeListener,
+  ContextCompositionChangeReason,
+  ContextCompositionMeasurement,
+  ContextCompositionQuery,
+} from "./runtime/context-composition/index.js";
+// 手机远控输入预测：bootstrap 的 v4 inputPrediction 处理器直接消费这些纯函数。
+export {
+  decideInputPrediction,
+  generateInputPredictionCandidates,
+  normalizeInputPredictionDraft,
+  inputPredictionMinTurns,
+  INPUT_PREDICTION_QUERY_SOURCE,
+} from "./runtime/methods/input-prediction-sidecar.js";
+export type {
+  InputPredictionCandidate,
+  InputPredictionModelCall,
+  InputPredictionOutcome,
+  InputPredictionTurnContext,
+} from "./runtime/methods/input-prediction-sidecar.js";
+export type {
+  ChildClientPortsContext,
+  ClientFacingPorts,
+} from "./runtime/helpers/child-client-ports.js";
+export type {
+  ActiveTurnInfo,
+  SessionConfig,
+  SessionDependencies,
+  ConversationRewindResult,
+  EditPendingInputOptions,
+  EditPendingInputResult,
+  ExecuteTurnOptions,
+  LockPendingInputEditResult,
+  ModelExecutionContext,
+  PromptAdmissionOptions,
+  PromptAdmissionReceipt,
+  ProviderRuntimeHeadersPort,
+  ResumeSessionOptions,
+  ResumeSessionResult,
+  StableConversationForkTargetCwd,
+  TurnResult,
+  WorkspaceGenerateTextInput,
+  WorkspaceGenerateTextResult,
+  WorkspaceForkResult,
+  WorkspaceCheckpointSummary,
+  WorkspaceFileRewindApplyResult,
+  WorkspaceFileRewindPreview,
+  WorkspaceRewindRestoredFile,
+  WorkspaceRewindResult,
+  RuntimeFactory,
+} from "./runtime.js";
+
+// Output helpers
+export { color, formatJson, supportsColor } from "./output.js";
+
+// Environment helpers
+export { getRuntimeInfo } from "./environment.js";
+export type { RuntimeInfo } from "./environment.js";
+
+export type {
+  Logger,
+  LoggerFactory,
+  LogContext,
+  LogEntry,
+  SessionEvent,
+  SessionEventSink,
+} from "@ling/contracts";
+export { LogLevel, SessionEventType } from "@ling/contracts";
+
+export { normalizeGenUiInput } from "./agent/message-history.js";

@@ -1,0 +1,132 @@
+import { createRequire } from "node:module";
+import { dirname, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { defineConfig, loadEnv } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { resolveLingEndpointOrigin } from "@ling/shared/lingEndpoint";
+import { pdfJsCMapsPlugin } from "../../packages/ui/vite/pdfJsCMapsPlugin.js";
+import { getBuildMetadata } from "./scripts/build-metadata.mjs";
+import { createKubaiRendererIconsPlugin } from "./scripts/kubai-renderer-icons.mjs";
+import { resolveDesktopProductFlavor } from "./scripts/desktop-product-identity.mjs";
+
+// 动态加载仓库根的构建工具，避免配置打包后其 import.meta.dirname 被重定位到 desktop。
+// 构建期自动更新开关
+const { resolveBuildTimeConfig, createBuildTimeConfigDefines } = await import(
+  pathToFileURL(resolve(__dirname, "../../scripts/build-time-config.mjs")).href
+);
+const buildTimeConfigDefines = createBuildTimeConfigDefines(
+  await resolveBuildTimeConfig(process.env),
+);
+
+const buildMetadata = getBuildMetadata();
+const desktopRequire = createRequire(import.meta.url);
+const kubaiRendererIcons = await createKubaiRendererIconsPlugin(
+  resolve(__dirname, "../../packages/ui/src"),
+);
+
+function resolveInstalledPackageRoot(packageName: string): string {
+  return dirname(desktopRequire.resolve(`${packageName}/package.json`));
+}
+
+export const desktopRendererDependencyAliases = {
+  // pnpm hoisted/package-local 布局会随安装配置变化；硬编码 node_modules 子路径
+  // 会让 Rolldown 依赖优化把 react/jsx-runtime 等入口解析到不存在的位置。
+  // 通过 Node 解析真实安装根目录，既保留单 React runtime，又兼容不同 node-linker。
+  react: resolveInstalledPackageRoot("react"),
+  "react-dom": resolveInstalledPackageRoot("react-dom"),
+  "lucide-react": resolveInstalledPackageRoot("lucide-react"),
+} as const;
+
+function resolveLingEnv(value: string | undefined): "test" | "production" {
+  return value?.trim().toLowerCase() === "production" ? "production" : "test";
+}
+
+export default defineConfig(({ mode }) => {
+  // `.env*` 只提供链接常量；当前产品环境由启动脚本或 CI 注入 LING_ENV。
+  const env = loadEnv(mode, "../..", "");
+  const lingEnv = resolveLingEnv(env.LING_ENV);
+  // 安装包身份与后端环境分轴；renderer 用它决定是否展示更新入口。
+  const lingProductFlavor = resolveDesktopProductFlavor({
+    ...process.env,
+    ...env,
+    LING_ENV: lingEnv,
+  });
+  const e2eStoreBridgeEnabled =
+    env.VITE_LING_E2E_STORE_BRIDGE === "1" || process.env.VITE_LING_E2E_STORE_BRIDGE === "1";
+  const lingEndpointOrigin = resolveLingEndpointOrigin({
+    env: lingEnv,
+    envBaseOrigin:
+      env.LING_BASE_URL ??
+      env.LING_ENDPOINT_ORIGIN ??
+      (lingEnv === "production" ? env.LING_PRODUCTION_BASE_URL : env.LING_TEST_BASE_URL),
+  });
+  const plugins = [kubaiRendererIcons, pdfJsCMapsPlugin(), react(), tailwindcss()];
+
+  return {
+    root: "src/renderer",
+    plugins,
+    resolve: {
+      alias: {
+        // 修复 UI 组件库中的 @ 别名解析失败。
+        // 问题原因：desktop 会直接打包 packages/ui 的源码，但当前 Vite 配置不知道 @ 应该指向 packages/ui/src，
+        // 导致 spinner、alert 等组件里的内部导入在构建时全部失效。
+        // 这里在消费端补齐别名，比逐个改组件导入更稳，也能和 web 端保持一致。
+        "@": resolve(__dirname, "../../packages/ui/src"),
+        ...desktopRendererDependencyAliases,
+        // Recharts 通过 d3-shape 读取 d3-path 的 Path 导出；hoisted node_modules
+        // 里可能残留 d3-shape/node_modules/d3-path@1.x，Vite 预构建会优先命中旧包并报 Missing export。
+        // 这里把 d3-path 固定到根部 3.x 入口，确保桌面端依赖优化和运行时解析一致。
+        "d3-path": resolve(__dirname, "../../node_modules/d3-path/src/index.js"),
+      },
+      dedupe: ["react", "react-dom", "lucide-react"],
+    },
+    server: { port: 5174, strictPort: true },
+    define: {
+      __LING_VERSION__: JSON.stringify(buildMetadata.appVersion),
+      __LING_MIN_COMPATIBLE_VERSION__: JSON.stringify(buildMetadata.minCompatibleVersion),
+      __LING_COMMIT__: JSON.stringify(buildMetadata.buildCommitId),
+      __LING_BUILD_TIME__: JSON.stringify(buildMetadata.buildTime),
+      __LING_ENV__: JSON.stringify(lingEnv),
+      __LING_PRODUCT_FLAVOR__: JSON.stringify(lingProductFlavor),
+      ...buildTimeConfigDefines,
+      __LING_LOCAL_DEVELOPMENT_RUNTIME__: JSON.stringify(mode !== "production"),
+      "import.meta.env.VITE_LING_BASE_URL": JSON.stringify(lingEndpointOrigin),
+      // 兼容旧 renderer 读取名；新代码统一读 VITE_LING_BASE_URL。
+      "import.meta.env.VITE_LING_ENDPOINT_ORIGIN": JSON.stringify(lingEndpointOrigin),
+      "import.meta.env.VITE_REWARDS_WEBVIEW_ORIGIN": JSON.stringify(
+        env.VITE_REWARDS_WEBVIEW_ORIGIN ?? process.env.VITE_REWARDS_WEBVIEW_ORIGIN ?? "",
+      ),
+      // Bugfix: E2E store bridge 只能由 WDIO 专用变量打开，避免把 LING_ENV=test 产品环境误当成测试运行态。
+      "import.meta.env.VITE_LING_E2E_STORE_BRIDGE": JSON.stringify(
+        e2eStoreBridgeEnabled ? "1" : "",
+      ),
+    },
+    // Electron 用 file:// 协议加载页面，资源路径必须是相对路径，否则会 ERR_FILE_NOT_FOUND
+    base: "./",
+    worker: {
+      rollupOptions: {
+        // @pierre/diffs 的 worker 入口依赖 import 后注册 message 监听。
+        // 它的 package sideEffects 漏声明会让生产 worker 子构建被摇成 0B；
+        // 只关闭 worker 构建的摇树，避免影响主包。
+        treeshake: false,
+      },
+    },
+    build: {
+      outDir: "../../out/renderer",
+      emptyOutDir: true,
+      // 生产包若直接暴露 sourceMappingURL，攻击者可在客户端侧还原业务源码。
+      // 生产使用 hidden sourcemap：本地/发布流程保留 .map，不在产物里暴露映射入口。
+      sourcemap: mode === "production" ? "hidden" : true,
+      rollupOptions: {
+        // 多入口：主窗口 + 进程监控 + CUA 权限拖拽浮窗
+        input: {
+          index: resolve(__dirname, "src/renderer/index.html"),
+          "resource-manager": resolve(__dirname, "src/renderer/resource-manager.html"),
+          // 插件 UI 沙箱的受信 shell，经 ling-sandbox:// 提供
+          "plugin-sandbox": resolve(__dirname, "src/renderer/plugin-sandbox.html"),
+        },
+      },
+    },
+  };
+});

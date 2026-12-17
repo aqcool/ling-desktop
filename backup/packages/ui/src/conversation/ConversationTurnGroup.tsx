@@ -1,0 +1,1103 @@
+import { AILoadingState } from "@/components/kokonutui/ai-loading.js";
+import { ReasoningTimeline } from "@/components/kokonutui/ai-reasoning.js";
+import { buildEditCodeViewerSource } from "@/ToolCallBlocks/renderers/edit.js";
+import { CollapsedChangeSummary } from "@/ToolCallBlocks/renderers.js";
+import { SummaryGroupBoundaryContext } from "@/conversation/conversationRowContext.js";
+import { ConsecutiveSummaryGroup } from "@/ToolCallBlocks/ToolSummaryRow.js";
+
+/* eslint-disable max-lines -- turn group 需要在同一处维护普通 assistant 与后台结果的严格行序，拆分会重复 actions/preview/tail 协议。 */
+import { Fragment, memo, useContext, useEffect, useMemo, useState } from "react";
+import { ChevronRightIcon } from "lucide-react";
+import {
+  TID_CHAT_ASSISTANT_HISTORY_CONTENT,
+  TID_CHAT_ASSISTANT_HISTORY_TRIGGER,
+  TID_CHAT_BACKGROUND_RESULT_TITLE,
+  TID_CHAT_LOADING,
+  testId,
+} from "@ling/shared/test-ids";
+import type { ApiRetryState, ConversationRowTarget } from "@ling/shared/ling-protocol-v4";
+import { ChatLoading } from "@/components/kokonutui/ai-text-loading.js";
+import { ChatApiRetryStatus } from "@/chat-input-toolbar/display.js";
+import { cn } from "@/components/lib/utils.js";
+
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible.js";
+import { useLingIntl } from "@/i18n/IntlProvider.js";
+import type { AssistantPreviewCard } from "@/lib/assistantPreviewCards.js";
+import { useAssistantCodeCommentFeatureEnabled } from "@/AssistantCodeCommentFeatureProvider.js";
+import {
+  buildAssistantCodeCommentCards,
+  projectAssistantCodeComments,
+  type AssistantCodeCommentCard,
+} from "@/lib/assistantCodeComment.js";
+import { useAssistantPreviewCardsForAssistantTextRow } from "@/conversation/useAssistantPreviewCardsForRow.js";
+import { shouldShowTurnChatLoading } from "@/sessions/chatLoadingVisibility.js";
+import {
+  buildAssistantWorkRenderItems,
+  groupConsecutiveAssistantSummaries,
+  isReasoningChain,
+  formatAssistantSummaryStatistics,
+  getAssistantSummaryTail,
+  getActiveAssistantSummaryItem,
+  getAssistantSummaryIconItem,
+  getAssistantSummaryChangeFiles,
+  type ConversationAssistantWorkRenderItem,
+} from "@/conversation/conversationAssistantWorkItems.js";
+import { ConversationAgentToolCallRow } from "@/conversation/ConversationAgentToolCallRow.js";
+import { ConversationFileSummaryPanel } from "@/conversation/ConversationFileSummaryPanel.js";
+
+import {
+  ConversationAssistantTextActions,
+  type UserInputEditHandler,
+} from "@/conversation/ConversationRowView.js";
+import { readAssistantFeedback } from "@/conversation/ConversationRowView.js";
+import type {
+  AssistantFeedbackHandler,
+  EditWorkspaceRewindAvailability,
+} from "@/conversation/ConversationRowView.js";
+import { type ConversationRowRenderContext } from "@/conversation/conversationRowContext.js";
+import type {
+  AssistantWorkRow,
+  ConversationTurnRenderUnit,
+  ConversationTurnWorkSegment,
+} from "@/conversation/conversationTurnRenderUnits.js";
+import { formatConversationWorkDuration } from "@/conversation/conversationWorkDuration.js";
+import {
+  ConversationTurnRow,
+  resolveAssistantCopyText,
+} from "@/conversation/ConversationTurnRow.js";
+
+interface ConversationTurnGroupProps {
+  unit: ConversationTurnRenderUnit;
+  /** 仅由 Timeline 注入给当前 live turn；历史 turn 永远不携带运行时 retry。 */
+  apiRetry?: ApiRetryState | null;
+  context: ConversationRowRenderContext;
+  onFork?: (target: ConversationRowTarget) => void;
+  onRetry?: (target: ConversationRowTarget) => void;
+  onFeedbackChange?: AssistantFeedbackHandler;
+  onEdit?: UserInputEditHandler;
+}
+
+function TurnChatLoadingSlot({
+  apiRetry,
+  eligible,
+  initialElapsedMs,
+}: {
+  apiRetry: ApiRetryState | null;
+  eligible: boolean;
+  initialElapsedMs: number;
+}) {
+  const { reasoningActive } = useContext(SummaryGroupBoundaryContext);
+  if (!apiRetry && (!eligible || reasoningActive)) return null;
+  return (
+    <div data-ling-chat-loading-slot="true" className="min-h-5">
+      {apiRetry ? (
+        <ChatApiRetryStatus apiRetry={apiRetry} />
+      ) : (
+        // running 是 ChatLoading 的权威事实；额外静默计时会让 projection
+        // 更新反复重启可见性，并使 UI 晚于真实状态。
+        <ChatLoading loading data-testid={TID_CHAT_LOADING} initialElapsedMs={initialElapsedMs} />
+      )}
+    </div>
+  );
+}
+
+function useConversationAssistantWorkItems(
+  rows: readonly AssistantWorkRow[],
+  context: ConversationRowRenderContext,
+) {
+  const showReasoning = context.messageStreamShowReasoning === true;
+  const firstReasoningRowId = context.messageStreamFirstReasoningRowId;
+  return useMemo(
+    () =>
+      buildAssistantWorkRenderItems(rows, {
+        messageStreamShowReasoning: showReasoning,
+        messageStreamShowTodos: context.messageStreamShowTodos,
+        ...(firstReasoningRowId !== undefined
+          ? { messageStreamFirstReasoningRowId: firstReasoningRowId }
+          : {}),
+      }),
+    [firstReasoningRowId, rows, showReasoning, context.messageStreamShowTodos],
+  );
+}
+
+function ConversationAssistantWorkItems({
+  rows,
+  ...props
+}: {
+  rows: readonly AssistantWorkRow[];
+  stageTailIsRunning?: boolean;
+} & Omit<React.ComponentProps<typeof ConversationAssistantWorkContent>, "items">) {
+  const items = useConversationAssistantWorkItems(rows, props.context);
+  return <ConversationAssistantWorkContent items={items} {...props} />;
+}
+
+function ConversationAssistantWorkContent({
+  items,
+  context,
+  assistantCodeCommentProjectionEnabled = false,
+  historyContainer,
+}: {
+  items: readonly ConversationAssistantWorkRenderItem[];
+  context: ConversationRowRenderContext;
+  /** running turn 的正文可能暂时落在 history renderer，仍需隐藏特化协议原文。 */
+  assistantCodeCommentProjectionEnabled?: boolean;
+  historyContainer?: { chunkKey: string; open: boolean };
+}) {
+  const { intl } = useLingIntl();
+  const summaryBoundary = useContext(SummaryGroupBoundaryContext);
+  const groups = useMemo(() => groupConsecutiveAssistantSummaries(items), [items]);
+  const groupKeys = useContinuousGroupKeys(groups, (group) => ({
+    kind: group.reasoning ? "reasoning" : "summary",
+    rowIds: group.items.map((item) => item.row.rowId),
+    key: !group.reasoning && group.items.length < 2 ? group.items[0]!.key : undefined,
+  }));
+  // 身份对账会在 render 中安排同轮重渲染；展示派生必须复用，否则每个流式更新
+  // 都会两次遍历历史组、构造统计与子项。key 和展开状态仍由原身份对账/分组持有。
+  const content = useMemo(() => {
+    const renderItem = (item: ConversationAssistantWorkRenderItem) =>
+      item.kind === "row" ? (
+        <ConversationTurnRow
+          key={item.key}
+          row={item.row}
+          context={context}
+          hideAssistantActions={item.row.kind === "assistantText"}
+          assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+        />
+      ) : (
+        <ConversationAgentToolCallRow key={item.key} item={item} context={context} />
+      );
+    return (
+      <div className="flex flex-col gap-1" data-conversation-work-items>
+        {groups.map((group, index) => {
+          if (group.reasoning) {
+            return (
+              <ReasoningTimeline
+                key={groupKeys[index]}
+                items={group.items}
+                renderTool={renderItem}
+                onOpenSource={context.onOpenBrowserUrl}
+              />
+            );
+          }
+          if (group.items.length < 2) return renderItem(group.items[0]!);
+          const last = group.items.at(-1)!;
+          const active = getActiveAssistantSummaryItem(group.items);
+          const current = active ?? last;
+          const iconItem = getAssistantSummaryIconItem(group.items);
+          // 文案与组头共用结构闭合条件，不能以子工具是否运行判断完成。
+          const completed = !(
+            summaryBoundary.taskRunning && summaryBoundary.tailRowId === last.row.rowId
+          );
+          const statistics = formatAssistantSummaryStatistics(
+            group.items,
+            intl,
+            context.workspacePath,
+            completed,
+          );
+          const changes = getAssistantSummaryChangeFiles(group.items, context.workspacePath);
+          return (
+            <ConsecutiveSummaryGroup
+              key={groupKeys[index]}
+              statistics={statistics}
+              collapsedStatistics={
+                changes ? (
+                  <CollapsedChangeSummary
+                    files={changes.files}
+                    label={
+                      changes.files.length === 1 && changes.unresolved === 0
+                        ? intl.formatMessage({
+                            id: completed
+                              ? "chat.summaryGroup.change.completed.label"
+                              : "chat.summaryGroup.change.label",
+                          })
+                        : statistics
+                    }
+                    basePath={context.workspacePath}
+                    onOpenFile={
+                      context.onOpenCodeViewer
+                        ? (file) => context.onOpenCodeViewer?.(buildEditCodeViewerSource(file))
+                        : undefined
+                    }
+                  />
+                ) : undefined
+              }
+              lastRowId={last.row.rowId}
+              hasActiveItem={active !== undefined}
+              contentKey={current.key}
+              refreshVersion={current.row}
+              statisticsIcon={iconItem ? renderItem(iconItem) : undefined}
+              summary={renderItem(current)}
+            >
+              <AILoadingState
+                className="justify-start"
+                steps={group.items.flatMap(({ row }) =>
+                  row.kind === "toolCall"
+                    ? [
+                        {
+                          id: row.toolCallId,
+                          label: row.toolName,
+                          startedAt: row.startedAt,
+                          endedAt: row.endedAt,
+                          status:
+                            row.status === "pendingApproval"
+                              ? ("pending" as const)
+                              : row.status === "running" || row.status === "inputStreaming"
+                                ? ("running" as const)
+                                : row.status === "success"
+                                  ? ("done" as const)
+                                  : ("error" as const),
+                          detail: (
+                            row.output?.text ||
+                            row.outputPreview?.text ||
+                            row.progress?.previewLine ||
+                            row.progress?.message ||
+                            row.error?.message
+                          )
+                            ?.slice(-1200)
+                            .split("\n")
+                            .slice(-3),
+                        },
+                      ]
+                    : [],
+                )}
+              />
+              {group.items.map(renderItem)}
+            </ConsecutiveSummaryGroup>
+          );
+        })}
+      </div>
+    );
+  }, [
+    groups,
+    groupKeys,
+    context,
+    assistantCodeCommentProjectionEnabled,
+    intl,
+    summaryBoundary.taskRunning,
+    summaryBoundary.tailRowId,
+  ]);
+
+  // 没有可见工作项时不挂载 history 外壳，避免留下 pt-5 和空 gap。
+  if (items.length === 0) return null;
+
+  if (!historyContainer) {
+    return content;
+  }
+
+  return (
+    <CollapsibleContent
+      // 运行时确认此处 overflow-hidden 裁掉外叠徽标；扩展绘制边界并抵消位移，保留折叠裁切。
+      className="-mx-1 -mb-1 px-1 pb-1"
+      data-testid={testId(TID_CHAT_ASSISTANT_HISTORY_CONTENT, historyContainer.chunkKey)}
+      data-history-open={String(historyContainer.open)}
+    >
+      <div className="pt-5">{content}</div>
+    </CollapsibleContent>
+  );
+}
+
+function AssistantHistoryStatus({
+  segment,
+  open,
+  collapsible = true,
+}: {
+  segment: ConversationTurnWorkSegment;
+  open: boolean;
+  sourceCommandIds: readonly string[];
+  collapsible?: boolean;
+}) {
+  const { intl, locale } = useLingIntl();
+  const durationLabel = formatConversationWorkDuration(
+    segment.workStatus?.durationMs,
+    intl,
+    locale,
+  );
+  const label =
+    segment.workStatus?.state === "interrupted"
+      ? intl.formatMessage({
+          id: "chat.history.stopped",
+        })
+      : segment.workStatus?.state === "running"
+        ? intl.formatMessage({ id: "chat.history.workingFor" }, { duration: durationLabel ?? "" })
+        : durationLabel
+          ? intl.formatMessage({ id: "chat.history.workedFor" }, { duration: durationLabel })
+          : intl.formatMessage({ id: "chat.history.worked" });
+
+  const Status = collapsible ? CollapsibleTrigger : "span";
+
+  return (
+    <div
+      className={cn(
+        "flex w-full flex-wrap items-center justify-between gap-2 border-b",
+        "border-[var(--color-border)]/50 pb-2",
+      )}
+    >
+      <Status
+        data-testid={
+          collapsible ? testId(TID_CHAT_ASSISTANT_HISTORY_TRIGGER, segment.key) : undefined
+        }
+        data-history-open={collapsible ? String(open) : undefined}
+        className="group/history-message inline-flex max-w-full items-center gap-2 text-left text-ui-base text-foreground-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-input-border-focused)]"
+      >
+        <span className="truncate">{label}</span>
+        {collapsible && !segment.assistantHistoryDefaultOpen ? (
+          <ChevronRightIcon
+            aria-hidden
+            className={cn(
+              "size-4 shrink-0 text-[var(--color-foreground-subtlest)] opacity-70 transition-transform",
+              open ? "rotate-90" : "rotate-0",
+            )}
+          />
+        ) : null}
+      </Status>
+    </div>
+  );
+}
+
+interface GroupIdentity<T> {
+  items: readonly T[];
+  keys: string[];
+  nextId: number;
+}
+
+function useContinuousGroupKeys<T>(
+  items: readonly T[],
+  describe: (item: T) => { kind: string; rowIds: readonly number[]; key?: string },
+): string[] {
+  const reconcile = (previous?: GroupIdentity<T>): GroupIdentity<T> => {
+    const previousRows = new Map<number, { kind: string; key: string }>();
+    previous?.items.forEach((item, index) => {
+      const group = describe(item);
+      // 独立行没有分组组件；不能让新增的分组误继承独立行身份。
+      if (group.key !== undefined) return;
+      const identity = { kind: group.kind, key: previous.keys[index]! };
+      for (const rowId of group.rowIds) previousRows.set(rowId, identity);
+    });
+    const usedKeys = new Set<string>();
+    let nextId = previous?.nextId ?? 0;
+    const keys = items.map((item) => {
+      const group = describe(item);
+      if (group.key !== undefined) return group.key;
+      const inherited = group.rowIds
+        .map((rowId) => previousRows.get(rowId))
+        .find((identity) => identity?.kind === group.kind && !usedKeys.has(identity.key));
+      const key = inherited?.key ?? `${group.kind}:${group.rowIds[0]}:${nextId++}`;
+      usedKeys.add(key);
+      return key;
+    });
+    return { items, keys, nextId };
+  };
+  const [previous, setIdentity] = useState(() => reconcile());
+  const identity = previous.items === items ? previous : reconcile(previous);
+  // 首行会随补页变化，右边界会随追加变化。工作段和内层摘要都按共有行延续身份；
+  // 拆分时原 key 仅复用一次。条件式 render state 让 React 一起提交/丢弃投影与身份，
+  // 避免 effect 闪帧及 ref 并发污染；各列表只持有上一版身份，随列表卸载释放。
+  if (identity !== previous) setIdentity(identity);
+  return identity.keys;
+}
+
+function ConversationWorkSegmentFlow({
+  segment,
+  turnRunning,
+  sourceCommandIds,
+  context,
+  onFork,
+  onRetry,
+  onEdit,
+  editWorkspaceRewindAvailability,
+  assistantCopyText,
+  assistantPreviewCards,
+  assistantPreviewCardsAutoOpenKey,
+  assistantCodeCommentCards,
+  assistantCodeCommentProjectionEnabled,
+  canForkLatestAssistant,
+  canRetryLatestAssistant,
+}: {
+  segment: ConversationTurnWorkSegment;
+  turnRunning: boolean;
+  sourceCommandIds: readonly string[];
+  context: ConversationRowRenderContext;
+  onFork?: (target: ConversationRowTarget) => void;
+  onRetry?: (target: ConversationRowTarget) => void;
+  onEdit?: ConversationTurnGroupProps["onEdit"];
+  editWorkspaceRewindAvailability: EditWorkspaceRewindAvailability;
+  assistantCopyText?: string;
+  assistantPreviewCards: AssistantPreviewCard[];
+  assistantPreviewCardsAutoOpenKey?: string;
+  assistantCodeCommentCards: AssistantCodeCommentCard[];
+  assistantCodeCommentProjectionEnabled: boolean;
+  canForkLatestAssistant: boolean;
+  canRetryLatestAssistant: boolean;
+}) {
+  // 外层过程收纳由工作段独立控制，不能由内部工具分组隐藏入口或强制展开。
+  const [historyOpen, setHistoryOpen] = useState(segment.assistantHistoryDefaultOpen);
+  const flowItemKeys = useContinuousGroupKeys(segment.flowItems, (item) =>
+    item.kind === "userInput" || item.kind === "assistantText"
+      ? { kind: item.kind, rowIds: [item.row.rowId], key: `${item.kind}:${item.row.rowId}` }
+      : { kind: item.kind, rowIds: item.rows.map((row) => row.rowId) },
+  );
+  useEffect(() => {
+    setHistoryOpen(segment.assistantHistoryDefaultOpen);
+  }, [segment.assistantHistoryDefaultOpen, segment.key]);
+
+  // 恢复外层收纳时曾覆盖 staging 的去重条件，导致 Working 标题与 ChatLoading 同时显示。
+  // 整轮运行中只保留加载提示，过程内容展开；内部工具分组仍独立管理自己的收纳。
+  // 只有思考与查阅时，保留一个可直接展开的标题。其他过程仍由工作段管理收纳。
+  const timelineOnly =
+    isReasoningChain(segment.assistantHistoryRows) &&
+    segment.assistantHistoryRows.some(
+      (row) =>
+        row.kind === "reasoning" &&
+        (context.messageStreamShowReasoning ||
+          context.messageStreamFirstReasoningRowId === row.rowId) &&
+        row.text.length > 0,
+    );
+  const shouldShowHistoryStatus =
+    !timelineOnly &&
+    !turnRunning &&
+    segment.workStatus !== undefined &&
+    segment.workStatus.state !== "running";
+  const firstAssistantFlowItemIndex = segment.flowItems.findIndex(
+    (item) => item.kind !== "userInput",
+  );
+  let historyChunkIndex = 0;
+  const open = turnRunning || segment.assistantHistoryDefaultOpen || historyOpen;
+
+  return (
+    <Collapsible
+      open={open}
+      onOpenChange={turnRunning || segment.assistantHistoryDefaultOpen ? undefined : setHistoryOpen}
+      // 外层 flex gap 不属于 Radix 测量的 content 高度，收起到 0 后会在
+      // display:none 的最后一帧再少 20px。普通兄弟用外边距保持原盒模型，history
+      // 的间距则放进动画层。
+      className="history-message flex flex-col [&>*+*:not([data-slot='collapsible-content'])]:mt-5"
+    >
+      {segment.flowItems.map((item, index) => {
+        const showHistoryStatus = shouldShowHistoryStatus && index === firstAssistantFlowItemIndex;
+        let content: React.ReactNode;
+
+        if (item.kind === "userInput") {
+          const userRow = (
+            <ConversationTurnRow
+              row={item.row}
+              context={context}
+              onEdit={item.row.actions?.canEdit === true ? onEdit : undefined}
+              editWorkspaceRewindAvailability={editWorkspaceRewindAvailability}
+            />
+          );
+          content = userRow;
+        } else if (item.kind === "assistantHistory") {
+          const chunkKey =
+            historyChunkIndex === 0 ? segment.key : `${segment.key}:chunk-${historyChunkIndex}`;
+          historyChunkIndex += 1;
+          content = (
+            <ConversationAssistantWorkItems
+              rows={item.rows}
+              context={context}
+              assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+              historyContainer={timelineOnly ? undefined : { chunkKey, open }}
+            />
+          );
+        } else if (item.kind === "assistantText") {
+          content = (
+            <ConversationTurnRow
+              row={item.row}
+              context={context}
+              onFork={item.latest && canForkLatestAssistant ? onFork : undefined}
+              onRetry={item.latest && canRetryLatestAssistant ? onRetry : undefined}
+              hideAssistantActions={!item.latest}
+              deferAssistantActions={item.latest}
+              assistantCopyText={item.latest ? assistantCopyText : undefined}
+              assistantPreviewCards={item.latest ? assistantPreviewCards : undefined}
+              assistantPreviewCardsAutoOpenKey={
+                item.latest ? assistantPreviewCardsAutoOpenKey : undefined
+              }
+              assistantCodeCommentCards={item.latest ? assistantCodeCommentCards : undefined}
+              assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+            />
+          );
+        } else {
+          content = (
+            <ConversationAssistantWorkItems
+              rows={item.rows}
+              context={context}
+              assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+            />
+          );
+        }
+
+        return (
+          <Fragment key={flowItemKeys[index]}>
+            {showHistoryStatus ? (
+              <AssistantHistoryStatus
+                segment={segment}
+                open={open}
+                sourceCommandIds={sourceCommandIds}
+              />
+            ) : null}
+            {content}
+          </Fragment>
+        );
+      })}
+      {shouldShowHistoryStatus && firstAssistantFlowItemIndex < 0 ? (
+        <AssistantHistoryStatus segment={segment} sourceCommandIds={sourceCommandIds} open={open} />
+      ) : null}
+    </Collapsible>
+  );
+}
+
+function ConversationTurnFlow({
+  unit,
+  apiRetry,
+  context,
+  onFork,
+  onRetry,
+  onEdit,
+  editWorkspaceRewindAvailability,
+  assistantCopyText,
+  assistantCodeCommentCards,
+  assistantCodeCommentProjectionEnabled,
+  assistantPreviewCardsAutoOpenKey,
+}: {
+  unit: ConversationTurnRenderUnit;
+  apiRetry: ApiRetryState | null;
+  context: ConversationRowRenderContext;
+  onFork?: (target: ConversationRowTarget) => void;
+  onRetry?: (target: ConversationRowTarget) => void;
+  onEdit?: ConversationTurnGroupProps["onEdit"];
+  editWorkspaceRewindAvailability: EditWorkspaceRewindAvailability;
+  assistantCopyText?: string;
+  assistantCodeCommentCards: AssistantCodeCommentCard[];
+  assistantCodeCommentProjectionEnabled: boolean;
+  assistantPreviewCardsAutoOpenKey?: string;
+}) {
+  // 产品语义：可见正文或工具不代表主轮已经结束；ChatLoading 跟随最后一轮
+  // running 生命周期，但等待用户回答/授权时由交互 UI 独占进度反馈。
+  const showLoading = shouldShowTurnChatLoading({
+    blockedByActiveWork: context.chatLoadingBlockedByActiveWork === true,
+    blockedByInteraction: context.chatLoadingBlockedByInteraction === true,
+    isLastTurn: unit.isLastTurn,
+    isRunning: unit.isRunning,
+    rows: unit.assistantWorkRows,
+  });
+  const assistantPreviewCards = useAssistantPreviewCardsForAssistantTextRow({
+    row: unit.latestAssistantTextRow,
+    assistantTextRows: unit.assistantTextRows,
+    latestAssistantTextRow: unit.latestAssistantTextRow,
+    workspacePath: context.workspacePath,
+    workspaceHomePath: context.workspaceHomePath,
+    compactForRemoteControl: context.compactForRemoteControl,
+    fileChangesTarget: unit.header?.entityId
+      ? { rowId: unit.header.rowId, entityId: unit.header.entityId }
+      : null,
+    fileChangesState: unit.header?.fileChanges?.state,
+    fetchFileChanges: context.fetchFileChanges,
+  });
+
+  if (unit.timelineOnly) {
+    return (
+      <div className="flex flex-col gap-2">
+        <ConversationAssistantWorkItems
+          rows={unit.assistantWorkRows}
+          context={context}
+          assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+        />
+        <TurnChatLoadingSlot
+          apiRetry={apiRetry}
+          eligible={showLoading}
+          initialElapsedMs={unit.workStatus?.durationMs ?? 0}
+        />
+      </div>
+    );
+  }
+
+  const projectedWorkSegments = unit.workSegments ?? [];
+  const workSegments: ConversationTurnWorkSegment[] =
+    projectedWorkSegments.length > 0
+      ? projectedWorkSegments.length === 1
+        ? [
+            {
+              ...projectedWorkSegments[0]!,
+              // 兼容仍直接构造/覆写旧 render unit 的调用方；真实 guide 多段不走这个分支。
+              assistantHistoryDefaultOpen: unit.assistantHistoryDefaultOpen,
+            },
+          ]
+        : projectedWorkSegments
+      : [
+          {
+            key: unit.key,
+            flowItems: unit.flowItems,
+            assistantWorkRows: unit.assistantWorkRows,
+            assistantHistoryRows: unit.assistantHistoryRows,
+            assistantFollowingRows: unit.assistantFollowingRows,
+            assistantHistoryDefaultOpen: unit.assistantHistoryDefaultOpen,
+            ...(unit.workStatus ? { workStatus: unit.workStatus } : {}),
+          },
+        ];
+  if (
+    workSegments.every(
+      (segment) => segment.flowItems.length === 0 && segment.workStatus === undefined,
+    ) &&
+    !showLoading
+  ) {
+    return null;
+  }
+
+  const latestAssistantTextRow = unit.latestAssistantTextRow;
+  const canRetryLatestAssistant = latestAssistantTextRow?.actions?.canRetry === true;
+  const canForkLatestAssistant = latestAssistantTextRow?.actions?.canFork === true;
+
+  // 即使恢复了 guide 的 row 全序，也不能让所有 history chunk 共享同一个
+  // Collapsible。accepted guide 现在由 CLI workSegments 定界，每段组件自行维护折叠状态。
+  return (
+    <div className="flex flex-col gap-5 [&>[data-ling-chat-loading-slot]:not(:first-child)]:-mt-2">
+      {workSegments.map((segment) => (
+        <ConversationWorkSegmentFlow
+          key={segment.key}
+          segment={segment}
+          turnRunning={unit.isRunning}
+          sourceCommandIds={[
+            ...segment.flowItems.flatMap((item) =>
+              item.kind === "userInput" && item.row.sourceCommandId
+                ? [item.row.sourceCommandId]
+                : [],
+            ),
+            ...(segment === workSegments[0] && unit.header?.sourceCommandId
+              ? [unit.header.sourceCommandId]
+              : []),
+          ]}
+          context={context}
+          onFork={onFork}
+          onRetry={onRetry}
+          onEdit={onEdit}
+          editWorkspaceRewindAvailability={editWorkspaceRewindAvailability}
+          assistantCopyText={assistantCopyText}
+          assistantPreviewCards={assistantPreviewCards}
+          assistantPreviewCardsAutoOpenKey={assistantPreviewCardsAutoOpenKey}
+          assistantCodeCommentCards={assistantCodeCommentCards}
+          assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+          canForkLatestAssistant={canForkLatestAssistant}
+          canRetryLatestAssistant={canRetryLatestAssistant}
+        />
+      ))}
+      <TurnChatLoadingSlot
+        apiRetry={apiRetry}
+        eligible={showLoading}
+        initialElapsedMs={unit.workStatus?.durationMs ?? 0}
+      />
+    </div>
+  );
+}
+
+const BACKGROUND_RESULT_TITLE_SOURCES: ReadonlySet<string> = new Set(["bash", "subagent"]);
+
+function resolveBackgroundResultTitle(unit: ConversationTurnRenderUnit): string | undefined {
+  if (unit.header?.origin !== "backgroundResult") return undefined;
+  const originMeta = unit.header.originMeta;
+  if (!originMeta?.workId.trim() || !originMeta.title.trim()) return undefined;
+  if (!BACKGROUND_RESULT_TITLE_SOURCES.has(originMeta.backgroundSource)) {
+    return undefined;
+  }
+  return originMeta.title.trim();
+}
+
+function ConversationBackgroundResultWork({
+  unit,
+  apiRetry,
+  context,
+  onFork,
+  onRetry,
+  title,
+  assistantCopyText,
+  assistantCodeCommentCards,
+  assistantCodeCommentProjectionEnabled,
+  assistantPreviewCardsAutoOpenKey,
+}: {
+  unit: ConversationTurnRenderUnit;
+  apiRetry: ApiRetryState | null;
+  context: ConversationRowRenderContext;
+  onFork?: (target: ConversationRowTarget) => void;
+  onRetry?: (target: ConversationRowTarget) => void;
+  title: string;
+  assistantCopyText?: string;
+  assistantCodeCommentCards: AssistantCodeCommentCard[];
+  assistantCodeCommentProjectionEnabled: boolean;
+  assistantPreviewCardsAutoOpenKey?: string;
+}) {
+  const [historyOpen, setHistoryOpen] = useState(unit.assistantHistoryDefaultOpen);
+  useEffect(() => {
+    setHistoryOpen(unit.assistantHistoryDefaultOpen);
+  }, [unit.assistantHistoryDefaultOpen, unit.key]);
+  const open =
+    !unit.workStatus || unit.isRunning || unit.assistantHistoryDefaultOpen || historyOpen;
+  const historySegment: ConversationTurnWorkSegment = {
+    key: unit.key,
+    flowItems: unit.flowItems,
+    assistantWorkRows: unit.assistantWorkRows,
+    assistantHistoryRows: unit.assistantHistoryRows,
+    assistantFollowingRows: unit.assistantFollowingRows,
+    assistantHistoryDefaultOpen: unit.assistantHistoryDefaultOpen,
+    ...(unit.workStatus ? { workStatus: unit.workStatus } : {}),
+  };
+  // 后台通知可能有结果，但主模型没有可见过程；原来的空容器仍占外层 gap，
+  // 点击收起会在 display:none 时跳 20px。入口与内容共用同一份可见工作项投影。
+  const historyItems = useConversationAssistantWorkItems(unit.assistantHistoryRows, context);
+  const hasHistory = historyItems.length > 0;
+  const hasFollowing = unit.assistantFollowingRows.length > 0;
+  const showLoading = shouldShowTurnChatLoading({
+    blockedByActiveWork: context.chatLoadingBlockedByActiveWork === true,
+    blockedByInteraction: context.chatLoadingBlockedByInteraction === true,
+    isLastTurn: unit.isLastTurn,
+    isRunning: unit.isRunning,
+    rows: unit.assistantWorkRows,
+  });
+  const latestAssistantTextRow = unit.latestAssistantTextRow;
+  const assistantPreviewCards = useAssistantPreviewCardsForAssistantTextRow({
+    row: latestAssistantTextRow,
+    assistantTextRows: unit.assistantTextRows,
+    latestAssistantTextRow,
+    workspacePath: context.workspacePath,
+    workspaceHomePath: context.workspaceHomePath,
+    compactForRemoteControl: context.compactForRemoteControl,
+    fileChangesTarget: unit.header?.entityId
+      ? { rowId: unit.header.rowId, entityId: unit.header.entityId }
+      : null,
+    fileChangesState: unit.header?.fileChanges?.state,
+    fetchFileChanges: context.fetchFileChanges,
+  });
+
+  return (
+    <Collapsible
+      open={open}
+      onOpenChange={hasHistory ? setHistoryOpen : undefined}
+      // 与普通工作段一致，历史间距进入动画层，避免收起末帧才删除 flex gap。
+      className="history-message flex flex-col [&>*+*:not([data-slot='collapsible-content'])]:mt-5 [&>[data-ling-chat-loading-slot]:not(:first-child)]:mt-3"
+    >
+      {!unit.isRunning && unit.workStatus ? (
+        <AssistantHistoryStatus
+          segment={historySegment}
+          collapsible={hasHistory}
+          open={open}
+          sourceCommandIds={unit.header?.sourceCommandId ? [unit.header.sourceCommandId] : []}
+        />
+      ) : null}
+
+      <div className="flex w-full">
+        <div
+          data-testid={testId(TID_CHAT_BACKGROUND_RESULT_TITLE, unit.key)}
+          className="min-w-0 whitespace-pre-wrap break-words text-left text-ui-base text-[var(--color-foreground-subtle)]"
+        >
+          {title}
+        </div>
+      </div>
+
+      <ConversationAssistantWorkContent
+        items={historyItems}
+        context={context}
+        assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+        historyContainer={{ chunkKey: unit.key, open }}
+      />
+      {latestAssistantTextRow ? (
+        <ConversationTurnRow
+          key={`${latestAssistantTextRow.rowId}:${latestAssistantTextRow.entityId ?? ""}`}
+          row={latestAssistantTextRow}
+          context={context}
+          onFork={latestAssistantTextRow.actions?.canFork === true ? onFork : undefined}
+          onRetry={latestAssistantTextRow.actions?.canRetry === true ? onRetry : undefined}
+          deferAssistantActions
+          assistantCopyText={assistantCopyText}
+          assistantPreviewCards={assistantPreviewCards}
+          assistantPreviewCardsAutoOpenKey={assistantPreviewCardsAutoOpenKey}
+          assistantCodeCommentCards={assistantCodeCommentCards}
+          assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+        />
+      ) : null}
+      {hasFollowing ? (
+        <ConversationAssistantWorkItems
+          rows={unit.assistantFollowingRows}
+          context={context}
+          assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+        />
+      ) : null}
+      <TurnChatLoadingSlot
+        apiRetry={apiRetry}
+        eligible={showLoading}
+        initialElapsedMs={unit.workStatus?.durationMs ?? 0}
+      />
+    </Collapsible>
+  );
+}
+
+function ConversationTurnGroupImpl({
+  unit,
+  apiRetry = null,
+  context,
+  onFork,
+  onRetry,
+  onFeedbackChange,
+  onEdit,
+}: ConversationTurnGroupProps) {
+  const visibleUserRows = useMemo(() => unit.visibleUserInputs, [unit.visibleUserInputs]);
+  const firstReasoningRowId = useMemo(
+    () => unit.assistantWorkRows.find((row) => row.kind === "reasoning")?.rowId,
+    [unit.assistantWorkRows],
+  );
+  const assistantRowContext = useMemo<ConversationRowRenderContext>(
+    () => ({
+      ...context,
+      ...(firstReasoningRowId !== undefined
+        ? { messageStreamFirstReasoningRowId: firstReasoningRowId }
+        : {}),
+    }),
+    [context, firstReasoningRowId],
+  );
+  const latestAssistantTextRow = unit.latestAssistantTextRow;
+  const assistantPreviewPptxAutoOpenTarget = context.assistantPreviewPptxAutoOpenTarget;
+  const codeCommentCardsEnabled = useAssistantCodeCommentFeatureEnabled();
+  const assistantCodeCommentProjectionEnabled =
+    codeCommentCardsEnabled &&
+    (unit.isRunning ||
+      latestAssistantTextRow?.state === "complete" ||
+      latestAssistantTextRow?.state === "interrupted");
+  // 性能：copyText 的消费方全部卡在终态——行内 actions 要求 row.state === "complete"
+  // （ConversationRowView），轮尾 actions 走 canRenderAssistantActions 同样要求 complete。
+  // 流式期间算出来没有任何人读，但 resolveAssistantCopyText 要合并整轮文本，
+  // 后面的 projectAssistantCodeComments 还要再扫一遍全文，每 30ms 白跑一轮。
+  // 判据用 latestAssistantTextRow.state 而不是 unit.isRunning：回合可能还在跑
+  // （模型说完一段正在调工具），但最新文本行已经终态，那时 copyText 仍须可用。
+  const assistantTextTerminal =
+    latestAssistantTextRow?.state === "complete" || latestAssistantTextRow?.state === "interrupted";
+  const assistantRawCopyText = useMemo(
+    () => (assistantTextTerminal ? resolveAssistantCopyText(unit) : undefined),
+    [assistantTextTerminal, unit],
+  );
+  const assistantFileSummaryText = useMemo(
+    () => unit.assistantTextRows.map((row) => row.text).join("\n\n"),
+    [unit.assistantTextRows],
+  );
+  const assistantCopyText = useMemo(
+    () =>
+      assistantCodeCommentProjectionEnabled && assistantRawCopyText !== undefined
+        ? projectAssistantCodeComments(assistantRawCopyText, {
+            streaming: unit.isRunning,
+          }).visibleText
+        : assistantRawCopyText,
+    [assistantRawCopyText, assistantCodeCommentProjectionEnabled, unit.isRunning],
+  );
+  const assistantCodeCommentCards = useMemo(
+    () =>
+      codeCommentCardsEnabled &&
+      assistantRawCopyText !== undefined &&
+      // 卡片与 ling-file-citation 的预览卡片保持一致：流式期间只投影正文，
+      // 只有终态 row 才生成卡片，避免运行中卡片先出现又因模型续写而回滚。
+      (latestAssistantTextRow?.state === "complete" ||
+        latestAssistantTextRow?.state === "interrupted")
+        ? buildAssistantCodeCommentCards(assistantRawCopyText, context.workspacePath, 50, {
+            homePath: context.workspaceHomePath,
+          })
+        : [],
+    [
+      assistantRawCopyText,
+      codeCommentCardsEnabled,
+      context.workspaceHomePath,
+      context.workspacePath,
+      latestAssistantTextRow?.state,
+    ],
+  );
+  // 上方已是工具摘要；下方运行卡在联接到 run 后立即显示，不能再等主代理回复结束。
+  // 依赖联接表保持实时更新，并由解析器按 runId 去重。直接启动轮
+  const canRenderAssistantActions =
+    !unit.timelineOnly &&
+    latestAssistantTextRow?.state === "complete" &&
+    assistantCopyText !== undefined;
+  // runtime turnId 与产品轮次 ID 不同；用 CLI 行上的命令归因关联投递，包含被裁剪输入的 header。
+  const deliverySourceCommandIds = [
+    ...(unit.header?.sourceCommandId ? [unit.header.sourceCommandId] : []),
+    ...unit.visibleUserInputs.flatMap((row) => (row.sourceCommandId ? [row.sourceCommandId] : [])),
+  ];
+  const canRetryLatestAssistant = latestAssistantTextRow?.actions?.canRetry === true;
+  const canForkLatestAssistant = latestAssistantTextRow?.actions?.canFork === true;
+  const backgroundResultTitle = resolveBackgroundResultTitle(unit);
+  const hasAssistantWorkContent = unit.timelineOnly
+    ? unit.assistantWorkRows.length > 0
+    : unit.assistantWorkRows.length > 0 ||
+      unit.workSegments?.some((segment) => segment.workStatus?.state === "running") === true ||
+      unit.workStatus?.state === "running";
+  const hasAssistantTurnContent =
+    hasAssistantWorkContent || Boolean(unit.header?.fileChanges) || canRenderAssistantActions;
+  const editWorkspaceRewindAvailability = useMemo<EditWorkspaceRewindAvailability>(() => {
+    const fileChanges = unit.header?.fileChanges;
+    if (!fileChanges || fileChanges.files <= 0) return { enabled: false, reason: "noFiles" };
+    if (fileChanges.state === "reverted") return { enabled: false, reason: "reverted" };
+    if (unit.isRunning) return { enabled: false, reason: "running" };
+    // 行级 canRewindFiles 不含 session 锁；锁关闭时 pane 才下发文件撤销回调（SessionPane
+    // workspaceFileRewindEnabled），编辑并撤销文件与文件摘要的撤销按钮共用这道门。
+    if (unit.header?.actions?.canRewindFiles !== true || !context.applyFileRewind) {
+      return { enabled: false, reason: "unavailable" };
+    }
+    return { enabled: true, reason: "available" };
+  }, [
+    context.applyFileRewind,
+    unit.header?.actions?.canRewindFiles,
+    unit.header?.fileChanges,
+    unit.isRunning,
+  ]);
+
+  // 性能：context 变更会绕过下游所有 memo bailout，所以 provider 的 value 必须保持引用稳定。
+  // 之前这里是 inline 对象字面量，每个流式帧（桌面 30ms 一帧）都换新身份，
+  // 导致当前轮内每个已完成的工具卡都跟着重渲染摘要行，而它们的 props 其实一个都没变。
+  // tailRowId 是 rowId 原始值、taskRunning 是布尔，语义不变时 value 身份就不变。
+  const { tailRowId: summaryTailRowId, reasoningActive } = useMemo(
+    () => getAssistantSummaryTail(unit.renderRows, assistantRowContext),
+    [unit.renderRows, assistantRowContext],
+  );
+  const summaryGroupBoundary = useMemo(
+    () => ({
+      taskRunning: unit.isRunning,
+      tailRowId: summaryTailRowId,
+      reasoningActive: unit.isRunning && reasoningActive,
+    }),
+    [unit.isRunning, summaryTailRowId, reasoningActive],
+  );
+
+  return (
+    <SummaryGroupBoundaryContext.Provider value={summaryGroupBoundary}>
+      <section
+        data-turn-id={unit.turnId}
+        data-turn-key={unit.key}
+        className="relative mx-auto flex w-full flex-col gap-5 pt-14 pb-5"
+      >
+        {unit.leadingBoundaryRows.map((row) => (
+          <ConversationTurnRow
+            key={`${row.rowId}:${row.entityId ?? ""}`}
+            row={row}
+            context={context}
+          />
+        ))}
+        {hasAssistantTurnContent ? (
+          // deferAssistantActions 后工具栏被移到文件 summary 之后，
+          // 之前 hover group 只包住工具栏自己，导致必须悬停到不可见按钮位置才出现。
+          // 这里把 assistant work、summary 和工具栏放进同一轮 hover 容器，对齐旧版。
+          <div className="group/assistant-turn flex w-full flex-col gap-5">
+            {backgroundResultTitle ? (
+              <>
+                {visibleUserRows.map((row) => (
+                  <ConversationTurnRow
+                    key={`${row.rowId}:${row.entityId ?? ""}`}
+                    row={row}
+                    context={context}
+                    onEdit={row.actions?.canEdit === true ? onEdit : undefined}
+                    editWorkspaceRewindAvailability={editWorkspaceRewindAvailability}
+                  />
+                ))}
+                <ConversationBackgroundResultWork
+                  unit={unit}
+                  apiRetry={apiRetry}
+                  context={assistantRowContext}
+                  onFork={canForkLatestAssistant ? onFork : undefined}
+                  onRetry={onRetry}
+                  title={backgroundResultTitle}
+                  assistantCopyText={assistantCopyText}
+                  assistantCodeCommentCards={assistantCodeCommentCards}
+                  assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+                  assistantPreviewCardsAutoOpenKey={
+                    assistantPreviewPptxAutoOpenTarget?.turnId === unit.turnId
+                      ? assistantPreviewPptxAutoOpenTarget.key
+                      : undefined
+                  }
+                />
+              </>
+            ) : (
+              <ConversationTurnFlow
+                unit={unit}
+                apiRetry={apiRetry}
+                context={assistantRowContext}
+                onFork={canForkLatestAssistant ? onFork : undefined}
+                onRetry={onRetry}
+                onEdit={onEdit}
+                editWorkspaceRewindAvailability={editWorkspaceRewindAvailability}
+                assistantCopyText={assistantCopyText}
+                assistantCodeCommentCards={assistantCodeCommentCards}
+                assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+                assistantPreviewCardsAutoOpenKey={
+                  assistantPreviewPptxAutoOpenTarget?.turnId === unit.turnId
+                    ? assistantPreviewPptxAutoOpenTarget.key
+                    : undefined
+                }
+              />
+            )}
+            {/* 修复原因：CronCreate/CronUpdate 工具本身仍按普通工具行展示；成功卡片属于整轮
+              完成后的结果摘要，必须等回复结束再跟随最终 assistant 正文收尾。 */}
+            {unit.header?.fileChanges ? (
+              <ConversationFileSummaryPanel
+                header={unit.header}
+                context={context}
+                assistantText={assistantFileSummaryText}
+              />
+            ) : null}
+            {unit.browserTurnEndRows.length > 0 ? (
+              // 自动截图表达轮次结束时页面最终状态；放在 assistant work 内会
+              // 穿插到 Website 预览和 file diff 摘要之间。它应是操作栏之前的最后一个内容块。
+              <ConversationAssistantWorkItems
+                rows={unit.browserTurnEndRows}
+                context={assistantRowContext}
+                assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+              />
+            ) : null}
+            {canRenderAssistantActions && latestAssistantTextRow ? (
+              // 文件 summary 是整轮完成后的聚合结果；轮尾工具栏如果跟着
+              // assistant text 内联渲染，会插到 summary 前面，读起来像 summary 不是本轮收尾。
+              <ConversationAssistantTextActions
+                rowId={latestAssistantTextRow.rowId}
+                entityId={latestAssistantTextRow.entityId}
+                text={assistantCopyText}
+                createdAt={latestAssistantTextRow.createdAt}
+                compactForRemoteControl={context.compactForRemoteControl}
+                feedback={readAssistantFeedback(latestAssistantTextRow)}
+                sessionId={context.sessionId}
+                onFork={canForkLatestAssistant ? onFork : undefined}
+                onRetry={canRetryLatestAssistant ? onRetry : undefined}
+                onFeedbackChange={onFeedbackChange}
+                sourceCommandIds={deliverySourceCommandIds}
+                sourceMessageId={unit.header?.sourceCommandId}
+                className={cn(
+                  "flex items-center gap-1",
+                  context.compactForRemoteControl
+                    ? "opacity-100"
+                    : "opacity-0 transition-opacity group-hover/assistant-turn:opacity-100 focus-within:opacity-100",
+                )}
+              />
+            ) : null}
+            {unit.assistantTailRows.length > 0 ? (
+              // turnTailBoundary 之前虽然从工作历史中拆出，却仍在 flow 内渲染，
+              // 使 CronCreate、文件 summary 与操作栏看起来落在 fork 分割线之后。boundary
+              // 必须统一收在全部 turn-local 附属 UI 之后，才是真正的 logical turn 结尾。
+              <ConversationAssistantWorkItems
+                rows={unit.assistantTailRows}
+                context={assistantRowContext}
+                assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+              />
+            ) : null}
+          </div>
+        ) : (
+          <ConversationTurnFlow
+            unit={unit}
+            apiRetry={apiRetry}
+            context={assistantRowContext}
+            onEdit={onEdit}
+            editWorkspaceRewindAvailability={editWorkspaceRewindAvailability}
+            assistantCopyText={assistantCopyText}
+            assistantCodeCommentCards={assistantCodeCommentCards}
+            assistantCodeCommentProjectionEnabled={assistantCodeCommentProjectionEnabled}
+          />
+        )}
+      </section>
+    </SummaryGroupBoundaryContext.Provider>
+  );
+}
+
+export const ConversationTurnGroup = memo(ConversationTurnGroupImpl);

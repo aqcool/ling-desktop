@@ -1,0 +1,39 @@
+{
+  "name": "pi-monitor-probe",
+  "version": "1.0.0",
+  "keywords": [
+    "pi-package"
+  ],
+  "ling": {
+    "desktop": {
+      "extension": {
+        "engines": {
+          "ling": "^2.0.0"
+        },
+        "main": "desktop.mjs",
+        "activationEvents": [
+          "onAvailable"
+        ],
+        "contributes": {
+          "commands": [
+            {
+              "id": "control",
+              "title": "Control"
+            }
+          ]
+        }
+      },
+      "slots": {
+        "task.monitor": [
+          {
+            "id": "jobs",
+            "icon": "timer",
+            "target": {
+              "command": "control"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
